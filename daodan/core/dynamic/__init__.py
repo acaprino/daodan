@@ -14,7 +14,7 @@ the tool's convention (`go test ./...`); with nothing to run it says why, and no
 every run `plan` could make per slot (`slot`: folder and runner) and source (`SOURCES`), `preselected` the one each
 slot arrives with, never the assistant's proposal. `observe` runs
 project code, so only through `container.run_in_container`: the dependencies restored the project's own way in the preparation, with the
-registries, the tests in the execution, with no network. `state` is `ran`, `gap` with `cause` and `remedy`
+registries, the tests in the execution, behind the run's proxy. `state` is `ran`, `gap` with `cause` and `remedy`
 when no container could run, or `failed` with `cause` and `remedy` when the preparation or the engine failed.
 `runs` has one entry per planned run, `{root, runner, state, ...}`: the folder from the project's root, what
 ran (`pytest`, `npm test`, `go test`, `gradle`), and how its tests ended, one of `TESTS` (`ran` to their end,

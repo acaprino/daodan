@@ -152,7 +152,7 @@ def test_commands_prepare_the_dependencies_and_the_compilers_first():
 
     commands = cmake.commands(Context())
     first, *configures = [c for c in commands if c["cwd"] == "."]
-    assert (first["argv"][3], first["network"], first["needs"]) == ("prepare", "registries", ["conan"])
+    assert (first["argv"][3], first["phase"], first["needs"]) == ("prepare", "prepare", ["conan"])
     assert "conan prepares" in first["choice"]
     assert {c["argv"][4]: c.get("needs") for c in configures} == {"": None, "m4": ["arm-none-eabi"], "host": None,
                                                                    "conan": None}
@@ -175,13 +175,13 @@ def test_commands_configure_the_tops_the_projects_below_them_and_each_preset():
 
     commands = cmake.commands(Context())
     assert [(c["cwd"], c["argv"][4]) for c in commands] == [(".", ""), (".", "dev"), ("tools/gen", "")]
-    assert {c["network"] for c in commands} == {"none"} and {c["tool"] for c in commands} == {"cmake"}
+    assert {c["phase"] for c in commands} == {"execute"} and {c["tool"] for c in commands} == {"cmake"}
 
 
 def test_a_restore_that_fails_is_a_gap_naming_the_manager_and_the_reason():
     """The prepare command's answer is shaped by hand: a real vcpkg failure needs a port that does not build."""
     prepare = {"tool": "cmake", "argv": ["sh", "-c", "x", "prepare", "root"], "cwd": ".", "env": {},
-               "network": "registries", "needs": ["vcpkg"]}
+               "phase": "prepare", "needs": ["vcpkg"]}
     failed = {"returncode": 1, "stdout": "", "root": "/work",
               "stderr": "error: building fmt:x64-linux failed with: BUILD_FAILED\n"}
     record = cmake.read(None, [prepare], [failed])
@@ -223,7 +223,7 @@ def test_commands_prepare_each_conan_profile_of_the_project_with_its_compilers()
         (["root--conan__profiles__clang", "conan/profiles/clang"], ["conan"]),
         (["root--profiles__cortex-m4", "profiles/cortex-m4"], ["conan", "arm-none-eabi"]),
         (["root--profiles__debug", "profiles/debug"], ["conan"])]
-    assert all(c["network"] == "registries" for c in prepares)
+    assert all(c["phase"] == "prepare" for c in prepares)
     configures = [c for c in commands if c["argv"][3] == "cmake"]
     assert [(c["argv"][5], c.get("profile"), c.get("needs")) for c in configures] == [
         ("root", None, None), ("root--conan__profiles__clang", "conan/profiles/clang", None),
@@ -234,9 +234,9 @@ def test_commands_prepare_each_conan_profile_of_the_project_with_its_compilers()
 def test_a_profile_install_that_fails_is_a_gap_naming_the_profile():
     """The answers are shaped by hand: what matters is where the profile lands in the gaps."""
     prepare = {"tool": "cmake", "argv": ["sh", "-c", "x", "prepare", "root--p", "profiles/p"], "cwd": ".",
-               "env": {}, "network": "registries", "needs": ["conan"]}
+               "env": {}, "phase": "prepare", "needs": ["conan"]}
     configure = {"tool": "cmake", "argv": ["sh", "-c", "x", "cmake", "", "root--p"], "cwd": ".", "env": {},
-                 "network": "none", "profile": "profiles/p"}
+                 "phase": "execute", "profile": "profiles/p"}
     failed = {"returncode": 1, "stdout": "", "root": "/work", "stderr": "ERROR: Invalid setting 'os=Nope'\n"}
     unconfigured = {"returncode": 1, "stdout": "", "root": "/work", "stderr": "CMake Error at CMakeLists.txt:9\n"}
     record = cmake.read(None, [prepare, configure], [failed, unconfigured])

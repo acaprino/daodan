@@ -25,7 +25,7 @@ def test_noir_candidates_reopen_without_running_a_command_or_installing_packages
     [call] = calls
     setup, scan = call["commands"]
     assert scan["argv"] == ["noir", "scan", "/work", "-f", "json", "--no-log"]
-    assert setup["network"] == scan["network"] == "none"
+    assert setup["phase"] == scan["phase"] == "execute"
     assert "node_restore" not in call
     assert call["out_dir"] == manifest.parent / "premap-runs/noir"
     [candidate], gaps = noir.evidence(manifest)

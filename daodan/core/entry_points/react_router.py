@@ -57,7 +57,7 @@ def commands(context):
         found += [(folder, command) for package, command in CLI.items() if folder in frameworks.folders(context, (package,))]
     limit = ["timeout", "--kill-after=10", str(seconds(len(found) or 1))]
     return [{"tool": NAME, "argv": [*limit, "npx", "--no-install", command, "routes", "--json"], "cwd": folder, "env": ENV,
-             "network": "none"} for folder, command in found] or None
+             "phase": "execute"} for folder, command in found] or None
 
 
 def _routes(tree, parents=(), top=True) -> list[dict]:

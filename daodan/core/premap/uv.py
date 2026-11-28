@@ -52,7 +52,7 @@ def commands(context):
     folders = sorted({PurePosixPath(rel).parent.as_posix() if "/" in rel else "." for rel in context.inventory.files
                       if PurePosixPath(rel).name == "pyproject.toml"}, key=lambda f: (f.count("/"), f))
     folders = [f for f in folders if (context.root / f / "uv.lock").is_file()]
-    return [{"tool": "uv", "argv": argv, "cwd": folder, "env": ENV, "network": "none"}
+    return [{"tool": "uv", "argv": argv, "cwd": folder, "env": ENV, "phase": "execute"}
             for folder in folders for argv in (EXPORT, TREE)] or None
 
 

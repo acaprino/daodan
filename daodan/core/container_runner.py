@@ -6,7 +6,7 @@ take): each source's commands in one container run, in Daodan's container. The a
 `runner(manifest)` returns the `runner(commands) -> results` that `premap.derive` and `entry_points.derive` call once per model
 source.
 It runs the commands with `container.run_commands` over a copy of the project (the same runner the JVM and clang
-analyzers use): those whose `network` is `registries` in the preparation, the others in the execution, both behind
+analyzers use): those whose `phase` is `prepare` in the preparation, the others in the execution, both behind
 the proxy that opens only the package registries (`container.REGISTRIES`), the hosts a tool names in `TOOLS` (Bazel's)
 and the hosts the user approved (`egress`). Before them, one setup command unpacks into `STATE/tools` the files the tool needs (`TOOLS`): each is
 downloaded once on the host into Daodan's shared directory and checked by sha256, then carried into the container;
@@ -191,13 +191,13 @@ def plan(tool: str, commands: list[dict], stated: list[dict] = (), restores=(), 
     chains = preparation.toolchains([t for t in stated if t.get("tool") in spec.get("runs_on", ())])
     asked = {*needs, *(n for c in commands for n in c.get("needs", ()))}
     needs = preparation.setup(asked)
-    network = "registries" if spec.get("registries") or needs["registries"] or chains["lines"] or restores or any(
-        c.get("network") == "registries" for c in commands) else "none"
+    phase = "prepare" if spec.get("registries") or needs["registries"] or chains["lines"] or restores or any(
+        c.get("phase") == "prepare" for c in commands) else "execute"
     tools = None if asked & set(preparation.IMAGE_NEEDS) else {"lines": needs["lines"], "caps": needs["caps"]}
     lines = [f"mkdir -p {T}/bin {ENV['HOME']}", *spec["setup"], *chains["lines"],
              *(needs["lines"] if tools is None else ()), *restores]
     first = {"tool": tool, "argv": ["sh", "-c", " && ".join(f"( {line} )" for line in lines)], "cwd": ".",
-             "env": ENV, "network": network}
+             "env": ENV, "phase": phase}
     return (first, [*spec["files"], *chains["files"], *needs["files"]],
             (*spec.get("hosts", ()), *chains["hosts"], *needs["hosts"]), chains["gaps"], tools)
 
@@ -320,7 +320,7 @@ def runner(manifest: Path, engine=None, toolchains: list[dict] = ()):
             files.extend(item for item in chains["files"] if item not in files)
             home = (f'for j in {T}/mise/installs/java/*/bin/java; do [ -x "$j" ] && JAVA_HOME="${{j%/bin/java}}"; '
                     "done; export JAVA_HOME; ")
-            setup = {**ran[0], "network": "registries", "argv": ["sh", "-c", " && ".join(
+            setup = {**ran[0], "phase": "prepare", "argv": ["sh", "-c", " && ".join(
                 [ran[0]["argv"][2], *(f"( {line} )" for line in chains["lines"])])]}
             again = contained([setup, *({**ran[n], "argv": [*ran[n]["argv"][:2], home + ran[n]["argv"][2],
                                                             *ran[n]["argv"][3:]]} for n, _ in asked)],

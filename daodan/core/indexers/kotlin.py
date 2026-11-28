@@ -244,7 +244,7 @@ else
 fi
 [ -f "$OUT/index.scip" ]
 '''
-# The Analysis API's session (see the module docstring), in the execution, with no network: `KotlinAsk.kt` and the
+# The Analysis API's session (see the module docstring), in the execution, behind the run's proxy: `KotlinAsk.kt` and the
 # jars of the Analysis API and of the compiler come as inputs (`ask_inputs`), each pinned by sha256; the source is
 # compiled there, never on the host, and run on the image's JDK 17 over the compile tasks the build dumped and the
 # dependency caches the preparation filled. Its answers come back as `kotlin-answers.jsonl` (`answers`).

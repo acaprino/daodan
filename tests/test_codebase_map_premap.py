@@ -582,7 +582,7 @@ wheels = [{ url = "https://files.corp.example/corp-1.0-py3-none-any.whl" }]
 name = "direct"
 archive = { url = "https://user:token@archive.example.org/direct-1.0.tar.gz" }
 """
-    commands = [{"tool": "uv", "argv": argv, "cwd": ".", "env": uv.ENV, "network": "none"}
+    commands = [{"tool": "uv", "argv": argv, "cwd": ".", "env": uv.ENV, "phase": "execute"}
                 for argv in (uv.EXPORT, uv.TREE)]
     answers = [{"returncode": 0, "stdout": text, "stderr": ""} for text in (lock, "app v0.1.0\n")]
     [app] = uv.read(None, commands, answers)["facts"]["units"]
@@ -598,7 +598,7 @@ def test_uv_reader_makes_one_unit_without_a_name_of_a_root_that_is_no_package():
             '[[packages]]\nname = "zizmor"\nindex = "https://pypi.org/simple"\n')
     tree = ("zizmor v1.30.1 (group: dev)\ntyper v0.27.2 (group: dev)\n├── rich v15.0.0\nprek v0.5.3 (group: dev)\n"
             "app v0.1.0\n├── alembic v1.20.0\n├── coverage v7.16.1 (group: dev)\n")
-    commands = [{"tool": "uv", "argv": argv, "cwd": ".", "env": uv.ENV, "network": "none"} for argv in (uv.EXPORT, uv.TREE)]
+    commands = [{"tool": "uv", "argv": argv, "cwd": ".", "env": uv.ENV, "phase": "execute"} for argv in (uv.EXPORT, uv.TREE)]
     answers = [{"returncode": 0, "stdout": text, "stderr": ""} for text in (lock, tree)]
     facts = uv.read(None, commands, answers)["facts"]
     assert [(u.get("name"), u["root"]) for u in facts["units"]] == [("app", "backend"), (None, ".")]

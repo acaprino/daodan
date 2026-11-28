@@ -26,7 +26,7 @@
      "RENOVATE_REQUIRE_CONFIG": "ignored",
      "RENOVATE_BASE_DIR": "/tmp/daodan-renovate"
     },
-    "network": "none"
+    "phase": "execute"
    },
    "result": {
     "returncode": 0,
@@ -51,7 +51,7 @@
      "RUSTUP_TOOLCHAIN": "1.99.1",
      "RUSTUP_AUTO_INSTALL": "0"
     },
-    "network": "registries"
+    "phase": "prepare"
    },
    "result": {
     "returncode": 0,
@@ -76,7 +76,7 @@
      "RUSTUP_TOOLCHAIN": "1.99.1",
      "RUSTUP_AUTO_INSTALL": "0"
     },
-    "network": "none"
+    "phase": "execute"
    },
    "result": {
     "returncode": 0,
@@ -101,7 +101,7 @@
      "RUSTUP_TOOLCHAIN": "1.99.1",
      "RUSTUP_AUTO_INSTALL": "0"
     },
-    "network": "registries"
+    "phase": "prepare"
    },
    "result": {
     "returncode": 0,
@@ -126,7 +126,7 @@
      "RUSTUP_TOOLCHAIN": "1.99.1",
      "RUSTUP_AUTO_INSTALL": "0"
     },
-    "network": "none"
+    "phase": "execute"
    },
    "result": {
     "returncode": 0,
@@ -151,7 +151,7 @@
      "RUSTUP_TOOLCHAIN": "1.99.1",
      "RUSTUP_AUTO_INSTALL": "0"
     },
-    "network": "registries"
+    "phase": "prepare"
    },
    "result": {
     "returncode": 0,
@@ -176,7 +176,7 @@
      "RUSTUP_TOOLCHAIN": "1.99.1",
      "RUSTUP_AUTO_INSTALL": "0"
     },
-    "network": "none"
+    "phase": "execute"
    },
    "result": {
     "returncode": 0,

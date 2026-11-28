@@ -67,7 +67,7 @@ def commands(context):
     folders = sorted({_folder(rel) for rel in marks}, key=lambda f: (f.count("/"), f))
     tops = [f for f in folders if not any(o != f and _inside(f, o) for o in folders)]
     return [{"tool": "gradle", "argv": ["sh", "-c", SCRIPT, "gradle", INIT], "cwd": top,
-             "env": {"GRADLE_OPTS": "-Xmx512m", "LC_ALL": "C.UTF-8"}, "network": "registries"}
+             "env": {"GRADLE_OPTS": "-Xmx512m", "LC_ALL": "C.UTF-8"}, "phase": "prepare"}
             for top in tops] or None
 
 

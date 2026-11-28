@@ -10,7 +10,7 @@ what the project's CI gives the tests of the app's folder, as every observer's t
 before those tests (migrations, test data); no other data or credential. Its runner, the
 command's program, has its preparation (`_unprepared`): Node's own programs come with Daodan's Node, pnpm and Yarn
 with corepack as the restores run them (`preparation.RESTORES`' `before`), its shims on the path and the manager the
-folder names fetched while the preparation has the network, and Bun with mise at the version the pre-map states
+folder names fetched in the preparation, and Bun with mise at the version the pre-map states
 (`preparation.toolchains`), never one mise would pick. Where the project declares none, or a start needs a build
 nobody declares, or a runner has no preparation (`start_runner_not_supported`), nothing runs and the gap says why.
 
@@ -22,8 +22,8 @@ when the plan is made) is not explored where no start of its folder runs on an a
 (`technology_evidence`); the modules are the physical ones of the stack record (`technologies.derive`).
 
 `observe` is one container run, as the JavaScript observer's (`dynamic/javascript.py`): the preparation with the
-registries (Daodan's Node, the project's restore), then the execution with no network: each build, then the driver
-(`app.cjs`) which starts the app in its own process group, waits for the declared port or, with none, for the local
+registries (Daodan's Node, the project's restore), then the execution, behind the run's proxy: each build, then the
+driver (`app.cjs`) which starts the app in its own process group, waits for the declared port or, with none, for the local
 address the app prints (never a scan), and stops it (SIGTERM, then SIGKILL after 10 s). What did not happen is a gap
 with its cause and the last lines of the log: `build_failed`, `app_not_started` (it exited first), `not_ready` (its
 port or printed address never answered within `READY` s), `port_not_declared` (no port, nothing printed),
@@ -232,7 +232,7 @@ def scripts(planned: dict, restores: list[str]) -> tuple[str, str]:
     managers = _managers(planned)
     # pnpm and Yarn as the restores run them (`preparation.COREPACK_INSTALL`), with corepack's own shims on the path
     # (`corepack enable`) so the declared words run as written, and each folder's manager (its `packageManager`, else
-    # corepack's default) fetched while the preparation has the network: the execution has none
+    # corepack's default) fetched in the preparation: the execution fetches none
     corepack = [f"{{ {preparation.COREPACK_INSTALL}; {preparation.COREPACK};"
                 f" corepack enable --install-directory {T}/bin {' '.join(sorted({m for _, m in managers}))} ; }} >&2",
                 *(f"( cd {_folder(root)} && {manager} --version ) >&2" for root, manager in managers)] \

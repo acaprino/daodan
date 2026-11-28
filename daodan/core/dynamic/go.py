@@ -11,7 +11,7 @@ rewrites the copy inside the container, never the project.
 `plan` reads the pre-map alone: `go test ./...` in each `go-module` unit that holds a `_test.go` file of its own,
 on the Go the pre-map states (`preparation.toolchains`), else Daodan's. `observe` is one container run
 (`container.run_in_container`, `IMAGE`). The preparation, with the registries: the toolchains and `go mod
-download` in each module (`preparation.restore`). The execution, with no network: the recorder is built and
+download` in each module (`preparation.restore`). The execution, behind the run's proxy: the recorder is built and
 rewrites every planned module, then each module's tests run with `-vet=off` (vet reads the rewritten sources)
 under `DAODAN_GO_RECORD`, stopped after `LIMIT` seconds; a record is on disk as soon as its call happens, so a
 run that is cut keeps what it saw. Back come the recorder's table, the calls and each module's log.

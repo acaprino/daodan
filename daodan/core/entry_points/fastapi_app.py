@@ -9,7 +9,7 @@ on two real applications the pinned Noir gives the same routes with the same fun
 
 `commands` describes, for each folder with a Python manifest (`pyproject.toml` or `requirements.txt`, the files the restore of
 `preparation.RESTORES` starts from) that declares `fastapi` among the pre-map's own `packages` (`context.stated`), Daodan's script
-(`fastapi_routes.py`, which loads `python_script.py`) run, under `timeout` and with no network, in that folder by the Python of the environment
+(`fastapi_routes.py`, which loads `python_script.py`) run, under `timeout` and behind the run's proxy, in that folder by the Python of the environment
 the runner restored for it: the nearest folder above it that the restore makes an environment for (`preparation.python_environment`, the code
 the dynamic step of the Python tests and the Flask source use too) and, for Poetry, the one Poetry says. The script loads the application
 the way `fastapi dev` and `fastapi run` find it (`fastapi-cli`: `[tool.fastapi] entrypoint`, else `main.py`, `app.py`, `api.py` and the
@@ -94,7 +94,7 @@ def commands(context):
         python = preparation.python_interpreter(env, held.get(env, "pip"), WORKDIR)
         found.append({"tool": NAME, "argv": ["sh", "-c", f'exec timeout --kill-after=10 "$1" {python} -I "$2"', "fastapi", seconds,
                                              f"{preparation.T}/{SCRIPT}"],
-                      "cwd": folder, "env": {}, "network": "none", "venv": env})
+                      "cwd": folder, "env": {}, "phase": "execute", "venv": env})
     return found
 
 

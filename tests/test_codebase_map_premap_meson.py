@@ -84,7 +84,7 @@ def test_commands_configure_each_top_meson_folder_with_the_network_closed():
         inventory = Inventory()
 
     commands = meson.commands(Context())
-    assert {c["cwd"] for c in commands} == {"."} and {c["network"] for c in commands} == {"none"}
+    assert {c["cwd"] for c in commands} == {"."} and {c["phase"] for c in commands} == {"execute"}
     assert {c["tool"] for c in commands} == {"meson"} and len(commands) == 2
 
 

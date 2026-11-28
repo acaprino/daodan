@@ -5,7 +5,7 @@ imports "C", the Go a `toolchain` line asks for. So the go command and scip-go r
 (`NEEDS_CONTAINER`), never on the host: one run over a copy of the project (`_boxed`). The preparation, with the
 registries and the hosts the project declares open, builds scip-go with Daodan's Go (`go install` at `VERSION`,
 checked by Go's checksum database) and runs `go mod download` in each module that holds a Go file. The
-execution, with no network, runs scip-go in each of them under the indexer's own build (`OWN`), with Go's
+execution, behind the run's proxy, runs scip-go in each of them under the indexer's own build (`OWN`), with Go's
 ignored directories (`_x`, `.x`, `testdata`) named as explicit packages.
 
 A file the indexer's build leaves out (its `//go:build` line or its name rules out the build's GOOS, GOARCH,
@@ -469,7 +469,7 @@ def scripts(runs: list[tuple], further: list[tuple]) -> tuple[str, str, dict]:
     """The preparation's script, the execution's, and what the preparation needs beside them (`{files, hosts}`).
     The preparation: Daodan's Go (`tools`, installed as root before it, `container.tool_phase`; the preparation
     runs as `container.NOBODY`), scip-go built with it by at most `go_jobs` compilers at once, then `go mod
-    download` in the folder of each of `runs` (`(folder, patterns)`). The execution, with no network and under
+    download` in the folder of each of `runs` (`(folder, patterns)`). The execution, behind the run's proxy and under
     `OWN`: scip-go on each run's patterns, run `n` leaving `index-n.scip`, its log, its exit code and its seconds;
     then each of `further` (`(folder, variables, patterns, files)`), numbered after them: `go list` there under
     `variables`, its files as paths from the folder in `list-n.txt`, and scip-go when one of `files` is among

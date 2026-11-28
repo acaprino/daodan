@@ -815,7 +815,7 @@
     "tests/test_codebase_map_dynamic_javascript.py::test_what_did_not_happen_is_a_gap_with_its_cause[exit 0 2-files5-nothing_recorded-ran-no call]": 0.008423525999987191,
     "tests/test_codebase_map_dynamic_javascript.py::test_what_did_not_happen_is_a_gap_with_its_cause[exit 0 2-files6-not_observed-ran-2 files]": 0.011693330000001723,
     "tests/test_codebase_map_dynamic_javascript.py::test_what_did_not_happen_is_a_gap_with_its_cause[exit 0 2-files8-processes_killed-ran-1 process of the run ended with no exit handler]": 0.00732162300000283,
-    "tests/test_codebase_map_dynamic_javascript.py::test_what_did_not_happen_is_a_gap_with_its_cause[exit 1 2-files7-services_unreachable-ran-(127.0.0.1:5432 \\xd71): the tests run with no network and with only the services]": 0.003860558999999597,
+    "tests/test_codebase_map_dynamic_javascript.py::test_what_did_not_happen_is_a_gap_with_its_cause[exit 1 2-files7-services_unreachable-ran-(127.0.0.1:5432 \\xd71): the tests run behind the run's proxy and with only the services]": 0.003860558999999597,
     "tests/test_codebase_map_dynamic_javascript.py::test_what_did_not_happen_is_a_gap_with_its_cause[exit 1 4-files0-tests_not_started-not_started-jest: not found]": 0.006916161000006582,
     "tests/test_codebase_map_dynamic_javascript.py::test_what_did_not_happen_is_a_gap_with_its_cause[exit 1 4-files1-tests_failed-ran-1 failing]": 0.011239756000001933,
     "tests/test_codebase_map_dynamic_javascript.py::test_what_did_not_happen_is_a_gap_with_its_cause[exit 124 3600-files2-tests_timeout-timeout-3600 s]": 0.007072640000004071,

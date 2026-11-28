@@ -25,13 +25,13 @@ by uv sync and uv pip, `_installs`; a line with a tox substitution or factor con
 is `test_dependencies_not_installed`), the project itself installed in it where the folder has a
 build configuration (editable, without dependencies: the tests import it as installed), and pytest at Daodan's
 pin (`PYTEST`) where the project declares it as its runner and its environment does not hold it, which is said
-(`runner_brought`). The execution, with no network: each run under the recorder, loaded through a
+(`runner_brought`). The execution, behind the run's proxy: each run under the recorder, loaded through a
 `sitecustomize.py` on PYTHONPATH so it starts before any project code and in subprocesses, stopped by an
 interrupt after `LIMIT` seconds so the recorder still writes what it saw. Back come the observation files, one
 per process, and each run's log. What did not happen is a gap with its cause: tests that did not start (the
 log's tail), that failed, that found no test, test modules pytest could not import (`tests_not_collected`, each
 with its error's first line), that outlasted the limit, that reached for a service or the
-network (the execution has no network, only the services the project's CI declares, which the step starts beside
+network (the execution has only the proxy and the services the project's CI declares, which the step starts beside
 it: `dynamic.services`), a project that could not be installed.
 """
 from __future__ import annotations
@@ -414,7 +414,7 @@ def _outcome(run: dict, marks: dict, log: str, processes: int, ended: str) -> tu
     if refused:
         gaps.append(gap("services_unreachable",
                         f"{command}: {refused} lines of its log report a refused connection or an unreachable "
-                        "network: the tests run with no network, beside only the services the project's CI "
+                        "network: the tests run behind the run's proxy, beside only the services the project's CI "
                         "declares"))
     if version and tuple(int(number) for number in version.split(".")[:2]) not in VERIFIED:
         gaps.append(gap("recorder_unverified",

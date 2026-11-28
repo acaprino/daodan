@@ -1,6 +1,6 @@
 """Source: GNU Make's own database, `make -pn`, in each folder holding a makefile GNU Make reads.
 
-`commands` describes, for Daodan's container, with the network closed, in each folder with a `GNUmakefile`,
+`commands` describes, for the execution of Daodan's container, in each folder with a `GNUmakefile`,
 `makefile` or `Makefile`: `make -pnk`, a dry run of the default goal (no recipe runs, except those GNU Make
 always runs: `$(MAKE)` and `+` lines) that prints the database of rules it read and the implicit rules it
 chose. `read` takes the last database of the output (a recursive make prints its own first) and turns each
@@ -63,7 +63,7 @@ def commands(context):
     configure = (f"{{ {CONFIGURE} ; }} > /tmp/daodan-configure.log 2>&1"
                  " || { tail -n 20 /tmp/daodan-configure.log >&2; exit 3; }; exec " + " ".join(DRY_RUN))
     return [{"tool": "make", "argv": ["sh", "-c", configure] if folder in own else list(DRY_RUN), "cwd": folder,
-             "env": {"LC_ALL": "C"}, "network": "none"} for folder in folders] or None
+             "env": {"LC_ALL": "C"}, "phase": "execute"} for folder in folders] or None
 
 
 def database(stdout: str) -> dict[str, dict]:

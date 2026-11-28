@@ -7,7 +7,7 @@ whose server and rustc it starts and the macro libraries it loads, `.cargo/confi
 as rustc. So rust-analyzer runs only in Daodan's container (`NEEDS_CONTAINER`), never on the host: one run over a
 copy of the project (`_boxed`), with Daodan's Rust or the one a rustup file names (`toolchains`) and the standard
 library's sources, which rust-analyzer reads. The preparation, with the registries and the hosts the project
-declares open, installs them and fetches each root's crates (`cargo fetch`); the execution, with no network, runs
+declares open, installs them and fetches each root's crates (`cargo fetch`); the execution, behind the run's proxy, runs
 in each Cargo workspace's root and each crate outside one (`boxes`) the check rust-analyzer starts, through its
 own compiler wrapper, then `rust-analyzer scip` with its defaults (`BOXED`). A build script that fails, or a
 procedural macro that does not build, is a gap naming the crate and its error (`built`), and rust-analyzer reads
@@ -356,7 +356,7 @@ def scripts(boxes: list[str], toolchains: list[dict]) -> tuple[str, str, dict]:
     """The preparation's script, the execution's, and what the preparation needs beside them (`{files, hosts,
     gaps, tools}`): Daodan's Rust (`tools`, installed as root before the preparation, which runs as
     `container.NOBODY`) with its standard library and sources, else the one a rustup file names with its
-    sources; each root's crates fetched; then, with no network, each root's check and index."""
+    sources; each root's crates fetched; then, in the execution, each root's check and index."""
     import container
     from dynamic import rust as observer
     chains = preparation.toolchains(toolchains)

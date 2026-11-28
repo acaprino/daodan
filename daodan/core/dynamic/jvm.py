@@ -46,7 +46,7 @@ Test tasks to run: their runtime-only dependencies (a JUnit engine, a JDBC drive
 classpath, and offline Gradle downloads nothing. Under Maven, `test-compile` resolves the test scope, and
 Surefire resolves its test provider, which it does only when it starts the tests (`dependency:go-offline` does
 not fetch it): it is given a `java` that exits at once (`NO_JVM`), so no test runs there unless the build sets
-`forkCount` 0. A build that does not compile is `failed`, with its output tail. The execution, with no network:
+`forkCount` 0. A build that does not compile is `failed`, with its output tail. The execution, behind the run's proxy:
 the tests, offline, under the agent, stopped after `LIMIT` seconds; each fact is on disk as soon as it is seen.
 Back come the recorder's files (one per JVM), the build's log and its JUnit XML reports' counts.
 

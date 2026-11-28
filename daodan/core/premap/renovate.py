@@ -217,13 +217,13 @@ def commands(context):
     named = named or pipeline.is_file() and not pipeline.is_symlink() and any(
         pattern.search(pipeline.read_text(encoding="utf-8", errors="replace")) for pattern in (
             SERVICES, INCLUDE, SCRIPT))
-    workflows = [{"tool": "renovate", "argv": ["sh", "-c", EACH], "cwd": ".", "env": {}, "network": "none"}] \
+    workflows = [{"tool": "renovate", "argv": ["sh", "-c", EACH], "cwd": ".", "env": {}, "phase": "execute"}] \
         if named else []
     locks = _yarn_locks(context)
     yarn = [{"tool": "renovate", "argv": ["sh", "-c", YARN_LOCKS, YARN_NAME, *locks], "cwd": ".", "env": {},
-             "network": "none"}] if locks else []
+             "phase": "execute"}] if locks else []
     return [{"tool": "renovate", "argv": ["renovate", "--platform=local", "--dry-run=extract", "--report-type=file",
-                                          "--report-path=/dev/stdout"], "cwd": ".", "env": ENV, "network": "none"},
+                                          "--report-path=/dev/stdout"], "cwd": ".", "env": ENV, "phase": "execute"},
             *workflows, *yarn]
 
 

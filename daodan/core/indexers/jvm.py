@@ -25,7 +25,7 @@ language is `unavailable`, with the gap's cause and remedy.
   downloads the project's dependencies and its Gradle plugins; its scripts run there and stay in the container
   (spec, section 4). What a step could not do (`preparation.missing`, `preparation.restore_gaps`) is a gap of
   the contract, and the build goes on.
-- Execution, with no network, from the same image: what reads the build's output, and every output copied
+- Execution, behind the run's proxy, from the same image: what reads the build's output, and every output copied
   under `OUT`, which comes back into `<work_dir>/container/out`. What the preparation keeps for it lies in the
   operation's volumes (`container.STATE`): scip-java and the build tools, `HOME` with the dependency caches
   (the JVM and Gradle are pointed there too), and the index under `KEPT`, copied into `OUT` first.

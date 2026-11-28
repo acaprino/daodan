@@ -544,7 +544,7 @@ def test_the_sites_of_every_process_are_one_observation(tmp_path):
      "not_observed", "ran", "2 files"),
     ("exit 1 2", {"tests-0.log": "Error: connect ECONNREFUSED 127.0.0.1:5432\n",
                   "observed-0-7-0.json": observed(site("a.js", 1, 2, "f", FIRST))},
-     "services_unreachable", "ran", "(127.0.0.1:5432 ×1): the tests run with no network and with only the services"),
+     "services_unreachable", "ran", "(127.0.0.1:5432 ×1): the tests run behind the run's proxy and with only the services"),
     ("exit 0 2", {"tests-0.log": "ok\n", "observed-0-7-0.json": observed(site("a.js", 1, 2, "f", FIRST)),
                   "observed-0-9-0.json": observed(site("a.js", 2, 0, "f", FIRST), final=False)},
      "processes_killed", "ran", "1 process of the run ended with no exit handler"),

@@ -16,7 +16,7 @@
     "env": {
      "MAVEN_OPTS": "-Xmx512m"
     },
-    "network": "registries"
+    "phase": "prepare"
    },
    "result": {
     "returncode": 0,

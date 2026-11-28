@@ -65,7 +65,7 @@ def test_commands_evaluate_each_top_reactor_with_the_registries_open():
         inventory = Inventory()
 
     commands = maven.commands(Context())
-    assert [c["cwd"] for c in commands] == ["."] and commands[0]["network"] == "registries"
+    assert [c["cwd"] for c in commands] == ["."] and commands[0]["phase"] == "prepare"
 
 
 def test_the_source_folders_are_the_ones_the_build_and_its_plugins_declare(tmp_path):

@@ -146,7 +146,7 @@ def test_gradle_runs_once_per_top_build_with_the_registries_open():
                      "libs/money/settings.gradle.kts", "tools/gen/build.gradle", "web/package.json"]
 
     [command] = gradle.commands(Context())  # buildSrc, an included build and a nested script are the top's
-    assert command["cwd"] == "." and command["network"] == "registries"
+    assert command["cwd"] == "." and command["phase"] == "prepare"
     assert command["argv"][:2] == ["sh", "-c"] and command["argv"][-1] == gradle.INIT
 
 

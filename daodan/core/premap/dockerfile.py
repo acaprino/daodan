@@ -1,6 +1,6 @@
 """Source: BuildKit's own reading of each Dockerfile, for a build that only its Dockerfile declares.
 
-`commands` describes, in Daodan's container with no network, `daodan-dockerfile`: `dockerfile_stages.go` beside
+`commands` describes, in the execution of Daodan's container, `daodan-dockerfile`: `dockerfile_stages.go` beside
 this file, built with BuildKit's Dockerfile frontend at `VERSION` (its parser, `instructions.Parse` and the shell
 lexer BuildKit expands words with), which prints each stage with its base and each instruction with its lines,
 its words expanded with the Dockerfile's ARG and ENV values and its flags. A build is declared where Compose
@@ -45,8 +45,8 @@ def commands(context):
             chosen[folder] = rel
     composed = [{"tool": TOOL, "argv": ["sh", "-c", f"cd {shlex.quote(posixpath.dirname(rel) or '.')}"
                                         f" && exec {TOOL} --compose {shlex.quote(posixpath.basename(rel))}", rel],
-                 "cwd": ".", "env": {}, "network": "none"} for rel in sorted(chosen.values())]
-    alone = [{"tool": TOOL, "argv": [TOOL, rel, "{}"], "cwd": ".", "env": {}, "network": "none"}
+                 "cwd": ".", "env": {}, "phase": "execute"} for rel in sorted(chosen.values())]
+    alone = [{"tool": TOOL, "argv": [TOOL, rel, "{}"], "cwd": ".", "env": {}, "phase": "execute"}
              for rel in sorted(files) if posixpath.basename(rel) == "Dockerfile"]
     return [*composed, *alone] or None
 

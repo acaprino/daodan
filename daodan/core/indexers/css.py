@@ -214,7 +214,7 @@ def tailwind_runner(project_dir: Path, work_dir: Path, refused=()):
     project's code, so the script runs only in Daodan's container (`container.run_in_container`). The preparation,
     with the registries, installs Node and restores the project's packages its own way (`preparation.node_prepare`,
     as the TypeScript analyzer does, a Yarn project on Plug'n'Play laid out in node_modules, `typescript.node_modules`,
-    its `build_edited` gap in `runner.gaps`); the execution, with no network, runs `node <script> IN OUT` in the
+    its `build_edited` gap in `runner.gaps`); the execution, behind the run's proxy, runs `node <script> IN OUT` in the
     copy, for each script `runner.ask` is given after that one restore (`css_packages.js`, the sheets of the
     packages the checkout lacks). The scripts' program (`css_typescript.js`) runs here too, on the TypeScript of
     scip-typescript, which the preparation installs as the TypeScript analyzer does (`typescript.INSTALL`). A run

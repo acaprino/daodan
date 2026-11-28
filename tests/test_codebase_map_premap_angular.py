@@ -76,7 +76,7 @@ def test_each_template_of_a_component_is_a_job_with_where_an_inline_one_lies_che
     files = project_files()
     _, _, asked = commands_of(tmp_path, files)
     [command] = parsing(asked)
-    assert (command["tool"], command["cwd"], command["network"], command["env"]) == ("angular", ".", "none", {})
+    assert (command["tool"], command["cwd"], command["phase"], command["env"]) == ("angular", ".", "execute", {})
     assert command["argv"][0] == "daodan-angular" and len(command["argv"]) == 2
     app = "src/app/"
     text = lambda name: files[app + name].replace("\r\n", "\n")
@@ -133,7 +133,7 @@ def test_the_commands_run_daodans_script_on_the_projects_own_packages_without_ne
     assert len(rest) == 2 and rest[1]["argv"][:4] == ["timeout", "--kill-after=10", str(entry_points.angular.types_seconds(1)), "daodan-angular"]
     assert f"( {plan['lines'][0]} )" in setup and "install -g" not in setup  # the restore of the project's packages, nothing else
     assert f"{container_runner.T}/bin/daodan-angular" in setup and "angular_templates.mjs" in setup
-    assert [c["network"] for c in rest] == ["none", "none"] and rest[0]["argv"][0] == "daodan-angular"
+    assert [c["phase"] for c in rest] == ["execute", "execute"] and rest[0]["argv"][0] == "daodan-angular"
     assert carried[f"{preparation.IN}/angular_templates.mjs"] == (container_runner.SCRIPTS / "angular_templates.mjs").read_bytes()
     assert carried[f"{preparation.IN}/angular-jobs-0.json"].decode("utf-8") == next(iter(asked[0]["inputs"].values()))
     assert "inputs" not in rest[0]  # what the engine is asked to run is the command alone
@@ -494,7 +494,7 @@ def test_each_folder_has_a_command_that_parses_and_one_that_asks_the_type_checke
     assert parse["argv"] == ["daodan-angular", f"{preparation.IN}/angular-jobs-0.json"]
     assert types["argv"] == ["timeout", "--kill-after=10", str(entry_points.angular.types_seconds(1)), "daodan-angular", "--types",
                              f"{preparation.IN}/angular-jobs-0.json"]
-    assert (types["cwd"], types["network"], types["inputs"]) == (parse["cwd"], "none", parse["inputs"])
+    assert (types["cwd"], types["phase"], types["inputs"]) == (parse["cwd"], "execute", parse["inputs"])
     # the components a template belongs to ride with it: file, class and line, relative to the folder the commands run in
     members = {(job["f"], tuple(job.get("r", ()))): job["c"] for job in listed(parse)}
     assert members[("src/app/app.component.html", ())] == [["src/app/app.component.ts", "AppComponent", 13]]

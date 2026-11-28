@@ -17,7 +17,7 @@
      "SBT_OPTS": "-Xmx1g",
      "JAVA_OPTS": "-Xmx1g"
     },
-    "network": "registries"
+    "phase": "prepare"
    },
    "result": {
     "returncode": 0,

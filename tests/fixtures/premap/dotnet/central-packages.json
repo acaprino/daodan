@@ -31,7 +31,7 @@
      "DOTNET_CLI_HOME": "/tmp/daodan-dotnet",
      "MSBUILDDISABLENODEREUSE": "1"
     },
-    "network": "none"
+    "phase": "execute"
    },
    "result": {
     "returncode": 0,
@@ -67,7 +67,7 @@
      "DOTNET_CLI_HOME": "/tmp/daodan-dotnet",
      "MSBUILDDISABLENODEREUSE": "1"
     },
-    "network": "none"
+    "phase": "execute"
    },
    "result": {
     "returncode": 0,

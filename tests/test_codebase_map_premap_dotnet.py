@@ -66,7 +66,7 @@ def test_commands_evaluate_each_project_file_offline():
 
     commands = dotnet.commands(Context())
     assert [(c["cwd"], c["argv"][2]) for c in commands] == [("src/App", "App.csproj"), ("src/Fs", "Fs.fsproj")]
-    assert {c["network"] for c in commands} == {"none"}
+    assert {c["phase"] for c in commands} == {"execute"}
 
 
 def test_the_feeds_a_nuget_config_declares_are_registries_of_the_projects_below_it(tmp_path):

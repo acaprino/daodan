@@ -42,7 +42,7 @@ export type PlanAction = {
   id: string; step: string; kind: ActionKind; project_code: boolean; container: boolean;
   target: { languages?: string[]; files?: number; unit_kinds?: string[]; source?: string; technologies?: number; root?: string };
   state: StepState | 'not_possible' | 'awaiting_approval';
-  tools?: string[]; network?: string[]; hosts?: string[]; gap?: string; cause?: string | null; remedy?: string | null;
+  tools?: string[]; phases?: string[]; hosts?: string[]; gap?: string; cause?: string | null; remedy?: string | null;
   by?: Command['by']; grade?: Command['grade'];  // an app explored with a command the person or the assistant stated
 };
 export type Policy = {

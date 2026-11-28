@@ -430,9 +430,9 @@ def test_a_request_of_gradle_waits_for_its_model_action_alone_and_a_no_makes_it_
     gradle, go = premap.label(premap_gradle), premap.label(premap_go)
     actions = {action["id"]: action for action in planning.current(manifest)["actions"]}
     waiting = actions[f"find_modules:{gradle}"]
-    assert (waiting["state"], waiting["hosts"], waiting["tools"], waiting["network"]) == (
-        "awaiting_approval", ["repo.example.com"], ["gradle"], ["registries"])
-    assert set(waiting) == {"id", "step", "kind", "target", "project_code", "container", "state", "hosts", "tools", "network"}
+    assert (waiting["state"], waiting["hosts"], waiting["tools"], waiting["phases"]) == (
+        "awaiting_approval", ["repo.example.com"], ["gradle"], ["prepare"])
+    assert set(waiting) == {"id", "step", "kind", "target", "project_code", "container", "state", "hosts", "tools", "phases"}
     assert waiting["kind"] == "model" and waiting["project_code"] and waiting["container"]
     assert [action["id"] for action in actions.values() if action["state"] == "awaiting_approval"] == [f"find_modules:{gradle}"]
     assert (actions[f"find_modules:{go}"]["state"], actions[f"find_modules:{go}"]["gap"]) == ("not_possible", "model_not_run")
@@ -525,7 +525,7 @@ def test_the_plan_of_the_viewer_s_tests_has_the_server_s_ids_states_kinds_and_ke
     assert all({"id", "state", "executes", "stops"} <= set(step) <= {"id", "state", "executes", "stops", "cause", "remedy",
                                                                      "started_at", "ended_at"} for step in fixture["steps"])
     base = set(planning._action("x", "x", "read", {}, False, False, {"state": "pending"}))
-    assert all(base <= set(action) <= base | {"tools", "network", "hosts", "gap", "cause", "remedy", "by", "grade"}
+    assert all(base <= set(action) <= base | {"tools", "phases", "hosts", "gap", "cause", "remedy", "by", "grade"}
                for action in fixture["actions"])
     assert {action["state"] for action in fixture["actions"]} <= set(planning.ACTION_STATES)
     assert {action["kind"] for action in fixture["actions"]} <= set(planning.ACTIONS)

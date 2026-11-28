@@ -12,7 +12,7 @@ are `unavailable`, with the gap's cause and remedy.
   names, else the one its manifest names (`packageManager`, through corepack), else npm; a Yarn project on
   Plug'n'Play is laid out in node_modules, which TypeScript's resolver reads (`_prepared`, a `build_edited` gap
   says so). The install runs without
-  its lifecycle scripts; the manager's own `rebuild` runs them after, with no network (`preparation.rebuild`), as a
+  its lifecycle scripts; the manager's own `rebuild` runs them after (`preparation.rebuild`), as a
   CI's install does: there a framework generates what the compiler reads (SvelteKit's
   `.svelte-kit/tsconfig.json`, Nuxt's `.nuxt`). They are project code, which stays in the container (spec,
   section 4); a script that fails, or downloads, is a `generation_failed` gap. Last, the type
@@ -24,7 +24,7 @@ are `unavailable`, with the gap's cause and remedy.
   svelte.dev/docs/kit/cli), the project's installed command writes it (`generator`), after the restore, whatever
   its lifecycle scripts run; the record lists what it wrote with the version (`generated`). With Vue components,
   Daodan's pin of Vue's tool, which a project without its own needs (`components.PIN`).
-- Execution, with no network: scip-typescript on Daodan's Node (0.6.2 needs Node 22.23.4 or later, whatever the
+- Execution, behind the run's proxy: scip-typescript on Daodan's Node (0.6.2 needs Node 22.23.4 or later, whatever the
   project runs on), with a generated tsconfig in place of the project's: it holds every JS/TS file of the
   snapshot (`allowJs`) and extends the project's own, or without a root `tsconfig.json` the one the pre-map
   names. One program has one `paths`: the generated tsconfig carries the aliases every unit's tsconfig states

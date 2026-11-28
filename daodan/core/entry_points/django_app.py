@@ -6,7 +6,7 @@ and places the functions it binds, and what each failure writes are in `benchmar
 
 `commands` describes, for each `manage.py` of the snapshot that sits at or below a folder with a Python manifest (`pyproject.toml` or
 `requirements.txt`, the files the restore of `preparation.RESTORES` starts from) declaring `django` among the pre-map's own `packages`
-(`context.stated`), Daodan's script (`django_routes.py`) run, under `timeout` and with no network, in the folder of that `manage.py` by the
+(`context.stated`), Daodan's script (`django_routes.py`) run, under `timeout` and behind the run's proxy, in the folder of that `manage.py` by the
 Python of the environment the runner restored for it: the nearest folder above it that the restore makes an environment for
 (`preparation.python_environment`, the code the dynamic step of the Python tests uses too) and, for Poetry, the one Poetry says
 (`poetry env info -e`). The script runs the project's own `manage.py` with Django's documented `shell -c`, so the settings module is the one
@@ -87,7 +87,7 @@ def commands(context):
         python = preparation.python_interpreter(env, held.get(env, "pip"), WORKDIR)
         found.append({"tool": NAME, "argv": ["sh", "-c", f'exec timeout --kill-after=10 "$1" {python} -I "$2"', NAME, seconds,
                                              f"{preparation.T}/{SCRIPT}"],
-                      "cwd": folder, "env": {}, "network": "none", "venv": env})
+                      "cwd": folder, "env": {}, "phase": "execute", "venv": env})
     return found
 
 

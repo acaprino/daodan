@@ -2,7 +2,7 @@
 
 `index` takes the pre-map's units and workspaces as they are and discovers no unit itself: each `cmake-target`
 is configured from the root of the CMake workspace holding it, or from its own. A configure runs the project's
-CMake code, so it runs only in a container (`container.run_in_container`), in one phase with no network, over a
+CMake code, so it runs only in a container (`container.run_in_container`), in one phase behind the run's proxy, over a
 copy of the project: `clang_run.py` there configures each root (a fetched dependency is never downloaded there: a
 unit that needs one to configure is not indexed, `unavailable` with what CMake recorded and its own output, as is
 one whose configure reads a submodule the pre-map finds not checked out) and runs scip-clang over the compilation
@@ -10,7 +10,7 @@ database. The hosts of what CMake recorded ask as every host does (`egress`, `ap
 user allows is configured again in a second run's preparation, FetchContent downloading through the proxy. CMake,
 scip-clang and that script are what the copy carries under `TOOLS`, CMake and scip-clang downloaded once by Daodan
 into the shared directory and checked by sha256. A CMake minimum the pre-map states above `CMAKE` (`toolchains`) is
-installed at that version by mise in a preparation before it, the only phase with a network, which reaches mise's
+installed at that version by mise in a preparation before it, which reaches mise's
 hosts only (`preparation.toolchains`); what it could not install is a gap and the configure runs with `CMAKE`. A root that declares vcpkg or Conan is restored
 in that preparation, with the registries and the manager's hosts open and a CMake on the path, as the pre-map's
 configure of it is (`restores`): the configure reads the initial cache the restore writes, which names the
@@ -22,7 +22,7 @@ The other builds give the database from their own run (`builds`), the ways scip-
 setup, whose Ninja backend writes it; the project's make under Bear, with the targets the pre-map states; a Go
 module's cgo packages built by the go command under Bear; Bazel's compile actions, from `bazel aquery` (what
 hedron's extractor reads), run in the preparation with Bazel's hosts open since it fetches what the analysis reads.
-Meson, make and the go build run the project's code: in the execution, with no network; the preparation downloads
+Meson, make and the go build run the project's code: in the execution, behind the run's proxy; the preparation downloads
 the modules a cgo build requires. Bear is Ubuntu's package (`BEAR`); a Bazel the project states and a Go minimum
 above the pin are installed by mise in the preparation (`wanted`). Each unit states the build that gave its
 commands; a build that writes no database is a gap with the tool's own output; MSBuild gives none (`unbuilt`).
@@ -1012,8 +1012,8 @@ def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, *, 
 def _run(project_dir: Path, work_dir: Path, chosen: list[dict], restored: dict, *, toolchains, declared, engine,
          memory: int, cpus: int, timeout: float, states: list[dict], hosts: tuple[str, ...] = ()) -> tuple[dict, list]:
     """One container run of the units `chosen` (`clang_run.py`): a preparation, through the proxy, when a toolchain,
-    a restore, a download or a `fetch` configure (open to `hosts`) needs one, then the execution with no network.
-    The contract after the `states` of the units it does not run (`_contract`), and the gaps: what the preparation
+    a restore, a download or a `fetch` configure (open to `hosts`) needs one, then the execution, behind the same
+    proxy. The contract after the `states` of the units it does not run (`_contract`), and the gaps: what the preparation
     could not install, what the copy left out, the proxy's refusals (`egress`)."""
     import container
     import egress

@@ -26,13 +26,13 @@ adds below it. A unit another build makes is a `runner_not_observed` gap.
 (`indexers.clang.CMAKE`, or with mise the minimum the pre-map states above it), Valgrind unpacked, and each
 root's dependencies restored as the C and C++ analyzer restores them (`indexers.clang.restores`: vcpkg or Conan,
 the pre-map's choice). The
-execution, with no network: per root a Debug build (`-g -O0`, so calls stay calls and have lines) outside the
+execution, behind the run's proxy: per root a Debug build (`-g -O0`, so calls stay calls and have lines) outside the
 copy, then CTest under Callgrind, which traces each test it starts (`--trace-children`), stopped after `LIMIT`
 seconds; then the traces are read in the container (`callgrind.symbolize`).
 
 Not observed, beside what `callgrind.py` says: a test CTest runs through a shell or an interpreter (Valgrind
 skips the system's programs and what they start); a test CTest stops at its own `TIMEOUT` (killed, it writes no
-trace); a dependency CMake fetches at configure (no network then: the configure fails, a gap).
+trace); a dependency CMake fetches at configure from a host the proxy refuses (the configure fails, a gap).
 """
 from __future__ import annotations
 

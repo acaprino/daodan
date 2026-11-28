@@ -30,7 +30,7 @@ language's outcome.
 with the registries: Daodan's Node, the Babel the recorder prints with (from npm without its install scripts),
 the Node and the Bun the project states at an exact version (mise, `preparation.toolchains`: a script that runs
 `bun run` or `bunx` runs, and what Bun starts on Node is recorded), then the project's own restore
-and its lifecycle scripts with no network, as the analyzer's (`preparation.node_prepare`). The execution, with no network: each
+and its lifecycle scripts, as the analyzer's (`preparation.node_prepare`). The execution, behind the run's proxy: each
 script under the recorder, preloaded through NODE_OPTIONS so it starts before any project code, in every process
 and thread the script starts, which writes its sites as it runs and at its exit, so a process killed with SIGKILL
 leaves those of its last write; stopped after `LIMIT` seconds by a signal the recorder writes its sites on, with
@@ -52,7 +52,7 @@ compiled:
 
 Back come the observation files, one per process and thread, and each run's log. What did not happen is a gap
 with its cause: tests that did not start (the log's tail), that failed, that outlasted the limit, that reached
-for a service or the network (the execution has none, only the services the project's CI declares), that
+for a service or a host (the execution has only the proxy and the services the project's CI declares), that
 found no test, a run
 where the recorder saw no call (`nothing_recorded`, with the runner's reason: `UNREACHED`), the project files that
 ran unrecorded (`not_observed`: printed with no inline map, or ES modules
@@ -439,7 +439,7 @@ def _outcome(run: dict, mark: str, log: str, observations: list[dict], processes
         gaps.append(gap("services_unreachable",
                         f"{command}: {len(refused)} lines of its log report a refused connection or an unreachable "
                         "host" + (f" ({', '.join(f'{address} ×{count}' for address, count in where)})" if where else "")
-                        + ": the tests run with no network and with only the services the project's CI declares",
+                        + ": the tests run behind the run's proxy and with only the services the project's CI declares",
                         addresses=dict(addresses.most_common())))
     return entry, gaps
 

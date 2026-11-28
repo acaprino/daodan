@@ -16,7 +16,7 @@
     ],
     "cwd": ".",
     "env": {},
-    "network": "registries",
+    "phase": "prepare",
     "needs": [
      "vcpkg"
     ],
@@ -42,7 +42,7 @@
     ],
     "cwd": ".",
     "env": {},
-    "network": "none"
+    "phase": "execute"
    },
    "result": {
     "returncode": 0,

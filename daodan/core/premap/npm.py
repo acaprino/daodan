@@ -37,8 +37,8 @@ def commands(context):
     if not folders:
         return None
     env = {"npm_config_update_notifier": "false"}
-    return [{"tool": "npm", "argv": ["npm", "--version"], "cwd": ".", "env": env, "network": "none"}] + [
-        {"tool": "npm", "argv": argv, "cwd": folder, "env": env, "network": "none"}
+    return [{"tool": "npm", "argv": ["npm", "--version"], "cwd": ".", "env": env, "phase": "execute"}] + [
+        {"tool": "npm", "argv": argv, "cwd": folder, "env": env, "phase": "execute"}
         for folder in folders for argv in (QUERY + ["--package-lock-only"], QUERY, LINKS)]
 
 

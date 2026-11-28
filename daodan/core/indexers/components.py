@@ -8,7 +8,7 @@ TypeScript its framework's own tool generates, and the index brought back to the
 - Vue: @vue/language-core (Volar, what vue-tsc runs; `createVueLanguagePlugin(ts, compilerOptions,
   vueCompilerOptions, asFileName)`, the same in 2.1 and 3.3, gives a virtual code whose embedded
   `script_(js|jsx|ts|tsx)` code carries Volar's mappings `{sourceOffsets, generatedOffsets, lengths}`).
-  `components.cjs` runs it in the execution, with no network, before the indexer: the project's own, found from
+  `components.cjs` runs it in the execution, behind the run's proxy, before the indexer: the project's own, found from
   the component's folder or through the package that depends on it, else Daodan's pin (`PIN`), which the
   preparation installs from npm; the pin too in place of a project's tool before 2.0, which has no language plugin
   (1.8.8 exports `createVueLanguage`), and the record keeps that one's version (`instead`); the result names whose

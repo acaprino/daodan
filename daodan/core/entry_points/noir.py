@@ -15,7 +15,7 @@ def commands(context):
     from container import WORKDIR
     if context.inventory.files:
         return [{"tool": NAME, "argv": [NAME, "scan", WORKDIR, "-f", "json", "--no-log"],
-                 "cwd": ".", "env": {}, "network": "none"}]
+                 "cwd": ".", "env": {}, "phase": "execute"}]
 
 
 def rows(report: dict, root: str, *, gaps: list[dict] | None = None) -> list[dict]:

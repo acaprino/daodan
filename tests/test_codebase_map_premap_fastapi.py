@@ -90,7 +90,7 @@ def test_the_fixture_declares_fastapi_in_its_pyproject_only_which_the_module_gra
 
 def test_fastapi_declared_in_a_pyproject_only_runs_there_by_the_python_of_the_root(tmp_path):
     [command] = commands_of(tmp_path, project())
-    assert command["cwd"] == "." and command["venv"] == "." and command["tool"] == "fastapi" and command["network"] == "none"
+    assert command["cwd"] == "." and command["venv"] == "." and command["tool"] == "fastapi" and command["phase"] == "execute"
     assert command["argv"][:2] == ["sh", "-c"] and command["argv"][3:] == ["fastapi", "900", f"{preparation.T}/fastapi_routes.py"]
     assert f'exec timeout --kill-after=10 "$1" {preparation.VENVS}/./bin/python -I "$2"' == command["argv"][2]
     assert command["env"] == {}
@@ -262,7 +262,7 @@ def test_each_route_and_method_is_a_row_on_the_function_the_endpoint_is_at_the_l
         assert row["site"].rpartition(":")[0] == file and "host" not in row, key
         # the record of a decorated function sits on its `def`, not on the decorators above it
         assert int(row["site"].rpartition(":")[2]) == line_of(files, file, needle, nth), key
-    assert [(c["cwd"], c["network"], c["env"]) for c in asked] == [(".", "none", {})]
+    assert [(c["cwd"], c["phase"], c["env"]) for c in asked] == [(".", "execute", {})]
 
 
 def test_a_method_the_framework_adds_is_not_one_the_route_declares_and_one_it_declares_stays():
@@ -763,7 +763,7 @@ def test_the_runner_restores_the_python_environment_of_each_folder_and_both_scri
     (project_dir / "api/requirements.txt").write_text("fastapi==0.165.0\n", encoding="utf-8")
     assert any("'api'" in line and "uv venv" in line for line in container_runner._python(project_dir)["lines"])
     first, files, *_ = container_runner.plan("fastapi", [], [], container_runner._python(project_dir)["lines"], ["uv"])
-    assert [name for _, _, name in files if name.endswith(".py")] == list(SCRIPTS) and first["network"] == "registries"
+    assert [name for _, _, name in files if name.endswith(".py")] == list(SCRIPTS) and first["phase"] == "prepare"
 
 
 def test_no_engine_carries_the_reason_as_the_source_s_gap_and_nothing_of_the_project_runs_here(tmp_path):

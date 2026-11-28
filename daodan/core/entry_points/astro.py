@@ -6,7 +6,7 @@ that may be events and the file `astro` ships that declares them (`QUERIES["astr
 the project's own `astro` depends on (`@astrojs/compiler`, or `@astrojs/compiler-rs` from Astro 7), resolved from the folder, and
 prints, for each attribute that starts so on an element of the page, where it is and the string it holds, and the text of the file of
 declarations. Nothing of the project's runs on this machine: the script needs the project's restored packages
-(`container_runner.TOOLS`) and runs with no network.
+(`container_runner.TOOLS`) and runs in the execution, behind the run's proxy.
 
 What `parse` gives is the event and where it is, to the line and the column (`benchmarks/astro-compiler/`: every attribute start is
 exact, on both compilers; the script checks each one against the text before it prints it). Which attributes are events is Astro's
@@ -71,7 +71,7 @@ def _plan(context) -> dict:
 def commands(context):
     """For each folder with `.astro` files one command, under `timeout` (a project's own code may not end), given the list of them
     as a file (`inputs`, which `container_runner` carries to `preparation.IN`; a command line has a limit) and its path. The compiler
-    is the project's own: the packages are restored first, and the command runs with no network."""
+    is the project's own: the packages are restored first, and the command runs in the execution."""
     import preparation
     # shortcut: the prefix only keeps what the script prints small; which attributes are events is Astro's own list (`_declared`), so an
     # `on*` attribute Astro does not declare (`onend` of an SVG animation, which a browser may know) is not read, and an `astro` that
@@ -83,7 +83,7 @@ def commands(context):
         name = f"astro-files-{number}.json"
         table = _table()
         carried = {name: json.dumps({"prefix": table["event_prefix"], "jsx": table["jsx"], "files": files}, separators=(",", ":"))}
-        out.append({"tool": NAME, "cwd": folder, "env": {}, "network": "none", "inputs": carried,
+        out.append({"tool": NAME, "cwd": folder, "env": {}, "phase": "execute", "inputs": carried,
                     "argv": ["timeout", "--kill-after=10", str(seconds(len(plan))), SCRIPT, f"{preparation.IN}/{name}"]})
     return out or None
 

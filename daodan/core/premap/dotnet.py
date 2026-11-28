@@ -1,6 +1,6 @@
 """Source: MSBuild's own evaluation of each .NET project, `dotnet msbuild -getProperty -getItem`.
 
-`commands` describes, for Daodan's container, with the network closed, one evaluation per project file
+`commands` describes, for the execution of Daodan's container, one evaluation per project file
 (`.csproj`, `.fsproj`, `.vbproj`) with the .NET SDK Daodan carries: MSBuild imports `Directory.Build.props`,
 `Directory.Build.targets`, `Directory.Packages.props` and the SDK, expands every property, and prints as JSON the
 properties and items asked, without a restore or a build. Evaluating runs the project's MSBuild logic (property
@@ -45,7 +45,7 @@ def commands(context):
                       key=lambda r: (r.count("/"), r))
     return [{"tool": "dotnet", "argv": ["dotnet", "msbuild", PurePosixPath(rel).name, "-nologo",
                                         *(f"-getProperty:{p}" for p in PROPERTIES), *(f"-getItem:{i}" for i in ITEMS)],
-             "cwd": _folder(rel), "env": ENV, "network": "none"} for rel in projects] or None
+             "cwd": _folder(rel), "env": ENV, "phase": "execute"} for rel in projects] or None
 
 
 def read(context, commands, results):

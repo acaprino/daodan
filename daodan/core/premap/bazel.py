@@ -40,10 +40,10 @@ def commands(context):
     out = []
     for top in tops:
         out.append({"tool": "bazel", "argv": [*STARTUP, "query", QUERY, "--output=streamed_jsonproto",
-                                              "--keep_going"], "cwd": top, "env": {}, "network": "registries"})
+                                              "--keep_going"], "cwd": top, "env": {}, "phase": "prepare"})
         if posixpath.join(top, "MODULE.bazel").removeprefix("./") in marks:
             out.append({"tool": "bazel", "argv": [*STARTUP, "mod", "graph", "--output=json"], "cwd": top,
-                        "env": {}, "network": "registries"})
+                        "env": {}, "phase": "prepare"})
     return out or None
 
 

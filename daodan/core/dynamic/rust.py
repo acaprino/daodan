@@ -23,7 +23,7 @@ and of each crate outside one, whose crates hold a test (a `#[test]`-like attrib
 Rust a `rust-toolchain` file names, else Daodan's (`rust-version` is a minimum, never installed). `observe` is
 one container run (`IMAGE`). The preparation, with the registries: Rust (preparation's rustc and cargo, and the
 standard library they compile against, `RUST_STD`), Valgrind unpacked, `cargo fetch` in each root. The
-execution, with no network: Cargo runs each test executable under Callgrind (its runner,
+execution, behind the run's proxy: Cargo runs each test executable under Callgrind (its runner,
 `CARGO_TARGET_<triple>_RUNNER`, which `cargo test` applies to the executables it runs, never to build scripts),
 with line tables in every build (`ENV`), each root stopped after `LIMIT` seconds; Valgrind writes its trace
 when the process ends, a stopped one included. Then the traces are read in the container (`callgrind.symbolize`).

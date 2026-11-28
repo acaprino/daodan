@@ -4,8 +4,8 @@ Where the pre-map's `compose` facet names a step that runs `docker compose up` (
 the workflows, and from the npm test scripts with `scripts`; `started` follows the shell scripts they run),
 `commands` describes one
 `docker-compose <the step's options> config --format json <its services>`
-where the step runs it, in Daodan's container with no network and no engine: Compose itself finds the files that
-step's `up` finds, merges them, interpolates the variables the step sets and the project's `.env`, and keeps the
+where the step runs it, in the execution of Daodan's container, behind the run's proxy and with no engine: Compose
+itself finds the files that step's `up` finds, merges them, interpolates the variables the step sets and the project's `.env`, and keeps the
 services `up` starts with those they depend on. A tracked `.env` holds there each value's name, not the value
 (`container.named`): a fact keeps `${NAME}` where Compose put one and, in `dotenv`, the file each name is read
 from, which the container that starts the service reads again. `read` states each service as a `services` fact:
@@ -403,7 +403,7 @@ def commands(context):
     steps = (getattr(context, "stated", None) or {}).get("compose") or []
     return [{"tool": NAME, "argv": ["docker-compose", *given, "config", "--format", "json", *services],
              "cwd": step["cwd"], "env": {**{key: str(value) for key, value in (step.get("env") or {}).items()}, **env},
-             "network": "none"}
+             "phase": "execute"}
             for step in steps for given, services, _, env in [options(step["argv"])]] or None
 
 

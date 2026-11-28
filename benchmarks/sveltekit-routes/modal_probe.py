@@ -266,7 +266,7 @@ def main(mode: str = "probes"):
         return
     if mode == "source":
         [asked] = commands.remote().values()
-        print("commands:", json.dumps([(c["cwd"], c["argv"], c["env"], c["network"]) for c in asked]))
+        print("commands:", json.dumps([(c["cwd"], c["argv"], c["env"], c["phase"]) for c in asked]))
         answers = source.remote(asked)
         RECORDED.parent.mkdir(parents=True, exist_ok=True)
         RECORDED.write_bytes((json.dumps({key: value for key, value in answers.items() if not key.endswith("_seconds")},

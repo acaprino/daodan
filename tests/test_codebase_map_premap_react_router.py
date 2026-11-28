@@ -124,8 +124,8 @@ def test_every_route_of_the_tree_the_tool_prints_is_a_candidate_with_its_file_an
     assert "default" in gap_rows[0][6] and "default: reexport-unsupported" in gap_rows[1][6]
     assert gaps == []
     assert all(r["reader"] == "react-router" and r["sources"] == [SOURCE] for r in record["bound"])
-    assert [(c["argv"], c["cwd"], c["network"]) for c in asked] == [
-        ([*LIMIT, "npx", "--no-install", "react-router", "routes", "--json"], ".", "none")]
+    assert [(c["argv"], c["cwd"], c["phase"]) for c in asked] == [
+        ([*LIMIT, "npx", "--no-install", "react-router", "routes", "--json"], ".", "execute")]
 
 
 def test_a_route_module_with_no_default_export_is_a_resource_route_and_starts_only_its_data_functions(tmp_path):
@@ -417,7 +417,7 @@ def test_each_package_json_declaring_the_command_is_one_run_in_its_folder(tmp_pa
     with open_snapshot(manifest) as store:
         asked = entry_points.react_router.commands(premap.Context(manifest, store))
     assert [(c["cwd"], c["argv"][-3]) for c in asked] == [("apps/a", "react-router"), ("apps/b", "remix")]
-    assert all(c["tool"] == "react-router" and c["network"] == "none" and c["env"] == {"npm_config_offline": "true"} for c in asked)
+    assert all(c["tool"] == "react-router" and c["phase"] == "execute" and c["env"] == {"npm_config_offline": "true"} for c in asked)
 
 
 def test_the_folders_share_the_time_so_that_folders_that_all_hang_do_not_take_the_whole_run(tmp_path):
@@ -449,7 +449,7 @@ def test_the_setup_installs_no_package_the_project_s_own_command_is_in_the_packa
     first, *rest = calls[0]["commands"]
     plan = preparation.node_prepare(["package.json"], lambda rel: (project_dir / rel).read_text(encoding="utf-8"))
     assert f"( {plan['lines'][0]} )" in first["argv"][-1] and "install -g" not in first["argv"][-1]
-    assert [c["network"] for c in rest] == ["none"]  # the restore has the registries; the command has no network
+    assert [c["phase"] for c in rest] == ["execute"]  # the restore has the registries; the command runs in the execution
 
 
 def program(args) -> str:

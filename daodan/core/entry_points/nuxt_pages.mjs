@@ -1,5 +1,5 @@
-// Daodan's script for `nuxt.py`, run in Daodan's container, in the folder of a Nuxt project whose packages are restored, with no
-// network and no argument. It calls the `loadNuxt` and `buildNuxt` of the `@nuxt/kit` the project installed (resolved from the
+// Daodan's script for `nuxt.py`, run in Daodan's container, in the folder of a Nuxt project whose packages are restored, behind
+// the run's proxy and with no argument. It calls the `loadNuxt` and `buildNuxt` of the `@nuxt/kit` the project installed (resolved from the
 // working folder, not from this script's), the documented API of Nuxt's own tools, and listens to the hook `pages:resolved`:
 // Nuxt calls it with the routes it has made of the pages, after the project's `pages:extend` hooks, its modules and its layers
 // have had their say, and each route has its `name`, its `path` (relative to its parent for a child) and its `file` (absolute).

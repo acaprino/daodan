@@ -24,7 +24,7 @@ VALIDATOR = f"{TYPES}/validator.ts"
 
 
 def commands(context):
-    return [{"tool": NAME, "argv": argv, "cwd": folder, "env": env, "network": "none"}
+    return [{"tool": NAME, "argv": argv, "cwd": folder, "env": env, "phase": "execute"}
             for folder in frameworks.folders(context, PACKAGES)
             for argv, env in ((["npx", "--no-install", "next", "typegen"], {"NEXT_TELEMETRY_DISABLED": "1", "npm_config_offline": "true"}),
                               (["cat", VALIDATOR], {}))] or None

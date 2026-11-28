@@ -103,7 +103,7 @@ def test_renovate_reads_declared_workflow_files_with_its_existing_yaml_library(t
     """The workflow path selects the container's YAML reader even for reusable workflows without shell steps."""
     with context_of(tmp_path / "a", {"package.json": "{}\n", ".github/workflows/ci.yml": WORKFLOW}) as context:
         extract, workflows = renovate.commands(context)
-    assert extract["argv"][0] == "renovate" and workflows["network"] == "none" and workflows["cwd"] == "."
+    assert extract["argv"][0] == "renovate" and workflows["phase"] == "execute" and workflows["cwd"] == "."
     assert workflows["tool"] == "renovate" and renovate.YAML in workflows["argv"][-1]
     assert "command -v renovate" in renovate.YAML and renovate.YAML.endswith('/node_modules/yaml/bin.mjs"')
     with context_of(tmp_path / "b", {"package.json": "{}\n", ".github/workflows/ci.txt": "on: push\n"}) as context:
@@ -467,9 +467,9 @@ def test_compose_reads_each_step_s_files_with_its_own_config_where_the_step_runs
            "argv": ["CI=1", "docker", "compose", "-f", "stack.yml", "up", "-d", "api"], "env": {"MODE": "ci"}}
     assert compose.commands(SimpleNamespace(stated={"compose": [UP, e2e]})) == [
         {"tool": "compose", "argv": ["docker-compose", "config", "--format", "json", "db", "mailpit"], "cwd": ".",
-         "env": {}, "network": "none"},
+         "env": {}, "phase": "execute"},
         {"tool": "compose", "argv": ["docker-compose", "-f", "stack.yml", "config", "--format", "json", "api"],
-         "cwd": "deploy", "env": {"MODE": "ci", "CI": "1"}, "network": "none"}]
+         "cwd": "deploy", "env": {"MODE": "ci", "CI": "1"}, "phase": "execute"}]
     assert compose.commands(SimpleNamespace(stated={})) is None
     assert "compose" in container_runner.TOOLS and compose.DOWNLOAD[0].endswith("/v5.6.1/docker-compose-linux-x86_64")
 
@@ -826,7 +826,7 @@ def test_in_the_pre_map_s_container_each_value_of_a_tracked_env_file_is_its_name
         f"b={placed('.env', 'b')}\n\nPORT ={placed('.env', 'PORT')}\n")
     assert (work / "deploy" / ".env.ci").read_text(encoding="utf-8") == f"TOKEN={placed('deploy/.env.ci', 'TOKEN')}\n"
     with mock.patch.object(container, "run_in_container", return_value={"state": "done"}) as ran:
-        container.run_commands(tmp_path / "p", [{"tool": "t", "argv": ["true"], "network": "registries"},
+        container.run_commands(tmp_path / "p", [{"tool": "t", "argv": ["true"], "phase": "prepare"},
                                                 {"tool": "t", "argv": ["true"]}], image="i", out_dir=tmp_path / "out",
                                values=True)  # the values beside the copy: Daodan's helper alone (D-311)
     assert ran.call_args.args[1][2].startswith(container.named(values=container.DOTENV_VALUES)) and ran.call_args.kwargs["prepare"][2].startswith(
@@ -1010,7 +1010,7 @@ def test_a_pre_map_command_never_sees_a_value_and_only_daodan_s_helper_gets_them
     wrote is kept as written (`blind`); the true values are written beside the copy (`DOTENV_VALUES`) only in the
     container of Daodan's helper that reads them (`daodan-dockerfile`, which runs no code of the project), whose
     run keeps the check. Gradle, Maven, npm or CMake, which run the project's code, never find them."""
-    commands = [{"tool": "t", "argv": ["true"], "network": "registries"}, {"tool": "t", "argv": ["true"]}]
+    commands = [{"tool": "t", "argv": ["true"], "phase": "prepare"}, {"tool": "t", "argv": ["true"]}]
     with mock.patch.object(container, "run_in_container", return_value={"state": "done"}) as ran:
         container.run_commands(tmp_path / "p", commands, image="i", out_dir=tmp_path / "out")
         container.run_commands(tmp_path / "p", commands, image="i", out_dir=tmp_path / "out", values=True)
@@ -1075,7 +1075,7 @@ def test_on_the_host_the_readers_start_no_program_and_run_nothing_of_the_project
                                                       "root": "/work"}] * len(described))["facts"]["services"]
         planned = dynamic.services({"services": services}), dynamic.ci_steps(out["facts"], context.stated["tests"])
     assert {item["declared_in"] for item in out["facts"]["compose"]} == {"scripts/ci.sh"}
-    assert all(item["network"] == "none" for item in [*commands, *described])  # what the container runs
+    assert all(item["phase"] == "execute" for item in [*commands, *described])  # what the container runs
     assert planned[0]["services"][0]["args"][:2] == ["--health-cmd", leave]  # the engine runs it, in the service
     assert [step["run"] for step in planned[1]["steps"]] == ["bash scripts/ci.sh"]
     assert not mark.exists() and refused.call_count == 0
@@ -1085,7 +1085,7 @@ def test_a_command_source_reads_what_the_sources_before_it_state(tmp_path):
     seen = {}
     first = SimpleNamespace(NAME="steps", VERSION="1", RANK="reader",
                             commands=lambda context: [{"tool": "t", "argv": ["true"], "cwd": ".", "env": {},
-                                                       "network": "none"}],
+                                                       "phase": "execute"}],
                             read=lambda context, commands, results: {"facts": {"compose": [UP]}})
     later = SimpleNamespace(NAME="later", VERSION="1", RANK="model",
                             commands=lambda context: seen.update(context.stated) or None)

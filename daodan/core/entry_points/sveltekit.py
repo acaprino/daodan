@@ -67,7 +67,7 @@ def commands(context):
     if not folders:
         return None
     sync = ["timeout", "--kill-after=10", str(sync_seconds(len(folders))), "npx", "--no-install", "svelte-kit", "sync"]
-    return [{"tool": NAME, "argv": argv, "cwd": folder, "env": env, "network": "none"}
+    return [{"tool": NAME, "argv": argv, "cwd": folder, "env": env, "phase": "execute"}
             for folder in folders for argv, env in ((sync, ENV), (["cat", META], {}))]
 
 

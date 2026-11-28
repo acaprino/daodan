@@ -43,7 +43,7 @@ def commands(context):
     folders = sorted({f for f in map(_top, context.inventory.files) if f}, key=lambda f: (f.count("/"), f))
     tops = [f for f in folders if not any(o != f and _inside(f, o) for o in folders)]
     return [{"tool": "sbt", "argv": ["sh", "-c", SCRIPT], "cwd": top,
-             "env": {"SBT_OPTS": "-Xmx1g", "JAVA_OPTS": "-Xmx1g"}, "network": "registries"} for top in tops] or None
+             "env": {"SBT_OPTS": "-Xmx1g", "JAVA_OPTS": "-Xmx1g"}, "phase": "prepare"} for top in tops] or None
 
 
 def read(context, commands, results):

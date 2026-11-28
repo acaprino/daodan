@@ -17,14 +17,14 @@ import tomllib
 
 NAME, VERSION, RANK = "cargo", "1.99.1", "model"  # the Rust release Daodan pins (`resolve_edges.RUST_VERSION`)
 ENV = {"CARGO_TERM_COLOR": "never", "RUSTUP_TOOLCHAIN": VERSION, "RUSTUP_AUTO_INSTALL": "0"}
-MODES = (("--locked", "registries"), ("--no-deps", "none"))
+MODES = (("--locked", "prepare"), ("--no-deps", "execute"))
 
 
 def commands(context):
     folders = sorted({PurePosixPath(rel).parent.as_posix() if "/" in rel else "." for rel in context.inventory.files
                       if PurePosixPath(rel).name == "Cargo.toml"}, key=lambda f: (f.count("/"), f))
     return [{"tool": "cargo", "argv": ["cargo", "metadata", "--format-version", "1", mode], "cwd": folder,
-             "env": ENV, "network": network} for folder in folders for mode, network in MODES] or None
+             "env": ENV, "phase": phase} for folder in folders for mode, phase in MODES] or None
 
 
 def _origin(source: str) -> str:

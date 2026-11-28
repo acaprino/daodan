@@ -1,6 +1,6 @@
 """Source: CMake's own model of the build, the file API's codemodel-v2, after a configure of each top CMake folder.
 
-`commands` describes, for Daodan's container, with the network closed, a configure into a build folder outside the
+`commands` describes, for the execution of Daodan's container, a configure into a build folder outside the
 copy, with a codemodel-v2 query: of each CMakeLists.txt that no other one's folder holds, of each one below them
 that calls `project()` (a project of its own, which the top may never add), and, where a CMakePresets.json sits
 beside it, of each configure preset it names (not hidden). Configuring runs the project's CMake scripts. The
@@ -177,19 +177,19 @@ def commands(context):
         if manager:
             out.append({"tool": "cmake", "argv": ["sh", "-c", f'mkdir -p "{PREP}/$1" && {manager[2]}', "prepare",
                                                   _key(top)],
-                        "cwd": top, "env": {}, "network": "registries", "needs": [manager[0]],
+                        "cwd": top, "env": {}, "phase": "prepare", "needs": [manager[0]],
                         **({"choice": choice} if choice else {})})
         for preset in ["", *_presets(context, top)]:
             needs = _compilers(context, top, preset) if preset else []
             out.append({"tool": "cmake", "argv": ["sh", "-c", SCRIPT, "cmake", preset, _key(top)], "cwd": top,
-                        "env": {}, "network": "none", **({"needs": needs} if needs else {})})
+                        "env": {}, "phase": "execute", **({"needs": needs} if needs else {})})
         for profile, needs in (_profiles(context, top) if manager and manager[0] == "conan" else []):
             key = f"{_key(top)}--{profile.replace('/', '__')}"
             out.append({"tool": "cmake", "argv": ["sh", "-c", f'mkdir -p "{PREP}/$1" && {CONAN_PROFILE}', "prepare",
                                                   key, profile],
-                        "cwd": top, "env": {}, "network": "registries", "needs": ["conan", *needs]})
+                        "cwd": top, "env": {}, "phase": "prepare", "needs": ["conan", *needs]})
             out.append({"tool": "cmake", "argv": ["sh", "-c", SCRIPT, "cmake", "", key], "cwd": top, "env": {},
-                        "network": "none", "profile": profile, **({"needs": needs} if needs else {})})
+                        "phase": "execute", "profile": profile, **({"needs": needs} if needs else {})})
     return out or None
 
 

@@ -9,7 +9,7 @@ its `template`, a text written in the decorator, is told by where it lies in the
 template binds, where and what it calls; the second, `--types`, asks the project's template type-checker
 (`@angular/compiler-cli`, over the `tsconfig.json` of the folder, under `timeout`) which declaration a call on another object is.
 Nothing of the project's runs on this machine: the script needs the project's restored packages (`container_runner.TOOLS`) and
-runs with no network.
+runs in the execution, behind the run's proxy.
 
 `read` writes each call unbound (`scan` reads no symbol); `bind`, when the links are made (`entries.compiled`), binds each call to the method of the class the decorator belongs to, from the declarations the snapshot holds: a
 row of the attribute reader's shape (`entries.ATTRIBUTE`), at the event's file and line, on that method. A call on another
@@ -211,7 +211,7 @@ def commands(context):
         name, path = f"angular-jobs-{number}.json", f"{preparation.IN}/angular-jobs-{number}.json"
         carried = {name: json.dumps([{**job, "c": [[posixpath.relpath(m["file"], folder), m["class"], m["line"]] for m in members]}
                                      for job, members in items], separators=(",", ":"))}
-        common = {"tool": NAME, "cwd": folder, "env": {}, "network": "none", "inputs": carried}
+        common = {"tool": NAME, "cwd": folder, "env": {}, "phase": "execute", "inputs": carried}
         parse.append({**common, "argv": [SCRIPT, path]})
         types.append({**common, "argv": ["timeout", "--kill-after=10", str(types_seconds(len(folders))), SCRIPT, "--types", path]})
     return parse + types or None

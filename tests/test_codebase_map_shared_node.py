@@ -102,7 +102,7 @@ def test_tsc_index_and_observer_share_one_restore_and_isolate_every_consumer(tmp
     lock.write_text('{"lockfileVersion":3}', encoding="utf-8")
     manifest = tmp_path / "snapshot" / "manifest.sqlite"
     snapshot.read_project(project, manifest)
-    tsc = [{"tool": "tsc", "argv": ["tsc", "--showConfig"], "cwd": ".", "network": "none"}]
+    tsc = [{"tool": "tsc", "argv": ["tsc", "--showConfig"], "cwd": ".", "phase": "execute"}]
     plan = {"roots": ["."], "runs": [{"runner": "vitest", "root": ".", "declared_in": "package.json#scripts.test"}]}
     with node_preparation.analysis():
         container_runner.runner(manifest, fake)(tsc)
@@ -136,7 +136,7 @@ def test_partial_restore_is_reported_once_per_attempt_and_retried(tmp_path, monk
     (project / "package-lock.json").write_text('{"lockfileVersion":3}')
     manifest = tmp_path / "snapshot" / "manifest.sqlite"
     snapshot.read_project(project, manifest)
-    tsc = [{"tool": "tsc", "argv": ["tsc", "--showConfig"], "cwd": ".", "network": "none"}]
+    tsc = [{"tool": "tsc", "argv": ["tsc", "--showConfig"], "cwd": ".", "phase": "execute"}]
     original = container.phase
     def partial(_engine, name, **kwargs):
         row = original(_engine, name, **kwargs)

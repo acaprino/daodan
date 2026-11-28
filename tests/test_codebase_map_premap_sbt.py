@@ -57,7 +57,7 @@ def test_beside_the_file_readers_the_projects_only_sbt_knows_are_found(tmp_path)
 
 
 def test_a_build_that_does_not_load_is_a_gap_and_states_no_unit():
-    command = {"tool": "sbt", "argv": ["sh", "-c", sbt.SCRIPT], "cwd": ".", "env": {}, "network": "registries"}
+    command = {"tool": "sbt", "argv": ["sh", "-c", sbt.SCRIPT], "cwd": ".", "env": {}, "phase": "prepare"}
     record = sbt.read(None, [command], [{"returncode": 1, "root": "/work", "stdout": "",
                                          "stderr": "[error] Type error in expression"}])
     assert record["facts"] == {} and record["gaps"][0]["kind"] == "model_failed"
@@ -71,8 +71,8 @@ def test_commands_load_each_top_build_with_the_registries_open():
 
         class Context:
             inventory = Inventory()
-        return [(c["cwd"], c["network"], c["argv"][:2]) for c in sbt.commands(Context())]
+        return [(c["cwd"], c["phase"], c["argv"][:2]) for c in sbt.commands(Context())]
 
-    assert commands(["build.sbt", "project/build.properties", "tools/build.sbt"]) == [(".", "registries", ["sh", "-c"])]
+    assert commands(["build.sbt", "project/build.properties", "tools/build.sbt"]) == [(".", "prepare", ["sh", "-c"])]
     assert commands(["a/build.sbt", "b/project/build.properties"]) == [
-        ("a", "registries", ["sh", "-c"]), ("b", "registries", ["sh", "-c"])]
+        ("a", "prepare", ["sh", "-c"]), ("b", "prepare", ["sh", "-c"])]

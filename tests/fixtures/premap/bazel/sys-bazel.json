@@ -17,7 +17,7 @@
     ],
     "cwd": ".",
     "env": {},
-    "network": "registries"
+    "phase": "prepare"
    },
    "result": {
     "returncode": 0,
@@ -38,7 +38,7 @@
     ],
     "cwd": ".",
     "env": {},
-    "network": "registries"
+    "phase": "prepare"
    },
    "result": {
     "returncode": 0,

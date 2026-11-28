@@ -16,7 +16,7 @@
      "GRADLE_OPTS": "-Xmx512m",
      "LC_ALL": "C.UTF-8"
     },
-    "network": "registries"
+    "phase": "prepare"
    },
    "result": {
     "returncode": 0,
@@ -40,7 +40,7 @@
      "GRADLE_OPTS": "-Xmx512m",
      "LC_ALL": "C.UTF-8"
     },
-    "network": "registries"
+    "phase": "prepare"
    },
    "result": {
     "returncode": 0,
@@ -64,7 +64,7 @@
      "GRADLE_OPTS": "-Xmx512m",
      "LC_ALL": "C.UTF-8"
     },
-    "network": "registries"
+    "phase": "prepare"
    },
    "result": {
     "returncode": 0,

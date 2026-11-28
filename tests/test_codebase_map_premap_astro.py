@@ -82,7 +82,7 @@ def called(row) -> str:
 def test_each_folder_that_declares_astro_is_one_command_given_its_astro_files_and_the_start_of_an_event_name_as_a_file(tmp_path):
     _, _, asked = commands_of(tmp_path, project_files())
     [command] = asked
-    assert (command["tool"], command["cwd"], command["network"], command["env"]) == ("astro", ".", "none", {})
+    assert (command["tool"], command["cwd"], command["phase"], command["env"]) == ("astro", ".", "execute", {})
     assert command["argv"][:4] == ["timeout", "--kill-after=10", str(entry_points.astro.seconds(1)), "daodan-astro"] and len(command["argv"]) == 5
     expected = sorted(path.relative_to(FIXTURE).as_posix() for path in FIXTURE.rglob("*.astro"))
     assert listed(command) == {"prefix": "on", "jsx": "astro-jsx.d.ts", "files": expected} and len(expected) == 13
@@ -148,7 +148,7 @@ def test_the_commands_run_daodans_script_on_the_projects_own_packages_without_ne
     setup = first["argv"][-1]
     assert f"( {plan['lines'][0]} )" in setup and "install -g" not in setup  # the restore of the project's packages, nothing else
     assert f"{container_runner.T}/bin/daodan-astro" in setup and "astro_templates.mjs" in setup
-    assert len(rest) == 1 and rest[0]["network"] == "none" and "inputs" not in rest[0]
+    assert len(rest) == 1 and rest[0]["phase"] == "execute" and "inputs" not in rest[0]
     assert rest[0]["argv"][:4] == ["timeout", "--kill-after=10", str(entry_points.astro.seconds(1)), "daodan-astro"]  # a project's own code may not end
     assert entry_points.astro.MEMORY_GB == spec["memory"]  # what the gap of a killed run says the run has
     assert carried[f"{preparation.IN}/astro_templates.mjs"] == (container_runner.SCRIPTS / "astro_templates.mjs").read_bytes()

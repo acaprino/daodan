@@ -96,7 +96,7 @@ HOME = STATE + "/home"
 VOLUME_NAME = re.compile(r"daodan-(?:work|state)-[0-9a-f]{12}")  # the only names a run removes
 IMAGE_NAME = re.compile(r"daodan-prepared-[0-9a-f]{12}")  # a preparation kept for its execution (`keep_root`)
 RESULTS = "/daodan/out/results"  # each command's code and streams, brought back by `run_commands`
-NETWORKS = ("none", "registries")  # a command's phase (`run_commands`): the execution, the preparation
+PHASES = ("execute", "prepare")  # a command's phase (`run_commands`): the execution, the preparation
 OUTPUT_CAP = 2**30  # what the declared outputs of a run may hold together
 RUN_FILES = (RECORD_NAME, "prepare.log", "execute.log", "node-restore.log", "clone-node.log", "own.log")
 STREAM_SLACK = 2**26  # what tar headers and padding may add to the files' bytes, and far more
@@ -2204,9 +2204,9 @@ def command_lines(commands: list[tuple[int, dict]], into: str) -> str:
 
 def run_commands(project: Path, commands: list[dict], *, image: str, out_dir: Path, values: bool = False,
                  **options) -> dict:
-    """Commands as data, each `{tool, argv, cwd, env, network}`, in one container run over a copy of `project`:
-    those whose `network` is "registries" in the preparation, the others ("none", the default) in execution. The value
-    names the phase only: both phases reach out through the run's proxy alone (`run_in_container`). `cwd` is relative to the copy. The result of `run_in_container` (`options` are its own), with `root`, the
+    """Commands as data, each `{tool, argv, cwd, env, phase}`, in one container run over a copy of `project`:
+    those whose `phase` is "prepare" in the preparation, the others ("execute", the default) in execution; both
+    phases reach out through the run's proxy alone (`run_in_container`). `cwd` is relative to the copy. The result of `run_in_container` (`options` are its own), with `root`, the
     copy's folder, and `results`: each command's `returncode` (None when it did not run), `stdout` and `stderr`,
     in the given order. The commands describe the project and see no value of its tracked `.env` files: those
     hold each value's name before they run (`named`), so what they print is kept as printed (`blind`). With
@@ -2216,10 +2216,10 @@ def run_commands(project: Path, commands: list[dict], *, image: str, out_dir: Pa
         target = posixpath.normpath(posixpath.join(WORKDIR, item.get("cwd") or "."))
         inside = target == WORKDIR or target.startswith(WORKDIR + "/")
         if not item.get("argv") or posixpath.isabs(item.get("cwd") or ".") or not inside or (
-                item.get("network", "none") not in NETWORKS):
-            raise ValueError(f"a command needs an argv, a folder inside the copy and a network in {NETWORKS}: {item}")
-    early = [(n, item) for n, item in enumerate(commands) if item.get("network") == "registries"]
-    late = [(n, item) for n, item in enumerate(commands) if item.get("network", "none") == "none"]
+                item.get("phase", "execute") not in PHASES):
+            raise ValueError(f"a command needs an argv, a folder inside the copy and a phase in {PHASES}: {item}")
+    early = [(n, item) for n, item in enumerate(commands) if item.get("phase") == "prepare"]
+    late = [(n, item) for n, item in enumerate(commands) if item.get("phase", "execute") == "execute"]
     kept_results = f"{STATE}/results"
     placed = named(values=DOTENV_VALUES if values else None)
     carry = placed + f"mkdir -p {RESULTS}\n" + (f"cp -R {kept_results}/. {RESULTS}/ 2>/dev/null\n" if early else "")

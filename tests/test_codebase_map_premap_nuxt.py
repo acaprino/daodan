@@ -460,9 +460,9 @@ def test_the_commands_use_the_projects_own_nuxt_without_network_and_the_setup_in
     # error (measured: 70.6 s, `benchmarks/nuxt-routes/`); offline it fails at once, saying what is missing (0.45 s)
     assert asked == [
         {"tool": "nuxt", "argv": ["npx", "--no-install", "nuxt", "prepare"], "cwd": ".", "env": {"npm_config_offline": "true"},
-         "network": "none"},
-        {"tool": "nuxt", "argv": ["cat", ".nuxt/types/nitro-routes.d.ts"], "cwd": ".", "env": {}, "network": "none"},
-        {"tool": "nuxt", "argv": ["timeout", "--kill-after=10", "900", "daodan-nuxt"], "cwd": ".", "env": {}, "network": "none"}]
+         "phase": "execute"},
+        {"tool": "nuxt", "argv": ["cat", ".nuxt/types/nitro-routes.d.ts"], "cwd": ".", "env": {}, "phase": "execute"},
+        {"tool": "nuxt", "argv": ["timeout", "--kill-after=10", "900", "daodan-nuxt"], "cwd": ".", "env": {}, "phase": "execute"}]
     spec = container_runner.TOOLS["nuxt"]
     assert spec["setup"][0] == container_runner.UNPACK["node"] and len(spec["setup"]) == 2  # Node, and Daodan's script: no package
     assert not any("npm install" in line for line in spec["setup"])  # `nuxt` and `@nuxt/kit` are the project's own
@@ -473,7 +473,7 @@ def test_the_commands_use_the_projects_own_nuxt_without_network_and_the_setup_in
     first, *rest = calls[0]["commands"]
     plan = preparation.node_prepare(["package.json"], lambda rel: (project_dir / rel).read_text(encoding="utf-8"))
     assert f"( {plan['lines'][0]} )" in first["argv"][-1] and "install -g" not in first["argv"][-1]
-    assert [c["network"] for c in rest] == ["none", "none", "none"]  # the restore has the registries; the commands have no network
+    assert [c["phase"] for c in rest] == ["execute", "execute", "execute"]  # the restore has the registries; the commands run in the execution
 
 
 def test_the_setup_installs_daodans_script_as_a_command_and_the_script_is_beside_the_source():
@@ -495,8 +495,8 @@ def test_in_an_analysis_the_source_has_a_preparation_that_takes_the_shared_resto
     with node_preparation.analysis(), patch.object(container, "run_commands", fake):  # as the pipeline runs it
         container_runner.runner(manifest)(asked)
     [call] = calls
-    assert call["commands"][0]["network"] == "registries" and call["node_restore"]["script"]
-    assert [c["network"] for c in call["commands"][1:]] == ["none", "none", "none"]
+    assert call["commands"][0]["phase"] == "prepare" and call["node_restore"]["script"]
+    assert [c["phase"] for c in call["commands"][1:]] == ["execute", "execute", "execute"]
 
 
 def test_no_engine_carries_the_reason_and_nothing_of_the_project_runs_on_this_machine(tmp_path):

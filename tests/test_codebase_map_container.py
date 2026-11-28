@@ -1262,9 +1262,9 @@ class FakeEngineTest(unittest.TestCase):
             (seeded / str(number)).mkdir(parents=True)
             for name, value in (("code", code + "\n"), ("stdout", out), ("stderr", err)):
                 (seeded / str(number) / name).write_text(value, encoding="utf-8")
-        commands = [{"tool": "go", "argv": ["go", "list", "-m", "all"], "cwd": ".", "network": "registries"},
+        commands = [{"tool": "go", "argv": ["go", "list", "-m", "all"], "cwd": ".", "phase": "prepare"},
                     {"tool": "cargo", "argv": ["cargo", "metadata", "--offline"], "cwd": "sub dir",
-                     "env": {"CARGO_HOME": "/daodan/state/home/a b"}, "network": "none"}]
+                     "env": {"CARGO_HOME": "/daodan/state/home/a b"}, "phase": "execute"}]
         with mock.patch.object(container, "free_memory", return_value=64 * 2**30):
             result = container.run_commands(self.project, commands, image="fake/runtime:1", out_dir=self.out,
                                             engine=self.engine)
@@ -1291,9 +1291,9 @@ class FakeEngineTest(unittest.TestCase):
         self.assertEqual(self.volumes(), [])
         self.assertEqual(result["results"], [{"returncode": None, "stdout": "", "stderr": ""}])
 
-    def test_a_command_outside_the_copy_or_with_an_unknown_network_is_refused(self):
+    def test_a_command_outside_the_copy_or_with_an_unknown_phase_is_refused(self):
         for command in ({"argv": ["ls"], "cwd": "../elsewhere"}, {"argv": ["ls"], "cwd": "/etc"},
-                        {"argv": ["ls"], "network": "internet"}, {"argv": []}):
+                        {"argv": ["ls"], "phase": "internet"}, {"argv": []}):
             with self.subTest(command=command), self.assertRaises(ValueError):
                 container.run_commands(self.project, [command], image="fake/runtime:1", out_dir=self.out,
                                        engine=self.engine)
@@ -1769,10 +1769,10 @@ class RealEngineSmokeTest(unittest.TestCase):
         (scratch / "project" / "src").mkdir(parents=True)
         (scratch / "project" / "src" / "a.py").write_text("x = 1\n")
         reach = "import urllib.request; urllib.request.urlopen('https://pypi.org/simple/', timeout=20); print('reached')"
-        commands = [{"tool": "sh", "argv": ["sh", "-c", "echo out; echo err >&2; exit 3"], "network": "none"},
-                    {"tool": "pwd", "argv": ["pwd"], "cwd": "src", "network": "none"},
-                    {"tool": "python", "argv": ["python", "-c", reach], "network": "registries"},
-                    {"tool": "python", "argv": ["python", "-c", reach], "network": "none"}]
+        commands = [{"tool": "sh", "argv": ["sh", "-c", "echo out; echo err >&2; exit 3"], "phase": "execute"},
+                    {"tool": "pwd", "argv": ["pwd"], "cwd": "src", "phase": "execute"},
+                    {"tool": "python", "argv": ["python", "-c", reach], "phase": "prepare"},
+                    {"tool": "python", "argv": ["python", "-c", reach], "phase": "execute"}]
         held = container.cli(engine, "system", "df").stdout
         result = container.run_commands(scratch / "project", commands, image=container.PROXY_IMAGE,
                                         out_dir=scratch / "out", engine=engine, memory=256 * 2**20, pids=64,
@@ -1834,8 +1834,8 @@ class RealEngineSmokeTest(unittest.TestCase):
             reach = ("import urllib.request; urllib.request.urlopen('https://pypi.org/simple/', timeout=20); "
                      "print('reached')")
             result = container.run_commands(scratch / "project", [
-                {"tool": "python", "argv": ["python", "-c", reach], "network": "registries"},
-                {"tool": "python", "argv": ["python", "-c", reach], "network": "none"}],
+                {"tool": "python", "argv": ["python", "-c", reach], "phase": "prepare"},
+                {"tool": "python", "argv": ["python", "-c", reach], "phase": "execute"}],
                 image=container.PROXY_IMAGE, out_dir=scratch / "out", engine=engine, memory=256 * 2**20, pids=64,
                 timeout=120, prepare_timeout=300)  # it stops the engine at its end
         finally:

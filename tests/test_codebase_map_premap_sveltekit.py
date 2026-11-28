@@ -123,9 +123,9 @@ def test_every_file_the_tool_lists_is_a_row_on_the_function_each_export_a_framew
     rows = found(record)
     assert [row for row in rows if not row[6] and row[2] == "rotta"] == sorted(expected)
     assert gaps == [] and all(r["reader"] == "sveltekit" and r["sources"] == [SOURCE] for r in record["bound"])
-    assert [(c["argv"], c["cwd"], c["network"], c["env"]) for c in asked] == [
-        (SYNC, ".", "none", {"npm_config_offline": "true"}),
-        (["cat", META], ".", "none", {})]
+    assert [(c["argv"], c["cwd"], c["phase"], c["env"]) for c in asked] == [
+        (SYNC, ".", "execute", {"npm_config_offline": "true"}),
+        (["cat", META], ".", "execute", {})]
 
 
 def test_an_export_no_function_of_the_snapshot_is_bound_to_is_a_row_on_the_file_with_the_cause_the_snapshot_gives(tmp_path):
@@ -368,7 +368,7 @@ def test_only_a_package_json_that_declares_the_kit_starts_the_command_one_run_pe
     assert [(c["cwd"], c["argv"]) for c in asked] == [
         (folder, argv) for folder in ("apps/a", "apps/b")
         for argv in ([*SYNC[:2], "450", *SYNC[3:]], ["cat", META])]  # two folders share the time; `npm-files` reports a manifest that is not JSON
-    assert all(c["tool"] == "sveltekit" and c["network"] == "none" for c in asked)
+    assert all(c["tool"] == "sveltekit" and c["phase"] == "execute" for c in asked)
     assert [c["env"] for c in asked[:2]] == [{"npm_config_offline": "true"}, {}]
     _, manifest = manifest_of(tmp_path / "plain", {"package.json": '{"dependencies": {"svelte": "5.59.1"}}\n'})
     with open_snapshot(manifest) as store:
@@ -399,7 +399,7 @@ def test_the_setup_installs_no_package_the_project_s_own_command_is_in_the_packa
     first, *rest = calls[0]["commands"]
     plan = preparation.node_prepare(["package.json"], lambda rel: (project_dir / rel).read_text(encoding="utf-8"))
     assert f"( {plan['lines'][0]} )" in first["argv"][-1] and "install -g" not in first["argv"][-1]
-    assert [c["network"] for c in rest] == ["none", "none"]  # the restore has the registries; the commands have no network
+    assert [c["phase"] for c in rest] == ["execute", "execute"]  # the restore has the registries; the commands run in the execution
 
 
 def marked_project(tmp_path, monkeypatch):

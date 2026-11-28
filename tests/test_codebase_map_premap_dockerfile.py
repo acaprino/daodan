@@ -26,7 +26,7 @@ def context(*files):
 
 def command(rel, args="{}"):
     return {"tool": "daodan-dockerfile", "argv": ["daodan-dockerfile", rel, args], "cwd": ".", "env": {},
-            "network": "none"}
+            "phase": "execute"}
 
 
 def test_each_dockerfile_is_read_with_its_folder_as_the_build_context():

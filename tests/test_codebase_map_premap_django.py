@@ -76,7 +76,7 @@ def commands_of(tmp_path, files, sources=SOURCES):
 def test_a_project_with_manage_py_beside_its_manifest_runs_the_script_in_the_environment_of_that_folder(tmp_path):
     import preparation
     [command] = commands_of(tmp_path, project())
-    assert command["cwd"] == "." and command["venv"] == "." and command["tool"] == "django" and command["network"] == "none"
+    assert command["cwd"] == "." and command["venv"] == "." and command["tool"] == "django" and command["phase"] == "execute"
     assert command["argv"][:2] == ["sh", "-c"] and command["argv"][3:] == ["django", "900", f"{preparation.T}/django_routes.py"]
     assert f'exec timeout --kill-after=10 "$1" {preparation.VENVS}/./bin/python -I "$2"' == command["argv"][2]
 
@@ -232,7 +232,7 @@ def test_each_route_and_method_is_a_row_on_the_function_that_answers_it_at_the_l
         assert row["shape"] == "route" and row["kind"] == "rotta" and row["sources"] == [SOURCE] and row["reader"] == "django" and not row.get("gap"), key
         assert row["symbol"] == f"{file}::{qualified}" and row["handler"] == qualified.rsplit(".", 1)[-1] and row["handler_source"] == "django", key
         assert row["site"] == f"{file}:{line_of(files, file, needle, below)}" and (("method" in row) == (key[1] is not None)), key
-    assert [(c["cwd"], c["network"], c["env"]) for c in asked] == [(".", "none", {})]
+    assert [(c["cwd"], c["phase"], c["env"]) for c in asked] == [(".", "execute", {})]
 
 
 def test_a_function_view_declares_no_method_and_its_row_has_none_and_a_class_based_view_has_a_row_for_each_method_its_class_answers(tmp_path):
@@ -621,7 +621,7 @@ def test_the_runner_restores_the_python_environment_of_each_folder_and_the_scrip
     restored = container_runner._python(tmp_path / "p")
     assert len(restored["lines"]) == 2 and any("for f in '.'" in line and "uv venv" in line for line in restored["lines"])
     first, files, *_ = container_runner.plan("django", [], [], restored["lines"], restored["needs"])
-    assert first["network"] == "registries" and [name for _, _, name in files][0] == "django_routes.py"
+    assert first["phase"] == "prepare" and [name for _, _, name in files][0] == "django_routes.py"
 
 
 WIRED = {"tool": container_runner.TOOLS.get("django"), "queries": entries.QUERIES.get("django"),

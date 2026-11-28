@@ -65,11 +65,11 @@ def commands(context):
     script (`nuxt_pages.mjs`, `daodan-nuxt`), under `timeout`: the pages. The script needs no list: `loadNuxt` finds them. The
     script runs after all the others, so a slow one loses the rows of no other folder."""
     folders = frameworks.folders(context, PACKAGES)
-    routes = [{"tool": NAME, "argv": argv, "cwd": folder, "env": env, "network": "none"}
+    routes = [{"tool": NAME, "argv": argv, "cwd": folder, "env": env, "phase": "execute"}
               for folder in folders
               for argv, env in ((["npx", "--no-install", "nuxt", "prepare"], ENV), (["cat", ROUTES], {}))]
     pages = [{"tool": NAME, "argv": ["timeout", "--kill-after=10", str(pages_seconds(len(folders))), SCRIPT], "cwd": folder, "env": {},
-              "network": "none"} for folder in folders]
+              "phase": "execute"} for folder in folders]
     return routes + pages or None
 
 

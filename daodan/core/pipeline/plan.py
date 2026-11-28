@@ -368,7 +368,7 @@ def _source_action(step: str, kind: str, status: dict, gaps, asked) -> dict:
     container = bool(tools)  # its commands run in Daodan's container; a reader runs nothing
     return _action(f"{step}:{name}", step, kind, {"source": name}, KINDS[kind][1] and container, container,
                    {**({"tools": list(tools)} if tools else {}),
-                    **({"network": status["network"]} if status.get("network") else {}), **state})
+                    **({"phases": status["phases"]} if status.get("phases") else {}), **state})
 
 
 def _events(step: str, analyzer: str, begun: dict, recorded: list[dict]) -> dict:

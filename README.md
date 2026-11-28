@@ -60,8 +60,8 @@ adds names, sites, categories and marks, never rules. [How a scan goes, step by 
 
 ## Package registries of the preparation
 
-Project code runs only in Daodan's container. Its preparation reaches the package registries through a proxy, and
-nothing else; the tests run with no network. The registries are listed in
+Project code runs only in Daodan's container. Every phase, the preparation and the execution, reaches out only through
+a proxy, which opens the package registries and the hosts the user approved, and asks for any other. The registries are listed in
 [package-managers.json](daodan/data/package-managers.json). The managers' names come from Wikipedia's
 [List of software package management systems](https://en.wikipedia.org/w/index.php?title=List_of_software_package_management_systems&oldid=1379970373),
 revision 1379970373 of 13 October 2026, read on 24 November 2026. Only the managers a Linux container restores

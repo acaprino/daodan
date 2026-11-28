@@ -27,7 +27,7 @@ without a container the language is `unavailable`, with the gap's cause and reme
   host) and mise's hosts when it installs the SDK: the SDK, the tool built, then the project's own restore
   (`preparation.restore`) in the folder of each run. A restore that fails is a gap (`preparation.restore_gaps`)
   and the run goes on.
-- Execution, with no network: `scip-dotnet index <file> --skip-dotnet-restore` per run, each index under `OUT`,
+- Execution, behind the run's proxy: `scip-dotnet index <file> --skip-dotnet-restore` per run, each index under `OUT`,
   which comes back into `<work_dir>/container/out`. scip-dotnet exits 0 and writes an index even when the
   workspace loaded nothing: a run that says `NO_DOCUMENTS` is a build without an index, and each `Failure` the
   workspace reports is a gap (`workspace_failure`).

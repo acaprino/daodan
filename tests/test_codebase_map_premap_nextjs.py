@@ -226,8 +226,8 @@ def test_the_commands_use_the_projects_own_next_without_network_and_the_setup_in
     # error (measured for `react-router` and `remix`, `benchmarks/react-router-routes/`); offline it fails at once, saying what is missing
     assert asked == [
         {"tool": "next", "argv": ["npx", "--no-install", "next", "typegen"], "cwd": ".",
-         "env": {"NEXT_TELEMETRY_DISABLED": "1", "npm_config_offline": "true"}, "network": "none"},
-        {"tool": "next", "argv": ["cat", ".next/types/validator.ts"], "cwd": ".", "env": {}, "network": "none"}]
+         "env": {"NEXT_TELEMETRY_DISABLED": "1", "npm_config_offline": "true"}, "phase": "execute"},
+        {"tool": "next", "argv": ["cat", ".next/types/validator.ts"], "cwd": ".", "env": {}, "phase": "execute"}]
     spec = container_runner.TOOLS["next"]
     assert spec["setup"] == [container_runner.UNPACK["node"]]  # Node only: `next` is the project's own
     assert (spec["restores"], spec["runs_on"]) == ("node", ("node",))
@@ -237,7 +237,7 @@ def test_the_commands_use_the_projects_own_next_without_network_and_the_setup_in
     first, *rest = calls[0]["commands"]
     plan = preparation.node_prepare(["package.json"], lambda rel: (project / rel).read_text(encoding="utf-8"))
     assert f"( {plan['lines'][0]} )" in first["argv"][-1] and "install -g" not in first["argv"][-1]
-    assert [c["network"] for c in rest] == ["none", "none"]
+    assert [c["phase"] for c in rest] == ["execute", "execute"]
 
 
 def test_in_an_analysis_the_source_has_a_preparation_that_takes_the_shared_restore_before_its_commands(tmp_path):
@@ -250,8 +250,8 @@ def test_in_an_analysis_the_source_has_a_preparation_that_takes_the_shared_resto
     with node_preparation.analysis(), patch.object(container, "run_commands", fake):  # as the pipeline runs it
         container_runner.runner(manifest)(asked)
     [call] = calls
-    assert call["commands"][0]["network"] == "registries" and call["node_restore"]["script"]  # the restore runs there
-    assert [c["network"] for c in call["commands"][1:]] == ["none", "none"]
+    assert call["commands"][0]["phase"] == "prepare" and call["node_restore"]["script"]  # the restore runs there
+    assert [c["phase"] for c in call["commands"][1:]] == ["execute", "execute"]
 
 
 def test_no_engine_carries_the_reason_and_never_runs_typegen_on_the_host(tmp_path):

@@ -1,6 +1,6 @@
 """Source: Meson's own model of the build, `meson introspect --targets --projectinfo`, per top meson.build folder.
 
-`commands` describes, for Daodan's container, with the network closed: `meson setup` into a build folder outside
+`commands` describes, for the execution of Daodan's container: `meson setup` into a build folder outside
 the copy (wraps never downloaded, Ninja on the path but never run; it runs meson.build and probes the compilers) and the
 introspection of that folder; beside it, `meson introspect meson.build`, which reads the build files without
 configuring. `read` keeps the configured answer, else the source tree's one with a `model_partial` gap (what
@@ -70,10 +70,10 @@ def commands(context):
                     key=lambda f: (f.count("/"), f))
     tops = [f for f in builds if not any(o != f and _inside(f, o) for o in builds)]
     return [command for top in tops for command in (
-        {"tool": "meson", "argv": ["sh", "-c", SETUP], "cwd": top, "env": {}, "network": "none"},
+        {"tool": "meson", "argv": ["sh", "-c", SETUP], "cwd": top, "env": {}, "phase": "execute"},
         {"tool": "meson", "argv": ["meson", "introspect", FILE, *SECTIONS], "cwd": top, "env": {},
-         "network": "none"},
-        *({"tool": "meson", "argv": ["sh", "-c", CROSS, "meson", cross], "cwd": top, "env": {}, "network": "none",
+         "phase": "execute"},
+        *({"tool": "meson", "argv": ["sh", "-c", CROSS, "meson", cross], "cwd": top, "env": {}, "phase": "execute",
            **({"needs": needs} if needs else {})} for cross, needs in _cross_files(context, top)))] or None
 
 

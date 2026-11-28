@@ -53,7 +53,7 @@ def commands(context):
                      key=lambda f: (f.count("/"), f))
     tops = [f for f in folders if not any(o != f and _inside(f, o) for o in folders)]
     return [{"tool": "maven", "argv": ["sh", "-c", SCRIPT], "cwd": top, "env": {"MAVEN_OPTS": "-Xmx512m"},
-             "network": "registries"} for top in tops] or None
+             "phase": "prepare"} for top in tops] or None
 
 
 def _text(node, path: str) -> str | None:

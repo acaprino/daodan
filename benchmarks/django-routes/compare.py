@@ -122,7 +122,7 @@ def compare(name: str) -> dict:
             # the source gives no command for this project (Django is declared where the pre-map does not read it): the rows it would make from
             # the answer of the command it would give, read as `premap` reads them
             with open_snapshot(manifest) as store:
-                command = {"tool": "django", "argv": ["sh", "-c", "", "django", "900", ""], "cwd": ".", "env": {}, "network": "none", "venv": "."}
+                command = {"tool": "django", "argv": ["sh", "-c", "", "django", "900", ""], "cwd": ".", "env": {}, "phase": "execute", "venv": "."}
                 context = premap.Context(manifest, store)
                 context.stated = stated
                 result = django_app.read(context, [command], [ours])

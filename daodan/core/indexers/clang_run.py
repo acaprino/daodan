@@ -1,7 +1,7 @@
 """The part of the C and C++ index that runs in the container: each unit's compilation database from its own build,
 then scip-clang over it. Standard library only: the image's python3 runs it.
 
-    python3 clang_run.py UNITS_JSON OUT_DIR JOBS [CMAKE]    # the execution, with no network
+    python3 clang_run.py UNITS_JSON OUT_DIR JOBS [CMAKE]    # the execution, behind the run's proxy
     python3 clang_run.py prepare UNITS_JSON [CMAKE]         # in the preparation, through the proxy
 
 JOBS is how many compiler processes scip-clang and make run at once: the container's share of the machine, as the
@@ -422,7 +422,7 @@ def autotools(runner, unit: dict, build: Path, jobs: int) -> tuple[list[dict], d
 def go(runner, go_path: str, unit: dict, build: Path, prepared: dict | None) -> tuple[list[dict], dict]:
     """The cgo packages built by the go command under Bear's compiler wrappers (the go command starts the C
     compiler without the C library's exec, which Bear's preload intercepts), with the modules the preparation
-    downloaded (`prepared`, its step) and no network. Only the commands for files of the copy are kept: the
+    downloaded (`prepared`, its step), behind the run's proxy. Only the commands for files of the copy are kept: the
     standard library's C files and the files cgo generates are not the project's."""
     if unit.get("download") and prepared is None:
         return [], {"state": "failed", "cause": "the preparation recorded no go mod download: its output is in the "
@@ -550,7 +550,7 @@ def prepare(units: list[dict], given: str | None = None) -> int:
     """The preparation's part, through the proxy: what each unit's build downloads (Bazel's aquery, Go's modules),
     its step in `PREPARED/<n>/step.json`, and the configure of a `fetch` unit, FetchContent downloading into
     `PREPARED/<n>/deps` with the CMake `given` (else the pin), its steps and state in `PREPARED/<n>/configure.json`:
-    for the execution, which has no network."""
+    for the execution, which downloads none."""
     cmake = None
     for number, unit in enumerate(units):
         folder = PREPARED / str(number)

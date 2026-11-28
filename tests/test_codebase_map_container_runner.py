@@ -66,8 +66,8 @@ def recorder(answers=None, state="done"):
     return calls, run_commands
 
 
-def command(tool, network="none", **fields):
-    return {"tool": tool, "argv": [tool, "x"], "cwd": ".", "env": {"A": "1"}, "network": network, **fields}
+def command(tool, phase="execute", **fields):
+    return {"tool": tool, "argv": [tool, "x"], "cwd": ".", "env": {"A": "1"}, "phase": phase, **fields}
 
 
 ASKING = ("github.com", "codeload.github.com", "objects.githubusercontent.com", "release-assets.githubusercontent.com",
@@ -98,11 +98,11 @@ def test_one_container_run_per_source_with_its_setup_first_and_its_answers_back(
     project, manifest = manifest_of(tmp_path, {"go.mod": "module m\n"})
     calls, fake = recorder()
     with mock.patch.object(container, "run_commands", fake):
-        answers = container_runner.runner(manifest)([command("go", "registries"), command("go")])
+        answers = container_runner.runner(manifest)([command("go", "prepare"), command("go")])
     [call] = calls
     assert call["project"] == project and call["image"] == container_runner.IMAGE
     first, *rest = call["commands"]
-    assert first["network"] == "registries" and "go.tar.gz" in first["argv"][-1]  # unpacked before the preparation
+    assert first["phase"] == "prepare" and "go.tar.gz" in first["argv"][-1]  # unpacked before the preparation
     assert [c["argv"] for c in rest] == [["go", "x"], ["go", "x"]]
     assert rest[0]["env"]["A"] == "1" and rest[0]["env"]["PATH"].startswith(container_runner.T)
     assert call["inputs"]() == {f"{container_runner.IN}/go.tar.gz": Path("/host/go.tar.gz")}
@@ -120,7 +120,7 @@ def test_what_the_copy_of_the_project_left_out_rides_on_the_first_answer(tmp_pat
     _calls, fake = recorder()
     with mock.patch.object(container, "run_commands", lambda *given, **options: {**fake(*given, **options),
                                                                                   "gaps": [left]}):
-        answers = container_runner.runner(manifest)([command("go", "registries")])
+        answers = container_runner.runner(manifest)([command("go", "prepare")])
     assert answers[0]["gaps"] == [left]
 
 
@@ -130,8 +130,8 @@ def test_a_setup_that_installs_from_a_registry_runs_in_the_preparation(tmp_path,
     with mock.patch.object(container, "run_commands", fake):
         container_runner.runner(manifest)([command("tsc")])
     first = calls[0]["commands"][0]
-    assert first["network"] == "registries" and "typescript@6.0.3" in first["argv"][-1]
-    assert calls[0]["commands"][1]["network"] == "none"
+    assert first["phase"] == "prepare" and "typescript@6.0.3" in first["argv"][-1]
+    assert calls[0]["commands"][1]["phase"] == "execute"
 
 
 SVELTEKIT = {"package.json": '{"name": "notes", "devDependencies": {"@sveltejs/kit": "^2.7.0"}}\n',
@@ -154,12 +154,12 @@ def test_tsc_reads_the_tsconfigs_after_the_packages_are_restored_with_what_their
     with mock.patch.object(container, "run_commands", fake):
         container_runner.runner(manifest)(asked)
     first, *rest = calls[0]["commands"]
-    assert [c["argv"] for c in rest] == [c["argv"] for c in asked] and rest[0]["network"] == "none"
+    assert [c["argv"] for c in rest] == [c["argv"] for c in asked] and rest[0]["phase"] == "execute"
     setup = first["argv"][-1]
     plan = preparation.node_prepare(["package.json", "docs/package.json", "docs/yarn.lock"],
                                     lambda rel: (project / rel).read_text(encoding="utf-8"))
     assert plan["restores"] == {"npm": ["."], "yarn": ["docs"]}
-    assert first["network"] == "registries" and first["cwd"] == "."
+    assert first["phase"] == "prepare" and first["cwd"] == "."
     assert setup.index("typescript@6.0.3") < setup.index(f"( {plan['lines'][0]} )") < setup.index(
         f"( {plan['lines'][1]} )")
     assert "npm install --ignore-scripts" in plan["lines"][0]  # the lifecycle scripts after, with no network
@@ -190,7 +190,7 @@ def test_a_package_with_only_its_manifest_is_installed_by_npm_with_its_lifecycle
     first = calls[0]["commands"][0]
     line = preparation.restore("npm", ["."])
     assert "npm install --ignore-scripts --no-audit --no-fund" in line and "timeout" not in line
-    assert f"( {line} )" in first["argv"][-1] and first["network"] == "registries"
+    assert f"( {line} )" in first["argv"][-1] and first["phase"] == "prepare"
     assert calls[0]["generate"] == preparation.rebuild("npm", ["."])  # with no network (`run_in_container`)
     assert "timeout 600 sh -c 'npm rebuild'" in calls[0]["generate"]
     assert "gaps" not in answer
@@ -298,13 +298,13 @@ def test_bazel_reaches_its_own_hosts_beside_the_registries_and_no_other_tool_doe
     _, manifest = manifest_of(tmp_path, {"MODULE.bazel": "module(name = 'x')\n"})
     calls, fake = recorder()
     with mock.patch.object(container, "run_commands", fake):
-        container_runner.runner(manifest)([command("bazel", "registries")])
+        container_runner.runner(manifest)([command("bazel", "prepare")])
         container_runner.runner(manifest)([command("cmake")])
     bazel_run, cmake_run = calls
     assert set(bazel_run["registries"]) - set(container.REGISTRIES) == {
         "github.com", "objects.githubusercontent.com", "release-assets.githubusercontent.com", "codeload.github.com"}
     assert {"bcr.bazel.build", "mirror.bazel.build"} <= set(container.REGISTRIES)
-    assert cmake_run["registries"] == container.REGISTRIES and cmake_run["commands"][0]["network"] == "none"
+    assert cmake_run["registries"] == container.REGISTRIES and cmake_run["commands"][0]["phase"] == "execute"
 
 
 def test_without_an_engine_the_source_states_nothing_and_its_gap_says_why(tmp_path, no_download):
@@ -437,7 +437,7 @@ def test_the_runner_prepares_the_toolchains_in_the_preparation(tmp_path, no_down
     with mock.patch.object(container, "run_commands", fake):
         container_runner.runner(manifest, toolchains=[{"tool": "go", "version": "1.22.4"}])([command("go")])
     first = calls[0]["commands"][0]
-    assert first["network"] == "registries" and "install go@1.22.4" in first["argv"][-1]
+    assert first["phase"] == "prepare" and "install go@1.22.4" in first["argv"][-1]
     assert "go.dev" in calls[0]["registries"] and f"{container_runner.IN}/mise" in calls[0]["inputs"]()
 
 
@@ -449,7 +449,7 @@ def test_only_the_toolchains_a_tool_runs_on_are_installed(tmp_path, no_download)
     with mock.patch.object(container, "run_commands", fake):
         run = container_runner.runner(manifest, toolchains=stated)
         run([command("go")])
-        run([command("tsc", "registries")])
+        run([command("tsc", "prepare")])
     go_setup, tsc_setup = (c["commands"][0]["argv"][-1] for c in calls)
     assert "install go@1.22.4" in go_setup and "node@" not in go_setup
     assert "install node@20.11.0" in tsc_setup and "go@" not in tsc_setup
@@ -462,13 +462,13 @@ def test_uv_reads_the_lock_on_no_python_of_the_project(tmp_path, no_download, un
     import premap.uv
     _, manifest = manifest_of(tmp_path, {"pyproject.toml": "[project]\nname = 'a'\n"})
     calls, fake = recorder()
-    commands = [{"tool": "uv", "argv": argv, "cwd": ".", "env": premap.uv.ENV, "network": "none"}
+    commands = [{"tool": "uv", "argv": argv, "cwd": ".", "env": premap.uv.ENV, "phase": "execute"}
                 for argv in (premap.uv.EXPORT, premap.uv.TREE)]
     with mock.patch.object(container, "run_commands", fake):
         answers = container_runner.runner(manifest, toolchains=[{"tool": "python", "version": "3.14.7"}])(commands)
     [call] = calls
     assert "--universal" in premap.uv.TREE and len(answers) == 2
-    assert "python@" not in call["commands"][0]["argv"][-1] and call["commands"][0]["network"] == "none"
+    assert "python@" not in call["commands"][0]["argv"][-1] and call["commands"][0]["phase"] == "execute"
     assert "github.com" not in call["registries"]
 
 
@@ -536,7 +536,7 @@ def test_the_route_probes_install_uv_in_their_setup_before_the_restore_as_before
 def test_cargo_runs_on_the_rust_the_project_states_behind_mise():
     import preparation
     first, *_ = container_runner.plan("cargo", [command("cargo")], [{"tool": "rust", "version": "1.80.0"}])
-    assert "install rust@1.80.0" in first["argv"][-1] and first["network"] == "registries"
+    assert "install rust@1.80.0" in first["argv"][-1] and first["phase"] == "prepare"
     [line] = [x for x in preparation.toolchains([{"tool": "rust", "version": "1.80.0"}])["lines"] if " install " in x]
     assert "bin-paths rust@1.80.0" in line and " x rust@1.80.0 -- " in line  # rustup's proxies need mise's env
 
@@ -560,7 +560,7 @@ def test_the_jvm_build_tools_run_on_the_common_base_with_the_jdk_and_the_proxy_s
     calls, fake = recorder()
     with mock.patch.object(container, "run_commands", fake):
         for tool in ("maven", "gradle", "sbt"):
-            container_runner.runner(manifest)([command(tool, "registries"), command(tool)])
+            container_runner.runner(manifest)([command(tool, "prepare"), command(tool)])
         container_runner.runner(manifest)([command("dotnet")])
     images = [c["image"] for c in calls]
     assert images[:3] == [preparation.IMAGE] * 3 and images[3] == container_runner.IMAGE
@@ -584,7 +584,7 @@ def test_the_jdk_of_the_jvm_build_tools_is_temurin_s_checked_by_the_sha256_daoda
     _, manifest = manifest_of(tmp_path, {"pom.xml": "<project/>\n"})
     calls, fake = recorder()
     with mock.patch.object(container, "run_commands", fake):
-        container_runner.runner(manifest)([command("maven", "registries")])
+        container_runner.runner(manifest)([command("maven", "prepare")])
     calls[0]["inputs"]()
     assert (*preparation.TEMURIN, preparation.JDK_IN.rsplit("/", 1)[1]) in asked
 
@@ -609,7 +609,7 @@ def test_a_gradle_build_that_asks_for_a_newer_jvm_runs_again_on_the_jdk_the_proj
             return {"state": "done", "root": "/work", "results": [{"returncode": 0, "stdout": "", "stderr": ""},
                                                                   answer]}
         with mock.patch.object(container, "run_commands", run_commands):
-            [answer] = container_runner.runner(manifest)([command("gradle", "registries")], stated)
+            [answer] = container_runner.runner(manifest)([command("gradle", "prepare")], stated)
         assert len(calls) == 2, stated
         assert "install java@" not in calls[0]["commands"][0]["argv"][2]
         assert f"install {installed}" in calls[1]["commands"][0]["argv"][2]
@@ -643,7 +643,7 @@ def test_a_gradle_build_that_fails_runs_once_and_never_opens_the_repositories_it
         calls.append(options)
         return {"state": "done", "root": "/work", "results": [{"returncode": 0, "stdout": "", "stderr": ""}, failed]}
     with mock.patch.object(container, "run_commands", run_commands):
-        [answer] = container_runner.runner(manifest)([command("gradle", "registries")])
+        [answer] = container_runner.runner(manifest)([command("gradle", "prepare")])
     assert len(calls) == 1 and "maven.example.dev" not in calls[0]["registries"]
     assert answer["returncode"] == 1
     [gap] = answer["gaps"]  # the declared repository nobody decided is a request, and the build's result stands
@@ -681,7 +681,7 @@ def test_a_renovate_preset_on_a_host_is_asked_and_once_approved_the_one_run_reac
         with mock.patch.object(container, "run_commands", run_commands):
             [answer] = container_runner.runner(manifest)([command("renovate")])
         kinds = [gap["kind"] for gap in answer.get("gaps", [])]
-        assert len(calls) == 1 and calls[0]["commands"][1]["network"] == "none"  # the execution, behind the proxy
+        assert len(calls) == 1 and calls[0]["commands"][1]["phase"] == "execute"  # the execution, behind the proxy
         if reply == "always":  # open in the run itself: nothing asked, nothing denied, no second run
             assert answer["stdout"] == ended["stdout"] and kinds == [] and not egress.pending(name)
             continue

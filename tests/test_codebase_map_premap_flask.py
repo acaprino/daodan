@@ -148,7 +148,7 @@ def test_each_rule_and_method_is_a_row_on_the_function_the_view_is_at_the_line_o
         if key != ("/unwrapped", "GET"):  # the one `def wrapper(*args` of the fixture that is `plain`'s comes second
             # the record of a decorated function sits on its `def`, not on the decorators above it
             assert int(row["site"].rpartition(":")[2]) == line_of(files, file, needle), key
-    assert [(c["cwd"], c["network"], c["env"]) for c in asked] == [(".", "none", {})]
+    assert [(c["cwd"], c["phase"], c["env"]) for c in asked] == [(".", "execute", {})]
 
 
 def test_a_method_the_framework_adds_is_not_one_the_rule_declares_and_one_it_declares_stays(tmp_path):
@@ -615,7 +615,7 @@ def commands_of(tmp_path, files, sources=SOURCES):
 def test_a_plain_root_project_runs_the_script_in_the_environment_of_the_root(tmp_path):
     import preparation
     [command] = commands_of(tmp_path, project())
-    assert command["cwd"] == "." and command["venv"] == "." and command["tool"] == "flask" and command["network"] == "none"
+    assert command["cwd"] == "." and command["venv"] == "." and command["tool"] == "flask" and command["phase"] == "execute"
     assert command["argv"][:2] == ["sh", "-c"] and command["argv"][3:] == ["flask", "900", f"{preparation.T}/flask_routes.py"]
     assert f'exec timeout --kill-after=10 "$1" {preparation.VENVS}/./bin/python -I "$2"' == command["argv"][2]
 

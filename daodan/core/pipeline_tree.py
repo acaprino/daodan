@@ -143,7 +143,7 @@ def tree(decl: dict) -> dict:
     B = [("python-build", "python_build.py", "lettore", "host", "File di configurazione della build Python", "Le cartelle dei pacchetti che la build dichiara.", ["python"]),
          ("requirements", "requirements.py", "lettore", "host", "File requirements, letti come li legge pip", "I pacchetti dichiarati.", ["python"]),
          ("python-tests", "python_tests.py", "lettore", "host", "pyproject.toml, tox.ini, setup.cfg, Makefile", "Come si lanciano i test.", ["python"]),
-         ("uv", "uv.py", "comando", "container", "uv, dal uv.lock, senza rifare il lock e senza rete", "Il modello del progetto Python e i pacchetti locali.", ["python"]),
+         ("uv", "uv.py", "comando", "container", "uv, dal uv.lock, senza rifare il lock e offline", "Il modello del progetto Python e i pacchetti locali.", ["python"]),
          ("npm-files", "npm_lock.py", "lettore", "host", "package.json e lockfile", "Come si installa il progetto.", ["npm"]),
          ("npm-tests", "npm_tests.py", "lettore", "host", "package.json", "Come si lanciano i test.", ["npm"]),
          ("npm-start", "npm_start.py", "lettore", "host", "package.json", "Come parte e come si costruisce un pacchetto.", ["npm"]),
@@ -237,7 +237,7 @@ def tree(decl: dict) -> dict:
     # servizi comuni
     C = [("motore di container", "container.py", "Docker, Podman o Kiri (il motore di Daodan)", "Dove gira ogni comando che esegue codice del progetto. Senza motore il passo è una lacuna."),
          ("immagine di base", "preparation.py", "debian:trixie-slim, fissata per digest", "Il sistema di ogni container."),
-         ("proxy dei registri", "container.py", "Un proxy nostro su python:3.13-alpine", "La preparazione raggiunge solo i registri dei pacchetti (data/package-managers.json); i test girano senza rete."),
+         ("proxy dei registri", "container.py", "Un proxy nostro su python:3.13-alpine", "Ogni fase esce solo da qui: i registri dei pacchetti (data/package-managers.json) e gli host approvati passano, ogni altro host si chiede."),
          ("toolchain del progetto", "preparation.py", "mise", "Installa le versioni che il progetto dichiara (Node, Python, Go, Rust…)."),
          ("ambienti Python", "preparation.py, engine_tools.py", "uv, scaricato e fissato da Daodan", "Ripristina i pacchetti Python e fa girare gli stadi con i pacchetti dello snapshot."),
          ("Node di Daodan", "indexers/runtime.py", "Node da nodejs.org", "Fa girare stack-analyser, scip-python e i motori dei fogli di stile sull'host."),
