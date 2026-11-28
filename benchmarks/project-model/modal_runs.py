@@ -124,7 +124,8 @@ def three_runs(tag: str) -> dict:
         offset = journal.stat().st_size if journal.is_file() else 0
         started, events = time.monotonic(), []
         try:
-            steps = json.loads(json.dumps(pipeline.run(manifest, listeners=[events.append]), default=str))
+            steps = json.loads(json.dumps(pipeline.run(manifest, listeners=[events.append],
+                                                       run_commands="preselected"), default=str))
         except Exception as error:  # noqa: BLE001 - a run that fails is a result: the next one still runs
             steps = {"error": f"{type(error).__name__}: {error}"}
         seconds = round(time.monotonic() - started, 1)

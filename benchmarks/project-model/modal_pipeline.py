@@ -629,7 +629,7 @@ def run_folder(stop: str | None = None) -> dict:
             events.append(f"{time.monotonic() - started:7.1f}s {event['kind']:22} {event.get('step') or '':8} "
                           f"{str(event.get('message') or '')[:160]}")
 
-    steps = pipeline.run(manifest, listeners=[listen], stop=stop)
+    steps = pipeline.run(manifest, listeners=[listen], stop=stop, run_commands="preselected")
     packed = io.BytesIO()
     with tarfile.open(fileobj=packed, mode="w:gz") as bundle:
         for name in KEPT:
@@ -672,7 +672,7 @@ def run_cases(names: list, approve: list = ()) -> dict:
                 if event["kind"].startswith("step."):
                     clock.setdefault(event["step"], []).append(round(time.monotonic() - started, 1))
 
-            steps = pipeline.run(manifest, listeners=[listen])
+            steps = pipeline.run(manifest, listeners=[listen], run_commands="preselected")
             record = json.loads(premap.path(manifest).read_text(encoding="utf-8"))
             expected = json.loads((Path(REMOTE_PM) / "fixtures" / name / "expected.json").read_text(encoding="utf-8"))
             runs = [json.loads(line) for file in sorted(manifest.parent.rglob(container.RECORD_NAME))

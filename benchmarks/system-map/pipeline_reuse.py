@@ -72,7 +72,7 @@ def measure(manifest, output):
     import pipeline
     import premap
     events = []
-    result = pipeline.run(manifest, listeners=[events.append])
+    result = pipeline.run(manifest, listeners=[events.append], run_commands="preselected")
     assert list(result) == ["recognize_stack", "find_modules", "find_entry_points", "link_calls", "run_and_observe",
                             "assemble_graph"]
     report = json.loads(premap.path(manifest).read_text())

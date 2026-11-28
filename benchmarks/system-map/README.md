@@ -24,6 +24,7 @@ Nel comando `score.py system`, `flows_by_nodes` misura la sovrapposizione dei no
 | modello dell'agente | economico (Haiku 5.5), intermedio (Sonnet 5.5) |
 | perimetro | un'area, l'intero sistema |
 | generatori dei collegamenti possibili (`possible.py`) | nessuno, `ritorno`, `incerto`, tutti e due |
+| comandi del passo dinamico (`run_commands`) | `preselected` nel passaggio dei motori di `modal_map.py` e in `pipeline_reuse.py`: archi osservati e controlli esplorati entrano nei collegamenti |
 
 ## Riferimenti attesi
 

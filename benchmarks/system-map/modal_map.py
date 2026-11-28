@@ -170,7 +170,7 @@ def links_case(name: str, case: dict, rules: str, tag: str) -> dict:
     manifest = work / "snapshot/manifest.sqlite"
     _run([sys.executable, f"{SCRIPTS}/snapshot.py", "write", str(target), "--out", str(manifest),
           "--no-engine", "--no-index"])
-    _run([sys.executable, f"{SCRIPTS}/resolve_edges.py", str(manifest), "--pass",
+    _run([sys.executable, f"{SCRIPTS}/resolve_edges.py", str(manifest), "--pass", "--run-commands", "preselected",
           "--report-out", str(work / "engine-report.json")], ok=(0, 1))
     sys.path.insert(0, SCRIPTS)
     import flows
@@ -243,7 +243,7 @@ def entries_case(name: str, case: dict, archive: bytes | None, tag: str) -> dict
     manifest = work / "snapshot/manifest.sqlite"
     _run([sys.executable, f"{SCRIPTS}/snapshot.py", "write", str(target), "--out", str(manifest),
           "--no-engine", "--no-index"])
-    _run([sys.executable, f"{SCRIPTS}/resolve_edges.py", str(manifest), "--pass",
+    _run([sys.executable, f"{SCRIPTS}/resolve_edges.py", str(manifest), "--pass", "--run-commands", "preselected",
           "--report-out", str(work / "engine-report.json")], ok=(0, 1), timeout=ENGINE_SECONDS)
     sys.path.insert(0, SCRIPTS)
     import entries
@@ -375,7 +375,8 @@ def _engine_pass(manifest: Path) -> dict:
     import modal_pipeline
     report = HOME / "engine-report.json"
     process = subprocess.Popen(
-        [sys.executable, f"{SCRIPTS}/resolve_edges.py", str(manifest), "--pass", "--report-out", str(report)],
+        [sys.executable, f"{SCRIPTS}/resolve_edges.py", str(manifest), "--pass", "--run-commands", "preselected",
+         "--report-out", str(report)],
         stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=True,
         env={**os.environ, **modal_pipeline.engine_environment()})
     answer = {"timed_out": False}

@@ -54,7 +54,8 @@ def explore_folder(source: str) -> dict:
     snapshot.read_project(project, manifest)
     import dynamic
     said = []
-    steps = pipeline.run(manifest, listeners=[said.append])  # the whole pipeline on this one snapshot, as `run_folder` runs it
+    # the whole pipeline on this one snapshot, as `run_folder` runs it, with each slot's preselection
+    steps = pipeline.run(manifest, listeners=[said.append], run_commands="preselected")
     record = premap.ensure(manifest)
     seen = (steps.get("run_and_observe") or {}).get("app") or {"state": "failed", "apps": 0, "kept": 0,
                                                                "cause": str(steps.get("run_and_observe")), "remedy": ""}
