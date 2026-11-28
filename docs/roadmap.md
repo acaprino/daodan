@@ -30,7 +30,7 @@ Zero esecuzione di codice del progetto; verificato sui 180 progetti di `benchmar
 ### Fase 2 — Esecuzione `web` e `webview` nel container
 
 1. **Albero delle chiamate e frontiere sui test esistenti**, come primo passo del [piano T3](plans/refactoring.md).
-2. **Corsa `web`:** avvio del modulo tramite `builds` + `starts` nel pod senza rete (`--network none`, servizi CI accanto) e navigazione delle pagine d'ingresso con **Playwright + Chromium headless** forniti da Daodan nel container, unendo gli scambi browser-server e le catene registrate.
+2. **Corsa `web`:** avvio del modulo tramite `builds` + `starts` nel pod dietro il firewall di Daodan (servizi CI accanto; `T1.F.3`) e navigazione delle pagine d'ingresso con **Playwright + Chromium headless** forniti da Daodan nel container, unendo gli scambi browser-server e le catene registrate.
 3. **Corsa `webview` (Electron, Tauri, Wails):** avvio sotto `Xvfb` nel container Linux e collegamento dello stesso pilota browser alla webview dell'app (CDP per Electron, WebDriver per Tauri/Wails), osservando insieme vista web e processo nativo del guscio.
 
 ### Fase 3 — Piattaforme differite ed emulatori nel container (futuro, su consenso utente)
