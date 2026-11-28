@@ -391,11 +391,11 @@ class ObserveTest(unittest.TestCase):
         with mock.patch.object(container, "copy_perimeter", lambda *given: {**copied(*given), "gaps": [left]}):
             self.assertIn(left, self.observe()["gaps"])
 
-    def test_the_build_is_a_debug_build_and_ctest_runs_under_callgrind_with_no_network(self):
+    def test_the_build_is_a_debug_build_and_ctest_runs_under_callgrind_behind_the_proxy(self):
         self.play_run()
         self.observe()
         _proxy, _prepare, execute = self.created()
-        self.assertEqual(execute[execute.index("--network") + 1], "none")
+        self.assertTrue(execute[execute.index("--network") + 1].startswith("daodan-net-"))  # behind the proxy (T1.F.3)
         prepared, executed = self.script("prepare"), self.script("execute")
         self.assertIn("cmake-3.28.3-linux-x86_64", prepared)
         self.assertIn("dpkg-deb -x", prepared)

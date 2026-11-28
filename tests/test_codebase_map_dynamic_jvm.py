@@ -601,7 +601,7 @@ class ObserveTest(FakeEngineTest):
     def gaps(self, result: dict) -> list[str]:
         return [gap["kind"] for gap in result["gaps"]]
 
-    def test_the_tests_run_only_in_the_container_with_the_agent_and_no_network(self):
+    def test_the_tests_run_only_in_the_container_with_the_agent_behind_the_proxy(self):
         before = tree_digest(self.project)
         result = self.observe(suites=self.suite(2))
         self.assertEqual(result["state"], "ran")
@@ -628,7 +628,7 @@ class ObserveTest(FakeEngineTest):
                          ["Agent.java", "MANIFEST.MF", "Modular.java", "Recorder.java", "Walker.java", "asm.jar",
                           "tests.gradle"])
         execution = self.created()[2]
-        self.assertEqual(execution[execution.index("--network") + 1], "none")
+        self.assertTrue(execution[execution.index("--network") + 1].startswith("daodan-net-"))  # behind the proxy (T1.F.3)
 
     def test_what_the_copy_of_the_project_left_out_is_a_gap_of_the_run(self):
         """A link Git tracks to outside the project stays out of the copy (`container.copy_perimeter`)."""
