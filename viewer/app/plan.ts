@@ -61,7 +61,6 @@ const ACTION_STATE: Record<PlanAction['state'], [string, BadgeTone | undefined]>
   pending: ['In attesa', undefined], running: ['In corso', 'info'], done: ['Fatta', 'success'], failed: ['Non riuscita', 'danger'],
   skipped: [UP_TO_DATE, 'success'], not_possible: ['Non possibile', 'warning'], awaiting_approval: ['Attende la tua risposta', 'warning'],
 };
-const PHASE: Record<string, string> = { prepare: 'registri dei pacchetti' };
 // The command an app is explored with, where the person or the assistant stated it.
 const STATED: Record<NonNullable<PlanAction['grade']>, string> = { confermato: 'Comando confermato da te', proposto: 'Comando proposto dall’assistente' };
 
@@ -89,7 +88,7 @@ export function actionRow(action: PlanAction): ActionRow {
     facts: [
       action.project_code ? 'Esegue il codice del progetto' : 'Non esegue il codice del progetto',
       action.container ? 'Nel container' : 'Sull’host, senza eseguire nulla',
-      action.phases?.length ? `Rete: ${action.phases.map(name => PHASE[name] ?? name).join(', ')}` : 'Nessuna rete dichiarata',
+      action.container ? 'Rete dietro il firewall di Daodan' : 'Nessuna rete',  // every phase of a container run (T1.F.3)
     ],
     note: waiting ? `Host da approvare: ${(action.hosts ?? []).join(', ')}` : action.state === 'failed' || action.state === 'not_possible' ? cause(action) : '',
   };

@@ -46,12 +46,12 @@ test('an action says what it does, where it runs, and an action waiting names it
   const [waiting] = modelling;
   assert.deepEqual([waiting.title, waiting.state, waiting.tone, waiting.waiting, waiting.hosts, waiting.note],
     ['Modello di build: gradle', 'Attende la tua risposta', 'warning', true, ['repo.example.com'], 'Host da approvare: repo.example.com']);
-  assert.deepEqual(waiting.facts, ['Esegue il codice del progetto', 'Nel container', 'Rete: registri dei pacchetti']);
+  assert.deepEqual(waiting.facts, ['Esegue il codice del progetto', 'Nel container', 'Rete dietro il firewall di Daodan']);
   const [go, python] = actionsOf(of(PLAN), 'link_calls');
   assert.deepEqual([go.title, go.detail, go.state], ['Chiamate: go', 'Strumento: scip-go · 3 file', 'In corso']);
   assert.deepEqual([python.state, python.note], ['Non possibile', 'no container engine answers · Rimedio: start Docker or Podman']);
   const [read] = actionsOf(of(PLAN), 'read_code');
-  assert.deepEqual(read.facts, ['Non esegue il codice del progetto', 'Sull’host, senza eseguire nulla', 'Nessuna rete dichiarata']);
+  assert.deepEqual(read.facts, ['Non esegue il codice del progetto', 'Sull’host, senza eseguire nulla', 'Nessuna rete']);
   assert.deepEqual(actionsOf(of(PLAN), 'recognize_stack').map(row => row.detail), ['Strumento: stack-analyser · 4 tecnologie']);
   assert.deepEqual(currentAction(of(PLAN, { progress: { step: 'link_calls', done: 1, total: 3 } }))?.action.id, 'link_calls:scip-go');
   assert.deepEqual(currentAction(of(PLAN, { progress: { step: 'find_modules', done: 1, total: 3 } }))?.total, 0);
