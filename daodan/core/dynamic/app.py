@@ -170,13 +170,19 @@ def _surfaces() -> dict[str, str]:
     return {entry["id"]: entry["surface"] for entry in service_registry.load()["entries"] if entry.get("surface")}
 
 
+def unit_root(unit: dict) -> str:
+    """The folder of a module of the stack record (`technologies.derive`), `.` the project's root: a physical module is
+    one folder (`module_derive`). A start or a test belongs to the module of its exact folder (`plan._alternatives`)."""
+    return posixpath.normpath((unit.get("paths") or ["."])[0])
+
+
 def _deferred(units: list[dict], started: set[str]) -> list[dict]:
     """The gap of each technology of a module of `units` whose surface is not `ACTIVE`, where no start of the module's
     folder runs on an active one (`started`): with the module, the technology and the file that declares it."""
     surfaces = _surfaces() if units else {}
     gaps = []
     for unit in units:
-        root = posixpath.normpath((unit.get("paths") or ["."])[0])  # a physical module is one folder (`module_derive`)
+        root = unit_root(unit)
         if root in started:
             continue
         for ident in unit.get("technologies") or ():

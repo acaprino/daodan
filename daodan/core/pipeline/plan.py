@@ -23,6 +23,7 @@ actions with theirs and the gaps, computed at each call from the store, the jour
 from __future__ import annotations
 
 import collections
+import posixpath
 
 FILE_LEVEL = "file-level"  # the adapter of the files with no language: their entry holds no reading
 # The steps that run the nodes, by their ids: the reading (`snapshot.write_reading`), `engine_pass.STEP`, `dynamic.STEP`.
@@ -214,7 +215,10 @@ def current(manifest) -> dict:
       it began (`fresh` is `skipped`) or the record; `not_possible`, with `cause` and `remedy`, from
       `analyzer.unavailable`, a need that failed (`blocked`) or a host the user refused (`host_denied`);
       `awaiting_approval`, with `hosts`, while a request of one of its tools waits for an answer (`_asked`), and a
-      running step's own action while a connection of its run waits for the person (`held`).
+      running step's own action while a connection of its run waits for the person (`held`). An `observe` and an
+      `explore` action carry their `alternatives` (`_alternatives`): an observer's, those the last run of the step
+      wrote (`dynamic.offered_of`), read and never planned here (the plan is asked every 1.5 s, and under MCP's
+      read-only status); an app's, the starts that run wrote, else those of the fresh pre-map (`_found`).
     - `gaps`: the plan's, and the size of the downloads, which no source gives."""
     from pathlib import Path
     from pipeline import events
@@ -237,8 +241,12 @@ def current(manifest) -> dict:
     by_step = {step["id"]: step for step in steps}
     project = _project(manifest) if header is not None else None
     asked = _asked(project)
-    actions = [_node_action(node, by_step, begun, recorded, unparsed, asked) for node in planned["nodes"]]
-    found = _found(manifest, by_step, begun, recorded, asked, project) if header is not None else {}
+    offers = _offers(manifest, project) if header is not None else ({}, [], None)
+    offered, units, choices = offers
+    actions = [_node_action(node, by_step, begun, recorded, unparsed, asked,
+                            _alternatives(offered.get(node["adapter"]) or [], units, choices)
+                            if node["step"] == RUN_AND_OBSERVE else None) for node in planned["nodes"]]
+    found = _found(manifest, by_step, begun, recorded, asked, project, offers) if header is not None else {}
     for kind in STEPWIDE:
         if found.get(kind) is not None:  # the actions the step's fresh record shows
             actions.extend(found[kind])
@@ -251,6 +259,49 @@ def current(manifest) -> dict:
         actions.append(_action(step["id"], step["id"], kind, {}, KINDS[kind][1] and container, container, state))
     actions.extend(found.get("explore") or ())
     return {"steps": steps, "policy": _policy(project), "actions": actions, "gaps": [*planned["gaps"], DOWNLOADS]}
+
+
+def _offers(manifest, project: str | None) -> tuple[dict, list[dict], list[dict] | None]:
+    """What the alternatives of the actions are read from: those the last run of `run_and_observe` wrote
+    (`dynamic.offered_of`), the modules of the stack record as last written (`technologies.recorded`), and the person's
+    choices for the `project` (`commands.chosen`, None where they never pressed the button)."""
+    import commands
+    import dynamic
+    import technologies
+    return (dynamic.offered_of(manifest), technologies.recorded(manifest).get("units") or [],
+            commands.chosen(project) if project else None)
+
+
+def _alternatives(offered: list[dict], units, choices: list[dict] | None) -> list[dict]:
+    """The alternatives of an `observe` or `explore` action as `dynamic.offered` gives them (`{kind, root, runner,
+    source, declared_in, argv, ...}`), each with the module of the map that holds its folder, by exact folder
+    (`unit`, `{id, name}`, None where none does: `dynamic.app.unit_root`), whether it arrives chosen (`preselected`,
+    `dynamic.preselected`) and whether the person chose it (`chosen`, `dynamic.picked` of `choices`: none where they
+    never pressed the button)."""
+    import dynamic
+    from dynamic import app
+    held: dict = {}
+    for unit in units:
+        held.setdefault(app.unit_root(unit), unit)
+    first = {id(one) for one in dynamic.preselected(offered)}
+    picks = {id(one) for one in dynamic.picked(offered, choices)} if choices is not None else set()
+    shown = []
+    for one in offered:
+        unit = held.get(dynamic.slot(one)[0])
+        shown.append({**one, "unit": {"id": unit.get("id"), "name": unit.get("name")} if unit else None,
+                      "preselected": id(one) in first, "chosen": id(one) in picks})
+    return shown
+
+
+def _starts(record: dict) -> list[dict]:
+    """The `starts` of the pre-map with the project's commands (`commands.merged`) as alternatives, in the form of
+    `dynamic.offered` (`kind` `starts`, with the `surface`, `port` and `mode` of the start): where the last run of the
+    step wrote none."""
+    import dynamic
+    return [{"kind": "starts", "root": dynamic.slot(entry)[0], "runner": entry.get("runner"),
+             "source": dynamic.source(entry), "declared_in": entry.get("declared_in"), "argv": entry.get("argv"),
+             **{key: entry[key] for key in ("by", "grade", "proposed_by", "surface", "port", "mode") if key in entry}}
+            for entry in record.get("starts", ())]
 
 
 def _asked(project: str | None):
@@ -275,7 +326,8 @@ def _asked(project: str | None):
     return asked
 
 
-def _found(manifest, steps: dict, begun: dict, recorded: list[dict], asked, project: str | None = None) -> dict:
+def _found(manifest, steps: dict, begun: dict, recorded: list[dict], asked, project: str | None = None,
+           offers: tuple | None = None) -> dict:
     """The actions `recognize_stack`, `find_modules` and `find_entry_points` find, by kind, from their records when the
     records' owners say they are fresh (a kind without one is None): the stack's tool, the pre-map's and the entry points'
     sources that are not `not_needed` (of the pre-map, those with commands; a source with no command reads files), and the apps the pre-map declares
@@ -285,13 +337,14 @@ def _found(manifest, steps: dict, begun: dict, recorded: list[dict], asked, proj
     asked for (the tool `dynamic.APP`) waits for an answer, each is `awaiting_approval` with the hosts. A folder on a
     surface not run yet (`dynamic.app.plan`, with the modules of the stack record as last written,
     `technologies.recorded`) is `not_possible` with the gap `ui_execution_deferred:<surface>`, also where no start is
-    declared."""
+    declared. Each carries the `alternatives` of its folder (`_alternatives`): the starts the last run of the step
+    offered (`dynamic.offered_of`, `kind` `starts`), else the pre-map's (`_starts`); `offers` is `_offers`' reading,
+    made here where it is not given."""
     import json
     import commands
     import entry_points
     import premap
     import stack_recognition
-    import technologies
     from dynamic import APP, app
     found = {}
     try:
@@ -315,15 +368,20 @@ def _found(manifest, steps: dict, begun: dict, recorded: list[dict], asked, proj
                 starts = record.get("starts", ())
                 chosen = app.chosen(record)  # the start the exploration runs in each folder: its words and surface
                 waiting = {}  # the roots on a surface not run yet: never run, whatever the app's events say
-                for gap in app.plan(record, units=technologies.recorded(manifest).get("units") or ())["gaps"]:
+                offered, units, choices = offers or _offers(manifest, project)
+                for gap in app.plan(record, units=units)["gaps"]:
                     if gap["kind"].startswith(f"{app.DEFERRED}:"):
                         waiting.setdefault(gap["root"], []).append(gap)
+                shown = _alternatives([one for ones in offered.values() for one in ones if one.get("kind") == "starts"]
+                                      or _starts(record), units, choices)
                 # the hosts its run asked for (`dynamic._app`) first, then its events
                 state = asked({APP}) or _events(RUN_AND_OBSERVE, APP, begun, recorded)
                 found["explore"] = [_action(f"{RUN_AND_OBSERVE}:{APP}:{root}", RUN_AND_OBSERVE, "explore",
                                             {"root": root, **_started(chosen.get(root))}, True, True,
                                             {**state, **{key: value for key, value in chosen.get(root, {}).items()
-                                                         if key in ("by", "grade")}, **_deferred(waiting.get(root))})
+                                                         if key in ("by", "grade")}, **_deferred(waiting.get(root)),
+                                             "alternatives": [one for one in shown
+                                                              if one["root"] == posixpath.normpath(root or ".")]})
                                     for root in sorted({entry["root"] for entry in starts} | set(waiting))]
     except (OSError, ValueError, KeyError):  # a record that cannot be read: its step's own action says the step
         pass
@@ -431,10 +489,11 @@ def _action(identifier: str, step: str, kind: str, target: dict, project_code: b
             "container": container, **state}
 
 
-def _node_action(node: dict, steps: dict, begun: dict, recorded: list[dict], unparsed: dict, asked) -> dict:
+def _node_action(node: dict, steps: dict, begun: dict, recorded: list[dict], unparsed: dict, asked,
+                 alternatives: list[dict] | None = None) -> dict:
     """A node of the plan as an action: a reading's from the store; a resolver's or an observer's from its analyzer's
     events since its step began, `not_possible` when the need of each of its languages failed, or waiting for the hosts
-    its adapter asked for (the tool `egress.asking` names)."""
+    its adapter asked for (the tool `egress.asking` names). An observer's carries its `alternatives`."""
     kind = NODE_KIND[node["step"]]
     state = {"state": "pending"}
     if node["step"] == READ_CODE:
@@ -450,7 +509,7 @@ def _node_action(node: dict, steps: dict, begun: dict, recorded: list[dict], unp
                      "remedy": _parser_install()}
         state = asked({node["adapter"]}) or state
     return _action(node["id"], node["step"], kind, node["on"], KINDS[kind][1] and node["container"], node["container"],
-                   state)
+                   {**state, **({"alternatives": alternatives} if alternatives is not None else {})})
 
 
 def _analyzer_state(event: dict) -> dict:

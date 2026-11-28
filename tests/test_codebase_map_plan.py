@@ -526,8 +526,8 @@ def test_the_plan_of_the_viewer_s_tests_has_the_server_s_ids_states_kinds_and_ke
     assert all({"id", "state", "executes", "stops"} <= set(step) <= {"id", "state", "executes", "stops", "cause", "remedy",
                                                                      "started_at", "ended_at"} for step in fixture["steps"])
     base = set(planning._action("x", "x", "read", {}, False, False, {"state": "pending"}))
-    assert all(base <= set(action) <= base | {"tools", "phases", "hosts", "gap", "cause", "remedy", "by", "grade"}
-               for action in fixture["actions"])
+    assert all(base <= set(action) <= base | {"tools", "phases", "hosts", "gap", "cause", "remedy", "by", "grade",
+                                              "alternatives"} for action in fixture["actions"])
     assert {action["state"] for action in fixture["actions"]} <= set(planning.ACTION_STATES)
     assert {action["kind"] for action in fixture["actions"]} <= set(planning.ACTIONS)
     assert all(action["step"] == planning.KINDS[action["kind"]][0] for action in fixture["actions"])
@@ -619,3 +619,110 @@ def test_a_folder_on_a_surface_not_run_yet_is_an_explore_action_not_possible_wit
     assert actions["mobile"]["remedy"] and (actions["api"]["by"], actions["api"]["grade"]) == ("user", "confermato")
     assert actions["mobile"]["target"] == {"root": "mobile"}  # no start declared there: nothing more to say
     assert (actions["api"]["target"]["surface"], actions["web"]["target"]["surface"]) == (surface, "web")
+
+
+# The alternatives of the `observe` and `explore` actions (`plan._alternatives`), which the App lists for the person
+
+
+def _offered(tmp_path) -> tuple[Path, str]:
+    """A read snapshot whose last `run_and_observe` offered the Python observer three runs (`dynamic.OFFERED`): the
+    CI's and the convention's in `api`, a module of the map, and the assistant's proposal in `tools`, which no module
+    holds; with the snapshot's project."""
+    import json
+    import commands
+    import egress
+    import technologies
+    root = _project(tmp_path / "project", {"pay.py": PY})
+    manifest = tmp_path / "out" / "manifest.sqlite"
+    snapshot.read_project(root, manifest)
+    ci = {"kind": "tests", "root": "api", "runner": "pytest", "source": "ci", "declared_in": ".github/workflows/ci.yml",
+          "argv": ["pytest", "-q"]}
+    convention = {**ci, "source": "convention", "declared_in": None, "argv": None}
+    proposed = {"kind": "tests", "root": "tools", "runner": "pytest", "source": "assistant",
+                "declared_in": commands.FILE, "argv": ["pytest"], "by": "assistant", "grade": "proposto"}
+    (manifest.parent / dynamic.RUNS).mkdir(parents=True, exist_ok=True)
+    (manifest.parent / dynamic.RUNS / dynamic.OFFERED).write_text(
+        json.dumps({dynamic_python.NAME: [ci, convention, proposed]}), encoding="utf-8")
+    technologies.path(manifest).write_text(json.dumps({"schema": technologies.SCHEMA, "technologies": [], "units": [
+        {"id": "unit-api", "name": "api", "paths": ["api"]}]}), encoding="utf-8")
+    return manifest, egress.project_of(manifest)
+
+
+def _observed(planned: dict) -> list[dict]:
+    return {action["id"]: action for action in planned["actions"]}[f"run_and_observe:{dynamic_python.NAME}"][
+        "alternatives"]
+
+
+def test_an_observe_action_lists_the_runs_the_step_offered_with_source_preselection_and_module(tmp_path, shared):
+    """The plan plans no observer (it is asked every 1.5 s): an `observe` action carries the alternatives the last run
+    of the step wrote, each with its source, the map's module of its exact folder (None where none holds it) and whether
+    it arrives chosen, the CI's before the convention and never the assistant's proposal; none is `chosen` before the
+    person presses the button."""
+    planning = _planning()
+    manifest, _ = _offered(tmp_path)
+    planned = planning.current(manifest)
+    api = {"id": "unit-api", "name": "api"}
+    assert [(one["root"], one["source"], one["argv"], one["unit"], one["preselected"], one["chosen"])
+            for one in _observed(planned)] == [
+        ("api", "ci", ["pytest", "-q"], api, True, False), ("api", "convention", None, api, False, False),
+        ("tools", "assistant", ["pytest"], None, False, False)]
+    assert _observed(planned)[2]["grade"] == "proposto"
+    assert all("alternatives" not in action for action in planned["actions"] if action["kind"] != "observe")
+
+
+def test_a_stored_choice_marks_the_alternative_the_person_chose(tmp_path, shared):
+    """The person's choice (`commands.choose`) marks its alternative `chosen`; the preselection stays where it was, and
+    a slot they chose nothing for has none chosen."""
+    import commands
+    planning = _planning()
+    manifest, project = _offered(tmp_path)
+    commands.choose(project, [{"kind": "tests", "root": "api", "runner": "pytest", "source": "convention",
+                               "declared_in": None}])
+    assert [(one["source"], one["preselected"], one["chosen"]) for one in _observed(planning.current(manifest))] == [
+        ("ci", True, False), ("convention", False, True), ("assistant", False, False)]
+
+
+def test_an_explore_action_lists_the_starts_of_its_folder(tmp_path, shared, monkeypatch):
+    """An `explore` action carries the starts of its folder, the pre-map's and the commands stated for it, each with its
+    source, mode and module: `start` before `dev` arrives chosen, never the assistant's proposal. The starts the last
+    run of the step offered (`dynamic.OFFERED`, `kind` `starts`) take their place."""
+    import json
+    import commands
+    import entry_points
+    import premap
+    import stack_recognition
+    import technologies
+    planning = _planning()
+    manifest = tmp_path / "manifest.sqlite"
+    record = tmp_path / "premap.json"
+    record.write_text(json.dumps({"sources": [], "starts": [
+        {"root": "web", "mode": mode, "runner": "npm", "argv": ["npm", "run", mode], "surface": "web",
+         "declared_in": f"web/package.json#scripts.{mode}", "port": None, "needs_build": False}
+        for mode in ("dev", "start")]}), encoding="utf-8")
+    technologies.path(manifest).write_text(json.dumps({"schema": technologies.SCHEMA, "technologies": [], "units": [
+        {"id": "unit-web", "name": "web", "paths": ["web"]}]}), encoding="utf-8")
+    monkeypatch.setattr(premap, "state", lambda manifest: {"state": "fresh"})
+    monkeypatch.setattr(premap, "path", lambda manifest: record)
+    monkeypatch.setattr(entry_points, "state", lambda manifest: {"state": "stale"})
+    monkeypatch.setattr(stack_recognition, "state", lambda manifest: "stale")
+    project = tmp_path / "project"
+    (project / "web").mkdir(parents=True)
+    key = str(project.resolve())
+    commands.set(key, {"kind": "starts", "root": "web", "argv": ["npm", "run", "serve"]}, "assistant")
+    found = planning._found(manifest, {}, {}, [], lambda tools, hosts=(): None, key)
+    shown = found["explore"][0]["alternatives"]
+    web = {"id": "unit-web", "name": "web"}
+    assert [(one["kind"], one["source"], one["argv"], one["mode"], one["unit"], one["preselected"], one["chosen"])
+            for one in shown] == [
+        ("starts", "assistant", ["npm", "run", "serve"], "start", web, False, False),
+        ("starts", "project", ["npm", "run", "dev"], "dev", web, False, False),
+        ("starts", "project", ["npm", "run", "start"], "start", web, True, False)]
+    assert (shown[0]["grade"], shown[2]["declared_in"], shown[2]["surface"]) == (
+        "proposto", "web/package.json#scripts.start", "web")
+    (tmp_path / dynamic.RUNS).mkdir()
+    (tmp_path / dynamic.RUNS / dynamic.OFFERED).write_text(json.dumps({dynamic.APP: [
+        {"kind": "starts", "root": "web", "runner": "npm", "source": "project", "argv": ["npm", "run", "start"],
+         "declared_in": "web/package.json#scripts.start", "mode": "start"}]}), encoding="utf-8")
+    found = planning._found(manifest, {}, {}, [], lambda tools, hosts=(): None, key)
+    assert [(one["argv"], one["preselected"]) for one in found["explore"][0]["alternatives"]] == [
+        (["npm", "run", "start"], True)]
