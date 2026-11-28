@@ -955,7 +955,7 @@ preparazione rifiuti solo quelle assolute o fuori dalla copia (decisione del pro
 Perché la corsa di prova del Cancello T1 (`modal_pipeline.py --cases real-bank-of-anthos`) dà 5 toolchain su 37 e il
 riferimento `results/daodan_premap_corpus.json` (`modal_premap.py`) 18.
 
-- Comando: `modal run benchmarks/project-model/modal_premap.py --network real-bank-of-anthos --tools <gli id dello stack
+- Comando (uscito il 28 novembre 2026, decisione del proprietario: ogni corsa gira dietro il firewall di Daodan, `T1.F.4`; si legge in `git show 208c3e92:benchmarks/project-model/modal_premap.py`): `modal run benchmarks/project-model/modal_premap.py --network real-bank-of-anthos --tools <gli id dello stack
   della corsa di prova> --out OUT.json` (`renovate_network`). Parametri: la rete dei comandi di Renovate (aperta, come
   `_runner`; bloccata, in un Sandbox della stessa immagine con `block_network`, come l'esecuzione della pipeline) e la
   scelta delle sorgenti (`tools`, `premap._chosen`), sullo stesso clone di `db35fea`; poi Renovate da solo su tre
@@ -1067,8 +1067,8 @@ del prodotto (`T1.F.3`).
   `--runs` tiene i comandi con le risposte del prodotto, la prima con le lacune della preparazione, e
   `tools/premap_replay.py` li riproduce come prima; una sorgente che il prodotto non avvia (un host del suo strumento
   senza risposta, `egress.preflight`) non ha comandi registrati.
-- `--store` gira nello stesso modo, una Sandbox per tutti i casi; `--network` e `--presets` restano le misure del 28
-  novembre, sul loro container con gli strumenti installati.
+- `--store` gira nello stesso modo, una Sandbox per tutti i casi; `--presets` resta la misura del 28
+  novembre, sul suo container con gli strumenti installati; `--network` è uscito (girava fuori dal firewall).
 
 ### Risultati
 

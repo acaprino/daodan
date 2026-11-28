@@ -21,14 +21,10 @@ the drivers, of `premap/` and of the modules that run its commands is printed on
 `--runs` also keeps, per fixture, every model command with its answer (`results/premap-runs/<fixture>.json.gz`):
 `tools/premap_replay.py` replays them on this PC, so a change to a reader is scored without a new run.
 
-`--network` and `--presets` are the measures of 28 November 2026 (README, «Renovate con la rete e senza») and keep their
-own container, with the pinned tools on it: Go 1.27.3, Rust 1.99.1, uv 0.11.28, Node 24.22.3 with Renovate 44.239.1 and
-TypeScript 6.0.3. `--network` runs the pre-map of one real repository with Renovate's commands given the whole network
-(`_runner`, the arm the reference had before `T1.F.4`) and refused it (a Sandbox with `block_network`), with and without
-the stack's `--tools`, and Renovate alone on small projects, one whose config extends a preset of GitHub's
-(`renovate_network`):
-
-    python -m modal run benchmarks/project-model/modal_premap.py --network real-bank-of-anthos --tools maven,python --out OUT.json
+`--presets` is a measure of 28 November 2026 (README, «Renovate con la rete e senza») and keeps its own container,
+with the pinned tools on it: Go 1.27.3, Rust 1.99.1, uv 0.11.28, Node 24.22.3 with Renovate 44.239.1 and TypeScript
+6.0.3. The other measure of that day, `--network` (Renovate with the whole network, off Daodan's container), left on
+the owner's decision of 28 November 2026: every run is behind Daodan's firewall (`T1.F.4`).
 
 `--presets` counts the fixtures whose Renovate config extends a preset outside Renovate (`renovate_presets`): the config
 file Renovate itself would take and the source of each preset, from the installed Renovate's own code (`PRESETS`):
@@ -171,141 +167,10 @@ def _boxed_jobs(jobs: list[dict], hours: float, parallel: int) -> list[tuple[dic
         return list(pool.map(lambda job: _boxed_job(job, hours), jobs))
 
 
-def _runner(log: list):
-    """Every command on this function's container, with its whole network: `renovate_network`'s open arm."""
-    def run(commands):
-        answers = []
-        for command in commands:
-            root = Path(os.environ["PREMAP_ROOT"])
-            try:
-                done = subprocess.run(command["argv"], cwd=root / command["cwd"], env={**os.environ, **command["env"]},
-                                      capture_output=True, text=True, timeout=600, stdin=subprocess.DEVNULL)
-                answer = {"returncode": done.returncode, "stdout": done.stdout, "stderr": done.stderr, "root": str(root)}
-            except subprocess.TimeoutExpired:
-                answer = {"returncode": -1, "stdout": "", "stderr": "timeout after 600 s", "root": str(root)}
-            log.append({"command": command, "result": answer})
-            answers.append(answer)
-        return answers
-    return run
-
-
 def _versions() -> dict:
     return {argv[0]: subprocess.run(argv, capture_output=True, text=True,
                                     env={**os.environ, "RUSTUP_TOOLCHAIN": "1.99.1"}).stdout.strip()
             for argv in (["go", "version"], ["cargo", "--version"], ["uv", "--version"], ["renovate", "--version"])}
-
-
-# `--network`: two small projects of the same Python, one whose Renovate config extends a preset of GitHub's
-PRESET = "github>GoogleCloudPlatform/kubernetes-engine-samples//.github/renovate-configs/dee-platform-ops.json5"
-SYNTHETIC = {"pyproject.toml": '[project]\nname = "syn"\nversion = "0"\nrequires-python = ">=3.12"\n',
-             ".python-version": "3.12\n", "main.py": "print(1)\n"}
-
-
-def _boxed(box, log: list, env: dict | None = None):
-    """`_runner` in `box`, a Sandbox of this image with the network blocked, as the pipeline's execution runs a command."""
-    def run(commands):
-        answers = []
-        for command in commands:
-            root = os.environ["PREMAP_ROOT"]
-            process = box.exec("sh", "-c", 'cd "$0" && exec "$@"', f"{root}/{command['cwd']}", *command["argv"],
-                               env={**command["env"], **(env or {})}, timeout=600)
-            out, err = process.stdout.read(), process.stderr.read()
-            answer = {"returncode": process.wait(), "stdout": out, "stderr": err, "root": root}
-            log.append({"command": command, "result": answer})
-            answers.append(answer)
-        return answers
-    return run
-
-
-def _said(record: dict, log: list, debug: bool, raw: bool = False) -> dict:
-    """What an arm of `renovate_network` keeps: the toolchains, Renovate's state and gaps, and its extraction's answer
-    (`raw`: the answer itself, as a test replays it)."""
-    done = next((r["result"] for r in log if r["command"]["argv"][:1] == ["renovate"]), None) or {}
-    try:
-        report = json.loads(done.get("stdout") or "null")
-    except ValueError:
-        report = None
-    local = ((report or {}).get("repositories") or {}).get("local") or {}
-    lines, seen = [], set()
-    for line in (done.get("stderr") or "").splitlines():
-        try:
-            item = json.loads(line)
-        except ValueError:
-            item = {"level": None, "msg": line[:300]}
-        said = f"{item.get('level')} {item.get('msg')}" + (f": {item['err'].get('message')}" if isinstance(
-            item.get("err"), dict) else "")
-        if said not in seen and len(lines) < 400:
-            seen.add(said)
-            lines.append(said[:400])
-    return {"toolchains": sorted(f"{t['tool']}@{t['declared_in']}" for t in record.get("toolchains", [])),
-            "packages": len(record.get("packages", [])),
-            "renovate_packages": sum(any(s.startswith("renovate@") for s in p["sources"])
-                                     for p in record.get("packages", [])),
-            "renovate": [s for s in record["sources"] if s["source"].startswith("renovate@")],
-            "renovate_gaps": [{k: str(g.get(k))[:300] for k in ("kind", "path", "detail")} for g in record["gaps"]
-                              if str(g.get("source", "")).startswith("renovate@") and g["kind"] != "file_withheld"],
-            "extract": {"returncode": done.get("returncode"), "report_keys": sorted(report or {}),
-                        "problems": (report or {}).get("problems"), "local_keys": sorted(local),
-                        "local_problems": local.get("problems"),
-                        "managers": {m: len(files) for m, files in (local.get("packageFiles") or {}).items()},
-                        "stderr" if debug else "stderr_tail": lines if debug else (done.get("stderr") or "")[-1500:]},
-            **({"answer": done} if raw else {})}
-
-
-@app.function(cpu=2.0, memory=4096, timeout=2400, volumes={"/results": volume})
-def renovate_network(name: str, tools: list) -> dict:
-    """The pre-map of the real repository `name` with Renovate's commands run with the network open (`_runner`) and blocked
-    (in a Sandbox of this image with `block_network`, as the pipeline's execution runs them), with and without the
-    stack's `tools` (`premap._chosen`); then Renovate alone on three small projects: no config, a config that extends
-    a preset of GitHub's (`PRESET`), one that disables Renovate: what tells the network from the choice of sources."""
-    sys.path[:0] = [REMOTE_SCRIPTS, REMOTE_PM, f"{REMOTE_PM}/tools"]
-    import io
-    import tarfile
-    import premap
-    import snapshot
-    from premap import renovate
-    from snapshot_store import open_snapshot
-    out = {"code": _code(), "versions": _versions(), "arms": {}}
-    real = _real(name)
-    synthetic = {"syn-plain": SYNTHETIC, "syn-preset": {**SYNTHETIC, "renovate.json": json.dumps({"extends": [PRESET]})},
-                 "syn-disabled": {**SYNTHETIC, "renovate.json": json.dumps({"enabled": False})}}
-    manifests = {name: Path("/work") / f"{name}.out" / "manifest.sqlite"}
-    shutil.rmtree(manifests[name].parent, ignore_errors=True)
-    snapshot.read_project(real, manifests[name])
-    for case, files in synthetic.items():
-        project, manifests[case] = _case(case, files)
-        snapshot.read_project(project, manifests[case])
-    packed = io.BytesIO()
-    with tarfile.open(fileobj=packed, mode="w") as tar:
-        for case in manifests:
-            tar.add(Path("/work") / case, arcname=f"work/{case}")
-    box = modal.Sandbox.create(image=image, block_network=True, cpu=2.0, memory=4096, timeout=2400,
-                               app=modal.App.lookup("daodan-premap-sandboxes", create_if_missing=True))
-    try:
-        unpack = box.exec("tar", "-xf", "-", "-C", "/", text=False)
-        unpack.stdin.write(packed.getvalue())
-        unpack.stdin.write_eof()
-        unpack.stdin.drain()
-        if unpack.wait() != 0:
-            raise RuntimeError(f"the copy did not unpack in the sandbox: {unpack.stderr.read()[-300:]}")
-        arms = [("open", name, False, None, None, False), ("open+stack", name, False, tools, None, False),
-                ("blocked+stack", name, True, tools, None, False), ("blocked-debug", name, True, tools, (renovate,), True)]
-        arms += [(f"{case}-{way}", case, way == "blocked", None, (renovate,), False)
-                 for case in synthetic for way in ("open", "blocked")]
-        for arm, case, blocked, chosen, sources, debug in arms:
-            os.environ["PREMAP_ROOT"] = str(Path("/work") / case)
-            log: list = []
-            local = _runner(log)
-            boxed = _boxed(box, log, {"LOG_FILE_LEVEL": "debug"} if debug else None)
-            run = (lambda commands: (boxed if commands[0]["tool"] == "renovate" else local)(commands)) if blocked \
-                else local
-            with open_snapshot(manifests[case]) as store:
-                record = premap.derive(manifests[case], store, sources=sources, runner=run, tools=chosen)
-            out["arms"][arm] = _said(record, log, debug, raw=case.startswith("syn-") and blocked)
-            print(arm, len(out["arms"][arm]["toolchains"]), "toolchains", flush=True)
-    finally:
-        box.terminate()
-    return out
 
 
 # `--presets`: the config of each folder as Renovate 44.239.1 finds and reads it, with its own modules: the first of
@@ -382,8 +247,8 @@ def _answers(fixtures: list[str]) -> dict:
 
 
 @app.local_entrypoint()
-def main(store: str = "", score: str = "", out: str = "", runs: str = "", network: str = "", tools: str = "",
-         presets: bool = False, hours: float = 4.0, parallel: int = 24):
+def main(store: str = "", score: str = "", out: str = "", runs: str = "", presets: bool = False, hours: float = 4.0,
+         parallel: int = 24):
     local = _code()
     print("code", local, flush=True)
     fixtures = sorted(p.name for p in (HERE / "fixtures").iterdir() if (p / "expected.json").is_file())
@@ -402,14 +267,6 @@ def main(store: str = "", score: str = "", out: str = "", runs: str = "", networ
         print(json.dumps(summary, indent=1), "remote code", sorted({a["code"] for a in answers}), "local", local, flush=True)
         Path(out).write_text(json.dumps({"summary": summary, "renovate": answers[0]["renovate"], "fixtures": found},
                                         indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
-        return
-    if network:  # one real repository, Renovate with the network open and blocked (`renovate_network`)
-        answer = renovate_network.remote(network, [t for t in tools.split(",") if t])
-        print("remote code", answer["code"], "same" if answer["code"] == local else "DIFFERENT", flush=True)
-        for arm, said in answer["arms"].items():
-            print(arm, len(said["toolchains"]), "toolchains", said["packages"], "packages",
-                  said["extract"]["returncode"], said["extract"]["managers"], flush=True)
-        Path(out).write_text(json.dumps(answer, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
         return
     cases = json.loads((REPO / "tests/fixtures/premap/projects.json").read_text(encoding="utf-8"))
     _answers([*fixtures, *cases])
