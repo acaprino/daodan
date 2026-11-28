@@ -45,6 +45,7 @@ export type PlanAction = {
   tools?: string[]; phases?: string[]; hosts?: string[]; gap?: string; cause?: string | null; remedy?: string | null;
   by?: Command['by']; grade?: Command['grade'];  // an app explored with a command the person or the assistant stated
   alternatives?: Alternative[];  // of an `observe` or `explore` action: every command that could fill its slots
+  none_chosen?: { kind: Alternative['kind']; root: string; runner: string | null }[];  // its slots the person chose none for
 };
 // Where a command comes from (`dynamic.SOURCES`): the person, the assistant's proposal, the CI, a file of the project, the tool's
 // convention.

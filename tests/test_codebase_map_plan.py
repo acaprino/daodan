@@ -527,7 +527,7 @@ def test_the_plan_of_the_viewer_s_tests_has_the_server_s_ids_states_kinds_and_ke
                                                                      "started_at", "ended_at"} for step in fixture["steps"])
     base = set(planning._action("x", "x", "read", {}, False, False, {"state": "pending"}))
     assert all(base <= set(action) <= base | {"tools", "phases", "hosts", "gap", "cause", "remedy", "by", "grade",
-                                              "alternatives"} for action in fixture["actions"])
+                                              "alternatives", "none_chosen"} for action in fixture["actions"])
     assert {action["state"] for action in fixture["actions"]} <= set(planning.ACTION_STATES)
     assert {action["kind"] for action in fixture["actions"]} <= set(planning.ACTIONS)
     assert all(action["step"] == planning.KINDS[action["kind"]][0] for action in fixture["actions"])
@@ -680,6 +680,24 @@ def test_a_stored_choice_marks_the_alternative_the_person_chose(tmp_path, shared
                                "declared_in": None}])
     assert [(one["source"], one["preselected"], one["chosen"]) for one in _observed(planning.current(manifest))] == [
         ("ci", True, False), ("convention", False, True), ("assistant", False, False)]
+
+
+def test_a_slot_stored_as_none_is_said_so_and_a_slot_left_out_is_not(tmp_path, shared):
+    """A slot the person chose none for (`source` None in `commands.chosen`) is in the action's `none_chosen`, so the
+    App shows it «Nessuno» after a reload; a slot the stored choice leaves out (`tools`) is not, and arrives with its
+    preselection; a slot no alternative of the action fills (`lib`) is not said."""
+    import commands
+    planning = _planning()
+    manifest, project = _offered(tmp_path)
+    assert {action["id"]: action for action in planning.current(manifest)["actions"]}[
+        f"run_and_observe:{dynamic_python.NAME}"]["none_chosen"] == []
+    commands.choose(project, [{"kind": "tests", "root": root, "runner": "pytest", "source": None}
+                              for root in ("api", "lib")])
+    action = {action["id"]: action for action in planning.current(manifest)["actions"]}[
+        f"run_and_observe:{dynamic_python.NAME}"]
+    assert action["none_chosen"] == [{"kind": "tests", "root": "api", "runner": "pytest"}]
+    assert [(one["root"], one["preselected"], one["chosen"]) for one in action["alternatives"]] == [
+        ("api", True, False), ("api", False, False), ("tools", False, False)]
 
 
 def test_an_explore_action_lists_the_starts_of_its_folder(tmp_path, shared, monkeypatch):

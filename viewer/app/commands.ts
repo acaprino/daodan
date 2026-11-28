@@ -97,7 +97,8 @@ export const sourceOf = ({ source, declared_in }: Pick<Alternative, 'source' | '
   declared_in ? `${SOURCE[source]}: ${declared_in}` : SOURCE[source];
 
 // A slot is filled by one command at most: the tests of a runner in a folder, or the start of a folder (`dynamic.preselected`).
-const slotKey = (one: Alternative) => JSON.stringify([one.kind, one.root, one.kind === 'tests' ? one.runner ?? null : null]);
+const slotKey = (one: Pick<Alternative, 'kind' | 'root' | 'runner'>) =>
+  JSON.stringify([one.kind, one.root, one.kind === 'tests' ? one.runner ?? null : null]);
 // A command is chosen by its kind, folder, runner, source and file (`dynamic._same`): its words are not part of it.
 const choiceKey = (one: Alternative) => JSON.stringify([one.kind, one.root, one.runner ?? null, one.source, one.declared_in ?? null]);
 export const NONE = 'none';  // no command in the slot; a command's value is a list, never this word
@@ -114,10 +115,11 @@ export type Picks = Readonly<Record<string, string>>;
 
 // Every command of the plan's `observe` and `explore` actions, by the module of the map that holds its folder (one without a module
 // stands alone, named by its folder): each slot with its commands and «Nessuno», and the one picked: the person's pick here, else
-// the one they chose, else the one it arrives with, else none.
+// the one they chose, or none where they chose none (`none_chosen`), else the one it arrives with, else none.
 export function commandList(plan: Plan | null | undefined, picked: Picks = {}): Group[] {
-  const slots = new Map<string, { one: Alternative; all: Map<string, Alternative> }>();
+  const slots = new Map<string, { one: Alternative; all: Map<string, Alternative> }>(), none = new Set<string>();
   for (const action of plan?.actions ?? []) {
+    for (const slot of action.none_chosen ?? []) none.add(slotKey(slot));
     for (const one of action.alternatives ?? []) {
       const slot = slots.get(slotKey(one)) ?? { one, all: new Map() };
       if (!slot.all.has(choiceKey(one))) slot.all.set(choiceKey(one), one);
@@ -128,7 +130,8 @@ export function commandList(plan: Plan | null | undefined, picked: Picks = {}): 
   for (const [key, { one, all }] of slots) {
     const choices: Choice[] = [...[...all].map(([value, alternative]) => ({ value, label: labelOf(alternative), alternative })),
       { value: NONE, label: 'Nessuno', alternative: null }];
-    const arrives = [...all].find(([, other]) => other.chosen) ?? [...all].find(([, other]) => other.preselected);
+    const arrives = none.has(key) ? undefined
+      : [...all].find(([, other]) => other.chosen) ?? [...all].find(([, other]) => other.preselected);
     const runner = one.kind === 'tests' ? one.runner ?? null : null;
     const slot: Slot = { key, kind: one.kind, root: one.root, runner, title: [titleOf(one), runner].filter(Boolean).join(': '), choices,
       pick: choices.some(choice => choice.value === picked[key]) ? picked[key] : arrives?.[0] ?? NONE };

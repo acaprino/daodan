@@ -216,9 +216,10 @@ def current(manifest) -> dict:
       `analyzer.unavailable`, a need that failed (`blocked`) or a host the user refused (`host_denied`);
       `awaiting_approval`, with `hosts`, while a request of one of its tools waits for an answer (`_asked`), and a
       running step's own action while a connection of its run waits for the person (`held`). An `observe` and an
-      `explore` action carry their `alternatives` (`_alternatives`): an observer's, those the last run of the step
-      wrote (`dynamic.offered_of`), read and never planned here (the plan is asked every 1.5 s, and under MCP's
-      read-only status); an app's, the starts that run wrote, else those of the fresh pre-map (`_found`).
+      `explore` action carry their `alternatives` (`_alternatives`) and the slots chosen as none (`_listed`): an
+      observer's, those the last run of the step wrote (`dynamic.offered_of`), read and never planned here (the plan
+      is asked every 1.5 s, and under MCP's read-only status); an app's, the starts that run wrote, else those of the
+      fresh pre-map (`_found`).
     - `gaps`: the plan's, and the size of the downloads, which no source gives."""
     from pathlib import Path
     from pipeline import events
@@ -244,7 +245,7 @@ def current(manifest) -> dict:
     offers = _offers(manifest, project) if header is not None else ({}, [], None)
     offered, units, choices = offers
     actions = [_node_action(node, by_step, begun, recorded, unparsed, asked,
-                            _alternatives(offered.get(node["adapter"]) or [], units, choices)
+                            _listed(_alternatives(offered.get(node["adapter"]) or [], units, choices), choices)
                             if node["step"] == RUN_AND_OBSERVE else None) for node in planned["nodes"]]
     found = _found(manifest, by_step, begun, recorded, asked, project, offers) if header is not None else {}
     for kind in STEPWIDE:
@@ -291,6 +292,22 @@ def _alternatives(offered: list[dict], units, choices: list[dict] | None) -> lis
         shown.append({**one, "unit": {"id": unit.get("id"), "name": unit.get("name")} if unit else None,
                       "preselected": id(one) in first, "chosen": id(one) in picks})
     return shown
+
+
+def _listed(shown: list[dict], choices: list[dict] | None) -> dict:
+    """What an `observe` or `explore` action says of its commands: its `alternatives` (`_alternatives`) and
+    `none_chosen`, the slots among theirs the person chose none for (`source` None in `commands.chosen`), each
+    `{kind, root, runner}` (`runner` None for a start), so the App shows them «Nessuno»; a slot the stored choice
+    leaves out arrives with its preselection."""
+    import dynamic
+
+    def key(one: dict) -> tuple:  # a slot as `dynamic.preselected` keys it: a start's is its folder alone
+        root, runner = dynamic.slot(one)
+        return one["kind"], root, runner if one["kind"] == "tests" else None
+    held = {key(one) for one in shown}
+    none = {key(choice) for choice in choices or () if choice.get("source") is None} & held
+    return {"alternatives": shown, "none_chosen": [{"kind": kind, "root": root, "runner": runner} for kind, root, runner
+                                                   in sorted(none, key=lambda slot: (slot[0], slot[1], slot[2] or ""))]}
 
 
 def _asked(project: str | None):
@@ -370,8 +387,8 @@ def _found(manifest, steps: dict, begun: dict, recorded: list[dict], asked, proj
                                             {"root": root, **_started(chosen.get(root))}, True, True,
                                             {**state, **{key: value for key, value in chosen.get(root, {}).items()
                                                          if key in ("by", "grade")}, **_deferred(waiting.get(root)),
-                                             "alternatives": [one for one in shown
-                                                              if one["root"] == posixpath.normpath(root or ".")]})
+                                             **_listed([one for one in shown
+                                                        if one["root"] == posixpath.normpath(root or ".")], choices)})
                                     for root in sorted({entry["root"] for entry in starts} | set(waiting))]
     except (OSError, ValueError, KeyError):  # a record that cannot be read: its step's own action says the step
         pass
@@ -480,10 +497,11 @@ def _action(identifier: str, step: str, kind: str, target: dict, project_code: b
 
 
 def _node_action(node: dict, steps: dict, begun: dict, recorded: list[dict], unparsed: dict, asked,
-                 alternatives: list[dict] | None = None) -> dict:
+                 listed: dict | None = None) -> dict:
     """A node of the plan as an action: a reading's from the store; a resolver's or an observer's from its analyzer's
     events since its step began, `not_possible` when the need of each of its languages failed, or waiting for the hosts
-    its adapter asked for (the tool `egress.asking` names). An observer's carries its `alternatives`."""
+    its adapter asked for (the tool `egress.asking` names). An observer's carries its `alternatives` and `none_chosen`
+    (`listed`, `_listed`)."""
     kind = NODE_KIND[node["step"]]
     state = {"state": "pending"}
     if node["step"] == READ_CODE:
@@ -499,7 +517,7 @@ def _node_action(node: dict, steps: dict, begun: dict, recorded: list[dict], unp
                      "remedy": _parser_install()}
         state = asked({node["adapter"]}) or state
     return _action(node["id"], node["step"], kind, node["on"], KINDS[kind][1] and node["container"], node["container"],
-                   {**state, **({"alternatives": alternatives} if alternatives is not None else {})})
+                   {**state, **(listed or {})})
 
 
 def _analyzer_state(event: dict) -> dict:

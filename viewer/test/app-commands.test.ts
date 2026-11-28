@@ -118,6 +118,16 @@ test('a slot shows the person\'s pick, else the command they chose, else the one
   assert.deepEqual([commandList(proposed)[0].slots[0].pick, hasPreselection(commandList(proposed)), hasPreselection(commandList(PLAN))], [NONE, false, true]);
 });
 
+test('a slot stored as none shows «Nessuno» after a reload, the person\'s pick still wins, a slot left out arrives preselected', () => {
+  const stored = { ...PLAN, actions: PLAN.actions.map(action => action.kind === 'observe'
+    ? { ...action, none_chosen: [{ kind: 'tests' as const, root: 'api', runner: 'pytest' }] } : action) };
+  const [api, root] = commandList(stored);
+  assert.deepEqual([api.slots[0].pick, api.summary], [NONE, '0 di 1 da eseguire']);
+  assert.equal(root.slots[0].choices.find(choice => choice.value === root.slots[0].pick)?.alternative?.source, 'convention');
+  const ci = api.slots[0].choices[0].value;
+  assert.equal(commandList(stored, { [api.slots[0].key]: ci })[0].slots[0].pick, ci);
+});
+
 test('«Avvia» sends every slot with its pick, none without a source; «Usa i preselezionati» asks the server\'s preselection', () => {
   const groups = commandList(PLAN);
   const picked = commandList(PLAN, { [groups[1].slots[0].key]: NONE, [groups[2].slots[0].key]: groups[2].slots[0].choices[1].value });

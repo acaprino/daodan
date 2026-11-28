@@ -23,7 +23,7 @@
       {"kind": "tests", "root": "api", "runner": "pytest", "source": "assistant", "declared_in": null, "argv": ["pytest", "-x"], "by": "assistant", "grade": "proposto", "unit": {"id": "pip:api", "name": "api"}, "preselected": false, "chosen": false},
       {"kind": "tests", "root": "api", "runner": "pytest", "source": "convention", "declared_in": null, "argv": ["pytest"], "unit": {"id": "pip:api", "name": "api"}, "preselected": false, "chosen": false},
       {"kind": "tests", "root": ".", "runner": "pytest", "source": "convention", "declared_in": null, "argv": ["pytest"], "unit": null, "preselected": true, "chosen": false}
-    ]},
+    ], "none_chosen": []},
     {"id": "recognize_stack:stack-analyser", "step": "recognize_stack", "kind": "recognize", "target": {"technologies": 4}, "project_code": false, "container": false, "state": "done"},
     {"id": "find_modules:gradle", "step": "find_modules", "kind": "model", "target": {"source": "gradle"}, "project_code": true, "container": true, "tools": ["gradle"], "phases": ["prepare"], "state": "awaiting_approval", "hosts": ["repo.example.com"]},
     {"id": "find_modules:go", "step": "find_modules", "kind": "model", "target": {"source": "go"}, "project_code": true, "container": true, "tools": ["go"], "phases": ["prepare"], "state": "done"},
@@ -33,7 +33,7 @@
     {"id": "run_and_observe:app:web", "step": "run_and_observe", "kind": "explore", "target": {"root": "web"}, "project_code": true, "container": true, "state": "pending", "alternatives": [
       {"kind": "starts", "root": "web", "source": "project", "declared_in": "web/package.json#scripts.start", "argv": null, "mode": "start", "surface": "web", "port": 3000, "unit": {"id": "npm:web", "name": "web"}, "preselected": true, "chosen": false},
       {"kind": "starts", "root": "web", "source": "project", "declared_in": "web/package.json#scripts.dev", "argv": null, "mode": "dev", "surface": "web", "port": null, "unit": {"id": "npm:web", "name": "web"}, "preselected": false, "chosen": false}
-    ]}
+    ], "none_chosen": []}
   ],
   "gaps": [
     {"kind": "no-observer", "language": "go", "files": 3, "detail": "go: no observer runs its tests, so its graph holds no observed edge"},
