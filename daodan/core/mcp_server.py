@@ -74,11 +74,13 @@ def create_server(project: str | Path, store: str | None = None) -> MCPServer:
         comments: bool = False, docs_only: bool = False,
         phase: int | None = None, stop_after: int | None = None,
         format: Literal["sqlite", "json"] = "sqlite", engine: bool = True,
+        run_commands: Literal["none", "preselected"] = "none",
     ) -> dict:
-        """Prepare a classic run and snapshot, and start the call-resolution engine pass beside it in the background (engine=false skips it); the result's engine reports its state and, per language, its coverage (sites with an answer by class, holes by class, uncertain arcs, complete or lower-bound). The host must dispatch its analysis workers."""
+        """Prepare a classic run and snapshot, and start the call-resolution engine pass beside it in the background (engine=false skips it); the result's engine reports its state and, per language, its coverage (sites with an answer by class, holes by class, uncertain arcs, complete or lower-bound). The host must dispatch its analysis workers. run_commands=preselected also runs the project's tests and starts its apps in Daodan's container, each folder's preselected command, to observe the calls they make: it costs time and memory, so ask the person before turning it on; none (the default) runs nothing."""
         return await _invoke(ctx, service.create_run, target, run_id, depth=depth,
                              critical=critical, comments=comments, docs_only=docs_only,
-                             phase=phase, stop_after=stop_after, format=format, engine=engine)
+                             phase=phase, stop_after=stop_after, format=format, engine=engine,
+                             run_commands=run_commands)
 
     @server.tool(annotations=read_only)
     async def codebase_map_runs(ctx: Context) -> dict:
@@ -133,9 +135,11 @@ def create_server(project: str | Path, store: str | None = None) -> MCPServer:
 
     @server.tool(annotations=writes)
     async def codebase_map_index(ctx: Context, run_id: str, check: bool = False, break_lock: bool = False,
-                                 targets: list[str] | None = None) -> dict:
-        """Report the bound run's lexical index state (fresh, missing, stale, corrupt, failed) and repair it unless check is true; break_lock removes the lock a crashed build left behind. Also reports the call-resolution engine store (fresh, running, missing, stale, failed, unavailable) and, per language, its coverage (sites with an answer by class, holes by class, uncertain arcs, complete or lower-bound), and, unless check is true, restarts its pass when it is not fresh or running. targets (working run only): paths of the project inside the run's target (no path::symbol) to index again at once, after you edit them: a changed one is read again into the snapshot and only what its change moves is indexed again; each target comes back with its language's edge state (fresh, running, ...) and, when fresh, its edges and holes by class with their cause."""
-        return await _invoke(ctx, service.index, run_id, check=check, break_lock=break_lock, targets=targets)
+                                 targets: list[str] | None = None,
+                                 run_commands: Literal["none", "preselected"] = "none") -> dict:
+        """Report the bound run's lexical index state (fresh, missing, stale, corrupt, failed) and repair it unless check is true; break_lock removes the lock a crashed build left behind. Also reports the call-resolution engine store (fresh, running, missing, stale, failed, unavailable) and, per language, its coverage (sites with an answer by class, holes by class, uncertain arcs, complete or lower-bound), and, unless check is true, restarts its pass when it is not fresh or running. targets (working run only): paths of the project inside the run's target (no path::symbol) to index again at once, after you edit them: a changed one is read again into the snapshot and only what its change moves is indexed again; each target comes back with its language's edge state (fresh, running, ...) and, when fresh, its edges and holes by class with their cause. run_commands=preselected restarts the pass, even on a fresh store, its fresh static steps reused, to run the project's tests and start its apps in Daodan's container, each folder's preselected command: it costs time and memory, so ask the person before turning it on; none (the default) runs nothing."""
+        return await _invoke(ctx, service.index, run_id, check=check, break_lock=break_lock, targets=targets,
+                             run_commands=run_commands)
 
     @server.tool(annotations=writes)
     async def codebase_map_flows(ctx: Context, run_id: str, rules: list[dict] | None = None, start: str | None = None,

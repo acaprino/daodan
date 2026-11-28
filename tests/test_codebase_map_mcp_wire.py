@@ -183,6 +183,10 @@ class CodebaseMapWireTests(unittest.TestCase):
         format = by_name["codebase_map_create_run"]["inputSchema"]["properties"]["format"]
         self.assertEqual(format["default"], "sqlite")
         self.assertEqual(set(format["enum"]), {"sqlite", "json"})
+        for name in ("codebase_map_create_run", "codebase_map_index"):  # the person's choice, `chosen`, is the app's
+            run_commands = by_name[name]["inputSchema"]["properties"]["run_commands"]
+            self.assertEqual((run_commands["default"], set(run_commands["enum"])), ("none", {"none", "preselected"}))
+            self.assertIn("ask the person", by_name[name]["description"])
         context = by_name['codebase_map_context']
         self.assertFalse(context['annotations']['readOnlyHint'])
         self.assertTrue({'run_id', 'request', 'recipient'} <= set(context['inputSchema']['required']))

@@ -590,6 +590,21 @@ def test_the_callers_say_a_failure_of_the_scan_step(tmp_path, capsys):
     assert said and said[0]["message"].startswith("the snapshot cannot be read: broken")
 
 
+def test_the_command_line_runs_the_project_s_commands_only_when_asked(tmp_path):
+    """`snapshot.py write` starts the pass with `--run-commands`, `none` unless given; the person's choice, `chosen`,
+    is the app's and the command line refuses it."""
+    project = tmp_path / "src"
+    project.mkdir()
+    (project / "a.py").write_text("x = 1\n", encoding="utf-8")
+    manifest = tmp_path / "out" / "manifest.sqlite"
+    with mock.patch.object(resolve_edges, "ensure_edges", return_value={"state": "running", "edges_store": "e"}) as ensure:
+        for given in ([], ["--run-commands", "preselected"]):
+            snapshot.main(["write", str(project), "--out", str(manifest), "--no-index", "--no-modules", *given])
+        with pytest.raises(SystemExit):
+            snapshot.main(["write", str(project), "--out", str(manifest), "--run-commands", "chosen"])
+    assert [call.kwargs["run_commands"] for call in ensure.call_args_list] == ["none", "preselected"]
+
+
 def test_every_analyzer_declares_itself_and_the_pass_is_built_from_the_declarations():
     """An analyzer is one adapter module under `indexers/`: it says its name, the languages it indexes, the unit
     kinds it takes its structure from and whether its build runs only in a container, and gives its index. No

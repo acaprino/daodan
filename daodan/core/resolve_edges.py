@@ -48,9 +48,9 @@ from edge_grading import callee_column, grade, inventory_files, symbol_table, ve
 from edge_store import (coverage_violation, default_edge_store, EDGE_SCHEMA, kept_languages,  # noqa: E402,F401
                         language_coverage, read_edge_holes, read_edge_store, store_binding,
                         write_edge_store)
-from engine_pass import (_process_alive, compact_report, edge_state, engine_command, ensure_edges,  # noqa: E402,F401
-                         index_stage, LOG_NAME, pass_languages, pass_plan, pass_state, REPORT_NAME, reset_pass,
-                         run_pass, running_record, stage_command, stop_pass)
+from engine_pass import (_process_alive, checked_run_commands, compact_report, edge_state,  # noqa: E402,F401
+                         engine_command, ensure_edges, index_stage, LOG_NAME, pass_languages, pass_plan, pass_state,
+                         REPORT_NAME, reset_pass, run_pass, running_record, stage_command, stop_pass)
 import engine_pass  # noqa: E402
 import dynamic  # noqa: E402
 

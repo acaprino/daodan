@@ -851,6 +851,14 @@ def _write_report(path: Path, report: dict) -> None:
     _write_json_atomic(path, report)
 
 
+def checked_run_commands(value: str) -> str:
+    """`value`, one of `dynamic.RUN_COMMANDS`, refused here: the detached pass would refuse it where nobody reads it."""
+    import dynamic
+    if value not in dynamic.RUN_COMMANDS:
+        raise ValueError(f"run_commands must be one of {', '.join(dynamic.RUN_COMMANDS)}: {value!r}")
+    return value
+
+
 def ensure_edges(manifest: Path, *, check: bool = False, run_commands: str = "none") -> dict:
     """Start the pass unless `check`, when some engine language is neither fresh nor settled.
 
@@ -864,9 +872,7 @@ def ensure_edges(manifest: Path, *, check: bool = False, run_commands: str = "no
     started twice. When no stage could start, the report says so and no
     process is spawned. Returns the state plus `action`: `none`, `reported` or `started`.
     """
-    import dynamic
-    if run_commands not in dynamic.RUN_COMMANDS:  # the detached pass would refuse it where nobody reads it
-        raise ValueError(f"run_commands must be one of {', '.join(dynamic.RUN_COMMANDS)}: {run_commands!r}")
+    checked_run_commands(run_commands)
     manifest = Path(manifest).resolve()
     before = edge_state(manifest)
     if before["state"] == "fresh" and not before["languages"]:

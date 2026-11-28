@@ -351,14 +351,15 @@ class MapService:
         return {"at": last.get("at"), "step": last.get("step"), "analyzer": last.get("analyzer"),
                 **last.get("data", {}), "message": str(last.get("message", ""))[:MAX_MESSAGE]}
 
-    def _engine(self, state, manifest, *, repair):
-        """The run's engine store, repaired when asked, unless the run declined the pass."""
+    def _engine(self, state, manifest, *, repair, run_commands="none"):
+        """The run's engine store, repaired when asked, its dynamic step running `run_commands`
+        (`dynamic.RUN_COMMANDS`), unless the run declined the pass."""
         if state.get("engine", True) is False:
             return {"state": "off", "action": "none", "reason": "the run was created with engine=false",
                     "coverage": resolve_edges.edge_state(manifest).get("coverage")}
         if not repair:
             return resolve_edges.edge_state(manifest)
-        return resolve_edges.ensure_edges(manifest)
+        return resolve_edges.ensure_edges(manifest, run_commands=run_commands)
 
     def _update_state(self, run, updates, *, remove=()):
         # Workers write state.json outside the service lock. Re-read just
@@ -427,9 +428,13 @@ class MapService:
             return dict(self._command("scope", bound), project_root=self.project_root.as_posix())
 
     def create_run(self, target, run_id, depth="full", critical=False, comments=False,
-                   docs_only=False, phase=None, stop_after=None, format="sqlite", engine=True):
+                   docs_only=False, phase=None, stop_after=None, format="sqlite", engine=True,
+                   run_commands="none"):
+        """Prepare a classic run and its snapshot and start the engine pass beside it, whose dynamic step runs
+        `run_commands` (`dynamic.RUN_COMMANDS`): nothing unless asked."""
         _evidence_run(_run_id(run_id))
         validate_format(format)
+        resolve_edges.checked_run_commands(run_commands)  # before the snapshot, not after it
         if type(engine) is not bool:
             raise ValueError("engine must be a boolean")
         flags = {"depth": depth, "critical": critical, "comments": comments,
@@ -496,7 +501,8 @@ class MapService:
                         self._event(run, "modules_failed", message=f"{graph['state']}: {graph.get('reason', '')}")
                 # The call-resolution pass runs beside the run, never inside it:
                 # consumers read its store as soon as it lands.
-                self._engine_event(run, self._engine(state, run / state["snapshot"]["path"], repair=True))
+                self._engine_event(run, self._engine(state, run / state["snapshot"]["path"], repair=True,
+                                                     run_commands=run_commands))
                 return self._status(run_id, engine=True)
         finally:
             temporary.unlink(missing_ok=True)
@@ -564,16 +570,20 @@ class MapService:
                                       verify=False)
             return {**retrieval.public_result(result), "run_id": run_id, "index_state": "fresh"}
 
-    def index(self, run_id, check=False, break_lock=False, targets=None):
+    def index(self, run_id, check=False, break_lock=False, targets=None, run_commands="none"):
         """Report or repair the run's lexical index beside its snapshot.
 
         `targets`, paths of the project inside the run's target, are indexed again at once unless `check`: a target
         whose bytes differ from the snapshot is read again into it (the other files' parses reused), and the pass
         restarts, each analyzer running again only where its inputs moved (`engine_pass._inputs`). The answer holds,
         per target, the state of its language's edges and, once fresh, its edges and its holes by class with their
-        cause. Only the working run takes `targets`: a published run's snapshot never changes."""
+        cause. Only the working run takes `targets`: a published run's snapshot never changes. `run_commands`
+        (`dynamic.RUN_COMMANDS`) is what the pass's dynamic step runs; asked to run something, a fresh store starts
+        the pass again, its fresh static steps reused (`engine_pass.ensure_edges`)."""
         if not isinstance(check, bool) or not isinstance(break_lock, bool):
             raise ValueError("check and break_lock must be booleans")
+        if resolve_edges.checked_run_commands(run_commands) != "none" and check:
+            raise ValueError("check starts nothing: run_commands asks to run the project's commands")
         if targets is not None and (not isinstance(targets, list) or not 1 <= len(targets) <= MAX_LIMIT
                                     or not all(isinstance(item, str) for item in targets)):
             raise ValueError(f"targets must be a list of 1 to {MAX_LIMIT} project paths")
@@ -590,7 +600,7 @@ class MapService:
             result = retrieval.ensure_index(manifest.path, check=check, break_lock=break_lock)
             if not check and result.get("action") in ("rebuilt", "refreshed"):
                 self._event(run, "index_refreshed", message=result["action"])
-            engine = self._engine(state, manifest.path, repair=not check)
+            engine = self._engine(state, manifest.path, repair=not check, run_commands=run_commands)
             if not check:
                 self._engine_event(run, engine)
             answer = {**result, "engine": engine, "run_id": run_id}

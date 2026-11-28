@@ -110,6 +110,27 @@ class MapServiceTests(unittest.TestCase):
         self.assertIn("engine_unavailable", events)
         self.assertEqual(self.service.index("example", check=True)["engine"]["state"], "unavailable")
 
+    def test_run_commands_reach_the_engine_pass_and_none_runs_by_default(self):
+        """What the dynamic step runs is an argument of `create_run` and `index`, `none` unless asked; a value that
+        is not one of `dynamic.RUN_COMMANDS` is refused before any snapshot, and `check` never runs anything."""
+        import resolve_edges
+        with mock.patch.object(resolve_edges, "ensure_edges",
+                               return_value={"state": "running", "action": "started", "pid": 1}) as ensure:
+            self.create(engine=True)
+            self.service.index("example", run_commands="preselected")
+            self.service.index("example")
+        self.assertEqual([call.kwargs["run_commands"] for call in ensure.call_args_list],
+                         ["none", "preselected", "none"])
+        self.assertEqual({Path(call.args[0]).resolve() for call in ensure.call_args_list},
+                         {(self.run_dir / "snapshot/manifest.sqlite").resolve()})
+        with self.assertRaisesRegex(ValueError, "run_commands"):
+            self.service.index("example", run_commands="all")
+        with self.assertRaisesRegex(ValueError, "check starts nothing"):
+            self.service.index("example", check=True, run_commands="preselected")
+        with self.assertRaisesRegex(ValueError, "run_commands"):
+            self.service.create_run("src", "other", engine=False, run_commands="all")
+        self.assertFalse((self.project / ".daodan/map/runs/other").exists())
+
     def context_request(self):
         from snapshot_store import open_snapshot
         with open_snapshot(self.run_dir / 'snapshot/manifest.sqlite') as manifest:
