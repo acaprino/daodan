@@ -4,7 +4,9 @@ import type { Notify } from '@acaprino/imago';
 import { causeOf, whenFree } from '../src/http.ts';
 import { markAddress } from '../src/marks.ts';
 import { FAILURE } from '../src/words.ts';
-import { confirmBody, confirmedWords, draftOf, isReady, removeBody, removedWords, setBody, setWords, workOf } from './commands.ts';
+import {
+  commandList, confirmBody, confirmedWords, draftOf, isReady, PRESELECTED, removeBody, removedWords, runBody, runOff, runWords, setBody, setWords, workOf,
+} from './commands.ts';
 import type { CommandDraft } from './commands.ts';
 import { groupKey, pendingGroup, repliedWords, replyBody } from './egress.ts';
 import type { Reply } from './egress.ts';
@@ -39,6 +41,7 @@ export function createModel(host: Host) {
     engineFromStep: false, pathPage: null, symbols: null, events: [],
     engineDraft: null, engineSaid: '', engineTone: '', engineBusy: [], question: '', asked: null,
     hostsHidden: [], hostsReplying: '', project: null, projectError: '', projectBusy: '', commandDraft: null, commandBusy: '',
+    commandPicks: {},
   };
   const listeners = new Set<() => void>();
   // What no screen draws: which run and groups the last answers are of, the question whose answer is awaited, the check and the
@@ -145,7 +148,8 @@ export function createModel(host: Host) {
     premapRun = graphRun = '';
     premapAsked += 1;
     graphAsked += 1;
-    return { premap: null, premapError: '', graph: null, graphError: '', graphLoading: false, symbols: null, project: null, projectError: '' };
+    return { premap: null, premapError: '', graph: null, graphError: '', graphLoading: false, symbols: null, project: null, projectError: '',
+      commandPicks: {} };
   }
 
   async function loadPremap(): Promise<void> {
@@ -485,11 +489,11 @@ export function createModel(host: Host) {
   function hideCommand() { if (!now.commandBusy) set({ commandDraft: null }); }
   function editCommand(patch: Partial<CommandDraft>) { if (now.commandDraft) set({ commandDraft: { ...now.commandDraft, ...patch } }); }
   // One at a time. The server's answer is its new state; a refusal is said and the window stays. True when the server took it.
-  async function commandWork(work: string, body: unknown, done: string): Promise<boolean> {
+  async function commandWork(work: string, body: unknown, done: string, path = '/api/app/command'): Promise<boolean> {
     if (now.commandBusy) return false;
     set({ commandBusy: work });
     try {
-      const found = await post<AppState>('/api/app/command', body);
+      const found = await post<AppState>(path, body);
       set({ commandBusy: '' });
       applyState(found);
       say(done);
@@ -508,6 +512,16 @@ export function createModel(host: Host) {
   }
   const confirmCommand = (command: Command) => commandWork(workOf('confirm', command), confirmBody(command), confirmedWords(command));
   const removeCommand = (command: Command) => commandWork(workOf('remove', command), removeBody(command), removedWords(command));
+  // The list of the commands to run: «Avvia» keeps the picks on the server and starts the analysis again (`app.run`); they stay in
+  // view, since the state marks the command chosen in a slot but not a slot chosen empty. The preselection is sent as the server knows
+  // it, and the picks go. Nothing is sent while the analysis runs.
+  const pickCommand = (slot: string, value: string) => set({ commandPicks: { ...now.commandPicks, [slot]: value } });
+  async function runCommands(preselected: boolean): Promise<void> {
+    if (runOff(now.server)) return;
+    const body = preselected ? PRESELECTED : runBody(commandList(now.server?.run?.plan, now.commandPicks));
+    const done = await commandWork(preselected ? 'preselected' : 'run', body, runWords(preselected), '/api/app/run');
+    if (done && preselected) set({ commandPicks: {} });
+  }
 
   // The server's answer to these is its new state.
   const act = (path: string) => post<AppState>(path, {}).then(applyState).catch(error => say(causeOf(error), 'error'));
@@ -536,7 +550,7 @@ export function createModel(host: Host) {
     retryPass: () => act('/api/app/retry'), findLinks: () => act('/api/app/link'),
     editEngine, saveEngine, probeEngine, forgetKey, setQuestion: (question: string) => set({ question }), ask,
     replyHosts, hideHosts, showHosts,
-    showCommand, hideCommand, editCommand, setCommand, confirmCommand, removeCommand,
+    showCommand, hideCommand, editCommand, setCommand, confirmCommand, removeCommand, pickCommand, runCommands,
     changeNode, resolveConflict, openProject, saveProject, confirmAnswers,
   };
 }

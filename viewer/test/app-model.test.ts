@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import type { Notify } from '@acaprino/imago';
+import { commandList, NONE } from '../app/commands.ts';
 import { createModel } from '../app/model.ts';
 import type { Command } from '../app/server.ts';
 import { ORPHAN_WRITES } from '../app/snapshot.ts';
@@ -228,7 +229,7 @@ test('the person\'s command is sent from the form, once, and the new state and a
   answer({ ...ready, commands: [mine] });
   await sent;
   assert.deepEqual([now().server?.commands, now().commandBusy, now().commandDraft], [[mine], '', null]);
-  assert.ok(said().includes('Comando impostato: Avvio dell’app in web. Gira alla prossima analisi, nel container.'));
+  assert.ok(said().includes('Comando impostato: Avvio dell’app in web. Entra nell’elenco dei comandi da eseguire: gira quando lo avvii, nel container.'));
   model.showCommand('starts', 'web');
   assert.equal(await model.removeCommand(mine), false);
   assert.deepEqual(asked('/api/app/command').at(-1)?.body, { action: 'remove', kind: 'starts', root: 'web' });
@@ -238,6 +239,39 @@ test('the person\'s command is sent from the form, once, and the new state and a
   assert.equal(asked('/api/app/command').length, 2);
   model.hideCommand();
   assert.equal(now().commandDraft, null);
+});
+
+test('the commands picked in the list are started once, with the token; the preselection is asked as the server knows it', async () => {
+  let answer: (value: unknown) => void = () => undefined;
+  const { model, sources, now, asked, said, notices } = setup({ '/api/app/run': call =>
+    (call.body.preselected ? fails(400, 'the analysis is running: run the commands when it ends') : new Promise(resolve => { answer = resolve; })) });
+  model.start();
+  sources[0].send('app', ready);
+  const [api, root] = commandList(DONE);
+  model.pickCommand(root.slots[0].key, NONE);
+  model.pickCommand(api.slots[0].key, api.slots[0].choices[2].value);  // the convention, in place of the CI's
+  assert.deepEqual(commandList(now().server?.run?.plan, now().commandPicks).map(group => group.summary),
+    ['1 di 1 da eseguire', '0 di 1 da eseguire', '1 di 1 da eseguire']);
+  const sent = model.runCommands(false);
+  model.runCommands(false);  // one at a time
+  assert.equal(asked('/api/app/run').length, 1);
+  assert.equal((asked('/api/app/run')[0].init?.headers as Record<string, string>)['X-Daodan-Token'], 'segreto');  // the server's guard
+  assert.deepEqual(asked('/api/app/run')[0].body.choices.map((choice: { root: string; source: string | null }) => [choice.root, choice.source]),
+    [['api', 'convention'], ['.', null], ['web', 'project']]);
+  assert.equal(now().commandBusy, 'run');
+  answer(ready);
+  await sent;
+  // The picks stay in view: the state marks a command chosen, not a slot chosen empty.
+  assert.deepEqual([now().commandBusy, now().commandPicks[root.slots[0].key]], ['', NONE]);
+  assert.ok(said().includes('Comandi scelti avviati: l’analisi riparte sulla mappa ed esegue solo questi, nel container.'));
+  await model.runCommands(true);
+  assert.deepEqual(asked('/api/app/run').at(-1)?.body, { preselected: true });
+  assert.deepEqual([notices.at(-1), now().commandPicks[root.slots[0].key]],
+    [{ kind: 'error', text: 'the analysis is running: run the commands when it ends' }, NONE]);
+  // While the analysis runs nothing is sent.
+  sources[0].send('app', { ...ready, run: { ...ready.run, plan: PLAN } });
+  await model.runCommands(false);
+  assert.equal(asked('/api/app/run').length, 2);
 });
 
 test('a run in view again, after none or chosen anew, is read again', async () => {

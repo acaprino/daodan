@@ -561,6 +561,13 @@ try {
     await stage('Esecuzione').click();
     const exploring = stepPanel('Esecuzione');
     await exploring.waitFor();
+    // The commands found, by module: each slot arrives with its best one picked, and the button starts what is picked.
+    const found = exploring.getByRole('region', { name: 'Comandi da eseguire', exact: true });
+    await found.getByRole('radiogroup', { name: 'Avvio dell’app in web', exact: true })
+      .getByRole('radio', { name: 'start · File del progetto: web/package.json#scripts.start · porta 3000', exact: true, checked: true }).waitFor();
+    await found.getByRole('radiogroup', { name: 'Esecuzione dei test in api: pytest', exact: true })
+      .getByRole('radio', { name: 'pytest -x · Proposto dall’assistente', exact: true, checked: false }).waitFor();
+    await button(found, 'Avvia i comandi scelti').waitFor();
     await button(exploring, 'Comando: Esplorazione dell’app in web').click();
     const commands = page.getByRole('dialog', { name: 'Comandi del progetto', exact: true });
     await says(commands, 'Nessun comando impostato o proposto per questo progetto.');
@@ -573,7 +580,7 @@ try {
     await button(commands, 'Imposta il comando').click();
     await commands.waitFor({ state: 'hidden' });
     assert.deepEqual(commandRequests, [{ action: 'set', command: { kind: 'starts', root: 'web', argv: ['npm', 'run', 'dev'], port: 5173 } }]);
-    await closeNotice('Comando impostato: Avvio dell’app in web. Gira alla prossima analisi, nel container.');
+    await closeNotice('Comando impostato: Avvio dell’app in web. Entra nell’elenco dei comandi da eseguire: gira quando lo avvii, nel container.');
     await stage('Chiamate').click();
     await run.waitFor();
     // The graph as it takes shape, behind its row under the last step: the canvas lays it out; a thing chosen is in the details, and

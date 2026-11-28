@@ -44,6 +44,18 @@ export type PlanAction = {
   state: StepState | 'not_possible' | 'awaiting_approval';
   tools?: string[]; phases?: string[]; hosts?: string[]; gap?: string; cause?: string | null; remedy?: string | null;
   by?: Command['by']; grade?: Command['grade'];  // an app explored with a command the person or the assistant stated
+  alternatives?: Alternative[];  // of an `observe` or `explore` action: every command that could fill its slots
+};
+// Where a command comes from (`dynamic.SOURCES`): the person, the assistant's proposal, the CI, a file of the project, the tool's
+// convention.
+export type CommandSource = 'user' | 'assistant' | 'ci' | 'project' | 'convention';
+// One command that could run in a slot (`plan._alternatives`): the tests of a runner in a folder, or the start of a folder. `argv` is null
+// where the project declares it without words (a script of `package.json`); `unit` is the module of the map that holds its folder, null
+// where none does; `preselected` is the one it arrives with (never the assistant's proposal), `chosen` the one the person chose.
+export type Alternative = {
+  kind: 'tests' | 'starts'; root: string; runner?: string | null; source: CommandSource; declared_in: string | null;
+  argv: string[] | null; unit: { id: string; name: string } | null; preselected: boolean; chosen: boolean;
+  by?: Command['by']; grade?: Command['grade']; proposed_by?: 'assistant'; surface?: string; port?: number | null; mode?: string | null;
 };
 export type Policy = {
   network: { canonical: string[]; approved: string[]; blocked: string[]; other: string; answered_in: string };
@@ -63,6 +75,7 @@ export type AppState = {
   mapped?: Mapped;
   egress?: HostGroup[];
   commands?: Command[];  // the selected checkout's, as kept
+  offer?: { state: 'idle' | 'running' | 'done' | 'skipped' | 'failed'; cause: string | null };  // the commands planned again after one is set
   project?: { state: string; rev?: number | null; cause?: string | null };  // the repository's project file, written at each analysis
 };
 

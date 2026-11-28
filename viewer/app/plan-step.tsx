@@ -6,6 +6,7 @@ import { Badge, Button, Cluster, Column, Icon, Progress, Section, Text } from '@
 import { DescriptionList, ItemList, ItemRow, Note } from '@acaprino/sigrid/components';
 import { Fold } from '../src/listed.tsx';
 import { Activity } from './activity.tsx';
+import { CommandsResult } from './command-list.tsx';
 import { useFrame } from './frame.tsx';
 import { linksNote, passAlert } from './notices.ts';
 import { actionsOf, currentAction, planSteps } from './plan.ts';
@@ -56,13 +57,12 @@ function CallsResult() {
   </>;
 }
 
-// What a step wrote, under it; a step with no result of its own (`read_code`, `find_entry_points`, `run_and_observe`) shows its actions:
-// the rows of the entry points are in the paths of `assemble_graph`, which ask for the links.
+// What a step wrote, under it, and under `run_and_observe` the commands to choose and run; a step with no result of its own (`read_code`,
+// `find_entry_points`) shows its actions: the rows of the entry points are in the paths of `assemble_graph`, which ask for the links.
 const RESULT: Record<string, ComponentType> = {
-  list_files: FilesResult, recognize_stack: TechnologiesResult, find_modules: ModulesResult, link_calls: CallsResult, assemble_graph: SynthesisResult,
+  list_files: FilesResult, recognize_stack: TechnologiesResult, find_modules: ModulesResult, link_calls: CallsResult,
+  run_and_observe: CommandsResult, assemble_graph: SynthesisResult,
 };
-
-const TONE = { error: 'danger', running: 'info', done: 'success', skipped: 'success', todo: undefined } as const;
 
 // The facts of an action, in the details.
 function ActionFacts({ row }: { row: ActionRow }) {
@@ -109,7 +109,7 @@ export function PlanStepScreen() {
   const missing = actionsOf(s, id).filter(action => action.note !== '' && !action.waiting);
   if (!row) return null;
   // Keyed by the step: each one opens with its own rows closed, not with those of the step seen before.
-  return <Step key={id} stage={id} line={row.what} end={<Badge variant="secondary" tone={TONE[row.status]}>{row.note.split(' · ')[0]}</Badge>}>
+  return <Step key={id} stage={id} line={row.what} end={<Badge variant="secondary" tone={row.tone}>{row.said}</Badge>}>
     {row.status === 'error' && <Note tone="error" title="Il passo non è riuscito."><Text pre data-selectable="">{row.note}</Text></Note>}
     {now && now.action.step === id && <Column>
       <Text variant="strong">{now.action.title}</Text>

@@ -1,7 +1,8 @@
 // The window of the commands: those the person or the assistant stated for the folders of the project, each with who stated it,
-// «Conferma» for a proposal and its removal; and the form that sets the person's own for a kind and a folder, which runs at the
-// next analysis, in the container. It opens from an action of the plan that runs a command (`model.showCommand`), and from the
-// palette, which is where a folder with no action of its own (a start the pre-map did not find, the tests of a folder) is set.
+// «Conferma» for a proposal and its removal; and the form that sets the person's own for a kind and a folder, which enters the list of
+// the commands to run (`command-list.tsx`) and runs when it is started from there, in the container. It opens from an action of the
+// plan that runs a command and from a slot of the list (`model.showCommand`), and from the palette, which is where a folder with no
+// action of its own (a start the pre-map did not find, the tests of a folder) is set.
 import { Badge, Button, Cluster, Column, Icon, Input, Section, Select, Text, Textarea } from '@acaprino/sigrid/primitives';
 import { DescriptionList, Dialog, FormField } from '@acaprino/sigrid/components';
 import { useCommand } from '@acaprino/sigrid/assemblies';
@@ -38,7 +39,7 @@ export function CommandDialog() {
   const errors: DraftErrors = draft ? draftErrors(draft) : {};
   return <Dialog open={draft !== null} onOpenChange={open => { if (!open) model.hideCommand(); }} width="lg"
     title="Comandi del progetto"
-    description="Il comando che imposti passa davanti a quelli della CI e del progetto, e gira alla prossima analisi, solo nel container. Quello proposto dall’assistente aspetta la tua conferma."
+    description="Il comando che imposti entra nell’elenco dei comandi da eseguire, già scelto davanti a quelli della CI e del progetto, e gira quando lo avvii, solo nel container. Quello proposto dall’assistente aspetta la tua conferma."
     footer={<>
       <Button variant="ghost" disabled={busy !== ''} onClick={model.hideCommand}>Chiudi</Button>
       <Button type="submit" form={FORM} loading={busy === 'set'} disabled={busy !== '' || !draft || !isReady(draft)}>

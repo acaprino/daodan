@@ -20,7 +20,7 @@ test('the steps are those of the plan, in its order, with the words of the page 
     'Esecuzione', 'Grafo finale']);
   assert.deepEqual(rows.map(row => row.status), ['done', 'done', 'done', 'done', 'skipped', 'running', 'todo', 'todo']);
   assert.deepEqual(rows.map(row => row.time), ['', '', '4 s', '1 min 6 s', '0 s', '1 min 0 s', '', '']);
-  assert.equal(rows[4].note, 'Già aggiornata');
+  assert.deepEqual([rows[4].note, rows[4].said, rows[4].tone, rows[4].why], ['Già aggiornata', 'Già aggiornata', 'success', '']);
   // A plan of seven has seven steps: the app keeps no list of its own.
   const seven = { ...PLAN, steps: PLAN.steps.filter(step => step.id !== 'run_and_observe') };
   assert.deepEqual(planSteps(of(seven)).map(row => row.id), seven.steps.map(step => step.id));
@@ -34,10 +34,21 @@ test('a step under way says how far it is, and one that failed says why and what
   const failed = { ...PLAN, steps: PLAN.steps.map(step => (step.id === 'find_modules' ? { ...step, state: 'failed' as const, cause: 'disco pieno', remedy: 'libera spazio' } : step)) };
   const rows = planSteps(of(failed, { progress: { step: 'link_calls', done: 2, total: 4 } }));
   assert.equal(rows[3].note, 'Non riuscita · disco pieno · Rimedio: libera spazio');
-  assert.equal(rows[5].note, 'In corso · 2/4');
+  assert.deepEqual([rows[5].note, rows[5].said, rows[5].tone], ['In corso · 2/4', 'In corso', 'info']);
+  assert.equal(rows[3].why, 'disco pieno · Rimedio: libera spazio');
   assert.equal(planPercent(of(PLAN, { progress: { step: 'link_calls', done: 2, total: 4 } })), Math.round(100 * 5.5 / 8));
   assert.equal(duration('2026-11-28T10:00:00Z', undefined, Date.parse('2026-11-28T10:00:09Z')), '9 s');
   assert.equal(duration(undefined, undefined, 0), '');
+});
+
+test('a step that ran nothing says why and what to do, not that it is up to date', () => {
+  const cause = 'no command was chosen to run for this project (run_commands=chosen): no command of the project runs, the graph stays static';
+  const remedy = 'choose the commands to run in the App, or analyze with run_commands=preselected';
+  const left = { ...PLAN, steps: PLAN.steps.map(step => (step.id === 'run_and_observe' ? { ...step, state: 'skipped' as const, cause, remedy } : step)) };
+  const row = planSteps(of(left)).find(step => step.id === 'run_and_observe')!;
+  assert.deepEqual([row.status, row.said, row.tone, row.why], ['skipped', 'Saltata', undefined, `${cause} · Rimedio: ${remedy}`]);
+  assert.equal(row.note, `Saltata · ${cause} · Rimedio: ${remedy}`);
+  assert.equal(planCount(of(left)), '6 di 8 passi completati');
 });
 
 test('an action says what it does, where it runs, and an action waiting names its hosts', () => {

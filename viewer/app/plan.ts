@@ -21,7 +21,10 @@ export const wordsOf = (id: string) => ({ title: WORDS.get(id)?.title ?? id, wha
 export type PathStatus = 'done' | 'running' | 'todo' | 'skipped' | 'error';
 const STATUS: Record<PlanStep['state'], PathStatus> = { pending: 'todo', running: 'running', done: 'done', failed: 'error', skipped: 'skipped' };
 export const UP_TO_DATE = 'Già aggiornata';
+// A skipped step is up to date, unless it says why it ran nothing (`run_and_observe` with no command chosen): then it was left out.
+export const LEFT_OUT = 'Saltata';
 const SAID: Record<PlanStep['state'], string> = { pending: 'In attesa', running: 'In corso', done: 'Completata', failed: 'Non riuscita', skipped: UP_TO_DATE };
+const TONE: Record<PathStatus, BadgeTone | undefined> = { error: 'danger', running: 'info', done: 'success', skipped: 'success', todo: undefined };
 
 // How long from one time of the plan to another, or to `now` where it has no end; empty where there is no start.
 export function duration(from: string | undefined, to: string | undefined, now: number): string {
@@ -31,17 +34,22 @@ export function duration(from: string | undefined, to: string | undefined, now: 
 
 const cause = (entry: Pick<PlanStep, 'cause' | 'remedy'>) => [entry.cause, entry.remedy && `Rimedio: ${entry.remedy}`].filter(Boolean).join(' · ');
 
-export type StepRow = { id: string; label: string; what: string; status: PathStatus; note: string; time: string };
-// The steps of the plan, in its order: the state for `Steps`, a note (why one failed, that one is up to date, how far the one under
-// way is) and its time.
+export type StepRow = {
+  id: string; label: string; what: string; status: PathStatus; note: string; time: string;
+  said: string; tone: BadgeTone | undefined;  // its state in a word, and the tone of its badge
+  why: string;  // why it failed or was left out, and what to do: its cause and remedy
+};
+// The steps of the plan, in its order: the state for `Steps`, a note (why one failed or was left out, that one is up to date, how far the
+// one under way is) and its time.
 export function planSteps(s: Run, now = Date.now()): StepRow[] {
   const progress = s.server?.run?.progress;
   return (planOf(s)?.steps ?? []).map((step): StepRow => {
     const { title, what } = wordsOf(step.id);
     const far = step.state === 'running' && progress?.step === step.id && progress.total ? ` · ${progress.done}/${progress.total}` : '';
-    const why = step.state === 'failed' ? cause(step) : '';
-    return { id: step.id, label: title, what, status: STATUS[step.state] ?? 'todo', note: [SAID[step.state] + far, why].filter(Boolean).join(' · '),
-      time: step.started_at ? duration(step.started_at, step.ended_at, now) : '' };
+    const left = step.state === 'skipped' && Boolean(step.cause), status = STATUS[step.state] ?? 'todo';
+    const why = step.state === 'failed' || left ? cause(step) : '', said = left ? LEFT_OUT : SAID[step.state];
+    return { id: step.id, label: title, what, status, note: [said + far, why].filter(Boolean).join(' · '), said, why,
+      tone: left ? undefined : TONE[status], time: step.started_at ? duration(step.started_at, step.ended_at, now) : '' };
   });
 }
 
