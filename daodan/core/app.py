@@ -164,7 +164,8 @@ class App:
         self.linked = {"state": "idle", "cause": None}  # the links between modules: see `link`
         self.mapped = {"state": "idle", "cause": None}  # the system map: see `map`
         self.recorded = {"state": "idle", "rev": None, "cause": None}  # the project file: see `_record`
-        self._following = None  # the selection whose pass's end is followed: see `_follow`
+        self._following = self._followed = None  # the selection whose pass's end is followed, and followed: `_follow`
+        self.offered = {"state": "idle", "cause": None}  # the commands planned again: see `_replan`
         self.marks = service_registry.Marks()  # the logos the two pages ask for
         self._lock, self._stop = threading.Lock(), threading.Event()
         self._levels, self._graphing = {}, threading.Lock()  # the graph's answers kept for the run's data: see `_kept`
@@ -222,13 +223,14 @@ class App:
 
     def _follow(self) -> None:
         """When the selected run's pass ends `fresh`, find the links and then map the system (`link`, `map`): once for
-        a selection, however often it is followed again. A pass that ends otherwise starts nothing, and `retry` follows
-        it again; another selection or the app's end stops the wait. Links that are not found leave the map not started,
-        with their cause; a failure of the chain is the map's cause. At the chain's end the graph is recorded in the
-        project file (`_record`)."""
+        a selection, however often it is followed again, and once more after each pass `run` starts. A pass that ends
+        otherwise starts nothing, and `retry` follows it again; another selection or the app's end stops the wait.
+        Links that are not found leave the map not started, with their cause; a failure of the chain is the map's
+        cause. At the chain's end the graph is recorded in the project file (`_record`). Rules and a map recorded
+        before are the service's already: following again asks the engine only for what the new pass made stale."""
         with self._lock:
             service, context = self.service, self.context
-            if context is None or self._following is context:
+            if context is None or context is self._following or context is self._followed:
                 return
             self._following = context
         try:
@@ -254,6 +256,9 @@ class App:
                 self.mapped = ended
         if self.context is context and not self._stop.is_set():
             self._record(context)  # the graph the pass left, mapped or not: the person sees and edits it
+        with self._lock:
+            if self._following is context:
+                self._following, self._followed = None, context
 
     def _pass_end(self, service: MapService, context: dict) -> str | None:
         """How the selected run's pass ends, read every RECHECK seconds while it runs; None when another selection or
@@ -296,6 +301,7 @@ class App:
         return {"job": self.job, "context": self.context, "engine": engines.described(self.engine), "mcp": self.mcp(),
                 "mcp_ready": self.mcp_ready, "asked": {key: self.asked[key] for key in ("state", "question", "cause")},
                 "links": self.linked, "mapped": self.mapped, "project": self.recorded,
+                "offer": self.offered,
                 "egress": egress.groups([self._project()]) if self.context is not None else [],
                 "commands": commands.listed(self._project()) if self.context is not None else []}
 
@@ -314,8 +320,8 @@ class App:
     def command(self, body: dict) -> dict:
         """The person's command of a folder of the selected checkout, kept as the user's (`confermato`, `commands`):
         `{"action": "set", "command": {kind, root, argv, port?, surface?}}`, or `{"action": "confirm" | "remove", kind,
-        root, runner?}` for the one kept, `confirm` making the assistant's proposal the user's. It runs at the next
-        analysis, in the container."""
+        root, runner?}` for the one kept, `confirm` making the assistant's proposal the user's. The run's alternatives
+        are planned again with it (`_replan`); it runs when chosen (`run`), in the container."""
         project, action = self._project(), body.get("action")
         if action == "set":
             commands.set(project, body.get("command"), "user")
@@ -323,6 +329,54 @@ class App:
             getattr(commands, action)(project, body.get("kind"), body.get("root"), body.get("runner"))
         else:
             raise ValueError(f"action must be set, confirm or remove: {action!r}")
+        if self.service is not None:
+            threading.Thread(target=self._replan, daemon=True).start()
+        return self.state({})
+
+    def _replan(self) -> None:
+        """Plan the selected run's commands again (`MapService.offer`), off the request, so the list follows a command
+        just set; how it goes is the state's `offer`."""
+        self.offered = {"state": "running", "cause": None}
+        try:
+            service, run_id = self._active()
+            planned = service.offer(run_id)["planned"]
+            self.offered = {"state": "done", "cause": None} if planned else {
+                "state": "skipped", "cause": "an analysis that runs plans them itself; a JSON snapshot plans none"}
+        except Exception as error:  # noqa: BLE001 - the page reads why the list did not follow
+            self.offered = {"state": "failed", "cause": _cause(error)}
+
+    def run(self, body: dict) -> dict:
+        """The button: keep what runs and start it. `{"choices": [{kind, root, runner, source, declared_in, argv}]}`
+        keeps the person's choice (`commands.choose`, `source` null for none in that slot), `{"preselected": true}`
+        each slot's preselection of what the last analysis offered (`dynamic.preselected`), and `{"choices": null}`
+        forgets the choice and starts nothing. Then the pass starts again, its fresh static steps reused, and its
+        dynamic step runs what is kept (`MapService.index`, `run_commands="chosen"`); its end is followed again
+        (`_follow`), so the links, the map and the project file follow what it observed. Refused while the analysis
+        or the engine's work on it runs."""
+        service, run_id = self._active()
+        project, preselect = self._project(), body.get("preselected")
+        if preselect not in (None, True) or (preselect is True) == ("choices" in body):
+            raise ValueError('the body is {"choices": [choice, ...] | null} or {"preselected": true}')
+        with self._lock:
+            if self._following is self.context or "running" in (self.linked["state"], self.mapped["state"]):
+                raise ValueError("the analysis is running: run the commands when it ends")
+        choices = body.get("choices")
+        if preselect:
+            import dynamic
+            offered = service.offer(run_id, check=True)["offered"]
+            choices = [one for alternatives in offered.values() for one in dynamic.preselected(alternatives)]
+            if not choices:
+                raise ValueError("the last analysis offered no command to run")
+        commands.choose(project, choices)
+        if choices is None:
+            return self.state({})
+        engine = service.index(run_id, run_commands="chosen")["engine"]
+        if engine.get("action") != "started":
+            raise ValueError(f"the analysis did not start ({engine.get('state')}: {engine.get('reason') or ''}); "
+                             "the choice is kept for the next run")
+        with self._lock:
+            self._followed = None  # this pass's end is followed again
+        threading.Thread(target=self._follow, daemon=True).start()
         return self.state({})
 
     def state(self, query: dict) -> dict:
@@ -962,6 +1016,7 @@ class App:
                   "/api/app/project/network": self.project_network}
         actions = {**visual.live_actions(active), "/api/app/check": self.check, "/api/app/select": self.select,
                    "/api/app/retry": self.retry, "/api/app/egress": self.hosts, "/api/app/command": self.command,
+                   "/api/app/run": self.run,
                    "/api/app/engine": self.configure, "/api/app/probe": self.probe, "/api/app/ask": self.ask,
                    "/api/app/link": self.link, "/api/app/map": self.map, "/api/app/project/edit": self.project_edit,
                    "/api/app/project/resolve": self.project_resolve, "/api/app/project/confirm": self.project_confirm,

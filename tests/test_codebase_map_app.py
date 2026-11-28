@@ -1452,6 +1452,96 @@ def test_with_the_rules_and_a_map_recorded_for_the_snapshot_no_engine_is_asked_a
     assert service.asked == [None, "system_map"]  # what is recorded is read, nothing is written
 
 
+CI = {"kind": "tests", "root": ".", "runner": "pytest", "source": "ci", "declared_in": ".github/workflows/ci.yml",
+      "argv": ["pytest", "-q"]}
+CONVENTION = {"kind": "tests", "root": ".", "runner": "pytest", "source": "convention", "declared_in": None,
+              "argv": None}
+
+
+class Choosing(Passing):
+    """`Passing` that says whether each `index` started a pass and keeps what it was asked to run, with what the last
+    analysis offered (`offer`), planned again unless `check`, or failing with `broken`."""
+
+    def __init__(self, *passes):
+        super().__init__(*passes)
+        self.ran, self.planned, self.broken = [], 0, None
+
+    def index(self, run_id, run_commands="none"):
+        self.ran.append(run_commands)
+        started = bool(self.passes)
+        super().index(run_id)
+        return {"engine": {"state": self.states[0], "action": "started" if started else "none", "reason": None}}
+
+    def offer(self, run_id, check=False):
+        if self.broken:
+            raise ValueError(self.broken)
+        self.planned += not check
+        return {"run_id": run_id, "offered": {"pytest": [CONVENTION, CI]}, "planned": not check}
+
+
+def waited(condition) -> None:
+    deadline = time.monotonic() + 20
+    while not condition() and time.monotonic() < deadline:
+        time.sleep(0.02)
+    assert condition()
+
+
+def test_the_button_keeps_the_choice_starts_a_chosen_pass_and_follows_its_end_again(tmp_path, monkeypatch):
+    """`/api/app/run`: the preselection, or the person's choice, is kept (`commands.choose`) and the pass starts again
+    with `chosen`; its end is followed once more, so the graph is recorded again, and rules and a map recorded before
+    ask no engine. Refused while the analysis runs; a pass that does not start says so and the choice stays."""
+    import commands
+    service = Choosing(("fresh",), ("running", "fresh"))
+    service.rules, service.map = [RULE], PROPOSAL
+    app = selecting(tmp_path, monkeypatch, service)
+    engine = Doing(app)
+    monkeypatch.setattr(engines, "configured", lambda chosen: engine)
+    recorded = []
+    monkeypatch.setattr(launcher.App, "_record", lambda self, context: recorded.append(self.mapped["state"]))
+    app._prepare("https://github.com/o/n", "main")
+    assert recorded == ["done"] and service.ran == ["none"]
+    for wrong in ({}, {"preselected": True, "choices": []}, {"preselected": False}):
+        with pytest.raises(ValueError, match="the body"):
+            app.run(wrong)
+    app._following = app.context  # the analysis runs: nothing is kept, nothing starts
+    with pytest.raises(ValueError, match="running"):
+        app.run({"preselected": True})
+    app._following = None
+    assert commands.chosen(app._project()) is None
+    app.run({"preselected": True})
+    kept = {key: CI[key] for key in ("kind", "root", "runner", "source", "declared_in", "argv")}
+    assert commands.chosen(app._project()) == [kept]  # the CI's before the convention: the plan shows it chosen
+    assert service.ran == ["none", "chosen"]
+    waited(lambda: app._followed is app.context and app._following is None)  # the chain of that pass has ended
+    assert recorded == ["done", "done"] and engine.started == []
+    app.retry({})  # the end of that pass is followed once
+    app._follow()
+    assert len(recorded) == 2
+    with pytest.raises(ValueError, match="did not start"):
+        app.run({"choices": []})
+    assert commands.chosen(app._project()) == []
+    assert app.run({"choices": None}) and commands.chosen(app._project()) is None  # forgotten: nothing starts
+    assert service.ran == ["none", "chosen", "none", "chosen"]
+
+
+def test_a_command_the_person_sets_plans_the_alternatives_again_off_the_request(tmp_path, monkeypatch):
+    """A command set, confirmed or removed in the app plans the run's alternatives again (`MapService.offer`) in a
+    thread of its own, so the list follows it; the state's `offer` says how it went, and why it failed."""
+    service = Choosing(("fresh",))
+    app = selecting(tmp_path, monkeypatch, service)
+    monkeypatch.setattr(launcher.App, "_follow", lambda self: None)
+    app._prepare("https://github.com/o/n", "main")
+    assert app.state({})["offer"] == {"state": "idle", "cause": None} and service.planned == 0
+    tests = {"kind": "tests", "root": ".", "argv": ["pytest", "-m", "slow"]}
+    app.command({"action": "set", "command": tests})
+    waited(lambda: app.offered["state"] == "done")
+    assert service.planned == 1
+    service.broken = "the store cannot be read"
+    app.command({"action": "remove", "kind": "tests", "root": ".", "runner": "pytest"})
+    waited(lambda: app.offered["state"] == "failed")
+    assert app.state({})["offer"] == {"state": "failed", "cause": "the store cannot be read"}
+
+
 @pytest.mark.parametrize("unresolved", [False, True])
 def test_a_stale_record_gets_one_automatic_recheck_and_the_result_is_visible(tmp_path, monkeypatch, unresolved):
     service = Passing(("fresh",))

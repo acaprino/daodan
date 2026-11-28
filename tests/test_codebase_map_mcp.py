@@ -1274,6 +1274,12 @@ def test_the_assistant_s_command_from_mcp_is_proposto_and_no_tool_confirms_it(tm
     told = service.set_command("r1", "tests", "src", ["pytest", "-m", "integration"])
     assert told["commands"] == [{"kind": "tests", "root": "src", "argv": ["pytest", "-m", "integration"],
                                  "by": "assistant", "grade": "proposto", "runner": "pytest"}]
+    import dynamic
+    offered = service.root / "runs/r1/snapshot" / dynamic.RUNS / dynamic.OFFERED
+    assert offered.is_file()  # the alternatives planned again with it, so the app lists it; nothing ran
+    offered.unlink()
+    assert service.offer("r1", check=True) == {"run_id": "r1", "offered": {}, "planned": False}
+    assert service.offer("r1")["planned"] and offered.is_file()
     with pytest.raises(ValueError, match="outside the project"):
         service.set_command("r1", "tests", "../other", ["pytest"])
     commands.set(key, {"kind": "tests", "root": "src", "argv": ["pytest"]}, "user")

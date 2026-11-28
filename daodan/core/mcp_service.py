@@ -513,15 +513,41 @@ class MapService:
 
     def set_command(self, run_id, kind, root, argv, port=None, surface=None):
         """The assistant proposes the command of a folder of the run's project (`commands.set`, always `assistant`,
-        grade `proposto`): only the person confirms it, in the app. It runs only in the container, at the next
-        analysis, and the hosts it reaches are approved only in the app."""
+        grade `proposto`): only the person confirms it, in the app. The run's alternatives are planned again with it
+        (`offer`), so the app lists it; it runs only in the container, when chosen, and the hosts it reaches are
+        approved only in the app."""
         import commands
         import egress
-        with self._operation():
+        with self._operation(write=True):
             _, _, manifest, _ = self._bound_run(run_id)
             project = egress.project_of(Path(manifest.path))
             given = {"kind": kind, "root": root, "argv": argv, "port": port, "surface": surface}
-            return {"run_id": run_id, "commands": commands.set(project, given, "assistant")}
+            kept = commands.set(project, given, "assistant")
+            self._offer(Path(manifest.path))
+            return {"run_id": run_id, "commands": kept}
+
+    def offer(self, run_id, check=False):
+        """The alternatives of the run's commands by observer (`dynamic.offered_of`), planned again first unless
+        `check`: the dynamic step that runs nothing (`run_commands="none"`: no engine is asked, no container starts),
+        so they follow a command set since the last analysis. `planned` says whether they were planned now: a pass
+        that runs plans them itself, and a JSON snapshot has no dynamic step."""
+        import dynamic
+        if not isinstance(check, bool):
+            raise ValueError("check must be a boolean")
+        with self._operation(write=not check):
+            _, _, manifest, _ = self._bound_run(run_id)
+            planned = not check and self._offer(Path(manifest.path))
+            return {"run_id": run_id, "offered": dynamic.offered_of(Path(manifest.path)), "planned": planned}
+
+    def _offer(self, manifest):
+        """Plan the alternatives of `manifest`'s commands again (`offer`); False where a pass runs or none can."""
+        import dynamic
+        from pipeline import events
+        state = resolve_edges.edge_state(manifest)
+        if state["state"] == "running" or state.get("format") == "json":
+            return False
+        dynamic.run(manifest, events.Bus(), "none")  # a bus without a journal: the analysis's record stays as it is
+        return True
 
     def _engine_event(self, run, result):
         if result.get("action") == "started":

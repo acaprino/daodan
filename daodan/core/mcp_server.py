@@ -97,7 +97,7 @@ def create_server(project: str | Path, store: str | None = None) -> MCPServer:
         ctx: Context, run_id: str, kind: Literal["tests", "starts", "builds"], root: str, argv: list[str],
         port: int | None = None, surface: str | None = None,
     ) -> dict:
-        """Propose the command that runs the tests of, starts or builds a folder (`root`, from the project's root) of the run's project, as its words (`argv`). It is kept as the assistant's (`proposto`) and comes before the CI's and the project's at the next analysis; only the person confirms or removes it, in Daodan's app, and never replaces theirs. It runs only in Daodan's container."""
+        """Propose the command that runs the tests of, starts or builds a folder (`root`, from the project's root) of the run's project, as its words (`argv`). It is kept as the assistant's (`proposto`) and listed in Daodan's app, never preselected; only the person confirms, removes or chooses it there, and it never replaces theirs. It runs only in Daodan's container."""
         return await _invoke(ctx, service.set_command, run_id, kind, root, argv, port=port, surface=surface)
 
     @server.tool(annotations=read_only)
