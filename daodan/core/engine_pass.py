@@ -396,10 +396,12 @@ def cached_offline(spec: EngineSpec, manifest: Path, report_path: Path) -> bool:
         return False
 
 
-def engine_command(manifest: Path, report_path: Path) -> list[str]:
-    """The detached pass: this interpreter runs one stage per engine, one after another."""
+def engine_command(manifest: Path, report_path: Path, run_commands: str = "none") -> list[str]:
+    """The detached pass: this interpreter runs one stage per engine, one after another, and the dynamic step runs
+    `run_commands` (`dynamic.RUN_COMMANDS`), said only when it is not `none`, the pass's default."""
     return [sys.executable, "-B", "-X", "faulthandler", str(SCRIPT_DIR / "resolve_edges.py"), str(manifest),
-            "--pass", "--report-out", str(report_path)]
+            "--pass", "--report-out", str(report_path),
+            *(["--run-commands", run_commands] if run_commands != "none" else [])]
 
 
 def _unparsed_needs(connection) -> dict[str, str]:
@@ -849,16 +851,22 @@ def _write_report(path: Path, report: dict) -> None:
     _write_json_atomic(path, report)
 
 
-def ensure_edges(manifest: Path, *, check: bool = False) -> dict:
+def ensure_edges(manifest: Path, *, check: bool = False, run_commands: str = "none") -> dict:
     """Start the pass unless `check`, when some engine language is neither fresh nor settled.
 
     The pass is a detached child (`engine_command`) that runs one stage per engine
     and leaves the store, its report and a log beside the manifest, so a run is
     usable at once and its graph gains each language's edges as its stage lands.
     `fresh`, `running`, `stopped` and `unavailable` start nothing: only a new
-    snapshot reopens them. When no stage could start, the report says so and no
+    snapshot reopens them. Asked to run commands (`run_commands` other than `none`,
+    `dynamic.RUN_COMMANDS`), a `fresh` store starts the pass too: its static steps
+    answer fresh and its dynamic step runs what is picked; one `running` is never
+    started twice. When no stage could start, the report says so and no
     process is spawned. Returns the state plus `action`: `none`, `reported` or `started`.
     """
+    import dynamic
+    if run_commands not in dynamic.RUN_COMMANDS:  # the detached pass would refuse it where nobody reads it
+        raise ValueError(f"run_commands must be one of {', '.join(dynamic.RUN_COMMANDS)}: {run_commands!r}")
     manifest = Path(manifest).resolve()
     before = edge_state(manifest)
     if before["state"] == "fresh" and not before["languages"]:
@@ -867,7 +875,8 @@ def ensure_edges(manifest: Path, *, check: bool = False) -> dict:
         import premap
         if premap.state(manifest, runner=True)["state"] == "stale" or entry_points.state(manifest, runner=True)["state"] == "stale":
             before = {**before, "state": "stale", "reason": "the pre-map or the entry points have model commands to retry"}
-    if before["state"] in ("fresh", "running", "stopped", "unavailable") or before.get("format") == "json":
+    settled = ("running", "stopped", "unavailable") + (("fresh",) if run_commands == "none" else ())
+    if before["state"] in settled or before.get("format") == "json":
         return {**before, "action": "none"}
     if check:
         return {**before, "action": "reported"}
@@ -892,7 +901,7 @@ def ensure_edges(manifest: Path, *, check: bool = False) -> dict:
     with manifest.with_name(LOG_NAME).open("ab") as log:
         try:
             running_path.parent.mkdir(parents=True, exist_ok=True)  # before the pass: one started is one recorded
-            child = _spawn_detached(engine_command(manifest, report_path), log)
+            child = _spawn_detached(engine_command(manifest, report_path, run_commands), log)
         except OSError as error:
             _write_report(report_path, {"pass": True, "manifest_digest": digest, "available": False,
                                         "languages": {language: {"state": "failed", "reason":

@@ -10,8 +10,8 @@ index read as one graph (`code_graph`), the store's entry for the language with 
 resolver (`<entry>@<version>`), arrives at a declaration of this snapshot, and a reference the index does not
 answer is a hole with its class: coverage is declared, never implied.
 
-`--pass` runs every analyzer the snapshot's languages need, as the detached pass does;
-`--engine <entry>` runs one stage.
+`--pass` runs every analyzer the snapshot's languages need, as the detached pass does, and `--run-commands` says
+what its dynamic step runs; `--engine <entry>` runs one stage.
 """
 from __future__ import annotations
 
@@ -52,6 +52,7 @@ from engine_pass import (_process_alive, compact_report, edge_state, engine_comm
                          index_stage, LOG_NAME, pass_languages, pass_plan, pass_state, REPORT_NAME, reset_pass,
                          run_pass, running_record, stage_command, stop_pass)
 import engine_pass  # noqa: E402
+import dynamic  # noqa: E402
 
 
 def __getattr__(name: str):
@@ -76,6 +77,9 @@ def _arguments(argv: list[str] | None) -> argparse.Namespace:
                         help="optional file path for the complete JSON report")
     parser.add_argument("--compact", action="store_true",
                         help="emit a compact summary on stdout instead of the full report")
+    parser.add_argument("--run-commands", choices=dynamic.RUN_COMMANDS, default="none",
+                        help="with --pass, what the dynamic step runs: nothing (the default), each slot's "
+                             "preselection, or the person's choice")
     args = parser.parse_args(argv)
     if args.manifest is None:
         parser.error("a manifest is required")
@@ -105,7 +109,8 @@ def main(argv: list[str] | None = None) -> int:
         # The detached pass runs every step: `recognize_stack`, `find_modules` and `find_entry_points` keep their records
         # while they are fresh, and run the model commands still unrun.
         import pipeline
-        results = pipeline.run(manifest, report_path=(args.report_out or manifest.with_name(REPORT_NAME)).resolve())
+        results = pipeline.run(manifest, report_path=(args.report_out or manifest.with_name(REPORT_NAME)).resolve(),
+                               run_commands=args.run_commands)
 
         report = results.get(pipeline.LinkCalls.NAME) or {}
         if pipeline.AssembleGraph.NAME not in results:

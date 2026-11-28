@@ -247,6 +247,40 @@ def test_a_step_whose_records_are_fresh_is_skipped_with_the_result_of_the_run_th
         (kind, step.NAME) for step in pipeline.STEPS for kind in ("step.started", "step.finished")]
 
 
+def test_asked_to_run_on_the_same_snapshot_only_the_dynamic_step_runs_again(tmp_path):
+    """The choice changes at any time: a first analysis with nothing chosen skips the dynamic step with its cause; a
+    second on the same snapshot with `preselected` reuses the fresh static steps 3–5 (`step.skipped`) and the dynamic
+    step runs, told what to run."""
+    import dynamic
+    project, manifest = tmp_path / "p", tmp_path / "out" / "manifest.sqlite"
+    project.mkdir()
+    (project / "a.py").write_text("x = 1\n", encoding="utf-8")
+    snapshot.read_project(project, manifest)
+    asked, real = [], dynamic.run
+
+    def observe(manifest, bus, run_commands="none"):  # the real step when it runs nothing, else a run that ended
+        asked.append(run_commands)
+        return real(manifest, bus, run_commands) if run_commands == "none" else {"languages": {}}
+
+    def analysis(**given) -> list[tuple]:
+        seen = []
+        with mock.patch.object(resolve_edges, "run_pass", return_value={}), \
+                mock.patch.object(dynamic, "run", side_effect=observe):
+            pipeline.run(manifest, listeners=[seen.append], **given)
+        return [(e["kind"], e["step"], e["data"]) for e in seen if e["kind"].startswith("step.")]
+
+    first = analysis()
+    [(kind, data)] = [(kind, data) for kind, step, data in first if step == "run_and_observe" and kind != "step.started"]
+    assert asked == ["none"] and kind == "step.skipped" and "run_commands=none" in data["cause"] and data["remedy"]
+    second = analysis(run_commands="preselected")
+    assert asked == ["none", "preselected"]
+    assert [(kind, step) for kind, step, _data in second] == [
+        *(("step.skipped", step.NAME) for step in pipeline.STEPS[:3]),
+        *((kind, step.NAME) for step in pipeline.STEPS[3:] for kind in ("step.started", "step.finished"))]
+    assert [data for _kind, _step, data in second[:3]] == [{"outputs": list(step.OUTPUTS), "reason": "inputs unchanged"}
+                                                         for step in pipeline.STEPS[:3]]
+
+
 def test_a_failure_of_the_dynamic_step_is_said_and_the_union_still_ends_the_run(tmp_path):
     """What a run observes is added to the static graph: a dynamic step that breaks leaves that graph, says why,
     and the pipeline goes on to the union."""

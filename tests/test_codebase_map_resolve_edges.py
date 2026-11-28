@@ -284,6 +284,42 @@ class PassLifecycleTests(unittest.TestCase):
         self.assertEqual(resolve_edges.engine_command(self.manifest, report)[-3:],
                          ["--pass", "--report-out", str(report)])
 
+    def test_a_fresh_store_starts_the_pass_only_when_asked_to_run_commands_and_tells_it_what(self):
+        """With nothing to run a fresh store starts nothing; asked to run (`run_commands`), the pass starts on it and
+        its command says what, so its static steps answer fresh and its dynamic step runs what is picked. A pass that
+        runs is not started twice, and a value the pass does not know is refused before any process."""
+        report = self.manifest.with_name(resolve_edges.REPORT_NAME)
+        self.assertNotIn("--run-commands", resolve_edges.engine_command(self.manifest, report))
+        self.assertEqual(resolve_edges.engine_command(self.manifest, report, "preselected")[-2:],
+                         ["--run-commands", "preselected"])
+        self.run_pass()
+        self.addCleanup(resolve_edges.running_record(self.manifest).unlink, missing_ok=True)
+        child = mock.Mock(pid=os.getpid())
+        with mock.patch.object(engine_pass, "_spawn_detached", return_value=child) as spawn:
+            self.assertEqual(resolve_edges.ensure_edges(self.manifest)["action"], "none")
+            spawn.assert_not_called()
+            with self.assertRaises(ValueError):
+                resolve_edges.ensure_edges(self.manifest, run_commands="all")
+            started = resolve_edges.ensure_edges(self.manifest, run_commands="preselected")
+            again = resolve_edges.ensure_edges(self.manifest, run_commands="preselected")
+        self.assertEqual((started["state"], started["action"]), ("running", "started"))
+        self.assertEqual((again["state"], again["action"]), ("running", "none"))
+        spawn.assert_called_once()
+        self.assertEqual(spawn.call_args.args[0][-2:], ["--run-commands", "preselected"])
+
+    def test_the_pass_reads_what_to_run_and_hands_it_to_the_pipeline(self):
+        import contextlib
+        import io
+        import pipeline
+        self.assertEqual(resolve_edges._arguments([str(self.manifest), "--pass"]).run_commands, "none")
+        self.assertEqual(resolve_edges._arguments([str(self.manifest), "--pass", "--run-commands", "chosen"])
+                         .run_commands, "chosen")
+        with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
+            resolve_edges._arguments([str(self.manifest), "--pass", "--run-commands", "all"])
+        with mock.patch.object(pipeline, "run", return_value={}) as run, contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(resolve_edges.main([str(self.manifest), "--pass", "--run-commands", "preselected"]), 1)
+        self.assertEqual(run.call_args.kwargs["run_commands"], "preselected")
+
     def test_a_background_pass_is_running_while_its_process_lives(self):
         child = mock.Mock(pid=os.getpid())
         with mock.patch.object(engine_pass, "engine_command", return_value=["engine"]), \
