@@ -293,17 +293,6 @@ def _alternatives(offered: list[dict], units, choices: list[dict] | None) -> lis
     return shown
 
 
-def _starts(record: dict) -> list[dict]:
-    """The `starts` of the pre-map with the project's commands (`commands.merged`) as alternatives, in the form of
-    `dynamic.offered` (`kind` `starts`, with the `surface`, `port` and `mode` of the start): where the last run of the
-    step wrote none."""
-    import dynamic
-    return [{"kind": "starts", "root": dynamic.slot(entry)[0], "runner": entry.get("runner"),
-             "source": dynamic.source(entry), "declared_in": entry.get("declared_in"), "argv": entry.get("argv"),
-             **{key: entry[key] for key in ("by", "grade", "proposed_by", "surface", "port", "mode") if key in entry}}
-            for entry in record.get("starts", ())]
-
-
 def _asked(project: str | None):
     """The state of an action that asked for hosts, from `egress`: `awaiting_approval` with the `hosts` a request of one of
     its `tools` waits for (`egress.pending`: the tool `egress.asking` named), else `not_possible` with `host_denied` for
@@ -338,13 +327,14 @@ def _found(manifest, steps: dict, begun: dict, recorded: list[dict], asked, proj
     surface not run yet (`dynamic.app.plan`, with the modules of the stack record as last written,
     `technologies.recorded`) is `not_possible` with the gap `ui_execution_deferred:<surface>`, also where no start is
     declared. Each carries the `alternatives` of its folder (`_alternatives`): the starts the last run of the step
-    offered (`dynamic.offered_of`, `kind` `starts`), else the pre-map's (`_starts`); `offers` is `_offers`' reading,
+    offered (`dynamic.offered_of`, `kind` `starts`), else the pre-map's (`dynamic.offered(None, record)`); `offers` is `_offers`' reading,
     made here where it is not given."""
     import json
     import commands
     import entry_points
     import premap
     import stack_recognition
+    import dynamic
     from dynamic import APP, app
     found = {}
     try:
@@ -373,7 +363,7 @@ def _found(manifest, steps: dict, begun: dict, recorded: list[dict], asked, proj
                     if gap["kind"].startswith(f"{app.DEFERRED}:"):
                         waiting.setdefault(gap["root"], []).append(gap)
                 shown = _alternatives([one for ones in offered.values() for one in ones if one.get("kind") == "starts"]
-                                      or _starts(record), units, choices)
+                                      or dynamic.offered(None, record), units, choices)
                 # the hosts its run asked for (`dynamic._app`) first, then its events
                 state = asked({APP}) or _events(RUN_AND_OBSERVE, APP, begun, recorded)
                 found["explore"] = [_action(f"{RUN_AND_OBSERVE}:{APP}:{root}", RUN_AND_OBSERVE, "explore",
