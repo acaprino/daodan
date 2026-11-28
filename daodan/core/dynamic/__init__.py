@@ -57,7 +57,9 @@ the tests of its apps' folders (`app.plan`'s `beside`).
 
 After the observers the step starts the app the pre-map declares (`starts`) in the container and explores it in a headless
 browser (`app.explore`, plan task 11): the controls it pressed are kept in `observed-controls.json` beside the manifest, for
-the entry candidates (`observed_entries`) and the links (`flows._observed_entries`). It has its own record in `RUNS/app` and
+the entry candidates (`observed_entries`) and the links (`flows._observed_entries`). Its starts are alternatives too
+(`OFFERED` under `APP`), and only the folders picked start: with starts and none picked nothing starts and no gap says
+so. It has its own record in `RUNS/app` and
 is reused on the same snapshot; the step's result says it as `app`: `{state, apps, kept}`. Its run asks for hosts under
 the name `APP` (`egress.asking`), as an observer's under its own. A project that declares no app,
 no container engine, an app that did not start and an exploration that failed are gaps (`no_start_command`,
@@ -78,7 +80,7 @@ from pathlib import Path
 STEP = "run_and_observe"
 APP = "app"  # the exploration of the started app, apart from the observers: its record is `RUNS/APP`
 RUNS = "dynamic-runs"  # beside the manifest: each observer's container record, logs and observation files
-OFFERED = "offered.json"  # in RUNS: every observer's alternatives (`offered`), written at every run of the step
+OFFERED = "offered.json"  # in RUNS: every observer's alternatives and the app's (`offered`), at every run of the step
 EXAMPLES = 20
 TESTS = ("ran", "timeout", "killed", "not_started", "no_tests")  # how a run's tests ended; the first three ran
 RUN_COMMANDS = ("none", "preselected", "chosen")  # what `run` runs: nothing, each slot's preselection, the person's
@@ -149,11 +151,24 @@ def declared(record: dict, runner: str, root: str) -> dict | None:
     return min(found, key=rank, default=None)
 
 
-def offered(module, record: dict, files: list[str], read) -> list[dict]:
+def offered(module, record: dict, files: list[str] = (), read=None) -> list[dict]:
     """Every run the observer `module` could make, per slot and source: one `plan` per source of the record's `tests`,
     on that source's entries alone, and one on none for the tool's convention. An alternative is `{kind: "tests",
     root, runner, source, declared_in, argv}` (`argv` None where the run has none), with the `by`, `grade` and
-    `proposed_by` of the entry it runs; the same run planned twice is one."""
+    `proposed_by` of the entry it runs; the same run planned twice is one. With `module` None, the app's (`APP`):
+    each of the record's `starts`, `{kind: "starts", root, source, declared_in, argv, mode, surface, port}` with the
+    same three where stated, its slot its folder."""
+    if module is None:  # a start is its own alternative: nothing to plan
+        from .app import WEB
+        starts = {}
+        for entry in record.get("starts") or ():
+            one = {"kind": "starts", "root": slot(entry)[0], "source": source(entry),
+                   "declared_in": entry.get("declared_in"),
+                   "argv": list(entry["argv"]) if entry.get("argv") is not None else None, "mode": entry.get("mode"),
+                   "surface": entry.get("surface") or WEB, "port": entry.get("port"),
+                   **{key: entry[key] for key in ("by", "grade", "proposed_by") if key in entry}}
+            starts.setdefault((one["root"], one["source"], one["declared_in"]), one)
+        return list(starts.values())
     groups = collections.defaultdict(list)
     for test in record.get("tests") or ():
         groups[source(test)].append(test)
@@ -188,8 +203,10 @@ def preselected(alternatives: list[dict]) -> list[dict]:
 
 
 def _same(choice: dict, alternative: dict) -> bool:
-    """Whether a choice (`commands.chosen`) names the alternative: its kind, slot, source and file."""
-    return all(choice.get(key) == alternative.get(key) for key in ("kind", "root", "runner", "source", "declared_in"))
+    """Whether a choice (`commands.chosen`) names the alternative: its kind, slot, source and file; a start's slot
+    is its folder, with no runner."""
+    keys = ("kind", "root", "source", "declared_in", *(("runner",) if alternative.get("kind") == "tests" else ()))
+    return all(choice.get(key) == alternative.get(key) for key in keys)
 
 
 def picked(alternatives: list[dict], choices: list[dict] | None) -> list[dict]:
@@ -218,7 +235,8 @@ def _planned(record: dict, alternatives: list[dict], picks: list[dict]) -> dict:
 
 
 def offered_of(manifest: Path) -> dict[str, list[dict]]:
-    """The alternatives of each observer the last step offered (`OFFERED`, `{observer: [alternative]}`); empty where
+    """The alternatives of each observer the last step offered, and the app's starts under `APP` (`OFFERED`,
+    `{observer: [alternative]}`); empty where
     it wrote none or the file cannot be read."""
     try:
         held = json.loads((Path(manifest).parent / RUNS / OFFERED).read_text(encoding="utf-8"))
@@ -865,6 +883,9 @@ def run(manifest: Path, bus, run_commands: str = "none") -> dict:
                                  at, sites, cached.get("attempt", 0) + 1, control_gaps)
             told = ", ".join(f"{language}: {_told(outcomes[language])}" for language in wanted)
             bus.emit("analyzer.finished", f"{entry}: {told}", step=STEP, analyzer=entry, languages=wanted)
+        if record is None:  # no observer planned: the app's starts are offered all the same
+            record = commands.merged(premap.ensure(manifest), project)
+        found[APP] = offered(None, record)
         (manifest.parent / RUNS).mkdir(parents=True, exist_ok=True)
         _write_json_atomic(manifest.parent / RUNS / OFFERED, found)
         if skipped:
@@ -872,34 +893,39 @@ def run(manifest: Path, bus, run_commands: str = "none") -> dict:
                     "remedy": "choose the commands to run in the App, or analyze with run_commands=preselected"}
         every = [one for alternatives in found.values() for one in alternatives]
         for choice in choices or ():  # one the person chose that this analysis no longer offers runs nothing
-            if choice["kind"] == "tests" and choice["source"] is not None and not any(
+            if choice["kind"] in ("tests", "starts") and choice["source"] is not None and not any(
                     _same(choice, one) for one in every):
-                detail = (f"{choice['root']} ({choice['runner']}): the command chosen to run ({choice['source']}, "
-                          f"{choice['declared_in'] or 'the convention'}) is no longer offered: the project changed, or "
-                          "its observer did not plan here; it does not run, choose again in the App")
+                detail = (f"{choice['root']} ({choice['runner'] or 'its start'}): the command chosen to run "
+                          f"({choice['source']}, {choice['declared_in'] or 'the convention'}) is no longer offered: the "
+                          "project changed, or its observer did not plan here; it does not run, choose again in the App")
                 say(detail, {"kind": "chosen_command_gone", "path": choice["root"], "runner": choice["runner"],
                              "source": choice["source"], "declared_in": choice["declared_in"], "detail": detail})
         bus.progress(STEP, len(waiting), len(waiting))
-        explored = _app(manifest, snapshot, bus, say, declared["gaps"] if declared else ())
+        explored = _app(manifest, snapshot, bus, say, record, picked(found[APP], choices),
+                        declared["gaps"] if declared else ())
     return {"languages": outcomes, "app": explored, **({"ui_controls": ui_controls} if ui_controls else {}),
             **({"ui_gaps": ui_gaps} if ui_gaps else {})}
 
 
-def _app(manifest: Path, snapshot, bus, say, told=()) -> dict:
-    """The app the project declares, started and explored in the container (`app.explore`), with what the CI gives the
+def _app(manifest: Path, snapshot, bus, say, record: dict, picks: list[dict], told=()) -> dict:
+    """The app the project declares in `record` (the pre-map with the project's commands), in the folders of `picks`
+    (the starts picked, `picked`), started and explored in the container (`app.explore`), with what the CI gives the
     tests of its folder (`app.plan`'s `beside`): the controls it showed are kept beside the manifest for the entries.
     What did not run is a gap with its cause, never silence, but the gaps of the CI's services the observers' runs
-    already said (`told`) are not said again; a failure of the exploration stops no other part of the step.
+    already said (`told`) are not said again; a failure of the exploration stops no other part of the step. Starts
+    with none picked explore nothing and say no gap; what an earlier run of the snapshot saw stays (`app.record`).
     `{state, apps, kept}`, with `cause` and `remedy` where it did not run, and `reused` where the run of the same
     snapshot was kept."""
-    import commands
     import egress
     import entry_points
-    import premap
     from snapshot_store import logical_digest
     from . import app
     project = str(Path(snapshot.store["root"]).resolve())  # the name `egress` asks under (`egress.project_of`)
-    record = commands.merged(premap.ensure(manifest), project)
+    digest = logical_digest(snapshot.store)
+    if record.get("starts") and not picks:  # nothing of it was asked: nothing starts, no gap
+        app.record(manifest, {"apps": []}, manifest.parent / RUNS / APP, digest)
+        bus.emit("log", f"{APP}: none of its starts was chosen to run", step=STEP, analyzer=APP, level="debug")
+        return {"state": "ran", "apps": 0, "kept": 0}
     try:  # the pages the frameworks declare, which the exploration opens too: none without the record of the entry points
         pages = entry_points.read_record(manifest).get("framework_entries", [])
     except (OSError, KeyError, TypeError, ValueError):
@@ -908,8 +934,8 @@ def _app(manifest: Path, snapshot, bus, say, told=()) -> dict:
         bus.emit("analyzer.started", f"{APP}: the app started and explored", step=STEP, analyzer=APP)
     try:
         with egress.asking(APP), egress.within(project):  # its hosts are asked about together, as an observer's
-            seen = app.explore(manifest, snapshot.root, record, logical_digest(snapshot.store),
-                               manifest.parent / RUNS / APP, pages=pages)
+            seen = app.explore(manifest, snapshot.root, record, digest, manifest.parent / RUNS / APP, pages=pages,
+                               picked=picks)
     except Exception as error:  # noqa: BLE001 - the exploration is one part of the step: the others stay
         cause = f"{type(error).__name__}: {error}"
         seen = {"state": "failed", "cause": cause, "remedy": "explore again", "apps": [], "kept": 0,

@@ -519,6 +519,33 @@ def test_a_project_with_no_app_to_start_says_so_and_starts_nothing(tmp_path):
     assert not [event for event in seen if event.get("analyzer") == dynamic.APP and event["kind"] != "gap"]
 
 
+def test_the_app_starts_only_in_the_folders_chosen_and_with_none_chosen_nothing_is_explored(tmp_path):
+    """The app's starts are offered beside the tests, even with `none` (`OFFERED` under `APP`); with `chosen`, none
+    ticked explores nothing and says no gap, and the folder ticked is the one the exploration is given."""
+    import commands
+    import premap
+    from dynamic import app
+    project, manifest = write_project(tmp_path, APP_FILES)
+    starts = [{"root": root, "mode": "dev", "runner": "npm", "argv": ["npm", "run", "dev"], "surface": "web",
+               "declared_in": f"{root}/package.json#scripts.dev", "port": None, "needs_build": False}
+              for root in ("web", "api")]
+    explored = mock.Mock(return_value={"state": "ran", "apps": [{}], "kept": 1, "gaps": []})
+    with mock.patch.object(premap, "ensure", return_value={"starts": starts}), \
+            mock.patch.object(app, "explore", explored):
+        step(manifest, run_commands="none")
+        offered = dynamic.offered_of(manifest)[dynamic.APP]
+        assert [(one["kind"], one["root"], one["source"]) for one in offered] == [
+            ("starts", "web", "project"), ("starts", "api", "project")]
+        commands.choose(str(project.resolve()), [])  # the button pressed, nothing ticked
+        result, seen, _asked = step(manifest, run_commands="chosen")
+        assert explored.call_count == 0 and result["app"] == {"state": "ran", "apps": 0, "kept": 0}
+        assert not [event for event in seen if event["analyzer"] == dynamic.APP and event["kind"] != "log"]
+        commands.choose(str(project.resolve()), [offered[1]])
+        step(manifest, run_commands="chosen")
+    [call] = explored.call_args_list
+    assert call.kwargs["picked"] == [offered[1]]
+
+
 def test_the_union_says_what_was_observed_and_what_stayed_unobserved(case):
     played, manifest, _sites = case
     static_store(manifest, {("tests/test_lib.py", 10, "build"): APPLY})

@@ -1,7 +1,8 @@
 """Starting the app the project declares, in the container (plan task 11.2; spec of the project's interfaces, 7.1-7.3).
 
 `plan` reads the pre-map's `starts` and `builds` (`premap/npm_start.py`, and the commands of the user and the
-assistant, `commands`): per module the `start` script, else the `dev` one; the module's `build` first where the start
+assistant, `commands`): per module the `start` script, else the `dev` one, or the start the step picked for its folder
+(`dynamic.picked`), a folder not picked starting nothing; the module's `build` first where the start
 reads compiled output (`needs_build`). The command is the declared one, its words (`argv`, `<runner> run <script>` for
 a script), never changed; its environment is the container's, plus the variables of the example `.env` files the
 project publishes and Git tracks in the app's folder (`_examples`): the test values the app asks for. Beside it run
@@ -35,7 +36,8 @@ With `explore` the driver is `explore.cjs` (plan task 11.3): headless Chromium f
 preparation as `playwright-core` with its browser (`PLAYWRIGHT`, kept for the run: `keep_root`), opens the app,
 reads each page's controls from Playwright's accessibility tree, presses each once and keeps the functions of the
 project that ran (`explore-<n>.json`, one file per app, beside `app-<n>.json`). Back come its counts (`explored`) and
-its gaps; a run that wrote no file is `explore_failed` with the driver's reason.
+its gaps; a run that wrote no file is `explore_failed` with the driver's reason. The pages seen are kept per folder
+(`record`): a run that explores fewer folders keeps what an earlier run of the same snapshot saw in the others.
 """
 from __future__ import annotations
 
@@ -97,10 +99,23 @@ def _unprepared(entry: dict, toolchains: list[dict]) -> str | None:
     return "the exploration has no preparation for it"
 
 
+def _picked(record: dict, picked: list[dict]) -> dict[str, dict]:
+    """The `starts` entry of each folder whose alternative (`dynamic.offered`) is among `picked`."""
+    from dynamic import _same, slot, source
+    found: dict[str, dict] = {}
+    for entry in record.get("starts", []):
+        named = {"kind": "starts", "root": slot(entry)[0], "source": source(entry),
+                 "declared_in": entry.get("declared_in")}
+        if any(_same(one, named) for one in picked):
+            found.setdefault(entry["root"], entry)
+    return found
+
+
 def plan(record: dict, explore: bool = False, seeds: tuple[str, ...] = (), pages: list[dict] = (),
-         units: list[dict] = ()) -> dict:
+         units: list[dict] = (), picked: list[dict] | None = None) -> dict:
     """`{apps, gaps, roots, toolchains, explore, seeds, beside}` from the pre-map `record`: see the module's docstring. An
-    app is the `starts` entry chosen for a module (`chosen`), with its `build` entry where it needs one; `beside`, what
+    app is the `starts` entry picked for a folder (`picked`, the step's `dynamic.picked`; None: the one `chosen`), with
+    its `build` entry where it needs one; a folder not picked starts nothing and gives no gap for it. `beside`, what
     the CI gives the tests of the apps' folders (`_beside`), its gaps among the plan's; `seeds` are routes
     (paths) the exploration opens besides the app's root; `pages`, the framework rows of the entry points
     (`entry_points`), give each app the pages it opens too; `units`, the physical modules of the stack record
@@ -110,7 +125,8 @@ def plan(record: dict, explore: bool = False, seeds: tuple[str, ...] = (), pages
     builds: dict[str, dict] = {}
     for entry in sorted(record.get("builds", []), key=rank):
         builds.setdefault(entry["root"], entry)
-    starts = chosen(record)
+    preselected = chosen(record)
+    starts = preselected if picked is None else _picked(record, picked)
     toolchains = [item for item in record.get("toolchains", []) if item.get("tool") in TOOLCHAINS]
     apps, gaps = [], []
     for root, entry in sorted(starts.items()):
@@ -136,7 +152,8 @@ def plan(record: dict, explore: bool = False, seeds: tuple[str, ...] = (), pages
                                                            "script that starts an app: nothing is explored"})
     gaps += [{key: value for key, value in gap.items() if key != "source"} for gap in record.get("gaps", [])
              if gap.get("kind") == "no_start_command"]
-    started = {posixpath.normpath(root or ".") for root, entry in starts.items()
+    # a folder that could start on an active surface, picked or not: leaving it out is no gap of its modules
+    started = {posixpath.normpath(root or ".") for found in (preselected, starts) for root, entry in found.items()
                if (entry.get("surface") or WEB) in ACTIVE}
     gaps += _deferred(units, started)
     beside = _beside(record, apps)
@@ -418,35 +435,51 @@ def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
     return {"state": "ran", "apps": apps, "gaps": gaps}
 
 
-def record(manifest: Path, planned: dict, out_dir: Path) -> int:
-    """Keep the pages the exploration saw beside `manifest` (`observed_entries.write`), for the entries that read them:
-    the number of apps kept; none, and no file (a former run's is taken away: it saw another snapshot), where no app
-    was explored."""
+def record(manifest: Path, planned: dict, out_dir: Path, digest: str) -> int:
+    """Keep the pages the exploration saw beside `manifest` (`observed_entries.write`), for the entries that read them,
+    one app per folder (`root`) with the snapshot it saw (`digest`, the store's): the number of `planned` apps kept. A
+    folder this run did not start keeps what an earlier run of the same snapshot saw there; one of another snapshot is
+    taken away, and so is the file where no app is left. A file that does not change is not written again."""
     import observed_entries
-    apps = []
+    file = Path(manifest).with_name(observed_entries.FILE)
+    try:
+        held = json.loads(file.read_text(encoding="utf-8"))["apps"]
+    except (OSError, ValueError, KeyError, TypeError):
+        held = []
+    roots = {posixpath.normpath(one["root"] or ".") for one in planned["apps"]}
+    apps = [one for one in held if isinstance(one, dict) and one.get("digest") == digest
+            and one.get("root") not in roots]  # what an earlier run of this snapshot saw in a folder not started now
+    kept = 0
     for number, one in enumerate(planned["apps"]):
         try:
             explored = json.loads((Path(out_dir) / Path(OUT).name / f"explore-{number}.json").read_text(encoding="utf-8"))
         except (OSError, ValueError):
             continue
-        apps.append({"declared_in": one["declared_in"], "pages": explored["pages"]})
+        apps.append({"root": posixpath.normpath(one["root"] or "."), "digest": digest,
+                     "declared_in": one["declared_in"], "pages": explored["pages"]})
+        kept += 1
+    apps.sort(key=lambda one: one["root"])
+    if apps == held:
+        return kept
     if apps:
         observed_entries.write(manifest, apps)
     else:
-        Path(manifest).with_name(observed_entries.FILE).unlink(missing_ok=True)
-    return len(apps)
+        file.unlink(missing_ok=True)
+    return kept
 
 
-def explore(manifest: Path, project: Path, record_: dict, digest: str, folder: Path, engine=None, pages: list[dict] = ()) -> dict:
-    """The exploration as the step runs it: plan from the pre-map `record_` and the framework rows `pages`, explore in the container, keep the pages
-    beside `manifest`. `{state, apps, gaps, kept}` as `observe` has them (`cause` and `remedy` where it did not run), and
+def explore(manifest: Path, project: Path, record_: dict, digest: str, folder: Path, engine=None, pages: list[dict] = (),
+            picked: list[dict] | None = None) -> dict:
+    """The exploration as the step runs it: plan from the pre-map `record_`, the starts `picked` (`plan`) and the framework rows `pages`, explore in the container, keep the pages
+    beside `manifest` (`record`). `{state, apps, gaps, kept}` as `observe` has them (`cause` and `remedy` where it did not run), and
     `reused` where the run of the same snapshot (`digest`, the store's), plan (with what the CI gives it, `beside`) and
     driver is in `folder`: its gaps come
     back, nothing runs. Only a run that ended `ran` is kept for reuse, and not one that asked for hosts the user has yet
     to answer (`approval_required`): after the answer, the next analysis runs again."""
     import hashlib
     import technologies
-    planned = plan(record_, explore=True, pages=pages, units=technologies.recorded(manifest).get("units") or ())
+    planned = plan(record_, explore=True, pages=pages, units=technologies.recorded(manifest).get("units") or (),
+                   picked=picked)
     cache = Path(folder) / "explore.json"
     drivers = hashlib.sha256()
     for path in (Path(__file__), DRIVER, EXPLORER):
@@ -460,7 +493,7 @@ def explore(manifest: Path, project: Path, record_: dict, digest: str, folder: P
         pass
     cache.unlink(missing_ok=True)
     seen = observe(project, planned, folder, engine)
-    seen["kept"] = record(manifest, planned, folder)
+    seen["kept"] = record(manifest, planned, folder, digest)
     if seen["state"] == "ran" and planned["apps"] and not any(gap.get("kind") == "approval_required"
                                                               for gap in seen["gaps"]):
         Path(folder).mkdir(parents=True, exist_ok=True)

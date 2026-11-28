@@ -171,6 +171,34 @@ def test_a_start_on_a_surface_not_run_yet_does_not_start_whatever_its_runner():
         (f"ui_execution_deferred:{surface}", "mobile", "commands.json")]
 
 
+def test_with_no_start_picked_nothing_starts_and_a_folder_left_out_is_no_gap():
+    """The step plans the starts picked (`dynamic.picked`): none picked starts nothing, and a folder left out gives no
+    gap for it, not its start's surface nor its module's; the project's own gaps stay."""
+    ident, surface = surfaced(deferred=True)
+    mobile = {**start("mobile", "start", runner="flutter"), "surface": surface, "declared_in": "commands.json"}
+    record = {"starts": [start("web", "dev"), start("api", "start"), mobile],
+              "gaps": [{"kind": "no_start_command", "path": "t/package.json", "detail": "only tests"}]}
+    planned = app.plan(record, picked=[], units=[module("web", ident)])
+    assert planned["apps"] == [] and planned["beside"]["services"] == []
+    assert [(gap["kind"], gap.get("path")) for gap in planned["gaps"]] == [("no_start_command", "t/package.json")]
+
+
+def test_one_picked_folder_starts_alone_with_the_start_picked_there():
+    """The starts are alternatives as the tests' are (`dynamic.offered`, kind `starts`); the preselection plans what
+    `chosen` does, and a choice as the App keeps it (`commands`, no runner) starts its folder alone, `dev` too."""
+    import commands
+    record = {"starts": [start("web", "dev"), start("web", "start", port=3000), start("api", "dev")]}
+    offered = dynamic.offered(None, record)
+    assert [(one["kind"], one["root"], one["source"], one["mode"], one["surface"], one["port"]) for one in offered] == [
+        ("starts", "web", "project", "dev", "web", None), ("starts", "web", "project", "start", "web", 3000),
+        ("starts", "api", "project", "dev", "web", None)]
+    assert offered[0]["argv"] == ["npm", "run", "dev"] and offered[0]["declared_in"] == "web/package.json#scripts.dev"
+    assert app.plan(record, picked=dynamic.picked(offered, None))["apps"] == app.plan(record)["apps"]
+    choice = commands._choice("/project", offered[0])
+    planned = app.plan(record, picked=dynamic.picked(offered, [choice]))
+    assert [(one["root"], one["mode"]) for one in planned["apps"]] == [("web", "dev")]
+
+
 def test_the_pages_nextjs_declares_under_an_apps_folder_are_its_seeds():
     record, pages = {"starts": [start("web", "dev")]}, [
         {"shape": "AppPageConfig", "page": True, "schema": "/about", "site": "web/app/about/page.tsx", "path": "/about"},
@@ -509,16 +537,17 @@ def test_the_pages_the_exploration_saw_are_kept_beside_the_manifest_for_the_entr
     observe(tmp_path, played, explore=True)
     manifest = tmp_path / "manifest.sqlite"
     planned = {"apps": [start(".", "dev")]}
-    assert app.record(manifest, planned, tmp_path / "runs") == 1
+    assert app.record(manifest, planned, tmp_path / "runs", "d") == 1
     assert json.loads((tmp_path / observed_entries.FILE).read_text(encoding="utf-8"))["apps"] == [
-        {"declared_in": "package.json#scripts.dev", "pages": pages}]
-    assert app.record(tmp_path / "none" / "manifest.sqlite", planned, tmp_path / "nowhere") == 0
+        {"root": ".", "digest": "d", "declared_in": "package.json#scripts.dev", "pages": pages}]
+    assert app.record(tmp_path / "none" / "manifest.sqlite", planned, tmp_path / "nowhere", "d") == 0
 
 
-def test_a_run_that_explored_nothing_takes_away_the_pages_of_a_former_one(tmp_path):
+def test_a_run_that_explored_nothing_takes_away_the_pages_of_another_snapshot(tmp_path):
     import observed_entries
-    (tmp_path / observed_entries.FILE).write_text('{"apps": [{"pages": []}]}', encoding="utf-8")
-    assert app.record(tmp_path / "manifest.sqlite", {"apps": [start(".", "dev")]}, tmp_path / "nowhere") == 0
+    (tmp_path / observed_entries.FILE).write_text('{"apps": [{"root": "web", "digest": "old", "pages": []}]}',
+                                                  encoding="utf-8")
+    assert app.record(tmp_path / "manifest.sqlite", {"apps": [start(".", "dev")]}, tmp_path / "nowhere", "d") == 0
     assert not (tmp_path / observed_entries.FILE).exists()  # another snapshot's controls are not this one's
 
 
@@ -548,6 +577,36 @@ def test_the_step_explores_keeps_the_pages_and_reuses_them_while_the_snapshot_an
     assert again["reused"] is True and [gap["kind"] for gap in again["gaps"]] == ["explore_cap"]  # the gaps are said again
     assert later.get("reused") is None and (tmp_path / observed_entries.FILE).is_file()
     assert calls[0]["explore"] is True
+
+
+def test_a_later_run_that_explores_fewer_folders_keeps_what_the_earlier_one_saw_in_the_others(tmp_path):
+    """The pages are kept per folder: a run that picks one folder replaces its pages alone, the other folder's stay
+    while the snapshot does; on another snapshot only what this run saw is kept."""
+    import observed_entries
+    record = {"starts": [start("web", "dev"), start("api", "dev")], "builds": []}
+    manifest, calls = tmp_path / "manifest.sqlite", []
+
+    def observe(project, planned, out_dir, engine=None):
+        calls.append([one["root"] for one in planned["apps"]])
+        back = Path(out_dir) / Path(app.OUT).name
+        back.mkdir(parents=True, exist_ok=True)
+        for number, one in enumerate(planned["apps"]):
+            pages = [{"url": f"http://localhost/{one['root']}/{len(calls)}", "controls": []}]
+            (back / f"explore-{number}.json").write_text(json.dumps({"pages": pages}), encoding="utf-8")
+        return {"state": "ran", "apps": [{"state": "ready"} for _ in planned["apps"]], "gaps": []}
+
+    def kept() -> dict:
+        held = json.loads((tmp_path / observed_entries.FILE).read_text(encoding="utf-8"))["apps"]
+        return {one["root"]: one["pages"][0]["url"] for one in held}
+    api = [one for one in dynamic.offered(None, record) if one["root"] == "api"]
+    with mock.patch.object(app, "observe", observe):
+        app.explore(manifest, tmp_path, record, "digest-1", tmp_path / "runs")
+        assert kept() == {"api": "http://localhost/api/1", "web": "http://localhost/web/1"}
+        fewer = app.explore(manifest, tmp_path, record, "digest-1", tmp_path / "runs", picked=api)
+        assert fewer["kept"] == 1 and calls[1:] == [["api"]]
+        assert kept() == {"api": "http://localhost/api/2", "web": "http://localhost/web/1"}
+        app.explore(manifest, tmp_path, record, "digest-2", tmp_path / "runs", picked=api)
+        assert kept() == {"api": "http://localhost/api/3"}
 
 
 def test_a_run_that_asked_for_hosts_nobody_answered_is_not_kept_so_the_next_analysis_runs_again(tmp_path):
