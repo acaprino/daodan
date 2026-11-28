@@ -12,6 +12,7 @@ Aggiornata al 19 novembre 2026. Distingue ciò che è in uso nel repository, ci�
 | Registro dell'esecuzione: albero delle chiamate, frontiere, conto di sistema e corsa HTTP | Proposto | [esecuzione del programma](specs/2026-11-19-esecuzione-del-programma.md) |
 | Riconoscimento statico delle interfacce, `builds` e `starts` risolti con `toolchains` | Proposto (priorità immediata) | [interfacce del progetto](specs/2026-11-19-interfacce-del-progetto.md) |
 | Esecuzione dinamica delle interfacce `web` e `webview` (Electron, Tauri, Wails) | Proposto (subito dopo il riconoscimento) | [interfacce del progetto, sezione 7](specs/2026-11-19-interfacce-del-progetto.md#7-esecuzione-solo-web-e-webview) |
+| ZAP come proxy passivo dell'esplorazione: gli avvisi sulle risposte come fatti `tool-reported` per i ruoli di sicurezza | Proposto, nulla provato nel container | [ZAP come proxy passivo](specs/2026-11-28-zap-scansione-passiva.md) |
 | Esecuzione dinamica di desktop Linux, Android e Windows nativo (emulatori/VM in container) | Rimandato (oggi lacuna dichiarata) | Sezione seguente |
 | Mappa del sistema a fine di ogni analisi, con il giro del modello sui resti | Da collegare: il ruolo `system-mapper` esiste nel plugin, nessun passo lo avvia | [flussi e mappa, sezione 7](specs/2026-11-18-flussi-e-mappa-del-sistema.md), [flussi e mappa, Principio 4](specs/2026-11-18-flussi-e-mappa-del-sistema.md) |
 
