@@ -24,7 +24,7 @@ Load only applicable sections of `${CLAUDE_PLUGIN_ROOT}/skills/defect-taxonomy/r
 
 - Follow paths through decoding, normalization, canonicalization and use. Check absolute paths, component-aware containment, symlinks and substitution between check and open. Lexical prefix checks or rejecting literal .. alone may not bind the opened object.
 - Trace upload type/size, archive members and expansion, transformations, destination naming, executable placement and subsequent serving/download. Check actual content interpretation and expanded resource limits; a filename extension does not prove safe content.
-- For outbound URLs, follow parsing, scheme/host/port, DNS resolution and rebinding, redirects, connection resolution, proxy and egress policy. Verify every effective hop/destination, including internal services and metadata endpoints when reachable.
+- For outbound URLs, follow parsing, scheme/host/port, DNS resolution and rebinding, redirects, connection resolution, proxy and egress policy. Verify every effective hop/destination, including internal services and metadata endpoints when reachable. A caller-chosen destination the server returns as a redirect to the browser needs the same scheme and host policy.
 - Check indirect fetchers such as image/PDF renderers and callback destinations; a validated initial URL does not necessarily constrain embedded resources.
 - Prove the escape with the implementation's actual mutable actors and permissions. Do not invent symlinks, races, redirects or execution where the supplied environment excludes them.
 

@@ -43,10 +43,11 @@ La prima stesura (commit `5a1238b`) veniva da una ricerca per parole nei ruoli e
 
 Restano vicini, senza essere lo stesso controllo: la chiave della cache HTTP in `http-framing` e le dimensioni della chiave in `cache-consistency`; l'autorità dei messaggi in `message-authority` e i percorsi alternativi in `authorization`; l'aritmetica dei limiti in `memory-safety` e overflow e restringimenti in `local-correctness`. Se una misura mostra lo stesso finding da due ruoli, il secondo si restringe.
 
+Tre problemi non avevano un proprietario e ora lo hanno: il reindirizzamento lato server verso una destinazione scelta dal chiamante (`untrusted-resource`), l'enumerazione degli account dalle risposte di accesso e recupero (`identity-transition`), la prototype pollution lato server (`input-validation`).
+
 ## Scelte aperte
 
 - **Gli otto ruoli nuovi stanno nel catalogo da soli, fuori da `security-auditor`.** Un membro di `security-auditor` entra nel corpo di ogni job di `code-auditor`: otto ruoli sono circa 4.000 parole in più a ogni review. Così li sceglie il coordinatore della review di branch leggendo i mandati; i roster automatici (leggera, `quick`, `standard`, `deep`) non li includono. Nessun segnale di `review_roster.py` li attiva.
-- **Senza un proprietario fra i ruoli di sicurezza:** il reindirizzamento lato server verso una destinazione scelta dal chiamante, l'enumerazione degli account dalle risposte di accesso e recupero, la prototype pollution lato server.
 - **Tassonomia:** `defect-taxonomy/references/security.md` non ha sezioni per le classi dei ruoli nuovi, numera due volte 6.11, 6.12 e 6.13 e descrive SSRF in due sezioni.
 - **`capacity-quota-auditor`** è membro di `security-auditor` con lo scheletro e il colore dei ruoli di prestazione, e senza il rimando alla tassonomia di sicurezza.
 - **Non entrati:** gli agenti «wildcard» e «cose ovvie», i gradi di severità della skill, il riporto dei finding fra una run e la successiva.

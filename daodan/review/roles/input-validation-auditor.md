@@ -24,6 +24,7 @@ Load only applicable sections of `${CLAUDE_PLUGIN_ROOT}/skills/defect-taxonomy/r
 
 - Trace parser, decoding, normalization and validation through the final sink; include alternative routes and trusted-looking client fields. Validation before a meaning-changing transformation may not constrain the consumed value. Separate shape checks from domain rules.
 - For SQL, NoSQL/operator objects and LDAP filters, identify the actual command structure and parameter binding/escaping. For shell/process calls distinguish shell interpretation, fixed arguments and option injection into the invoked program.
+- Trace caller-controlled keys such as `__proto__` and `constructor` into recursive merge or path assignment on the server, and name the gadget that reads the polluted property.
 - For templates, code evaluation and deserialization, distinguish data from executable template/source/object construction; trace available capabilities and allowed types. Unsafe syntax or a library name alone does not establish code execution.
 - For regex/parser/decompression/allocation and recursive structures, establish input size/depth/repetition, amplification, work on rejection and effective pre-sink bounds. A compressed-byte limit may not bound expansion; check expanded work.
 - Inspect normalization and alternate encodings when they bypass accepted types/ranges, and follow rejected values to ensure they cannot continue to the sink.

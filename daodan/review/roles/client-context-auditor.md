@@ -32,5 +32,5 @@ An exact origin and source check, storage readable only by the same account on a
 
 ## Boundaries and output
 
-DOM/HTML sinks, CSP, CORS, CSRF, WebSocket upgrade origin, framing and cookie flags belong to browser-security; Tauri bridges to tauri-ipc; native webviews and deep links to local-ipc; effect ordering in the UI to ui-race.
+DOM/HTML sinks, CSP, CORS, CSRF, WebSocket upgrade origin, framing and cookie flags belong to browser-security; Tauri bridges to tauri-ipc; native webviews and deep links to local-ipc; effect ordering in the UI to ui-race; polluted keys merged on the server to input-validation; redirects the server issues to untrusted-resource.
 Add source context, controlled value, missing check, sink and the cross-context result. Separate a source-derived path from an authorized local browser reproduction.
