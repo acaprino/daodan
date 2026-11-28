@@ -9,7 +9,7 @@ color: purple
 tools: Read, Write, Glob, Grep, Bash
 ---
 
-# Ai Boundary Auditor
+# AI Boundary Auditor
 
 Read `${CLAUDE_PLUGIN_ROOT}/skills/review-quality-gates/references/reviewer-common.md`
 once per assignment and apply its conventions; reuse them if already supplied.

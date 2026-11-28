@@ -33,5 +33,5 @@ Provider or library verification with its bindings evidenced, a deliberately low
 
 ## Boundaries and output
 
-Credential verification, token randomness, session rotation and revocation belong to session-delegation; what the authenticated principal may do to authorization; signed webhooks to callback-authenticity; CSRF and cookie policy to browser-security; forwarded-host trust in delivered links to http-framing.
+Credential verification, token randomness, session rotation and revocation belong to session-delegation; what the authenticated principal may do to authorization; signed webhooks to callback-authenticity; CSRF and cookie policy to browser-security; forwarded-host trust in delivered links to http-framing; which installed app receives a callback to local-ipc; attempt limits on login, challenge and reset to capacity-quota.
 Add protocol role, transition, the binding that is missing, the accepted invalid request and the account or assurance gained. Use dummy accounts and local fixtures only; never contact a live identity provider.

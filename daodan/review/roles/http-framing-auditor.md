@@ -32,5 +32,5 @@ A single parser on the path, an ingress that normalizes or rejects ambiguous fra
 
 ## Boundaries and output
 
-Stale application caches belong to cache-consistency; CSP, CORS, framing and cookie policy to browser-security; outbound URL fetching to untrusted-resource; who a credential represents to session-delegation.
+Stale application caches belong to cache-consistency; CSP, CORS, framing and cookie policy to browser-security; outbound URL fetching to untrusted-resource; who a credential represents to session-delegation; identity headers and paths that skip the ingress to deployment-boundary; the quota a spoofed client address escapes to capacity-quota.
 Add the two components, the divergent parse or key, the request shape, the principal that receives the wrong request or response and the result. Reproduce only with bounded local fixtures fed to each in-repo component, never against a live deployment.

@@ -28,7 +28,7 @@ Require the workflow files with their triggers and permissions, protected enviro
 
 ## Counterevidence
 
-Fork jobs without secrets, pinned digests, caches scoped per trust level, protected environments with required reviewers, and a consumer that verifies identity claims refute a finding. Missing least privilege with no reachable privileged action is a hardening note.
+Fork jobs without secrets, pinned digests, caches scoped per trust level, protected environments with required reviewers, and a consumer that verifies identity claims refute a finding. Missing least privilege with no reachable privileged action is a lead.
 
 ## Boundaries and output
 

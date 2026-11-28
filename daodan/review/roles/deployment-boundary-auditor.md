@@ -2,7 +2,7 @@
 name: deployment-boundary-auditor
 description: >
   Finds deployment configuration that gives a workload, network peer or tenant authority the application assumes it lacks.
-  TRIGGER WHEN: reviewing IAM and trust policies, infrastructure as code, Kubernetes manifests and charts, container settings, ingress/mesh rules, serverless or edge bindings and provider event handlers.
+  TRIGGER WHEN: reviewing role-assumption and federation trust policies, infrastructure as code, Kubernetes manifests and charts, container settings, ingress/mesh rules, serverless or edge bindings and provider event handlers.
   DO NOT TRIGGER WHEN: which environment an artifact binds to, application-level grants, or rollout order without a security boundary.
 model: inherit
 color: purple
@@ -28,9 +28,9 @@ Require the rendered configuration (overlays, chart values, flags and defaults r
 
 ## Counterevidence
 
-Conditions on the policy, an ingress that strips client identity headers, network policy visible in source, admission applied to every route and a fail-closed credential path refute a finding. A missing seccomp profile or read-only filesystem with no reachable capability is a hardening note.
+Conditions on the policy, an ingress that strips client identity headers, network policy visible in source and admission applied to every route refute a finding. A missing seccomp profile or read-only filesystem with no reachable capability is a lead.
 
 ## Boundaries and output
 
-Whether an IAM, DB or service grant exceeds its operation belongs to authorization; which value an override or environment selects to environment-binding; mTLS peer identity and signed URLs to session-delegation; signed provider events to callback-authenticity; secrets and expiring credentials to secret-exposure; outbound URL reachability of metadata endpoints to untrusted-resource; CI identities to build-release.
+Whether an IAM, DB or service grant exceeds its operation belongs to authorization; which value an override or environment selects to environment-binding; mTLS peer identity and signed URLs to session-delegation; signed provider events to callback-authenticity; secrets and expiring credentials to secret-exposure; outbound URL reachability of metadata endpoints to untrusted-resource; `Host` and `X-Forwarded-*` handling to http-framing; CI identities to build-release.
 Add file and key, rendered value, lower-trust actor, authority reached and the missing condition. Review by reference only; never deploy, assume a role or call a control plane.

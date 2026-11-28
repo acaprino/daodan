@@ -25,7 +25,7 @@ Require, for each message family, producer, transport or broker, gateway, consum
 - For streams, subscriptions, batches and bulk messages authorized once, follow later items that name other resources and delivery that continues after role, membership or token revocation.
 - Check who can publish or subscribe to another tenant's topic, wildcard, consumer group, partition, reply queue or dead-letter route; a tenant name inside the payload is not isolation.
 - Check that a reply, cancellation or acknowledgement is bound to the peer, tenant and operation that are pending: predictable, reused or cross-tenant correlation IDs let one caller complete another's request.
-- Find internal messages that declare themselves administrative, replication or migration events without an independently authenticated producer and type, and dead-letter, error-topic, tracing and operator views that expose secrets or another tenant's payload to a lower-trust reader.
+- Find internal messages that declare themselves administrative, replication or migration events without an independently authenticated producer and type, and dead-letter, error-topic, tracing and operator views that expose another tenant's payload to a lower-trust reader.
 
 ## Counterevidence
 
@@ -33,5 +33,5 @@ A deterministic binding of channel identity to principal, an interceptor applied
 
 ## Boundaries and output
 
-Delivery, ordering, acknowledgement and poison messages belong to message-delivery; duplicate remote effects to remote-effect; signed provider callbacks to callback-authenticity; schema, enum and default compatibility to api-contract; object and field grants on ordinary requests to authorization.
+Delivery, ordering, acknowledgement and poison messages belong to message-delivery; duplicate remote effects to remote-effect; signed provider callbacks to callback-authenticity; schema, enum and default compatibility to api-contract; object and field grants on ordinary requests to authorization; verification of the channel credential to session-delegation; secrets in failed messages to secret-exposure.
 Add message family, hop, authenticated peer, authoritative field, the route or item that escapes the check and the result. Reproduce only with a bounded local or in-memory transport.
