@@ -62,9 +62,30 @@ def read(path: Path, expected: str, coverage: dict, runs: int) -> dict:
         return {}
 
 
+# The gaps of a run whose outcome comes from the environment, not the code: a service that did not start, a step of the
+# CI that failed or did not run, a host request nobody answered (the owner, 28 November 2026, plan step T3.B.36).
+RETRIED = ("service_unavailable", "ci_step_failed", "ci_step_not_run", "approval_required")
+
+
+def reusable(gaps, planned=()) -> bool:
+    """Whether a finished run that said `gaps` is reused on the same snapshot, by an observer and by the app: not when
+    one is `RETRIED`, which the next analysis tries again. The plan's own (`planned`: a service whose image the CI
+    computes, a step Daodan does not run) are in the key, and the same plan says them again."""
+    return not any(gap.get("kind") in RETRIED and gap not in planned for gap in gaps)
+
+
 def finished(test: dict | None) -> bool:
-    return bool(test and (test.get("equivalent_completed") or
-                          test.get("state") == "ran" and test.get("exit_code") in (None, 0)))
+    return bool(test and not test.get("retried") and (
+        test.get("equivalent_completed") or test.get("state") == "ran" and test.get("exit_code") in (None, 0)))
+
+
+def retried(tests: list, retry: list[int], gaps) -> None:
+    """Mark the runs of this attempt (`retry`) not finished where its run said a gap of `RETRIED` (`reusable`): the
+    next analysis runs them again, and a run that replaces one drops the mark (`update_tests`)."""
+    if not reusable(gaps):
+        for index in retry:
+            if tests[index]:  # one with no receipt runs again all the same
+                tests[index] = {**tests[index], "retried": True}
 
 
 def update_tests(tests: list, retry: list[int], planned: list[dict], result: dict) -> None:

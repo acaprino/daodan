@@ -625,6 +625,42 @@ def test_a_run_that_asked_for_hosts_nobody_answered_is_not_kept_so_the_next_anal
     assert len(calls) == 2 and first.get("reused") is None and again.get("reused") is None
 
 
+@pytest.mark.parametrize("kind", ["service_unavailable", "ci_step_failed", "ci_step_not_run"])
+def test_a_run_without_a_service_or_a_step_of_the_ci_is_not_kept_so_the_next_analysis_runs_again(tmp_path, kind):
+    """The owner's decision (28 November 2026, T3.B.36): the rule of the observers' runs (`execution_cache.reusable`),
+    for a service that did not start and a step of the CI that failed or did not run in the app's run."""
+    record = {"starts": [start(".", "dev")], "builds": []}
+    calls = []
+    exploring = explorer(calls)
+
+    def observe(project, planned, out_dir, engine=None):
+        seen = exploring(project, planned, out_dir, engine)
+        return {**seen, "gaps": [{"kind": kind, "path": "ci.yml#jobs.test", "detail": "the app ran without it"}]}
+    with mock.patch.object(app, "observe", observe):
+        first = app.explore(tmp_path / "manifest.sqlite", tmp_path, record, "digest-1", tmp_path / "runs")
+        again = app.explore(tmp_path / "manifest.sqlite", tmp_path, record, "digest-1", tmp_path / "runs")
+    assert len(calls) == 2 and first.get("reused") is None and again.get("reused") is None
+
+
+def test_a_step_of_the_ci_the_plan_does_not_run_keeps_the_run_for_reuse(tmp_path):
+    """A step Daodan does not run (an action) is a gap of the plan, which `observe` says among the run's: the same
+    plan says it again, so the run is kept."""
+    record = {"starts": [start(".", "dev")], "builds": [], "tests": CI_TESTS[:1], "ci_steps": [
+        {"declared_in": "ci.yml#jobs.test.steps.1", "tests": "package.json#scripts.test", "name": "Cache",
+         "cause": "it uses actions/cache@v4: Daodan runs no action"}]}
+    calls = []
+    exploring = explorer(calls)
+
+    def observe(project, planned, out_dir, engine=None):  # as `app.observe`: the plan's gaps first
+        seen = exploring(project, planned, out_dir, engine)
+        return {**seen, "gaps": [*planned["gaps"], *seen["gaps"]]}
+    with mock.patch.object(app, "observe", observe):
+        app.explore(tmp_path / "manifest.sqlite", tmp_path, record, "digest-1", tmp_path / "runs")
+        again = app.explore(tmp_path / "manifest.sqlite", tmp_path, record, "digest-1", tmp_path / "runs")
+    assert [gap["kind"] for gap in calls[0]["gaps"]] == ["ci_step_not_run"]
+    assert len(calls) == 1 and again["reused"] is True
+
+
 def test_a_project_with_no_app_to_start_runs_nothing_and_leaves_no_pages(tmp_path):
     with mock.patch.object(container, "run_in_container", side_effect=AssertionError("no container")):
         seen = app.explore(tmp_path / "manifest.sqlite", tmp_path, {"starts": [], "builds": []}, "d", tmp_path / "runs")

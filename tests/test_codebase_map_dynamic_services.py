@@ -1958,6 +1958,54 @@ def test_the_step_runs_the_ci_s_steps_before_each_observer_s_tests_and_says_thos
     assert container.BESIDE.get() is None
 
 
+def runs_of_two_steps(tmp_path, entries: list[dict], runs=(), ci_steps=(), stepped=()) -> int:
+    """How many times `observer_of`'s observer runs in two analyses of the same snapshot."""
+    _project, manifest = write_project(tmp_path, {"lib.py": BOX_LIB})
+    static_store(manifest)
+    calls = []
+    module = observer_of({}, list(runs), stepped=list(stepped))
+    observe = module.observe
+    module.observe = lambda *given: calls.append(given) or observe(*given)
+    record = {"services": entries, "tests": [], "ci_steps": list(ci_steps)}
+    with mock.patch.object(premap, "ensure", return_value=record), \
+            mock.patch.object(dynamic, "observers", return_value=[module]):
+        step(manifest)
+        step(manifest)
+    return len(calls)
+
+
+MIGRATE = {"declared_in": "ci.yml#jobs.test.steps.2", "tests": "pyproject.toml", "name": "Migrate", "cwd": ".",
+           "run": "alembic upgrade head"}
+
+
+def test_a_run_where_a_service_did_not_start_runs_again_at_the_next_analysis(tmp_path):
+    """The owner's decision (28 November 2026, T3.B.36): a finished run without a service of the CI is not reused; one
+    where every service started is."""
+    ready = [{"name": "postgres", "image": "postgres:16-alpine", "outcome": "ready"}]
+    failed = [{**ready[0], "outcome": "failed", "cause": "pull of docker.io/library/postgres:16-alpine failed"}]
+    assert runs_of_two_steps(tmp_path / "failed", [TUDUDI], [failed]) == 2
+    assert runs_of_two_steps(tmp_path / "ready", [TUDUDI], [ready]) == 1
+
+
+@pytest.mark.parametrize("outcome", [
+    {"outcome": "exited", "exit_code": 1, "cause": "it exited with code 1: FATAL: no such table"},  # ci_step_failed
+    {"outcome": "not_run", "exit_code": None,  # ci_step_not_run
+     "cause": "the run has no preparation, at whose end Daodan runs the CI's steps"}])
+def test_a_run_where_a_step_of_the_ci_failed_or_did_not_run_runs_again_at_the_next_analysis(tmp_path, outcome):
+    row = {"declared_in": MIGRATE["declared_in"], "name": "Migrate", "duration_seconds": 1, **outcome}
+    assert runs_of_two_steps(tmp_path / "said", [], ci_steps=[MIGRATE], stepped=[[row]]) == 2
+    ran = {**row, "outcome": "exited", "exit_code": 0, "cause": None}
+    assert runs_of_two_steps(tmp_path / "ran", [], ci_steps=[MIGRATE], stepped=[[ran]]) == 1
+
+
+def test_a_step_of_the_ci_the_plan_does_not_run_does_not_stop_the_reuse(tmp_path):
+    """A step Daodan does not run (an action) is a gap of the plan: the same plan says it again, so the run that
+    finished is reused."""
+    cache = {"declared_in": "ci.yml#jobs.test.steps.3", "tests": "pyproject.toml", "name": "Cache",
+             "cause": "it uses actions/cache@v4: Daodan runs no action"}
+    assert runs_of_two_steps(tmp_path, [], ci_steps=[cache]) == 1
+
+
 REFUSED = {"kind": "services_unreachable", "path": ".",
            "addresses": {"127.0.0.1:80": 11, "api.example.com:443": 2, "localhost:5432": 1, "postgres:6379": 1},
            "detail": "npm run frontend:test in .: 15 lines of its log report a refused connection or an unreachable "

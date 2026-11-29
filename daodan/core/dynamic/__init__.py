@@ -35,11 +35,12 @@ left it. A language with no observer, a project with no declared test command, a
 with no container engine are gaps, never silence; so are a result that breaks this contract (`observer-malformed`,
 `failed`), a run where no test ran (`not-run`) and one that placed no row of a language (`not-observed`).
 Completed test commands can be reused even when they placed no row. Interrupted commands are retried on the next
-analysis, together with the evidence they already produced. The step always plans, which runs nothing, and writes
-every observer's alternatives (`OFFERED`, `offered_of`); it runs only what it is asked (`RUN_COMMANDS`, `picked`):
-each slot's preselection, or what the person chose (`commands.chosen`), a choice the project no longer offers being a
-`chosen_command_gone` gap. With `none`, or `chosen` and nothing the person chose, it runs nothing and says why
-(`skipped`).
+analysis, together with the evidence they already produced, and so are those whose run failed for the environment, as
+the app's run is (`execution_cache.RETRIED`: a service that did not start, a step of the CI, a host nobody answered).
+The step always plans, which runs nothing, and writes every observer's alternatives (`OFFERED`, `offered_of`); it
+runs only what it is asked (`RUN_COMMANDS`, `picked`): each slot's preselection, or what the person chose
+(`commands.chosen`), a choice the project no longer offers being a `chosen_command_gone` gap. With `none`, or
+`chosen` and nothing the person chose, it runs nothing and says why (`skipped`).
 
 Every plan also gets `declared` (`preparation.declared`): the hosts the project declares for its dependencies,
 which the observer's preparation reaches beside the registries, as a CI does; a failed restore whose words name one
@@ -646,7 +647,8 @@ def run(manifest: Path, bus, run_commands: str = "none") -> dict:
     the store's coverage), or why nothing was: `no-observer`, `no-static-graph`, `not-run` (nothing to run, the plan's
     gaps, nothing picked, or no test ran, the run's), `unavailable` (no container), `failed` (the run, or a result
     that breaks the contract), `not-observed` (the tests ran and placed no row of the language); those carry the
-    `reason`. Completed commands are reused on the same snapshot, static analyzers, recorder and plan.
+    `reason`. Completed commands are reused on the same snapshot, static analyzers, recorder and plan, but not those
+    of a run that said a gap of the environment (`execution_cache.reusable`).
     """
     import code_graph
     import commands
@@ -848,12 +850,9 @@ def run(manifest: Path, bus, run_commands: str = "none") -> dict:
                                 or gap["kind"] == "browser_unavailable")
             control_gaps = list({(gap["kind"], gap.get("path"), gap["detail"]): gap for gap in control_gaps}.values())
             ui_gaps.extend(control_gaps)
-            if declared["services"]:
-                for gap in _service_gaps(said.services, declared["services"], paths, entry):
-                    say(gap["detail"], gap, entry)
-            for gap in _step_gaps(said.ci_steps):
-                say(gap["detail"], gap, entry)
-            for gap in result["gaps"]:
+            ran_gaps = [*(_service_gaps(said.services, declared["services"], paths, entry)
+                          if declared["services"] else ()), *_step_gaps(said.ci_steps), *result["gaps"]]
+            for gap in ran_gaps:
                 say(gap["detail"], gap, entry)
             why = "; ".join(gap["detail"] for gap in result["gaps"])
             if not any(test["state"] in TESTS[:3] for test in result["runs"]):
@@ -879,6 +878,7 @@ def run(manifest: Path, bus, run_commands: str = "none") -> dict:
                     outcomes[language] = {"state": "not-observed", "reason": placed + (f"; {why}" if why else "")}
                     continue
                 outcomes[language] = _outcome(code_graph.write_observed(snapshot, store, language, rows, facts))
+            execution_cache.retried(tests, retry, ran_gaps)  # one failed for the environment runs again
             execution_cache.save(cache_file, expected, tests, {language: outcomes[language] for language in wanted},
                                  at, sites, cached.get("attempt", 0) + 1, control_gaps)
             told = ", ".join(f"{language}: {_told(outcomes[language])}" for language in wanted)

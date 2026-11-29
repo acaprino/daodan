@@ -658,6 +658,36 @@ def test_skipped_alternative_build_tool_is_reused_without_counting_another_test_
     assert all(execution_cache.finished(test) for test in tests)
 
 
+@pytest.mark.parametrize("kind", ["service_unavailable", "ci_step_failed", "ci_step_not_run", "approval_required"])
+def test_one_rule_says_a_run_failed_for_the_environment_is_not_reused_and_a_gap_of_its_plan_does_not_count(kind):
+    """The owner's decision (28 November 2026, T3.B.36), for the observers and the app alike: the next analysis tries
+    the run again; a gap its plan said is said again by the same plan, which the key covers."""
+    from dynamic import execution_cache
+    said, other = {"kind": kind, "detail": "the environment"}, {"kind": "explore_cap", "detail": "stopped"}
+    assert not execution_cache.reusable([other, said]) and execution_cache.reusable([other])
+    assert execution_cache.reusable([said, other], [said])
+    tests = [{"root": ".", "runner": "pytest", "state": "ran", "exit_code": 0}, None]
+    execution_cache.retried(tests, [0, 1], [said])
+    assert not any(execution_cache.finished(test) for test in tests)
+
+
+def test_a_finished_run_that_asked_for_hosts_nobody_answered_runs_again_at_the_next_analysis(tmp_path):
+    """A run that went on without hosts the user has yet to answer (`approval_required`) is not reused: after the
+    answer the next analysis runs it again, with what the first one observed (T3.B.36)."""
+    _, manifest = write_project(tmp_path, {"lib.py": BOX_LIB})
+    static_store(manifest)
+    asked = {"kind": "approval_required", "hosts": ["cdn.example.com"],
+             "detail": "the step ran without hosts the user has not approved: cdn.example.com:443"}
+    run = {"root": ".", "runner": "pytest", "state": "ran", "exit_code": 0}
+    stub = fake({"state": "ran", "sites": [GET], "runs": [run], "gaps": [asked]})
+    stub.observe = mock.Mock(wraps=stub.observe)
+    with mock.patch.object(dynamic, "observers", return_value=[stub]):
+        first, _, _ = step(manifest)
+        again, _, cold = step(manifest)
+    assert stub.observe.call_count == 2 and cold.called
+    assert again["languages"]["python"]["edges"] == first["languages"]["python"]["edges"] == 1
+
+
 def union(manifest: Path, result: dict) -> list[dict]:
     seen = []
     bus = pipeline.events.Bus()

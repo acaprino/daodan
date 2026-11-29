@@ -474,10 +474,12 @@ def explore(manifest: Path, project: Path, record_: dict, digest: str, folder: P
     beside `manifest` (`record`). `{state, apps, gaps, kept}` as `observe` has them (`cause` and `remedy` where it did not run), and
     `reused` where the run of the same snapshot (`digest`, the store's), plan (with what the CI gives it, `beside`) and
     driver is in `folder`: its gaps come
-    back, nothing runs. Only a run that ended `ran` is kept for reuse, and not one that asked for hosts the user has yet
-    to answer (`approval_required`): after the answer, the next analysis runs again."""
+    back, nothing runs. Only a run that ended `ran` is kept for reuse, and not one whose run said a gap of the
+    environment (`execution_cache.reusable`, as an observer's: a host the user has yet to answer, a service or a step
+    of the CI): the next analysis runs again."""
     import hashlib
     import technologies
+    from dynamic import execution_cache
     planned = plan(record_, explore=True, pages=pages, units=technologies.recorded(manifest).get("units") or (),
                    picked=picked)
     cache = Path(folder) / "explore.json"
@@ -494,8 +496,7 @@ def explore(manifest: Path, project: Path, record_: dict, digest: str, folder: P
     cache.unlink(missing_ok=True)
     seen = observe(project, planned, folder, engine)
     seen["kept"] = record(manifest, planned, folder, digest)
-    if seen["state"] == "ran" and planned["apps"] and not any(gap.get("kind") == "approval_required"
-                                                              for gap in seen["gaps"]):
+    if seen["state"] == "ran" and planned["apps"] and execution_cache.reusable(seen["gaps"], planned["gaps"]):
         Path(folder).mkdir(parents=True, exist_ok=True)
         cache.write_text(json.dumps({"key": key, "result": seen}), encoding="utf-8")
     return seen
