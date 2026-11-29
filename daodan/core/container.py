@@ -1954,21 +1954,28 @@ def run_in_container(project: Path, command: list[str], **options) -> dict:
     then allowed (`Asked.settle`, the owner's decision of 28 November 2026): the second run opens it from the start,
     and its result is the one; the outputs of the first are removed first, as `fetch` never writes over a file.
     Within `beside`, the hosts the one result asked go to its `Said` (`asked`)."""
-    result = run_once(project, command, **options)
-    if result.pop("again", False):
-        out_dir = Path(options["out_dir"]).resolve()
-        for path in options.get("outputs") or ():
-            target = out_dir / posixpath.basename(path.rstrip("/"))
-            if target.name in RUN_FILES or target == out_dir:  # never an output (`fetch`): the run's own
-                continue
-            if target.is_dir() and not target.is_symlink():
-                shutil.rmtree(target)
-            else:
-                target.unlink(missing_ok=True)
-        retry_options = ({**options, "engine": None}
-                         if isinstance(options.get("engine"), Engine) and not options.get("keep_engine") else options)
-        result = run_once(project, command, **retry_options)
-        result.pop("again", None)
+    caller_engine = options.get("engine")
+    owns_passed = isinstance(caller_engine, Engine) and not options.get("keep_engine")
+    first_options = {**options, "keep_engine": True} if owns_passed else options
+    stopped = False
+    try:
+        result = run_once(project, command, **first_options)
+        if result.pop("again", False):
+            out_dir = Path(options["out_dir"]).resolve()
+            for path in options.get("outputs") or ():
+                target = out_dir / posixpath.basename(path.rstrip("/"))
+                if target.name in RUN_FILES or target == out_dir:  # never an output (`fetch`): the run's own
+                    continue
+                if target.is_dir() and not target.is_symlink():
+                    shutil.rmtree(target)
+                else:
+                    target.unlink(missing_ok=True)
+            stopped = True
+            result = run_once(project, command, **options)
+            result.pop("again", None)
+    finally:
+        if owns_passed and not stopped:
+            caller_engine.stop()
     if (beside := BESIDE.get()) and result.get("asked"):
         beside[3].asked.extend(result["asked"])
     return result
@@ -1982,7 +1989,7 @@ def lease(engine: Engine | str | None = None):
     try:
         yield found
     finally:
-        if owned:
+        if owned and hasattr(found, "stop"):
             found.stop()
 
 

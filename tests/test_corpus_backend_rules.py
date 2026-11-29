@@ -24,7 +24,8 @@ def entries():
 @pytest.mark.parametrize(("ecosystem", "package", "expected"), [
     # fixtures/jvm-spring-boot-managed/build.gradle.kts lines 21 and 25.
     ("maven", "org.springframework.boot:spring-boot-starter-web", {"spring-boot": "framework"}),
-    ("maven", "org.springframework.boot:spring-boot-starter-test", {"spring-boot": "framework"}),
+    ("maven", "org.springframework.boot:spring-boot-starter-test", {"spring-boot": "framework", "mockito": "tool"}),
+    ("maven", "org.springframework.boot:spring-boot-starter-data-jpa", {"spring-boot": "framework", "hibernate": "library"}),
     ("maven", "org.springframework.boot:org.springframework.boot.gradle.plugin", {"spring-boot": "framework"}),
     # quarkusio/quarkus-super-heroes@f2404b0510d0 rest-heroes/pom.xml lines 64 and 110.
     ("maven", "io.quarkus:quarkus-hibernate-reactive-panache",
@@ -63,8 +64,9 @@ def test_declared_backend_package_carries_its_project_category_and_source(real_s
     ("maven", "org.springframework:spring-context", {"spring-boot"}),
     ("maven", "org.springframework.boot:unrelated", {"spring-boot"}),
     ("pypi", "spring-boot-starter-web", {"spring-boot"}),
-    ("maven", "org.springframework.boot:spring-boot-starter-test", {"junit-jupiter", "mockito"}),
-    ("maven", "org.springframework.boot:spring-boot-starter-data-jpa", {"hibernate"}),
+    # Without a Spring Boot >= 2.2 version in the POM, spring-boot-starter-test does not imply JUnit Jupiter (pre-2.2 used JUnit 4).
+    ("maven", "org.springframework.boot:spring-boot-starter-test", {"junit-jupiter"}),
+    ("maven", "org.springframework.boot:spring-boot-starter-jdbc", {"hibernate"}),
     ("maven", "org.example:quarkus-rest-qute", {"quarkus", "quarkus-rest", "qute"}),
     ("pypi", "djangorestframework-simplejwt", {"django-rest-framework"}),
     ("pypi", "tree-sitter-language-pack", {"tree-sitter"}),
