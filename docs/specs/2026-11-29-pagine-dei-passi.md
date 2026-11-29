@@ -62,7 +62,7 @@ Cambia la spec, da riscrivere nello stesso lavoro: `architettura.md`, «notifica
 | Imago | Avvisi conservati nel drawer; notifica sul desktop | L'avviso è della shell, e il lato nativo è solo `imago-shell` |
 
 Corregge quanto detto al proprietario: la campanella e il drawer delle richieste **non** chiedono Imago; lo chiedono gli avvisi nel drawer e la notifica sul desktop, che valgono per tutta la suite.
-Sigrid 6.16.1 basta per tutte le pagine (la barra dei filtri si compone con `SearchField`, `Select` e `ToggleGroup`); l'aggiornamento serve solo per il logo grande, e vuole Sigrid con la correzione di acaprino/sigrid#93: il foglio di stile di 6.21.9 ferma la build di Vite.
+Le pagine usano **Sigrid 6.21.11** (acaprino/sigrid#93–96: `Logo size="lg"`, correzione del foglio di stile e del fuoco dopo i comandi) e **Imago 1.6.0** (acaprino/imago#23–24, Release `46295356084`).
 
 ### Campi del server
 
@@ -83,15 +83,15 @@ Ognuno si legge da ciò che la corsa ha già scritto. Dove il campo manca, la pa
 
 Prima di scegliere si prova nella finestra vera, su Windows: (a) `tauri-plugin-notification`, la soluzione ufficiale; (b) le notifiche web di WebView2. Regola: si prende (a) se mostra l'avviso e la pressione riporta alla finestra sulle richieste; altrimenti (b) con la stessa condizione; se nessuna delle due la soddisfa, la voce resta una lacuna con la causa. Solo con la finestra non in primo piano, e spegnibile.
 
-Da provare in acaprino/imago#23: di (a) si usa la libreria (`tauri-winrt-notification`), non il plugin, che sostituisce `window.Notification` in ogni pagina con chiamate che una pagina servita da Daodan non ha il permesso di fare. Un programma scompattato e non installato scrive il proprio nome nel registro dell'utente, dove Windows lo cerca.
+Implementata in Imago 1.6.0 (acaprino/imago#23–24, Release `46295356084`): di (a) si usa la libreria (`tauri-winrt-notification`), non il plugin, che sostituisce `window.Notification` in ogni pagina con chiamate che una pagina servita da Daodan non ha il permesso di fare. Un programma scompattato e non installato scrive il proprio nome nel registro dell'utente, dove Windows lo cerca. Resta da eseguire la prova nella finestra vera su Windows davanti al proprietario (`npm run demo:fetch` di Imago), registrando l'esito in `docs/verification.md` di Imago; vale la regola di scelta sopra.
 
 ## Fette
 
-1. **Pagine senza campi nuovi:** struttura comune, passi 1, 4, 5, 8, 9 e parole. Verifica: Viewer verde, foto a 390, 620 e 1440 px.
-2. **Drawer delle richieste e moduli in drawer.** Verifica: `browser.mjs` (apertura da sola, fuoco fermo, quattro risposte, host bloccato), comandi della palette invariati.
-3. **Campi del server e passi 2, 3, 6, 7.** Verifica: test mirati su Modal, poi Viewer.
-4. **Sigrid `Logo lg`**, poi l'aggiornamento della dipendenza in una corsa sua: da 6.16.1 le finestre sono passate ad Ark UI.
-5. **Imago:** avvisi conservati e notifica sul desktop (acaprino/imago#23), dopo la prova. Imago 1.5.0 vuole Sigrid 6.17 o successivo: viene dopo la fetta 4.
+1. **Pagine senza campi nuovi:** struttura comune, passi 1, 4, 5, 8, 9 e parole. Fatta (Viewer `46276330506`).
+2. **Drawer delle richieste e moduli in drawer.** Fatta (Viewer `46278273182`).
+3. **Campi del server e passi 2, 3, 6, 7.** Fatta (Viewer `46280795762`; server: 105 test su Modal). Poi grafo immersivo (`46282997027`) ed elenco dei collegamenti (`46288807979`).
+4. **Sigrid `Logo lg` (6.21.11, acaprino/sigrid#93–96):** aggiornata la dipendenza e portato il logo grande sul passo 4. Fatta (Desktop `46295023845`, Viewer `46295023889` prima delle pagine costruite; costruite e verdi insieme alla fetta 5 in Viewer `46298541530`, Desktop `46298541541`).
+5. **Imago 1.6.0 (acaprino/imago#23–24, Release `46295356084`):** avvisi conservati nel drawer e notifica sul desktop. Fatta nel codice e in CI (Viewer `46298541530`, Desktop `46298541541`); resta la prova della notifica nella finestra vera su Windows.
 
 Ogni fetta è un commit con la sua corsa CI verde. La CI fallisce una volta per fetta finché non si riportano le pagine costruite (`built-assets`).
 
