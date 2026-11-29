@@ -80,10 +80,12 @@ RECORDER = Path(__file__).with_name("javascript_record.js").resolve()
 PLAYWRIGHT_CONTROLS = Path(__file__).with_name("playwright_controls.cjs")
 CONTROL_READER = Path(__file__).with_name("control_coverage.js")
 PLAYWRIGHT_PREPARE = Path(__file__).with_name("playwright_prepare.cjs")
-# Playwright's browser archives and the distro archives its install-deps uses, preparation only.
+# The distro archives Playwright's install-deps uses, over HTTPS; with the browser archives of the project's own
+# Playwright, which the project asks for, preparation only.
+ARCHIVES = ("archive.ubuntu.com", "security.ubuntu.com", "ports.ubuntu.com")
 BROWSER_HOSTS = ("cdn.playwright.dev", "playwright.download.prss.microsoft.com", "storage.googleapis.com",
                  "playwright.azureedge.net", "playwright-akamai.azureedge.net", "playwright-verizon.azureedge.net",
-                 "archive.ubuntu.com", "security.ubuntu.com", "ports.ubuntu.com")
+                 *ARCHIVES)
 RUNNERS = ("jest", "mocha", "node:test", "npm", "vitest", "turbo", "playwright")  # the pre-map's, run as their script
 NOT_OBSERVED = {"bun": "Bun runs the tests on its own engine, JavaScriptCore, where a Node preload and V8's "
                        "inspector do not exist"}

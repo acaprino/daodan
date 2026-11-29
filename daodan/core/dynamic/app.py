@@ -33,8 +33,9 @@ port or printed address never answered within `READY` s), `port_not_declared` (n
 not start (`service_unavailable`) and a step of the CI that failed or did not run (`ci_step_failed`,
 `ci_step_not_run`).
 
-With `explore` the driver is `explore.cjs` (plan task 11.3): headless Chromium from Playwright, installed in the
-preparation as `playwright-core` with its browser (`PLAYWRIGHT`, kept for the run: `keep_root`), opens the app,
+With `explore` the driver is `explore.cjs` (plan task 11.3): headless Chromium from Playwright, `playwright-core` at
+Daodan's pin (`PLAYWRIGHT`) with the browser Daodan carries in (`BROWSER`, its system libraries installed in the
+preparation and kept for the run: `keep_root`), opens the app,
 reads each page's controls from Playwright's accessibility tree, presses each once and keeps the functions of the
 project that ran (`explore-<n>.json`, one file per app, beside `app-<n>.json`). Back come its counts (`explored`) and
 its gaps; a run that wrote no file is `explore_failed` with the driver's reason. The pages seen are kept per folder
@@ -48,13 +49,25 @@ import shlex
 from pathlib import Path
 
 import preparation
-from dynamic import javascript  # the browser's hosts, where the observer already reaches them
+from dynamic import javascript  # the archives of the browser's system libraries, as the observer reaches them
 from indexers import typescript  # the image and the restores of the analyzer of the same languages
 
 DRIVER = Path(__file__).with_name("app.cjs").resolve()
 EXPLORER = Path(__file__).with_name("explore.cjs").resolve()
 PLAYWRIGHT = "1.64.1"  # playwright-core on npm: the pin of the observer's own proof
 IN, T = preparation.IN, preparation.T
+# The browser of the exploration is Daodan's own, at `PLAYWRIGHT`'s pin: downloaded once on this machine with its sha256
+# and carried in (`preparation.fetched`, as Daodan's Node), never fetched by the container (plan step T3.B.32). Its
+# version is that `playwright-core`'s `browsers.json` (chromium-headless-shell, revision 1248, Chrome for Testing
+# 156.0.8078.4); its address the one that version's registry builds (`cftUrl`: cdn.playwright.dev, builds/cft/...), which
+# answers with a redirect to storage.googleapis.com (chrome-for-testing-public): the download here follows it. Neither
+# publishes a sha256: this one was computed on 29 November 2026. It is unpacked where the registry looks for it
+# (`PLAYWRIGHT_BROWSERS_PATH`, `<name>_<revision>`); a test on Modal asks Playwright's own `install --dry-run` for both.
+CHROME = "156.0.8078.4"
+BROWSER = (f"https://cdn.playwright.dev/builds/cft/{CHROME}/linux64/chrome-headless-shell-linux64.zip",
+           "c3e50596aef52c58f8fda3c6b3411c33d34c88b177b3ed1c2243359fd3b8ba20", "chrome-headless-shell-linux64.zip")
+BROWSERS = f"{T}/ms-playwright"
+SHELL = f"{BROWSERS}/chromium_headless_shell-1248"
 OUT = "/daodan/out"
 READY = 90  # the seconds an app has to answer on its port
 BUILD = 900  # the seconds a build may take
@@ -285,12 +298,17 @@ def scripts(planned: dict, restores: list[str]) -> tuple[str, str]:
                 f" corepack enable --install-directory {T}/bin {' '.join(sorted({m for _, m in managers}))} ; }} >&2",
                 *(f"( cd {_folder(root)} && {manager} --version ) >&2" for root, manager in managers)] \
         if managers else []
-    # the browser, as the observer prepares Playwright's (`javascript.scripts`): apt over HTTPS, the headless shell
+    # the browser Daodan carries in (`BROWSER`), unpacked where Playwright's registry looks, and its system libraries
+    # with Playwright's own `install-deps`, from the image's archive over HTTPS as the observer's (`javascript.scripts`)
     browser = [f"{{ npm install -g --prefix {T}/npm --ignore-scripts --no-audit --no-fund --loglevel=error"
                f" playwright-core@{PLAYWRIGHT} ; }} >&2",
                'for f in /etc/apt/sources.list /etc/apt/sources.list.d/ubuntu.sources; do',
                '  if [ -f "$f" ]; then sed -i "s|http://|https://|g" "$f"; fi', 'done',
-               f"node {T}/npm/lib/node_modules/playwright-core/cli.js install --with-deps --only-shell chromium >&2"]
+               f"{{ mkdir -p {SHELL} && unzip -q -o {IN}/{BROWSER[2]} -d {SHELL} && rm -f {IN}/{BROWSER[2]}"
+               f" && touch {SHELL}/INSTALLATION_COMPLETE"
+               f" && node {T}/npm/lib/node_modules/playwright-core/cli.js install-deps chromium ; }} >&2"
+               f" || echo 'DAODAN-MISSING chromium-headless-shell@{CHROME} the browser or its system libraries did"
+               " not install (prepare.log)' >&2"]
     prepare = ["set -u", f'mkdir -p {T}/bin "$HOME"', *preparation.setup(["node"])["lines"], *chains["lines"],
                *(browser if explore else []), "cd /work || exit 70", *restores, *corepack]
     execute = ["set -u", f"mkdir -p {OUT}", *([preparation.COREPACK] if managers else []),
@@ -399,7 +417,7 @@ def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
     """The planned apps in one container run over a copy of `project`, read back from `out_dir`:
     `{state, apps, gaps}`, `state` `ran`, `gap` (no container: `cause`, `remedy`) or `failed` (the preparation or the
     engine failed: `cause`, `remedy`). The run starts within `container.beside` with the plan's `beside`; a host the
-    proxy refused that the user has yet to answer (the browser's, mise's downloads: `egress`) is the
+    proxy refused that the user has yet to answer (mise's downloads: `egress`) is the
     `approval_required` gap, whatever the run's end."""
     import container
     import node_preparation
@@ -420,7 +438,9 @@ def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
     explore = bool(planned.get("explore"))
 
     def inputs() -> dict:
-        return {f"{IN}/{DRIVER.name}": DRIVER, **({f"{IN}/{EXPLORER.name}": EXPLORER} if explore else {}),
+        return {f"{IN}/{DRIVER.name}": DRIVER,
+                **({f"{IN}/{EXPLORER.name}": EXPLORER, f"{IN}/{BROWSER[2]}": preparation.fetched(*BROWSER)}
+                   if explore else {}),
                 **{f"{IN}/{name}": preparation.fetched(url, digest, name)
                    for url, digest, name in (preparation.NODE, *chains["files"])}}
 
@@ -428,11 +448,12 @@ def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
     with container.beside(beside.get("services") or [], beside.get("env") or {}, beside.get("steps") or []) as said:
         result = container.run_in_container(
             project, ["sh", "-c", execute], image=typescript.IMAGE, out_dir=out_dir, prepare=["sh", "-c", prepare],
-            outputs=[OUT], env={**preparation.ENV, "TERM": "dumb", "CI": "true"},
+            outputs=[OUT], env={**preparation.ENV, "TERM": "dumb", "CI": "true",
+                                **({"PLAYWRIGHT_BROWSERS_PATH": BROWSERS} if explore else {})},
             timeout=len(planned["apps"]) * (BUILD + READY + (EXPLORE if explore else 0) + 300), prepare_timeout=3600,
             memory=MEMORY, engine=engine, inputs=inputs, keep_root=explore, dotenv_env=dotenv_env, **shared,
             registries=tuple(dict.fromkeys([*preparation.NODE_REGISTRIES,
-                                            *(javascript.BROWSER_HOSTS if explore else ()),
+                                            *(javascript.ARCHIVES if explore else ()),
                                             *restored["hosts"], *chains["hosts"],
                                             *(host for _, manager in _managers(planned)
                                               for host in preparation.RESTORES[manager]["hosts"])])))

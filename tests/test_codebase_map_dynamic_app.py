@@ -297,7 +297,10 @@ def observe(tmp_path, played: Played, apps: list[dict] | None = None, **more) ->
     with mock.patch.object(container, "run_in_container", played), \
             mock.patch.object(container, "free_memory", return_value=64 * 2**30), \
             mock.patch.object(preparation, "fetched", lambda url, digest, name: Path(name)):
-        return app.observe(project, planned, tmp_path / "runs")
+        seen = app.observe(project, planned, tmp_path / "runs")
+        if isinstance(played, Played) and played.given:  # the files carried in, read while nothing is downloaded
+            played.inputs = played.given["inputs"]()
+        return seen
 
 
 def result(**more) -> str:
@@ -441,10 +444,15 @@ def test_a_driver_that_wrote_nothing_is_a_gap_not_a_silence(tmp_path):
 # --- the exploration: the browser in the preparation, the exploring driver in the execution ---------------------
 
 def test_exploring_adds_the_browser_to_the_preparation_and_the_exploring_driver_to_the_execution():
+    """The browser is the one Daodan carries in, unpacked where Playwright's registry looks: the preparation installs
+    only its system libraries, with Playwright's own `install-deps`, and downloads no browser (plan step T3.B.32)."""
     planned = {"apps": [start(".", "dev")], "gaps": [], "roots": [""], "toolchains": [], "explore": True,
                "seeds": ["/admin"]}
     prepare, execute = app.scripts(planned, [])
-    assert f"playwright-core@{app.PLAYWRIGHT}" in prepare and "install --with-deps --only-shell chromium" in prepare
+    assert f"playwright-core@{app.PLAYWRIGHT}" in prepare
+    assert f"unzip -q -o {app.IN}/{app.BROWSER[2]} -d {app.SHELL}" in prepare and app.SHELL.startswith(app.BROWSERS)
+    assert "cli.js install-deps chromium" in prepare and " install --with-deps" not in prepare
+    assert f"DAODAN-MISSING chromium-headless-shell@{app.CHROME}" in prepare
     assert "explore.cjs" in execute and "DAODAN_PLAYWRIGHT=" in execute and '["/admin"]' in execute
     prepare, execute = app.scripts({**planned, "explore": False}, [])
     assert "playwright" not in prepare and "explore.cjs" not in execute and "app.cjs" in execute
@@ -457,9 +465,12 @@ def test_the_counts_and_the_gaps_of_the_exploration_come_back_with_the_app(tmp_p
     seen = observe(tmp_path, played, explore=True)
     assert seen["apps"][0]["explored"] == totals and [gap["kind"] for gap in seen["gaps"]] == ["explore_cap"]
     assert played.given["keep_root"] is True  # the browser's system packages are the preparation's, kept for the run
-    assert {"cdn.playwright.dev", "archive.ubuntu.com"} <= set(played.given["registries"])
-    assert Path(played.given["inputs"]().get(f"{app.IN}/explore.cjs")).name == "explore.cjs"
-    assert f"{app.IN}/app.cjs" in played.given["inputs"]()
+    registries = set(played.given["registries"])  # the archive of the system libraries, and no browser's host
+    assert "archive.ubuntu.com" in registries and not registries & {"storage.googleapis.com", "cdn.playwright.dev"}
+    assert Path(played.inputs.get(f"{app.IN}/explore.cjs")).name == "explore.cjs"
+    assert played.inputs[f"{app.IN}/{app.BROWSER[2]}"] == Path(app.BROWSER[2])  # carried in, as `fetched` gives it
+    assert played.given["env"]["PLAYWRIGHT_BROWSERS_PATH"] == app.BROWSERS
+    assert f"{app.IN}/app.cjs" in played.inputs
 
 
 def test_an_exploration_that_wrote_nothing_is_a_gap_with_the_drivers_reason(tmp_path):
@@ -470,9 +481,33 @@ def test_an_exploration_that_wrote_nothing_is_a_gap_with_the_drivers_reason(tmp_
     assert "explored" not in seen["apps"][0]
 
 
+def test_an_app_not_explored_carries_no_browser(tmp_path):
+    played = Played({"app-0.json": result()}, {"execute.log": "DAODAN-APP 0 exit 0 4\n"})
+    observe(tmp_path, played)
+    assert f"{app.IN}/{app.BROWSER[2]}" not in played.inputs
+    assert "PLAYWRIGHT_BROWSERS_PATH" not in played.given["env"]
+
+
 # --- the driver, on Modal only: it starts code -----------------------------------------------------------------
 
 MODAL = pytest.mark.skipif(not os.environ.get("MODAL_TASK_ID"), reason="starts code: Modal only (tests/modal_pytest.py)")
+
+
+@MODAL
+def test_on_modal_the_carried_browser_is_the_one_playwright_s_own_registry_names(tmp_path):
+    """`BROWSER` and `SHELL` against the pinned `playwright-core` itself: its `install --dry-run` (which downloads
+    nothing) names the same address and the same folder under `PLAYWRIGHT_BROWSERS_PATH`."""
+    browsers = tmp_path / "browsers"
+    subprocess.run(["npm", "install", "--prefix", str(tmp_path / "npm"), "--no-audit", "--no-fund", "--ignore-scripts",
+                    f"playwright-core@{app.PLAYWRIGHT}"], check=True, timeout=600)
+    said = subprocess.run(["node", str(tmp_path / "npm/node_modules/playwright-core/cli.js"), "install", "--dry-run",
+                           "--only-shell", "chromium"], env={**os.environ, "PLAYWRIGHT_BROWSERS_PATH": str(browsers)},
+                          capture_output=True, text=True, check=True, timeout=120)
+    lines = {" ".join(line.split()) for line in said.stdout.splitlines()}
+    folder = app.SHELL.replace(app.BROWSERS, str(browsers), 1)
+    assert f"Install location: {folder}" in lines and f"Download url: {app.BROWSER[0]}" in lines, said.stdout
+
+
 LISTEN = ("const http = require('http');\n"
           "const server = http.createServer((q, r) => r.end('ok')).listen({port}, '127.0.0.1', () => {announce});\n")
 
