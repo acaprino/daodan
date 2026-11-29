@@ -1,0 +1,42 @@
+{
+ "arm": "electron",
+ "sandbox": "sb-01M8KB2DY3S37MHM0Z3DX5SZXE",
+ "measures": {
+  "pull.seconds": 6,
+  "size.base_image": "1117683087",
+  "prepare.seconds": 18,
+  "apt_update.seconds": "1",
+  "apt_update.exit": "0",
+  "node.tar.gz.bytes": "58330843",
+  "npm_driver.seconds": "0",
+  "npm_driver.exit": "0",
+  "size.driver_node_modules": "13656700",
+  "install_deps.seconds": "5",
+  "install_deps.exit": "0",
+  "install_deps.apt": "After this operation, 303 MB of additional disk space will be used.",
+  "npm_install.seconds": "0",
+  "npm_install.exit": "0",
+  "size.electron_cache": "",
+  "size.node_modules": "14101857",
+  "electron_libs.seconds": "4",
+  "electron_libs.exit": "0",
+  "electron_libs.apt": "After this operation, 79.0 MB of additional disk space will be used.",
+  "electron.missing_libs": "0",
+  "prepare.cgroup_peak_bytes": "1015971840",
+  "size.prepared_image": "2240954176"
+ },
+ "drives": {
+  "plain": {
+   "mode": "electron",
+   "started": null,
+   "controls": null,
+   "answer": null,
+   "error": "Electron failed to install correctly. Please delete `node_modules/electron` and run \"npx install-electron --no\" manually.",
+   "seconds": 0.1,
+   "rss_peak_kib": 0,
+   "cgroup_peak_bytes": 121606144,
+   "container_seconds": 1
+  }
+ },
+ "logs": []
+}

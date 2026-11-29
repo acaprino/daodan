@@ -52,6 +52,8 @@ prepare() {
       # Chromium's system libraries and Xvfb as the exploration installs them (`app.scripts`: Playwright's install-deps)
       step install_deps node /drv/node_modules/playwright-core/cli.js install-deps chromium
       cp -r /bench/fixtures/electron-greet /work && cd /work && step npm_install npm install --no-audit --no-fund
+      # the package has no install script since Electron 4x: its binary comes on first use, or with its own command
+      step electron_binary npx --no install-electron
       size electron_cache /root/.cache/electron
       size node_modules /work/node_modules
       ldd /work/node_modules/electron/dist/electron | grep 'not found' | sed 's/^/LOG ldd: /'

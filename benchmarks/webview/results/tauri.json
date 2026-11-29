@@ -1,0 +1,108 @@
+{
+ "arm": "tauri",
+ "sandbox": "sb-01M8KB2DY6K49558NSZPW4ZDX6",
+ "measures": {
+  "pull.seconds": 6,
+  "size.base_image": "1117683087",
+  "prepare.seconds": 78,
+  "apt_update.seconds": "1",
+  "apt_update.exit": "0",
+  "tauri_deps.seconds": "10",
+  "tauri_deps.exit": "0",
+  "tauri_deps.apt": "After this operation, 515 MB of additional disk space will be used.",
+  "driver_deps.seconds": "1",
+  "driver_deps.exit": "0",
+  "driver_deps.apt": "After this operation, 6159 kB of additional disk space will be used.",
+  "rustc.tar.xz.bytes": "84098960",
+  "cargo.tar.xz.bytes": "10954816",
+  "rust-std.tar.xz.bytes": "31563228",
+  "node.tar.gz.bytes": "58330843",
+  "npm_driver.seconds": "1",
+  "npm_driver.exit": "0",
+  "size.driver_node_modules": "39309317",
+  "tauri_driver.seconds": "7",
+  "tauri_driver.exit": "0",
+  "size.cargo_registry_driver": "7020043",
+  "cargo_build.seconds": "37",
+  "cargo_build.exit": "101",
+  "tauri.icon_missing": "1",
+  "cargo_build_icon.seconds": "6",
+  "cargo_build_icon.exit": "0",
+  "size.cargo_registry": "32439813",
+  "size.target": "3226711461",
+  "size.binary": "201051712",
+  "prepare.cgroup_peak_bytes": "6463254528",
+  "size.prepared_image": "8708926585"
+ },
+ "drives": {
+  "plain": {
+   "mode": "webdriver",
+   "started": 0.2,
+   "controls": [
+    {
+     "role": "textbox",
+     "name": "Enter a name..."
+    },
+    {
+     "role": "button",
+     "name": "Greet"
+    }
+   ],
+   "answer": "Hello, test! You've been greeted from Rust!",
+   "server": "ready",
+   "server_tail": "libEGL warning: DRI3 error: Could not get DRI3 device | libEGL warning: Ensure your X server supports DRI3 to get accelerated rendering",
+   "seconds": 1.1,
+   "rss_peak_kib": 574636,
+   "cgroup_peak_bytes": 292814848,
+   "container_seconds": 2
+  },
+  "env": {
+   "mode": "webdriver",
+   "started": 0.2,
+   "controls": [
+    {
+     "role": "textbox",
+     "name": "Enter a name..."
+    },
+    {
+     "role": "button",
+     "name": "Greet"
+    }
+   ],
+   "answer": "Hello, test! You've been greeted from Rust!",
+   "server": "ready",
+   "server_tail": "libEGL warning: DRI3 error: Could not get DRI3 device | libEGL warning: Ensure your X server supports DRI3 to get accelerated rendering",
+   "seconds": 0.9,
+   "rss_peak_kib": 596192,
+   "cgroup_peak_bytes": 192237568,
+   "container_seconds": 2
+  }
+ },
+ "logs": [
+  "cargo_build:    Compiling gio v0.22.11",
+  "cargo_build:    Compiling cairo-rs v0.22.11",
+  "cargo_build:    Compiling atk v0.19.0",
+  "cargo_build:    Compiling javascriptcore-rs v2.0.0",
+  "cargo_build:    Compiling tauri-build v2.8.0",
+  "cargo_build:    Compiling tauri-codegen v2.8.0",
+  "cargo_build:    Compiling tauri v2.13.0",
+  "cargo_build:    Compiling notes-desk v0.1.0 (/work/src-tauri)",
+  "cargo_build:    Compiling tauri-macros v2.8.0",
+  "cargo_build:    Compiling pango v0.22.9",
+  "cargo_build:    Compiling gdk-pixbuf v0.22.11",
+  "cargo_build:    Compiling soup3 v0.9.0",
+  "cargo_build:    Compiling gdk v0.19.0",
+  "cargo_build:    Compiling gdkx11 v0.19.0",
+  "cargo_build:    Compiling webkit2gtk v3.0.0",
+  "cargo_build:    Compiling tao v0.38.0",
+  "cargo_build: error: proc macro panicked",
+  "cargo_build:   --> src/lib.rs:10:14",
+  "cargo_build:    |",
+  "cargo_build: 10 |         .run(tauri::generate_context!())",
+  "cargo_build:    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^",
+  "cargo_build:    |",
+  "cargo_build:    = help: message: failed to open icon /work/src-tauri/icons/icon.png: No such file or directory (os error 2)",
+  "cargo_build: ",
+  "cargo_build: error: could not compile `notes-desk` (lib) due to 1 previous error"
+ ]
+}
