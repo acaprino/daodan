@@ -2155,7 +2155,8 @@ try {
       await drawer.waitFor();
       await win.waitForFunction(() => window.calls.some(([command]) => command === 'plugin:imago-shell|notice'));
       assert.deepEqual(await onDesktop(), [{ key: '1', title: '1 richiesta aspetta la tua risposta.', text: 'Apri Daodan per rispondere.' }]);
-      await drawer.getByRole('switch', { name: 'Notifiche di Windows', exact: true }).click();
+      await drawer.getByRole('switch', { name: 'Notifiche di Windows', exact: true }).focus();
+      await win.keyboard.press('Space');
       await asks('other.example.com');
       await drawer.getByText('other.example.com:443', { exact: true }).waitFor();
       await win.waitForTimeout(200);
