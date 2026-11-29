@@ -112,6 +112,27 @@ def names(control: dict) -> set[str]:
 APP_FILES = {"src/app.js": APP, "src/details.js": DETAILS}
 
 
+def test_a_page_of_a_file_is_its_own_origin_and_its_script_is_the_project_s_own_file(tmp_path, browser):
+    """An Electron window shows a file (`file://`), which is no HTTP origin: its pages are told apart by their path, and a
+    script with no source map is read where it lies, since it is the project's file."""
+    probe = tmp_path / "probe.cjs"
+    (tmp_path / "a.js").write_text("const one = 1;\nfunction greet() {}\n", encoding="utf-8")
+    probe.write_text("const e = require(%s);\n"
+                     "const o = e.originOf('file:///work/index.html');\n"
+                     "console.log(JSON.stringify([o, e.where('file:///work/index.html?a=1#x', o), e.where('https://example.com/', o),"
+                     " e.originOf('http://localhost:3000/a'), e.where('/b?c=1', 'http://localhost:3000'),"
+                     " e.originOf('app://bundle/index.html')]));\n"
+                     "e.scriptReader(null)(%s).then(r => console.log(r.text.split('\\n').length, r.file));\n"
+                     % (json.dumps(str(SCRIPTS / "dynamic/explore.cjs")), json.dumps((tmp_path / "a.js").as_uri())),
+                     encoding="utf-8")
+    done = subprocess.run(["node", str(probe)], capture_output=True, text=True, timeout=60,
+                          env={**os.environ, "DAODAN_PLAYWRIGHT": str(browser)})
+    first, second = done.stdout.splitlines() or ["", ""]
+    assert json.loads(first) == ["file://", "file:///work/index.html?a=1", None, "http://localhost:3000",
+                                 "http://localhost:3000/b?c=1", "app://bundle"], done.stderr[-800:]
+    assert second == "3 true"
+
+
 def digest(found: dict) -> dict:
     """What each press found, whatever order the presses ran in: its state, handler, functions and requests."""
     return {(urlsplit(page["url"]).path, c["role"], c["name"]): (c["state"], (c.get("handler") or {}).get("name"), sorted(names(c)),

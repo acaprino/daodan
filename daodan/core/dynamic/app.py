@@ -52,7 +52,9 @@ Daodan's pin (`PLAYWRIGHT`) with the browser Daodan carries in (`BROWSER`, its s
 preparation and kept for the run: `keep_root`), opens the app,
 reads each page's controls from Playwright's accessibility tree, presses each once and keeps the functions of the
 project that ran (`explore-<n>.json`, one file per app, beside `app-<n>.json`). Back come its counts (`explored`) and
-its gaps; a run that wrote no file is `explore_failed` with the driver's reason. The pages seen are kept per folder
+its gaps; a run that wrote no file is `explore_failed` with the driver's reason. A start with a `pilot` (Electron's,
+`premap/npm_start.py`) is launched, not started and waited for at a port: the pilot opens, in a window of an X server
+(`SCREEN`), the program its words name on the folder they name, and one that opens no window is `app_not_started`. The pages seen are kept per folder
 (`record`): a run that explores fewer folders keeps what an earlier run of the same snapshot saw in the others.
 """
 from __future__ import annotations
@@ -104,6 +106,9 @@ JVM = {program: tool for tool, programs in jvm_tests.PROGRAMS.items() for progra
 # The families of `preparation.RESTORES` a start is prepared for.
 FAMILIES = ("node", "cargo", "go", "dotnet", "python", "gradle", "maven")
 # What compiles a JVM build in the preparation: a start compiles what it runs, and has `READY` seconds to answer.
+# What a desktop app needs to show a window in a container: an X server with no screen and the libraries of GTK, from the
+# image's archive beside those Playwright's `install-deps` brings (`benchmarks/webview`).
+SCREEN = {"packages": ("xvfb", "libgtk-3-0t64", "libnss3", "libgbm1", "libasound2t64"), "display": ":99"}
 COMPILE = {"gradle": "gradle --no-daemon --console=plain classes", "maven": jvm_tests.COMPILE["maven"]}
 OWN = ("cargo", "go", "dotnet")  # those whose manager is the start's own runner, restored in the app's folder
 
@@ -346,6 +351,27 @@ def _command(entry: dict) -> str:
     return shlex.join(entry["argv"])
 
 
+def _piloted(planned: dict) -> list[dict]:
+    """The planned apps a pilot of the explorer launches (`pilot`), in a window."""
+    return [one for one in planned["apps"] if one.get("pilot")]
+
+
+def _windowed(planned: dict) -> list[str]:
+    """The preparation's lines of the apps a pilot launches: the X server and GTK (`SCREEN`), then each Electron package's
+    own installer of its binary (`electron/install.js`, its `install-electron` command), which the restore leaves out; the
+    hosts it asks (GitHub's) are the person's to answer, as any other."""
+    if not _piloted(planned):
+        return []
+    apt = 'apt-get -qq -o Acquire::http::Proxy="$HTTP_PROXY" -o Acquire::Languages=none'
+    lines = [f"{{ export DEBIAN_FRONTEND=noninteractive && {apt} update && {apt} install -y --no-install-recommends"
+             f" {' '.join(SCREEN['packages'])} ; }} >&2"
+             " || echo 'DAODAN-MISSING xvfb@ubuntu the X server or its libraries did not install (prepare.log)' >&2"]
+    find = "node -p \"require.resolve('electron/install.js', { paths: [process.cwd()] })\""
+    return lines + [f"( cd {_folder(one['root'])} && node \"$({find})\" ) >&2"
+                    " || echo 'DAODAN-MISSING electron@project its binary did not install (prepare.log)' >&2"
+                    for one in _piloted(planned) if one["pilot"] == "electron"]
+
+
 def _chains(planned: dict) -> dict:
     return preparation.toolchains([item for item in planned.get("toolchains") or ()
                                    if preparation.EXACT.match(str(item.get("version") or ""))])
@@ -475,9 +501,13 @@ def scripts(planned: dict, restores: list[str], own: dict | None = None) -> tupl
     # Node for the driver and the browser, whatever the apps' families; then the other families' toolchains and restores
     prepare = ["set -u", f'mkdir -p {T}/bin "$HOME"', *preparation.setup(["node"])["lines"], *own["setup"],
                *chains["lines"], *(browser if explore else []), "cd /work || exit 70", *restores, *corepack, *own["lines"],
-               *own["jvm"]]
+               *own["jvm"], *_windowed(planned)]
     execute = ["set -u", f"mkdir -p {OUT}", *([preparation.COREPACK] if managers else []),
-               *([f"export DAODAN_PLAYWRIGHT={T}/npm/lib/node_modules/playwright-core"] if explore else [])]
+               *([f"export DAODAN_PLAYWRIGHT={T}/npm/lib/node_modules/playwright-core"] if explore else []),
+               *([f"Xvfb {SCREEN['display']} -screen 0 1280x800x24 -nolisten tcp > {OUT}/xvfb.log 2>&1 &",
+                  f"export DISPLAY={SCREEN['display']}",
+                  f"for i in $(seq 50); do [ -e /tmp/.X11-unix/X{SCREEN['display'][1:]} ] && break; sleep 0.1; done"]
+                 if _piloted(planned) else [])]
     for number, one in enumerate(planned["apps"]):
         folder = _folder(one["root"])
         execute.append("s=$(date +%s); c=0")
@@ -487,6 +517,7 @@ def scripts(planned: dict, restores: list[str], own: dict | None = None) -> tupl
         port = one["port"] or "-"
         seeds = sorted({*(planned.get("seeds") or ()), *one.get("seeds", ())})
         driver, more = (EXPLORER, f" {shlex.quote(json.dumps(seeds))}") if explore else (DRIVER, "")
+        more += f" {one['pilot']}" if one.get("pilot") and explore else ""
         path = f'PATH={own["paths"][one["root"]]}:"$PATH" ' if one["root"] in own["paths"] else ""  # its environment's
         line = (f"{path}timeout -k 30 {(EXPLORE if explore else 0) + READY + 60} node {IN}/{driver.name} {OUT} {number} "
                 f"{folder} {port} {READY} {shlex.quote(_command(one))}{more} > {OUT}/driver-{number}.log 2>&1")
@@ -536,6 +567,8 @@ def _outcome(one: dict, number: int, built: str | None, ended: str, back: Path, 
             "app_not_started", f"{command}: the driver wrote nothing ({ended}): "
                               f"{_tail(_text(back / f'driver-{number}.log'))}")
     state, tail = found.get("state"), found.get("tail") or ""
+    if state == "not_launched":  # a pilot's (`explore.cjs`): it waits for a window, not a port
+        return {**entry, "state": "not_started"}, gap("app_not_started", f"{command} opened no window: {tail}")
     if state == "exited":
         why = f"exited with code {found.get('exit')}" if found.get("exit") is not None \
             else f"was ended by {found.get('signal')}"
@@ -619,7 +652,9 @@ def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
         result = container.run_in_container(
             project, ["sh", "-c", execute], image=typescript.IMAGE, out_dir=out_dir, prepare=["sh", "-c", prepare],
             outputs=[OUT], env={**preparation.ENV, "TERM": "dumb", "CI": "true",
-                                **({"PLAYWRIGHT_BROWSERS_PATH": BROWSERS} if explore else {})},
+                                **({"PLAYWRIGHT_BROWSERS_PATH": BROWSERS} if explore else {}),
+                                # Electron's downloader reads the proxy's variables only where this one is set
+                                **({"ELECTRON_GET_USE_PROXY": "1"} if _piloted(planned) else {})},
             timeout=len(planned["apps"]) * (BUILD + READY + (EXPLORE if explore else 0) + 300), prepare_timeout=3600,
             memory=MEMORY, engine=engine, inputs=inputs, keep_root=explore, dotenv_env=dotenv_env, **shared,
             **({"pids": jvm.PIDS} if others["jvm"] else {}),

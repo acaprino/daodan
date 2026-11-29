@@ -11,9 +11,14 @@
 // Writes <out dir>/explore-<name>.json.
 // Each press starts from a first visit: a browser context of its own, with no storage or cookie of the others (an
 // onboarding or a cookie notice that an app remembers would change what the next control meets).
+// With a pilot (`electron`) the app is not started and waited for: Playwright launches it (`_electron.launch`, the project's own
+// binary on its folder), each visit an instance with a profile of its own, and its window's page is explored the same way.
 const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { fileURLToPath } = require('node:url');
 const { SourceMap } = require('node:module');
-const { chromium, request: apiRequest } = require(process.env.DAODAN_PLAYWRIGHT || 'playwright-core');
+const { chromium, _electron, request: apiRequest } = require(process.env.DAODAN_PLAYWRIGHT || 'playwright-core');
 const app = require('./app.cjs');
 
 const LIMITS = { pages: 25, presses: 300, seconds: 900, settle: 400, click: 3000, render: 3000, depth: 3, workers: 4, revealed: 30, revealedPresses: 100 };
@@ -28,8 +33,11 @@ const DECLARED = ['a control a press reveals is read after the press and pressed
   'a function that also runs by itself while the page is still is not attributed to a press'];
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
+// Where an app's pages are: its HTTP origin; a window that shows a file, or a scheme of the app's own, has none (`null`): the scheme
+// and the host.
+const originOf = url => { const { origin, protocol, host } = new URL(url); return origin === 'null' ? `${protocol}//${host}` : origin; };
 const where = (url, origin) => { // an app page's identity: origin, path and query, no hash
-  try { const found = new URL(url, origin); return found.origin === origin ? found.origin + found.pathname + found.search : null; }
+  try { const found = new URL(url, origin); return originOf(found.href) === origin ? origin + found.pathname + found.search : null; }
   catch (error) { return null; }
 };
 
@@ -142,17 +150,19 @@ function scriptReader(api) {
   return async url => {
     if (!cache.has(url)) {
       let text = '', map = null;
+      const file = url.startsWith('file:'); // the script is the file itself: read where it lies, as its map is
+      const get = async from => from.startsWith('file:') ? fs.readFileSync(fileURLToPath(from), 'utf8') : (await api.get(from)).text();
       try {
-        text = await (await api.get(url)).text();
+        text = await get(url);
         const comment = /\/\/# sourceMappingURL=(\S+)\s*$/m.exec(text);
         if (comment) {
           const inline = /^data:application\/json[^,]*;base64,(.+)$/.exec(comment[1]);
           const payload = inline ? Buffer.from(inline[1], 'base64').toString('utf8')
-            : await (await api.get(new URL(comment[1], url).href)).text();
+            : await get(new URL(comment[1], url).href);
           map = new SourceMap(JSON.parse(payload));
         }
       } catch (error) { /* a script without its text or map is unmapped */ }
-      cache.set(url, { text, map });
+      cache.set(url, { text, map, file });
     }
     return cache.get(url);
   };
@@ -165,7 +175,7 @@ async function ran(cdp, read, origin, unmapped) {
   const found = new Map();
   for (const script of result) {
     if (!script.url || !script.url.startsWith(origin) || LIBRARY.test(script.url)) continue;
-    const { text, map } = await read(script.url);
+    const { text, map, file } = await read(script.url);
     for (const fn of script.functions) {
       const range = fn.ranges[0];
       if (!range || range.count === 0) continue;
@@ -177,6 +187,7 @@ async function ran(cdp, read, origin, unmapped) {
         // a map names its sources relative to the script (`useTheme.ts`, `/work/app/src/a.ts`): the path the page served
         if (entry.originalLine !== undefined) { source = new URL(entry.originalSource, script.url).pathname; line = entry.originalLine + 1; }
       }
+      if (file && !map) { source = new URL(script.url).pathname; line = offsetToLine(text, range.startOffset)[0] + 1; }
       if (source && LIBRARY.test(`/${source}`)) continue;
       if (!source) unmapped.add(script.url);
       found.set(`${script.url}@${range.startOffset}`, { url: new URL(script.url).pathname, source, line,
@@ -186,20 +197,61 @@ async function ran(cdp, read, origin, unmapped) {
   return found;
 }
 
-async function explore(ready, out, name, seeds) {
-  const started = Date.now(), origin = new URL(ready.address).origin, hit = new Set(), cut = [];
+// A pilot opens the app's page for one visit, with nothing of the visits before: `visit()` gives `{page, context, close}`; `first` is
+// the page a visit meets by itself (None for a browser, which is sent to a URL). The browser's is a context of its own.
+async function browserPilot() {
   const browser = await chromium.launch({ headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage'] });
+  return { first: null, close: () => browser.close(), left: () => [],
+    visit: async () => {
+      const context = await browser.newContext();
+      return { context, page: await context.newPage(), close: () => context.close() };
+    } };
+}
+
+// Electron's: the project's own binary (its `electron` package's path) on the app's folder, with a profile of its own, so that an app
+// that allows one instance is not refused the next. A window that does not close in 5 s (a native dialog holds it) is killed.
+async function electronPilot(dir, seconds) {
+  const executablePath = require(require.resolve('electron', { paths: [dir] })), launched = [];
+  const visit = async () => {
+    const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'daodan-electron-'));
+    const electron = await _electron.launch({ executablePath, cwd: dir, timeout: seconds * 1000,
+      args: ['--no-sandbox', '--disable-dev-shm-usage', `--user-data-dir=${profile}`, dir] });
+    const child = electron.process();
+    let said = '';
+    for (const stream of [child.stdout, child.stderr]) if (stream) stream.on('data', chunk => { said = (said + chunk).slice(-4000); });
+    launched.push(child);
+    const close = async () => {
+      await Promise.race([electron.close().catch(() => {}), sleep(5000)]);
+      try { child.kill('SIGKILL'); } catch (error) { /* it is gone */ }
+      fs.rmSync(profile, { recursive: true, force: true, maxRetries: 3 });
+    };
+    try {
+      const page = await electron.firstWindow({ timeout: seconds * 1000 });
+      await page.waitForLoadState('load', { timeout: 15000 });
+      return { page, context: page.context(), close };
+    } catch (error) { await close(); throw new Error(`${String(error.message).split('\n')[0]} ${app.tail(said)}`); }
+  };
+  const one = await visit(); // what it opens by itself, and whether it opens at all
+  const first = one.page.url();
+  await one.close();
+  return { first, visit, close: async () => {},
+    left: () => launched.filter(child => child.exitCode === null && child.signalCode === null).map(child => `electron ${child.pid}`) };
+}
+
+async function explore(ready, out, name, seeds, pilot) {
+  const started = Date.now(), origin = originOf(ready.address), hit = new Set(), cut = [];
+  pilot = pilot || await browserPilot();
   const api = await apiRequest.newContext(); // the scripts and their maps are fetched apart from any page's state
   const read = scriptReader(api), unmapped = new Set();
   // A tab is one browser context of its own with its CDP session and what the page did: a press runs in one, from a first visit. The
   // presses of a page are independent, so `LIMITS.workers` tabs take them from the worklist at once.
   const makeTab = () => {
-    const tab = { state: { requests: [], dialogs: [], popups: [], errors: [], frame: null }, context: null, page: null, cdp: null };
+    const tab = { state: { requests: [], dialogs: [], popups: [], errors: [], frame: null }, session: null, page: null, cdp: null };
     const { state } = tab;
     tab.open = async () => { // a clean context: what a first visit meets
-      if (tab.context) await tab.context.close().catch(() => {});
-      const context = tab.context = await browser.newContext();
-      const page = tab.page = await context.newPage();
+      await tab.close();
+      const { context, page } = tab.session = await pilot.visit();
+      tab.page = page;
       const cdp = tab.cdp = await context.newCDPSession(page);
       await cdp.send('Profiler.enable');
       await cdp.send('Debugger.enable');
@@ -218,14 +270,14 @@ async function explore(ready, out, name, seeds) {
     };
     tab.load = async url => {
       await tab.open();
-      await tab.page.goto(url, { waitUntil: 'load', timeout: 15000 });
+      if (where(tab.page.url(), origin) !== url) await tab.page.goto(url, { waitUntil: 'load', timeout: 15000 });
       await tab.page.waitForLoadState('networkidle', { timeout: 3000 }).catch(() => {});
       await tab.cdp.send('Profiler.startPreciseCoverage', { callCount: true, detailed: true });
     };
-    tab.close = async () => { if (tab.context) await tab.context.close().catch(() => {}); };
+    tab.close = async () => { if (tab.session) await tab.session.close().catch(() => {}); tab.session = null; };
     return tab;
   };
-  const queue = [where('/', origin), ...seeds.map(seed => where(seed, origin))].filter(Boolean);
+  const queue = [where(pilot.first || '/', origin), ...seeds.map(seed => where(seed, origin))].filter(Boolean);
   const visited = new Set(), pages = [], gaps = [];
   let presses = 0, revealedUsed = 0;
   while (queue.length) {
@@ -362,12 +414,32 @@ async function explore(ready, out, name, seeds) {
   const totals = { pages: pages.length, controls: all.length, pressed: all.filter(c => c.state === 'pressed').length,
     skipped: all.filter(c => c.state === 'skipped').length, failed: all.filter(c => c.state === 'failed').length };
   fs.writeFileSync(`${out}/explore-${name}.json`, JSON.stringify({ origin, pages, totals, limits: { ...LIMITS, declared: DECLARED }, gaps }));
-  await browser.close();
+  await api.dispose();
+  await pilot.close();
+}
+
+// The whole run of an app a pilot launches: the same record `app.run` writes, `not_launched` where no window opened.
+const PILOTS = { electron: electronPilot };
+async function launched([out, name, cwd, , limit], seeds, kind) {
+  fs.mkdirSync(out, { recursive: true });
+  const started = Date.now(), record = { state: 'not_launched', address: null, port: null };
+  let pilot = null, text = '';
+  try {
+    pilot = await PILOTS[kind](cwd, Number(limit));
+    Object.assign(record, { state: 'ready', address: pilot.first });
+    try { await explore({ address: pilot.first }, out, name, seeds, pilot); }
+    catch (error) { record.between_error = String(error && error.stack || error).slice(0, 800); }
+  } catch (error) { text = String(error && error.message || error); }
+  Object.assign(record, { seconds: Math.round((Date.now() - started) / 1000), stopped: 'exited', left: pilot ? pilot.left() : [],
+    tail: app.tail(text) });
+  fs.writeFileSync(`${out}/app-${name}.log`, text);
+  fs.writeFileSync(`${out}/app-${name}.json`, JSON.stringify(record));
 }
 
 if (require.main === module) {
   const argv = process.argv.slice(2), seeds = JSON.parse(argv[6] || '[]');
-  app.run(argv.slice(0, 6), (ready, out, name) => explore(ready, out, name, seeds))
+  (argv[7] ? launched(argv.slice(0, 6), seeds, argv[7])
+    : app.run(argv.slice(0, 6), (ready, out, name) => explore(ready, out, name, seeds)))
     .then(() => process.exit(0), error => { console.error('DRIVER FAILED', error); process.exit(1); });
 }
-module.exports = { explore, controlsOf, where };
+module.exports = { explore, controlsOf, where, originOf, scriptReader };

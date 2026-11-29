@@ -251,6 +251,39 @@ def test_a_jvm_app_carries_the_jdk_and_its_own_build_tool_alone_and_gets_the_jvm
     assert "proxy.golang.org" not in played.given["registries"]  # the JVM's read-only hosts, not every registry
 
 
+ELECTRON = {"root": "desk", "mode": "start", "runner": "npm", "argv": ["npm", "exec", "electron", "."], "port": None,
+            "needs_build": False, "declared_in": "desk/package.json#main", "surface": "webview", "pilot": "electron"}
+
+
+def test_an_electron_app_is_launched_by_its_pilot_on_a_screen_of_its_own_and_the_others_are_not():
+    """`T3.B.16.1`: the package's own installer brings the binary in the preparation, through the proxy; the execution has
+    an X server; the explorer gets the pilot, and waits for no port. A web app of the same run has none of it."""
+    planned = app.plan({"starts": [ELECTRON, start("web", "start", port=3000)]}, explore=True)
+    assert [(one["root"], one["surface"], one.get("pilot"), one["family"]) for one in planned["apps"]] == [
+        ("desk", "webview", "electron", "node"), ("web", "web", None, "node")]
+    prepare, execute = app.scripts(planned, ["RESTORE"])
+    assert "electron/install.js" in prepare and "cd /work/desk" in prepare and app.SCREEN["packages"][0] in prepare
+    assert prepare.index("RESTORE") < prepare.index("electron/install.js")
+    assert "Xvfb :99" in execute and "export DISPLAY=:99" in execute
+    [desk, web] = [line for line in execute.splitlines() if "explore.cjs" in line]
+    assert " electron >" in desk and " electron >" not in web
+    alone = app.scripts(app.plan({"starts": [start("web", "start", port=3000)]}, explore=True), [])
+    assert not any("Xvfb" in script or "electron" in script for script in alone)
+
+
+def test_an_electron_app_that_opens_no_window_is_not_started_with_what_it_said(tmp_path):
+    played = Played({"app-0.json": json.dumps({"state": "not_launched", "address": None, "port": None, "seconds": 3,
+                                               "stopped": "exited", "left": [], "tail": "Error: no window"})}, {"execute.log": "DAODAN-APP 0 exit 0 4\n"})
+    project = write(tmp_path / "proj", {"desk/package.json": "{}"})
+    with mock.patch.object(container, "run_in_container", played), \
+            mock.patch.object(container, "free_memory", return_value=64 * 2**30), \
+            mock.patch.object(preparation, "fetched", lambda url, digest, name: Path(name)):
+        seen = app.observe(project, app.plan({"starts": [ELECTRON]}, explore=True), tmp_path / "runs")
+    [gap] = [gap for gap in seen["gaps"] if gap["kind"] == "app_not_started"]
+    assert gap["detail"] == "npm exec electron . in desk opened no window: Error: no window"
+    assert played.given["env"]["ELECTRON_GET_USE_PROXY"] == "1"
+
+
 def test_the_chosen_start_of_a_folder_is_the_user_s_then_the_assistant_s_then_the_project_s_start_before_dev():
     mine = {**start("web", "start"), "argv": ["npm", "run", "serve"], "by": "assistant", "declared_in": "project.daodan"}
     found = app.chosen({"starts": [start("web", "dev"), start("web", "start"), mine, start("api", "dev")]})
