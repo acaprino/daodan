@@ -59,6 +59,30 @@ del container.
 - Le variabili `env` non cambiano l'esito: Tauri parte anche senza, con 100 MB in meno nel cgroup quando ci sono.
 - Electron e Tauri non chiedono la rete durante il pilota (`--network none`); `wails dev` nemmeno, con `GOPROXY=off`.
 
+## Il pilota di Tauri (`T3.B.16.4`)
+
+29 novembre 2026, braccio `tauri-pilot` (`modal run benchmarks/webview/modal_webview.py --arms tauri-pilot`, `ap-bxFaFtYuHTfSdVN5clx1FH`,
+`results/tauri-pilot.json`; i primi due giri `ap-HRoNNfppaEEFifwC5LUZoC` e `ap-H9xVaMOH1U1WH6N5Y69pQS`). La stessa fixture, costruita con
+il comando ufficiale `tauri build --debug --no-bundle`, senza rete e con 4 GiB (`dynamic.app.MEMORY`); WebKitGTK 2.52.6.
+
+| | `tauri-driver` (`pilot.cjs`, `inspect.cjs wrap`) | Web Inspector remoto (`inspect.cjs http`) |
+|---|---|---|
+| Si apre | 0,16 s; quattro insieme 0,8 s, ognuno con un profilo suo | 0,67 s; quattro insieme 0,7 s |
+| Controlli | ruolo e nome calcolati, una chiamata per elemento | ruolo e nome calcolati, 0,25-0,5 ms per elemento |
+| Pressione | un clic vero (`isTrusted`) | `click()` con il gesto simulato (`emulateUserGesture`), non `isTrusted` |
+| Gestore | no | sì: la pausa su `submit`, `main.js` riga 7 |
+| Funzioni che girano | no | sì, i blocchi eseguiti di ogni script (`Runtime.getBasicBlocks`) |
+| Comando verso Rust | sì, solo con `fetch` sostituita nella pagina: `POST ipc://localhost/greet`, dalla riga `main.js:8` | sì, `Network.requestWillBeSent`: `POST ipc://localhost/greet` |
+| Pacchetti in più | `tauri-driver`, `webkit2gtk-driver`, `selenium-webdriver` (25 MB) | nessuno |
+
+- I due non stanno insieme: con `WEBKIT_INSPECTOR_HTTP_SERVER` la sessione di `tauri-driver` non si apre (20 secondi, il profilo non
+  conta: `xdg` sì, `inspector` e `xdg-inspector` no). Resource Timing non elenca le richieste `ipc:`.
+- Il Web Inspector remoto è di WebKitGTK (dal 2.38, documentato per WPE e GTK); una build di debug di Tauri lo permette. La risposta di Rust
+  arriva nella pagina in tutti e due i modi.
+- Build in 4 GiB: picco 3,7 GB e 42 secondi come è; 2,6 GB e 36 secondi senza le informazioni di debug (`CARGO_PROFILE_DEV_DEBUG=0`).
+  Dopo `--`, la CLI passa a cargo `--message-format=json`, che dice l'eseguibile (`executable`).
+- Corregge l'esito qui sotto: «nessun gestore e nessuna copertura» valeva per `tauri-driver`, non per WebKitGTK.
+
 ## Esito per `T3.B.16`
 
 - Electron: `_electron.launch` di Playwright, con il lettore dell'esplorazione e la copertura CDP che ha già.

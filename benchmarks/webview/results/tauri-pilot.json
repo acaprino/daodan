@@ -1,0 +1,2293 @@
+{
+ "arm": "tauri-pilot",
+ "sandbox": "sb-t8iI4HnEjEyFbpXUMCPfmQ",
+ "measures": {
+  "pull.seconds": 6,
+  "size.base_image": "1117683087",
+  "prepare.seconds": 48,
+  "apt_update.seconds": "3",
+  "apt_update.exit": "0",
+  "tauri_deps.seconds": "17",
+  "tauri_deps.exit": "0",
+  "tauri_deps.apt": "After this operation, 515 MB of additional disk space will be used.",
+  "driver_deps.seconds": "2",
+  "driver_deps.exit": "0",
+  "driver_deps.apt": "After this operation, 6159 kB of additional disk space will be used.",
+  "rustc.tar.xz.bytes": "84098960",
+  "cargo.tar.xz.bytes": "10954816",
+  "rust-std.tar.xz.bytes": "31563228",
+  "node.tar.gz.bytes": "58330843",
+  "npm_driver.seconds": "1",
+  "npm_driver.exit": "0",
+  "size.driver_node_modules": "39309317",
+  "tauri_driver.seconds": "6",
+  "tauri_driver.exit": "0",
+  "npm_install.seconds": "0",
+  "npm_install.exit": "0",
+  "cargo_fetch.seconds": "2",
+  "cargo_fetch.exit": "0",
+  "webkitgtk": "2.52.6-0ubuntu0.24.04.2",
+  "prepare.cgroup_peak_bytes": "3649073152",
+  "size.prepared_image": "5333506841",
+  "build-plain.seconds": "41",
+  "build-plain.exit": "0",
+  "build-plain.executable": "\"executable\":\"/work/src-tauri/target/debug/notes-desk\"",
+  "build-plain.json_lines": "407",
+  "size.build-plain.target": "3225099862",
+  "build-plain.cgroup_peak_bytes": "3731566592",
+  "build-nodebug.seconds": "37",
+  "build-nodebug.exit": "0",
+  "build-nodebug.executable": "\"executable\":\"/work/src-tauri/target/debug/notes-desk\"",
+  "build-nodebug.json_lines": "407",
+  "size.build-nodebug.target": "3596631192",
+  "build-nodebug.cgroup_peak_bytes": "2616057856"
+ },
+ "drives": {
+  "xdg": {
+   "targets": [],
+   "events": {},
+   "errors": [],
+   "first_visit_seconds": 0.196,
+   "url": "tauri://localhost/",
+   "user_agent": "Mozilla/5.0 (X11; Ubuntu; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/60.5 Safari/605.1.15",
+   "check_visibility": "function",
+   "inspector_page": "failed: fetch failed",
+   "driver_said": "libEGL warning: DRI3 error: Could not get DRI3 device\nlibEGL warning: Ensure your X server supports DRI3 to get accelerated rendering\n",
+   "four_at_once": {
+    "seconds": 0.838,
+    "urls": [
+     "tauri://localhost/",
+     "tauri://localhost/",
+     "tauri://localhost/",
+     "tauri://localhost/"
+    ]
+   },
+   "container_seconds": 4
+  },
+  "xdg-inspector": {
+   "targets": null,
+   "events": {},
+   "errors": [
+    "Error: no session in 20 s; tauri-driver said: libEGL warning: DRI3 error: Could not get DRI3 device\nlibEGL warning: Ensure your X server supports DRI3 to get accelerated rendering\n; processes: bash /bench/arm.sh tauri-pilot drive xdg-inspector | node /bench/pilot.cjs /work/src-tauri/target/debug/notes-desk xdg-inspector | /usr/lib/x86_64-linux-gnu/webkit2gtk-4.1/WebKitWebProcess 4 15 | tauri-driver --port 4444 --native-port 4445 | /usr/bin/WebKitWebDriver --port=4445 --host=127.0.0.1 | /work/src-tauri/target/debug/notes-desk | /usr/lib/x86_64-linux-gnu/webkit2gtk-4.1/WebKitNetworkProcess 1 15 "
+   ],
+   "container_seconds": 22
+  },
+  "http": {
+   "events": {
+    "Debugger.globalObjectCleared": 3,
+    "Debugger.scriptParsed": 27,
+    "Network.responseReceived": 4,
+    "Network.dataReceived": 4,
+    "Network.loadingFinished": 4,
+    "Page.defaultUserPreferencesDidChange": 1,
+    "Page.loadEventFired": 2,
+    "Page.domContentEventFired": 2,
+    "Network.requestWillBeSent": 3,
+    "Page.frameNavigated": 1,
+    "Runtime.executionContextCreated": 1,
+    "DOM.setChildNodes": 2,
+    "Debugger.paused": 2,
+    "Debugger.resumed": 2,
+    "DOM.childNodeCountUpdated": 1
+   },
+   "errors": [
+    "socket: error"
+   ],
+   "answers": {
+    "Runtime.enable": "ok",
+    "Debugger.enable": "ok",
+    "Network.enable": "ok",
+    "Page.enable": "ok",
+    "DOM.enable": "'DOM.enable' was not found",
+    "Debugger.setBreakpointsActive": "ok",
+    "Debugger.setShouldBlackboxURL": "ok",
+    "Runtime.enableControlFlowProfiler": "ok",
+    "reload": "ok",
+    "document": "ok",
+    "nodes": "ok",
+    "break on click": "ok",
+    "break on submit": "ok",
+    "fill": "ok",
+    "listen": "ok",
+    "press": "ok",
+    "answer": "ok",
+    "trusted": "ok"
+   },
+   "listed_after_seconds": 0.674,
+   "page": "<html><head><title>Remote inspector</title><meta http-equiv=\"Content-Type\" content=\"text/html; charset=utf-8\" /><style> h1 { color: #babdb6; text-shadow: 0 1px 0 white; margin-bottom: 0; } html { font-family: -webkit-system-font; font-size: 11pt; color: #2e3436; padding: 20px 20px 0 20px; background-color: #f6f6f4; background-image: -webkit-gradient(linear, left top, left bottom, color-stop(0, #eeeeec), color-stop(1, #f6f6f4)); background-size: 100% 5em; background-repeat: no-repeat; } table { width: 100%; border-collapse: collapse; } table, td { border: 1px solid #d3d7cf; border-left: none; border-right: none; } p { margin-bottom: 30px; } td { padding: 15px; } td.data { width: 200px; } .targetname { font-weight: bold; } .targeturl { color: #babdb6; } td.input { width: 64px; } input { width: 100%; padding: 8px; }</style></head><body><h1>Inspectable targets</h1><div id='targetlist'><table><tbody><tr><td class=\"data\"><div class=\"targetname\"></div><div class=\"targeturl\">about:blank</div></td><td class=\"input\"><input type=\"button\" value=\"Inspect\" onclick=\"window.open('Main.html?ws=' + window.location.host + '/socket/1/1/WebPage', '_blank', 'location=no,menubar=no,status=no,toolbar=no');\"></td></tr></tbody></table></div></body></html>",
+   "sockets": [
+    "/socket/1/1/WebPage"
+   ],
+   "target": "page-7",
+   "retargeted": "page-7",
+   "controls": [
+    {
+     "role": "form",
+     "label": ""
+    },
+    {
+     "role": "textbox",
+     "label": "Enter a name..."
+    },
+    {
+     "role": "button",
+     "label": "Greet"
+    },
+    {
+     "role": "paragraph",
+     "label": "",
+     "ignored": true
+    }
+   ],
+   "accessibility_ms_per_node": 0.5,
+   "before": [
+    {
+     "url": "user-script:1",
+     "blocks": 0,
+     "executed": []
+    },
+    {
+     "url": "user-script:2",
+     "blocks": 0,
+     "executed": []
+    },
+    {
+     "url": "user-script:3",
+     "blocks": 0,
+     "executed": []
+    },
+    {
+     "url": "user-script:4",
+     "blocks": 0,
+     "executed": []
+    },
+    {
+     "url": "user-script:5",
+     "blocks": 0,
+     "executed": []
+    },
+    {
+     "url": "user-script:6",
+     "blocks": 0,
+     "executed": []
+    },
+    {
+     "url": "user-script:7",
+     "blocks": 0,
+     "executed": []
+    },
+    {
+     "url": "user-script:8",
+     "blocks": 0,
+     "executed": []
+    },
+    {
+     "url": "user-script:9",
+     "blocks": 0,
+     "executed": []
+    },
+    {
+     "url": "user-script:10",
+     "blocks": 0,
+     "executed": []
+    },
+    {
+     "url": "tauri://localhost/main.js",
+     "blocks": 0,
+     "executed": []
+    },
+    {
+     "url": "user-script:1",
+     "blocks": 4,
+     "executed": [
+      [
+       0,
+       74,
+       1
+      ],
+      [
+       142,
+       147,
+       1
+      ],
+      [
+       0,
+       147,
+       1
+      ]
+     ]
+    },
+    {
+     "url": "user-script:2",
+     "blocks": 4,
+     "executed": [
+      [
+       129,
+       278,
+       1
+      ],
+      [
+       9,
+       128,
+       1
+      ],
+      [
+       279,
+       285,
+       1
+      ],
+      [
+       0,
+       285,
+       1
+      ]
+     ]
+    },
+    {
+     "url": "user-script:3",
+     "blocks": 9,
+     "executed": [
+      [
+       153,
+       711,
+       1
+      ],
+      [
+       1695,
+       2009,
+       1
+      ],
+      [
+       4461,
+       4563,
+       1
+      ],
+      [
+       142,
+       143,
+       1
+      ],
+      [
+       4564,
+       4567,
+       1
+      ],
+      [
+       0,
+       4567,
+       1
+      ],
+      [
+       144,
+       4563,
+       1
+      ]
+     ]
+    },
+    {
+     "url": "user-script:4",
+     "blocks": 2,
+     "executed": [
+      [
+       11,
+       226,
+       1
+      ],
+      [
+       0,
+       226,
+       1
+      ]
+     ]
+    },
+    {
+     "url": "user-script:5",
+     "blocks": 50,
+     "executed": [
+      [
+       6720,
+       6726,
+       1
+      ],
+      [
+       6811,
+       6981,
+       1
+      ],
+      [
+       7241,
+       7280,
+       1
+      ],
+      [
+       7533,
+       7536,
+       1
+      ],
+      [
+       7599,
+       7602,
+       1
+      ],
+      [
+       7909,
+       8473,
+       1
+      ],
+      [
+       8664,
+       8740,
+       1
+      ],
+      [
+       9530,
+       9536,
+       1
+      ],
+      [
+       546,
+       579,
+       1
+      ],
+      [
+       445,
+       490,
+       1
+      ],
+      [
+       1008,
+       1645,
+       1
+      ],
+      [
+       2029,
+       2306,
+       1
+      ],
+      [
+       2484,
+       2662,
+       1
+      ],
+      [
+       4738,
+       4858,
+       1
+      ],
+      [
+       5767,
+       6007,
+       1
+      ],
+      [
+       142,
+       143,
+       1
+      ],
+      [
+       10076,
+       10079,
+       1
+      ],
+      [
+       153,
+       307,
+       1
+      ],
+      [
+       736,
+       998,
+       1
+      ],
+      [
+       6559,
+       6710,
+       1
+      ],
+      [
+       9537,
+       9636,
+       1
+      ],
+      [
+       10063,
+       10075,
+       1
+      ],
+      [
+       350,
+       444,
+       1
+      ],
+      [
+       6557,
+       6558,
+       1
+      ],
+      [
+       317,
+       323,
+       1
+      ],
+      [
+       584,
+       735,
+       1
+      ],
+      [
+       540,
+       545,
+       1
+      ],
+      [
+       0,
+       10079,
+       1
+      ],
+      [
+       6711,
+       9536,
+       1
+      ],
+      [
+       308,
+       735,
+       1
+      ],
+      [
+       144,
+       10075,
+       1
+      ],
+      [
+       999,
+       6558,
+       1
+      ],
+      [
+       324,
+       583,
+       1
+      ]
+     ]
+    },
+    {
+     "url": "user-script:6",
+     "blocks": 5,
+     "executed": [
+      [
+       10,
+       305,
+       1
+      ],
+      [
+       0,
+       0,
+       1
+      ],
+      [
+       306,
+       309,
+       1
+      ],
+      [
+       0,
+       309,
+       1
+      ],
+      [
+       1,
+       305,
+       1
+      ]
+     ]
+    },
+    {
+     "url": "user-script:7",
+     "blocks": 7,
+     "executed": [
+      [
+       10,
+       287,
+       1
+      ],
+      [
+       623,
+       637,
+       1
+      ],
+      [
+       0,
+       0,
+       1
+      ],
+      [
+       638,
+       641,
+       1
+      ],
+      [
+       0,
+       641,
+       1
+      ],
+      [
+       1,
+       637,
+       1
+      ]
+     ]
+    },
+    {
+     "url": "user-script:8",
+     "blocks": 18,
+     "executed": [
+      [
+       10,
+       158,
+       1
+      ],
+      [
+       4371,
+       4376,
+       1
+      ],
+      [
+       168,
+       831,
+       1
+      ],
+      [
+       1164,
+       1692,
+       1
+      ],
+      [
+       2395,
+       2558,
+       1
+      ],
+      [
+       3598,
+       3795,
+       1
+      ],
+      [
+       0,
+       0,
+       1
+      ],
+      [
+       4377,
+       4380,
+       1
+      ],
+      [
+       4369,
+       4370,
+       1
+      ],
+      [
+       0,
+       4380,
+       1
+      ],
+      [
+       1,
+       4376,
+       1
+      ],
+      [
+       159,
+       4370,
+       1
+      ]
+     ]
+    },
+    {
+     "url": "user-script:9",
+     "blocks": 23,
+     "executed": [
+      [
+       451,
+       492,
+       1
+      ],
+      [
+       653,
+       657,
+       1
+      ],
+      [
+       874,
+       875,
+       1
+      ],
+      [
+       0,
+       0,
+       1
+      ],
+      [
+       882,
+       885,
+       1
+      ],
+      [
+       168,
+       174,
+       1
+      ],
+      [
+       658,
+       754,
+       1
+      ],
+      [
+       10,
+       158,
+       1
+      ],
+      [
+       876,
+       881,
+       1
+      ],
+      [
+       787,
+       873,
+       1
+      ],
+      [
+       373,
+       382,
+       1
+      ],
+      [
+       450,
+       450,
+       1
+      ],
+      [
+       204,
+       306,
+       1
+      ],
+      [
+       0,
+       885,
+       1
+      ],
+      [
+       1,
+       881,
+       1
+      ],
+      [
+       175,
+       657,
+       1
+      ],
+      [
+       159,
+       875,
+       1
+      ]
+     ]
+    },
+    {
+     "url": "user-script:10",
+     "blocks": 740,
+     "executed": [
+      [
+       3595,
+       3700,
+       1
+      ],
+      [
+       27,
+       43,
+       1
+      ],
+      [
+       341,
+       340,
+       1
+      ],
+      [
+       702,
+       802,
+       1
+      ],
+      [
+       879,
+       886,
+       1
+      ],
+      [
+       1465,
+       1464,
+       1
+      ],
+      [
+       1538,
+       1537,
+       1
+      ],
+      [
+       1571,
+       1570,
+       1
+      ],
+      [
+       1608,
+       1607,
+       1
+      ],
+      [
+       1803,
+       1681,
+       1
+      ],
+      [
+       1765,
+       1802,
+       1
+      ],
+      [
+       1829,
+       1837,
+       1
+      ],
+      [
+       1901,
+       1900,
+       1
+      ],
+      [
+       2014,
+       2014,
+       1
+      ],
+      [
+       2234,
+       2233,
+       1
+      ],
+      [
+       2309,
+       2316,
+       1
+      ],
+      [
+       2348,
+       2347,
+       1
+      ],
+      [
+       2398,
+       2397,
+       1
+      ],
+      [
+       2462,
+       2461,
+       1
+      ],
+      [
+       2526,
+       2659,
+       1
+      ],
+      [
+       2720,
+       2735,
+       1
+      ],
+      [
+       2812,
+       2829,
+       1
+      ],
+      [
+       2878,
+       2897,
+       1
+      ],
+      [
+       2960,
+       3000,
+       1
+      ],
+      [
+       3025,
+       3031,
+       1
+      ],
+      [
+       3122,
+       3128,
+       1
+      ],
+      [
+       3212,
+       3218,
+       1
+      ],
+      [
+       3299,
+       3298,
+       1
+      ],
+      [
+       3384,
+       3383,
+       1
+      ],
+      [
+       3442,
+       3442,
+       1
+      ],
+      [
+       3521,
+       3586,
+       1
+      ],
+      [
+       3701,
+       3748,
+       1
+      ],
+      [
+       3775,
+       3793,
+       1
+      ],
+      [
+       3879,
+       3884,
+       1
+      ],
+      [
+       3942,
+       3968,
+       1
+      ],
+      [
+       4038,
+       4062,
+       1
+      ],
+      [
+       4129,
+       4143,
+       1
+      ],
+      [
+       4196,
+       4210,
+       1
+      ],
+      [
+       4262,
+       4270,
+       1
+      ],
+      [
+       4316,
+       4332,
+       1
+      ]
+     ]
+    },
+    {
+     "url": "tauri://localhost/main.js",
+     "blocks": 7,
+     "executed": [
+      [
+       0,
+       86,
+       1
+      ],
+      [
+       384,
+       386,
+       1
+      ],
+      [
+       87,
+       269,
+       1
+      ],
+      [
+       380,
+       383,
+       1
+      ],
+      [
+       0,
+       386,
+       1
+      ],
+      [
+       87,
+       383,
+       1
+      ]
+     ]
+    }
+   ],
+   "answer": "Hello, test! You've been greeted from Rust!",
+   "trusted": false,
+   "after": [
+    {
+     "url": "user-script:1",
+     "blocks": 0,
+     "executed": []
+    },
+    {
+     "url": "user-script:2",
+     "blocks": 0,
+     "executed": []
+    },
+    {
+     "url": "user-script:3",
+     "blocks": 0,
+     "executed": []
+    },
+    {
+     "url": "user-script:4",
+     "blocks": 0,
+     "executed": []
+    },
+    {
+     "url": "user-script:5",
+     "blocks": 0,
+     "executed": []
+    },
+    {
+     "url": "user-script:6",
+     "blocks": 0,
+     "executed": []
+    },
+    {
+     "url": "user-script:7",
+     "blocks": 0,
+     "executed": []
+    },
+    {
+     "url": "user-script:8",
+     "blocks": 0,
+     "executed": []
+    },
+    {
+     "url": "user-script:9",
+     "blocks": 0,
+     "executed": []
+    },
+    {
+     "url": "user-script:10",
+     "blocks": 0,
+     "executed": []
+    },
+    {
+     "url": "tauri://localhost/main.js",
+     "blocks": 0,
+     "executed": []
+    },
+    {
+     "url": "user-script:1",
+     "blocks": 4,
+     "executed": [
+      [
+       0,
+       74,
+       1
+      ],
+      [
+       142,
+       147,
+       1
+      ],
+      [
+       0,
+       147,
+       1
+      ]
+     ]
+    },
+    {
+     "url": "user-script:2",
+     "blocks": 4,
+     "executed": [
+      [
+       129,
+       278,
+       1
+      ],
+      [
+       9,
+       128,
+       1
+      ],
+      [
+       279,
+       285,
+       1
+      ],
+      [
+       0,
+       285,
+       1
+      ]
+     ]
+    },
+    {
+     "url": "user-script:3",
+     "blocks": 62,
+     "executed": [
+      [
+       935,
+       983,
+       1
+      ],
+      [
+       1618,
+       1688,
+       1
+      ],
+      [
+       2704,
+       2810,
+       1
+      ],
+      [
+       2828,
+       3006,
+       1
+      ],
+      [
+       4457,
+       4460,
+       1
+      ],
+      [
+       3007,
+       3073,
+       1
+      ],
+      [
+       3096,
+       3096,
+       1
+      ],
+      [
+       3074,
+       3095,
+       1
+      ],
+      [
+       1243,
+       1279,
+       2
+      ],
+      [
+       721,
+       843,
+       1
+      ],
+      [
+       2033,
+       2221,
+       1
+      ],
+      [
+       142,
+       143,
+       1
+      ],
+      [
+       4564,
+       4567,
+       1
+      ],
+      [
+       3337,
+       3442,
+       1
+      ],
+      [
+       153,
+       711,
+       1
+      ],
+      [
+       1695,
+       2009,
+       1
+      ],
+      [
+       4461,
+       4563,
+       1
+      ],
+      [
+       1578,
+       1603,
+       2
+      ],
+      [
+       1320,
+       1357,
+       2
+      ],
+      [
+       2222,
+       2703,
+       1
+      ],
+      [
+       3310,
+       3336,
+       1
+      ],
+      [
+       3443,
+       3454,
+       1
+      ],
+      [
+       3897,
+       3912,
+       1
+      ],
+      [
+       984,
+       1184,
+       2
+      ],
+      [
+       1414,
+       1526,
+       2
+      ],
+      [
+       2811,
+       2819,
+       1
+      ],
+      [
+       0,
+       4567,
+       1
+      ],
+      [
+       144,
+       4563,
+       1
+      ],
+      [
+       3337,
+       3442,
+       1
+      ],
+      [
+       2704,
+       3309,
+       1
+      ],
+      [
+       712,
+       1694,
+       1
+      ],
+      [
+       2010,
+       4460,
+       1
+      ],
+      [
+       984,
+       1617,
+       1
+      ],
+      [
+       3074,
+       3095,
+       1
+      ]
+     ]
+    },
+    {
+     "url": "user-script:4",
+     "blocks": 2,
+     "executed": [
+      [
+       11,
+       226,
+       1
+      ],
+      [
+       0,
+       226,
+       1
+      ]
+     ]
+    },
+    {
+     "url": "user-script:5",
+     "blocks": 103,
+     "executed": [
+      [
+       6720,
+       6726,
+       1
+      ],
+      [
+       6811,
+       6981,
+       1
+      ],
+      [
+       7241,
+       7280,
+       1
+      ],
+      [
+       7533,
+       7536,
+       1
+      ],
+      [
+       7599,
+       7602,
+       1
+      ],
+      [
+       7909,
+       8473,
+       1
+      ],
+      [
+       8664,
+       8740,
+       1
+      ],
+      [
+       9530,
+       9536,
+       1
+      ],
+      [
+       9330,
+       9359,
+       1
+      ],
+      [
+       5761,
+       5766,
+       1
+      ],
+      [
+       7412,
+       7459,
+       1
+      ],
+      [
+       350,
+       444,
+       1
+      ],
+      [
+       317,
+       323,
+       1
+      ],
+      [
+       584,
+       735,
+       1
+      ],
+      [
+       8877,
+       8951,
+       1
+      ],
+      [
+       4859,
+       4906,
+       1
+      ],
+      [
+       445,
+       490,
+       1
+      ],
+      [
+       6991,
+       7139,
+       1
+      ],
+      [
+       4907,
+       4998,
+       1
+      ],
+      [
+       7693,
+       7720,
+       1
+      ],
+      [
+       7564,
+       7598,
+       2
+      ],
+      [
+       6557,
+       6558,
+       1
+      ],
+      [
+       540,
+       545,
+       1
+      ],
+      [
+       7905,
+       7908,
+       1
+      ],
+      [
+       7384,
+       7411,
+       1
+      ],
+      [
+       9108,
+       9279,
+       1
+      ],
+      [
+       7623,
+       7692,
+       1
+      ],
+      [
+       7192,
+       7235,
+       1
+      ],
+      [
+       9515,
+       9522,
+       1
+      ],
+      [
+       8815,
+       8876,
+       1
+      ],
+      [
+       8952,
+       8998,
+       1
+      ],
+      [
+       9076,
+       9107,
+       1
+      ],
+      [
+       9280,
+       9329,
+       1
+      ],
+      [
+       8750,
+       8805,
+       1
+      ],
+      [
+       9523,
+       9523,
+       1
+      ],
+      [
+       546,
+       579,
+       1
+      ],
+      [
+       1008,
+       1645,
+       1
+      ],
+      [
+       2029,
+       2306,
+       1
+      ],
+      [
+       2484,
+       2662,
+       1
+      ],
+      [
+       4738,
+       4858,
+       1
+      ]
+     ]
+    },
+    {
+     "url": "user-script:6",
+     "blocks": 5,
+     "executed": [
+      [
+       10,
+       305,
+       1
+      ],
+      [
+       0,
+       0,
+       1
+      ],
+      [
+       306,
+       309,
+       1
+      ],
+      [
+       0,
+       309,
+       1
+      ],
+      [
+       1,
+       305,
+       1
+      ]
+     ]
+    },
+    {
+     "url": "user-script:7",
+     "blocks": 7,
+     "executed": [
+      [
+       10,
+       287,
+       1
+      ],
+      [
+       623,
+       637,
+       1
+      ],
+      [
+       0,
+       0,
+       1
+      ],
+      [
+       638,
+       641,
+       1
+      ],
+      [
+       0,
+       641,
+       1
+      ],
+      [
+       1,
+       637,
+       1
+      ]
+     ]
+    },
+    {
+     "url": "user-script:8",
+     "blocks": 18,
+     "executed": [
+      [
+       10,
+       158,
+       1
+      ],
+      [
+       4371,
+       4376,
+       1
+      ],
+      [
+       168,
+       831,
+       1
+      ],
+      [
+       1164,
+       1692,
+       1
+      ],
+      [
+       2395,
+       2558,
+       1
+      ],
+      [
+       3598,
+       3795,
+       1
+      ],
+      [
+       0,
+       0,
+       1
+      ],
+      [
+       4377,
+       4380,
+       1
+      ],
+      [
+       4369,
+       4370,
+       1
+      ],
+      [
+       0,
+       4380,
+       1
+      ],
+      [
+       1,
+       4376,
+       1
+      ],
+      [
+       159,
+       4370,
+       1
+      ]
+     ]
+    },
+    {
+     "url": "user-script:9",
+     "blocks": 23,
+     "executed": [
+      [
+       451,
+       492,
+       1
+      ],
+      [
+       653,
+       657,
+       1
+      ],
+      [
+       874,
+       875,
+       1
+      ],
+      [
+       0,
+       0,
+       1
+      ],
+      [
+       882,
+       885,
+       1
+      ],
+      [
+       168,
+       174,
+       1
+      ],
+      [
+       658,
+       754,
+       1
+      ],
+      [
+       10,
+       158,
+       1
+      ],
+      [
+       876,
+       881,
+       1
+      ],
+      [
+       787,
+       873,
+       1
+      ],
+      [
+       373,
+       382,
+       1
+      ],
+      [
+       450,
+       450,
+       1
+      ],
+      [
+       204,
+       306,
+       1
+      ],
+      [
+       0,
+       885,
+       1
+      ],
+      [
+       1,
+       881,
+       1
+      ],
+      [
+       175,
+       657,
+       1
+      ],
+      [
+       159,
+       875,
+       1
+      ]
+     ]
+    },
+    {
+     "url": "user-script:10",
+     "blocks": 742,
+     "executed": [
+      [
+       3595,
+       3700,
+       1
+      ],
+      [
+       27,
+       43,
+       1
+      ],
+      [
+       341,
+       340,
+       1
+      ],
+      [
+       702,
+       802,
+       1
+      ],
+      [
+       879,
+       886,
+       1
+      ],
+      [
+       1465,
+       1464,
+       1
+      ],
+      [
+       1538,
+       1537,
+       1
+      ],
+      [
+       1571,
+       1570,
+       1
+      ],
+      [
+       1608,
+       1607,
+       1
+      ],
+      [
+       1803,
+       1681,
+       1
+      ],
+      [
+       1765,
+       1802,
+       1
+      ],
+      [
+       1829,
+       1837,
+       1
+      ],
+      [
+       1901,
+       1900,
+       1
+      ],
+      [
+       2014,
+       2014,
+       1
+      ],
+      [
+       2234,
+       2233,
+       1
+      ],
+      [
+       2309,
+       2316,
+       1
+      ],
+      [
+       2348,
+       2347,
+       1
+      ],
+      [
+       2398,
+       2397,
+       1
+      ],
+      [
+       2462,
+       2461,
+       1
+      ],
+      [
+       2526,
+       2659,
+       1
+      ],
+      [
+       2720,
+       2735,
+       1
+      ],
+      [
+       2812,
+       2829,
+       1
+      ],
+      [
+       2878,
+       2897,
+       1
+      ],
+      [
+       2960,
+       3000,
+       1
+      ],
+      [
+       3025,
+       3031,
+       1
+      ],
+      [
+       3122,
+       3128,
+       1
+      ],
+      [
+       3212,
+       3218,
+       1
+      ],
+      [
+       3299,
+       3298,
+       1
+      ],
+      [
+       3384,
+       3383,
+       1
+      ],
+      [
+       3442,
+       3442,
+       1
+      ],
+      [
+       3521,
+       3586,
+       1
+      ],
+      [
+       3701,
+       3748,
+       1
+      ],
+      [
+       3775,
+       3793,
+       1
+      ],
+      [
+       3879,
+       3884,
+       1
+      ],
+      [
+       3942,
+       3968,
+       1
+      ],
+      [
+       4038,
+       4062,
+       1
+      ],
+      [
+       4129,
+       4143,
+       1
+      ],
+      [
+       4196,
+       4210,
+       1
+      ],
+      [
+       4262,
+       4270,
+       1
+      ],
+      [
+       4316,
+       4332,
+       1
+      ]
+     ]
+    },
+    {
+     "url": "tauri://localhost/main.js",
+     "blocks": 11,
+     "executed": [
+      [
+       276,
+       282,
+       1
+      ],
+      [
+       380,
+       379,
+       1
+      ],
+      [
+       283,
+       379,
+       1
+      ],
+      [
+       0,
+       86,
+       1
+      ],
+      [
+       384,
+       386,
+       1
+      ],
+      [
+       87,
+       269,
+       1
+      ],
+      [
+       380,
+       383,
+       1
+      ],
+      [
+       0,
+       386,
+       1
+      ],
+      [
+       87,
+       383,
+       1
+      ],
+      [
+       270,
+       379,
+       1
+      ],
+      [
+       283,
+       379,
+       1
+      ]
+     ]
+    },
+    {
+     "url": "",
+     "blocks": 2,
+     "executed": [
+      [
+       0,
+       45,
+       1
+      ],
+      [
+       0,
+       45,
+       1
+      ]
+     ]
+    },
+    {
+     "url": "",
+     "blocks": 5,
+     "executed": [
+      [
+       0,
+       34,
+       1
+      ],
+      [
+       83,
+       89,
+       1
+      ],
+      [
+       35,
+       82,
+       1
+      ],
+      [
+       0,
+       89,
+       1
+      ],
+      [
+       35,
+       82,
+       1
+      ]
+     ]
+    },
+    {
+     "url": "",
+     "blocks": 2,
+     "executed": [
+      [
+       0,
+       39,
+       1
+      ],
+      [
+       0,
+       39,
+       1
+      ]
+     ]
+    },
+    {
+     "url": "",
+     "blocks": 2,
+     "executed": [
+      [
+       0,
+       55,
+       1
+      ],
+      [
+       0,
+       55,
+       1
+      ]
+     ]
+    },
+    {
+     "url": "",
+     "blocks": 2,
+     "executed": [
+      [
+       0,
+       15,
+       1
+      ],
+      [
+       0,
+       15,
+       1
+      ]
+     ]
+    }
+   ],
+   "pauses": [
+    {
+     "reason": "Listener",
+     "data": {
+      "eventName": "click"
+     },
+     "frames": [
+      {
+       "name": "",
+       "url": "",
+       "location": {
+        "scriptId": "27",
+        "lineNumber": 0,
+        "columnNumber": 46
+       },
+       "keys": [
+        "callFrameId",
+        "functionName",
+        "location",
+        "scopeChain",
+        "this",
+        "isTailDeleted"
+       ]
+      },
+      {
+       "name": "",
+       "location": {
+        "scriptId": "0",
+        "lineNumber": -1,
+        "columnNumber": -1
+       },
+       "keys": [
+        "callFrameId",
+        "functionName",
+        "location",
+        "scopeChain",
+        "this",
+        "isTailDeleted"
+       ]
+      },
+      {
+       "name": "global code",
+       "url": "",
+       "location": {
+        "scriptId": "28",
+        "lineNumber": 0,
+        "columnNumber": 38
+       },
+       "keys": [
+        "callFrameId",
+        "functionName",
+        "location",
+        "scopeChain",
+        "this",
+        "isTailDeleted"
+       ]
+      }
+     ]
+    },
+    {
+     "reason": "Listener",
+     "data": {
+      "eventName": "submit"
+     },
+     "frames": [
+      {
+       "name": "",
+       "url": "tauri://localhost/main.js",
+       "location": {
+        "scriptId": "25",
+        "lineNumber": 6,
+        "columnNumber": 4
+       },
+       "keys": [
+        "callFrameId",
+        "functionName",
+        "location",
+        "scopeChain",
+        "this",
+        "isTailDeleted"
+       ]
+      },
+      {
+       "name": "",
+       "url": "tauri://localhost/main.js",
+       "location": {
+        "scriptId": "25",
+        "lineNumber": 5,
+        "columnNumber": 76
+       },
+       "keys": [
+        "callFrameId",
+        "functionName",
+        "location",
+        "scopeChain",
+        "this",
+        "isTailDeleted"
+       ]
+      },
+      {
+       "name": "",
+       "location": {
+        "scriptId": "0",
+        "lineNumber": -1,
+        "columnNumber": -1
+       },
+       "keys": [
+        "callFrameId",
+        "functionName",
+        "location",
+        "scopeChain",
+        "this",
+        "isTailDeleted"
+       ]
+      }
+     ]
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "ipc://localhost/greet",
+     "type": "Fetch"
+    }
+   ],
+   "scripts": [
+    {
+     "url": "user-script:1",
+     "map": null
+    },
+    {
+     "url": "user-script:2",
+     "map": null
+    },
+    {
+     "url": "user-script:3",
+     "map": null
+    },
+    {
+     "url": "user-script:4",
+     "map": null
+    },
+    {
+     "url": "user-script:5",
+     "map": null
+    },
+    {
+     "url": "user-script:6",
+     "map": null
+    },
+    {
+     "url": "user-script:7",
+     "map": null
+    },
+    {
+     "url": "user-script:8",
+     "map": null
+    },
+    {
+     "url": "user-script:9",
+     "map": null
+    },
+    {
+     "url": "user-script:10",
+     "map": null
+    },
+    {
+     "url": "tauri://localhost/main.js",
+     "map": null
+    },
+    {
+     "url": "user-script:1",
+     "map": null
+    },
+    {
+     "url": "user-script:2",
+     "map": null
+    },
+    {
+     "url": "user-script:3",
+     "map": null
+    },
+    {
+     "url": "user-script:4",
+     "map": null
+    },
+    {
+     "url": "user-script:5",
+     "map": null
+    },
+    {
+     "url": "user-script:6",
+     "map": null
+    },
+    {
+     "url": "user-script:7",
+     "map": null
+    },
+    {
+     "url": "user-script:8",
+     "map": null
+    },
+    {
+     "url": "user-script:9",
+     "map": null
+    }
+   ],
+   "app_said": "libEGL warning: DRI3 error: Could not get DRI3 device\nlibEGL warning: Ensure your X server supports DRI3 to get accelerated rendering\n",
+   "four_at_once": {
+    "seconds": 0.687,
+    "listed": [
+     true,
+     true,
+     true,
+     true
+    ]
+   },
+   "container_seconds": 6
+  },
+  "wrap": {
+   "events": {},
+   "errors": [],
+   "answers": {},
+   "capabilities": [
+    "browserName",
+    "browserVersion",
+    "platformName",
+    "acceptInsecureCerts",
+    "strictFileInteractability",
+    "setWindowRect",
+    "unhandledPromptBehavior",
+    "pageLoadStrategy",
+    "proxy",
+    "timeouts"
+   ],
+   "answer": "Hello, test! You've been greeted from Rust!",
+   "trusted": true,
+   "seen": [
+    {
+     "method": "POST",
+     "url": "ipc://localhost/greet",
+     "stack": "@\nsendIpcMessage@user-script:3:83:12\n@user-script:5:177:49\naction@user-script:5:336:41\n@user-script:5:345:17\nPromise@[native code]\nvalue@user-script:5:325:25\n_@user-script:10:1:2302\n@tauri://localhost/main.js:8:35"
+    }
+   ],
+   "resource_timing": [],
+   "container_seconds": 4
+  }
+ },
+ "logs": [
+  "build-plain:    Compiling gdk v0.19.0",
+  "build-plain:    Compiling gdkx11 v0.19.0",
+  "build-plain:    Compiling webkit2gtk v3.0.0",
+  "build-plain:    Compiling tao v0.38.0",
+  "build-plain:     Finished `dev` profile [unoptimized + debuginfo] target(s) in 40.93s",
+  "build-plain:        Built application at: /work/src-tauri/target/debug/notes-desk",
+  "build-nodebug:    Compiling gdk v0.19.0",
+  "build-nodebug:    Compiling gdkx11 v0.19.0",
+  "build-nodebug:    Compiling webkit2gtk v3.0.0",
+  "build-nodebug:    Compiling tao v0.38.0",
+  "build-nodebug:     Finished `dev` profile [unoptimized] target(s) in 36.79s",
+  "build-nodebug:        Built application at: /work/src-tauri/target/debug/notes-desk"
+ ]
+}

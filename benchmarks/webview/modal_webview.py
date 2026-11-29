@@ -27,6 +27,7 @@ DOCKER = "https://download.docker.com/linux/static/stable/x86_64/docker-29.10.0.
 IMAGE = "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"  # Daodan's
 MEMORY = "4g"  # dynamic.app.MEMORY
 VARIANTS = {"electron": ["plain"], "tauri": ["plain", "env"],
+            "tauri-pilot": ["build-plain", "build-nodebug", "xdg", "xdg-inspector", "http", "wrap"],
             "wails": ["plain", "noname", "env", "dev-plain", "dev-env"]}
 
 image = (modal.Image.debian_slim(python_version="3.13")
@@ -98,9 +99,17 @@ def measure(arm: str) -> dict:
         record["measures"]["size.prepared_image"] = lines[-1] if lines else ""
         for variant in VARIANTS[arm]:
             started = time.time()
-            _, lines = run(box, arm, docker, "run", "--rm", "--network", "none", "--memory", MEMORY,
+            name = f"drive-{variant}"
+            _, lines = run(box, arm, docker, "run", "--name", name, "--network", "none", "--memory", MEMORY,
                            "-v", "/bench:/bench:ro", "prepared", "bash", "/bench/arm.sh", arm, "drive", variant,
-                           timeout=600)
+                           timeout=1200)
+            keep(lines)
+            if variant.startswith("build-"):  # a build that ended well is what the next variants drive
+                if any(line.startswith(f"MEASURE {arm} {variant}.exit 0") for line in lines):
+                    run(box, arm, docker, "commit", name, "prepared", timeout=600)
+                run(box, arm, docker, "rm", name, timeout=60)
+                continue
+            run(box, arm, docker, "rm", name, timeout=60)
             result = next((json.loads(line[len("RESULT "):]) for line in lines if line.startswith("RESULT ")), None)
             record["drives"][variant] = {**(result or {"error": "no RESULT line"}),
                                          "container_seconds": round(time.time() - started)}
