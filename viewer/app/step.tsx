@@ -51,11 +51,12 @@ export function Step({ stage, line, badge, advice = [], fill = false, bare = fal
     goOn();
   };
   const said = fill && advice[0] ? <Text tone={advice[0].tone === 'warning' ? 'warning' : advice[0].tone === 'error' ? 'danger' : undefined}>{advice[0].title}</Text> : line;
-  const own = Tools && (roomy ? null : <Cluster><Tools /></Cluster>);
-  return <ScreenPanel title={title} subtitle={!narrow && said} tools={(path || own) && <>{path}{own}</>}
+  const own = Tools && !roomy && <Cluster><Tools /></Cluster>;
+  const row = path && own && narrow ? <Cell grow><Column>{path}{own}</Column></Cell> : (path || own) && <>{path}{own}</>;  // a phone has no room for the two side by side
+  return <ScreenPanel title={title} subtitle={!narrow && said} tools={row}
     actions={<>{Tools && roomy && <Tools />}{!narrow && badge}<StepTools stage={stage} name={name} advice={advice} /></>}>
-    <Column id={STEP} role="group" aria-label={title} tabIndex={-1} onKeyDown={enter} fill={fill && !tight} pad={bare ? undefined : 'lg'} gap="lg">
-      {narrow && <Split pad={bare ? 'lg' : undefined}><Text variant="soft">{said}</Text>{badge}</Split>}
+    <Column id={STEP} role="group" aria-label={title} tabIndex={-1} onKeyDown={enter} fill={fill && (bare || !tight)} pad={bare ? undefined : 'lg'} gap="lg">
+      {narrow && !bare && <Split><Text variant="soft">{said}</Text>{badge}</Split>}
       {children}
     </Column>
   </ScreenPanel>;

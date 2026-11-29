@@ -13,20 +13,20 @@ import { sceneOf } from './scene.ts';
 import { complete } from './snapshot.ts';
 import { GraphFailed, NoGroups } from './states.tsx';
 import { model, useModel } from './use-model.ts';
-import { useNarrow, useTight } from './work.tsx';
+import { useNarrow } from './work.tsx';
 
 // Drawn again when the graph or the choice is another: an event of the run, which draws the screen again, does not touch the canvas.
-const Canvas = memo(function Canvas({ graph, fill, selected, onSelect }: { graph: Graph; fill: boolean; selected: string | null; onSelect: (id: string | null) => void }) {
+const Canvas = memo(function Canvas({ graph, selected, onSelect }: { graph: Graph; selected: string | null; onSelect: (id: string | null) => void }) {
   const direction = useMedia('(width < 850px)') ? 'down' : 'right';
   const scene = useMemo(() => sceneOf(graph, model.markUrl), [graph]), narrow = useNarrow();  // a phone has no foot for the key
   return <>
-    <GraphCanvas aria-label="Costruzione del grafo" model="graph" fill={fill} nodes={scene.nodes} edges={scene.edges} direction={direction}
+    <GraphCanvas aria-label="Costruzione del grafo" model="graph" fill nodes={scene.nodes} edges={scene.edges} direction={direction}
       layoutKey={`${direction}|${scene.key}`} selected={selected} onSelect={onSelect} />
     {narrow && <GraphLegend aria-label="Tipi di linea" entries={scene.legend} />}
   </>;
 });
 
-function Drawing({ graph, fill }: { graph: Graph; fill: boolean }) {
+function Drawing({ graph }: { graph: Graph }) {
   const { detail, show, close, go } = useFrame();
   const selected = groupOf(detail);
   const choose = useCallback((id: string | null) => {
@@ -34,16 +34,16 @@ function Drawing({ graph, fill }: { graph: Graph; fill: boolean }) {
     if (n) show(groupDetail(n, <Button variant="outline" size="sm" onClick={() => go(() => model.showNode(n.id))}><Icon name="graph" />Apri nel grafo</Button>));
     else if (selected !== null) close();
   }, [graph, selected, show, close, go]);
-  return <Canvas graph={graph} fill={fill} selected={selected} onSelect={choose} />;
+  return <Canvas graph={graph} selected={selected} onSelect={choose} />;
 }
 
 export function Preview() {
   const s = useModel();
-  const fill = !useTight(), graph = s.graph;
-  return <Column fill={fill} gap="xs">
+  const graph = s.graph;
+  return <Column fill gap="xs">
     {s.graphError ? !complete(s) && <GraphFailed />
       : !graph ? <Loading label="Lettura del grafo…" />
-      : graph.nodes.length ? <Drawing graph={graph} fill={fill} />
+      : graph.nodes.length ? <Drawing graph={graph} />
       : <NoGroups />}
     {!complete(s) && <Cluster pad="xs"><Text variant="note">{buildCounts(graph)} · {buildStatus(s)}</Text></Cluster>}
   </Column>;

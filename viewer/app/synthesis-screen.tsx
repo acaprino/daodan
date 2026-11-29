@@ -21,7 +21,7 @@ import { complete, ctx } from './snapshot.ts';
 import { iconOf } from './scene.ts';
 import { GraphFailed } from './states.tsx';
 import { model, useModel, useModelSlice } from './use-model.ts';
-import { Rest, useChosen, WholeButton } from './work.tsx';
+import { Rest, useChosen, useTight, WholeButton } from './work.tsx';
 
 const STEP = 'assemble_graph';
 const TABS = { tab: 'graph' };
@@ -97,9 +97,9 @@ export function GraphTools() {
 
 export function SynthesisResult() {
   const s = useModel();
-  const [{ tab }] = useChosen(STEP, TABS);
+  const [{ tab }] = useChosen(STEP, TABS), tight = useTight();
   if (!ctx(s)) return null;
-  if (complete(s) && tab === 'paths') return <Column fill pad="lg"><Rest label="Area dei percorsi"><Paths /></Rest></Column>;
+  if (complete(s) && tab === 'paths') return <Column fill={!tight} pad="lg"><Rest label="Area dei percorsi"><Paths /></Rest></Column>;
   if (complete(s) && tab === 'gaps') return <Column fill pad="lg"><Missing rows={gapRows(s)} /></Column>;
   return s.graphError && complete(s) ? <Column pad="lg"><GraphFailed /></Column> : <Preview />;
 }
