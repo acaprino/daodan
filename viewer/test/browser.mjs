@@ -40,7 +40,7 @@ try {
   const stage = name => path.getByRole('button', { name: new RegExp(`^${name}`) });  // a step that can be opened
   const stageSays = (name, word) => step(name).filter({ hasText: `, ${word}` }).waitFor();
   const stepPanel = name => main.getByRole('region', { name: NUMBERED[name] ?? name, exact: true });
-  const onTitle = name => page.waitForFunction(title => document.activeElement?.id === 'step-title' && document.activeElement.textContent === title, NUMBERED[name]);
+  const onTitle = name => page.waitForFunction(title => document.activeElement?.id === 'step' && document.activeElement.getAttribute('aria-label') === title, NUMBERED[name]);
   const footBar = page.locator('[data-slot="app-shell-actions"]');
   const forward = name => footBar.getByRole('button', { name, exact: true }), back = footBar.getByRole('button', { name: 'Indietro', exact: true });
   const fold = label => main.getByRole('button', { name: new RegExp(`^${label}`) }).click();
@@ -81,7 +81,7 @@ try {
     const beside = (await tab('Motore').boundingBox()).x;  // before there is a graph to count
     assert.equal(await page.getByRole('navigation').count(), 0);
     await line('Contesto pronto').waitFor();
-    const where = line('Pipeline completata').getByText(`demo/shop · main · ${'1'.repeat(12)} · run demo`, { exact: true });
+    const where = line('Analisi completata').getByText(`demo/shop · main · ${'1'.repeat(12)} · run demo`, { exact: true });
     await where.waitFor();
     assert.ok(await selectable(where));
     const foot = page.getByRole('contentinfo');
@@ -92,7 +92,7 @@ try {
     // The path, the whole of it in sight: the step on the screen, how each is, and why one cannot be opened. The title takes no focus as it opens.
     assert.deepEqual(await step('Repository').evaluateAll(all => all.map(el => el.getAttribute('aria-current'))), ['step']);
     for (const name of STEPS) await stageSays(name, 'completato');
-    assert.ok(!(await page.evaluate(() => document.activeElement?.id === 'step-title')));
+    assert.ok(!(await page.evaluate(() => document.activeElement?.id === 'step')));
     assert.ok(await back.isDisabled());  // off on the first step, and there
     const place = await footAt();
     await footBar.getByText('Poi: Elenco dei file', { exact: true }).waitFor();
@@ -101,7 +101,6 @@ try {
     await line('Nessuna repository').waitFor();
     await stageSays('Repository', 'passo attuale');
     assert.equal(await path.getByRole('listitem').count(), 1);  // the plan is of a context: without one, Repository alone
-    await fold('Contesto attivo');
     await main.getByText('Nessuna repository selezionata sul server.').waitFor();
     assert.ok(await forward('Verifica accesso').isDisabled());
     await footBar.getByText('Scrivi l’URL della repository.', { exact: true }).waitFor();
@@ -178,21 +177,17 @@ try {
     await panel('Moduli').waitFor();
     await onTitle('Moduli');
     // A pre-map that cannot be read says why, with Riprova; while it is read the panel waits.
-    const unread = wrong('Modello di build non disponibile.'), provenance = main.getByRole('button', { name: 'Provenienza', exact: true });
+    const unread = wrong('I risultati del passo non si leggono.'), provenance = main.getByRole('button', { name: 'Da dove vengono', exact: true });
     await unread.filter({ hasText: 'snapshot non leggibile' }).waitFor();
     assert.ok(await selectable(unread.getByText('snapshot non leggibile')));
-    assert.ok(await provenance.isDisabled());
+    assert.equal(await provenance.count(), 0);
     mode.premapStatus = 200;
     mode.premapDelay = 1000;
     await unread.getByRole('button', { name: 'Riprova' }).click();
-    await main.getByRole('progressbar', { name: 'Lettura del modello di build…' }).waitFor();
+    await main.getByRole('progressbar', { name: 'Lettura dei risultati…' }).waitFor();
     assert.equal(await unread.count(), 0);
     await onContent();
-    const tree = main.getByRole('tree'), treeRow = name => tree.getByRole('treeitem', { name, exact: true });
-    const opener = main.getByRole('button', { name: /^Struttura del repository/ });  // the tree is behind its row
-    await opener.waitFor();
-    assert.equal(await tree.count(), 0);
-    await opener.click();
+    const tree = main.getByRole('tree', { name: 'Moduli', exact: true }), treeRow = name => tree.getByRole('treeitem', { name, exact: true });
     await tree.waitFor();
     assert.match(await keys(), /Ctrl\s*F[\s\S]*Cerca in questa vista[\s\S]*F6[\s\S]*Area successiva/);
     mode.premapDelay = 0;
@@ -208,71 +203,38 @@ try {
     }
     assert.deepEqual([await address.inputValue(), /^dev/.test(await branch.innerText())], ['https://github.com/demo/shop', true]);
     // What the analysis may reach and where it runs is said with the context chosen, before any step that runs something.
-    assert.match(await main.getByLabel('Politica dell’analisi', { exact: true }).innerText(),
-      /Registri aperti\s*registry\.npmjs\.org[\s\S]*Host approvati\s*git\.example\.com[\s\S]*Host bloccati\s*tracker\.example\.com[\s\S]*Ogni altro host\s*Chiede la tua risposta in questa app[\s\S]*Container\s*Il motore di container dell’utente/);
+    const permission = name => main.getByRole('region', { name, exact: true });
+    for (const [name, text] of [['Registri di pacchetti consentiti', 'registry.npmjs.org'], ['Host approvati', 'git.example.com'], ['Host bloccati', 'tracker.example.com']]) {
+      assert.ok(await selectable(permission(name).getByText(text, { exact: true })), name);
+    }
+    assert.match(await permission('Container').innerText(), /Il tuo motore di container\./);
+    await main.getByText(/^Ogni altro host chiede la tua risposta/).waitFor();
     await main.getByText('I passi dell’analisi ripartono dal branch scelto', { exact: false }).waitFor();  // another branch says what starts again
     await branch.click();
     await page.getByRole('option', { name: /^main/ }).click();
     await forward('Continua').waitFor();  // the branch of the run in view is no new analysis
-    await fold('Contesto attivo');
     const facts = main.getByLabel('Contesto attivo', { exact: true });
     for (const text of ['demo/shop', 'main', '1'.repeat(12), 'demo']) assert.ok(await selectable(facts.getByText(text, { exact: true })), text);
     await address.press('Enter');
     await panel('Elenco dei file').waitFor();
     await onTitle('Elenco dei file');
-    // What the first steps found, each under its step, in words to read and copy: the files and their languages,
-    for (const label of ['Contesto attivo', 'Linguaggi']) await fold(label);
-    for (const text of ['demo/shop', '1'.repeat(12)]) assert.ok(await selectable(facts.getByText(text, { exact: true })), text);
-    const listed = name => main.getByLabel(name, { exact: true });
-    assert.match(await listed('Inventario').innerText(), /File nello snapshot\s*3[\s\S]*Linguaggi rilevati\s*1[\s\S]*Unità tecniche\s*2[\s\S]*Dipendenze per unità\s*2/);
-    assert.match(await listed('Linguaggi').innerText(), /TypeScript\s*2 file/);
-    for (const text of ['Inventario del checkout', 'File nello snapshot', '2 file']) assert.ok(await selectable(main.getByText(text, { exact: true }).first()), text);
-    // the technologies, each with the file that proves it,
-    await stage('Tecnologie').click();
-    await panel('Tecnologie').waitFor();
-    assert.match(await listed('Tecnologie e framework').innerText(),
-      /React\s*framework · Versione non registrata\s*package\.json:12[\s\S]*node\s*toolchain · 24\s*\.nvmrc/);
-    for (const text of ['framework · Versione non registrata', '.nvmrc']) assert.ok(await selectable(main.getByText(text, { exact: true }).first()), text);
-    // A technology asks for its logo, and keeps its icon where none comes; a toolchain has none to ask for.
-    const technologies = listed('Tecnologie e framework').getByRole('term');
-    await technologies.filter({ hasText: 'React' }).locator('img').waitFor({ state: 'detached' });
-    assert.deepEqual(await Promise.all(['React', 'node'].map(text => technologies.filter({ hasText: text }).locator('svg').count())), [1, 1]);
-    assert.deepEqual([...new Set(markRequests)], ['?id=react&token=test']);
-    // and the structure, with what each unit depends on.
-    await stage('Moduli').click();
-    await panel('Moduli').waitFor();
-    for (const label of ['Struttura del repository', 'Dipendenze per unità']) await fold(label);
-    const dependencies = main.getByRole('table', { name: 'Dipendenze per unità' });
-    const dependency = name => dependencies.getByRole('row').filter({ hasText: name });
-    assert.match(await dependency('left-pad').innerText(), /left-pad\s+runtime\s+web\s+\^1\.3\.0\s+package\.json\s+—\s+Diretta/);
-    assert.match(await dependency('tiny').innerText(), /tiny\s+npm\s+web\s+—\s+2\.0\.1\s+package-lock\.json\s+Transitiva/);
-    assert.ok(await selectable(dependencies.getByText('left-pad', { exact: true })));
-    // Its tree: the first level is open; a row chosen is in the details, and closing them leaves it.
+    // What the first steps found, each on the page of its step: the files, with the module that holds each,
+    const table = name => main.getByRole('table', { name, exact: true }), rowsOf = name => table(name).locator('tbody').getByRole('row');
     const details = name => page.getByRole('complementary', { name, exact: true });
-    const chosen = name => tree.getByRole('treeitem', { name, exact: true, selected: true });
-    const fileDetails = details('File dell’inventario'), unitDetails = details('Unità tecnica');
     const counted = text => main.getByText(text, { exact: true });
-    await main.getByRole('tree', { name: 'Albero delle directory' }).waitFor();
-    await counted('shop · 3 file').waitFor();
-    for (const name of ['src', 'lib', 'main.ts', 'README.md']) await treeRow(name).waitFor();
-    assert.equal(await treeRow('util.ts').count(), 0);
-    assert.equal(await tree.getByRole('treeitem', { selected: true }).count(), 0);
-    await treeRow('main.ts').press('Enter');
+    const search = name => main.getByRole('searchbox', { name, exact: true });
+    const facet = (list, value) => main.getByRole('list', { name: list, exact: true }).getByRole('button', { name: new RegExp(`^${value}`) });
+    const clearFilters = main.getByRole('button', { name: 'Azzera filtri', exact: true });
+    await main.getByText(/Daodan vede 3 file\.$/).waitFor();
+    assert.deepEqual((await rowsOf('File del progetto').allInnerTexts()).map(text => text.split(/\s+/).filter(Boolean)), [['README.md', 'web'], ['src/lib/util.ts', 'web'], ['src/main.ts', 'web']]);
+    await rowsOf('File del progetto').filter({ hasText: 'src/main.ts' }).click();
+    const fileDetails = details('File');
     await fileDetails.getByRole('heading', { name: 'main.ts', exact: true }).waitFor();
-    assert.match(await fileDetails.innerText(), /Percorso\s*src\/main\.ts[\s\S]*Tipo\s*ts[\s\S]*snapshot del commit 1{12}/);
     assert.ok(await selectable(fileDetails.getByText('src/main.ts', { exact: true })));
-    await chosen('main.ts').waitFor();
-    await page.keyboard.press('Escape');
-    await fileDetails.waitFor({ state: 'hidden' });
-    await chosen('main.ts').waitFor({ state: 'detached' });
-    await treeRow('main.ts').click();
-    await fileDetails.waitFor();
-    await treeRow('lib').click();  // a directory opens and closes, and the choice stays
-    await treeRow('util.ts').waitFor();
-    await chosen('main.ts').waitFor();
-    // One live region, with the name alone, which stays while what is chosen changes. Closed from within, they give the focus back.
+    // One live region, with the name alone, which stays while what is pressed changes. Closed from within, they give the focus back.
     await page.evaluate(() => { window.liveRegion = document.querySelector('aside [aria-live="polite"]'); });
-    await treeRow('util.ts').click();
+    const utilRow = rowsOf('File del progetto').filter({ hasText: 'util.ts' });
+    await utilRow.click();
     await fileDetails.getByRole('heading', { name: 'util.ts', exact: true }).waitFor();
     assert.deepEqual(await page.evaluate(() => [window.liveRegion.isConnected, window.liveRegion.textContent]), [true, 'util.ts']);
     assert.equal(await fileDetails.locator('[aria-live]').count(), 1);
@@ -280,71 +242,92 @@ try {
     await page.waitForFunction(() => document.activeElement?.closest('aside'));
     await page.keyboard.press('Escape');
     await fileDetails.waitFor({ state: 'hidden' });
-    assert.ok(await focused(treeRow('util.ts')));
-    await treeRow('main.ts').click();
-    await fileDetails.getByRole('heading', { name: 'main.ts', exact: true }).waitFor();
-    // Another stage takes the details away, and they are there again with their stage.
-    await stage('Repository').click();
-    await fileDetails.waitFor({ state: 'hidden' });
+    assert.ok(await focused(utilRow));
+    // Ctrl+F is the search of the page; what filters is said, and taken away with one press.
+    await page.keyboard.press('Control+f');
+    assert.ok(await focused(search('Cerca un file')));
+    await search('Cerca un file').fill('SRC/main');
+    await counted('1 file').waitFor();
+    assert.equal(await rowsOf('File del progetto').count(), 1);
+    await search('Cerca un file').fill('niente');
+    await counted('Nessun file trovato').waitFor();
+    await clearFilters.click();
+    await counted('3 file').waitFor();
+    assert.ok(await focused(search('Cerca un file')));
+    assert.equal(await clearFilters.count(), 0);
+    // the technologies, once each, as cards or as a list, with the file that proves each;
+    await stage('Tecnologie').click();
+    await panel('Tecnologie').waitFor();
+    await main.getByText(/2 tecnologie riconosciute; solo 1 con la versione\.$/).waitFor();
+    const card = name => main.getByRole('article', { name, exact: true });
+    assert.match(await card('React').innerText(), /React\s*Versione non trovata\s*In 1 modulo/);
+    assert.match(await card('node').innerText(), /node\s*Versione 24\s*In 1 modulo/);
+    // A technology asks for its logo, and keeps its icon where none comes; a toolchain has none to ask for.
+    await card('React').locator('img').waitFor({ state: 'detached' });
+    assert.deepEqual(await Promise.all(['React', 'node'].map(name => card(name).locator('svg').count())), [1, 1]);
+    assert.deepEqual([...new Set(markRequests)], ['?id=react&token=test']);
+    await card('React').getByRole('button', { name: 'React', exact: true }).click();
+    await details('Tecnologia').getByRole('heading', { name: 'React', exact: true }).waitFor();
+    assert.match(await details('Tecnologia').innerText(), /Categoria\s*framework[\s\S]*Versione\s*Non trovata[\s\S]*Usata in\s*web[\s\S]*package\.json:12/);
+    await facet('Categoria', 'Toolchain').click();
+    await card('React').waitFor({ state: 'detached' });
+    await counted('1 tecnologia').waitFor();
+    await facet('Categoria', 'Toolchain').click();  // the same again: no filter
+    await card('React').waitFor();
+    const layout = name => main.getByRole('group', { name: 'Come si vedono' }).getByRole('button', { name, exact: true });
+    await layout('Elenco').click();
+    await table('Tecnologie').waitFor();
+    assert.equal(await main.getByRole('article').count(), 0);
+    await facet('Categoria', 'Framework').click();
+    // and the modules, whose tree filters what they depend on. A page leaves with its details; what filters it, and the layout, are kept.
     await stage('Moduli').click();
-    await fileDetails.waitFor();
-    // Where it comes from takes the place of the choice; Escape closes it, and the focus stays on its button.
+    await panel('Moduli').waitFor();
+    await details('Tecnologia').waitFor({ state: 'hidden' });
+    await page.reload();
+    await stage('Tecnologie').click();
+    await counted('1 tecnologia').waitFor();
+    assert.equal(await rowsOf('Tecnologie').count(), 1);
+    await clearFilters.click();
+    await layout('Griglia').click();
+    await card('node').waitFor();
+    await stage('Moduli').click();
+    await panel('Moduli').waitFor();
+    await main.getByText(/2 moduli e 2 dipendenze: di 1 non si conosce la versione installata\.$/).waitFor();
+    const dependency = name => rowsOf('Dipendenze').filter({ hasText: name });
+    assert.match(await dependency('left-pad').innerText(), /left-pad\s+web\s+\^1\.3\.0\s+—\s+runtime/);
+    assert.match(await dependency('tiny').innerText(), /tiny\s+web\s+—\s+2\.0\.1\s+npm/);
+    await dependency('tiny').click();
+    await details('Dipendenza').getByRole('heading', { name: 'tiny', exact: true }).waitFor();
+    assert.match(await details('Dipendenza').innerText(), /Versione installata\s*2\.0\.1\s*Letta in\s*package-lock\.json\s*Relazione\s*Transitiva/);
+    const chosen = name => tree.getByRole('treeitem', { name, exact: true, selected: true });
+    for (const name of ['web', 'api']) await treeRow(name).waitFor();  // the first level is open
+    assert.equal(await tree.getByRole('treeitem', { selected: true }).count(), 0);
+    await treeRow('api').press('Enter');
+    await details('Modulo').getByRole('heading', { name: 'api', exact: true }).waitFor();
+    assert.match(await details('Modulo').innerText(), /Tipo\s*npm[\s\S]*Stato\s*Dedotto[\s\S]*Cartella\s*server[\s\S]*Dipendenze\s*0/);
+    await counted('0 dipendenze di api').waitFor();
+    await counted('Nessuna dipendenza').waitFor();
+    await page.keyboard.press('Escape');  // the filter stays
+    await details('Modulo').waitFor({ state: 'hidden' });
+    await chosen('api').waitFor();
+    await page.reload();
+    await chosen('api').waitFor();
+    assert.equal(await details('Modulo').count(), 0);
+    await treeRow('web').click();
+    await counted('2 dipendenze di web').waitFor();
+    await treeRow('web').click();  // the same again: no filter
+    await counted('2 dipendenze').waitFor();
+    await details('Modulo').waitFor({ state: 'hidden' });
+    // Where it comes from; Escape closes it, and the focus stays on its button.
     await provenance.click();
-    const origin = details('Provenienza del modello di build');
+    const origin = details('Da dove vengono i moduli');
     await origin.waitFor();
-    assert.match(await origin.innerText(), /Commit\s*1{40}[\s\S]*File nello snapshot\s*3[\s\S]*Unità tecniche\s*2[\s\S]*Dipendenze per unità\s*2/);
-    await chosen('main.ts').waitFor({ state: 'detached' });
+    assert.match(await origin.innerText(), /Commit\s*1{12}[\s\S]*File\s*3[\s\S]*Moduli\s*2[\s\S]*Dipendenze\s*2/);
     await page.keyboard.press('Escape');
     await origin.waitFor({ state: 'hidden' });
     assert.ok(await focused(provenance));
-    await provenance.click();
-    await origin.getByRole('button', { name: 'Chiudi', exact: true }).click();
-    await origin.waitFor({ state: 'hidden' });
-    assert.ok(await focused(provenance));
-    // Ctrl+F is the tree's search, on the whole path; it says how many it finds.
-    const treeSearch = main.getByRole('searchbox', { name: 'Cerca nell’albero' });
-    await page.keyboard.press('Control+f');
-    assert.ok(await focused(treeSearch));
-    await treeSearch.fill('SRC/main');
-    await counted('shop · 1 file').waitFor();
-    await treeRow('main.ts').waitFor();
-    assert.equal(await treeRow('README.md').count(), 0);
-    await treeSearch.fill('niente');
-    await counted('shop · 0 file').waitFor();
-    await main.getByText('Nessun risultato.', { exact: true }).waitFor();
-    await main.getByRole('button', { name: 'Azzera ricerca', exact: true }).click();
-    await counted('shop · 3 file').waitFor();
-    assert.ok(await focused(treeSearch));
-    // By directory or by unit: the arrows move, Enter chooses.
-    const kindOfTree = main.getByRole('group', { name: 'Tipo di albero' });
-    const directories = kindOfTree.getByRole('button', { name: /^Directory/ }), units = kindOfTree.getByRole('button', { name: /^Unità tecniche/ });
-    const pressed = button => button.and(page.locator('[aria-pressed="true"]')).waitFor();
-    await pressed(directories);
-    await directories.press('ArrowRight');
-    await units.and(page.locator(':focus')).waitFor();
-    await units.press('Enter');
-    await pressed(units);
-    await main.getByRole('tree', { name: 'Albero delle unità tecniche' }).waitFor();
-    await counted('Unità da manifest').waitFor();
-    await treeRow('web').filter({ hasText: 'npm · Confermata' }).waitFor();
-    await treeRow('package.json').waitFor();
-    await treeSearch.fill('server');  // the root of a unit
-    await treeRow('package.json').waitFor({ state: 'detached' });
-    await treeRow('api').filter({ hasText: 'npm · Inferita' }).click();
-    await unitDetails.getByRole('heading', { name: 'api', exact: true }).waitFor();
-    assert.match(await unitDetails.innerText(), /Tipo\s*npm[\s\S]*Stato\s*Inferita[\s\S]*Radice\s*server[\s\S]*Dipendenze registrate\s*0/);
-    // The mode, the search, the open branches and the choice are kept.
-    await page.reload();
-    await unitDetails.getByRole('heading', { name: 'api', exact: true }).waitFor();
-    await chosen('api').waitFor();
-    await pressed(units);
-    assert.equal(await treeSearch.inputValue(), 'server');
-    await unitDetails.getByRole('button', { name: 'Chiudi', exact: true }).click();
-    await unitDetails.waitFor({ state: 'hidden' });
-    await treeSearch.fill('');
-    await directories.click();
-    await treeRow('util.ts').waitFor();
-    // The foot goes on and back, and Enter on the title goes on: it has the focus of the step.
+    const treeSearch = search('Cerca una dipendenza');
+    // The foot goes on and back, and Enter on the step goes on: it has the focus as the step opens.
     await forward('Continua').click();
     await panel('Punti di ingresso').waitFor();
     await onTitle('Punti di ingresso');
@@ -409,7 +392,7 @@ try {
     }
     await serve({});
     await unreachable.waitFor({ state: 'detached' });
-    await line('Pipeline completata').waitFor();
+    await line('Analisi completata').waitFor();
     // Where the person was looking is kept.
     await stage('Repository').click();
     await tab('Motore').click();
@@ -451,9 +434,7 @@ try {
       }
     };
     await onward(STEPS.slice(1, 5));
-    // Ctrl+F brings its field into sight, from behind its row.
-    assert.equal(await treeSearch.count(), 0);
-    await page.keyboard.press('Control+f');
+    await page.keyboard.press('Control+f');  // the search of the page
     await treeSearch.and(page.locator(':focus')).waitFor();
     await onward(STEPS.slice(5));
     for (const name of STEPS.slice(0, -1).reverse()) {
@@ -500,13 +481,14 @@ try {
     await run.waitFor();
     // A step that is over: its state, what it does, and its actions with where they run. What it leads to is in the action bar.
     await says(run, 'Completata');
-    await says(run, 'Per ogni linguaggio, l\'analizzatore ufficiale dice dove punta ogni chiamata.');
-    const actions = run.getByRole('list', { name: 'Azioni del passo', exact: true });
+    await says(run, 'Collega ogni chiamata alla funzione o alla rotta che raggiunge.');
+    // What was done in it is in the details, with its events.
+    const activity = detail('Attività'), tasks = button(main, 'Attività');
+    await tasks.click();
+    const actions = activity.getByRole('list', { name: 'Azioni del passo', exact: true });
     assert.match(await actions.innerText(), /Chiamate: go[\s\S]*Nel container[\s\S]*Fatta[\s\S]*Chiamate: python/);
-    await fold('Come leggere l’avanzamento');
-    await says(run, /run demo sul commit 1{12}, sull’intero progetto/);
-    await fold('Eventi');  // the step's own events
-    await says(run, 'Nessun evento ancora.');
+    await tasks.and(page.locator('[aria-pressed="true"]')).waitFor();
+    await says(activity, 'Nessun evento ancora.');  // the step's own events
     await forward('Continua').waitFor();
     // A run under way: the progress of a step, the cause of one that failed, the percent, the events to read and copy.
     await serve({ run: { pass: { state: 'running' }, progress: { step: 'link_calls', analyzer: 'pyright', done: 1, total: 4 }, plan } });
@@ -520,25 +502,25 @@ try {
     assert.equal(await doing.getAttribute('aria-valuetext'), '25%');
     await run.getByText('Chiamate: go', { exact: true }).first().waitFor();
     assert.match(await actions.innerText(), /Chiamate: python[\s\S]*no container engine answers · Rimedio: start Docker or Podman[\s\S]*Non possibile/);
-    await says(run, /Che cosa manca/);  // what the step cannot do, a fact of it: a note's title follows its tone's word
+    await says(run, /1 azione non riuscita: il risultato è parziale\.$/);  // what the step cannot do, a fact of it: a note's title follows its tone's word
     await forward('Continua').and(page.locator(':enabled')).waitFor();  // a step goes on to the next one, under way or not
-    const log = run.getByRole('list', { name: 'Ultimi eventi', exact: true }).getByRole('listitem');
+    const log = activity.getByRole('list', { name: 'Ultimi eventi', exact: true }).getByRole('listitem');
     assert.equal(await log.count(), 1);  // the events of the step alone: the journal is its chronicle, the plan says how it is
     assert.match(await log.first().innerText(), /Chiamate · avviato[\s\S]*Legge: modules\.json/);
     assert.ok(await selectable(log.first().getByText('Legge: modules.json', { exact: true })));
     await send(Array.from({ length: 9 }, (_, n) => ({ kind: 'log', step: 'link_calls', level: 'info', message: `nota ${n}`, at })));
-    await says(run, '10 eventi');
+    await activity.getByText('nota 8', { exact: true }).waitFor();
     assert.equal(await log.count(), 8);
     assert.match(await log.first().innerText(), /nota 8/);  // the newest first
-    await button(run, 'Altri 2 eventi').click();
-    const others = run.getByRole('list', { name: 'Altri 2 eventi', exact: true }).getByRole('listitem');
+    await button(activity, 'Altri 2 eventi').click();
+    const others = activity.getByRole('list', { name: 'Altri 2 eventi', exact: true }).getByRole('listitem');
     await others.first().waitFor();
     assert.deepEqual((await others.allInnerTexts()).map(text => linesOf(text)[0]), ['Chiamate · nota', 'Chiamate · avviato']);
     // Each step has its own: what was noted of the entry points is under theirs, with the title of the step.
     await stage('Punti di ingresso').click();
     const entries = stepPanel('Punti di ingresso');
     await entries.waitFor();
-    await fold('Eventi');
+    await activity.waitFor({ state: 'hidden' });  // the details were of the other step; one with no page shows what was done in it
     assert.match(await entries.getByRole('list', { name: 'Ultimi eventi', exact: true }).getByRole('listitem').filter({ hasText: 'Punti di ingresso · nota' }).innerText(), /Errore/);
     await stage('Chiamate').click();
     await run.waitFor();
@@ -572,12 +554,13 @@ try {
     await exploring.waitFor();
     // The commands found, by module: each slot arrives with its best one picked, and the button starts what is picked.
     const found = exploring.getByRole('region', { name: 'Comandi da eseguire', exact: true });
-    await found.getByRole('radiogroup', { name: 'Avvio dell’app in web', exact: true })
-      .getByRole('radio', { name: 'start · File del progetto: web/package.json#scripts.start · porta 3000', exact: true, checked: true }).waitFor();
+    await found.getByRole('region', { name: 'web', exact: true }).getByRole('radiogroup', { name: 'Avvio dell’app in web', exact: true })
+      .getByRole('radio', { name: /^start\s*File del progetto: web\/package\.json#scripts\.start · porta 3000$/, checked: true }).waitFor();
     await found.getByRole('radiogroup', { name: 'Esecuzione dei test in api: pytest', exact: true })
-      .getByRole('radio', { name: 'pytest -x · Proposto dall’assistente', exact: true, checked: false }).waitFor();
-    await button(found, 'Avvia i comandi scelti').waitFor();
-    await button(exploring, 'Comando: Esplorazione dell’app in web').click();
+      .getByRole('radio', { name: /^pytest -x\s*Proposto dall’assistente$/, checked: false }).waitFor();
+    await button(found, 'Esegui i selezionati (3)').waitFor();
+    await tasks.click();
+    await button(activity, 'Comando: Esplorazione dell’app in web').click();
     const commands = page.getByRole('dialog', { name: 'Comandi del progetto', exact: true });
     await says(commands, 'Nessun comando impostato o proposto per questo progetto.');
     await commands.getByRole('textbox', { name: 'Comando', exact: true }).fill('npm\nrun\ndev');
@@ -592,11 +575,9 @@ try {
     await closeNotice('Comando impostato: Avvio dell’app in web. Entra nell’elenco dei comandi da eseguire: gira quando lo avvii, nel container.');
     await stage('Chiamate').click();
     await run.waitFor();
-    // The graph as it takes shape, behind its row under the last step: the canvas lays it out; a thing chosen is in the details, and
-    // goes to the graph.
+    // The graph of the last step: the canvas lays it out; a thing chosen is in the details, and goes to the graph.
     await stage('Grafo finale').click();
     await synthesis.waitFor();
-    await fold('Grafo in costruzione');
     assert.equal(await synthesis.getByRole('link', { name: 'Apri l’esploratore', exact: true }).getAttribute('href'), '/?token=test&run=demo');
     const canvas = synthesis.getByRole('group', { name: 'Costruzione del grafo', exact: true });
     const thing = name => canvas.getByRole('button', { name: new RegExp(`^${name},`) });
@@ -605,9 +586,6 @@ try {
     assert.equal(await canvas.getByRole('button', { name: /^Apri / }).count(), 0);  // nothing opens in the preview
     assert.match(await synthesis.getByRole('list', { name: 'Tipi di linea', exact: true }).innerText(),
       /Relazioni\s*1[\s\S]*Osservata in esecuzione\s*1[\s\S]*Prova insufficiente\s*2/);
-    await synthesis.getByText('Codice', { exact: true }).first().waitFor();
-    await says(synthesis, 'Costruzione conclusa');
-    assert.equal(await synthesis.getByText('2 directory · 4 relazioni · 2 file', { exact: true }).count(), 2);  // on its row, and under the canvas
     await thing('Client').click();
     await groupIs('Client');
     assert.match(await group.innerText(), /Directory del grafo di questo run\.[\s\S]*Responsabilità non descritta nel grafo\.[\s\S]*1 file · confermato · commit 1{12}[\s\S]*Apri nel grafo/);
@@ -631,8 +609,8 @@ try {
     // not take the focus.
     await stage('Chiamate').click();
     await run.waitFor();
-    const find = button(run, 'Trova i legami');
-    await says(run, /^Non ancora cercati/);
+    const find = button(run, 'Collega le chiamate');
+    await says(run, /^Non ancora collegate/);
     mode.linkStatus = 500;
     await find.click();
     const refused = notices.getByText('collegamento non riuscito', { exact: true });
@@ -646,7 +624,7 @@ try {
     await serve({ links: { state: 'running' } });
     await busyNow(find);
     await serve({ links: { state: 'failed', cause: 'nessuna regola' } });
-    await alertIn(run, 'Legami tra i moduli').filter({ hasText: 'Non trovati. nessuna regola' }).waitFor();
+    await alertIn(run, 'Chiamate fra i moduli').filter({ hasText: 'Non collegate. nessuna regola' }).waitFor();
     assert.ok(await focused(find));
     await serve({ engine: { engine: null, engines: ['claude'] } });
     await says(run, /Scegli e salva prima un motore\.$/);
@@ -665,11 +643,10 @@ try {
     // New links are a new graph: one that cannot be read says why, and is asked again.
     mode.graphStatus = 500;
     await serve({ links: { state: 'done', routes: { called: 1, offered: 2, linked: 1 }, gaps: 0 } });
-    await says(run, /1 richiesta, 2 rotte, 1 legame, 0 lacune\.$/);
+    await says(run, /1 chiamata, 2 rotte, 1 collegata, 0 informazioni mancanti\.$/);
     await stage('Grafo finale').click();
     await synthesis.waitFor();
-    await fold('Grafo in costruzione');
-    const unread = alertIn(synthesis, 'Grafo non disponibile.').first();  // in the graph as it takes shape, and in the counts
+    const unread = alertIn(synthesis, 'Grafo non disponibile.');
     assert.match(await unread.innerText(), /grafo non letto/);
     assert.equal(await canvas.count(), 0);
     mode.graphStatus = 200;
@@ -696,6 +673,8 @@ try {
     await synthesis.waitFor();
     await onTitle('Grafo finale');
     assert.equal(await synthesis.getByRole('link', { name: 'Apri l’esploratore', exact: true }).getAttribute('href'), '/?token=test&run=demo');
+    const show = name => synthesis.getByRole('group', { name: 'Che cosa mostra' }).getByRole('button', { name, exact: true }).click();
+    await show('Percorsi');
     const paths = synthesis.getByRole('region', { name: 'Percorsi per ingresso', exact: true });
     await says(paths, 'Nessun ingresso classificato per questo snapshot.');
     mode.pathsClassified = true;
@@ -730,24 +709,31 @@ try {
     assert.ok(await focused(paths));
     await button(paths, 'Torna agli ingressi').click();
     await paths.getByRole('button', { name: /^Salva ordine/ }).waitFor();
-    // What the graph counts, the inventory, what is missing, and where to start.
-    await says(synthesis, '1 osservata in esecuzione · 1 in conflitto');
-    assert.ok(await selectable(synthesis.getByText('1 osservata in esecuzione · 1 in conflitto', { exact: true })));
-    for (const label of ['Dipendenze dopo l’analisi', 'Cosa manca al quadro']) await fold(label);
-    await says(synthesis, '1 voce con versione risolta nel modello di build.');
-    await says(synthesis, 'how much a run downloads is not known before it runs: no source gives its size');  // the plan's, as data
+    // What the graph holds and what is missing, in words; what is not sure, and where to start.
+    await says(synthesis, /Il grafo ha 2 cartelle e 4 collegamenti: 2 incerti, \d+ informazioni mancanti\.$/);
+    await button(synthesis, 'Vedi che cosa manca').click();
+    const missing = synthesis.getByRole('table', { name: 'Che cosa manca', exact: true });
+    await missing.getByText('how much a run downloads is not known before it runs: no source gives its size', { exact: true }).click();  // the plan's, as data
+    await detail('Informazione mancante').getByRole('heading', { name: 'Dimensione dei download', exact: true }).waitFor();
+    await page.keyboard.press('Escape');
+    await detail('Informazione mancante').waitFor({ state: 'hidden' });
+    await show('Grafo');
+    await synthesis.getByRole('list', { name: 'Collegamenti incerti', exact: true }).getByRole('button', { name: /^Client → Server/ }).first().click();
+    await detail('Collegamento incerto').getByText(/si vede quando il programma gira/).waitFor();
+    await page.keyboard.press('Escape');
+    await detail('Collegamento incerto').waitFor({ state: 'hidden' });
     await map(partialMap);
     await alertIn(synthesis, 'Mappa del sistema parziale').waitFor();
     await map({ state: 'done' });
     await says(synthesis, /Mappa del sistema registrata/);
     assert.equal(await page.getByText('Mappa del sistema parziale').count(), 0);
-    await button(synthesis, 'Provenienza e lacune').click();
+    await button(synthesis, 'Provenienza').click();
     const provenance = detail('Provenienza e lacune del grafo');
     await provenance.waitFor();
     assert.match(await provenance.innerText(), /Repository\s+demo\/shop[\s\S]*Directory \/ relazioni\s+2 \/ 4[\s\S]*Passaggio del grafo\s+completato[\s\S]*Limiti dichiarati/);
     await page.keyboard.press('Escape');
     await provenance.waitFor({ state: 'hidden' });
-    const largest = synthesis.getByRole('list', { name: 'Responsabilità da esplorare', exact: true }).getByRole('button');
+    const largest = synthesis.getByRole('list', { name: 'Da dove cominciare', exact: true }).getByRole('button');
     assert.match((await largest.allInnerTexts()).join('\n'), /Server[\s\S]*6 file · confermato[\s\S]*Client/);
     await largest.first().click();
     await screen('Grafo');
@@ -763,7 +749,6 @@ try {
     await page.setViewportSize({ width: 390, height: 820 });
     await synthesis.waitFor();
     assert.ok(await fits());
-    await fold('Grafo in costruzione');
     await thing('Client').waitFor();
     assert.ok(await fits());
     await back.click();

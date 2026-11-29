@@ -97,8 +97,8 @@ export const respond = async route => {
     if (mode.premapStatus !== 200) return route.fulfill({ status: mode.premapStatus, json: { error: 'snapshot non leggibile' } });
     return route.fulfill({ json: {
     files: ['README.md', 'src/lib/util.ts', 'src/main.ts'], languages: [{ name: 'TypeScript', files: 2 }],
-    technologies: [{ name: 'React', category: 'framework', state: 'recognized', source: 'package.json:12', mark: 'react' },
-      { name: 'node', category: 'toolchain', state: 'declared', version: '24', source: '.nvmrc' }],
+    technologies: [{ name: 'React', category: 'framework', state: 'recognized', source: 'package.json:12', unit: '.', mark: 'react' },
+      { name: 'node', category: 'toolchain', state: 'declared', version: '24', source: '.nvmrc', unit: '.' }],
     units: [{ id: 'web', name: 'web', kind: 'npm', root: '.', manifest: 'package.json', status: 'confirmed', parent: null,
       dependencies: [{ name: 'left-pad', scope: 'runtime', state: 'declared', source: 'package.json', version: '^1.3.0', direct: true },
         { name: 'tiny', scope: 'npm', state: 'resolved', source: 'package-lock.json', resolved_version: '2.0.1', direct: false }] },

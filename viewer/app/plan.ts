@@ -1,7 +1,7 @@
 // The plan of the run, in words: its steps for the path, the actions of each, the one under way, what is missing and the status row.
 // All of it is read from the server's state (`run.plan`, the one `codebase_map_status` gives): the order and the presence of the
 // steps are the plan's, their words are those of the page of the pipeline (`STEPS`, by `id`), and nothing is counted from the events.
-import type { BadgeTone } from '@acaprino/sigrid/primitives';
+import type { BadgeTone, IconName } from '@acaprino/sigrid/primitives';
 import { STEPS } from '../pipeline/data.ts';
 import { number, plural } from '../src/words.ts';
 import { isPreparing, preparation } from './repository.ts';
@@ -14,8 +14,19 @@ type Run = Pick<Snapshot, 'server'>;
 const WORDS = new Map(STEPS.plan.flatMap(step => (step.id ? [[step.id, step] as const] : [])));
 
 export const planOf = (s: Run): Plan | null => s.server?.run?.plan ?? null;
-// The title of a step and what it does; a step the page of the pipeline has no words for is named by its id.
-export const wordsOf = (id: string) => ({ title: WORDS.get(id)?.title ?? id, what: WORDS.get(id)?.what ?? '' });
+// What a step does for the person; the page of the pipeline, for who works on it, says how.
+const WHAT: Record<string, string> = {
+  list_files: 'Trova tutti i file del progetto e riconosce il linguaggio di ognuno.',
+  read_code: 'Legge i file di codice e ne ricava funzioni, classi, import e chiamate.',
+  recognize_stack: 'Riconosce framework, librerie, servizi e strumenti, e dove sono usati.',
+  find_modules: 'Ricava i moduli e le loro dipendenze dagli strumenti di build.',
+  find_entry_points: 'Trova da dove parte il programma: rotte, comandi, attività pianificate.',
+  link_calls: 'Collega ogni chiamata alla funzione o alla rotta che raggiunge.',
+  run_and_observe: 'Esegue test e app nel container e registra le chiamate reali.',
+  assemble_graph: 'Unisce i risultati e segnala che cosa manca.',
+};
+// The title of a step and what it does; a step there are no words for is named by its id.
+export const wordsOf = (id: string) => ({ title: WORDS.get(id)?.title ?? id, what: WHAT[id] ?? WORDS.get(id)?.what ?? '' });
 
 // How `Steps` draws a step: it has no `pending` and no `failed`.
 export type PathStatus = 'done' | 'running' | 'todo' | 'skipped' | 'error';
@@ -36,7 +47,7 @@ const cause = (entry: Pick<PlanStep, 'cause' | 'remedy'> & Pick<PlanAction, 'mem
   (entry.memory ? [memoryWords(entry.memory), `Rimedio: ${MEMORY_REMEDY}`] : [entry.cause, entry.remedy && `Rimedio: ${entry.remedy}`]).filter(Boolean).join(' · ');
 
 // A step that ended says how its actions did: all of them, some, or none.
-const PARTLY = 'Completata con lacune';
+const PARTLY = 'Completata in parte';
 function ended(step: PlanStep, actions: readonly PlanAction[]): { status: PathStatus; said: string; why: string; tone: BadgeTone | undefined } | null {
   const own = step.state === 'done' ? actions.filter(action => action.step === step.id) : [];
   if (!own.some(action => action.state === 'failed' || action.state === 'not_possible')) return null;
@@ -128,19 +139,24 @@ export function currentAction(s: Run): { action: ActionRow; done: number; total:
 
 // What the run says it does not know: the plan's gaps, why a step or an action failed or cannot be done, the pass of the graph of the
 // calls, and the graph's own. None comes from the events.
-export function planGaps(s: Run & Pick<Snapshot, 'graph'>): string[] {
-  const plan = planOf(s), lines: string[] = [];
-  for (const gap of plan?.gaps ?? []) lines.push(gap.detail);
-  for (const step of plan?.steps ?? []) if (step.state === 'failed') lines.push(`${wordsOf(step.id).title}: ${cause(step) || 'non riuscita'}`);
+export type GapRow = { what: string; detail: string; line: string };
+const GAP: Record<string, string> = { 'no-analyzer': 'Linguaggio non supportato', 'no-observer': 'Esecuzione non osservabile', download_size_unknown: 'Dimensione dei download' };
+export function gapRows(s: Run & Pick<Snapshot, 'graph'>): GapRow[] {
+  const plan = planOf(s), rows: GapRow[] = [];
+  const alone = (what: string, detail: string) => rows.push({ what, detail, line: detail });
+  const named = (what: string, detail: string) => rows.push({ what, detail, line: `${what}: ${detail}` });
+  for (const gap of plan?.gaps ?? []) alone(GAP[gap.kind] ?? 'Analisi', gap.detail);
+  for (const step of plan?.steps ?? []) if (step.state === 'failed') named(wordsOf(step.id).title, cause(step) || 'non riuscita');
   for (const action of plan?.actions ?? []) {
-    if (action.state === 'failed' || action.state === 'not_possible') lines.push(`${actionRow(action).title}: ${cause(action) || actionRow(action).state}`);
+    if (action.state === 'failed' || action.state === 'not_possible') named(actionRow(action).title, cause(action) || actionRow(action).state);
   }
   const { memory, reason } = pass(s);
-  if (passAlert(s)) lines.push('Grafo delle chiamate non rifinito: ' + (memory ? memoryWords(memory) : reason || passWord(s)));
-  if (s.graph?.unassigned.count) lines.push(`${number(s.graph.unassigned.count)} file non assegnati a un modulo.`);
-  for (const gap of s.graph?.gaps ?? []) lines.push(gap.reason);
-  return [...new Set(lines)];
+  if (passAlert(s)) named('Grafo delle chiamate non rifinito', memory ? memoryWords(memory) : reason || passWord(s));
+  if (s.graph?.unassigned.count) alone('File senza modulo', `${number(s.graph.unassigned.count)} file non assegnati a un modulo.`);
+  for (const gap of s.graph?.gaps ?? []) alone('Grafo', gap.reason);
+  return [...new Map(rows.map(row => [row.line, row])).values()];
 }
+export const planGaps = (s: Run & Pick<Snapshot, 'graph'>): string[] => gapRows(s).map(row => row.line);
 
 const finished = (rows: readonly StepRow[]) => rows.filter(row => row.status === 'done' || row.status === 'skipped').length;
 // How many of its steps are done, beside the title.
@@ -158,7 +174,7 @@ export function planPercent(s: Run): number {
 }
 
 const PHASE: Record<string, string> = {
-  fresh: 'Pipeline completata', unavailable: 'Pipeline completata con lacune',
+  fresh: 'Analisi completata', unavailable: 'Analisi completata in parte',
   failed: 'Grafo delle chiamate non rifinito', off: 'Passaggio del grafo spento',
 };
 // The step under way by its title, else how the run ended.
@@ -187,16 +203,17 @@ export function statusOf(s: Run & Pick<Snapshot, 'serverError'>): { state: strin
   return { state: whole ? 'Contesto pronto' : 'Analisi incompleta', tone: whole ? 'success' : 'warning', text: planPhase(s), percent: null };
 }
 
-// What a run may reach and where it runs, before anything of the project is run: the registries, the hosts approved and blocked,
-// that every other host asks in the app, and the container engine, or why there is none.
-export function policyFacts(policy: Policy): { name: string; value: string; code?: boolean }[] {
-  const { network, container } = policy;
+export type Permission = { title: string; icon: IconName; hosts: string[]; text: string };
+// What a run may reach and where it runs, before anything of the project is run: the registries, the hosts approved and blocked, and
+// the container engine, or why there is none.
+export function permissions({ network, container }: Policy): Permission[] {
+  const hosts = (title: string, icon: IconName, list: string[], text = 'Nessuno') => ({ title, icon, hosts: list, text: list.length ? '' : text });
   return [
-    { name: 'Registri aperti', value: network.canonical.join(', ') || '—', code: true },
-    { name: 'Host approvati', value: network.approved.join(', ') || 'Nessuno', code: network.approved.length > 0 },
-    { name: 'Host bloccati', value: network.blocked.join(', ') || 'Nessuno', code: network.blocked.length > 0 },
-    { name: 'Ogni altro host', value: 'Chiede la tua risposta in questa app' },
-    { name: 'Container', value: container.engine === 'off' ? ['Spento', container.cause, container.remedy && `Rimedio: ${container.remedy}`].filter(Boolean).join(' · ')
-      : container.engine === 'daodan' ? 'Il motore di Daodan' : 'Il motore di container dell’utente' },
+    hosts('Registri di pacchetti consentiti', 'package', network.canonical),
+    hosts('Host approvati', 'check', network.approved),
+    hosts('Host bloccati', 'alert', network.blocked),
+    { title: 'Container', icon: 'device', hosts: [], text: container.engine === 'off'
+      ? ['Spento', container.cause, container.remedy && `Rimedio: ${container.remedy}`].filter(Boolean).join(' · ')
+      : `${container.engine === 'daodan' ? 'Il motore di Daodan' : 'Il tuo motore di container'}. Il codice del progetto viene eseguito solo qui.` },
   ];
 }

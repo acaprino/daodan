@@ -139,9 +139,9 @@ test('what was kept is read in the shape it has, and what does not fit is the de
   const read = (value: string | null) => readKept(() => ({ getItem: () => value, setItem() {} }));
   assert.deepEqual(read(null), { kept: DEFAULTS, available: true });
   const kept = { screen: 'graph', analysisStage: 'find_modules', repositoryUrl: 'https://github.com/demo/shop', runId: 'r1',
-    treeOpen: { 'directory:src': true }, graphOpen: ['a'], graphDepth: '2' };
+    treeOpen: { 'unit:web': true }, chosen: { list_files: { query: 'a' } }, technologyLayout: 'list', graphOpen: ['a'], graphDepth: '2' };
   assert.deepEqual(read(JSON.stringify(kept)), { kept: { ...DEFAULTS, ...kept }, available: true });
-  assert.deepEqual(read(JSON.stringify({ screen: 'altro', analysisStage: 7, graphOpen: [1] })), { kept: DEFAULTS, available: true });
+  assert.deepEqual(read(JSON.stringify({ screen: 'altro', analysisStage: 7, graphOpen: [1], chosen: { list_files: { query: 1 } } })), { kept: DEFAULTS, available: true });
   assert.deepEqual(read('{'), { kept: DEFAULTS, available: false });
   assert.deepEqual(readKept(() => { throw new Error('blocked'); }), { kept: DEFAULTS, available: false });
 });
@@ -250,8 +250,7 @@ test('the commands picked in the list are started once, with the token; the pres
   const [api, root] = commandList(DONE);
   model.pickCommand(root.slots[0].key, NONE);
   model.pickCommand(api.slots[0].key, api.slots[0].choices[2].value);  // the convention, in place of the CI's
-  assert.deepEqual(commandList(now().server?.run?.plan, now().commandPicks).map(group => group.summary),
-    ['1 di 1 da eseguire', '0 di 1 da eseguire', '1 di 1 da eseguire']);
+  assert.deepEqual(commandList(now().server?.run?.plan, now().commandPicks).map(group => group.slots[0].pick !== NONE), [true, false, true]);
   const sent = model.runCommands(false);
   model.runCommands(false);  // one at a time
   assert.equal(asked('/api/app/run').length, 1);
@@ -263,7 +262,7 @@ test('the commands picked in the list are started once, with the token; the pres
   await sent;
   // The picks stay in view: the state marks a command chosen, not a slot chosen empty.
   assert.deepEqual([now().commandBusy, now().commandPicks[root.slots[0].key]], ['', NONE]);
-  assert.ok(said().includes('Comandi scelti avviati: l’analisi riparte sulla mappa ed esegue solo questi, nel container.'));
+  assert.ok(said().includes('Comandi selezionati avviati: l’analisi riparte ed esegue solo questi, nel container.'));
   await model.runCommands(true);
   assert.deepEqual(asked('/api/app/run').at(-1)?.body, { preselected: true });
   assert.deepEqual([notices.at(-1), now().commandPicks[root.slots[0].key]],
@@ -316,11 +315,11 @@ test('an answer for a run no longer in view changes nothing of the one that is',
 });
 
 test('what was kept of another run is dropped; without a context the analysis is the repository alone', () => {
-  const { model, sources, now } = setup({}, { ...DEFAULTS, analysisStage: 'assemble_graph', runId: 'r0', treeSearch: 'x', graphOpen: ['a'], graphRoot: 'a' });
+  const { model, sources, now } = setup({}, { ...DEFAULTS, analysisStage: 'assemble_graph', runId: 'r0', chosen: { list_files: { query: 'x' } }, graphOpen: ['a'], graphRoot: 'a' });
   model.start();
   sources[0].send('app', ready);
-  const { analysisStage, runId, treeSearch, graphOpen, graphRoot } = now().kept;
-  assert.deepEqual([analysisStage, runId, treeSearch, graphOpen, graphRoot], ['list_files', 'r1', '', [], '']);  // the first step of the plan
+  const { analysisStage, runId, chosen, graphOpen, graphRoot } = now().kept;
+  assert.deepEqual([analysisStage, runId, chosen, graphOpen, graphRoot], ['list_files', 'r1', {}, [], '']);  // the first step of the plan
   sources[0].send('app', none);
   assert.deepEqual([now().kept.analysisStage, now().kept.runId], ['repository', '']);
 });

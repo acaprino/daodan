@@ -105,11 +105,14 @@ export const levelsName = (graph: Graph | null) => (graph?.levels ?? []).map(lev
 // What a relation counts, and what proves it: «2 chiamate, 1 import · osservata in esecuzione».
 export const relationWords = (edge: Pick<GraphEdge, 'counts' | 'status' | 'conflict'>) =>
   [relationCounts(edge.counts), proofLabel(edge.status, edge.conflict)].filter(Boolean).join(' · ');
-export function runtimeSummary(edges: readonly Pick<GraphEdge, 'status' | 'conflict'>[]): string {
-  const observed = edges.filter(e => !e.conflict && e.status === 'observed').length;
-  const conflicts = edges.filter(e => e.conflict).length;
-  return [observed && plural(observed, 'osservata in esecuzione', 'osservate in esecuzione'),
-    conflicts && plural(conflicts, 'in conflitto', 'in conflitto')].filter(Boolean).join(' · ');
+export const isUncertain = (edge: Pick<GraphEdge, 'status' | 'conflict'>) => edge.status === 'uncertain' || Boolean(edge.conflict);
+// What the graph holds, and what in it is not sure or is missing.
+export function graphVerdict(graph: Graph, missing: number): { sure: boolean; title: string } {
+  const uncertain = graph.edges.filter(isUncertain).length;
+  const things = graph.grouping === 'modules' ? plural(graph.nodes.length, 'modulo', 'moduli') : plural(graph.nodes.length, 'cartella', 'cartelle');
+  const doubts = [uncertain > 0 && plural(uncertain, 'incerto', 'incerti'),
+    missing > 0 && plural(missing, 'informazione mancante', 'informazioni mancanti')].filter(Boolean).join(', ');
+  return { sure: doubts === '', title: `Il grafo ha ${things} e ${plural(graph.edges.length, 'collegamento', 'collegamenti')}${doubts && `: ${doubts}`}.` };
 }
 export const buildCounts = (graph: Graph | null) => (graph
   ? `${graph.nodes.length} ${graph.grouping === 'modules' ? 'moduli' : 'directory'} · ${graph.edges.length} relazioni · ${number(graph.files)} file` : '—');

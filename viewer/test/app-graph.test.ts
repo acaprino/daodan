@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  buildCounts, endName, filtersOn, graphKey, isOpenGroup, levelsName, nodeById, nodeFacts, nodeName, openWithout, relationWords, rootOf,
-  runtimeSummary, shownOpen, thingById, toggledGroup, visibleGraph,
+  buildCounts, endName, filtersOn, graphKey, graphVerdict, isOpenGroup, isUncertain, levelsName, nodeById, nodeFacts, nodeName, openWithout, relationWords, rootOf,
+  shownOpen, thingById, toggledGroup, visibleGraph,
 } from '../app/graph.ts';
 import type { Graph, GraphNode } from '../app/graph.ts';
 import { DEFAULTS } from '../app/storage.ts';
@@ -77,8 +77,10 @@ test('nodes, lines and the whole graph are said in words', () => {
   assert.deepEqual([proofLabel('observed'), proofLabel('observed', true), proofLabel('confirmed')], ['osservata in esecuzione', 'osservata in esecuzione · destinazioni in conflitto', '']);
   assert.deepEqual([relationWords({ counts: { calls: 2, imports: 1 }, status: 'observed' }), relationWords({ counts: { uses: 1 } })],
     ['2 chiamate, 1 import · osservata in esecuzione', '1 utilizzo']);
-  assert.equal(runtimeSummary([{ status: 'observed' }, { status: 'observed' }, { status: 'confirmed' }, { status: 'observed', conflict: true }]),
-    '2 osservate in esecuzione · 1 in conflitto');
+  assert.deepEqual([{ status: 'observed' }, { status: 'confirmed' }, { status: 'uncertain' }, { status: 'observed', conflict: true }].map(isUncertain), [false, false, true, true]);
+  assert.deepEqual(graphVerdict(graph, 0), { sure: true, title: 'Il grafo ha 4 cartelle e 3 collegamenti.' });
+  assert.deepEqual(graphVerdict({ ...graph, grouping: 'modules', edges: [{ ...graph.edges[0], status: 'uncertain' }] }, 2),
+    { sure: false, title: 'Il grafo ha 4 moduli e 1 collegamento: 1 incerto, 2 informazioni mancanti.' });
   assert.deepEqual([buildCounts(null), levelsName(graph)], ['—', 'Codice · Fisico']);
   assert.match(buildCounts(graph), /^4 directory · 3 relazioni · 1\.?234 file$/);
 });

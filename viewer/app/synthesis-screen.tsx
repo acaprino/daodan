@@ -1,99 +1,115 @@
-// The synthesis: what the graph counts, the paths by entry and where to start reading; what is missing from the picture is behind.
-import { Badge, Button, Cluster, Column, Icon, Section, Text } from '@acaprino/sigrid/primitives';
-import { DescriptionList, ItemList, ItemRow } from '@acaprino/sigrid/components';
-import { Fold } from '../src/listed.tsx';
+// The last step: the graph as it takes shape, then what it holds and what in it is not sure or is missing, the paths by entry, and what
+// is missing from the picture.
+import type { ReactNode } from 'react';
+import { Button, Cell, Cluster, Column, Icon, Section, Split, Text, ToggleGroup, ToggleGroupItem } from '@acaprino/sigrid/primitives';
+import { DescriptionList, Empty, ItemList, ItemRow } from '@acaprino/sigrid/components';
+import { DataTable } from '@acaprino/sigrid/table';
+import type { DataColumn } from '@acaprino/sigrid/table';
+import { Listed } from '../src/listed.tsx';
 import { Mark } from '../src/mark.tsx';
 import { Failed, Loading } from '../src/states.tsx';
-import { number, plural } from '../src/words.ts';
+import { MORE, plural } from '../src/words.ts';
 import { ExplorerLink } from './explorer-link.tsx';
 import { useFrame } from './frame.tsx';
-import { buildCounts, levelsName, markOf, nodeFacts, nodeName, responsibilityOf, runtimeSummary } from './graph.ts';
-import type { Graph } from './graph.ts';
+import type { Detail } from './frame.tsx';
+import { endName, graphVerdict, isUncertain, markOf, nodeFacts, nodeName, relationWords, responsibilityOf } from './graph.ts';
+import type { Graph, GraphEdge } from './graph.ts';
 import { Paths } from './paths-section.tsx';
-import { planGaps } from './plan.ts';
+import { gapRows } from './plan.ts';
+import type { GapRow } from './plan.ts';
 import { Preview } from './preview.tsx';
-import { Gaps, PROVENANCE } from './provenance.tsx';
-import type { Context } from './server.ts';
+import { PROVENANCE } from './provenance.tsx';
 import { complete, ctx } from './snapshot.ts';
 import { iconOf } from './scene.ts';
 import { GraphFailed, MapNote } from './states.tsx';
 import { model, useModel } from './use-model.ts';
-
-// What the graph counts, each with what it is of.
-function Counts({ graph, commit }: { graph: Graph; commit: string }) {
-  const modules = graph.grouping === 'modules';
-  const fact = (name: string, count: number, about: string) =>
-    ({ name, value: <Column gap="xs"><Text>{number(count)}</Text><Text variant="note">{about}</Text></Column> });
-  return <Column data-selectable=""><DescriptionList aria-label="Conteggi del grafo" items={[
-    fact(modules ? 'Moduli' : 'Directory con file', graph.nodes.length, 'Gruppi del grafo'),
-    fact('Relazioni nel grafo', graph.edges.length, runtimeSummary(graph.edges) || 'Tra i gruppi visualizzati'),
-    fact('File nel grafo', graph.files, `Snapshot del commit ${commit.slice(0, 7)}`),
-    modules ? fact('File senza modulo', graph.unassigned.count, 'Lacuna esplicita del grafo')
-      : fact('Nodi esterni', graph.nodes.filter(n => n.location === 'external').length, 'Servizi riconosciuti fra le tecnologie'),
-  ]} /></Column>;
-}
+import { Board, Rest, useChosen, Verdict } from './work.tsx';
 
 // The largest groups, to start from: the one pressed is shown on the graph.
-function Responsibilities({ graph }: { graph: Graph }) {
+function Starts({ graph }: { graph: Graph }) {
   const { go } = useFrame();
   const largest = [...graph.nodes].sort((a, b) => b.files.length - a.files.length).slice(0, 3);
-  const levels = levelsName(graph);
-  return <Section title="Responsabilità da esplorare" level={3} icon={<Icon name="layers" />} end={levels && <Badge variant="secondary">{levels}</Badge>}>
+  return <Section title="Da dove cominciare" level={3} icon={<Icon name="layers" />}>
     {!largest.length ? <Text as="p" variant="muted">Nessun gruppo nel grafo.</Text>
-      : <ItemList aria-label="Responsabilità da esplorare">{largest.map(n =>
+      : <ItemList aria-label="Da dove cominciare">{largest.map(n =>
         <ItemRow key={n.id} title={nodeName(n)} wrapTitle leading={<Mark image={model.markUrl(markOf(n))} icon={iconOf(n)} />} description={<Text pre>{responsibilityOf(n)}</Text>}
-          facts={[{ text: nodeFacts(n) }]} end={<Icon name="chevron" />} onClick={() => go(() => model.showNode(n.id))} />)}</ItemList>}
+          facts={[{ text: nodeFacts(n) }]} onClick={() => go(() => model.showNode(n.id))} />)}</ItemList>}
   </Section>;
 }
 
-function Dependencies() {
-  const { premap, premapError } = useModel();
-  return <Fold label="Dipendenze dopo l’analisi">
-    {premapError ? <Failed title="Inventario delle dipendenze non disponibile." cause={premapError} retry={model.retryPremap} />
-      : !premap ? <Loading label="Lettura dell’inventario…" />
-      : <Text as="p">{plural(premap.dependencies.filter(d => d.resolved_version).length, 'voce', 'voci')} con versione risolta nel modello di build.</Text>}
-  </Fold>;
+const FIRST = 12;
+const relationName = (graph: Graph, edge: GraphEdge) => `${endName(graph, edge.source)} → ${endName(graph, edge.target)}`;
+const relationDetail = (graph: Graph, edge: GraphEdge, key: string): Detail => ({ id: 'synthesis.relation', key, title: 'Collegamento incerto', icon: 'link', name: relationName(graph, edge),
+  content: <Column gap="lg">
+    <Text as="p">Il codice non basta a dire quale sia la destinazione: si vede quando il programma gira, nel passo Esecuzione.</Text>
+    <DescriptionList items={[{ name: 'Che cosa', value: relationWords(edge) }]} />
+    {edge.evidence.length > 0 && <Listed label="Dove" more={MORE.evidence} items={edge.evidence.map(at => <Text mono>{at.path}{at.line ? `:${at.line}` : ''}</Text>)} />}
+  </Column> });
+
+function Uncertain({ graph }: { graph: Graph }) {
+  const { show } = useFrame();
+  const edges = graph.edges.filter(isUncertain), rest = edges.length - FIRST;
+  if (!edges.length) return null;
+  return <Section title="Collegamenti incerti" level={3} icon={<Icon name="alert" />}>
+    <ItemList aria-label="Collegamenti incerti">{edges.slice(0, FIRST).map((edge, index) =>
+      <ItemRow key={index} title={relationName(graph, edge)} wrapTitle description={relationWords(edge)} onClick={() => show(relationDetail(graph, edge, String(index)))} />)}</ItemList>
+    {rest > 0 && <Text as="p" variant="note">{MORE.uncertain(rest)} sul grafo, tratteggiati.</Text>}
+  </Section>;
 }
 
-// How many the gaps are is on the row: what is missing is never out of sight.
-function Missing() {
+const GAP_COLUMNS: readonly DataColumn<GapRow>[] = [
+  { id: 'what', header: 'Che cosa', sortValue: row => row.what, cell: row => <Text variant="strong">{row.what}</Text> },
+  { id: 'detail', header: 'Dettaglio', grow: true, cell: row => <Text truncate>{row.detail}</Text> },
+];
+function Missing({ rows }: { rows: GapRow[] }) {
+  const { show, detail } = useFrame();
+  return <Cell grow><DataTable aria-label="Che cosa manca" columns={GAP_COLUMNS} rows={rows} rowId={row => row.line} fill
+    current={detail?.id === 'synthesis.gap' ? detail.key : null} empty={<Empty title="Nessuna informazione mancante" />}
+    onRowPress={row => show({ id: 'synthesis.gap', key: row.line, title: 'Informazione mancante', icon: 'alert', name: row.what, content: <Text as="p" pre>{row.detail}</Text> })} /></Cell>;
+}
+
+const TABS = { tab: 'graph' };
+function Result() {
   const s = useModel();
   const { show } = useFrame();
-  return <Fold label="Cosa manca al quadro" summary={plural(planGaps(s).length, 'lacuna', 'lacune')}>
-    <Column>
-      <Gaps first={8} />
-      <Cluster><Button variant="ghost" size="sm" onClick={() => show(PROVENANCE)}><Icon name="file" />Provenienza e lacune</Button></Cluster>
-    </Column>
-  </Fold>;
-}
-
-function Result({ context }: { context: Context }) {
-  const { graph, graphError } = useModel();
+  const [{ tab }, choose] = useChosen('assemble_graph', TABS);
+  const { graph, graphError } = s;
+  const gaps = gapRows(s), verdict = graph && graphVerdict(graph, gaps.length);
+  const pages: Record<string, ReactNode> = {
+    graph: <Board name="graph" startLabel="Quadro" endLabel="Grafo" size={280} start={graph && <><Starts graph={graph} /><Uncertain graph={graph} /></>}><Preview /></Board>,
+    paths: <Rest label="Area dei percorsi"><Paths /></Rest>,
+    gaps: <Missing rows={gaps} />,
+  };
   return <>
-    {graphError ? <GraphFailed /> : !graph && <Loading label="Lettura del grafo…" />}
-    {graph && <Counts graph={graph} commit={context.commit} />}
-    <Paths />
-    {graph && <Responsibilities graph={graph} />}
-    <Column gap="xs">
-      <Missing />
-      <Dependencies />
-      <Fold label="Sintesi testuale" summary="In attesa">
-        <Text as="p" variant="soft">Questa versione non fa scrivere una sintesi al motore: qui ci sono i conteggi, le responsabilità dichiarate e le lacune del run {context.run_id}. Le domande al motore sono in «Motore e domande».</Text>
-      </Fold>
-    </Column>
+    <MapNote />
+    {graphError ? <GraphFailed /> : !verdict && <Loading label="Lettura del grafo…" />}
+    {verdict && <Verdict tone={verdict.sure ? 'success' : 'warning'} title={verdict.title}
+      action={gaps.length > 0 && tab !== 'gaps' && <Button variant="outline" size="sm" onClick={() => choose({ tab: 'gaps' })}>Vedi che cosa manca</Button>}>
+      {!verdict.sure && 'Un collegamento incerto può essere sbagliato; ogni informazione mancante è un pezzo che il grafo non mostra.'}</Verdict>}
+    <Split>
+      <ToggleGroup aria-label="Che cosa mostra" value={tab} onValueChange={next => choose({ tab: next })}>
+        <ToggleGroupItem value="graph">Grafo</ToggleGroupItem>
+        <ToggleGroupItem value="paths">Percorsi</ToggleGroupItem>
+        <ToggleGroupItem value="gaps">Che cosa manca</ToggleGroupItem>
+      </ToggleGroup>
+      <Cluster>
+        <Button variant="ghost" size="sm" onClick={() => show(PROVENANCE)}><Icon name="info" />Provenienza</Button>
+        <ExplorerLink />
+      </Cluster>
+    </Split>
+    {pages[tab] ?? pages.graph}
   </>;
 }
 
-// What the graph of this run says, under the step that assembles it: the graph as it takes shape, and once the pipeline is over
-// its counts, paths, groups and gaps.
 export function SynthesisResult() {
   const s = useModel();
-  const c = ctx(s);
-  if (!c) return null;
+  if (!ctx(s)) return null;
+  if (complete(s)) return <Result />;
   return <>
-    <Cluster><ExplorerLink /></Cluster>
-    <Fold label="Grafo in costruzione" summary={buildCounts(s.graph)}><Preview /></Fold>
-    {complete(s) ? <><MapNote /><Result context={c} /></>
-      : <Text as="p" variant="muted">Il quadro del grafo è pronto da leggere quando la pipeline è conclusa.</Text>}
+    <Split>
+      <Text variant="muted">Il grafo cresce mentre l’analisi va avanti: percorsi e informazioni mancanti si leggono quando è conclusa.</Text>
+      <ExplorerLink />
+    </Split>
+    <Preview />
   </>;
 }

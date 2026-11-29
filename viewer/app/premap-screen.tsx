@@ -1,200 +1,217 @@
-// What the first steps found in the repository, before its behaviour is read, each under its step: the files and their languages,
-// the technologies, and the structure with what each unit depends on. What is chosen in the tree, and where all this comes from,
-// are in the inspector.
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+// What the first steps found in the repository, before its behaviour is read, each on the page of its step: the files, the technologies,
+// and the modules with what each depends on. What is pressed, and where all this comes from, are in the details.
+import { useMemo } from 'react';
 import type { ComponentType } from 'react';
-import { Button, Cluster, Column, Icon, ScrollArea, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Text, ToggleGroup, ToggleGroupItem } from '@acaprino/sigrid/primitives';
-import { DescriptionList, Disclosure, Empty, SearchField } from '@acaprino/sigrid/components';
+import { Button, Card, Cell, Cluster, Column, Grid, Icon, Logo, Section, Text, ToggleGroup, ToggleGroupItem } from '@acaprino/sigrid/primitives';
+import { DescriptionList, Empty } from '@acaprino/sigrid/components';
 import { Tree } from '@acaprino/sigrid/assemblies';
-import type { TreeNode } from '@acaprino/sigrid/assemblies';
-import { Fold, List } from '../src/listed.tsx';
+import { DataTable } from '@acaprino/sigrid/table';
+import type { DataColumn } from '@acaprino/sigrid/table';
+import { List, Listed } from '../src/listed.tsx';
 import { Mark } from '../src/mark.tsx';
 import { Failed, Loading } from '../src/states.tsx';
-import { number, plural } from '../src/words.ts';
+import { MORE, plural } from '../src/words.ts';
+import { ALL } from './facet.ts';
 import { useFrame } from './frame.tsx';
 import type { Detail } from './frame.tsx';
 import {
-  CHOICE_TITLE, choiceDetails, choiceOf, countFound, dependencyFacts, directoryTree, finds, inventory, keptBranches, openBranches, PROVENANCE_NOTES,
-  provenanceFacts, rowOf, technologyFacts, unitTree,
+  categoryFacet, categoryName, dependenciesIn, dependencyFacts, dependencyRows, fileRows, filesIn, keptBranches, moduleFacet, modulesVerdict, nameOf,
+  openBranches, PROVENANCE_NOTES, provenanceFacts, scopeFacet, technologiesIn, technologiesVerdict, technologyModules, technologyRows, unitFacts, unitOf,
+  unitTree, usedIn,
 } from './premap.ts';
+import type { DependencyRow, FileRow, TechnologyRow } from './premap.ts';
 import { RunName } from './provenance.tsx';
-import { ContextFold } from './repository-screen.tsx';
 import { ctx } from './snapshot.ts';
-import type { Premap } from './snapshot.ts';
+import type { Premap, Unit } from './snapshot.ts';
 import { model, useModel } from './use-model.ts';
+import { Board, Facet, Rest, Search, useChosen, useTight, Verdict } from './work.tsx';
 
-// What is chosen in the tree.
-function ChoiceDetails() {
-  const s = useModel();
-  const c = ctx(s), choice = choiceOf(s.premap, s.kept.treeSelected);
-  if (!c || !choice) return null;
-  const { facts, text } = choiceDetails(choice, c);
+type Shown = { premap: Premap };
+const NONE_FOUND = 'Cambia la ricerca o i filtri.';
+
+// -- the files ---------------------------------------------------------------------------------------------------------
+
+const FILE_COLUMNS: readonly DataColumn<FileRow>[] = [
+  { id: 'path', header: 'File', grow: true, sortValue: row => row.path.toLowerCase(),
+    cell: row => <Cluster wrap={false}><Icon name="file" /><Cell grow><Text truncate>{row.path}</Text></Cell></Cluster> },
+  { id: 'module', header: 'Modulo', sortValue: row => row.module, cell: row => <Text variant="soft">{row.module}</Text> },
+];
+const FILES = { query: '', module: ALL };
+
+function Files({ premap }: Shown) {
+  const { search, field, show, detail } = useFrame();
+  const tight = useTight();
+  const [chosen, choose] = useChosen('list_files', FILES);
+  const files = useMemo(() => fileRows(premap), [premap]), facet = useMemo(() => moduleFacet(files), [files]);
+  const rows = filesIn(files, chosen);
   return <>
-    {text && <Text as="p" variant="soft">{text}</Text>}
-    <DescriptionList items={facts} />
+    <Verdict tone="info" title={`Daodan vede ${plural(files.length, 'file', 'file')}.`} />
+    <Board name="files" startLabel="Filtri" endLabel="File" size={260} start={
+      <Facet title="Modulo" icon="package" value={chosen.module} rows={facet} onChange={module => choose({ module })} />}>
+      <Search field={search} label="Cerca un file" value={chosen.query} onChange={query => choose({ query })} said={plural(rows.length, 'file', 'file')}
+        on={chosen.query !== '' || chosen.module !== ALL} onClear={() => { choose(FILES); field?.focus(); }} />
+      <Cell grow><DataTable aria-label="File del progetto" columns={FILE_COLUMNS} rows={rows} rowId={row => row.path} fill virtual={!tight}
+        current={detail?.id === 'premap.file' ? detail.key : null} empty={<Empty title="Nessun file trovato" description={NONE_FOUND} />}
+        onRowPress={row => show({ id: 'premap.file', key: row.path, title: 'File', icon: 'file', name: nameOf(row.path), content:
+          <DescriptionList items={[{ name: 'Percorso', value: row.path, code: true }, { name: 'Modulo', value: row.module }]} /> })} /></Cell>
+    </Board>
   </>;
 }
-const CHOICE = 'premap.choice';  // the details of it are these
 
-// As on the map, what is chosen is in the details, and closing them leaves it; another stage takes the details away.
-function useChoice() {
-  const s = useModel();
-  const { detail, show, close } = useFrame();
-  const c = ctx(s), choice = choiceOf(s.premap, s.kept.treeSelected);
-  const shown = detail?.id === CHOICE, wasShown = useRef(false);
-  useEffect(() => {
-    if (c && choice) {
-      const { icon, name } = choiceDetails(choice, c);
-      show({ id: CHOICE, key: s.kept.treeSelected, title: CHOICE_TITLE[choice.kind], icon, name, content: <ChoiceDetails /> });
-    } else if (shown) close();
-  }, [c && choice ? s.kept.treeSelected : '']);
-  useEffect(() => {
-    if (wasShown.current && !shown) model.keep({ treeSelected: '' });
-    wasShown.current = shown;
-  }, [shown]);
-  useEffect(() => close, []);
+// -- the technologies --------------------------------------------------------------------------------------------------
+
+const VERSION_UNKNOWN = 'Non trovata';
+const TECHNOLOGY_COLUMNS: readonly DataColumn<TechnologyRow>[] = [
+  { id: 'name', header: 'Tecnologia', grow: true, sortValue: row => row.name.toLowerCase(),
+    cell: row => <Cluster wrap={false}><Mark image={model.markUrl(row.mark)} icon="labels" /><Cell grow><Text variant="strong" truncate>{row.name}</Text></Cell></Cluster> },
+  { id: 'category', header: 'Categoria', sortValue: row => row.category, cell: row => <Text variant="soft">{categoryName(row.category)}</Text> },
+  { id: 'version', header: 'Versione', sortValue: row => row.version, cell: row => row.version || <Text variant="note">—</Text> },
+  { id: 'used', header: 'Usata in', align: 'end', sortValue: row => row.modules.length, cell: row => (row.modules.length ? plural(row.modules.length, 'modulo', 'moduli') : '—') },
+];
+const TECHNOLOGIES = { query: '', category: ALL, module: ALL };
+const TECHNOLOGY = 'premap.technology';
+
+const technologyDetail = (row: TechnologyRow): Detail => ({ id: TECHNOLOGY, key: row.key, title: 'Tecnologia', icon: 'labels', image: model.markUrl(row.mark), name: row.name,
+  content: <Column gap="lg">
+    <DescriptionList items={[{ name: 'Categoria', value: categoryName(row.category) }, { name: 'Versione', value: row.version || VERSION_UNKNOWN },
+      { name: 'Usata in', value: row.modules.join(', ') || 'Nel progetto' }]} />
+    <Section title="Dove compare" level={3} icon={<Icon name="file" />}>
+      <Listed label="Dove compare" first={12} more={MORE.evidence} items={row.places.map(place =>
+        <><Text mono>{place.source || '—'}</Text>{place.module && <Text variant="note">{place.module}</Text>}</>)} />
+    </Section>
+  </Column> });
+
+// shortcut: the largest of Sigrid's logos is 20px, until its `lg`.
+function TechnologyCard({ row, current, onOpen }: { row: TechnologyRow; current: boolean; onOpen: () => void }) {
+  const image = model.markUrl(row.mark);
+  return <Card as="article" aria-label={row.name} variant={current ? 'quiet' : 'raised'}>
+    <Cluster wrap={false} align="start">
+      {image ? <Logo src={image} icon="labels" size="md" decorative /> : <Icon name="labels" />}
+      <Cell grow><Column gap="xs">
+        <Cluster><Button variant="link" size="inline" onClick={onOpen}>{row.name}</Button></Cluster>
+        <Text variant="note">{row.version ? `Versione ${row.version}` : 'Versione non trovata'}</Text>
+        <Text variant="note">{usedIn(row)}</Text>
+      </Column></Cell>
+    </Cluster>
+  </Card>;
 }
+
+function Technologies({ premap }: Shown) {
+  const s = useModel();
+  const { search, field, show, detail } = useFrame();
+  const [chosen, choose] = useChosen('recognize_stack', TECHNOLOGIES);
+  const all = useMemo(() => technologyRows(premap), [premap]);
+  const categories = useMemo(() => categoryFacet(all), [all]), modules = useMemo(() => technologyModules(all), [all]);
+  const rows = technologiesIn(all, chosen), layout = s.kept.technologyLayout, current = detail?.id === TECHNOLOGY ? detail.key : undefined;
+  const empty = <Empty title={all.length ? 'Nessuna tecnologia trovata' : 'Nessuna tecnologia riconosciuta'} description={all.length ? NONE_FOUND : undefined} />;
+  const open = (row: TechnologyRow) => show(technologyDetail(row));
+  const { title, text } = technologiesVerdict(all);
+  return <>
+    {all.length > 0 && <Verdict tone="info" title={title}>{text}</Verdict>}
+    <Board name="technologies" startLabel="Filtri" endLabel="Tecnologie" size={240} start={<>
+      <Facet title="Categoria" icon="tag" value={chosen.category} rows={categories} onChange={category => choose({ category })} />
+      <Facet title="Modulo" icon="package" value={chosen.module} rows={modules} onChange={module => choose({ module })} />
+    </>}>
+      <Search field={search} label="Cerca una tecnologia" value={chosen.query} onChange={query => choose({ query })}
+        said={plural(rows.length, 'tecnologia', 'tecnologie')} on={chosen.query !== '' || chosen.category !== ALL || chosen.module !== ALL}
+        onClear={() => { choose(TECHNOLOGIES); field?.focus(); }}>
+        <ToggleGroup aria-label="Come si vedono" value={layout} onValueChange={technologyLayout => model.keep({ technologyLayout })}>
+          <ToggleGroupItem value="grid"><Icon name="layout" />Griglia</ToggleGroupItem>
+          <ToggleGroupItem value="list"><Icon name="bulletList" />Elenco</ToggleGroupItem>
+        </ToggleGroup>
+      </Search>
+      {layout === 'list'
+        ? <Cell grow><DataTable aria-label="Tecnologie" columns={TECHNOLOGY_COLUMNS} rows={rows} rowId={row => row.key} fill current={current} onRowPress={open} empty={empty} /></Cell>
+        : <Rest label="Griglia delle tecnologie"><Column gap="xl" pad="xs">
+          {!rows.length && empty}
+          {categories.slice(1).map(({ value, label }) => {
+            const of = rows.filter(row => row.category === value);
+            return of.length > 0 && <Section key={value} title={label} level={3} icon={<Icon name="tag" />} gap="md">
+              <Grid min="sm">{of.map(row => <TechnologyCard key={row.key} row={row} current={row.key === current} onOpen={() => open(row)} />)}</Grid>
+            </Section>;
+          })}
+        </Column></Rest>}
+    </Board>
+  </>;
+}
+
+// -- the modules -------------------------------------------------------------------------------------------------------
+
+const unitDetail = (unit: Unit): Detail => ({ id: 'premap.unit', key: unit.id, title: 'Modulo', icon: 'package', name: unit.name, content: <>
+  {unit.description && <Text as="p" variant="soft">{unit.description}</Text>}
+  <DescriptionList items={unitFacts(unit)} />
+</> });
 
 function Provenance() {
   const s = useModel();
   const c = ctx(s);
   return c && <>
-    <Text as="p" variant="soft">Snapshot del checkout, manifest e risultati degli strumenti di build.</Text>
     <DescriptionList items={provenanceFacts(c, s.premap)} />
     <List label="Che cosa prova" items={PROVENANCE_NOTES.map(text => <Text>{text}</Text>)} />
   </>;
 }
+const PROVENANCE: Detail = { id: 'premap.provenance', title: 'Da dove vengono i moduli', icon: 'info', name: <RunName />, content: <Provenance /> };
 
-const PROVENANCE: Detail = { id: 'premap.provenance', title: 'Provenienza del modello di build', icon: 'info', name: <RunName />, content: <Provenance /> };
+const DEPENDENCY_COLUMNS: readonly DataColumn<DependencyRow>[] = [
+  { id: 'name', header: 'Dipendenza', grow: true, sortValue: row => row.dependency.name.toLowerCase(), cell: row => <Text variant="strong" truncate>{row.dependency.name}</Text> },
+  { id: 'module', header: 'Modulo', sortValue: row => row.module, cell: row => row.module },
+  { id: 'wanted', header: 'Richiesta', sortValue: row => row.dependency.version ?? '', cell: ({ dependency: { version } }) => (version ? <Text mono>{version}</Text> : <Text variant="note">—</Text>) },
+  { id: 'installed', header: 'Installata', sortValue: row => row.dependency.resolved_version ?? '',
+    cell: ({ dependency: { resolved_version } }) => (resolved_version ? <Text mono>{resolved_version}</Text> : <Text variant="note">—</Text>) },
+  { id: 'scope', header: 'Gestore', sortValue: row => row.dependency.scope, cell: row => <Text variant="soft">{row.dependency.scope}</Text> },
+];
+const DEPENDENCIES = { query: '', scope: ALL };
+const DEPENDENCY = 'premap.dependency';
 
-// The directories or the technical units, filtered by the search. Open at first where something was looked for in them, and by Ctrl+F.
-function Structure({ premap }: { premap: Premap }) {
+function Modules({ premap }: Shown) {
   const s = useModel();
-  const { search, field, reveal } = useFrame();
-  const { treeMode, treeSearch, treeSelected, treeOpen } = s.kept;
-  const [open, setOpen] = useState(treeSearch !== '' || treeSelected !== '');
-  useEffect(() => {
-    reveal.current = open ? null : () => setOpen(true);
-    return () => { reveal.current = null; };
-  }, [open]);
-  const physical = treeMode === 'directories';
-  const tree = useMemo(() => (physical ? directoryTree(premap.files) : unitTree(premap.units)), [premap, physical]);
-  const expanded = useMemo(() => openBranches(tree.nodes, treeOpen), [tree, treeOpen]);
-  const selected = useMemo(() => rowOf(tree, treeSelected), [tree, treeSelected]);
-  const match = useCallback((node: TreeNode, query: string) => finds(tree, node.id, query), [tree]);
-  const found = useMemo(() => countFound(tree, treeSearch), [tree, treeSearch]);
-  const label = physical ? 'Albero delle directory' : 'Albero delle unità tecniche';
-  const choose = (row: string) => { const choice = tree.choices.get(row); if (choice) model.keep({ treeSelected: choice }); };
-  return <Disclosure label="Struttura del repository" summary={plural(premap.files.length, 'file', 'file')} open={open} onOpenChange={setOpen}><Column>
-    <Text as="p" variant="note">Directory fisiche e unità tecniche restano distinte. Seleziona un file o un’unità per leggerne la provenienza.</Text>
-    <ToggleGroup aria-label="Tipo di albero" value={treeMode} onValueChange={mode => model.keep({ treeMode: mode })}>
-      <ToggleGroupItem value="directories">Directory</ToggleGroupItem>
-      <ToggleGroupItem value="units">Unità tecniche</ToggleGroupItem>
-    </ToggleGroup>
-    <SearchField ref={search} aria-label="Cerca nell’albero" placeholder="Cerca percorso o unità…" value={treeSearch}
-      onValueChange={text => model.keep({ treeSearch: text })} />
-    <Text as="p" variant="strong" aria-live="polite">{physical ? `${ctx(s)?.repository.name ?? ''} · ${number(found)} file` : 'Unità da manifest'}</Text>
-    {found > 0
-      ? <ScrollArea bounded aria-label={label}>
-          <Tree key={treeMode} aria-label={label} nodes={tree.nodes} query={treeSearch} match={match} selected={selected} onSelect={choose}
-            expanded={expanded} onExpandedChange={open => model.keep({ treeOpen: keptBranches(tree.nodes, treeOpen, open) })} />
-        </ScrollArea>
-      : <Empty title="Nessun risultato." action={treeSearch.trim() !== '' && <Button variant="outline" size="sm"
-          onClick={() => { model.keep({ treeSearch: '' }); field?.focus(); }}>Azzera ricerca</Button>} />}
-  </Column></Disclosure>;
-}
-
-// A version of a dependency, and where it is read.
-const version = (found: { version: string; source: string } | null) => (found
-  ? <Column gap="xs"><Text>{found.version}</Text><Text variant="note">{found.source}</Text></Column> : '—');
-
-function Dependencies({ premap }: { premap: Premap }) {
-  return <Fold label="Dipendenze per unità" summary={number(premap.dependencies.length)}>
-    {premap.dependencies.length > 0
-      ? <Table aria-label="Dipendenze per unità" data-selectable="">
-          <TableHeader><TableRow>
-            <TableHead>Dipendenza</TableHead><TableHead>Unità</TableHead><TableHead>Vincolo dichiarato</TableHead><TableHead>Versione risolta</TableHead>
-            <TableHead>Relazione</TableHead>
-          </TableRow></TableHeader>
-          <TableBody>{premap.dependencies.map((dependency, index) => {
-            const { declared, resolved, relation } = dependencyFacts(dependency);
-            return <TableRow key={index}>
-              <TableCell><Column gap="xs"><Text variant="strong">{dependency.name}</Text><Text variant="note">{dependency.scope}</Text></Column></TableCell>
-              <TableCell>{dependency.unit}</TableCell>
-              <TableCell>{version(declared)}</TableCell>
-              <TableCell>{version(resolved)}</TableCell>
-              <TableCell>{relation}</TableCell>
-            </TableRow>;
-          })}</TableBody>
-        </Table>
-      : <Empty title="Nessuna dipendenza registrata." />}
-  </Fold>;
-}
-
-// A technology, with its logo where its registry entry has one.
-function Technology({ technology: { name, mark } }: { technology: Premap['technologies'][number] }) {
-  return <Cluster wrap={false}><Mark image={model.markUrl(mark)} icon="labels" />{name}</Cluster>;
-}
-
-// The first names of a list, beside its row.
-const names = (list: readonly { name: string }[]) => list.slice(0, 4).map(({ name }) => name).join(', ') + (list.length > 4 ? '…' : '');
-
-// The files and their languages, under the step that lists them.
-function Files({ premap }: { premap: Premap }) {
+  const { search, field, show, close, detail } = useFrame();
+  const tight = useTight(), unit = unitOf(premap, s.kept.treeSelected);
+  const [chosen, choose] = useChosen('find_modules', DEPENDENCIES);
+  const { treeOpen, treeSelected } = s.kept;
+  const nodes = useMemo(() => unitTree(premap.units), [premap]);
+  const expanded = useMemo(() => openBranches(nodes, treeOpen), [nodes, treeOpen]);
+  const all = useMemo(() => dependencyRows(premap.units), [premap]), scopes = useMemo(() => scopeFacet(all), [all]);
+  const rows = dependenciesIn(all, chosen, unit), { tone, title, text } = modulesVerdict(all, premap.units.length);
+  const clear = () => { choose(DEPENDENCIES); model.keep({ treeSelected: '' }); field?.focus(); };
+  // The module pressed filters the dependencies, and is in the details: closing them leaves the filter, pressing it again takes it away.
+  const press = (id: string) => {
+    const next = id === treeSelected ? '' : id, chosenUnit = unitOf(premap, next);
+    model.keep({ treeSelected: next });
+    if (chosenUnit) show(unitDetail(chosenUnit));
+    else close();
+  };
+  const from = <Button variant="ghost" size="sm" onClick={() => show(PROVENANCE)}><Icon name="info" />Da dove vengono</Button>;
   return <>
-    <Column data-selectable="">
-      <DescriptionList aria-label="Inventario" items={inventory(premap).map(count => ({ name: count.name, value: <>{count.value} <Text variant="note">{count.of}</Text></> }))} />
-    </Column>
-    <Column gap="xs">
-      <Fold label="Linguaggi" summary={names(premap.languages)}><Column data-selectable="">
-        {premap.languages.length > 0
-          ? <DescriptionList aria-label="Linguaggi" items={premap.languages.map(language => ({ name: language.name, value: plural(language.files, 'file', 'file') }))} />
-          : <Empty title="Nessun file sorgente riconosciuto." />}
-        <Text as="p" variant="note">File sorgente dello snapshot, per linguaggio riconosciuto da Daodan.</Text>
-      </Column></Fold>
-      <ContextFold />
-    </Column>
+    <Verdict tone={tone} title={title} action={from}>{text}</Verdict>
+    <Board name="modules" first startLabel="Moduli" endLabel="Dipendenze" size={260} start={<>
+      <Section title="Moduli" level={3} icon={<Icon name="structure" />}>
+        {nodes.length ? <Tree aria-label="Moduli" nodes={nodes} selected={unit ? treeSelected : null} expanded={expanded}
+          onSelect={press} onExpandedChange={open => model.keep({ treeOpen: keptBranches(nodes, treeOpen, open) })} />
+          : <Text as="p" variant="muted">Nessun modulo trovato.</Text>}
+      </Section>
+      {scopes.length > 2 && <Facet title="Gestore" icon="tag" value={chosen.scope} rows={scopes} onChange={scope => choose({ scope })} />}
+    </>}>
+      <Search field={search} label="Cerca una dipendenza" value={chosen.query} onChange={query => choose({ query })}
+        said={plural(rows.length, 'dipendenza', 'dipendenze') + (unit ? ` di ${unit.name}` : '')}
+        on={chosen.query !== '' || chosen.scope !== ALL || unit !== null} onClear={clear} />
+      <Cell grow><DataTable aria-label="Dipendenze" columns={DEPENDENCY_COLUMNS} rows={rows} rowId={row => row.id} fill virtual={!tight}
+        current={detail?.id === DEPENDENCY ? detail.key : null}
+        empty={<Empty title="Nessuna dipendenza" description={all.length ? 'Questo modulo non ne dichiara, o i filtri le escludono.' : undefined} />}
+        onRowPress={row => show({ id: DEPENDENCY, key: row.id, title: 'Dipendenza', icon: 'package', name: row.dependency.name, content: <DescriptionList items={dependencyFacts(row)} /> })} /></Cell>
+    </Board>
   </>;
 }
 
-// The technologies, each with the file that proves it, under the step that recognizes them.
-function Technologies({ premap }: { premap: Premap }) {
-  return <Column data-selectable="">
-    {premap.technologies.length > 0
-      ? <DescriptionList aria-label="Tecnologie e framework" items={premap.technologies.map(technology => ({ name: <Technology technology={technology} />, value: <Column gap="xs">
-          <Text>{technologyFacts(technology)}</Text>
-          {technology.source && <Text variant="note" pre>{technology.source}</Text>}
-        </Column> }))} />
-      : <Empty title="Nessuna tecnologia riconosciuta nei manifest." />}
-  </Column>;
-}
-
-// The structure and what each unit depends on, under the step that finds the modules; where it all comes from is in the details.
-function Modules({ premap }: { premap: Premap }) {
-  return <Column gap="xs">
-    <Structure premap={premap} />
-    <Dependencies premap={premap} />
-    <ContextFold />
-  </Column>;
-}
-
 // What the steps found in the repository, read once for the three of them: its part, or why it cannot be read.
-function Part({ shows: Shown }: { shows: ComponentType<{ premap: Premap }> }) {
+function Part({ shows: Page }: { shows: ComponentType<Shown> }) {
   const s = useModel();
   return s.premapError
-    ? <Failed title="Modello di build non disponibile." cause={s.premapError} retry={model.retryPremap} />
-    : s.premap ? <Shown premap={s.premap} />
-    : <Loading label="Lettura del modello di build…" />;
+    ? <Failed title="I risultati del passo non si leggono." cause={s.premapError} retry={model.retryPremap} />
+    : s.premap ? <Page premap={s.premap} />
+    : <Loading label="Lettura dei risultati…" />;
 }
 
 export const FilesResult = () => <Part shows={Files} />;
 export const TechnologiesResult = () => <Part shows={Technologies} />;
-export function ModulesResult() {
-  const s = useModel();
-  const { show } = useFrame();
-  useChoice();
-  return <>
-    <Cluster><Button variant="ghost" size="sm" disabled={!s.premap} onClick={() => show(PROVENANCE)}><Icon name="info" />Provenienza</Button></Cluster>
-    <Part shows={Modules} />
-  </>;
-}
+export const ModulesResult = () => <Part shows={Modules} />;

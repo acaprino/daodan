@@ -20,6 +20,10 @@ export const groupKey = (group: HostGroup) =>
 export const pendingGroup = (groups: readonly HostGroup[] | undefined, hidden: readonly string[]): HostGroup | null =>
   (groups ?? []).find(group => group.requests.length > 0 && !hidden.includes(groupKey(group))) ?? null;
 
+// The hosts that wait for an answer, each once, with its port.
+export const waitingHosts = (groups: readonly HostGroup[] | undefined): string[] =>
+  [...new Set((groups ?? []).flatMap(group => group.requests.map(request => `${request.host}:${request.port}`)))];
+
 // Whether a group waits that the person put aside: the palette offers to answer it.
 export const putAside = (groups: readonly HostGroup[] | undefined, hidden: readonly string[]) =>
   (groups ?? []).some(group => group.requests.length > 0 && hidden.includes(groupKey(group)));

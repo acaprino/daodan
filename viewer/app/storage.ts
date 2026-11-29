@@ -7,7 +7,9 @@ export type Place = 'analysis' | 'graph' | 'engine';
 export type Stage = string;
 export type Kept = {
   screen: Place; analysisStage: Stage; repositoryUrl: string; runId: string;
-  treeMode: 'directories' | 'units'; treeSearch: string; treeSelected: string; treeOpen: Record<string, boolean>;
+  treeSelected: string; treeOpen: Record<string, boolean>;
+  chosen: Record<string, Record<string, string>>;  // what is chosen on the page of each step: its filters
+  technologyLayout: 'grid' | 'list';
   graphSearch: string; graphRoot: string; graphOpen: string[];
   graphDirection: 'out' | 'in' | 'both'; graphDepth: '1' | '2' | 'all'; graphKind: 'all' | 'calls' | 'imports' | 'uses';
 };
@@ -15,9 +17,13 @@ export type Kept = {
 const PLACES: readonly string[] = ['analysis', 'graph', 'engine'];
 export const DEFAULTS: Kept = {
   screen: 'analysis', analysisStage: 'repository', repositoryUrl: '', runId: '',
-  treeMode: 'directories', treeSearch: '', treeSelected: '', treeOpen: {},
+  treeSelected: '', treeOpen: {}, chosen: {}, technologyLayout: 'grid',
   graphSearch: '', graphRoot: '', graphOpen: [], graphDirection: 'both', graphDepth: 'all', graphKind: 'all',
 };
+
+const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
+const isChosen = (value: unknown) => isRecord(value)
+  && Object.values(value).every(step => isRecord(step) && Object.values(step).every(text => typeof text === 'string'));
 
 // What was kept, and whether the storage could be read.
 export function readKept(storage: Host['storage']): { kept: Kept; available: boolean } {
@@ -29,5 +35,6 @@ export function readKept(storage: Host['storage']): { kept: Kept; available: boo
   if (!PLACES.includes(kept.screen)) kept.screen = 'analysis';
   if (typeof kept.analysisStage !== 'string' || !kept.analysisStage) kept.analysisStage = 'repository';
   if (!Array.isArray(kept.graphOpen) || kept.graphOpen.some(id => typeof id !== 'string')) kept.graphOpen = [];
+  if (!isChosen(kept.chosen)) kept.chosen = {};
   return { kept, available };
 }
