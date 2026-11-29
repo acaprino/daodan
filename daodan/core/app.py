@@ -326,13 +326,9 @@ class App:
         return str(Path(context["path"]).resolve())
 
     def hosts(self, body: dict) -> dict:
-        """The person's answer to a group of the requests the state shows: `{"hosts": [...], "reply": "always"
-        | "once" | "no" | "block"}` (`egress.reply`), or `{"downloads": [...], "reply"}` for the consent to a download's
-        weight (`egress.agree`). Only this action answers: MCP and the command line only read."""
-        if "downloads" in body:
-            egress.agree(self._project(), body["downloads"], body.get("reply"))
-        else:
-            egress.reply(self._project(), body.get("hosts"), body.get("reply"))
+        """The person's answer to a group of the host requests the state shows: `{"hosts": [...], "reply": "always"
+        | "once" | "no" | "block"}` (`egress.reply`). Only this action answers: MCP and the command line only read."""
+        egress.reply(self._project(), body.get("hosts"), body.get("reply"))
         return self.state({})
 
     def command(self, body: dict) -> dict:

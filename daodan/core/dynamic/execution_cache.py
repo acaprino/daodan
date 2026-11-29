@@ -63,9 +63,8 @@ def read(path: Path, expected: str, coverage: dict, runs: int) -> dict:
 
 
 # The gaps of a run whose outcome comes from the environment, not the code: a service that did not start, a step of the
-# CI that failed or did not run, a host request nobody answered (the owner, 28 November 2026, plan step T3.B.36), a
-# download the person refused (`egress.consent`): the next analysis asks again.
-RETRIED = ("service_unavailable", "ci_step_failed", "ci_step_not_run", "approval_required", "download_denied")
+# CI that failed or did not run, a host request nobody answered (the owner, 28 November 2026, plan step T3.B.36).
+RETRIED = ("service_unavailable", "ci_step_failed", "ci_step_not_run", "approval_required")
 
 
 def reusable(gaps, planned=()) -> bool:

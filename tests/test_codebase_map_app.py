@@ -973,14 +973,6 @@ def test_the_state_shows_the_host_requests_by_tool_and_only_its_guarded_action_a
         status, told = request(port, "/api/app/egress", {"hosts": ["10.0.0.3"], "reply": "block"})
         assert status == 200 and told["egress"] == [] and egress.load(key) == {"always": [], "block": ["10.0.0.3"]}
         assert egress.project_file_of(key) == Path(app.context["project"]) and Path(app.context["project"]).exists()
-        row = {"download": "electron", "items": ["Electron"], "megabytes": 220, "declared_in": ["package.json#main"]}
-        with egress.asking("app"):
-            egress.consent(key, [row])
-        assert request(port, "/api/app/state")[1]["egress"] == [
-            {"tool": "app", "project": key, "requests": [], "downloads": [row]}]
-        assert request(port, "/api/app/egress", {"downloads": ["tauri"], "reply": "once"})[0] == 400  # not asked
-        status, told = request(port, "/api/app/egress", {"downloads": ["electron"], "reply": "always"})
-        assert status == 200 and told["egress"] == [] and egress.consent(key, [row]) == []
         assert request(port, "/api/app/project/history")[0] == 400  # the answers alone: no project yet
         assert request(port, "/api/app/project/network") == (200, {"answers": []})
     finally:
