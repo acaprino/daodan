@@ -743,6 +743,12 @@ class MultiLanguageTests(unittest.TestCase):
         # No store was written by the fake stages, so Python reads as not yet passed.
         self.assertEqual(state["state"], "missing")
 
+    def remedies(self) -> set[str]:
+        """What to do, as the journal says it for the analyzers that failed."""
+        from pipeline import events
+        recorded, _ = events.read(self.manifest.with_name(events.JOURNAL))
+        return {event["data"]["remedy"] for event in recorded if event.get("level") == "error"}
+
     def test_an_engine_that_runs_out_of_memory_starts_no_other(self):
         result, calls = self.run_whole_pass({
             "scip-python": {"available": False, "reason": "MemoryError in scip-python",
@@ -753,12 +759,15 @@ class MultiLanguageTests(unittest.TestCase):
         self.assertEqual(result["languages"]["typescript"],
                          {"state": "failed", "engine": "scip-typescript",
                           "reason": "not started: the scip-python engine ran out of memory"})
+        self.assertIn(engine_pass.MEMORY_REMEDY, self.remedies())
 
     def test_an_engine_waits_for_free_memory(self):
         result, calls = self.run_whole_pass({"scip-python": None, "scip-typescript": None}, free=2**30)
         self.assertEqual(calls, [])
-        self.assertTrue(all(outcome["state"] == "failed" and "GB of memory free" in outcome["reason"]
+        self.assertTrue(all(outcome["state"] == "failed" and outcome["reason"].startswith("not enough memory: ")
+                            and "GB of memory free" in outcome["reason"]
                             for outcome in result["languages"].values()), result)
+        self.assertEqual(self.remedies(), {engine_pass.MEMORY_REMEDY})
         self.assertEqual(resolve_edges.edge_state(self.manifest)["state"], "failed")
 
     def test_a_stage_without_a_report_failed_and_says_where_to_look(self):

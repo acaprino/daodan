@@ -26,6 +26,7 @@ import engine_tools
 from snapshot_store import logical_digest, open_snapshot
 from engine_tools import free_memory, node_environment
 from edge_store import default_edge_store, read_edge_store
+from parser_identity import BACKENDS
 from tree_scope import program
 
 SCRIPT_DIR = Path(__file__).resolve().parent
@@ -33,6 +34,9 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 
 # What a stage's log says when it ran out of memory, in lower case.
 MEMORY_EXHAUSTED = ("memoryerror", "out of memory", "outofmemoryerror", "bad_alloc", "cannot allocate memory")
+
+# What to do for a stage that did not start, or ended, for want of memory.
+MEMORY_REMEDY = "close programs, then start the analysis again: the analyzers that are done are not run again"
 
 STEP = "link_calls"  # the pipeline step whose events the pass emits (`pipeline.LinkCalls`)
 # Files the derived pass leaves beside the edge store.
@@ -81,11 +85,15 @@ def pass_languages(connection) -> list[str]:
 
 def unparsed(connection) -> dict[str, str]:
     """The snapshot's languages without one parsed file, each with why: a stage places an index on the snapshot's
-    references, which only a parsed file has, so no stage starts for them."""
+    references, which only a parsed file has, so no stage starts for them. A stylesheet's reader gives no syntax tree
+    (`parser_identity.BACKENDS`): `lexical` is how its files are read, and the analyzer that serves them needs no more."""
     out = {}
     for language, files in _statuses(connection).items():
         rest = {status: count for status, count in sorted(files.items()) if status != "excluded"}
-        if rest and not {"ast", "partial"} & set(rest):  # a partial file is read around its syntax error
+        read = {"ast", "partial"}  # a partial file is read around its syntax error
+        if BACKENDS.get(language) == "stylesheet":
+            read.add("lexical")
+        if rest and not read & set(rest):
             out[language] = (f"none of the {sum(rest.values())} {language} files was parsed by the snapshot ("
                              + ", ".join(f"{status}: {count}" for status, count in rest.items()) + ")")
     return out
@@ -420,12 +428,13 @@ def run_pass(manifest: Path, report_path: Path, bus=None) -> dict:
             continue
         bus.emit("analyzer.started", f"{spec.name} for {', '.join(wanted)}", step=STEP, analyzer=spec.name,
                  languages=wanted)
-        free = free_memory()
+        free, remedy = free_memory(), None
         if exhausted:
-            reason, state, install = f"not started: {exhausted}", "failed", None
+            reason, state, install, remedy = f"not started: {exhausted}", "failed", None, MEMORY_REMEDY
         elif free is not None and free < spec.min_free:
-            reason, state, install = (f"{free / 2**30:.1f} GB of memory free; {spec.name} starts with at least "
-                                      f"{spec.min_free / 2**30:.1f} GB"), "failed", None
+            reason, state, install = (f"not enough memory: {free / 2**30:.1f} GB of memory free; {spec.name} starts with "
+                                      f"at least {spec.min_free / 2**30:.1f} GB"), "failed", None
+            remedy = MEMORY_REMEDY
         else:
             started = time.monotonic()
             state, reason, install, stage = _launch(spec, wanted, manifest)
@@ -436,7 +445,7 @@ def run_pass(manifest: Path, report_path: Path, bus=None) -> dict:
                 for gap in stage.get("gaps") or ():
                     bus.emit("gap", gap.get("detail") or gap["kind"], step=STEP, analyzer=spec.name, gap=gap)
                 if stage.get("memory_exhausted"):
-                    exhausted = f"the {spec.name} engine ran out of memory"
+                    exhausted, remedy = f"the {spec.name} engine ran out of memory", MEMORY_REMEDY
             if state is None:
                 for language in wanted:
                     # Only what the stage reports is fresh: a language it does not list has no outcome.
@@ -448,7 +457,7 @@ def run_pass(manifest: Path, report_path: Path, bus=None) -> dict:
                 bus.emit("analyzer.finished", f"{stage.get('engine')}: {', '.join(wanted)}", step=STEP,
                          analyzer=spec.name, languages=wanted, engine=stage.get("engine"))
                 continue
-        _not_fresh(bus, spec, wanted, outcomes, state, reason, install)
+        _not_fresh(bus, spec, wanted, outcomes, state, reason, install, remedy=remedy)
         _write_report(report_path, report)
     report["available"] = any(outcome["state"] == "fresh" for outcome in outcomes.values())
     report["finished_at"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -494,15 +503,15 @@ def _launch(spec: EngineSpec, wanted: list[str], manifest: Path) -> tuple[str | 
 
 
 def _not_fresh(bus, spec: EngineSpec, wanted: list[str], outcomes: dict, state: str, reason, install,
-               need: str | None = None) -> None:
+               need: str | None = None, remedy: str | None = None) -> None:
     """A stage that is unavailable here or failed: its event and its languages' outcomes. `need` is the plan's node
-    whose failure stopped it, when one did."""
+    whose failure stopped it, when one did; `remedy` what to do for one that failed, when its log does not say it."""
     if state == "unavailable":
         bus.emit("analyzer.unavailable", f"{spec.name} cannot run here", step=STEP, analyzer=spec.name,
                  level="warning", cause=reason, remedy=install, languages=wanted, **({"need": need} if need else {}))
     else:
         bus.emit("analyzer.finished", f"{spec.name} failed", step=STEP, analyzer=spec.name, level="error",
-                 cause=reason, remedy=f"see {LOG_NAME} beside the snapshot", languages=wanted)
+                 cause=reason, remedy=remedy or f"see {LOG_NAME} beside the snapshot", languages=wanted)
     for language in wanted:
         outcomes[language] = {key: value for key, value in (("state", state), ("engine", spec.name), ("need", need),
                                                             ("reason", reason), ("install", install))

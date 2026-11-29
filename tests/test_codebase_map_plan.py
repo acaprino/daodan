@@ -255,6 +255,17 @@ def _chain(tmp_path):
     return results, launched, asked, seen
 
 
+def test_a_stylesheet_and_a_page_are_read_without_a_syntax_tree_and_a_missing_grammar_is_still_said(tmp_path, no_go_grammar):
+    """Their own reader gives no syntax tree: that is how they are read, not a parser that is missing."""
+    manifest = tmp_path / "out" / "manifest.sqlite"
+    snapshot.read_project(_project(tmp_path / "project", {
+        "a.css": ".a { color: red; }\n", "index.html": "<style>.b { color: red; }</style>\n", "billing.go": GO}), manifest)
+    with open_snapshot(manifest) as store:
+        assert set(engine_pass.unparsed(store.connection)) == {"go"}
+    states = {action["id"]: action["state"] for action in _planning().current(manifest)["actions"]}
+    assert [states[f"read_code:{language}"] for language in ("css", "markup", "go")] == ["done", "done", "failed"]
+
+
 def test_a_parser_that_is_missing_stops_the_resolver_and_the_observer_of_its_language_only(tmp_path, no_go_grammar):
     results, launched, asked, seen = _chain(tmp_path)
     assert launched == ["scip-python"]  # scip-go does not start, with its parser missing

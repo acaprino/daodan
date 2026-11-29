@@ -22,6 +22,10 @@ PARSER_PACKAGES = ("tree-sitter", "tree-sitter-language-pack", "tree-sitter-java
                    "tree-sitter-go", "sqlglot")
 
 
+# The languages read without tree-sitter. `stylesheet` gives no syntax tree: its files are `lexical` once read.
+BACKENDS = {"python": "stdlib-ast", "css": "stylesheet", "markup": "stylesheet", "sql": "regex", "plsql": "regex"}
+
+
 def parser_fingerprint() -> str:
     """Identity of the structural helpers and installed parser versions.
 
@@ -96,6 +100,4 @@ def parser_profile(path: Path, language: str | None = None) -> dict:
             profile["template"] = {"grammar": language, **(_versions(template[1]) if template else {
                 "reason": load_failure(language) or "no tree-sitter grammar installed"})}
         return profile
-    return {"language": language, "backend": {
-        "python": "stdlib-ast", "css": "stylesheet", "markup": "stylesheet", "sql": "regex", "plsql": "regex",
-    }.get(language, "file-level")}
+    return {"language": language, "backend": BACKENDS.get(language, "file-level")}
