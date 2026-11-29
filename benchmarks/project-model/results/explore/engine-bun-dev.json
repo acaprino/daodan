@@ -1,0 +1,164 @@
+{
+ "fixture": "benchmarks/project-model/explore-fixtures/bun-dev",
+ "engine": "docker",
+ "plan": {
+  "apps": [
+   {
+    "root": ".",
+    "runner": "bun",
+    "argv": [
+     "bun",
+     "run",
+     "dev"
+    ],
+    "surface": "web",
+    "declared_in": "package.json#scripts.dev"
+   }
+  ],
+  "toolchains": [
+   {
+    "declared_in": "package.json",
+    "sources": [
+     "renovate@44.239.1"
+    ],
+    "tool": "bun",
+    "version": "1.4.4"
+   },
+   {
+    "declared_in": ".bun-version",
+    "sources": [
+     "renovate@44.239.1"
+    ],
+    "tool": "bun",
+    "version": "1.4.4"
+   }
+  ],
+  "gaps": [],
+  "beside": {
+   "services": [],
+   "env": [],
+   "steps": []
+  },
+  "premap": {
+   "services": [],
+   "tests": [],
+   "ci_steps": []
+  },
+  "premap_gaps": []
+ },
+ "state": "ran",
+ "apps": [
+  {
+   "root": ".",
+   "mode": "dev",
+   "declared_in": "package.json#scripts.dev",
+   "state": "ready",
+   "address": "http://localhost:3000/",
+   "port": 3000,
+   "seconds": 0,
+   "stopped": "term"
+  }
+ ],
+ "gaps": [
+  {
+   "kind": "explore_failed",
+   "path": "package.json#scripts.dev",
+   "detail": "bun run dev in . is up and the exploration wrote nothing: browserType.launch: Executable doesn't exist at /daodan/state/home/.cache/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-linux64/chrome-headless-shell\n\u2554\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2557\n\u2551 Looks like Playwright was just installed or updated.       \u2551\n\u2551 Please run the following command to download new browsers: \u2551\n\u2551                                                            \u2551\n\u2551     npx playwright install                                 \u2551\n\u2551                                                            \u2551\n\u2551 <3 Playwright Team                                         \u2551\n\u255a\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u255d\n    at explore (/daodan/state/in/explore.cjs:191:34)\n    at /daodan/state/in/explore.cjs:370:51\n    at Object.run (/daodan/stat"
+  }
+ ],
+ "cause": null,
+ "remedy": null,
+ "said": [],
+ "rounds": [
+  {
+   "asked": [
+    {
+     "address": "140.82.114.3",
+     "declared_in": [],
+     "host": "github.com",
+     "network": false,
+     "port": "443",
+     "tool": ""
+    }
+   ],
+   "apps": [
+    {
+     "root": ".",
+     "mode": "dev",
+     "declared_in": "package.json#scripts.dev",
+     "state": "not_started"
+    }
+   ],
+   "gaps": [
+    {
+     "kind": "toolchain_unavailable",
+     "tool": "bun",
+     "version": "1.4.4",
+     "detail": "bun 1.4.4: the preparation could not install it (its output is in the run's log)"
+    },
+    {
+     "kind": "approval_required",
+     "hosts": [
+      "github.com"
+     ],
+     "detail": "the step ran without hosts the user has not approved: github.com:443; answer in the app, then analyze again"
+    },
+    {
+     "kind": "app_not_started",
+     "path": "package.json#scripts.dev",
+     "detail": "bun run dev in . exited with code 127 before its port answered: sh: 1: bun: not found"
+    }
+   ],
+   "said": []
+  },
+  {
+   "asked": [
+    {
+     "address": "185.199.110.133",
+     "declared_in": [],
+     "host": "release-assets.githubusercontent.com",
+     "network": false,
+     "port": "443",
+     "tool": ""
+    }
+   ],
+   "apps": [
+    {
+     "root": ".",
+     "mode": "dev",
+     "declared_in": "package.json#scripts.dev",
+     "state": "not_started"
+    }
+   ],
+   "gaps": [
+    {
+     "kind": "toolchain_unavailable",
+     "tool": "bun",
+     "version": "1.4.4",
+     "detail": "bun 1.4.4: the preparation could not install it (its output is in the run's log)"
+    },
+    {
+     "kind": "approval_required",
+     "hosts": [
+      "release-assets.githubusercontent.com"
+     ],
+     "detail": "the step ran without hosts the user has not approved: release-assets.githubusercontent.com:443; answer in the app, then analyze again"
+    },
+    {
+     "kind": "app_not_started",
+     "path": "package.json#scripts.dev",
+     "detail": "bun run dev in . exited with code 127 before its port answered: sh: 1: bun: not found"
+    }
+   ],
+   "said": []
+  }
+ ],
+ "asked": [],
+ "totals": [],
+ "controls": [],
+ "logs": {
+  "prepare.log": "age is missing, has been obsoleted, or\nis only available from another source\n\nPackage fonts-freefont-ttf is not available, but is referred to by another package.\nThis may mean that the package is missing, has been obsoleted, or\nis only available from another source\n\nE: Package 'libatk-bridge2.0-0t64' has no installation candidate\nE: Package 'libatk1.0-0t64' has no installation candidate\nE: Unable to locate package libatspi2.0-0t64\nE: Couldn't find any package by glob 'libatspi2.0-0t64'\nE: Couldn't find any package by regex 'libatspi2.0-0t64'\nE: Package 'libdbus-1-3' has no installation candidate\nE: Package 'libnspr4' has no installation candidate\nE: Package 'libxcomposite1' has no installation candidate\nE: Package 'libxdamage1' has no installation candidate\nE: Package 'libxfixes3' has no installation candidate\nE: Package 'libxkbcommon0' has no installation candidate\nE: Package 'libxrandr2' has no installation candidate\nE: Unable to locate package fonts-noto-color-emoji\nE: Unable to locate package fonts-unifont\nE: Unable to locate package xfonts-cyrillic\nE: Package 'xfonts-scalable' has no installation candidate\nE: Package 'fonts-liberation' has no installation candidate\nE: Package 'fonts-ipafont-gothic' has no installation candidate\nE: Package 'fonts-wqy-zenhei' has no installation candidate\nE: Unable to locate package fonts-tlwg-loma-otf\nE: Package 'fonts-freefont-ttf' has no installation candidate\nFailed to install browsers\nError: Installation process exited with code: 100\n",
+  "execute.log": "DAODAN-APP 0 exit 0 0\n"
+ },
+ "seconds": 1237.7
+}
