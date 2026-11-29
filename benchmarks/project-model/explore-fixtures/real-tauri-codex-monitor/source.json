@@ -1,0 +1,6 @@
+{
+ "repo": "https://github.com/Dimillian/CodexMonitor",
+ "commit": "dd61b9abd37de5ded86e82b9fe8a83fd49d46fa5",
+ "licence": "MIT",
+ "why": "React + Vite + Tauri 2 desktop and iOS app declaring mobile target (src-tauri/tauri.ios.conf.json, src-tauri/gen/apple)"
+}

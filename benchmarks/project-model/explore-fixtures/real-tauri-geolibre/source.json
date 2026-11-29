@@ -1,0 +1,6 @@
+{
+ "repo": "https://github.com/opengeos/GeoLibre",
+ "commit": "70348afb6b27bf8a1fb7f5d634d7ff1d6d389b7b",
+ "licence": "MIT",
+ "why": "Monorepo with a Tauri 2 desktop, Android and iOS app under apps/geolibre-desktop (tauri.android.conf.json, tauri.ios.conf.json)"
+}
