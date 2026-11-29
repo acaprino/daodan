@@ -12,7 +12,6 @@ import sys
 import tempfile
 import time
 import unittest
-from importlib import metadata
 from pathlib import Path
 from unittest import mock
 
@@ -166,7 +165,7 @@ class EdgeStoreTests(unittest.TestCase):
 
 
 # The entries with Python on an entry named as the stores of `write_answers` name their resolver.
-STUB_ENGINES = (engine_pass.EngineSpec("stub", ("python",), (), "tree_sitter", engine_pass.INDEXER_INSTALL, "python"),
+STUB_ENGINES = (engine_pass.EngineSpec("stub", ("python",), "tree_sitter", engine_pass.INDEXER_INSTALL, "python"),
                     *(spec for spec in resolve_edges.ENGINES if spec.name != "scip-python"))
 STUB_LANGUAGES = {language: spec for spec in reversed(STUB_ENGINES) for language in spec.languages}
 
@@ -243,43 +242,25 @@ class PassLifecycleTests(unittest.TestCase):
         self.assertEqual(resolve_edges.edge_state(self.manifest)["state"], "stale")
 
     def test_a_missing_engine_is_unavailable_and_starts_no_process(self):
-        with mock.patch.object(engine_tools, "uv_binary", side_effect=OSError("no network")), \
-                mock.patch.object(shutil, "which", side_effect=AssertionError("the PATH's uv")), \
-                mock.patch.object(importlib.util, "find_spec", return_value=None), \
+        with mock.patch.object(importlib.util, "find_spec", return_value=None), \
                 mock.patch.object(engine_pass, "_spawn_detached") as spawn:
             result = resolve_edges.ensure_edges(self.manifest)
         spawn.assert_not_called()
         self.assertEqual((result["state"], result["action"]), ("unavailable", "none"))
-        self.assertIn("uv", result["install"])
+        self.assertEqual(result["install"], engine_pass.INDEXER_INSTALL)
         self.assertEqual(resolve_edges.edge_state(self.manifest)["state"], "unavailable")
 
-    def test_the_pass_runs_under_uv_with_the_snapshots_parser_set(self):
+    def test_a_stage_runs_with_the_python_that_runs_daodan(self):
+        """The one that holds every package Daodan declares and wrote the snapshot: an environment of its own lacked
+        `jsonpointer`, which `egress` needs, and took the other packages from whichever Python uv found."""
         report = self.manifest.with_name(resolve_edges.REPORT_NAME)
-
-        def version(name):
-            if name == "tree-sitter":
-                return "0.25.2"
-            raise metadata.PackageNotFoundError(name)
-
-        # Daodan's pinned uv, never the PATH's: no configuration file, its cache Daodan's.
-        with mock.patch.object(engine_tools, "uv_binary", return_value=Path("/daodan/uv")), \
-                mock.patch.object(shutil, "which", side_effect=AssertionError("the PATH's uv")), \
-                mock.patch.object(metadata, "version", side_effect=version):
-            command = resolve_edges.stage_command(engine_pass.ENGINE_LANGUAGES["python"], self.manifest, report)
-        python = f"{sys.version_info[0]}.{sys.version_info[1]}"
-        self.assertEqual(command[:9], [str(Path("/daodan/uv")), "run", "--quiet", *engine_tools.uv_options(),
-                                       "--no-project", "--python", python])
-        self.assertEqual(command[3:6], ["--no-config", "--cache-dir", str(engine_tools.shared_cache_dir() / "uv")])
-        self.assertEqual(command[9:11], ["--with", "tree-sitter==0.25.2"])
-        self.assertEqual(command[11:15], ["python", "-B", "-X", "faulthandler"])
-        self.assertIn(str(report), command)
-        # Without the pin, this interpreter, when it holds the engine.
-        with mock.patch.object(engine_tools, "uv_binary", side_effect=OSError("no network")), \
-                mock.patch.object(shutil, "which", side_effect=AssertionError("the PATH's uv")), \
-                mock.patch.object(importlib.util, "find_spec", return_value=object()):
-            self.assertEqual(resolve_edges.stage_command(engine_pass.ENGINE_LANGUAGES["python"], self.manifest,
-                                                         report)[:4],
-                             [sys.executable, "-B", "-X", "faulthandler"])
+        for spec in resolve_edges.ENGINES:
+            with mock.patch.object(engine_tools, "uv_binary", return_value=Path("/daodan/uv")):
+                command = resolve_edges.stage_command(spec, self.manifest, report)
+            self.assertEqual(command[:4], [sys.executable, "-B", "-X", "faulthandler"], spec.name)
+            self.assertIn(str(report), command)
+        with mock.patch.object(importlib.util, "find_spec", return_value=None):
+            self.assertIsNone(resolve_edges.stage_command(engine_pass.ENGINE_LANGUAGES["python"], self.manifest, report))
         # The detached pass itself needs nothing beyond this interpreter.
         self.assertEqual(resolve_edges.engine_command(self.manifest, report)[-3:],
                          ["--pass", "--report-out", str(report)])
@@ -740,9 +721,8 @@ class MultiLanguageTests(unittest.TestCase):
         calls = []
         report = self.manifest.with_name(resolve_edges.REPORT_NAME)
         with mock.patch.object(engine_pass, "stage_command",
-                               side_effect=lambda spec, manifest, path, offline=False:
+                               side_effect=lambda spec, manifest, path:
                                [spec.name, str(path)]), \
-                mock.patch.object(engine_pass, "cached_offline", return_value=False), \
                 mock.patch.object(subprocess, "run", side_effect=self.stage_runner(outcomes, calls)), \
                 mock.patch.object(engine_pass, "free_memory", return_value=free):
             result = resolve_edges.run_pass(self.manifest, report)
@@ -861,28 +841,6 @@ class ContractTests(unittest.TestCase):
         self.assertTrue(contracts)
         self.assertTrue(all(row.get("lexical") is False for row in contracts), contracts)
         self.assertIn("Client.get", {row["qualified_name"] for row in contracts})
-
-
-class OfflineStageTests(unittest.TestCase):
-    def test_a_cached_stage_runs_uv_offline(self):
-        with tempfile.TemporaryDirectory() as temp:
-            manifest, report = Path(temp) / "manifest.sqlite", Path(temp) / "report.json"
-            spec = resolve_edges.ENGINES[1]
-            asked = []
-
-            def run(command, **kwargs):
-                asked.append(kwargs.get("cwd"))
-                return subprocess.CompletedProcess(command, 0)
-
-            with mock.patch.object(engine_tools, "uv_binary", return_value=Path("uv")), \
-                    mock.patch.object(subprocess, "run", side_effect=run):
-                online = resolve_edges.stage_command(spec, manifest, report)
-                offline = resolve_edges.stage_command(spec, manifest, report, offline=True)
-                self.assertTrue(engine_pass.cached_offline(spec, manifest, report))
-            self.assertNotIn("--offline", online)
-            self.assertEqual(offline[:8], ["uv", "run", "--quiet", *engine_tools.uv_options(), "--no-project",
-                                           "--offline"])
-            self.assertEqual(asked, [str(engine_pass.SCRIPT_DIR)])  # outside the project, as the stage runs
 
 
 class ToolMirrorTests(unittest.TestCase):
@@ -1323,9 +1281,8 @@ class IndexerStageTests(unittest.TestCase):
             stack.enter_context(mock.patch.object(engine_pass, "ENGINE_LANGUAGES",
                                                   {language: spec for language in spec.languages}))
             stack.enter_context(mock.patch.object(
-                engine_pass, "stage_command", side_effect=lambda spec, manifest, path, offline=False:
+                engine_pass, "stage_command", side_effect=lambda spec, manifest, path:
                 [str(manifest), "--engine", spec.name, "--report-out", str(path)]))
-            stack.enter_context(mock.patch.object(engine_pass, "cached_offline", return_value=False))
             stack.enter_context(mock.patch.object(subprocess, "run", side_effect=stage))
             stack.enter_context(mock.patch.object(engine_pass, "free_memory", return_value=free))
             for target, attribute, value in patches.values():

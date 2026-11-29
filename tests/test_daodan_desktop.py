@@ -46,6 +46,17 @@ daodan.context = {"path": sys.argv[3]}
 print(json.dumps(daodan.mcp()))
 """
 
+STAGE = """
+import subprocess, sys
+from pathlib import Path
+sys.path.insert(0, sys.argv[1])
+import engine_pass
+command = engine_pass.stage_command(engine_pass.ENGINE_LANGUAGES["python"], Path("manifest.sqlite"), Path("report.json"))
+stage = command[:command.index(str(engine_pass.SCRIPT_DIR / "resolve_edges.py"))]
+read = "import sys; sys.path.insert(0, sys.argv[1]); import project_file, scip_pb2, pip_requirements_parser; print('read')"
+raise SystemExit(subprocess.run([*stage, "-c", read, sys.argv[1]]).returncode)
+"""
+
 
 class DesktopTests(unittest.TestCase):
     def setUp(self):
@@ -148,6 +159,12 @@ class DesktopTests(unittest.TestCase):
         self.assertEqual(process.stdout.readline().split(), [b"0", b"False"],
                          (self.folder / "log").read_text(encoding="utf-8", errors="replace"))
         self.ended(process)
+
+    @unittest.skipUnless(HAS_SDK, "requires the packages the installed application holds")
+    def test_the_stage_of_an_analyzer_reads_the_network_lists_and_an_index(self):
+        done = subprocess.run([sys.executable, "-c", STAGE, str(CORE)], cwd=self.folder, stdin=subprocess.DEVNULL,
+                              capture_output=True, text=True, timeout=300)
+        self.assertEqual((done.returncode, done.stdout.strip()), (0, "read"), done.stderr)
 
     @unittest.skipUnless(HAS_SDK, "requires the MCP SDK, which the installed application holds")
     def test_a_command_line_engine_reaches_the_tools_with_this_python_alone(self):

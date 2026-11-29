@@ -64,9 +64,8 @@ def _go_pass(index, languages=("go",), **fields):
 
     with mock.patch.object(engine_pass, "ENGINES", (spec,)), \
             mock.patch.object(engine_pass, "ENGINE_LANGUAGES", dict.fromkeys(languages, spec)), \
-            mock.patch.object(engine_pass, "stage_command", side_effect=lambda spec, manifest, path, offline=False:
+            mock.patch.object(engine_pass, "stage_command", side_effect=lambda spec, manifest, path:
                               [str(manifest), "--engine", spec.name, "--report-out", str(path)]), \
-            mock.patch.object(engine_pass, "cached_offline", return_value=False), \
             mock.patch.object(subprocess, "run", side_effect=stage), \
             mock.patch.object(go, "index", side_effect=index), \
             mock.patch.object(engine_pass, "free_memory", return_value=64 * 2**30):

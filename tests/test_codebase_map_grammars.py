@@ -14,6 +14,7 @@ import os
 import re
 import subprocess
 import sys
+import tomllib
 from pathlib import Path
 from unittest import mock
 
@@ -80,6 +81,12 @@ def test_the_mcp_server_installs_the_pinned_versions():
     """The MCP server installs its own dependencies from its PEP 723 header: the same pins."""
     header = (SCRIPTS / "mcp_server.py").read_text(encoding="utf-8").splitlines()[2]
     assert '"tree-sitter==0.26.0"' in header and f'"tree-sitter-language-pack=={_treesitter.PACK_VERSION}"' in header
+
+
+def test_the_mcp_server_installs_every_package_daodan_declares_but_the_apps_keyring():
+    header = json.loads((SCRIPTS / "mcp_server.py").read_text(encoding="utf-8").splitlines()[2].removeprefix("# dependencies = "))
+    declared = tomllib.loads((SCRIPTS.parents[1] / "pyproject.toml").read_text(encoding="utf-8"))["project"]["dependencies"]
+    assert set(declared) - set(header) == {"keyring>=25"}
 
 
 def test_the_table_pins_the_six_platforms_of_the_release():

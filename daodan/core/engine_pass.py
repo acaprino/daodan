@@ -19,7 +19,6 @@ import threading
 import time
 from datetime import datetime, timezone
 from functools import cache
-from importlib import metadata
 from pathlib import Path
 from typing import NamedTuple
 
@@ -257,7 +256,7 @@ def edge_state(manifest: Path) -> dict:
         return result
 
 
-INDEXER_INSTALL = "check the network: Daodan downloads its uv, which runs the pass with the snapshot's parser"
+INDEXER_INSTALL = "install Daodan's packages (requirements.txt beside snapshot.py) in the Python that runs it"
 
 
 def superseded_languages(entries: dict) -> set[str]:
@@ -266,18 +265,16 @@ def superseded_languages(entries: dict) -> set[str]:
 
 
 class EngineSpec(NamedTuple):
-    """One analyzer of the derived pass: its languages and what its stage environment needs.
+    """One analyzer of the derived pass: its languages and what its stage needs.
 
     The entry names its adapter module under `indexers/` (`indexer`): its stage runs that indexer and builds
     the graph of its languages (`index_stage`). One that `needs_container` builds the project, which happens
     only in a container: the stage finds the container engine before the indexer starts. A stage needs the
-    snapshot's parser, plus the adapter's `REQUIREMENTS` when it declares them (`IMPORT` is the module that
-    shows they are there, `INSTALL` what to do without them).
+    snapshot's parser (`IMPORT` is the module that shows it is there, `INSTALL` what to do without it).
     """
 
     name: str
     languages: tuple[str, ...]
-    requirements: tuple[str, ...]
     module: str
     install: str
     indexer: str = ""
@@ -340,60 +337,14 @@ def from_source(language: str, entry: dict) -> bool:
     return indexer.get("version") == version and entry.get("engine") == f"{spec.name}@{version}"
 
 
-def stage_command(spec: EngineSpec, manifest: Path, report_path: Path, *, offline: bool = False) -> list[str] | None:
-    """The command that runs one engine's stage with the snapshot's parser set.
-
-    uv gives the stage an environment with the engine's requirements plus this
-    interpreter's Python minor and exact parser packages, so the stage reproduces
-    the parser fingerprint of the snapshot whichever environment wrote it, and the
-    environment lives exactly as long as the stage. `offline` keeps uv from the
-    network, for an environment already in its cache. uv is Daodan's pin, never the
-    PATH's, run as Daodan's own (`engine_tools.uv_options`) outside the project (the
-    stage's folder). Without the pin, this interpreter runs the stage when it can
-    import the engine. None when neither can.
-    """
-    import contextlib
-    import engine_tools
-    import snapshot
-    script = [str(SCRIPT_DIR / "resolve_edges.py"), str(manifest), "--engine", spec.name, "--compact",
-              "--report-out", str(report_path)]
-    try:
-        with contextlib.redirect_stdout(sys.stderr):  # its first install's line is no server's output
-            uv = str(engine_tools.uv_binary())
-    except OSError:
-        uv = None
-    if uv:
-        pins = []
-        for package in snapshot.PARSER_PACKAGES:
-            try:
-                pins.extend(["--with", f"{package}=={metadata.version(package)}"])
-            except metadata.PackageNotFoundError:
-                continue
-        requirements = [item for requirement in spec.requirements for item in ("--with", requirement)]
-        return [uv, "run", "--quiet", *engine_tools.uv_options(), "--no-project",
-                *(["--offline"] if offline else []),
-                "--python", f"{sys.version_info[0]}.{sys.version_info[1]}",
-                *requirements, *pins, "python", "-B", "-X", "faulthandler", *script]
-    if importlib.util.find_spec(spec.module) is not None:
-        # faulthandler puts a hard crash's traceback in the pass log.
-        return [sys.executable, "-B", "-X", "faulthandler", *script]
-    return None
-
-
-def cached_offline(spec: EngineSpec, manifest: Path, report_path: Path) -> bool:
-    """Whether the stage's environment is already in uv's cache, so the stage runs with no network at all.
-
-    Only the first stage of an engine on a machine reaches the package index.
-    """
-    command = stage_command(spec, manifest, report_path, offline=True)
-    if not command or "--offline" not in command:
-        return False
-    head = command[:command.index("python") + 1]
-    try:
-        return subprocess.run([*head, "-c", f"import {spec.module}"], cwd=str(SCRIPT_DIR), stdin=subprocess.DEVNULL,
-                              capture_output=True, timeout=120).returncode == 0
-    except (OSError, subprocess.TimeoutExpired):
-        return False
+def stage_command(spec: EngineSpec, manifest: Path, report_path: Path) -> list[str] | None:
+    """The command that runs one engine's stage with this interpreter, as the pass itself runs (`engine_command`): it
+    holds the packages Daodan declares and the parser that wrote the snapshot. None when it cannot import the engine."""
+    if importlib.util.find_spec(spec.module) is None:
+        return None
+    # faulthandler puts a hard crash's traceback in the pass log.
+    return [sys.executable, "-B", "-X", "faulthandler", str(SCRIPT_DIR / "resolve_edges.py"), str(manifest),
+            "--engine", spec.name, "--compact", "--report-out", str(report_path)]
 
 
 def engine_command(manifest: Path, report_path: Path, run_commands: str = "none") -> list[str]:
@@ -511,9 +462,9 @@ def _launch(spec: EngineSpec, wanted: list[str], manifest: Path) -> tuple[str | 
     """One stage in its own process: its state (None once it succeeded), reason, install and report."""
     stage_report = manifest.with_name(f".engine-stage-{spec.name}.json")
     stage_report.unlink(missing_ok=True)
-    command = stage_command(spec, manifest, stage_report, offline=cached_offline(spec, manifest, stage_report))
+    command = stage_command(spec, manifest, stage_report)
     if command is None:
-        return "unavailable", f"neither uv nor {spec.module} is available to {sys.executable}", spec.install, None
+        return "unavailable", f"{spec.module} is not available to {sys.executable}", spec.install, None
     print(f"engine pass: {spec.name} for {', '.join(wanted)}", flush=True)
     import node_preparation
     if spec.needs_container and os.name == "nt" and node_preparation.child_environment():
@@ -899,7 +850,7 @@ def ensure_edges(manifest: Path, *, check: bool = False, run_commands: str = "no
         outcomes = {}
         for spec, wanted in pending:
             outcomes.update({language: {"state": "unavailable", "engine": spec.name, "install": spec.install,
-                                        "reason": f"neither uv nor {spec.module} is available to {sys.executable}"}
+                                        "reason": f"{spec.module} is not available to {sys.executable}"}
                              for language in wanted})
         _write_report(report_path, {"pass": True, "manifest_digest": digest, "available": False,
                                     "languages": outcomes, "engines": {}})
@@ -998,7 +949,7 @@ def compact_report(report: dict, *, report_out: Path | None = None) -> dict:
 
 
 # The analyzers (docs/plans/2026-11-14-grafo-dall-indice.md), each from its adapter's own declaration.
-ENGINES = tuple(EngineSpec(analyzer.NAME, tuple(analyzer.LANGUAGES), tuple(getattr(analyzer, "REQUIREMENTS", ())),
+ENGINES = tuple(EngineSpec(analyzer.NAME, tuple(analyzer.LANGUAGES),
                            getattr(analyzer, "IMPORT", "tree_sitter"), getattr(analyzer, "INSTALL", INDEXER_INSTALL),
                            analyzer.__name__.rsplit(".", 1)[-1], needs_container=analyzer.NEEDS_CONTAINER)
                 for analyzer in __import__("indexers").analyzers())

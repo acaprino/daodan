@@ -167,9 +167,7 @@ def test_the_steps_run_in_order_to_the_complete_graph_and_say_what_they_do(tmp_p
 
     with mock.patch.object(engine_pass, "ENGINES", (go_spec,)), \
             mock.patch.object(engine_pass, "ENGINE_LANGUAGES", {"go": go_spec}), \
-            mock.patch.object(engine_pass, "stage_command", side_effect=lambda spec, manifest, path,
-                              offline=False: [str(manifest), "--engine", spec.name, "--report-out", str(path)]), \
-            mock.patch.object(engine_pass, "cached_offline", return_value=False), \
+            mock.patch.object(engine_pass, "stage_command", side_effect=lambda spec, manifest, path: [str(manifest), "--engine", spec.name, "--report-out", str(path)]), \
             mock.patch.object(subprocess, "run", side_effect=stage), \
             mock.patch.object(go, "index", side_effect=index), \
             mock.patch.object(engine_pass, "free_memory", return_value=64 * 2**30):
@@ -478,7 +476,6 @@ def test_a_stage_whose_program_does_not_start_or_reports_no_report_fails_alone(t
 
     def launch(run) -> tuple:
         with mock.patch.object(engine_pass, "stage_command", return_value=["no-such-program"]), \
-                mock.patch.object(engine_pass, "cached_offline", return_value=False), \
                 mock.patch.object(engine_pass, "node_environment", return_value={}), \
                 mock.patch.object(engine_pass.subprocess, "run", side_effect=run):
             return engine_pass._launch(spec, list(spec.languages), manifest)
