@@ -44,7 +44,7 @@ Fuori: le finestre Grafo, Motore e Mappa; nuovi calcoli nella pipeline; la tradu
 - Pulsante con la parola («8 richieste») fra gli strumenti della barra (`AppWindow tools`) e comando della palette. Drawer: l'`Inspector`, non modale.
 - **Firewall:** una scheda per gruppo (`egress`), con host, porta, indirizzo risolto, rete locale, file che lo dichiara e le quattro risposte di oggi. Un host bloccato lascia solo una notifica.
 - **Altre richieste:** comandi proposti, conflitti e risposte di rete di un file ricevuto.
-- Il drawer si apre da solo quando arriva una richiesta, senza prendere il fuoco; chiuso dalla persona, non si riapre per la stessa.
+- Il drawer si apre da solo quando arriva una richiesta, senza prendere il fuoco; chiuso dalla persona, non si riapre per la stessa. Sotto 1000 px, dove coprirebbe la pagina, lo dicono un avviso e il pulsante.
 - I moduli (comando, rinomina, apri e salva) sono `Dialog drawer`. Resta al centro solo la conferma di ciò che non si annulla (regola di Sigrid).
 - Un avviso con «Annulla» e un errore restano avvisi della shell.
 
@@ -66,12 +66,14 @@ Sigrid 6.16.1 basta per tutte le pagine (la barra dei filtri si compone con `Sea
 
 | Pagina | Campo |
 |---|---|
-| 1, 2 | File esclusi con il motivo |
+| 2 | File esclusi con il motivo |
 | 2 | Linguaggio, righe ed esito di ogni file |
 | 3 | Per file letto: quante funzioni e classi, e se non ha dato nulla |
 | 5 | File per modulo |
 | 6 | Gli ingressi appena il passo è concluso, con metodo, percorso e modulo |
 | 7 | Le chiamate non collegate, con file e motivo |
+
+`/api/app/premap` dà i file e gli esclusi, `/api/app/entries` gli ingressi, `/api/app/unlinked` le chiamate non collegate (le prime 500, con quante sono); i file per modulo li conta la pagina.
 
 Ognuno si legge da ciò che la corsa ha già scritto. Dove il campo manca, la pagina mostra il resto: nessuna fetta aspetta un'altra.
 
@@ -88,6 +90,12 @@ Prima di scegliere si prova nella finestra vera, su Windows: (a) `tauri-plugin-n
 5. **Imago:** avvisi conservati e notifica sul desktop, dopo la prova.
 
 Ogni fetta è un commit con la sua corsa CI verde. La CI fallisce una volta per fetta finché non si riportano le pagine costruite (`built-assets`).
+
+## Aperto
+
+- «Vai ai percorsi» dal passo 6 apre l'elenco dei percorsi, non quello della rotta: gli ingressi del passo e le schede dei percorsi non hanno una chiave comune.
+- I percorsi del passo 9 restano l'elenco a pagine di prima, non la lista accanto al percorso del mockup.
+- Il passo 1 non dice quanti file sono esclusi: lo dice il 2, dove si può controllarli.
 
 ## Rischi
 
