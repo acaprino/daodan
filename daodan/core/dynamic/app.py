@@ -51,7 +51,8 @@ With `explore` the driver is `explore.cjs` (plan task 11.3): headless Chromium f
 Daodan's pin (`PLAYWRIGHT`) with the browser Daodan carries in (`BROWSER`, its system libraries installed in the
 preparation and kept for the run: `keep_root`), opens the app,
 reads each page's controls from Playwright's accessibility tree, presses each once and keeps the functions of the
-project that ran (`explore-<n>.json`, one file per app, beside `app-<n>.json`). Back come its counts (`explored`) and
+project that ran (`explore-<n>.json`, one file per app, beside `app-<n>.json`), and what a page shows of a login
+(`login_wall.cjs`: the gap `login_not_passed`; no credential is given). Back come its counts (`explored`) and
 its gaps; a run that wrote no file is `explore_failed` with the driver's reason. A start with a `pilot` (Electron's,
 `premap/npm_start.py`) is launched, not started and waited for at a port: the pilot opens, in a window of an X server
 (`SCREEN`), the program its words name on the folder they name, and one that opens no window is `app_not_started`. The pages seen are kept per folder
@@ -73,6 +74,7 @@ from indexers import typescript  # the image and the restores of the analyzer of
 
 DRIVER = Path(__file__).with_name("app.cjs").resolve()
 EXPLORER = Path(__file__).with_name("explore.cjs").resolve()
+LOGIN_WALL = Path(__file__).with_name("login_wall.cjs").resolve()  # the explorer requires it beside itself
 PLAYWRIGHT = "1.64.1"  # playwright-core on npm: the pin of the observer's own proof
 IN, T = preparation.IN, preparation.T
 # The browser of the exploration is Daodan's own, at `PLAYWRIGHT`'s pin: downloaded once on this machine with its sha256
@@ -639,7 +641,7 @@ def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
 
     def inputs() -> dict:
         return {f"{IN}/{DRIVER.name}": DRIVER,
-                **({f"{IN}/{EXPLORER.name}": EXPLORER, f"{IN}/{BROWSER[2]}": preparation.fetched(*BROWSER)}
+                **({f"{IN}/{EXPLORER.name}": EXPLORER, f"{IN}/{LOGIN_WALL.name}": LOGIN_WALL, f"{IN}/{BROWSER[2]}": preparation.fetched(*BROWSER)}
                    if explore else {}),
                 **{path: file for root, tool in others["builds"]
                    for path, file in jvm.builders(project / root, tool).items()},
@@ -738,7 +740,7 @@ def explore(manifest: Path, project: Path, record_: dict, digest: str, folder: P
                    picked=picked)
     cache = Path(folder) / "explore.json"
     drivers = hashlib.sha256()
-    for path in (Path(__file__), DRIVER, EXPLORER):
+    for path in (Path(__file__), DRIVER, EXPLORER, LOGIN_WALL):
         drivers.update(hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).digest())
     key = hashlib.sha256(json.dumps([digest, planned, drivers.hexdigest()], sort_keys=True).encode()).hexdigest()
     try:

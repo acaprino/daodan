@@ -682,6 +682,7 @@ def test_the_counts_and_the_gaps_of_the_exploration_come_back_with_the_app(tmp_p
     assert played.inputs[f"{app.IN}/{app.BROWSER[2]}"] == Path(app.BROWSER[2])  # carried in, as `fetched` gives it
     assert played.given["env"]["PLAYWRIGHT_BROWSERS_PATH"] == app.BROWSERS
     assert f"{app.IN}/app.cjs" in played.inputs
+    assert f"{app.IN}/login_wall.cjs" in played.inputs  # the explorer requires it beside itself
 
 
 def test_an_exploration_that_wrote_nothing_is_a_gap_with_the_drivers_reason(tmp_path):

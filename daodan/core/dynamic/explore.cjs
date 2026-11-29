@@ -8,6 +8,9 @@
 // reaches: Chrome's own breakpoint on the `click` and `submit` events (`DOMDebugger.setEventListenerBreakpoint`), with the
 // dependencies and the dev server's scripts blackboxed (`Debugger.setBlackboxPatterns`: the debugger leaves a
 // blackboxed script by stepping in, so the pause lands in the project's own function), and the pause's top frame.
+// A page that shows a login carries what was seen of it (`login`, from `login_wall.cjs`), and so does a press that sends
+// the page to an identity provider; the gap `login_not_passed` counts them. A route that sends elsewhere (`redirected`,
+// or `left_the_app`) is not pressed: the page it lands on is explored as itself, once, whatever the routes that lead to it.
 // Writes <out dir>/explore-<name>.json.
 // Each press starts from a first visit: a browser context of its own, with no storage or cookie of the others (an
 // onboarding or a cookie notice that an app remembers would change what the next control meets).
@@ -20,6 +23,7 @@ const { fileURLToPath } = require('node:url');
 const { SourceMap } = require('node:module');
 const { chromium, _electron, request: apiRequest } = require(process.env.DAODAN_PLAYWRIGHT || 'playwright-core');
 const app = require('./app.cjs');
+const loginWall = require('./login_wall.cjs');
 
 const LIMITS = { pages: 25, presses: 300, seconds: 900, settle: 400, click: 3000, render: 3000, depth: 3, workers: 4, revealed: 30, revealedPresses: 100 };
 const PRESS = new Set(['button', 'link', 'tab', 'menuitem', 'menuitemcheckbox', 'menuitemradio', 'switch', 'checkbox', 'radio']);
@@ -250,12 +254,14 @@ async function explore(ready, out, name, seeds, pilot) {
   // A tab is one browser context of its own with its CDP session and what the page did: a press runs in one, from a first visit. The
   // presses of a page are independent, so `LIMITS.workers` tabs take them from the worklist at once.
   const makeTab = () => {
-    const tab = { state: { requests: [], dialogs: [], popups: [], errors: [], frame: null }, session: null, page: null, cdp: null };
+    const tab = { state: { requests: [], dialogs: [], popups: [], errors: [], frame: null }, session: null, page: null, cdp: null, wall: null };
     const { state } = tab;
     tab.open = async () => { // a clean context: what a first visit meets
       await tab.close();
+      Object.assign(tab, { page: null, cdp: null, wall: null }); // a visit that does not open leaves nothing to read
       const { context, page } = tab.session = await pilot.visit();
       tab.page = page;
+      tab.wall = loginWall.observe(page, origin);
       const cdp = tab.cdp = await context.newCDPSession(page);
       const scripts = new Map(); // a call frame's `url` is empty in recent Chromium: its script's url comes from `scriptParsed`
       cdp.on('Debugger.scriptParsed', event => scripts.set(event.scriptId, event.url)); // before `enable`, which says those already there
@@ -279,6 +285,11 @@ async function explore(ready, out, name, seeds, pilot) {
       await tab.cdp.send('Profiler.startPreciseCoverage', { callCount: true, detailed: true });
     };
     tab.close = async () => { if (tab.session) await tab.session.close().catch(() => {}); tab.session = null; };
+    // what the tab's page shows of a login; null where it shows none, or cannot be read any more
+    tab.login = async () => {
+      try { return loginWall.judge({ ...await tab.wall.read(), landed: where(tab.page.url(), origin) }); }
+      catch (error) { return null; }
+    };
     return tab;
   };
   const queue = [where(pilot.first || '/', origin), ...seeds.map(seed => where(seed, origin))].filter(Boolean);
@@ -292,12 +303,20 @@ async function explore(ready, out, name, seeds, pilot) {
     visited.add(url);
     const record = { url, controls: [], errors: [] };
     pages.push(record);
+    const main = makeTab();
     try {
-      const main = makeTab();
       await main.load(url);
       await main.cdp.send('Profiler.takePreciseCoverage'); await sleep(LIMITS.settle); // a still page's own runs
       const idle = await ran(main.cdp, read, origin, unmapped);
       const controls = await controlsAfter(main.page, still);
+      const login = await main.login(), landed = where(main.page.url(), origin);
+      if (landed !== url) { // sent elsewhere: an address without its query, which may carry a token
+        Object.assign(record, landed ? { redirected: landed.split('?')[0] } : { left_the_app: true, ...(login ? { login } : {}) });
+        if (landed) queue.push(landed);
+        await main.close();
+        continue;
+      }
+      if (login) record.login = login;
       record.errors = main.state.errors.slice(0, 5);
       if (!controls.length) { // nothing to press: say why (its error, what it shows), not a silence
         const shown = (await main.page.ariaSnapshot().catch(() => '')).replace(/\s+/g, ' ').trim().slice(0, 300);
@@ -318,7 +337,8 @@ async function explore(ready, out, name, seeds, pilot) {
         if (VALUE.has(control.role)) { Object.assign(entry, { state: 'skipped', reason: 'needs_value' }); return; }
         const target = control.url && where(control.url, origin);
         if (control.url && !target && !control.url.startsWith('#') && !control.url.startsWith('javascript:')) {
-          Object.assign(entry, { state: 'skipped', reason: 'leaves_the_app' }); return;
+          const there = loginWall.provider(control.url, origin); // a link to a provider says so in its address
+          Object.assign(entry, { state: 'skipped', reason: 'leaves_the_app', ...(there && there.protocol ? { login: { kind: 'external', ...there } } : {}) }); return;
         }
         const spent = path.length ? revealedUsed >= LIMITS.revealedPresses : presses >= LIMITS.presses; // a budget of its own for the revealed
         if (spent || (Date.now() - started) / 1000 > LIMITS.seconds) {
@@ -344,6 +364,7 @@ async function explore(ready, out, name, seeds, pilot) {
           const form = await fillForm(page, locator); // before the state is reset: what filling runs is not the press's
           if (form.filled.length) Object.assign(entry, { filled: form.filled, invalid: form.invalid });
           Object.assign(state, { requests: [], dialogs: [], popups: [], frame: null });
+          tab.wall.forget(); // the exit read after the click is the press's own
           for (const eventName of ['click', 'submit']) await cdp.send('DOMDebugger.setEventListenerBreakpoint', { eventName });
           await cdp.send('Profiler.takePreciseCoverage');
           await locator.click({ timeout: LIMITS.click });
@@ -352,10 +373,11 @@ async function explore(ready, out, name, seeds, pilot) {
           await sleep(LIMITS.settle);
           const after = await ran(cdp, read, origin, unmapped);
           const calls = [...after].filter(([key]) => !idle.has(key)).map(([, fn]) => fn);
-          const landed = where(page.url(), origin);
+          const landed = where(page.url(), origin), there = tab.wall.exit(); // a provider asked, even one that has not answered yet
           Object.assign(entry, { state: 'pressed', ...(state.frame ? { handler: await handlerOf(read, state.frame.frame, state.frame.url) } : {}), calls, requests: state.requests.slice(0, 10),
             ...(landed && landed !== url ? { navigated: landed } : {}),
             ...(!landed ? { left_the_app: page.url() } : {}),
+            ...(there && there.protocol ? { login: { kind: 'external', ...there } } : {}),
             ...(state.dialogs.length ? { dialogs: state.dialogs } : {}), ...(state.popups.length ? { popups: state.popups } : {}) });
           if (landed && landed !== url) queue.push(landed);
           if (target && target !== url) queue.push(target);
@@ -404,6 +426,9 @@ async function explore(ready, out, name, seeds, pilot) {
       };
       await Promise.all(Array.from({ length: LIMITS.workers }, worker));
     } catch (error) {
+      const login = main.page ? await main.login() : null; // a page sent to a provider the run cannot reach does not load
+      if (login) record.login = login;
+      await main.close();
       gaps.push({ kind: 'explore_page_failed', path: url, detail: `${url} did not load: ${String(error.message).split('\n')[0].slice(0, 200)}` });
     }
   }
@@ -415,6 +440,19 @@ async function explore(ready, out, name, seeds, pilot) {
     (cut.length ? `; not looked at: ${cut.slice(0, 5).join(', ')}` : '') });
   const flat = list => list.flatMap(c => [c, ...flat(c.revealed || [])]);
   const all = flat(pages.flatMap(item => item.controls));
+  const logins = pages.filter(item => item.login), providers = all.filter(c => c.login);
+  if (logins.length || providers.length) {
+    const kinds = [...new Set([...logins.map(item => item.login.kind), ...providers.map(() => 'external')])].sort();
+    const shown = new Set(logins.map(item => item.url.split('?')[0])); // a query may carry a token
+    const sent = pages.filter(item => shown.has(item.redirected)).length;
+    const unmarked = logins.filter(item => item.login.marked === false).length;
+    gaps.push({ kind: 'login_not_passed', pages: logins.length, of: pages.length, unmarked, redirected: sent, controls: providers.length,
+      kinds, examples: [...shown].slice(0, 5),
+      detail: `${logins.length} of the ${pages.length} pages reached show a login (${unmarked} by one password field that no token ` +
+        `marks as a sign-in: it may be another secret's), ${sent} routes are sent to one and ${providers.length} controls lead to an ` +
+        `identity provider (${kinds.join(', ')}): no credential is given, so ` +
+        (logins.length + sent === pages.length ? 'nothing beyond the login is explored' : 'what only a signed-in user sees is not explored') });
+  }
   const totals = { pages: pages.length, controls: all.length, pressed: all.filter(c => c.state === 'pressed').length,
     skipped: all.filter(c => c.state === 'skipped').length, failed: all.filter(c => c.state === 'failed').length };
   fs.writeFileSync(`${out}/explore-${name}.json`, JSON.stringify({ origin, pages, totals, limits: { ...LIMITS, declared: DECLARED }, gaps }));
