@@ -1,0 +1,64 @@
+{
+ "fixture": "benchmarks/project-model/explore-fixtures/yarn-dev",
+ "engine": "docker",
+ "plan": {
+  "apps": [
+   {
+    "root": ".",
+    "runner": "yarn",
+    "argv": [
+     "yarn",
+     "run",
+     "dev"
+    ],
+    "surface": "web",
+    "declared_in": "package.json#scripts.dev"
+   }
+  ],
+  "toolchains": [],
+  "gaps": [],
+  "beside": {
+   "services": [],
+   "env": [],
+   "steps": []
+  },
+  "premap": {
+   "services": [],
+   "tests": [],
+   "ci_steps": []
+  },
+  "premap_gaps": []
+ },
+ "state": "ran",
+ "apps": [
+  {
+   "root": ".",
+   "mode": "dev",
+   "declared_in": "package.json#scripts.dev",
+   "state": "ready",
+   "address": "http://localhost:3000/",
+   "port": 3000,
+   "seconds": 0,
+   "stopped": "term"
+  }
+ ],
+ "gaps": [
+  {
+   "kind": "explore_failed",
+   "path": "package.json#scripts.dev",
+   "detail": "yarn run dev in . is up and the exploration wrote nothing: browserType.launch: Executable doesn't exist at /daodan/state/home/.cache/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-linux64/chrome-headless-shell\n\u2554\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2557\n\u2551 Looks like Playwright was just installed or updated.       \u2551\n\u2551 Please run the following command to download new browsers: \u2551\n\u2551                                                            \u2551\n\u2551     npx playwright install                                 \u2551\n\u2551                                                            \u2551\n\u2551 <3 Playwright Team                                         \u2551\n\u255a\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u255d\n    at explore (/daodan/state/in/explore.cjs:191:34)\n    at /daodan/state/in/explore.cjs:370:51\n    at Object.run (/daodan/stat"
+  }
+ ],
+ "cause": null,
+ "remedy": null,
+ "said": [],
+ "rounds": [],
+ "asked": [],
+ "totals": [],
+ "controls": [],
+ "logs": {
+  "prepare.log": "4\nE: Unable to locate package libatk-bridge2.0-0t64\nE: Couldn't find any package by glob 'libatk-bridge2.0-0t64'\nE: Couldn't find any package by regex 'libatk-bridge2.0-0t64'\nE: Unable to locate package libatk1.0-0t64\nE: Couldn't find any package by glob 'libatk1.0-0t64'\nE: Couldn't find any package by regex 'libatk1.0-0t64'\nE: Unable to locate package libatspi2.0-0t64\nE: Couldn't find any package by glob 'libatspi2.0-0t64'\nE: Couldn't find any package by regex 'libatspi2.0-0t64'\nE: Unable to locate package libcups2t64\nE: Unable to locate package libdbus-1-3\nE: Unable to locate package libdrm2\nE: Unable to locate package libgbm1\nE: Unable to locate package libnspr4\nE: Unable to locate package libnss3\nE: Unable to locate package libxcomposite1\nE: Unable to locate package libxdamage1\nE: Unable to locate package libxfixes3\nE: Unable to locate package libxkbcommon0\nE: Unable to locate package libxrandr2\nE: Unable to locate package xvfb\nE: Unable to locate package fonts-noto-color-emoji\nE: Unable to locate package fonts-unifont\nE: Unable to locate package xfonts-cyrillic\nE: Unable to locate package xfonts-scalable\nE: Package 'fonts-liberation' has no installation candidate\nE: Unable to locate package fonts-ipafont-gothic\nE: Unable to locate package fonts-wqy-zenhei\nE: Unable to locate package fonts-tlwg-loma-otf\nE: Package 'fonts-freefont-ttf' has no installation candidate\nFailed to install browsers\nError: Installation process exited with code: 100\n\nadded 1 package in 323ms\n4.5.0\n",
+  "execute.log": "DAODAN-APP 0 exit 0 1\n"
+ },
+ "seconds": 419.2
+}
