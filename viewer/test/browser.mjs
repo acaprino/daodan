@@ -29,7 +29,7 @@ try {
   const main = page.getByRole('main');
   const line = text => page.getByRole('status').filter({ hasText: text });  // the status row, and what it says
   const inMain = () => page.evaluate(() => !!document.activeElement?.closest('main'));
-  const onContent = () => page.waitForFunction(() => document.activeElement?.tagName === 'MAIN', null, { timeout: 2000 }).catch(error => console.log('PROVVISORIO', error.stack));  // the focus is on the content itself
+  const onContent = () => page.waitForFunction(() => document.activeElement?.tagName === 'MAIN');  // the focus is on the content itself
   // The steps of the analysis: the path (Repository, then the steps of the plan), the step on the screen, its title, its foot, and what
   // opens in place.
   const STEPS = ['Repository', 'Elenco dei file', 'Lettura del codice', 'Tecnologie', 'Moduli', 'Punti di ingresso', 'Chiamate', 'Esecuzione', 'Grafo finale'];
