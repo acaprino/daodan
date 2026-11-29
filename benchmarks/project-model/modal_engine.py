@@ -6,7 +6,9 @@ services, and runs `dynamic.app.observe` there with `container.find_engine()`: t
 `keep_root`, the execution with no network, the outputs fetched, as a Linux user with Docker gets them.
 It is not the Windows path (Daodan's own engine in WSL, `container.own_engine`): that one stays on the owner's PC.
 `--fixture` is the project's folder (relative to the repository, default `explore-fixtures/vite-react`), copied without
-its `node_modules` and the benchmark's `expected.json`.
+its `node_modules` and the benchmark's `expected.json`; one with a `source.json` is cloned in the sandbox at its commit.
+`--runner` explores the starts of that runner alone, where a folder has several (the person's choice in the list), and
+`--port` gives each of them a port, as the person does with the command (`commands`): the start's own words, stated.
 
     python -m modal run benchmarks/project-model/modal_engine.py --out benchmarks/project-model/results/explore/engine.json
     python -m modal run benchmarks/project-model/modal_engine.py --fixture benchmarks/project-model/fixtures/js-vue-pnpm \
@@ -39,12 +41,14 @@ app = modal.App("daodan-engine-explore", image=image)
 
 
 @app.local_entrypoint()
-def main(out: str = "", fixture: str = ""):
+def main(out: str = "", fixture: str = "", runner: str = "", port: int = 0):
     folder = (REPO / fixture).resolve() if fixture else FIXTURE
     if not folder.is_dir() or not folder.is_relative_to(REPO):  # any family: Node, Cargo, Go, .NET, Python
         raise SystemExit(f"{folder}: no project folder of the repository")
     print("FIXTURE", folder.relative_to(REPO).as_posix(), flush=True)
-    project = image.add_local_dir(folder, "/work/project", copy=True, ignore=["**/node_modules/**", "expected.json"])
+    real = (folder / "source.json").is_file()  # its clone's recipe goes up, the driver clones it
+    project = image.add_local_dir(folder, "/work/real" if real else "/work/project", copy=True,
+                                  ignore=["**/node_modules/**", "expected.json"])
     boxes = modal.App.lookup("daodan-engine-explore-boxes", create_if_missing=True)
     box = modal.Sandbox.create(image=project, app=boxes, cpu=4, memory=16384, timeout=3600,
                                experimental_options={"vm_runtime": True})
@@ -55,7 +59,7 @@ def main(out: str = "", fixture: str = ""):
             if box.exec("/opt/docker/docker", "info", timeout=30).wait() == 0:
                 break
             time.sleep(1)
-        process = box.exec("python", "/daodan/driver.py", timeout=3300)
+        process = box.exec("python", "/daodan/driver.py", json.dumps({"runner": runner, "port": port}), timeout=3300)
         # the stream comes in chunks, not lines: two lines can share one, a long one span several
         lines = "".join(process.stdout).splitlines()
         for line in lines:

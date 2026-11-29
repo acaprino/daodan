@@ -1,12 +1,14 @@
 """Runs INSIDE the VM Sandbox of `modal_engine.py`, where a real Docker daemon answers: the exploration through Daodan's
 own `container.run_in_container` (not the Modal substitute), as `container.find_engine` finds the engine on Linux. The
-pre-map is its readers', Renovate's and the build models' that give starts (Cargo, Go, MSBuild), run in the container as
-`find_modules` runs it (`container_runner.runner`): the toolchains the exploration's preparation installs are their facts. A run whose preparation the proxy
+pre-map is its readers', Renovate's and the build models' that give starts (Cargo, Go, MSBuild, Gradle, Maven), run in
+the container as `find_modules` runs it (`container_runner.runner`): the toolchains the exploration's preparation installs are their facts. A run whose preparation the proxy
 refused a host is the app's question (`egress`): the driver answers "once" for the hosts asked, as the person does in
 the app, and runs again, at most `ROUNDS` times; `rounds` keeps each run's gaps with the hosts it asked. What the
 project's CI gives the tests of the app's folder (the plan's `beside`: services, variables, steps) is printed with the
 pre-map's facts it comes from, the variables by name only, and `said` keeps the rows of the container record that say
-how each service and step of the last run went."""
+how each service and step of the last run went. argv[1] is `{"runner", "port"}`: the starts of that runner alone, and
+a port each is given, its words stated as the person's command (`commands.merged`). A project with a `source.json`
+(`/work/real`) is cloned at its commit."""
 import json
 import os
 import subprocess
@@ -22,15 +24,24 @@ import container  # noqa: E402
 import container_runner  # noqa: E402
 import egress  # noqa: E402
 import premap  # noqa: E402
-from premap import cargo, dotnet, go, renovate  # noqa: E402
+from premap import cargo, dotnet, go, gradle, maven, renovate  # noqa: E402
 import snapshot  # noqa: E402
 from dynamic import app  # noqa: E402
 
 started = time.monotonic()
 ROUNDS = 3  # the answers a person gives at most before the run stands as it is
 project, manifest, out = Path("/work/project"), Path("/runs/m/manifest.sqlite"), Path("/runs/out")
-for command in (["git", "init", "-q"], ["git", "add", "-A"],
-                ["git", "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "fixture"]):
+asks = json.loads(sys.argv[1]) if len(sys.argv) > 1 else {}
+real = Path("/work/real/source.json")
+if real.is_file():
+    source = json.loads(real.read_text(encoding="utf-8"))
+    project.mkdir(parents=True)
+    laid = (["git", "init", "-q"], ["git", "remote", "add", "origin", source["repo"]],
+            ["git", "fetch", "-q", "--depth", "1", "origin", source["commit"]], ["git", "checkout", "-q", "FETCH_HEAD"])
+else:
+    laid = (["git", "init", "-q"], ["git", "add", "-A"],
+            ["git", "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "fixture"])
+for command in laid:
     subprocess.run(command, cwd=project, check=True)
 engine = container.find_engine()
 print("ENGINE", engine.name, engine.argv, flush=True)
@@ -39,7 +50,7 @@ snapshot.read_project(project, manifest)
 
 def mapped() -> dict:
     return premap.write(manifest, sources=[item for item in premap.SOURCES  # the build models give their families' starts
-                                           if not hasattr(item, "commands") or item in (renovate, cargo, go, dotnet)],
+                                           if not hasattr(item, "commands") or item in (renovate, cargo, go, dotnet, gradle, maven)],
                         runner=container_runner.runner(manifest, engine=engine))
 
 
@@ -49,6 +60,12 @@ while (asked := egress.pending(egress.name(project))) and len(premap_rounds) < R
     print("PREMAP ASKED", json.dumps(premap_rounds[-1]), flush=True)
     egress.reply(egress.name(project), premap_rounds[-1], "once")
     record = mapped()
+print("STARTS", json.dumps(record.get("starts", [])), flush=True)
+if asks.get("runner"):
+    record = {**record, "starts": [item for item in record.get("starts", []) if item["runner"] == asks["runner"]]}
+if asks.get("port"):  # the person's command: the start's own words, with its port
+    record = {**record, "starts": [{**item, "port": asks["port"], "by": "user", "grade": "confermato", "surface": "web",
+                                    "declared_in": "project.daodan"} for item in record.get("starts", [])]}
 planned = app.plan(record, explore=True)
 beside = planned["beside"]
 told = {"apps": [{key: one.get(key) for key in ("root", "runner", "argv", "surface", "declared_in")} for one in planned["apps"]],
