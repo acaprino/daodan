@@ -79,11 +79,11 @@ Le pagine usano **Sigrid 6.21.11** (acaprino/sigrid#93–96: `Logo size="lg"`, c
 
 Ognuno si legge da ciò che la corsa ha già scritto. Dove il campo manca, la pagina mostra il resto: nessuna fetta aspetta un'altra.
 
-## Notifica sul desktop: da decidere con una prova
+## Notifica sul desktop: provata e scelta (a)
 
 Prima di scegliere si prova nella finestra vera, su Windows: (a) `tauri-plugin-notification`, la soluzione ufficiale; (b) le notifiche web di WebView2. Regola: si prende (a) se mostra l'avviso e la pressione riporta alla finestra sulle richieste; altrimenti (b) con la stessa condizione; se nessuna delle due la soddisfa, la voce resta una lacuna con la causa. Solo con la finestra non in primo piano, e spegnibile.
 
-Implementata in Imago 1.6.0 (acaprino/imago#23–24, Release `46295356084`): di (a) si usa la libreria (`tauri-winrt-notification`), non il plugin, che sostituisce `window.Notification` in ogni pagina con chiamate che una pagina servita da Daodan non ha il permesso di fare. Un programma scompattato e non installato scrive il proprio nome nel registro dell'utente, dove Windows lo cerca. Resta da eseguire la prova nella finestra vera su Windows davanti al proprietario (`npm run demo:fetch` di Imago), registrando l'esito in `docs/verification.md` di Imago; vale la regola di scelta sopra.
+Implementata in Imago 1.6.0 (acaprino/imago#23–24, Release `46295356084`): di (a) si usa la libreria (`tauri-winrt-notification`), non il plugin, che sostituisce `window.Notification` in ogni pagina con chiamate che una pagina servita da Daodan non ha il permesso di fare. Un programma scompattato e non installato scrive il proprio nome nel registro dell'utente, dove Windows lo cerca. Provata il 29 novembre 2026 su Windows 11 (`10.0.26200`) con `imago-demo.exe` (Verify `46294468012`, commit `bbb38fc`) davanti al proprietario: notifica mostrata a nome `Imago demo` (`HKCU\Software\Classes\AppUserModelId\dev.imago.demo`), la pressione riporta la finestra in primo piano, in primo piano non appare. Scelta `(a)` confermata.
 
 ## Fette
 
@@ -91,7 +91,7 @@ Implementata in Imago 1.6.0 (acaprino/imago#23–24, Release `46295356084`): di 
 2. **Drawer delle richieste e moduli in drawer.** Fatta (Viewer `46278273182`).
 3. **Campi del server e passi 2, 3, 6, 7.** Fatta (Viewer `46280795762`; server: 105 test su Modal). Poi grafo immersivo (`46282997027`) ed elenco dei collegamenti (`46288807979`).
 4. **Sigrid `Logo lg` (6.21.11, acaprino/sigrid#93–96):** aggiornata la dipendenza e portato il logo grande sul passo 4. Fatta (Desktop `46295023845`, Viewer `46295023889` prima delle pagine costruite; costruite e verdi insieme alla fetta 5 in Viewer `46298541530`, Desktop `46298541541`).
-5. **Imago 1.6.0 (acaprino/imago#23–24, Release `46295356084`):** avvisi conservati nel drawer e notifica sul desktop. Fatta nel codice e in CI (Viewer `46298541530`, Desktop `46298541541`); resta la prova della notifica nella finestra vera su Windows.
+5. **Imago 1.6.0 (acaprino/imago#23–24, Release `46295356084`):** avvisi conservati nel drawer e notifica sul desktop. Fatta e verificata (Viewer `46298541530`, Desktop `46298541541`; notifica su Windows 11 confermata con `imago-demo.exe` della corsa `46294468012`).
 
 Ogni fetta è un commit con la sua corsa CI verde. La CI fallisce una volta per fetta finché non si riportano le pagine costruite (`built-assets`).
 
