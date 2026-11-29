@@ -3,11 +3,11 @@
 observer's own command (`direct`) and once for each way its recorder may enter a script that runs the tests from
 the command's environment (`VARIANTS`). Each run prints `RESULT <json>`: the sites, the runs, the gaps, the minutes.
 
-A variant is the observer's own execution with the one line that starts its runner replaced by the fixture's
-`./scripts/check.sh`, in the run's folder and with the environment the observer gives that line; everything else,
-the preparation included, is the observer's. The replacement is a text edit of the execution script the observer
-writes (`scripts`), checked to find its line once: this benchmark measures a recorder, it is not Daodan's code.
-The pre-map facts each observer plans from are the fixture's, as the observers' own tests give them (`RECORDS`).
+`PRODUCT` is Daodan's own code: the observer's `plan` of a record with the person's `tests` entry for the script
+(`dynamic.scripted`), that run alone. The other variants are the ways measured that the product does not take: the
+observer's execution with the one line that starts its runner replaced by the script, a text edit of the execution
+script the observer writes (`scripts`), checked to find its line once. The pre-map facts each observer plans from are
+the fixture's, as the observers' own tests give them (`RECORDS`).
 """
 from __future__ import annotations
 
@@ -27,10 +27,14 @@ os.environ.pop("DAODAN_CONTAINER", None)
 import egress  # noqa: E402
 from dynamic import callgrind, clang, dotnet, go, javascript, jvm, python, rust  # noqa: E402
 
-SCRIPT = "./scripts/check.sh"
+SCRIPT, NO_BUILD = "./scripts/check.sh", "./scripts/check-no-build.sh"
+PRODUCT = "product"
+STATED = {"root": ".", "runner": SCRIPT, "argv": [SCRIPT], "declared_in": "project.daodan", "by": "user",
+          "grade": "confermato"}  # the person's command, as `commands.merged` gives it
 ROUNDS = 3  # the "once" answers given at most to hosts a run asked for, as a person does in the app
 RECORDS = {
-    "python": {"tests": [{"root": ".", "runner": "pytest", "declared_in": "pytest.ini", "args": []}]},
+    "python": {"units": [{"name": "fx", "kind": "python-project", "root": ".", "manifest": "requirements.txt"}],
+               "tests": [{"root": ".", "runner": "pytest", "declared_in": "pytest.ini", "args": []}]},
     "javascript": {"units": [{"name": "fx", "kind": "npm-package", "root": "."}],
                    "tests": [{"root": ".", "runner": "node:test", "declared_in": "package.json#scripts.test"}]},
     "go": {"units": [{"kind": "go-module", "root": ".", "name": "example.com/fx"}]},
@@ -60,27 +64,14 @@ def sub_once(text: str, pattern: str, new: str) -> str:
 
 
 # Each variant: how the observer's execution starts the script, from the line that starts its runner.
-def python_script(text: str) -> str:
-    # the run's environment first on the path, as an activated one: its `python` is the one the restore made
-    return once(text, '"$py" "$@" )', f'env PATH="${{py%/*}}:$PATH" {SCRIPT} )')
-
-
-def javascript_script(text: str) -> str:
-    return once(text, 'npm run "$3" )', f"{SCRIPT} )")
-
-
-def jvm_script(text: str) -> str:
-    return sub_once(text, r"timeout -k 30 (\d+) [^>\n]+ > \$OUT/tests\.log", f"timeout -k 30 {jvm.LIMIT} {SCRIPT} > $OUT/tests.log")
-
-
-def dotnet_script(runs: list[dict]):
+def dotnet_script(runs: list[dict], script: str):
     def edit(text: str) -> str:
         for run in runs:
             record = (f"DOTNET_STARTUP_HOOKS={dotnet.HOOK} DAODAN_RECORD={dotnet.OUT}/calls "
                       f"DAODAN_RECORD_TABLE={dotnet.OUT}/table.tsv")
             text = once(text, f"( cd {dotnet._folder(run)} && {record} timeout -k 30 {dotnet.LIMIT} "
                               f"{shlex.join(dotnet.executed(run))} )",
-                        f'( cd "$WORK" && {record} timeout -k 30 {dotnet.LIMIT} {SCRIPT} )')
+                        f'( cd "$WORK" && {record} timeout -k 30 {dotnet.LIMIT} {script} )')
         return text
     return edit
 
@@ -101,23 +92,13 @@ def clang_children(text: str) -> str:
     return sub_once(text, STEPS, f"env {FLAGS} {shlex.join(VALGRIND)} {SCRIPT} ) > $OUT/tests-")
 
 
-def clang_emulator(text: str) -> str:
-    # CMake 3.28's variable: the default CMAKE_CROSSCOMPILING_EMULATOR of a new build tree, which CTest puts before
-    # each test whose command is a target of the build
-    return sub_once(text, STEPS, f"env {FLAGS} CMAKE_CROSSCOMPILING_EMULATOR={shlex.quote(';'.join(VALGRIND))} "
-                                 f"{SCRIPT} ) > $OUT/tests-")
-
-
 # case -> [(variant, how the run's argv changes, how the execution script changes)]
 VARIANTS = {
-    "python": [("script-sitecustomize", None, python_script)],
-    "javascript": [("script-node-options", None, javascript_script)],
-    "go": [("script-rewritten-sources", [SCRIPT], None)],
-    "rust": [("script-cargo-runner-variable", [SCRIPT], None), ("script-valgrind-children", [SCRIPT], rust_children)],
-    "clang": [("script-valgrind-children", None, clang_children), ("script-cmake-emulator", None, clang_emulator)],
-    "maven": [("script-java-tool-options", None, jvm_script)],
-    "gradle": [("script-java-tool-options", None, jvm_script)],
-    "dotnet": [("script-startup-hooks", None, "dotnet")],
+    "python": [(PRODUCT, None, None)], "javascript": [(PRODUCT, None, None)], "go": [(PRODUCT, None, None)],
+    "rust": [(PRODUCT, None, None), ("script-valgrind-children", [SCRIPT], rust_children)],
+    "clang": [(PRODUCT, None, None), ("script-valgrind-children", None, clang_children)],
+    "maven": [(PRODUCT, None, None)], "gradle": [(PRODUCT, None, None)],
+    "dotnet": [("script-startup-hooks", None, SCRIPT), ("script-no-build", None, NO_BUILD)],
 }
 
 
@@ -126,7 +107,7 @@ def checkout(case: str) -> Path:
     project.parent.mkdir(parents=True, exist_ok=True)
     subprocess.run(["cp", "-r", f"/daodan/fixtures/{case}", str(project)], check=True)
     # a client on Windows uploads the script without its executable bit, which the copy into the container reads on disk
-    for command in (["chmod", "+x", "scripts/check.sh"], ["git", "init", "-q"], ["git", "add", "-A"],
+    for command in (["chmod", "-R", "+x", "scripts"], ["git", "init", "-q"], ["git", "add", "-A"],
                     ["git", "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "fixture"]):
         subprocess.run(command, cwd=project, check=True)
     return project
@@ -185,8 +166,12 @@ def main(case: str) -> None:
     print("PLAN", json.dumps({"runs": planned["runs"], "gaps": planned["gaps"]}), flush=True)
     for variant, argv, edit in [("direct", None, None), *VARIANTS[case]]:
         given = planned if argv is None else {**planned, "runs": [{**run, "argv": argv} for run in planned["runs"]]}
-        if edit == "dotnet":
-            edit = dotnet_script(given["runs"])
+        if variant == PRODUCT:
+            stated = {**RECORDS[case], "tests": [*RECORDS[case].get("tests", ()), STATED]}
+            given = OBSERVERS[case].plan(stated, files, read)
+            given["runs"] = [run for run in given["runs"] if run.get("script")]
+        if case == "dotnet" and edit:
+            edit = dotnet_script(given["runs"], edit)
         out = Path("/runs") / case / variant
         out.mkdir(parents=True, exist_ok=True)
         result = observe(case, project, given, out, edit)
