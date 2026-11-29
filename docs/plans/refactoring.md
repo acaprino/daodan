@@ -30,6 +30,7 @@ Stati ammessi: `APERTA` (una sola), `FERMA: <causa>`, `LIBERA`, `Bloccata da <tr
 | **T3.A** | Isolamento: scelta dello strumento proxy (`PROXY_SCRIPT` esteso, deciso dalla prova di `T3.A.3`), `--cap-drop` e `--user`, rifiuto dei lockfile con `file:` o `-e` (`T3.1`) | `VERIFICATA` | `13/13` | Nessuna | `fa36d5b` | `tests/test_codebase_map_container.py` su container reale su Modal; sonda `ap-vZabtHKio2CfDY5N66Kf0c`, hardening `ap-qXKA1CKBRae9UQk2Wr8fJT`, `suite` `46089076435` |
 | **T3.B** | Comandi da CI e utente (`builds` e `starts`), `surface` e `ui_execution_deferred`, `run_and_observe` su `web` e `webview` (`T3.2`–`T3.3`) | **APERTA** (su delega: il codice di `T1.D` è unito, resta il suo passaggio Viewer); l'arco osservato in `assemble_graph` (`T3.B.20`) aspetta `T2.C` | `13/36` | Nessuna | — | `modal_engine.py` su container reale (Docker in VM Sandbox di Modal), progetto reale pnpm tracciato fino all'arco osservato (`T3.B.21`), `modal.yml` `suite` e workflow Viewer |
 | **T3.C** | Correzione `on` e `verified`, sottocartella e archivio, confronto cieco e Cancello T3 (`T3.4`) | Bloccata da `T2.C`, `T3.B` | — | Nessuna | — | `benchmarks/system-map` su Modal e `modal.yml` `suite` |
+| **T4.A** | Le superfici differite eseguite nel container, su consenso: desktop Linux, Android, Windows nativo (roadmap, «Fase 3») | Bloccata da `T3.C` (bozza del 29 novembre 2026; prima del primo commit la revisione di prontezza) | `0/7` | Nessuna | — | Misure su Modal (VM Sandbox con `/dev/kvm` dove serve), test mirati e `modal.yml` `suite` |
 
 ## Domande rimandate al proprietario
 
@@ -646,6 +647,22 @@ Accertato sul codice (`develop`, 28 novembre 2026), prima dei passi:
 - [ ] **Passo `T2.F.3` — La sorgente `profiles` della pre-mappa [codice]:** un fatto per profilo `{profile, declared_in, tool, units, config}` dalle risposte degli strumenti misurati; uno strumento che non gira è una lacuna con la causa.
 - [ ] **Passo `T2.F.4` — Varianti dei flussi per profilo [codice]:** `flows` e `assemble_graph` danno a ogni variante e arco il profilo in cui vale; ciò che vale in tutti resta senza profilo. Prova: «Pagamento a un contatto» di Bank of Anthos nei due profili, con la divergenza legata alla configurazione e al codice (spec `:159`).
 - [ ] **Passo `T2.F.5` — La mappa mostra tutti i profili [viewer; dopo `T2.D`]:** scelta del profilo e segno delle divergenze, solo con componenti di Sigrid; i criteri della spec `:140` (stessa vista a parità di profilo).
+
+### Passi operativi di `T4.A`
+
+#### Tranche `T4.A` — Le superfici differite nel container: desktop Linux, Android, Windows nativo *(Bloccata da `T3.C` — `0/7`; bozza del 29 novembre 2026)*
+
+**[deciso dal proprietario, 29 novembre 2026]** T4 copre entrambe le voci rimaste della roadmap, la mappa del sistema a fine analisi prima. **[accertato nel repository]** quella prima voce è già nel codice: alla fine di un passaggio fresco l'App trova i legami e poi chiede la mappa del sistema al modello (`app._follow`, `link` e `map`, `daodan/core/app.py:224-254`), e il plugin manda `codebase-map:system-mapper` a fine analisi (`plugins/codebase-map/skills/map/references/entry-analyze.md:167`); la riga della roadmap «Da collegare» del 19 novembre era vecchia ed è corretta. Resta questa tranche. Regole comuni: nulla dell'host; tutto scaricato nel magazzino di Daodan ed eseguito nel container dietro il firewall, dopo un consenso esplicito per peso, licenze e spazio disco (come `T3.B.16`); dove manca ciò che serve (`/dev/kvm`, il consenso), la lacuna dichiarata resta, con la causa.
+
+- [ ] **Passo `T4.A.1` — Desktop Linux sotto Xvfb [misura Modal]:** una fixture per toolkit diffuso (PyQt o PySide, Tkinter, GTK, JavaFX, Avalonia), avviata sotto `Xvfb` con il registratore del suo linguaggio (`python_record.py`, l'agente JVM, il registratore .NET): parte, la finestra si costruisce, minuti, memoria, peso. Regola scritta prima nel README.
+- [ ] **Passo `T4.A.2` — Il pilota desktop dall'accessibilità [misura Modal, poi codice]:** l'albero dei controlli da AT-SPI (lo strumento ufficiale di accessibilità di GNOME, con `pyatspi` o `dogtail`) o dall'introspezione del toolkit, e un clic con la funzione partita; si adotta solo ciò che legge l'albero su più toolkit, il resto resta `ui_driver_not_implemented`.
+- [ ] **Passo `T4.A.3` — La superficie `desktop` attiva [codice + container reale]:** `dynamic.app.ACTIVE` prende `desktop` per i toolkit passati da `T4.A.1`–`T4.A.2`; l'avvio, l'esplorazione e i controlli osservati come per `web`.
+- [ ] **Passo `T4.A.4` — Android: emulatore senza finestra [misura Modal con `/dev/kvm`]:** `cmdline-tools` e `sdkmanager` (già in `daodan/core/preparation.py`) scaricano `emulator` e una system image dopo il consenso per i termini dell'SDK e i circa 4 GB; avvio con `-no-window -no-audio`, l'app installata (`assembleDebug`, `adb install`), UI Automator per l'albero dei controlli. Dove `/dev/kvm` manca, `kvm_unavailable`. Prima si preferisce il bersaglio `web` o `desktop` che un modulo multipiattaforma dichiara già (Flutter, Expo, Compose).
+- [ ] **Passo `T4.A.5` — La superficie `android` attiva [codice + container reale]:** come `T4.A.3`, solo dove la misura passa.
+- [ ] **Passo `T4.A.6` — Windows nativo, il gradino leggero [misura Modal]:** WinForms e WPF compatibili sotto Wine e Xvfb (circa 500 MB, nessun KVM) con il registratore .NET di Daodan; quali partono, quali no.
+- [ ] **Passo `T4.A.7` — Windows nativo, il gradino completo [misura Modal con `/dev/kvm`, poi decisione]:** WinUI 3, UWP e il WPF che Wine non regge, in una VM Windows 11 di valutazione in container (`dockur/windows`, MIT, scarica l'ISO ufficiale dopo il consenso): circa 4 GB di RAM e 25–32 GB di disco. La misura dice tempi e peso; se entrare nel prodotto lo decide il proprietario dopo la misura.
+
+macOS e iOS restano fuori perimetro (nessun simulatore in un container Linux, EULA di Apple): un bersaglio dichiarato dà la lacuna (`T3.B.16`).
 
 ### Passi operativi di `T3.B`
 
