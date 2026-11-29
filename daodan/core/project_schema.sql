@@ -207,4 +207,23 @@ CREATE TABLE network_answers (
     author TEXT NOT NULL CHECK (author <> ''),
     answered_at TEXT NOT NULL
 ) STRICT;
+CREATE TABLE commands (
+    kind TEXT NOT NULL CHECK (kind IN ('tests','starts','builds')),
+    root TEXT NOT NULL CHECK (root <> ''),
+    runner TEXT NOT NULL CHECK ((kind = 'tests') = (runner <> '')),
+    argv_json TEXT NOT NULL CHECK (json_type(argv_json) = 'array' AND json_array_length(argv_json) > 0),
+    port INTEGER CHECK (port BETWEEN 1 AND 65535),
+    surface TEXT CHECK (surface <> ''),
+    stated_by TEXT NOT NULL CHECK (stated_by IN ('user','assistant')),
+    proposed_by TEXT CHECK (proposed_by = 'assistant'),
+    author TEXT NOT NULL CHECK (author <> ''),
+    stated_at TEXT NOT NULL,
+    PRIMARY KEY (kind, root, runner)
+) STRICT;
+CREATE TABLE command_choice (
+    one INTEGER PRIMARY KEY CHECK (one = 1),
+    choices_json TEXT NOT NULL CHECK (json_type(choices_json) = 'array'),
+    author TEXT NOT NULL CHECK (author <> ''),
+    chosen_at TEXT NOT NULL
+) STRICT;
 COMMIT;

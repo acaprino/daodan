@@ -144,6 +144,53 @@ def test_the_repositories_maven_resolves_from_are_registries(tmp_path):
                for u in record["units"] if u["kind"] == "maven-module")
 
 
+def reactor(tmp_path, modules: dict[str, str]) -> dict:
+    """The pre-map of a reactor whose effective pom is `modules` (folder -> the plugins of its `build`), its root an
+    aggregator: the help plugin's `<projects>`, written in the POM's documented model, as the tests above write a pom."""
+    project = tmp_path / "proj"
+    for folder in ("", *modules):
+        (project / folder).mkdir(parents=True, exist_ok=True)
+        (project / folder / "pom.xml").write_text("<project/>\n", encoding="utf-8")
+    manifest = tmp_path / "out" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    poms = "".join(f'<project xmlns="http://maven.apache.org/POM/4.0.0"><groupId>com.acme</groupId><artifactId>{name}</artifactId>'
+                   f"<build><directory>/work/{folder}/target</directory><plugins>{plugins}</plugins></build></project>"
+                   for folder, name, plugins in (("", "shop", ""), *((f, f, p) for f, p in modules.items())))
+    answer = lambda commands: [{"returncode": 0, "stdout": f"<projects>{poms}</projects>", "stderr": "", "root": "/work"}]  # noqa: E731
+    return premap.write(manifest, sources=(maven,), runner=answer)
+
+
+def test_a_module_with_spring_boot_s_plugin_or_exec_s_with_its_main_class_starts_by_the_plugin_s_goal_on_the_reactor(tmp_path):
+    """`spring-boot:run` forks the lifecycle to `test-compile`; `exec:java` forks none, so `compile` runs before it, and it
+    needs `mainClass`: exec's plugin without it (a module that runs `exec:exec` in a phase) starts nothing."""
+    boot = "<plugin><groupId>org.springframework.boot</groupId><artifactId>spring-boot-maven-plugin</artifactId></plugin>"
+    main = ("<plugin><groupId>org.codehaus.mojo</groupId><artifactId>exec-maven-plugin</artifactId>"
+            "<configuration><mainClass>com.acme.Cli</mainClass></configuration></plugin>")
+    plain = "<plugin><groupId>org.codehaus.mojo</groupId><artifactId>exec-maven-plugin</artifactId></plugin>"
+    record = reactor(tmp_path, {"api": boot + main, "cli": main, "lib": plain})
+    assert [{k: v for k, v in s.items() if k != "sources"} for s in sorted(record["starts"], key=lambda s: s["root"])] == [
+        {"root": "api", "mode": "start", "runner": "mvn", "argv": ["mvn", "-f", "..", "-pl", "com.acme:api", "spring-boot:run"],
+         "declared_in": "api/pom.xml#build.plugins.spring-boot-maven-plugin", "port": None, "needs_build": False},
+        {"root": "cli", "mode": "start", "runner": "mvn", "argv": ["mvn", "-f", "..", "-pl", "com.acme:cli", "compile", "exec:java"],
+         "declared_in": "cli/pom.xml#build.plugins.exec-maven-plugin", "port": None, "needs_build": False}]
+    assert all(s["sources"] == [LABEL] for s in record["starts"])
+
+
+def test_a_module_at_the_reactor_s_folder_starts_there_with_no_other_pom_and_the_recorded_reactors_start_nothing(tmp_path):
+    boot = "<plugin><artifactId>spring-boot-maven-plugin</artifactId></plugin>"
+    project = tmp_path / "proj"
+    project.mkdir()
+    (project / "pom.xml").write_text("<project/>\n", encoding="utf-8")
+    manifest = tmp_path / "out" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    pom = (f'<project xmlns="http://maven.apache.org/POM/4.0.0"><groupId>g</groupId><artifactId>app</artifactId>'
+           f"<build><directory>/work/target</directory><plugins>{boot}</plugins></build></project>")
+    record = premap.write(manifest, sources=(maven,), runner=lambda commands: [
+        {"returncode": 0, "stdout": pom, "stderr": "", "root": "/work"}])
+    assert [(s["root"], s["argv"]) for s in record["starts"]] == [(".", ["mvn", "-pl", "g:app", "spring-boot:run"])]
+    assert "starts" not in build(tmp_path / "managed", "managed")
+
+
 def test_a_version_the_parent_s_dependency_management_writes_is_one_package_used_by_each_module(tmp_path):
     """`managed`: the parent's `dependencyManagement` writes jackson-databind's and guava's versions; `core` and `api`
     name them without one. Maven's `verbose` comments locate each version: one package at the parent's line, `used_in`

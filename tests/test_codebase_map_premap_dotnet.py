@@ -50,6 +50,16 @@ def test_a_reference_through_a_property_of_directory_build_props_is_an_edge(tmp_
     assert not [g for g in record["gaps"] if g["kind"].startswith("model_")]
 
 
+def test_a_project_msbuild_evaluates_as_an_executable_is_a_start_and_a_library_is_none(tmp_path):
+    """`OutputType` as MSBuild evaluates it: `Exe` is `dotnet run --project <file>` in the project's folder, declared by its
+    file; `Lib`, a `Library`, starts nothing."""
+    record = build(tmp_path, "property-reference")
+    assert [{key: value for key, value in entry.items() if key != "sources"} for entry in record["starts"]] == [
+        {"root": "src/App", "mode": "run", "runner": "dotnet", "argv": ["dotnet", "run", "--project", "App.csproj"],
+         "declared_in": "src/App/App.csproj", "port": None, "needs_build": False}]
+    assert record["starts"][0]["sources"] == [LABEL] and "builds" not in record
+
+
 def test_beside_the_file_readers_the_edge_joins_the_reader_unit(tmp_path):
     readers = tuple(s for s in premap.SOURCES if not hasattr(s, "commands"))
     record = build(tmp_path, "property-reference", sources=(*readers, dotnet))

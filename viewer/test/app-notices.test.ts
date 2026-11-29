@@ -61,7 +61,7 @@ test('the pass, the map and the links say what is missing and why', () => {
   assert.equal(passAlert(run('fresh')), null);
   assert.deepEqual(['fresh', 'unavailable', 'failed', 'off', 'running', undefined].map(state => passWord(run(state))),
     ['completato', 'non disponibile', 'non riuscito', 'spento', 'in corso', '']);
-  assert.deepEqual([passAlert(run('failed'))!.tone, passAlert(run('failed'))!.retry, passAlert(run('off'))!.tone, passAlert(run('off'))!.retry], ['error', true, 'warning', false]);
+  assert.deepEqual(['failed', 'unavailable', 'off'].map(state => passAlert(run(state))!.tone), ['error', 'warning', 'warning']);
   assert.equal(passAlert(run('failed'))!.message, 'Nessuna causa registrata.');
   const mapped = (map: object | undefined) => mapNotice(of({ mapped: map }));
   assert.deepEqual([mapped(undefined), mapped({ state: 'idle' })], [null, null]);

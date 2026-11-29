@@ -6,7 +6,9 @@ work edit -json`; in each folder holding a `go.mod`, `go mod edit -json` (requir
 `GOWORK=off` and, for a module under a `go.work`, also in workspace mode. `-mod=readonly` and
 `GOTOOLCHAIN=local`: nothing is written in the project, no project code runs. `read` keeps, for each module,
 the answers of the mode Go applies to it (workspace mode when a `go.work` uses it). A command that fails is a
-`model_failed` gap with its stderr.
+`model_failed` gap with its stderr. Each package the go command names `main` (`Name`) with files to build (`GoFiles`)
+is a start of its module, `go run ./<dir>` in the module's folder, its folder `Dir` as `go list` gives it, declared
+by the module's go.mod with the package's import path; no port, no surface, no build first (`go run` builds).
 """
 from __future__ import annotations
 
@@ -60,7 +62,7 @@ def commands(context):
 
 def read(context, commands, results):
     answers = {(c["cwd"], " ".join(c["argv"]), c["env"].get("GOWORK")): r for c, r in zip(commands, results)}
-    gaps, units, workspaces, toolchains = [], [], [], []
+    gaps, units, workspaces, toolchains, starts = [], [], [], [], []
     root = next((r["root"] for r in results if r.get("root")), "/")
 
     def rel(path: str) -> str:
@@ -142,6 +144,13 @@ def read(context, commands, results):
         if registries is not None and any(r["Path"] not in mains for r in requires):
             unit["registries"] = registries
         units.append(unit)
+        for package in packages:
+            if package.get("Name") == "main" and package.get("GoFiles") and package.get("Dir"):
+                where = posixpath.relpath(rel(package["Dir"]), mod)
+                starts.append({"root": mod, "mode": "run", "runner": "go",
+                               "argv": ["go", "run", "." if where == "." else f"./{where}"],
+                               "declared_in": f"{manifest}#{package['ImportPath']}", "port": None, "needs_build": False})
         toolchains += [{"tool": "go", "version": v, "declared_in": manifest}
                        for v in (module.get("GoVersion"), (written or {}).get("Toolchain")) if v]
-    return {"facts": {"units": units, "workspace": workspaces, "toolchains": toolchains}, "gaps": gaps}
+    return {"facts": {"units": units, "workspace": workspaces, "toolchains": toolchains,
+                      **({"starts": starts} if starts else {})}, "gaps": gaps}

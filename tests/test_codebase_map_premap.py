@@ -80,7 +80,8 @@ def test_premap_beside_the_manifest_every_fact_with_its_source(tmp_path):
         "renovate": "not_run", "compose": "not_needed", "buildkit": "not_needed",
         "go": "not_needed", "cargo": "not_needed",
         "uv": "not_needed",
-        "tsc": "not_needed", "npm": "not_run", "cmake": "not_needed", "meson": "not_needed", "bazel": "not_needed",
+        "tsc": "not_needed", "angular-workspace": "not_needed", "npm": "not_run", "cmake": "not_needed",
+        "meson": "not_needed", "bazel": "not_needed",
         "make": "not_needed", "project-files": "not_needed", "gradle": "not_needed", "maven": "not_needed",
         "sbt": "not_needed", "dotnet": "not_needed"}
     assert all(u["run"] == {"executes_project_code": False, "reason": ""} for u in record["units"])
@@ -548,6 +549,57 @@ def test_cargo_reader_gives_crates_and_the_build_script_as_a_fact(tmp_path):
         ("rust", "1.80"), ("rust-edition", "2021")]  # the compiler it asks for and the language edition it writes
     assert [sorted(w["members"]) for w in record["workspace"] if w["root"] == "."] == [["flags", "gen"]]
     assert not gaps(record, "model_failed") and not gaps(record, "model_partial")
+    assert "starts" not in record and "builds" not in record  # libraries and build scripts: nothing starts
+
+
+def plain(entries: list[dict]) -> list[dict]:
+    return [{key: value for key, value in entry.items() if key != "sources"} for entry in entries]
+
+
+def test_each_binary_cargo_metadata_gives_is_a_start_with_the_crate_s_build_first(tmp_path):
+    """A `bin` target of `cargo metadata`, the implicit `src/main.rs` and one under `src/bin/`: `cargo run --bin <name>` in the
+    crate's folder, declared by its file, after `cargo build`; the library is no start."""
+    if not (FIXTURES / "outputs" / "rust_bin.json").is_file():
+        pytest.skip("no recorded answer of cargo metadata with a binary: "
+                    "modal run benchmarks/project-model/modal_premap.py --store rust_bin")
+    _, _, record = build(tmp_path, "rust_bin", runner=replay("rust_bin"))
+    assert plain(record["starts"]) == [
+        {"root": ".", "mode": "run", "runner": "cargo", "argv": ["cargo", "run", "--bin", "tool"],
+         "declared_in": "src/bin/tool.rs", "port": None, "needs_build": True},
+        {"root": ".", "mode": "run", "runner": "cargo", "argv": ["cargo", "run", "--bin", "hello"],
+         "declared_in": "src/main.rs", "port": None, "needs_build": True}]
+    assert plain(record["builds"]) == [{"root": ".", "runner": "cargo", "argv": ["cargo", "build"],
+                                        "declared_in": "Cargo.toml"}]
+    assert all(entry["sources"] == [premap.label(cargo)] for entry in [*record["starts"], *record["builds"]])
+
+
+def test_a_package_the_go_command_names_main_is_a_start_of_its_module_and_another_package_is_none(tmp_path):
+    """`Name` and `Dir` of `go list`: the root's `package main` runs as `go run .` there, declared by its go.mod and its
+    import path; the nested module's package `demo` is no start."""
+    _, _, record = build(tmp_path, "go_nested", runner=replay("go_nested"))
+    assert plain(record["starts"]) == [{"root": ".", "mode": "run", "runner": "go", "argv": ["go", "run", "."],
+                                        "declared_in": "go.mod#example.com/app", "port": None, "needs_build": False}]
+    assert record["starts"][0]["sources"] == [premap.label(go)] and "builds" not in record
+    _, _, published = build(tmp_path / "published", "go_published", runner=replay("go_published"))
+    assert "starts" not in published  # packages `app` and `use`
+
+
+def test_the_scripts_of_a_pyproject_are_starts_of_its_folder_and_a_gui_script_is_on_the_desktop_surface(tmp_path):
+    """PEP 621's `[project.scripts]` and `[project.gui-scripts]`, read with `tomllib`: the script by its name, the program the
+    project's install puts in its environment."""
+    pyproject = ('[project]\nname = "svc"\nversion = "1"\n[project.scripts]\nserve = "svc.web:main"\ncli = "svc.cli:run"\n'
+                 '[project.gui-scripts]\ndesk = "svc.gui:main"\n')
+    _, _, record = build(tmp_path, "python_nested", sources=(premap.python_build,),
+                         extra={"svc/pyproject.toml": pyproject, "svc/svc/__init__.py": ""})
+    assert plain(record["starts"]) == [
+        {"root": "svc", "mode": "run", "runner": "desk", "argv": ["desk"], "surface": "desktop",
+         "declared_in": "svc/pyproject.toml#project.gui-scripts.desk", "port": None, "needs_build": False},
+        {"root": "svc", "mode": "run", "runner": "cli", "argv": ["cli"], "declared_in": "svc/pyproject.toml#project.scripts.cli",
+         "port": None, "needs_build": False},
+        {"root": "svc", "mode": "run", "runner": "serve", "argv": ["serve"], "declared_in": "svc/pyproject.toml#project.scripts.serve",
+         "port": None, "needs_build": False}]
+    _, _, none = build(tmp_path / "none", "python_nested", sources=(premap.python_build,))
+    assert "starts" not in none
 
 
 def test_uv_reader_gives_members_and_their_edges(tmp_path):
@@ -1219,6 +1271,37 @@ def test_python_code_outside_every_project_makes_the_checkout_one_run():
     assert [run["root"] for run in premap.python_runs(record)] == ["pkg"]
 
 
+def test_a_gradle_project_that_applies_spring_boot_or_application_starts_by_the_plugin_s_task_from_its_folder():
+    """The init script's `applies` (`pluginManager.hasPlugin` of the ids `gradle.STARTS` names): the first one applied
+    gives the task, run by the project's path in its own build (an included build's too) from the project's folder; a
+    configure that failed states none. Written from the records the script prints, as the platform tests write them:
+    `tests/fixtures/premap/versions/gradle/record.py` records them on Modal."""
+    from premap import gradle
+    assert all(f"'{plugin}'" in gradle.INIT for plugin, _ in gradle.STARTS)
+
+    def project(path, folder, applies, build=None):
+        return {"kind": "project", "build": build, "path": path, "buildFile": f"/w{folder}/build.gradle.kts", "uses": [],
+                "facts": {}, "applies": applies}
+    shop = {"kind": "build", "root": "/w", "name": "shop", "nested": False, "gradle": "9.9.1", "projects": [
+        {"path": path, "dir": f"/w{folder}", "buildFile": f"/w{folder}/build.gradle.kts", "buildFileExists": True}
+        for path, folder in ((":", ""), (":api", "/api"), (":cli", "/cli"), (":lib", "/lib"))]}
+    tools = {"kind": "build", "root": "/w/tools", "name": "tools", "nested": True, "gradle": "9.9.1", "projects": [
+        {"path": ":", "dir": "/w/tools", "buildFile": "/w/tools/build.gradle.kts", "buildFileExists": True}]}
+    records = [shop, tools, project(":", "", []), project(":api", "/api", ["org.springframework.boot", "application"]),
+               project(":cli", "/cli", ["application"]), project(":lib", "/lib", []),
+               project(":", "/tools", ["application"], "tools")]
+    stdout = "".join(gradle.SEPARATOR + json.dumps(record) + "\n" for record in records)
+    read = gradle.read(None, [{"cwd": "."}], [{"root": "/w", "returncode": 0, "stdout": stdout, "stderr": ""}])
+    start = {"mode": "start", "runner": "gradle", "port": None, "needs_build": False}
+    assert read["facts"]["starts"] == [
+        {**start, "root": "api", "argv": ["gradle", ":api:bootRun"],
+         "declared_in": "api/build.gradle.kts#plugins.org.springframework.boot"},
+        {**start, "root": "cli", "argv": ["gradle", ":cli:run"], "declared_in": "cli/build.gradle.kts#plugins.application"},
+        {**start, "root": "tools", "argv": ["gradle", ":run"], "declared_in": "tools/build.gradle.kts#plugins.application"}]
+    failed = gradle.read(None, [{"cwd": "."}], [{"root": "/w", "returncode": 1, "stdout": stdout, "stderr": "x"}])
+    assert "starts" not in failed["facts"]
+
+
 # The sources with model commands that no build tool of the registry names, each with why.
 NOT_A_BUILD_TOOL = {
     "renovate": "the declared files of every manager, not one build tool's model",
@@ -1230,6 +1313,7 @@ NOT_A_BUILD_TOOL = {
     "make": "the registry has no entry for it until the fork's .6 (T1.B.4)",
     "sbt": "the registry has no entry for it until the fork's .6 (T1.B.4)",
     "dotnet": "the registry has no entry for it until the fork's .6 (T1.B.4)",
+    "angular-workspace": "the workspace of a framework (Angular, a `framework` of the registry), read where angular.json is",
 }
 
 

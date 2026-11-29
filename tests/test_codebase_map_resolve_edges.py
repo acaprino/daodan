@@ -137,6 +137,32 @@ class EdgeStoreTests(unittest.TestCase):
         self.assertIsNotNone(binding)
         self.assertIn("not in snapshot", reason)
 
+    def test_a_store_another_process_reads_is_replaced_when_it_lets_go_and_else_stays_as_it_was(self):
+        """Windows refuses to replace a file that is open, and the app reads the store while the pass writes it."""
+        import edge_store
+        self.answer_run()
+        before, real, refused = self.edges.read_bytes(), os.replace, []
+
+        def held(times):
+            def replace(source, target):
+                if len(refused) < times:
+                    refused.append(target)
+                    raise PermissionError(13, "Accesso negato")
+                real(source, target)
+            return replace
+
+        with mock.patch.object(edge_store.time, "sleep"):
+            with mock.patch.object(edge_store.os, "replace", side_effect=held(3)):
+                edge_store.write_edge_store(self.edges, [], {"schema": edge_store.EDGE_SCHEMA})
+            self.assertEqual(len(refused), 3)
+            self.assertNotEqual(self.edges.read_bytes(), before)
+            kept = self.edges.read_bytes()
+            refused.clear()
+            with mock.patch.object(edge_store.os, "replace", side_effect=held(10**6)), self.assertRaises(PermissionError):
+                edge_store.write_edge_store(self.edges, [], {"schema": edge_store.EDGE_SCHEMA})
+        self.assertEqual(self.edges.read_bytes(), kept)
+        self.assertEqual(list(self.edges.parent.glob("*.partial")) + list(self.edges.parent.glob(".*.partial")), [])
+
     def test_divergent_targets_remain_conflicts(self):
         import edge_view
         _identity, _before = self.unresolved_run_reference()
@@ -287,6 +313,21 @@ class PassLifecycleTests(unittest.TestCase):
         self.assertEqual((again["state"], again["action"]), ("running", "none"))
         spawn.assert_called_once()
         self.assertEqual(spawn.call_args.args[0][-2:], ["--run-commands", "preselected"])
+
+    def test_a_pass_that_is_over_starts_again_when_the_person_asks_whatever_its_end_and_one_that_runs_does_not(self):
+        """A repair leaves alone what is settled; the person who asks again has closed programs or started Docker."""
+        self.addCleanup(resolve_edges.running_record(self.manifest).unlink, missing_ok=True)
+        real = engine_pass.edge_state
+        for end in ("fresh", "failed", "unavailable", "stopped"):
+            resolve_edges.running_record(self.manifest).unlink(missing_ok=True)
+            over = {"state": end, "languages": {"python": {"state": end}}}
+            with mock.patch.object(engine_pass, "edge_state", side_effect=[over, real(self.manifest)]), \
+                    mock.patch.object(engine_pass, "_spawn_detached", return_value=mock.Mock(pid=os.getpid())) as spawn:
+                self.assertEqual(resolve_edges.ensure_edges(self.manifest, again=True)["action"], "started", end)
+            spawn.assert_called_once()
+        with mock.patch.object(engine_pass, "_spawn_detached") as spawn:
+            self.assertEqual(resolve_edges.ensure_edges(self.manifest, again=True)["action"], "none")
+        spawn.assert_not_called()
 
     def test_the_pass_reads_what_to_run_and_hands_it_to_the_pipeline(self):
         import contextlib
@@ -768,7 +809,10 @@ class MultiLanguageTests(unittest.TestCase):
                             and "GB of memory free" in outcome["reason"]
                             for outcome in result["languages"].values()), result)
         self.assertEqual(self.remedies(), {engine_pass.MEMORY_REMEDY})
-        self.assertEqual(resolve_edges.edge_state(self.manifest)["state"], "failed")
+        self.assertEqual(result["languages"]["python"]["memory"], {
+            "free": 2**30, "needed": engine_pass.ENGINE_LANGUAGES["python"].min_free})
+        state = resolve_edges.edge_state(self.manifest)
+        self.assertEqual((state["state"], state["memory"]["free"]), ("failed", 2**30))
 
     def test_a_stage_without_a_report_failed_and_says_where_to_look(self):
         result, _calls = self.run_whole_pass({"scip-python": None, "scip-typescript": {"available": True}})

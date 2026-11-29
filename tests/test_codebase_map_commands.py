@@ -1,11 +1,12 @@
-"""The commands of the user (`confermato`) and of the assistant (`proposto`), kept in the shared folder (`commands`).
+"""The commands of the user (`confermato`) and of the assistant (`proposto`), kept in the project's file `.daodan`,
+or for the run alone where the project has none (`commands`).
 
     python -B -m pytest -q -p no:cacheprovider tests/test_codebase_map_commands.py
 """
 from __future__ import annotations
 
-import json
 import sys
+from contextlib import closing
 from pathlib import Path
 
 import pytest
@@ -17,6 +18,8 @@ if str(SCRIPTS) not in sys.path:
 import commands  # noqa: E402
 import dynamic  # noqa: E402
 import egress  # noqa: E402
+import project_file  # noqa: E402
+import repository  # noqa: E402
 from dynamic import app  # noqa: E402
 
 NPM_START = {"root": "web", "mode": "start", "runner": "npm", "argv": ["npm", "run", "start"],
@@ -27,29 +30,93 @@ CI_TESTS = {"root": ".", "runner": "pytest", "argv": ["pytest", "-q"], "source":
 
 @pytest.fixture
 def project(tmp_path):
+    """A folder of its own, as MCP and the command line analyse: it has no project file."""
     folder = tmp_path / "project"
     (folder / "web").mkdir(parents=True)
     return str(folder.resolve())
 
 
-def test_the_user_s_command_is_confermato_and_kept_in_the_shared_folder_never_in_the_project(project):
+@pytest.fixture
+def checkout(tmp_path):
+    """A project laid out as the app's checkout (`repository.checkout`), whose project file keeps its commands."""
+    folder = tmp_path / "repositories" / "owner" / "app" / "commit" / repository.CHECKOUT
+    (folder / "web").mkdir(parents=True)
+    return str(folder.resolve())
+
+
+def bare(rows: list[dict]) -> list[dict]:
+    """The entries without their author and instant, which each one has."""
+    assert all(row["author"] == egress.person() and row["stated_at"].endswith("+00:00") for row in rows)
+    return [{key: value for key, value in row.items() if key not in ("author", "stated_at")} for row in rows]
+
+
+def test_without_a_project_file_the_command_holds_for_the_run_and_is_written_nowhere(project, tmp_path):
     kept = commands.set(project, {"kind": "tests", "root": "./", "argv": ["pytest", "-m", "integration"]}, "user")
-    assert kept == [{"kind": "tests", "root": ".", "argv": ["pytest", "-m", "integration"], "by": "user",
-                     "grade": "confermato", "runner": "pytest"}]
-    held = json.loads((egress.shared_cache_dir() / commands.FILE).read_text(encoding="utf-8"))
-    assert held == {project: kept}
-    assert [path.name for path in Path(project).rglob("*")] == ["web"]  # nothing is written in the project
+    assert bare(kept) == [{"kind": "tests", "root": ".", "argv": ["pytest", "-m", "integration"], "by": "user",
+                           "grade": "confermato", "runner": "pytest"}]
     assert commands.listed(project) == kept and commands.listed(project + "-other") == []
+    assert [path.name for path in Path(project).rglob("*")] == ["web"]  # nothing is written in the project
+    assert list(tmp_path.rglob("*.daodan")) == []  # nor a project file anywhere
+    assert not (egress.shared_cache_dir() / "commands.json").exists()  # nor the shared folder's file of before
+    commands.HELD.clear()  # another process: what the run kept is gone
+    assert commands.listed(project) == []
+
+
+def test_the_app_s_checkout_keeps_them_in_its_project_file_with_author_and_instant_never_in_the_checkout(checkout):
+    path = egress.project_file_of(checkout)
+    commands.set(checkout, {"kind": "starts", "root": "web", "argv": ["npm", "run", "serve"], "port": 4000}, "user")
+    commands.choose(checkout, [])
+    assert path.is_file() and not project_file.started(path)  # the schema and the rows: the analysis fills it later
+    assert [item.name for item in Path(checkout).rglob("*")] == ["web"] and commands.HELD == {}
+    with closing(project_file.open_project(path)) as db:
+        [row] = project_file.commands_kept(db)
+        held = project_file.choice_kept(db)
+    assert bare([row]) == [{"kind": "starts", "root": "web", "argv": ["npm", "run", "serve"], "by": "user",
+                            "port": 4000}]
+    assert (held["choices"], held["author"]) == ([], egress.person()) and held["chosen_at"].endswith("+00:00")
+    commands.HELD.clear()  # another process, the analysis's: it reads them from the file
+    assert bare(commands.listed(checkout)) == [{**bare([row])[0], "grade": "confermato"}]
+    assert commands.chosen(checkout) == []
+    assert commands.remove(checkout, "starts", "web") == [] and commands.listed(checkout) == []
+    assert commands.choose(checkout, None) is None and commands.chosen(checkout) is None
+
+
+def test_a_command_of_another_author_is_proposed_never_preselected_until_the_person_confirms_it(checkout, monkeypatch):
+    """A file received from someone: their commands are listed with their author as `proposto`, so no slot arrives with
+    them (`dynamic.preselected`, `app.chosen`: MCP and the command line run only preselections); their choice is none.
+    The person's confirmation makes the command theirs."""
+    me = egress.person()
+    monkeypatch.setattr(egress, "person", lambda: f"not-{me}")
+    commands.set(checkout, {"kind": "starts", "root": "web", "argv": ["npm", "run", "serve"]}, "user")
+    commands.set(checkout, {"kind": "tests", "root": ".", "argv": ["pytest", "-x"]}, "user")
+    commands.choose(checkout, [{"kind": "tests", "root": ".", "runner": "pytest", "source": "user",
+                                "declared_in": commands.FILE, "argv": ["pytest", "-x"]}])
+    monkeypatch.setattr(egress, "person", lambda: me)
+    assert [(row["kind"], row["by"], row["grade"], row["author"]) for row in commands.listed(checkout)] == [
+        ("starts", "user", "proposto", f"not-{me}"), ("tests", "user", "proposto", f"not-{me}")]
+    assert commands.chosen(checkout) is None
+    record = commands.merged({"starts": [NPM_START], "tests": [CI_TESTS]}, checkout)
+    assert app.chosen(record)["web"] is NPM_START
+    alternatives = dynamic.offered(None, record)
+    assert [(one["source"], one.get("author")) for one in alternatives] == [("user", f"not-{me}"), ("project", None)]
+    assert [one["source"] for one in dynamic.preselected(alternatives)] == ["project"]
+    confirmed = commands.confirm(checkout, "starts", "web")
+    assert [(row["kind"], row["grade"], row["author"]) for row in confirmed] == [
+        ("starts", "confermato", me), ("tests", "proposto", f"not-{me}")]
+    assert "proposed_by" not in confirmed[0]  # the user's of another author: no assistant proposed it
+    assert app.chosen(commands.merged({"starts": [NPM_START]}, checkout))["web"]["argv"] == ["npm", "run", "serve"]
+    with pytest.raises(ValueError, match="nothing to confirm"):
+        commands.confirm(checkout, "starts", "web")
 
 
 def test_the_assistant_proposes_never_replaces_the_user_s_and_the_user_confirms_or_removes(project):
     commands.set(project, {"kind": "starts", "root": "web", "argv": ["npm", "run", "serve"], "port": 4000}, "assistant")
-    assert commands.listed(project) == [{"kind": "starts", "root": "web", "argv": ["npm", "run", "serve"],
-                                         "by": "assistant", "grade": "proposto", "port": 4000}]
+    assert bare(commands.listed(project)) == [{"kind": "starts", "root": "web", "argv": ["npm", "run", "serve"],
+                                               "by": "assistant", "grade": "proposto", "port": 4000}]
     commands.set(project, {"kind": "starts", "root": "web", "argv": ["npm", "run", "dev"]}, "assistant")  # its own
     confirmed = commands.confirm(project, "starts", "web")
-    assert confirmed == [{"kind": "starts", "root": "web", "argv": ["npm", "run", "dev"], "by": "user",
-                          "grade": "confermato", "proposed_by": "assistant"}]
+    assert bare(confirmed) == [{"kind": "starts", "root": "web", "argv": ["npm", "run", "dev"], "by": "user",
+                                "grade": "confermato", "proposed_by": "assistant"}]
     with pytest.raises(ValueError, match="does not replace"):
         commands.set(project, {"kind": "starts", "root": "web", "argv": ["npm", "start"]}, "assistant")
     with pytest.raises(ValueError, match="nothing to confirm"):
@@ -72,7 +139,7 @@ def test_a_surface_is_one_of_the_registry_s_and_is_kept(project):
 
 def test_a_start_the_user_states_on_a_surface_not_run_yet_is_its_gap_and_does_not_start(project):
     """The user's start stands before the pre-map's of the same folder, and a surface the exploration does not run yet
-    keeps it from starting: `ui_execution_deferred:<surface>`, naming this file."""
+    keeps it from starting: `ui_execution_deferred:<surface>`, naming the project file."""
     import registry_build
     surface = next(surface for surface in registry_build.SURFACES if surface not in app.ACTIVE)
     commands.set(project, {"kind": "starts", "root": "web", "argv": ["npm", "run", "phone"], "surface": surface},
@@ -97,12 +164,13 @@ def test_a_start_the_user_states_on_a_surface_not_run_yet_is_its_gap_and_does_no
     ({"kind": "starts", "root": "web", "argv": ["npm", "start"], "surface": ""}, "surface must be one of"),
     ("npm start", "an object"),
 ])
-def test_a_command_that_is_not_well_formed_is_refused_and_nothing_is_kept(project, given, said):
-    with pytest.raises(ValueError, match=said):
-        commands.set(project, given, "user")
-    with pytest.raises(ValueError, match="by must be"):
-        commands.set(project, {"kind": "tests", "root": ".", "argv": ["pytest"]}, "ci")
-    assert commands.listed(project) == []
+def test_a_command_that_is_not_well_formed_is_refused_and_nothing_is_kept(project, checkout, given, said):
+    for where in (project, checkout):
+        with pytest.raises(ValueError, match=said):
+            commands.set(where, given, "user")
+        with pytest.raises(ValueError, match="by must be"):
+            commands.set(where, {"kind": "tests", "root": ".", "argv": ["pytest"]}, "ci")
+        assert commands.listed(where) == []
 
 
 def test_merged_puts_them_before_the_pre_map_s_and_the_observers_and_the_app_take_them_first(project):
@@ -116,6 +184,7 @@ def test_merged_puts_them_before_the_pre_map_s_and_the_observers_and_the_app_tak
     assert dynamic.declared(merged, "pytest", "")["argv"] == ["pytest", "-m", "slow"]  # the assistant before the CI
     assert dynamic.declared(merged, "pytest", "")["grade"] == "proposto"
     assert "surface" not in merged["starts"][0]  # stated by nobody: its module's decides it (`app.surface`)
+    assert merged["starts"][0]["author"] == egress.person() and "stated_at" not in merged["starts"][0]
     planned = app.plan(merged)
     assert [(one["root"], one["by"], one["port"], one["surface"]) for one in planned["apps"]] == [
         ("web", "user", 4000, "web")]  # no module decides one: `web`, the address it opens, as the pre-map's
@@ -130,24 +199,36 @@ def test_merged_puts_them_before_the_pre_map_s_and_the_observers_and_the_app_tak
     assert planned["gaps"][0]["path"] == commands.FILE
 
 
+def test_a_proposed_build_never_runs_before_a_start(project):
+    """The build a start needs is the user's, else the project's: the assistant's proposal (`proposto`) does not run."""
+    record = {"starts": [{**NPM_START, "needs_build": True}],
+              "builds": [{"root": "web", "mode": "build", "runner": "npm", "argv": ["npm", "run", "build"],
+                          "declared_in": "web/package.json#scripts.build", "port": None, "needs_build": False}]}
+    commands.set(project, {"kind": "builds", "root": "web", "argv": ["npm", "run", "compile"]}, "assistant")
+    [started] = app.plan(commands.merged(record, project))["apps"]
+    assert started["build"]["argv"] == ["npm", "run", "build"]
+
+
 CHOICE = {"kind": "tests", "root": "./", "runner": "pytest", "source": "ci",
           "declared_in": ".github/workflows/ci.yml#jobs.t.steps.1", "argv": ["pytest", "-q"]}
 
 
-def test_the_choice_is_none_until_the_button_is_pressed_and_an_empty_one_is_kept_apart_from_the_commands(project):
-    """Never pressed is None; pressed with nothing ticked is `[]`, which a write and a read keep (`_change` would drop
-    it); the choices live in their own file of the shared folder, never in the project nor in `commands.json`."""
-    assert commands.chosen(project) is None
-    assert commands.choose(project, []) == [] and commands.chosen(project) == []
-    held = json.loads((egress.shared_cache_dir() / commands.CHOICES).read_text(encoding="utf-8"))
-    assert held == {project: []} and not (egress.shared_cache_dir() / commands.FILE).exists()
-    assert [path.name for path in Path(project).rglob("*")] == ["web"]
-    assert commands.chosen(project + "-other") is None
+def test_the_choice_is_none_until_the_button_is_pressed_and_an_empty_one_is_kept_apart_from_the_commands(checkout):
+    """Never pressed is None; pressed with nothing ticked is `[]`, which a write and a read keep; the choice is a row of
+    its own in the project file, beside the commands, never in the project."""
+    assert commands.chosen(checkout) is None
+    assert commands.choose(checkout, []) == [] and commands.chosen(checkout) == []
+    with closing(project_file.open_project(egress.project_file_of(checkout))) as db:
+        assert project_file.choice_kept(db)["choices"] == [] and project_file.commands_kept(db) == []
+    assert [path.name for path in Path(checkout).rglob("*")] == ["web"]
+    assert commands.chosen(checkout + "-other") is None
 
 
-def test_a_stored_choice_reads_back_none_forgets_it_and_a_bad_one_is_refused(project):
+@pytest.mark.parametrize("where", ["project", "checkout"])
+def test_a_stored_choice_reads_back_none_forgets_it_and_a_bad_one_is_refused(where, request):
     """A choice reads back as kept, its folder as `_root` gives it; `source` None says none for that slot; None removes
     the project's choice; a choice not well formed is refused, naming what is wrong, and nothing changes."""
+    project = request.getfixturevalue(where)
     none = {"kind": "starts", "root": "web", "runner": None, "source": None, "declared_in": None, "argv": None}
     kept = commands.choose(project, [CHOICE, none])
     assert kept == [{**CHOICE, "root": "."}, none] and commands.chosen(project) == kept
@@ -159,4 +240,3 @@ def test_a_stored_choice_reads_back_none_forgets_it_and_a_bad_one_is_refused(pro
             commands.choose(project, [CHOICE, bad])
     assert commands.chosen(project) == kept
     assert commands.choose(project, None) is None and commands.chosen(project) is None
-    assert json.loads((egress.shared_cache_dir() / commands.CHOICES).read_text(encoding="utf-8")) == {}

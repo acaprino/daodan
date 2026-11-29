@@ -1,6 +1,7 @@
 // Daodan's pre-map: Gradle's project tree once the settings are evaluated, then per configured project the
-// projects it depends on, the platforms it imports and the Java and Kotlin targets the build sets; with each, the URLs
-// of the repositories it resolves from. Each record is a line starting with \u001e.
+// projects it depends on, the platforms it imports, the Java and Kotlin targets the build sets and the plugins among
+// Spring Boot's and `application` it applies; with each, the URLs of the repositories it resolves from. Each record is
+// a line starting with \u001e.
 import groovy.json.JsonOutput
 def emit(record) { println '\u001e' + JsonOutput.toJson(record) }
 def urls(Closure repositories) {  // the Maven and Ivy repositories' URLs; none where the container does not exist
@@ -85,8 +86,10 @@ gradle.projectsEvaluated { g ->
             }
         }
         uses.remove(p.path)
+        // the plugins that give the project a task to start it (`gradle.STARTS`), by their ids
+        def applies = ['org.springframework.boot', 'application'].findAll { p.pluginManager.hasPlugin(it) }
         emit([kind: 'project', build: build, path: p.path, buildFile: p.buildFile.absolutePath,
               uses: uses as List, platforms: platforms as List, facts: facts.findAll { it.value != null },
-              repositories: urls { p.repositories } + urls { p.buildscript.repositories }])
+              applies: applies, repositories: urls { p.repositories } + urls { p.buildscript.repositories }])
     }
 }

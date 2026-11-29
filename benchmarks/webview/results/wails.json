@@ -1,0 +1,161 @@
+{
+ "arm": "wails",
+ "sandbox": "sb-DU0hkOdpwFtpDTdA5o38rO",
+ "measures": {
+  "pull.seconds": 6,
+  "size.base_image": "1117683087",
+  "prepare.seconds": 47,
+  "apt_update.seconds": "1",
+  "apt_update.exit": "0",
+  "wails_deps.seconds": "10",
+  "wails_deps.exit": "0",
+  "wails_deps.apt": "After this operation, 513 MB of additional disk space will be used.",
+  "driver_deps.seconds": "1",
+  "driver_deps.exit": "0",
+  "driver_deps.apt": "After this operation, 6159 kB of additional disk space will be used.",
+  "go.tar.gz.bytes": "70588678",
+  "node.tar.gz.bytes": "58330843",
+  "npm_driver.seconds": "1",
+  "npm_driver.exit": "0",
+  "size.driver_node_modules": "39309317",
+  "chromium.seconds": "6",
+  "chromium.exit": "0",
+  "chromium.apt": "After this operation, 101 MB of additional disk space will be used.",
+  "size.ms_playwright": "290381625",
+  "go_mod.seconds": "0",
+  "go_mod.exit": "0",
+  "go_build.seconds": "13",
+  "go_build.exit": "0",
+  "wails_cli.seconds": "4",
+  "wails_cli.exit": "0",
+  "size.go_mod_cache": "104620537",
+  "size.binary": "13091736",
+  "prepare.cgroup_peak_bytes": "3520225280",
+  "size.prepared_image": "4460936760"
+ },
+ "drives": {
+  "plain": {
+   "mode": "webdriver",
+   "started": null,
+   "controls": null,
+   "answer": null,
+   "server": "ready",
+   "server_tail": "Overriding existing handler for signal 10. Set JSC_SIGNAL_FOR_GC if you want WebKit to use a different signal | libEGL warning: DRI3 error: Could not get DRI3 device | libEGL warning: Ensure your X server supports DRI3 to get accelerated rendering",
+   "error": "Failed to match capabilities",
+   "seconds": 0.5,
+   "rss_peak_kib": 227264,
+   "cgroup_peak_bytes": 174080000,
+   "container_seconds": 3
+  },
+  "noname": {
+   "mode": "webdriver",
+   "started": null,
+   "controls": null,
+   "answer": null,
+   "server": "ready",
+   "error": "no answer within 300 s",
+   "seconds": 300,
+   "rss_peak_kib": 632312,
+   "cgroup_peak_bytes": 215445504,
+   "container_seconds": 301
+  },
+  "env": {
+   "mode": "webdriver",
+   "started": null,
+   "controls": null,
+   "answer": null,
+   "server": "ready",
+   "server_tail": "Overriding existing handler for signal 10. Set JSC_SIGNAL_FOR_GC if you want WebKit to use a different signal | libEGL warning: DRI3 error: Could not get DRI3 device | libEGL warning: Ensure your X server supports DRI3 to get accelerated rendering",
+   "error": "Failed to match capabilities",
+   "seconds": 0.5,
+   "rss_peak_kib": 225700,
+   "cgroup_peak_bytes": 156450816,
+   "container_seconds": 2
+  },
+  "dev-plain": {
+   "mode": "page",
+   "started": 14.2,
+   "controls": [
+    {
+     "role": "textbox",
+     "name": "Enter a name..."
+    },
+    {
+     "role": "button",
+     "name": "Greet"
+    }
+   ],
+   "answer": "Hello, test! You've been greeted from Go!",
+   "server": "ready",
+   "cdp": {
+    "handler": {
+     "name": "listener",
+     "url": null
+    },
+    "ran": [
+     "ipc.js:window.WailsInvoke",
+     "ipc.js:On",
+     "ipc.js:Ds",
+     "runtime.js:cryptoRandom",
+     "runtime.js:Call",
+     "runtime.js:(anonymous)",
+     "runtime.js:Callback",
+     "runtime.js:dynamic",
+     "runtime.js:dragTest",
+     "runtime.js:(anonymous)",
+     "runtime.js:(anonymous)",
+     "runtime.js:(anonymous)",
+     "main.js:(anonymous)"
+    ]
+   },
+   "server_tail": "Using reload debounce setting of 100 milliseconds | Watching (sub)/directory: /work | INF | Serving assets from disk: /work/frontend/dist | Overriding existing handler for signal 10. Set JSC_SIGNAL_FOR_GC if you want WebKit to use a different signal | libEGL warning: DRI3 error: Could not get DRI3 device | libEGL warning: Ensure your X server supports DRI3 to get accelerated rendering | ERR | process message error: runtime:ready -> Unknown message from front end: runtime:ready | ERR | Unknown message from front end: runtime:ready",
+   "seconds": 14.5,
+   "rss_peak_kib": 1071332,
+   "cgroup_peak_bytes": 1154084864,
+   "container_seconds": 16
+  },
+  "dev-env": {
+   "mode": "page",
+   "started": 14,
+   "controls": [
+    {
+     "role": "textbox",
+     "name": "Enter a name..."
+    },
+    {
+     "role": "button",
+     "name": "Greet"
+    }
+   ],
+   "answer": "Hello, test! You've been greeted from Go!",
+   "server": "ready",
+   "cdp": {
+    "handler": {
+     "name": "listener",
+     "url": null
+    },
+    "ran": [
+     "ipc.js:window.WailsInvoke",
+     "ipc.js:On",
+     "ipc.js:Ds",
+     "runtime.js:cryptoRandom",
+     "runtime.js:Call",
+     "runtime.js:(anonymous)",
+     "runtime.js:Callback",
+     "runtime.js:dynamic",
+     "runtime.js:dragTest",
+     "runtime.js:(anonymous)",
+     "runtime.js:(anonymous)",
+     "runtime.js:(anonymous)",
+     "main.js:(anonymous)"
+    ]
+   },
+   "server_tail": "Using reload debounce setting of 100 milliseconds | Watching (sub)/directory: /work | INF | Serving assets from disk: /work/frontend/dist | Overriding existing handler for signal 10. Set JSC_SIGNAL_FOR_GC if you want WebKit to use a different signal | libEGL warning: DRI3 error: Could not get DRI3 device | libEGL warning: Ensure your X server supports DRI3 to get accelerated rendering | ERR | process message error: runtime:ready -> Unknown message from front end: runtime:ready | ERR | Unknown message from front end: runtime:ready",
+   "seconds": 14.3,
+   "rss_peak_kib": 1015620,
+   "cgroup_peak_bytes": 1142120448,
+   "container_seconds": 15
+  }
+ },
+ "logs": []
+}

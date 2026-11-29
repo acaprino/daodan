@@ -701,3 +701,71 @@ def test_the_script_gives_in_angular_20_the_events_and_the_rows_it_gives_in_22(t
     key = lambda row: (row["site"], row["column"], row["shape"], row["symbol"], bool(row.get("gap")))
     rows = lambda *args: (lambda record, _, manifest: bound(record, manifest)["framework_entries"])(*read(*args))
     assert sorted(map(key, rows(tmp_path / "20", old))) == sorted(map(key, rows(tmp_path / "22")))
+
+
+# ---------------------------------------------------------------- the workspace: how each project starts and builds
+WORKSPACE = json.loads((Path(__file__).parent / "fixtures/premap/projects.json").read_text(encoding="utf-8"))["angular_workspace"]
+WORKSPACE_SOURCE = "angular-workspace@daodan/premap/v1"
+# What `angular_workspace.mjs` prints for the case: `readWorkspace` gives each project of `angular.json` in the file's order with
+# its `root` as written and each target (written under `architect` or `targets`) with its `builder` and `options`; the script
+# keeps an integer `options.port`. Written from the script and the reader's documented model, not recorded:
+# `modal_premap.py --store angular_workspace` records it into `tests/fixtures/premap/outputs/angular_workspace.json`.
+ANSWER = {"projects": [
+    {"name": "shop", "root": "projects/shop", "targets": {"build": {"builder": "@angular/build:application"},
+                                                          "serve": {"builder": "@angular/build:dev-server", "port": 4300}}},
+    {"name": "kit", "root": "projects/kit", "targets": {"build": {"builder": "@angular/build:ng-packagr"}}}]}
+
+
+def workspace(tmp_path, answer: dict, files=None) -> dict:
+    _, manifest = manifest_of(tmp_path, files or WORKSPACE)
+    return premap.write(manifest, sources=(premap.angular_workspace,), runner=lambda commands: [answer] * len(commands))
+
+
+def test_each_folder_with_a_workspace_file_is_one_command_of_daodans_script_and_one_without_runs_nothing(tmp_path):
+    from snapshot_store import open_snapshot
+    _, manifest = manifest_of(tmp_path, {**WORKSPACE, "tools/.angular.json": '{"version": 1, "projects": {}}\n',
+                                         "web/package.json": '{"name": "web"}\n'})
+    with open_snapshot(manifest) as store:
+        asked = premap.angular_workspace.commands(premap.Context(manifest, store))
+    assert asked == [{"tool": "angular-workspace", "argv": ["daodan-angular-workspace"], "cwd": folder, "env": {},
+                      "phase": "execute"} for folder in (".", "tools")]
+    _, plain = manifest_of(tmp_path / "plain", {"package.json": '{"name": "web"}\n'})
+    record = premap.write(plain, sources=(premap.angular_workspace,), runner=lambda commands: 1 / 0)
+    assert record["sources"][0]["state"] == "not_needed" and "starts" not in record
+
+
+def test_the_serve_and_build_targets_of_each_project_are_its_start_and_its_build_in_its_root(tmp_path):
+    record = workspace(tmp_path, {"returncode": 0, "stdout": json.dumps(ANSWER) + "\n", "stderr": "", "root": "/work"})
+    assert [{k: v for k, v in s.items() if k != "sources"} for s in record["starts"]] == [
+        {"root": "projects/shop", "mode": "dev", "runner": "npx", "argv": ["npx", "--no", "ng", "serve", "--project", "shop"],
+         "declared_in": "angular.json#projects.shop.targets.serve", "port": 4300, "needs_build": False}]
+    assert sorted((b["root"], b["argv"], b["declared_in"]) for b in record["builds"]) == [
+        ("projects/kit", ["npx", "--no", "ng", "build", "--project", "kit"], "angular.json#projects.kit.targets.build"),
+        ("projects/shop", ["npx", "--no", "ng", "build", "--project", "shop"], "angular.json#projects.shop.targets.build")]
+    assert all(item["sources"] == [WORKSPACE_SOURCE] for item in record["starts"] + record["builds"])
+    assert not [g for g in record["gaps"] if g.get("source") == WORKSPACE_SOURCE]
+
+
+def test_a_project_at_the_workspace_s_root_starts_there_and_a_serve_target_with_no_port_written_has_none(tmp_path):
+    answer = {"projects": [{"name": "site", "root": "", "targets": {"serve": {"builder": "@angular/build:dev-server"}}}]}
+    record = workspace(tmp_path, {"returncode": 0, "stdout": json.dumps(answer), "stderr": "", "root": "/work"})
+    [start] = record["starts"]
+    assert (start["root"], start["port"], start["declared_in"]) == (".", None, "angular.json#projects.site.targets.serve")
+
+
+def test_a_workspace_the_script_could_not_read_is_a_model_failed_gap_with_its_words(tmp_path):
+    said = "daodan-angular-workspace: @angular-devkit/core is not installed for /work: Cannot find module '@angular-devkit/core'"
+    record = workspace(tmp_path, {"returncode": 3, "stdout": "", "stderr": said + "\n", "root": "/work"})
+    [gap] = [g for g in record["gaps"] if g.get("source") == WORKSPACE_SOURCE]
+    assert (gap["kind"], gap["path"]) == ("model_failed", "angular.json") and said in gap["detail"] and "starts" not in record
+    garbled = workspace(tmp_path / "garbled", {"returncode": 0, "stdout": "not json", "stderr": "", "root": "/work"})
+    assert [g["kind"] for g in garbled["gaps"] if g.get("source") == WORKSPACE_SOURCE] == ["model_failed"]
+
+
+def test_the_workspace_s_script_runs_on_the_projects_own_restored_packages_beside_the_premap_sources():
+    spec = container_runner.TOOLS["angular-workspace"]
+    assert (spec["restores"], spec["runs_on"], spec["registries"]) == ("node", ("node",), True)
+    assert any(item[0] is None and item[2] == "angular_workspace.mjs" for item in spec["files"])
+    assert container_runner.fetched(None, None, "angular_workspace.mjs") == container_runner.BUILD_SCRIPTS / "angular_workspace.mjs"
+    assert any("bin/daodan-angular-workspace" in line for line in spec["setup"])
+    assert "workspaces.readWorkspace" in (container_runner.BUILD_SCRIPTS / "angular_workspace.mjs").read_text(encoding="utf-8")

@@ -166,11 +166,15 @@ def plan(record: dict, files: list[str], read) -> dict:
             else:
                 gaps.append({"kind": "no_tests", "path": root, "detail": f"the {tool} build in {root or '.'} holds no "
                              "test file (none imports JUnit, TestNG, kotlin.test, Kotest or Spock): no test runs"})
+    runs += [{**run, "tool": builds[run["root"]][0]} for run in dynamic.scripted(record, builds)]
     return {"runs": runs, "gaps": gaps, **common}
 
 
 def executed(run: dict) -> list[str]:
-    """The words the execution runs: the run's `argv` with each option of `OPTIONS` it does not give (by name)."""
+    """The words the execution runs: the run's `argv` with each option of `OPTIONS` it does not give (by name); an
+    arbitrary command's as written."""
+    if run.get("script"):
+        return run["argv"]
     given = {word.split("=", 1)[0] for word in run["argv"]}
     return [*run["argv"], *(word for word in OPTIONS[run["tool"]] if word.split("=", 1)[0] not in given)]
 
@@ -187,7 +191,8 @@ def scripts(run: dict) -> tuple[str, str]:
     prepare = [f"step agent sh -c {shlex.quote(build)} || exit 70", f"{{ {compile}{again}; }} || exit $?"]
     words = executed(run)
     if run["tool"] == "maven":  # the command's own goals, online, with a `java` that runs no test
-        online = shlex.join(word for word in words if word not in ("-o", "--offline"))
+        goals = executed({"tool": "maven", "argv": MAVEN_TEST}) if run.get("script") else words
+        online = shlex.join(word for word in goals if word not in ("-o", "--offline"))
         prepare += [f"mkdir -p {NO_JVM}/bin && printf '#!/bin/sh\\nexit 0\\n' > {NO_JVM}/bin/java"
                     f" && chmod +x {NO_JVM}/bin/java", f'cp "$JAVA_HOME/release" {NO_JVM}/ 2>/dev/null',
                     f"step providers {online} -DforkCount=1 -Djvm={NO_JVM}/bin/java"]
@@ -197,8 +202,7 @@ def scripts(run: dict) -> tuple[str, str]:
         f'if [ -s "{TASKS}" ]; then', f'  {tests} $(sort -u "{TASKS}") > $OUT/tests.log 2>&1',
         "  echo $? > $OUT/tests.code", "else",
         "  echo 'the build has no Test task' > $OUT/tests.log && echo 0 > $OUT/tests.code", "fi"]
-    execute = ["for tool in /daodan/state/tools/*/*/bin/gradle /daodan/state/tools/*/*/bin/mvn; do",
-               '  [ -f "$tool" ] && PATH="${tool%/*}:$PATH"', "done", "export PATH",
+    execute = [jvm.ON_PATH,
                f'JAVA_TOOL_OPTIONS="$JAVA_TOOL_OPTIONS -javaagent:{AGENT}/agent.jar=out=$OUT/calls,root=$WORK"',
                "export JAVA_TOOL_OPTIONS", "touch $OUT/tests.start", *tests,
                "find \"$WORK\" -name 'TEST-*.xml' -newer $OUT/tests.start"
@@ -476,7 +480,7 @@ def _outcome(run: dict, code: str, log: str, suites: str, ended: str) -> tuple[d
         gaps.append(gap("tests_killed", f"{command} was killed before its end, at the container's memory limit "
                                         f"({MEMORY // 2**30} GB) or {LIMIT} s: what ran until then is observed: "
                                         f"{tail}"))
-    elif not tests:
+    elif not tests and not (run.get("script") and exit_code == 0):  # a script's reports are its own
         entry["state"] = "no_tests" if exit_code == 0 else "not_started"
         gaps.append(gap("no_tests", f"{command} ran no test") if exit_code == 0 else
                     gap("tests_not_started", f"{command}: no test started (exit code {exit_code}): {tail}"))
@@ -521,7 +525,8 @@ def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
 
     attempts = []  # per run started: its root, its entry or why it stopped, its gaps, sites and placing
     for number, run in enumerate(runs):
-        if any(item["root"] == run["root"] and ran(item) for item in attempts):
+        if not run.get("script") and any(item["root"] == run["root"] and not item["script"] and ran(item)
+                                         for item in attempts):
             continue  # the folder's other build ran the same tests
         work = out_dir / f"build-{number}"
         prepare, execute = scripts(run)
@@ -532,8 +537,9 @@ def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
                                       timeout=LIMIT + 300, inputs=carried,
                                       jdk=jvm.build_jdk(run, planned.get("toolchains")),
                                       hosts=planned.get("declared", {}).get("hosts", ()), checkout=Path(project))
-        attempt = {"root": run["root"], "gaps": [*result.get("gaps", []), *jvm.edited(
-            steps, run["root"], "does not compile on the JDK it runs on", "its tests ran on a build")]}
+        attempt = {"root": run["root"], "script": run.get("script", False), "gaps": [
+            *result.get("gaps", []),
+            *jvm.edited(steps, run["root"], "does not compile on the JDK it runs on", "its tests ran on a build")]}
         attempts.append(attempt)
         if result["state"] in ("gap", "failed"):
             failing = next((step for step in steps if step["returncode"]), steps[-1] if steps else {})
@@ -567,8 +573,8 @@ def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
         attempt["observed"] = observed
         attempt["sites"], attempt["said"] = place(observed, run["root"], planned.get("sources") or [], text)
     # Where a folder's tests ran, the other build's attempt there says nothing of what they call.
-    done = {item["root"] for item in attempts if ran(item)}
-    attempts = [item for item in attempts if item["root"] not in done or ran(item)]
+    done = {item["root"] for item in attempts if ran(item) and not item["script"]}
+    attempts = [item for item in attempts if item["root"] not in done or item["script"] or ran(item)]
     sites = [site for item in attempts for site in item.get("sites", ())]
     entries = [item["entry"] for item in attempts if "entry" in item]
     gaps = [gap for item in attempts for gap in item["gaps"]]
@@ -604,6 +610,6 @@ def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
     completed = {entry["root"]: entry["tool"] for entry in entries
                  if entry["state"] == "ran" and entry.get("exit_code") == 0}
     equivalent = [index for index, run in enumerate(runs) if run["root"] in completed
-                  and run["tool"] != completed[run["root"]]]
+                  and run["tool"] != completed[run["root"]] and not run.get("script")]
     return {"state": "ran", "sites": sites, "runs": entries, "gaps": gaps, "facts": facts,
             **({"equivalent_completed": equivalent} if equivalent else {})}

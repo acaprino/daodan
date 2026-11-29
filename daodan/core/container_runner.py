@@ -121,6 +121,15 @@ TOOLS = {  # tool -> files (url, sha256, name), the setup, whether it needs the 
                                           f" && printf '%s\\n' '#!/bin/sh' 'exec node {T}/angular_templates.mjs \"$@\"' > {T}/bin/daodan-angular"
                                           f" && chmod 755 {T}/bin/daodan-angular"],
                 "registries": True, "runs_on": ("node",), "restores": "node", "memory": 3},
+    # the project's own `@angular-devkit/core` (its `@angular/cli`'s) is in the packages the setup restores: Daodan's script
+    # (beside the pre-map's sources) calls its `workspaces.readWorkspace`, run as `daodan-angular-workspace`
+    # (`premap/angular_workspace.py`); `memory` is the other restores', not measured for this one
+    "angular-workspace": {"files": [NODE, (None, None, "angular_workspace.mjs")],
+                          "setup": [UNPACK["node"], f"cp {IN}/angular_workspace.mjs {T}/angular_workspace.mjs"
+                                                    f" && printf '%s\\n' '#!/bin/sh' 'exec node {T}/angular_workspace.mjs \"$@\"'"
+                                                    f" > {T}/bin/daodan-angular-workspace"
+                                                    f" && chmod 755 {T}/bin/daodan-angular-workspace"],
+                          "registries": True, "runs_on": ("node",), "restores": "node", "memory": 3},
     # the compiler the project's own `astro` depends on is in the packages the setup restores: Daodan's script calls its `parse`,
     # run as `daodan-astro` (`entry_points/astro.py`)
     "astro": {"files": [NODE, (None, None, "astro_templates.mjs")],

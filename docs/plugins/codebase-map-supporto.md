@@ -60,7 +60,7 @@ Nel giro senza analizzatore: plsql (1 caso, 1 file), sql (7 casi, 51 file).
 
 ## Build tool e toolchain
 
-La pre-mappa ha 27 fonti (`scripts/premap/`, `SOURCES`), i punti d'ingresso 7 (`scripts/entry_points/`, `SOURCES`); il grafo dei moduli legge 42 manifest di 30 ecosistemi (`scripts/build_units.py`); un modulo riceve 52 toolchain dal suo ecosistema o linguaggio (`scripts/module_derive.py`); la preparazione porta 11 toolchain nel container (`scripts/preparation.py`, `NEEDS`).
+La pre-mappa ha 28 fonti (`scripts/premap/`, `SOURCES`), i punti d'ingresso 7 (`scripts/entry_points/`, `SOURCES`); il grafo dei moduli legge 42 manifest di 30 ecosistemi (`scripts/build_units.py`); un modulo riceve 52 toolchain dal suo ecosistema o linguaggio (`scripts/module_derive.py`); la preparazione porta 11 toolchain nel container (`scripts/preparation.py`, `NEEDS`).
 
 ### Fonti della pre-mappa e dei punti d'ingresso
 
@@ -69,12 +69,12 @@ Stati di ogni fonte nei casi del giro del 16 novembre 2026 (`benchmarks/project-
 | Fonte | Versione | Modo | Modulo | Casi per stato |
 | --- | --- | --- | --- | --- |
 | `modules.py` | daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1 | lettore: legge i file | `premap/module_graph.py` | ran 122 |
-| `python-build` | daodan/premap/v3 | lettore: legge i file | `premap/python_build.py` | not_needed 110, ran 12 |
+| `python-build` | daodan/premap/v4 | lettore: legge i file | `premap/python_build.py` | not_needed 110, ran 12 |
 | `requirements` | daodan/premap/v2 | lettore: legge i file | `premap/requirements.py` | not_needed 114, ran 8 |
 | `python-tests` | daodan/premap/v1 | lettore: legge i file | `premap/python_tests.py` | not_needed 115, ran 7 |
 | `npm-files` | daodan/premap/v1 | lettore: legge i file | `premap/npm_lock.py` | not_needed 86, ran 36 |
 | `npm-tests` | daodan/premap/v6 | lettore: legge i file | `premap/npm_tests.py` | not_needed 113, ran 9 |
-| `npm-start` | daodan/premap/v3 | lettore: legge i file | `premap/npm_start.py` | non misurato: non era nel giro |
+| `npm-start` | daodan/premap/v4 | lettore: legge i file | `premap/npm_start.py` | non misurato: non era nel giro |
 | `jvm-files` | daodan/premap/v5 | lettore: legge i file | `premap/jvm_files.py` | not_needed 100, ran 22 |
 | `project-files` | daodan/premap/v2 | lettore: legge i file | `premap/project_files.py` | not_needed 115, ran 7 |
 | `gitmodules` | daodan/premap/v1 | lettore: legge i file | `premap/gitmodules.py` | not_needed 120, ran 2 |
@@ -86,6 +86,7 @@ Stati di ogni fonte nei casi del giro del 16 novembre 2026 (`benchmarks/project-
 | `cargo` | 1.99.1 | modello: il comando del build tool, nel container | `premap/cargo.py` | not_needed 109, ran 13 |
 | `uv` | 0.11.28 | modello: il comando del build tool, nel container | `premap/uv.py` | not_needed 118, ran 4 |
 | `tsc` | 6.0.3 | modello: il comando del build tool, nel container | `premap/tsc.py` | not_needed 105, ran 17 |
+| `angular-workspace` | daodan/premap/v1 | modello: il comando del build tool, nel container | `premap/angular_workspace.py` | non misurato: non era nel giro |
 | `npm` | bundled with Node | modello: il comando del build tool, nel container | `premap/npm.py` | not_needed 86, ran 36 |
 | `cmake` | 4.4.5 | modello: il comando del build tool, nel container | `premap/cmake.py` | not_needed 113, ran 9 |
 | `meson` | 1.12.1 | modello: il comando del build tool, nel container | `premap/meson.py` | not_needed 120, ran 2 |

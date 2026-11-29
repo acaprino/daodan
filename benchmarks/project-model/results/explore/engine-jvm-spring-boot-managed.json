@@ -1,0 +1,67 @@
+{
+ "fixture": "benchmarks/project-model/fixtures/jvm-spring-boot-managed",
+ "engine": "docker",
+ "plan": {
+  "apps": [
+   {
+    "root": ".",
+    "runner": "gradle",
+    "argv": [
+     "gradle",
+     ":bootRun"
+    ],
+    "surface": "web",
+    "declared_in": "project.daodan"
+   }
+  ],
+  "toolchains": [],
+  "gaps": [],
+  "beside": {
+   "services": [],
+   "env": [],
+   "steps": []
+  },
+  "premap": {
+   "services": [],
+   "tests": [],
+   "ci_steps": []
+  },
+  "premap_gaps": [
+   {
+    "detail": "the Java version of a Gradle build is declared in its build scripts, which only Gradle runs: no source states it before the build",
+    "kind": "toolchain_undeclared",
+    "path": ".",
+    "source": "jvm-files@daodan/premap/v5"
+   }
+  ],
+  "premap_rounds": []
+ },
+ "state": "ran",
+ "apps": [
+  {
+   "root": ".",
+   "mode": "start",
+   "declared_in": "project.daodan",
+   "state": "not_started"
+  }
+ ],
+ "gaps": [
+  {
+   "kind": "app_not_started",
+   "path": "project.daodan",
+   "detail": "gradle :bootRun in . exited with code 1 before its port answered: Deprecated Gradle features were used in this build, making it incompatible with Gradle 10. |  | You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins. |  | For more on this, please refer to https://docs.gradle.org/9.9.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation. |  | BUILD FAILED in 4s | 4 actionable tasks: 2 executed, 2 up-to-date"
+  }
+ ],
+ "cause": null,
+ "remedy": null,
+ "said": [],
+ "rounds": [],
+ "asked": [],
+ "totals": [],
+ "controls": [],
+ "logs": {
+  "prepare.log": "roxy -Dhttps.proxyPort=3128 -Dhttp.proxyHost=proxy -Dhttp.proxyPort=3128\n\nWelcome to Gradle 9.9.1!\n\nHere are the highlights of this release:\n - Performance improvements for Kotlin DSL compilation\n - Test filtering for non-method JUnit Platform tests\n - Wrapper settings preserved on upgrade\n - Predefined groups in the Problems API\n\nFor more details see https://docs.gradle.org/9.9.1/release-notes.html\n\nTo honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.\nDaemon will be stopped at the end of the build \n> Task :compileJava\n> Task :processResources\n> Task :classes\n\n[Incubating] Problems report is available at: file:///work/build/reports/problems/problems-report.html\n\nDeprecated Gradle features were used in this build, making it incompatible with Gradle 10.\n\nYou can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.\n\nFor more on this, please refer to https://docs.gradle.org/9.9.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.\n\nBUILD SUCCESSFUL in 7s\n2 actionable tasks: 2 executed\nConsider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.1/userguide/configuration_cache_enabling.html\nDAODAN_STEP end compile 0 1795953127.118326795\nDAODAN_PEAK 2624352256\n",
+  "execute.log": "DAODAN_PEAK 817086464\nDAODAN-APP 0 exit 0 6\n"
+ },
+ "seconds": 141.0
+}

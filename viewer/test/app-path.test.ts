@@ -32,6 +32,16 @@ test('the path is «Repository» and then the steps of the plan, in its order, a
   assert.deepEqual([onPath(of(ready()), 'repository'), onPath(of(ready()), 'link_calls'), onPath(of(ready(seven)), 'run_and_observe')], [true, true, false]);
 });
 
+test('the list says how a step is, never why: the step on the screen says it', () => {
+  const step = (id: string, more: object) => PLAN.steps.map(one => (one.id === id ? { ...one, ...more } : one));
+  const detail = (id: string, more: object, run: object = {}) =>
+    pathRows(of({ context, job: { state: 'ready' }, run: { pass: { state: 'fresh' }, plan: { ...PLAN, steps: step(id, more) }, ...run } })).find(row => row.id === id)!.detail;
+  const cause = 'PermissionError: [WinError 5] Accesso negato: \'C:\\Users\\x\'';
+  assert.equal(detail('run_and_observe', { state: 'failed', cause, remedy: 'run the analysis again' }), 'Non riuscita');
+  assert.equal(detail('run_and_observe', { state: 'skipped', cause, remedy: 'choose the commands' }), 'Saltata');
+  assert.equal(detail('link_calls', { state: 'running' }, { progress: { step: 'link_calls', done: 2, total: 4 } }), 'In corso · 2/4');
+});
+
 test('the foot has the way back, one action, and why it waits or what comes after it', () => {
   const at = (analysisStage: Kept['analysisStage'], server: object | null, more: object = {}, repositoryUrl = '') =>
     of(server, { kept: { ...DEFAULTS, analysisStage, repositoryUrl }, branch: '', ...more });

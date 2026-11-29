@@ -469,7 +469,7 @@ export function createModel(host: Host) {
       const found = await post<AppState>('/api/app/egress', body);
       set({ hostsReplying: '' });
       applyState(found);
-      say(repliedWords(reply, body.hosts));
+      say(repliedWords(reply, group));
     } catch (error) {
       set({ hostsReplying: '' });
       say(causeOf(error), 'error');
@@ -547,7 +547,7 @@ export function createModel(host: Host) {
     showNode, showFullGraph, clearGraphFilters,
     loadSymbols, retrySymbols: askSymbols,
     openPaths, nextPaths, previousPaths, listPaths, retryPaths,
-    retryPass: () => act('/api/app/retry'), findLinks: () => act('/api/app/link'),
+    analyseAgain: () => act('/api/app/retry'), findLinks: () => act('/api/app/link'),
     editEngine, saveEngine, probeEngine, forgetKey, setQuestion: (question: string) => set({ question }), ask,
     replyHosts, hideHosts, showHosts,
     showCommand, hideCommand, editCommand, setCommand, confirmCommand, removeCommand, pickCommand, runCommands,

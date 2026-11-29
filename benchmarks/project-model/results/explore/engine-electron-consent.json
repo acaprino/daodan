@@ -1,0 +1,269 @@
+{
+ "fixture": "benchmarks/webview/fixtures/electron-greet",
+ "engine": "docker",
+ "plan": {
+  "apps": [
+   {
+    "root": ".",
+    "runner": "npm",
+    "argv": [
+     "npm",
+     "exec",
+     "electron",
+     "."
+    ],
+    "surface": "webview",
+    "declared_in": "package.json#main"
+   }
+  ],
+  "toolchains": [],
+  "gaps": [],
+  "beside": {
+   "services": [],
+   "env": [],
+   "steps": []
+  },
+  "premap": {
+   "services": [],
+   "tests": [],
+   "ci_steps": []
+  },
+  "premap_gaps": [],
+  "premap_rounds": []
+ },
+ "state": "ran",
+ "apps": [
+  {
+   "root": ".",
+   "mode": "start",
+   "declared_in": "package.json#main",
+   "state": "ready",
+   "address": "file:///work/index.html",
+   "port": null,
+   "seconds": 5,
+   "stopped": "exited",
+   "explored": {
+    "pages": 1,
+    "controls": 2,
+    "pressed": 1,
+    "skipped": 1,
+    "failed": 0
+   }
+  }
+ ],
+ "gaps": [],
+ "cause": null,
+ "remedy": null,
+ "said": [],
+ "rounds": [
+  {
+   "asked": [],
+   "downloads": [
+    {
+     "declared_in": [
+      "package.json#main"
+     ],
+     "download": "electron",
+     "items": [
+      "Xvfb",
+      "GTK 3",
+      "NSS",
+      "GBM",
+      "ALSA",
+      "Electron"
+     ],
+     "megabytes": 220,
+     "tool": "app"
+    }
+   ],
+   "apps": [],
+   "gaps": [
+    {
+     "kind": "approval_required",
+     "downloads": [
+      "electron"
+     ],
+     "detail": "package.json#main did not start: it needs about 220 MB to download (Xvfb, GTK 3, NSS, GBM, ALSA, Electron), which the user has not approved; answer in the app, then analyze again"
+    }
+   ],
+   "said": [],
+   "installed": {
+    "apt": [],
+    "xvfb": false
+   }
+  },
+  {
+   "asked": [
+    {
+     "address": "140.82.112.4",
+     "declared_in": [],
+     "host": "github.com",
+     "network": false,
+     "port": "443",
+     "tool": "app"
+    }
+   ],
+   "downloads": [],
+   "apps": [
+    {
+     "root": ".",
+     "mode": "start",
+     "declared_in": "package.json#main",
+     "state": "not_started"
+    }
+   ],
+   "gaps": [
+    {
+     "kind": "toolchain_unavailable",
+     "tool": "electron",
+     "version": "project",
+     "detail": "electron project: its binary did not install (prepare.log)"
+    },
+    {
+     "kind": "approval_required",
+     "hosts": [
+      "github.com"
+     ],
+     "detail": "the step ran without hosts the user has not approved: github.com:443; answer in the app, then analyze again"
+    },
+    {
+     "kind": "app_not_started",
+     "path": "package.json#main",
+     "detail": "npm exec electron . in . opened no window: Electron failed to install correctly. Please delete `node_modules/electron` and run \"npx install-electron --no\" manually."
+    }
+   ],
+   "said": [],
+   "installed": {
+    "apt": [
+     "Need to get 79.6 MB of archives.",
+     "After this operation, 303 MB of additional disk space will be used.",
+     "Need to get 14.7 MB of archives.",
+     "After this operation, 79.0 MB of additional disk space will be used."
+    ],
+    "xvfb": true
+   }
+  },
+  {
+   "asked": [
+    {
+     "address": "185.199.111.133",
+     "declared_in": [],
+     "host": "release-assets.githubusercontent.com",
+     "network": false,
+     "port": "443",
+     "tool": "app"
+    }
+   ],
+   "downloads": [],
+   "apps": [
+    {
+     "root": ".",
+     "mode": "start",
+     "declared_in": "package.json#main",
+     "state": "not_started"
+    }
+   ],
+   "gaps": [
+    {
+     "kind": "toolchain_unavailable",
+     "tool": "electron",
+     "version": "project",
+     "detail": "electron project: its binary did not install (prepare.log)"
+    },
+    {
+     "kind": "approval_required",
+     "hosts": [
+      "release-assets.githubusercontent.com"
+     ],
+     "detail": "the step ran without hosts the user has not approved: release-assets.githubusercontent.com:443; answer in the app, then analyze again"
+    },
+    {
+     "kind": "app_not_started",
+     "path": "package.json#main",
+     "detail": "npm exec electron . in . opened no window: Electron failed to install correctly. Please delete `node_modules/electron` and run \"npx install-electron --no\" manually."
+    }
+   ],
+   "said": [],
+   "installed": {
+    "apt": [
+     "Need to get 79.6 MB of archives.",
+     "After this operation, 303 MB of additional disk space will be used.",
+     "Need to get 14.7 MB of archives.",
+     "After this operation, 79.0 MB of additional disk space will be used."
+    ],
+    "xvfb": true
+   }
+  }
+ ],
+ "asked": [],
+ "totals": [
+  {
+   "pages": 1,
+   "controls": 2,
+   "pressed": 1,
+   "skipped": 1,
+   "failed": 0
+  }
+ ],
+ "controls": [
+  {
+   "name": "Enter a name...",
+   "state": "skipped",
+   "calls": []
+  },
+  {
+   "name": "Greet",
+   "state": "pressed",
+   "calls": [
+    [
+     "/work/renderer.js",
+     4,
+     "(anonymous)"
+    ]
+   ]
+  }
+ ],
+ "entries": [
+  {
+   "status": "candidate",
+   "reader": "observed",
+   "shape": "control",
+   "kind": "controllo dell'interfaccia",
+   "site": "/work/index.html",
+   "label": "Greet",
+   "event": "click",
+   "role": "button",
+   "occurrence": 0,
+   "declared_in": "package.json#main",
+   "observed_calls": [
+    "renderer.js:4 (anonymous)"
+   ],
+   "requests": [],
+   "handler": "renderer.js:5 (anonymous)",
+   "handler_confidence": "observed",
+   "at": {
+    "file": "renderer.js",
+    "line": 5,
+    "name": "(anonymous)",
+    "start": {
+     "line": 4,
+     "column": 67
+    }
+   }
+  }
+ ],
+ "installed": {
+  "apt": [
+   "Need to get 79.6 MB of archives.",
+   "After this operation, 303 MB of additional disk space will be used.",
+   "Need to get 14.7 MB of archives.",
+   "After this operation, 79.0 MB of additional disk space will be used."
+  ],
+  "xvfb": true
+ },
+ "logs": {
+  "prepare.log": "update-icon-cache (3.24.41-4ubuntu1.3) ...\nSetting up systemd-sysv (255.4-1ubuntu8.19) ...\nSetting up libxcursor1:amd64 (1:1.2.1-1build1) ...\nSetting up libcolord2:amd64 (1.4.7-1build2) ...\nSetting up libdconf1:amd64 (0.40.0-4ubuntu0.1) ...\nSetting up libepoxy0:amd64 (1.5.10-1build1) ...\nSetting up libxinerama1:amd64 (2:1.1.4-3build1) ...\nSetting up dbus-session-bus-common (1.14.10-4ubuntu4.1) ...\nSetting up libwayland-egl1:amd64 (1.22.0-2.1build1) ...\nSetting up dbus-system-bus-common (1.14.10-4ubuntu4.1) ...\nSetting up dbus-bin (1.14.10-4ubuntu4.1) ...\nSetting up libwayland-client0:amd64 (1.22.0-2.1build1) ...\nSetting up dbus-daemon (1.14.10-4ubuntu4.1) ...\nSetting up dbus (1.14.10-4ubuntu4.1) ...\nSetting up libwayland-cursor0:amd64 (1.22.0-2.1build1) ...\nSetting up libpam-systemd:amd64 (255.4-1ubuntu8.19) ...\nSetting up dbus-user-session (1.14.10-4ubuntu4.1) ...\nSetting up dconf-service (0.40.0-4ubuntu0.1) ...\nSetting up dconf-gsettings-backend:amd64 (0.40.0-4ubuntu0.1) ...\nSetting up libgtk-3-common (3.24.41-4ubuntu1.3) ...\nSetting up adwaita-icon-theme (46.0-1) ...\nupdate-alternatives: using /usr/share/icons/Adwaita/cursor.theme to provide /usr/share/icons/default/index.theme (x-cursor-theme) in auto mode\nSetting up humanity-icon-theme (0.6.16) ...\nSetting up ubuntu-mono (24.04-0ubuntu1) ...\nProcessing triggers for libglib2.0-0t64:amd64 (2.80.0-6ubuntu3.10) ...\nSetting up libgtk-3-0t64:amd64 (3.24.41-4ubuntu1.3) ...\nProcessing triggers for libc-bin (2.39-0ubuntu8.9) ...\n",
+  "execute.log": "DAODAN-APP 0 exit 0 5\n"
+ },
+ "seconds": 283.0
+}

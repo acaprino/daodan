@@ -30,7 +30,9 @@ records the graph in the repository's project file (`project_file`, `repositorie
 a revision `analysis` each time, with the names and descriptions chosen by hand kept and shown on the graph, their
 conflicts and the history read and settled through `/api/app/project/*`. The same file keeps the project's network
 answers «always» and «block» (`egress`); those of a file received from someone apply once the person confirms them
-(`/api/app/project/network`). MCP reads the analysis as before.
+(`/api/app/project/network`). It keeps the project's commands and the choice of what runs too (`commands`): one of a
+file received from someone is `proposto` until the person confirms it (`/api/app/command`). MCP reads the analysis as
+before.
 """
 from __future__ import annotations
 
@@ -217,16 +219,31 @@ class App:
         self._follow()
 
     def retry(self, body: dict) -> dict:
-        """Start again the selected run's pass where it failed; one that is fresh, running or unavailable stays."""
+        """Make the selected run's analysis again, whatever the end of the last one: what did not change is reused, and
+        what the person chose to run runs again, so the graph keeps what a run observes. Refused while it runs."""
         service, run_id = self._active()
-        service.index(run_id)
-        threading.Thread(target=self._follow, daemon=True).start()
+        self._idle("start it again when it ends")
+        self._start(service.index(run_id, run_commands="chosen", again=True)["engine"])
         return self.state({})
+
+    def _idle(self, what: str) -> None:
+        """Refuse while the analysis, or the engine's work on it, runs."""
+        with self._lock:
+            if self._following is self.context or "running" in (self.linked["state"], self.mapped["state"]):
+                raise ValueError(f"the analysis is running: {what}")
+
+    def _start(self, engine: dict, kept: str = "") -> None:
+        """Follow again the end of the pass that has just started; one that did not says why."""
+        if engine.get("action") != "started":
+            raise ValueError(f"the analysis did not start ({engine.get('state')}: {engine.get('reason') or ''}){kept}")
+        with self._lock:
+            self._followed = None  # this pass's end is followed again
+        threading.Thread(target=self._follow, daemon=True).start()
 
     def _follow(self) -> None:
         """When the selected run's pass ends `fresh`, find the links and then map the system (`link`, `map`): once for
-        a selection, however often it is followed again, and once more after each pass `run` starts. A pass that ends
-        otherwise starts nothing, and `retry` follows it again; another selection or the app's end stops the wait.
+        a selection, however often it is followed again, and once more after each pass `run` or `retry` starts. A pass
+        that ends otherwise starts nothing; another selection or the app's end stops the wait.
         Links that are not found leave the map not started, with their cause; a failure of the chain is the map's
         cause. At the chain's end the graph is recorded in the project file (`_record`). Rules and a map recorded
         before are the service's already: following again asks the engine only for what the new pass made stale."""
@@ -314,15 +331,20 @@ class App:
         return str(Path(self.context["path"]).resolve())
 
     def hosts(self, body: dict) -> dict:
-        """The person's answer to a group of the host requests the state shows: `{"hosts": [...], "reply": "always"
-        | "once" | "no" | "block"}` (`egress.reply`). Only this action answers: MCP and the command line only read."""
-        egress.reply(self._project(), body.get("hosts"), body.get("reply"))
+        """The person's answer to a group of the requests the state shows: `{"hosts": [...], "reply": "always"
+        | "once" | "no" | "block"}` (`egress.reply`), or `{"downloads": [...], "reply"}` for the consent to a download's
+        weight (`egress.agree`). Only this action answers: MCP and the command line only read."""
+        if "downloads" in body:
+            egress.agree(self._project(), body["downloads"], body.get("reply"))
+        else:
+            egress.reply(self._project(), body.get("hosts"), body.get("reply"))
         return self.state({})
 
     def command(self, body: dict) -> dict:
         """The person's command of a folder of the selected checkout, kept as the user's (`confermato`, `commands`):
         `{"action": "set", "command": {kind, root, argv, port?, surface?}}`, or `{"action": "confirm" | "remove", kind,
-        root, runner?}` for the one kept, `confirm` making the assistant's proposal the user's. The run's alternatives
+        root, runner?}` for the one kept, `confirm` making the person's a `proposto` one, the assistant's or another
+        author's. They are kept in the repository's project file (`commands.FILE`). The run's alternatives
         are planned again with it (`_replan`); it runs when chosen (`run`), in the container."""
         project, action = self._project(), body.get("action")
         if action == "set":
@@ -359,9 +381,7 @@ class App:
         project, preselect = self._project(), body.get("preselected")
         if preselect not in (None, True) or (preselect is True) == ("choices" in body):
             raise ValueError('the body is {"choices": [choice, ...] | null} or {"preselected": true}')
-        with self._lock:
-            if self._following is self.context or "running" in (self.linked["state"], self.mapped["state"]):
-                raise ValueError("the analysis is running: run the commands when it ends")
+        self._idle("run the commands when it ends")
         choices = body.get("choices")
         if preselect:
             import dynamic
@@ -372,13 +392,7 @@ class App:
         commands.choose(project, choices)
         if choices is None:
             return self.state({})
-        engine = service.index(run_id, run_commands="chosen")["engine"]
-        if engine.get("action") != "started":
-            raise ValueError(f"the analysis did not start ({engine.get('state')}: {engine.get('reason') or ''}); "
-                             "the choice is kept for the next run")
-        with self._lock:
-            self._followed = None  # this pass's end is followed again
-        threading.Thread(target=self._follow, daemon=True).start()
+        self._start(service.index(run_id, run_commands="chosen")["engine"], "; the choice is kept for the next run")
         return self.state({})
 
     def state(self, query: dict) -> dict:
@@ -387,7 +401,7 @@ class App:
         engine = status.get("engine") or {}
         return {**self._held(),
                 "run": {"plan": status.get("plan"), "progress": status.get("progress"),
-                        "pass": {key: engine.get(key) for key in ("state", "reason")}} if status else None}
+                        "pass": {key: engine.get(key) for key in ("state", "reason", "memory")}} if status else None}
 
     @staticmethod
     def _journals(root: Path, run: str) -> list:

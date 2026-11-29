@@ -1,14 +1,19 @@
 """Runs INSIDE the VM Sandbox of `modal_engine.py`, where a real Docker daemon answers: the exploration through Daodan's
 own `container.run_in_container` (not the Modal substitute), as `container.find_engine` finds the engine on Linux. The
-pre-map is its readers' and Renovate's, run in the container as `find_modules` runs it (`container_runner.runner`): the
-toolchains the exploration's preparation installs (Node, Bun) are Renovate's facts. A run whose preparation the proxy
+pre-map is its readers', Renovate's and the build models' that give starts (Cargo, Go, MSBuild, Gradle, Maven), run in
+the container as `find_modules` runs it (`container_runner.runner`): the toolchains the exploration's preparation installs are their facts. A run whose preparation the proxy
 refused a host is the app's question (`egress`): the driver answers "once" for the hosts asked, as the person does in
-the app, and runs again, at most `ROUNDS` times; `rounds` keeps each run's gaps with the hosts it asked. What the
+the app, and runs again, at most `ROUNDS` times; `rounds` keeps each run's gaps with the hosts it asked, and the downloads
+whose weight it asked the consent for (`app.consented`), answered "once" too. What the
 project's CI gives the tests of the app's folder (the plan's `beside`: services, variables, steps) is printed with the
 pre-map's facts it comes from, the variables by name only, and `said` keeps the rows of the container record that say
-how each service and step of the last run went."""
+how each service and step of the last run went. argv[1] is `{"runner", "pilot",
+"port", "command"}`: the starts of that runner, or that pilot, alone, and a port each is given, its words, or the command's, stated as the
+person's command (`commands.merged`). A project with a `source.json`
+(`/work/real`) is cloned at its commit."""
 import json
 import os
+import shlex
 import subprocess
 import sys
 import time
@@ -22,21 +27,53 @@ import container  # noqa: E402
 import container_runner  # noqa: E402
 import egress  # noqa: E402
 import premap  # noqa: E402
-from premap import renovate  # noqa: E402
+from premap import cargo, dotnet, go, gradle, maven, renovate  # noqa: E402
+import observed_entries  # noqa: E402
 import snapshot  # noqa: E402
-from dynamic import app  # noqa: E402
+from dynamic import APP, app  # noqa: E402
 
 started = time.monotonic()
-ROUNDS = 3  # the answers a person gives at most before the run stands as it is
+ROUNDS = 4  # the answers a person gives at most before the run stands as it is
 project, manifest, out = Path("/work/project"), Path("/runs/m/manifest.sqlite"), Path("/runs/out")
-for command in (["git", "init", "-q"], ["git", "add", "-A"],
-                ["git", "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "fixture"]):
+asks = json.loads(sys.argv[1]) if len(sys.argv) > 1 else {}
+real = Path("/work/real/source.json")
+if real.is_file():
+    source = json.loads(real.read_text(encoding="utf-8"))
+    project.mkdir(parents=True)
+    laid = (["git", "init", "-q"], ["git", "remote", "add", "origin", source["repo"]],
+            ["git", "fetch", "-q", "--depth", "1", "origin", source["commit"]], ["git", "checkout", "-q", "FETCH_HEAD"])
+else:
+    laid = (["git", "init", "-q"], ["git", "add", "-A"],
+            ["git", "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "fixture"])
+for command in laid:
     subprocess.run(command, cwd=project, check=True)
 engine = container.find_engine()
 print("ENGINE", engine.name, engine.argv, flush=True)
 snapshot.read_project(project, manifest)
-record = premap.write(manifest, sources=[item for item in premap.SOURCES if not hasattr(item, "commands") or item is renovate],
-                      runner=container_runner.runner(manifest, engine=engine))
+
+
+def mapped() -> dict:
+    return premap.write(manifest, sources=[item for item in premap.SOURCES  # the build models give their families' starts
+                                           if not hasattr(item, "commands") or item in (renovate, cargo, go, dotnet, gradle, maven)],
+                        runner=container_runner.runner(manifest, engine=engine))
+
+
+record, premap_rounds = mapped(), []  # a model that asked for hosts: answered "once" as the person does, then run again
+while (asked := egress.pending(egress.name(project))) and len(premap_rounds) < ROUNDS:
+    premap_rounds.append([row["host"] for row in asked])
+    print("PREMAP ASKED", json.dumps(premap_rounds[-1]), flush=True)
+    egress.reply(egress.name(project), premap_rounds[-1], "once")
+    record = mapped()
+print("STARTS", json.dumps(record.get("starts", [])), flush=True)
+if asks.get("runner"):
+    record = {**record, "starts": [item for item in record.get("starts", []) if item["runner"] == asks["runner"]]}
+if asks.get("pilot"):  # the apps that pilot launches alone
+    record = {**record, "starts": [item for item in record.get("starts", []) if item.get("pilot") == asks["pilot"]]}
+if asks.get("port"):  # the person's command: the start's own words or the ones given, with its port
+    words = shlex.split(asks.get("command") or "")
+    record = {**record, "starts": [{**item, "port": asks["port"], "by": "user", "grade": "confermato", "surface": "web",
+                                    "declared_in": "project.daodan", **({"argv": words, "runner": words[0]} if words else {})}
+                                   for item in record.get("starts", [])]}
 planned = app.plan(record, explore=True)
 beside = planned["beside"]
 told = {"apps": [{key: one.get(key) for key in ("root", "runner", "argv", "surface", "declared_in")} for one in planned["apps"]],
@@ -46,15 +83,26 @@ told = {"apps": [{key: one.get(key) for key in ("root", "runner", "argv", "surfa
         "premap": {"services": [item["declared_in"] for item in record.get("services", [])],
                    "tests": [[item.get("root"), item.get("runner"), item.get("declared_in")] for item in record.get("tests", [])],
                    "ci_steps": [[item["declared_in"], item.get("tests"), item.get("cause")] for item in record.get("ci_steps", [])]},
-        "premap_gaps": [gap for gap in record.get("gaps", []) if str(gap.get("source") or "").startswith("renovate")]}
+        "premap_gaps": record.get("gaps", []), "premap_rounds": premap_rounds}
 print("PLAN", json.dumps(told), flush=True)
 runs = out / container.RECORD_NAME
+
+
+def installed() -> dict:
+    """What the last run's preparation says it downloaded for a window: apt's own figures (the line after `Need to get` is
+    what stays on the disk), and whether `electron/install.js` ran. No run, no log."""
+    log = (out / "prepare.log").read_text(encoding="utf-8", errors="replace") if (out / "prepare.log").is_file() else ""
+    return {"apt": [line for line in log.splitlines() if line.startswith(("Need to get", "After this operation"))],
+            "xvfb": "Setting up xvfb" in log}
 
 
 def observed() -> tuple[dict, list[dict]]:
     """One run of the exploration, and the services' and the steps' rows its container record gained (`said`)."""
     before = len(runs.read_text(encoding="utf-8").splitlines()) if runs.is_file() else 0
-    result = app.observe(project, planned, out)  # engine=None: `container.find_engine()`, the real one
+    with egress.asking(APP):  # as `app.explore`: the weight first, then the run
+        ready, waiting = app.consented(project, planned)
+        result = app.observe(project, ready, out)  # engine=None: `container.find_engine()`, the real one
+    result["gaps"] = [*waiting, *result["gaps"]]
     rows = [json.loads(line) for line in runs.read_text(encoding="utf-8").splitlines()[before:]] if runs.is_file() else []
     return result, [{key: row.get(key) for key in ("phase", "name", "image", "declared_in", "outcome", "exit_code", "cause")}
                     for row in rows if row.get("phase") in ("service", "ci_step")]
@@ -62,14 +110,25 @@ def observed() -> tuple[dict, list[dict]]:
 
 seen, said = observed()
 rounds = []  # each run that asked for hosts nobody approved: the app's question, answered "once" as the user does there
-while (asked := egress.pending(egress.name(project))) and len(rounds) < ROUNDS:
-    rounds.append({"asked": asked, "apps": seen["apps"], "gaps": seen["gaps"], "said": said})
-    print("ASKED", json.dumps([row["host"] for row in asked]), flush=True)
-    egress.reply(egress.name(project), [row["host"] for row in asked], "once")
+while len(rounds) < ROUNDS:
+    asked, weights = egress.pending(egress.name(project)), egress.downloads(egress.name(project))
+    if not asked and not weights:
+        break
+    rounds.append({"asked": asked, "downloads": weights, "apps": seen["apps"], "gaps": seen["gaps"], "said": said,
+                   "installed": installed()})
+    print("ASKED", json.dumps([row["host"] for row in asked]), json.dumps([row["download"] for row in weights]), flush=True)
+    if asked:
+        egress.reply(egress.name(project), [row["host"] for row in asked], "once")
+    if weights:
+        egress.agree(egress.name(project), [row["download"] for row in weights], "once")
     seen, said = observed()  # analyze again, as the gap's remedy says
 explored = {}
 for path in sorted((out / "out").glob("explore-*.json")):
     explored[path.name] = json.loads(path.read_text(encoding="utf-8"))
+# what the exploration adds to the graph: the entries of its controls (`observed_entries`), over the project's own files
+files = set(subprocess.run(["git", "ls-files"], cwd=project, capture_output=True, text=True).stdout.splitlines())
+entries = observed_entries.candidates([{"declared_in": planned["apps"][int(name[8:-5])]["declared_in"], "pages": data["pages"]}
+                                       for name, data in explored.items()], [], files)
 controls = [{"name": c["name"], "state": c.get("state"), "calls": [[x["source"], x["line"], x["name"]] for x in c.get("calls", [])]}
             for data in explored.values() for page in data["pages"] for c in page["controls"]]
 print("RESULT", json.dumps({"engine": engine.name, "plan": told, "state": seen["state"], "apps": seen["apps"], "gaps": seen["gaps"],
@@ -78,6 +137,7 @@ print("RESULT", json.dumps({"engine": engine.name, "plan": told, "state": seen["
                             # still unanswered after the last round (`egress`)
                             "rounds": rounds, "asked": egress.pending(egress.name(project)),
                             "totals": [data["totals"] for data in explored.values()], "controls": controls,
+                            "entries": entries, "installed": installed(),
                             "logs": {name: (out / name).read_text(encoding="utf-8", errors="replace")[-1500:]
                                      for name in ("prepare.log", "execute.log") if (out / name).is_file()},
                             "seconds": round(time.monotonic() - started, 1)}, default=str), flush=True)

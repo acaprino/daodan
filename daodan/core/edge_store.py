@@ -5,6 +5,7 @@ from __future__ import annotations
 import os
 import sqlite3
 import tempfile
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -13,6 +14,9 @@ from snapshot_store import _pack, _unpack, logical_digest
 
 
 EDGE_SCHEMA = 5
+# The store is read by the app while a pass writes it, and Windows refuses to replace a file that is open: a read ends
+# well within these tries.
+REPLACE_TRIES, REPLACE_WAIT = 150, 0.2
 
 
 # One row per end of a reference: `verdict` is the end's class, `confidence` confirmed, uncertain or `OBSERVED`.
@@ -115,7 +119,14 @@ def write_edge_store(out: Path, edges: list[dict], binding: dict, holes: list[di
             connection.commit()
         finally:
             connection.close()
-        os.replace(temporary, out)
+        for left in range(REPLACE_TRIES - 1, -1, -1):
+            try:
+                os.replace(temporary, out)
+                break
+            except PermissionError:
+                if not left:
+                    raise
+                time.sleep(REPLACE_WAIT)
     finally:
         temporary.unlink(missing_ok=True)
     return out

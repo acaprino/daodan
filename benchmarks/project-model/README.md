@@ -629,6 +629,7 @@ Passo 11 del [piano degli ingressi](../../docs/plans/2026-11-20-ingressi-e-fluss
 - Sorgenti: `premap/npm_start.py` (`starts`, `builds`), `dynamic/app.py` e `app.cjs` (avvio, porta, arresto), `dynamic/explore.cjs` (esplorazione), `observed_entries.py` (candidati con fonte `observed`).
 - Tetti di `explore.cjs`: 25 pagine, 300 pressioni, 900 s, 3 s per il click, 3 livelli di profondità, 4 schede in parallelo. I controlli che un click rivela (un menu, una finestra) hanno un budget a parte di 100 pressioni e al più 30 per click (oltre, la lacuna `explore_cap` con `revealed_per_press` dice quanti ne restano e dopo quale click), e non si cercano dopo un collegamento: un collegamento naviga o scorre, non apre. Ogni controllo si preme dopo aver ricaricato la pagina in un contesto pulito e dopo i click che lo mostrano; la lettura dei controlli aspetta che l'elenco resti fermo per un secondo (fino a 3 s). Le pressioni sono indipendenti (ognuna parte da una prima visita), quindi le schede le prendono dalla stessa lista: cambiano il tempo, non l'esito, e un test su Modal confronta 1 e 4 schede su una fixture (stati, gestori, funzioni, richieste e ordine). Vale per un'app senza stato su un server: con un backend raggiungibile, quattro schede corrono sullo stesso stato e l'esito può cambiare (detto fra i limiti dichiarati di `explore.cjs`). Una casella o un bottone di opzione che si preme non si spunta prima: il campo compilato è un altro.
 - Moduli (una proposta, non una decisione: la spec lascia aperti i dati di prova): prima di premere un pulsante dentro un modulo, `explore.cjs` compila i campi di quel modulo con un valore per tipo HTML (`email`, `password`, `url`, `tel`, le date; `test` per un testo; il primo valore di una `select`; una casella si spunta) e legge `checkValidity()`: un campo che il browser rifiuta (un `pattern`, un `max`) è detto in `invalid` e il modulo non si forza. Il punto di interruzione è sul `click` e sul `submit`, e la ripetizione di un percorso che ha mostrato dei controlli compila di nuovo il modulo. Un campo fuori da un modulo non si compila (`needs_value`). Non si indovinano credenziali.
+- Accesso: `dynamic/login_wall.cjs` dice per ogni pagina se mostra un accesso (`login`) e di che tipo: `form` (un campo `type=password` o i token `autocomplete` di una credenziale, modulo per modulo, in ogni frame visibile), `http` (il documento risponde 401), `external` (una navigazione verso un'altra origine con i parametri di OAuth o SAML, anche da un collegamento o da un click). Un `form` è `marked` se un token dice che è un accesso; non lo sono un campo password da solo, che può essere la chiave di un servizio, e un modulo che chiede solo `username`. Accanto, gli indirizzi rifiutati (`refused`) e senza risposta (`unanswered`). Una rotta che rinvia altrove (`redirected`) non si preme: si esplora la pagina di arrivo, una volta. La lacuna `login_not_passed` conta pagine, rinvii e controlli. Nessuna credenziale è data: il modulo riceve solo i valori per tipo di `fillForm`.
 - Un controllo è un candidato `observed` se la pressione ha fatto partire una funzione del progetto o ha inviato una richiesta, e nessun candidato statico ha la stessa etichetta e lo stesso evento (una riga che il lettore statico ha scartato, su un componente o con una proprietà data a un figlio, non lo tiene). È l'elenco dei candidati; i collegamenti uniscono per funzione, sotto.
 - Nella pipeline: `dynamic.run` lancia l'esplorazione dopo i test (`dynamic/app.py`, `explore`), con la sua cartella `dynamic-runs/app`, e la riusa sulla stessa istantanea, lo stesso piano e gli stessi driver; scrive `observed-controls.json` accanto al manifest. Senza app dichiarata, senza motore o con un'app che non parte è una lacuna con la causa (`no_start_command`, `build_failed`, `app_not_started`, `explore_failed`).
 - Dai controlli agli ingressi dei collegamenti: `flows.link_facts` prende i controlli premuti (`_observed_entries`) con il gestore isolato. Il gestore è la funzione che comincia dove il browser dice (`callFrame.functionLocation`), non la riga dove si ferma, che è il suo primo enunciato e può stare in una funzione di richiamo annidata. Una freccia in linea è un nodo suo, attivato dalla funzione che la contiene; un gestore con nome è il suo nodo. Un gestore da cui il lettore statico parte già non si duplica, e un gestore è un solo ingresso; un candidato statico con lo stesso nome ma un'altra funzione non lo nasconde. Un gestore che nessuna funzione dello snapshot spiega è una lacuna al luogo dove il browser si è fermato.
@@ -648,6 +649,7 @@ Passo 11 del [piano degli ingressi](../../docs/plans/2026-11-20-ingressi-e-fluss
 ### Non misurato
 
 - Un progetto con un backend raggiungibile: l'esecuzione non ha rete, e un'app con accesso mostra solo la schermata di accesso, senza credenziali di prova per entrare.
+- Il riconoscimento dell'accesso (`T3.B.38`): i test con il browser (`tests/test_codebase_map_dynamic_explore.py`, un'app di prova di 15 pagine: 9 mostrano un accesso, 6 no) non sono ancora girati su Modal; controllati a mano il 29 novembre 2026 con un altro Chromium, che non è una prova. Su un progetto vero non c'è misura, né conteggio di falsi positivi e falsi negativi: la corsa su phazly va rifatta.
 - Il motore di Daodan su Windows (Kiri in WSL, `container.own_engine`): la prova col motore vero sotto è su Linux con Docker.
 - I flussi interi del riferimento: solo il loro controllo iniziale si confronta (`entries_vs_reference.py`); i passi che seguono non sono misurati.
 - Un modulo che chiede un valore che nessun tipo HTML dice (un codice, un identificativo, un `pattern` stretto): resta `invalid` e non si invia; le credenziali non si indovinano. I campi fuori da un modulo non si compilano.
@@ -676,6 +678,62 @@ L'app riceve ciò che la CI dà ai test della sua cartella (`T3.B.12`, 28 novemb
 | Fixture | Risultato | Corsa | Esito |
 | --- | --- | --- | --- |
 | `explore-fixtures/node-postgres` | `results/explore/engine-postgres.json` | `ap-aJe1dqzRMaOsfz3jV3sjDe` | piano: il servizio `postgres`, `DATABASE_URL`, i passi `npm install` e `node db/seed.js` (`ci.yml#jobs.test.steps.2` e `.3`) per i test `package.json#scripts.test`. Prima corsa: `storage.googleapis.com` da approvare (`approval_required`, `explore_failed`). Dopo il sì: postgres `ready`, i due passi escono con 0 («seeded 2 books»), l'app `ready` su 3000; 3 pagine, 4 controlli premuti: `Dune` e `Solaris`, le righe del seed lette dal database, e due `Back`; nessuna lacuna, 105,9 s |
+
+### Gli avvii Gradle e Maven (`T3.B.37`)
+
+29 novembre 2026, `modal_engine.py`, container reale. La pre-mappa ha anche i modelli di Gradle e Maven; un progetto con
+`source.json` è clonato nella Sandbox al suo commit; `--runner` esplora solo gli avvii di quel programma, `--port` e
+`--command` danno la porta e le parole come la persona col comando (`commands`). `real-stack-spring-petclinic` dichiara
+Maven e Gradle nella stessa radice, usa H2 e serve pagine: è la prova per i due. Prima del codice (`914f6fbf6`) i tre avvii
+sono `start_runner_not_supported` (`ap-97x97vVK9Yf31f92EKnnr9`, `ap-zuFVrpOU8AI8KzG6fswtU4`, `ap-69b6Xv1sNP3bzfzYwP4nBX`).
+
+| Progetto e comando | Porta | Esito | Secondi, esplorazione compresa | Picco | Corsa e risultato |
+| --- | --- | --- | --- | --- | --- |
+| Petclinic, `gradle :bootRun` | 8080 | `ready`, 8 pagine, 61 controlli, 54 premuti, fermata con `term`, nulla resta | 70 | 1,6 GB | `ap-vkJQTx7vycejsD2UJYaXT0`, `engine-petclinic-gradle.json` |
+| Petclinic, `mvn -pl ... spring-boot:run` | 8080 | come sopra | 60 | 1,1 GB | `ap-dMR0tnkAEFgVhwIUhDCMMU`, `engine-petclinic-mvn.json` |
+| Petclinic, `./gradlew bootRun` | 8080 | come sopra | 69 | 1,6 GB | `ap-lN2crS03kY0z7MoQbW6E1U`, `engine-petclinic-gradlew.json` |
+| Petclinic, `./mvnw spring-boot:run` | 8080 | come sopra | 60 | 1,1 GB | `ap-ydh52Gzcgayeq2R7DetMs4`, `engine-petclinic-mvnw.json` |
+| Petclinic, `gradle :bootRun` | nessuna | `port_not_declared` | 90 | 1,3 GB | `ap-3WaqR847WG913QHS7n1eG8`, `engine-petclinic-gradle-noport.json` |
+| Petclinic, `mvn ... spring-boot:run` | nessuna | `port_not_declared` | 91 | 0,8 GB | `ap-uFQ25zsW0OxrRz4KvuHS2J`, `engine-petclinic-mvn-noport.json` |
+| `jvm-spring-boot-managed`, `gradle :bootRun` | 8080 | `app_not_started`, codice 1 in 4 secondi | 6 | 0,8 GB | `ap-mSEzzxc57mvFJvsu9zM62Q`, `engine-jvm-spring-boot-managed.json` |
+
+- Discrimina solo la corsa con la porta e i controlli letti: senza porta `port_not_declared` esce anche da una build lenta (qui
+  il log dice che Spring era già partito).
+- Il tempo alla porta sta dentro i 60-70 secondi, sotto i 90 di `READY`, con la build compilata nella preparazione; senza non
+  è misurato. Il picco sta sotto i 4 GB (`app.MEMORY`).
+- Gradle dava `restore_failed` in tre corse su tre su Petclinic, e l'app partiva lo stesso: il proxy di Daodan chiudeva le
+  connessioni oltre 64 (`benchmarks/gradle-restore/README.md`). Con il limite a 256 la lacuna non c'è più e l'esito è lo stesso
+  (`ap-QmKe1ZKrw5WWZvz0plDFdJ`: 8 pagine, 61 controlli, 54 premuti, 71 secondi); i risultati qui sopra sono di prima.
+- `jvm-spring-boot-managed` vuole Postgres e Docker Compose (`spring-boot-docker-compose`), che il container non ha: è la causa
+  probabile, la coda del log ha solo le parole di Gradle.
+- Non misurati: un JDK diverso da quello dell'immagine, un build Gradle composto, due build con versioni diverse dello stesso
+  strumento (prevale l'ultima spacchettata), un build che chiede un JDK che nessuno dichiara (i test rigirano sul JDK che Gradle
+  nomina, l'avvio no).
+
+### Electron nella sua finestra (`T3.B.16.1`)
+
+29 novembre 2026, `modal_engine.py --pilot electron`, container reale, dal prodotto: ripristino, binario di Electron
+(`electron/install.js` del pacchetto, dal proxy), server X e GTK dall'archivio, `_electron.launch` di Playwright. `entries` nel
+risultato sono gli ingressi che l'esplorazione dà al grafo (`observed_entries`).
+
+| Progetto | Esito | Corsa e risultato |
+| --- | --- | --- |
+| `benchmarks/webview/fixtures/electron-greet`, prima | `npm run start` come `web`, `app_not_started` | `ap-veqabpmE0JWmPhEQgZ1Vob` |
+| lo stesso, ora | `ready` su `file:///work/index.html` in 5 secondi, 2 controlli, 1 premuto, nessuna lacuna; l'ingresso «Greet» ha il gestore isolato `renderer.js:5` | `ap-yMcyy7HgooHN3XUy5a5DbL`, `engine-electron-greet.json` |
+| `real-stack-actual` (`packages/desktop-electron`) | `build_failed`: il suo `build` chiede i tipi di un altro pacchetto del workspace, che nessuno ha costruito (`TS6305`) | `ap-PhDucWas2eAkaO19BdCktx`, `engine-electron-actual.json` |
+
+- Gli host chiesti sono quelli del binario (`github.com`, `release-assets.githubusercontent.com`): nessun consenso in più.
+- Un profilo nuovo scarica il dizionario dell'ortografia (`en-us-10-2.bdic`, visto nel registro di rete di Chromium) da un host
+  `gvt1.com` di nome sempre diverso, anche con il correttore spento e l'elenco dei dizionari vuoto: una domanda nuova a ogni corsa.
+  I flag di Electron `--proxy-server` e `--proxy-bypass-list=*.gvt1.com` lo tengono fuori dal proxy, quindi dalla rete.
+- **Consenso per il peso (`T3.B.16.2`), `ap-IS1zVjddLbTqKu36OCO22e`, `engine-electron-consent.json`.** Quattro corse, come la
+  persona risponde nell'App: senza consenso nulla parte e apt non scarica nulla (`approval_required`); dopo il sì si chiedono i due
+  host del binario; alla fine l'ingresso «Greet» con `renderer.js:5`, nessuna lacuna, 283 secondi in tutto. Il peso, dalle righe di apt: 14,7 MB
+  per la finestra (79,0 MB su disco), oltre ai 79,6 MB del browser che ogni esplorazione scarica; con i 124 MB del binario di
+  Electron (`benchmarks/webview`) fa i circa 140 MB di `app.DOWNLOADS` (il risultato dice ancora 220: il numero scritto prima di questa misura).
+- Non misurati: un'app con più finestre o una finestra iniziale che sparisce (si esplora la prima), un'app che parte solo con un
+  server di sviluppo acceso, un protocollo suo (`app://`: gli script non si leggono, le funzioni restano senza file), un dialogo
+  nativo (la finestra si chiude dopo 5 secondi). Il processo principale non ha copertura: del grafo entra il lato della pagina.
 
 ## Eventi fra la pagina e il guscio Tauri
 
@@ -979,7 +1037,8 @@ preparazione rifiuti solo quelle assolute o fuori dalla copia (decisione del pro
 ## Renovate con la rete e senza, 28 novembre 2026
 
 Perché la corsa di prova del Cancello T1 (`modal_pipeline.py --cases real-bank-of-anthos`) dà 5 toolchain su 37 e il
-riferimento `results/daodan_premap_corpus.json` (`modal_premap.py`) 18.
+riferimento di allora, a rete aperta (`modal_premap.py` del commit `435058de`; il caso è in
+`results/daodan_premap_open_network.json`), 18.
 
 - Comando (uscito il 28 novembre 2026, decisione del proprietario: ogni corsa gira dietro il firewall di Daodan, `T1.F.4`; si legge in `git show 208c3e92:benchmarks/project-model/modal_premap.py`): `modal run benchmarks/project-model/modal_premap.py --network real-bank-of-anthos --tools <gli id dello stack
   della corsa di prova> --out OUT.json` (`renovate_network`). Parametri: la rete dei comandi di Renovate (aperta, come
@@ -1046,7 +1105,7 @@ che ignora la `network` dei comandi.
 | Risposta | Toolchain | Lacune di Renovate | Richieste in `egress` | Azione del piano | Corse di Renovate |
 | --- | --- | --- | --- | --- | --- |
 | nessuna | 5 | `approval_required` (`api.github.com`) e `model_failed` (Host error, `api.github.com`) | `api.github.com:443`, strumento `renovate` | `awaiting_approval` | `renovate` (senza rete) |
-| «sempre» | 18, voce per voce (strumento, versione, file) quelle del riferimento `results/daodan_premap_corpus.json` | nessuna | nessuna | `done` | `renovate`, poi `renovate-hosts` (preparazione, con l'host) |
+| «sempre» | 18, voce per voce (strumento, versione, file) quelle del riferimento di allora, a rete aperta (`results/daodan_premap_open_network.json`) | nessuna | nessuna | `done` | `renovate`, poi `renovate-hosts` (preparazione, con l'host) |
 
 - Il rilancio gira nella preparazione dietro lo stesso proxy che installa Renovate: oltre all'host approvato raggiunge i
   registri canonici, come ogni comando `registries`; il resto resta chiuso.
@@ -1098,21 +1157,59 @@ del prodotto (`T1.F.3`).
 
 ### Risultati
 
-Da riempire dopo la corsa. «Prima»: `results/daodan_premap_corpus.json` del commit `435058de` (`_runner`, rete aperta,
-184 fixture); «dopo»: la corsa con `egress-answers.json` vuoto. Voci trovate, in più e sbagliate sulle attese, sommate
-come `tools/premap_replay.py` (`totals`).
+Corsa `ap-eUh8bx7y2DSaTg9ZRHjcWk` del 29 novembre 2026 (codice `11ce6a5a50678191`, la stampa di `START`): 186 fixture con un
+risultato, 0 `error`, `egress-answers.json` vuoto. «Prima»: `results/daodan_premap_corpus.json` del commit `435058de`
+(`_runner`, rete aperta, 184 fixture). Voci trovate, in più e sbagliate sulle attese, sommate come `tools/premap_replay.py`
+(`totals`); `jellyfin` e `kuvasz`, le due fixture nuove, non hanno attese in queste faccette, quindi le due colonne contano le
+stesse voci. Fra le due corse è cambiato anche il codice della pre-mappa (27 novembre - 29 novembre): la differenza non è del
+firewall soltanto.
 
 | Faccetta | Prima | Dopo | Attese |
 | --- | --- | --- | --- |
-| `units` | | | |
-| `units.depends_on` | | | |
-| `workspace` | | | |
-| `workspace.members` | | | |
-| `toolchains` | | | |
-| `dependencies` | | | |
+| `units` | 364, +6, 19 sbagliate | 382, +6, 10 sbagliate | 487 |
+| `units.depends_on` | 124, +2, 0 | 136, +1, 0 | 211 |
+| `workspace` | 24, +8, 2 | 24, +30, 2 | 34 |
+| `workspace.members` | 103, +0, 0 | 106, +3, 0 | 119 |
+| `toolchains` | 217, +108, 6 | 234, +114, 16 | 458 |
+| `dependencies` | non data | non data | 1016 |
+
+Le voci perse, tutte e otto le coppie fixture e faccetta in cui se ne trova meno di prima:
+
+| Fixture | Faccetta | Prima e dopo | Causa |
+| --- | --- | --- | --- |
+| `real-bank-of-anthos` | `toolchains` | 18, 5 | firewall: Renovate chiede `api.github.com` per il preset e nessuno risponde (`approval_required`, «Renovate con la rete e senza»; approvato, tornano 18: `test_renovate_preset.py`) |
+| `sys-go-toolchain`, `mix-infra-gha`, `real-app-hoppscotch` | `toolchains` | 3, 2; 5, 4; 11, 10 | firewall: `go` non parte (`model_not_run`, gli host di GitHub), resta la versione di Renovate, `1.24.1` per `go1.24.1`: stessa dopo la normalizzazione |
+| `sys-go-workspace` | `toolchains` | 4, 3 | firewall: `go` non parte, manca `go@go.work` |
+| `sys-rust-toolchain-conflict` | `toolchains` | 3, 2 | firewall: `cargo` non parte, manca `rust@Cargo.toml` |
+| `mix-infra-devcontainer` | `toolchains` | 1, 0 | prodotto: senza Git una cartella con il punto fuori da `read_dot_directories` (`.github`, `.maestro`) non è nell'inventario, quindi Renovate non riceve `.devcontainer/`; con Git sì (`real-app-kotlinconf` la trova). Nessuna lacuna lo dice |
+| `jvm-gradle-kts-catalog-composite` | `units` | 5, 4 | codice: ora risponde Gradle, e la radice senza build script ha `manifest` vuoto invece di `settings.gradle.kts` |
+
+Guadagni e voci in più: +18 `units` e +12 `depends_on` (Meson e CMake ora girano: 7 fixture); `toolchains` +36 in 23 fixture,
+soprattutto i modelli di Gradle e di CMake, e -19 nelle sette fixture della tabella. Dei `workspace` in più nuovi, 21 sono di Gradle e 1 di Maven: un build di un solo progetto dà un
+workspace con il solo membro `.`. Dei 10 `toolchains` sbagliati nuovi, 3 sono la versione di Go senza prefisso qui sopra, 5 lo
+standard di C e C++ letto dal bersaglio invece che dalla variabile di CMake, 1 il minimo di `cmake_minimum_required` di zlib
+senza il massimo, 1 il Java di `jvm-gradle-kts-catalog-composite`, letto da `api` e non dal plugin di convenzione.
+
+Gli host chiesti e rimasti senza risposta, con gli strumenti che li hanno chiesti, in 83 fixture su 186:
 
 | Host chiesto senza risposta | Strumenti | Fixture |
 | --- | --- | --- |
-| | | |
+| `github.com` | bazel, cargo, cmake, dotnet, go, gradle, npm, tsc | 56 |
+| `codeload.github.com`, `objects.githubusercontent.com`, `release-assets.githubusercontent.com` | bazel, cargo, cmake, dotnet, go, npm, tsc | 53 |
+| `oss.sonatype.org`, `repository.apache.org` | maven | 24 |
+| `central.sonatype.com` | maven | 6 |
+| `dotnetcli.azureedge.net` | dotnet | 4 |
+| `api.github.com` | renovate | 3 |
+| `androidx.dev`; `repo.gradle.org`, `repository.jboss.org`, `repository.ow2.org`, `repo.spring.io`, `maven.aliyun.com`, `maven-central.storage-download.googleapis.com` | gradle; maven | 1 ciascuno |
+| `storage.googleapis.com`, `download.cypress.io` | tsc | 1 ciascuno |
+| `scala.jfrog.io` | sbt | 1 |
+| `otel-collector` | daodan-dockerfile | 1 |
 
-- Corsa: id dell'app, commit, fixture con un risultato e con `error`, secondi della più lenta.
+- Una sorgente che chiede un host prima di partire non parte: `npm` in 28 fixture, `go` in 20, `tsc` in 17, `cargo` in 7,
+  `dotnet` in 4, `bazel`, `cmake` e `sbt` in 1. Gli host di GitHub sono quelli da cui mise prende le toolchain (decisione del
+  proprietario, `T3.B.11`: si chiedono).
+- La fixture più lenta è `real-stack-jellyfin`, 8.823 secondi di `snapshot_and_graph` e 63 di pre-mappa; poi
+  `real-stack-kuvasz`, 4.428 e 99; tutte le altre stanno sotto i 271 in tutto. Il tempo è prima della pre-mappa: la causa non è misurata.
+- Le registrazioni in `results/premap-runs/` sono 185: manca `real-stack-jellyfin`.
+- `results/daodan_premap_open_network.json` tiene il caso `real-bank-of-anthos` com'era «prima»: lo rileggono
+  `test_renovate_preset.py` e `test_gate_t1.py`, che si confrontano con la rete aperta.

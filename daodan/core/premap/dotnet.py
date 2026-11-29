@@ -13,7 +13,11 @@ it from: those of the nuget.config of each folder from the root down to the proj
 (`ManagePackageVersionsCentrally`), a `PackageReference` without a version of its own takes the `PackageVersion` of the
 same name the evaluation holds: one `packages` fact per package and file that defines it (each item's
 `DefiningProjectFullPath`), with its `Version` and, in `used_in`, the project files whose references take it. An
-evaluation that failed is a `model_failed` gap.
+evaluation that failed is a `model_failed` gap. A project whose evaluated `OutputType` is `Exe` is a start,
+`dotnet run --project <file>` in its folder, declared by its project file; no port, no surface, no build first
+(`dotnet run` builds). The Web SDK needs no property of its own: it sets `OutputType` to `Exe` where the project writes
+none, and the evaluation gives that value (`UsingMicrosoftNETSdkWeb` would add no project that runs: one of the Web SDK
+that writes `Library` does not run).
 """
 from __future__ import annotations
 
@@ -65,9 +69,13 @@ def read(context, commands, results):
             continue
         evaluated[manifest] = json.loads(text)
     names = {m: (e["Properties"].get("AssemblyName") or PurePosixPath(m).stem) for m, e in evaluated.items()}
-    units, central = [], {}
+    units, central, starts = [], {}, []
     for manifest, data in evaluated.items():
         properties, items = data["Properties"], data.get("Items", {})
+        if (properties.get("OutputType") or "").casefold() == "exe":
+            starts.append({"root": _folder(manifest), "mode": "run", "runner": "dotnet",
+                           "argv": ["dotnet", "run", "--project", PurePosixPath(manifest).name], "declared_in": manifest,
+                           "port": None, "needs_build": False})
         sources = {p for item in items.get("Compile", []) for p in [rel(item["FullPath"])] if p}
         edges = {names[p] for item in items.get("ProjectReference", []) for p in [rel(item["FullPath"])]
                  if p in names}
@@ -94,7 +102,8 @@ def read(context, commands, results):
                 if user not in fact["used_in"]:
                     fact["used_in"].append(user)
     packages = [{**fact, "used_in": sorted(fact["used_in"])} for fact in central.values()]
-    facts = {**({"units": units} if units else {}), **({"packages": packages} if packages else {})}
+    facts = {**({"units": units} if units else {}), **({"packages": packages} if packages else {}),
+             **({"starts": starts} if starts else {})}
     return {"facts": facts, "gaps": gaps}
 
 

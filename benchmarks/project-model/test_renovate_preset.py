@@ -6,8 +6,8 @@ real-bank-of-anthos`: `results/pipeline/2026-11-28-t0c10-renovate-undecided.json
   richiesta di `renovate` attende in `egress`, l'azione del piano è `awaiting_approval`; le funzioni del Cancello T1
   (`test_gate_t1`) non vi trovano un piano rotto, una perdita senza causa né una voce persa senza una lacuna.
 - Approvato: l'estrazione è girata di nuovo con l'host (`premap-runs/renovate-hosts`), le toolchain sono voce per voce
-  (strumento, versione, file) quelle della pre-mappa di riferimento (`results/daodan_premap_corpus.json`), Renovate non ha
-  lacune oltre a `file_withheld` e nessuna richiesta attende.
+  (strumento, versione, file) quelle della pre-mappa con tutta la rete aperta (`results/daodan_premap_open_network.json`, il
+  riferimento del commit `435058de`, prima di `T1.F.4`), Renovate non ha lacune oltre a `file_withheld` e nessuna richiesta attende.
 
 Su Modal: python tests/modal_pytest.py benchmarks/project-model/test_renovate_preset.py -q
 """
@@ -43,7 +43,7 @@ def toolchains(items) -> list[tuple]:
     return sorted((item["tool"], item.get("version"), item["declared_in"]) for item in items)
 
 
-REFERENCE = json.loads((HERE / "results" / "daodan_premap_corpus.json").read_text(encoding="utf-8"))[CASE]
+REFERENCE = json.loads((HERE / "results" / "daodan_premap_open_network.json").read_text(encoding="utf-8"))[CASE]
 
 
 def test_without_an_answer_the_preset_host_is_a_request_and_the_gate_finds_every_loss_explained():

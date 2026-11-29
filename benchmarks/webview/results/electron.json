@@ -1,0 +1,65 @@
+{
+ "arm": "electron",
+ "sandbox": "sb-qCdGQiMThKUKElwAhgQhed",
+ "measures": {
+  "pull.seconds": 5,
+  "size.base_image": "1117683087",
+  "prepare.seconds": 15,
+  "apt_update.seconds": "1",
+  "apt_update.exit": "0",
+  "node.tar.gz.bytes": "58330843",
+  "npm_driver.seconds": "0",
+  "npm_driver.exit": "0",
+  "size.driver_node_modules": "13656700",
+  "install_deps.seconds": "4",
+  "install_deps.exit": "0",
+  "install_deps.apt": "After this operation, 303 MB of additional disk space will be used.",
+  "npm_install.seconds": "0",
+  "npm_install.exit": "0",
+  "electron_binary.seconds": "1",
+  "electron_binary.exit": "0",
+  "size.electron_cache": "123954153",
+  "size.node_modules": "300997018",
+  "electron_libs.seconds": "2",
+  "electron_libs.exit": "0",
+  "electron_libs.apt": "After this operation, 79.0 MB of additional disk space will be used.",
+  "electron.missing_libs": "0",
+  "prepare.cgroup_peak_bytes": "1438912512",
+  "size.prepared_image": "2904787726"
+ },
+ "drives": {
+  "plain": {
+   "mode": "electron",
+   "started": 0.2,
+   "controls": [
+    {
+     "role": "textbox",
+     "name": "Enter a name..."
+    },
+    {
+     "role": "button",
+     "name": "Greet"
+    }
+   ],
+   "answer": "Hello, test! You've been greeted from the main process!",
+   "cdp": {
+    "handler": {
+     "name": "listener",
+     "url": null
+    },
+    "ran": [
+     "preload.js:greet",
+     "renderer.js:(anonymous)"
+    ]
+   },
+   "main_function_calls": 1,
+   "seconds": 0.4,
+   "rss_peak_kib": 752264,
+   "cgroup_peak_bytes": 235962368,
+   "container_seconds": 2
+  }
+ },
+ "logs": [
+  "ldd: \tlibgtk-3.so.0 => not found"
+ ]
+}

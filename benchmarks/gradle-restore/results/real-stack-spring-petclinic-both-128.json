@@ -1,0 +1,2233 @@
+{
+ "commit": "500158f732419217507c7656904b8e6aa1bcc0d6",
+ "line": "gradle --no-daemon --console=plain -q dependencies",
+ "state": "done",
+ "cause": null,
+ "refused": null,
+ "hosts_asked": null,
+ "code": "0",
+ "stderr": "Picked up JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=80.0 -XX:+UseContainerSupport -Duser.home=/daodan/state/home -Duser.home=/daodan/state/home -Dhttps.proxyHost=proxy -Dhttps.proxyPort=3128 -Dhttp.proxyHost=proxy -Dhttp.proxyPort=3128\n",
+ "failed": {},
+ "asked": [],
+ "insight": {},
+ "said": "",
+ "said_lines": 0,
+ "modules": [],
+ "failed_again": "0",
+ "why": "",
+ "seen": [
+  "DAODAN-SEEN\t:\t24\t3963"
+ ],
+ "head": "\n------------------------------------------------------------\nRoot project 'spring-petclinic'\n------------------------------------------------------------\n\nannotationProcessor - Annotation processors and their dependencies for source set 'main'.\nNo dependencies\n\naotAnnotationProcessor - Annotation processors and their dependencies for source set 'aot'.\nNo dependencies\n\naotCompileClasspath - Compile classpath for source set 'aot'.\n+--- org.springframework.boot:spring-boot-starter-cache -> 4.1.0\n|    +--- org.springframework.boot:spring-boot-starter:4.1.0\n|    |    +--- org.springframework.boot:spring-boot-starter-logging:4.1.0\n|    |    |    +--- ch.qos.logback:logback-classic:1.5.34\n|    |    |    |    +--- ch.qos.logback:logback-core:1.5.34\n|    |    |    |    \\--- org.slf4j:slf4j-api:2.0.17 -> 2.0.18\n|    |    |    +--- org.apache.logging.log4j:log4j-to-slf4j:2.25.4\n|    |    |    |    +--- org.apache.logging.log4j:log4j-api:2.25.4\n|    |    |    |    \\--- org.slf4j:slf4j-api:2.0.17 -> 2.0.18\n|    |    |    \\--- org.slf4j:jul-to-slf4j:2.0.18\n|    |    |         \\--- org.slf4j:slf4j-api:2.0.18\n|    |    +--- org.springframework.boot:spring-boot-autoconfigure:4.1.0\n|    |    |    \\--- org.springframework.boot:spring-boot:4.1.0\n|    |    |         +--- org.springframework:spring-core:7.0.8\n|    |    |         |    +--- commons-logging:commons-logging:1.3.5 -> 1.3.6\n|    |    |         |    \\--- org.jspecify:jspecify:1.0.0\n|    |    |         \\--- org.springframework:spring-con",
+ "why_configurations": [],
+ "downloads": "0",
+ "first": "",
+ "proxy": {
+  "tunnels": 173,
+  "ends": {
+   "client": 173
+  },
+  "peak_threads": 78,
+  "memory_peak": 36777984,
+  "pids": "128",
+  "nothread": 0,
+  "first_at": 1795958299.36,
+  "rows": [
+   {
+    "kind": "peak",
+    "at": 1795958299.36,
+    "threads": 2,
+    "memory": 13021184
+   },
+   {
+    "kind": "peak",
+    "at": 1795958299.7,
+    "threads": 3,
+    "memory": 14467072
+   },
+   {
+    "kind": "peak",
+    "at": 1795958299.84,
+    "threads": 4,
+    "memory": 14467072
+   },
+   {
+    "kind": "peak",
+    "at": 1795958299.91,
+    "threads": 5,
+    "memory": 14467072
+   },
+   {
+    "kind": "peak",
+    "at": 1795958300.06,
+    "threads": 6,
+    "memory": 14467072
+   },
+   {
+    "kind": "peak",
+    "at": 1795958300.29,
+    "threads": 7,
+    "memory": 14467072
+   },
+   {
+    "kind": "peak",
+    "at": 1795958300.35,
+    "threads": 8,
+    "memory": 14467072
+   },
+   {
+    "kind": "peak",
+    "at": 1795958300.61,
+    "threads": 9,
+    "memory": 14467072
+   },
+   {
+    "kind": "peak",
+    "at": 1795958300.86,
+    "threads": 10,
+    "memory": 14467072
+   },
+   {
+    "kind": "peak",
+    "at": 1795958300.97,
+    "threads": 11,
+    "memory": 14467072
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958301.12,
+    "threads": 11,
+    "memory": 14467072,
+    "end": "client",
+    "seconds": 1.4,
+    "up": 1456,
+    "down": 4330
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958301.12,
+    "threads": 10,
+    "memory": 14467072,
+    "end": "client",
+    "seconds": 1.3,
+    "up": 1444,
+    "down": 4273
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958301.12,
+    "threads": 9,
+    "memory": 14467072,
+    "end": "client",
+    "seconds": 1.2,
+    "up": 1558,
+    "down": 6312
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958301.12,
+    "threads": 9,
+    "memory": 14467072,
+    "end": "client",
+    "seconds": 1.1,
+    "up": 1372,
+    "down": 4331
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958301.12,
+    "threads": 9,
+    "memory": 14467072,
+    "end": "client",
+    "seconds": 0.5,
+    "up": 1370,
+    "down": 4329
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958301.12,
+    "threads": 8,
+    "memory": 14467072,
+    "end": "client",
+    "seconds": 0.8,
+    "up": 1996,
+    "down": 8260
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958301.12,
+    "threads": 8,
+    "memory": 14467072,
+    "end": "client",
+    "seconds": 0.8,
+    "up": 2831,
+    "down": 4744
+   },
+   {
+    "kind": "peak",
+    "at": 1795958304.0,
+    "threads": 12,
+    "memory": 14467072
+   },
+   {
+    "kind": "peak",
+    "at": 1795958304.01,
+    "threads": 13,
+    "memory": 14467072
+   },
+   {
+    "kind": "peak",
+    "at": 1795958304.01,
+    "threads": 16,
+    "memory": 14467072
+   },
+   {
+    "kind": "peak",
+    "at": 1795958304.01,
+    "threads": 17,
+    "memory": 14467072
+   },
+   {
+    "kind": "peak",
+    "at": 1795958304.01,
+    "threads": 20,
+    "memory": 14467072
+   },
+   {
+    "kind": "peak",
+    "at": 1795958304.01,
+    "threads": 20,
+    "memory": 14467072
+   },
+   {
+    "kind": "peak",
+    "at": 1795958304.01,
+    "threads": 22,
+    "memory": 14467072
+   },
+   {
+    "kind": "peak",
+    "at": 1795958304.01,
+    "threads": 22,
+    "memory": 14467072
+   },
+   {
+    "kind": "peak",
+    "at": 1795958304.01,
+    "threads": 20,
+    "memory": 14467072
+   },
+   {
+    "kind": "peak",
+    "at": 1795958304.01,
+    "threads": 25,
+    "memory": 14467072
+   },
+   {
+    "kind": "peak",
+    "at": 1795958304.01,
+    "threads": 25,
+    "memory": 14467072
+   },
+   {
+    "kind": "peak",
+    "at": 1795958304.01,
+    "threads": 26,
+    "memory": 14467072
+   },
+   {
+    "kind": "peak",
+    "at": 1795958304.01,
+    "threads": 26,
+    "memory": 14467072
+   },
+   {
+    "kind": "peak",
+    "at": 1795958304.01,
+    "threads": 26,
+    "memory": 14467072
+   },
+   {
+    "kind": "peak",
+    "at": 1795958304.01,
+    "threads": 26,
+    "memory": 14467072
+   },
+   {
+    "kind": "peak",
+    "at": 1795958304.01,
+    "threads": 27,
+    "memory": 14467072
+   },
+   {
+    "kind": "peak",
+    "at": 1795958304.02,
+    "threads": 29,
+    "memory": 15097856
+   },
+   {
+    "kind": "peak",
+    "at": 1795958304.02,
+    "threads": 29,
+    "memory": 15097856
+   },
+   {
+    "kind": "peak",
+    "at": 1795958304.06,
+    "threads": 30,
+    "memory": 15355904
+   },
+   {
+    "kind": "peak",
+    "at": 1795958304.06,
+    "threads": 31,
+    "memory": 15355904
+   },
+   {
+    "kind": "peak",
+    "at": 1795958304.09,
+    "threads": 33,
+    "memory": 15691776
+   },
+   {
+    "kind": "peak",
+    "at": 1795958304.09,
+    "threads": 35,
+    "memory": 15826944
+   },
+   {
+    "kind": "peak",
+    "at": 1795958304.09,
+    "threads": 35,
+    "memory": 15826944
+   },
+   {
+    "kind": "peak",
+    "at": 1795958304.09,
+    "threads": 35,
+    "memory": 15826944
+   },
+   {
+    "kind": "peak",
+    "at": 1795958304.09,
+    "threads": 37,
+    "memory": 16084992
+   },
+   {
+    "kind": "peak",
+    "at": 1795958304.09,
+    "threads": 38,
+    "memory": 16084992
+   },
+   {
+    "kind": "peak",
+    "at": 1795958304.09,
+    "threads": 39,
+    "memory": 16084992
+   },
+   {
+    "kind": "peak",
+    "at": 1795958304.09,
+    "threads": 39,
+    "memory": 16084992
+   },
+   {
+    "kind": "peak",
+    "at": 1795958307.09,
+    "threads": 40,
+    "memory": 16580608
+   },
+   {
+    "kind": "peak",
+    "at": 1795958307.13,
+    "threads": 41,
+    "memory": 19361792
+   },
+   {
+    "kind": "peak",
+    "at": 1795958311.43,
+    "threads": 42,
+    "memory": 22163456
+   },
+   {
+    "kind": "peak",
+    "at": 1795958313.91,
+    "threads": 44,
+    "memory": 22163456
+   },
+   {
+    "kind": "peak",
+    "at": 1795958313.91,
+    "threads": 45,
+    "memory": 22163456
+   },
+   {
+    "kind": "peak",
+    "at": 1795958313.91,
+    "threads": 46,
+    "memory": 22163456
+   },
+   {
+    "kind": "peak",
+    "at": 1795958313.91,
+    "threads": 46,
+    "memory": 22163456
+   },
+   {
+    "kind": "peak",
+    "at": 1795958313.93,
+    "threads": 49,
+    "memory": 22163456
+   },
+   {
+    "kind": "peak",
+    "at": 1795958313.93,
+    "threads": 49,
+    "memory": 22163456
+   },
+   {
+    "kind": "peak",
+    "at": 1795958313.93,
+    "threads": 50,
+    "memory": 22163456
+   },
+   {
+    "kind": "peak",
+    "at": 1795958313.93,
+    "threads": 51,
+    "memory": 22163456
+   },
+   {
+    "kind": "peak",
+    "at": 1795958313.93,
+    "threads": 52,
+    "memory": 22163456
+   },
+   {
+    "kind": "peak",
+    "at": 1795958313.93,
+    "threads": 54,
+    "memory": 22163456
+   },
+   {
+    "kind": "peak",
+    "at": 1795958313.93,
+    "threads": 54,
+    "memory": 22163456
+   },
+   {
+    "kind": "peak",
+    "at": 1795958313.93,
+    "threads": 55,
+    "memory": 22163456
+   },
+   {
+    "kind": "peak",
+    "at": 1795958313.93,
+    "threads": 56,
+    "memory": 22163456
+   },
+   {
+    "kind": "peak",
+    "at": 1795958313.93,
+    "threads": 57,
+    "memory": 22163456
+   },
+   {
+    "kind": "peak",
+    "at": 1795958313.93,
+    "threads": 59,
+    "memory": 22163456
+   },
+   {
+    "kind": "peak",
+    "at": 1795958313.93,
+    "threads": 60,
+    "memory": 22163456
+   },
+   {
+    "kind": "peak",
+    "at": 1795958313.93,
+    "threads": 62,
+    "memory": 22163456
+   },
+   {
+    "kind": "peak",
+    "at": 1795958313.93,
+    "threads": 62,
+    "memory": 22163456
+   },
+   {
+    "kind": "peak",
+    "at": 1795958313.93,
+    "threads": 62,
+    "memory": 22163456
+   },
+   {
+    "kind": "peak",
+    "at": 1795958313.93,
+    "threads": 62,
+    "memory": 22163456
+   },
+   {
+    "kind": "peak",
+    "at": 1795958314.08,
+    "threads": 63,
+    "memory": 22163456
+   },
+   {
+    "kind": "peak",
+    "at": 1795958314.17,
+    "threads": 64,
+    "memory": 22163456
+   },
+   {
+    "kind": "peak",
+    "at": 1795958314.41,
+    "threads": 66,
+    "memory": 22163456
+   },
+   {
+    "kind": "peak",
+    "at": 1795958314.41,
+    "threads": 66,
+    "memory": 22163456
+   },
+   {
+    "kind": "peak",
+    "at": 1795958314.55,
+    "threads": 67,
+    "memory": 22163456
+   },
+   {
+    "kind": "peak",
+    "at": 1795958314.62,
+    "threads": 68,
+    "memory": 22163456
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958314.65,
+    "threads": 68,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 0.2,
+    "up": 2375,
+    "down": 6762
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958314.65,
+    "threads": 68,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 0.5,
+    "up": 4983,
+    "down": 13646
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958314.65,
+    "threads": 67,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 0.2,
+    "up": 1366,
+    "down": 2400
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958314.65,
+    "threads": 66,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 0.6,
+    "up": 6883,
+    "down": 47329
+   },
+   {
+    "kind": "peak",
+    "at": 1795958315.09,
+    "threads": 69,
+    "memory": 22163456
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958317.15,
+    "threads": 69,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 2.1,
+    "up": 1660,
+    "down": 3483
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958317.16,
+    "threads": 68,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 2.5,
+    "up": 5475,
+    "down": 17822
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958317.16,
+    "threads": 67,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 2.5,
+    "up": 2411,
+    "down": 2063
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958317.16,
+    "threads": 67,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 2.5,
+    "up": 2450,
+    "down": 2948
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958317.16,
+    "threads": 67,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 2.5,
+    "up": 3924,
+    "down": 10994
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958317.16,
+    "threads": 67,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 2.6,
+    "up": 2836,
+    "down": 2873
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958317.16,
+    "threads": 66,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 2.5,
+    "up": 3491,
+    "down": 7526
+   },
+   {
+    "kind": "peak",
+    "at": 1795958319.55,
+    "threads": 71,
+    "memory": 22163456
+   },
+   {
+    "kind": "peak",
+    "at": 1795958319.55,
+    "threads": 71,
+    "memory": 22163456
+   },
+   {
+    "kind": "peak",
+    "at": 1795958320.22,
+    "threads": 73,
+    "memory": 22163456
+   },
+   {
+    "kind": "peak",
+    "at": 1795958320.22,
+    "threads": 74,
+    "memory": 22163456
+   },
+   {
+    "kind": "peak",
+    "at": 1795958320.22,
+    "threads": 75,
+    "memory": 22163456
+   },
+   {
+    "kind": "peak",
+    "at": 1795958320.22,
+    "threads": 75,
+    "memory": 22163456
+   },
+   {
+    "kind": "peak",
+    "at": 1795958320.39,
+    "threads": 77,
+    "memory": 22163456
+   },
+   {
+    "kind": "peak",
+    "at": 1795958320.39,
+    "threads": 77,
+    "memory": 22163456
+   },
+   {
+    "kind": "peak",
+    "at": 1795958320.56,
+    "threads": 78,
+    "memory": 22163456
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958320.92,
+    "threads": 78,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 7.0,
+    "up": 2699,
+    "down": 12159
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958320.92,
+    "threads": 78,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 0.5,
+    "up": 1647,
+    "down": 8079
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958320.92,
+    "threads": 78,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 0.7,
+    "up": 1111,
+    "down": 2250
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958320.92,
+    "threads": 78,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 16.9,
+    "up": 3011,
+    "down": 16207
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958320.92,
+    "threads": 78,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 7.0,
+    "up": 2655,
+    "down": 7149
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958320.92,
+    "threads": 77,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 7.0,
+    "up": 12633,
+    "down": 78407
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958320.92,
+    "threads": 77,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 16.9,
+    "up": 5881,
+    "down": 2149207
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958320.92,
+    "threads": 77,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 16.9,
+    "up": 3258,
+    "down": 18294
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958320.93,
+    "threads": 77,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 19.1,
+    "up": 6619,
+    "down": 42101
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958320.93,
+    "threads": 77,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 7.0,
+    "up": 22774,
+    "down": 128049
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958320.93,
+    "threads": 77,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 0.7,
+    "up": 2177,
+    "down": 7996
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958320.93,
+    "threads": 77,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 1.4,
+    "up": 3354,
+    "down": 12075
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958320.92,
+    "threads": 78,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 21.5,
+    "up": 1233,
+    "down": 7128
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958320.93,
+    "threads": 77,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 16.9,
+    "up": 2648,
+    "down": 14238
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958320.93,
+    "threads": 77,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 7.0,
+    "up": 44257,
+    "down": 295610
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958320.93,
+    "threads": 77,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 7.0,
+    "up": 2138,
+    "down": 11609
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958320.93,
+    "threads": 77,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 16.8,
+    "up": 20677,
+    "down": 3565004
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958320.93,
+    "threads": 77,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 16.8,
+    "up": 12619,
+    "down": 3386933
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958320.93,
+    "threads": 76,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 7.0,
+    "up": 839,
+    "down": 6463
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958320.93,
+    "threads": 75,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 16.8,
+    "up": 4625,
+    "down": 6290731
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958320.93,
+    "threads": 75,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 16.8,
+    "up": 5911,
+    "down": 6181395
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958320.93,
+    "threads": 74,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 7.0,
+    "up": 3238,
+    "down": 22521
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958320.93,
+    "threads": 74,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 1.4,
+    "up": 4918,
+    "down": 21874
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958320.93,
+    "threads": 74,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 16.9,
+    "up": 7314,
+    "down": 47893
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958320.93,
+    "threads": 74,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 19.0,
+    "up": 8624,
+    "down": 638029
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958320.93,
+    "threads": 77,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 7.0,
+    "up": 860,
+    "down": 5806
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958320.93,
+    "threads": 73,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 1.4,
+    "up": 4912,
+    "down": 36191
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958320.93,
+    "threads": 73,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 16.9,
+    "up": 14095,
+    "down": 95103
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958320.93,
+    "threads": 73,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 16.9,
+    "up": 1780,
+    "down": 8114
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958320.93,
+    "threads": 73,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 16.9,
+    "up": 4986,
+    "down": 6097618
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958320.93,
+    "threads": 73,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 0.5,
+    "up": 2752,
+    "down": 13966
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958320.93,
+    "threads": 73,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 7.0,
+    "up": 872,
+    "down": 5909
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958320.93,
+    "threads": 72,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 13.8,
+    "up": 1050,
+    "down": 23582
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958320.93,
+    "threads": 72,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 16.9,
+    "up": 2355,
+    "down": 1518387
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958320.93,
+    "threads": 72,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 16.9,
+    "up": 2097,
+    "down": 10254
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958320.93,
+    "threads": 72,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 19.6,
+    "up": 22419,
+    "down": 3749888
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958320.93,
+    "threads": 71,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 13.8,
+    "up": 1078,
+    "down": 1858482
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958320.93,
+    "threads": 70,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 7.0,
+    "up": 872,
+    "down": 5911
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958320.93,
+    "threads": 70,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 7.0,
+    "up": 1644,
+    "down": 7265
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958320.93,
+    "threads": 70,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 16.9,
+    "up": 3500,
+    "down": 20149
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958320.93,
+    "threads": 69,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 7.0,
+    "up": 1909,
+    "down": 12100
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958320.93,
+    "threads": 69,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 1.4,
+    "up": 1854,
+    "down": 2944
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958320.93,
+    "threads": 68,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 16.9,
+    "up": 8201,
+    "down": 53856
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958320.92,
+    "threads": 77,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 16.9,
+    "up": 1292,
+    "down": 6536
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958320.93,
+    "threads": 67,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 16.9,
+    "up": 3865,
+    "down": 793284
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958320.93,
+    "threads": 65,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 19.1,
+    "up": 35386,
+    "down": 1261985
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958320.93,
+    "threads": 77,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 7.0,
+    "up": 1920,
+    "down": 6358
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958320.92,
+    "threads": 77,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 1.4,
+    "up": 6374,
+    "down": 37896
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958320.93,
+    "threads": 75,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 16.8,
+    "up": 18075,
+    "down": 2380649
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958320.93,
+    "threads": 74,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 16.8,
+    "up": 3103,
+    "down": 435638
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958320.93,
+    "threads": 74,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 19.9,
+    "up": 3884,
+    "down": 261726
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958320.93,
+    "threads": 77,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 9.5,
+    "up": 35607,
+    "down": 185912
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958320.93,
+    "threads": 73,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 0.4,
+    "up": 1609,
+    "down": 6263
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958320.93,
+    "threads": 73,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 1.4,
+    "up": 2325,
+    "down": 18073
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958320.93,
+    "threads": 72,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 0.7,
+    "up": 1112,
+    "down": 2527
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958320.93,
+    "threads": 72,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 16.9,
+    "up": 2651,
+    "down": 14119
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958320.93,
+    "threads": 77,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 16.9,
+    "up": 3725,
+    "down": 22046
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958320.93,
+    "threads": 70,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 7.0,
+    "up": 2331,
+    "down": 12892
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958320.93,
+    "threads": 77,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 16.9,
+    "up": 1784,
+    "down": 8117
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958320.93,
+    "threads": 68,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 1.4,
+    "up": 2344,
+    "down": 8072
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958320.93,
+    "threads": 77,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 19.1,
+    "up": 10196,
+    "down": 69351
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958320.93,
+    "threads": 77,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 0.7,
+    "up": 1626,
+    "down": 3234
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958320.93,
+    "threads": 76,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 7.0,
+    "up": 20570,
+    "down": 105578
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958320.93,
+    "threads": 77,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 16.9,
+    "up": 1800,
+    "down": 8124
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958320.93,
+    "threads": 73,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 7.0,
+    "up": 4718,
+    "down": 25143
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958320.93,
+    "threads": 73,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 7.0,
+    "up": 23183,
+    "down": 169017
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958320.93,
+    "threads": 72,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 20.1,
+    "up": 10977,
+    "down": 72518
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958320.93,
+    "threads": 70,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 16.8,
+    "up": 3667,
+    "down": 15421702
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958320.93,
+    "threads": 68,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 7.0,
+    "up": 2417,
+    "down": 18375
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958320.93,
+    "threads": 77,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 16.9,
+    "up": 2073,
+    "down": 10110
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958320.93,
+    "threads": 74,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 19.1,
+    "up": 6851,
+    "down": 44055
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958320.93,
+    "threads": 73,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 7.0,
+    "up": 9447,
+    "down": 56111
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958320.93,
+    "threads": 70,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 1.5,
+    "up": 6948,
+    "down": 36880
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958320.93,
+    "threads": 67,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 16.9,
+    "up": 2165,
+    "down": 10314
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958320.93,
+    "threads": 72,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 16.8,
+    "up": 4439,
+    "down": 3857439
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958320.93,
+    "threads": 74,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 16.9,
+    "up": 2064,
+    "down": 10118
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958320.93,
+    "threads": 69,
+    "memory": 22163456,
+    "end": "client",
+    "seconds": 1.5,
+    "up": 3155,
+    "down": 13661
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958332.65,
+    "threads": 22,
+    "memory": 36777984,
+    "end": "client",
+    "seconds": 0.8,
+    "up": 902,
+    "down": 4995
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958333.72,
+    "threads": 62,
+    "memory": 36777984,
+    "end": "client",
+    "seconds": 0.2,
+    "up": 1187,
+    "down": 1477
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958335.09,
+    "threads": 77,
+    "memory": 36777984,
+    "end": "client",
+    "seconds": 1.2,
+    "up": 1194,
+    "down": 1477
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958335.1,
+    "threads": 76,
+    "memory": 36777984,
+    "end": "client",
+    "seconds": 0.7,
+    "up": 1200,
+    "down": 1477
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958335.1,
+    "threads": 76,
+    "memory": 36777984,
+    "end": "client",
+    "seconds": 1.2,
+    "up": 1184,
+    "down": 1476
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958335.1,
+    "threads": 76,
+    "memory": 36777984,
+    "end": "client",
+    "seconds": 0.8,
+    "up": 1144,
+    "down": 1477
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958335.1,
+    "threads": 74,
+    "memory": 36777984,
+    "end": "client",
+    "seconds": 1.0,
+    "up": 1211,
+    "down": 1477
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958335.1,
+    "threads": 74,
+    "memory": 36777984,
+    "end": "client",
+    "seconds": 0.5,
+    "up": 1226,
+    "down": 1477
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958335.1,
+    "threads": 74,
+    "memory": 36777984,
+    "end": "client",
+    "seconds": 1.1,
+    "up": 1164,
+    "down": 1478
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958335.1,
+    "threads": 74,
+    "memory": 36777984,
+    "end": "client",
+    "seconds": 0.9,
+    "up": 1207,
+    "down": 1478
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958335.1,
+    "threads": 72,
+    "memory": 36777984,
+    "end": "client",
+    "seconds": 0.8,
+    "up": 1227,
+    "down": 1478
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958335.1,
+    "threads": 71,
+    "memory": 36777984,
+    "end": "client",
+    "seconds": 0.3,
+    "up": 1200,
+    "down": 1478
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958335.1,
+    "threads": 71,
+    "memory": 36777984,
+    "end": "client",
+    "seconds": 0.6,
+    "up": 1200,
+    "down": 1478
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958335.1,
+    "threads": 70,
+    "memory": 36777984,
+    "end": "client",
+    "seconds": 0.3,
+    "up": 1218,
+    "down": 1477
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958335.1,
+    "threads": 70,
+    "memory": 36777984,
+    "end": "client",
+    "seconds": 0.5,
+    "up": 1186,
+    "down": 1477
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958335.1,
+    "threads": 73,
+    "memory": 36777984,
+    "end": "client",
+    "seconds": 0.4,
+    "up": 1227,
+    "down": 1477
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958335.1,
+    "threads": 70,
+    "memory": 36777984,
+    "end": "client",
+    "seconds": 0.2,
+    "up": 1219,
+    "down": 1478
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958335.1,
+    "threads": 70,
+    "memory": 36777984,
+    "end": "client",
+    "seconds": 0.1,
+    "up": 1184,
+    "down": 1478
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958341.3,
+    "threads": 61,
+    "memory": 36777984,
+    "end": "client",
+    "seconds": 8.0,
+    "up": 1097,
+    "down": 204280
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958341.3,
+    "threads": 61,
+    "memory": 36777984,
+    "end": "client",
+    "seconds": 8.0,
+    "up": 1104,
+    "down": 1513
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958341.3,
+    "threads": 60,
+    "memory": 36777984,
+    "end": "client",
+    "seconds": 8.3,
+    "up": 831,
+    "down": 21014
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958341.3,
+    "threads": 60,
+    "memory": 36777984,
+    "end": "client",
+    "seconds": 8.0,
+    "up": 1093,
+    "down": 6217
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958341.3,
+    "threads": 60,
+    "memory": 36777984,
+    "end": "client",
+    "seconds": 9.0,
+    "up": 3468,
+    "down": 1572724
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958341.3,
+    "threads": 60,
+    "memory": 36777984,
+    "end": "client",
+    "seconds": 8.0,
+    "up": 1116,
+    "down": 1515
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958341.3,
+    "threads": 60,
+    "memory": 36777984,
+    "end": "client",
+    "seconds": 9.0,
+    "up": 3510,
+    "down": 3720434
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958341.3,
+    "threads": 60,
+    "memory": 36777984,
+    "end": "client",
+    "seconds": 9.0,
+    "up": 2968,
+    "down": 1688590
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958341.3,
+    "threads": 60,
+    "memory": 36777984,
+    "end": "client",
+    "seconds": 9.0,
+    "up": 3505,
+    "down": 485759
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958341.3,
+    "threads": 60,
+    "memory": 36777984,
+    "end": "client",
+    "seconds": 9.0,
+    "up": 3474,
+    "down": 2096232
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958341.3,
+    "threads": 60,
+    "memory": 36777984,
+    "end": "client",
+    "seconds": 7.9,
+    "up": 1077,
+    "down": 266351
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958341.3,
+    "threads": 60,
+    "memory": 36777984,
+    "end": "client",
+    "seconds": 8.2,
+    "up": 1119,
+    "down": 16831
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958341.3,
+    "threads": 59,
+    "memory": 36777984,
+    "end": "client",
+    "seconds": 8.3,
+    "up": 2141,
+    "down": 170447
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958341.3,
+    "threads": 59,
+    "memory": 36777984,
+    "end": "client",
+    "seconds": 9.0,
+    "up": 3126,
+    "down": 952315
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958341.3,
+    "threads": 59,
+    "memory": 36777984,
+    "end": "client",
+    "seconds": 8.0,
+    "up": 1110,
+    "down": 1515
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958341.3,
+    "threads": 59,
+    "memory": 36777984,
+    "end": "client",
+    "seconds": 8.3,
+    "up": 892,
+    "down": 5031
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958341.3,
+    "threads": 58,
+    "memory": 36777984,
+    "end": "client",
+    "seconds": 9.0,
+    "up": 2891,
+    "down": 4063003
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958341.3,
+    "threads": 60,
+    "memory": 36777984,
+    "end": "client",
+    "seconds": 8.2,
+    "up": 1093,
+    "down": 35069
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958341.3,
+    "threads": 58,
+    "memory": 36777984,
+    "end": "client",
+    "seconds": 9.0,
+    "up": 2348,
+    "down": 3229398
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958341.3,
+    "threads": 57,
+    "memory": 36777984,
+    "end": "client",
+    "seconds": 8.2,
+    "up": 1120,
+    "down": 22232
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958341.31,
+    "threads": 57,
+    "memory": 36777984,
+    "end": "client",
+    "seconds": 7.9,
+    "up": 1089,
+    "down": 1087734
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958341.31,
+    "threads": 57,
+    "memory": 36777984,
+    "end": "client",
+    "seconds": 9.0,
+    "up": 2884,
+    "down": 2714853
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958341.3,
+    "threads": 60,
+    "memory": 36777984,
+    "end": "client",
+    "seconds": 8.3,
+    "up": 1077,
+    "down": 5794995
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958341.31,
+    "threads": 57,
+    "memory": 36777984,
+    "end": "client",
+    "seconds": 8.3,
+    "up": 1599,
+    "down": 2484362
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958341.31,
+    "threads": 57,
+    "memory": 36777984,
+    "end": "client",
+    "seconds": 9.0,
+    "up": 4530,
+    "down": 246103
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958341.31,
+    "threads": 57,
+    "memory": 36777984,
+    "end": "client",
+    "seconds": 9.0,
+    "up": 2406,
+    "down": 2906518
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958341.3,
+    "threads": 59,
+    "memory": 36777984,
+    "end": "client",
+    "seconds": 9.0,
+    "up": 853,
+    "down": 15285854
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958341.31,
+    "threads": 53,
+    "memory": 36777984,
+    "end": "client",
+    "seconds": 8.3,
+    "up": 1361,
+    "down": 1035582
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958341.31,
+    "threads": 53,
+    "memory": 36777984,
+    "end": "client",
+    "seconds": 9.0,
+    "up": 3505,
+    "down": 478656
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958341.31,
+    "threads": 53,
+    "memory": 36777984,
+    "end": "client",
+    "seconds": 9.0,
+    "up": 2108,
+    "down": 3242392
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958341.31,
+    "threads": 53,
+    "memory": 36777984,
+    "end": "client",
+    "seconds": 8.0,
+    "up": 1100,
+    "down": 10447
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958341.31,
+    "threads": 53,
+    "memory": 36777984,
+    "end": "client",
+    "seconds": 8.3,
+    "up": 2140,
+    "down": 500404
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958341.31,
+    "threads": 53,
+    "memory": 36777984,
+    "end": "client",
+    "seconds": 8.3,
+    "up": 835,
+    "down": 859200
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958341.31,
+    "threads": 53,
+    "memory": 36777984,
+    "end": "client",
+    "seconds": 9.0,
+    "up": 3495,
+    "down": 2556665
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958341.31,
+    "threads": 49,
+    "memory": 36777984,
+    "end": "client",
+    "seconds": 9.0,
+    "up": 3421,
+    "down": 802542
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958341.31,
+    "threads": 49,
+    "memory": 36777984,
+    "end": "client",
+    "seconds": 8.3,
+    "up": 1635,
+    "down": 2011
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958341.31,
+    "threads": 49,
+    "memory": 36777984,
+    "end": "client",
+    "seconds": 8.3,
+    "up": 1606,
+    "down": 937143
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958341.31,
+    "threads": 47,
+    "memory": 36777984,
+    "end": "client",
+    "seconds": 8.3,
+    "up": 1388,
+    "down": 17411
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958341.3,
+    "threads": 58,
+    "memory": 36777984,
+    "end": "client",
+    "seconds": 9.0,
+    "up": 2981,
+    "down": 2395296
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958341.3,
+    "threads": 57,
+    "memory": 36777984,
+    "end": "client",
+    "seconds": 8.2,
+    "up": 1111,
+    "down": 31126
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958341.31,
+    "threads": 47,
+    "memory": 36777984,
+    "end": "client",
+    "seconds": 8.0,
+    "up": 874,
+    "down": 5029
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958341.31,
+    "threads": 57,
+    "memory": 36777984,
+    "end": "client",
+    "seconds": 9.0,
+    "up": 2894,
+    "down": 7527761
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958341.31,
+    "threads": 57,
+    "memory": 36777984,
+    "end": "client",
+    "seconds": 8.1,
+    "up": 1115,
+    "down": 218746
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958341.31,
+    "threads": 57,
+    "memory": 36777984,
+    "end": "client",
+    "seconds": 8.3,
+    "up": 1483,
+    "down": 9820
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958341.31,
+    "threads": 55,
+    "memory": 36777984,
+    "end": "client",
+    "seconds": 8.0,
+    "up": 1083,
+    "down": 2799102
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958341.31,
+    "threads": 53,
+    "memory": 36777984,
+    "end": "client",
+    "seconds": 8.4,
+    "up": 1637,
+    "down": 331770
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958341.31,
+    "threads": 53,
+    "memory": 36777984,
+    "end": "client",
+    "seconds": 8.2,
+    "up": 1112,
+    "down": 105304
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958341.31,
+    "threads": 49,
+    "memory": 36777984,
+    "end": "client",
+    "seconds": 8.4,
+    "up": 1617,
+    "down": 298406
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958341.3,
+    "threads": 59,
+    "memory": 36777984,
+    "end": "client",
+    "seconds": 8.3,
+    "up": 835,
+    "down": 136725
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958341.31,
+    "threads": 49,
+    "memory": 36777984,
+    "end": "client",
+    "seconds": 8.4,
+    "up": 880,
+    "down": 5029
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958341.3,
+    "threads": 60,
+    "memory": 36777984,
+    "end": "client",
+    "seconds": 8.3,
+    "up": 1404,
+    "down": 237267
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958341.31,
+    "threads": 47,
+    "memory": 36777984,
+    "end": "client",
+    "seconds": 8.0,
+    "up": 1093,
+    "down": 1514
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958341.31,
+    "threads": 57,
+    "memory": 36777984,
+    "end": "client",
+    "seconds": 8.4,
+    "up": 1621,
+    "down": 1037997
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958341.3,
+    "threads": 59,
+    "memory": 36777984,
+    "end": "client",
+    "seconds": 8.0,
+    "up": 1115,
+    "down": 1514
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958341.31,
+    "threads": 49,
+    "memory": 36777984,
+    "end": "client",
+    "seconds": 8.4,
+    "up": 1580,
+    "down": 604939
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958341.3,
+    "threads": 59,
+    "memory": 36777984,
+    "end": "client",
+    "seconds": 8.0,
+    "up": 1118,
+    "down": 15611
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958341.31,
+    "threads": 57,
+    "memory": 36777984,
+    "end": "client",
+    "seconds": 9.0,
+    "up": 4037,
+    "down": 797190
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958341.31,
+    "threads": 49,
+    "memory": 36777984,
+    "end": "client",
+    "seconds": 8.2,
+    "up": 1119,
+    "down": 13819
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958341.31,
+    "threads": 53,
+    "memory": 36777984,
+    "end": "client",
+    "seconds": 8.3,
+    "up": 854,
+    "down": 42641
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795958341.3,
+    "threads": 57,
+    "memory": 36777984,
+    "end": "client",
+    "seconds": 9.0,
+    "up": 3524,
+    "down": 3970437
+   }
+  ]
+ },
+ "configurations": 67,
+ "resolvable": "Picked up JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=80.0 -XX:+UseContainerSupport -Duser.home=/daodan/state/home -Duser.home=/daodan/state/home -Dhttps.proxyHost=proxy -Dhttps.proxyPort=3128 -Dhttp.proxyHost=proxy -Dhttp.proxyPort=3128\n--------------------------------------------------\nConfiguration annotationProcessor\n--------------------------------------------------\nAnnotation processors and their dependencies for source set 'main'.\n\nAttributes\n    - org.gradle.category            = library\n    - org.gradle.dependency.bundling = external\n    - org.gradle.jvm.environment     = standard-jvm\n    - org.gradle.libraryelements     = jar\n    - org.gradle.usage               = java-runtime\n\n--------------------------------------------------\nConfiguration aotAnnotationProcessor\n--------------------------------------------------\nAnnotation processors and their dependencies for source set 'aot'.\n\nAttributes\n    - org.gradle.category            = library\n    - org.gradle.dependency.bundling = external\n    - org.gradle.jvm.environment     = standard-jvm\n    - org.gradle.libraryelements     = jar\n    - org.gradle.usage               = java-runtime\n\n--------------------------------------------------\nConfiguration aotCompileClasspath\n--------------------------------------------------\nCompile classpath for source set 'aot'.\n\nAttributes\n    - org.gradle.category            = library\n    - org.gradle.dependency.bundling = external\n    - org.gradle.jvm.environment     = standard-jvm\n    - org.gradle.jvm.version         = 17\n    - org.gradle.libraryelements     = classes+resources\n    - org.gradle.usage               = java-runtime\nExtended Configurations\n    - aotCompileOnly\n    - aotImplementation\n    - processAotClasspath\n\n--------------------------------------------------\nConfiguration aotRuntimeClasspath\n--------------------------------------------------\nRuntime classpath of source set 'aot'.\n\nAttributes\n    - org.gradle.category            = library\n    - org.gradle.dependency.bundling = external\n    - org.gradle.jvm.environment     = standard-jvm\n    - org.gradle.jvm.version         = 17\n    - org.gradle.libraryelements     = jar\n    - org.gradle.usage               = java-runtime\nExtended Configurations\n    - aotImplementation\n    - aotRuntimeOnly\n\n--------------------------------------------------\nConfiguration aotTestAnnotationProcessor\n--------------------------------------------------\nAnnotation processors and their dependencies for source set 'aot test'.\n\nAttributes\n    - org.gradle.category            = library\n    - org.gradle.dependency.bundling = external\n    - org.gradle.jvm.environment     = standard-jvm\n    - org.gradle.libraryelements     = jar\n    - org.gradle.usage               = java-runtime\n\n--------------------------------------------------\nConfiguration aotTestCompileClasspath\n--------------------------------------------------\nCompile classpath for source set 'aot test'.\n\nAttributes\n    - org.gradle.category            = library\n    - org.gradle.dependency.bundling = external\n    - org.gradle.jvm.environment     = standard-jvm\n    - org.gradle.jvm.version         = 17\n    - org.gradle.libraryelements     = classes+resources\n    - org.gradle.usage               = java-runtime\nExtended Configurations\n    - aotTestCompileOnly\n    - aotTestImplementation\n    - processTestAotClasspath\n\n--------------------------------------------------\nConfiguration aotTestRuntimeClasspath\n--------------------------------------------------\nRuntime classpath of source set 'aot test'.\n\nAttributes\n    - org.gradle.category            = library\n    - org.gradle.dependency.bundling = external\n    - org.gradle.jvm.environment     = standard-jvm\n    - org.gradle.jvm.version         = 17\n    - org.gradle.libraryelements     = jar\n    - org.gradle.usage               = java-runtime\nExtended Configurations\n    - aotTestImplementation\n    - aotTestRuntimeOnly\n\n--------------------------------------------------\nConfiguration checkstyle\n--------------------------------------------------\nThe Checkstyle libraries to be used for this project.\n\nAttributes\n    - org.gradle.category            = library\n    - org.gradle.dependency.bundling = external\n    - org.gradle.jvm.environment     = standard-jvm\n    - org.gradle.libraryelements     = jar\n    - org.gradle.usage               = java-runtime\nExtended Configurations\n    - nohttp\n\n--------------------------------------------------\nConfiguration compileClasspath\n--------------------------------------------------\nCompile classpath for source set 'main'.\n\nAttributes\n    - org.gradle.category            = library\n    - org.gradle.dependency.bundling = external\n    - org.gradle.jvm.environment     = standard-jvm\n    - org.gradle.jvm.version         = 17\n    - org.gradle.libraryelements     = classes\n    - org.gradle.usage               = java-api\nExtended Configurations\n    - compileOnly\n    - implementation\n\n--------------------------------------------------\nConfiguration cyclonedxBom (n)\n--------------------------------------------------\n\n--------------------------------------------------\nConfiguration nativeImageClasspath\n--------------------------------------------------\n\nAttributes\n    - org.gradle.category            = library\n    - org.gradle.dependency.bundling = external\n    - org.gradle.jvm.environment     = standard-jvm\n    - org.gradle.jvm.version         = 17\n    - org.gradle.libraryelements     = jar\n    - org.gradle.usage               = java-runtime\nExtended Configurations\n    - implementation\n    - nativeImageCompileOnly\n    - runtimeOnly\n\n--------------------------------------------------\nConfiguration nativeImageTestClasspath\n--------------------------------------------------\n\nAttributes\n    - org.gradle.category            = library\n    - org.gradle.dependency.bundling = external\n    - org.gradle.jvm.environment     = standard-jvm\n    - org.gradle.jvm.version         = 17\n    - org.gradle.libraryelements     = jar\n    - org.gradle.usage               = java-runtime\nExtended Configurations\n    - nativeImageTestCompileOnly\n    - nativeImageTestCompileOnlyAuto\n    - testImplementation\n    - testRuntimeOnly\n\n--------------------------------------------------\nConfiguration nativeImageTestClasspathInternal\n--------------------------------------------------\nInfers missing dependencies which are required to run native tests\n\nAttributes\n    - org.gradle.category            = library\n    - org.gradle.dependency.bundling = external\n    - org.gradle.jvm.environment     = standard-jvm\n    - org.gradle.jvm.version         = 17\n    - org.gradle.libraryelements     = jar\n    - org.gradle.usage               = java-runtime\nExtended Configurations\n    - nativeImageTestCompileOnly\n    - testImplementation\n    - testRuntimeOnly\n\n--------------------------------------------------\nConfiguration processAotClasspath\n--------------------------------------------------\nClasspath of the processAot task.\n\nAttributes\n    - org.gradle.category            = library\n    - org.gradle.dependency.bundling = external\n    - org.gradle.jvm.environment     = standard-jvm\n    - org.gradle.jvm.version         = 17\n    - org.gradle.libraryelements     = jar\n    - org.gradle.usage               = java-runtime\nExtended Configurations\n    - implementation\n    - runtimeOnly\n\n--------------------------------------------------\nConfiguration processTestAotClasspath\n--------------------------------------------------\nClasspath of the processTestAot task.\n\nAttributes\n    - org.gradle.category            = library\n    - org.gradle.dependency.bundling = external\n    - org.gradle.jvm.environment     = standard-jvm\n    - org.gradle.jvm.version         = 17\n    - org.gradle.libraryelements     = jar\n    - org.gradle.usage               = java-runtime\nExtended Configurations\n    - testImplementation\n    - testRuntimeOnly\n\n--------------------------------------------------\nConfiguration productionRuntimeClasspath\n--------------------------------------------------\n\nAttribute",
+ "prepare_log": "Picked up JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=80.0 -XX:+UseContainerSupport -Duser.home=/daodan/state/home -Duser.home=/daodan/state/home -Dhttps.proxyHost=proxy -Dhttps.proxyPort=3128 -Dhttp.proxyHost=proxy -Dhttp.proxyPort=3128\nDAODAN_STEP begin compile 1795958328.394016736\nPicked up JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=80.0 -XX:+UseContainerSupport -Duser.home=/daodan/state/home -Duser.home=/daodan/state/home -Dhttps.proxyHost=proxy -Dhttps.proxyPort=3128 -Dhttp.proxyHost=proxy -Dhttp.proxyPort=3128\n\nWelcome to Gradle 9.5.1!\n\nHere are the highlights of this release:\n - Task provenance in reports and failure messages\n - Type-safe accessors for precompiled Kotlin Settings plugins\n\nFor more details see https://docs.gradle.org/9.5.1/release-notes.html\n\nTo honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.5.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.\nDaemon will be stopped at the end of the build \n> Task :compileJava\n\n> Task :cyclonedxDirectBom\nUnknown keyword meta:enum - you should define your own Meta Schema. If the keyword is irrelevant for validation, just use a NonValidationKeyword or if it should generate annotations AnnotationKeyword\nUnknown keyword deprecated - you should define your own Meta Schema. If the keyword is irrelevant for validation, just use a NonValidationKeyword or if it should generate annotations AnnotationKeyword\n\n> Task :cyclonedxBom\n> Task :processResources\n> Task :classes\n\nBUILD SUCCESSFUL in 12s\n4 actionable tasks: 4 executed\nConsider enabling configuration cache to speed up this build: https://docs.gradle.org/9.5.1/userguide/configuration_cache_enabling.html\nDAODAN_STEP end compile 0 1795958341.307530131\nDAODAN_PEAK 1773744128\n"
+}

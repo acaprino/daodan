@@ -54,6 +54,16 @@ def _forgotten_answers(tmp_path, monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def _forgotten_commands():
+    """The commands and the choice a project with no project file keeps in the process (`commands.HELD`) are not
+    carried from one test to the next."""
+    yield
+    module = sys.modules.get("commands")
+    if module is not None:
+        module.HELD.clear()
+
+
+@pytest.fixture(autouse=True)
 def _forgotten_failures():
     """What `stack_analyser` remembers of a failed install is not carried from one test to the next."""
     yield
