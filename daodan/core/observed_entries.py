@@ -55,6 +55,12 @@ def _path(url: str) -> str:
     return parts.path + (f"?{parts.query}" if parts.query else "")
 
 
+def _asked(url: str) -> str:
+    """A request's address as a row names it: the path of one over HTTP, the whole of any other scheme's (the command of a
+    window, `ipc://localhost/greet`)."""
+    return _path(url) if urlsplit(url).scheme in ("", "http", "https") else url
+
+
 def _walk(controls: list[dict]):
     """The controls of a page and, under each, those its press revealed (a menu's items, a dialog's buttons)."""
     for control in controls:
@@ -76,7 +82,7 @@ def candidates(apps: list[dict], static: list[dict], files: set[str]) -> list[di
                     continue
                 ran = sorted({(rel, call["line"], call["name"]) for call in control.get("calls", [])
                               if call.get("line") and (rel := _project(call.get("source"), files, folder))})
-                requests = list(dict.fromkeys(f"{item['method']} {_path(item['url'])}" for item in control.get("requests", [])))
+                requests = list(dict.fromkeys(f"{item['method']} {_asked(item['url'])}" for item in control.get("requests", [])))
                 if not ran and not requests:
                     continue  # nothing the press did is seen: not an entry
                 if ((control["name"] or "").strip().lower(), "click") in known:
