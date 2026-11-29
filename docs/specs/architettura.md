@@ -72,7 +72,7 @@ Gli identificatori degli step sono **semantici e stabili** per codice, eventi, g
 Un'interfaccia nasce da un ingresso, non da un manifesto. Il campo `surface` dell'anagrafica decide con che cosa `run_and_observe` la esegue (non ancora nel codice; assegnato a `T3.B` nel piano). Un avvio che non dichiara la superficie prende quella delle tecnologie del modulo che tiene la sua cartella: con una attiva si esplora quella e le differite restano lacuna, con sole differite non parte, senza nessuna è `web` (nel codice: `dynamic.app.surface`):
 
 - **`web`** (attiva): Chromium senza interfaccia con Playwright (albero di accessibilità, azionamento controlli, registrazione funzioni partite).
-- **`webview`** (attiva in T3): Electron (CDP), Tauri e Wails (WebDriver) su `Xvfb`. Dove manca il driver si esercita la sola pagina e lo si dichiara.
+- **`webview`** (attiva in T3): Electron (CDP), Tauri e Wails (WebDriver) su `Xvfb`. Dove manca il driver si esercita la sola pagina e lo si dichiara. *Nel codice Electron (`T3.B.16.1`); Tauri e Wails da fare (`T3.B.16.3`–`T3.B.16.5`).*
 - **Superfici differite** (`desktop` Linux, GUI Python, `android`, `windows`): finché non implementate emettono la lacuna `ui_execution_deferred:<superficie>`, con modulo, tecnologia e file che la dichiara, e l'esplorazione di quella cartella non è possibile (nel codice: `dynamic/app.py`, `ACTIVE`). macOS e iOS restano fuori perimetro.
 
 Regole valide per tutte le superfici: nulla dell'host; download con licenza o di qualche GB solo dopo consenso esplicito (altrimenti `approval_required`, nel codice da `T0.C`: `egress.approval_gap`); solo dati e credenziali di prova già preparati dalla CI del progetto; progetti multipiattaforma eseguiti sul bersaglio `web` quando dichiarato.

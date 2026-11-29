@@ -212,10 +212,14 @@ async function browserPilot() {
 // that allows one instance is not refused the next. A window that does not close in 5 s (a native dialog holds it) is killed.
 async function electronPilot(dir, seconds) {
   const executablePath = require(require.resolve('electron', { paths: [dir] })), launched = [];
+  // A new profile fetches the spelling dictionary of its language (with the spell checker off too) from a Google CDN, at a host of
+  // another name each time, which nobody could answer for once. Electron's own switches keep it off the run's proxy, the only way out:
+  // it goes nowhere, and asks nothing. Everything else goes through the proxy, as the environment says.
+  const proxied = process.env.HTTPS_PROXY ? [`--proxy-server=${process.env.HTTPS_PROXY}`, '--proxy-bypass-list=*.gvt1.com'] : [];
   const visit = async () => {
     const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'daodan-electron-'));
     const electron = await _electron.launch({ executablePath, cwd: dir, timeout: seconds * 1000,
-      args: ['--no-sandbox', '--disable-dev-shm-usage', `--user-data-dir=${profile}`, dir] });
+      args: ['--no-sandbox', '--disable-dev-shm-usage', `--user-data-dir=${profile}`, ...proxied, dir] });
     const child = electron.process();
     let said = '';
     for (const stream of [child.stdout, child.stderr]) if (stream) stream.on('data', chunk => { said = (said + chunk).slice(-4000); });

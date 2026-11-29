@@ -688,6 +688,26 @@ sono `start_runner_not_supported` (`ap-97x97vVK9Yf31f92EKnnr9`, `ap-zuFVrpOU8AI8
   strumento (prevale l'ultima spacchettata), un build che chiede un JDK che nessuno dichiara (i test rigirano sul JDK che Gradle
   nomina, l'avvio no).
 
+### Electron nella sua finestra (`T3.B.16.1`)
+
+29 novembre 2026, `modal_engine.py --pilot electron`, container reale, dal prodotto: ripristino, binario di Electron
+(`electron/install.js` del pacchetto, dal proxy), server X e GTK dall'archivio, `_electron.launch` di Playwright. `entries` nel
+risultato sono gli ingressi che l'esplorazione dà al grafo (`observed_entries`).
+
+| Progetto | Esito | Corsa e risultato |
+| --- | --- | --- |
+| `benchmarks/webview/fixtures/electron-greet`, prima | `npm run start` come `web`, `app_not_started` | `ap-veqabpmE0JWmPhEQgZ1Vob` |
+| lo stesso, ora | `ready` su `file:///work/index.html` in 5 secondi, 2 controlli, 1 premuto, nessuna lacuna; l'ingresso «Greet» ha il gestore isolato `renderer.js:5` | `ap-yMcyy7HgooHN3XUy5a5DbL`, `engine-electron-greet.json` |
+| `real-stack-actual` (`packages/desktop-electron`) | `build_failed`: il suo `build` chiede i tipi di un altro pacchetto del workspace, che nessuno ha costruito (`TS6305`) | `ap-PhDucWas2eAkaO19BdCktx`, `engine-electron-actual.json` |
+
+- Gli host chiesti sono quelli del binario (`github.com`, `release-assets.githubusercontent.com`): nessun consenso in più.
+- Un profilo nuovo scarica il dizionario dell'ortografia (`en-us-10-2.bdic`, visto nel registro di rete di Chromium) da un host
+  `gvt1.com` di nome sempre diverso, anche con il correttore spento e l'elenco dei dizionari vuoto: una domanda nuova a ogni corsa.
+  I flag di Electron `--proxy-server` e `--proxy-bypass-list=*.gvt1.com` lo tengono fuori dal proxy, quindi dalla rete.
+- Non misurati: un'app con più finestre o una finestra iniziale che sparisce (si esplora la prima), un'app che parte solo con un
+  server di sviluppo acceso, un protocollo suo (`app://`: gli script non si leggono, le funzioni restano senza file), un dialogo
+  nativo (la finestra si chiude dopo 5 secondi). Il processo principale non ha copertura: del grafo entra il lato della pagina.
+
 ## Eventi fra la pagina e il guscio Tauri
 
 Task 11b del [piano degli ingressi](../../docs/plans/2026-11-20-ingressi-e-flussi.md). Un `emit` da una parte e un `listen` dall'altra, dello stesso nome, sono un legame con le due posizioni (`resolver` `tauri-event`, il nome come `event`), come `invoke` lo è con il comando Rust (`flows.link_facts`; lettura in `languages/semantic.py`; prova: `tests/test_codebase_map_tauri_events.py`, 7 test).
