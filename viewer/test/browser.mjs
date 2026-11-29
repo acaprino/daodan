@@ -846,9 +846,18 @@ try {
     await drawer.waitFor({ state: 'hidden' });
     await button(main, 'Rispondi').click();
     await card('gradle').waitFor();
+    // The weight of a download is asked there too, by its name.
+    await serve({ egress: [{ tool: 'app', project: '/p', requests: [], downloads: [{ download: 'electron', items: ['Xvfb', 'Electron'], megabytes: 140, declared_in: ['package.json#main'] }] }] });
+    const heavy = drawer.getByRole('article', { name: 'app vuole scaricare un pacchetto pesante', exact: true });
+    assert.match(await heavy.innerText(), /electron[\s\S]*circa 140 MB[\s\S]*Xvfb, Electron[\s\S]*package\.json#main/);
+    mode.egress = [];
+    await button(heavy, 'Consenti per questa analisi').click();
+    await heavy.waitFor({ state: 'detached' });
+    assert.deepEqual(hostRequests.at(-1), { downloads: ['electron'], reply: 'once' });
+    await closeNotice('Download approvati per questa analisi: electron.');
     // A command someone proposes waits there too. With nothing left the drawer says so, and the palette opens and closes it.
     await serve({ egress: [], commands: [{ kind: 'tests', root: '.', argv: ['pytest', '-q'], by: 'assistant', grade: 'proposto', author: 'ada', stated_at: '' }] });
-    await drawer.getByText('Nessun host in attesa.', { exact: true }).waitFor();
+    await drawer.getByText('Nessuna richiesta di rete.', { exact: true }).waitFor();
     await drawer.getByText('pytest -q', { exact: true }).waitFor();
     await drawer.getByRole('button', { name: /^Conferma il comando/ }).click();
     await drawer.getByText('Nessuna richiesta.', { exact: true }).waitFor();

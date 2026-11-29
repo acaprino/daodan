@@ -7,7 +7,7 @@ import { DescriptionList, Note } from '@acaprino/sigrid/components';
 import { List } from '../src/listed.tsx';
 import { plural } from '../src/words.ts';
 import { KeptCommand } from './command-form.tsx';
-import { groupKey, reachesNetwork, REPLIES, requestFacts } from './egress.ts';
+import { askedTitle, askedWords, downloadFacts, groupKey, reachesNetwork, REPLIES, requestFacts } from './egress.ts';
 import { answerRow } from './project.ts';
 import { ConflictNote } from './project-screen.tsx';
 import { requestKeys, requestsOf } from './requests.ts';
@@ -18,7 +18,7 @@ export const WAITING = (count: number) => (count ? `${plural(count, 'richiesta a
 
 function HostsCard({ group }: { group: HostGroup }) {
   const replying = useModel().hostsReplying, key = groupKey(group);
-  const title = `${group.tool} vuole accedere a ${group.requests.length === 1 ? 'un host' : `${group.requests.length} host`}`;
+  const title = askedTitle(group);
   return <Card as="article" aria-label={title}>
     <Text variant="strong">{title}</Text>
     {reachesNetwork(group) && <Note tone="warning" announce={false} title="È nella tua rete locale.">Consentirlo apre al container la tua rete.</Note>}
@@ -32,7 +32,17 @@ function HostsCard({ group }: { group: HostGroup }) {
         ]} />
       </Column>;
     })}
-    <Text as="p" variant="note">La connessione resta in attesa della risposta, che vale per tutti gli host qui sopra.</Text>
+    {(group.downloads ?? []).map(item => {
+      const facts = downloadFacts(item);
+      return <Column key={item.download} gap="xs">
+        <Text mono>{item.download}</Text>
+        <DescriptionList aria-label={item.download} items={[
+          { name: 'Peso', value: facts.weight }, { name: 'Pacchetti', value: facts.items },
+          { name: 'Dichiarato in', value: facts.declared, code: item.declared_in.length > 0 },
+        ]} />
+      </Column>;
+    })}
+    <Text as="p" variant="note">{askedWords(group)}</Text>
     <Column>{REPLIES.map(({ reply, label }) => <Button key={reply} variant={reply === 'block' ? 'ghost' : 'outline'}
       loading={replying?.key === key && replying.reply === reply} disabled={replying !== null && !(replying.key === key && replying.reply === reply)}
       onClick={() => { model.replyHosts(group, reply); }}>{label}</Button>)}</Column>
@@ -51,7 +61,7 @@ export function RequestsDrawer() {
   const { groups, commands, conflicts, answers } = requestsOf(s), busy = s.projectBusy;
   const others = requestKeys({ groups: [], commands, conflicts, answers }).length;
   return <Column gap="xl" data-selectable="">
-    <Part title="Firewall" icon="key" count={groups.length} none="Nessun host in attesa.">
+    <Part title="Firewall" icon="key" count={groups.length} none="Nessuna richiesta di rete.">
       <Text as="p" variant="note">Il container raggiunge solo i registri di pacchetti. Per ogni altro host decidi tu; se rifiuti, l’analisi prosegue e segnala che cosa manca.</Text>
       {groups.map(group => <HostsCard key={groupKey(group)} group={group} />)}
     </Part>

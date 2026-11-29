@@ -609,6 +609,7 @@ Passo 11 del [piano degli ingressi](../../docs/plans/2026-11-20-ingressi-e-fluss
 - Sorgenti: `premap/npm_start.py` (`starts`, `builds`), `dynamic/app.py` e `app.cjs` (avvio, porta, arresto), `dynamic/explore.cjs` (esplorazione), `observed_entries.py` (candidati con fonte `observed`).
 - Tetti di `explore.cjs`: 25 pagine, 300 pressioni, 900 s, 3 s per il click, 3 livelli di profondità, 4 schede in parallelo. I controlli che un click rivela (un menu, una finestra) hanno un budget a parte di 100 pressioni e al più 30 per click (oltre, la lacuna `explore_cap` con `revealed_per_press` dice quanti ne restano e dopo quale click), e non si cercano dopo un collegamento: un collegamento naviga o scorre, non apre. Ogni controllo si preme dopo aver ricaricato la pagina in un contesto pulito e dopo i click che lo mostrano; la lettura dei controlli aspetta che l'elenco resti fermo per un secondo (fino a 3 s). Le pressioni sono indipendenti (ognuna parte da una prima visita), quindi le schede le prendono dalla stessa lista: cambiano il tempo, non l'esito, e un test su Modal confronta 1 e 4 schede su una fixture (stati, gestori, funzioni, richieste e ordine). Vale per un'app senza stato su un server: con un backend raggiungibile, quattro schede corrono sullo stesso stato e l'esito può cambiare (detto fra i limiti dichiarati di `explore.cjs`). Una casella o un bottone di opzione che si preme non si spunta prima: il campo compilato è un altro.
 - Moduli (una proposta, non una decisione: la spec lascia aperti i dati di prova): prima di premere un pulsante dentro un modulo, `explore.cjs` compila i campi di quel modulo con un valore per tipo HTML (`email`, `password`, `url`, `tel`, le date; `test` per un testo; il primo valore di una `select`; una casella si spunta) e legge `checkValidity()`: un campo che il browser rifiuta (un `pattern`, un `max`) è detto in `invalid` e il modulo non si forza. Il punto di interruzione è sul `click` e sul `submit`, e la ripetizione di un percorso che ha mostrato dei controlli compila di nuovo il modulo. Un campo fuori da un modulo non si compila (`needs_value`). Non si indovinano credenziali.
+- Accesso: `dynamic/login_wall.cjs` dice per ogni pagina se mostra un accesso (`login`) e di che tipo: `form` (un campo `type=password` o i token `autocomplete` di una credenziale, modulo per modulo, in ogni frame visibile), `http` (il documento risponde 401), `external` (una navigazione verso un'altra origine con i parametri di OAuth o SAML, anche da un collegamento o da un click). Un `form` è `marked` se un token dice che è un accesso; non lo sono un campo password da solo, che può essere la chiave di un servizio, e un modulo che chiede solo `username`. Accanto, gli indirizzi rifiutati (`refused`) e senza risposta (`unanswered`). Una rotta che rinvia altrove (`redirected`) non si preme: si esplora la pagina di arrivo, una volta. La lacuna `login_not_passed` conta pagine, rinvii e controlli. Nessuna credenziale è data: il modulo riceve solo i valori per tipo di `fillForm`.
 - Un controllo è un candidato `observed` se la pressione ha fatto partire una funzione del progetto o ha inviato una richiesta, e nessun candidato statico ha la stessa etichetta e lo stesso evento (una riga che il lettore statico ha scartato, su un componente o con una proprietà data a un figlio, non lo tiene). È l'elenco dei candidati; i collegamenti uniscono per funzione, sotto.
 - Nella pipeline: `dynamic.run` lancia l'esplorazione dopo i test (`dynamic/app.py`, `explore`), con la sua cartella `dynamic-runs/app`, e la riusa sulla stessa istantanea, lo stesso piano e gli stessi driver; scrive `observed-controls.json` accanto al manifest. Senza app dichiarata, senza motore o con un'app che non parte è una lacuna con la causa (`no_start_command`, `build_failed`, `app_not_started`, `explore_failed`).
 - Dai controlli agli ingressi dei collegamenti: `flows.link_facts` prende i controlli premuti (`_observed_entries`) con il gestore isolato. Il gestore è la funzione che comincia dove il browser dice (`callFrame.functionLocation`), non la riga dove si ferma, che è il suo primo enunciato e può stare in una funzione di richiamo annidata. Una freccia in linea è un nodo suo, attivato dalla funzione che la contiene; un gestore con nome è il suo nodo. Un gestore da cui il lettore statico parte già non si duplica, e un gestore è un solo ingresso; un candidato statico con lo stesso nome ma un'altra funzione non lo nasconde. Un gestore che nessuna funzione dello snapshot spiega è una lacuna al luogo dove il browser si è fermato.
@@ -628,6 +629,7 @@ Passo 11 del [piano degli ingressi](../../docs/plans/2026-11-20-ingressi-e-fluss
 ### Non misurato
 
 - Un progetto con un backend raggiungibile: l'esecuzione non ha rete, e un'app con accesso mostra solo la schermata di accesso, senza credenziali di prova per entrare.
+- Il riconoscimento dell'accesso (`T3.B.38`): i test con il browser (`tests/test_codebase_map_dynamic_explore.py`, un'app di prova di 15 pagine: 9 mostrano un accesso, 6 no) non sono ancora girati su Modal; controllati a mano il 29 novembre 2026 con un altro Chromium, che non è una prova. Su un progetto vero non c'è misura, né conteggio di falsi positivi e falsi negativi: la corsa su phazly va rifatta.
 - Il motore di Daodan su Windows (Kiri in WSL, `container.own_engine`): la prova col motore vero sotto è su Linux con Docker.
 - I flussi interi del riferimento: solo il loro controllo iniziale si confronta (`entries_vs_reference.py`); i passi che seguono non sono misurati.
 - Un modulo che chiede un valore che nessun tipo HTML dice (un codice, un identificativo, un `pattern` stretto): resta `invalid` e non si invia; le credenziali non si indovinano. I campi fuori da un modulo non si compilano.
@@ -687,6 +689,31 @@ sono `start_runner_not_supported` (`ap-97x97vVK9Yf31f92EKnnr9`, `ap-zuFVrpOU8AI8
 - Non misurati: un JDK diverso da quello dell'immagine, un build Gradle composto, due build con versioni diverse dello stesso
   strumento (prevale l'ultima spacchettata), un build che chiede un JDK che nessuno dichiara (i test rigirano sul JDK che Gradle
   nomina, l'avvio no).
+
+### Electron nella sua finestra (`T3.B.16.1`)
+
+29 novembre 2026, `modal_engine.py --pilot electron`, container reale, dal prodotto: ripristino, binario di Electron
+(`electron/install.js` del pacchetto, dal proxy), server X e GTK dall'archivio, `_electron.launch` di Playwright. `entries` nel
+risultato sono gli ingressi che l'esplorazione dà al grafo (`observed_entries`).
+
+| Progetto | Esito | Corsa e risultato |
+| --- | --- | --- |
+| `benchmarks/webview/fixtures/electron-greet`, prima | `npm run start` come `web`, `app_not_started` | `ap-veqabpmE0JWmPhEQgZ1Vob` |
+| lo stesso, ora | `ready` su `file:///work/index.html` in 5 secondi, 2 controlli, 1 premuto, nessuna lacuna; l'ingresso «Greet» ha il gestore isolato `renderer.js:5` | `ap-yMcyy7HgooHN3XUy5a5DbL`, `engine-electron-greet.json` |
+| `real-stack-actual` (`packages/desktop-electron`) | `build_failed`: il suo `build` chiede i tipi di un altro pacchetto del workspace, che nessuno ha costruito (`TS6305`) | `ap-PhDucWas2eAkaO19BdCktx`, `engine-electron-actual.json` |
+
+- Gli host chiesti sono quelli del binario (`github.com`, `release-assets.githubusercontent.com`): nessun consenso in più.
+- Un profilo nuovo scarica il dizionario dell'ortografia (`en-us-10-2.bdic`, visto nel registro di rete di Chromium) da un host
+  `gvt1.com` di nome sempre diverso, anche con il correttore spento e l'elenco dei dizionari vuoto: una domanda nuova a ogni corsa.
+  I flag di Electron `--proxy-server` e `--proxy-bypass-list=*.gvt1.com` lo tengono fuori dal proxy, quindi dalla rete.
+- **Consenso per il peso (`T3.B.16.2`), `ap-IS1zVjddLbTqKu36OCO22e`, `engine-electron-consent.json`.** Quattro corse, come la
+  persona risponde nell'App: senza consenso nulla parte e apt non scarica nulla (`approval_required`); dopo il sì si chiedono i due
+  host del binario; alla fine l'ingresso «Greet» con `renderer.js:5`, nessuna lacuna, 283 secondi in tutto. Il peso, dalle righe di apt: 14,7 MB
+  per la finestra (79,0 MB su disco), oltre ai 79,6 MB del browser che ogni esplorazione scarica; con i 124 MB del binario di
+  Electron (`benchmarks/webview`) fa i circa 140 MB di `app.DOWNLOADS` (il risultato dice ancora 220: il numero scritto prima di questa misura).
+- Non misurati: un'app con più finestre o una finestra iniziale che sparisce (si esplora la prima), un'app che parte solo con un
+  server di sviluppo acceso, un protocollo suo (`app://`: gli script non si leggono, le funzioni restano senza file), un dialogo
+  nativo (la finestra si chiude dopo 5 secondi). Il processo principale non ha copertura: del grafo entra il lato della pagina.
 
 ## Eventi fra la pagina e il guscio Tauri
 

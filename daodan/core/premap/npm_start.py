@@ -1,7 +1,9 @@
 """Source: how a Node package says it starts and builds, read from its `package.json`, never run.
 
-`starts` entries `{root, mode, runner, argv, declared_in, port, needs_build}` for the `dev` and `start` scripts,
-`builds` entries `{root, runner, argv, declared_in}` for `build`; `argv` is the command, `<runner> run <script>`, the
+`starts` entries `{root, mode, runner, argv, declared_in, port, needs_build}` for the `dev` and `start` scripts, and one
+for an Electron app, a package with a `main` and the `electron` dependency: Electron's own command, `electron .` in its
+folder, through the package's manager (`npm exec`, `bun x`), on the `webview` surface with its `pilot`, which the
+exploration launches (`dynamic/explore.cjs`); a `main` the snapshot does not hold is built first. `builds` entries `{root, runner, argv, declared_in}` for `build`; `argv` is the command, `<runner> run <script>`, the
 one the package declares (spec of the project's interfaces, section 5). A script states no surface: the technologies
 of its module decide it (`dynamic.app.surface`). The runner is the one of the nearest lockfile, the folder's or above it
 (`pnpm-lock.yaml`, `yarn.lock`, `bun.lock`, `bun.lockb`), else the one the nearest `packageManager` names (the field
@@ -27,7 +29,7 @@ from pathlib import Path, PurePosixPath
 
 from premap import shell
 
-NAME, VERSION, RANK = "npm-start", "daodan/premap/v3", "reader"
+NAME, VERSION, RANK = "npm-start", "daodan/premap/v4", "reader"
 MODES = ("dev", "start")
 LOCKFILES = (("pnpm-lock.yaml", "pnpm"), ("yarn.lock", "yarn"), ("bun.lock", "bun"), ("bun.lockb", "bun"),
              ("package-lock.json", "npm"), ("npm-shrinkwrap.json", "npm"))
@@ -35,6 +37,8 @@ BUILT_FIRST = {("next", "start"), ("nuxt", "start"), ("vite", "preview"), ("astr
 NOT_STARTS = {"jest", "vitest", "mocha", "ava", "tap", "cypress",  # test runners
               "tsc", "vue-tsc", "svelte-check", "eslint", "stylelint", "prettier"}  # checkers
 NEEDS_SUBCOMMAND = {"tauri", "wails"}
+EXEC = {"bun": ["bun", "x"]}  # how a manager runs a program of the package's dependencies; the others, `exec`
+MAIN = ("", ".js", ".cjs", ".mjs", "/index.js")  # what Node finds a `main` by (its CommonJS resolution), in that order
 
 
 def _commands(script: str) -> list[tuple[dict, str, list[str]]] | None:
@@ -62,6 +66,18 @@ def _unbuilt(commands, root: str, context) -> bool:
             if path not in context.inventory.headers and path not in context.inventory.directories:
                 return True
     return False
+
+
+def _electron(root: str, rel: str, manifest: dict, runner: str, context) -> dict | None:
+    """The start of an Electron app (see the module's docstring); None for a package that is none."""
+    main = manifest.get("main")
+    held = {**(manifest.get("dependencies") or {}), **(manifest.get("devDependencies") or {})}
+    if not isinstance(main, str) or not main.strip() or "electron" not in held:
+        return None
+    path = posixpath.normpath(posixpath.join(root, main))
+    return {"root": root, "mode": "start", "runner": runner, "argv": [*EXEC.get(runner, [runner, "exec"]), "electron", "."],
+            "declared_in": f"{rel}#main", "port": None, "surface": "webview", "pilot": "electron",
+            "needs_build": not any(path + end in context.inventory.headers for end in MAIN)}
 
 
 def _port(commands) -> int | None:
@@ -116,10 +132,12 @@ def run(context):
              for name in [str(manifest.get("packageManager") or "").split("@")[0].strip()] if name}
     for root, manifest in manifests.items():
         rel = "package.json" if root == "." else f"{root}/package.json"
+        runner = _runner(root, context, named)
+        electron = _electron(root, rel, manifest, runner, context)
+        starts += [electron] if electron else []
         scripts = manifest.get("scripts")
         if not isinstance(scripts, dict):
             continue
-        runner = _runner(root, context, named)
         if isinstance(scripts.get("build"), str):
             builds.append({"root": root, "runner": runner, "argv": [runner, "run", "build"],
                            "declared_in": f"{rel}#scripts.build"})
@@ -145,7 +163,7 @@ def run(context):
         if entry["needs_build"] and not any(build["root"] == entry["root"] for build in builds):
             path = entry["declared_in"].split("#")[0]
             gaps.append({"kind": "build_command_missing", "path": path,
-                         "detail": f"{entry['declared_in']} starts a server that reads compiled output and the "
+                         "detail": f"{entry['declared_in']} starts what reads compiled output and the "
                                    "package declares no `build` script"})
     if not starts and not builds and not gaps:
         return None

@@ -78,6 +78,13 @@ def browser() -> Path:
     return tools / "node_modules/playwright-core"
 
 
+def beside(driver: str) -> str:
+    """The driver's text for a copy kept elsewhere: what it requires beside itself, by its full path."""
+    for name in ("app.cjs", "login_wall.cjs"):
+        driver = driver.replace(f"require('./{name}')", f"require({json.dumps(str(SCRIPTS / 'dynamic' / name))})")
+    return driver
+
+
 def explore(tmp_path, browser: Path, files: dict, seeds=(), port: int | None = None, spoil: dict | None = None) -> dict:
     """The driver on `files`; `spoil` replaces text of the driver (a limit) in a copy of it, for a test of that limit."""
     port = port or free_port()
@@ -91,7 +98,7 @@ def explore(tmp_path, browser: Path, files: dict, seeds=(), port: int | None = N
             assert old in text, old
             text = text.replace(old, new)
         driver = tmp_path / "explore-spoiled.cjs"
-        driver.write_text(text.replace("require('./app.cjs')", f"require({json.dumps(str(SCRIPTS / 'dynamic/app.cjs'))})"), encoding="utf-8")
+        driver.write_text(beside(text), encoding="utf-8")
     done = subprocess.run(["node", str(driver), str(out), "0", str(project), str(port), "30",
                            "node server.js", json.dumps(list(seeds))], capture_output=True, text=True, timeout=300,
                           env={**os.environ, "DAODAN_PLAYWRIGHT": str(browser)})
@@ -110,6 +117,60 @@ def names(control: dict) -> set[str]:
 
 
 APP_FILES = {"src/app.js": APP, "src/details.js": DETAILS}
+
+
+def test_the_handler_of_a_page_already_loaded_when_it_is_visited_is_found_too(tmp_path, browser):
+    """A pilot's window (Electron's) has loaded its page before the debugger is enabled: the scripts it already parsed are
+    said once, as the debugger is enabled."""
+    port = free_port()
+    project = write(tmp_path / "proj", {**APP_FILES, "server.js": SERVER.replace("PORT", str(port))})
+    out = tmp_path / "out"
+    out.mkdir()
+    harness = tmp_path / "harness.cjs"
+    harness.write_text("""
+const { chromium } = require(process.env.DAODAN_PLAYWRIGHT);
+const [driver, app, project, out, port] = process.argv.slice(2);
+const { explore } = require(driver), { startApp, waitReady, stopApp } = require(app);
+(async () => {
+  const served = startApp(project, 'node server.js'), ready = await waitReady(served, Number(port), 30);
+  const browser = await chromium.launch({ headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage'] });
+  await explore(ready, out, '0', [], { first: ready.address, left: () => [], close: () => browser.close(),
+    visit: async () => {
+      const context = await browser.newContext(), page = await context.newPage();
+      await page.goto(ready.address, { waitUntil: 'load' });
+      return { context, page, close: () => context.close() };
+    } });
+  await stopApp(served, Number(port));
+})().then(() => process.exit(0), error => { console.error(error); process.exit(1); });
+""", encoding="utf-8")
+    done = subprocess.run(["node", str(harness), str(SCRIPTS / "dynamic/explore.cjs"), str(SCRIPTS / "dynamic/app.cjs"),
+                           str(project), str(out), str(port)], capture_output=True, text=True, timeout=300,
+                          env={**os.environ, "DAODAN_PLAYWRIGHT": str(browser)})
+    assert done.returncode == 0, done.stderr[-1500:]
+    found = controls(json.loads((out / "explore-0.json").read_text(encoding="utf-8")), "/")
+    assert found["button", "Save"]["handler"]["name"] == "save"
+    assert found["button", "Reset"]["handler"]["name"] == "reset"
+
+
+def test_a_page_of_a_file_is_its_own_origin_and_its_script_is_the_project_s_own_file(tmp_path, browser):
+    """An Electron window shows a file (`file://`), which is no HTTP origin: its pages are told apart by their path, and a
+    script with no source map is read where it lies, since it is the project's file."""
+    probe = tmp_path / "probe.cjs"
+    (tmp_path / "a.js").write_text("const one = 1;\nfunction greet() {}\n", encoding="utf-8")
+    probe.write_text("const e = require(%s);\n"
+                     "const o = e.originOf('file:///work/index.html');\n"
+                     "console.log(JSON.stringify([o, e.where('file:///work/index.html?a=1#x', o), e.where('https://example.com/', o),"
+                     " e.originOf('http://localhost:3000/a'), e.where('/b?c=1', 'http://localhost:3000'),"
+                     " e.originOf('app://bundle/index.html')]));\n"
+                     "e.scriptReader(null)(%s).then(r => console.log(r.text.split('\\n').length, r.file));\n"
+                     % (json.dumps(str(SCRIPTS / "dynamic/explore.cjs")), json.dumps((tmp_path / "a.js").as_uri())),
+                     encoding="utf-8")
+    done = subprocess.run(["node", str(probe)], capture_output=True, text=True, timeout=60,
+                          env={**os.environ, "DAODAN_PLAYWRIGHT": str(browser)})
+    first, second = done.stdout.splitlines() or ["", ""]
+    assert json.loads(first) == ["file://", "file:///work/index.html?a=1", None, "http://localhost:3000",
+                                 "http://localhost:3000/b?c=1", "app://bundle"], done.stderr[-800:]
+    assert second == "3 true"
 
 
 def digest(found: dict) -> dict:
@@ -168,7 +229,7 @@ def test_the_caps_are_declared_when_they_stop_the_exploration(tmp_path, browser)
     pages = {**APP_FILES, "server.js": SERVER.replace("<button>Save</button>", many + "<button>Save</button>")}
     spoiled = Path(SCRIPTS / "dynamic/explore.cjs").read_text(encoding="utf-8").replace("presses: 300", "presses: 2")
     probe = tmp_path / "explore-capped.cjs"
-    probe.write_text(spoiled.replace("require('./app.cjs')", f"require({json.dumps(str(SCRIPTS / 'dynamic/app.cjs'))})"),
+    probe.write_text(beside(spoiled),
                      encoding="utf-8")
     port = free_port()
     project = write(tmp_path / "proj", {**pages, "server.js": pages["server.js"].replace("PORT", str(port))})
@@ -407,7 +468,7 @@ def test_the_controls_a_press_reveals_have_a_budget_of_their_own(tmp_path, brows
                           " b.textContent = name; document.body.append(b); } }, { once: true });</script>`,\n  '/details':")
     spoiled = Path(SCRIPTS / "dynamic/explore.cjs").read_text(encoding="utf-8").replace("revealedPresses: 100", "revealedPresses: 1")
     probe = tmp_path / "explore-budget.cjs"
-    probe.write_text(spoiled.replace("require('./app.cjs')", f"require({json.dumps(str(SCRIPTS / 'dynamic/app.cjs'))})"),
+    probe.write_text(beside(spoiled),
                      encoding="utf-8")
     port = free_port()
     project = write(tmp_path / "proj", {**APP_FILES, "server.js": many.replace("PORT", str(port))})
@@ -430,7 +491,7 @@ def test_a_press_that_reveals_more_than_the_cap_per_press_says_so_in_a_gap(tmp_p
                           " b.textContent = name; document.body.append(b); } }, { once: true });</script>`,\n  '/details':")
     spoiled = Path(SCRIPTS / "dynamic/explore.cjs").read_text(encoding="utf-8").replace("revealed: 30,", "revealed: 2,")
     probe = tmp_path / "explore-per-press.cjs"
-    probe.write_text(spoiled.replace("require('./app.cjs')", f"require({json.dumps(str(SCRIPTS / 'dynamic/app.cjs'))})"),
+    probe.write_text(beside(spoiled),
                      encoding="utf-8")
     port = free_port()
     project = write(tmp_path / "proj", {**APP_FILES, "server.js": many.replace("PORT", str(port))})
@@ -481,3 +542,120 @@ def test_a_dialog_that_takes_the_page_over_still_reveals_its_controls(tmp_path, 
     found = explore(tmp_path, browser, {**APP_FILES, "server.js": modal}, seeds=["/modal"])
     opener = controls(found, "/modal")[("button", "Open")]
     assert [c["name"] for c in opener.get("revealed", [])] == ["Confirm", "Cancel"]
+PROVIDER = "https://id.invalid/authorize?response_type=code&client_id=app&state=s3cret"
+LOGIN_SERVER = """const http = require('http');
+const form = '<form><input aria-label="User" autocomplete="username"><input aria-label="Password" type="password"><button>Sign in</button></form>';
+const pages = {
+  '/': `<!doctype html><title>home</title><a href="/orders">Orders</a><a href="PROVIDER">Single sign-on</a>
+<button onclick="location.href='PROVIDER'">Continue with a provider</button><input aria-label="Newsletter" type="email" autocomplete="email">`,
+  '/login': `<!doctype html><title>login</title>${form}`,
+  '/inplace': `<!doctype html><title>app</title><div id=root>loading</div>
+<script>fetch('/api/me').then(answer => { document.getElementById('root').innerHTML = answer.ok ? '<button>Open</button>' : '${form}'; });</script>`,
+  '/framed': `<!doctype html><title>framed</title><button>Help</button><iframe src="/login"></iframe>`,
+  '/offline': `<!doctype html><title>offline</title>${form}<script>fetch('http://127.0.0.1:1/api/session').catch(() => {});</script>`,
+  '/password': `<!doctype html><title>change</title><input aria-label="Current" type="password" autocomplete="current-password">
+<input aria-label="New" type="password" autocomplete="new-password"><input aria-label="Again" type="password" autocomplete="new-password"><button>Change</button>`,
+  '/signup': `<!doctype html><title>signup</title><input aria-label="Email" autocomplete="email"><input aria-label="Choose" type="password"><input aria-label="Repeat" type="password"><button>Create</button>`,
+  '/hidden': `<!doctype html><title>hidden</title><button>Open</button><input type="password" style="display:none">`,
+  '/renew': `<!doctype html><title>renew</title><button>Open</button><iframe src="/login" style="visibility:hidden"></iframe>
+<iframe src="/login" width="0" height="0" style="border:0"></iframe>`,
+  '/settings': `<!doctype html><title>settings</title><form><input aria-label="Host"><input aria-label="Key" type="password"><button>Save</button></form>`,
+  '/first': `<!doctype html><title>first</title><form><input aria-label="User" autocomplete="username"><button>Next</button></form>`,
+  '/both': `<!doctype html><title>both</title>${form}<form><input aria-label="Email" autocomplete="email">
+<input aria-label="Choose" type="password" autocomplete="new-password"><input aria-label="Repeat" type="password" autocomplete="new-password"><button>Create</button></form>`,
+};
+http.createServer((req, res) => {
+  const path = req.url.split('?')[0];
+  if (path === '/api/me') { res.statusCode = 401; res.end('{}'); return; }
+  if (path === '/orders') { res.statusCode = 302; res.setHeader('location', '/login?next=%2Forders&token=s3cret'); res.end(); return; }
+  if (path === '/admin') { res.statusCode = 401; res.setHeader('www-authenticate', 'Basic realm="admin"'); res.end('<!doctype html><p>sign in</p>'); return; }
+  res.setHeader('content-type', 'text/html'); res.end(pages[path] || 'not found');
+}).listen(PORT, '127.0.0.1');
+""".replace("PROVIDER", PROVIDER)
+LOGIN_SEEDS = ["/inplace", "/framed", "/offline", "/password", "/signup", "/hidden", "/renew", "/settings", "/first", "/both", "/admin"]
+
+
+@pytest.fixture(scope="module")
+def logins(tmp_path_factory, browser) -> dict:
+    """One exploration of an app whose pages show a login in each way the reader knows, and pages that show none."""
+    return explore(tmp_path_factory.mktemp("logins"), browser, {"server.js": LOGIN_SERVER}, seeds=LOGIN_SEEDS)
+
+
+def login(found: dict, url_path: str) -> dict | None:
+    [page] = [item for item in found["pages"] if item["url"].split("?")[0].endswith(url_path)]
+    return page.get("login")
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="the judgement's unit tests use Node's built-in test runner")
+def test_the_judgement_of_a_login_from_its_evidence():
+    subprocess.run(["node", "--test", Path(__file__).with_name("login_wall.test.cjs")], check=True, timeout=30)
+
+
+MARKED = {"kind": "form", "asks": ["password"], "marked": True}
+
+
+def test_a_route_sent_to_the_login_is_not_pressed_and_says_where_it_landed_without_the_query(logins):
+    [orders] = [page for page in logins["pages"] if page["url"].endswith("/orders")]
+    assert (orders["redirected"], orders["controls"], "login" in orders) == (f"{logins['origin']}/login", [], False)
+    landed = [page for page in logins["pages"] if page["url"].split("?")[0].endswith("/login")]
+    assert landed and all(page["login"] == MARKED and page["controls"] for page in landed)  # explored as itself
+
+
+def test_a_login_drawn_on_the_same_route_is_seen_with_what_was_refused(logins):
+    assert login(logins, "/inplace") == {**MARKED, "refused": 1}
+
+
+def test_a_login_in_a_frame_and_one_whose_backend_does_not_answer_are_seen(logins):
+    assert login(logins, "/framed") == MARKED
+    assert login(logins, "/offline") == {**MARKED, "unanswered": 1}
+
+
+def test_a_document_answered_401_is_an_http_login_with_its_challenge(logins):
+    assert login(logins, "/admin") == {"kind": "http", "challenge": 'Basic realm="admin"'}
+
+
+def test_pages_that_set_a_password_or_hide_the_field_or_its_frame_show_no_login(logins):
+    assert [login(logins, path) for path in ("/password", "/signup", "/hidden", "/renew")] == [None] * 4
+    home = f"{logins['origin'].rpartition(':')[2]}/"
+    assert login(logins, home) is None
+
+
+def test_the_forms_are_judged_one_by_one_and_a_lone_password_is_not_vouched_for(logins):
+    assert login(logins, "/both") == MARKED  # a sign-up beside the sign-in does not hide it
+    assert login(logins, "/settings") == {"kind": "form", "asks": ["password"], "marked": False}  # it may be a key
+    assert login(logins, "/first") == {"kind": "form", "asks": ["username"], "marked": False}  # a first step, or a recovery
+
+
+def test_a_link_and_a_press_that_lead_to_an_identity_provider_say_so(logins):
+    here = controls(logins, f"{logins['origin'].rpartition(':')[2]}/")
+    provider = {"kind": "external", "origin": "https://id.invalid", "protocol": "oauth"}
+    link, button = here[("link", "Single sign-on")], here[("button", "Continue with a provider")]
+    assert (link["state"], link["reason"], link["login"]) == ("skipped", "leaves_the_app", provider)
+    assert (button["state"], button["login"]) == ("pressed", provider)
+    assert "login" not in here[("link", "Orders")]
+
+
+def test_the_logins_not_passed_are_one_gap_with_their_count(logins):
+    [gap] = [gap for gap in logins["gaps"] if gap["kind"] == "login_not_passed"]
+    shown = [page for page in logins["pages"] if page.get("login")]
+    assert (gap["pages"], gap["of"], gap["controls"]) == (len(shown), len(logins["pages"]), 2)
+    assert (gap["unmarked"], gap["redirected"]) == (2, 1)  # /settings and /first; /orders
+    assert gap["kinds"] == ["external", "form", "http"] and "what only a signed-in user sees is not explored" in gap["detail"]
+    assert "s3cret" not in json.dumps(gap)  # the address a redirect gave is kept without its query
+
+
+def test_an_app_wholly_behind_its_login_says_nothing_beyond_it_is_explored(tmp_path, browser):
+    wall = LOGIN_SERVER.replace("const path = req.url.split('?')[0];",
+                                "let path = req.url.split('?')[0];\n  if (!['/login', '/orders'].includes(path)) path = '/orders';")
+    found = explore(tmp_path, browser, {"server.js": wall}, seeds=["/a", "/b"])
+    [gap] = [gap for gap in found["gaps"] if gap["kind"] == "login_not_passed"]
+    assert "nothing beyond the login is explored" in gap["detail"] and gap["redirected"] >= 3
+    pressed = [page for page in found["pages"] if page["controls"]]
+    assert len({page["url"].split("?")[0] for page in pressed}) == 1  # only the login page is pressed, never under a route that leads to it
+
+
+def test_an_app_with_no_login_has_no_such_gap(tmp_path, browser):
+    found = explore(tmp_path, browser, APP_FILES)
+    assert "login_not_passed" not in {gap["kind"] for gap in found["gaps"]}
+    assert not any("login" in page for page in found["pages"])
+

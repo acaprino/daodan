@@ -490,7 +490,7 @@ export function createModel(host: Host) {
       const found = await post<AppState>('/api/app/egress', body);
       set({ hostsReplying: null });
       applyState(found);
-      say(repliedWords(reply, body.hosts));
+      say(repliedWords(reply, group));
     } catch (error) {
       set({ hostsReplying: null });
       say(causeOf(error), 'error');

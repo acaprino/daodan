@@ -79,6 +79,10 @@ test('an action says what it does, where it runs, and an action waiting names it
   assert.deepEqual([waiting.title, waiting.state, waiting.tone, waiting.waiting, waiting.hosts, waiting.note],
     ['Modello di build: gradle', 'Attende la tua risposta', 'warning', true, ['repo.example.com'], 'Host da approvare: repo.example.com']);
   assert.deepEqual(waiting.facts, ['Esegue il codice del progetto', 'Nel container', 'Rete dietro il firewall di Daodan']);
+  const weighing = { ...PLAN, actions: PLAN.actions.filter(action => action.id.startsWith('find_modules') && action.hosts) };
+  const noted = (more: object) => actionsOf(of({ ...weighing, actions: weighing.actions.map(action => ({ ...action, ...more })) }), 'find_modules')[0].note;
+  assert.equal(noted({ hosts: undefined, downloads: ['electron'] }), 'Download da approvare: electron');
+  assert.equal(noted({ downloads: ['electron'] }), 'Host da approvare: repo.example.com · Download da approvare: electron');
   const [go, python] = actionsOf(of(PLAN), 'link_calls');
   assert.deepEqual([go.title, go.detail, go.state], ['Chiamate: go', 'Strumento: scip-go · 3 file', 'In corso']);
   assert.deepEqual([python.state, python.note], ['Non possibile', 'no container engine answers · Rimedio: start Docker or Podman']);
