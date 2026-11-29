@@ -1,6 +1,7 @@
 {
   "name": "bun-dev",
   "private": true,
+  "packageManager": "bun@1.4.4",
   "scripts": {
     "dev": "bun server.js"
   },
