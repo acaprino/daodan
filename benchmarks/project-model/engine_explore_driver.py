@@ -35,9 +35,20 @@ for command in (["git", "init", "-q"], ["git", "add", "-A"],
 engine = container.find_engine()
 print("ENGINE", engine.name, engine.argv, flush=True)
 snapshot.read_project(project, manifest)
-record = premap.write(manifest, sources=[item for item in premap.SOURCES  # the build models give the starts of their families
-                                         if not hasattr(item, "commands") or item in (renovate, cargo, go, dotnet)],
-                      runner=container_runner.runner(manifest, engine=engine))
+
+
+def mapped() -> dict:
+    return premap.write(manifest, sources=[item for item in premap.SOURCES  # the build models give their families' starts
+                                           if not hasattr(item, "commands") or item in (renovate, cargo, go, dotnet)],
+                        runner=container_runner.runner(manifest, engine=engine))
+
+
+record, premap_rounds = mapped(), []  # a model that asked for hosts: answered "once" as the person does, then run again
+while (asked := egress.pending(egress.name(project))) and len(premap_rounds) < ROUNDS:
+    premap_rounds.append([row["host"] for row in asked])
+    print("PREMAP ASKED", json.dumps(premap_rounds[-1]), flush=True)
+    egress.reply(egress.name(project), premap_rounds[-1], "once")
+    record = mapped()
 planned = app.plan(record, explore=True)
 beside = planned["beside"]
 told = {"apps": [{key: one.get(key) for key in ("root", "runner", "argv", "surface", "declared_in")} for one in planned["apps"]],
@@ -47,7 +58,7 @@ told = {"apps": [{key: one.get(key) for key in ("root", "runner", "argv", "surfa
         "premap": {"services": [item["declared_in"] for item in record.get("services", [])],
                    "tests": [[item.get("root"), item.get("runner"), item.get("declared_in")] for item in record.get("tests", [])],
                    "ci_steps": [[item["declared_in"], item.get("tests"), item.get("cause")] for item in record.get("ci_steps", [])]},
-        "premap_gaps": record.get("gaps", [])}
+        "premap_gaps": record.get("gaps", []), "premap_rounds": premap_rounds}
 print("PLAN", json.dumps(told), flush=True)
 runs = out / container.RECORD_NAME
 
