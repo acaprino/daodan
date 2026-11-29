@@ -6,8 +6,8 @@ refused a host is the app's question (`egress`): the driver answers "once" for t
 the app, and runs again, at most `ROUNDS` times; `rounds` keeps each run's gaps with the hosts it asked. What the
 project's CI gives the tests of the app's folder (the plan's `beside`: services, variables, steps) is printed with the
 pre-map's facts it comes from, the variables by name only, and `said` keeps the rows of the container record that say
-how each service and step of the last run went. argv[1] is `{"runner", "port",
-"command"}`: the starts of that runner alone, and a port each is given, its words, or the command's, stated as the
+how each service and step of the last run went. argv[1] is `{"runner", "pilot",
+"port", "command"}`: the starts of that runner, or that pilot, alone, and a port each is given, its words, or the command's, stated as the
 person's command (`commands.merged`). A project with a `source.json`
 (`/work/real`) is cloned at its commit."""
 import json
@@ -27,6 +27,7 @@ import container_runner  # noqa: E402
 import egress  # noqa: E402
 import premap  # noqa: E402
 from premap import cargo, dotnet, go, gradle, maven, renovate  # noqa: E402
+import observed_entries  # noqa: E402
 import snapshot  # noqa: E402
 from dynamic import app  # noqa: E402
 
@@ -65,6 +66,8 @@ while (asked := egress.pending(egress.name(project))) and len(premap_rounds) < R
 print("STARTS", json.dumps(record.get("starts", [])), flush=True)
 if asks.get("runner"):
     record = {**record, "starts": [item for item in record.get("starts", []) if item["runner"] == asks["runner"]]}
+if asks.get("pilot"):  # the apps that pilot launches alone
+    record = {**record, "starts": [item for item in record.get("starts", []) if item.get("pilot") == asks["pilot"]]}
 if asks.get("port"):  # the person's command: the start's own words or the ones given, with its port
     words = shlex.split(asks.get("command") or "")
     record = {**record, "starts": [{**item, "port": asks["port"], "by": "user", "grade": "confermato", "surface": "web",
@@ -103,6 +106,10 @@ while (asked := egress.pending(egress.name(project))) and len(rounds) < ROUNDS:
 explored = {}
 for path in sorted((out / "out").glob("explore-*.json")):
     explored[path.name] = json.loads(path.read_text(encoding="utf-8"))
+# what the exploration adds to the graph: the entries of its controls (`observed_entries`), over the project's own files
+files = set(subprocess.run(["git", "ls-files"], cwd=project, capture_output=True, text=True).stdout.splitlines())
+entries = observed_entries.candidates([{"declared_in": planned["apps"][int(name[8:-5])]["declared_in"], "pages": data["pages"]}
+                                       for name, data in explored.items()], [], files)
 controls = [{"name": c["name"], "state": c.get("state"), "calls": [[x["source"], x["line"], x["name"]] for x in c.get("calls", [])]}
             for data in explored.values() for page in data["pages"] for c in page["controls"]]
 print("RESULT", json.dumps({"engine": engine.name, "plan": told, "state": seen["state"], "apps": seen["apps"], "gaps": seen["gaps"],
@@ -111,6 +118,7 @@ print("RESULT", json.dumps({"engine": engine.name, "plan": told, "state": seen["
                             # still unanswered after the last round (`egress`)
                             "rounds": rounds, "asked": egress.pending(egress.name(project)),
                             "totals": [data["totals"] for data in explored.values()], "controls": controls,
+                            "entries": entries,
                             "logs": {name: (out / name).read_text(encoding="utf-8", errors="replace")[-1500:]
                                      for name in ("prepare.log", "execute.log") if (out / name).is_file()},
                             "seconds": round(time.monotonic() - started, 1)}, default=str), flush=True)
