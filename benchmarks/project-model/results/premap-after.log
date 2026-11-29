@@ -1,0 +1,2713 @@
+✓ Initialized. View run at 
+https://modal.com/apps/alfio-caprino/main/ap-eUh8bx7y2DSaTg9ZRHjcWk
+✓ Created objects.
+├── ✓ Uploaded /home/user/daodan/benchmarks/project-model/modal_premap.py
+├── ✓ Uploaded 
+│   /home/user/daodan/benchmarks/project-model/engine_premap_driver.py
+├── ✓ Uploaded /home/user/daodan/benchmarks/project-model/tools/native_common.py
+├── ✓ Uploaded 
+│   /home/user/daodan/benchmarks/project-model/tools/daodan_modules.py
+├── ✓ Uploaded /home/user/daodan/tests/fixtures/premap/projects.json
+├── ✓ Uploaded /home/user/daodan/benchmarks/project-model/score.py
+├── ✓ Uploaded /home/user/daodan/daodan/core
+├── ✓ Uploaded /home/user/daodan/daodan/data
+├── ✓ Uploaded /home/user/daodan/benchmarks/project-model/fixtures
+└── ✓ Created Function renovate_presets.
+code 11ce6a5a50678191
+Building image im-aXf13anmD8FMx2OpHtdDoF
+Building image im-aXf13anmD8FMx2OpHtdDoF
+Building image im-aXf13anmD8FMx2OpHtdDoF
+Building image im-aXf13anmD8FMx2OpHtdDoF
+Building image im-aXf13anmD8FMx2OpHtdDoF
+Building image im-aXf13anmD8FMx2OpHtdDoF
+Building image im-aXf13anmD8FMx2OpHtdDoF
+Building image im-aXf13anmD8FMx2OpHtdDoF
+
+=> Step 0: FROM base
+
+=> Step 0: FROM base
+
+=> Step 0: FROM base
+
+=> Step 0: FROM base
+
+=> Step 0: FROM base
+
+=> Step 0: FROM base
+
+=> Step 0: FROM base
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 1: COPY . /
+
+=> Step 1: COPY . /
+
+=> Step 1: COPY . /
+
+=> Step 1: COPY . /
+
+=> Step 1: COPY . /
+
+=> Step 1: COPY . /
+
+=> Step 1: COPY . /
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Building image im-aXf13anmD8FMx2OpHtdDoF
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+Saving image...
+Building image im-aXf13anmD8FMx2OpHtdDoF
+Building image im-aXf13anmD8FMx2OpHtdDoF
+Building image im-aXf13anmD8FMx2OpHtdDoF
+
+=> Step 0: FROM base
+
+=> Step 0: FROM base
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 1: COPY . /
+
+=> Step 1: COPY . /
+Saving image...
+Saving image...
+Saving image...
+Image saved, took 1.00s
+
+Built image im-aXf13anmD8FMx2OpHtdDoF in 1.57s
+
+
+Image saved, took 1.00s
+
+Built image im-aXf13anmD8FMx2OpHtdDoF in 1.57s
+
+
+Image saved, took 1.00s
+
+Built image im-aXf13anmD8FMx2OpHtdDoF in 1.57s
+
+
+Image saved, took 1.00s
+
+Built image im-aXf13anmD8FMx2OpHtdDoF in 1.57s
+
+
+Image saved, took 1.00s
+
+Built image im-aXf13anmD8FMx2OpHtdDoF in 1.57s
+
+
+Image saved, took 1.00s
+
+Built image im-aXf13anmD8FMx2OpHtdDoF in 1.57s
+
+
+Image saved, took 1.00s
+
+Built image im-aXf13anmD8FMx2OpHtdDoF in 1.57s
+
+
+Image saved, took 1.00s
+
+Built image im-aXf13anmD8FMx2OpHtdDoF in 1.57s
+
+
+Image saved, took 1.00s
+
+Built image im-aXf13anmD8FMx2OpHtdDoF in 1.57s
+
+
+Building image im-aXf13anmD8FMx2OpHtdDoF
+
+=> Step 0: FROM base
+Building image im-aXf13anmD8FMx2OpHtdDoF
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+Building image im-aXf13anmD8FMx2OpHtdDoF
+Saving image...
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+Image saved, took 1.00s
+
+Built image im-aXf13anmD8FMx2OpHtdDoF in 1.57s
+
+
+Image saved, took 1.00s
+
+Built image im-aXf13anmD8FMx2OpHtdDoF in 1.57s
+
+
+Saving image...
+Image saved, took 1.00s
+
+Built image im-aXf13anmD8FMx2OpHtdDoF in 1.57s
+
+
+
+=> Step 1: COPY . /
+Saving image...
+Image saved, took 1.00s
+
+Built image im-aXf13anmD8FMx2OpHtdDoF in 1.57s
+
+
+Image saved, took 1.00s
+
+Built image im-aXf13anmD8FMx2OpHtdDoF in 1.57s
+
+
+Image saved, took 1.00s
+
+Built image im-aXf13anmD8FMx2OpHtdDoF in 1.57s
+
+
+Building image im-Y9RSW4oxoemk0bRoLUYqlD
+Building image im-Y9RSW4oxoemk0bRoLUYqlD
+Building image im-Y9RSW4oxoemk0bRoLUYqlD
+Building image im-Y9RSW4oxoemk0bRoLUYqlD
+Building image im-Y9RSW4oxoemk0bRoLUYqlD
+Building image im-Y9RSW4oxoemk0bRoLUYqlD
+Building image im-Y9RSW4oxoemk0bRoLUYqlD
+Building image im-Y9RSW4oxoemk0bRoLUYqlD
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Image saved, took 1.11s
+Image saved, took 1.11s
+Image saved, took 1.11s
+Image saved, took 1.11s
+Image saved, took 1.11s
+Image saved, took 1.11s
+Image saved, took 1.11s
+Image saved, took 1.11s
+
+Built image im-Y9RSW4oxoemk0bRoLUYqlD in 2.10s
+
+
+
+Built image im-Y9RSW4oxoemk0bRoLUYqlD in 2.10s
+
+
+
+Built image im-Y9RSW4oxoemk0bRoLUYqlD in 2.10s
+
+
+
+Built image im-Y9RSW4oxoemk0bRoLUYqlD in 2.10s
+
+
+
+Built image im-Y9RSW4oxoemk0bRoLUYqlD in 2.10s
+
+
+
+Built image im-Y9RSW4oxoemk0bRoLUYqlD in 2.10s
+
+
+
+Built image im-Y9RSW4oxoemk0bRoLUYqlD in 2.10s
+
+
+
+Built image im-Y9RSW4oxoemk0bRoLUYqlD in 2.10s
+
+
+Building image im-CtzlphqeKmMJfCiKvxtVFa
+Building image im-CtzlphqeKmMJfCiKvxtVFa
+Building image im-CtzlphqeKmMJfCiKvxtVFa
+Building image im-CtzlphqeKmMJfCiKvxtVFa
+Building image im-CtzlphqeKmMJfCiKvxtVFa
+Building image im-CtzlphqeKmMJfCiKvxtVFa
+Building image im-CtzlphqeKmMJfCiKvxtVFa
+Building image im-CtzlphqeKmMJfCiKvxtVFa
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Image saved, took 523.47ms
+Image saved, took 523.47ms
+Image saved, took 523.47ms
+Image saved, took 523.47ms
+Image saved, took 523.47ms
+Image saved, took 523.47ms
+Image saved, took 523.47ms
+Image saved, took 523.47ms
+
+Built image im-CtzlphqeKmMJfCiKvxtVFa in 2.29s
+
+
+
+Built image im-CtzlphqeKmMJfCiKvxtVFa in 2.29s
+
+
+
+Built image im-CtzlphqeKmMJfCiKvxtVFa in 2.29s
+
+
+
+Built image im-CtzlphqeKmMJfCiKvxtVFa in 2.29s
+
+
+
+Built image im-CtzlphqeKmMJfCiKvxtVFa in 2.29s
+
+
+
+Built image im-CtzlphqeKmMJfCiKvxtVFa in 2.29s
+
+
+
+Built image im-CtzlphqeKmMJfCiKvxtVFa in 2.29s
+
+
+
+Built image im-CtzlphqeKmMJfCiKvxtVFa in 2.29s
+
+
+Building image im-EmOJvPDTefLqsMaMF3jpFr
+Building image im-EmOJvPDTefLqsMaMF3jpFr
+Building image im-EmOJvPDTefLqsMaMF3jpFr
+Building image im-EmOJvPDTefLqsMaMF3jpFr
+Building image im-EmOJvPDTefLqsMaMF3jpFr
+Building image im-EmOJvPDTefLqsMaMF3jpFr
+Building image im-EmOJvPDTefLqsMaMF3jpFr
+Building image im-EmOJvPDTefLqsMaMF3jpFr
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Image saved, took 937.77ms
+Image saved, took 937.77ms
+Image saved, took 937.77ms
+Image saved, took 937.77ms
+Image saved, took 937.77ms
+Image saved, took 937.77ms
+Image saved, took 937.77ms
+Image saved, took 937.77ms
+
+Built image im-EmOJvPDTefLqsMaMF3jpFr in 1.71s
+
+
+
+Built image im-EmOJvPDTefLqsMaMF3jpFr in 1.71s
+
+
+
+Built image im-EmOJvPDTefLqsMaMF3jpFr in 1.71s
+
+
+
+Built image im-EmOJvPDTefLqsMaMF3jpFr in 1.71s
+
+
+
+Built image im-EmOJvPDTefLqsMaMF3jpFr in 1.71s
+
+
+
+Built image im-EmOJvPDTefLqsMaMF3jpFr in 1.71s
+
+
+
+Built image im-EmOJvPDTefLqsMaMF3jpFr in 1.71s
+
+
+
+Built image im-EmOJvPDTefLqsMaMF3jpFr in 1.71s
+
+
+Building image im-8pallWdIYnZeIJP3qPX0cx
+Building image im-8pallWdIYnZeIJP3qPX0cx
+Building image im-8pallWdIYnZeIJP3qPX0cx
+Building image im-8pallWdIYnZeIJP3qPX0cx
+Building image im-8pallWdIYnZeIJP3qPX0cx
+Building image im-8pallWdIYnZeIJP3qPX0cx
+Building image im-8pallWdIYnZeIJP3qPX0cx
+Building image im-8pallWdIYnZeIJP3qPX0cx
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Building image im-8pallWdIYnZeIJP3qPX0cx
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+Saving image...
+Building image im-8pallWdIYnZeIJP3qPX0cx
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+Saving image...
+Building image im-8pallWdIYnZeIJP3qPX0cx
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+Saving image...
+Building image im-8pallWdIYnZeIJP3qPX0cx
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+Saving image...
+Building image im-8pallWdIYnZeIJP3qPX0cx
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+Saving image...
+Building image im-8pallWdIYnZeIJP3qPX0cx
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+Saving image...
+Building image im-8pallWdIYnZeIJP3qPX0cx
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+Saving image...
+Image saved, took 1.95s
+Image saved, took 1.95s
+Image saved, took 1.95s
+Image saved, took 1.95s
+Image saved, took 1.95s
+Image saved, took 1.95s
+Image saved, took 1.95s
+Image saved, took 1.95s
+Image saved, took 1.95s
+Image saved, took 1.95s
+Image saved, took 1.95s
+Image saved, took 1.95s
+Image saved, took 1.95s
+Image saved, took 1.95s
+Image saved, took 1.95s
+
+Built image im-8pallWdIYnZeIJP3qPX0cx in 2.80s
+
+
+
+Built image im-8pallWdIYnZeIJP3qPX0cx in 2.80s
+
+
+
+Built image im-8pallWdIYnZeIJP3qPX0cx in 2.80s
+
+
+
+Built image im-8pallWdIYnZeIJP3qPX0cx in 2.80s
+
+
+
+Built image im-8pallWdIYnZeIJP3qPX0cx in 2.80s
+
+
+
+Built image im-8pallWdIYnZeIJP3qPX0cx in 2.80s
+
+
+
+Built image im-8pallWdIYnZeIJP3qPX0cx in 2.80s
+
+
+
+Built image im-8pallWdIYnZeIJP3qPX0cx in 2.80s
+
+
+
+Built image im-8pallWdIYnZeIJP3qPX0cx in 2.80s
+
+
+
+Built image im-8pallWdIYnZeIJP3qPX0cx in 2.80s
+
+
+
+Built image im-8pallWdIYnZeIJP3qPX0cx in 2.80s
+
+
+
+Built image im-8pallWdIYnZeIJP3qPX0cx in 2.80s
+
+
+
+Built image im-8pallWdIYnZeIJP3qPX0cx in 2.80s
+
+
+
+Built image im-8pallWdIYnZeIJP3qPX0cx in 2.80s
+
+
+
+Built image im-8pallWdIYnZeIJP3qPX0cx in 2.80s
+
+
+Building image im-4I4ysL6QA4nB7Z6bbQtLNS
+Building image im-4I4ysL6QA4nB7Z6bbQtLNS
+Building image im-4I4ysL6QA4nB7Z6bbQtLNS
+Building image im-4I4ysL6QA4nB7Z6bbQtLNS
+Building image im-4I4ysL6QA4nB7Z6bbQtLNS
+Building image im-4I4ysL6QA4nB7Z6bbQtLNS
+Building image im-4I4ysL6QA4nB7Z6bbQtLNS
+Building image im-4I4ysL6QA4nB7Z6bbQtLNS
+Building image im-4I4ysL6QA4nB7Z6bbQtLNS
+Building image im-4I4ysL6QA4nB7Z6bbQtLNS
+Building image im-4I4ysL6QA4nB7Z6bbQtLNS
+Building image im-4I4ysL6QA4nB7Z6bbQtLNS
+Building image im-4I4ysL6QA4nB7Z6bbQtLNS
+Building image im-4I4ysL6QA4nB7Z6bbQtLNS
+Building image im-4I4ysL6QA4nB7Z6bbQtLNS
+Building image im-4I4ysL6QA4nB7Z6bbQtLNS
+
+=> Step 0: FROM base
+
+=> Step 0: FROM base
+
+=> Step 0: FROM base
+
+=> Step 0: FROM base
+
+=> Step 0: FROM base
+
+=> Step 0: FROM base
+
+=> Step 0: FROM base
+
+=> Step 0: FROM base
+
+=> Step 0: FROM base
+
+=> Step 0: FROM base
+
+=> Step 0: FROM base
+
+=> Step 0: FROM base
+
+=> Step 0: FROM base
+
+=> Step 0: FROM base
+
+=> Step 0: FROM base
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 1: COPY . /
+
+=> Step 1: COPY . /
+
+=> Step 1: COPY . /
+
+=> Step 1: COPY . /
+
+=> Step 1: COPY . /
+
+=> Step 1: COPY . /
+
+=> Step 1: COPY . /
+
+=> Step 1: COPY . /
+
+=> Step 1: COPY . /
+
+=> Step 1: COPY . /
+
+=> Step 1: COPY . /
+
+=> Step 1: COPY . /
+
+=> Step 1: COPY . /
+
+=> Step 1: COPY . /
+
+=> Step 1: COPY . /
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Image saved, took 2.45s
+Image saved, took 2.45s
+Image saved, took 2.45s
+Image saved, took 2.45s
+Image saved, took 2.45s
+Image saved, took 2.45s
+Image saved, took 2.45s
+Image saved, took 2.45s
+Image saved, took 2.45s
+Image saved, took 2.45s
+Image saved, took 2.45s
+Image saved, took 2.45s
+Image saved, took 2.45s
+Image saved, took 2.45s
+Image saved, took 2.45s
+Image saved, took 2.45s
+Building image im-4I4ysL6QA4nB7Z6bbQtLNS
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+Saving image...
+Image saved, took 2.45s
+
+Built image im-4I4ysL6QA4nB7Z6bbQtLNS in 3.56s
+
+
+
+Built image im-4I4ysL6QA4nB7Z6bbQtLNS in 3.56s
+
+
+
+Built image im-4I4ysL6QA4nB7Z6bbQtLNS in 3.56s
+
+
+
+Built image im-4I4ysL6QA4nB7Z6bbQtLNS in 3.56s
+
+
+
+Built image im-4I4ysL6QA4nB7Z6bbQtLNS in 3.56s
+
+
+
+Built image im-4I4ysL6QA4nB7Z6bbQtLNS in 3.56s
+
+
+
+Built image im-4I4ysL6QA4nB7Z6bbQtLNS in 3.56s
+
+
+
+Built image im-4I4ysL6QA4nB7Z6bbQtLNS in 3.56s
+
+
+
+Built image im-4I4ysL6QA4nB7Z6bbQtLNS in 3.56s
+
+
+
+Built image im-4I4ysL6QA4nB7Z6bbQtLNS in 3.56s
+
+
+
+Built image im-4I4ysL6QA4nB7Z6bbQtLNS in 3.56s
+
+
+
+Built image im-4I4ysL6QA4nB7Z6bbQtLNS in 3.56s
+
+
+
+Built image im-4I4ysL6QA4nB7Z6bbQtLNS in 3.56s
+
+
+
+Built image im-4I4ysL6QA4nB7Z6bbQtLNS in 3.56s
+
+
+
+Built image im-4I4ysL6QA4nB7Z6bbQtLNS in 3.56s
+
+
+
+Built image im-4I4ysL6QA4nB7Z6bbQtLNS in 3.56s
+
+
+
+Built image im-4I4ysL6QA4nB7Z6bbQtLNS in 3.56s
+
+
+Building image im-IjwWUHi1oIbvwPXN2pBdlX
+Building image im-IjwWUHi1oIbvwPXN2pBdlX
+Building image im-IjwWUHi1oIbvwPXN2pBdlX
+Building image im-IjwWUHi1oIbvwPXN2pBdlX
+Building image im-IjwWUHi1oIbvwPXN2pBdlX
+Building image im-IjwWUHi1oIbvwPXN2pBdlX
+Building image im-IjwWUHi1oIbvwPXN2pBdlX
+Building image im-IjwWUHi1oIbvwPXN2pBdlX
+Building image im-IjwWUHi1oIbvwPXN2pBdlX
+Building image im-IjwWUHi1oIbvwPXN2pBdlX
+Building image im-IjwWUHi1oIbvwPXN2pBdlX
+Building image im-IjwWUHi1oIbvwPXN2pBdlX
+Building image im-IjwWUHi1oIbvwPXN2pBdlX
+Building image im-IjwWUHi1oIbvwPXN2pBdlX
+Building image im-IjwWUHi1oIbvwPXN2pBdlX
+Building image im-IjwWUHi1oIbvwPXN2pBdlX
+Building image im-IjwWUHi1oIbvwPXN2pBdlX
+Building image im-IjwWUHi1oIbvwPXN2pBdlX
+Building image im-IjwWUHi1oIbvwPXN2pBdlX
+Building image im-IjwWUHi1oIbvwPXN2pBdlX
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Building image im-IjwWUHi1oIbvwPXN2pBdlX
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+Saving image...
+Building image im-IjwWUHi1oIbvwPXN2pBdlX
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+Saving image...
+Building image im-IjwWUHi1oIbvwPXN2pBdlX
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+Saving image...
+Image saved, took 1.08s
+Image saved, took 1.08s
+Image saved, took 1.08s
+Image saved, took 1.08s
+Image saved, took 1.08s
+Image saved, took 1.08s
+Image saved, took 1.08s
+Image saved, took 1.08s
+Image saved, took 1.08s
+Image saved, took 1.08s
+Image saved, took 1.08s
+Image saved, took 1.08s
+Image saved, took 1.08s
+Image saved, took 1.08s
+Image saved, took 1.08s
+Image saved, took 1.08s
+Image saved, took 1.08s
+Image saved, took 1.08s
+Image saved, took 1.08s
+Image saved, took 1.08s
+Image saved, took 1.08s
+Image saved, took 1.08s
+Image saved, took 1.08s
+
+Built image im-IjwWUHi1oIbvwPXN2pBdlX in 1.89s
+
+
+
+Built image im-IjwWUHi1oIbvwPXN2pBdlX in 1.89s
+
+
+
+Built image im-IjwWUHi1oIbvwPXN2pBdlX in 1.89s
+
+
+
+Built image im-IjwWUHi1oIbvwPXN2pBdlX in 1.89s
+
+
+
+Built image im-IjwWUHi1oIbvwPXN2pBdlX in 1.89s
+
+
+
+Built image im-IjwWUHi1oIbvwPXN2pBdlX in 1.89s
+
+
+
+Built image im-IjwWUHi1oIbvwPXN2pBdlX in 1.89s
+
+
+
+Built image im-IjwWUHi1oIbvwPXN2pBdlX in 1.89s
+
+
+
+Built image im-IjwWUHi1oIbvwPXN2pBdlX in 1.89s
+
+
+
+Built image im-IjwWUHi1oIbvwPXN2pBdlX in 1.89s
+
+
+
+Built image im-IjwWUHi1oIbvwPXN2pBdlX in 1.89s
+
+
+
+Built image im-IjwWUHi1oIbvwPXN2pBdlX in 1.89s
+
+
+
+Built image im-IjwWUHi1oIbvwPXN2pBdlX in 1.89s
+
+
+
+Built image im-IjwWUHi1oIbvwPXN2pBdlX in 1.89s
+
+
+
+Built image im-IjwWUHi1oIbvwPXN2pBdlX in 1.89s
+
+
+
+Built image im-IjwWUHi1oIbvwPXN2pBdlX in 1.89s
+
+
+
+Built image im-IjwWUHi1oIbvwPXN2pBdlX in 1.89s
+
+
+
+Built image im-IjwWUHi1oIbvwPXN2pBdlX in 1.89s
+
+
+
+Built image im-IjwWUHi1oIbvwPXN2pBdlX in 1.89s
+
+
+
+Built image im-IjwWUHi1oIbvwPXN2pBdlX in 1.89s
+
+
+
+Built image im-IjwWUHi1oIbvwPXN2pBdlX in 1.89s
+
+
+
+Built image im-IjwWUHi1oIbvwPXN2pBdlX in 1.89s
+
+
+
+Built image im-IjwWUHi1oIbvwPXN2pBdlX in 1.89s
+
+
+Building image im-YGtQABtfASQjVOsMLz9oaO
+Building image im-YGtQABtfASQjVOsMLz9oaO
+Building image im-YGtQABtfASQjVOsMLz9oaO
+Building image im-YGtQABtfASQjVOsMLz9oaO
+Building image im-YGtQABtfASQjVOsMLz9oaO
+Building image im-YGtQABtfASQjVOsMLz9oaO
+Building image im-YGtQABtfASQjVOsMLz9oaO
+Building image im-YGtQABtfASQjVOsMLz9oaO
+Building image im-YGtQABtfASQjVOsMLz9oaO
+Building image im-YGtQABtfASQjVOsMLz9oaO
+Building image im-YGtQABtfASQjVOsMLz9oaO
+Building image im-YGtQABtfASQjVOsMLz9oaO
+Building image im-YGtQABtfASQjVOsMLz9oaO
+Building image im-YGtQABtfASQjVOsMLz9oaO
+Building image im-YGtQABtfASQjVOsMLz9oaO
+Building image im-YGtQABtfASQjVOsMLz9oaO
+Building image im-YGtQABtfASQjVOsMLz9oaO
+Building image im-YGtQABtfASQjVOsMLz9oaO
+Building image im-YGtQABtfASQjVOsMLz9oaO
+Building image im-YGtQABtfASQjVOsMLz9oaO
+Building image im-YGtQABtfASQjVOsMLz9oaO
+Building image im-YGtQABtfASQjVOsMLz9oaO
+Building image im-YGtQABtfASQjVOsMLz9oaO
+Building image im-YGtQABtfASQjVOsMLz9oaO
+
+=> Step 0: FROM base
+
+=> Step 0: FROM base
+
+=> Step 0: FROM base
+
+=> Step 0: FROM base
+
+=> Step 0: FROM base
+
+=> Step 0: FROM base
+
+=> Step 0: FROM base
+
+=> Step 0: FROM base
+
+=> Step 0: FROM base
+
+=> Step 0: FROM base
+
+=> Step 0: FROM base
+
+=> Step 0: FROM base
+
+=> Step 0: FROM base
+
+=> Step 0: FROM base
+
+=> Step 0: FROM base
+
+=> Step 0: FROM base
+
+=> Step 0: FROM base
+
+=> Step 0: FROM base
+
+=> Step 0: FROM base
+
+=> Step 0: FROM base
+
+=> Step 0: FROM base
+
+=> Step 0: FROM base
+
+=> Step 0: FROM base
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 1: COPY . /
+
+=> Step 1: COPY . /
+
+=> Step 1: COPY . /
+
+=> Step 1: COPY . /
+
+=> Step 1: COPY . /
+
+=> Step 1: COPY . /
+
+=> Step 1: COPY . /
+
+=> Step 1: COPY . /
+
+=> Step 1: COPY . /
+
+=> Step 1: COPY . /
+
+=> Step 1: COPY . /
+
+=> Step 1: COPY . /
+
+=> Step 1: COPY . /
+
+=> Step 1: COPY . /
+
+=> Step 1: COPY . /
+
+=> Step 1: COPY . /
+
+=> Step 1: COPY . /
+
+=> Step 1: COPY . /
+
+=> Step 1: COPY . /
+
+=> Step 1: COPY . /
+
+=> Step 1: COPY . /
+
+=> Step 1: COPY . /
+
+=> Step 1: COPY . /
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Image saved, took 786.29ms
+Image saved, took 786.29ms
+Image saved, took 786.29ms
+Image saved, took 786.29ms
+Image saved, took 786.29ms
+Image saved, took 786.29ms
+Image saved, took 786.29ms
+Image saved, took 786.29ms
+Image saved, took 786.29ms
+Image saved, took 786.29ms
+Image saved, took 786.29ms
+Image saved, took 786.29ms
+Image saved, took 786.29ms
+Image saved, took 786.29ms
+Image saved, took 786.29ms
+Image saved, took 786.29ms
+Image saved, took 786.29ms
+Image saved, took 786.29ms
+Image saved, took 786.29ms
+Image saved, took 786.29ms
+Image saved, took 786.29ms
+Image saved, took 786.29ms
+Image saved, took 786.29ms
+Image saved, took 786.29ms
+
+Built image im-YGtQABtfASQjVOsMLz9oaO in 1.53s
+
+
+
+Built image im-YGtQABtfASQjVOsMLz9oaO in 1.53s
+
+
+
+Built image im-YGtQABtfASQjVOsMLz9oaO in 1.53s
+
+
+
+Built image im-YGtQABtfASQjVOsMLz9oaO in 1.53s
+
+
+
+Built image im-YGtQABtfASQjVOsMLz9oaO in 1.53s
+
+
+
+Built image im-YGtQABtfASQjVOsMLz9oaO in 1.53s
+
+
+
+Built image im-YGtQABtfASQjVOsMLz9oaO in 1.53s
+
+
+
+Built image im-YGtQABtfASQjVOsMLz9oaO in 1.53s
+
+
+
+Built image im-YGtQABtfASQjVOsMLz9oaO in 1.53s
+
+
+
+Built image im-YGtQABtfASQjVOsMLz9oaO in 1.53s
+
+
+
+Built image im-YGtQABtfASQjVOsMLz9oaO in 1.53s
+
+
+
+Built image im-YGtQABtfASQjVOsMLz9oaO in 1.53s
+
+
+
+Built image im-YGtQABtfASQjVOsMLz9oaO in 1.53s
+
+
+
+Built image im-YGtQABtfASQjVOsMLz9oaO in 1.53s
+
+
+
+Built image im-YGtQABtfASQjVOsMLz9oaO in 1.53s
+
+
+
+Built image im-YGtQABtfASQjVOsMLz9oaO in 1.53s
+
+
+
+Built image im-YGtQABtfASQjVOsMLz9oaO in 1.53s
+
+
+
+Built image im-YGtQABtfASQjVOsMLz9oaO in 1.53s
+
+
+
+Built image im-YGtQABtfASQjVOsMLz9oaO in 1.53s
+
+
+
+Built image im-YGtQABtfASQjVOsMLz9oaO in 1.53s
+
+
+
+Built image im-YGtQABtfASQjVOsMLz9oaO in 1.53s
+
+
+
+Built image im-YGtQABtfASQjVOsMLz9oaO in 1.53s
+
+
+
+Built image im-YGtQABtfASQjVOsMLz9oaO in 1.53s
+
+
+
+Built image im-YGtQABtfASQjVOsMLz9oaO in 1.53s
+
+
+Building image im-eRLEhJF2mIgBQorcVUAlKL
+Building image im-eRLEhJF2mIgBQorcVUAlKL
+Building image im-eRLEhJF2mIgBQorcVUAlKL
+Building image im-eRLEhJF2mIgBQorcVUAlKL
+Building image im-eRLEhJF2mIgBQorcVUAlKL
+Building image im-eRLEhJF2mIgBQorcVUAlKL
+Building image im-eRLEhJF2mIgBQorcVUAlKL
+Building image im-eRLEhJF2mIgBQorcVUAlKL
+Building image im-eRLEhJF2mIgBQorcVUAlKL
+Building image im-eRLEhJF2mIgBQorcVUAlKL
+Building image im-eRLEhJF2mIgBQorcVUAlKL
+Building image im-eRLEhJF2mIgBQorcVUAlKL
+Building image im-eRLEhJF2mIgBQorcVUAlKL
+Building image im-eRLEhJF2mIgBQorcVUAlKL
+Building image im-eRLEhJF2mIgBQorcVUAlKL
+Building image im-eRLEhJF2mIgBQorcVUAlKL
+Building image im-eRLEhJF2mIgBQorcVUAlKL
+Building image im-eRLEhJF2mIgBQorcVUAlKL
+Building image im-eRLEhJF2mIgBQorcVUAlKL
+Building image im-eRLEhJF2mIgBQorcVUAlKL
+Building image im-eRLEhJF2mIgBQorcVUAlKL
+Building image im-eRLEhJF2mIgBQorcVUAlKL
+Building image im-eRLEhJF2mIgBQorcVUAlKL
+Building image im-eRLEhJF2mIgBQorcVUAlKL
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Image saved, took 930.34ms
+Image saved, took 930.34ms
+Image saved, took 930.34ms
+Image saved, took 930.34ms
+Image saved, took 930.34ms
+Image saved, took 930.34ms
+Image saved, took 930.34ms
+Image saved, took 930.34ms
+Image saved, took 930.34ms
+Image saved, took 930.34ms
+Image saved, took 930.34ms
+Image saved, took 930.34ms
+Image saved, took 930.34ms
+Image saved, took 930.34ms
+Image saved, took 930.34ms
+Image saved, took 930.34ms
+Image saved, took 930.34ms
+Image saved, took 930.34ms
+Image saved, took 930.34ms
+Image saved, took 930.34ms
+Image saved, took 930.34ms
+Image saved, took 930.34ms
+Image saved, took 930.34ms
+Image saved, took 930.34ms
+
+Built image im-eRLEhJF2mIgBQorcVUAlKL in 1.87s
+
+
+
+Built image im-eRLEhJF2mIgBQorcVUAlKL in 1.87s
+
+
+
+Built image im-eRLEhJF2mIgBQorcVUAlKL in 1.87s
+
+
+
+Built image im-eRLEhJF2mIgBQorcVUAlKL in 1.87s
+
+
+
+Built image im-eRLEhJF2mIgBQorcVUAlKL in 1.87s
+
+
+
+Built image im-eRLEhJF2mIgBQorcVUAlKL in 1.87s
+
+
+
+Built image im-eRLEhJF2mIgBQorcVUAlKL in 1.87s
+
+
+
+Built image im-eRLEhJF2mIgBQorcVUAlKL in 1.87s
+
+
+
+Built image im-eRLEhJF2mIgBQorcVUAlKL in 1.87s
+
+
+
+Built image im-eRLEhJF2mIgBQorcVUAlKL in 1.87s
+
+
+
+Built image im-eRLEhJF2mIgBQorcVUAlKL in 1.87s
+
+
+
+Built image im-eRLEhJF2mIgBQorcVUAlKL in 1.87s
+
+
+
+Built image im-eRLEhJF2mIgBQorcVUAlKL in 1.87s
+
+
+
+Built image im-eRLEhJF2mIgBQorcVUAlKL in 1.87s
+
+
+
+Built image im-eRLEhJF2mIgBQorcVUAlKL in 1.87s
+
+
+
+Built image im-eRLEhJF2mIgBQorcVUAlKL in 1.87s
+
+
+
+Built image im-eRLEhJF2mIgBQorcVUAlKL in 1.87s
+
+
+
+Built image im-eRLEhJF2mIgBQorcVUAlKL in 1.87s
+
+
+
+Built image im-eRLEhJF2mIgBQorcVUAlKL in 1.87s
+
+
+
+Built image im-eRLEhJF2mIgBQorcVUAlKL in 1.87s
+
+
+
+Built image im-eRLEhJF2mIgBQorcVUAlKL in 1.87s
+
+
+
+Built image im-eRLEhJF2mIgBQorcVUAlKL in 1.87s
+
+
+
+Built image im-eRLEhJF2mIgBQorcVUAlKL in 1.87s
+
+
+
+Built image im-eRLEhJF2mIgBQorcVUAlKL in 1.87s
+
+
+Building image im-98GI9c1yRBEH5StAWglyS8
+Building image im-98GI9c1yRBEH5StAWglyS8
+Building image im-98GI9c1yRBEH5StAWglyS8
+Building image im-98GI9c1yRBEH5StAWglyS8
+Building image im-98GI9c1yRBEH5StAWglyS8
+Building image im-98GI9c1yRBEH5StAWglyS8
+Building image im-98GI9c1yRBEH5StAWglyS8
+Building image im-98GI9c1yRBEH5StAWglyS8
+Building image im-98GI9c1yRBEH5StAWglyS8
+Building image im-98GI9c1yRBEH5StAWglyS8
+Building image im-98GI9c1yRBEH5StAWglyS8
+Building image im-98GI9c1yRBEH5StAWglyS8
+Building image im-98GI9c1yRBEH5StAWglyS8
+Building image im-98GI9c1yRBEH5StAWglyS8
+Building image im-98GI9c1yRBEH5StAWglyS8
+Building image im-98GI9c1yRBEH5StAWglyS8
+Building image im-98GI9c1yRBEH5StAWglyS8
+Building image im-98GI9c1yRBEH5StAWglyS8
+Building image im-98GI9c1yRBEH5StAWglyS8
+Building image im-98GI9c1yRBEH5StAWglyS8
+Building image im-98GI9c1yRBEH5StAWglyS8
+Building image im-98GI9c1yRBEH5StAWglyS8
+Building image im-98GI9c1yRBEH5StAWglyS8
+Building image im-98GI9c1yRBEH5StAWglyS8
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+
+=> Step 0: FROM base
+
+=> Step 1: COPY . /
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Saving image...
+Image saved, took 1.60s
+Image saved, took 1.60s
+Image saved, took 1.60s
+Image saved, took 1.60s
+Image saved, took 1.60s
+Image saved, took 1.60s
+Image saved, took 1.60s
+Image saved, took 1.60s
+Image saved, took 1.60s
+Image saved, took 1.60s
+Image saved, took 1.60s
+Image saved, took 1.60s
+Image saved, took 1.60s
+Image saved, took 1.60s
+Image saved, took 1.60s
+Image saved, took 1.60s
+Image saved, took 1.60s
+Image saved, took 1.60s
+Image saved, took 1.60s
+Image saved, took 1.60s
+Image saved, took 1.60s
+Image saved, took 1.60s
+Image saved, took 1.60s
+Image saved, took 1.60s
+
+Built image im-98GI9c1yRBEH5StAWglyS8 in 2.25s
+
+
+
+Built image im-98GI9c1yRBEH5StAWglyS8 in 2.25s
+
+
+
+Built image im-98GI9c1yRBEH5StAWglyS8 in 2.25s
+
+
+
+Built image im-98GI9c1yRBEH5StAWglyS8 in 2.25s
+
+
+
+Built image im-98GI9c1yRBEH5StAWglyS8 in 2.25s
+
+
+
+Built image im-98GI9c1yRBEH5StAWglyS8 in 2.25s
+
+
+
+Built image im-98GI9c1yRBEH5StAWglyS8 in 2.25s
+
+
+
+Built image im-98GI9c1yRBEH5StAWglyS8 in 2.25s
+
+
+
+Built image im-98GI9c1yRBEH5StAWglyS8 in 2.25s
+
+
+
+Built image im-98GI9c1yRBEH5StAWglyS8 in 2.25s
+
+
+
+Built image im-98GI9c1yRBEH5StAWglyS8 in 2.25s
+
+
+
+Built image im-98GI9c1yRBEH5StAWglyS8 in 2.25s
+
+
+
+Built image im-98GI9c1yRBEH5StAWglyS8 in 2.25s
+
+
+
+Built image im-98GI9c1yRBEH5StAWglyS8 in 2.25s
+
+
+
+Built image im-98GI9c1yRBEH5StAWglyS8 in 2.25s
+
+
+
+Built image im-98GI9c1yRBEH5StAWglyS8 in 2.25s
+
+
+
+Built image im-98GI9c1yRBEH5StAWglyS8 in 2.25s
+
+
+
+Built image im-98GI9c1yRBEH5StAWglyS8 in 2.25s
+
+
+
+Built image im-98GI9c1yRBEH5StAWglyS8 in 2.25s
+
+
+
+Built image im-98GI9c1yRBEH5StAWglyS8 in 2.25s
+
+
+
+Built image im-98GI9c1yRBEH5StAWglyS8 in 2.25s
+
+
+
+Built image im-98GI9c1yRBEH5StAWglyS8 in 2.25s
+
+
+
+Built image im-98GI9c1yRBEH5StAWglyS8 in 2.25s
+
+
+
+Built image im-98GI9c1yRBEH5StAWglyS8 in 2.25s
+
+
+[real-app-memos] START {"code": "11ce6a5a50678191", "versions": {"engine": "docker", "docker": "29.10.0", "image": "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"}}
+[real-bank-of-anthos] START {"code": "11ce6a5a50678191", "versions": {"engine": "docker", "docker": "29.10.0", "image": "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"}}
+[mix-real-semver] START {"code": "11ce6a5a50678191", "versions": {"engine": "docker", "docker": "29.10.0", "image": "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"}}
+[js-angular] START {"code": "11ce6a5a50678191", "versions": {"engine": "docker", "docker": "29.10.0", "image": "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"}}
+[real-stack-ardalis-cleanarchitecture] START {"code": "11ce6a5a50678191", "versions": {"engine": "docker", "docker": "29.10.0", "image": "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"}}
+[jvm-android-app-lib] START {"code": "11ce6a5a50678191", "versions": {"engine": "docker", "docker": "29.10.0", "image": "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"}}
+[real-stack-actual] START {"code": "11ce6a5a50678191", "versions": {"engine": "docker", "docker": "29.10.0", "image": "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"}}
+[real-app-kotlinconf] START {"code": "11ce6a5a50678191", "versions": {"engine": "docker", "docker": "29.10.0", "image": "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"}}
+[mix-real-tinyxml2] START {"code": "11ce6a5a50678191", "versions": {"engine": "docker", "docker": "29.10.0", "image": "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"}}
+[mix-real-tududi] START {"code": "11ce6a5a50678191", "versions": {"engine": "docker", "docker": "29.10.0", "image": "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"}}
+[mix-dart-flutter] START {"code": "11ce6a5a50678191", "versions": {"engine": "docker", "docker": "29.10.0", "image": "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"}}
+[mix-real-zlib] START {"code": "11ce6a5a50678191", "versions": {"engine": "docker", "docker": "29.10.0", "image": "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"}}
+[mix-real-klaxon] START {"code": "11ce6a5a50678191", "versions": {"engine": "docker", "docker": "29.10.0", "image": "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"}}
+[mix-real-chi] START {"code": "11ce6a5a50678191", "versions": {"engine": "docker", "docker": "29.10.0", "image": "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"}}
+[real-app-jhipster-sample] START {"code": "11ce6a5a50678191", "versions": {"engine": "docker", "docker": "29.10.0", "image": "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"}}
+[mix-real-python-semver] START {"code": "11ce6a5a50678191", "versions": {"engine": "docker", "docker": "29.10.0", "image": "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"}}
+[sys-bazel] START {"code": "11ce6a5a50678191", "versions": {"engine": "docker", "docker": "29.10.0", "image": "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"}}
+[mix-real-javapoet] START {"code": "11ce6a5a50678191", "versions": {"engine": "docker", "docker": "29.10.0", "image": "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"}}
+[real-app-full-stack-fastapi] START {"code": "11ce6a5a50678191", "versions": {"engine": "docker", "docker": "29.10.0", "image": "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"}}
+[py-conda-env] START {"code": "11ce6a5a50678191", "versions": {"engine": "docker", "docker": "29.10.0", "image": "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"}}
+[real-next-subscriptions] START {"code": "11ce6a5a50678191", "versions": {"engine": "docker", "docker": "29.10.0", "image": "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"}}
+[real-app-hoppscotch] START {"code": "11ce6a5a50678191", "versions": {"engine": "docker", "docker": "29.10.0", "image": "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"}}
+[real-microblog] START {"code": "11ce6a5a50678191", "versions": {"engine": "docker", "docker": "29.10.0", "image": "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"}}
+[real-auth0-go] START {"code": "11ce6a5a50678191", "versions": {"engine": "docker", "docker": "29.10.0", "image": "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"}}
+[mix-dart-flutter] DONE mix-dart-flutter 24.0
+[sys-bazel] DONE sys-bazel 29.7
+[mix-real-chi] DONE mix-real-chi 31.7
+[mix-real-chi] the driver ended 0: 
+[py-conda-env] DONE py-conda-env 33.1
+[mix-real-python-semver] DONE mix-real-python-semver 33.4
+[mix-real-python-semver] the driver ended 0: 
+[real-stack-astro-paper] START {"code": "11ce6a5a50678191", "versions": {"engine": "docker", "docker": "29.10.0", "image": "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"}}
+[real-stack-atuin] START {"code": "11ce6a5a50678191", "versions": {"engine": "docker", "docker": "29.10.0", "image": "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"}}
+[mix-real-javapoet] DONE mix-real-javapoet 39.2
+[mix-real-tinyxml2] DONE mix-real-tinyxml2 39.4
+[mix-real-javapoet] the driver ended 0: 
+[mix-real-tinyxml2] the driver ended 0: 
+[mix-real-semver] DONE mix-real-semver 42.3
+[real-stack-bakerydemo] START {"code": "11ce6a5a50678191", "versions": {"engine": "docker", "docker": "29.10.0", "image": "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"}}
+[real-stack-bookstack] START {"code": "11ce6a5a50678191", "versions": {"engine": "docker", "docker": "29.10.0", "image": "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"}}
+[mix-real-semver] the driver ended 0: 
+[mix-dart-flutter] DONE mix-dotnet-central 19.6
+[real-stack-ctfd] START {"code": "11ce6a5a50678191", "versions": {"engine": "docker", "docker": "29.10.0", "image": "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"}}
+[real-next-subscriptions] DONE real-next-subscriptions 47.0
+[real-next-subscriptions] the driver ended 0: 'alter table users enable row level security' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'create policy "Can view own user data." on users for select using (auth.uid() = id)' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'create policy "Can update own user data." on users for update using (auth.uid() = id)' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'create function public.handle_new_user() 
+returns trigger as $$
+begin
+  insert into public.users (id' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'alter table users enable row level security' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'create policy "Can view own user data." on users for select using (auth.uid() = id)' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'create policy "Can update own user data." on users for update using (auth.uid() = id)' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'create function public.handle_new_user() 
+returns trigger as $$
+begin
+  insert into public.users (id' contains unsupported syntax. Falling back to parsing as a 'Command'.
+
+[real-microblog] DONE real-microblog 47.7
+[real-microblog] the driver ended 0: 
+[real-auth0-go] DONE real-auth0-go 48.1
+[real-auth0-go] the driver ended 0: 
+[mix-real-zlib] DONE mix-real-zlib 49.9
+[mix-real-zlib] the driver ended 0: 
+[real-stack-documenso] START {"code": "11ce6a5a50678191", "versions": {"engine": "docker", "docker": "29.10.0", "image": "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"}}
+[real-stack-docuseal] START {"code": "11ce6a5a50678191", "versions": {"engine": "docker", "docker": "29.10.0", "image": "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"}}
+[real-stack-elk] START {"code": "11ce6a5a50678191", "versions": {"engine": "docker", "docker": "29.10.0", "image": "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"}}
+[js-angular] DONE js-angular 52.3
+[real-stack-epic-stack] START {"code": "11ce6a5a50678191", "versions": {"engine": "docker", "docker": "29.10.0", "image": "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"}}
+[sys-bazel] DONE sys-c-macro-annotations 23.4
+[jvm-android-app-lib] DONE jvm-android-app-lib 55.5
+[py-conda-env] DONE py-django 23.2
+[mix-dart-flutter] DONE mix-edge-deep-manifest 17.8
+[mix-real-klaxon] DONE mix-real-klaxon 63.3
+[mix-real-klaxon] the driver ended 0: 
+[real-stack-fiber-go-template] START {"code": "11ce6a5a50678191", "versions": {"engine": "docker", "docker": "29.10.0", "image": "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"}}
+[real-bank-of-anthos] DONE real-bank-of-anthos 69.0
+[real-bank-of-anthos] the driver ended 0: 'CREATE RULE PREVENT_UPDATE AS
+  ON UPDATE TO TRANSACTIONS
+  DO INSTEAD NOTHING' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'CREATE RULE PREVENT_DELETE AS
+  ON DELETE TO TRANSACTIONS
+  DO INSTEAD NOTHING' contains unsupported syntax. Falling back to parsing as a 'Command'.
+
+[real-stack-gin-vue-admin] START {"code": "11ce6a5a50678191", "versions": {"engine": "docker", "docker": "29.10.0", "image": "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"}}
+[mix-dart-flutter] DONE mix-edge-empty 16.4
+[js-angular] DONE js-bun 26.4
+[jvm-android-app-lib] DONE jvm-gradle-computed-deps 23.9
+[real-stack-bakerydemo] DONE real-stack-bakerydemo 37.1
+[real-stack-bakerydemo] the driver ended 0: 
+[real-stack-ardalis-cleanarchitecture] DONE real-stack-ardalis-cleanarchitecture 80.5
+[real-stack-ardalis-cleanarchitecture] the driver ended 0: 
+[real-app-memos] DONE real-app-memos 82.5
+[real-app-memos] the driver ended 0: ment`(`creator_id`)' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'CREATE TABLE `idp` (
+  `id` INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  `uid` VARCHAR(256) NOT NULL U' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'CREATE TABLE `inbox` (
+  `id` INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  `created_ts` TIMESTAMP NOT ' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'CREATE TABLE `reaction` (
+  `id` INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  `created_ts` TIMESTAMP N' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'CREATE TABLE `memo_share` (
+  `id`         INT          NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  `uid`' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'CREATE INDEX `idx_memo_share_memo_id` ON `memo_share`(`memo_id`)' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'CREATE TABLE `user_identity` (
+  `id`         INT          NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  `u' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'CREATE INDEX `idx_user_identity_user_id` ON `user_identity`(`user_id`)' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'CREATE INDEX `idx_memo_creator_id` ON `memo`(`creator_id`)' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'CREATE INDEX `idx_attachment_creator_id` ON `attachment`(`creator_id`)' contains unsupported syntax. Falling back to parsing as a 'Command'.
+
+[mix-real-tududi] DONE mix-real-tududi 82.8
+[real-stack-healthchecks] START {"code": "11ce6a5a50678191", "versions": {"engine": "docker", "docker": "29.10.0", "image": "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"}}
+[sys-bazel] DONE sys-cmake-presets 29.7
+[mix-real-tududi] the driver ended 0: 
+[real-stack-hexpm] START {"code": "11ce6a5a50678191", "versions": {"engine": "docker", "docker": "29.10.0", "image": "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"}}
+[real-stack-jasontaylor-cleanarchitecture] START {"code": "11ce6a5a50678191", "versions": {"engine": "docker", "docker": "29.10.0", "image": "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"}}
+[real-stack-jellyfin] START {"code": "11ce6a5a50678191", "versions": {"engine": "docker", "docker": "29.10.0", "image": "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"}}
+[py-conda-env] DONE py-fastapi-compose 31.0
+[real-app-full-stack-fastapi] DONE real-app-full-stack-fastapi 89.2
+[real-stack-elk] DONE real-stack-elk 37.5
+[real-app-full-stack-fastapi] the driver ended 0: installing uv 0.11.28 into /runs/shared/engines/uv/0.11.28 (first use)
+installing the project's Python packages into /runs/shared/python/c0d1da0fb1d0fc71 (first use)
+installed 0 of 0 declared Python packages
+
+[real-stack-elk] the driver ended 0: 
+[real-stack-jellyfin-ios] START {"code": "11ce6a5a50678191", "versions": {"engine": "docker", "docker": "29.10.0", "image": "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"}}
+[real-stack-koel] START {"code": "11ce6a5a50678191", "versions": {"engine": "docker", "docker": "29.10.0", "image": "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"}}
+[real-stack-epic-stack] DONE real-stack-epic-stack 40.0
+[real-stack-epic-stack] the driver ended 0: 
+[real-stack-kuvasz] START {"code": "11ce6a5a50678191", "versions": {"engine": "docker", "docker": "29.10.0", "image": "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"}}
+[mix-dart-flutter] DONE mix-edge-extensions 19.4
+[js-angular] DONE js-cjs-esm-exports 21.5
+[jvm-android-app-lib] DONE jvm-gradle-groovy-wrapper 22.5
+[real-app-jhipster-sample] DONE real-app-jhipster-sample 104.1
+[real-app-jhipster-sample] the driver ended 0: 
+[real-stack-fiber-go-template] DONE real-stack-fiber-go-template 39.3
+[real-stack-fiber-go-template] the driver ended 0: 'CREATE EXTENSION IF NOT EXISTS "uuid-ossp"' contains unsupported syntax. Falling back to parsing as a 'Command'.
+
+[sys-bazel] DONE sys-cmake-targets 24.4
+[real-stack-lldap] START {"code": "11ce6a5a50678191", "versions": {"engine": "docker", "docker": "29.10.0", "image": "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"}}
+[py-conda-env] DONE py-hatch-envs 20.5
+[real-stack-lobsters] START {"code": "11ce6a5a50678191", "versions": {"engine": "docker", "docker": "29.10.0", "image": "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"}}
+[real-stack-docuseal] DONE real-stack-docuseal 60.5
+[real-stack-astro-paper] DONE real-stack-astro-paper 77.2
+[real-stack-astro-paper] the driver ended 0: 
+[real-stack-docuseal] the driver ended 0: 
+[mix-dart-flutter] DONE mix-edge-scripts 16.4
+[real-stack-mall] START {"code": "11ce6a5a50678191", "versions": {"engine": "docker", "docker": "29.10.0", "image": "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"}}
+[real-stack-localsend] START {"code": "11ce6a5a50678191", "versions": {"engine": "docker", "docker": "29.10.0", "image": "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"}}
+[real-stack-actual] DONE real-stack-actual 116.6
+[real-stack-actual] the driver ended 0: 
+[real-stack-bookstack] DONE real-stack-bookstack 74.4
+[real-stack-bookstack] the driver ended 0: 
+[js-angular] DONE js-deno 17.4
+[real-stack-mattermost-mobile] START {"code": "11ce6a5a50678191", "versions": {"engine": "docker", "docker": "29.10.0", "image": "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"}}
+[real-stack-hexpm] DONE real-stack-hexpm 36.8
+[real-stack-mealie] START {"code": "11ce6a5a50678191", "versions": {"engine": "docker", "docker": "29.10.0", "image": "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"}}
+[real-stack-hexpm] the driver ended 0: ack to parsing as a 'Command'.
+'CREATE EXTENSION IF NOT EXISTS fuzzystrmatch WITH SCHEMA public' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'COMMENT ON EXTENSION fuzzystrmatch IS 'determine similarities and distance between strings'' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'CREATE EXTENSION IF NOT EXISTS pg_trgm WITH SCHEMA public' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'COMMENT ON EXTENSION pg_trgm IS 'text similarity measurement and index searching based on trigrams'' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'CREATE EXTENSION IF NOT EXISTS pgcrypto WITH SCHEMA public' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'COMMENT ON EXTENSION pgcrypto IS 'cryptographic functions'' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'CREATE EXTENSION IF NOT EXISTS "uuid-ossp" WITH SCHEMA public' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'COMMENT ON EXTENSION "uuid-ossp" IS 'generate universally unique identifiers (UUIDs)'' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'CREATE TYPE public.calendar_view AS ENUM (
+    'day',
+    'week',
+    'all'
+)' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'CREATE TYPE public.repository_user_role AS ENUM (
+    'owner',
+    'admin',
+    'write',
+    'read'
+' contains unsupported syntax. Falling back to parsing as a 'Command'.
+
+[real-stack-atuin] DONE real-stack-atuin 85.9
+[real-stack-atuin] the driver ended 0: 
+'CREATE TABLE skipped_share_orgs (
+    user_id TEXT NOT NULL,
+    org_slug TEXT NOT NULL COLLATE NOCA' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'CREATE TABLE thread_dirs (
+    user_id TEXT NOT NULL,
+    harness TEXT NOT NULL,
+    session_id TEXT' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'create or replace function user_history_count()
+returns trigger as 
+$func$
+begin
+	if (TG_OP='INSERT'' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'if not found then
+			insert into total_history_count_user(user_id, total) 
+			values (
+				new.user_' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'create or replace function user_history_count()
+returns trigger as 
+$func$
+begin
+	if (TG_OP='INSERT'' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'if not found then
+			insert into total_history_count_user(user_id, total) 
+			values (
+				new.user_' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'create type event_type as enum ('create', 'delete')' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'create or replace function user_history_count()
+returns trigger as 
+$func$
+begin
+	if (TG_OP='INSERT'' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'if not found then
+			insert into total_history_count_user(user_id, total) 
+			values (
+				new.user_' contains unsupported syntax. Falling back to parsing as a 'Command'.
+
+[real-stack-nestjs-boilerplate] START {"code": "11ce6a5a50678191", "versions": {"engine": "docker", "docker": "29.10.0", "image": "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"}}
+[real-stack-netbox] START {"code": "11ce6a5a50678191", "versions": {"engine": "docker", "docker": "29.10.0", "image": "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"}}
+[py-conda-env] DONE py-monorepo-path-deps 20.9
+[mix-dart-flutter] DONE mix-edge-sql 15.8
+[sys-bazel] DONE sys-cpp-header-only 22.6
+[real-stack-gin-vue-admin] DONE real-stack-gin-vue-admin 62.3
+[real-stack-gin-vue-admin] the driver ended 0: 
+[js-angular] DONE js-lerna 19.4
+[real-stack-openbudgeteer] START {"code": "11ce6a5a50678191", "versions": {"engine": "docker", "docker": "29.10.0", "image": "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"}}
+[real-stack-jasontaylor-cleanarchitecture] DONE real-stack-jasontaylor-cleanarchitecture 58.8
+[real-stack-jasontaylor-cleanarchitecture] the driver ended 0: 
+[mix-dart-flutter] DONE mix-edge-submodules 17.9
+[real-stack-opengist] START {"code": "11ce6a5a50678191", "versions": {"engine": "docker", "docker": "29.10.0", "image": "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"}}
+[real-stack-healthchecks] DONE real-stack-healthchecks 64.7
+[real-stack-documenso] DONE real-stack-documenso 97.8
+[real-stack-healthchecks] the driver ended 0: 
+[real-stack-documenso] the driver ended 0: k to parsing as a 'Command'.
+'ALTER TYPE "WebhookTriggerEvents" ADD VALUE 'TEMPLATE_USED'' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'ALTER TYPE "WebhookTriggerEvents" ADD VALUE 'RECIPIENT_EXPIRED'' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'CREATE EXTENSION IF NOT EXISTS pg_trgm' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'ALTER TYPE "TemplateType" ADD VALUE 'ORGANISATION'' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'ALTER TABLE "OrganisationClaim" ALTER COLUMN "apiRateLimits" DROP DEFAULT,
+ALTER COLUMN "documentRat' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'ALTER TABLE "SubscriptionClaim" ALTER COLUMN "apiRateLimits" DROP DEFAULT,
+ALTER COLUMN "documentRat' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'CREATE TYPE "EmailTransportType" AS ENUM ('SMTP_AUTH', 'SMTP_API', 'RESEND', 'MAILCHANNELS')' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'ALTER TYPE "DocumentStatus" ADD VALUE 'CANCELLED'' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'ALTER TABLE "OrganisationClaim" ALTER COLUMN "envelopeContentCount" SET NOT NULL,
+ALTER COLUMN "enve' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'ALTER TABLE "SubscriptionClaim" ALTER COLUMN "envelopeContentCount" SET NOT NULL,
+ALTER COLUMN "enve' contains unsupported syntax. Falling back to parsing as a 'Command'.
+
+[sys-bazel] DONE sys-cpp-vcpkg-conan 18.6
+[real-stack-lobsters] DONE real-stack-lobsters 41.1
+[real-stack-lobsters] the driver ended 0: 
+[real-stack-owncast] START {"code": "11ce6a5a50678191", "versions": {"engine": "docker", "docker": "29.10.0", "image": "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"}}
+[real-stack-paperless-ngx] START {"code": "11ce6a5a50678191", "versions": {"engine": "docker", "docker": "29.10.0", "image": "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"}}
+[py-conda-env] DONE py-namespace-packages 22.6
+[real-stack-koel] DONE real-stack-koel 60.4
+[real-stack-peopleinspace] START {"code": "11ce6a5a50678191", "versions": {"engine": "docker", "docker": "29.10.0", "image": "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"}}
+[real-stack-koel] the driver ended 0: 
+[jvm-android-app-lib] DONE jvm-gradle-kts-catalog-composite 53.6
+[js-angular] DONE js-local-and-git-deps 19.1
+[real-stack-plausible] START {"code": "11ce6a5a50678191", "versions": {"engine": "docker", "docker": "29.10.0", "image": "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"}}
+[real-stack-lldap] DONE real-stack-lldap 54.4
+[real-stack-lldap] the driver ended 0: 
+[real-stack-jellyfin-ios] DONE real-stack-jellyfin-ios 72.0
+[real-stack-jellyfin-ios] the driver ended 0: 
+[real-stack-polar] START {"code": "11ce6a5a50678191", "versions": {"engine": "docker", "docker": "29.10.0", "image": "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"}}
+[mix-dart-flutter] DONE mix-edge-vendored 20.4
+[real-stack-quarkus-super-heroes] START {"code": "11ce6a5a50678191", "versions": {"engine": "docker", "docker": "29.10.0", "image": "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"}}
+[real-stack-nestjs-boilerplate] DONE real-stack-nestjs-boilerplate 44.6
+[real-stack-nestjs-boilerplate] the driver ended 0: 
+[real-stack-spring-petclinic] START {"code": "11ce6a5a50678191", "versions": {"engine": "docker", "docker": "29.10.0", "image": "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"}}
+[sys-bazel] DONE sys-git-submodule-absent 23.2
+[py-conda-env] DONE py-notebooks 22.5
+[jvm-android-app-lib] DONE jvm-gradle-locking 23.5
+[mix-dart-flutter] DONE mix-elixir-umbrella 15.1
+[real-stack-opengist] DONE real-stack-opengist 38.9
+[real-stack-opengist] the driver ended 0: 
+[js-angular] DONE js-nextjs 31.8
+[real-stack-symfony-demo] START {"code": "11ce6a5a50678191", "versions": {"engine": "docker", "docker": "29.10.0", "image": "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"}}
+[sys-bazel] DONE sys-go-buildtags 21.8
+[py-conda-env] DONE py-pdm 20.8
+[real-stack-mall] DONE real-stack-mall 79.2
+[real-stack-mall] the driver ended 0: 'SET NAMES utf8mb4' contains unsupported syntax. Falling back to parsing as a 'Command'.
+
+[real-stack-umami] START {"code": "11ce6a5a50678191", "versions": {"engine": "docker", "docker": "29.10.0", "image": "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"}}
+[real-stack-mealie] DONE real-stack-mealie 78.5
+[real-stack-mealie] the driver ended 0: installing uv 0.11.28 into /runs/shared/engines/uv/0.11.28 (first use)
+installing the project's Python packages into /runs/shared/python/7b0915e1f5298677 (first use)
+installed 0 of 0 declared Python packages
+
+[real-stack-wallabag] START {"code": "11ce6a5a50678191", "versions": {"engine": "docker", "docker": "29.10.0", "image": "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"}}
+[real-app-hoppscotch] DONE real-app-hoppscotch 203.7
+[real-app-hoppscotch] the driver ended 0: 'Command'.
+'ALTER TABLE "TeamCollection" ALTER COLUMN "createdOn" SET DATA TYPE TIMESTAMPTZ(3) USING "createdOn"' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'ALTER TABLE "TeamRequest" ALTER COLUMN "createdOn" SET DATA TYPE TIMESTAMPTZ(3) USING "createdOn" AT' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'ALTER TABLE "User" ALTER COLUMN "createdOn" SET DATA TYPE TIMESTAMPTZ(3) USING "createdOn" AT TIME Z' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'ALTER TABLE "UserCollection" ALTER COLUMN "createdOn" SET DATA TYPE TIMESTAMPTZ(3) USING "createdOn"' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'ALTER TABLE "UserRequest" ALTER COLUMN "createdOn" SET DATA TYPE TIMESTAMPTZ(3) USING "createdOn" AT' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'CREATE TYPE "WorkspaceType" AS ENUM ('USER', 'TEAM')' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'CREATE TYPE "MockServerAction" AS ENUM ('CREATED', 'DELETED', 'ACTIVATED', 'DEACTIVATED')' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'CREATE OR REPLACE FUNCTION sync_mock_examples()
+RETURNS TRIGGER AS $$
+BEGIN
+  NEW."mockExamples" := ' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'CREATE OR REPLACE FUNCTION sync_mock_examples()
+RETURNS TRIGGER AS $$
+BEGIN
+  NEW."mockExamples" := ' contains unsupported syntax. Falling back to parsing as a 'Command'.
+
+[js-angular] DONE js-node-scripts 18.0
+[real-stack-wger] START {"code": "11ce6a5a50678191", "versions": {"engine": "docker", "docker": "29.10.0", "image": "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"}}
+[real-stack-localsend] DONE real-stack-localsend 92.5
+[real-stack-localsend] the driver ended 0: 
+[mix-dart-flutter] DONE mix-infra-compose 26.2
+[real-svc-eshop] START {"code": "11ce6a5a50678191", "versions": {"engine": "docker", "docker": "29.10.0", "image": "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"}}
+[jvm-android-app-lib] DONE jvm-java-version-conflict 33.2
+[real-stack-symfony-demo] DONE real-stack-symfony-demo 23.5
+[sys-bazel] DONE sys-go-cgo 19.7
+[real-stack-symfony-demo] the driver ended 0: 
+[real-stack-paperless-ngx] DONE real-stack-paperless-ngx 63.1
+[real-stack-paperless-ngx] the driver ended 0: 
+[py-conda-env] DONE py-pep723-scripts 20.4
+[real-svc-otel-demo] START {"code": "11ce6a5a50678191", "versions": {"engine": "docker", "docker": "29.10.0", "image": "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"}}
+[real-svc-petclinic-microservices] START {"code": "11ce6a5a50678191", "versions": {"engine": "docker", "docker": "29.10.0", "image": "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"}}
+[real-stack-plausible] DONE real-stack-plausible 64.6
+[real-stack-plausible] the driver ended 0: as a 'Command'.
+'ALTER SEQUENCE public.site_imports_id_seq OWNED BY public.site_imports.id' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'ALTER SEQUENCE public.site_memberships_id_seq OWNED BY public.site_memberships.id' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'ALTER SEQUENCE public.site_user_preferences_id_seq OWNED BY public.site_user_preferences.id' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'ALTER SEQUENCE public.sites_id_seq OWNED BY public.sites.id' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'ALTER SEQUENCE public.spike_notifications_id_seq OWNED BY public.spike_notifications.id' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'ALTER SEQUENCE public.subscriptions_id_seq OWNED BY public.subscriptions.id' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'ALTER SEQUENCE public.totp_recovery_codes_id_seq OWNED BY public.totp_recovery_codes.id' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'ALTER SEQUENCE public.user_sessions_id_seq OWNED BY public.user_sessions.id' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'ALTER SEQUENCE public.users_id_seq OWNED BY public.users.id' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'ALTER SEQUENCE public.weekly_reports_id_seq OWNED BY public.weekly_reports.id' contains unsupported syntax. Falling back to parsing as a 'Command'.
+
+[js-angular] DONE js-npm-single 18.5
+[real-svc-robot-shop] START {"code": "11ce6a5a50678191", "versions": {"engine": "docker", "docker": "29.10.0", "image": "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"}}
+[real-stack-ctfd] DONE real-stack-ctfd 182.3
+[real-stack-ctfd] the driver ended 0: 
+[real-stack-spring-petclinic] DONE real-stack-spring-petclinic 58.6
+[real-stack-spring-petclinic] the driver ended 0: 'ALTER DATABASE petclinic
+  DEFAULT CHARACTER SET utf8
+  DEFAULT COLLATE utf8_general_ci' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'CREATE USER IF NOT EXISTS 'petclinic'@'%' IDENTIFIED BY 'petclinic'' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'GRANT ALL PRIVILEGES ON petclinic.* TO 'petclinic'@'%'' contains unsupported syntax. Falling back to parsing as a 'Command'.
+
+[real-svc-voting-app] START {"code": "11ce6a5a50678191", "versions": {"engine": "docker", "docker": "29.10.0", "image": "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"}}
+[sys-bazel] DONE sys-go-generated 19.2
+[real-sveltekit-realworld] START {"code": "11ce6a5a50678191", "versions": {"engine": "docker", "docker": "29.10.0", "image": "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"}}
+[mix-dart-flutter] DONE mix-infra-devcontainer 26.8
+[py-conda-env] DONE py-pip-tools 22.7
+[real-stack-wallabag] DONE real-stack-wallabag 37.6
+[real-stack-wallabag] the driver ended 0: 
+[real-stack-quarkus-super-heroes] DONE real-stack-quarkus-super-heroes 72.9
+[real-stack-quarkus-super-heroes] the driver ended 0: 'ALTER SEQUENCE hero_seq RESTART WITH 50' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'ALTER SEQUENCE villain_seq RESTART WITH 50' contains unsupported syntax. Falling back to parsing as a 'Command'.
+
+[js-angular] DONE js-npm-workspaces 21.8
+[jvm-android-app-lib] DONE jvm-kmp-common-jvm 37.1
+[real-stack-netbox] DONE real-stack-netbox 124.6
+[real-stack-netbox] the driver ended 0: 
+[mix-dart-flutter] DONE mix-infra-gha 15.6
+[sys-bazel] DONE sys-go-nested 19.7
+[py-conda-env] DONE py-pipenv 20.4
+[real-sveltekit-realworld] DONE real-sveltekit-realworld 31.9
+[real-sveltekit-realworld] the driver ended 0: 
+[real-stack-wger] DONE real-stack-wger 57.8
+[real-stack-wger] the driver ended 0: 
+[mix-dart-flutter] DONE mix-infra-k8s-helm 15.2
+[real-stack-umami] DONE real-stack-umami 68.6
+[real-stack-umami] the driver ended 0: ains unsupported syntax. Falling back to parsing as a 'Command'.
+'ALTER TABLE umami.website_event MATERIALIZE PROJECTION website_event_referrer_domain_projection' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'RENAME TABLE umami.website_event_stats_hourly TO umami.website_event_stats_hourly_old' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'RENAME TABLE umami.website_event_stats_hourly_new TO umami.website_event_stats_hourly' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'ALTER TABLE umami.session_data
+MODIFY SETTING deduplicate_merge_projection_mode = 'drop'' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'ALTER TABLE umami.session_data
+ADD PROJECTION session_data_property_filter_projection (
+    SELECT *' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'ALTER TABLE umami.session_data MATERIALIZE PROJECTION session_data_property_filter_projection' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'ALTER TABLE umami.website_event
+ADD PROJECTION website_event_activity_projection (
+    SELECT *
+    ' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'ALTER TABLE umami.event_data
+ADD PROJECTION event_data_property_filter_projection (
+    SELECT *
+   ' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'CREATE EXTENSION IF NOT EXISTS "pgcrypto"' contains unsupported syntax. Falling back to parsing as a 'Command'.
+
+[real-svc-petclinic-microservices] DONE real-svc-petclinic-microservices 50.8
+[real-svc-petclinic-microservices] the driver ended 0: 
+[real-app-kotlinconf] DONE real-app-kotlinconf 270.6
+[real-app-kotlinconf] the driver ended 0: 
+[real-svc-voting-app] DONE real-svc-voting-app 40.4
+[real-svc-voting-app] the driver ended 0: 
+[sys-bazel] DONE sys-go-single 19.7
+[real-svc-robot-shop] DONE real-svc-robot-shop 49.8
+[real-svc-robot-shop] the driver ended 0: 'GRANT ALL ON ratings.* TO 'ratings'@'%'
+IDENTIFIED BY 'iloveit'' contains unsupported syntax. Falling back to parsing as a 'Command'.
+
+[js-angular] DONE js-nx 29.2
+[py-conda-env] DONE py-poetry-groups 22.5
+[mix-dart-flutter] DONE mix-infra-tool-versions 14.7
+[jvm-android-app-lib] DONE jvm-kotlin-source-sets 37.7
+[sys-bazel] DONE sys-go-toolchain 19.3
+[real-stack-peopleinspace] DONE real-stack-peopleinspace 141.2
+[real-stack-peopleinspace] the driver ended 0: 
+[py-conda-env] DONE py-requirements-includes 20.9
+[mix-dart-flutter] DONE mix-php-laravel 20.9
+[js-angular] DONE js-pnpm-workspace 28.0
+[real-svc-eshop] DONE real-svc-eshop 97.0
+[real-svc-eshop] the driver ended 0: 
+[sys-bazel] DONE sys-go-vendor 19.3
+[jvm-android-app-lib] DONE jvm-maven-multi-bom-profile 23.7
+[js-angular] DONE js-static-html 17.7
+[py-conda-env] DONE py-setup-cfg-extras 20.9
+[real-stack-openbudgeteer] DONE real-stack-openbudgeteer 185.6
+[real-stack-openbudgeteer] the driver ended 0: 
+[sys-bazel] DONE sys-go-workspace 20.4
+[jvm-android-app-lib] DONE jvm-maven-release-apt 20.8
+[real-stack-polar] DONE real-stack-polar 170.5
+[real-stack-polar] the driver ended 0: installing uv 0.11.28 into /runs/shared/engines/uv/0.11.28 (first use)
+installing the project's Python packages into /runs/shared/python/c0d1da0fb1d0fc71 (first use)
+installed 0 of 0 declared Python packages
+
+[py-conda-env] DONE py-setup-py-dynamic 20.4
+[real-stack-mattermost-mobile] DONE real-stack-mattermost-mobile 225.9
+[real-stack-mattermost-mobile] the driver ended 0: 
+[sys-bazel] DONE sys-make-plain 21.0
+[js-angular] DONE js-sveltekit 31.4
+[jvm-android-app-lib] DONE jvm-maven-wrapper 21.3
+[mix-dart-flutter] DONE mix-poly-firebase 55.2
+[py-conda-env] DONE py-setup-py-static 20.0
+[real-svc-otel-demo] DONE real-svc-otel-demo 146.7
+[real-svc-otel-demo] the driver ended 0: 'CREATE EXTENSION IF NOT EXISTS pg_stat_statements' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'CREATE USER astronomy_user WITH PASSWORD 'astronomy_password'' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'CREATE DATABASE astronomy_db OWNER astronomy_user' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'CREATE USER monitoring_user WITH PASSWORD 'monitoring_password'' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'GRANT pg_monitor TO monitoring_user' contains unsupported syntax. Falling back to parsing as a 'Command'.
+
+[js-angular] DONE js-turborepo 19.8
+[mix-dart-flutter] DONE mix-poly-grpc 15.4
+[jvm-android-app-lib] DONE jvm-mixed-java-kotlin 20.3
+[sys-bazel] DONE sys-meson 22.2
+[real-stack-owncast] DONE real-stack-owncast 224.0
+[real-stack-owncast] the driver ended 0: 
+[py-conda-env] DONE py-undeclared-scripts 22.7
+[jvm-android-app-lib] DONE jvm-no-build 15.5
+[js-angular] DONE js-vendored-generated 20.4
+[mix-dart-flutter] DONE mix-poly-openapi 28.0
+[sys-bazel] DONE sys-rust-buildrs 29.9
+[js-angular] DONE js-version-conflict 15.5
+[py-conda-env] DONE py-uv-src-layout 24.8
+[jvm-android-app-lib] DONE jvm-protobuf-generated 26.5
+[mix-dart-flutter] DONE mix-ruby-rails 17.8
+[jvm-android-app-lib] DONE jvm-sbt-two-subprojects 15.5
+[sys-bazel] DONE sys-rust-features 26.8
+[mix-dart-flutter] DONE mix-swift-spm 14.8
+[py-conda-env] DONE py-uv-workspace 24.0
+[js-angular] DONE js-vite-react-ts 33.5
+[mix-dart-flutter] DONE mix-terraform-modules 16.0
+[mix-dart-flutter] the driver ended 0: 'CREATE OR REPLACE PACKAGE orders_pkg AUTHID DEFINER AS
+  FUNCTION next_order_id RETURN NUMBER' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'CREATE OR REPLACE FUNCTION order_total(p_customer BIGINT)
+RETURNS BIGINT
+LANGUAGE plpgsql
+AS $$
+DECL' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'CREATE VIEW dbo.vw_open_orders
+AS
+SELECT TOP (100) o.id, o.total_cents, c.email
+FROM dbo.orders AS o' contains unsupported syntax. Falling back to parsing as a 'Command'.
+
+[py-conda-env] DONE py-vendored-generated 23.0
+[sys-bazel] DONE sys-rust-path-git 37.4
+[js-angular] DONE js-vue-pnpm 30.7
+[jvm-android-app-lib] DONE jvm-spring-boot-managed 42.4
+[py-conda-env] DONE py-version-disagree 20.9
+[py-conda-env] the driver ended 0: 
+[js-angular] DONE js-yarn-berry 19.4
+[js-angular] the driver ended 0: 
+[sys-bazel] DONE sys-rust-shared-test-module 26.5
+[jvm-android-app-lib] DONE jvm-ver-gradle-mixed-tc8 40.5
+[sys-bazel] DONE sys-rust-single 26.7
+[jvm-android-app-lib] DONE jvm-ver-gradle-src6 23.1
+[sys-bazel] DONE sys-rust-tauri 32.5
+[jvm-android-app-lib] DONE jvm-ver-gradle-src8 22.8
+[sys-bazel] DONE sys-rust-toolchain-conflict 21.7
+[jvm-android-app-lib] DONE jvm-ver-gradle-tc11 23.4
+[sys-bazel] DONE sys-rust-workspace 27.4
+[sys-bazel] the driver ended 0: 
+[jvm-android-app-lib] DONE jvm-ver-gradle-tc21 24.5
+[jvm-android-app-lib] DONE jvm-ver-gradle-tc25 22.9
+[jvm-android-app-lib] DONE jvm-ver-gradle-tc8 25.3
+[jvm-android-app-lib] DONE jvm-ver-mvn-11 22.5
+[jvm-android-app-lib] DONE jvm-ver-mvn-14 24.1
+[jvm-android-app-lib] DONE jvm-ver-mvn-21 23.5
+[jvm-android-app-lib] DONE jvm-ver-mvn-25 20.7
+[jvm-android-app-lib] DONE jvm-ver-mvn-5 22.7
+[jvm-android-app-lib] DONE jvm-ver-mvn-6 20.4
+[jvm-android-app-lib] DONE jvm-ver-mvn-7 20.4
+[jvm-android-app-lib] DONE jvm-ver-mvn-8 20.5
+[jvm-android-app-lib] DONE jvm-ver-mvn-9 21.0
+[jvm-android-app-lib] DONE jvm-ver-mvn-cfg6 21.1
+[jvm-android-app-lib] DONE jvm-ver-mvn-rel8 23.4
+[jvm-android-app-lib] the driver ended 0: 
+[real-stack-kuvasz] DONE real-stack-kuvasz 4527.5
+[real-stack-kuvasz] the driver ended 0: config_change() RETURNS TRIGGER AS
+$$
+BEGIN
+ ' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'CREATE TYPE investigation_status AS ENUM ('INVESTIGATING', 'IDENTIFIED', 'RESOLVED')' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'CREATE OR REPLACE FUNCTION delete_incident_notes_of_events()
+RETURNS TRIGGER AS $$
+BEGIN
+    DELETE ' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'CREATE TYPE integration_thread_subject AS ENUM ('HTTP', 'SSL', 'PUSH', 'ICMP', 'TCP', 'DNS', 'DOCKER' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'CREATE OR REPLACE FUNCTION delete_integration_threads_of_events()
+RETURNS TRIGGER AS $$
+BEGIN
+    DE' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'CREATE TYPE ssl_status AS ENUM ('VALID', 'INVALID', 'WILL_EXPIRE')' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'CREATE TYPE http_method AS ENUM ('GET', 'HEAD')' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'alter sequence monitor_id_seq as bigint' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'alter sequence latency_log_id_seq as bigint' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'alter sequence uptime_event_id_seq as bigint' contains unsupported syntax. Falling back to parsing as a 'Command'.
+'alter sequence ssl_event_id_seq as bigint' contains unsupported syntax. Falling back to parsing as a 'Command'.
+
+[real-stack-jellyfin] DONE real-stack-jellyfin 8886.1
+[real-stack-jellyfin] the driver ended 0: 
+remote code ['11ce6a5a50678191'] same
+requests without an answer: {
+ "androidx.dev:443": [
+  "real-stack-peopleinspace (gradle)"
+ ],
+ "api.github.com:443": [
+  "real-bank-of-anthos (renovate)",
+  "real-stack-jellyfin (renovate)",
+  "real-stack-jellyfin-ios (renovate)"
+ ],
+ "central.sonatype.com:443": [
+  "real-app-jhipster-sample (maven)",
+  "real-bank-of-anthos (maven)",
+  "real-stack-mall (maven)",
+  "real-stack-quarkus-super-heroes (maven)",
+  "real-stack-spring-petclinic (maven)",
+  "real-svc-petclinic-microservices (maven)"
+ ],
+ "codeload.github.com:443": [
+  "js-version-conflict (npm)",
+  "mix-dotnet-central (dotnet)",
+  "mix-edge-deep-manifest (cargo)",
+  "mix-infra-compose (npm)",
+  "mix-infra-gha (go)",
+  "mix-infra-tool-versions (npm)",
+  "mix-poly-firebase (tsc)",
+  "mix-poly-grpc (go)",
+  "mix-real-chi (go)",
+  "mix-real-tududi (tsc)",
+  "real-app-hoppscotch (go)",
+  "real-app-memos (go)",
+  "real-auth0-go (go)",
+  "real-stack-actual (tsc)",
+  "real-stack-ardalis-cleanarchitecture (dotnet)",
+  "real-stack-atuin (cargo)",
+  "real-stack-bakerydemo (npm)",
+  "real-stack-bookstack (tsc)",
+  "real-stack-ctfd (npm)",
+  "real-stack-documenso (tsc)",
+  "real-stack-elk (tsc)",
+  "real-stack-epic-stack (tsc)",
+  "real-stack-fiber-go-template (go)",
+  "real-stack-gin-vue-admin (go)",
+  "real-stack-jasontaylor-cleanarchitecture (dotnet)",
+  "real-stack-lldap (cargo)",
+  "real-stack-localsend (cargo)",
+  "real-stack-mattermost-mobile (tsc)",
+  "real-stack-mealie (tsc)",
+  "real-stack-nestjs-boilerplate (tsc)",
+  "real-stack-opengist (go)",
+  "real-stack-owncast (go)",
+  "real-stack-paperless-ngx (tsc)",
+  "real-stack-plausible (tsc)",
+  "real-stack-polar (tsc)",
+  "real-stack-umami (tsc)",
+  "real-stack-wallabag (go)",
+  "real-svc-eshop (dotnet)",
+  "real-svc-otel-demo (go)",
+  "real-svc-robot-shop (npm)",
+  "real-svc-voting-app (npm)",
+  "real-sveltekit-realworld (npm)",
+  "sys-bazel (bazel)",
+  "sys-cpp-vcpkg-conan (cmake)",
+  "sys-go-buildtags (go)",
+  "sys-go-cgo (go)",
+  "sys-go-generated (go)",
+  "sys-go-nested (go)",
+  "sys-go-single (go)",
+  "sys-go-toolchain (go)",
+  "sys-go-vendor (go)",
+  "sys-go-workspace (go)",
+  "sys-rust-toolchain-conflict (cargo)"
+ ],
+ "dotnetcli.azureedge.net:443": [
+  "mix-dotnet-central (dotnet)",
+  "real-stack-ardalis-cleanarchitecture (dotnet)",
+  "real-stack-jasontaylor-cleanarchitecture (dotnet)",
+  "real-svc-eshop (dotnet)"
+ ],
+ "download.cypress.io:443": [
+  "real-stack-owncast (tsc)"
+ ],
+ "github.com:443": [
+  "js-version-conflict (npm)",
+  "mix-dotnet-central (dotnet)",
+  "mix-edge-deep-manifest (cargo)",
+  "mix-infra-compose (npm)",
+  "mix-infra-gha (go)",
+  "mix-infra-tool-versions (npm)",
+  "mix-poly-firebase (tsc)",
+  "mix-poly-grpc (go)",
+  "mix-real-chi (go)",
+  "mix-real-tududi (tsc)",
+  "real-app-hoppscotch (go)",
+  "real-app-kotlinconf (gradle)",
+  "real-app-memos (go)",
+  "real-auth0-go (go)",
+  "real-stack-actual (tsc)",
+  "real-stack-ardalis-cleanarchitecture (dotnet)",
+  "real-stack-atuin (cargo)",
+  "real-stack-bakerydemo (npm)",
+  "real-stack-bookstack (tsc)",
+  "real-stack-ctfd (npm)",
+  "real-stack-documenso (tsc)",
+  "real-stack-elk (tsc)",
+  "real-stack-epic-stack (tsc)",
+  "real-stack-fiber-go-template (go)",
+  "real-stack-gin-vue-admin (go)",
+  "real-stack-jasontaylor-cleanarchitecture (dotnet)",
+  "real-stack-kuvasz (gradle)",
+  "real-stack-lldap (cargo)",
+  "real-stack-localsend (cargo)",
+  "real-stack-mattermost-mobile (tsc)",
+  "real-stack-mealie (tsc)",
+  "real-stack-nestjs-boilerplate (tsc)",
+  "real-stack-opengist (go)",
+  "real-stack-owncast (go)",
+  "real-stack-paperless-ngx (tsc)",
+  "real-stack-plausible (tsc)",
+  "real-stack-polar (tsc)",
+  "real-stack-umami (tsc)",
+  "real-stack-wallabag (go)",
+  "real-svc-eshop (dotnet)",
+  "real-svc-otel-demo (go)",
+  "real-svc-robot-shop (npm)",
+  "real-svc-voting-app (npm)",
+  "real-sveltekit-realworld (npm)",
+  "sys-bazel (bazel)",
+  "sys-cpp-vcpkg-conan (cmake)",
+  "sys-go-buildtags (go)",
+  "sys-go-cgo (go)",
+  "sys-go-generated (go)",
+  "sys-go-nested (go)",
+  "sys-go-single (go)",
+  "sys-go-toolchain (go)",
+  "sys-go-vendor (go)",
+  "sys-go-workspace (go)",
+  "sys-rust-path-git (cargo)",
+  "sys-rust-toolchain-conflict (cargo)"
+ ],
+ "maven-central.storage-download.googleapis.com:443": [
+  "real-bank-of-anthos (maven)"
+ ],
+ "maven.aliyun.com:443": [
+  "real-stack-mall (maven)"
+ ],
+ "objects.githubusercontent.com:443": [
+  "js-version-conflict (npm)",
+  "mix-dotnet-central (dotnet)",
+  "mix-edge-deep-manifest (cargo)",
+  "mix-infra-compose (npm)",
+  "mix-infra-gha (go)",
+  "mix-infra-tool-versions (npm)",
+  "mix-poly-firebase (tsc)",
+  "mix-poly-grpc (go)",
+  "mix-real-chi (go)",
+  "mix-real-tududi (tsc)",
+  "real-app-hoppscotch (go)",
+  "real-app-memos (go)",
+  "real-auth0-go (go)",
+  "real-stack-actual (tsc)",
+  "real-stack-ardalis-cleanarchitecture (dotnet)",
+  "real-stack-atuin (cargo)",
+  "real-stack-bakerydemo (npm)",
+  "real-stack-bookstack (tsc)",
+  "real-stack-ctfd (npm)",
+  "real-stack-documenso (tsc)",
+  "real-stack-elk (tsc)",
+  "real-stack-epic-stack (tsc)",
+  "real-stack-fiber-go-template (go)",
+  "real-stack-gin-vue-admin (go)",
+  "real-stack-jasontaylor-cleanarchitecture (dotnet)",
+  "real-stack-lldap (cargo)",
+  "real-stack-localsend (cargo)",
+  "real-stack-mattermost-mobile (tsc)",
+  "real-stack-mealie (tsc)",
+  "real-stack-nestjs-boilerplate (tsc)",
+  "real-stack-opengist (go)",
+  "real-stack-owncast (go)",
+  "real-stack-paperless-ngx (tsc)",
+  "real-stack-plausible (tsc)",
+  "real-stack-polar (tsc)",
+  "real-stack-umami (tsc)",
+  "real-stack-wallabag (go)",
+  "real-svc-eshop (dotnet)",
+  "real-svc-otel-demo (go)",
+  "real-svc-robot-shop (npm)",
+  "real-svc-voting-app (npm)",
+  "real-sveltekit-realworld (npm)",
+  "sys-bazel (bazel)",
+  "sys-cpp-vcpkg-conan (cmake)",
+  "sys-go-buildtags (go)",
+  "sys-go-cgo (go)",
+  "sys-go-generated (go)",
+  "sys-go-nested (go)",
+  "sys-go-single (go)",
+  "sys-go-toolchain (go)",
+  "sys-go-vendor (go)",
+  "sys-go-workspace (go)",
+  "sys-rust-toolchain-conflict (cargo)"
+ ],
+ "oss.sonatype.org:443": [
+  "jvm-java-version-conflict (maven)",
+  "jvm-maven-multi-bom-profile (maven)",
+  "jvm-maven-release-apt (maven)",
+  "jvm-maven-wrapper (maven)",
+  "jvm-mixed-java-kotlin (maven)",
+  "jvm-ver-mvn-11 (maven)",
+  "jvm-ver-mvn-14 (maven)",
+  "jvm-ver-mvn-21 (maven)",
+  "jvm-ver-mvn-25 (maven)",
+  "jvm-ver-mvn-5 (maven)",
+  "jvm-ver-mvn-6 (maven)",
+  "jvm-ver-mvn-7 (maven)",
+  "jvm-ver-mvn-8 (maven)",
+  "jvm-ver-mvn-9 (maven)",
+  "jvm-ver-mvn-cfg6 (maven)",
+  "jvm-ver-mvn-rel8 (maven)",
+  "mix-real-javapoet (maven)",
+  "real-app-jhipster-sample (maven)",
+  "real-bank-of-anthos (maven)",
+  "real-stack-mall (maven)",
+  "real-stack-quarkus-super-heroes (maven)",
+  "real-stack-spring-petclinic (maven)",
+  "real-svc-petclinic-microservices (maven)",
+  "real-svc-robot-shop (maven)"
+ ],
+ "otel-collector:4317": [
+  "real-svc-otel-demo (daodan-dockerfile)"
+ ],
+ "release-assets.githubusercontent.com:443": [
+  "js-version-conflict (npm)",
+  "mix-dotnet-central (dotnet)",
+  "mix-edge-deep-manifest (cargo)",
+  "mix-infra-compose (npm)",
+  "mix-infra-gha (go)",
+  "mix-infra-tool-versions (npm)",
+  "mix-poly-firebase (tsc)",
+  "mix-poly-grpc (go)",
+  "mix-real-chi (go)",
+  "mix-real-tududi (tsc)",
+  "real-app-hoppscotch (go)",
+  "real-app-memos (go)",
+  "real-auth0-go (go)",
+  "real-stack-actual (tsc)",
+  "real-stack-ardalis-cleanarchitecture (dotnet)",
+  "real-stack-atuin (cargo)",
+  "real-stack-bakerydemo (npm)",
+  "real-stack-bookstack (tsc)",
+  "real-stack-ctfd (npm)",
+  "real-stack-documenso (tsc)",
+  "real-stack-elk (tsc)",
+  "real-stack-epic-stack (tsc)",
+  "real-stack-fiber-go-template (go)",
+  "real-stack-gin-vue-admin (go)",
+  "real-stack-jasontaylor-cleanarchitecture (dotnet)",
+  "real-stack-lldap (cargo)",
+  "real-stack-localsend (cargo)",
+  "real-stack-mattermost-mobile (tsc)",
+  "real-stack-mealie (tsc)",
+  "real-stack-nestjs-boilerplate (tsc)",
+  "real-stack-opengist (go)",
+  "real-stack-owncast (go)",
+  "real-stack-paperless-ngx (tsc)",
+  "real-stack-plausible (tsc)",
+  "real-stack-polar (tsc)",
+  "real-stack-umami (tsc)",
+  "real-stack-wallabag (go)",
+  "real-svc-eshop (dotnet)",
+  "real-svc-otel-demo (go)",
+  "real-svc-robot-shop (npm)",
+  "real-svc-voting-app (npm)",
+  "real-sveltekit-realworld (npm)",
+  "sys-bazel (bazel)",
+  "sys-cpp-vcpkg-conan (cmake)",
+  "sys-go-buildtags (go)",
+  "sys-go-cgo (go)",
+  "sys-go-generated (go)",
+  "sys-go-nested (go)",
+  "sys-go-single (go)",
+  "sys-go-toolchain (go)",
+  "sys-go-vendor (go)",
+  "sys-go-workspace (go)",
+  "sys-rust-toolchain-conflict (cargo)"
+ ],
+ "repo.gradle.org:443": [
+  "real-stack-quarkus-super-heroes (maven)"
+ ],
+ "repo.spring.io:443": [
+  "real-svc-petclinic-microservices (maven)"
+ ],
+ "repository.apache.org:443": [
+  "jvm-java-version-conflict (maven)",
+  "jvm-maven-multi-bom-profile (maven)",
+  "jvm-maven-release-apt (maven)",
+  "jvm-maven-wrapper (maven)",
+  "jvm-mixed-java-kotlin (maven)",
+  "jvm-ver-mvn-11 (maven)",
+  "jvm-ver-mvn-14 (maven)",
+  "jvm-ver-mvn-21 (maven)",
+  "jvm-ver-mvn-25 (maven)",
+  "jvm-ver-mvn-5 (maven)",
+  "jvm-ver-mvn-6 (maven)",
+  "jvm-ver-mvn-7 (maven)",
+  "jvm-ver-mvn-8 (maven)",
+  "jvm-ver-mvn-9 (maven)",
+  "jvm-ver-mvn-cfg6 (maven)",
+  "jvm-ver-mvn-rel8 (maven)",
+  "mix-real-javapoet (maven)",
+  "real-app-jhipster-sample (maven)",
+  "real-bank-of-anthos (maven)",
+  "real-stack-mall (maven)",
+  "real-stack-quarkus-super-heroes (maven)",
+  "real-stack-spring-petclinic (maven)",
+  "real-svc-petclinic-microservices (maven)",
+  "real-svc-robot-shop (maven)"
+ ],
+ "repository.jboss.org:443": [
+  "real-stack-quarkus-super-heroes (maven)"
+ ],
+ "repository.ow2.org:443": [
+  "real-stack-quarkus-super-heroes (maven)"
+ ],
+ "scala.jfrog.io:443": [
+  "jvm-sbt-two-subprojects (sbt)"
+ ],
+ "storage.googleapis.com:443": [
+  "real-app-jhipster-sample (tsc)"
+ ]
+}
+scored 186 errors 0 -> /tmp/claude-0/-home-user-daodan/83254fa5-291f-5cd7-9466-905ac8dfeef5/scratchpad/premap-after.json
+Stopping app - local entrypoint completed.
+✓ App completed. View run at 
+https://modal.com/apps/alfio-caprino/main/ap-eUh8bx7y2DSaTg9ZRHjcWk

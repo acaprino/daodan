@@ -356196,5 +356196,4821 @@
    "snapshot_and_graph": 4428.11,
    "premap": 98.57
   }
+ },
+ "real-stack-jellyfin": {
+  "base": {
+   "frameworks": {
+    "given": false,
+    "expected": 33
+   },
+   "services": {
+    "given": false,
+    "expected": 10
+   }
+  },
+  "premap": {
+   "frameworks": {
+    "given": false,
+    "expected": 33
+   },
+   "services": {
+    "given": false,
+    "expected": 10
+   }
+  },
+  "sources": [
+   {
+    "rank": "reader",
+    "seconds": 0.104,
+    "source": "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1",
+    "state": "ran"
+   },
+   {
+    "rank": "reader",
+    "seconds": 0.007,
+    "source": "python-build@daodan/premap/v3",
+    "state": "not_needed"
+   },
+   {
+    "rank": "reader",
+    "seconds": 0.034,
+    "source": "requirements@daodan/premap/v2",
+    "state": "not_needed"
+   },
+   {
+    "rank": "reader",
+    "seconds": 0.022,
+    "source": "python-tests@daodan/premap/v1",
+    "state": "not_needed"
+   },
+   {
+    "rank": "reader",
+    "seconds": 0.007,
+    "source": "npm-files@daodan/premap/v1",
+    "state": "not_needed"
+   },
+   {
+    "rank": "reader",
+    "seconds": 0.007,
+    "source": "npm-tests@daodan/premap/v6",
+    "state": "not_needed"
+   },
+   {
+    "rank": "reader",
+    "seconds": 0.007,
+    "source": "npm-start@daodan/premap/v2",
+    "state": "not_needed"
+   },
+   {
+    "rank": "reader",
+    "seconds": 0.0,
+    "source": "jvm-files@daodan/premap/v5",
+    "state": "not_needed"
+   },
+   {
+    "rank": "reader",
+    "seconds": 0.017,
+    "source": "project-files@daodan/premap/v2",
+    "state": "ran"
+   },
+   {
+    "rank": "reader",
+    "seconds": 0.0,
+    "source": "gitmodules@daodan/premap/v1",
+    "state": "not_needed"
+   },
+   {
+    "rank": "reader",
+    "seconds": 0.01,
+    "source": "autotools@daodan/premap/v1",
+    "state": "not_needed"
+   },
+   {
+    "phases": [
+     "execute"
+    ],
+    "rank": "reader",
+    "seconds": 32.569,
+    "source": "renovate@44.239.1",
+    "state": "ran",
+    "tools": [
+     "renovate"
+    ]
+   },
+   {
+    "rank": "model",
+    "seconds": 0.0,
+    "source": "compose@5.6.1",
+    "state": "not_needed"
+   },
+   {
+    "rank": "model",
+    "seconds": 0.002,
+    "source": "buildkit@v0.34.2",
+    "state": "not_needed"
+   },
+   {
+    "rank": "model",
+    "seconds": 0.013,
+    "source": "go@1.27.3",
+    "state": "not_needed"
+   },
+   {
+    "rank": "model",
+    "seconds": 0.007,
+    "source": "cargo@1.99.1",
+    "state": "not_needed"
+   },
+   {
+    "rank": "model",
+    "seconds": 0.007,
+    "source": "uv@0.11.28",
+    "state": "not_needed"
+   },
+   {
+    "rank": "model",
+    "seconds": 0.007,
+    "source": "tsc@6.0.3",
+    "state": "not_needed"
+   },
+   {
+    "rank": "model",
+    "seconds": 0.007,
+    "source": "npm@bundled with Node",
+    "state": "not_needed"
+   },
+   {
+    "rank": "model",
+    "seconds": 0.007,
+    "source": "cmake@4.4.5",
+    "state": "not_needed"
+   },
+   {
+    "rank": "model",
+    "seconds": 0.007,
+    "source": "meson@1.12.1",
+    "state": "not_needed"
+   },
+   {
+    "rank": "model",
+    "seconds": 0.007,
+    "source": "bazel@9.3.1",
+    "state": "not_needed"
+   },
+   {
+    "rank": "model",
+    "seconds": 0.014,
+    "source": "make@4.3",
+    "state": "not_needed"
+   },
+   {
+    "rank": "model",
+    "seconds": 0.007,
+    "source": "gradle@9.9.1",
+    "state": "not_needed"
+   },
+   {
+    "rank": "model",
+    "seconds": 0.007,
+    "source": "maven@3.10.0",
+    "state": "not_needed"
+   },
+   {
+    "rank": "model",
+    "seconds": 0.001,
+    "source": "sbt@1.13.1",
+    "state": "not_needed"
+   },
+   {
+    "phases": [
+     "execute"
+    ],
+    "rank": "model",
+    "seconds": 26.916,
+    "source": "dotnet@10.0.404",
+    "state": "ran",
+    "tools": [
+     "dotnet"
+    ]
+   }
+  ],
+  "gaps": [
+   {
+    "detail": "the step ran without hosts the user has not approved: api.github.com:443; answer in the app, then analyze again",
+    "hosts": [
+     "api.github.com"
+    ],
+    "kind": "approval_required",
+    "source": "renovate@44.239.1"
+   },
+   {
+    "detail": "renovate ended the repository (unknown) before reading its files: Host error: Client network socket disconnected before secure TLS connection was established: https://api.github.com/repos/jellyfin/.github/contents/renovate-presets/dotnet.json",
+    "kind": "model_failed",
+    "path": ".",
+    "source": "renovate@44.239.1"
+   },
+   {
+    "detail": "1 C# files that no unit of kind dotnet-project holds",
+    "files": 1,
+    "kind": "code_outside_units",
+    "language": "C#",
+    "path": ".",
+    "source": "premap@daodan/premap/v1"
+   },
+   {
+    "detail": "2 Shell files and no analyzer lists the language: their code is in no graph",
+    "files": 2,
+    "kind": "no_analyzer",
+    "language": "Shell",
+    "source": "premap@daodan/premap/v1"
+   }
+  ],
+  "output": {
+   "binding": {
+    "excluded": [
+     {
+      "path": ".gitattributes",
+      "why": "vendored"
+     },
+     {
+      "path": ".gitignore",
+      "why": "vendored"
+     },
+     {
+      "path": "Jellyfin.Server/Jellyfin.Server.ico",
+      "why": "binary"
+     },
+     {
+      "path": "LICENSE",
+      "why": "documentation"
+     },
+     {
+      "path": "MediaBrowser.Providers/Plugins/Omdb/jellyfin-plugin-omdb.png",
+      "why": "binary"
+     },
+     {
+      "path": "README.md",
+      "why": "documentation"
+     },
+     {
+      "path": "deployment/unraid/docker-templates/README.md",
+      "why": "documentation"
+     },
+     {
+      "path": "fuzz/.gitignore",
+      "why": "vendored"
+     },
+     {
+      "path": "fuzz/README.md",
+      "why": "documentation"
+     },
+     {
+      "path": "src/Jellyfin.Database/Jellyfin.Database.Providers.Sqlite/Migrations/.gitattributes",
+      "why": "vendored"
+     },
+     {
+      "path": "src/Jellyfin.Database/Jellyfin.Database.Providers.Sqlite/Migrations/JellyfinDbModelSnapshot.cs",
+      "why": "binary"
+     },
+     {
+      "path": "src/Jellyfin.Database/readme.md",
+      "why": "documentation"
+     },
+     {
+      "path": "tests/Jellyfin.Server.Implementations.Tests/Test Data/Updates/empty.zip",
+      "why": "binary"
+     }
+    ],
+    "inventory_digest": "6f597c8915745dd390902218024091a8f91d1699b645890c5ea5e912cc9af82d",
+    "manifest": "/work/real-stack-jellyfin/out/manifest.sqlite",
+    "root": "/work/real-stack-jellyfin/c/source",
+    "snapshot_stamp": [
+     [
+      65024,
+      22094956,
+      423981056,
+      1795942123221831610,
+      1795942123597831610
+     ],
+     null
+    ],
+    "unread": {
+     ".json": {
+      "candidates": [
+       "JSON",
+       "OASv2-json",
+       "OASv3-json"
+      ],
+      "files": 246,
+      "type": "data"
+     },
+     ".md": {
+      "candidates": [
+       "GCC Machine Description",
+       "Markdown"
+      ],
+      "files": 9,
+      "type": "Unknown"
+     },
+     ".srt": {
+      "candidates": [
+       "SRecode Template",
+       "SubRip Text"
+      ],
+      "files": 2,
+      "type": "Unknown"
+     },
+     ".txt": {
+      "candidates": [
+       "Adblock Filter List",
+       "Text",
+       "Vim Help File"
+      ],
+      "files": 7,
+      "type": "Unknown"
+     },
+     ".yaml": {
+      "candidates": [
+       "MiniYAML",
+       "OASv2-yaml",
+       "OASv3-yaml",
+       "YAML"
+      ],
+      "files": 2,
+      "type": "data"
+     },
+     ".yml": {
+      "candidates": [
+       "MiniYAML",
+       "OASv2-yaml",
+       "OASv3-yaml",
+       "YAML"
+      ],
+      "files": 14,
+      "type": "data"
+     },
+     "CODEOWNERS": {
+      "files": 1,
+      "type": "data"
+     },
+     "EditorConfig": {
+      "files": 1,
+      "type": "data"
+     },
+     "Git Attributes": {
+      "files": 2,
+      "type": "data"
+     },
+     "Ignore List": {
+      "files": 3,
+      "type": "data"
+     },
+     "JSON with Comments": {
+      "files": 1,
+      "type": "data"
+     },
+     "M3U": {
+      "files": 1,
+      "type": "data"
+     },
+     "SVG": {
+      "files": 6,
+      "type": "data"
+     },
+     "Shell": {
+      "files": 2,
+      "type": "programming"
+     },
+     "Text": {
+      "files": 1,
+      "type": "prose"
+     },
+     "Unknown": {
+      "files": 32,
+      "type": "Unknown"
+     },
+     "XML": {
+      "files": 62,
+      "type": "data"
+     }
+    }
+   },
+   "egress": {
+    "api.github.com": "ask"
+   },
+   "excluded": [
+    {
+     "path": ".gitattributes",
+     "sources": [
+      "list_files"
+     ],
+     "why": "vendored"
+    },
+    {
+     "path": ".gitignore",
+     "sources": [
+      "list_files"
+     ],
+     "why": "vendored"
+    },
+    {
+     "path": "Jellyfin.Server/Jellyfin.Server.ico",
+     "sources": [
+      "list_files"
+     ],
+     "why": "binary"
+    },
+    {
+     "path": "LICENSE",
+     "sources": [
+      "list_files"
+     ],
+     "why": "documentation"
+    },
+    {
+     "path": "MediaBrowser.Providers/Plugins/Omdb/jellyfin-plugin-omdb.png",
+     "sources": [
+      "list_files"
+     ],
+     "why": "binary"
+    },
+    {
+     "path": "README.md",
+     "sources": [
+      "list_files"
+     ],
+     "why": "documentation"
+    },
+    {
+     "path": "deployment/unraid/docker-templates/README.md",
+     "sources": [
+      "list_files"
+     ],
+     "why": "documentation"
+    },
+    {
+     "path": "fuzz/.gitignore",
+     "sources": [
+      "list_files"
+     ],
+     "why": "vendored"
+    },
+    {
+     "path": "fuzz/README.md",
+     "sources": [
+      "list_files"
+     ],
+     "why": "documentation"
+    },
+    {
+     "path": "src/Jellyfin.Database/Jellyfin.Database.Providers.Sqlite/Migrations/.gitattributes",
+     "sources": [
+      "list_files"
+     ],
+     "why": "vendored"
+    },
+    {
+     "path": "src/Jellyfin.Database/Jellyfin.Database.Providers.Sqlite/Migrations/JellyfinDbModelSnapshot.cs",
+     "sources": [
+      "list_files"
+     ],
+     "why": "binary"
+    },
+    {
+     "path": "src/Jellyfin.Database/readme.md",
+     "sources": [
+      "list_files"
+     ],
+     "why": "documentation"
+    },
+    {
+     "path": "tests/Jellyfin.Server.Implementations.Tests/Test Data/Updates/empty.zip",
+     "sources": [
+      "list_files"
+     ],
+     "why": "binary"
+    }
+   ],
+   "gaps": [
+    {
+     "detail": "the step ran without hosts the user has not approved: api.github.com:443; answer in the app, then analyze again",
+     "hosts": [
+      "api.github.com"
+     ],
+     "kind": "approval_required",
+     "source": "renovate@44.239.1"
+    },
+    {
+     "detail": "renovate ended the repository (unknown) before reading its files: Host error: Client network socket disconnected before secure TLS connection was established: https://api.github.com/repos/jellyfin/.github/contents/renovate-presets/dotnet.json",
+     "kind": "model_failed",
+     "path": ".",
+     "source": "renovate@44.239.1"
+    },
+    {
+     "detail": "1 C# files that no unit of kind dotnet-project holds",
+     "files": 1,
+     "kind": "code_outside_units",
+     "language": "C#",
+     "path": ".",
+     "source": "premap@daodan/premap/v1"
+    },
+    {
+     "detail": "2 Shell files and no analyzer lists the language: their code is in no graph",
+     "files": 2,
+     "kind": "no_analyzer",
+     "language": "Shell",
+     "source": "premap@daodan/premap/v1"
+    }
+   ],
+   "inputs_digest": "99e1df8f19c21c981d836d25cc711908b1cb133937e60a8b98aa45ed42bcc010",
+   "packages": [
+    {
+     "declared_in": "Directory.Packages.props#L23",
+     "ecosystem": "nuget",
+     "name": "IDisposableAnalyzers",
+     "sources": [
+      "dotnet@10.0.404",
+      "project-files@daodan/premap/v2",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ],
+     "used_in": [
+      "Emby.Naming/Emby.Naming.csproj#L46",
+      "Emby.Photos/Emby.Photos.csproj#L29",
+      "Jellyfin.Api/Jellyfin.Api.csproj#L29",
+      "Jellyfin.Data/Jellyfin.Data.csproj#L28",
+      "Jellyfin.Server.Implementations/Jellyfin.Server.Implementations.csproj#L11",
+      "Jellyfin.Server/Jellyfin.Server.csproj#L32",
+      "MediaBrowser.Common/MediaBrowser.Common.csproj#L42",
+      "MediaBrowser.Controller/MediaBrowser.Controller.csproj#L52",
+      "MediaBrowser.LocalMetadata/MediaBrowser.LocalMetadata.csproj#L25",
+      "MediaBrowser.MediaEncoding/MediaBrowser.MediaEncoding.csproj#L35",
+      "MediaBrowser.Model/MediaBrowser.Model.csproj#L52",
+      "MediaBrowser.Providers/MediaBrowser.Providers.csproj#L40",
+      "MediaBrowser.XbmcMetadata/MediaBrowser.XbmcMetadata.csproj#L25",
+      "src/Directory.Build.props#L8"
+     ],
+     "version": "4.0.8"
+    },
+    {
+     "declared_in": "Directory.Packages.props#L31",
+     "ecosystem": "nuget",
+     "name": "Microsoft.CodeAnalysis.BannedApiAnalyzers",
+     "sources": [
+      "dotnet@10.0.404",
+      "project-files@daodan/premap/v2",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ],
+     "used_in": [
+      "Emby.Naming/Emby.Naming.csproj#L50",
+      "Emby.Photos/Emby.Photos.csproj#L33",
+      "Emby.Server.Implementations/Emby.Server.Implementations.csproj#L57",
+      "Jellyfin.Api/Jellyfin.Api.csproj#L33",
+      "Jellyfin.Data/Jellyfin.Data.csproj#L32",
+      "Jellyfin.Server.Implementations/Jellyfin.Server.Implementations.csproj#L15",
+      "Jellyfin.Server/Jellyfin.Server.csproj#L36",
+      "MediaBrowser.Common/MediaBrowser.Common.csproj#L46",
+      "MediaBrowser.Controller/MediaBrowser.Controller.csproj#L56",
+      "MediaBrowser.LocalMetadata/MediaBrowser.LocalMetadata.csproj#L29",
+      "MediaBrowser.MediaEncoding/MediaBrowser.MediaEncoding.csproj#L39",
+      "MediaBrowser.Model/MediaBrowser.Model.csproj#L56",
+      "MediaBrowser.Providers/MediaBrowser.Providers.csproj#L44",
+      "MediaBrowser.XbmcMetadata/MediaBrowser.XbmcMetadata.csproj#L29",
+      "src/Directory.Build.props#L12",
+      "tests/Directory.Build.props#L13"
+     ],
+     "version": "5.6.0"
+    },
+    {
+     "declared_in": "Directory.Packages.props#L70",
+     "ecosystem": "nuget",
+     "name": "SerilogAnalyzer",
+     "sources": [
+      "dotnet@10.0.404",
+      "project-files@daodan/premap/v2",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ],
+     "used_in": [
+      "Emby.Naming/Emby.Naming.csproj#L54",
+      "Emby.Photos/Emby.Photos.csproj#L37",
+      "Emby.Server.Implementations/Emby.Server.Implementations.csproj#L61",
+      "Jellyfin.Api/Jellyfin.Api.csproj#L37",
+      "Jellyfin.Data/Jellyfin.Data.csproj#L36",
+      "Jellyfin.Server.Implementations/Jellyfin.Server.Implementations.csproj#L19",
+      "Jellyfin.Server/Jellyfin.Server.csproj#L40",
+      "MediaBrowser.Common/MediaBrowser.Common.csproj#L50",
+      "MediaBrowser.Controller/MediaBrowser.Controller.csproj#L60",
+      "MediaBrowser.LocalMetadata/MediaBrowser.LocalMetadata.csproj#L33",
+      "MediaBrowser.MediaEncoding/MediaBrowser.MediaEncoding.csproj#L43",
+      "MediaBrowser.Model/MediaBrowser.Model.csproj#L60",
+      "MediaBrowser.Providers/MediaBrowser.Providers.csproj#L48",
+      "MediaBrowser.XbmcMetadata/MediaBrowser.XbmcMetadata.csproj#L33",
+      "src/Directory.Build.props#L16",
+      "tests/Directory.Build.props#L17"
+     ],
+     "version": "0.15.0"
+    },
+    {
+     "declared_in": "Directory.Packages.props#L77",
+     "ecosystem": "nuget",
+     "name": "StyleCop.Analyzers",
+     "sources": [
+      "dotnet@10.0.404",
+      "project-files@daodan/premap/v2",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ],
+     "used_in": [
+      "Emby.Naming/Emby.Naming.csproj#L55",
+      "Emby.Photos/Emby.Photos.csproj#L38",
+      "Emby.Server.Implementations/Emby.Server.Implementations.csproj#L62",
+      "Jellyfin.Api/Jellyfin.Api.csproj#L38",
+      "Jellyfin.Data/Jellyfin.Data.csproj#L37",
+      "Jellyfin.Server.Implementations/Jellyfin.Server.Implementations.csproj#L20",
+      "Jellyfin.Server/Jellyfin.Server.csproj#L41",
+      "MediaBrowser.Common/MediaBrowser.Common.csproj#L51",
+      "MediaBrowser.Controller/MediaBrowser.Controller.csproj#L61",
+      "MediaBrowser.LocalMetadata/MediaBrowser.LocalMetadata.csproj#L34",
+      "MediaBrowser.MediaEncoding/MediaBrowser.MediaEncoding.csproj#L44",
+      "MediaBrowser.Model/MediaBrowser.Model.csproj#L61",
+      "MediaBrowser.Providers/MediaBrowser.Providers.csproj#L49",
+      "MediaBrowser.XbmcMetadata/MediaBrowser.XbmcMetadata.csproj#L34",
+      "src/Directory.Build.props#L17",
+      "tests/Directory.Build.props#L18"
+     ],
+     "version": "1.2.0-beta.556"
+    },
+    {
+     "declared_in": "Directory.Packages.props#L76",
+     "ecosystem": "nuget",
+     "name": "SmartAnalyzers.MultithreadingAnalyzer",
+     "sources": [
+      "dotnet@10.0.404",
+      "project-files@daodan/premap/v2",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ],
+     "used_in": [
+      "Emby.Naming/Emby.Naming.csproj#L56",
+      "Emby.Photos/Emby.Photos.csproj#L39",
+      "Emby.Server.Implementations/Emby.Server.Implementations.csproj#L63",
+      "Jellyfin.Api/Jellyfin.Api.csproj#L39",
+      "Jellyfin.Data/Jellyfin.Data.csproj#L38",
+      "Jellyfin.Server.Implementations/Jellyfin.Server.Implementations.csproj#L21",
+      "Jellyfin.Server/Jellyfin.Server.csproj#L42",
+      "MediaBrowser.Common/MediaBrowser.Common.csproj#L52",
+      "MediaBrowser.Controller/MediaBrowser.Controller.csproj#L62",
+      "MediaBrowser.LocalMetadata/MediaBrowser.LocalMetadata.csproj#L35",
+      "MediaBrowser.MediaEncoding/MediaBrowser.MediaEncoding.csproj#L45",
+      "MediaBrowser.Model/MediaBrowser.Model.csproj#L62",
+      "MediaBrowser.Providers/MediaBrowser.Providers.csproj#L50",
+      "MediaBrowser.XbmcMetadata/MediaBrowser.XbmcMetadata.csproj#L35",
+      "src/Directory.Build.props#L18",
+      "tests/Directory.Build.props#L19"
+     ],
+     "version": "1.1.31"
+    },
+    {
+     "declared_in": "Directory.Packages.props#L82",
+     "ecosystem": "nuget",
+     "name": "TagLibSharp",
+     "sources": [
+      "dotnet@10.0.404",
+      "project-files@daodan/premap/v2",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ],
+     "used_in": [
+      "Emby.Photos/Emby.Photos.csproj#L18"
+     ],
+     "version": "2.3.0"
+    },
+    {
+     "declared_in": "Directory.Packages.props#L12",
+     "ecosystem": "nuget",
+     "name": "BitFaster.Caching",
+     "sources": [
+      "dotnet@10.0.404",
+      "project-files@daodan/premap/v2",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ],
+     "used_in": [
+      "Emby.Server.Implementations/Emby.Server.Implementations.csproj#L25"
+     ],
+     "version": "2.6.1"
+    },
+    {
+     "declared_in": "Directory.Packages.props#L18",
+     "ecosystem": "nuget",
+     "name": "DiscUtils.Udf",
+     "sources": [
+      "dotnet@10.0.404",
+      "project-files@daodan/premap/v2",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ],
+     "used_in": [
+      "Emby.Server.Implementations/Emby.Server.Implementations.csproj#L26"
+     ],
+     "version": "0.16.13"
+    },
+    {
+     "declared_in": "Directory.Packages.props#L35",
+     "ecosystem": "nuget",
+     "name": "Microsoft.Data.Sqlite",
+     "sources": [
+      "dotnet@10.0.404",
+      "project-files@daodan/premap/v2",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ],
+     "used_in": [
+      "Emby.Server.Implementations/Emby.Server.Implementations.csproj#L27"
+     ],
+     "version": "10.0.14"
+    },
+    {
+     "declared_in": "Directory.Packages.props#L44",
+     "ecosystem": "nuget",
+     "name": "Microsoft.Extensions.DependencyInjection",
+     "sources": [
+      "dotnet@10.0.404",
+      "project-files@daodan/premap/v2",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ],
+     "used_in": [
+      "Emby.Server.Implementations/Emby.Server.Implementations.csproj#L28"
+     ],
+     "version": "10.0.14"
+    },
+    {
+     "declared_in": "Directory.Packages.props#L41",
+     "ecosystem": "nuget",
+     "name": "Microsoft.Extensions.Caching.Memory",
+     "sources": [
+      "dotnet@10.0.404",
+      "project-files@daodan/premap/v2",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ],
+     "used_in": [
+      "Emby.Server.Implementations/Emby.Server.Implementations.csproj#L29"
+     ],
+     "version": "10.0.14"
+    },
+    {
+     "declared_in": "Directory.Packages.props#L46",
+     "ecosystem": "nuget",
+     "name": "Microsoft.Extensions.Hosting.Abstractions",
+     "sources": [
+      "dotnet@10.0.404",
+      "project-files@daodan/premap/v2",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ],
+     "used_in": [
+      "Emby.Server.Implementations/Emby.Server.Implementations.csproj#L30"
+     ],
+     "version": "10.0.14"
+    },
+    {
+     "declared_in": "Directory.Packages.props#L37",
+     "ecosystem": "nuget",
+     "name": "Microsoft.EntityFrameworkCore.Relational",
+     "sources": [
+      "dotnet@10.0.404",
+      "project-files@daodan/premap/v2",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ],
+     "used_in": [
+      "Emby.Server.Implementations/Emby.Server.Implementations.csproj#L31",
+      "Jellyfin.Server.Implementations/Jellyfin.Server.Implementations.csproj#L30",
+      "src/Jellyfin.Database/Jellyfin.Database.Implementations/Jellyfin.Database.Implementations.csproj#L27",
+      "src/Jellyfin.Database/Jellyfin.Database.Providers.Sqlite/Jellyfin.Database.Providers.Sqlite.csproj#L15"
+     ],
+     "version": "10.0.14"
+    },
+    {
+     "declared_in": "Directory.Packages.props#L59",
+     "ecosystem": "nuget",
+     "name": "prometheus-net.DotNetRuntime",
+     "sources": [
+      "dotnet@10.0.404",
+      "project-files@daodan/premap/v2",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ],
+     "used_in": [
+      "Emby.Server.Implementations/Emby.Server.Implementations.csproj#L32"
+     ],
+     "version": "4.4.1"
+    },
+    {
+     "declared_in": "Directory.Packages.props#L19",
+     "ecosystem": "nuget",
+     "name": "DotNet.Glob",
+     "sources": [
+      "dotnet@10.0.404",
+      "project-files@daodan/premap/v2",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ],
+     "used_in": [
+      "Emby.Server.Implementations/Emby.Server.Implementations.csproj#L33"
+     ],
+     "version": "3.1.3"
+    },
+    {
+     "declared_in": "Directory.Packages.props#L24",
+     "ecosystem": "nuget",
+     "name": "Ignore",
+     "sources": [
+      "dotnet@10.0.404",
+      "project-files@daodan/premap/v2",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ],
+     "used_in": [
+      "Emby.Server.Implementations/Emby.Server.Implementations.csproj#L67"
+     ],
+     "version": "0.2.1"
+    },
+    {
+     "declared_in": "Directory.Packages.props#L29",
+     "ecosystem": "nuget",
+     "name": "Microsoft.AspNetCore.Authorization",
+     "sources": [
+      "dotnet@10.0.404",
+      "project-files@daodan/premap/v2",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ],
+     "used_in": [
+      "Jellyfin.Api/Jellyfin.Api.csproj#L14"
+     ],
+     "version": "10.0.14"
+    },
+    {
+     "declared_in": "Directory.Packages.props#L47",
+     "ecosystem": "nuget",
+     "name": "Microsoft.Extensions.Http",
+     "sources": [
+      "dotnet@10.0.404",
+      "project-files@daodan/premap/v2",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ],
+     "used_in": [
+      "Jellyfin.Api/Jellyfin.Api.csproj#L15",
+      "MediaBrowser.MediaEncoding/MediaBrowser.MediaEncoding.csproj#L29",
+      "MediaBrowser.Providers/MediaBrowser.Providers.csproj#L22"
+     ],
+     "version": "10.0.14"
+    },
+    {
+     "declared_in": "Directory.Packages.props#L79",
+     "ecosystem": "nuget",
+     "name": "Swashbuckle.AspNetCore",
+     "sources": [
+      "dotnet@10.0.404",
+      "project-files@daodan/premap/v2",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ],
+     "used_in": [
+      "Jellyfin.Api/Jellyfin.Api.csproj#L16"
+     ],
+     "version": "10.2.3"
+    },
+    {
+     "declared_in": "Directory.Packages.props#L79",
+     "ecosystem": "nuget",
+     "name": "Swashbuckle.AspNetCore.ReDoc",
+     "sources": [
+      "dotnet@10.0.404",
+      "project-files@daodan/premap/v2",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ],
+     "used_in": [
+      "Jellyfin.Api/Jellyfin.Api.csproj#L17"
+     ],
+     "version": "10.2.3"
+    },
+    {
+     "declared_in": "Directory.Packages.props#L48",
+     "ecosystem": "nuget",
+     "name": "Microsoft.Extensions.Logging",
+     "sources": [
+      "dotnet@10.0.404",
+      "project-files@daodan/premap/v2",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ],
+     "used_in": [
+      "Jellyfin.Data/Jellyfin.Data.csproj#L46"
+     ],
+     "version": "10.0.14"
+    },
+    {
+     "declared_in": "Directory.Packages.props#L7",
+     "ecosystem": "nuget",
+     "name": "AsyncKeyedLock",
+     "sources": [
+      "dotnet@10.0.404",
+      "project-files@daodan/premap/v2",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ],
+     "used_in": [
+      "Jellyfin.Server.Implementations/Jellyfin.Server.Implementations.csproj#L29",
+      "MediaBrowser.MediaEncoding/MediaBrowser.MediaEncoding.csproj#L26",
+      "MediaBrowser.Providers/MediaBrowser.Providers.csproj#L18",
+      "src/Jellyfin.Drawing/Jellyfin.Drawing.csproj#L25",
+      "src/Jellyfin.LiveTv/Jellyfin.LiveTv.csproj#L14"
+     ],
+     "version": "8.0.2"
+    },
+    {
+     "declared_in": "Directory.Packages.props#L15",
+     "ecosystem": "nuget",
+     "name": "CommandLineParser",
+     "sources": [
+      "dotnet@10.0.404",
+      "project-files@daodan/premap/v2",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ],
+     "used_in": [
+      "Jellyfin.Server/Jellyfin.Server.csproj#L46"
+     ],
+     "version": "2.9.1"
+    },
+    {
+     "declared_in": "Directory.Packages.props#L45",
+     "ecosystem": "nuget",
+     "name": "Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore",
+     "sources": [
+      "dotnet@10.0.404",
+      "project-files@daodan/premap/v2",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ],
+     "used_in": [
+      "Jellyfin.Server/Jellyfin.Server.csproj#L47"
+     ],
+     "version": "10.0.14"
+    },
+    {
+     "declared_in": "Directory.Packages.props#L52",
+     "ecosystem": "nuget",
+     "name": "Morestachio",
+     "sources": [
+      "dotnet@10.0.404",
+      "project-files@daodan/premap/v2",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ],
+     "used_in": [
+      "Jellyfin.Server/Jellyfin.Server.csproj#L48"
+     ],
+     "version": "5.0.1.670"
+    },
+    {
+     "declared_in": "Directory.Packages.props#L58",
+     "ecosystem": "nuget",
+     "name": "prometheus-net",
+     "sources": [
+      "dotnet@10.0.404",
+      "project-files@daodan/premap/v2",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ],
+     "used_in": [
+      "Jellyfin.Server/Jellyfin.Server.csproj#L49"
+     ],
+     "version": "8.2.1"
+    },
+    {
+     "declared_in": "Directory.Packages.props#L58",
+     "ecosystem": "nuget",
+     "name": "prometheus-net.AspNetCore",
+     "sources": [
+      "dotnet@10.0.404",
+      "project-files@daodan/premap/v2",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ],
+     "used_in": [
+      "Jellyfin.Server/Jellyfin.Server.csproj#L50"
+     ],
+     "version": "8.2.1"
+    },
+    {
+     "declared_in": "Directory.Packages.props#L62",
+     "ecosystem": "nuget",
+     "name": "Serilog.AspNetCore",
+     "sources": [
+      "dotnet@10.0.404",
+      "project-files@daodan/premap/v2",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ],
+     "used_in": [
+      "Jellyfin.Server/Jellyfin.Server.csproj#L51"
+     ],
+     "version": "10.0.0"
+    },
+    {
+     "declared_in": "Directory.Packages.props#L63",
+     "ecosystem": "nuget",
+     "name": "Serilog.Enrichers.Thread",
+     "sources": [
+      "dotnet@10.0.404",
+      "project-files@daodan/premap/v2",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ],
+     "used_in": [
+      "Jellyfin.Server/Jellyfin.Server.csproj#L52"
+     ],
+     "version": "4.0.0"
+    },
+    {
+     "declared_in": "Directory.Packages.props#L64",
+     "ecosystem": "nuget",
+     "name": "Serilog.Expressions",
+     "sources": [
+      "dotnet@10.0.404",
+      "project-files@daodan/premap/v2",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ],
+     "used_in": [
+      "Jellyfin.Server/Jellyfin.Server.csproj#L53"
+     ],
+     "version": "5.0.0"
+    },
+    {
+     "declared_in": "Directory.Packages.props#L65",
+     "ecosystem": "nuget",
+     "name": "Serilog.Settings.Configuration",
+     "sources": [
+      "dotnet@10.0.404",
+      "project-files@daodan/premap/v2",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ],
+     "used_in": [
+      "Jellyfin.Server/Jellyfin.Server.csproj#L54"
+     ],
+     "version": "10.0.1"
+    },
+    {
+     "declared_in": "Directory.Packages.props#L66",
+     "ecosystem": "nuget",
+     "name": "Serilog.Sinks.Async",
+     "sources": [
+      "dotnet@10.0.404",
+      "project-files@daodan/premap/v2",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ],
+     "used_in": [
+      "Jellyfin.Server/Jellyfin.Server.csproj#L55"
+     ],
+     "version": "2.1.0"
+    },
+    {
+     "declared_in": "Directory.Packages.props#L67",
+     "ecosystem": "nuget",
+     "name": "Serilog.Sinks.Console",
+     "sources": [
+      "dotnet@10.0.404",
+      "project-files@daodan/premap/v2",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ],
+     "used_in": [
+      "Jellyfin.Server/Jellyfin.Server.csproj#L56"
+     ],
+     "version": "6.1.1"
+    },
+    {
+     "declared_in": "Directory.Packages.props#L68",
+     "ecosystem": "nuget",
+     "name": "Serilog.Sinks.File",
+     "sources": [
+      "dotnet@10.0.404",
+      "project-files@daodan/premap/v2",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ],
+     "used_in": [
+      "Jellyfin.Server/Jellyfin.Server.csproj#L57"
+     ],
+     "version": "7.0.0"
+    },
+    {
+     "declared_in": "Directory.Packages.props#L69",
+     "ecosystem": "nuget",
+     "name": "Serilog.Sinks.Graylog",
+     "sources": [
+      "dotnet@10.0.404",
+      "project-files@daodan/premap/v2",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ],
+     "used_in": [
+      "Jellyfin.Server/Jellyfin.Server.csproj#L58"
+     ],
+     "version": "3.1.1"
+    },
+    {
+     "declared_in": "Directory.Packages.props#L43",
+     "ecosystem": "nuget",
+     "name": "Microsoft.Extensions.Configuration.Binder",
+     "sources": [
+      "dotnet@10.0.404",
+      "project-files@daodan/premap/v2",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ],
+     "used_in": [
+      "MediaBrowser.Controller/MediaBrowser.Controller.csproj#L21"
+     ],
+     "version": "10.0.14"
+    },
+    {
+     "declared_in": "Directory.Packages.props#L11",
+     "ecosystem": "nuget",
+     "name": "BDInfo",
+     "sources": [
+      "dotnet@10.0.404",
+      "project-files@daodan/premap/v2",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ],
+     "used_in": [
+      "MediaBrowser.MediaEncoding/MediaBrowser.MediaEncoding.csproj#L27"
+     ],
+     "version": "0.8.0"
+    },
+    {
+     "declared_in": "Directory.Packages.props#L26",
+     "ecosystem": "nuget",
+     "name": "libse",
+     "sources": [
+      "dotnet@10.0.404",
+      "project-files@daodan/premap/v2",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ],
+     "used_in": [
+      "MediaBrowser.MediaEncoding/MediaBrowser.MediaEncoding.csproj#L28"
+     ],
+     "version": "4.0.12"
+    },
+    {
+     "declared_in": "Directory.Packages.props#L85",
+     "ecosystem": "nuget",
+     "name": "UTF.Unknown",
+     "sources": [
+      "dotnet@10.0.404",
+      "project-files@daodan/premap/v2",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ],
+     "used_in": [
+      "MediaBrowser.MediaEncoding/MediaBrowser.MediaEncoding.csproj#L30",
+      "MediaBrowser.Providers/MediaBrowser.Providers.csproj#L29"
+     ],
+     "version": "2.7.0"
+    },
+    {
+     "declared_in": "Directory.Packages.props#L51",
+     "ecosystem": "nuget",
+     "name": "MimeTypes",
+     "sources": [
+      "dotnet@10.0.404",
+      "project-files@daodan/premap/v2",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ],
+     "used_in": [
+      "MediaBrowser.Model/MediaBrowser.Model.csproj#L40"
+     ],
+     "version": "2.5.2"
+    },
+    {
+     "declared_in": "Directory.Packages.props#L27",
+     "ecosystem": "nuget",
+     "name": "LrcParser",
+     "sources": [
+      "dotnet@10.0.404",
+      "project-files@daodan/premap/v2",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ],
+     "used_in": [
+      "MediaBrowser.Providers/MediaBrowser.Providers.csproj#L19"
+     ],
+     "version": "2025.623.0"
+    },
+    {
+     "declared_in": "Directory.Packages.props#L28",
+     "ecosystem": "nuget",
+     "name": "MetaBrainz.MusicBrainz",
+     "sources": [
+      "dotnet@10.0.404",
+      "project-files@daodan/premap/v2",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ],
+     "used_in": [
+      "MediaBrowser.Providers/MediaBrowser.Providers.csproj#L20"
+     ],
+     "version": "8.0.1"
+    },
+    {
+     "declared_in": "Directory.Packages.props#L40",
+     "ecosystem": "nuget",
+     "name": "Microsoft.Extensions.Caching.Abstractions",
+     "sources": [
+      "dotnet@10.0.404",
+      "project-files@daodan/premap/v2",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ],
+     "used_in": [
+      "MediaBrowser.Providers/MediaBrowser.Providers.csproj#L21"
+     ],
+     "version": "10.0.14"
+    },
+    {
+     "declared_in": "Directory.Packages.props#L55",
+     "ecosystem": "nuget",
+     "name": "Newtonsoft.Json",
+     "sources": [
+      "dotnet@10.0.404",
+      "project-files@daodan/premap/v2",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ],
+     "used_in": [
+      "MediaBrowser.Providers/MediaBrowser.Providers.csproj#L23"
+     ],
+     "version": "13.0.4"
+    },
+    {
+     "declared_in": "Directory.Packages.props#L56",
+     "ecosystem": "nuget",
+     "name": "PDFtoImage",
+     "sources": [
+      "dotnet@10.0.404",
+      "project-files@daodan/premap/v2",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ],
+     "used_in": [
+      "MediaBrowser.Providers/MediaBrowser.Providers.csproj#L24"
+     ],
+     "version": "5.2.1"
+    },
+    {
+     "declared_in": "Directory.Packages.props#L57",
+     "ecosystem": "nuget",
+     "name": "PlaylistsNET",
+     "sources": [
+      "dotnet@10.0.404",
+      "project-files@daodan/premap/v2",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ],
+     "used_in": [
+      "MediaBrowser.Providers/MediaBrowser.Providers.csproj#L25"
+     ],
+     "version": "1.4.1"
+    },
+    {
+     "declared_in": "Directory.Packages.props#L71",
+     "ecosystem": "nuget",
+     "name": "SharpCompress",
+     "sources": [
+      "dotnet@10.0.404",
+      "project-files@daodan/premap/v2",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ],
+     "used_in": [
+      "MediaBrowser.Providers/MediaBrowser.Providers.csproj#L26"
+     ],
+     "version": "0.50.4"
+    },
+    {
+     "declared_in": "Directory.Packages.props#L83",
+     "ecosystem": "nuget",
+     "name": "z440.atl.core",
+     "sources": [
+      "dotnet@10.0.404",
+      "project-files@daodan/premap/v2",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ],
+     "used_in": [
+      "MediaBrowser.Providers/MediaBrowser.Providers.csproj#L27"
+     ],
+     "version": "7.18.0"
+    },
+    {
+     "declared_in": "Directory.Packages.props#L84",
+     "ecosystem": "nuget",
+     "name": "TMDbLib",
+     "sources": [
+      "dotnet@10.0.404",
+      "project-files@daodan/premap/v2",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ],
+     "used_in": [
+      "MediaBrowser.Providers/MediaBrowser.Providers.csproj#L28"
+     ],
+     "version": "3.0.0"
+    },
+    {
+     "declared_in": "Directory.Packages.props#L8",
+     "ecosystem": "nuget",
+     "name": "AutoFixture",
+     "sources": [
+      "dotnet@10.0.404",
+      "project-files@daodan/premap/v2",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ],
+     "used_in": [
+      "fuzz/Emby.Server.Implementations.Fuzz/Emby.Server.Implementations.Fuzz.csproj#L19",
+      "tests/Jellyfin.Api.Tests/Jellyfin.Api.Tests.csproj#L10",
+      "tests/Jellyfin.LiveTv.Tests/Jellyfin.LiveTv.Tests.csproj#L14",
+      "tests/Jellyfin.MediaEncoding.Tests/Jellyfin.MediaEncoding.Tests.csproj#L16",
+      "tests/Jellyfin.Providers.Tests/Jellyfin.Providers.Tests.csproj#L14",
+      "tests/Jellyfin.Server.Implementations.Tests/Jellyfin.Server.Implementations.Tests.csproj#L17",
+      "tests/Jellyfin.Server.Integration.Tests/Jellyfin.Server.Integration.Tests.csproj#L8",
+      "tests/Jellyfin.Server.Tests/Jellyfin.Server.Tests.csproj#L8"
+     ],
+     "version": "4.18.1"
+    },
+    {
+     "declared_in": "Directory.Packages.props#L8",
+     "ecosystem": "nuget",
+     "name": "AutoFixture.AutoMoq",
+     "sources": [
+      "dotnet@10.0.404",
+      "project-files@daodan/premap/v2",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ],
+     "used_in": [
+      "fuzz/Emby.Server.Implementations.Fuzz/Emby.Server.Implementations.Fuzz.csproj#L20",
+      "tests/Jellyfin.Api.Tests/Jellyfin.Api.Tests.csproj#L11",
+      "tests/Jellyfin.LiveTv.Tests/Jellyfin.LiveTv.Tests.csproj#L15",
+      "tests/Jellyfin.MediaEncoding.Tests/Jellyfin.MediaEncoding.Tests.csproj#L17",
+      "tests/Jellyfin.Providers.Tests/Jellyfin.Providers.Tests.csproj#L15",
+      "tests/Jellyfin.Server.Implementations.Tests/Jellyfin.Server.Implementations.Tests.csproj#L18",
+      "tests/Jellyfin.Server.Integration.Tests/Jellyfin.Server.Integration.Tests.csproj#L9",
+      "tests/Jellyfin.Server.Tests/Jellyfin.Server.Tests.csproj#L9"
+     ],
+     "version": "4.18.1"
+    },
+    {
+     "declared_in": "Directory.Packages.props#L8",
+     "ecosystem": "nuget",
+     "name": "Moq",
+     "sources": [
+      "dotnet@10.0.404",
+      "project-files@daodan/premap/v2",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ],
+     "used_in": [
+      "fuzz/Emby.Server.Implementations.Fuzz/Emby.Server.Implementations.Fuzz.csproj#L21",
+      "tests/Jellyfin.Api.Tests/Jellyfin.Api.Tests.csproj#L21",
+      "tests/Jellyfin.Controller.Tests/Jellyfin.Controller.Tests.csproj#L11",
+      "tests/Jellyfin.LiveTv.Tests/Jellyfin.LiveTv.Tests.csproj#L17",
+      "tests/Jellyfin.MediaEncoding.Tests/Jellyfin.MediaEncoding.Tests.csproj#L21",
+      "tests/Jellyfin.Model.Tests/Jellyfin.Model.Tests.csproj#L9",
+      "tests/Jellyfin.Naming.Tests/Jellyfin.Naming.Tests.csproj#L11",
+      "tests/Jellyfin.Networking.Tests/Jellyfin.Networking.Tests.csproj#L18",
+      "tests/Jellyfin.Providers.Tests/Jellyfin.Providers.Tests.csproj#L18",
+      "tests/Jellyfin.Server.Implementations.Tests/Jellyfin.Server.Implementations.Tests.csproj#L20",
+      "tests/Jellyfin.Server.Integration.Tests/Jellyfin.Server.Integration.Tests.csproj#L20",
+      "tests/Jellyfin.Server.Tests/Jellyfin.Server.Tests.csproj#L19",
+      "tests/Jellyfin.XbmcMetadata.Tests/Jellyfin.XbmcMetadata.Tests.csproj#L15"
+     ],
+     "version": "4.18.4"
+    },
+    {
+     "declared_in": "Directory.Packages.props#L72",
+     "ecosystem": "nuget",
+     "name": "SharpFuzz",
+     "sources": [
+      "dotnet@10.0.404",
+      "project-files@daodan/premap/v2",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ],
+     "used_in": [
+      "fuzz/Emby.Server.Implementations.Fuzz/Emby.Server.Implementations.Fuzz.csproj#L22",
+      "fuzz/Jellyfin.Api.Fuzz/Jellyfin.Api.Fuzz.csproj#L19"
+     ],
+     "version": "2.3.0"
+    },
+    {
+     "declared_in": "Directory.Packages.props#L33",
+     "ecosystem": "nuget",
+     "name": "Microsoft.CodeAnalysis.CSharp",
+     "sources": [
+      "dotnet@10.0.404",
+      "project-files@daodan/premap/v2",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ],
+     "used_in": [
+      "src/Jellyfin.CodeAnalysis/Jellyfin.CodeAnalysis.csproj#L13"
+     ],
+     "version": "5.9.0"
+    },
+    {
+     "declared_in": "Directory.Packages.props#L34",
+     "ecosystem": "nuget",
+     "name": "Microsoft.CodeAnalysis.Analyzers",
+     "sources": [
+      "dotnet@10.0.404",
+      "project-files@daodan/premap/v2",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ],
+     "used_in": [
+      "src/Jellyfin.CodeAnalysis/Jellyfin.CodeAnalysis.csproj#L14"
+     ],
+     "version": "5.9.0"
+    },
+    {
+     "declared_in": "Directory.Packages.props#L13",
+     "ecosystem": "nuget",
+     "name": "BlurHashSharp",
+     "sources": [
+      "dotnet@10.0.404",
+      "project-files@daodan/premap/v2",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ],
+     "used_in": [
+      "src/Jellyfin.Drawing.Skia/Jellyfin.Drawing.Skia.csproj#L21"
+     ],
+     "version": "1.4.0-pre.1"
+    },
+    {
+     "declared_in": "Directory.Packages.props#L13",
+     "ecosystem": "nuget",
+     "name": "BlurHashSharp.SkiaSharp",
+     "sources": [
+      "dotnet@10.0.404",
+      "project-files@daodan/premap/v2",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ],
+     "used_in": [
+      "src/Jellyfin.Drawing.Skia/Jellyfin.Drawing.Skia.csproj#L22"
+     ],
+     "version": "1.4.0-pre.1"
+    },
+    {
+     "declared_in": "Directory.Packages.props#L21",
+     "ecosystem": "nuget",
+     "name": "HarfBuzzSharp.NativeAssets.Linux",
+     "sources": [
+      "dotnet@10.0.404",
+      "project-files@daodan/premap/v2",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ],
+     "used_in": [
+      "src/Jellyfin.Drawing.Skia/Jellyfin.Drawing.Skia.csproj#L23"
+     ],
+     "version": "8.3.1.5"
+    },
+    {
+     "declared_in": "Directory.Packages.props#L13",
+     "ecosystem": "nuget",
+     "name": "SkiaSharp",
+     "sources": [
+      "dotnet@10.0.404",
+      "project-files@daodan/premap/v2",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ],
+     "used_in": [
+      "src/Jellyfin.Drawing.Skia/Jellyfin.Drawing.Skia.csproj#L12"
+     ],
+     "version": "3.119.4"
+    },
+    {
+     "declared_in": "Directory.Packages.props#L75",
+     "ecosystem": "nuget",
+     "name": "SkiaSharp.NativeAssets.Linux",
+     "sources": [
+      "dotnet@10.0.404",
+      "project-files@daodan/premap/v2",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ],
+     "used_in": [
+      "src/Jellyfin.Drawing.Skia/Jellyfin.Drawing.Skia.csproj#L25"
+     ],
+     "version": "3.119.4"
+    },
+    {
+     "declared_in": "Directory.Packages.props#L74",
+     "ecosystem": "nuget",
+     "name": "SkiaSharp.HarfBuzz",
+     "sources": [
+      "dotnet@10.0.404",
+      "project-files@daodan/premap/v2",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ],
+     "used_in": [
+      "src/Jellyfin.Drawing.Skia/Jellyfin.Drawing.Skia.csproj#L26"
+     ],
+     "version": "3.119.4"
+    },
+    {
+     "declared_in": "Directory.Packages.props#L78",
+     "ecosystem": "nuget",
+     "name": "Svg.Skia",
+     "sources": [
+      "dotnet@10.0.404",
+      "project-files@daodan/premap/v2",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ],
+     "used_in": [
+      "src/Jellyfin.Drawing.Skia/Jellyfin.Drawing.Skia.csproj#L27"
+     ],
+     "version": "3.7.0"
+    },
+    {
+     "declared_in": "Directory.Packages.props#L17",
+     "ecosystem": "nuget",
+     "name": "Diacritics",
+     "sources": [
+      "dotnet@10.0.404",
+      "project-files@daodan/premap/v2",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ],
+     "used_in": [
+      "src/Jellyfin.Extensions/Jellyfin.Extensions.csproj#L33"
+     ],
+     "version": "4.1.8"
+    },
+    {
+     "declared_in": "Directory.Packages.props#L22",
+     "ecosystem": "nuget",
+     "name": "ICU4N.Transliterator",
+     "sources": [
+      "dotnet@10.0.404",
+      "project-files@daodan/premap/v2",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ],
+     "used_in": [
+      "src/Jellyfin.Extensions/Jellyfin.Extensions.csproj#L11"
+     ],
+     "version": "60.1.0-alpha.356"
+    },
+    {
+     "declared_in": "Directory.Packages.props#L25",
+     "ecosystem": "nuget",
+     "name": "Jellyfin.XmlTv",
+     "sources": [
+      "dotnet@10.0.404",
+      "project-files@daodan/premap/v2",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ],
+     "used_in": [
+      "src/Jellyfin.LiveTv/Jellyfin.LiveTv.csproj#L15"
+     ],
+     "version": "10.12.0-pre1"
+    },
+    {
+     "declared_in": "Directory.Packages.props#L54",
+     "ecosystem": "nuget",
+     "name": "NEbml",
+     "sources": [
+      "dotnet@10.0.404",
+      "project-files@daodan/premap/v2",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ],
+     "used_in": [
+      "src/Jellyfin.MediaEncoding.Keyframes/Jellyfin.MediaEncoding.Keyframes.csproj#L26"
+     ],
+     "version": "1.1.0.5"
+    },
+    {
+     "declared_in": "Directory.Packages.props#L9",
+     "ecosystem": "nuget",
+     "name": "AutoFixture.Xunit3",
+     "sources": [
+      "dotnet@10.0.404",
+      "project-files@daodan/premap/v2",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ],
+     "used_in": [
+      "tests/Jellyfin.Api.Tests/Jellyfin.Api.Tests.csproj#L12",
+      "tests/Jellyfin.MediaEncoding.Tests/Jellyfin.MediaEncoding.Tests.csproj#L18",
+      "tests/Jellyfin.Providers.Tests/Jellyfin.Providers.Tests.csproj#L16",
+      "tests/Jellyfin.Server.Integration.Tests/Jellyfin.Server.Integration.Tests.csproj#L10",
+      "tests/Jellyfin.Server.Tests/Jellyfin.Server.Tests.csproj#L10"
+     ],
+     "version": "4.19.0"
+    },
+    {
+     "declared_in": "Directory.Packages.props#L30",
+     "ecosystem": "nuget",
+     "name": "Microsoft.AspNetCore.Mvc.Testing",
+     "sources": [
+      "dotnet@10.0.404",
+      "project-files@daodan/premap/v2",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ],
+     "used_in": [
+      "tests/Jellyfin.Api.Tests/Jellyfin.Api.Tests.csproj#L13",
+      "tests/Jellyfin.Server.Integration.Tests/Jellyfin.Server.Integration.Tests.csproj#L11",
+      "tests/Jellyfin.Server.Tests/Jellyfin.Server.Tests.csproj#L11"
+     ],
+     "version": "10.0.14"
+    },
+    {
+     "declared_in": "Directory.Packages.props#L50",
+     "ecosystem": "nuget",
+     "name": "Microsoft.NET.Test.Sdk",
+     "sources": [
+      "dotnet@10.0.404",
+      "project-files@daodan/premap/v2",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ],
+     "used_in": [
+      "tests/Jellyfin.Api.Tests/Jellyfin.Api.Tests.csproj#L14",
+      "tests/Jellyfin.Common.Tests/Jellyfin.Common.Tests.csproj#L10",
+      "tests/Jellyfin.Controller.Tests/Jellyfin.Controller.Tests.csproj#L10",
+      "tests/Jellyfin.Drawing.Skia.Tests/Jellyfin.Drawing.Skia.Tests.csproj#L10",
+      "tests/Jellyfin.Extensions.Tests/Jellyfin.Extensions.Tests.csproj#L8",
+      "tests/Jellyfin.LiveTv.Tests/Jellyfin.LiveTv.Tests.csproj#L16",
+      "tests/Jellyfin.MediaEncoding.Hls.Tests/Jellyfin.MediaEncoding.Hls.Tests.csproj#L8",
+      "tests/Jellyfin.MediaEncoding.Keyframes.Tests/Jellyfin.MediaEncoding.Keyframes.Tests.csproj#L8",
+      "tests/Jellyfin.MediaEncoding.Tests/Jellyfin.MediaEncoding.Tests.csproj#L20",
+      "tests/Jellyfin.Model.Tests/Jellyfin.Model.Tests.csproj#L8",
+      "tests/Jellyfin.Naming.Tests/Jellyfin.Naming.Tests.csproj#L10",
+      "tests/Jellyfin.Networking.Tests/Jellyfin.Networking.Tests.csproj#L10",
+      "tests/Jellyfin.Providers.Tests/Jellyfin.Providers.Tests.csproj#L17",
+      "tests/Jellyfin.Server.Implementations.Tests/Jellyfin.Server.Implementations.Tests.csproj#L19",
+      "tests/Jellyfin.Server.Integration.Tests/Jellyfin.Server.Integration.Tests.csproj#L12",
+      "tests/Jellyfin.Server.Tests/Jellyfin.Server.Tests.csproj#L12",
+      "tests/Jellyfin.XbmcMetadata.Tests/Jellyfin.XbmcMetadata.Tests.csproj#L14"
+     ],
+     "version": "18.11.0"
+    },
+    {
+     "declared_in": "Directory.Packages.props#L87",
+     "ecosystem": "nuget",
+     "name": "xunit.v3",
+     "sources": [
+      "dotnet@10.0.404",
+      "project-files@daodan/premap/v2",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ],
+     "used_in": [
+      "tests/Jellyfin.Api.Tests/Jellyfin.Api.Tests.csproj#L15",
+      "tests/Jellyfin.Common.Tests/Jellyfin.Common.Tests.csproj#L11",
+      "tests/Jellyfin.Controller.Tests/Jellyfin.Controller.Tests.csproj#L12",
+      "tests/Jellyfin.Drawing.Skia.Tests/Jellyfin.Drawing.Skia.Tests.csproj#L11",
+      "tests/Jellyfin.Extensions.Tests/Jellyfin.Extensions.Tests.csproj#L9",
+      "tests/Jellyfin.LiveTv.Tests/Jellyfin.LiveTv.Tests.csproj#L18",
+      "tests/Jellyfin.MediaEncoding.Hls.Tests/Jellyfin.MediaEncoding.Hls.Tests.csproj#L9",
+      "tests/Jellyfin.MediaEncoding.Keyframes.Tests/Jellyfin.MediaEncoding.Keyframes.Tests.csproj#L9",
+      "tests/Jellyfin.MediaEncoding.Tests/Jellyfin.MediaEncoding.Tests.csproj#L22",
+      "tests/Jellyfin.Model.Tests/Jellyfin.Model.Tests.csproj#L10",
+      "tests/Jellyfin.Naming.Tests/Jellyfin.Naming.Tests.csproj#L12",
+      "tests/Jellyfin.Networking.Tests/Jellyfin.Networking.Tests.csproj#L11",
+      "tests/Jellyfin.Providers.Tests/Jellyfin.Providers.Tests.csproj#L19",
+      "tests/Jellyfin.Server.Implementations.Tests/Jellyfin.Server.Implementations.Tests.csproj#L21",
+      "tests/Jellyfin.Server.Integration.Tests/Jellyfin.Server.Integration.Tests.csproj#L13",
+      "tests/Jellyfin.Server.Tests/Jellyfin.Server.Tests.csproj#L13",
+      "tests/Jellyfin.XbmcMetadata.Tests/Jellyfin.XbmcMetadata.Tests.csproj#L16"
+     ],
+     "version": "3.2.2"
+    },
+    {
+     "declared_in": "Directory.Packages.props#L86",
+     "ecosystem": "nuget",
+     "name": "xunit.runner.visualstudio",
+     "sources": [
+      "dotnet@10.0.404",
+      "project-files@daodan/premap/v2",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ],
+     "used_in": [
+      "tests/Jellyfin.Api.Tests/Jellyfin.Api.Tests.csproj#L16",
+      "tests/Jellyfin.Common.Tests/Jellyfin.Common.Tests.csproj#L12",
+      "tests/Jellyfin.Controller.Tests/Jellyfin.Controller.Tests.csproj#L13",
+      "tests/Jellyfin.Drawing.Skia.Tests/Jellyfin.Drawing.Skia.Tests.csproj#L12",
+      "tests/Jellyfin.Extensions.Tests/Jellyfin.Extensions.Tests.csproj#L10",
+      "tests/Jellyfin.LiveTv.Tests/Jellyfin.LiveTv.Tests.csproj#L19",
+      "tests/Jellyfin.MediaEncoding.Hls.Tests/Jellyfin.MediaEncoding.Hls.Tests.csproj#L10",
+      "tests/Jellyfin.MediaEncoding.Keyframes.Tests/Jellyfin.MediaEncoding.Keyframes.Tests.csproj#L10",
+      "tests/Jellyfin.MediaEncoding.Tests/Jellyfin.MediaEncoding.Tests.csproj#L23",
+      "tests/Jellyfin.Model.Tests/Jellyfin.Model.Tests.csproj#L11",
+      "tests/Jellyfin.Naming.Tests/Jellyfin.Naming.Tests.csproj#L13",
+      "tests/Jellyfin.Networking.Tests/Jellyfin.Networking.Tests.csproj#L12",
+      "tests/Jellyfin.Providers.Tests/Jellyfin.Providers.Tests.csproj#L20",
+      "tests/Jellyfin.Server.Implementations.Tests/Jellyfin.Server.Implementations.Tests.csproj#L22",
+      "tests/Jellyfin.Server.Integration.Tests/Jellyfin.Server.Integration.Tests.csproj#L14",
+      "tests/Jellyfin.Server.Tests/Jellyfin.Server.Tests.csproj#L14",
+      "tests/Jellyfin.XbmcMetadata.Tests/Jellyfin.XbmcMetadata.Tests.csproj#L17"
+     ],
+     "version": "3.1.5"
+    },
+    {
+     "declared_in": "Directory.Packages.props#L16",
+     "ecosystem": "nuget",
+     "name": "coverlet.collector",
+     "sources": [
+      "dotnet@10.0.404",
+      "project-files@daodan/premap/v2",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ],
+     "used_in": [
+      "tests/Jellyfin.Api.Tests/Jellyfin.Api.Tests.csproj#L20",
+      "tests/Jellyfin.Common.Tests/Jellyfin.Common.Tests.csproj#L16",
+      "tests/Jellyfin.Controller.Tests/Jellyfin.Controller.Tests.csproj#L17",
+      "tests/Jellyfin.Drawing.Skia.Tests/Jellyfin.Drawing.Skia.Tests.csproj#L16",
+      "tests/Jellyfin.Extensions.Tests/Jellyfin.Extensions.Tests.csproj#L14",
+      "tests/Jellyfin.LiveTv.Tests/Jellyfin.LiveTv.Tests.csproj#L23",
+      "tests/Jellyfin.MediaEncoding.Hls.Tests/Jellyfin.MediaEncoding.Hls.Tests.csproj#L14",
+      "tests/Jellyfin.MediaEncoding.Keyframes.Tests/Jellyfin.MediaEncoding.Keyframes.Tests.csproj#L14",
+      "tests/Jellyfin.MediaEncoding.Tests/Jellyfin.MediaEncoding.Tests.csproj#L19",
+      "tests/Jellyfin.Model.Tests/Jellyfin.Model.Tests.csproj#L15",
+      "tests/Jellyfin.Naming.Tests/Jellyfin.Naming.Tests.csproj#L17",
+      "tests/Jellyfin.Networking.Tests/Jellyfin.Networking.Tests.csproj#L16",
+      "tests/Jellyfin.Providers.Tests/Jellyfin.Providers.Tests.csproj#L24",
+      "tests/Jellyfin.Server.Implementations.Tests/Jellyfin.Server.Implementations.Tests.csproj#L26",
+      "tests/Jellyfin.Server.Integration.Tests/Jellyfin.Server.Integration.Tests.csproj#L19",
+      "tests/Jellyfin.Server.Tests/Jellyfin.Server.Tests.csproj#L18",
+      "tests/Jellyfin.XbmcMetadata.Tests/Jellyfin.XbmcMetadata.Tests.csproj#L21"
+     ],
+     "version": "10.0.1"
+    },
+    {
+     "declared_in": "Directory.Packages.props#L20",
+     "ecosystem": "nuget",
+     "name": "FsCheck.Xunit.v3",
+     "sources": [
+      "dotnet@10.0.404",
+      "project-files@daodan/premap/v2",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ],
+     "used_in": [
+      "tests/Jellyfin.Common.Tests/Jellyfin.Common.Tests.csproj#L17",
+      "tests/Jellyfin.Extensions.Tests/Jellyfin.Extensions.Tests.csproj#L18",
+      "tests/Jellyfin.Model.Tests/Jellyfin.Model.Tests.csproj#L16",
+      "tests/Jellyfin.Networking.Tests/Jellyfin.Networking.Tests.csproj#L17"
+     ],
+     "version": "3.3.4"
+    },
+    {
+     "declared_in": "Directory.Packages.props#L88",
+     "ecosystem": "nuget",
+     "name": "Xunit.v3.Priority",
+     "sources": [
+      "dotnet@10.0.404",
+      "project-files@daodan/premap/v2",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ],
+     "used_in": [
+      "tests/Jellyfin.Server.Integration.Tests/Jellyfin.Server.Integration.Tests.csproj#L18"
+     ],
+     "version": "1.1.18"
+    },
+    {
+     "declared_in": "Directory.Packages.props#L61",
+     "ecosystem": "nuget",
+     "name": "Polly",
+     "sources": [
+      "dotnet@10.0.404",
+      "project-files@daodan/premap/v2",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ],
+     "used_in": [
+      "src/Jellyfin.Database/Jellyfin.Database.Implementations/Jellyfin.Database.Implementations.csproj#L26"
+     ],
+     "version": "8.7.0"
+    },
+    {
+     "declared_in": "Directory.Packages.props#L36",
+     "ecosystem": "nuget",
+     "name": "Microsoft.EntityFrameworkCore.Design",
+     "sources": [
+      "dotnet@10.0.404",
+      "project-files@daodan/premap/v2",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ],
+     "used_in": [
+      "src/Jellyfin.Database/Jellyfin.Database.Implementations/Jellyfin.Database.Implementations.csproj#L28",
+      "src/Jellyfin.Database/Jellyfin.Database.Providers.Sqlite/Jellyfin.Database.Providers.Sqlite.csproj#L16"
+     ],
+     "version": "10.0.14"
+    },
+    {
+     "declared_in": "Directory.Packages.props#L39",
+     "ecosystem": "nuget",
+     "name": "Microsoft.EntityFrameworkCore.Tools",
+     "sources": [
+      "dotnet@10.0.404",
+      "project-files@daodan/premap/v2",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ],
+     "used_in": [
+      "src/Jellyfin.Database/Jellyfin.Database.Implementations/Jellyfin.Database.Implementations.csproj#L32",
+      "src/Jellyfin.Database/Jellyfin.Database.Providers.Sqlite/Jellyfin.Database.Providers.Sqlite.csproj#L20"
+     ],
+     "version": "10.0.14"
+    },
+    {
+     "declared_in": "Directory.Packages.props#L38",
+     "ecosystem": "nuget",
+     "name": "Microsoft.EntityFrameworkCore.Sqlite",
+     "sources": [
+      "dotnet@10.0.404",
+      "project-files@daodan/premap/v2",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ],
+     "used_in": [
+      "src/Jellyfin.Database/Jellyfin.Database.Providers.Sqlite/Jellyfin.Database.Providers.Sqlite.csproj#L14"
+     ],
+     "version": "10.0.14"
+    },
+    {
+     "declared_in": "Directory.Packages.props#L32",
+     "ecosystem": "nuget",
+     "name": "Microsoft.CodeAnalysis.Common",
+     "sources": [
+      "project-files@daodan/premap/v2"
+     ],
+     "version": "5.9.0"
+    },
+    {
+     "declared_in": "Directory.Packages.props#L42",
+     "ecosystem": "nuget",
+     "name": "Microsoft.Extensions.Configuration.Abstractions",
+     "sources": [
+      "project-files@daodan/premap/v2"
+     ],
+     "version": "10.0.14"
+    },
+    {
+     "declared_in": "Directory.Packages.props#L49",
+     "ecosystem": "nuget",
+     "name": "Microsoft.Extensions.Options",
+     "sources": [
+      "project-files@daodan/premap/v2"
+     ],
+     "version": "10.0.14"
+    },
+    {
+     "declared_in": "Directory.Packages.props#L81",
+     "ecosystem": "nuget",
+     "name": "System.Text.Json",
+     "sources": [
+      "project-files@daodan/premap/v2"
+     ],
+     "version": "10.0.14"
+    },
+    {
+     "declared_in": "Jellyfin.Server/Jellyfin.Server.csproj#L1",
+     "ecosystem": "nuget",
+     "name": "Microsoft.AspNetCore.App",
+     "sources": [
+      "project-files@daodan/premap/v2"
+     ]
+    },
+    {
+     "declared_in": "MediaBrowser.Common/MediaBrowser.Common.csproj#L17",
+     "ecosystem": "nuget",
+     "name": "Microsoft.AspNetCore.App",
+     "sources": [
+      "project-files@daodan/premap/v2"
+     ]
+    },
+    {
+     "declared_in": "MediaBrowser.Model/MediaBrowser.Model.csproj#L36",
+     "ecosystem": "nuget",
+     "name": "Microsoft.AspNetCore.App",
+     "sources": [
+      "project-files@daodan/premap/v2"
+     ]
+    },
+    {
+     "declared_in": "fuzz/Jellyfin.Api.Fuzz/Jellyfin.Api.Fuzz.csproj#L1",
+     "ecosystem": "nuget",
+     "name": "Microsoft.AspNetCore.App",
+     "sources": [
+      "project-files@daodan/premap/v2"
+     ]
+    }
+   ],
+   "schema": "daodan/premap/v1",
+   "sources": [
+    {
+     "rank": "reader",
+     "seconds": 0.104,
+     "source": "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1",
+     "state": "ran"
+    },
+    {
+     "rank": "reader",
+     "seconds": 0.007,
+     "source": "python-build@daodan/premap/v3",
+     "state": "not_needed"
+    },
+    {
+     "rank": "reader",
+     "seconds": 0.034,
+     "source": "requirements@daodan/premap/v2",
+     "state": "not_needed"
+    },
+    {
+     "rank": "reader",
+     "seconds": 0.022,
+     "source": "python-tests@daodan/premap/v1",
+     "state": "not_needed"
+    },
+    {
+     "rank": "reader",
+     "seconds": 0.007,
+     "source": "npm-files@daodan/premap/v1",
+     "state": "not_needed"
+    },
+    {
+     "rank": "reader",
+     "seconds": 0.007,
+     "source": "npm-tests@daodan/premap/v6",
+     "state": "not_needed"
+    },
+    {
+     "rank": "reader",
+     "seconds": 0.007,
+     "source": "npm-start@daodan/premap/v2",
+     "state": "not_needed"
+    },
+    {
+     "rank": "reader",
+     "seconds": 0.0,
+     "source": "jvm-files@daodan/premap/v5",
+     "state": "not_needed"
+    },
+    {
+     "rank": "reader",
+     "seconds": 0.017,
+     "source": "project-files@daodan/premap/v2",
+     "state": "ran"
+    },
+    {
+     "rank": "reader",
+     "seconds": 0.0,
+     "source": "gitmodules@daodan/premap/v1",
+     "state": "not_needed"
+    },
+    {
+     "rank": "reader",
+     "seconds": 0.01,
+     "source": "autotools@daodan/premap/v1",
+     "state": "not_needed"
+    },
+    {
+     "phases": [
+      "execute"
+     ],
+     "rank": "reader",
+     "seconds": 32.569,
+     "source": "renovate@44.239.1",
+     "state": "ran",
+     "tools": [
+      "renovate"
+     ]
+    },
+    {
+     "rank": "model",
+     "seconds": 0.0,
+     "source": "compose@5.6.1",
+     "state": "not_needed"
+    },
+    {
+     "rank": "model",
+     "seconds": 0.002,
+     "source": "buildkit@v0.34.2",
+     "state": "not_needed"
+    },
+    {
+     "rank": "model",
+     "seconds": 0.013,
+     "source": "go@1.27.3",
+     "state": "not_needed"
+    },
+    {
+     "rank": "model",
+     "seconds": 0.007,
+     "source": "cargo@1.99.1",
+     "state": "not_needed"
+    },
+    {
+     "rank": "model",
+     "seconds": 0.007,
+     "source": "uv@0.11.28",
+     "state": "not_needed"
+    },
+    {
+     "rank": "model",
+     "seconds": 0.007,
+     "source": "tsc@6.0.3",
+     "state": "not_needed"
+    },
+    {
+     "rank": "model",
+     "seconds": 0.007,
+     "source": "npm@bundled with Node",
+     "state": "not_needed"
+    },
+    {
+     "rank": "model",
+     "seconds": 0.007,
+     "source": "cmake@4.4.5",
+     "state": "not_needed"
+    },
+    {
+     "rank": "model",
+     "seconds": 0.007,
+     "source": "meson@1.12.1",
+     "state": "not_needed"
+    },
+    {
+     "rank": "model",
+     "seconds": 0.007,
+     "source": "bazel@9.3.1",
+     "state": "not_needed"
+    },
+    {
+     "rank": "model",
+     "seconds": 0.014,
+     "source": "make@4.3",
+     "state": "not_needed"
+    },
+    {
+     "rank": "model",
+     "seconds": 0.007,
+     "source": "gradle@9.9.1",
+     "state": "not_needed"
+    },
+    {
+     "rank": "model",
+     "seconds": 0.007,
+     "source": "maven@3.10.0",
+     "state": "not_needed"
+    },
+    {
+     "rank": "model",
+     "seconds": 0.001,
+     "source": "sbt@1.13.1",
+     "state": "not_needed"
+    },
+    {
+     "phases": [
+      "execute"
+     ],
+     "rank": "model",
+     "seconds": 26.916,
+     "source": "dotnet@10.0.404",
+     "state": "ran",
+     "tools": [
+      "dotnet"
+     ]
+    }
+   ],
+   "toolchains": [
+    {
+     "declared_in": "Emby.Naming/Emby.Naming.csproj#TargetFramework",
+     "line": 9,
+     "sources": [
+      "project-files@daodan/premap/v2"
+     ],
+     "tool": "dotnet-target",
+     "version": "net10.0"
+    },
+    {
+     "declared_in": "Emby.Photos/Emby.Photos.csproj#TargetFramework",
+     "line": 22,
+     "sources": [
+      "project-files@daodan/premap/v2"
+     ],
+     "tool": "dotnet-target",
+     "version": "net10.0"
+    },
+    {
+     "declared_in": "Emby.Server.Implementations/Emby.Server.Implementations.csproj#TargetFramework",
+     "line": 41,
+     "sources": [
+      "project-files@daodan/premap/v2"
+     ],
+     "tool": "dotnet-target",
+     "version": "net10.0"
+    },
+    {
+     "declared_in": "Jellyfin.Api/Jellyfin.Api.csproj#TargetFramework",
+     "line": 9,
+     "sources": [
+      "project-files@daodan/premap/v2"
+     ],
+     "tool": "dotnet-target",
+     "version": "net10.0"
+    },
+    {
+     "declared_in": "Jellyfin.Data/Jellyfin.Data.csproj#TargetFramework",
+     "line": 4,
+     "sources": [
+      "project-files@daodan/premap/v2"
+     ],
+     "tool": "dotnet-target",
+     "version": "net10.0"
+    },
+    {
+     "declared_in": "Jellyfin.Server.Implementations/Jellyfin.Server.Implementations.csproj#TargetFramework",
+     "line": 4,
+     "sources": [
+      "project-files@daodan/premap/v2"
+     ],
+     "tool": "dotnet-target",
+     "version": "net10.0"
+    },
+    {
+     "declared_in": "Jellyfin.Server/Jellyfin.Server.csproj#TargetFramework",
+     "line": 11,
+     "sources": [
+      "project-files@daodan/premap/v2"
+     ],
+     "tool": "dotnet-target",
+     "version": "net10.0"
+    },
+    {
+     "declared_in": "MediaBrowser.Common/MediaBrowser.Common.csproj#TargetFramework",
+     "line": 26,
+     "sources": [
+      "project-files@daodan/premap/v2"
+     ],
+     "tool": "dotnet-target",
+     "version": "net10.0"
+    },
+    {
+     "declared_in": "MediaBrowser.Controller/MediaBrowser.Controller.csproj#TargetFramework",
+     "line": 36,
+     "sources": [
+      "project-files@daodan/premap/v2"
+     ],
+     "tool": "dotnet-target",
+     "version": "net10.0"
+    },
+    {
+     "declared_in": "MediaBrowser.LocalMetadata/MediaBrowser.LocalMetadata.csproj#TargetFramework",
+     "line": 14,
+     "sources": [
+      "project-files@daodan/premap/v2"
+     ],
+     "tool": "dotnet-target",
+     "version": "net10.0"
+    },
+    {
+     "declared_in": "MediaBrowser.MediaEncoding/MediaBrowser.MediaEncoding.csproj#TargetFramework",
+     "line": 9,
+     "sources": [
+      "project-files@daodan/premap/v2"
+     ],
+     "tool": "dotnet-target",
+     "version": "net10.0"
+    },
+    {
+     "declared_in": "MediaBrowser.Model/MediaBrowser.Model.csproj#TargetFramework",
+     "line": 17,
+     "sources": [
+      "project-files@daodan/premap/v2"
+     ],
+     "tool": "dotnet-target",
+     "version": "net10.0"
+    },
+    {
+     "declared_in": "MediaBrowser.Providers/MediaBrowser.Providers.csproj#TargetFramework",
+     "line": 33,
+     "sources": [
+      "project-files@daodan/premap/v2"
+     ],
+     "tool": "dotnet-target",
+     "version": "net10.0"
+    },
+    {
+     "declared_in": "MediaBrowser.XbmcMetadata/MediaBrowser.XbmcMetadata.csproj#TargetFramework",
+     "line": 18,
+     "sources": [
+      "project-files@daodan/premap/v2"
+     ],
+     "tool": "dotnet-target",
+     "version": "net10.0"
+    },
+    {
+     "declared_in": "fuzz/Emby.Server.Implementations.Fuzz/Emby.Server.Implementations.Fuzz.csproj#TargetFramework",
+     "line": 5,
+     "sources": [
+      "project-files@daodan/premap/v2"
+     ],
+     "tool": "dotnet-target",
+     "version": "net10.0"
+    },
+    {
+     "declared_in": "fuzz/Jellyfin.Api.Fuzz/Jellyfin.Api.Fuzz.csproj#TargetFramework",
+     "line": 5,
+     "sources": [
+      "project-files@daodan/premap/v2"
+     ],
+     "tool": "dotnet-target",
+     "version": "net10.0"
+    },
+    {
+     "declared_in": "src/Jellyfin.CodeAnalysis/Jellyfin.CodeAnalysis.csproj#TargetFramework",
+     "line": 4,
+     "sources": [
+      "project-files@daodan/premap/v2"
+     ],
+     "tool": "dotnet-target",
+     "version": "netstandard2.0"
+    },
+    {
+     "declared_in": "src/Jellyfin.CodeAnalysis/Jellyfin.CodeAnalysis.csproj#LangVersion",
+     "line": 5,
+     "sources": [
+      "project-files@daodan/premap/v2"
+     ],
+     "tool": "c#",
+     "version": "latest"
+    },
+    {
+     "declared_in": "src/Jellyfin.Database/Jellyfin.Database.Implementations/Jellyfin.Database.Implementations.csproj#TargetFramework",
+     "line": 4,
+     "sources": [
+      "project-files@daodan/premap/v2"
+     ],
+     "tool": "dotnet-target",
+     "version": "net10.0"
+    },
+    {
+     "declared_in": "src/Jellyfin.Database/Jellyfin.Database.Providers.Sqlite/Jellyfin.Database.Providers.Sqlite.csproj#TargetFramework",
+     "line": 4,
+     "sources": [
+      "project-files@daodan/premap/v2"
+     ],
+     "tool": "dotnet-target",
+     "version": "net10.0"
+    },
+    {
+     "declared_in": "src/Jellyfin.Drawing.Skia/Jellyfin.Drawing.Skia.csproj#TargetFramework",
+     "line": 9,
+     "sources": [
+      "project-files@daodan/premap/v2"
+     ],
+     "tool": "dotnet-target",
+     "version": "net10.0"
+    },
+    {
+     "declared_in": "src/Jellyfin.Drawing/Jellyfin.Drawing.csproj#TargetFramework",
+     "line": 9,
+     "sources": [
+      "project-files@daodan/premap/v2"
+     ],
+     "tool": "dotnet-target",
+     "version": "net10.0"
+    },
+    {
+     "declared_in": "src/Jellyfin.Extensions/Jellyfin.Extensions.csproj#TargetFramework",
+     "line": 4,
+     "sources": [
+      "project-files@daodan/premap/v2"
+     ],
+     "tool": "dotnet-target",
+     "version": "net10.0"
+    },
+    {
+     "declared_in": "src/Jellyfin.LiveTv/Jellyfin.LiveTv.csproj#TargetFramework",
+     "line": 3,
+     "sources": [
+      "project-files@daodan/premap/v2"
+     ],
+     "tool": "dotnet-target",
+     "version": "net10.0"
+    },
+    {
+     "declared_in": "src/Jellyfin.MediaEncoding.Hls/Jellyfin.MediaEncoding.Hls.csproj#TargetFramework",
+     "line": 4,
+     "sources": [
+      "project-files@daodan/premap/v2"
+     ],
+     "tool": "dotnet-target",
+     "version": "net10.0"
+    },
+    {
+     "declared_in": "src/Jellyfin.MediaEncoding.Keyframes/Jellyfin.MediaEncoding.Keyframes.csproj#TargetFramework",
+     "line": 4,
+     "sources": [
+      "project-files@daodan/premap/v2"
+     ],
+     "tool": "dotnet-target",
+     "version": "net10.0"
+    },
+    {
+     "declared_in": "src/Jellyfin.Networking/Jellyfin.Networking.csproj#TargetFramework",
+     "line": 3,
+     "sources": [
+      "project-files@daodan/premap/v2"
+     ],
+     "tool": "dotnet-target",
+     "version": "net10.0"
+    },
+    {
+     "declared_in": "tests/Directory.Build.props#TargetFramework",
+     "line": 7,
+     "sources": [
+      "project-files@daodan/premap/v2"
+     ],
+     "tool": "dotnet-target",
+     "version": "net10.0"
+    },
+    {
+     "declared_in": "tests/Jellyfin.LiveTv.Tests/Jellyfin.LiveTv.Tests.csproj#TargetFramework",
+     "line": 3,
+     "sources": [
+      "project-files@daodan/premap/v2"
+     ],
+     "tool": "dotnet-target",
+     "version": "net10.0"
+    }
+   ],
+   "units": [
+    {
+     "config": {
+      "target_frameworks": [
+       "net10.0"
+      ],
+      "type": "Library"
+     },
+     "conflicts": [
+      {
+       "field": "depends_on",
+       "kept_from": "dotnet@10.0.404",
+       "source": "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1",
+       "value": [
+        "MediaBrowser.Common",
+        "MediaBrowser.Model"
+       ]
+      }
+     ],
+     "depends_on": [
+      "Jellyfin.CodeAnalysis",
+      "MediaBrowser.Common",
+      "MediaBrowser.Model"
+     ],
+     "kind": "dotnet-project",
+     "manifest": "Emby.Naming/Emby.Naming.csproj",
+     "name": "Emby.Naming",
+     "registries": [
+      "https://api.nuget.org"
+     ],
+     "root": "Emby.Naming",
+     "run": {
+      "executes_project_code": true,
+      "reason": "Emby.Naming/Emby.Naming.csproj: MSBuild evaluates the project files and runs their targets"
+     },
+     "source_roots": [
+      ".",
+      "Emby.Naming/Audio",
+      "Emby.Naming/AudioBook",
+      "Emby.Naming/Book",
+      "Emby.Naming/Common",
+      "Emby.Naming/ExternalFiles",
+      "Emby.Naming/Properties",
+      "Emby.Naming/TV",
+      "Emby.Naming/Video"
+     ],
+     "sources": [
+      "dotnet@10.0.404",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ]
+    },
+    {
+     "config": {
+      "target_frameworks": [
+       "net10.0"
+      ],
+      "type": "Library"
+     },
+     "conflicts": [
+      {
+       "field": "depends_on",
+       "kept_from": "dotnet@10.0.404",
+       "source": "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1",
+       "value": [
+        "MediaBrowser.Controller",
+        "MediaBrowser.Model"
+       ]
+      }
+     ],
+     "depends_on": [
+      "Jellyfin.CodeAnalysis",
+      "MediaBrowser.Controller",
+      "MediaBrowser.Model"
+     ],
+     "kind": "dotnet-project",
+     "manifest": "Emby.Photos/Emby.Photos.csproj",
+     "name": "Emby.Photos",
+     "registries": [
+      "https://api.nuget.org"
+     ],
+     "root": "Emby.Photos",
+     "run": {
+      "executes_project_code": true,
+      "reason": "Emby.Photos/Emby.Photos.csproj: MSBuild evaluates the project files and runs their targets"
+     },
+     "source_roots": [
+      ".",
+      "Emby.Photos",
+      "Emby.Photos/Properties"
+     ],
+     "sources": [
+      "dotnet@10.0.404",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ]
+    },
+    {
+     "config": {
+      "target_frameworks": [
+       "net10.0"
+      ],
+      "type": "Library"
+     },
+     "conflicts": [
+      {
+       "field": "depends_on",
+       "kept_from": "dotnet@10.0.404",
+       "source": "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1",
+       "value": [
+        "Emby.Naming",
+        "Emby.Photos",
+        "Jellyfin.Api",
+        "Jellyfin.Database.Implementations",
+        "Jellyfin.Drawing",
+        "Jellyfin.Server.Implementations",
+        "MediaBrowser.Common",
+        "MediaBrowser.Controller",
+        "MediaBrowser.LocalMetadata",
+        "MediaBrowser.MediaEncoding",
+        "MediaBrowser.Model",
+        "MediaBrowser.Providers",
+        "MediaBrowser.XbmcMetadata"
+       ]
+      }
+     ],
+     "depends_on": [
+      "Emby.Naming",
+      "Emby.Photos",
+      "Jellyfin.Api",
+      "Jellyfin.CodeAnalysis",
+      "Jellyfin.Database.Implementations",
+      "Jellyfin.Drawing",
+      "Jellyfin.Server.Implementations",
+      "MediaBrowser.Common",
+      "MediaBrowser.Controller",
+      "MediaBrowser.LocalMetadata",
+      "MediaBrowser.MediaEncoding",
+      "MediaBrowser.Model",
+      "MediaBrowser.Providers",
+      "MediaBrowser.XbmcMetadata"
+     ],
+     "kind": "dotnet-project",
+     "manifest": "Emby.Server.Implementations/Emby.Server.Implementations.csproj",
+     "name": "Emby.Server.Implementations",
+     "registries": [
+      "https://api.nuget.org"
+     ],
+     "root": "Emby.Server.Implementations",
+     "run": {
+      "executes_project_code": true,
+      "reason": "Emby.Server.Implementations/Emby.Server.Implementations.csproj: MSBuild evaluates the project files and runs their targets"
+     },
+     "source_roots": [
+      ".",
+      "Emby.Server.Implementations",
+      "Emby.Server.Implementations/AppBase",
+      "Emby.Server.Implementations/Branding",
+      "Emby.Server.Implementations/Chapters",
+      "Emby.Server.Implementations/Collections",
+      "Emby.Server.Implementations/Configuration",
+      "Emby.Server.Implementations/Cryptography",
+      "Emby.Server.Implementations/Data",
+      "Emby.Server.Implementations/Devices",
+      "Emby.Server.Implementations/Dto",
+      "Emby.Server.Implementations/EntryPoints",
+      "Emby.Server.Implementations/HttpServer",
+      "Emby.Server.Implementations/HttpServer/Security",
+      "Emby.Server.Implementations/IO",
+      "Emby.Server.Implementations/Images",
+      "Emby.Server.Implementations/Library",
+      "Emby.Server.Implementations/Library/Resolvers",
+      "Emby.Server.Implementations/Library/Resolvers/Audio",
+      "Emby.Server.Implementations/Library/Resolvers/Books",
+      "Emby.Server.Implementations/Library/Resolvers/Movies",
+      "Emby.Server.Implementations/Library/Resolvers/TV",
+      "Emby.Server.Implementations/Library/Search",
+      "Emby.Server.Implementations/Library/SimilarItems",
+      "Emby.Server.Implementations/Library/Validators",
+      "Emby.Server.Implementations/Localization",
+      "Emby.Server.Implementations/Playlists",
+      "Emby.Server.Implementations/Plugins",
+      "Emby.Server.Implementations/Properties",
+      "Emby.Server.Implementations/QuickConnect",
+      "Emby.Server.Implementations/ScheduledTasks",
+      "Emby.Server.Implementations/ScheduledTasks/Tasks",
+      "Emby.Server.Implementations/ScheduledTasks/Triggers",
+      "Emby.Server.Implementations/Serialization",
+      "Emby.Server.Implementations/Session",
+      "Emby.Server.Implementations/Sorting",
+      "Emby.Server.Implementations/SyncPlay",
+      "Emby.Server.Implementations/TV",
+      "Emby.Server.Implementations/Updates"
+     ],
+     "sources": [
+      "dotnet@10.0.404",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ]
+    },
+    {
+     "config": {
+      "target_frameworks": [
+       "net10.0"
+      ],
+      "type": "Library"
+     },
+     "conflicts": [
+      {
+       "field": "depends_on",
+       "kept_from": "dotnet@10.0.404",
+       "source": "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1",
+       "value": [
+        "Jellyfin.MediaEncoding.Hls",
+        "Jellyfin.Networking",
+        "MediaBrowser.Controller",
+        "MediaBrowser.MediaEncoding"
+       ]
+      }
+     ],
+     "depends_on": [
+      "Jellyfin.CodeAnalysis",
+      "Jellyfin.MediaEncoding.Hls",
+      "Jellyfin.Networking",
+      "MediaBrowser.Controller",
+      "MediaBrowser.MediaEncoding"
+     ],
+     "kind": "dotnet-project",
+     "manifest": "Jellyfin.Api/Jellyfin.Api.csproj",
+     "name": "Jellyfin.Api",
+     "registries": [
+      "https://api.nuget.org"
+     ],
+     "root": "Jellyfin.Api",
+     "run": {
+      "executes_project_code": true,
+      "reason": "Jellyfin.Api/Jellyfin.Api.csproj: MSBuild evaluates the project files and runs their targets"
+     },
+     "source_roots": [
+      "Jellyfin.Api",
+      "Jellyfin.Api/Attributes",
+      "Jellyfin.Api/Auth",
+      "Jellyfin.Api/Auth/AnonymousLanAccessPolicy",
+      "Jellyfin.Api/Auth/DefaultAuthorizationPolicy",
+      "Jellyfin.Api/Auth/FirstTimeSetupPolicy",
+      "Jellyfin.Api/Auth/LocalAccessOrRequiresElevationPolicy",
+      "Jellyfin.Api/Auth/SyncPlayAccessPolicy",
+      "Jellyfin.Api/Auth/UserPermissionPolicy",
+      "Jellyfin.Api/Constants",
+      "Jellyfin.Api/Controllers",
+      "Jellyfin.Api/Extensions",
+      "Jellyfin.Api/Formatters",
+      "Jellyfin.Api/Helpers",
+      "Jellyfin.Api/Middleware",
+      "Jellyfin.Api/ModelBinders",
+      "Jellyfin.Api/Models",
+      "Jellyfin.Api/Models/ApiKeyDtos",
+      "Jellyfin.Api/Models/ClientLogDtos",
+      "Jellyfin.Api/Models/EnvironmentDtos",
+      "Jellyfin.Api/Models/LibraryDtos",
+      "Jellyfin.Api/Models/LibraryStructureDto",
+      "Jellyfin.Api/Models/LiveTvDtos",
+      "Jellyfin.Api/Models/MediaInfoDtos",
+      "Jellyfin.Api/Models/PlaylistDtos",
+      "Jellyfin.Api/Models/StartupDtos",
+      "Jellyfin.Api/Models/StreamingDtos",
+      "Jellyfin.Api/Models/SubtitleDtos",
+      "Jellyfin.Api/Models/SyncPlayDtos",
+      "Jellyfin.Api/Models/SystemInfoDtos",
+      "Jellyfin.Api/Models/UserDtos",
+      "Jellyfin.Api/Models/UserViewDtos",
+      "Jellyfin.Api/Results",
+      "Jellyfin.Api/WebSocketListeners"
+     ],
+     "sources": [
+      "dotnet@10.0.404",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ]
+    },
+    {
+     "config": {
+      "target_frameworks": [
+       "net10.0"
+      ],
+      "type": "Library"
+     },
+     "conflicts": [
+      {
+       "field": "depends_on",
+       "kept_from": "dotnet@10.0.404",
+       "source": "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1",
+       "value": [
+        "Jellyfin.Database.Implementations"
+       ]
+      }
+     ],
+     "depends_on": [
+      "Jellyfin.CodeAnalysis",
+      "Jellyfin.Database.Implementations"
+     ],
+     "kind": "dotnet-project",
+     "manifest": "Jellyfin.Data/Jellyfin.Data.csproj",
+     "name": "Jellyfin.Data",
+     "registries": [
+      "https://api.nuget.org"
+     ],
+     "root": "Jellyfin.Data",
+     "run": {
+      "executes_project_code": true,
+      "reason": "Jellyfin.Data/Jellyfin.Data.csproj: MSBuild evaluates the project files and runs their targets"
+     },
+     "source_roots": [
+      ".",
+      "Jellyfin.Data",
+      "Jellyfin.Data/Attributes",
+      "Jellyfin.Data/Dtos",
+      "Jellyfin.Data/Enums",
+      "Jellyfin.Data/Events",
+      "Jellyfin.Data/Events/System",
+      "Jellyfin.Data/Events/Users",
+      "Jellyfin.Data/Queries"
+     ],
+     "sources": [
+      "dotnet@10.0.404",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ]
+    },
+    {
+     "config": {
+      "target_frameworks": [
+       "net10.0"
+      ],
+      "type": "Exe"
+     },
+     "conflicts": [
+      {
+       "field": "depends_on",
+       "kept_from": "dotnet@10.0.404",
+       "source": "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1",
+       "value": [
+        "Emby.Server.Implementations",
+        "Jellyfin.Database.Implementations",
+        "Jellyfin.Drawing",
+        "Jellyfin.Drawing.Skia",
+        "Jellyfin.LiveTv",
+        "Jellyfin.MediaEncoding.Hls",
+        "Jellyfin.Server.Implementations"
+       ]
+      }
+     ],
+     "depends_on": [
+      "Emby.Server.Implementations",
+      "Jellyfin.CodeAnalysis",
+      "Jellyfin.Database.Implementations",
+      "Jellyfin.Drawing",
+      "Jellyfin.Drawing.Skia",
+      "Jellyfin.LiveTv",
+      "Jellyfin.MediaEncoding.Hls",
+      "Jellyfin.Server.Implementations"
+     ],
+     "kind": "dotnet-project",
+     "manifest": "Jellyfin.Server/Jellyfin.Server.csproj",
+     "name": "jellyfin",
+     "registries": [
+      "https://api.nuget.org"
+     ],
+     "root": "Jellyfin.Server",
+     "run": {
+      "executes_project_code": true,
+      "reason": "Jellyfin.Server/Jellyfin.Server.csproj: MSBuild evaluates the project files and runs their targets"
+     },
+     "source_roots": [
+      ".",
+      "Jellyfin.Server",
+      "Jellyfin.Server/Configuration",
+      "Jellyfin.Server/Extensions",
+      "Jellyfin.Server/Filters",
+      "Jellyfin.Server/HealthChecks",
+      "Jellyfin.Server/Helpers",
+      "Jellyfin.Server/Migrations",
+      "Jellyfin.Server/Migrations/PreStartupRoutines",
+      "Jellyfin.Server/Migrations/Routines",
+      "Jellyfin.Server/Migrations/Stages",
+      "Jellyfin.Server/Properties",
+      "Jellyfin.Server/ServerSetupApp"
+     ],
+     "sources": [
+      "dotnet@10.0.404",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ]
+    },
+    {
+     "config": {
+      "target_frameworks": [
+       "net10.0"
+      ],
+      "type": "Library"
+     },
+     "conflicts": [
+      {
+       "field": "depends_on",
+       "kept_from": "dotnet@10.0.404",
+       "source": "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1",
+       "value": [
+        "Jellyfin.Data",
+        "Jellyfin.Database.Implementations",
+        "Jellyfin.Database.Providers.Sqlite",
+        "MediaBrowser.Controller",
+        "MediaBrowser.Model"
+       ]
+      }
+     ],
+     "depends_on": [
+      "Jellyfin.CodeAnalysis",
+      "Jellyfin.Data",
+      "Jellyfin.Database.Implementations",
+      "Jellyfin.Database.Providers.Sqlite",
+      "MediaBrowser.Controller",
+      "MediaBrowser.Model"
+     ],
+     "kind": "dotnet-project",
+     "manifest": "Jellyfin.Server.Implementations/Jellyfin.Server.Implementations.csproj",
+     "name": "Jellyfin.Server.Implementations",
+     "registries": [
+      "https://api.nuget.org"
+     ],
+     "root": "Jellyfin.Server.Implementations",
+     "run": {
+      "executes_project_code": true,
+      "reason": "Jellyfin.Server.Implementations/Jellyfin.Server.Implementations.csproj: MSBuild evaluates the project files and runs their targets"
+     },
+     "source_roots": [
+      ".",
+      "Jellyfin.Server.Implementations/Activity",
+      "Jellyfin.Server.Implementations/DbConfiguration",
+      "Jellyfin.Server.Implementations/Devices",
+      "Jellyfin.Server.Implementations/Events",
+      "Jellyfin.Server.Implementations/Events/Consumers/Library",
+      "Jellyfin.Server.Implementations/Events/Consumers/Security",
+      "Jellyfin.Server.Implementations/Events/Consumers/Session",
+      "Jellyfin.Server.Implementations/Events/Consumers/System",
+      "Jellyfin.Server.Implementations/Events/Consumers/Updates",
+      "Jellyfin.Server.Implementations/Events/Consumers/Users",
+      "Jellyfin.Server.Implementations/Extensions",
+      "Jellyfin.Server.Implementations/FullSystemBackup",
+      "Jellyfin.Server.Implementations/Item",
+      "Jellyfin.Server.Implementations/MediaSegments",
+      "Jellyfin.Server.Implementations/Properties",
+      "Jellyfin.Server.Implementations/Security",
+      "Jellyfin.Server.Implementations/StorageHelpers",
+      "Jellyfin.Server.Implementations/Trickplay",
+      "Jellyfin.Server.Implementations/Users"
+     ],
+     "sources": [
+      "dotnet@10.0.404",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ]
+    },
+    {
+     "config": {
+      "target_frameworks": [
+       "net10.0"
+      ],
+      "type": "Library"
+     },
+     "conflicts": [
+      {
+       "field": "depends_on",
+       "kept_from": "dotnet@10.0.404",
+       "source": "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1",
+       "value": [
+        "MediaBrowser.Model"
+       ]
+      }
+     ],
+     "depends_on": [
+      "Jellyfin.CodeAnalysis",
+      "MediaBrowser.Model"
+     ],
+     "kind": "dotnet-project",
+     "manifest": "MediaBrowser.Common/MediaBrowser.Common.csproj",
+     "name": "MediaBrowser.Common",
+     "registries": [
+      "https://api.nuget.org"
+     ],
+     "root": "MediaBrowser.Common",
+     "run": {
+      "executes_project_code": true,
+      "reason": "MediaBrowser.Common/MediaBrowser.Common.csproj: MSBuild evaluates the project files and runs their targets"
+     },
+     "source_roots": [
+      ".",
+      "MediaBrowser.Common",
+      "MediaBrowser.Common/Api",
+      "MediaBrowser.Common/Configuration",
+      "MediaBrowser.Common/Events",
+      "MediaBrowser.Common/Extensions",
+      "MediaBrowser.Common/Net",
+      "MediaBrowser.Common/Plugins",
+      "MediaBrowser.Common/Properties",
+      "MediaBrowser.Common/Providers",
+      "MediaBrowser.Common/Updates"
+     ],
+     "sources": [
+      "dotnet@10.0.404",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ]
+    },
+    {
+     "config": {
+      "target_frameworks": [
+       "net10.0"
+      ],
+      "type": "Library"
+     },
+     "conflicts": [
+      {
+       "field": "depends_on",
+       "kept_from": "dotnet@10.0.404",
+       "source": "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1",
+       "value": [
+        "Emby.Naming",
+        "Jellyfin.MediaEncoding.Keyframes",
+        "MediaBrowser.Common",
+        "MediaBrowser.Model"
+       ]
+      }
+     ],
+     "depends_on": [
+      "Emby.Naming",
+      "Jellyfin.CodeAnalysis",
+      "Jellyfin.MediaEncoding.Keyframes",
+      "MediaBrowser.Common",
+      "MediaBrowser.Model"
+     ],
+     "kind": "dotnet-project",
+     "manifest": "MediaBrowser.Controller/MediaBrowser.Controller.csproj",
+     "name": "MediaBrowser.Controller",
+     "registries": [
+      "https://api.nuget.org"
+     ],
+     "root": "MediaBrowser.Controller",
+     "run": {
+      "executes_project_code": true,
+      "reason": "MediaBrowser.Controller/MediaBrowser.Controller.csproj: MSBuild evaluates the project files and runs their targets"
+     },
+     "source_roots": [
+      ".",
+      "MediaBrowser.Controller",
+      "MediaBrowser.Controller/Authentication",
+      "MediaBrowser.Controller/BaseItemManager",
+      "MediaBrowser.Controller/Channels",
+      "MediaBrowser.Controller/Chapters",
+      "MediaBrowser.Controller/ClientEvent",
+      "MediaBrowser.Controller/Collections",
+      "MediaBrowser.Controller/Configuration",
+      "MediaBrowser.Controller/Devices",
+      "MediaBrowser.Controller/Drawing",
+      "MediaBrowser.Controller/Dto",
+      "MediaBrowser.Controller/Entities",
+      "MediaBrowser.Controller/Entities/Audio",
+      "MediaBrowser.Controller/Entities/Movies",
+      "MediaBrowser.Controller/Entities/TV",
+      "MediaBrowser.Controller/Events",
+      "MediaBrowser.Controller/Events/Authentication",
+      "MediaBrowser.Controller/Events/Session",
+      "MediaBrowser.Controller/Events/Updates",
+      "MediaBrowser.Controller/Extensions",
+      "MediaBrowser.Controller/IO",
+      "MediaBrowser.Controller/Library",
+      "MediaBrowser.Controller/LibraryTaskScheduler",
+      "MediaBrowser.Controller/LiveTv",
+      "MediaBrowser.Controller/Lyrics",
+      "MediaBrowser.Controller/MediaEncoding",
+      "MediaBrowser.Controller/MediaSegments",
+      "MediaBrowser.Controller/Net",
+      "MediaBrowser.Controller/Net/WebSocketMessages",
+      "MediaBrowser.Controller/Net/WebSocketMessages/Inbound",
+      "MediaBrowser.Controller/Net/WebSocketMessages/Outbound",
+      "MediaBrowser.Controller/Persistence",
+      "MediaBrowser.Controller/Playlists",
+      "MediaBrowser.Controller/Plugins",
+      "MediaBrowser.Controller/Properties",
+      "MediaBrowser.Controller/Providers",
+      "MediaBrowser.Controller/QuickConnect",
+      "MediaBrowser.Controller/Resolvers",
+      "MediaBrowser.Controller/Security",
+      "MediaBrowser.Controller/Session",
+      "MediaBrowser.Controller/Sorting",
+      "MediaBrowser.Controller/Streaming",
+      "MediaBrowser.Controller/Subtitles",
+      "MediaBrowser.Controller/SyncPlay",
+      "MediaBrowser.Controller/SyncPlay/GroupStates",
+      "MediaBrowser.Controller/SyncPlay/PlaybackRequests",
+      "MediaBrowser.Controller/SyncPlay/Queue",
+      "MediaBrowser.Controller/SyncPlay/Requests",
+      "MediaBrowser.Controller/SystemBackupService",
+      "MediaBrowser.Controller/TV",
+      "MediaBrowser.Controller/Trickplay"
+     ],
+     "sources": [
+      "dotnet@10.0.404",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ]
+    },
+    {
+     "config": {
+      "target_frameworks": [
+       "net10.0"
+      ],
+      "type": "Library"
+     },
+     "conflicts": [
+      {
+       "field": "depends_on",
+       "kept_from": "dotnet@10.0.404",
+       "source": "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1",
+       "value": [
+        "MediaBrowser.Controller",
+        "MediaBrowser.Model"
+       ]
+      }
+     ],
+     "depends_on": [
+      "Jellyfin.CodeAnalysis",
+      "MediaBrowser.Controller",
+      "MediaBrowser.Model"
+     ],
+     "kind": "dotnet-project",
+     "manifest": "MediaBrowser.LocalMetadata/MediaBrowser.LocalMetadata.csproj",
+     "name": "MediaBrowser.LocalMetadata",
+     "registries": [
+      "https://api.nuget.org"
+     ],
+     "root": "MediaBrowser.LocalMetadata",
+     "run": {
+      "executes_project_code": true,
+      "reason": "MediaBrowser.LocalMetadata/MediaBrowser.LocalMetadata.csproj: MSBuild evaluates the project files and runs their targets"
+     },
+     "source_roots": [
+      ".",
+      "MediaBrowser.LocalMetadata",
+      "MediaBrowser.LocalMetadata/Images",
+      "MediaBrowser.LocalMetadata/Parsers",
+      "MediaBrowser.LocalMetadata/Properties",
+      "MediaBrowser.LocalMetadata/Providers",
+      "MediaBrowser.LocalMetadata/Savers"
+     ],
+     "sources": [
+      "dotnet@10.0.404",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ]
+    },
+    {
+     "config": {
+      "target_frameworks": [
+       "net10.0"
+      ],
+      "type": "Library"
+     },
+     "conflicts": [
+      {
+       "field": "depends_on",
+       "kept_from": "dotnet@10.0.404",
+       "source": "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1",
+       "value": [
+        "MediaBrowser.Common",
+        "MediaBrowser.Controller",
+        "MediaBrowser.Model"
+       ]
+      }
+     ],
+     "depends_on": [
+      "Jellyfin.CodeAnalysis",
+      "MediaBrowser.Common",
+      "MediaBrowser.Controller",
+      "MediaBrowser.Model"
+     ],
+     "kind": "dotnet-project",
+     "manifest": "MediaBrowser.MediaEncoding/MediaBrowser.MediaEncoding.csproj",
+     "name": "MediaBrowser.MediaEncoding",
+     "registries": [
+      "https://api.nuget.org"
+     ],
+     "root": "MediaBrowser.MediaEncoding",
+     "run": {
+      "executes_project_code": true,
+      "reason": "MediaBrowser.MediaEncoding/MediaBrowser.MediaEncoding.csproj: MSBuild evaluates the project files and runs their targets"
+     },
+     "source_roots": [
+      ".",
+      "MediaBrowser.MediaEncoding/Attachments",
+      "MediaBrowser.MediaEncoding/BdInfo",
+      "MediaBrowser.MediaEncoding/Configuration",
+      "MediaBrowser.MediaEncoding/Encoder",
+      "MediaBrowser.MediaEncoding/Probing",
+      "MediaBrowser.MediaEncoding/Properties",
+      "MediaBrowser.MediaEncoding/Subtitles",
+      "MediaBrowser.MediaEncoding/Transcoding"
+     ],
+     "sources": [
+      "dotnet@10.0.404",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ]
+    },
+    {
+     "config": {
+      "target_frameworks": [
+       "net10.0"
+      ],
+      "type": "Library"
+     },
+     "conflicts": [
+      {
+       "field": "depends_on",
+       "kept_from": "dotnet@10.0.404",
+       "source": "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1",
+       "value": [
+        "Jellyfin.Data",
+        "Jellyfin.Extensions"
+       ]
+      }
+     ],
+     "depends_on": [
+      "Jellyfin.CodeAnalysis",
+      "Jellyfin.Data",
+      "Jellyfin.Extensions"
+     ],
+     "kind": "dotnet-project",
+     "manifest": "MediaBrowser.Model/MediaBrowser.Model.csproj",
+     "name": "MediaBrowser.Model",
+     "registries": [
+      "https://api.nuget.org"
+     ],
+     "root": "MediaBrowser.Model",
+     "run": {
+      "executes_project_code": true,
+      "reason": "MediaBrowser.Model/MediaBrowser.Model.csproj: MSBuild evaluates the project files and runs their targets"
+     },
+     "source_roots": [
+      ".",
+      "MediaBrowser.Model/Activity",
+      "MediaBrowser.Model/ApiClient",
+      "MediaBrowser.Model/Branding",
+      "MediaBrowser.Model/Channels",
+      "MediaBrowser.Model/Collections",
+      "MediaBrowser.Model/Configuration",
+      "MediaBrowser.Model/Cryptography",
+      "MediaBrowser.Model/Devices",
+      "MediaBrowser.Model/Dlna",
+      "MediaBrowser.Model/Drawing",
+      "MediaBrowser.Model/Dto",
+      "MediaBrowser.Model/Entities",
+      "MediaBrowser.Model/Extensions",
+      "MediaBrowser.Model/Globalization",
+      "MediaBrowser.Model/IO",
+      "MediaBrowser.Model/Library",
+      "MediaBrowser.Model/LiveTv",
+      "MediaBrowser.Model/Lyrics",
+      "MediaBrowser.Model/MediaInfo",
+      "MediaBrowser.Model/MediaSegments",
+      "MediaBrowser.Model/Net",
+      "MediaBrowser.Model/Notifications",
+      "MediaBrowser.Model/Playlists",
+      "MediaBrowser.Model/Plugins",
+      "MediaBrowser.Model/Properties",
+      "MediaBrowser.Model/Providers",
+      "MediaBrowser.Model/Querying",
+      "MediaBrowser.Model/QuickConnect",
+      "MediaBrowser.Model/Search",
+      "MediaBrowser.Model/Serialization",
+      "MediaBrowser.Model/Session",
+      "MediaBrowser.Model/Subtitles",
+      "MediaBrowser.Model/SyncPlay",
+      "MediaBrowser.Model/System",
+      "MediaBrowser.Model/Tasks",
+      "MediaBrowser.Model/Updates",
+      "MediaBrowser.Model/Users"
+     ],
+     "sources": [
+      "dotnet@10.0.404",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ]
+    },
+    {
+     "config": {
+      "target_frameworks": [
+       "net10.0"
+      ],
+      "type": "Library"
+     },
+     "conflicts": [
+      {
+       "field": "depends_on",
+       "kept_from": "dotnet@10.0.404",
+       "source": "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1",
+       "value": [
+        "MediaBrowser.Controller",
+        "MediaBrowser.Model"
+       ]
+      }
+     ],
+     "depends_on": [
+      "Jellyfin.CodeAnalysis",
+      "MediaBrowser.Controller",
+      "MediaBrowser.Model"
+     ],
+     "kind": "dotnet-project",
+     "manifest": "MediaBrowser.Providers/MediaBrowser.Providers.csproj",
+     "name": "MediaBrowser.Providers",
+     "registries": [
+      "https://api.nuget.org"
+     ],
+     "root": "MediaBrowser.Providers",
+     "run": {
+      "executes_project_code": true,
+      "reason": "MediaBrowser.Providers/MediaBrowser.Providers.csproj: MSBuild evaluates the project files and runs their targets"
+     },
+     "source_roots": [
+      ".",
+      "MediaBrowser.Providers/Books",
+      "MediaBrowser.Providers/Books/ComicBookInfo",
+      "MediaBrowser.Providers/Books/ComicBookInfo/Models",
+      "MediaBrowser.Providers/Books/ComicInfo",
+      "MediaBrowser.Providers/Books/ComicVine",
+      "MediaBrowser.Providers/Books/GoogleBooks",
+      "MediaBrowser.Providers/Books/Isbn",
+      "MediaBrowser.Providers/Books/OpenPackagingFormat",
+      "MediaBrowser.Providers/BoxSets",
+      "MediaBrowser.Providers/Channels",
+      "MediaBrowser.Providers/Folders",
+      "MediaBrowser.Providers/Genres",
+      "MediaBrowser.Providers/LiveTv",
+      "MediaBrowser.Providers/Lyric",
+      "MediaBrowser.Providers/Manager",
+      "MediaBrowser.Providers/MediaInfo",
+      "MediaBrowser.Providers/Movies",
+      "MediaBrowser.Providers/Music",
+      "MediaBrowser.Providers/MusicGenres",
+      "MediaBrowser.Providers/People",
+      "MediaBrowser.Providers/Photos",
+      "MediaBrowser.Providers/Playlists",
+      "MediaBrowser.Providers/Plugins/AudioDb",
+      "MediaBrowser.Providers/Plugins/AudioDb/Configuration",
+      "MediaBrowser.Providers/Plugins/ListenBrainz",
+      "MediaBrowser.Providers/Plugins/ListenBrainz/Api",
+      "MediaBrowser.Providers/Plugins/ListenBrainz/Api/Models",
+      "MediaBrowser.Providers/Plugins/ListenBrainz/Configuration",
+      "MediaBrowser.Providers/Plugins/MusicBrainz",
+      "MediaBrowser.Providers/Plugins/MusicBrainz/Configuration",
+      "MediaBrowser.Providers/Plugins/Omdb",
+      "MediaBrowser.Providers/Plugins/Omdb/Configuration",
+      "MediaBrowser.Providers/Plugins/StudioImages",
+      "MediaBrowser.Providers/Plugins/StudioImages/Configuration",
+      "MediaBrowser.Providers/Plugins/Tmdb",
+      "MediaBrowser.Providers/Plugins/Tmdb/Api",
+      "MediaBrowser.Providers/Plugins/Tmdb/BoxSets",
+      "MediaBrowser.Providers/Plugins/Tmdb/Configuration",
+      "MediaBrowser.Providers/Plugins/Tmdb/Movies",
+      "MediaBrowser.Providers/Plugins/Tmdb/People",
+      "MediaBrowser.Providers/Plugins/Tmdb/TV",
+      "MediaBrowser.Providers/Properties",
+      "MediaBrowser.Providers/Studios",
+      "MediaBrowser.Providers/Subtitles",
+      "MediaBrowser.Providers/TV",
+      "MediaBrowser.Providers/Trickplay",
+      "MediaBrowser.Providers/Videos",
+      "MediaBrowser.Providers/Years"
+     ],
+     "sources": [
+      "dotnet@10.0.404",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ]
+    },
+    {
+     "config": {
+      "target_frameworks": [
+       "net10.0"
+      ],
+      "type": "Library"
+     },
+     "conflicts": [
+      {
+       "field": "depends_on",
+       "kept_from": "dotnet@10.0.404",
+       "source": "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1",
+       "value": [
+        "MediaBrowser.Controller",
+        "MediaBrowser.Model"
+       ]
+      }
+     ],
+     "depends_on": [
+      "Jellyfin.CodeAnalysis",
+      "MediaBrowser.Controller",
+      "MediaBrowser.Model"
+     ],
+     "kind": "dotnet-project",
+     "manifest": "MediaBrowser.XbmcMetadata/MediaBrowser.XbmcMetadata.csproj",
+     "name": "MediaBrowser.XbmcMetadata",
+     "registries": [
+      "https://api.nuget.org"
+     ],
+     "root": "MediaBrowser.XbmcMetadata",
+     "run": {
+      "executes_project_code": true,
+      "reason": "MediaBrowser.XbmcMetadata/MediaBrowser.XbmcMetadata.csproj: MSBuild evaluates the project files and runs their targets"
+     },
+     "source_roots": [
+      ".",
+      "MediaBrowser.XbmcMetadata",
+      "MediaBrowser.XbmcMetadata/Configuration",
+      "MediaBrowser.XbmcMetadata/Parsers",
+      "MediaBrowser.XbmcMetadata/Properties",
+      "MediaBrowser.XbmcMetadata/Providers",
+      "MediaBrowser.XbmcMetadata/Savers"
+     ],
+     "sources": [
+      "dotnet@10.0.404",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ]
+    },
+    {
+     "config": {
+      "target_frameworks": [
+       "net10.0"
+      ],
+      "type": "Exe"
+     },
+     "conflicts": [
+      {
+       "field": "depends_on",
+       "kept_from": "dotnet@10.0.404",
+       "source": "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1",
+       "value": [
+        "MediaBrowser.Controller"
+       ]
+      }
+     ],
+     "depends_on": [
+      "Jellyfin.CodeAnalysis",
+      "MediaBrowser.Controller"
+     ],
+     "kind": "dotnet-project",
+     "manifest": "fuzz/Emby.Server.Implementations.Fuzz/Emby.Server.Implementations.Fuzz.csproj",
+     "name": "Emby.Server.Implementations.Fuzz",
+     "registries": [
+      "https://api.nuget.org"
+     ],
+     "root": "fuzz/Emby.Server.Implementations.Fuzz",
+     "run": {
+      "executes_project_code": true,
+      "reason": "fuzz/Emby.Server.Implementations.Fuzz/Emby.Server.Implementations.Fuzz.csproj: MSBuild evaluates the project files and runs their targets"
+     },
+     "source_roots": [
+      "fuzz/Emby.Server.Implementations.Fuzz"
+     ],
+     "sources": [
+      "dotnet@10.0.404",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ]
+    },
+    {
+     "config": {
+      "target_frameworks": [
+       "net10.0"
+      ],
+      "type": "Exe"
+     },
+     "conflicts": [
+      {
+       "field": "depends_on",
+       "kept_from": "dotnet@10.0.404",
+       "source": "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1",
+       "value": [
+        "MediaBrowser.Common"
+       ]
+      }
+     ],
+     "depends_on": [
+      "Jellyfin.CodeAnalysis",
+      "MediaBrowser.Common"
+     ],
+     "kind": "dotnet-project",
+     "manifest": "fuzz/Jellyfin.Api.Fuzz/Jellyfin.Api.Fuzz.csproj",
+     "name": "Jellyfin.Api.Fuzz",
+     "registries": [
+      "https://api.nuget.org"
+     ],
+     "root": "fuzz/Jellyfin.Api.Fuzz",
+     "run": {
+      "executes_project_code": true,
+      "reason": "fuzz/Jellyfin.Api.Fuzz/Jellyfin.Api.Fuzz.csproj: MSBuild evaluates the project files and runs their targets"
+     },
+     "source_roots": [
+      "fuzz/Jellyfin.Api.Fuzz"
+     ],
+     "sources": [
+      "dotnet@10.0.404",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ]
+    },
+    {
+     "config": {
+      "target_frameworks": [
+       "netstandard2.0"
+      ],
+      "type": "Library"
+     },
+     "depends_on": [],
+     "kind": "dotnet-project",
+     "manifest": "src/Jellyfin.CodeAnalysis/Jellyfin.CodeAnalysis.csproj",
+     "name": "Jellyfin.CodeAnalysis",
+     "registries": [
+      "https://api.nuget.org"
+     ],
+     "root": "src/Jellyfin.CodeAnalysis",
+     "run": {
+      "executes_project_code": true,
+      "reason": "src/Jellyfin.CodeAnalysis/Jellyfin.CodeAnalysis.csproj: MSBuild evaluates the project files and runs their targets"
+     },
+     "source_roots": [
+      "src/Jellyfin.CodeAnalysis"
+     ],
+     "sources": [
+      "dotnet@10.0.404",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ]
+    },
+    {
+     "config": {
+      "target_frameworks": [
+       "net10.0"
+      ],
+      "type": "Library"
+     },
+     "conflicts": [
+      {
+       "field": "depends_on",
+       "kept_from": "dotnet@10.0.404",
+       "source": "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1",
+       "value": []
+      }
+     ],
+     "depends_on": [
+      "Jellyfin.CodeAnalysis"
+     ],
+     "kind": "dotnet-project",
+     "manifest": "src/Jellyfin.Database/Jellyfin.Database.Implementations/Jellyfin.Database.Implementations.csproj",
+     "name": "Jellyfin.Database.Implementations",
+     "registries": [
+      "https://api.nuget.org"
+     ],
+     "root": "src/Jellyfin.Database/Jellyfin.Database.Implementations",
+     "run": {
+      "executes_project_code": true,
+      "reason": "src/Jellyfin.Database/Jellyfin.Database.Implementations/Jellyfin.Database.Implementations.csproj: MSBuild evaluates the project files and runs their targets"
+     },
+     "source_roots": [
+      ".",
+      "src/Jellyfin.Database/Jellyfin.Database.Implementations",
+      "src/Jellyfin.Database/Jellyfin.Database.Implementations/DbConfiguration",
+      "src/Jellyfin.Database/Jellyfin.Database.Implementations/Entities",
+      "src/Jellyfin.Database/Jellyfin.Database.Implementations/Entities/Libraries",
+      "src/Jellyfin.Database/Jellyfin.Database.Implementations/Entities/Security",
+      "src/Jellyfin.Database/Jellyfin.Database.Implementations/Enums",
+      "src/Jellyfin.Database/Jellyfin.Database.Implementations/Interfaces",
+      "src/Jellyfin.Database/Jellyfin.Database.Implementations/Locking",
+      "src/Jellyfin.Database/Jellyfin.Database.Implementations/MatchCriteria",
+      "src/Jellyfin.Database/Jellyfin.Database.Implementations/ModelConfiguration"
+     ],
+     "sources": [
+      "dotnet@10.0.404",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ]
+    },
+    {
+     "config": {
+      "target_frameworks": [
+       "net10.0"
+      ],
+      "type": "Library"
+     },
+     "conflicts": [
+      {
+       "field": "depends_on",
+       "kept_from": "dotnet@10.0.404",
+       "source": "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1",
+       "value": [
+        "Jellyfin.Database.Implementations",
+        "MediaBrowser.Common"
+       ]
+      }
+     ],
+     "depends_on": [
+      "Jellyfin.CodeAnalysis",
+      "Jellyfin.Database.Implementations",
+      "MediaBrowser.Common"
+     ],
+     "kind": "dotnet-project",
+     "manifest": "src/Jellyfin.Database/Jellyfin.Database.Providers.Sqlite/Jellyfin.Database.Providers.Sqlite.csproj",
+     "name": "Jellyfin.Database.Providers.Sqlite",
+     "registries": [
+      "https://api.nuget.org"
+     ],
+     "root": "src/Jellyfin.Database/Jellyfin.Database.Providers.Sqlite",
+     "run": {
+      "executes_project_code": true,
+      "reason": "src/Jellyfin.Database/Jellyfin.Database.Providers.Sqlite/Jellyfin.Database.Providers.Sqlite.csproj: MSBuild evaluates the project files and runs their targets"
+     },
+     "source_roots": [
+      ".",
+      "src/Jellyfin.Database/Jellyfin.Database.Providers.Sqlite",
+      "src/Jellyfin.Database/Jellyfin.Database.Providers.Sqlite/Migrations",
+      "src/Jellyfin.Database/Jellyfin.Database.Providers.Sqlite/Properties",
+      "src/Jellyfin.Database/Jellyfin.Database.Providers.Sqlite/ValueConverters"
+     ],
+     "sources": [
+      "dotnet@10.0.404",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ]
+    },
+    {
+     "config": {
+      "target_frameworks": [
+       "net10.0"
+      ],
+      "type": "Library"
+     },
+     "conflicts": [
+      {
+       "field": "depends_on",
+       "kept_from": "dotnet@10.0.404",
+       "source": "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1",
+       "value": [
+        "MediaBrowser.Common",
+        "MediaBrowser.Controller",
+        "MediaBrowser.Model"
+       ]
+      }
+     ],
+     "depends_on": [
+      "Jellyfin.CodeAnalysis",
+      "MediaBrowser.Common",
+      "MediaBrowser.Controller",
+      "MediaBrowser.Model"
+     ],
+     "kind": "dotnet-project",
+     "manifest": "src/Jellyfin.Drawing/Jellyfin.Drawing.csproj",
+     "name": "Jellyfin.Drawing",
+     "registries": [
+      "https://api.nuget.org"
+     ],
+     "root": "src/Jellyfin.Drawing",
+     "run": {
+      "executes_project_code": true,
+      "reason": "src/Jellyfin.Drawing/Jellyfin.Drawing.csproj: MSBuild evaluates the project files and runs their targets"
+     },
+     "source_roots": [
+      ".",
+      "src/Jellyfin.Drawing",
+      "src/Jellyfin.Drawing/Properties"
+     ],
+     "sources": [
+      "dotnet@10.0.404",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ]
+    },
+    {
+     "config": {
+      "target_frameworks": [
+       "net10.0"
+      ],
+      "type": "Library"
+     },
+     "conflicts": [
+      {
+       "field": "depends_on",
+       "kept_from": "dotnet@10.0.404",
+       "source": "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1",
+       "value": [
+        "MediaBrowser.Common",
+        "MediaBrowser.Controller",
+        "MediaBrowser.Model"
+       ]
+      }
+     ],
+     "depends_on": [
+      "Jellyfin.CodeAnalysis",
+      "MediaBrowser.Common",
+      "MediaBrowser.Controller",
+      "MediaBrowser.Model"
+     ],
+     "kind": "dotnet-project",
+     "manifest": "src/Jellyfin.Drawing.Skia/Jellyfin.Drawing.Skia.csproj",
+     "name": "Jellyfin.Drawing.Skia",
+     "registries": [
+      "https://api.nuget.org"
+     ],
+     "root": "src/Jellyfin.Drawing.Skia",
+     "run": {
+      "executes_project_code": true,
+      "reason": "src/Jellyfin.Drawing.Skia/Jellyfin.Drawing.Skia.csproj: MSBuild evaluates the project files and runs their targets"
+     },
+     "source_roots": [
+      ".",
+      "src/Jellyfin.Drawing.Skia",
+      "src/Jellyfin.Drawing.Skia/Properties"
+     ],
+     "sources": [
+      "dotnet@10.0.404",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ]
+    },
+    {
+     "config": {
+      "target_frameworks": [
+       "net10.0"
+      ],
+      "type": "Library"
+     },
+     "conflicts": [
+      {
+       "field": "depends_on",
+       "kept_from": "dotnet@10.0.404",
+       "source": "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1",
+       "value": []
+      }
+     ],
+     "depends_on": [
+      "Jellyfin.CodeAnalysis"
+     ],
+     "kind": "dotnet-project",
+     "manifest": "src/Jellyfin.Extensions/Jellyfin.Extensions.csproj",
+     "name": "Jellyfin.Extensions",
+     "registries": [
+      "https://api.nuget.org"
+     ],
+     "root": "src/Jellyfin.Extensions",
+     "run": {
+      "executes_project_code": true,
+      "reason": "src/Jellyfin.Extensions/Jellyfin.Extensions.csproj: MSBuild evaluates the project files and runs their targets"
+     },
+     "source_roots": [
+      ".",
+      "src/Jellyfin.Extensions",
+      "src/Jellyfin.Extensions/Json",
+      "src/Jellyfin.Extensions/Json/Converters"
+     ],
+     "sources": [
+      "dotnet@10.0.404",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ]
+    },
+    {
+     "config": {
+      "target_frameworks": [
+       "net10.0"
+      ],
+      "type": "Library"
+     },
+     "conflicts": [
+      {
+       "field": "depends_on",
+       "kept_from": "dotnet@10.0.404",
+       "source": "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1",
+       "value": [
+        "MediaBrowser.Common",
+        "MediaBrowser.Controller",
+        "MediaBrowser.Model"
+       ]
+      }
+     ],
+     "depends_on": [
+      "Jellyfin.CodeAnalysis",
+      "MediaBrowser.Common",
+      "MediaBrowser.Controller",
+      "MediaBrowser.Model"
+     ],
+     "kind": "dotnet-project",
+     "manifest": "src/Jellyfin.LiveTv/Jellyfin.LiveTv.csproj",
+     "name": "Jellyfin.LiveTv",
+     "registries": [
+      "https://api.nuget.org"
+     ],
+     "root": "src/Jellyfin.LiveTv",
+     "run": {
+      "executes_project_code": true,
+      "reason": "src/Jellyfin.LiveTv/Jellyfin.LiveTv.csproj: MSBuild evaluates the project files and runs their targets"
+     },
+     "source_roots": [
+      "src/Jellyfin.LiveTv",
+      "src/Jellyfin.LiveTv/Channels",
+      "src/Jellyfin.LiveTv/Configuration",
+      "src/Jellyfin.LiveTv/Extensions",
+      "src/Jellyfin.LiveTv/Guide",
+      "src/Jellyfin.LiveTv/IO",
+      "src/Jellyfin.LiveTv/Listings",
+      "src/Jellyfin.LiveTv/Listings/SchedulesDirectDtos",
+      "src/Jellyfin.LiveTv/Recordings",
+      "src/Jellyfin.LiveTv/Timers",
+      "src/Jellyfin.LiveTv/TunerHosts",
+      "src/Jellyfin.LiveTv/TunerHosts/HdHomerun"
+     ],
+     "sources": [
+      "dotnet@10.0.404",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ]
+    },
+    {
+     "config": {
+      "target_frameworks": [
+       "net10.0"
+      ],
+      "type": "Library"
+     },
+     "conflicts": [
+      {
+       "field": "depends_on",
+       "kept_from": "dotnet@10.0.404",
+       "source": "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1",
+       "value": [
+        "Jellyfin.MediaEncoding.Keyframes",
+        "MediaBrowser.Common",
+        "MediaBrowser.Controller",
+        "MediaBrowser.Model"
+       ]
+      }
+     ],
+     "depends_on": [
+      "Jellyfin.CodeAnalysis",
+      "Jellyfin.MediaEncoding.Keyframes",
+      "MediaBrowser.Common",
+      "MediaBrowser.Controller",
+      "MediaBrowser.Model"
+     ],
+     "kind": "dotnet-project",
+     "manifest": "src/Jellyfin.MediaEncoding.Hls/Jellyfin.MediaEncoding.Hls.csproj",
+     "name": "Jellyfin.MediaEncoding.Hls",
+     "registries": [
+      "https://api.nuget.org"
+     ],
+     "root": "src/Jellyfin.MediaEncoding.Hls",
+     "run": {
+      "executes_project_code": true,
+      "reason": "src/Jellyfin.MediaEncoding.Hls/Jellyfin.MediaEncoding.Hls.csproj: MSBuild evaluates the project files and runs their targets"
+     },
+     "source_roots": [
+      "src/Jellyfin.MediaEncoding.Hls/Cache",
+      "src/Jellyfin.MediaEncoding.Hls/Extensions",
+      "src/Jellyfin.MediaEncoding.Hls/Extractors",
+      "src/Jellyfin.MediaEncoding.Hls/Playlist",
+      "src/Jellyfin.MediaEncoding.Hls/ScheduledTasks"
+     ],
+     "sources": [
+      "dotnet@10.0.404",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ]
+    },
+    {
+     "config": {
+      "target_frameworks": [
+       "net10.0"
+      ],
+      "type": "Library"
+     },
+     "conflicts": [
+      {
+       "field": "depends_on",
+       "kept_from": "dotnet@10.0.404",
+       "source": "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1",
+       "value": []
+      }
+     ],
+     "depends_on": [
+      "Jellyfin.CodeAnalysis"
+     ],
+     "kind": "dotnet-project",
+     "manifest": "src/Jellyfin.MediaEncoding.Keyframes/Jellyfin.MediaEncoding.Keyframes.csproj",
+     "name": "Jellyfin.MediaEncoding.Keyframes",
+     "registries": [
+      "https://api.nuget.org"
+     ],
+     "root": "src/Jellyfin.MediaEncoding.Keyframes",
+     "run": {
+      "executes_project_code": true,
+      "reason": "src/Jellyfin.MediaEncoding.Keyframes/Jellyfin.MediaEncoding.Keyframes.csproj: MSBuild evaluates the project files and runs their targets"
+     },
+     "source_roots": [
+      ".",
+      "src/Jellyfin.MediaEncoding.Keyframes",
+      "src/Jellyfin.MediaEncoding.Keyframes/FfProbe",
+      "src/Jellyfin.MediaEncoding.Keyframes/FfTool",
+      "src/Jellyfin.MediaEncoding.Keyframes/Matroska",
+      "src/Jellyfin.MediaEncoding.Keyframes/Matroska/Extensions",
+      "src/Jellyfin.MediaEncoding.Keyframes/Matroska/Models",
+      "src/Jellyfin.MediaEncoding.Keyframes/Properties"
+     ],
+     "sources": [
+      "dotnet@10.0.404",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ]
+    },
+    {
+     "config": {
+      "target_frameworks": [
+       "net10.0"
+      ],
+      "type": "Library"
+     },
+     "conflicts": [
+      {
+       "field": "depends_on",
+       "kept_from": "dotnet@10.0.404",
+       "source": "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1",
+       "value": [
+        "MediaBrowser.Common",
+        "MediaBrowser.Controller"
+       ]
+      }
+     ],
+     "depends_on": [
+      "Jellyfin.CodeAnalysis",
+      "MediaBrowser.Common",
+      "MediaBrowser.Controller"
+     ],
+     "kind": "dotnet-project",
+     "manifest": "src/Jellyfin.Networking/Jellyfin.Networking.csproj",
+     "name": "Jellyfin.Networking",
+     "registries": [
+      "https://api.nuget.org"
+     ],
+     "root": "src/Jellyfin.Networking",
+     "run": {
+      "executes_project_code": true,
+      "reason": "src/Jellyfin.Networking/Jellyfin.Networking.csproj: MSBuild evaluates the project files and runs their targets"
+     },
+     "source_roots": [
+      ".",
+      "src/Jellyfin.Networking",
+      "src/Jellyfin.Networking/HappyEyeballs",
+      "src/Jellyfin.Networking/Manager",
+      "src/Jellyfin.Networking/Udp"
+     ],
+     "sources": [
+      "dotnet@10.0.404",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ]
+    },
+    {
+     "config": {
+      "target_frameworks": [
+       "net10.0"
+      ],
+      "type": "Exe"
+     },
+     "conflicts": [
+      {
+       "field": "depends_on",
+       "kept_from": "dotnet@10.0.404",
+       "source": "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1",
+       "value": [
+        "Jellyfin.Api",
+        "Jellyfin.Server.Implementations"
+       ]
+      }
+     ],
+     "depends_on": [
+      "Jellyfin.Api",
+      "Jellyfin.CodeAnalysis",
+      "Jellyfin.Server.Implementations"
+     ],
+     "kind": "dotnet-project",
+     "manifest": "tests/Jellyfin.Api.Tests/Jellyfin.Api.Tests.csproj",
+     "name": "Jellyfin.Api.Tests",
+     "registries": [
+      "https://api.nuget.org"
+     ],
+     "root": "tests/Jellyfin.Api.Tests",
+     "run": {
+      "executes_project_code": true,
+      "reason": "tests/Jellyfin.Api.Tests/Jellyfin.Api.Tests.csproj: MSBuild evaluates the project files and runs their targets"
+     },
+     "source_roots": [
+      "tests/Jellyfin.Api.Tests",
+      "tests/Jellyfin.Api.Tests/Auth",
+      "tests/Jellyfin.Api.Tests/Auth/DefaultAuthorizationPolicy",
+      "tests/Jellyfin.Api.Tests/Auth/FirstTimeSetupPolicy",
+      "tests/Jellyfin.Api.Tests/Auth/IgnoreSchedulePolicy",
+      "tests/Jellyfin.Api.Tests/Controllers",
+      "tests/Jellyfin.Api.Tests/Helpers",
+      "tests/Jellyfin.Api.Tests/Middleware",
+      "tests/Jellyfin.Api.Tests/ModelBinders"
+     ],
+     "sources": [
+      "dotnet@10.0.404",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ]
+    },
+    {
+     "config": {
+      "target_frameworks": [
+       "net10.0"
+      ],
+      "type": "Exe"
+     },
+     "conflicts": [
+      {
+       "field": "depends_on",
+       "kept_from": "dotnet@10.0.404",
+       "source": "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1",
+       "value": [
+        "MediaBrowser.Common",
+        "MediaBrowser.Providers"
+       ]
+      }
+     ],
+     "depends_on": [
+      "Jellyfin.CodeAnalysis",
+      "MediaBrowser.Common",
+      "MediaBrowser.Providers"
+     ],
+     "kind": "dotnet-project",
+     "manifest": "tests/Jellyfin.Common.Tests/Jellyfin.Common.Tests.csproj",
+     "name": "Jellyfin.Common.Tests",
+     "registries": [
+      "https://api.nuget.org"
+     ],
+     "root": "tests/Jellyfin.Common.Tests",
+     "run": {
+      "executes_project_code": true,
+      "reason": "tests/Jellyfin.Common.Tests/Jellyfin.Common.Tests.csproj: MSBuild evaluates the project files and runs their targets"
+     },
+     "source_roots": [
+      "tests/Jellyfin.Common.Tests",
+      "tests/Jellyfin.Common.Tests/Providers"
+     ],
+     "sources": [
+      "dotnet@10.0.404",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ]
+    },
+    {
+     "config": {
+      "target_frameworks": [
+       "net10.0"
+      ],
+      "type": "Exe"
+     },
+     "conflicts": [
+      {
+       "field": "depends_on",
+       "kept_from": "dotnet@10.0.404",
+       "source": "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1",
+       "value": [
+        "MediaBrowser.Controller"
+       ]
+      }
+     ],
+     "depends_on": [
+      "Jellyfin.CodeAnalysis",
+      "MediaBrowser.Controller"
+     ],
+     "kind": "dotnet-project",
+     "manifest": "tests/Jellyfin.Controller.Tests/Jellyfin.Controller.Tests.csproj",
+     "name": "Jellyfin.Controller.Tests",
+     "registries": [
+      "https://api.nuget.org"
+     ],
+     "root": "tests/Jellyfin.Controller.Tests",
+     "run": {
+      "executes_project_code": true,
+      "reason": "tests/Jellyfin.Controller.Tests/Jellyfin.Controller.Tests.csproj: MSBuild evaluates the project files and runs their targets"
+     },
+     "source_roots": [
+      "tests/Jellyfin.Controller.Tests",
+      "tests/Jellyfin.Controller.Tests/Drawing",
+      "tests/Jellyfin.Controller.Tests/Entities",
+      "tests/Jellyfin.Controller.Tests/IO",
+      "tests/Jellyfin.Controller.Tests/Library",
+      "tests/Jellyfin.Controller.Tests/LibraryTaskScheduler",
+      "tests/Jellyfin.Controller.Tests/MediaEncoding"
+     ],
+     "sources": [
+      "dotnet@10.0.404",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ]
+    },
+    {
+     "config": {
+      "target_frameworks": [
+       "net10.0"
+      ],
+      "type": "Exe"
+     },
+     "conflicts": [
+      {
+       "field": "depends_on",
+       "kept_from": "dotnet@10.0.404",
+       "source": "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1",
+       "value": [
+        "Jellyfin.Drawing.Skia"
+       ]
+      }
+     ],
+     "depends_on": [
+      "Jellyfin.CodeAnalysis",
+      "Jellyfin.Drawing.Skia"
+     ],
+     "kind": "dotnet-project",
+     "manifest": "tests/Jellyfin.Drawing.Skia.Tests/Jellyfin.Drawing.Skia.Tests.csproj",
+     "name": "Jellyfin.Drawing.Skia.Tests",
+     "registries": [
+      "https://api.nuget.org"
+     ],
+     "root": "tests/Jellyfin.Drawing.Skia.Tests",
+     "run": {
+      "executes_project_code": true,
+      "reason": "tests/Jellyfin.Drawing.Skia.Tests/Jellyfin.Drawing.Skia.Tests.csproj: MSBuild evaluates the project files and runs their targets"
+     },
+     "source_roots": [
+      "tests/Jellyfin.Drawing.Skia.Tests"
+     ],
+     "sources": [
+      "dotnet@10.0.404",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ]
+    },
+    {
+     "config": {
+      "target_frameworks": [
+       "net10.0"
+      ],
+      "type": "Exe"
+     },
+     "conflicts": [
+      {
+       "field": "depends_on",
+       "kept_from": "dotnet@10.0.404",
+       "source": "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1",
+       "value": [
+        "Jellyfin.Extensions",
+        "MediaBrowser.Model"
+       ]
+      }
+     ],
+     "depends_on": [
+      "Jellyfin.CodeAnalysis",
+      "Jellyfin.Extensions",
+      "MediaBrowser.Model"
+     ],
+     "kind": "dotnet-project",
+     "manifest": "tests/Jellyfin.Extensions.Tests/Jellyfin.Extensions.Tests.csproj",
+     "name": "Jellyfin.Extensions.Tests",
+     "registries": [
+      "https://api.nuget.org"
+     ],
+     "root": "tests/Jellyfin.Extensions.Tests",
+     "run": {
+      "executes_project_code": true,
+      "reason": "tests/Jellyfin.Extensions.Tests/Jellyfin.Extensions.Tests.csproj: MSBuild evaluates the project files and runs their targets"
+     },
+     "source_roots": [
+      "tests/Jellyfin.Extensions.Tests",
+      "tests/Jellyfin.Extensions.Tests/Json/Converters",
+      "tests/Jellyfin.Extensions.Tests/Json/Models"
+     ],
+     "sources": [
+      "dotnet@10.0.404",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ]
+    },
+    {
+     "config": {
+      "target_frameworks": [
+       "net10.0"
+      ],
+      "type": "Exe"
+     },
+     "conflicts": [
+      {
+       "field": "depends_on",
+       "kept_from": "dotnet@10.0.404",
+       "source": "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1",
+       "value": [
+        "Jellyfin.LiveTv"
+       ]
+      }
+     ],
+     "depends_on": [
+      "Jellyfin.CodeAnalysis",
+      "Jellyfin.LiveTv"
+     ],
+     "kind": "dotnet-project",
+     "manifest": "tests/Jellyfin.LiveTv.Tests/Jellyfin.LiveTv.Tests.csproj",
+     "name": "Jellyfin.LiveTv.Tests",
+     "registries": [
+      "https://api.nuget.org"
+     ],
+     "root": "tests/Jellyfin.LiveTv.Tests",
+     "run": {
+      "executes_project_code": true,
+      "reason": "tests/Jellyfin.LiveTv.Tests/Jellyfin.LiveTv.Tests.csproj: MSBuild evaluates the project files and runs their targets"
+     },
+     "source_roots": [
+      "tests/Jellyfin.LiveTv.Tests",
+      "tests/Jellyfin.LiveTv.Tests/Listings",
+      "tests/Jellyfin.LiveTv.Tests/Recordings",
+      "tests/Jellyfin.LiveTv.Tests/SchedulesDirect"
+     ],
+     "sources": [
+      "dotnet@10.0.404",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ]
+    },
+    {
+     "config": {
+      "target_frameworks": [
+       "net10.0"
+      ],
+      "type": "Exe"
+     },
+     "conflicts": [
+      {
+       "field": "depends_on",
+       "kept_from": "dotnet@10.0.404",
+       "source": "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1",
+       "value": [
+        "Jellyfin.MediaEncoding.Hls",
+        "Jellyfin.MediaEncoding.Keyframes"
+       ]
+      }
+     ],
+     "depends_on": [
+      "Jellyfin.CodeAnalysis",
+      "Jellyfin.MediaEncoding.Hls",
+      "Jellyfin.MediaEncoding.Keyframes"
+     ],
+     "kind": "dotnet-project",
+     "manifest": "tests/Jellyfin.MediaEncoding.Hls.Tests/Jellyfin.MediaEncoding.Hls.Tests.csproj",
+     "name": "Jellyfin.MediaEncoding.Hls.Tests",
+     "registries": [
+      "https://api.nuget.org"
+     ],
+     "root": "tests/Jellyfin.MediaEncoding.Hls.Tests",
+     "run": {
+      "executes_project_code": true,
+      "reason": "tests/Jellyfin.MediaEncoding.Hls.Tests/Jellyfin.MediaEncoding.Hls.Tests.csproj: MSBuild evaluates the project files and runs their targets"
+     },
+     "source_roots": [
+      "tests/Jellyfin.MediaEncoding.Hls.Tests/Playlist"
+     ],
+     "sources": [
+      "dotnet@10.0.404",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ]
+    },
+    {
+     "config": {
+      "target_frameworks": [
+       "net10.0"
+      ],
+      "type": "Exe"
+     },
+     "conflicts": [
+      {
+       "field": "depends_on",
+       "kept_from": "dotnet@10.0.404",
+       "source": "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1",
+       "value": [
+        "Jellyfin.MediaEncoding.Keyframes"
+       ]
+      }
+     ],
+     "depends_on": [
+      "Jellyfin.CodeAnalysis",
+      "Jellyfin.MediaEncoding.Keyframes"
+     ],
+     "kind": "dotnet-project",
+     "manifest": "tests/Jellyfin.MediaEncoding.Keyframes.Tests/Jellyfin.MediaEncoding.Keyframes.Tests.csproj",
+     "name": "Jellyfin.MediaEncoding.Keyframes.Tests",
+     "registries": [
+      "https://api.nuget.org"
+     ],
+     "root": "tests/Jellyfin.MediaEncoding.Keyframes.Tests",
+     "run": {
+      "executes_project_code": true,
+      "reason": "tests/Jellyfin.MediaEncoding.Keyframes.Tests/Jellyfin.MediaEncoding.Keyframes.Tests.csproj: MSBuild evaluates the project files and runs their targets"
+     },
+     "source_roots": [
+      "tests/Jellyfin.MediaEncoding.Keyframes.Tests/FfProbe"
+     ],
+     "sources": [
+      "dotnet@10.0.404",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ]
+    },
+    {
+     "config": {
+      "target_frameworks": [
+       "net10.0"
+      ],
+      "type": "Exe"
+     },
+     "conflicts": [
+      {
+       "field": "depends_on",
+       "kept_from": "dotnet@10.0.404",
+       "source": "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1",
+       "value": [
+        "MediaBrowser.MediaEncoding"
+       ]
+      }
+     ],
+     "depends_on": [
+      "Jellyfin.CodeAnalysis",
+      "MediaBrowser.MediaEncoding"
+     ],
+     "kind": "dotnet-project",
+     "manifest": "tests/Jellyfin.MediaEncoding.Tests/Jellyfin.MediaEncoding.Tests.csproj",
+     "name": "Jellyfin.MediaEncoding.Tests",
+     "registries": [
+      "https://api.nuget.org"
+     ],
+     "root": "tests/Jellyfin.MediaEncoding.Tests",
+     "run": {
+      "executes_project_code": true,
+      "reason": "tests/Jellyfin.MediaEncoding.Tests/Jellyfin.MediaEncoding.Tests.csproj: MSBuild evaluates the project files and runs their targets"
+     },
+     "source_roots": [
+      "tests/Jellyfin.MediaEncoding.Tests",
+      "tests/Jellyfin.MediaEncoding.Tests/Encoder",
+      "tests/Jellyfin.MediaEncoding.Tests/Probing",
+      "tests/Jellyfin.MediaEncoding.Tests/Subtitles"
+     ],
+     "sources": [
+      "dotnet@10.0.404",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ]
+    },
+    {
+     "config": {
+      "target_frameworks": [
+       "net10.0"
+      ],
+      "type": "Exe"
+     },
+     "conflicts": [
+      {
+       "field": "depends_on",
+       "kept_from": "dotnet@10.0.404",
+       "source": "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1",
+       "value": [
+        "MediaBrowser.Model"
+       ]
+      }
+     ],
+     "depends_on": [
+      "Jellyfin.CodeAnalysis",
+      "MediaBrowser.Model"
+     ],
+     "kind": "dotnet-project",
+     "manifest": "tests/Jellyfin.Model.Tests/Jellyfin.Model.Tests.csproj",
+     "name": "Jellyfin.Model.Tests",
+     "registries": [
+      "https://api.nuget.org"
+     ],
+     "root": "tests/Jellyfin.Model.Tests",
+     "run": {
+      "executes_project_code": true,
+      "reason": "tests/Jellyfin.Model.Tests/Jellyfin.Model.Tests.csproj: MSBuild evaluates the project files and runs their targets"
+     },
+     "source_roots": [
+      "tests/Jellyfin.Model.Tests/Cryptography",
+      "tests/Jellyfin.Model.Tests/Dlna",
+      "tests/Jellyfin.Model.Tests/Drawing",
+      "tests/Jellyfin.Model.Tests/Entities",
+      "tests/Jellyfin.Model.Tests/Extensions",
+      "tests/Jellyfin.Model.Tests/Net"
+     ],
+     "sources": [
+      "dotnet@10.0.404",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ]
+    },
+    {
+     "config": {
+      "target_frameworks": [
+       "net10.0"
+      ],
+      "type": "Exe"
+     },
+     "conflicts": [
+      {
+       "field": "depends_on",
+       "kept_from": "dotnet@10.0.404",
+       "source": "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1",
+       "value": [
+        "Emby.Naming"
+       ]
+      }
+     ],
+     "depends_on": [
+      "Emby.Naming",
+      "Jellyfin.CodeAnalysis"
+     ],
+     "kind": "dotnet-project",
+     "manifest": "tests/Jellyfin.Naming.Tests/Jellyfin.Naming.Tests.csproj",
+     "name": "Jellyfin.Naming.Tests",
+     "registries": [
+      "https://api.nuget.org"
+     ],
+     "root": "tests/Jellyfin.Naming.Tests",
+     "run": {
+      "executes_project_code": true,
+      "reason": "tests/Jellyfin.Naming.Tests/Jellyfin.Naming.Tests.csproj: MSBuild evaluates the project files and runs their targets"
+     },
+     "source_roots": [
+      "tests/Jellyfin.Naming.Tests/AudioBook",
+      "tests/Jellyfin.Naming.Tests/Book",
+      "tests/Jellyfin.Naming.Tests/Common",
+      "tests/Jellyfin.Naming.Tests/ExternalFiles",
+      "tests/Jellyfin.Naming.Tests/Music",
+      "tests/Jellyfin.Naming.Tests/TV",
+      "tests/Jellyfin.Naming.Tests/Video"
+     ],
+     "sources": [
+      "dotnet@10.0.404",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ]
+    },
+    {
+     "config": {
+      "target_frameworks": [
+       "net10.0"
+      ],
+      "type": "Exe"
+     },
+     "conflicts": [
+      {
+       "field": "depends_on",
+       "kept_from": "dotnet@10.0.404",
+       "source": "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1",
+       "value": [
+        "Jellyfin.Networking"
+       ]
+      }
+     ],
+     "depends_on": [
+      "Jellyfin.CodeAnalysis",
+      "Jellyfin.Networking"
+     ],
+     "kind": "dotnet-project",
+     "manifest": "tests/Jellyfin.Networking.Tests/Jellyfin.Networking.Tests.csproj",
+     "name": "Jellyfin.Networking.Tests",
+     "registries": [
+      "https://api.nuget.org"
+     ],
+     "root": "tests/Jellyfin.Networking.Tests",
+     "run": {
+      "executes_project_code": true,
+      "reason": "tests/Jellyfin.Networking.Tests/Jellyfin.Networking.Tests.csproj: MSBuild evaluates the project files and runs their targets"
+     },
+     "source_roots": [
+      "tests/Jellyfin.Networking.Tests",
+      "tests/Jellyfin.Networking.Tests/Configuration"
+     ],
+     "sources": [
+      "dotnet@10.0.404",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ]
+    },
+    {
+     "config": {
+      "target_frameworks": [
+       "net10.0"
+      ],
+      "type": "Exe"
+     },
+     "conflicts": [
+      {
+       "field": "depends_on",
+       "kept_from": "dotnet@10.0.404",
+       "source": "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1",
+       "value": [
+        "MediaBrowser.Providers"
+       ]
+      }
+     ],
+     "depends_on": [
+      "Jellyfin.CodeAnalysis",
+      "MediaBrowser.Providers"
+     ],
+     "kind": "dotnet-project",
+     "manifest": "tests/Jellyfin.Providers.Tests/Jellyfin.Providers.Tests.csproj",
+     "name": "Jellyfin.Providers.Tests",
+     "registries": [
+      "https://api.nuget.org"
+     ],
+     "root": "tests/Jellyfin.Providers.Tests",
+     "run": {
+      "executes_project_code": true,
+      "reason": "tests/Jellyfin.Providers.Tests/Jellyfin.Providers.Tests.csproj: MSBuild evaluates the project files and runs their targets"
+     },
+     "source_roots": [
+      "tests/Jellyfin.Providers.Tests/Books",
+      "tests/Jellyfin.Providers.Tests/ExternalId",
+      "tests/Jellyfin.Providers.Tests/Lyrics",
+      "tests/Jellyfin.Providers.Tests/Manager",
+      "tests/Jellyfin.Providers.Tests/MediaInfo",
+      "tests/Jellyfin.Providers.Tests/Music",
+      "tests/Jellyfin.Providers.Tests/Omdb",
+      "tests/Jellyfin.Providers.Tests/Playlists",
+      "tests/Jellyfin.Providers.Tests/TV",
+      "tests/Jellyfin.Providers.Tests/Tmdb"
+     ],
+     "sources": [
+      "dotnet@10.0.404",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ]
+    },
+    {
+     "config": {
+      "target_frameworks": [
+       "net10.0"
+      ],
+      "type": "Exe"
+     },
+     "conflicts": [
+      {
+       "field": "depends_on",
+       "kept_from": "dotnet@10.0.404",
+       "source": "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1",
+       "value": [
+        "Emby.Server.Implementations",
+        "Jellyfin.Database.Implementations",
+        "Jellyfin.Server.Implementations",
+        "Jellyfin.Server.Integration.Tests"
+       ]
+      }
+     ],
+     "depends_on": [
+      "Emby.Server.Implementations",
+      "Jellyfin.CodeAnalysis",
+      "Jellyfin.Database.Implementations",
+      "Jellyfin.Server.Implementations",
+      "Jellyfin.Server.Integration.Tests"
+     ],
+     "kind": "dotnet-project",
+     "manifest": "tests/Jellyfin.Server.Implementations.Tests/Jellyfin.Server.Implementations.Tests.csproj",
+     "name": "Jellyfin.Server.Implementations.Tests",
+     "registries": [
+      "https://api.nuget.org"
+     ],
+     "root": "tests/Jellyfin.Server.Implementations.Tests",
+     "run": {
+      "executes_project_code": true,
+      "reason": "tests/Jellyfin.Server.Implementations.Tests/Jellyfin.Server.Implementations.Tests.csproj: MSBuild evaluates the project files and runs their targets"
+     },
+     "source_roots": [
+      "tests/Jellyfin.Server.Implementations.Tests/Cryptography",
+      "tests/Jellyfin.Server.Implementations.Tests/Data",
+      "tests/Jellyfin.Server.Implementations.Tests/Dto",
+      "tests/Jellyfin.Server.Implementations.Tests/EfMigrations",
+      "tests/Jellyfin.Server.Implementations.Tests/Entities",
+      "tests/Jellyfin.Server.Implementations.Tests/EntryPoints",
+      "tests/Jellyfin.Server.Implementations.Tests/FullSystemBackup",
+      "tests/Jellyfin.Server.Implementations.Tests/HttpServer",
+      "tests/Jellyfin.Server.Implementations.Tests/IO",
+      "tests/Jellyfin.Server.Implementations.Tests/Images",
+      "tests/Jellyfin.Server.Implementations.Tests/Item",
+      "tests/Jellyfin.Server.Implementations.Tests/Library",
+      "tests/Jellyfin.Server.Implementations.Tests/Library/LibraryManager",
+      "tests/Jellyfin.Server.Implementations.Tests/Localization",
+      "tests/Jellyfin.Server.Implementations.Tests/Locking",
+      "tests/Jellyfin.Server.Implementations.Tests/Playlists",
+      "tests/Jellyfin.Server.Implementations.Tests/Plugins",
+      "tests/Jellyfin.Server.Implementations.Tests/QuickConnect",
+      "tests/Jellyfin.Server.Implementations.Tests/Security",
+      "tests/Jellyfin.Server.Implementations.Tests/SessionManager",
+      "tests/Jellyfin.Server.Implementations.Tests/Sorting",
+      "tests/Jellyfin.Server.Implementations.Tests/SyncPlay",
+      "tests/Jellyfin.Server.Implementations.Tests/Trickplay",
+      "tests/Jellyfin.Server.Implementations.Tests/TypedBaseItem",
+      "tests/Jellyfin.Server.Implementations.Tests/Updates",
+      "tests/Jellyfin.Server.Implementations.Tests/Users"
+     ],
+     "sources": [
+      "dotnet@10.0.404",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ]
+    },
+    {
+     "config": {
+      "target_frameworks": [
+       "net10.0"
+      ],
+      "type": "Exe"
+     },
+     "conflicts": [
+      {
+       "field": "depends_on",
+       "kept_from": "dotnet@10.0.404",
+       "source": "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1",
+       "value": [
+        "jellyfin"
+       ]
+      }
+     ],
+     "depends_on": [
+      "Jellyfin.CodeAnalysis",
+      "jellyfin"
+     ],
+     "kind": "dotnet-project",
+     "manifest": "tests/Jellyfin.Server.Integration.Tests/Jellyfin.Server.Integration.Tests.csproj",
+     "name": "Jellyfin.Server.Integration.Tests",
+     "registries": [
+      "https://api.nuget.org"
+     ],
+     "root": "tests/Jellyfin.Server.Integration.Tests",
+     "run": {
+      "executes_project_code": true,
+      "reason": "tests/Jellyfin.Server.Integration.Tests/Jellyfin.Server.Integration.Tests.csproj: MSBuild evaluates the project files and runs their targets"
+     },
+     "source_roots": [
+      "tests/Jellyfin.Server.Integration.Tests",
+      "tests/Jellyfin.Server.Integration.Tests/Controllers",
+      "tests/Jellyfin.Server.Integration.Tests/Middleware"
+     ],
+     "sources": [
+      "dotnet@10.0.404",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ]
+    },
+    {
+     "config": {
+      "target_frameworks": [
+       "net10.0"
+      ],
+      "type": "Exe"
+     },
+     "conflicts": [
+      {
+       "field": "depends_on",
+       "kept_from": "dotnet@10.0.404",
+       "source": "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1",
+       "value": [
+        "jellyfin"
+       ]
+      }
+     ],
+     "depends_on": [
+      "Jellyfin.CodeAnalysis",
+      "jellyfin"
+     ],
+     "kind": "dotnet-project",
+     "manifest": "tests/Jellyfin.Server.Tests/Jellyfin.Server.Tests.csproj",
+     "name": "Jellyfin.Server.Tests",
+     "registries": [
+      "https://api.nuget.org"
+     ],
+     "root": "tests/Jellyfin.Server.Tests",
+     "run": {
+      "executes_project_code": true,
+      "reason": "tests/Jellyfin.Server.Tests/Jellyfin.Server.Tests.csproj: MSBuild evaluates the project files and runs their targets"
+     },
+     "source_roots": [
+      "tests/Jellyfin.Server.Tests",
+      "tests/Jellyfin.Server.Tests/Migrations",
+      "tests/Jellyfin.Server.Tests/ServerSetupApp"
+     ],
+     "sources": [
+      "dotnet@10.0.404",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ]
+    },
+    {
+     "config": {
+      "target_frameworks": [
+       "net10.0"
+      ],
+      "type": "Exe"
+     },
+     "conflicts": [
+      {
+       "field": "depends_on",
+       "kept_from": "dotnet@10.0.404",
+       "source": "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1",
+       "value": [
+        "MediaBrowser.Providers",
+        "MediaBrowser.XbmcMetadata"
+       ]
+      }
+     ],
+     "depends_on": [
+      "Jellyfin.CodeAnalysis",
+      "MediaBrowser.Providers",
+      "MediaBrowser.XbmcMetadata"
+     ],
+     "kind": "dotnet-project",
+     "manifest": "tests/Jellyfin.XbmcMetadata.Tests/Jellyfin.XbmcMetadata.Tests.csproj",
+     "name": "Jellyfin.XbmcMetadata.Tests",
+     "registries": [
+      "https://api.nuget.org"
+     ],
+     "root": "tests/Jellyfin.XbmcMetadata.Tests",
+     "run": {
+      "executes_project_code": true,
+      "reason": "tests/Jellyfin.XbmcMetadata.Tests/Jellyfin.XbmcMetadata.Tests.csproj: MSBuild evaluates the project files and runs their targets"
+     },
+     "source_roots": [
+      "tests/Jellyfin.XbmcMetadata.Tests/Location",
+      "tests/Jellyfin.XbmcMetadata.Tests/Parsers"
+     ],
+     "sources": [
+      "dotnet@10.0.404",
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ]
+    }
+   ],
+   "workflow_triggers": [
+    {
+     "declared_in": ".github/workflows/ci-codeql-analysis.yml#on.push",
+     "event": "push",
+     "label": "push",
+     "sources": [
+      "renovate@44.239.1"
+     ]
+    },
+    {
+     "declared_in": ".github/workflows/ci-codeql-analysis.yml#on.pull_request",
+     "event": "pull_request",
+     "label": "pull_request",
+     "sources": [
+      "renovate@44.239.1"
+     ]
+    },
+    {
+     "declared_in": ".github/workflows/ci-codeql-analysis.yml#on.schedule.0.cron",
+     "event": "schedule",
+     "label": "24 2 * * 4",
+     "sources": [
+      "renovate@44.239.1"
+     ]
+    },
+    {
+     "declared_in": ".github/workflows/ci-compat.yml#on.pull_request",
+     "event": "pull_request",
+     "label": "pull_request",
+     "sources": [
+      "renovate@44.239.1"
+     ]
+    },
+    {
+     "declared_in": ".github/workflows/ci-format.yml#on.push",
+     "event": "push",
+     "label": "push",
+     "sources": [
+      "renovate@44.239.1"
+     ]
+    },
+    {
+     "declared_in": ".github/workflows/ci-format.yml#on.pull_request",
+     "event": "pull_request",
+     "label": "pull_request",
+     "sources": [
+      "renovate@44.239.1"
+     ]
+    },
+    {
+     "declared_in": ".github/workflows/ci-tests.yml#on.push",
+     "event": "push",
+     "label": "push",
+     "sources": [
+      "renovate@44.239.1"
+     ]
+    },
+    {
+     "declared_in": ".github/workflows/ci-tests.yml#on.pull_request",
+     "event": "pull_request",
+     "label": "pull_request",
+     "sources": [
+      "renovate@44.239.1"
+     ]
+    },
+    {
+     "declared_in": ".github/workflows/commands.yml#on.issue_comment",
+     "event": "issue_comment",
+     "label": "issue_comment",
+     "sources": [
+      "renovate@44.239.1"
+     ]
+    },
+    {
+     "declared_in": ".github/workflows/commands.yml#on.pull_request",
+     "event": "pull_request",
+     "label": "pull_request",
+     "sources": [
+      "renovate@44.239.1"
+     ]
+    },
+    {
+     "declared_in": ".github/workflows/issue-stale.yml#on.schedule.0.cron",
+     "event": "schedule",
+     "label": "30 1 * * *",
+     "sources": [
+      "renovate@44.239.1"
+     ]
+    },
+    {
+     "declared_in": ".github/workflows/issue-stale.yml#on.workflow_dispatch",
+     "event": "workflow_dispatch",
+     "label": "workflow_dispatch",
+     "sources": [
+      "renovate@44.239.1"
+     ]
+    },
+    {
+     "declared_in": ".github/workflows/issue-template-check.yml#on.issues",
+     "event": "issues",
+     "label": "issues",
+     "sources": [
+      "renovate@44.239.1"
+     ]
+    },
+    {
+     "declared_in": ".github/workflows/openapi-generate.yml#on.workflow_call",
+     "event": "workflow_call",
+     "label": "workflow_call",
+     "sources": [
+      "renovate@44.239.1"
+     ]
+    },
+    {
+     "declared_in": ".github/workflows/openapi-merge.yml#on.push",
+     "event": "push",
+     "label": "push",
+     "sources": [
+      "renovate@44.239.1"
+     ]
+    },
+    {
+     "declared_in": ".github/workflows/openapi-pull-request.yml#on.pull_request",
+     "event": "pull_request",
+     "label": "pull_request",
+     "sources": [
+      "renovate@44.239.1"
+     ]
+    },
+    {
+     "declared_in": ".github/workflows/openapi-workflow-run.yml#on.workflow_run",
+     "event": "workflow_run",
+     "label": "workflow_run",
+     "sources": [
+      "renovate@44.239.1"
+     ]
+    },
+    {
+     "declared_in": ".github/workflows/project-automation.yml#on.pull_request",
+     "event": "pull_request",
+     "label": "pull_request",
+     "sources": [
+      "renovate@44.239.1"
+     ]
+    },
+    {
+     "declared_in": ".github/workflows/project-automation.yml#on.pull_request_review",
+     "event": "pull_request_review",
+     "label": "pull_request_review",
+     "sources": [
+      "renovate@44.239.1"
+     ]
+    },
+    {
+     "declared_in": ".github/workflows/project-automation.yml#on.pull_request_target",
+     "event": "pull_request_target",
+     "label": "pull_request_target",
+     "sources": [
+      "renovate@44.239.1"
+     ]
+    },
+    {
+     "declared_in": ".github/workflows/pull-request-conflict.yml#on.push",
+     "event": "push",
+     "label": "push",
+     "sources": [
+      "renovate@44.239.1"
+     ]
+    },
+    {
+     "declared_in": ".github/workflows/pull-request-conflict.yml#on.pull_request_target",
+     "event": "pull_request_target",
+     "label": "pull_request_target",
+     "sources": [
+      "renovate@44.239.1"
+     ]
+    },
+    {
+     "declared_in": ".github/workflows/pull-request-stale.yaml#on.schedule.0.cron",
+     "event": "schedule",
+     "label": "30 */12 * * *",
+     "sources": [
+      "renovate@44.239.1"
+     ]
+    },
+    {
+     "declared_in": ".github/workflows/pull-request-stale.yaml#on.workflow_dispatch",
+     "event": "workflow_dispatch",
+     "label": "workflow_dispatch",
+     "sources": [
+      "renovate@44.239.1"
+     ]
+    },
+    {
+     "declared_in": ".github/workflows/release-bump-version.yaml#on.release",
+     "event": "release",
+     "label": "release",
+     "sources": [
+      "renovate@44.239.1"
+     ]
+    },
+    {
+     "declared_in": ".github/workflows/release-bump-version.yaml#on.workflow_dispatch",
+     "event": "workflow_dispatch",
+     "label": "workflow_dispatch",
+     "sources": [
+      "renovate@44.239.1"
+     ]
+    }
+   ],
+   "workspace": [
+    {
+     "members": [
+      "Emby.Naming",
+      "Emby.Photos",
+      "Emby.Server.Implementations",
+      "Jellyfin.Api",
+      "tests/Jellyfin.Api.Tests",
+      "src/Jellyfin.CodeAnalysis",
+      "tests/Jellyfin.Common.Tests",
+      "tests/Jellyfin.Controller.Tests",
+      "Jellyfin.Data",
+      "src/Jellyfin.Database/Jellyfin.Database.Implementations",
+      "src/Jellyfin.Database/Jellyfin.Database.Providers.Sqlite",
+      "src/Jellyfin.Drawing",
+      "src/Jellyfin.Drawing.Skia",
+      "tests/Jellyfin.Drawing.Skia.Tests",
+      "src/Jellyfin.Extensions",
+      "tests/Jellyfin.Extensions.Tests",
+      "src/Jellyfin.LiveTv",
+      "tests/Jellyfin.LiveTv.Tests",
+      "src/Jellyfin.MediaEncoding.Hls",
+      "tests/Jellyfin.MediaEncoding.Hls.Tests",
+      "src/Jellyfin.MediaEncoding.Keyframes",
+      "tests/Jellyfin.MediaEncoding.Keyframes.Tests",
+      "tests/Jellyfin.MediaEncoding.Tests",
+      "tests/Jellyfin.Model.Tests",
+      "tests/Jellyfin.Naming.Tests",
+      "src/Jellyfin.Networking",
+      "tests/Jellyfin.Networking.Tests",
+      "tests/Jellyfin.Providers.Tests",
+      "Jellyfin.Server.Implementations",
+      "tests/Jellyfin.Server.Implementations.Tests",
+      "tests/Jellyfin.Server.Integration.Tests",
+      "tests/Jellyfin.Server.Tests",
+      "tests/Jellyfin.XbmcMetadata.Tests",
+      "Jellyfin.Server",
+      "MediaBrowser.Common",
+      "MediaBrowser.Controller",
+      "MediaBrowser.LocalMetadata",
+      "MediaBrowser.MediaEncoding",
+      "MediaBrowser.Model",
+      "MediaBrowser.Providers",
+      "MediaBrowser.XbmcMetadata"
+     ],
+     "root": ".",
+     "sources": [
+      "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+     ],
+     "tool": "dotnet"
+    }
+   ]
+  },
+  "egress": {
+   "answered": [],
+   "requests": [
+    {
+     "tool": "renovate",
+     "project": "/work/real-stack-jellyfin/c/source",
+     "requests": [
+      {
+       "host": "api.github.com",
+       "port": "443",
+       "address": "140.82.114.6",
+       "network": false,
+       "declared_in": []
+      }
+     ]
+    }
+   ]
+  },
+  "seconds": {
+   "snapshot_and_graph": 8822.98,
+   "premap": 62.6
+  }
  }
 }
