@@ -1,0 +1,104 @@
+{
+ "configurations": [
+  {
+   "project": "mix-poly-firebase",
+   "config": "react-app/src-tauri/tauri.conf.json",
+   "beforeDevCommand": "npm run dev",
+   "devUrl": "http://localhost:5173",
+   "starts": [
+    [
+     "npm",
+     "run",
+     "dev"
+    ]
+   ]
+  },
+  {
+   "project": "real-app-hoppscotch",
+   "config": "packages/hoppscotch-agent/src-tauri/tauri.conf.json",
+   "beforeDevCommand": "pnpm dev",
+   "devUrl": "http://127.0.0.1:1420",
+   "starts": [
+    [
+     "pnpm",
+     "run",
+     "dev"
+    ]
+   ]
+  },
+  {
+   "project": "real-app-hoppscotch",
+   "config": "packages/hoppscotch-agent/src-tauri/tauri.portable.conf.json",
+   "beforeDevCommand": "pnpm dev",
+   "devUrl": "http://localhost:1420",
+   "starts": [
+    [
+     "pnpm",
+     "run",
+     "dev"
+    ]
+   ]
+  },
+  {
+   "project": "real-app-hoppscotch",
+   "config": "packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload/examples/tauri-app/src-tauri/tauri.conf.json",
+   "beforeDevCommand": "pnpm dev",
+   "devUrl": "http://localhost:1420",
+   "starts": [
+    [
+     "pnpm",
+     "run",
+     "dev"
+    ]
+   ]
+  },
+  {
+   "project": "real-app-hoppscotch",
+   "config": "packages/hoppscotch-desktop/src-tauri/tauri.conf.json",
+   "beforeDevCommand": "pnpm dev",
+   "devUrl": "http://127.0.0.1:1420",
+   "starts": [
+    [
+     "pnpm",
+     "run",
+     "dev"
+    ]
+   ]
+  },
+  {
+   "project": "real-app-hoppscotch",
+   "config": "packages/hoppscotch-desktop/src-tauri/tauri.portable.macos.conf.json",
+   "beforeDevCommand": "pnpm dev",
+   "devUrl": "http://127.0.0.1:1420",
+   "starts": [
+    [
+     "pnpm",
+     "run",
+     "dev"
+    ]
+   ]
+  },
+  {
+   "project": "real-app-hoppscotch",
+   "config": "packages/hoppscotch-desktop/src-tauri/tauri.portable.windows.conf.json",
+   "beforeDevCommand": "pnpm dev",
+   "devUrl": "http://127.0.0.1:1420",
+   "starts": [
+    [
+     "pnpm",
+     "run",
+     "dev"
+    ]
+   ]
+  },
+  {
+   "project": "sys-rust-tauri",
+   "config": "src-tauri/tauri.conf.json",
+   "beforeDevCommand": null,
+   "devUrl": null,
+   "starts": []
+  }
+ ],
+ "pages_the_premap_lacks": [],
+ "mobile_signs": []
+}
