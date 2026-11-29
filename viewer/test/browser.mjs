@@ -1032,12 +1032,11 @@ try {
     await says(symbols, 'save');
     assert.match(await symbols.innerText(), /save\s*righe 1–5[\s\S]*Nessuna chiamata risolta da o verso i suoi simboli\./);
     assert.ok(await focused(symbols));
-    // What was open and what was chosen are kept. A logo that comes takes the place of the icon.
+    // What was open is kept, and the graph is there alone. A logo that comes takes the place of the icon.
     mode.marks = true;
     await page.reload();
     await frame.waitFor();
-    await groupIs('main.ts');
-    await marked('main.ts');
+    assert.equal(await group.isVisible(), false);
     await button(canvas, 'Chiudi Client').click();
     await frame.waitFor({ state: 'detached' });
     await thing('Client').waitFor();
@@ -1049,10 +1048,24 @@ try {
     await page.keyboard.press('Alt+ArrowDown');
     await button(canvas, 'Riordina').click();
     await button(canvas, 'Riordina').waitFor({ state: 'detached' });
-    // Another screen takes the details away, and they are there again with the graph; on a narrow window they cover the end of it.
+    // Another screen takes the details away; on a narrow window they cover the end of the graph.
     await tab('Analisi').click();
     await group.waitFor({ state: 'hidden' });
     await tab('Grafo').click();
+    await thing('Client').waitFor();
+    assert.equal(await group.isVisible(), false);
+    // The graph alone in the window; Escape closes the details first, then gives the rest back.
+    const whole = button(panel, 'Grafo a tutta finestra');
+    await whole.click();
+    await page.getByText('Contesto pronto', { exact: true }).waitFor({ state: 'detached' });
+    await thing('Client').click();
+    await group.waitFor();
+    await page.keyboard.press('Escape');
+    await group.waitFor({ state: 'hidden' });
+    await whole.and(page.locator('[aria-pressed="true"]')).waitFor();
+    await page.keyboard.press('Escape');
+    await page.getByText('Contesto pronto', { exact: true }).waitFor();
+    await thing('Client').click();
     await group.waitFor();
     await page.setViewportSize({ width: 900, height: 820 });
     const sheet = page.getByRole('dialog', { name: 'Dettaglio del gruppo' });
