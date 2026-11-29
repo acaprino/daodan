@@ -212,7 +212,7 @@ def ensure(path: Path | str) -> None:
 
 
 def started(path: Path | str) -> bool:
-    """Whether the file at `path` holds a project: none may be there yet, or one with the network's answers alone."""
+    """Whether the file at `path` holds a project: none may be there yet, or one with what is kept beside the revisions alone."""
     if not Path(path).exists():
         return False
     with closing(open_project(path)) as db:

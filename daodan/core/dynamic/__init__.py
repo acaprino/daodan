@@ -205,8 +205,11 @@ def preselected(alternatives: list[dict]) -> list[dict]:
 
 def _same(choice: dict, alternative: dict) -> bool:
     """Whether a choice (`commands.chosen`) names the alternative: its kind, slot, source and file; a start's slot
-    is its folder, with no runner."""
-    keys = ("kind", "root", "source", "declared_in", *(("runner",) if alternative.get("kind") == "tests" else ()))
+    is its folder, with no runner. One that is `proposto` is named by its words too: another put in its place, the
+    assistant's or another author's, is not the one the person chose."""
+    from commands import GRADES
+    keys = ("kind", "root", "source", "declared_in", *(("runner",) if alternative.get("kind") == "tests" else ()),
+            *(("argv",) if alternative.get("grade") == GRADES["assistant"] else ()))
     return all(choice.get(key) == alternative.get(key) for key in keys)
 
 

@@ -118,7 +118,7 @@ PYTHON = {"root": "py", "kind": "python-project", "manifest": "py/pyproject.toml
 def test_each_family_of_the_restores_is_prepared_and_a_runner_of_none_is_a_gap_with_its_name():
     """The runner's manager names the family (`preparation.RESTORES`); a program of a Python folder's environment is Python's; a
     program of no family is `start_runner_not_supported`, as before."""
-    odd = {**SCRIPT, "root": "elsewhere", "runner": "uvicorn", "argv": ["uvicorn", "main:app"], "declared_in": "commands.json"}
+    odd = {**SCRIPT, "root": "elsewhere", "runner": "uvicorn", "argv": ["uvicorn", "main:app"], "declared_in": "project.daodan"}
     planned = app.plan({"starts": [CARGO, GO, DOTNET, SCRIPT, odd], "builds": [CARGO_BUILD], "units": [PYTHON]})
     assert {one["root"]: (one["family"], one["argv"]) for one in planned["apps"]} == {
         "cli": ("cargo", CARGO["argv"]), ".": ("go", GO["argv"]), "src/Api": ("dotnet", DOTNET["argv"]),

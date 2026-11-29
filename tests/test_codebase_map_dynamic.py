@@ -1080,6 +1080,23 @@ def test_a_chosen_command_the_project_no_longer_offers_is_a_gap_and_does_not_run
     assert ran == [] and asked.call_count == 0
 
 
+def test_a_proposed_command_put_in_the_place_of_the_chosen_one_is_not_chosen():
+    """A choice names a command that is `proposto` by its words too: the assistant's, or another author's in a project
+    file received from someone, put in the place of the one the person chose runs nothing until they choose again. The
+    person's own, the CI's and the project's are named by their file, whatever their words become."""
+    import commands
+    proposed = {"kind": "tests", **{key: ASSISTANT[key] for key in ("root", "runner", "argv", "declared_in", "by", "grade")},
+                "source": "assistant"}
+    mine = {"kind": "tests", **{key: USER[key] for key in ("root", "runner", "argv", "declared_in", "by", "grade")},
+            "source": "user", "author": "ada"}
+    choices = [commands._choice("/project", one) for one in (proposed, mine)]
+    assert dynamic.picked([proposed, mine], choices) == [proposed, mine]
+    other = ["go", "test", "-exec", "./other", "./..."]
+    assert dynamic.picked([{**proposed, "argv": other}], choices) == []
+    assert dynamic.picked([{**mine, "argv": other, "grade": "proposto", "author": "bob"}], choices) == []
+    assert dynamic.picked([{**mine, "argv": other}], choices) == [{**mine, "argv": other}]
+
+
 def test_of_the_person_s_and_the_project_s_pytest_for_one_folder_only_the_picked_one_runs(tmp_path):
     """The Python observer plans one run per `tests` entry: of the person's command and the project's for the same
     folder and runner, the step plans the picked one alone, the person's by the preselection."""
