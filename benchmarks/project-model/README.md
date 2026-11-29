@@ -631,7 +631,7 @@ Passo 11 del [piano degli ingressi](../../docs/plans/2026-11-20-ingressi-e-fluss
 - Il motore di Daodan su Windows (Kiri in WSL, `container.own_engine`): la prova col motore vero sotto è su Linux con Docker.
 - I flussi interi del riferimento: solo il loro controllo iniziale si confronta (`entries_vs_reference.py`); i passi che seguono non sono misurati.
 - Un modulo che chiede un valore che nessun tipo HTML dice (un codice, un identificativo, un `pattern` stretto): resta `invalid` e non si invia; le credenziali non si indovinano. I campi fuori da un modulo non si compilano.
-- Yarn su container reale: `js-yarn-berry` non dichiara un avvio (sotto). Un'app Bun che resta in ascolto: lo `start` di `js-bun` stampa ed esce.
+- Yarn su container reale: `js-yarn-berry` non dichiara un avvio (sotto); `explore-fixtures/yarn-dev` lo dichiara e aspetta la sua corsa. Un'app Bun che resta in ascolto: lo `start` di `js-bun` stampa ed esce.
 
 ### Col motore container vero
 
@@ -644,6 +644,8 @@ Un host che la preparazione chiede fuori dall'elenco canonico (`egress`) è la d
 | `fixtures/js-vue-pnpm` | `results/explore/engine-pnpm.json` | `ap-cEFeCI5dGufJRcoDw65IKG` | runner `pnpm` dal `packageManager` (nessun lockfile), `pnpm run dev` con gli shim di corepack, pnpm 9.12.2 scaricato nella preparazione. Prima corsa: l'app risponde su 5173, il browser non si installa (`storage.googleapis.com` da approvare): `approval_required` ed `explore_failed`. Dopo il sì: `ready` su 5173, 1 pagina, 1 controllo premuto (il contatore, `Counter.vue` righe 5 e 9), nessuna lacuna, 80,7 s |
 | `fixtures/js-bun` | `results/explore/engine-bun.json` | `ap-rBeAzQUeE11xkXggBySGTw` | Renovate dichiara Bun 1.2.2 (`.bun-version`); mise lo installa dopo due risposte (`github.com` e `storage.googleapis.com`, poi `release-assets.githubusercontent.com`). `bun run start` esegue `bun run src/index.ts`, che stampa `{ name: "1.2.2" }` ed esce con 0: `app_not_started`, lo script non è un server. 102 s |
 | `fixtures/js-yarn-berry` | `results/explore/engine-yarn.json` | `ap-DvPFGKDPhXKVp5l4meM2vq` | nessun `package.json` dichiara `dev` o `start`: `no_start_command`, niente parte. 29 s |
+
+`explore-fixtures/yarn-dev` è l'avvio con Yarn Berry (`T3.B.33`): `packageManager` `yarn@4.5.0`, `.yarnrc.yml` e `yarn.lock` come `js-yarn-berry`, nessuna dipendenza (il `yarn.lock` ha solo la radice, scritto a mano nel formato di Yarn 4.5.0: se `yarn install --immutable` lo rifiuta, si rigenera nel container), e uno script `dev` che serve due pagine collegate con il modulo `http` di Node sulla porta 3000. Atteso: il ripristino `corepack yarn install --immutable`, l'app parte con `yarn run dev` ed è `ready` su 3000, le due pagine si esplorano. Comando: `modal run benchmarks/project-model/modal_engine.py --fixture benchmarks/project-model/explore-fixtures/yarn-dev --out benchmarks/project-model/results/explore/engine-yarn-dev.json`; risultato da misurare.
 
 Il controllo `explore-fixtures/vite-react` con npm, sul codice di `5b75651` (`ap-JcBh9OtYJroPBNfGvwAB1t`), chiede anch'esso `storage.googleapis.com`: il browser di Playwright viene da un host generico che l'elenco canonico lascia fuori di proposito, come GitHub (`container.REGISTRIES`, dal 27 novembre 2026, `T0.C`), e `engine.json` è del 22 novembre, di prima. Una corsa che ha chiesto un host non si tiene per il riuso (`app.explore`): dopo la risposta l'analisi la rifà. Le dipendenze di `js-bun` le ripristina npm: `bun.lock` non è fra i lockfile dei ripristini (`preparation.RESTORES`).
 
