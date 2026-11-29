@@ -735,6 +735,21 @@ risultato sono gli ingressi che l'esplorazione dà al grafo (`observed_entries`)
   server di sviluppo acceso, un protocollo suo (`app://`: gli script non si leggono, le funzioni restano senza file), un dialogo
   nativo (la finestra si chiude dopo 5 secondi). Il processo principale non ha copertura: del grafo entra il lato della pagina.
 
+### Tauri: la configurazione e la pagina (`T3.B.16.3`, `T3.B.16.4`)
+
+29 novembre 2026. Domanda: che cosa darebbe al grafo leggere la configurazione di Tauri, e poi pilotare la finestra? Regola (scritta
+dopo aver visto a mano tre configurazioni e prima del conteggio): un lettore entra se su almeno due progetti dà una pagina o un
+bersaglio mobile che la pre-mappa non ha.
+
+- **Configurazione** (`tauri_config.py`, `ap-7Nwj6tuhGoxbnyjHjEYvot`, `results/tauri_config.json`): otto configurazioni dei tre
+  progetti del corpus con Tauri, cinque app. Pagine che la pre-mappa non ha: 0 (dove c'è, `beforeDevCommand` è lo script `dev` del
+  pacchetto, già un avvio `web`). Segni di un bersaglio mobile: 0. Il lettore non entra; la CLI di Tauri legge la sua configurazione da sé.
+- **Pagina esplorata come `web`**, oggi, su container reale: `mix-poly-firebase/react-app` (`modal_engine.py --runner npm`,
+  `ap-AuYurmc7kfFK97QTI5VNqM`, `engine-tauri-page.json`): pronta in 7 secondi, il bottone «Buy» con il gestore `App.tsx:11` e la
+  chiamata a `checkout.ts:11`. Una finestra WebKitGTK non ha CDP (`benchmarks/webview`): darebbe il controllo senza gestore.
+- Non misurati: una pagina che senza il guscio non si disegna, e le app di `real-app-hoppscotch` in esecuzione. `sys-rust-tauri` non ha
+  un server di sviluppo: resta senza avvio (`no_start_command`).
+
 ## Eventi fra la pagina e il guscio Tauri
 
 Task 11b del [piano degli ingressi](../../docs/plans/2026-11-20-ingressi-e-flussi.md). Un `emit` da una parte e un `listen` dall'altra, dello stesso nome, sono un legame con le due posizioni (`resolver` `tauri-event`, il nome come `event`), come `invoke` lo è con il comando Rust (`flows.link_facts`; lettura in `languages/semantic.py`; prova: `tests/test_codebase_map_tauri_events.py`, 7 test).
