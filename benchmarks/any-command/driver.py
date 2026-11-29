@@ -125,8 +125,8 @@ def checkout(case: str) -> Path:
     project = Path("/work") / case
     project.parent.mkdir(parents=True, exist_ok=True)
     subprocess.run(["cp", "-r", f"/daodan/fixtures/{case}", str(project)], check=True)
-    for command in (["git", "init", "-q"], ["git", "add", "-A"],
-                    ["git", "update-index", "--chmod=+x", "scripts/check.sh"],
+    # a client on Windows uploads the script without its executable bit, which the copy into the container reads on disk
+    for command in (["chmod", "+x", "scripts/check.sh"], ["git", "init", "-q"], ["git", "add", "-A"],
                     ["git", "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "fixture"]):
         subprocess.run(command, cwd=project, check=True)
     return project
