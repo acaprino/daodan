@@ -15,6 +15,7 @@ Aggiornata al 19 novembre 2026. Distingue ciò che è in uso nel repository, ci�
 | Riconoscimento statico delle interfacce, `builds` e `starts` risolti con `toolchains` | Proposto (priorità immediata) | [piano T3](plans/refactoring.md) |
 | Esecuzione dinamica delle interfacce `web` e `webview` (Electron, Tauri, Wails) | Proposto (subito dopo il riconoscimento) | [architettura](specs/architettura.md), [piano T3](plans/refactoring.md) |
 | ZAP come proxy passivo dell'esplorazione: gli avvisi sulle risposte come fatti `tool-reported` per i ruoli di sicurezza | Proposto, fuori dal piano attivo, nulla provato nel container | [ZAP come proxy passivo](specs/2026-11-28-zap-scansione-passiva.md), [backlog](backlog.md) |
+| Accessi e credenziali per ogni adattatore: prima la via del progetto (sessione dai test Playwright, ambiente della CI), poi le lacune `login_not_passed` e `secret_not_given`, infine una finestra nell'App | Proposto, fuori dal piano attivo; nel piano il riconoscimento web (`T3.B.38`), non provato su Modal | [accessi e credenziali](specs/2026-11-29-accessi-e-credenziali.md) |
 | Esecuzione dinamica di desktop Linux, Android e Windows nativo (emulatori/VM in container) | Pianificato in `T4.A`, dopo `T3.C` (oggi lacuna dichiarata) | [piano T4](plans/refactoring.md), sezione seguente |
 | Mappa del sistema a fine di ogni analisi, con il giro del modello sui resti | In uso: l'App, a fine passaggio, trova i legami e chiede la mappa al modello (`app._follow`); il plugin manda `system-mapper` a fine analisi | [piano T4](plans/refactoring.md) |
 
