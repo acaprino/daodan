@@ -88,6 +88,16 @@ prepare() {
       mkdir -p src-tauri/icons && cp /bench/gen/icon.png src-tauri/icons/icon.png
       cd src-tauri && step cargo_fetch cargo fetch
       m webkitgtk "$(dpkg-query -W -f '${Version}' libwebkit2gtk-4.1-0)" ;;
+    tauri-react)
+      # the same with a bundler and a framework: `mix-poly-firebase`, built and in its development window
+      apt_in tauri_deps libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev \
+        libayatana-appindicator3-dev librsvg2-dev
+      apt_in driver_deps webkit2gtk-driver xvfb
+      rust_in; node_in; driver_libs $PLAYWRIGHT $SELENIUM
+      cp -r /bench/fixtures/mix-poly-firebase /work && cd /work/react-app && step npm_install npm install --no-audit --no-fund
+      (cd src-tauri && step cargo_fetch cargo fetch)
+      npm exec -- tauri dev --help 2>&1 | sed 's/^/LOG dev-help: /'
+      npm exec -- tauri --version | sed 's/^/LOG tauri: /' ;;
     wails)
       # what Wails v2 builds against on Linux (cgo, GTK 3, WebKitGTK 4.1 with the `webkit2_41` tag)
       apt_in wails_deps build-essential pkg-config libgtk-3-dev libwebkit2gtk-4.1-dev
@@ -109,14 +119,15 @@ prepare() {
 
 drive() {
   case $arm:$variant in  # the official debug build without bundles, offline, under the container's memory limit
-    tauri-pilot:build-*)
-      cd /work && export CARGO_NET_OFFLINE=true
+    tauri-pilot:build-*|tauri-react:build-*)
+      case $arm in tauri-react) cd /work/react-app ;; *) cd /work ;; esac
+      export CARGO_NET_OFFLINE=true
       case $variant in *nodebug*) export CARGO_PROFILE_DEV_DEBUG=0 CARGO_INCREMENTAL=0 ;; esac
       step "$variant" npm exec -- tauri build --debug --no-bundle -- --message-format=json-render-diagnostics
       grep -o '"executable":"[^"]*"' "/tmp/$variant.log" | sort -u | while read -r line; do m "$variant.executable" "$line"; done
       m "$variant.json_lines" "$(grep -c '^{' "/tmp/$variant.log")"
       grep -v '^{' "/tmp/$variant.log" | tail -n 6 | sed "s/^/LOG $variant: /"
-      size "$variant.target" /work/src-tauri/target
+      size "$variant.target" "$PWD/src-tauri/target"
       m "$variant.cgroup_peak_bytes" "$(cat /sys/fs/cgroup/memory.peak 2>/dev/null)"
       return ;;
   esac
@@ -131,6 +142,9 @@ drive() {
     electron:*) node /bench/drive.cjs electron /work ;;
     tauri:*) node /bench/drive.cjs webdriver "tauri-driver --port 4444" 4444 \
       '{"browserName":"wry","tauri:options":{"application":"/work/src-tauri/target/debug/notes-desk"}}' ;;
+    tauri-react:http) node /bench/inspect.cjs /work/react-app/src-tauri/target/debug/shop-desktop http ;;
+    tauri-react:dev) cd /work/react-app && export CARGO_NET_OFFLINE=true CARGO_PROFILE_DEV_DEBUG=0 CARGO_INCREMENTAL=0
+      node /bench/inspect.cjs "npm run tauri -- dev --no-watch" dev ;;
     tauri-pilot:http|tauri-pilot:wrap) node /bench/inspect.cjs /work/src-tauri/target/debug/notes-desk "$variant" ;;
     tauri-pilot:*) node /bench/pilot.cjs /work/src-tauri/target/debug/notes-desk "$variant" ;;
     wails:dev*) GOPROXY=off node /bench/drive.cjs page /work "wails dev -tags webkit2_41 -noreload" 34115 ;;

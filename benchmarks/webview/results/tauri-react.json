@@ -1,0 +1,1544 @@
+{
+ "arm": "tauri-react",
+ "sandbox": "sb-mDwVx0xB68noDnw04nIBzG",
+ "measures": {
+  "pull.seconds": 7,
+  "size.base_image": "1117683087",
+  "prepare.seconds": 52,
+  "apt_update.seconds": "2",
+  "apt_update.exit": "0",
+  "tauri_deps.seconds": "15",
+  "tauri_deps.exit": "0",
+  "tauri_deps.apt": "After this operation, 515 MB of additional disk space will be used.",
+  "driver_deps.seconds": "1",
+  "driver_deps.exit": "0",
+  "driver_deps.apt": "After this operation, 6159 kB of additional disk space will be used.",
+  "rustc.tar.xz.bytes": "84098960",
+  "cargo.tar.xz.bytes": "10954816",
+  "rust-std.tar.xz.bytes": "31563228",
+  "node.tar.gz.bytes": "58330843",
+  "npm_driver.seconds": "1",
+  "npm_driver.exit": "0",
+  "size.driver_node_modules": "39309317",
+  "npm_install.seconds": "13",
+  "npm_install.exit": "0",
+  "cargo_fetch.seconds": "2",
+  "cargo_fetch.exit": "0",
+  "prepare.cgroup_peak_bytes": "4521283584",
+  "size.prepared_image": "6305592345",
+  "build-nodebug.seconds": "41",
+  "build-nodebug.exit": "0",
+  "build-nodebug.executable": "\"executable\":\"/work/react-app/src-tauri/target/debug/shop-desktop\"",
+  "build-nodebug.json_lines": "407",
+  "size.build-nodebug.target": "1346432562",
+  "build-nodebug.cgroup_peak_bytes": "2615001088"
+ },
+ "drives": {
+  "http": {
+   "events": {
+    "Debugger.globalObjectCleared": 3,
+    "Debugger.scriptParsed": 26,
+    "Page.defaultUserPreferencesDidChange": 1,
+    "Network.loadingFailed": 11,
+    "Network.requestWillBeSent": 12,
+    "Network.responseReceived": 2,
+    "Network.dataReceived": 60,
+    "Page.frameNavigated": 1,
+    "Runtime.executionContextCreated": 1,
+    "Network.loadingFinished": 2,
+    "Page.domContentEventFired": 1,
+    "Page.loadEventFired": 1,
+    "DOM.setChildNodes": 4,
+    "Debugger.paused": 5,
+    "Debugger.resumed": 5,
+    "DOM.attributeModified": 1
+   },
+   "errors": [
+    "socket: error"
+   ],
+   "answers": {
+    "Runtime.enable": "ok",
+    "Debugger.enable": "ok",
+    "Network.enable": "ok",
+    "Page.enable": "ok",
+    "DOM.enable": "'DOM.enable' was not found",
+    "Debugger.setBreakpointsActive": "ok",
+    "Debugger.setShouldBlackboxURL": "ok",
+    "Runtime.enableControlFlowProfiler": "ok",
+    "reload": "ok",
+    "document": "ok",
+    "nodes": "ok",
+    "break on click": "ok",
+    "break on submit": "ok",
+    "where": "ok",
+    "text": "ok",
+    "fill": "ok",
+    "listen": "ok",
+    "press": "ok",
+    "answer": "ok",
+    "trusted": "ok"
+   },
+   "listed_after_seconds": 0.667,
+   "page": "Inspectable targets</h1><div id='targetlist'><table><tbody><tr><td class=\"data\"><div class=\"targetname\"></div><div class=\"targeturl\">about:blank</div></td><td class=\"input\"><input type=\"button\" value=\"Inspect\" onclick=\"window.open('Main.html?ws=' + window.location.host + '/socket/1/1/WebPage', '_blank', 'location=no,menubar=no,status=no,toolbar=no');\"></td></tr></tbody></table></div></body></html>",
+   "sockets": [
+    "/socket/1/1/WebPage"
+   ],
+   "target": "page-7",
+   "retargeted": "page-7",
+   "controls": [
+    {
+     "role": "generic",
+     "label": "",
+     "ignored": true
+    },
+    {
+     "role": "main",
+     "label": ""
+    },
+    {
+     "role": "button",
+     "label": "Buy"
+    }
+   ],
+   "accessibility_ms_per_node": 0.6666666666666666,
+   "before": [
+    {
+     "url": "tauri://localhost/assets/index-DxBtJG9J.js",
+     "blocks": 9508,
+     "executed": [
+      [
+       458733,
+       458770,
+       1
+      ],
+      [
+       442358,
+       442379,
+       1
+      ],
+      [
+       245751,
+       245777,
+       3
+      ],
+      [
+       32771,
+       32779,
+       2
+      ],
+      [
+       253968,
+       253968,
+       24
+      ],
+      [
+       32780,
+       32789,
+       2
+      ],
+      [
+       344066,
+       344095,
+       8
+      ],
+      [
+       212996,
+       213021,
+       3
+      ],
+      [
+       458771,
+       458779,
+       1
+      ],
+      [
+       229402,
+       229402,
+       3
+      ],
+      [
+       32790,
+       32799,
+       2
+      ],
+      [
+       8216,
+       8236,
+       6
+      ]
+     ]
+    }
+   ],
+   "location": "tauri://localhost/",
+   "text": "Buy",
+   "trusted": false,
+   "after": [
+    {
+     "url": "tauri://localhost/assets/index-DxBtJG9J.js",
+     "blocks": 10029,
+     "executed": [
+      [
+       458733,
+       458770,
+       1
+      ],
+      [
+       442358,
+       442379,
+       1
+      ],
+      [
+       245751,
+       245777,
+       4
+      ],
+      [
+       32771,
+       32779,
+       2
+      ],
+      [
+       253968,
+       253968,
+       30
+      ],
+      [
+       32780,
+       32789,
+       2
+      ],
+      [
+       344066,
+       344095,
+       10
+      ],
+      [
+       212996,
+       213021,
+       4
+      ],
+      [
+       458771,
+       458779,
+       1
+      ],
+      [
+       229402,
+       229402,
+       4
+      ],
+      [
+       32790,
+       32799,
+       2
+      ],
+      [
+       8216,
+       8236,
+       6
+      ]
+     ]
+    }
+   ],
+   "pauses": [
+    {
+     "reason": "Listener",
+     "data": {
+      "eventName": "click"
+     },
+     "frames": [
+      {
+       "name": "",
+       "url": "",
+       "location": {
+        "scriptId": "32",
+        "lineNumber": 0,
+        "columnNumber": 46
+       },
+       "keys": [
+        "callFrameId",
+        "functionName",
+        "location",
+        "scopeChain",
+        "this",
+        "isTailDeleted"
+       ]
+      },
+      {
+       "name": "",
+       "location": {
+        "scriptId": "0",
+        "lineNumber": -1,
+        "columnNumber": -1
+       },
+       "keys": [
+        "callFrameId",
+        "functionName",
+        "location",
+        "scopeChain",
+        "this",
+        "isTailDeleted"
+       ]
+      },
+      {
+       "name": "global code",
+       "url": "",
+       "location": {
+        "scriptId": "33",
+        "lineNumber": 0,
+        "columnNumber": 38
+       },
+       "keys": [
+        "callFrameId",
+        "functionName",
+        "location",
+        "scopeChain",
+        "this",
+        "isTailDeleted"
+       ]
+      }
+     ]
+    },
+    {
+     "reason": "Listener",
+     "data": {
+      "eventName": "click"
+     },
+     "frames": [
+      {
+       "name": "z0",
+       "url": "tauri://localhost/assets/index-DxBtJG9J.js",
+       "location": {
+        "scriptId": "22",
+        "lineNumber": 36,
+        "columnNumber": 17090
+       },
+       "keys": [
+        "callFrameId",
+        "functionName",
+        "location",
+        "scopeChain",
+        "this",
+        "isTailDeleted"
+       ]
+      },
+      {
+       "name": "",
+       "location": {
+        "scriptId": "0",
+        "lineNumber": -1,
+        "columnNumber": -1
+       },
+       "keys": [
+        "callFrameId",
+        "functionName",
+        "location",
+        "scopeChain",
+        "this",
+        "isTailDeleted"
+       ]
+      },
+      {
+       "name": "global code",
+       "url": "",
+       "location": {
+        "scriptId": "33",
+        "lineNumber": 0,
+        "columnNumber": 38
+       },
+       "keys": [
+        "callFrameId",
+        "functionName",
+        "location",
+        "scopeChain",
+        "this",
+        "isTailDeleted"
+       ]
+      }
+     ]
+    },
+    {
+     "reason": "Listener",
+     "data": {
+      "eventName": "click"
+     },
+     "frames": [
+      {
+       "name": "la",
+       "url": "tauri://localhost/assets/index-DxBtJG9J.js",
+       "location": {
+        "scriptId": "22",
+        "lineNumber": 37,
+        "columnNumber": 96
+       },
+       "keys": [
+        "callFrameId",
+        "functionName",
+        "location",
+        "scopeChain",
+        "this",
+        "isTailDeleted"
+       ]
+      },
+      {
+       "name": "",
+       "location": {
+        "scriptId": "0",
+        "lineNumber": -1,
+        "columnNumber": -1
+       },
+       "keys": [
+        "callFrameId",
+        "functionName",
+        "location",
+        "scopeChain",
+        "this",
+        "isTailDeleted"
+       ]
+      },
+      {
+       "name": "global code",
+       "url": "",
+       "location": {
+        "scriptId": "33",
+        "lineNumber": 0,
+        "columnNumber": 38
+       },
+       "keys": [
+        "callFrameId",
+        "functionName",
+        "location",
+        "scopeChain",
+        "this",
+        "isTailDeleted"
+       ]
+      }
+     ]
+    },
+    {
+     "reason": "Listener",
+     "data": {
+      "eventName": "click"
+     },
+     "frames": [
+      {
+       "name": "z0",
+       "url": "tauri://localhost/assets/index-DxBtJG9J.js",
+       "location": {
+        "scriptId": "22",
+        "lineNumber": 36,
+        "columnNumber": 17090
+       },
+       "keys": [
+        "callFrameId",
+        "functionName",
+        "location",
+        "scopeChain",
+        "this",
+        "isTailDeleted"
+       ]
+      },
+      {
+       "name": "",
+       "location": {
+        "scriptId": "0",
+        "lineNumber": -1,
+        "columnNumber": -1
+       },
+       "keys": [
+        "callFrameId",
+        "functionName",
+        "location",
+        "scopeChain",
+        "this",
+        "isTailDeleted"
+       ]
+      },
+      {
+       "name": "global code",
+       "url": "",
+       "location": {
+        "scriptId": "33",
+        "lineNumber": 0,
+        "columnNumber": 38
+       },
+       "keys": [
+        "callFrameId",
+        "functionName",
+        "location",
+        "scopeChain",
+        "this",
+        "isTailDeleted"
+       ]
+      }
+     ]
+    },
+    {
+     "reason": "Listener",
+     "data": {
+      "eventName": "click"
+     },
+     "frames": [
+      {
+       "name": "la",
+       "url": "tauri://localhost/assets/index-DxBtJG9J.js",
+       "location": {
+        "scriptId": "22",
+        "lineNumber": 37,
+        "columnNumber": 96
+       },
+       "keys": [
+        "callFrameId",
+        "functionName",
+        "location",
+        "scopeChain",
+        "this",
+        "isTailDeleted"
+       ]
+      },
+      {
+       "name": "",
+       "location": {
+        "scriptId": "0",
+        "lineNumber": -1,
+        "columnNumber": -1
+       },
+       "keys": [
+        "callFrameId",
+        "functionName",
+        "location",
+        "scopeChain",
+        "this",
+        "isTailDeleted"
+       ]
+      },
+      {
+       "name": "global code",
+       "url": "",
+       "location": {
+        "scriptId": "33",
+        "lineNumber": 0,
+        "columnNumber": 38
+       },
+       "keys": [
+        "callFrameId",
+        "functionName",
+        "location",
+        "scopeChain",
+        "this",
+        "isTailDeleted"
+       ]
+      }
+     ]
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://us-central1-shop-demo.cloudfunctions.net/create_checkout_session",
+     "type": "Fetch"
+    },
+    {
+     "method": "POST",
+     "url": "https://firestore.googleapis.com/google.firestore.v1.Firestore/Listen/channel?VER=8&database=projects%2Fshop-demo%2Fdatabases%2F(default)&RID=93721&CVER=22&X-HTTP-Session-Id=gsessionid&zx=q94hdpmpyalg&t=1",
+     "type": "Fetch"
+    },
+    {
+     "method": "GET",
+     "url": "https://www.google.com/images/cleardot.gif?zx=6kesspbutnk1",
+     "type": "Image"
+    }
+   ],
+   "scripts": [
+    {
+     "url": "user-script:1",
+     "map": null
+    },
+    {
+     "url": "user-script:2",
+     "map": null
+    },
+    {
+     "url": "user-script:3",
+     "map": null
+    },
+    {
+     "url": "user-script:4",
+     "map": null
+    },
+    {
+     "url": "user-script:5",
+     "map": null
+    },
+    {
+     "url": "user-script:6",
+     "map": null
+    },
+    {
+     "url": "user-script:7",
+     "map": null
+    },
+    {
+     "url": "user-script:8",
+     "map": null
+    },
+    {
+     "url": "user-script:9",
+     "map": null
+    },
+    {
+     "url": "user-script:1",
+     "map": null
+    },
+    {
+     "url": "user-script:2",
+     "map": null
+    },
+    {
+     "url": "user-script:3",
+     "map": null
+    },
+    {
+     "url": "user-script:4",
+     "map": null
+    },
+    {
+     "url": "user-script:5",
+     "map": null
+    },
+    {
+     "url": "user-script:6",
+     "map": null
+    },
+    {
+     "url": "user-script:7",
+     "map": null
+    },
+    {
+     "url": "user-script:8",
+     "map": null
+    },
+    {
+     "url": "user-script:9",
+     "map": null
+    },
+    {
+     "url": "tauri://localhost/assets/index-DxBtJG9J.js",
+     "map": null
+    },
+    {
+     "url": "",
+     "map": null
+    }
+   ],
+   "maps": [
+    [
+     "tauri://localhost/assets/index-DxBtJG9J.js",
+     ""
+    ]
+   ],
+   "app_said": "libEGL warning: DRI3 error: Could not get DRI3 device\nlibEGL warning: Ensure your X server supports DRI3 to get accelerated rendering\n",
+   "four_at_once": {
+    "seconds": 0.674,
+    "listed": [
+     true,
+     true,
+     true,
+     true
+    ]
+   },
+   "container_seconds": 6
+  },
+  "dev": {
+   "events": {
+    "Debugger.scriptParsed": 79,
+    "Network.webSocketCreated": 2,
+    "Network.webSocketWillSendHandshakeRequest": 2,
+    "Network.webSocketHandshakeResponseReceived": 2,
+    "Page.defaultUserPreferencesDidChange": 1,
+    "Network.requestWillBeSent": 35,
+    "Network.responseReceived": 21,
+    "Network.dataReceived": 21,
+    "Network.webSocketClosed": 1,
+    "Page.frameNavigated": 1,
+    "Debugger.globalObjectCleared": 1,
+    "Runtime.executionContextCreated": 1,
+    "Network.loadingFinished": 21,
+    "Network.webSocketFrameReceived": 1,
+    "Page.domContentEventFired": 1,
+    "Network.loadingFailed": 14,
+    "Page.loadEventFired": 1,
+    "DOM.setChildNodes": 4,
+    "Debugger.paused": 3,
+    "Debugger.resumed": 3,
+    "DOM.attributeModified": 1
+   },
+   "errors": [],
+   "answers": {
+    "Runtime.enable": "ok",
+    "Debugger.enable": "ok",
+    "Network.enable": "ok",
+    "Page.enable": "ok",
+    "DOM.enable": "'DOM.enable' was not found",
+    "Debugger.setBreakpointsActive": "ok",
+    "Debugger.setShouldBlackboxURL": "ok",
+    "Runtime.enableControlFlowProfiler": "ok",
+    "reload": "ok",
+    "document": "ok",
+    "nodes": "ok",
+    "break on click": "ok",
+    "break on submit": "ok",
+    "where": "ok",
+    "text": "ok",
+    "fill": "ok",
+    "listen": "ok",
+    "press": "ok",
+    "answer": "ok",
+    "trusted": "ok"
+   },
+   "listed_after_seconds": 8.983,
+   "page": "Inspectable targets</h1><div id='targetlist'><table><tbody><tr><td class=\"data\"><div class=\"targetname\"></div><div class=\"targeturl\">about:blank</div></td><td class=\"input\"><input type=\"button\" value=\"Inspect\" onclick=\"window.open('Main.html?ws=' + window.location.host + '/socket/1/1/WebPage', '_blank', 'location=no,menubar=no,status=no,toolbar=no');\"></td></tr></tbody></table></div></body></html>",
+   "sockets": [
+    "/socket/1/1/WebPage"
+   ],
+   "target": "page-7",
+   "retargeted": "page-7",
+   "controls": [
+    {
+     "role": "generic",
+     "label": "",
+     "ignored": true
+    },
+    {
+     "role": "main",
+     "label": ""
+    },
+    {
+     "role": "button",
+     "label": "Buy"
+    },
+    {
+     "role": "",
+     "label": ""
+    }
+   ],
+   "accessibility_ms_per_node": 0.5,
+   "before": [
+    {
+     "url": "http://localhost:5173/src/App.tsx",
+     "blocks": 0,
+     "executed": []
+    },
+    {
+     "url": "http://localhost:5173/src/checkout.ts",
+     "blocks": 0,
+     "executed": []
+    },
+    {
+     "url": "http://localhost:5173/",
+     "blocks": 0,
+     "executed": []
+    },
+    {
+     "url": "http://localhost:5173/",
+     "blocks": 6,
+     "executed": [
+      [
+       0,
+       107,
+       1
+      ],
+      [
+       116,
+       139,
+       1
+      ],
+      [
+       160,
+       160,
+       1
+      ],
+      [
+       0,
+       160,
+       1
+      ]
+     ]
+    },
+    {
+     "url": "http://localhost:5173/src/firebase.ts",
+     "blocks": 2,
+     "executed": [
+      [
+       0,
+       1403,
+       1
+      ],
+      [
+       0,
+       1403,
+       1
+      ]
+     ]
+    },
+    {
+     "url": "http://localhost:5173/src/checkout.ts",
+     "blocks": 16,
+     "executed": [
+      [
+       978,
+       1010,
+       1
+      ],
+      [
+       1045,
+       1046,
+       1
+      ],
+      [
+       912,
+       977,
+       2
+      ],
+      [
+       1047,
+       1051,
+       2
+      ],
+      [
+       0,
+       665,
+       1
+      ],
+      [
+       884,
+       891,
+       1
+      ],
+      [
+       1054,
+       1061,
+       1
+      ],
+      [
+       1141,
+       3540,
+       1
+      ],
+      [
+       0,
+       3540,
+       1
+      ],
+      [
+       892,
+       1053,
+       1
+      ],
+      [
+       978,
+       1046,
+       1
+      ]
+     ]
+    },
+    {
+     "url": "http://localhost:5173/src/App.tsx",
+     "blocks": 28,
+     "executed": [
+      [
+       0,
+       542,
+       1
+      ],
+      [
+       2332,
+       2385,
+       1
+      ],
+      [
+       2819,
+       2822,
+       1
+      ],
+      [
+       1316,
+       1343,
+       2
+      ],
+      [
+       2823,
+       4862,
+       1
+      ],
+      [
+       1247,
+       1315,
+       4
+      ],
+      [
+       1344,
+       1452,
+       4
+      ],
+      [
+       1523,
+       1687,
+       4
+      ],
+      [
+       1961,
+       2086,
+       4
+      ],
+      [
+       2294,
+       2331,
+       1
+      ],
+      [
+       2386,
+       2532,
+       1
+      ],
+      [
+       2813,
+       2818,
+       1
+      ]
+     ]
+    },
+    {
+     "url": "http://localhost:5173/src/main.tsx",
+     "blocks": 2,
+     "executed": [
+      [
+       0,
+       1778,
+       1
+      ],
+      [
+       0,
+       1778,
+       1
+      ]
+     ]
+    }
+   ],
+   "location": "http://localhost:5173/",
+   "text": "Buy",
+   "trusted": false,
+   "after": [
+    {
+     "url": "http://localhost:5173/src/App.tsx",
+     "blocks": 0,
+     "executed": []
+    },
+    {
+     "url": "http://localhost:5173/src/checkout.ts",
+     "blocks": 0,
+     "executed": []
+    },
+    {
+     "url": "http://localhost:5173/",
+     "blocks": 0,
+     "executed": []
+    },
+    {
+     "url": "http://localhost:5173/",
+     "blocks": 6,
+     "executed": [
+      [
+       0,
+       107,
+       1
+      ],
+      [
+       116,
+       139,
+       1
+      ],
+      [
+       160,
+       160,
+       1
+      ],
+      [
+       0,
+       160,
+       1
+      ]
+     ]
+    },
+    {
+     "url": "http://localhost:5173/src/firebase.ts",
+     "blocks": 2,
+     "executed": [
+      [
+       0,
+       1403,
+       1
+      ],
+      [
+       0,
+       1403,
+       1
+      ]
+     ]
+    },
+    {
+     "url": "http://localhost:5173/src/checkout.ts",
+     "blocks": 21,
+     "executed": [
+      [
+       702,
+       881,
+       1
+      ],
+      [
+       0,
+       665,
+       1
+      ],
+      [
+       884,
+       891,
+       1
+      ],
+      [
+       1054,
+       1061,
+       1
+      ],
+      [
+       1141,
+       3540,
+       1
+      ],
+      [
+       978,
+       1010,
+       1
+      ],
+      [
+       1045,
+       1046,
+       1
+      ],
+      [
+       694,
+       701,
+       1
+      ],
+      [
+       884,
+       883,
+       1
+      ],
+      [
+       912,
+       977,
+       2
+      ],
+      [
+       1047,
+       1051,
+       2
+      ],
+      [
+       0,
+       3540,
+       1
+      ]
+     ]
+    },
+    {
+     "url": "http://localhost:5173/src/App.tsx",
+     "blocks": 33,
+     "executed": [
+      [
+       0,
+       542,
+       1
+      ],
+      [
+       2332,
+       2385,
+       1
+      ],
+      [
+       2819,
+       2822,
+       1
+      ],
+      [
+       1316,
+       1343,
+       2
+      ],
+      [
+       2823,
+       4862,
+       1
+      ],
+      [
+       1247,
+       1315,
+       4
+      ],
+      [
+       1344,
+       1452,
+       4
+      ],
+      [
+       1523,
+       1687,
+       4
+      ],
+      [
+       1961,
+       2086,
+       4
+      ],
+      [
+       1459,
+       1464,
+       1
+      ],
+      [
+       1523,
+       1522,
+       1
+      ],
+      [
+       1465,
+       1522,
+       1
+      ]
+     ]
+    },
+    {
+     "url": "http://localhost:5173/src/main.tsx",
+     "blocks": 2,
+     "executed": [
+      [
+       0,
+       1778,
+       1
+      ],
+      [
+       0,
+       1778,
+       1
+      ]
+     ]
+    }
+   ],
+   "pauses": [
+    {
+     "reason": "Listener",
+     "data": {
+      "eventName": "click"
+     },
+     "frames": [
+      {
+       "name": "",
+       "url": "",
+       "location": {
+        "scriptId": "85",
+        "lineNumber": 0,
+        "columnNumber": 46
+       },
+       "keys": [
+        "callFrameId",
+        "functionName",
+        "location",
+        "scopeChain",
+        "this",
+        "isTailDeleted"
+       ]
+      },
+      {
+       "name": "",
+       "location": {
+        "scriptId": "0",
+        "lineNumber": -1,
+        "columnNumber": -1
+       },
+       "keys": [
+        "callFrameId",
+        "functionName",
+        "location",
+        "scopeChain",
+        "this",
+        "isTailDeleted"
+       ]
+      },
+      {
+       "name": "global code",
+       "url": "",
+       "location": {
+        "scriptId": "86",
+        "lineNumber": 0,
+        "columnNumber": 38
+       },
+       "keys": [
+        "callFrameId",
+        "functionName",
+        "location",
+        "scopeChain",
+        "this",
+        "isTailDeleted"
+       ]
+      }
+     ]
+    },
+    {
+     "reason": "BlackboxedScript",
+     "data": {
+      "originalReason": "Listener",
+      "originalData": {
+       "eventName": "click"
+      }
+     },
+     "frames": [
+      {
+       "name": "",
+       "url": "http://localhost:5173/src/App.tsx",
+       "location": {
+        "scriptId": "74",
+        "lineNumber": 24,
+        "columnNumber": 60
+       },
+       "keys": [
+        "callFrameId",
+        "functionName",
+        "location",
+        "scopeChain",
+        "this",
+        "isTailDeleted"
+       ]
+      },
+      {
+       "name": "onClick",
+       "url": "http://localhost:5173/src/App.tsx",
+       "location": {
+        "scriptId": "74",
+        "lineNumber": 24,
+        "columnNumber": 118
+       },
+       "keys": [
+        "callFrameId",
+        "functionName",
+        "location",
+        "scopeChain",
+        "this",
+        "isTailDeleted"
+       ]
+      },
+      {
+       "name": "callCallback2",
+       "url": "http://localhost:5173/node_modules/.vite/deps/chunk-NGODP64W.js?v=7b0c3dff",
+       "location": {
+        "scriptId": "63",
+        "lineNumber": 3673,
+        "columnNumber": 26
+       },
+       "keys": [
+        "callFrameId",
+        "functionName",
+        "location",
+        "scopeChain",
+        "this",
+        "isTailDeleted"
+       ]
+      }
+     ]
+    },
+    {
+     "reason": "BlackboxedScript",
+     "data": {
+      "originalReason": "Listener",
+      "originalData": {
+       "eventName": "click"
+      }
+     },
+     "frames": [
+      {
+       "name": "global code",
+       "url": "",
+       "location": {
+        "scriptId": "86",
+        "lineNumber": 0,
+        "columnNumber": 40
+       },
+       "keys": [
+        "callFrameId",
+        "functionName",
+        "location",
+        "scopeChain",
+        "this",
+        "isTailDeleted"
+       ]
+      },
+      {
+       "name": "",
+       "location": {
+        "scriptId": "0",
+        "lineNumber": -1,
+        "columnNumber": -1
+       },
+       "keys": [
+        "callFrameId",
+        "functionName",
+        "location",
+        "scopeChain",
+        "this",
+        "isTailDeleted"
+       ]
+      },
+      {
+       "name": "",
+       "location": {
+        "scriptId": "44",
+        "lineNumber": 549,
+        "columnNumber": 87
+       },
+       "keys": [
+        "callFrameId",
+        "functionName",
+        "location",
+        "scopeChain",
+        "this",
+        "isTailDeleted"
+       ]
+      }
+     ]
+    }
+   ],
+   "requests": [
+    {
+     "method": "POST",
+     "url": "https://us-central1-shop-demo.cloudfunctions.net/create_checkout_session",
+     "type": "Fetch"
+    },
+    {
+     "method": "POST",
+     "url": "https://firestore.googleapis.com/google.firestore.v1.Firestore/Listen/channel?VER=8&database=projects%2Fshop-demo%2Fdatabases%2F(default)&RID=25059&CVER=22&X-HTTP-Session-Id=gsessionid&zx=rsg5uaft1j30&t=1",
+     "type": "Fetch"
+    },
+    {
+     "method": "GET",
+     "url": "https://www.google.com/images/cleardot.gif?zx=hyjrxrw3yzg",
+     "type": "Image"
+    }
+   ],
+   "scripts": [
+    {
+     "url": "user-script:1",
+     "map": null
+    },
+    {
+     "url": "http://localhost:5173/@react-refresh",
+     "map": "data:application/json;base64,eyJ2ZXJzaW9"
+    },
+    {
+     "url": "",
+     "map": null
+    },
+    {
+     "url": "user-script:7",
+     "map": null
+    },
+    {
+     "url": "",
+     "map": null
+    },
+    {
+     "url": "",
+     "map": null
+    },
+    {
+     "url": "http://localhost:5173/node_modules/.vite/deps/@tauri-apps_api_core.js?v=ef1ceaeb",
+     "map": "@tauri-apps_api_core.js.map"
+    },
+    {
+     "url": "http://localhost:5173/node_modules/.vite/deps/chunk-BUSYA2B4.js?v=7b0c3dff",
+     "map": "chunk-BUSYA2B4.js.map"
+    },
+    {
+     "url": "http://localhost:5173/node_modules/.vite/deps/chunk-L57YJLEW.js?v=7b0c3dff",
+     "map": "chunk-L57YJLEW.js.map"
+    },
+    {
+     "url": "",
+     "map": null
+    },
+    {
+     "url": "",
+     "map": null
+    },
+    {
+     "url": "",
+     "map": null
+    },
+    {
+     "url": "http://localhost:5173/src/App.tsx",
+     "map": "data:application/json;base64,eyJ2ZXJzaW9"
+    },
+    {
+     "url": "",
+     "map": null
+    },
+    {
+     "url": "user-script:9",
+     "map": null
+    },
+    {
+     "url": "",
+     "map": null
+    },
+    {
+     "url": "http://localhost:5173/node_modules/.vite/deps/react_jsx-dev-runtime.js?v=788a2a8c",
+     "map": "react_jsx-dev-runtime.js.map"
+    },
+    {
+     "url": "",
+     "map": null
+    },
+    {
+     "url": "",
+     "map": null
+    },
+    {
+     "url": "user-script:3",
+     "map": null
+    }
+   ],
+   "maps": [
+    [
+     "http://localhost:5173/@react-refresh",
+     "data:application/json;base64,eyJ2ZXJzaW9"
+    ],
+    [
+     "http://localhost:5173/src/App.tsx",
+     "data:application/json;base64,eyJ2ZXJzaW9"
+    ],
+    [
+     "http://localhost:5173/src/checkout.ts",
+     "data:application/json;base64,eyJ2ZXJzaW9"
+    ],
+    [
+     "http://localhost:5173/",
+     ""
+    ],
+    [
+     "http://localhost:5173/@vite/client",
+     "data:application/json;base64,eyJ2ZXJzaW9"
+    ],
+    [
+     "http://localhost:5173/@vite/client",
+     "data:application/json;base64,eyJ2ZXJzaW9"
+    ],
+    [
+     "http://localhost:5173/@react-refresh",
+     "data:application/json;base64,eyJ2ZXJzaW9"
+    ],
+    [
+     "http://localhost:5173/",
+     ""
+    ],
+    [
+     "http://localhost:5173/@fs/work/shared/collections.ts",
+     "data:application/json;base64,eyJ2ZXJzaW9"
+    ],
+    [
+     "http://localhost:5173/src/firebase.ts",
+     "data:application/json;base64,eyJ2ZXJzaW9"
+    ],
+    [
+     "http://localhost:5173/src/checkout.ts",
+     "data:application/json;base64,eyJ2ZXJzaW9"
+    ],
+    [
+     "http://localhost:5173/src/App.tsx",
+     "data:application/json;base64,eyJ2ZXJzaW9"
+    ],
+    [
+     "http://localhost:5173/src/main.tsx",
+     "data:application/json;base64,eyJ2ZXJzaW9"
+    ]
+   ],
+   "app_said": "==> ] 404/406: shop-desktop                \r\u001b[1m\u001b[96m    Building\u001b[0m [=======================> ] 405/406: shop-desktop(bin)           \r\u001b[K\u001b[1m\u001b[92m    Finished\u001b[0m `dev` profile [unoptimized] target(s) in 6.15s\n\u001b[1m\u001b[92m     Running\u001b[0m `target/debug/shop-desktop`\nlibEGL warning: DRI3 error: Could not get DRI3 device\nlibEGL warning: Ensure your X server supports DRI3 to get accelerated rendering\n",
+   "container_seconds": 22
+  }
+ },
+ "logs": [
+  "dev-help: Run your app in development mode with hot-reloading for the Rust code. It makes use of the `build.devUrl` property from your `tauri.conf.json` file. It also runs your `build.beforeDevCommand` which usually starts your frontend devServer.",
+  "dev-help: ",
+  "dev-help: Usage: npm run npx dev [OPTIONS] [ARGS]...",
+  "dev-help: ",
+  "dev-help: Arguments:",
+  "dev-help:   [ARGS]...",
+  "dev-help:           Command line arguments passed to the runner. Use `--` to explicitly mark the start of the arguments. Arguments after a second `--` are passed to the application e.g. `tauri dev -- [runnerArgs] -- [appArgs]`",
+  "dev-help: ",
+  "dev-help: Options:",
+  "dev-help:   -r, --runner <RUNNER>",
+  "dev-help:           Binary to use to run the application",
+  "dev-help: ",
+  "dev-help:   -v, --verbose...",
+  "dev-help:           Enables verbose logging",
+  "dev-help: ",
+  "dev-help:   -t, --target <TARGET>",
+  "dev-help:           Target triple to build against",
+  "dev-help: ",
+  "dev-help:   -f, --features [<FEATURES>...]",
+  "dev-help:           List of cargo features to activate",
+  "dev-help: ",
+  "dev-help:   -e, --exit-on-panic",
+  "dev-help:           Exit on panic",
+  "dev-help: ",
+  "dev-help:   -c, --config <CONFIG>",
+  "dev-help:           JSON strings or paths to JSON, JSON5 or TOML files to merge with the default configuration file",
+  "dev-help:           ",
+  "dev-help:           Configurations are merged in the order they are provided, which means a particular value overwrites previous values when a config key-value pair conflicts.",
+  "dev-help:           ",
+  "dev-help:           Note that a platform-specific file is looked up and merged with the default file by default (tauri.macos.conf.json, tauri.linux.conf.json, tauri.windows.conf.json, tauri.android.conf.json and tauri.ios.conf.json) but you can use this for more specific use cases such as different ",
+  "dev-help: ",
+  "dev-help:       --release",
+  "dev-help:           Run the code in release mode",
+  "dev-help: ",
+  "dev-help:       --no-dev-server-wait",
+  "dev-help:           Skip waiting for the frontend dev server to start before building the tauri application",
+  "dev-help:           ",
+  "dev-help:           [env: TAURI_CLI_NO_DEV_SERVER_WAIT=]",
+  "dev-help: ",
+  "dev-help:       --no-watch",
+  "dev-help:           Disable the file watcher",
+  "dev-help: ",
+  "dev-help:       --additional-watch-folders <ADDITIONAL_WATCH_FOLDERS>",
+  "dev-help:           Additional paths to watch for changes",
+  "dev-help: ",
+  "dev-help:       --no-dev-server",
+  "dev-help:           Disable the built-in dev server for static files",
+  "dev-help: ",
+  "dev-help:       --port <PORT>",
+  "dev-help:           Specify port for the built-in dev server for static files. Defaults to 1430",
+  "dev-help:           ",
+  "dev-help:           [env: TAURI_CLI_PORT=]",
+  "dev-help: ",
+  "dev-help:   -h, --help",
+  "dev-help:           Print help (see a summary with '-h')",
+  "dev-help: ",
+  "dev-help:   -V, --version",
+  "dev-help:           Print version",
+  "tauri: tauri-cli 2.13.0",
+  "build-nodebug:    Compiling gdk v0.19.0",
+  "build-nodebug:    Compiling gdkx11 v0.19.0",
+  "build-nodebug:    Compiling webkit2gtk v3.0.0",
+  "build-nodebug:    Compiling tao v0.38.0",
+  "build-nodebug:     Finished `dev` profile [unoptimized] target(s) in 36.48s",
+  "build-nodebug:        Built application at: /work/react-app/src-tauri/target/debug/shop-desktop"
+ ]
+}

@@ -1,6 +1,7 @@
 'use strict';
 // The same questions as `pilot.cjs` by two other ways (plan step T3.B.16.4), prints `RESULT <json>`:
 //   node inspect.cjs <app binary> http    the app alone with WebKitGTK's remote inspector (`WEBKIT_INSPECTOR_HTTP_SERVER`), no WebDriver
+//   node inspect.cjs <command> dev        the project's development command, its window with the same inspector
 //   node inspect.cjs <app binary> wrap    a WebDriver session, `fetch` and `XMLHttpRequest` wrapped in the page before the press
 const { spawn } = require('node:child_process');
 const fs = require('node:fs');
@@ -46,24 +47,26 @@ function inspector(url) {
 }
 
 async function http() {
-  const began = Date.now(), app = started(binary, [], { WEBKIT_INSPECTOR_HTTP_SERVER: '127.0.0.1:9230' });
+  const dev = variant === 'dev', began = Date.now();
+  const app = started(...(dev ? ['sh', ['-c', binary]] : [binary, []]), { WEBKIT_INSPECTOR_HTTP_SERVER: '127.0.0.1:9230' });
   try {
     let page = '', sockets = [];
-    for (let i = 0; i < 200 && !sockets.length; i++) {
+    for (let i = 0; i < (dev ? 8000 : 200) && !sockets.length; i++) { // a development window compiles first
       page = await fetch('http://127.0.0.1:9230/').then(answer => answer.text()).catch(() => '');
       sockets = [...page.matchAll(/\/socket\/[^'"<>\s]+/g)].map(match => match[0]); // a listing written for a person: the socket's path
       if (!sockets.length) await sleep(50);
     }
     result.listed_after_seconds = (Date.now() - began) / 1000;
-    result.page = page.replace(/\s+/g, ' ').slice(0, 1800);
+    result.page = page.replace(/\s+/g, ' ').slice(-400);
     result.sockets = sockets;
+    if (dev) await sleep(4000);
     if (!sockets.length) return;
     const held = inspector(`ws://127.0.0.1:9230${sockets[0]}`);
     await held.opened();
     result.target = held.target();
     const scripts = new Map(), pauses = [], requests = [];
     held.on(({ method, params }) => {
-      if (method === 'Debugger.scriptParsed') scripts.set(params.scriptId, { url: params.url, map: params.sourceMapURL || null });
+      if (method === 'Debugger.scriptParsed') scripts.set(params.scriptId, { url: params.url, map: (params.sourceMapURL || '').slice(0, 40) || null });
       if (method === 'Debugger.paused') { pauses.push(params); held.send('Debugger.resume'); }
       if (method === 'Network.requestWillBeSent') requests.push({ method: params.request.method, url: params.request.url, type: params.type });
     });
@@ -77,7 +80,7 @@ async function http() {
       ['Debugger.setShouldBlackboxURL', { url: 'node_modules', shouldBlackbox: true, caseSensitive: true, isRegex: true }],
       ['Runtime.enableControlFlowProfiler']]) await ask(method, method, params);
     await ask('reload', 'Page.reload', {});
-    await sleep(1500);
+    await sleep(dev ? 6000 : 1500);
     result.retargeted = held.target();
     const { root } = (await ask('document', 'DOM.getDocument', {})) || {};
     result.controls = [];
@@ -95,9 +98,10 @@ async function http() {
     const blocks = async () => {
       const found = [];
       for (const [sourceID, script] of scripts) {
+        if (!script.url || script.url.startsWith('user-script') || script.url.includes('node_modules') || script.url.includes('/@')) continue; // the project's own alone
         const said = await held.send('Runtime.getBasicBlocks', { sourceID });
         found.push(said.result ? { url: script.url, blocks: said.result.basicBlocks.length,
-          executed: said.result.basicBlocks.filter(b => b.hasExecuted).map(b => [b.startOffset, b.endOffset, b.executionCount]).slice(0, 40) }
+          executed: said.result.basicBlocks.filter(b => b.hasExecuted).map(b => [b.startOffset, b.endOffset, b.executionCount]).slice(0, 12) }
           : { url: script.url, error: said.error && said.error.message });
       }
       return found;
@@ -105,7 +109,9 @@ async function http() {
     result.before = await blocks();
     requests.length = 0;
     const evaluate = async (name, expression) => { const said = await ask(name, 'Runtime.evaluate', { expression, returnByValue: true, emulateUserGesture: true }); return said && said.result && said.result.value; };
-    await evaluate('fill', 'document.querySelector("input").value = "test"');
+    result.location = await evaluate('where', 'location.href');
+    result.text = await evaluate('text', 'document.body.innerText.slice(0, 300)');
+    await evaluate('fill', '(document.querySelector("input") || {}).value = "test"');
     await evaluate('listen', 'document.addEventListener("click", event => { window.__trusted = event.isTrusted; }, true)');
     await evaluate('press', 'document.querySelector("button").click()');
     await sleep(1000);
@@ -115,9 +121,11 @@ async function http() {
     result.pauses = pauses.map(pause => ({ reason: pause.reason, data: pause.data,
       frames: pause.callFrames.slice(0, 3).map(frame => ({ name: frame.functionName, url: (scripts.get(frame.location.scriptId) || {}).url, location: frame.location, keys: Object.keys(frame) })) }));
     Object.assign(result, { requests, scripts: [...scripts.values()].slice(0, 20) });
+    result.maps = [...scripts.values()].filter(script => script.url && !script.url.startsWith('user-script') && !script.url.includes('node_modules')).map(script => [script.url, (script.map || '').slice(0, 60)]).slice(0, 20);
     const source = [...scripts].find(([, script]) => script.url.endsWith('main.js'));
     if (source) result.source = ((await held.send('Debugger.getScriptSource', { scriptId: source[0] })).result || {}).scriptSource;
   } finally { result.app_said = app.said.slice(-400); app.close(); }
+  if (dev) return;
   const many = Date.now(); // four at once, as the exploration's workers
   const held = [0, 1, 2, 3].map(i => started(binary, [], { WEBKIT_INSPECTOR_HTTP_SERVER: `127.0.0.1:${9300 + i}` }));
   const listed = await Promise.all([0, 1, 2, 3].map(async i => {
@@ -155,5 +163,6 @@ async function wrap() {
 }
 
 const say = () => { console.log(`RESULT ${JSON.stringify(result)}`); process.exit(0); };
-setTimeout(() => { result.errors.push('no answer within 120 s'); say(); }, 120000);
-({ http, wrap })[variant]().catch(error => result.errors.push(String((error && error.stack) || error).slice(0, 600))).then(say);
+const LIMIT = variant === 'dev' ? 500 : 120;
+setTimeout(() => { result.errors.push(`no answer within ${LIMIT} s`); say(); }, LIMIT * 1000);
+({ http, wrap, dev: http })[variant]().catch(error => result.errors.push(String((error && error.stack) || error).slice(0, 600))).then(say);
