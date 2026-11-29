@@ -130,8 +130,8 @@ def safe_subpath(root: Path, relative: str | Path, *, check_links: bool = True) 
     if normalized.startswith("/") or (len(normalized) >= 2 and normalized[0].isalpha() and normalized[1] == ":"):
         raise ConfinementError(f"absolute or drive-qualified path is not permitted: {relative!r}")
     parts = [part for part in normalized.split("/") if part and part != "."]
-    if any(part == ".." for part in parts):
-        raise ConfinementError(f"path traversal is not permitted: {relative!r}")
+    if any(part == ".." or (len(part) >= 2 and part[0].isalpha() and part[1] == ":") for part in parts):
+        raise ConfinementError(f"path traversal or drive-qualified segment is not permitted: {relative!r}")
     resolved_root = Path(root).resolve()
     candidate = resolved_root.joinpath(*parts) if parts else resolved_root
     if check_links:

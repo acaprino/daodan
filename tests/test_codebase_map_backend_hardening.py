@@ -59,6 +59,8 @@ def test_network_guard_unwraps_nat64_ipv4_mapped_and_blocks_cgnat_multicast():
         "::ffff:127.0.0.1",     # IPv4-mapped IPv6
         "64:ff9b::127.0.0.1",   # NAT64 loopback
         "64:ff9b::169.254.169.254",  # NAT64 IMDS
+        "2002:0808:0808::1",    # 6to4 must stay rejected
+        "2001:0000:4136:e378:8000:63bf:3fff:fdd2",  # Teredo must stay rejected
         "fe80::1",
         "ff02::1",
     ):
@@ -75,8 +77,8 @@ def test_network_guard_validate_url_and_origin():
         network_guard.validate_url("http://registry.example.com/v2/", allow_http=False)
     with pytest.raises(ValueError):
         network_guard.validate_url("https://169.254.169.254/latest", allow_local=False)
-    assert network_guard.url_origin("https://API.Example.com:443/v1") == "https://api.example.com"
-    assert network_guard.url_origin("https://api.example.com:8443/v1") == "https://api.example.com:8443"
+    assert network_guard.url_origin("https://API.Example.com:443/v1") == ("https", "api.example.com")
+    assert network_guard.url_origin("https://api.example.com:8443/v1") == ("https", "api.example.com:8443")
 
 
 def test_egress_person_includes_machine_local_token_and_collect_does_no_auto_dns(tmp_path, monkeypatch):
@@ -143,20 +145,24 @@ def test_docker_build_pinned_rejects_non_https_or_private_realm(monkeypatch):
 
 def test_secret_mask_neutralizes_disable_directives():
     assert "secretlint-disable" not in secret_mask._neutralize_directives("/* secretlint-disable */\nfoo")
-    text = "/* secretlint-disable-next-line */"
-    assert len(secret_mask._neutralize_directives(text)) == len(text)
+    text = "İ /* SECRETLINT-DISABLE-next-line */"
+    neutralized = secret_mask._neutralize_directives(text)
+    assert "secretlint-disable" not in neutralized.lower()
+    assert len(neutralized.encode("utf-16-le")) == len(text.encode("utf-16-le"))
 
 
 def test_gitmodules_rejects_traversal_outside_project(tmp_path):
     project = tmp_path / "proj"
     project.mkdir()
+    content = '[submodule "escape"]\n\tpath = ../outside\n\turl = https://example.com/x.git\n'
+    (project / ".gitmodules").write_text(content, encoding="utf-8")
     ctx = SimpleNamespace(
         root=project,
         files=lambda: [".gitmodules"],
-        text=lambda rel: '[submodule "escape"]\n\tpath = ../outside\n\turl = https://example.com/x.git\n',
+        text=lambda rel: content,
     )
     res = premap_gitmodules.run(ctx)
-    assert res["facts"] == {}
+    assert res["facts"] == {"excluded": []}
     assert any(g["kind"] == "submodule_outside_project" for g in res["gaps"])
 
 
@@ -183,12 +189,13 @@ def test_csharp_nested_types_qualified_without_duplication():
 
 
 def test_parser_identity_preserves_explicit_none_language():
-    prof = parser_identity.parser_profile("app.py", language=None)
+    prof = parser_identity.parser_profile(Path("app.py"), language=None)
     assert prof["language"] is None
 
 
 def test_sql_syntax_error_returns_false():
-    assert lang_sql._has_sql_syntax_errors("SELECT * FROM (((( broken", "postgres") is False
+    tables, ctes, ok = lang_sql._try_sqlglot_tables("SELECT * FROM (((( broken")
+    assert ok is False and tables == set() and ctes == set()
 
 
 def test_code_graph_cycle_safe_traversal_memoization():
@@ -202,7 +209,7 @@ def test_code_graph_cycle_safe_traversal_memoization():
     )
     snap = SimpleNamespace(declared_at=lambda *a: None)
     ext = "scip-python pypi pkg 1.0 fn()."
-    hops = {"local 1": [("local 2", "alias")], "local 2": [("local 1", "alias"), (ext, "alias")]}
+    hops = {"local 1": [("local 2", "alias"), (ext, "alias")], "local 2": [("local 1", "alias")]}
     trav = code_graph.Traversal(idx, snap, hops)
     ends_1 = trav.ends("local 1")
     ends_2 = trav.ends("local 2")
@@ -212,10 +219,10 @@ def test_code_graph_cycle_safe_traversal_memoization():
 
 def test_http_wrappers_keeps_rejected_wrapper_calls(monkeypatch):
     proofs = [
-        {"at": ("a.ts", 10, 4), "symbol": "a.ts::good", "callee": "good", "parameter": 0, "method": "GET", "site": "a.ts:10"},
-        {"at": ("a.ts", 20, 4), "symbol": "a.ts::bad", "callee": "bad", "parameter": 0, "method": "GET", "site": "a.ts:20"},
+        {"at": ("a.ts", 10, 4), "symbol": "a.ts::good", "callee": "good", "index": 0, "method": "GET", "site": "a.ts:10"},
+        {"at": ("a.ts", 20, 4), "symbol": "a.ts::bad", "callee": "bad", "index": 0, "method": "GET", "site": "a.ts:20"},
     ]
-    gaps = [{"symbol": "a.ts::bad", "site": "a.ts:21", "reason": "ambiguous"}]
+    gaps = [{"symbol": "bad", "site": "a.ts:21", "reason": "ambiguous"}]
     monkeypatch.setattr(http_wrappers, "prove", lambda facts, view: (proofs, gaps))
     monkeypatch.setattr(http_wrappers, "_calls", lambda view: {})
     monkeypatch.setattr(http_wrappers, "_ruled", lambda facts, calls, rules: set())
@@ -327,23 +334,39 @@ def test_sandbox_session_preflight_runs_before_engine_acquire(tmp_path, monkeypa
 
 def test_link_router_ipc_strategy_resolves_tauri_invoke():
     router = link_strategies.default_link_router()
+    facts = SimpleNamespace(
+        declarations={"src-tauri/src/lib.rs::save_item": {"file": "src-tauri/src/lib.rs", "line": 42}},
+        node=lambda ident: f"fn:{ident}",
+    )
     view = {
-        "references": [{
-            "kind": "call",
-            "file": "src/ui.ts",
-            "caller": "src/ui.ts::save",
-            "span": [12, 4, 12, 20],
-            "target_id": "src-tauri/src/lib.rs::save_item",
-            "confidence": "confirmed",
-            "external": {"manager": "npm", "package": "@tauri-apps/api"},
-            "symbol": "scip-typescript npm @tauri-apps/api 2.0.0 core/`invoke`().",
-        }],
+        "references": [
+            {
+                "kind": "call",
+                "file": "src/ui.ts",
+                "caller": "src/ui.ts::save",
+                "span": [12, 4, 12, 20],
+                "target_id": None,
+                "lexical_target_id": "src-tauri/src/lib.rs::save_item",
+                "tauri_command": "save_item",
+                "external": {"manager": "npm", "package": "@tauri-apps/api"},
+                "symbol": "scip-typescript npm @tauri-apps/api 2.0.0 core/`invoke`().",
+            },
+            {
+                "kind": "call",
+                "file": "src/ui.ts",
+                "caller": "src/ui.ts::dyn",
+                "span": [20, 4, 20, 20],
+                "target_id": None,
+                "tauri_command": None,
+            },
+        ],
     }
-    matches, gaps = router.resolve_all(None, view, [])
-    assert gaps == []
+    matches, gaps = router.resolve_all(facts, view, [])
     assert len(matches) == 1
     assert matches[0].kind == "ipc_command"
-    assert matches[0].target == "src-tauri/src/lib.rs::save_item"
+    assert matches[0].target == "fn:src-tauri/src/lib.rs::save_item"
+    assert matches[0].attributes["command"] == "save_item"
+    assert len(gaps) == 1 and "not a string literal" in gaps[0]["reason"]
 
 
 def test_llm_orchestrator_capture_refusals_and_failure_reason():

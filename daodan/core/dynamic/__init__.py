@@ -847,10 +847,9 @@ def run(manifest: Path, bus, run_commands: str = "none") -> dict:
                         # Preserve the first attempt's raw per-process files and logs for audit.
                         output = folder / f"retry-{cached['attempt'] + 1}" if cached else folder
                         result = module.observe(snapshot.root, planned, output, engine_for_run)
-                except BaseException:
+                finally:
                     if engine_for_run is not None:
                         engine_for_run.stop()
-                    raise
             broken = malformed(result)
             if broken:
                 detail = f"{entry} returned a result that breaks the observer contract: {broken}; nothing is kept"

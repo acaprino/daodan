@@ -8,7 +8,6 @@ Zero regular expressions (`tests/test_codebase_map_patterns.py`).
 from __future__ import annotations
 
 import ipaddress
-import socket
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -34,16 +33,13 @@ def parse_ip(text: str) -> IPAddress | None:
 
 
 def effective_ip(ip: IPAddress) -> IPAddress:
-    """Unwrap embedded IPv4 addresses carried inside IPv6 transition forms (mapped, NAT64, 6to4, Teredo)."""
+    """Unwrap embedded IPv4 addresses carried inside IPv4-mapped IPv6 and NAT64 well-known prefix 64:ff9b::/96.
+    6to4 (`2002::/16`) and Teredo (`2001::/32`) stay unwrapped so stdlib `is_global` rejects them."""
     if isinstance(ip, ipaddress.IPv6Address):
         if ip.ipv4_mapped is not None:
             return ip.ipv4_mapped
         if ip in NAT64_WELL_KNOWN:
             return ipaddress.IPv4Address(int(ip) & 0xFFFFFFFF)
-        if ip.sixtofour is not None:
-            return ip.sixtofour
-        if ip.teredo is not None:
-            return ip.teredo[1]
     return ip
 
 
@@ -70,9 +66,19 @@ def is_non_public_ip(text: str) -> bool:
 
 
 def url_origin(url: str) -> tuple[str, str]:
-    """Normalized `(scheme, netloc)` of `url`, lowercased."""
+    """Normalized `(scheme, host[:port])` of `url`, lowercased with default port omitted."""
     parts = urllib.parse.urlsplit(url.strip())
-    return parts.scheme.lower(), parts.netloc.lower()
+    scheme = parts.scheme.lower()
+    host = (parts.hostname or "").lower()
+    if ":" in host:
+        host = f"[{host}]"
+    try:
+        port = parts.port
+    except ValueError:
+        port = None
+    default = 443 if scheme == "https" else 80 if scheme == "http" else None
+    netloc = f"{host}:{port}" if port is not None and port != default else host
+    return scheme, netloc
 
 
 def validate_url(url: str, *, allow_http: bool = False, allow_local: bool = False) -> urllib.parse.SplitResult:
@@ -97,22 +103,6 @@ def validate_url(url: str, *, allow_http: bool = False, allow_local: bool = Fals
     return parts
 
 
-def resolve_public(host: str, port: int) -> tuple[str, int] | None:
-    """Resolve `host:port` and return the first TCP `(ip, port)` whose address passes `is_public_ip`, else None."""
-    cleaned = host.strip("[]")
-    if parse_ip(cleaned) is not None:
-        return (cleaned, port) if is_public_ip(cleaned) else None
-    try:
-        infos = socket.getaddrinfo(cleaned, port, type=socket.SOCK_STREAM)
-    except OSError:
-        return None
-    for info in infos:
-        candidate = info[4][0]
-        if is_public_ip(candidate):
-            return info[4][:2]
-    return None
-
-
 class SafeRedirectHandler(urllib.request.HTTPRedirectHandler):
     """Redirect handler that validates destination schemes/hosts and strips Authorization on cross-origin hops."""
 
@@ -131,7 +121,7 @@ class SafeRedirectHandler(urllib.request.HTTPRedirectHandler):
         if src_scheme == "https" and dst.scheme.lower() != "https":
             raise urllib.error.URLError("blocked HTTPS-to-HTTP redirect downgrade")
         redirected = super().redirect_request(req, fp, code, msg, headers, target)
-        if redirected is not None and (dst.scheme.lower(), dst.netloc.lower()) != (src_scheme, src_netloc):
+        if redirected is not None and url_origin(target) != (src_scheme, src_netloc):
             for key in list(redirected.headers):
                 if key.lower() == "authorization":
                     del redirected.headers[key]

@@ -429,11 +429,12 @@ def applied(facts: flows.Facts, view: dict, rules: list[dict]) -> tuple[list[dic
     rejected wrappers' calls are NOT marked proved so direct HTTP reading still handles or reports them."""
     proofs, gaps = prove(facts, view)
     asking = service(rules)
-    accepted = _proposed(proofs, gaps, _ruled(facts, _calls(view), rules))
+    ruled = _ruled(facts, _calls(view), rules)
+    accepted = _proposed(proofs, gaps, ruled)
     proposed = [{"callee": callee, "link": "rotta", "route": {"service": asking, "method": method, "path": f"arg{index}"}}
                 for callee, index, method, _ in accepted]
-    accepted_symbols = {first["symbol"] for _, _, _, first in accepted}
-    return proposed, {proof["at"] for proof in proofs if proof["symbol"] in accepted_symbols}
+    proved_callees = {callee for callee, _, _, _ in accepted} | ruled
+    return proposed, {proof["at"] for proof in proofs if proof["callee"] in proved_callees}
 
 
 def wrappers(manifest: Path, rules: list[dict]) -> dict:

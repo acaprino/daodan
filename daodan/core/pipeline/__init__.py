@@ -202,7 +202,8 @@ def _runner(manifest: Path):
                 asked["gap"] = gap
         if "gap" in asked:
             raise asked["gap"]
-        return container_runner.runner(manifest, engine=asked.pop("engine", None))(commands, toolchains, refused)
+        runner = container_runner.runner(manifest, engine=asked.pop("engine", None))
+        return runner(commands, toolchains, refused) if refused else runner(commands, toolchains)
 
     run.uses_default_container = True
     return run

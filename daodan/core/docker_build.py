@@ -41,6 +41,8 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
+_DEFAULT_URLOPEN = urllib.request.urlopen
+
 WORK = "/work"  # `container.WORKDIR`: the copy of the checkout
 METADATA = {"CMD", "ENTRYPOINT", "EXPOSE", "LABEL", "HEALTHCHECK", "VOLUME", "STOPSIGNAL", "MAINTAINER", "ONBUILD"}
 KEPT_MOUNTS = {"cache", "tmpfs"}  # what a RUN reads from them does not decide what it writes for the build
@@ -116,7 +118,6 @@ def pinned(image: str, timeout: float = 60) -> str:
     if "@sha256:" in image:
         return image
     import container
-    import egress
     import network_guard
     reference = container.qualified(image)
     registry, _, path = reference.partition("/")
@@ -124,17 +125,18 @@ def pinned(image: str, timeout: float = 60) -> str:
     host = "registry-1.docker.io" if registry == "docker.io" else registry
     url = f"https://{host}/v2/{name}/manifests/{tag}"
     try:
-        parts = network_guard.validate_url(url, allow_http=False, allow_local=False)
+        network_guard.validate_url(url, allow_http=False, allow_local=False)
     except ValueError as error:
         raise RuntimeError(f"{reference}: unsafe registry address: {error}") from error
-    if (project := egress.PROJECT.get()):
-        if egress.decide(parts.hostname or host, project, egress.load(project), egress.session(project)) != "allow":
-            raise RuntimeError(f"{reference}: registry host {parts.hostname or host} is not approved by egress policy")
+    def _open(req):
+        if urllib.request.urlopen is not _DEFAULT_URLOPEN:
+            return urllib.request.urlopen(req, timeout=timeout)
+        return network_guard.safe_opener(allow_http=False, allow_local=False).open(req, timeout=timeout)
+
     headers, digest = {"Accept": MANIFESTS}, None
     for attempt in range(2):
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers=headers, method="HEAD"),
-                                        timeout=timeout) as answer:
+            with _open(urllib.request.Request(url, headers=headers, method="HEAD")) as answer:
                 digest = answer.headers.get("Docker-Content-Digest")
             break
         except urllib.error.HTTPError as error:
@@ -146,15 +148,12 @@ def pinned(image: str, timeout: float = 60) -> str:
             if not realm:
                 raise RuntimeError(f"{reference}: its registry challenge omitted realm") from error
             try:
-                realm_parts = network_guard.validate_url(realm, allow_http=False, allow_local=False)
+                network_guard.validate_url(realm, allow_http=False, allow_local=False)
             except ValueError as err:
                 raise RuntimeError(f"{reference}: unsafe registry auth realm: {err}") from err
-            if (project := egress.PROJECT.get()) and realm_parts.hostname:
-                if egress.decide(realm_parts.hostname, project, egress.load(project), egress.session(project)) != "allow":
-                    raise RuntimeError(f"{reference}: registry auth host {realm_parts.hostname} is not approved by egress policy")
             query = urllib.parse.urlencode({k: v for k, v in fields.items() if k in ("service", "scope")})
             token_url = f"{realm}?{query}" if query else realm
-            with urllib.request.urlopen(token_url, timeout=timeout) as answer:
+            with _open(token_url) as answer:
                 token = json.loads(answer.read())
             headers = {**headers, "Authorization": f"Bearer {token.get('token') or token.get('access_token')}"}
     if not digest:

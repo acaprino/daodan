@@ -721,6 +721,7 @@ class App:
         the file of the repository it names (its sources' address); its history stays, and what its revisions chose
         is shown like any other choice."""
         received = Path(body.get("path") or "")
+        confinement.reject_link_chain(received)
         with closing(project_file.open_project(received)) as db:
             address = project_file.source_of(db)["repository_uri"]
         if not address:
@@ -773,12 +774,21 @@ class App:
 
     def configure(self, body: dict) -> dict:
         """Use the setting `body` asks for and keep it for the next start: the choice in the work folder, a key
-        given here in the system's deposit, an empty one forgotten there."""
+        given here in the system's deposit, an empty one forgotten there (also forgotten on base_url origin change)."""
+        import network_guard
         with self._saving:
+            origin_changed = (
+                "api_key" not in body
+                and "base_url" in body
+                and isinstance(body["base_url"], str)
+                and isinstance(self.engine.get("base_url"), str)
+                and network_guard.url_origin(body["base_url"]) != network_guard.url_origin(self.engine["base_url"])
+            )
             chosen = self._chosen(body)
-            cause = engines.kept(chosen, self.work, (body["api_key"] or "") if "api_key" in body else None)
+            key_arg = (body["api_key"] or "") if "api_key" in body else ("" if origin_changed else None)
+            cause = engines.kept(chosen, self.work, key_arg)
             chosen["unread"] = None  # the folder holds this setting now
-            if "api_key" in body:
+            if "api_key" in body or origin_changed:
                 chosen["unkept"] = cause
             self.engine = chosen
         return engines.described(chosen)

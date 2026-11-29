@@ -1004,7 +1004,10 @@ def build_semantic_store(
         raise
     finally:
         if prev_attached:
-            db.execute("DETACH DATABASE prev_snap")
+            try:
+                db.execute("DETACH DATABASE prev_snap")
+            except sqlite3.Error:
+                pass
 
     db.execute("INSERT INTO sem_meta VALUES('resolver_version',?)", (_pack(RESOLVER_VERSION),))
     db.execute("INSERT INTO sem_meta VALUES('manifest_digest',?)", (_pack(logical_digest(store, ensure_ascii=False)),))

@@ -8,6 +8,7 @@ Zero regular expressions (`tests/test_codebase_map_patterns.py`).
 """
 from __future__ import annotations
 
+import functools
 import hashlib
 import importlib
 from collections.abc import Callable
@@ -116,7 +117,7 @@ class ModuleIndexerAdapter:
     def descriptor(self) -> AnalyzerDescriptor:
         return self._descriptor
 
-    def version(self) -> str:
+    def version(self) -> str | None:
         import engine_tools
         if self._indexer_name in ("java", "kotlin"):
             from indexers import jvm
@@ -125,7 +126,8 @@ class ModuleIndexerAdapter:
             return str(engine_tools.RUST_ANALYZER_RELEASE)
         if self._indexer_name == "csharp":
             return str(self._module.BUILD)
-        return str(getattr(self._module, "VERSION", "unknown"))
+        raw = getattr(self._module, "VERSION", None)
+        return str(raw) if raw is not None else None
 
     def expected_version(self, indexer_record: dict | None = None) -> str | None:
         """The exact expected version pin for an edge-store entry (`engine_pass.from_source`)."""
@@ -147,13 +149,19 @@ class ModuleIndexerAdapter:
         return TraversalHooks.from_module(self._module)
 
 
+@functools.cache
+def adapter_for(indexer_name: str) -> ModuleIndexerAdapter:
+    """Cached `ModuleIndexerAdapter` for `indexer_name`."""
+    return ModuleIndexerAdapter(indexer_name)
+
+
 def build_analyzer_router() -> Router[str, CodeGraphStrategy]:
     """Build a `Router` mapping each emitted language to its owning `CodeGraphStrategy`."""
     import indexers
     router: Router[str, CodeGraphStrategy] = Router("analyzers")
     for module in indexers.analyzers():
         indexer_name = module.__name__.rsplit(".", 1)[-1]
-        adapter = ModuleIndexerAdapter(indexer_name, module=module)
+        adapter = adapter_for(indexer_name)
         for language in adapter.descriptor.emits_languages:
             if language not in router:
                 router.register(language, adapter)

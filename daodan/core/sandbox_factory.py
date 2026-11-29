@@ -79,6 +79,7 @@ class SandboxSession:
     def run(self, command: list[str], *, config: SandboxConfig, out_dir: Path, **options: Any) -> dict:
         """Execute one command inside the sandbox session, reusing the session's engine without stopping it early."""
         engine = self.ensure_engine()
+        merged = {**options, "keep_engine": True}
         return container.run_in_container(
             self.project,
             command,
@@ -92,8 +93,7 @@ class SandboxSession:
             registries=config.registries,
             entrypoint=config.entrypoint,
             engine=engine,
-            keep_engine=True,
-            **options,
+            **merged,
         )
 
     def __enter__(self) -> SandboxSession:

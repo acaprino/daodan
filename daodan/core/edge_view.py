@@ -220,7 +220,7 @@ def _store_answer(rows, target_kinds: dict) -> dict | None:
     if doubtful:
         row = next((row for row in doubtful if row.get("target_id")), doubtful[0])
         candidates = sorted({r["target_id"] for r in (*reached, *doubtful) if r.get("target_id")})
-        return {"target": None, "row": row, "candidate": row["payload"].get("uncertain", {}).get("reason"),
+        return {"target": None, "row": row, "candidate": ((row.get("payload") or {}).get("uncertain") or {}).get("reason"),
                 **({"target_ids": candidates} if len(candidates) > 1 else {})}
     if len(set(direct + implemented)) > 1:
         return {"target": None, "row": reached[0], "candidate": "several-targets",

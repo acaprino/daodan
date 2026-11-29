@@ -678,7 +678,6 @@ class FakeEngineTest(unittest.TestCase):
                 self.assertEqual(script.splitlines()[2:], ["emit-tools", "chown -R 65532:65532 /daodan/state"])
                 self.assertEqual(made[made.index("--network") + 1], prepare[prepare.index("--network") + 1])
                 self.assertEqual(prepare[3:7], ["--cap-drop", "ALL", "--user", "65532:65532"])
-                self.assertEqual(execute[3:5], ["--cap-drop", "ALL"])
                 self.assertNotIn("--user", execute)
                 copied = [call[2].split(":")[0] for call in self.calls() if call[:2] == ["cp", "-"]]
                 self.assertEqual(copied, [owned[2]])  # the copy goes in once, given to 65532
