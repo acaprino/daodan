@@ -431,8 +431,8 @@ def test_the_pinned_bun_restores_the_explore_fixture_s_lockfile_and_one_out_of_d
     files = ["good/package.json", "good/bun.lock", "bad/package.json", "bad/bun.lock"]
     plan = preparation.node_prepare(files, lambda rel: (tmp_path / rel).read_text(encoding="utf-8"))
     assert [(g["kind"], g["path"]) for g in plan["gaps"]] == [("lifecycle_scripts_not_run", "bad")]
-    [line] = plan["lines"]
-    done = subprocess.run(["sh", "-c", line.replace(preparation.T, str(tmp_path / "tools"))], cwd=tmp_path,
+    script = "\n".join(plan["lines"])  # Bun's own install before the restores, when no Bun is on the path
+    done = subprocess.run(["sh", "-c", script.replace(preparation.T, str(tmp_path / "tools"))], cwd=tmp_path,
                           capture_output=True, text=True, timeout=600)
     assert preparation.missing(done.stderr) == [], done.stderr
     [gap] = preparation.restore_gaps(done.stderr)
