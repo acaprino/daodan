@@ -1508,6 +1508,11 @@
    "by": "model"
   },
   {
+   "id": "clojure",
+   "by": "catalog",
+   "site": "https://clojure.org"
+  },
+  {
    "id": "cloudflare.turnstile",
    "name": "Cloudflare Turnstile",
    "kind": "service",
@@ -1876,7 +1881,8 @@
   {
    "id": "docsify",
    "category": "framework",
-   "by": "catalog"
+   "by": "catalog",
+   "site": "https://docsify.js.org"
   },
   {
    "id": "docsify",
@@ -2093,6 +2099,11 @@
    "type": "schermata"
   },
   {
+   "id": "elixir",
+   "by": "catalog",
+   "site": "https://elixir-lang.org"
+  },
+  {
    "id": "elkjs",
    "by": "catalog",
    "name": "ELK.js",
@@ -2234,7 +2245,8 @@
   {
    "id": "express",
    "category": "framework",
-   "by": "catalog"
+   "by": "catalog",
+   "site": "https://expressjs.com"
   },
   {
    "id": "express",
@@ -2442,7 +2454,8 @@
   {
    "id": "flyway",
    "category": "tool",
-   "by": "catalog"
+   "by": "catalog",
+   "site": "https://www.red-gate.com/products/flyway/community/"
   },
   {
    "id": "flyway",
@@ -2777,6 +2790,11 @@
     "date": "2026-11-18"
    },
    "by": "daodan"
+  },
+  {
+   "id": "ghost",
+   "by": "catalog",
+   "site": "https://ghost.org"
   },
   {
    "id": "gin",
@@ -3235,7 +3253,8 @@
   {
    "id": "htmx",
    "category": "library",
-   "by": "catalog"
+   "by": "catalog",
+   "site": "https://htmx.org"
   },
   {
    "id": "htmx",
@@ -3445,7 +3464,8 @@
   {
    "id": "jekyll",
    "category": "framework",
-   "by": "catalog"
+   "by": "catalog",
+   "site": "https://jekyllrb.com"
   },
   {
    "id": "jekyll",
@@ -3867,7 +3887,8 @@
   {
    "id": "lighthouse",
    "category": "tool",
-   "by": "catalog"
+   "by": "catalog",
+   "site": "https://developer.chrome.com/docs/lighthouse"
   },
   {
    "id": "likec4",
@@ -4132,7 +4153,8 @@
   {
    "id": "materialdesignicons",
    "category": "library",
-   "by": "catalog"
+   "by": "catalog",
+   "site": "https://pictogrammers.com/library/mdi/"
   },
   {
    "id": "materialize-css",
@@ -4354,7 +4376,8 @@
    "name": "Material for MkDocs",
    "kind": "project",
    "type": "altro",
-   "category": "tool"
+   "category": "tool",
+   "site": "https://squidfunk.github.io/mkdocs-material/"
   },
   {
    "id": "mkdocs-material",
@@ -4601,7 +4624,8 @@
   {
    "id": "nvm",
    "category": "tool",
-   "by": "catalog"
+   "by": "catalog",
+   "site": "https://github.com/nvm-sh/nvm"
   },
   {
    "id": "nxjs",
@@ -4889,6 +4913,11 @@
    "type": "servizio o API",
    "site": "https://percy.io",
    "by": "model"
+  },
+  {
+   "id": "perl",
+   "by": "catalog",
+   "site": "https://www.perl.org"
   },
   {
    "id": "perplexity",
@@ -5601,7 +5630,8 @@
   {
    "id": "readthedocs",
    "category": "tool",
-   "by": "catalog"
+   "by": "catalog",
+   "site": "https://about.readthedocs.com"
   },
   {
    "id": "readthedocs",
@@ -5683,7 +5713,8 @@
   {
    "id": "renovate",
    "category": "tool",
-   "by": "catalog"
+   "by": "catalog",
+   "site": "https://docs.renovatebot.com"
   },
   {
    "id": "replicate",
@@ -5908,6 +5939,11 @@
    "type": "altro",
    "site": "https://www.scalatest.org",
    "by": "catalog"
+  },
+  {
+   "id": "scale",
+   "by": "catalog",
+   "rune": false
   },
   {
    "id": "schedules-direct",
@@ -6569,7 +6605,8 @@
   {
    "id": "stylelint",
    "category": "tool",
-   "by": "catalog"
+   "by": "catalog",
+   "site": "https://stylelint.io"
   },
   {
    "id": "stylus",
@@ -7169,12 +7206,14 @@
    "kind": "project",
    "type": "altro",
    "category": "tool",
-   "site": "https://viteplus.dev/"
+   "site": "https://viteplus.dev/",
+   "rune": false
   },
   {
    "id": "vitepress",
    "category": "framework",
-   "by": "catalog"
+   "by": "catalog",
+   "site": "https://vitepress.dev"
   },
   {
    "id": "vitepress",
@@ -7257,7 +7296,8 @@
    "name": "Wagtail",
    "kind": "project",
    "type": "altro",
-   "category": "framework"
+   "category": "framework",
+   "site": "https://wagtail.org"
   },
   {
    "id": "wagtail",

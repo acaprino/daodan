@@ -31,12 +31,14 @@ from __future__ import annotations
 import argparse
 import io
 import json
+import mimetypes
 import os
 import re
 import sys
 import tarfile
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 from datetime import date
@@ -226,16 +228,18 @@ def simple_icon(entry: dict, index: dict[str, dict]) -> dict | None:
 
 
 _ACCENT = "#ba2379"  # Daodan's magenta
-_TILE_ACCENT = f'stroke="{_ACCENT}"'
 _TILE_GROUND = {False: {"fill": "#fff", "stroke": "#e1e1e1"}, True: {"fill": "#242426", "stroke": "#57575b"}}
 _TILE_BOX = (2.875, 2.125, 18.25)  # the square the mark is centred in, above the accent: left, top, side
+_TILE_CLIP = "daodan-tile-clip"
 
 
-def tile(svg: str, dark: bool = False) -> str:
+def tile(svg: str, dark: bool = False, clip: bool = True) -> str:
     """A clean mark (`clean_svg`) in Daodan's tile (REGISTRY-NOTICES.md, «Daodan's tiles»): the rounded panel, white or,
     with `dark`, the dark one a light mark needs, its border and the magenta accent; the mark whole, centred in the
-    square above the accent, with its root's drawing attributes on a group and without its title. The tiles shipped
-    before this function were made outside the code by the same rule (`tests`: it remakes them)."""
+    square above the accent, with its root's drawing attributes on a group and without its title. With `clip` the
+    drawing stays inside the mark's viewBox, as its own `svg` element kept it: a file of Rune or of an owner may draw
+    beyond it (Rune's crossplane does). Simple Icons draws inside its 24 units, and its tiles have no clip: the ones
+    shipped before this function were made outside the code by this rule (`tests`: it remakes them)."""
     root = ET.fromstring(svg)
     try:
         left, top, width, height = (float(value) for value in root.get("viewBox", "").replace(",", " ").split())
@@ -251,11 +255,25 @@ def tile(svg: str, dark: bool = False) -> str:
     ET.SubElement(frame, f"{{{SVG}}}path", {"d": "M9.5 22h5", "fill": "none", "stroke": _ACCENT, "stroke-width": ".75",
                                              "stroke-linecap": "round"})
     place = ET.SubElement(frame, f"{{{SVG}}}g", {"transform": f"translate({shift[0]:.8g} {shift[1]:.8g}) scale({scale:.9g})"})
+    if clip:
+        box = ET.SubElement(ET.SubElement(place, f"{{{SVG}}}defs"), f"{{{SVG}}}clipPath", {"id": _TILE_CLIP})
+        ET.SubElement(box, f"{{{SVG}}}rect", {"x": f"{left:g}", "y": f"{top:g}", "width": f"{width:g}", "height": f"{height:g}"})
+        place = ET.SubElement(place, f"{{{SVG}}}g", {"clip-path": f"url(#{_TILE_CLIP})"})
     mark = ET.SubElement(place, f"{{{SVG}}}g", {k: v for k, v in root.attrib.items() if k != "viewBox"})
     mark.extend(child for child in root if child.tag != f"{{{SVG}}}title")
     if len(mark) == 0:
         raise ValueError("nothing is drawn")
     return clean_svg(ET.tostring(frame))
+
+
+def _is_tile(svg: str) -> bool:
+    """Whether a clean SVG is one of Daodan's tiles, read from its tree: the panel and the magenta accent come first."""
+    try:
+        shapes = list(ET.fromstring(svg))
+    except ET.ParseError:
+        return False
+    return (len(shapes) >= 3 and shapes[0].tag == f"{{{SVG}}}rect" and shapes[1].tag == f"{{{SVG}}}path"
+            and shapes[0].get("fill") in {ground["fill"] for ground in _TILE_GROUND.values()} and shapes[1].get("stroke") == _ACCENT)
 
 
 def _low_contrast(colour: str) -> bool:
@@ -264,22 +282,6 @@ def _low_contrast(colour: str) -> bool:
     channels = [int(colour[i:i + 2], 16) / 255 for i in (0, 2, 4)]
     r, g, b = (c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in channels)
     return 1.05 / (0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05) < 3
-
-
-def _is_tile(path: Path) -> bool:
-    """Whether `path` already holds a clean Daodan framed tile (`REGISTRY-NOTICES.md`, Daodan's tiles)."""
-    if not path.is_file():
-        return False
-    try:
-        text = path.read_text(encoding="utf-8")
-    except (OSError, UnicodeDecodeError):
-        return False
-    if _TILE_ACCENT not in text:
-        return False
-    try:
-        return clean_svg(text.encode("utf-8")) == text
-    except ValueError:
-        return False
 
 
 def _mark_records(records: list[dict]) -> dict[str, dict]:
@@ -293,8 +295,8 @@ def _mark_records(records: list[dict]) -> dict[str, dict]:
 
 
 def apply_marks(entries: dict[str, dict], icons: list[dict], read_svg, data: Path, official: dict[str, dict]) -> list[str]:
-    """Give each entry its mark: the Simple Icons one, written clean into `data/marks` (preserving an existing
-    clean Daodan framed tile), else its official one (`official`: id to a record with `mark`, a file kept as it is,
+    """Give each entry its mark: the Simple Icons one, written clean into `data/marks` in Daodan's tile (dark under 3:1
+    on white), else its official one (`official`: id to a record with `mark`, a file kept as it is,
     `mark_source`, a package it is downloaded from, or `simple_icon`, an explicit Simple Icons slug when the curated
     name differs). Files nobody names are removed. Returns what it refused, one line each."""
     index, by_slug, refused, keep = mark_index(icons), {icon["slug"]: icon for icon in icons}, [], set()
@@ -309,19 +311,14 @@ def apply_marks(entries: dict[str, dict], icons: list[dict], read_svg, data: Pat
             refused.append(f"{ident}: unknown simple_icon slug {slug}")
         if icon:
             target_rel = f"{MARKS}/{ident.lower()}.svg"
-            target = data / target_rel
-            if _is_tile(target):
-                mark, package = target_rel, None
-                sources.add("simple-icons")
+            try:
+                svg = tile(clean_svg(read_svg(icon["slug"]), "#" + icon["hex"]), _low_contrast(icon["hex"]), clip=False)
+            except (ValueError, OSError) as error:
+                refused.append(f"{ident}: {icon['slug']}: {error}")
             else:
-                try:
-                    svg = tile(clean_svg(read_svg(icon["slug"]), "#" + icon["hex"]), _low_contrast(icon["hex"]))
-                except (ValueError, OSError) as error:
-                    refused.append(f"{ident}: {icon['slug']}: {error}")
-                else:
-                    mark, package = target_rel, None
-                    target.write_text(svg, encoding="utf-8", newline="\n")
-                    sources.add("simple-icons")
+                mark, package = target_rel, None
+                (data / target_rel).write_text(svg, encoding="utf-8", newline="\n")
+                sources.add("simple-icons")
         entry["mark"], entry["from"] = mark, sorted(sources)
         entry.pop("mark_source", None)
         if package and not mark:
@@ -334,24 +331,42 @@ def apply_marks(entries: dict[str, dict], icons: list[dict], read_svg, data: Pat
     return refused
 
 
+def _homepage(site: str | None) -> str | None:
+    """Rune's site of a brand when it is a page: on 0.1.0, 15 brands give instead the URL of their logo's source (a
+    GitHub blob, a Wikimedia file), which is no site of the technology. The URL is split by `urllib.parse` and the
+    type of what its path names guessed by `mimetypes`; an image is refused."""
+    parts = urllib.parse.urlsplit(site or "")
+    if parts.scheme not in ("http", "https") or not parts.hostname:
+        return None
+    kind = mimetypes.guess_type(urllib.parse.unquote(parts.path))[0] or ""
+    return None if kind.startswith("image/") else site
+
+
 def apply_rune(entries: dict[str, dict], brands: list[dict], read_svg, data: Path, chosen: dict[str, str | bool]) -> list[str]:
-    """Give each entry what its Rune brand has and the entry lacks: the site, and, after `apply_marks`, the mark,
-    clean, in Daodan's tile (the dark one for a brand whose `tone` says it is drawn for a dark ground). The brand is
-    the one of the entry's name (`simple_icon`), or the one `chosen` names (a record's `rune`; false: none). `from`
-    has `rune-brands` when the entry's site or mark is the brand's. Returns what it refused, one line each."""
+    """Give each entry what its Rune brand has and the entry lacks: the site, when it is a page (`_homepage`), and,
+    after `apply_marks`, the mark, clean, in Daodan's tile (the dark one for a brand whose `tone` says it is drawn for
+    a dark ground). The brand is the one of the entry's name (`simple_icon`), or the one `chosen` names (a record's
+    `rune`; false: none). `from` has `rune-brands` when Rune gave the entry its site or its mark. On a registry that
+    an earlier run filled (`set_marks`), a site that run took from Rune stays only while the brand still gives it.
+    Returns what it refused, one line each."""
     index, by_slug, refused = mark_index([{"title": b["name"], "slug": b["slug"]} for b in brands]), {b["slug"]: b for b in brands}, []
     for ident, entry in entries.items():
+        earlier = "rune-brands" in entry["from"]
         entry["from"] = sorted(set(entry["from"]) - {"rune-brands"})
+        named = by_slug.get((simple_icon(entry, index) or {}).get("slug"))
         pick = chosen.get(ident)
-        if pick is None:
-            pick = (simple_icon(entry, index) or {}).get("slug", False)
-        brand = by_slug.get(pick) if pick else None
+        brand = named if pick is None else by_slug.get(pick) if pick else None
         if pick and brand is None:
             refused.append(f"{ident}: unknown rune slug {pick}")
+        site, used = _homepage(brand.get("site")) if brand else None, False
+        if site and not entry.get("site"):
+            entry["site"], used = site, True
+        elif earlier and entry.get("site") and entry["site"] == site:
+            used = True  # the site an earlier run took from the brand
+        elif earlier and entry.get("site") in {b.get("site") for b in (named, brand) if b}:
+            entry["site"] = None  # an earlier run's site that the brand no longer gives the entry
         if brand is None:
             continue
-        entry["site"] = entry.get("site") or brand.get("site")
-        used = bool(entry["site"]) and entry["site"] == brand.get("site")
         if not entry.get("mark") and not entry.get("mark_source"):
             mark = f"{MARKS}/{ident.lower()}.svg"
             try:
@@ -565,9 +580,10 @@ def build(cache: Path, additions: Path, data: Path) -> dict:
 def _marks(entries: dict[str, dict], records: list[dict], cache: Path, data: Path) -> list[str]:
     """The marks of Simple Icons and the official ones (`apply_marks`), then Rune's sites and marks (`apply_rune`)."""
     icons, rune = _tarball(*SIMPLE_ICONS, cache), _tarball(*RUNE_BRANDS, cache)
-    refused = apply_marks(entries, simple_icons(cache), lambda slug: (icons / "icons" / f"{slug}.svg").read_bytes(), data,
+    found, brands = simple_icons(cache), rune_brands(cache)  # both read before a file of `marks/` is touched
+    refused = apply_marks(entries, found, lambda slug: (icons / "icons" / f"{slug}.svg").read_bytes(), data,
                           _mark_records(records))
-    return refused + apply_rune(entries, rune_brands(cache), lambda slug: (rune / "svg" / f"{slug}.svg").read_bytes(), data,
+    return refused + apply_rune(entries, brands, lambda slug: (rune / "svg" / f"{slug}.svg").read_bytes(), data,
                                 _rune_choices(records))
 
 
@@ -609,7 +625,7 @@ def add_mark(ident: str, source: Path, url: str | None, terms: str | None, regis
         return 1
     try:
         svg = clean_svg(source.read_bytes())
-        svg = svg if _TILE_ACCENT in svg else tile(svg)  # a drawing of Daodan's is a tile already
+        svg = svg if _is_tile(svg) else tile(svg)  # a drawing of Daodan's is a tile already
     except ValueError as error:
         print(f"{ident}: {source.name}: {error}", file=sys.stderr)
         return 1

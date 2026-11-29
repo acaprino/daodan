@@ -494,7 +494,9 @@ class MarkJoinTests(unittest.TestCase):
             self.assertNotIn("mark_source", entries["stripe"])  # a file and a package are two cases, never both
             self.assertEqual(sorted(p.name for p in (data / "marks").iterdir()), ["own.svg", "stripe.svg"])
 
-    def test_apply_marks_preserves_existing_daodan_tiles_and_joins_explicit_simple_icon_slug(self):
+    def test_apply_marks_draws_every_mark_from_the_pinned_file_and_joins_explicit_simple_icon_slug(self):
+        """A tile already in `marks/` is not kept for what it is: it may be another source's (a mark of Rune that
+        Simple Icons now has), so the file is drawn again from Simple Icons, in the tile."""
         tile = (
             '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">'
             '<rect x=".5" y=".5" width="23" height="23" rx="5" fill="#fff" stroke="#e1e1e1"/>'
@@ -502,6 +504,7 @@ class MarkJoinTests(unittest.TestCase):
             '<g fill="#635BFF"><path d="M0 0h24z"/></g></svg>'
         )
         raw = b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M1 1h22z"/></svg>'
+        made = registry_build.tile(registry_build.clean_svg(raw, "#FC6A31"), registry_build._low_contrast("FC6A31"), clip=False)
         icons = [*self.ICONS, {"title": "Doctrine", "slug": "doctrine", "hex": "FC6A31"}]
         entries = {
             "stripe": {"id": "stripe", "name": "Stripe", "mark": "marks/stripe.svg", "from": ["stack-analyser"]},
@@ -519,8 +522,9 @@ class MarkJoinTests(unittest.TestCase):
             ])
             refused = registry_build.apply_marks(entries, icons, lambda slug: raw, data, official)
             self.assertEqual(refused, [])
-            self.assertEqual((data / "marks/stripe.svg").read_text(encoding="utf-8"), tile)
-            self.assertEqual((data / "marks/doctrinephp.svg").read_text(encoding="utf-8"), tile)
+            self.assertEqual((data / "marks/stripe.svg").read_text(encoding="utf-8"),
+                             registry_build.tile(registry_build.clean_svg(raw, "#635BFF"), registry_build._low_contrast("635BFF"), clip=False))
+            self.assertEqual((data / "marks/doctrinephp.svg").read_text(encoding="utf-8"), made)
             self.assertEqual(entries["doctrinephp"]["mark"], "marks/doctrinephp.svg")
             self.assertEqual(entries["doctrinephp"]["from"], ["additions", "simple-icons", "stack-analyser"])
             self.assertEqual(sorted(p.name for p in (data / "marks").iterdir()), ["doctrinephp.svg", "stripe.svg"])
@@ -534,12 +538,16 @@ class TileTests(unittest.TestCase):
                                         '<path d="M9.5 22h5" fill="none" stroke="#ba2379" stroke-width=".75" stroke-linecap="round"/>'),
                         made)
         # 160 wide in the 18.25 square: scale 0.1140625; 80 high, so 4.5625 above and below inside it, which starts at 2.125.
-        self.assertIn('<g transform="translate(2.875 6.6875) scale(0.1140625)"><g fill="none"><path', made)
+        # The drawing is clipped to the mark's viewBox, as its own svg element kept it.
+        self.assertIn('<g transform="translate(2.875 6.6875) scale(0.1140625)"><defs><clipPath id="daodan-tile-clip">'
+                      '<rect x="0" y="0" width="160" height="80"/></clipPath></defs>'
+                      '<g clip-path="url(#daodan-tile-clip)"><g fill="none"><path', made)
         self.assertNotIn("<title>", made)
         self.assertEqual(registry_build.clean_svg(made.encode("utf-8")), made)
-        with tempfile.TemporaryDirectory() as folder:
-            (Path(folder) / "m.svg").write_text(made, encoding="utf-8")
-            self.assertTrue(registry_build._is_tile(Path(folder) / "m.svg"))
+        self.assertTrue(registry_build._is_tile(made))
+        self.assertFalse(registry_build._is_tile(registry_build.clean_svg(SQUARE)))
+        unclipped = registry_build.tile(registry_build.clean_svg(SQUARE), clip=False)
+        self.assertNotIn("clip", unclipped)
 
     def test_it_remakes_every_shipped_tile_of_a_mark_drawn_on_24_units(self):
         """The tiles shipped before `tile` were made outside the code: the mark taken out of each one that holds a
@@ -548,12 +556,12 @@ class TileTests(unittest.TestCase):
         svg, remade = registry_build.SVG, 0
         for entry in json.loads(REGISTRY.read_text(encoding="utf-8"))["entries"]:
             text = (DATA / entry["mark"]).read_text(encoding="utf-8") if entry["mark"] else ""
-            root = ET.fromstring(text) if text else None
+            root = ET.fromstring(text) if text and "simple-icons" in entry["from"] else None
             if root is None or len(root) != 3 or root[2].get("transform") != "translate(2.875 2.125) scale(0.760416667)":
                 continue
             mark = ET.Element(f"{{{svg}}}svg", {"viewBox": "0 0 24 24", **root[2][0].attrib})
             mark.extend(root[2][0])
-            made = registry_build.tile(registry_build.clean_svg(ET.tostring(mark)), root[0].get("fill") != "#fff")
+            made = registry_build.tile(registry_build.clean_svg(ET.tostring(mark)), root[0].get("fill") != "#fff", clip=False)
             self.assertEqual(made, text, entry["id"])
             remade += 1
         self.assertGreaterEqual(remade, 668)
@@ -612,6 +620,47 @@ class RuneMarkTests(unittest.TestCase):
             self.assertEqual(len(refused), 1)
             self.assertIn("raster: rune raster", refused[0])
 
+    def test_a_site_that_is_the_logo_s_file_is_no_site(self):
+        """On 0.1.0 some brands give the URL of their logo's source as their site (a GitHub blob, a Wikimedia file)."""
+        for site in ("https://github.com/o/r/blob/0123abc/docs/icon.svg", "https://commons.wikimedia.org/wiki/File:Clojure_logo.svg",
+                     "https://example.test/assets/logo.png", "ftp://example.test/", "", None):
+            self.assertIsNone(registry_build._homepage(site), site)
+        for site in ("https://fakerjs.dev", "https://github.com/motdotla/dotenv", "https://cassandra.apache.org/_/index.html"):
+            self.assertEqual(registry_build._homepage(site), site)
+        entries = {"ghost": {"id": "ghost", "name": "Ghost", "site": None, "mark": "marks/ghost.svg", "from": ["simple-icons"]}}
+        brands = [{"slug": "ghost", "name": "Ghost", "site": "https://github.com/T/A/blob/e3e1/public/icon.svg", "tone": "light"}]
+        with tempfile.TemporaryDirectory() as folder:
+            self.assertEqual(registry_build.apply_rune(entries, brands, lambda slug: SQUARE, Path(folder), {}), [])
+        self.assertEqual((entries["ghost"]["site"], entries["ghost"]["from"]), (None, ["simple-icons"]))
+
+    def test_a_run_on_a_filled_registry_keeps_rune_s_site_only_while_the_brand_still_gives_it(self):
+        """`set_marks` runs on the registry an earlier run wrote: a site Rune gave stays Rune's while the brand gives
+        it, and goes when a record refuses the brand or the brand's site is no page; a curated site stays."""
+        brands = [{"slug": "kept", "name": "Kept", "site": "https://kept.test", "tone": "light"},
+                  {"slug": "refused", "name": "Refused", "site": "https://refused.test", "tone": "light"},
+                  {"slug": "curated", "name": "Curated", "site": "https://rune.curated.test", "tone": "light"}]
+        entries = {ident: {"id": ident, "name": ident.title(), "site": site, "mark": "marks/x.svg", "from": ["rune-brands", "simple-icons"]}
+                   for ident, site in (("kept", "https://kept.test"), ("refused", "https://refused.test"), ("curated", "https://curated.test"))}
+        with tempfile.TemporaryDirectory() as folder:
+            registry_build.apply_rune(entries, brands, lambda slug: SQUARE, Path(folder), {"refused": False})
+        self.assertEqual((entries["kept"]["site"], entries["kept"]["from"]), ("https://kept.test", ["rune-brands", "simple-icons"]))
+        self.assertEqual((entries["refused"]["site"], entries["refused"]["from"]), (None, ["simple-icons"]))
+        self.assertEqual((entries["curated"]["site"], entries["curated"]["from"]), ("https://curated.test", ["simple-icons"]))
+
+    def test_the_marks_are_left_as_they_are_when_the_brands_cannot_be_read(self):
+        """Both catalogs are read before a file of `marks/` is touched: a failure leaves every file where it was."""
+        with tempfile.TemporaryDirectory() as folder:
+            data = Path(folder)
+            (data / "marks").mkdir()
+            (data / "marks/only-rune.svg").write_text("<svg/>", encoding="utf-8")
+            entries = {"x": {"id": "x", "name": "X", "site": None, "mark": "marks/only-rune.svg", "from": ["rune-brands"]}}
+            with (patch.object(registry_build, "_tarball", return_value=data),
+                  patch.object(registry_build, "simple_icons", return_value=[]),
+                  patch.object(registry_build, "rune_brands", side_effect=RuntimeError("no JavaScript grammar"))):
+                with self.assertRaisesRegex(RuntimeError, "grammar"):
+                    registry_build._marks(entries, [], data, data)
+            self.assertTrue((data / "marks/only-rune.svg").is_file())
+
     def test_check_takes_a_rune_slug_or_false_in_the_additions(self):
         entries = [{**CheckTests.ENTRY, "id": f"e{n}"} for n in range(1000)]
         value = {"schema": registry_build.SCHEMA, "entries": entries}
@@ -633,9 +682,10 @@ class DistributedMarkTests(unittest.TestCase):
         self.assertIn(f"## Rune Icons Brands {registry_build.RUNE_BRANDS[1]}", NOTICES.read_text(encoding="utf-8"))
         official = {r["id"] for r in json.loads(ADDITIONS.read_text(encoding="utf-8"))["entries"] if r.get("mark")}
         from_rune = [e for e in self.entries if "rune-brands" in e["from"]]
-        self.assertGreaterEqual(len(from_rune), 299)  # 29 November 2026: 204 sites and 82 marks more
+        self.assertGreaterEqual(len(from_rune), 234)  # 29 November 2026, after the review: 81 marks and the sites that are pages
         self.assertGreaterEqual(sum(1 for e in from_rune if e["mark"] and "simple-icons" not in e["from"]
-                                    and e["id"] not in official), 82)
+                                    and e["id"] not in official), 81)
+        self.assertEqual([e["id"] for e in from_rune if e["site"] and registry_build._homepage(e["site"]) is None], [])
 
     def test_every_mark_is_a_clean_file_in_the_plugin_and_every_file_is_named_by_an_entry(self):
         self.assertEqual(registry_build.check(self.value, DATA), [])
