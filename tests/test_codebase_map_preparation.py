@@ -369,18 +369,20 @@ def test_one_node_folder_has_one_manager_its_lockfile_names():
 
 
 def test_bun_restores_from_its_lockfile_with_the_bun_the_project_states_else_the_one_daodan_pins(tmp_path, monkeypatch):
-    """`T3.B.34`: `bun.lock` names Bun, whose restore is its own `bun install --frozen-lockfile`. The Bun of the
-    project's toolchain (mise, first on the path) runs it; without one, the line installs the release Daodan pins
-    from Bun's npm package, and one npm does not install is a gap, as is the restore it leaves without Bun."""
+    """`T3.B.34`: `bun.lock` names Bun, whose restore is its own `bun install --frozen-lockfile`, its scripts off as
+    the other managers'. The Bun of the project's toolchain (mise, first on the path) runs it; without one, the line
+    installs the release Daodan pins from Bun's npm package, and one npm does not install is a gap, as is the restore
+    it leaves without Bun."""
     import subprocess
     monkeypatch.setattr(preparation, "LOG", str(tmp_path / "restore.log"))
     files = ["package.json", "bun.lock", "web/package.json", "web/package-lock.json"]
     assert preparation.restores(files) == {"bun": ["."], "npm": ["web"]}
     plan = preparation.node_prepare(files[:2], lambda rel: "{}")
-    assert plan["restores"] == {"bun": ["."]} and plan["hosts"] == ()
+    assert plan["restores"] == {"bun": ["."]} and plan["hosts"] == () and plan["gaps"] == []
     npm = f"npm install -g --prefix {{}}/bun --no-audit --no-fund --loglevel=error bun@{preparation.BUN}"
-    for case, expected in (("stated", ["stated bun install --frozen-lockfile"]),
-                           ("pinned", [npm, "installed bun install --frozen-lockfile"]), ("refused", [npm])):
+    install = "bun install --frozen-lockfile --ignore-scripts"
+    for case, expected in (("stated", [f"stated {install}"]), ("pinned", [npm, f"installed {install}"]),
+                           ("refused", [npm])):
         programs, tools, calls = (tmp_path / case / name for name in ("programs", "tools", "calls"))
         programs.mkdir(parents=True)
         fakes = {"npm": FAKE_NPM.replace("corepack", "bun"),
@@ -400,10 +402,25 @@ def test_bun_restores_from_its_lockfile_with_the_bun_the_project_states_else_the
             [("bun", ".")] if refused else [])
 
 
+def test_a_bun_restore_with_packages_says_their_lifecycle_scripts_were_not_run():
+    """Bun has no `rebuild`: a Bun folder whose manifest, or a member's its workspaces name, declares packages has one
+    `lifecycle_scripts_not_run` gap, never a silent one; a folder with none has no gap."""
+    manifests = {"package.json": {"name": "root", "workspaces": ["packages/*"]}, "bun.lock": {},
+                 "packages/ui/package.json": {"name": "ui", "dependencies": {"ms": "2.1.3"}},
+                 "tool/package.json": {"name": "tool", "devDependencies": {"ms": "2.1.3"}}, "tool/bun.lock": {},
+                 "empty/package.json": {"name": "empty"}, "empty/bun.lock": {}}
+    plan = preparation.node_prepare(list(manifests), lambda rel: json.dumps(manifests[rel]))
+    assert plan["restores"] == {"bun": [".", "empty", "tool"]}
+    assert plan["gaps"] == [{"kind": "lifecycle_scripts_not_run", "manager": "bun", "path": folder,
+                             "detail": "Bun has no rebuild: the packages' lifecycle scripts were not run"}
+                            for folder in (".", "tool")]
+
+
 @pytest.mark.skipif(not os.environ.get("MODAL_TASK_ID"), reason="a real Bun, on Modal (tests/modal_pytest.py)")
 def test_the_pinned_bun_restores_the_explore_fixture_s_lockfile_and_one_out_of_date_is_a_gap(tmp_path, monkeypatch):
     """The Bun Daodan pins, installed by the restore's own line, restores `explore-fixtures/bun-dev` (no dependency, its
-    `bun.lock` written in Bun's text format) and refuses the same lockfile once the manifest declares a dependency."""
+    `bun.lock` written in Bun's text format) and refuses the same lockfile once the manifest declares a dependency,
+    whose scripts the plan says do not run."""
     import subprocess
     monkeypatch.setattr(preparation, "LOG", str(tmp_path / "restore.log"))
     shutil.copytree(ROOT / "benchmarks/project-model/explore-fixtures/bun-dev", tmp_path / "good")
@@ -412,7 +429,9 @@ def test_the_pinned_bun_restores_the_explore_fixture_s_lockfile_and_one_out_of_d
     (tmp_path / "bad/package.json").write_text(json.dumps({**manifest, "dependencies": {"ms": "2.1.3"}}),
                                                encoding="utf-8")
     files = ["good/package.json", "good/bun.lock", "bad/package.json", "bad/bun.lock"]
-    [line] = preparation.node_prepare(files, lambda rel: (tmp_path / rel).read_text(encoding="utf-8"))["lines"]
+    plan = preparation.node_prepare(files, lambda rel: (tmp_path / rel).read_text(encoding="utf-8"))
+    assert [(g["kind"], g["path"]) for g in plan["gaps"]] == [("lifecycle_scripts_not_run", "bad")]
+    [line] = plan["lines"]
     done = subprocess.run(["sh", "-c", line.replace(preparation.T, str(tmp_path / "tools"))], cwd=tmp_path,
                           capture_output=True, text=True, timeout=600)
     assert preparation.missing(done.stderr) == [], done.stderr
