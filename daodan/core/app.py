@@ -60,35 +60,19 @@ import commands  # noqa: E402
 import confinement  # noqa: E402
 import egress  # noqa: E402
 import engines  # noqa: E402
+import llm_orchestrator  # noqa: E402
 import project_file  # noqa: E402
 import project_rows  # noqa: E402
 import repository  # noqa: E402
 import service_registry  # noqa: E402
 import snapshot  # noqa: E402
 import visual  # noqa: E402
+from llm_orchestrator import LINKS, MAP, ROUNDS, SYSTEM  # noqa: E402
 from mcp_service import EVENT_FILE, MapService  # noqa: E402
 from pipeline import events as pipeline_events  # noqa: E402
 
 PACKAGE = SCRIPT_DIR.parent
 VIEWER, PAGE = PACKAGE / "assets" / "viewer", PACKAGE / "assets" / "app"
-SYSTEM = ("You answer questions about one codebase that Daodan has mapped. Read it only with the tools given: "
-          "search first, then read what you need. Say what you could not establish instead of guessing.")
-ROUNDS = 3  # the times the engine corrects its link rules on what the machine left unlinked
-LINKS = ("Write the link rules of the project of run `{run}`: the machine applies them and decides every link, and "
-         "your final words are not a result. Read the code only with the tools given: read the few files that decide "
-         "how the project reads and writes its state, calls and declares its routes, reaches its stores and binds "
-         "user actions, then pass rules to `codebase_map_flows` to record them. Its answer is what they link: "
-         "`routes` counts the calls of a route, the routes offered and the calls linked to one; `stores`; `gaps`, "
-         "each call or value no rule links, with its reason. A rule it refuses comes back with why. Correct your "
-         "rules on those leftovers and record them again, at most {rounds} times, then stop.\n\n"
-         "Known entry forms are already classified. Classify remaining forms with shape_offset and shape_answers; "
-         "keep project route and store rules with rules. First numbered shapes: {shapes}\n\n"
-         "The technologies of each build unit:\n{technologies}\n\nThe rule format:\n{format}")
-MAP = ("Map the system of run `{run}`: the machine checks every proposal against the code's links and records what "
-       "holds, and your final words are not a result. Read the code only with the tools given. Begin with "
-       "`codebase_map_flows` with `brief` true. While it answers `needs_rules`, write the link rules in the format it "
-       "gives, record them with `rules` and ask again. Then follow «Sequence» in the map format it returns, for the "
-       "whole system.")
 LINKED = {"routes": "routes", "stores": "store_count", "gaps": "gap_count"}  # what the state says of the links
 DRAWN = {"nodes": "nodes", "flows": "flows", "left": "coverage"}  # what the state says of the system map
 WRITING = "the engine is writing the link rules or the system map: wait for it"  # `link` and `map`: one at a time
@@ -135,20 +119,8 @@ def _cause(error: Exception) -> str:
     return str(error) if isinstance(error, ValueError) else f"{type(error).__name__}: {error}"
 
 
-def _refusals(kept: list):
-    """What an engine says, kept when it is the flows tool refusing a call: the service's reason, for an engine that
-    passes the tool's answer on."""
-    def said(kind, name=None, answer=None, **data):
-        if kind == "tool" and str(name).endswith("codebase_map_flows") and str(answer).startswith('{"error"'):
-            kept.append(answer)
-    return said
-
-
-def _why(outcome: dict, refused: list, recorded: str) -> str:
-    """Why an engine's work recorded nothing: the service's last refusal, or how the engine ended."""
-    return (f"the service refused the last call: {refused[-1]}" if refused else outcome["cause"]
-            or ("the engine was stopped" if outcome["state"] == "cancelled"
-                else f"the engine ended and recorded no {recorded}"))
+_refusals = llm_orchestrator.capture_refusals
+_why = llm_orchestrator.failure_reason
 
 
 class App:
@@ -200,7 +172,8 @@ class App:
     def _prepare(self, url: str, branch: str) -> None:
         try:
             checked = repository.checkout(url, branch, self.work)
-            self.job = {"state": "preparing", "step": "snapshot", "detail": f"commit {checked['commit'][:12]}"}
+            with self._lock:
+                self.job = {"state": "preparing", "step": "snapshot", "detail": f"commit {checked['commit'][:12]}"}
             checkout = Path(checked["path"])
             service = MapService(checkout.parent)  # the analysis beside the checkout, never inside the project
             run_id = f"app-{checked['commit'][:12]}"
@@ -213,7 +186,8 @@ class App:
                                                        "project": str(repository.project_path(checkout))}
                 self.job = {"state": "ready", "step": None, "detail": ""}
         except Exception as error:  # noqa: BLE001 - the page reads why the preparation failed
-            self.job = {"state": "failed", "step": self.job["step"], "detail": _cause(error)[:600]}
+            with self._lock:
+                self.job = {"state": "failed", "step": self.job["step"], "detail": _cause(error)[:600]}
             return
         self._warm()
         self._follow()
@@ -301,43 +275,60 @@ class App:
     def _warm(self) -> None:
         """Try the MCP server now, so that the state says whether a command-line engine will find it."""
         launch = self.mcp()
+        if launch is None:
+            return
         try:
             done = subprocess.run([launch["command"], *launch["args"][:-2], "--help"], capture_output=True, text=True,
                                   timeout=300, stdin=subprocess.DEVNULL, check=False)
-            self.mcp_ready = "ready" if done.returncode == 0 else f"not ready: {done.stderr.strip()[-300:]}"
+            ready = "ready" if done.returncode == 0 else f"not ready: {done.stderr.strip()[-300:]}"
         except (OSError, subprocess.TimeoutExpired) as error:
-            self.mcp_ready = f"not ready: {type(error).__name__}: {error}"
+            ready = f"not ready: {type(error).__name__}: {error}"
+        with self._lock:
+            self.mcp_ready = ready
 
     def mcp(self) -> dict | None:
         """How a command-line engine, or a session of the person's, starts Daodan's MCP server on the checkout."""
-        if self.context is None:
+        with self._lock:
+            context = self.context
+        if context is None:
             return None
         return {"command": sys.executable, "args": [(SCRIPT_DIR / "mcp_server.py").as_posix(), "--project",
-                                                    Path(self.context["path"]).parent.as_posix()]}
+                                                    Path(context["path"]).parent.as_posix()]}
 
     def _held(self) -> dict:
         """The part of the state this process holds, cheap to read: the run's states are read from its store."""
-        return {"job": self.job, "context": self.context, "engine": engines.described(self.engine), "mcp": self.mcp(),
-                "mcp_ready": self.mcp_ready, "asked": {key: self.asked[key] for key in ("state", "question", "cause")},
-                "links": self.linked, "mapped": self.mapped, "project": self.recorded,
-                "offer": self.offered,
-                "egress": egress.groups([self._project()]) if self.context is not None else [],
-                "commands": commands.listed(self._project()) if self.context is not None else []}
+        with self._lock:
+            job = dict(self.job)
+            context = dict(self.context) if self.context is not None else None
+            mcp_ready = self.mcp_ready
+            asked = {key: self.asked[key] for key in ("state", "question", "cause")}
+            linked = dict(self.linked)
+            mapped = dict(self.mapped)
+            recorded = dict(self.recorded)
+            offered = dict(self.offered)
+            engine = self.engine
+        mcp = ({"command": sys.executable, "args": [(SCRIPT_DIR / "mcp_server.py").as_posix(), "--project",
+                                                    Path(context["path"]).parent.as_posix()]}
+               if context is not None else None)
+        project = str(Path(context["path"]).resolve()) if context is not None else None
+        return {"job": job, "context": context, "engine": engines.described(engine), "mcp": mcp,
+                "mcp_ready": mcp_ready, "asked": asked, "links": linked, "mapped": mapped, "project": recorded,
+                "offer": offered,
+                "egress": egress.groups([project]) if project is not None else [],
+                "commands": commands.listed(project) if project is not None else []}
 
     def _project(self) -> str:
         """The name `egress` knows the selected checkout by: its folder, the snapshot's root."""
-        if self.context is None:
+        with self._lock:
+            context = self.context
+        if context is None:
             raise ValueError("no repository is selected")
-        return str(Path(self.context["path"]).resolve())
+        return str(Path(context["path"]).resolve())
 
     def hosts(self, body: dict) -> dict:
-        """The person's answer to a group of the requests the state shows: `{"hosts": [...], "reply": "always"
-        | "once" | "no" | "block"}` (`egress.reply`), or `{"downloads": [...], "reply"}` for the consent to a download's
-        weight (`egress.agree`). Only this action answers: MCP and the command line only read."""
-        if "downloads" in body:
-            egress.agree(self._project(), body["downloads"], body.get("reply"))
-        else:
-            egress.reply(self._project(), body.get("hosts"), body.get("reply"))
+        """The person's answer to a group of the host requests the state shows: `{"hosts": [...], "reply": "always"
+        | "once" | "no" | "block"}` (`egress.reply`). Only this action answers: MCP and the command line only read."""
+        egress.reply(self._project(), body.get("hosts"), body.get("reply"))
         return self.state({})
 
     def command(self, body: dict) -> dict:
@@ -360,14 +351,17 @@ class App:
     def _replan(self) -> None:
         """Plan the selected run's commands again (`MapService.offer`), off the request, so the list follows a command
         just set; how it goes is the state's `offer`."""
-        self.offered = {"state": "running", "cause": None}
+        with self._lock:
+            self.offered = {"state": "running", "cause": None}
         try:
             service, run_id = self._active()
             planned = service.offer(run_id)["planned"]
-            self.offered = {"state": "done", "cause": None} if planned else {
+            result = {"state": "done", "cause": None} if planned else {
                 "state": "skipped", "cause": "an analysis that runs plans them itself; a JSON snapshot plans none"}
         except Exception as error:  # noqa: BLE001 - the page reads why the list did not follow
-            self.offered = {"state": "failed", "cause": _cause(error)}
+            result = {"state": "failed", "cause": _cause(error)}
+        with self._lock:
+            self.offered = result
 
     def run(self, body: dict) -> dict:
         """The button: keep what runs and start it. `{"choices": [{kind, root, runner, source, declared_in, argv}]}`
@@ -396,8 +390,9 @@ class App:
         return self.state({})
 
     def state(self, query: dict) -> dict:
-        service, context = self.service, self.context
-        status = service.status(context["run_id"]) if service is not None else {}
+        with self._lock:
+            service, context = self.service, self.context
+        status = service.status(context["run_id"]) if service is not None and context is not None else {}
         engine = status.get("engine") or {}
         return {**self._held(),
                 "run": {"plan": status.get("plan"), "progress": status.get("progress"),
@@ -471,7 +466,8 @@ class App:
     # -- the views of the page -------------------------------------------------------------------------------------
 
     def _active(self) -> tuple[MapService, str]:
-        service, context = self.service, self.context
+        with self._lock:
+            service, context = self.service, self.context
         if service is None or context is None:
             raise ValueError("no repository is selected")
         return service, context["run_id"]
@@ -580,7 +576,8 @@ class App:
 
     def _project_path(self, required: bool = True) -> Path | None:
         """The selected repository's project file (`repository.project_path`), which may not exist yet."""
-        found = (self.context or {}).get("project")
+        with self._lock:
+            found = (self.context or {}).get("project")
         if found is None and required:
             raise ValueError("no repository is selected")
         return None if found is None else Path(found)
@@ -614,9 +611,11 @@ class App:
                 project_file.create(path, name=name, source=source, analysis=analysis,
                                     rows=project_rows.assign(rows, {}), author="daodan")
                 rev = 1
-            self.recorded = {"state": "done", "rev": rev, "cause": None}
+            with self._lock:
+                self.recorded = {"state": "done", "rev": rev, "cause": None}
         except Exception as error:  # noqa: BLE001 - the page reads why the graph was not recorded
-            self.recorded = {"state": "failed", "rev": None, "cause": _cause(error)}
+            with self._lock:
+                self.recorded = {"state": "failed", "rev": None, "cause": _cause(error)}
 
     @staticmethod
     def _opened(path: Path, write: bool = False):
@@ -707,6 +706,7 @@ class App:
         the file of the repository it names (its sources' address); its history stays, and what its revisions chose
         is shown like any other choice."""
         received = Path(body.get("path") or "")
+        confinement.reject_link_chain(received)
         with closing(project_file.open_project(received)) as db:
             address = project_file.source_of(db)["repository_uri"]
         if not address:
@@ -718,22 +718,40 @@ class App:
 
     def project_save(self, body: dict) -> dict:
         """A copy of the selected repository's project file where the person chooses (`{"path": ...}`), with
-        `backup`."""
-        if not body.get("path"):
+        `backup`. Confined to `.daodan` files, refusing links and refusing to overwrite non-Daodan files."""
+        raw = body.get("path")
+        if not isinstance(raw, str) or not raw.strip():
             raise ValueError("the copy needs a path")
+        target = Path(raw).expanduser()
+        if target.suffix.lower() != ".daodan":
+            raise ValueError("the project copy path must end with .daodan")
+        confinement.reject_link_chain(target)
+        if target.exists():
+            if not target.is_file():
+                raise ValueError("the target path is not a regular file")
+            try:
+                with closing(project_file.open_project(target)):
+                    pass
+            except (OSError, ValueError) as error:
+                raise ValueError(f"refusing to overwrite an existing non-Daodan file: {error}") from error
         with self._reading():
             pass  # there is a file to copy
-        project_file.copy(self._project_path(), Path(body["path"]))
-        return {"path": str(Path(body["path"]).resolve())}
+        project_file.copy(self._project_path(), target)
+        return {"path": str(target.resolve())}
 
     # -- the engine -----------------------------------------------------------------------------------------------
 
     def _chosen(self, body: dict) -> dict:
         """The setting `body` asks for over the one in use: the engine and, for an endpoint, its address, model and
-        key. A key left out stays as it is; an empty one leaves the key a start would find without it."""
+        key. A key left out stays as it is ONLY when `base_url` keeps the same origin (preventing stored-key
+        exfiltration to an attacker-supplied endpoint); an empty key leaves the key a start would find without it."""
+        import network_guard
         chosen = {**self.engine, **{key: body[key] for key in ("engine", "base_url", "model") if key in body}}
         if "api_key" in body:
             chosen["api_key"] = body["api_key"] or engines.setting(self.environment)["api_key"]
+        elif "base_url" in body and isinstance(body["base_url"], str) and isinstance(self.engine.get("base_url"), str):
+            if network_guard.url_origin(body["base_url"]) != network_guard.url_origin(self.engine["base_url"]):
+                chosen["api_key"] = ""
         if any(not isinstance(chosen[key], str) for key in ("base_url", "model", "api_key")) \
                 or chosen["engine"] not in (None, *engines.ENGINES):
             raise ValueError(f"the engine is one of {', '.join(engines.ENGINES)}, with text for its settings")
@@ -741,12 +759,21 @@ class App:
 
     def configure(self, body: dict) -> dict:
         """Use the setting `body` asks for and keep it for the next start: the choice in the work folder, a key
-        given here in the system's deposit, an empty one forgotten there."""
+        given here in the system's deposit, an empty one forgotten there (also forgotten on base_url origin change)."""
+        import network_guard
         with self._saving:
+            origin_changed = (
+                "api_key" not in body
+                and "base_url" in body
+                and isinstance(body["base_url"], str)
+                and isinstance(self.engine.get("base_url"), str)
+                and network_guard.url_origin(body["base_url"]) != network_guard.url_origin(self.engine["base_url"])
+            )
             chosen = self._chosen(body)
-            cause = engines.kept(chosen, self.work, (body["api_key"] or "") if "api_key" in body else None)
+            key_arg = (body["api_key"] or "") if "api_key" in body else ("" if origin_changed else None)
+            cause = engines.kept(chosen, self.work, key_arg)
             chosen["unread"] = None  # the folder holds this setting now
-            if "api_key" in body:
+            if "api_key" in body or origin_changed:
                 chosen["unkept"] = cause
             self.engine = chosen
         return engines.described(chosen)
@@ -824,53 +851,42 @@ class App:
         def failed(error: Exception) -> dict:
             return {**running, "state": "failed", "cause": _cause(error)}
 
+        def set_held(value: dict) -> None:
+            with self._lock:
+                setattr(self, held, value)
+
         try:
             begun = start()
             if isinstance(begun, dict):  # ended before an engine was needed
-                setattr(self, held, begun)
+                set_held(begun)
                 return
             try:
                 engine = engines.configured(self.engine)
             except ValueError as error:  # no engine is chosen, or it lacks what it needs: the engine screen says
-                setattr(self, held, {**running, "state": "no_engine",
-                                     "cause": f"{error}; set the engine on its screen, then ask again"})
+                set_held({**running, "state": "no_engine",
+                          "cause": f"{error}; set the engine on its screen, then ask again"})
                 return
             task, said, ended = begun
-            import secret_mask
-            prompt = secret_mask.tool_result({"prompt": task["prompt"]})
-            if "prompt" not in prompt:
-                setattr(self, held, {**running, "state": "failed", "cause": secret_mask.UNAVAILABLE})
-                return
-            task = {**task, "prompt": prompt["prompt"]}
+            task = {**task, "prompt": llm_orchestrator.mask_prompt(task["prompt"])}
             folder = self.work / "engine"
             folder.mkdir(exist_ok=True)
             task = {**task, "tools": self._tools(), "mcp": self.mcp(), "cwd": str(folder)}
         except Exception as error:  # noqa: BLE001 - the page reads why the work failed
-            setattr(self, held, failed(error))
+            set_held(failed(error))
             return
 
         def work():
             try:
-                current = task
-                while True:
-                    if before_engine:
-                        before_engine()
-                    outcome = engine.run(current, said, self._stop.is_set)
-                    if outcome["state"] != "done" or not next_prompt or self._stop.is_set():
-                        break
-                    following = next_prompt(outcome)
-                    if not following:
-                        break
-                    scanned = secret_mask.tool_result({"prompt": following})
-                    if "prompt" not in scanned:
-                        raise ValueError(secret_mask.UNAVAILABLE)
-                    current = {**task, "prompt": scanned["prompt"]}
+                outcome = llm_orchestrator.run_task(
+                    engine, task, said, self._stop.is_set,
+                    next_prompt=next_prompt, before_engine=before_engine,
+                )
             except Exception as error:  # noqa: BLE001 - the page reads why the engine failed
                 outcome = {"state": "failed", "text": "", "session": None, "cause": f"{type(error).__name__}: {error}"}
             try:
-                setattr(self, held, ended(outcome))
+                set_held(ended(outcome))
             except Exception as error:  # noqa: BLE001 - the page reads why the work failed
-                setattr(self, held, failed(error))
+                set_held(failed(error))
 
         threading.Thread(target=work, daemon=True).start()
 
@@ -884,22 +900,28 @@ class App:
         asked = {"state": "running", "question": question, "text": "", "events": [], "cause": None}
 
         def said(kind, **data):
-            asked["events"].append({"kind": kind, **data})
-            if kind == "text":
-                asked["text"] += data["text"]
+            with self._lock:
+                asked["events"].append({"kind": kind, **data})
+                if kind == "text":
+                    asked["text"] += data["text"]
 
         def ended(outcome):
-            return {**asked, "state": outcome["state"], "cause": outcome["cause"],
-                    "text": outcome["text"] or asked["text"]}
+            with self._lock:
+                return {**asked, "events": list(asked["events"]), "state": outcome["state"],
+                        "cause": outcome["cause"], "text": outcome["text"] or asked["text"]}
 
         self._engage("asked", "the engine is answering: wait for it", asked, lambda: (
             {"system": SYSTEM, "prompt": f"The run is `{run}`.\n\n{question}"}, said, ended))
-        return {"state": self.asked["state"]}
+        with self._lock:
+            return {"state": self.asked["state"]}
 
     def answer(self, query: dict) -> dict:
         after = int(query.get("after", 0))
-        return {**{key: self.asked[key] for key in ("state", "question", "text", "cause")},
-                "events": self.asked["events"][after:], "next": len(self.asked["events"])}
+        with self._lock:
+            events = list(self.asked["events"][after:])
+            total = len(self.asked["events"])
+            summary = {key: self.asked[key] for key in ("state", "question", "text", "cause")}
+        return {**summary, "events": events, "next": total}
 
     def link(self, body: dict) -> dict:
         """Find the links between the active run's modules. Without recorded rules the engine is given the rule format

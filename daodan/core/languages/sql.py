@@ -128,7 +128,7 @@ def _try_sqlglot_tables(content: str) -> tuple[set[str], set[str], bool]:
                     full = f"{db}.{tname}" if db else str(tname)
                     tables.add(full)
     except Exception:
-        return set(), set(), True
+        return set(), set(), False
     return tables - ctes, ctes, True
 
 

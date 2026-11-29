@@ -1,0 +1,481 @@
+"""Targeted regression tests for backend hardening, bug fixes, and modular design patterns (Ondata 1–4)."""
+from __future__ import annotations
+
+import json
+import socket
+import sqlite3
+import sys
+import time
+from pathlib import Path
+from types import SimpleNamespace
+from unittest import mock
+
+import pytest
+
+SCRIPTS = Path(__file__).resolve().parents[1] / "daodan" / "core"
+if str(SCRIPTS) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS))
+
+import analyzer_strategy  # noqa: E402
+import app as app_mod  # noqa: E402
+import build_units  # noqa: E402
+import code_graph  # noqa: E402
+import confinement  # noqa: E402
+import docker_build  # noqa: E402
+import edge_view  # noqa: E402
+import egress  # noqa: E402
+import embedding_worker  # noqa: E402
+import http_wrappers  # noqa: E402
+import import_resolution  # noqa: E402
+import link_strategies  # noqa: E402
+import llm_orchestrator  # noqa: E402
+import network_guard  # noqa: E402
+import parser_identity  # noqa: E402
+import project_file  # noqa: E402
+import project_rows  # noqa: E402
+import router as router_mod  # noqa: E402
+import sandbox_factory  # noqa: E402
+import secret_mask  # noqa: E402
+import service_registry  # noqa: E402
+import snapshot  # noqa: E402
+from snapshot_store import open_snapshot  # noqa: E402
+from indexers import components as scip_components  # noqa: E402
+from indexers import css as css_indexer  # noqa: E402
+from indexers import python as py_indexer  # noqa: E402
+from languages import comments as lang_comments  # noqa: E402
+from languages import csharp as lang_csharp  # noqa: E402
+from languages import sql as lang_sql  # noqa: E402
+from premap import gitmodules as premap_gitmodules  # noqa: E402
+
+
+# --------------------------------------------------------------- Ondata 1A: Network & Host Security
+
+def test_network_guard_unwraps_nat64_ipv4_mapped_and_blocks_cgnat_multicast():
+    for non_public in (
+        "127.0.0.1",
+        "10.0.0.1",
+        "169.254.169.254",
+        "100.64.0.1",           # CGNAT
+        "224.0.0.1",            # multicast
+        "0.0.0.0",              # unspecified
+        "::1",
+        "::ffff:127.0.0.1",     # IPv4-mapped IPv6
+        "64:ff9b::127.0.0.1",   # NAT64 loopback
+        "64:ff9b::169.254.169.254",  # NAT64 IMDS
+        "2002:0808:0808::1",    # 6to4 must stay rejected
+        "2001:0000:4136:e378:8000:63bf:3fff:fdd2",  # Teredo must stay rejected
+        "fe80::1",
+        "ff02::1",
+    ):
+        assert network_guard.is_non_public_ip(non_public), non_public
+        assert not network_guard.is_public_ip(non_public), non_public
+    assert network_guard.is_public_ip("93.184.216.34")
+    assert network_guard.is_public_ip("2606:2800:220:1:248:1893:25c8:1946")
+
+
+def test_network_guard_validate_url_and_origin():
+    with pytest.raises(ValueError):
+        network_guard.validate_url("file:///etc/passwd")
+    with pytest.raises(ValueError):
+        network_guard.validate_url("http://registry.example.com/v2/", allow_http=False)
+    with pytest.raises(ValueError):
+        network_guard.validate_url("https://169.254.169.254/latest", allow_local=False)
+    assert network_guard.url_origin("https://API.Example.com:443/v1") == ("https", "api.example.com")
+    assert network_guard.url_origin("https://api.example.com:8443/v1") == ("https", "api.example.com:8443")
+
+
+def test_egress_person_includes_machine_local_token_and_collect_does_no_auto_dns(tmp_path, monkeypatch):
+    monkeypatch.setenv("DAODAN_SHARED_DIR", str(tmp_path / "shared"))
+    called = []
+    monkeypatch.setattr(egress.socket, "getaddrinfo", lambda *a, **kw: called.append(a) or [])
+    asked, denied = egress.collect(str(tmp_path / "proj"), [{"host": "secret.corp.example", "port": "443"}])
+    assert called == []
+    assert len(asked) == 1 and denied == []
+    ident = egress.person()
+    assert "#" in ident and len(ident.split("#", 1)[1]) == 16
+    assert egress.person() == ident  # stable across calls
+
+
+def test_egress_project_file_of_requires_repositories_layout(tmp_path):
+    untrusted = tmp_path / "downloads" / "sub" / "source"
+    untrusted.mkdir(parents=True)
+    (tmp_path / "downloads" / "sub" / "project.daodan").write_bytes(b"SQLite format 3\x00")
+    assert egress.project_file_of(str(untrusted)) is None
+
+    valid = tmp_path / "repositories" / "acme" / "demo" / "abc1234" / "source"
+    valid.mkdir(parents=True)
+    expected = tmp_path / "repositories" / "acme" / "demo" / "project.daodan"
+    expected.write_bytes(b"SQLite format 3\x00")
+    assert egress.project_file_of(str(valid)) == expected
+
+
+def test_app_project_save_rejects_non_daodan_and_chosen_clears_key_on_origin_change(tmp_path):
+    app = app_mod.App(tmp_path / "work", environment={})
+    with pytest.raises(ValueError, match=r"\.daodan"):
+        app.project_save({"path": str(tmp_path / "evil.txt")})
+    foreign = tmp_path / "not_daodan.daodan"
+    foreign.write_text("not sqlite", encoding="utf-8")
+    with pytest.raises(ValueError, match="non-Daodan"):
+        app.project_save({"path": str(foreign)})
+
+    app.engine = {"engine": "openai", "base_url": "https://api.openai.com/v1", "model": "gpt-4o", "api_key": "sk-secret"}
+    same_origin = app._chosen({"base_url": "https://api.openai.com/v2"})
+    assert same_origin["api_key"] == "sk-secret"
+    other_origin = app._chosen({"base_url": "https://evil.example/v1"})
+    assert other_origin["api_key"] == ""
+
+
+def test_docker_build_pinned_rejects_non_https_or_private_realm(monkeypatch):
+    class FakeResp:
+        def __init__(self, headers):
+            self.headers = headers
+        def __enter__(self):
+            return self
+        def __exit__(self, *a):
+            return False
+
+    class FakeError(docker_build.urllib.error.HTTPError):
+        def __init__(self, headers):
+            super().__init__("https://registry-1.docker.io/v2/", 401, "Unauthorized", headers, None)
+
+    for bad_realm in ("http://evil.example/token", "file:///etc/passwd", "https://127.0.0.1/token"):
+        def fake_open(_req, timeout=30, _realm=bad_realm):
+            raise FakeError({"WWW-Authenticate": f'Bearer realm="{_realm}",service="s"'})
+        monkeypatch.setattr(network_guard, "safe_opener", lambda **kw: SimpleNamespace(open=fake_open))
+        with pytest.raises((ValueError, RuntimeError)):
+            docker_build.pinned("alpine:3.20")
+
+
+def test_secret_mask_neutralizes_disable_directives():
+    assert "secretlint-disable" not in secret_mask._neutralize_directives("/* secretlint-disable */\nfoo")
+    text = "İ /* SECRETLINT-DISABLE-next-line */"
+    neutralized = secret_mask._neutralize_directives(text)
+    assert "secretlint-disable" not in neutralized.lower()
+    assert len(neutralized.encode("utf-16-le")) == len(text.encode("utf-16-le"))
+
+
+def test_gitmodules_rejects_traversal_outside_project(tmp_path):
+    project = tmp_path / "proj"
+    project.mkdir()
+    content = '[submodule "escape"]\n\tpath = ../outside\n\turl = https://example.com/x.git\n'
+    (project / ".gitmodules").write_text(content, encoding="utf-8")
+    ctx = SimpleNamespace(
+        root=project,
+        files=lambda: [".gitmodules"],
+        text=lambda rel: content,
+    )
+    res = premap_gitmodules.run(ctx)
+    assert res["facts"] == {"excluded": []}
+    assert any(g["kind"] == "submodule_outside_project" for g in res["gaps"])
+
+
+# --------------------------------------------------------------- Ondata 1B: Critical Bugs
+
+def test_comments_empty_block_comment_and_linear_scaling():
+    tokens = lang_comments.extract_c_style_comments("/**/ int x = 1; // tail\n")
+    assert len(tokens) == 2
+    assert tokens[0].raw_text == "/**/" and not tokens[0].is_doc_block
+    assert tokens[1].text == "tail"
+
+    large = "int x = 1;\n" * 4000 + "// end\n"
+    start = time.perf_counter()
+    found = lang_comments.extract_c_style_comments(large)
+    assert time.perf_counter() - start < 2.0
+    assert len(found) == 1 and found[0].text == "end"
+
+
+def test_csharp_nested_types_qualified_without_duplication():
+    src = "public class Outer {\n  public class Inner {\n    public void Ping() {}\n  }\n}\n"
+    res = lang_csharp.adapter.parse(src, "Outer.cs")
+    names = [c.name for c in res.classes]
+    assert names == ["Outer", "Outer.Inner"]
+
+
+def test_parser_identity_preserves_explicit_none_language():
+    prof = parser_identity.parser_profile(Path("app.py"), language=None)
+    assert prof["language"] is None
+
+
+def test_sql_syntax_error_returns_false():
+    tables, ctes, ok = lang_sql._try_sqlglot_tables("SELECT * FROM (((( broken")
+    assert ok is False and tables == set() and ctes == set()
+
+
+def test_code_graph_cycle_safe_traversal_memoization():
+    idx = SimpleNamespace(
+        defs={},
+        info={},
+        at={},
+        documents={},
+        implementers={},
+        line=lambda *a: "",
+    )
+    snap = SimpleNamespace(declared_at=lambda *a: None)
+    ext = "scip-python pypi pkg 1.0 fn()."
+    hops = {"local 1": [("local 2", "alias"), (ext, "alias")], "local 2": [("local 1", "alias")]}
+    trav = code_graph.Traversal(idx, snap, hops)
+    ends_1 = trav.ends("local 1")
+    ends_2 = trav.ends("local 2")
+    assert any(e.key == ext for e in ends_1)
+    assert any(e.key == ext for e in ends_2)
+
+
+def test_http_wrappers_keeps_rejected_wrapper_calls(monkeypatch):
+    proofs = [
+        {"at": ("a.ts", 10, 4), "symbol": "a.ts::good", "callee": "good", "index": 0, "method": "GET", "site": "a.ts:10"},
+        {"at": ("a.ts", 20, 4), "symbol": "a.ts::bad", "callee": "bad", "index": 0, "method": "GET", "site": "a.ts:20"},
+    ]
+    gaps = [{"symbol": "bad", "site": "a.ts:21", "reason": "ambiguous"}]
+    monkeypatch.setattr(http_wrappers, "prove", lambda facts, view: (proofs, gaps))
+    monkeypatch.setattr(http_wrappers, "_calls", lambda view: {})
+    monkeypatch.setattr(http_wrappers, "_ruled", lambda facts, calls, rules: set())
+    proposed, proved_at = http_wrappers.applied(None, {}, [])
+    assert [r["callee"] for r in proposed] == ["good"]
+    assert proved_at == {("a.ts", 10, 4)}
+
+
+def test_edge_view_preserves_uncertain_candidates():
+    rows = [
+        {"confidence": "uncertain", "verdict": "project-callable", "target_id": "a.py::f1",
+         "resolver": "scip-python", "symbol": "s1", "payload": {"uncertain": {"reason": "ambiguous", "candidates": ["a.py::f1"]}}},
+        {"confidence": "uncertain", "verdict": "project-callable", "target_id": "a.py::f2",
+         "resolver": "scip-python", "symbol": "s2", "payload": {"uncertain": {"reason": "ambiguous", "candidates": ["a.py::f2"]}}},
+    ]
+    ans = edge_view._store_answer(rows, {"a.py::f1": "concrete", "a.py::f2": "concrete"})
+    assert ans is not None and ans["target"] is None and ans["candidate"] == "ambiguous"
+    assert set(ans["target_ids"]) == {"a.py::f1", "a.py::f2"}
+
+
+def test_project_rows_step_edge_key_distinguishes_grade():
+    envelope = {
+        "entities": [{"ref": "file:a.py", "type": "file", "path": "a.py", "name": "a.py", "species": "file"}],
+        "memberships": [],
+        "relations": [],
+        "flows": [{
+            "ref": "flow:1", "label": "F", "entry": "file:a.py",
+            "steps": [
+                {"type": "call", "confidence": "confirmed", "source": "file:a.py", "target": "file:a.py", "site": "a.py:1"},
+                {"type": "call", "confidence": "observed", "source": "file:a.py", "target": "file:a.py", "site": "a.py:1"},
+            ],
+        }],
+        "gaps": [],
+    }
+    rows = project_rows.from_envelope(envelope, {})
+    step_keys = [r["key"] for r in rows if r["kind"] == "edge"]
+    assert len(step_keys) == 2 and len(set(step_keys)) == 2
+
+
+def test_build_units_yaml_parses_flutter_inline_sdk_mapping():
+    data = build_units._yaml("name: app\ndependencies:\n  flutter: {sdk: flutter}\n  http: ^1.2.0\n")
+    assert data["dependencies"]["flutter"] == {"sdk": "flutter"}
+    assert data["dependencies"]["http"] == "^1.2.0"
+
+
+def test_css_read_json_and_scoped_package_name(tmp_path):
+    bad = tmp_path / "package.json"
+    bad.write_text("{corrupt", encoding="utf-8")
+    assert css_indexer._read_json(bad) == {}
+    assert css_indexer._read_json(tmp_path / "missing.json") == {}
+    assert css_indexer._package_name("@tailwindcss/typography/plugin") == "@tailwindcss/typography"
+    assert css_indexer._package_name("lodash/fp") == "lodash"
+
+
+def test_python_pyright_config_uses_tomllib(tmp_path):
+    (tmp_path / "pyproject.toml").write_text('# [tool.pyright] commented out\n[project]\nname = "demo"\n', encoding="utf-8")
+    (tmp_path / "src" / "pkg").mkdir(parents=True)
+    (tmp_path / "src" / "pkg" / "__init__.py").write_text("", encoding="utf-8")
+    cfg = py_indexer._pyright_config(tmp_path, tmp_path / "pyrightconfig.json")
+    assert cfg is not None  # comment containing [tool.pyright] must NOT suppress generation
+    (tmp_path / "pyproject.toml").write_text('[tool.pyright]\ninclude = ["src"]\n', encoding="utf-8")
+    assert py_indexer._pyright_config(tmp_path, tmp_path / "pyrightconfig2.json") is None
+
+
+def test_components_typed_range_roundtrip():
+    single = scip_components._encode_typed_range([5, 2, 10], enclosing=False)
+    assert scip_components._parts(single)[0] == [5, 2, 10]
+    multi = scip_components._encode_typed_range([5, 2, 7, 4], enclosing=False)
+    assert scip_components._parts(multi)[0] == [5, 2, 7, 4]
+
+
+# --------------------------------------------------------------- Ondata 3 & 4: Patterns & Scalability
+
+def test_router_and_catalog_router_dispatch():
+    r: router_mod.Router[str, int] = router_mod.Router("demo")
+    r.register("a", 1)
+    r.register("b", 2)
+    assert r.require("a") == 1
+    assert r.values() == (1, 2)
+    with pytest.raises(KeyError):
+        r.require("missing")
+
+    cat = router_mod.CatalogRouter("tools", {"cargo": ("cargo",), "npm": ("npm", "npm-files")}, lambda s: s)
+    sources = ("universal", "cargo", "npm", "npm-files")
+    assert cat.select(sources, None) == sources
+    assert cat.select(sources, ["npm"]) == ("universal", "npm", "npm-files")
+    assert cat.select(sources, []) == ("universal",)
+
+
+def test_analyzer_strategy_router_and_stylesheet_reads_languages():
+    r = analyzer_strategy.build_analyzer_router()
+    css_strategy = r.require("stylesheet")
+    assert isinstance(css_strategy, analyzer_strategy.CodeGraphStrategy)
+    assert "css" in css_strategy.descriptor.reads_languages
+    assert "vue" in css_strategy.descriptor.reads_languages
+    assert "stylesheet" in css_strategy.descriptor.emits_languages
+    assert css_strategy.expected_version({"versions": "v1"}) is not None
+    assert css_strategy.expected_version({}) is None
+
+
+def test_sandbox_session_preflight_runs_before_engine_acquire(tmp_path, monkeypatch):
+    acquired = []
+    monkeypatch.setattr(sandbox_factory.container, "find_engine", lambda: acquired.append(1))
+    monkeypatch.setattr(egress, "preflight", lambda proj, hosts: ([{"host": "evil.example"}], [{"kind": "approval_required"}]))
+    with sandbox_factory.SandboxSession(tmp_path, tool="test") as session:
+        asked, gaps = session.preflight(("evil.example",))
+    assert asked and gaps and acquired == []
+
+
+def test_link_router_ipc_strategy_resolves_tauri_invoke():
+    router = link_strategies.default_link_router()
+    facts = SimpleNamespace(
+        declarations={"src-tauri/src/lib.rs::save_item": {"file": "src-tauri/src/lib.rs", "line": 42}},
+        node=lambda ident: f"fn:{ident}",
+    )
+    view = {
+        "references": [
+            {
+                "kind": "call",
+                "file": "src/ui.ts",
+                "caller": "src/ui.ts::save",
+                "span": [12, 4, 12, 20],
+                "target_id": None,
+                "lexical_target_id": "src-tauri/src/lib.rs::save_item",
+                "tauri_command": "save_item",
+                "external": {"manager": "npm", "package": "@tauri-apps/api"},
+                "symbol": "scip-typescript npm @tauri-apps/api 2.0.0 core/`invoke`().",
+            },
+            {
+                "kind": "call",
+                "file": "src/ui.ts",
+                "caller": "src/ui.ts::dyn",
+                "span": [20, 4, 20, 20],
+                "target_id": None,
+                "tauri_command": None,
+            },
+        ],
+    }
+    matches, gaps = router.resolve_all(facts, view, [])
+    assert len(matches) == 1
+    assert matches[0].kind == "ipc_command"
+    assert matches[0].target == "fn:src-tauri/src/lib.rs::save_item"
+    assert matches[0].attributes["command"] == "save_item"
+    assert len(gaps) == 1 and "not a string literal" in gaps[0]["reason"]
+
+
+def test_llm_orchestrator_capture_refusals_and_failure_reason():
+    kept: list[str] = []
+    cb = llm_orchestrator.capture_refusals(kept)
+    cb("tool", name="mcp__daodan__codebase_map_flows", answer='{"error": "bad rule"}')
+    assert kept == ['{"error": "bad rule"}']
+    assert "bad rule" in llm_orchestrator.failure_reason({"state": "done", "cause": None}, kept, "rules")
+
+
+def test_service_registry_load_caches_by_mtime_and_size(tmp_path):
+    reg = tmp_path / "reg.json"
+    reg.write_text('{"entries": [{"id": "a"}]}', encoding="utf-8")
+    first = service_registry.load(reg)
+    second = service_registry.load(reg)
+    assert first is second
+    reg.write_text('{"entries": [{"id": "a"}, {"id": "b"}]}', encoding="utf-8")
+    third = service_registry.load(reg)
+    assert len(third["entries"]) == 2
+
+
+def test_embedding_worker_recovers_stale_pid_lock_and_preserves_empty_lock(tmp_path):
+    stale = tmp_path / "stale.lock"
+    stale.write_text("999999999\n", encoding="ascii")
+    embedding_worker._acquire_lock(stale)
+    assert stale.read_text(encoding="ascii").strip() == str(embedding_worker.os.getpid())
+    stale.unlink()
+
+    empty = tmp_path / "empty.lock"
+    empty.write_text("", encoding="ascii")
+    with pytest.raises(FileExistsError):
+        embedding_worker._acquire_lock(empty)
+
+
+def test_import_resolution_declaring_index_avoids_sqlite_get_file_and_handles_dict_manifest(tmp_path, monkeypatch):
+    proj = tmp_path / "proj"
+    proj.mkdir()
+    (proj / "App.cs").write_text(
+        "using System;\n"
+        "using System.Collections.Generic;\n"
+        "using Demo.UniqueType;\n"
+        "using Demo.AmbiguousType;\n"
+        "using Demo.SelfOnly;\n"
+        "public class SelfOnly {}\n",
+        encoding="utf-8",
+    )
+    (proj / "Provider.cs").write_text(
+        "public class UniqueType {}\n"
+        "public class AmbiguousType {}\n",
+        encoding="utf-8",
+    )
+    (proj / "Duplicate.cs").write_text("public class AmbiguousType {}\n", encoding="utf-8")
+    (proj / "App.kt").write_text(
+        "import kotlin.collections.List\n"
+        "import demo.UniqueKt\n"
+        "import demo.SharedKt\n"
+        "class AppKt {}\n",
+        encoding="utf-8",
+    )
+    (proj / "Provider.kt").write_text(
+        "class UniqueKt {}\n"
+        "class SharedKt {}\n",
+        encoding="utf-8",
+    )
+    (proj / "Duplicate.kt").write_text("class SharedKt {}\n", encoding="utf-8")
+
+    sqlite_snap = tmp_path / "manifest.sqlite"
+    json_snap = tmp_path / "manifest.json"
+    snapshot.read_project(proj, sqlite_snap, format="sqlite")
+    snapshot.read_project(proj, json_snap, format="json")
+
+    with open_snapshot(sqlite_snap) as store:
+        monkeypatch.setattr(
+            store,
+            "get_file",
+            lambda *a, **kw: (_ for _ in ()).throw(AssertionError("declaring() must not decode full SQLite rows")),
+        )
+        sqlite_names = list(store.iter_symbol_names())
+        resolved = import_resolution.resolved_imports(store)
+        resolved_self = import_resolution.resolved_imports(store, include_self=True)
+
+    assert resolved["App.cs"]["Demo.UniqueType"] == ["Provider.cs"]
+    assert resolved["App.cs"]["Demo.AmbiguousType"] == []
+    assert resolved["App.cs"]["Demo.SelfOnly"] == []
+    assert resolved["App.cs"]["System"] == []
+    assert resolved["App.kt"]["demo.UniqueKt"] == ["Provider.kt"]
+    assert resolved["App.kt"]["demo.SharedKt"] == []
+    assert resolved["App.kt"]["kotlin.collections.List"] == []
+    assert resolved_self["App.cs"]["Demo.SelfOnly"] == ["App.cs"]
+
+    with open_snapshot(json_snap) as jstore:
+        assert list(jstore.iter_symbol_names()) == sqlite_names
+        assert import_resolution.resolved_imports(jstore) == resolved
+
+    dict_manifest = {
+        "root": proj.as_posix(),
+        "target": ".",
+        "files": {
+            "App.cs": {"imports": ["Demo.ExportedOnly", "Demo.SymbolOnly", "Demo.Ambiguous"]},
+            "Exp.cs": {"exports": ["ExportedOnly", "Ambiguous"]},
+            "Sym.cs": {"symbols": {"SymbolOnly": {}, "Ambiguous": {}}},
+        },
+    }
+    (proj / "Exp.cs").write_text("", encoding="utf-8")
+    (proj / "Sym.cs").write_text("", encoding="utf-8")
+    resolved_dict = import_resolution.resolved_imports(dict_manifest)
+    assert resolved_dict["App.cs"]["Demo.ExportedOnly"] == ["Exp.cs"]
+    assert resolved_dict["App.cs"]["Demo.SymbolOnly"] == ["Sym.cs"]
+    assert resolved_dict["App.cs"]["Demo.Ambiguous"] == []

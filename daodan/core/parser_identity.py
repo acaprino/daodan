@@ -80,9 +80,16 @@ def _versions(language) -> dict:
     return found
 
 
-def parser_profile(path: Path, language: str | None = None) -> dict:
-    """Effective backend for this file, without reading its source bytes."""
-    language = language or SUPPORTED_EXTENSIONS.get(path.suffix.lower())
+_UNSET = object()
+
+
+def parser_profile(path: Path, language: str | None = _UNSET) -> dict:
+    """Effective backend for this file, without reading its source bytes.
+
+    An explicit `language=None` (e.g. disambiguated Objective-C `.h`, Qt XML `.ts`, or an unplanned file) is respected
+    as `file-level` rather than overwritten by suffix lookup."""
+    if language is _UNSET:
+        language = SUPPORTED_EXTENSIONS.get(path.suffix.lower())
     if language in {"java", "javascript", "typescript", "rust", "go", "kotlin", "csharp", "vue", "svelte", "astro", "c", "cpp"}:
         from languages._treesitter import get_parser
         grammar = "tsx" if path.suffix.lower() == ".tsx" else ("typescript" if language in {"vue", "svelte", "astro"} else language)

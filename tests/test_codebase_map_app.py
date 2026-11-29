@@ -973,14 +973,6 @@ def test_the_state_shows_the_host_requests_by_tool_and_only_its_guarded_action_a
         status, told = request(port, "/api/app/egress", {"hosts": ["10.0.0.3"], "reply": "block"})
         assert status == 200 and told["egress"] == [] and egress.load(key) == {"always": [], "block": ["10.0.0.3"]}
         assert egress.project_file_of(key) == Path(app.context["project"]) and Path(app.context["project"]).exists()
-        row = {"download": "electron", "items": ["Electron"], "megabytes": 220, "declared_in": ["package.json#main"]}
-        with egress.asking("app"):
-            egress.consent(key, [row])
-        assert request(port, "/api/app/state")[1]["egress"] == [
-            {"tool": "app", "project": key, "requests": [], "downloads": [row]}]
-        assert request(port, "/api/app/egress", {"downloads": ["tauri"], "reply": "once"})[0] == 400  # not asked
-        status, told = request(port, "/api/app/egress", {"downloads": ["electron"], "reply": "always"})
-        assert status == 200 and told["egress"] == [] and egress.consent(key, [row]) == []
         assert request(port, "/api/app/project/history")[0] == 400  # the answers alone: no project yet
         assert request(port, "/api/app/project/network") == (200, {"answers": []})
     finally:
@@ -994,6 +986,7 @@ def test_the_person_sets_confirms_and_removes_a_command_and_the_state_shows_them
     under the server's guard, and a command that is not well formed is refused. They are kept in the repository's
     project file, beside the checkout, never in it, with their author and instant."""
     import commands
+    import egress
     project = tmp_path / "repositories" / "o" / "n" / "c" / repository.CHECKOUT
     (project / "web").mkdir(parents=True)
     key = str(project.resolve())
@@ -1013,7 +1006,7 @@ def test_the_person_sets_confirms_and_removes_a_command_and_the_state_shows_them
         assert status == 200 and [{key: value for key, value in row.items() if key != "stated_at"}
                                   for row in told["commands"]] == [
             {"kind": "starts", "root": "web", "argv": ["npm", "run", "serve"], "by": "user", "grade": "confermato",
-             "proposed_by": "assistant", "author": getpass.getuser()}]
+             "proposed_by": "assistant", "author": egress.person()}]
         tests = {"kind": "tests", "root": ".", "argv": ["pytest", "-m", "slow"]}
         status, told = request(port, "/api/app/command", {"action": "set", "command": tests})
         assert status == 200 and [(row["kind"], row["by"]) for row in told["commands"]] == [

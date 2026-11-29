@@ -228,18 +228,25 @@ def test_one_analysis_looks_up_lookups_names_in_all_and_a_pending_request_not_ag
     monkeypatch.setattr(egress, "LOOKUPS", 3)
     monkeypatch.setattr(egress.socket, "getaddrinfo",
                         lambda host, *_, **__: asked.append(host) or [(0, 0, 0, "", ("93.184.216.34", 0))])
-    egress.collect(PROJECT, [{"host": "a.example.com", "port": "443"}, {"host": "b.example.com", "port": "443"}])
-    egress.collect(PROJECT, [{"host": "a.example.com", "port": "443"}, {"host": "10.0.0.9", "port": "443"}])
+    # Default `collect` never resolves unapproved domain names on the host (blocks DNS exfiltration).
+    egress.collect(PROJECT, [{"host": "silent.example.com", "port": "443"}])
+    assert asked == []
+    egress.end(PROJECT)
+    egress.begin(PROJECT)
+    egress.collect(PROJECT, [{"host": "a.example.com", "port": "443"}, {"host": "b.example.com", "port": "443"}],
+                   resolve_dns=True)
+    egress.collect(PROJECT, [{"host": "a.example.com", "port": "443"}, {"host": "10.0.0.9", "port": "443"}],
+                   resolve_dns=True)
     assert sorted(asked) == ["a.example.com", "b.example.com"]  # pending, a is not looked up again
     [*_, late] = egress.collect(PROJECT, [{"host": "c.example.com", "port": "443"},
-                                          {"host": "d.example.com", "port": "443"}])[0]
+                                          {"host": "d.example.com", "port": "443"}], resolve_dns=True)[0]
     assert len(asked) == 3 and late["address"] is None  # the third name of the analysis, then no more
     egress.respond("c.example.com", PROJECT, "no")  # an answer keeps the count
-    egress.collect(PROJECT, [{"host": "e.example.com", "port": "443"}])
+    egress.collect(PROJECT, [{"host": "e.example.com", "port": "443"}], resolve_dns=True)
     assert len(asked) == 3
     egress.end(PROJECT)  # the next analysis looks up again
     egress.begin(PROJECT)
-    egress.collect(PROJECT, [{"host": "e.example.com", "port": "443"}])
+    egress.collect(PROJECT, [{"host": "e.example.com", "port": "443"}], resolve_dns=True)
     assert asked[-1] == "e.example.com" and len(asked) == 4
 
 
@@ -270,7 +277,7 @@ def test_requests_split_the_refusals_into_requests_and_host_denied_gaps(monkeypa
     refused = [{"host": host, "port": "443"} for host in
                ("blocked.example.com", "no.example.com", "ask.example.com", "pypi.org")]
     refused.append({"host": "10.0.0.5", "port": "8080"})
-    asked, gaps = egress.requests(refused, PROJECT, state, session, {"ask.example.com": ["pom.xml"]})
+    asked, gaps = egress.requests(refused, PROJECT, state, session, {"ask.example.com": ["pom.xml"]}, resolve_dns=True)
     assert [(g["kind"], g["host"], g["port"]) for g in gaps] == [("host_denied", "blocked.example.com", "443"),
                                                                  ("host_denied", "no.example.com", "443")]
     assert [(r["host"], r["port"], r["address"], r["network"], r["declared_in"]) for r in asked] == [
@@ -351,117 +358,6 @@ def test_only_the_app_s_processes_answer_and_there_preflight_waits_for_the_perso
     assert egress.preflight(PROJECT, ("github.com",)) == ([], [])  # it waited, then nothing stops it
     answering.join(10)
     assert seen == [[("github.com", True)]] and egress.pending(PROJECT) == []
-
-
-def weighty(**more) -> dict:
-    return {"download": "electron", "items": ["Xvfb", "GTK 3", "Electron"], "megabytes": 220,
-            "declared_in": ["package.json#main"], **more}
-
-
-def test_a_heavy_download_waits_for_the_persons_consent_with_its_weight_and_is_no_host(shared):
-    """`T3.B.16.2`: what a run downloads from canonical hosts asks nothing (`decide`); its weight does, once, before the
-    first download. The request is beside the hosts', never one of them: nobody is asked about a host for it."""
-    with egress.asking("app"):
-        [gap] = egress.consent(PROJECT, [weighty()])
-        assert egress.consent(PROJECT, [weighty()]) == [gap]  # asked again, not twice in the list
-    assert (gap["kind"], gap["downloads"]) == ("approval_required", ["electron"]) and "hosts" not in gap
-    assert "220 MB" in gap["detail"] and "Electron" in gap["detail"] and "answer in the app" in gap["detail"]
-    assert egress.pending(PROJECT) == []  # no host waits
-    assert egress.groups([PROJECT]) == [{"tool": "app", "project": PROJECT, "requests": [], "downloads": [weighty()]}]
-    for names, said, why in ((["tauri"], "once", "no request waits"), ([], "once", "nonempty"), (["electron"], "yes", "one of")):
-        with pytest.raises(ValueError, match=why):
-            egress.agree(PROJECT, names, said)
-    egress.agree(PROJECT, ["electron"], "once")
-    assert egress.consent(PROJECT, [weighty()]) == [] == egress.groups([PROJECT])
-    assert egress.session(PROJECT) == egress.new_session()  # the hosts' answers are untouched
-    egress.end(PROJECT)  # "once" lasts for the analysis
-    assert [row["kind"] for row in egress.consent(PROJECT, [weighty()])] == ["approval_required"]
-    egress.agree(PROJECT, ["electron"], "no")
-    [gap] = egress.consent(PROJECT, [weighty()])
-    assert (gap["kind"], gap["downloads"]) == ("download_denied", ["electron"])
-    assert egress.groups([PROJECT]) == []  # answered: nothing waits
-    egress.begin(PROJECT)
-    egress.end(PROJECT)
-    assert [row["kind"] for row in egress.consent(PROJECT, [weighty()])] == ["approval_required"]  # the next one asks
-
-
-def test_a_lasting_consent_is_kept_in_the_project_file_beside_the_hosts_and_is_no_host_of_it(checkout):
-    egress.consent(checkout, [weighty()])
-    egress.agree(checkout, ["electron"], "always")
-    egress.begin(checkout)
-    egress.end(checkout)
-    assert egress.consent(checkout, [weighty()]) == [] and egress.load(checkout) == EMPTY
-    assert [(row["host"], row["answer"]) for row in _rows(checkout)[0]] == [("download:electron", "always")]
-    assert [row["downloads"] for row in egress.consent(checkout, [weighty(download="tauri")])] == [["tauri"]]  # its own
-    egress.agree(checkout, ["tauri"], "block")
-    egress.end(checkout)
-    assert [row["kind"] for row in egress.consent(checkout, [weighty(download="tauri")])] == ["download_denied"]
-    with pytest.raises(ValueError, match="no checkout of the app"):
-        egress.consent(PROJECT, [weighty()])
-        egress.agree(PROJECT, ["electron"], "always")
-
-
-def test_a_consent_of_someone_else_s_file_applies_only_once_the_person_confirms_it(checkout):
-    project_file.ensure(egress.project_file_of(checkout))
-    with closing(project_file.open_project(egress.project_file_of(checkout), write=True)) as db:
-        project_file.keep_answer(db, "download:electron", "always", f"not-{egress.person()}")
-        assert [row["kind"] for row in egress.consent(checkout, [weighty()])] == ["approval_required"]
-        project_file.adopt(db, ["download:electron"], egress.person())
-    assert egress.consent(checkout, [weighty()]) == []
-
-
-def test_a_consent_opens_no_host_and_a_host_with_a_download_s_name_is_refused(checkout, monkeypatch):
-    """A container's connection may ask for any name: one that reads as a download's is refused at once, never asked of
-    the person, so no answer about a host is ever a consent, and the proxy is given none."""
-    egress.consent(checkout, [weighty()])
-    egress.agree(checkout, ["electron"], "always")
-    egress.agree(checkout, egress.consent(checkout, [weighty(download="tauri")])[0]["downloads"], "once")
-    given = []
-    monkeypatch.setattr(container, "cli", lambda engine, *args, **kwargs: given.append(args) or type(
-        "Done", (), {"returncode": 0, "stdout": b"ready", "stderr": b""})())
-    container.start_proxy(container.Engine("docker", ("docker",)), "box", "net", ("pypi.org",), checkout)
-    [created] = [args for args in given if args[0] == "create"]
-    assert created[-1] == "pypi.org" and not any("download:" in part for part in created[-2:])
-    for state in (egress.load(checkout), {"always": ["download:electron"], "block": []}):
-        assert egress.decide("download:electron", checkout, state) == "deny"
-    asked, gaps = egress.collect(checkout, [{"host": "download:electron", "port": "443"}])
-    assert asked == [] and [gap["kind"] for gap in gaps] == ["host_denied"] and egress.pending(checkout) == []
-
-
-def test_where_a_person_answers_the_run_waits_for_the_consent(monkeypatch):
-    import threading
-    monkeypatch.setattr(egress, "POLL", 0.05)
-    monkeypatch.setenv(egress.ANSWERS, "app")
-    for said, kinds in (("once", []), ("no", ["download_denied"])):
-        egress.begin(PROJECT)
-        egress.end(PROJECT)
-
-        def person():  # the app's page, once the request is there
-            while not egress.downloads(PROJECT):
-                threading.Event().wait(0.02)
-            egress.agree(PROJECT, ["electron"], said)
-        answering = threading.Thread(target=person)
-        answering.start()
-        assert [gap["kind"] for gap in egress.consent(PROJECT, [weighty()])] == kinds  # it waited for the answer
-        answering.join(10)
-
-
-def test_a_host_s_request_and_a_consent_wait_side_by_side_and_neither_answer_takes_the_other(monkeypatch):
-    monkeypatch.setattr(egress, "resolve", lambda rows, *_: [{**row, "address": None, "network": False} for row in rows])
-    with egress.asking("app"):
-        egress.consent(PROJECT, [weighty()])
-        egress.collect(PROJECT, [{"host": "github.com", "port": "443"}])
-        egress.consent(PROJECT, [weighty()])
-    groups = egress.groups([PROJECT])
-    assert [([row["host"] for row in one["requests"]], len(one.get("downloads", ()))) for one in groups] == [
-        (["github.com"], 0), ([], 1)]
-    egress.reply(PROJECT, ["github.com"], "no")
-    assert [row["download"] for row in egress.downloads(PROJECT)] == ["electron"]
-    egress.agree(PROJECT, ["electron"], "once")
-    assert egress.session(PROJECT)["deny"] == ["github.com"] and egress.consent(PROJECT, [weighty()]) == []
-    egress.collect(PROJECT, [{"host": "a.example.com", "port": "443"}])
-    egress.reply(PROJECT, ["a.example.com"], "once")  # an answer about a host keeps the consent given
-    assert egress.consent(PROJECT, [weighty()]) == []
 
 
 def test_wait_ends_with_the_answers_and_with_its_stop():

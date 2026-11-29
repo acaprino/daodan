@@ -1046,7 +1046,8 @@ def _run(project_dir: Path, work_dir: Path, chosen: list[dict], restored: dict, 
     (out_dir / "prepare.log").unlink(missing_ok=True)
     result = container.run_in_container(
         project_dir, command, image=IMAGE, out_dir=out_dir, outputs=[OUT], timeout=timeout,
-        memory=memory, pids=PIDS, cpus=cpus, engine=engine, **options,
+        memory=memory, pids=PIDS, cpus=cpus, engine=engine,
+        **({"keep_engine": True} if isinstance(engine, container.Engine) else {}), **options,
         inputs=lambda: {**tools(kinds), f"{TOOLS}/units.json": plan,
                         **{f"{preparation.IN}/{name}": preparation.fetched(url, digest, name)
                            for url, digest, name in [*chains["files"], *needs["files"]]}})

@@ -30,10 +30,22 @@ from mark_svg import MAX_MARK, clean_svg, safe_member  # noqa: E402
 from module_inventory import _Inventory  # noqa: E402
 
 REGISTRY = SCRIPT_DIR.parent / "data" / "service-registry.json"
+_CACHE_LOCK = threading.Lock()
+_LOAD_CACHE: dict[Path, tuple[int, int, dict]] = {}
 
 
 def load(path: Path | None = None) -> dict:
-    return json.loads(Path(path or REGISTRY).read_text(encoding="utf-8"))
+    resolved = Path(path or REGISTRY).resolve()
+    stat = resolved.stat()
+    key = (stat.st_mtime_ns, stat.st_size)
+    with _CACHE_LOCK:
+        cached = _LOAD_CACHE.get(resolved)
+        if cached is not None and (cached[0], cached[1]) == key:
+            return cached[2]
+    data = json.loads(resolved.read_text(encoding="utf-8"))
+    with _CACHE_LOCK:
+        _LOAD_CACHE[resolved] = (key[0], key[1], data)
+    return data
 
 
 def mark_file(entry: dict, data: Path | None = None) -> Path | None:

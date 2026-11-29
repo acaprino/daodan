@@ -15,8 +15,8 @@ const PRINTED = /https?:\/\/(?:localhost|127\.0\.0\.1|\[::1\]):\d+\/?/;
 const COLOR = /\x1b\[[0-9;]*m/g; // the log line's colour codes, a log's too
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
-function startApp(cwd, command) {
-  const env = { ...process.env, FORCE_COLOR: '0', NO_COLOR: '1', CI: '1', BROWSER: 'none' };
+function startApp(cwd, command, more = {}) {
+  const env = { ...process.env, FORCE_COLOR: '0', NO_COLOR: '1', CI: '1', BROWSER: 'none', ...more };
   const child = spawn('sh', ['-c', command], { cwd, env, detached: true, stdio: ['ignore', 'pipe', 'pipe'] });
   const app = { child, text: '', ended: null };
   for (const stream of [child.stdout, child.stderr]) stream.on('data', chunk => { app.text += chunk; });
@@ -58,7 +58,7 @@ async function waitReady(app, declared, limit) {
 
 // The live members of the app's process group, from /proc (Linux, the container's; no `ps` to depend on): a zombie is
 // gone, not alive. `pid (name) state ppid pgrp ...`: the name may hold spaces and parentheses, so read after its last `)`.
-function members(pid) {
+function members(pid, about = entry => `${entry} ${fs.readFileSync(`/proc/${entry}/cmdline`, 'utf8').split('\0').join(' ').trim()}`) {
   const found = [];
   for (const entry of fs.readdirSync('/proc')) {
     if (!/^\d+$/.test(entry)) continue; // a process folder's name: not a source text
@@ -66,7 +66,7 @@ function members(pid) {
       const stat = fs.readFileSync(`/proc/${entry}/stat`, 'utf8');
       const [state, , group] = stat.slice(stat.lastIndexOf(')') + 2).split(' ');
       if (group !== String(pid) || state === 'Z') continue;
-      found.push(`${entry} ${fs.readFileSync(`/proc/${entry}/cmdline`, 'utf8').split('\0').join(' ').trim()}`);
+      found.push(about(entry, stat));
     } catch (error) { /* it ended while we looked */ }
   }
   return found;
@@ -119,4 +119,4 @@ async function run([out, name, cwd, port, limit, command], between) {
 
 // The app's pipes may outlive its group: the driver ends by itself once it has written its record.
 if (require.main === module) run(process.argv.slice(2)).then(() => process.exit(0), error => { console.error('DRIVER FAILED', error); process.exit(1); });
-module.exports = { startApp, waitReady, stopApp, canConnect, tail, run, PRINTED };
+module.exports = { startApp, waitReady, stopApp, canConnect, members, tail, run, PRINTED };

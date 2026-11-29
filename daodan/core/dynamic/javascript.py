@@ -194,16 +194,18 @@ def plan(record: dict, files: list[str], read) -> dict:
     gaps = [{"kind": "runner_not_observed", "path": test.get("declared_in"), "runner": test["runner"],
              "detail": f"{test.get('declared_in')} runs {test['runner']}: {NOT_OBSERVED[test['runner']]}; its "
                        "tests do not run"} for test in tests if test["runner"] in NOT_OBSERVED]
-    # a runner a CI step starts itself, not through a package's script: the scripts are what this observer runs
+    # a runner a CI step starts itself, not through a package's script: user-confirmed commands with argv still run
+    ci_argv = lambda test: bool(test.get("argv")) and test.get("by") != "user" and test.get("source") != "user"
     gaps += [{"kind": "runner_not_observed", "path": test["declared_in"], "runner": test["runner"],
               "detail": f"{test['declared_in']} runs `{shlex.join(test['argv'])}` itself: Daodan runs a package's "
                         "test scripts, not a runner a CI step starts; its tests do not run"}
-             for test in tests if test.get("argv") and test["runner"] not in NOT_OBSERVED]
-    tests = [test for test in tests if not test.get("argv")]
+             for test in tests if ci_argv(test) and test["runner"] not in NOT_OBSERVED]
+    tests = [test for test in tests if not ci_argv(test)]
     served = [gap for test in tests if test["runner"] == "playwright" for gap in [web_server(test, files, read)] if gap]
     gaps += served
     hosted = {gap["path"] for gap in served if gap["kind"] == "tests_need_container_engine"}
-    runs = [{"root": test["root"], "runner": test["runner"], "declared_in": test.get("declared_in")}
+    runs = [{"root": test["root"], "runner": test["runner"], "declared_in": test.get("declared_in"),
+             **({"argv": test["argv"], "script": True} if test.get("argv") else {})}
             for test in tests if test["runner"] in RUNNERS and test.get("declared_in") not in hosted]
     for run in runs:
         if run["runner"] == "playwright" and (args := _browser_args(run, read)):

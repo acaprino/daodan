@@ -15,7 +15,7 @@ from pathlib import Path
 CORE = Path(__file__).resolve().parents[1] / "daodan" / "core"
 USES = {"compile", "search", "match", "fullmatch", "finditer", "findall", "sub", "subn", "split"}
 ALLOWED = {
-    "build_units.py": 48, "cascade_scan.py": 8, "change_set.py": 4, "classifier.py": 1, "code_graph.py": 1,
+    "build_units.py": 45, "change_set.py": 4, "classifier.py": 1, "code_graph.py": 1,
     "comment_rewriter.py": 39, "container.py": 11, "doc_review.py": 23, "docker_build.py": 12,
     "dynamic/__init__.py": 2, "dynamic/callgrind.py": 4, "dynamic/clang.py": 3, "dynamic/dotnet.py": 6,
     "dynamic/go.py": 1, "dynamic/javascript.py": 5, "dynamic/jvm.py": 4, "dynamic/python.py": 9, "dynamic/rust.py": 2,

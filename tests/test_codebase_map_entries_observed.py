@@ -44,6 +44,13 @@ def test_a_pressed_control_that_ran_project_code_and_no_static_candidate_has_is_
     assert "not isolated" in row["gap"] and "handler" not in row  # the call tree is not recorded: no handler is named
 
 
+def test_a_request_of_another_scheme_than_http_keeps_its_address_whole():
+    """A Tauri window's command (`ipc://localhost/greet`, as the window sends it) is no path of a server."""
+    asked = [{"method": "POST", "url": "ipc://localhost/greet"}, {"method": "GET", "url": "https://api.example.com/a?b=1"}]
+    [row] = observed_entries.candidates(pages(control("Greet", requests=asked)), [], FILES)
+    assert row["requests"] == ["POST ipc://localhost/greet", "GET /a?b=1"]
+
+
 def test_a_static_candidate_of_the_same_name_and_event_keeps_the_control_its_own():
     static = [{"reader": "attributo", "shape": "onClick", "site": "src/App.tsx:16", "label": " save ", "event": "click"}]
     assert observed_entries.candidates(pages(SAVE), static, FILES) == []

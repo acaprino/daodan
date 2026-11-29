@@ -162,17 +162,17 @@ def _binding(manifest: dict) -> tuple[Path, Path, Perimeter]:
 
 def _source_path(rel: str, root: Path, target: Path, perimeter: Perimeter) -> Path:
     _relative(rel)
-    if snapshot.is_forbidden(Path(rel).name, root / rel):
-        raise ValueError(f"forbidden source path: {rel}")
     path = root / rel
     # covers() deliberately passes paths outside its base, so check the target
-    # boundary independently before consulting it.
+    # boundary and refuse links BEFORE opening content (`is_forbidden` inspects bytes).
     if target.is_dir():
         if not path.is_relative_to(target):
             raise ValueError(f"source is outside the manifest target: {rel}")
     elif path != target:
         raise ValueError(f"source is outside the manifest target: {rel}")
     _no_links(path)
+    if snapshot.is_forbidden(Path(rel).name, path):
+        raise ValueError(f"forbidden source path: {rel}")
     if not path.is_file():
         raise ValueError(f"source is not a regular file: {rel}")
     if not perimeter.covers(path):
@@ -425,6 +425,7 @@ def graph_packet(manifest: dict, paths: list[str] | None = None,
                              "verified_source": False, "reference_count": 0, "resolved_count": 0}
             continue
         try:
+            _no_links(path)
             _source_path(rel, root, target, perimeter)
         except ValueError as exc:
             raise ValueError(f"cannot verify graph source {rel}; refresh the manifest: {exc}") from exc

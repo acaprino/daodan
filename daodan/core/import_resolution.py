@@ -412,6 +412,7 @@ class _ImportResolver:
         root = Path(manifest.get("root") or ".").resolve()
         target = (root / (manifest.get("target") or ".")).resolve()
         self.root, self.target = root, target
+        self.manifest = manifest
         self.config = ts_path_config(target) if config is None else config
         self.files = file_headers(manifest)
         self.header = getattr(manifest, "get_file_header", self.files.get)
@@ -433,6 +434,7 @@ class _ImportResolver:
                     self.by_norm[norm_rel] = rel
         self.known = _by_basename(self.by_absolute.values())
         self.tauri_apps = None
+        self._declared: dict[tuple[str, ...], dict[str, list[str]]] = {}
 
     def keeps(self, hit: str | None, importer: str) -> bool:
         return bool(hit) and (self.include_self or hit != importer)
@@ -455,12 +457,51 @@ class _ImportResolver:
                       if home.is_relative_to(Path(directory))]
         return max(applicable, key=lambda item: len(item[0].parts))[1] if applicable else {}
 
+    def _declaring_index(self, suffixes: tuple[str, ...]) -> dict[str, list[str]]:
+        """Inverted index from exported or defined symbol name to sorted matching files."""
+        cached = self._declared.get(suffixes)
+        if cached is not None:
+            return cached
+        matching = {rel for rel in self.allowed if rel.lower().endswith(suffixes)}
+        found: dict[str, set[str]] = {}
+        if matching:
+            separate_header = hasattr(self.manifest, "get_file_header")
+            need_symbols = False
+            for rel in matching:
+                entry = self.header(rel) or {}
+                for name in entry.get("exports") or ():
+                    if isinstance(name, str):
+                        found.setdefault(name, set()).add(rel)
+                symbols = entry.get("symbols")
+                if symbols is not None:
+                    for name in symbols:
+                        if isinstance(name, str):
+                            found.setdefault(name, set()).add(rel)
+                elif separate_header:
+                    need_symbols = True
+            if need_symbols:
+                iter_names = getattr(self.manifest, "iter_symbol_names", None)
+                if callable(iter_names):
+                    for rel, name in iter_names():
+                        if rel in matching and isinstance(name, str):
+                            found.setdefault(name, set()).add(rel)
+                else:
+                    for rel in matching:
+                        for name in ((self.files.get(rel) or {}).get("symbols") or ()):
+                            if isinstance(name, str):
+                                found.setdefault(name, set()).add(rel)
+        cached = {name: sorted(rels) for name, rels in found.items()}
+        self._declared[suffixes] = cached
+        return cached
+
     def declaring(self, name: str, importer: str, suffixes: tuple[str, ...]) -> list[str]:
         """Files of these languages that export or define `name`."""
-        return [rel for rel in self.allowed
-                if rel.lower().endswith(suffixes) and (self.include_self or rel != importer)
-                and (name in ((self.files.get(rel) or {}).get("exports") or ())
-                     or name in ((self.files.get(rel) or {}).get("symbols") or {}))]
+        hits = self._declaring_index(suffixes).get(name)
+        if not hits:
+            return []
+        if self.include_self:
+            return list(hits)
+        return [rel for rel in hits if rel != importer]
 
     def tauri_command(self, importer: str, name: str) -> list[str]:
         """An attributed Rust function registered at a literal handler path in this frontend's src-tauri crate."""

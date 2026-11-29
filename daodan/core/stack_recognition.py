@@ -299,8 +299,12 @@ def ensure(manifest: Path, registry: dict | None = None) -> dict:
         record = {"schema": SCHEMA, "inputs_digest": digest, "inventory_digest": inventory, **answer,
                   "tools": tools(answer)}
         descriptor, name = tempfile.mkstemp(prefix=".stack-", dir=target.parent)
-        with os.fdopen(descriptor, "wb") as stream:
-            stream.write(json.dumps(record, indent=1, ensure_ascii=False, sort_keys=True).encode("utf-8"))
-        os.replace(name, target)
+        try:
+            with os.fdopen(descriptor, "wb") as stream:
+                stream.write(json.dumps(record, indent=1, ensure_ascii=False, sort_keys=True).encode("utf-8"))
+            os.replace(name, target)
+        except BaseException:
+            Path(name).unlink(missing_ok=True)
+            raise
         _derived.add((str(target), digest))
     return record

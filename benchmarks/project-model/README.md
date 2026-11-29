@@ -719,23 +719,22 @@ risultato sono gli ingressi che l'esplorazione dà al grafo (`observed_entries`)
 | Progetto | Esito | Corsa e risultato |
 | --- | --- | --- |
 | `benchmarks/webview/fixtures/electron-greet`, prima | `npm run start` come `web`, `app_not_started` | `ap-veqabpmE0JWmPhEQgZ1Vob` |
-| lo stesso, ora | `ready` su `file:///work/index.html` in 5 secondi, 2 controlli, 1 premuto, nessuna lacuna; l'ingresso «Greet» ha il gestore isolato `renderer.js:5` | `ap-yMcyy7HgooHN3XUy5a5DbL`, `engine-electron-greet.json` |
+| lo stesso, ora | `ready` su `file:///work/index.html` in 5 secondi, 2 controlli, 1 premuto, nessuna lacuna; l'ingresso «Greet» ha il gestore isolato `renderer.js:5` | `ap-yMcyy7HgooHN3XUy5a5DbL` (poi ripetuto dopo `T3.B.16.4` in `ap-9bEpsKmt59vZOouPVr6sqf`, 246,6 s), `engine-electron-greet.json` |
 | `real-stack-actual` (`packages/desktop-electron`) | `build_failed`: il suo `build` chiede i tipi di un altro pacchetto del workspace, che nessuno ha costruito (`TS6305`) | `ap-PhDucWas2eAkaO19BdCktx`, `engine-electron-actual.json` |
 
 - Gli host chiesti sono quelli del binario (`github.com`, `release-assets.githubusercontent.com`): nessun consenso in più.
 - Un profilo nuovo scarica il dizionario dell'ortografia (`en-us-10-2.bdic`, visto nel registro di rete di Chromium) da un host
   `gvt1.com` di nome sempre diverso, anche con il correttore spento e l'elenco dei dizionari vuoto: una domanda nuova a ogni corsa.
   I flag di Electron `--proxy-server` e `--proxy-bypass-list=*.gvt1.com` lo tengono fuori dal proxy, quindi dalla rete.
-- **Consenso per il peso (`T3.B.16.2`), `ap-IS1zVjddLbTqKu36OCO22e`, `engine-electron-consent.json`.** Quattro corse, come la
-  persona risponde nell'App: senza consenso nulla parte e apt non scarica nulla (`approval_required`); dopo il sì si chiedono i due
-  host del binario; alla fine l'ingresso «Greet» con `renderer.js:5`, nessuna lacuna, 283 secondi in tutto. Il peso, dalle righe di apt: 14,7 MB
-  per la finestra (79,0 MB su disco), oltre ai 79,6 MB del browser che ogni esplorazione scarica; con i 124 MB del binario di
-  Electron (`benchmarks/webview`) fa i circa 140 MB di `app.DOWNLOADS` (il risultato dice ancora 220: il numero scritto prima di questa misura).
+- **Consenso per il peso (`T3.B.16.2`, poi rimosso il 29 novembre 2026), `ap-IS1zVjddLbTqKu36OCO22e`, `engine-electron-consent.json`.**
+  Misura storica prima della rimozione del consenso per il peso (decisa dal proprietario il 29 novembre 2026): apt scarica 14,7 MB
+  per la finestra Electron (79,0 MB su disco), oltre ai 79,6 MB del browser che ogni esplorazione scarica, più i 124 MB del binario di
+  Electron (`benchmarks/webview`). Ora Electron e Tauri scaricano dagli archivi canonici senza consenso per il peso.
 - Non misurati: un'app con più finestre o una finestra iniziale che sparisce (si esplora la prima), un'app che parte solo con un
   server di sviluppo acceso, un protocollo suo (`app://`: gli script non si leggono, le funzioni restano senza file), un dialogo
   nativo (la finestra si chiude dopo 5 secondi). Il processo principale non ha copertura: del grafo entra il lato della pagina.
 
-### Tauri: la configurazione e la pagina (`T3.B.16.3`, `T3.B.16.4`)
+### Tauri: la configurazione, la pagina e la finestra (`T3.B.16.3`, `T3.B.16.4`)
 
 29 novembre 2026. Domanda: che cosa darebbe al grafo leggere la configurazione di Tauri, e poi pilotare la finestra? Regola (scritta
 dopo aver visto a mano tre configurazioni e prima del conteggio): un lettore entra se su almeno due progetti dà una pagina o un
@@ -744,11 +743,23 @@ bersaglio mobile che la pre-mappa non ha.
 - **Configurazione** (`tauri_config.py`, `ap-7Nwj6tuhGoxbnyjHjEYvot`, `results/tauri_config.json`): otto configurazioni dei tre
   progetti del corpus con Tauri, cinque app. Pagine che la pre-mappa non ha: 0 (dove c'è, `beforeDevCommand` è lo script `dev` del
   pacchetto, già un avvio `web`). Segni di un bersaglio mobile: 0. Il lettore non entra; la CLI di Tauri legge la sua configurazione da sé.
-- **Pagina esplorata come `web`**, oggi, su container reale: `mix-poly-firebase/react-app` (`modal_engine.py --runner npm`,
+- **Pagina esplorata come `web`**, su container reale: `mix-poly-firebase/react-app` (`modal_engine.py --runner npm`,
   `ap-AuYurmc7kfFK97QTI5VNqM`, `engine-tauri-page.json`): pronta in 7 secondi, il bottone «Buy» con il gestore `App.tsx:11` e la
-  chiamata a `checkout.ts:11`. Una finestra WebKitGTK non ha CDP (`benchmarks/webview`): darebbe il controllo senza gestore.
-- Non misurati: una pagina che senza il guscio non si disegna, e le app di `real-app-hoppscotch` in esecuzione. `sys-rust-tauri` non ha
-  un server di sviluppo: resta senza avvio (`no_start_command`).
+  chiamata a `checkout.ts:11`. Dove la cartella serve già una pagina web (`dev`/`start`), quella resta preselezionata e la finestra Tauri è l'alternativa.
+- **Finestra Tauri dal prodotto (`T3.B.16.4`, `modal_engine.py --pilot tauri`):** `npm_start` v5 dichiara `<gestore> run tauri [--] dev --no-watch`
+  su `webview` con pilota `tauri`; la preparazione installa `Xvfb` e i pacchetti WebKitGTK (69,7 MB da apt, 316 MB su disco, dopo i 79,6 MB del browser),
+  Rust (127 MB se non dichiarato) e `cargo fetch` (32 MB di crate su `tauri-greet`); il pilota guida la finestra via Web Inspector remoto di WebKitGTK (`webkit.cjs`).
+
+| Progetto | Esito | Corsa e risultato |
+| --- | --- | --- |
+| `mix-poly-firebase` (`react-app`) | `ready` su `http://localhost:5173/` in 54 s, 1 controllo («Buy») premuto, ingresso `react-app/src/App.tsx:11 onClick` e `checkout.ts:11`, nessuna lacuna (633,9 s con i giri di rete) | `ap-RRHjXjAZhl8W3BfQ9uOdZd`, `engine-tauri-mix.json` |
+| `real-app-hoppscotch` (`packages/hoppscotch-agent`, `hoppscotch-desktop`, `examples/tauri-app`) | `hoppscotch-agent` `ready` in 49 s, ingresso `packages/hoppscotch-agent/src/App.vue:146 hideWindow` e comando IPC `POST /plugin%3Awindow%7Chide`; `hoppscotch-desktop` `app_not_started` (errore Vite nel `beforeDevCommand`); `examples/tauri-app` `app_not_started` (errore Rust `E0061`) | `ap-M24fE5iEmw9zwAnN5u8rCa`, `engine-tauri-hoppscotch.json` |
+| `benchmarks/webview/fixtures/tauri-greet` | `ready` su `http://127.0.0.1:1430/` in 44 s, 2 controlli, «Greet» premuto con comando IPC `POST /greet`, senza gestore isolato (`calls_unmapped`: nessuna source map sul JS servito staticamente) | `engine-tauri-greet.json` |
+
+- **Rete (`github.com`):** durante `tauri dev --no-watch` su Linux, `tauri-bundler` dentro la CLI di Tauri (`gst_plugin::install`) chiede `github.com:443`
+  (poi `release-assets.githubusercontent.com:443`) per il plugin GStreamer `libgsttauriasset-x86_64.so` (`benchmarks/webview/README.md`, braccio `who`, `ap-lV6Bb4SsrLAWtNRgx782Tk`).
+  La CLI non ha un'opzione per disabilitarlo: l'app parte anche senza, ma nell'App la connessione tenuta dal proxy aspetta la risposta della persona.
+- Non misurati: una finestra secondaria o un controllo dentro shadow root / frame (`webkit.cjs` guida la prima finestra con `click()` simulato, `isTrusted` falso), e un bersaglio mobile Tauri (in attesa di un progetto nel benchmark che lo dichiara).
 
 ## Eventi fra la pagina e il guscio Tauri
 

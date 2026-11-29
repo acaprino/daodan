@@ -23,7 +23,7 @@ from .base import (
     ParameterInfo,
     ParseResult,
 )
-from .comments import CommentToken, extract_c_style_comments
+from .comments import CommentToken, extract_c_style_comments, extract_tree_comments
 from .reading import code_lines, unread
 from .semantic import csharp_semantics
 
@@ -181,6 +181,72 @@ def _ts_parse(content: str) -> ParseResult | None:
         "enum_declaration": "enum",
     }
 
+    def walk_type(child: Any, prefix: str = "") -> None:
+        ct = child.type
+        vis, _, _, decos = modifiers_info(child, default_vis="protected")
+        name_node = child.child_by_field_name("name")
+        raw_name = text(name_node).strip() if name_node is not None else "<anonymous>"
+        name = f"{prefix}.{raw_name}" if prefix else raw_name
+        bases: list[str] = []
+        for sub in child.named_children:
+            if sub.type == "base_list":
+                for b in sub.named_children:
+                    bname = text(b).strip()
+                    if bname:
+                        bases.append(bname)
+        methods: list[FunctionInfo] = []
+        class_vars: list[str] = []
+        attrs: list[ParameterInfo] = []
+        default_member_vis = "public" if ct == "interface_declaration" else "private"
+        body = child.child_by_field_name("body")
+        nested_types: list[Any] = []
+        if body is not None:
+            for member in body.named_children:
+                mt = member.type
+                if mt in ("method_declaration", "constructor_declaration"):
+                    methods.append(extract_method(member, default_vis=default_member_vis))
+                elif mt == "property_declaration":
+                    pname = member.child_by_field_name("name")
+                    ptype = member.child_by_field_name("type")
+                    if pname is not None:
+                        vname = text(pname).strip()
+                        class_vars.append(vname)
+                        attrs.append(ParameterInfo(name=vname, annotation=text(ptype).strip() if ptype else None))
+                elif mt == "field_declaration":
+                    is_const = any(sc.type == "modifier" and text(sc).strip() == "const" for sc in member.named_children)
+                    for sc in member.named_children:
+                        if sc.type == "variable_declaration":
+                            ftype = sc.child_by_field_name("type")
+                            for decl in sc.named_children:
+                                if decl.type == "variable_declarator":
+                                    vnode = decl.child_by_field_name("name")
+                                    if vnode is not None:
+                                        vname = text(vnode).strip()
+                                        class_vars.append(vname)
+                                        attrs.append(ParameterInfo(name=vname, annotation=text(ftype).strip() if ftype else None))
+                                        if is_const:
+                                            constants.append(vname)
+                elif mt in kind_map:
+                    nested_types.append(member)
+        info = ClassInfo(
+            name=name,
+            bases=bases,
+            methods=methods,
+            class_variables=class_vars,
+            kind=kind_map[ct],  # type: ignore[arg-type]
+            visibility=vis,  # type: ignore[arg-type]
+            line_number=child.start_point[0] + 1,
+            end_line=child.end_point[0] + 1,
+            decorators=decos,
+            attributes=attrs,
+            signature_fields=("bases", "decorators", "attributes"),
+        )
+        classes.append(info)
+        if vis == "public" and not prefix:
+            exported.append(name)
+        for nested in nested_types:
+            walk_type(nested, prefix=name)
+
     def walk_declarations(container: Any) -> None:
         for child in container.named_children:
             ct = child.type
@@ -207,65 +273,7 @@ def _ts_parse(content: str) -> ParseResult | None:
                 body = child.child_by_field_name("body")
                 walk_declarations(body if body is not None else child)
             elif ct in kind_map:
-                vis, _, _, decos = modifiers_info(child, default_vis="protected")
-                name_node = child.child_by_field_name("name")
-                name = text(name_node).strip() if name_node is not None else "<anonymous>"
-                bases: list[str] = []
-                for sub in child.named_children:
-                    if sub.type == "base_list":
-                        for b in sub.named_children:
-                            bname = text(b).strip()
-                            if bname:
-                                bases.append(bname)
-                methods: list[FunctionInfo] = []
-                class_vars: list[str] = []
-                attrs: list[ParameterInfo] = []
-                default_member_vis = "public" if ct == "interface_declaration" else "private"
-                body = child.child_by_field_name("body")
-                if body is not None:
-                    for member in body.named_children:
-                        mt = member.type
-                        if mt in ("method_declaration", "constructor_declaration"):
-                            methods.append(extract_method(member, default_vis=default_member_vis))
-                        elif mt == "property_declaration":
-                            pname = member.child_by_field_name("name")
-                            ptype = member.child_by_field_name("type")
-                            if pname is not None:
-                                vname = text(pname).strip()
-                                class_vars.append(vname)
-                                attrs.append(ParameterInfo(name=vname, annotation=text(ptype).strip() if ptype else None))
-                        elif mt == "field_declaration":
-                            is_const = any(sc.type == "modifier" and text(sc).strip() == "const" for sc in member.named_children)
-                            for sc in member.named_children:
-                                if sc.type == "variable_declaration":
-                                    ftype = sc.child_by_field_name("type")
-                                    for decl in sc.named_children:
-                                        if decl.type == "variable_declarator":
-                                            vnode = decl.child_by_field_name("name")
-                                            if vnode is not None:
-                                                vname = text(vnode).strip()
-                                                class_vars.append(vname)
-                                                attrs.append(ParameterInfo(name=vname, annotation=text(ftype).strip() if ftype else None))
-                                                if is_const:
-                                                    constants.append(vname)
-                        elif mt in kind_map:
-                            walk_declarations(body)
-                info = ClassInfo(
-                    name=name,
-                    bases=bases,
-                    methods=methods,
-                    class_variables=class_vars,
-                    kind=kind_map[ct],  # type: ignore[arg-type]
-                    visibility=vis,  # type: ignore[arg-type]
-                    line_number=child.start_point[0] + 1,
-                    end_line=child.end_point[0] + 1,
-                    decorators=decos,
-                    attributes=attrs,
-                    signature_fields=("bases", "decorators", "attributes"),
-                )
-                classes.append(info)
-                if vis == "public":
-                    exported.append(name)
+                walk_type(child)
 
     walk_declarations(tree.root_node)
 
@@ -303,7 +311,7 @@ class _CSharpAdapter:
         return code_lines(content, _LANGUAGE_NAME)
 
     def extract_comments(self, content: str) -> list[CommentToken]:
-        return extract_c_style_comments(content)
+        return extract_tree_comments("csharp", content, extract_c_style_comments)
 
 
 adapter: _CSharpAdapter = _CSharpAdapter()

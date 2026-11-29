@@ -32,11 +32,12 @@ __all__ = [
     "extract_c_style_comments",
     "extract_sql_comments",
     "extract_rust_comments",
+    "extract_tree_comments",
     "tree_comments",
 ]
 
-# The nodes a grammar calls a comment: SQL calls its block comment `marginalia`.
-COMMENT_NODES = _COMMENT_NODE_TYPES | {"marginalia"}
+# The nodes a grammar calls a comment: SQL calls its block comment `marginalia`, Kotlin `multiline_comment`.
+COMMENT_NODES = _COMMENT_NODE_TYPES | {"marginalia", "multiline_comment"}
 # Rust marks a doc comment with a child node: `///` and `/**` outer, `//!` and `/*!` inner.
 _RUST_DOC_MARKERS = frozenset({"outer_doc_comment_marker", "inner_doc_comment_marker"})
 
@@ -90,7 +91,7 @@ def tree_comments(root: Any, source: bytes) -> list[CommentToken]:
         if node.type not in COMMENT_NODES:
             stack.extend(reversed(node.children))
             continue
-        raw = source[node.start_byte : node.end_byte].decode("utf-8", errors="replace").rstrip("\n")
+        raw = source[node.start_byte : node.end_byte].decode("utf-8", errors="replace").rstrip("\r\n")
         before = source[node.start_byte - node.start_point[1] : node.start_byte].decode("utf-8", errors="replace")
         is_block = raw.startswith("/*")
         is_doc = any(child.type in _RUST_DOC_MARKERS for child in node.children) or (
@@ -114,6 +115,21 @@ def tree_comments(root: Any, source: bytes) -> list[CommentToken]:
             )
         )
     return out
+
+
+def extract_tree_comments(grammar: str, content: str, fallback) -> list[CommentToken]:
+    """Extract comments from the tree-sitter syntax tree when `grammar` loads and size is within `MAX_PARSE_BYTES`."""
+    from source_files import MAX_PARSE_BYTES
+    from ._treesitter import get_parser
+    src = content.encode("utf-8")
+    if len(src) > MAX_PARSE_BYTES:
+        return fallback(content)
+    loaded = get_parser(grammar)
+    if loaded is None:
+        return fallback(content)
+    parser, _language = loaded
+    tree = parser.parse(src)
+    return tree_comments(tree.root_node, src)
 
 
 # ---------------------------------------------------------------------------
@@ -299,7 +315,6 @@ def _extract_with_syntax(source: str, syntax: CommentSyntax) -> list[CommentToke
 
     while i < n:
         ch = source[i]
-        rest = source[i:]
 
         # Track newlines for line numbering. Always advance line counters
         # even inside states so we record positions correctly.
@@ -340,7 +355,7 @@ def _extract_with_syntax(source: str, syntax: CommentSyntax) -> list[CommentToke
             continue
 
         if in_block_comment:
-            if syntax.block_close and rest.startswith(syntax.block_close):
+            if syntax.block_close and source.startswith(syntax.block_close, i):
                 # Emit the block comment. `block_buf[0]` is the open marker
                 # (block_open or doc_block_open) by construction (see the
                 # state-entry branches below), so block_buf_str already
@@ -379,11 +394,14 @@ def _extract_with_syntax(source: str, syntax: CommentSyntax) -> list[CommentToke
             continue
 
         if in_string:
-            # Handle escapes.
+            # Handle escapes (tracking escaped newlines for line numbers).
             if syntax.string_escape and ch == syntax.string_escape and i + 1 < n:
+                if source[i + 1] == "\n":
+                    line_num += 1
+                    line_start = i + 2
                 i += 2
                 continue
-            if rest.startswith(string_close):
+            if source.startswith(string_close, i):
                 # SQL convention: doubled-close-char escapes a literal close
                 # char inside the string. `'It''s OK'` is one string, not two.
                 # When no `string_escape` is set and the next char is also the
@@ -391,7 +409,7 @@ def _extract_with_syntax(source: str, syntax: CommentSyntax) -> list[CommentToke
                 if (
                     syntax.string_escape is None
                     and i + len(string_close) < n
-                    and source[i + len(string_close) : i + 2 * len(string_close)] == string_close
+                    and source.startswith(string_close, i + len(string_close))
                 ):
                     i += 2 * len(string_close)
                     continue
@@ -402,8 +420,12 @@ def _extract_with_syntax(source: str, syntax: CommentSyntax) -> list[CommentToke
             continue
 
         # Not in any state - look for starts.
-        # 1. Block comment / doc block (check doc first since /** is longer).
-        if syntax.doc_block_open and rest.startswith(syntax.doc_block_open):
+        # 1. Block comment / doc block (do not treat empty `/**/` as an unclosed doc block).
+        empty_block = (
+            bool(syntax.block_open and syntax.block_close)
+            and source.startswith(syntax.block_open + syntax.block_close, i)
+        )
+        if syntax.doc_block_open and not empty_block and source.startswith(syntax.doc_block_open, i):
             in_block_comment = True
             is_doc_block = True
             block_start_line = line_num
@@ -411,7 +433,7 @@ def _extract_with_syntax(source: str, syntax: CommentSyntax) -> list[CommentToke
             block_buf = [syntax.doc_block_open]
             i += len(syntax.doc_block_open)
             continue
-        if syntax.block_open and rest.startswith(syntax.block_open):
+        if syntax.block_open and source.startswith(syntax.block_open, i):
             in_block_comment = True
             is_doc_block = False
             block_start_line = line_num
@@ -422,7 +444,7 @@ def _extract_with_syntax(source: str, syntax: CommentSyntax) -> list[CommentToke
         # 2. Line comment.
         matched_line_marker = None
         for marker in syntax.line_markers:
-            if rest.startswith(marker):
+            if source.startswith(marker, i):
                 matched_line_marker = marker
                 break
         if matched_line_marker:
@@ -434,7 +456,7 @@ def _extract_with_syntax(source: str, syntax: CommentSyntax) -> list[CommentToke
         # 3. String start.
         matched_string = None
         for open_, close_ in syntax.string_delimiters:
-            if rest.startswith(open_):
+            if source.startswith(open_, i):
                 matched_string = (open_, close_)
                 break
         if matched_string:

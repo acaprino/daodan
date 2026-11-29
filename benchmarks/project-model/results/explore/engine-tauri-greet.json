@@ -1,0 +1,309 @@
+{
+ "fixture": "benchmarks/webview/fixtures/tauri-greet",
+ "engine": "docker",
+ "plan": {
+  "apps": [
+   {
+    "root": ".",
+    "runner": "npm",
+    "argv": [
+     "npm",
+     "run",
+     "tauri",
+     "--",
+     "dev",
+     "--no-watch"
+    ],
+    "surface": "webview",
+    "declared_in": "package.json#scripts.tauri"
+   }
+  ],
+  "toolchains": [],
+  "gaps": [],
+  "beside": {
+   "services": [],
+   "env": [],
+   "steps": []
+  },
+  "premap": {
+   "services": [],
+   "tests": [],
+   "ci_steps": []
+  },
+  "premap_gaps": [
+   {
+    "detail": "package resolution and registries unknown: cargo metadata --locked: Updating crates.io index\nerror: cannot create the lock file /work/src-tauri/Cargo.lock because --locked was passed to prevent this\nhelp: to generate the lock file without accessing the network, remove the --locked flag and use --offline instead.",
+    "kind": "model_partial",
+    "path": "src-tauri",
+    "source": "cargo@1.99.1"
+   },
+   {
+    "detail": "a build script is present and Daodan's index does not run it: the code it generates and the cfg flags it sets are unknown",
+    "kind": "not_executed",
+    "path": "src-tauri/build.rs",
+    "source": "premap@daodan/premap/v1",
+    "unit": "notes-desk"
+   }
+  ],
+  "premap_rounds": []
+ },
+ "state": "ran",
+ "apps": [
+  {
+   "root": ".",
+   "mode": "dev",
+   "declared_in": "package.json#scripts.tauri",
+   "state": "ready",
+   "address": "http://127.0.0.1:1430/",
+   "port": null,
+   "seconds": 44,
+   "stopped": "exited",
+   "explored": {
+    "pages": 1,
+    "controls": 2,
+    "pressed": 1,
+    "skipped": 1,
+    "failed": 0
+   }
+  }
+ ],
+ "gaps": [
+  {
+   "path": "package.json#scripts.tauri",
+   "kind": "calls_unmapped",
+   "files": 1,
+   "examples": [
+    "http://127.0.0.1:1430/main.js"
+   ],
+   "detail": "1 scripts of the app ran with no source map: their functions are named by script, not by file"
+  }
+ ],
+ "cause": null,
+ "remedy": null,
+ "said": [],
+ "rounds": [
+  {
+   "asked": [],
+   "downloads": [
+    {
+     "declared_in": [
+      "package.json#scripts.tauri"
+     ],
+     "download": "tauri",
+     "items": [
+      "Xvfb",
+      "WebKitGTK",
+      "Rust",
+      "crate"
+     ],
+     "megabytes": 270,
+     "tool": "app"
+    }
+   ],
+   "apps": [],
+   "gaps": [
+    {
+     "kind": "approval_required",
+     "downloads": [
+      "tauri"
+     ],
+     "detail": "package.json#scripts.tauri did not start: it needs about 270 MB to download (Xvfb, WebKitGTK, Rust, crate), which the user has not approved; answer in the app, then analyze again"
+    }
+   ],
+   "said": [],
+   "installed": {
+    "apt": [],
+    "xvfb": false
+   }
+  },
+  {
+   "asked": [
+    {
+     "address": "140.82.121.3",
+     "declared_in": [],
+     "host": "github.com",
+     "network": false,
+     "port": "443",
+     "tool": "app"
+    }
+   ],
+   "downloads": [],
+   "apps": [
+    {
+     "root": ".",
+     "mode": "dev",
+     "declared_in": "package.json#scripts.tauri",
+     "state": "ready",
+     "address": "http://127.0.0.1:1430/",
+     "port": null,
+     "seconds": 43,
+     "stopped": "exited",
+     "explored": {
+      "pages": 1,
+      "controls": 2,
+      "pressed": 1,
+      "skipped": 1,
+      "failed": 0
+     }
+    }
+   ],
+   "gaps": [
+    {
+     "kind": "approval_required",
+     "hosts": [
+      "github.com"
+     ],
+     "detail": "the step ran without hosts the user has not approved: github.com:443; answer in the app, then analyze again"
+    },
+    {
+     "path": "package.json#scripts.tauri",
+     "kind": "calls_unmapped",
+     "files": 1,
+     "examples": [
+      "http://127.0.0.1:1430/main.js"
+     ],
+     "detail": "1 scripts of the app ran with no source map: their functions are named by script, not by file"
+    }
+   ],
+   "said": [],
+   "installed": {
+    "apt": [
+     "Need to get 79.6 MB of archives.",
+     "After this operation, 303 MB of additional disk space will be used.",
+     "Need to get 69.7 MB of archives.",
+     "After this operation, 316 MB of additional disk space will be used."
+    ],
+    "xvfb": true
+   }
+  },
+  {
+   "asked": [
+    {
+     "address": "185.199.109.133",
+     "declared_in": [],
+     "host": "release-assets.githubusercontent.com",
+     "network": false,
+     "port": "443",
+     "tool": "app"
+    }
+   ],
+   "downloads": [],
+   "apps": [
+    {
+     "root": ".",
+     "mode": "dev",
+     "declared_in": "package.json#scripts.tauri",
+     "state": "ready",
+     "address": "http://127.0.0.1:1430/",
+     "port": null,
+     "seconds": 44,
+     "stopped": "exited",
+     "explored": {
+      "pages": 1,
+      "controls": 2,
+      "pressed": 1,
+      "skipped": 1,
+      "failed": 0
+     }
+    }
+   ],
+   "gaps": [
+    {
+     "kind": "approval_required",
+     "hosts": [
+      "release-assets.githubusercontent.com"
+     ],
+     "detail": "the step ran without hosts the user has not approved: release-assets.githubusercontent.com:443; answer in the app, then analyze again"
+    },
+    {
+     "path": "package.json#scripts.tauri",
+     "kind": "calls_unmapped",
+     "files": 1,
+     "examples": [
+      "http://127.0.0.1:1430/main.js"
+     ],
+     "detail": "1 scripts of the app ran with no source map: their functions are named by script, not by file"
+    }
+   ],
+   "said": [],
+   "installed": {
+    "apt": [
+     "Need to get 79.6 MB of archives.",
+     "After this operation, 303 MB of additional disk space will be used.",
+     "Need to get 69.7 MB of archives.",
+     "After this operation, 316 MB of additional disk space will be used."
+    ],
+    "xvfb": true
+   }
+  }
+ ],
+ "asked": [],
+ "totals": [
+  {
+   "pages": 1,
+   "controls": 2,
+   "pressed": 1,
+   "skipped": 1,
+   "failed": 0
+  }
+ ],
+ "controls": [
+  {
+   "name": "Enter a name...",
+   "state": "skipped",
+   "calls": []
+  },
+  {
+   "name": "Greet",
+   "state": "pressed",
+   "calls": [
+    [
+     null,
+     null,
+     "(anonymous)"
+    ],
+    [
+     null,
+     null,
+     "(anonymous)"
+    ]
+   ]
+  }
+ ],
+ "entries": [
+  {
+   "status": "candidate",
+   "reader": "observed",
+   "shape": "control",
+   "kind": "controllo dell'interfaccia",
+   "site": "/",
+   "label": "Greet",
+   "event": "click",
+   "role": "button",
+   "occurrence": 0,
+   "declared_in": "package.json#scripts.tauri",
+   "observed_calls": [],
+   "requests": [
+    "POST /greet"
+   ],
+   "gap": "the handler is not isolated: the press ran 0 project functions and sent 1 requests, and the coverage does not record which function the click called"
+  }
+ ],
+ "installed": {
+  "apt": [
+   "Need to get 79.6 MB of archives.",
+   "After this operation, 303 MB of additional disk space will be used.",
+   "Need to get 69.7 MB of archives.",
+   "After this operation, 316 MB of additional disk space will be used."
+  ],
+  "xvfb": true
+ },
+ "logs": {
+  "prepare.log": "0.0-1build1) ...\nSetting up libdbusmenu-gtk3-4:amd64 (18.10.20180917~bzr492+repack1-3.1ubuntu5) ...\nProcessing triggers for libc-bin (2.39-0ubuntu8.9) ...\nSetting up libsoup-3.0-0:amd64 (3.4.4-5ubuntu0.11) ...\nSetting up gir1.2-gtk-3.0:amd64 (3.24.41-4ubuntu1.3) ...\nSetting up libayatana-ido3-0.4-0:amd64 (0.10.1-1build2) ...\nSetting up gir1.2-soup-3.0:amd64 (3.4.4-5ubuntu0.11) ...\nSetting up gir1.2-ayatanaido3-0.4:amd64 (0.10.1-1build2) ...\nSetting up libayatana-indicator3-7:amd64 (0.9.4-1build1) ...\nSetting up gstreamer1.0-plugins-good:amd64 (1.24.2-1ubuntu1.8) ...\nSetting up libsoup-3.0-dev:amd64 (3.4.4-5ubuntu0.11) ...\nSetting up libayatana-appindicator3-1 (0.5.93-1build3) ...\nSetting up gir1.2-ayatanaappindicator3-0.1 (0.5.93-1build3) ...\nSetting up libwebkit2gtk-4.1-0:amd64 (2.52.6-0ubuntu0.24.04.2) ...\nSetting up gir1.2-webkit2-4.1:amd64 (2.52.6-0ubuntu0.24.04.2) ...\nProcessing triggers for sgml-base (1.31) ...\nSetting up libdbus-1-dev:amd64 (1.14.10-4ubuntu4.1) ...\nSetting up libatspi2.0-dev:amd64 (2.52.0-1build1) ...\nSetting up libatk-bridge2.0-dev:amd64 (2.52.0-1build1) ...\nSetting up libgtk-3-dev:amd64 (3.24.41-4ubuntu1.3) ...\nSetting up libayatana-ido3-dev (0.10.1-1build2) ...\nSetting up libayatana-indicator3-dev (0.9.4-1build1) ...\nSetting up libwebkit2gtk-4.1-dev (2.52.6-0ubuntu0.24.04.2) ...\nSetting up libayatana-appindicator3-dev (0.5.93-1build3) ...\nProcessing triggers for dictionaries-common (1.29.7) ...\nProcessing triggers for libc-bin (2.39-0ubuntu8.9) ...\n",
+  "execute.log": "DAODAN-APP 0 exit 0 45\n",
+  "app-0.log": "",
+  "driver-0.log": "",
+  "xvfb.log": "solve keysym XF86RadarOverlay\n> Warning:          Could not resolve keysym XF86TraditionalSonar\n> Warning:          Could not resolve keysym XF86ClearvuSonar\n> Warning:          Could not resolve keysym XF86SidevuSonar\n> Warning:          Could not resolve keysym XF86NavInfo\nErrors from xkbcomp are not fatal to the X server\nThe XKEYBOARD keymap compiler (xkbcomp) reports:\n> Warning:          Could not resolve keysym XF86CameraAccessEnable\n> Warning:          Could not resolve keysym XF86CameraAccessDisable\n> Warning:          Could not resolve keysym XF86CameraAccessToggle\n> Warning:          Could not resolve keysym XF86NextElement\n> Warning:          Could not resolve keysym XF86PreviousElement\n> Warning:          Could not resolve keysym XF86AutopilotEngageToggle\n> Warning:          Could not resolve keysym XF86MarkWaypoint\n> Warning:          Could not resolve keysym XF86Sos\n> Warning:          Could not resolve keysym XF86NavChart\n> Warning:          Could not resolve keysym XF86FishingChart\n> Warning:          Could not resolve keysym XF86SingleRangeRadar\n> Warning:          Could not resolve keysym XF86DualRangeRadar\n> Warning:          Could not resolve keysym XF86RadarOverlay\n> Warning:          Could not resolve keysym XF86TraditionalSonar\n> Warning:          Could not resolve keysym XF86ClearvuSonar\n> Warning:          Could not resolve keysym XF86SidevuSonar\n> Warning:          Could not resolve keysym XF86NavInfo\nErrors from xkbcomp are not fatal to the X server\n"
+ },
+ "seconds": 349.8
+}

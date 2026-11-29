@@ -21,7 +21,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from tree_scope import GIT_OPTIONS
+from tree_scope import GIT_OPTIONS, git_executable
 
 ADDRESS = re.compile(r"(?:https://)?github\.com/([A-Za-z0-9](?:[A-Za-z0-9-]{0,38}))/([A-Za-z0-9._-]{1,100}?)(?:\.git)?/?")
 BRANCH = re.compile(r"[A-Za-z0-9][A-Za-z0-9._/-]{0,199}")  # what a listed branch may be called to be asked for
@@ -52,7 +52,10 @@ def _git(arguments: list[str], work: Path, seconds: int, transports=ALLOWED, cwd
                    "GIT_LFS_SKIP_SMUDGE": "1", "LC_ALL": "C"}
     protocols = ["-c", "protocol.allow=never", *(option for name in transports
                                                  for option in ("-c", f"protocol.{name}.allow=always"))]
-    command = ["git", *GIT_OPTIONS, "-c", "core.symlinks=false", "-c", "core.longpaths=true",
+    git_bin = git_executable()
+    if not git_bin:
+        raise ValueError("git executable not found on PATH")
+    command = [git_bin, *GIT_OPTIONS, "-c", "core.symlinks=false", "-c", "core.longpaths=true",
                "-c", "core.excludesFile=", *protocols, *arguments]  # nor the user's ignore file
     return subprocess.run(command, cwd=cwd, env=environment, capture_output=True, text=True, encoding="utf-8",
                           errors="replace", timeout=seconds, stdin=subprocess.DEVNULL)

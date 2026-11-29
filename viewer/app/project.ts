@@ -1,7 +1,7 @@
 // The repository's project file (`.daodan`) as the App reads it: its revisions, the choices made by hand and their conflicts,
 // and the network answers someone else gave that wait for the person, in the words the screens show. It draws nothing and asks
 // nothing: the model asks the server (`/api/app/project/*`).
-import { answeredName, REPLIES } from './egress.ts';
+import { REPLIES } from './egress.ts';
 
 // A field's value as the file keeps it: absent is not the same as empty.
 export type Value = { present: boolean; value?: unknown };
@@ -67,10 +67,9 @@ export const editBody = (project: Project | null, ref: string, field: Field, val
 // A path typed for «Apri» or «Salva una copia»: the file is on this computer, where the local server runs.
 export const pathError = (path: string) => (path.trim() ? '' : 'Scrivi il percorso del file .daodan.');
 
-// The network answers of a file received from someone, as the window lists them: the host (or the download), then the answer, who gave
-// it and when.
+// The network answers of a file received from someone, as the window lists them: the host, then the answer, who gave it and when.
 export const answerRow = (item: NetworkAnswer) => ({
-  name: answeredName(item.host), about: [REPLIES.find(({ reply }) => reply === item.answer)!.label, item.author, dateText(item.answered_at)].join(' · '),
+  name: item.host, about: [REPLIES.find(({ reply }) => reply === item.answer)!.label, item.author, dateText(item.answered_at)].join(' · '),
 });
 // Confirmed all, or none: the server keeps the hosts it is given and drops the others, which ask again.
 export const confirmAnswersBody = (answers: readonly NetworkAnswer[], all: boolean) => ({ hosts: all ? answers.map(item => item.host) : [] });
