@@ -220,10 +220,12 @@ def test_an_unavailable_or_failing_source_is_a_gap_and_states_nothing(tmp_path):
 
 def test_no_source_of_the_premap_writes_the_rows_of_the_entry_points(tmp_path):
     """Noir and the frameworks' own tools are `find_entry_points`' (`entry_points.SOURCES`, `entry-points.json`): the pre-map has
-    no facet for their rows, so a source of it that stated one fails as a source does, and the pre-map holds none."""
+    no facet for their rows, so a source of it that stated one fails as a source does, and the pre-map holds none. Both have
+    `starts`: the app a framework's own loader found is a start of the entry points (`dynamic.app.declared` joins them)."""
     import entry_points
     rows = {"noir_entries", "framework_entries"}
-    assert not rows & set(premap.IDENTITY) and set(entry_points.IDENTITY) == rows
+    assert not rows & set(premap.IDENTITY) and set(entry_points.IDENTITY) == rows | {"starts"}
+    assert entry_points.IDENTITY["starts"] == premap.IDENTITY["starts"]
     assert not set(premap.SOURCES) & set(entry_points.SOURCES)
     stray = fake("stray", "reader", lambda context: {"facts": {"noir_entries": [{"site": "app.py:1"}]}})
     _, _, record = build(tmp_path, "mixed", sources=[*premap.SOURCES, stray])
@@ -549,6 +551,57 @@ def test_cargo_reader_gives_crates_and_the_build_script_as_a_fact(tmp_path):
         ("rust", "1.80"), ("rust-edition", "2021")]  # the compiler it asks for and the language edition it writes
     assert [sorted(w["members"]) for w in record["workspace"] if w["root"] == "."] == [["flags", "gen"]]
     assert not gaps(record, "model_failed") and not gaps(record, "model_partial")
+    assert "starts" not in record and "builds" not in record  # libraries and build scripts: nothing starts
+
+
+def plain(entries: list[dict]) -> list[dict]:
+    return [{key: value for key, value in entry.items() if key != "sources"} for entry in entries]
+
+
+def test_each_binary_cargo_metadata_gives_is_a_start_with_the_crate_s_build_first(tmp_path):
+    """A `bin` target of `cargo metadata`, the implicit `src/main.rs` and one under `src/bin/`: `cargo run --bin <name>` in the
+    crate's folder, declared by its file, after `cargo build`; the library is no start."""
+    if not (FIXTURES / "outputs" / "rust_bin.json").is_file():
+        pytest.skip("no recorded answer of cargo metadata with a binary: "
+                    "modal run benchmarks/project-model/modal_premap.py --store rust_bin")
+    _, _, record = build(tmp_path, "rust_bin", runner=replay("rust_bin"))
+    assert plain(record["starts"]) == [
+        {"root": ".", "mode": "run", "runner": "cargo", "argv": ["cargo", "run", "--bin", "tool"],
+         "declared_in": "src/bin/tool.rs", "port": None, "needs_build": True},
+        {"root": ".", "mode": "run", "runner": "cargo", "argv": ["cargo", "run", "--bin", "hello"],
+         "declared_in": "src/main.rs", "port": None, "needs_build": True}]
+    assert plain(record["builds"]) == [{"root": ".", "runner": "cargo", "argv": ["cargo", "build"],
+                                        "declared_in": "Cargo.toml"}]
+    assert all(entry["sources"] == [premap.label(cargo)] for entry in [*record["starts"], *record["builds"]])
+
+
+def test_a_package_the_go_command_names_main_is_a_start_of_its_module_and_another_package_is_none(tmp_path):
+    """`Name` and `Dir` of `go list`: the root's `package main` runs as `go run .` there, declared by its go.mod and its
+    import path; the nested module's package `demo` is no start."""
+    _, _, record = build(tmp_path, "go_nested", runner=replay("go_nested"))
+    assert plain(record["starts"]) == [{"root": ".", "mode": "run", "runner": "go", "argv": ["go", "run", "."],
+                                        "declared_in": "go.mod#example.com/app", "port": None, "needs_build": False}]
+    assert record["starts"][0]["sources"] == [premap.label(go)] and "builds" not in record
+    _, _, published = build(tmp_path / "published", "go_published", runner=replay("go_published"))
+    assert "starts" not in published  # packages `app` and `use`
+
+
+def test_the_scripts_of_a_pyproject_are_starts_of_its_folder_and_a_gui_script_is_on_the_desktop_surface(tmp_path):
+    """PEP 621's `[project.scripts]` and `[project.gui-scripts]`, read with `tomllib`: the script by its name, the program the
+    project's install puts in its environment."""
+    pyproject = ('[project]\nname = "svc"\nversion = "1"\n[project.scripts]\nserve = "svc.web:main"\ncli = "svc.cli:run"\n'
+                 '[project.gui-scripts]\ndesk = "svc.gui:main"\n')
+    _, _, record = build(tmp_path, "python_nested", sources=(premap.python_build,),
+                         extra={"svc/pyproject.toml": pyproject, "svc/svc/__init__.py": ""})
+    assert plain(record["starts"]) == [
+        {"root": "svc", "mode": "run", "runner": "desk", "argv": ["desk"], "surface": "desktop",
+         "declared_in": "svc/pyproject.toml#project.gui-scripts.desk", "port": None, "needs_build": False},
+        {"root": "svc", "mode": "run", "runner": "cli", "argv": ["cli"], "declared_in": "svc/pyproject.toml#project.scripts.cli",
+         "port": None, "needs_build": False},
+        {"root": "svc", "mode": "run", "runner": "serve", "argv": ["serve"], "declared_in": "svc/pyproject.toml#project.scripts.serve",
+         "port": None, "needs_build": False}]
+    _, _, none = build(tmp_path / "none", "python_nested", sources=(premap.python_build,))
+    assert "starts" not in none
 
 
 def test_uv_reader_gives_members_and_their_edges(tmp_path):

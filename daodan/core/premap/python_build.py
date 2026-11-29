@@ -9,7 +9,9 @@ holds the package, else the root) is the backend's rule, and Pyright's, not a fa
 `registries` are the origins of what the configuration says its dependencies come from: the URLs its requirements
 name (`project.dependencies`, its extras, `dependency-groups`, setup.cfg's `install_requires` and extras), uv's
 indexes (`tool.uv.index`, `index-url`, `extra-index-url`, `find-links`) and Poetry's (`tool.poetry.source`), the git
-and URL sources of either.
+and URL sources of either. Each script of `[project.scripts]` (PEP 621, read with `tomllib`) is a start of its folder,
+the script by its name: the program the project's install puts in its environment, which the exploration restores
+(`dynamic.app`); one of `[project.gui-scripts]` too, on the `desktop` surface. No port, no build first.
 """
 from __future__ import annotations
 
@@ -20,7 +22,7 @@ import tomllib
 
 from premap.origins import origin, requirement
 
-NAME, VERSION, RANK = "python-build", "daodan/premap/v3", "reader"
+NAME, VERSION, RANK = "python-build", "daodan/premap/v4", "reader"
 SETUP_PY = re.compile(r"""package_dir\s*=\s*\{\s*['"]['"]\s*:\s*['"]([^'"]+)['"]""")
 
 
@@ -88,7 +90,7 @@ def _origins(data: dict) -> set:
 
 def run(context):
     inventory, roots, registries = context.inventory, {}, {}
-    configs, gaps = {}, []
+    configs, gaps, starts = {}, [], []
     for rel in inventory.files:
         name = PurePosixPath(rel).name
         if name not in ("pyproject.toml", "setup.cfg", "setup.py"):
@@ -109,6 +111,10 @@ def run(context):
                                 if isinstance(project.get(key), dict) and project[key]}
                     if commands:
                         config["entry_points"] = commands
+                    starts += [{"root": root, "mode": "run", "runner": script, "argv": [script],
+                                "declared_in": f"{rel}#project.{key}.{script}", "port": None, "needs_build": False,
+                                **({"surface": "desktop"} if key == "gui-scripts" else {})}
+                               for key, scripts in commands.items() for script in sorted(scripts)]
             elif name == "setup.cfg":
                 parser = configparser.ConfigParser(interpolation=None)
                 parser.read_string(text)
@@ -137,4 +143,5 @@ def run(context):
               **({"config": configs[root]} if configs[root] else {}),
               **({"registries": sorted(registries[root])} if registries[root] else {})}
              for root, found in sorted(roots.items()) if found or registries[root] or configs[root]]
-    return {"facts": {"units": units}, "gaps": gaps} if units or gaps else None
+    starts.sort(key=lambda entry: (entry["root"], entry["declared_in"]))
+    return {"facts": {"units": units, **({"starts": starts} if starts else {})}, "gaps": gaps} if units or gaps else None

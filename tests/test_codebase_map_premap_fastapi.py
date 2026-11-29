@@ -526,6 +526,27 @@ def test_where_the_loader_took_the_first_fastapi_object_it_found_and_the_module_
     assert word in gaps[0]["detail"] and json.loads(answer["stdout"])["application"] in gaps[0]["detail"]
 
 
+@pytest.mark.parametrize("variant, declared_in", [
+    ("routes", "pyproject.toml#tool.fastapi.entrypoint"),  # `[tool.fastapi] entrypoint`: a file of the project declares it
+    ("no-entrypoint", None), ("main-py", None)])  # the CLI's own discovery: the tool's convention, no file
+def test_the_application_the_loader_found_starts_with_fastapi_run_in_its_folder_declared_where_the_loader_read_it(tmp_path, variant, declared_in):
+    """`fastapi run`, with no path, finds the application the way the script's loader found it; it serves and prints `0.0.0.0`, which
+    neither the driver reads back nor the browser opens, so the host is the local one (`dynamic/app.cjs`, `PRINTED`)."""
+    import dynamic
+    record, _, _ = read(tmp_path, project(), [recorded(variant)])
+    assert [{key: value for key, value in entry.items() if key != "sources"} for entry in record["starts"]] == [
+        {"root": ".", "mode": "run", "runner": "fastapi", "argv": ["fastapi", "run", "--host", "127.0.0.1"], "declared_in": declared_in,
+         "port": None, "needs_build": False}]
+    assert record["starts"][0]["sources"] == [SOURCE]
+    assert dynamic.source(record["starts"][0]) == ("project" if declared_in else "convention")
+
+
+@pytest.mark.parametrize("variant", ["two-apps", "no-main", "plain-routes"])
+def test_an_application_the_loader_did_not_load_or_may_have_taken_wrongly_has_no_start(tmp_path, variant):
+    record, _, _ = read(tmp_path, project(), [recorded(variant)])
+    assert "starts" not in record
+
+
 @pytest.mark.parametrize("variant, returncode, cause", [
     ("no-app", 3, "Could not find FastAPI app in module"),  # `main.py` with no FastAPI object
     ("no-main", 3, "Could not find a default file"),  # no `[tool.fastapi]` and none of the default paths

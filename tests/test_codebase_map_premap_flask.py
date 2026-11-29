@@ -389,6 +389,20 @@ def test_the_rows_and_the_gaps_a_source_persisted_are_the_ones_from_record_gives
     assert back_rows == rows(record) and back_gaps == gaps and back_rows
 
 
+def test_the_application_flask_s_loader_found_starts_with_flask_run_in_its_folder_by_the_tool_s_convention(tmp_path):
+    """`flask run` loads the application as the script's loader did (no import path but `FLASK_APP`, `.flaskenv` read as the command
+    reads it): no file of the project declares it, so it is the tool's convention (`declared_in` None, `dynamic.source`); a folder whose
+    application does not load has no start."""
+    import dynamic
+    record, _, _ = read(tmp_path, project(), [recorded("routes")])
+    assert [{key: value for key, value in entry.items() if key != "sources"} for entry in record["starts"]] == [
+        {"root": ".", "mode": "run", "runner": "flask", "argv": ["flask", "run"], "declared_in": None, "port": None,
+         "needs_build": False}]
+    assert record["starts"][0]["sources"] == [SOURCE] and dynamic.source(record["starts"][0]) == "convention"
+    failed, _, _ = read(tmp_path / "failed", project(), [recorded("no-wsgi")])
+    assert "starts" not in failed
+
+
 def test_an_application_with_no_rule_is_a_gap_and_no_row(tmp_path):
     record, gaps, _ = read(tmp_path, project(), [recorded("no-rules")])
     assert rows(record) == [] and [g["kind"] for g in gaps] == ["model_partial"]

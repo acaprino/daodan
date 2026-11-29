@@ -6,7 +6,10 @@ the registries) and `--no-deps` (no resolution, offline). `RUSTUP_TOOLCHAIN` pin
 `--locked` answer, else the `--no-deps` one (a `model_partial` gap: registries unknown). Units are the
 workspace members with their targets, edition, features and build script, and the path dependencies between
 them as edges; registries are the sources of the packages the lockfile resolves. A resolved workspace
-also yields Cargo's package graph, including development, build and target-specific edges.
+also yields Cargo's package graph, including development, build and target-specific edges. Each `bin` target of a
+member is a start, `cargo run --bin <name>` in the member's folder, declared by its source file (Cargo finds a binary by
+its file as often as by a `[[bin]]` table), with `cargo build` as the member's build first (`needs_build`: the start's
+wait for its port is no compile); no port, no surface: the printed address and the module's technologies say them.
 """
 from __future__ import annotations
 
@@ -64,6 +67,7 @@ def read(context, commands, results):
         by_folder.setdefault(command["cwd"], {})[command["argv"][-1]] = result
     root = next((r["root"] for r in results if r.get("root")), "/")
     gaps, units, workspaces, toolchains, seen = [], [], [], [], set()
+    starts, builds = [], []
     graphs = {}
 
     def rel(path: str) -> str:
@@ -131,6 +135,11 @@ def read(context, commands, results):
             if registries is not None:
                 unit["registries"] = registries
             units.append(unit)
+            bins = [t for t in targets if t["kind"] == "bin"]
+            starts += [{"root": unit_root, "mode": "run", "runner": "cargo", "argv": ["cargo", "run", "--bin", t["name"]],
+                        "declared_in": t["path"], "port": None, "needs_build": True} for t in bins]
+            if bins:
+                builds.append({"root": unit_root, "runner": "cargo", "argv": ["cargo", "build"], "declared_in": manifest})
             declared = (tomllib.loads(context.inventory.text(manifest)).get("package", {})
                         if manifest in context.inventory.headers else {})
             for field, tool, value in (("rust-version", "rust", package.get("rust_version")),
@@ -144,4 +153,6 @@ def read(context, commands, results):
         if (len(member_dirs) > 1 or member_dirs != [ws_root]) and not any(w["root"] == ws_root for w in workspaces):
             workspaces.append({"tool": "cargo", "root": ws_root, "members": member_dirs})
     return {"facts": {"units": units, "workspace": workspaces, "toolchains": toolchains,
-                      **({"package_graphs": list(graphs.values())} if graphs else {})}, "gaps": gaps}
+                      **({"package_graphs": list(graphs.values())} if graphs else {}),
+                      **({"starts": sorted(starts, key=lambda e: (e["root"], e["declared_in"])), "builds": builds}
+                         if starts else {})}, "gaps": gaps}

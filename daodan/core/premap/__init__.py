@@ -62,7 +62,8 @@ IDENTITY = {  # the fields that make two entries one fact, from the strictest to
     "workspace": (("root", "tool"),),  # two build systems in one folder are two workspaces
     "toolchains": (("tool", "declared_in", "version"), ("tool", "declared_in")),
     "tests": (("root", "runner"),),  # how the tests of a folder run: the dynamic step's command
-    # how a module starts: the exploration's command (`npm_start`, `gradle`, `maven`, `angular_workspace`)
+    # how a module starts: the exploration's command (`npm_start`, `gradle`, `maven`, `angular_workspace`, `cargo`, `go`,
+    # `dotnet`, `python_build`)
     "starts": (("root", "declared_in"),),
     "builds": (("root", "declared_in"),),  # how a module builds: what a start that reads compiled output needs
     "services": (("declared_in",),),  # a service container a CI job starts beside its steps: the dynamic step's too
@@ -435,6 +436,11 @@ def _inputs(digest, root, sources) -> str:
     value = [digest, root, [label(s) for s in sources], SCHEMA, "package-used-in-v1"]
     if cargo in sources:
         value.append("cargo-package-graph-v1")
+        value.append("cargo-starts-v1")
+    if go in sources:
+        value.append("go-starts-v1")
+    if dotnet in sources:
+        value.append("dotnet-starts-v1")
     if renovate in sources:
         value.append("workflow-triggers-v1")
         value.append("package-roles-v1")
