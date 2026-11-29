@@ -99,10 +99,8 @@ function App() {
   const narrow = useMedia('(width < 620px)'), tight = useMedia('(width < 1000px)');  // the status row is one line
   const place = PLACES.find(item => item.id === s.kept.screen)!;
   useFocusKept(s.kept.analysisStage);
-  useEffect(() => {
-    window_.setTitle(document.title);  // the window's title is the page's
-    model.start(notify);
-  }, [notify, window_]);
+  useEffect(() => window_.setTitle(document.title), [window_]);  // the window's title is the page's
+  useEffect(() => { model.start(notify); }, [notify]);  // once: the handle of the window is another at each notice kept
 
   // Ctrl+F: the search of the screen in view, in sight first where its pane is hidden.
   const find = (at: HTMLInputElement) => {
@@ -152,7 +150,7 @@ function App() {
   </>;
   return <FrameContext value={frame}>
     <AppWindow views={PLACES} view={place.id} onView={screen => { leave(); model.navigate(screen); }} search={field && (() => find(field))}
-      tools={<ToolbarButton label={['Richieste', requests.length > 0 && waiting, unread > 0 && `${plural(unread, 'notifica', 'notifiche')} da leggere`].filter(Boolean).join('. ')} variant="quiet" keepWord={requests.length > 0} pressed={asking} onClick={toggleRequests}
+      tools={<ToolbarButton label={['Richieste', requests.length > 0 && waiting.slice(0, -1), unread > 0 && `${plural(unread, 'notifica', 'notifiche')} da leggere`].filter(Boolean).join('. ')} variant="quiet" keepWord={requests.length > 0} pressed={asking} onClick={toggleRequests}
         icon={<Icon name={requests.length ? 'alert' : 'notifications'} />}>{requests.length ? plural(requests.length, 'richiesta', 'richieste') : unread ? plural(unread, 'notifica', 'notifiche') : 'Richieste'}</ToolbarButton>}
       status={whole ? undefined : status} actions={!whole && s.server && place.actions(s, narrow)}
       footer={graphShown(s) && groups > 0 ? <Key /> : <Text>{[serviceLine(s), groups > 0 && `${plural(groups, 'gruppo', 'gruppi')} nel grafo`].filter(Boolean).join(' · ')}</Text>}

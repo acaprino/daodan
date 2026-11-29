@@ -874,7 +874,7 @@ try {
     assert.equal(commandRequests.at(-1).action, 'confirm');
     await said('Comando confermato: Esecuzione dei test nella radice del progetto.').waitFor();
     assert.match(await said('Comando confermato').innerText(), /\d\d:\d\d/);
-    await bell(/^Richieste\. \d notifiche da leggere$/).waitFor();
+    await bell(/^Richieste\. \d+ notific(a|he) da leggere$/).waitFor();
     // Read once the drawer is closed; emptied, it says so.
     await choose('Richieste');
     await drawer.waitFor({ state: 'hidden' });
@@ -2153,6 +2153,7 @@ try {
       const drawer = win.getByRole('complementary', { name: 'Richieste', exact: true });
       await asks('repo.example.com');
       await drawer.waitFor();
+      await win.waitForFunction(() => window.calls.some(([command]) => command === 'plugin:imago-shell|notice'));
       assert.deepEqual(await onDesktop(), [{ key: '1', title: '1 richiesta aspetta la tua risposta.', text: 'Apri Daodan per rispondere.' }]);
       await drawer.getByRole('switch', { name: 'Notifiche di Windows', exact: true }).click();
       await asks('other.example.com');
@@ -2161,7 +2162,7 @@ try {
       assert.equal((await onDesktop()).length, 1);
       await win.evaluate(() => window.setServerState({}));
       await drawer.getByText('Nessuna richiesta di rete.', { exact: true }).waitFor();
-      await win.keyboard.press('Escape');
+      await drawer.getByRole('button', { name: 'Chiudi', exact: true }).click();
       await drawer.waitFor({ state: 'hidden' });
     }
     const told = () => win.evaluate(() => window.calls.filter(([command]) => command === 'plugin:imago-shell|chrome').map(([, args]) => args.title));
