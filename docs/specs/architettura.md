@@ -69,7 +69,7 @@ Gli identificatori degli step sono **semantici e stabili** per codice, eventi, g
 
 `[deciso]` Daodan deve saper avviare qualsiasi tipo di applicazione, anche grazie agli strumenti di build e alle toolchain riconosciuti: nessun linguaggio è privilegiato. Ciò che non sa ancora avviare, o non può, lo dice come lacuna.
 
-Un'interfaccia nasce da un ingresso, non da un manifesto. Il campo `surface` dell'anagrafica decide con che cosa `run_and_observe` la esegue (non ancora nel codice; assegnato a `T3.B` nel piano):
+Un'interfaccia nasce da un ingresso, non da un manifesto. Il campo `surface` dell'anagrafica decide con che cosa `run_and_observe` la esegue (non ancora nel codice; assegnato a `T3.B` nel piano). Un avvio che non dichiara la superficie prende quella delle tecnologie del modulo che tiene la sua cartella: con una attiva si esplora quella e le differite restano lacuna, con sole differite non parte, senza nessuna è `web` (nel codice: `dynamic.app.surface`):
 
 - **`web`** (attiva): Chromium senza interfaccia con Playwright (albero di accessibilità, azionamento controlli, registrazione funzioni partite).
 - **`webview`** (attiva in T3): Electron (CDP), Tauri e Wails (WebDriver) su `Xvfb`. Dove manca il driver si esercita la sola pagina e lo si dichiara.
@@ -302,7 +302,7 @@ Ogni anagrafica deve avere un controllo automatico di coerenza con il codice:
 | `file-formats.json` | Formati accettati, linguaggi, cartelle/nomi esclusi | `list_files` | Nel codice |
 | `linguist-catalog.json` | Nomi Linguist per ogni formato accettato | `list_files` | Nel codice |
 | `language-rules.toml` | Regole di disambiguazione estensioni condivise | `list_files` | Nel codice (manca il nome file) |
-| `service-registry.json`, `registry-additions.json`, `marks/` | Di ogni tecnologia nome, `kind` (`service`, `project`), tipo di nodo e sito; `support` (`full`, `partial`, `none`); dove ci sono, `category` (`framework`, `library`, `tool`, `service`), logo e `surface` (`registry_build.SURFACES`: solo sui framework e i toolkit che la decidono; senza, `web`) | `recognize_stack`, il grafo, UI | Nel codice |
+| `service-registry.json`, `registry-additions.json`, `marks/` | Di ogni tecnologia nome, `kind` (`service`, `project`), tipo di nodo e sito; `support` (`full`, `partial`, `none`); dove ci sono, `category` (`framework`, `library`, `tool`, `service`), logo e `surface` (`registry_build.SURFACES`: solo sui framework e i toolkit che la decidono; un avvio che non la dichiara prende quella delle tecnologie del modulo della sua cartella, `web` dove nessuna la decide) | `recognize_stack`, il grafo, UI | Nel codice |
 | `build-tools.json` | Strumenti di build/toolchain -> adattatore | `find_modules` | Nel codice (CMake, Meson, Bazel, Make, autotools, sbt, .NET, Mix dopo il `.6` del fork) |
 | `package-managers.json` | Registri pacchetti consentiti nella preparazione | Preparazione container | Nel codice |
 | `entry-queries.json` | Query tree-sitter per ingressi | `find_entry_points` | Nel codice |

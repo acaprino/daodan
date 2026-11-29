@@ -1,9 +1,9 @@
 """Source: how a Node package says it starts and builds, read from its `package.json`, never run.
 
-`starts` entries `{root, mode, runner, argv, surface, declared_in, port, needs_build}` for the `dev` and `start`
-scripts, `builds` entries `{root, runner, argv, declared_in}` for `build`; `argv` is the command, `<runner> run
-<script>`, the one the package declares (spec of the project's interfaces, section 5), and `surface` is `web`: a script
-opens an HTTP address (`dynamic.app`). The runner is the one of the nearest lockfile, the folder's or above it
+`starts` entries `{root, mode, runner, argv, declared_in, port, needs_build}` for the `dev` and `start` scripts,
+`builds` entries `{root, runner, argv, declared_in}` for `build`; `argv` is the command, `<runner> run <script>`, the
+one the package declares (spec of the project's interfaces, section 5). A script states no surface: the technologies
+of its module decide it (`dynamic.app.surface`). The runner is the one of the nearest lockfile, the folder's or above it
 (`pnpm-lock.yaml`, `yarn.lock`, `bun.lock`, `bun.lockb`), else the one the nearest `packageManager` names (the field
 corepack reads; the restore reads it too, `preparation.node_restores`), else npm.
 
@@ -27,11 +27,10 @@ from pathlib import Path, PurePosixPath
 
 from premap import shell
 
-NAME, VERSION, RANK = "npm-start", "daodan/premap/v2", "reader"
+NAME, VERSION, RANK = "npm-start", "daodan/premap/v3", "reader"
 MODES = ("dev", "start")
 LOCKFILES = (("pnpm-lock.yaml", "pnpm"), ("yarn.lock", "yarn"), ("bun.lock", "bun"), ("bun.lockb", "bun"),
              ("package-lock.json", "npm"), ("npm-shrinkwrap.json", "npm"))
-SURFACE = "web"  # a package script opens an HTTP address: the `web` surface (`dynamic.app.WEB`)
 BUILT_FIRST = {("next", "start"), ("nuxt", "start"), ("vite", "preview"), ("astro", "preview")}
 NOT_STARTS = {"jest", "vitest", "mocha", "ava", "tap", "cypress",  # test runners
               "tsc", "vue-tsc", "svelte-check", "eslint", "stylelint", "prettier"}  # checkers
@@ -139,7 +138,7 @@ def run(context):
                                        "without its subcommand: it starts nothing"})
                 continue
             starts.append({"root": root, "mode": mode, "runner": runner, "argv": [runner, "run", mode],
-                           "surface": SURFACE, "declared_in": f"{rel}#scripts.{mode}", "port": _port(commands),
+                           "declared_in": f"{rel}#scripts.{mode}", "port": _port(commands),
                            "needs_build": _unbuilt(commands, root, context) or any(
                                (name, _subcommand(arguments)) in BUILT_FIRST for _, name, arguments in commands)})
     for entry in starts:

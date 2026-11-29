@@ -621,6 +621,44 @@ def test_a_folder_on_a_surface_not_run_yet_is_an_explore_action_not_possible_wit
     assert (actions["api"]["target"]["surface"], actions["web"]["target"]["surface"]) == (surface, "web")
 
 
+def test_a_start_that_states_no_surface_shows_its_module_s_and_waits_only_where_none_is_run(tmp_path, monkeypatch):
+    """A pre-map start states no surface (`premap/npm_start.py`): its target shows the one its module decides
+    (`app.surface`); a module of surfaces not run yet makes its action `not_possible` with the module's gap, one with an
+    active surface too keeps the app's state."""
+    import json
+    import entry_points
+    import premap
+    import service_registry
+    import stack_recognition
+    import technologies
+    from dynamic import app
+    planning = _planning()
+    entries = service_registry.load()["entries"]
+    deferred, surface = next((e["id"], e["surface"]) for e in entries
+                             if e.get("surface") and e["surface"] not in app.ACTIVE)
+    active, on = next((e["id"], e["surface"]) for e in entries if e.get("surface") in app.ACTIVE)
+    manifest = tmp_path / "manifest.sqlite"
+    record = tmp_path / "premap.json"
+    record.write_text(json.dumps({"sources": [], "starts": [
+        {"root": root, "mode": "dev", "runner": "npm", "argv": ["npm", "run", "dev"],
+         "declared_in": f"{root}/package.json#scripts.dev", "port": None, "needs_build": False}
+        for root in ("app", "mobile")]}), encoding="utf-8")
+    technologies.path(manifest).write_text(json.dumps({"schema": technologies.SCHEMA, "technologies": [], "units": [
+        {"id": root, "name": root, "paths": [root], "technologies": idents,
+         "technology_evidence": {ident: {"path": f"{root}/package.json"} for ident in idents}}
+        for root, idents in (("app", [deferred, active]), ("mobile", [deferred]))]}), encoding="utf-8")
+    monkeypatch.setattr(premap, "state", lambda manifest: {"state": "fresh"})
+    monkeypatch.setattr(premap, "path", lambda manifest: record)
+    monkeypatch.setattr(entry_points, "state", lambda manifest: {"state": "stale"})
+    monkeypatch.setattr(stack_recognition, "state", lambda manifest: "stale")
+    found = planning._found(manifest, {}, {}, [], lambda tools, hosts=(): None, None)
+    actions = {action["target"]["root"]: action for action in found["explore"]}
+    assert {root: (action["state"], action.get("gap"), action["target"]["surface"])
+            for root, action in actions.items()} == {
+        "app": ("pending", None, on), "mobile": ("not_possible", f"ui_execution_deferred:{surface}", surface)}
+    assert deferred in actions["mobile"]["cause"] and "mobile/package.json" in actions["mobile"]["cause"]
+
+
 # The alternatives of the `observe` and `explore` actions (`plan._alternatives`), which the App lists for the person
 
 

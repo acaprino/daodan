@@ -53,7 +53,7 @@ def test_a_vite_app_declares_its_dev_server_and_its_build(tmp_path):
     files = {"package.json": (FIXTURES / "js-vite-react-ts/package.json").read_text(encoding="utf-8")}
     record = premapped(tmp_path, files)
     assert plain(record["starts"]) == [
-        {"root": ".", "mode": "dev", "runner": "npm", "argv": ["npm", "run", "dev"], "surface": "web",
+        {"root": ".", "mode": "dev", "runner": "npm", "argv": ["npm", "run", "dev"],  # no surface: the module's
          "declared_in": "package.json#scripts.dev", "port": None, "needs_build": False}]
     assert plain(record["builds"]) == [{"root": ".", "runner": "npm", "argv": ["npm", "run", "build"],
                                         "declared_in": "package.json#scripts.build"}]
@@ -66,7 +66,7 @@ def test_a_production_server_of_the_closed_table_needs_the_build(tmp_path):
     record = premapped(tmp_path / "again", {"package.json": package(start="node server.js", preview="vite preview"),
                                             "server.js": ""})
     assert plain(record["starts"]) == [
-        {"root": ".", "mode": "start", "runner": "npm", "argv": ["npm", "run", "start"], "surface": "web",
+        {"root": ".", "mode": "start", "runner": "npm", "argv": ["npm", "run", "start"],
          "declared_in": "package.json#scripts.start", "port": None, "needs_build": False}]
 
 

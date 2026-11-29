@@ -376,15 +376,17 @@ def _found(manifest, steps: dict, begun: dict, recorded: list[dict], asked, proj
                 chosen = app.chosen(record)  # the start the exploration runs in each folder: its words and surface
                 waiting = {}  # the roots on a surface not run yet: never run, whatever the app's events say
                 offered, units, choices = offers or _offers(manifest, project)
-                for gap in app.plan(record, units=units)["gaps"]:
-                    if gap["kind"].startswith(f"{app.DEFERRED}:"):
+                held = app.surfaces(units)
+                for gap in app.plan(record, units=units)["gaps"]:  # a folder that starts on an active surface runs
+                    if gap["kind"].startswith(f"{app.DEFERRED}:") and (
+                            gap["root"] not in chosen or app.surface(chosen[gap["root"]], held) not in app.ACTIVE):
                         waiting.setdefault(gap["root"], []).append(gap)
                 shown = _alternatives([one for ones in offered.values() for one in ones if one.get("kind") == "starts"]
                                       or dynamic.offered(None, record), units, choices)
                 # the hosts its run asked for (`dynamic._app`) first, then its events
                 state = asked({APP}) or _events(RUN_AND_OBSERVE, APP, begun, recorded)
                 found["explore"] = [_action(f"{RUN_AND_OBSERVE}:{APP}:{root}", RUN_AND_OBSERVE, "explore",
-                                            {"root": root, **_started(chosen.get(root))}, True, True,
+                                            {"root": root, **_started(chosen.get(root), held)}, True, True,
                                             {**state, **{key: value for key, value in chosen.get(root, {}).items()
                                                          if key in ("by", "grade")}, **_deferred(waiting.get(root)),
                                              **_listed([one for one in shown
@@ -404,13 +406,13 @@ def _deferred(gaps: list[dict] | None) -> dict:
             "remedy": gaps[0]["remedy"]}
 
 
-def _started(entry: dict | None) -> dict:
+def _started(entry: dict | None, held: dict) -> dict:
     """What an `explore` action's target says of the start the exploration runs in its folder (`dynamic.app.chosen`):
-    its words, its surface (`web` where it states none: the address it opens) and where it is declared."""
+    its words, its surface (`dynamic.app.surface`, its module's surfaces `held`) and where it is declared."""
     from dynamic import app
     if entry is None:
         return {}
-    return {"argv": entry.get("argv"), "surface": entry.get("surface") or app.WEB, "declared_in": entry["declared_in"]}
+    return {"argv": entry.get("argv"), "surface": app.surface(entry, held), "declared_in": entry["declared_in"]}
 
 
 def _source_action(step: str, kind: str, status: dict, gaps, asked) -> dict:

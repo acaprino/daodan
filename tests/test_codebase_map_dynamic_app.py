@@ -32,8 +32,8 @@ from test_codebase_map_dynamic_javascript import Played, write  # noqa: E402
 
 
 def start(root: str, mode: str, script: str | None = None, runner: str = "npm", port=None, needs_build=False) -> dict:
-    """A `starts` entry as `premap/npm_start.py` writes it."""
-    return {"root": root, "mode": mode, "runner": runner, "argv": [runner, "run", script or mode], "surface": "web",
+    """A `starts` entry as `premap/npm_start.py` writes it: no surface, its module's decides it."""
+    return {"root": root, "mode": mode, "runner": runner, "argv": [runner, "run", script or mode],
             "declared_in": f"{root}/package.json#scripts.{script or mode}"
             if root != "." else f"package.json#scripts.{script or mode}", "port": port, "needs_build": needs_build}
 
@@ -157,9 +157,41 @@ def test_a_module_on_a_surface_not_run_yet_and_with_no_start_is_a_gap_with_the_t
 def test_a_module_whose_folder_starts_on_an_active_surface_or_whose_surface_runs_is_no_gap():
     deferred, _ = surfaced(deferred=True)
     active, _ = surfaced(deferred=False)
-    planned = app.plan({"starts": [start("web", "dev")]},  # a start that states no surface opens an address: `web`
+    planned = app.plan({"starts": [{**start("web", "dev"), "surface": "web"}]},  # stated: the module's waits
                        units=[module("web", deferred), module("desk", active), module("lib", "no-such-technology")])
     assert [one["root"] for one in planned["apps"]] == ["web"] and planned["gaps"] == []
+
+
+def test_a_start_that_states_no_surface_takes_its_module_s_and_where_it_decides_none_is_web():
+    """The module of its exact folder (`unit_root`): a start there runs on the active surface its technologies decide
+    (the registry's), and on `web` where they decide none or no module holds its folder."""
+    active, surface = surfaced(deferred=False)
+    planned = app.plan({"starts": [start("desk", "dev"), start("web", "dev"), start("api", "dev")]},
+                       units=[module("desk", active), module("web", "no-such-technology")])
+    assert [(one["root"], one["surface"]) for one in planned["apps"]] == [
+        ("api", "web"), ("desk", surface), ("web", "web")]
+    assert planned["gaps"] == []
+
+
+def test_a_start_that_states_no_surface_in_a_module_of_surfaces_not_run_yet_does_not_start_and_is_its_gap():
+    """Only surfaces not run yet in the module of its folder: the start does not run, and the gap is the module's,
+    with the technology and its file, once; the other folder starts."""
+    ident, surface = surfaced(deferred=True)
+    planned = app.plan({"starts": [start("mobile", "dev"), start("web", "dev")]}, units=[module("mobile", ident)])
+    assert [one["root"] for one in planned["apps"]] == ["web"]
+    assert [(gap["kind"], gap["root"], gap["technology"], gap["path"]) for gap in planned["gaps"]] == [
+        (f"ui_execution_deferred:{surface}", "mobile", ident, "mobile/package.json")]
+
+
+def test_a_start_that_states_no_surface_runs_on_the_active_one_of_its_module_and_the_other_stays_a_gap():
+    deferred, surface = surfaced(deferred=True)
+    active, on = surfaced(deferred=False)
+    planned = app.plan({"starts": [start("app", "dev")]}, units=[module("app", deferred, active)])
+    assert [(one["root"], one["surface"]) for one in planned["apps"]] == [("app", on)]
+    assert [(gap["kind"], gap["root"], gap["technology"]) for gap in planned["gaps"]] == [
+        (f"ui_execution_deferred:{surface}", "app", deferred)]
+    left_out = app.plan({"starts": [start("app", "dev")]}, units=[module("app", deferred, active)], picked=[])
+    assert left_out["apps"] == [] and left_out["gaps"] == []  # a folder left out that could start: no gap of it
 
 
 def test_a_start_on_a_surface_not_run_yet_does_not_start_whatever_its_runner():
@@ -176,7 +208,7 @@ def test_with_no_start_picked_nothing_starts_and_a_folder_left_out_is_no_gap():
     gap for it, not its start's surface nor its module's; the project's own gaps stay."""
     ident, surface = surfaced(deferred=True)
     mobile = {**start("mobile", "start", runner="flutter"), "surface": surface, "declared_in": "commands.json"}
-    record = {"starts": [start("web", "dev"), start("api", "start"), mobile],
+    record = {"starts": [{**start("web", "dev"), "surface": "web"}, start("api", "start"), mobile],
               "gaps": [{"kind": "no_start_command", "path": "t/package.json", "detail": "only tests"}]}
     planned = app.plan(record, picked=[], units=[module("web", ident)])
     assert planned["apps"] == [] and planned["beside"]["services"] == []

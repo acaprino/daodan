@@ -19,7 +19,7 @@ import dynamic  # noqa: E402
 import egress  # noqa: E402
 from dynamic import app  # noqa: E402
 
-NPM_START = {"root": "web", "mode": "start", "runner": "npm", "argv": ["npm", "run", "start"], "surface": "web",
+NPM_START = {"root": "web", "mode": "start", "runner": "npm", "argv": ["npm", "run", "start"],
              "declared_in": "web/package.json#scripts.start", "port": 3000, "needs_build": False}
 CI_TESTS = {"root": ".", "runner": "pytest", "argv": ["pytest", "-q"], "source": "ci",
             "declared_in": ".github/workflows/ci.yml#jobs.t.steps.1"}
@@ -115,9 +115,10 @@ def test_merged_puts_them_before_the_pre_map_s_and_the_observers_and_the_app_tak
     assert merged["tests"][1:] == [CI_TESTS] and merged["starts"][1:] == [NPM_START]
     assert dynamic.declared(merged, "pytest", "")["argv"] == ["pytest", "-m", "slow"]  # the assistant before the CI
     assert dynamic.declared(merged, "pytest", "")["grade"] == "proposto"
+    assert "surface" not in merged["starts"][0]  # stated by nobody: its module's decides it (`app.surface`)
     planned = app.plan(merged)
     assert [(one["root"], one["by"], one["port"], one["surface"]) for one in planned["apps"]] == [
-        ("web", "user", 4000, "web")]  # a start that states no surface opens an address: `web`, as the pre-map's
+        ("web", "user", 4000, "web")]  # no module decides one: `web`, the address it opens, as the pre-map's
     assert app._command(planned["apps"][0]) == "npm run serve"
     assert app._command(NPM_START) == "npm run start"
     commands.set(project, {"kind": "starts", "root": "web", "argv": ["pnpm", "dev"]}, "user")

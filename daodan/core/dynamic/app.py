@@ -15,10 +15,11 @@ folder names fetched in the preparation, and Bun with mise at the version the pr
 (`preparation.toolchains`), never one mise would pick. Where the project declares none, or a start needs a build
 nobody declares, or a runner has no preparation (`start_runner_not_supported`), nothing runs and the gap says why.
 
-A start runs on its surface (`registry_build.SURFACES`): the one it states (a command of the user or the assistant,
-`commands`), else `web`, the address it opens. Only the `ACTIVE` ones run (spec «Superfici attive»): a start on
-another does not start, and a module whose technologies have another (the `surface` of their registry entries, read
-when the plan is made) is not explored where no start of its folder runs on an active one. Both are the gap
+A start runs on its surface (`registry_build.SURFACES`, `surface`): the one it states (a command of the user or the
+assistant, `commands`), else the one the technologies of the module of its folder decide (the `surface` of their
+registry entries, read when the plan is made), an active one first, else `web`, the address it opens, where they
+decide none. Only the `ACTIVE` ones run (spec «Superfici attive»): a start on another does not start, and a module
+whose technologies have another is not explored where no start of its folder states an active one. Both are the gap
 `ui_execution_deferred:<surface>`, the module's with the technology and the file that declares it
 (`technology_evidence`); the modules are the physical ones of the stack record (`technologies.derive`).
 
@@ -119,7 +120,8 @@ def plan(record: dict, explore: bool = False, seeds: tuple[str, ...] = (), pages
     the CI gives the tests of the apps' folders (`_beside`), its gaps among the plan's; `seeds` are routes
     (paths) the exploration opens besides the app's root; `pages`, the framework rows of the entry points
     (`entry_points`), give each app the pages it opens too; `units`, the physical modules of the stack record
-    (`technologies.derive`), the technologies whose surface may not be run yet."""
+    (`technologies.derive`), the technologies that decide the surface of a start stating none (`surface`) and whose
+    surface may not be run yet. An app carries the surface it runs on."""
     import premap
     from dynamic import rank  # the user's command, then the assistant's (`commands.merged`), then the project's
     builds: dict[str, dict] = {}
@@ -128,15 +130,17 @@ def plan(record: dict, explore: bool = False, seeds: tuple[str, ...] = (), pages
     preselected = chosen(record)
     starts = preselected if picked is None else _picked(record, picked)
     toolchains = [item for item in record.get("toolchains", []) if item.get("tool") in TOOLCHAINS]
+    held = surfaces(units)
     apps, gaps = [], []
     for root, entry in sorted(starts.items()):
-        surface = entry.get("surface") or WEB
+        on = surface(entry, held)
         build = builds.get(root) if entry["needs_build"] else None
         unprepared = [(one, why) for one in (entry, build) if one for why in [_unprepared(one, toolchains)] if why]
-        if surface not in ACTIVE:
-            gaps.append({"kind": f"{DEFERRED}:{surface}", "root": root, "path": entry["declared_in"],
-                         "detail": f"{entry['declared_in']} starts {root} on the {surface} surface, which the "
-                                   "exploration does not run yet: the app is not started", "remedy": REMEDY})
+        if on not in ACTIVE:
+            if entry.get("surface"):  # one its module decides is the module's gap (`_deferred`)
+                gaps.append({"kind": f"{DEFERRED}:{on}", "root": root, "path": entry["declared_in"],
+                             "detail": f"{entry['declared_in']} starts {root} on the {on} surface, which the "
+                                       "exploration does not run yet: the app is not started", "remedy": REMEDY})
         elif unprepared:
             gaps += [{"kind": "start_runner_not_supported", "path": one["declared_in"], "runner": one["runner"],
                       "detail": f"{one['declared_in']} runs with {one['runner']}: {why}: the app is not started"}
@@ -146,16 +150,18 @@ def plan(record: dict, explore: bool = False, seeds: tuple[str, ...] = (), pages
                         for gap in record.get("gaps", [])
                         if gap.get("kind") == "build_command_missing" and gap.get("path") == _manifest(entry))
         else:
-            apps.append({**entry, **({"build": build} if build else {}), "seeds": _pages(pages, root)})
+            apps.append({**entry, "surface": on, **({"build": build} if build else {}), "seeds": _pages(pages, root)})
     if not record.get("starts"):
         gaps.append({"kind": "no_start_command", "detail": "no package.json of the project declares a start or dev "
                                                            "script that starts an app: nothing is explored"})
     gaps += [{key: value for key, value in gap.items() if key != "source"} for gap in record.get("gaps", [])
              if gap.get("kind") == "no_start_command"]
-    # a folder that could start on an active surface, picked or not: leaving it out is no gap of its modules
-    started = {posixpath.normpath(root or ".") for found in (preselected, starts) for root, entry in found.items()
-               if (entry.get("surface") or WEB) in ACTIVE}
-    gaps += _deferred(units, started)
+    # no gap of its modules where a start planned there states an active surface, nor for a folder left out that could
+    # start on one; a start on the active surface its module decides leaves the module's other surfaces their gaps
+    quiet = {posixpath.normpath(root or ".") for root, entry in starts.items() if entry.get("surface") in ACTIVE} | {
+        posixpath.normpath(root or ".") for root, entry in preselected.items()
+        if root not in starts and surface(entry, held) in ACTIVE}
+    gaps += _deferred(units, quiet)
     beside = _beside(record, apps)
     return {"apps": apps, "gaps": [*gaps, *beside.pop("gaps")],
             "roots": sorted(premap.roots(record, typescript.UNIT_KINDS, typescript.WORKSPACES)),
@@ -187,6 +193,24 @@ def _surfaces() -> dict[str, str]:
     return {entry["id"]: entry["surface"] for entry in service_registry.load()["entries"] if entry.get("surface")}
 
 
+def surfaces(units: list[dict]) -> dict[str, list[str]]:
+    """The surfaces the technologies of each module of `units` decide (`_surfaces`), by the module's folder
+    (`unit_root`): the active ones first, in `ACTIVE`'s order."""
+    known = _surfaces() if units else {}
+    held: dict[str, list[str]] = {}
+    for unit in units:
+        found = {known[ident] for ident in unit.get("technologies") or () if ident in known}
+        held.setdefault(unit_root(unit), sorted(found, key=lambda one: ((*ACTIVE, one).index(one), one)))
+    return held
+
+
+def surface(entry: dict, held: dict[str, list[str]]) -> str:
+    """The surface a start runs on: the one it states, else the first its module decides (`surfaces`, `held`: the
+    module of its exact folder), else `web`."""
+    found = held.get(posixpath.normpath(entry.get("root") or "."))
+    return entry.get("surface") or (found[0] if found else WEB)
+
+
 def unit_root(unit: dict) -> str:
     """The folder of a module of the stack record (`technologies.derive`), `.` the project's root: a physical module is
     one folder (`module_derive`). A start or a test belongs to the module of its exact folder (`plan._alternatives`)."""
@@ -194,8 +218,8 @@ def unit_root(unit: dict) -> str:
 
 
 def _deferred(units: list[dict], started: set[str]) -> list[dict]:
-    """The gap of each technology of a module of `units` whose surface is not `ACTIVE`, where no start of the module's
-    folder runs on an active one (`started`): with the module, the technology and the file that declares it."""
+    """The gap of each technology of a module of `units` whose surface is not `ACTIVE`, but in the folders `started`
+    (`plan`): with the module, the technology and the file that declares it."""
     surfaces = _surfaces() if units else {}
     gaps = []
     for unit in units:
