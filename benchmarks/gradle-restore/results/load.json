@@ -1,0 +1,42 @@
+{
+ "load": [
+  {
+   "pids": 64,
+   "connections": 104,
+   "closed": 41,
+   "held": 63,
+   "state": "true false",
+   "memory_peak": 16961536,
+   "memory_limit": "134217728"
+  },
+  {
+   "pids": 128,
+   "connections": 168,
+   "closed": 41,
+   "held": 127,
+   "state": "true false",
+   "memory_peak": 19886080,
+   "memory_limit": "134217728"
+  },
+  {
+   "pids": 256,
+   "connections": 296,
+   "closed": 41,
+   "held": 255,
+   "state": "true false",
+   "memory_peak": 28004352,
+   "memory_limit": "134217728"
+  },
+  {
+   "pids": 480,
+   "connections": 520,
+   "closed": 41,
+   "held": 479,
+   "state": "true false",
+   "memory_peak": 40345600,
+   "memory_limit": "134217728"
+  }
+ ],
+ "failed": {},
+ "code": ""
+}
