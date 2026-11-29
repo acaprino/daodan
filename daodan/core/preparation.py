@@ -353,6 +353,11 @@ COREPACK = "export COREPACK_ENABLE_DOWNLOAD_PROMPT=0 NODE_USE_ENV_PROXY=1"  # co
 COREPACK_INSTALL = (f"export PATH={T}/corepack/bin:$PATH; [ -x {T}/corepack/bin/corepack ] || {{ npm install -g"
                     f" --prefix {T}/corepack --engine-strict --no-audit --no-fund --loglevel=error"
                     f" \"corepack@>=0.31.0 <=0.36.0\" >&2 || echo 'DAODAN-MISSING corepack@>=0.31.0' >&2; }}")
+# Bun: the one the project states, its toolchain (`toolchains`, mise: first on the path); without, the release Daodan
+# pins, from Bun's own npm package (bun.sh/docs/installation), installed apart and last on the path.
+BUN = "1.4.4"
+BUN_INSTALL = (f"export PATH=$PATH:{T}/bun/bin; command -v bun > /dev/null || npm install -g --prefix {T}/bun"
+               f" --no-audit --no-fund --loglevel=error bun@{BUN} >&2 || echo 'DAODAN-MISSING bun@{BUN}' >&2")
 PYTHON = ("pyproject.toml", "requirements.txt")
 VENVS = f"{STATE}/venvs"  # a Python project's environment, per folder
 UV_ENV = "export UV_PYTHON_DOWNLOADS=never UV_NO_PROGRESS=1"
@@ -396,6 +401,10 @@ RESTORES = {  # manager -> the files that mark where its build starts, its own r
                      " else corepack yarn install --frozen-lockfile --ignore-scripts; fi",
              "unlocked": "if [ -f .yarnrc.yml ]; then corepack yarn install --mode=skip-build;"
                          " else corepack yarn install --ignore-scripts; fi"},
+    # Bun has no `rebuild`, and an install from its lockfile runs the lifecycle scripts only of the packages it
+    # installs (bun.sh/docs/install/lifecycle): they run in its restore, as Bun runs them, its trusted packages' only
+    "bun": {"marks": ("package.json",), "family": "node", "locks": ("bun.lock",), "before": BUN_INSTALL,
+            "error": "error:", "hosts": (), "rebuild": "true", "line": "bun install --frozen-lockfile"},
     # Python: one family, the lockfile names the manager (none: pip); the environment lives outside the project. uv
     # picks the Python of a folder it restores as `uv sync` does (a version file, else requires-python), downloading
     # it from its host when no interpreter installed has it; the others' Python comes from the toolchains. `without`
@@ -528,8 +537,8 @@ def _report(manager: str, mark: str, log: str | None = None) -> str:
 def restore(manager: str, folders: list[str], unlocked: bool = False) -> str:
     """The shell line restoring `manager`'s dependencies in each of `folders` (`unlocked`: none has a lockfile, the
     manager resolves): a folder that fails prints `DAODAN-RESTORE-FAILED manager folder`, its error lines,
-    `DAODAN-RESTORE-END` on stderr; the line goes on. A Node restore runs no lifecycle script: `rebuild` runs them
-    after. A Python folder whose install fails, in a project that declares VCS
+    `DAODAN-RESTORE-END` on stderr; the line goes on. A Node restore runs no lifecycle script, but Bun's: `rebuild`
+    runs them after. A Python folder whose install fails, in a project that declares VCS
     requirements (`WITHOUT`, written by `without`), is installed again without them: one that then succeeds prints
     `DAODAN-VCS-FAILED manager folder`, the first install's error lines, `DAODAN-VCS-END`; one that fails again
     prints the restore's mark with the error lines of both."""
