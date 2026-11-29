@@ -315,7 +315,7 @@ def sandbox_run(project, command, *, image, out_dir, prepare=None, outputs=(), e
     result = {"state": "failed", "exit_code": None, "outputs": [], "record": str(record), "engine": "modal"}
     token = uuid.uuid4().hex[:12]
     scratch = Path("/results") / SCRATCH / token
-    services, variables, steps, said = container.BESIDE.get() or ((), {}, (), container.Said([], []))
+    services, variables, steps, said = container.BESIDE.get() or ((), {}, (), container.Said([], [], []))
     if steps and not prepare:  # they run at the end of a preparation, which this run has not
         result["ci_steps"] = [{"declared_in": step["declared_in"], **({"name": step["name"]} if step.get("name") else {}),
                                "outcome": "not_run", "exit_code": None, "duration_seconds": 0,
