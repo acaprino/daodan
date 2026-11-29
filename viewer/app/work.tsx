@@ -52,7 +52,7 @@ export function Facet({ title, icon, value, rows, onChange }: {
   title: string; icon: IconName; value: string; rows: readonly FacetRow[]; onChange: (value: string) => void;
 }) {
   return <Section title={title} level={3} icon={<Icon name={icon} />} gap="xs">
-    <ItemList aria-label={title}>{rows.map(row => <ItemRow key={row.value} title={row.label} meta={number(row.count)} current={row.value === value}
+    <ItemList aria-label={title}>{rows.map(row => <ItemRow key={row.value} title={row.label} leading={row.inner && <Icon name="minus" />} meta={number(row.count)} current={row.value === value}
       onClick={() => onChange(row.value === value ? ALL : row.value)} />)}</ItemList>
   </Section>;
 }
@@ -72,11 +72,13 @@ export function Search({ field, label, value, onChange, on, onClear, said, child
   </Column>;
 }
 
+// Something chosen on the page of a step from elsewhere.
+export const choseOn = (step: string, part: Record<string, string>) => {
+  const all = model.snapshot().kept.chosen;
+  model.keep({ chosen: { ...all, [step]: { ...all[step], ...part } } });
+};
 // What is chosen on the page of a step, over what it starts from. It is of the run in view.
 export function useChosen<Chosen extends Record<string, string>>(step: string, first: Chosen): [Chosen, (part: Partial<Chosen>) => void] {
   const kept = useModelSlice(s => s.kept.chosen[step]);
-  return [{ ...first, ...kept } as Chosen, part => {
-    const all = model.snapshot().kept.chosen;
-    model.keep({ chosen: { ...all, [step]: { ...first, ...all[step], ...part } as Record<string, string> } });
-  }];
+  return [{ ...first, ...kept } as Chosen, part => choseOn(step, part as Record<string, string>)];
 }

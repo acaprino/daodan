@@ -66,7 +66,7 @@ const SCREENS = [
   ['analisi-5-errore', { ...from, analysisStage: 'find_modules' }, '5. Moduli', { premapStatus: 500 }],
   ['analisi-7-in-corso', { ...from, analysisStage: 'link_calls' }, '7. Chiamate', { serve: { run: { pass: { state: 'running' }, progress: { step: 'link_calls', analyzer: 'pyright', done: 1, total: 4 }, plan: planOf('running') } } }],
   ['analisi-7-fallita', { ...from, analysisStage: 'link_calls' }, '7. Chiamate', { serve: { run: { pass: { state: 'failed', reason: 'memoria esaurita durante link_calls' }, plan: planOf('failed') } } }],
-  ['analisi-7-fatta', { ...from, analysisStage: 'link_calls' }, '7. Chiamate', { serve: { run: { pass: { state: 'fresh' }, plan: planOf('done') } } }],
+  ['analisi-7-fatta', { ...from, analysisStage: 'link_calls' }, '7. Chiamate', { serve: { run: { pass: { state: 'fresh' }, plan: planOf('done') }, links: { state: 'done', routes: { called: 3, offered: 4, linked: 2 }, gaps: 1 } } }],
   ['analisi-6-ingressi', { ...from, analysisStage: 'find_entry_points' }, '6. Punti di ingresso'],
   ['analisi-8-esecuzione', { ...from, analysisStage: 'run_and_observe' }, '8. Esecuzione'],
   ['analisi-9-grafo', { ...from, analysisStage: 'assemble_graph' }, '9. Grafo finale'],

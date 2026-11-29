@@ -71,7 +71,7 @@ const graph = (more = {}) => ({
   grouping: 'directories', nodes: [node('a'), node('b')], open: [], edges: [], files: 2, levels: ['codice'], gaps: [], meta: {}, unassigned: { count: 0 }, ...more,
 });
 const premap = {
-  files: ['src/a.ts'], languages: [], technologies: [],
+  files: [{ path: 'src/a.ts', language: 'TypeScript', lines: 3, status: 'parsed', symbols: 1, imports: 0 }], excluded: [], languages: [], technologies: [],
   units: [{ id: 'u', name: 'web', kind: 'npm', root: '.', status: 'confirmed', dependencies: [{ name: 'left-pad' }] }],
 };
 const events = (run_id: string, pipeline: unknown[], own: unknown[] = []) => ({
@@ -281,6 +281,29 @@ test('a run in view again, after none or chosen anew, is read again', async () =
   model.selectStage('find_modules');
   await turn();
   assert.deepEqual([times(), now().premap !== null, now().graph !== null], [[2, 2], true, true]);
+});
+
+test('what a step wrote is read when its page is on screen, and again when a step ends; what is in sight stays meanwhile', async () => {
+  const running = { ...ready, run: { pass: { state: 'running' }, plan: PLAN } }, unlinked = { gaps: [{ site: 'a.py:3', symbol: '', reason: 'nessuna rotta' }], count: 1 };
+  const entry = { kind: 'rotta', name: '/pay', method: 'POST', site: 'a.py:3', handler: 'pay' };
+  const { model, sources, now, asked } = setup({ '/api/app/premap': () => premap, '/api/app/graph': () => graph(), '/api/app/entries': () => ({ entries: [entry] }),
+    '/api/app/unlinked': () => unlinked }, { ...DEFAULTS, analysisStage: 'find_entry_points', runId: 'r1' });
+  const times = () => ['premap', 'entries', 'unlinked'].map(page => asked(`/api/app/${page}`).length);
+  model.start();
+  sources[0].send('app', running);
+  await turn();
+  assert.deepEqual([times(), now().entries], [[1, 1, 0], [entry]]);
+  sources[0].send('app', { ...running, run: { ...running.run, plan: { ...PLAN, steps: PLAN.steps.map((step: { id: string }) => (step.id === 'link_calls' ? { ...step, state: 'done' } : step)) } } });
+  assert.deepEqual([times(), now().entries, now().premap !== null], [[2, 2, 0], [entry], true]);
+  await turn();
+  model.selectStage('link_calls');  // its calls are there once they are joined
+  await turn();
+  assert.equal(now().unlinked, null);
+  sources[0].send('app', { ...ready, links: { state: 'done' } });
+  await turn();
+  assert.deepEqual([times()[2], now().unlinked], [1, unlinked]);
+  sources[0].send('app', none);
+  assert.deepEqual([now().entries, now().unlinked], [null, null]);
 });
 
 test('an answer for a run no longer in view changes nothing of the one that is', async () => {

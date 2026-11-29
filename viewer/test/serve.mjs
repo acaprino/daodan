@@ -68,6 +68,9 @@ export const respond = async route => {
     const kept = body.action === 'set' ? [{ ...body.command, by: 'user', grade: 'confermato' }] : [];
     return route.fulfill({ json: { ...fresh, commands: kept } });
   }
+  if (path === '/api/app/entries') return route.fulfill({ json: { entries: [
+    { kind: 'rotta', name: '/orders', method: 'POST', site: 'server/orders.ts:12', handler: 'save' }, { kind: 'comando', name: 'build', method: '', site: 'package.json', handler: '' }] } });
+  if (path === '/api/app/unlinked') return route.fulfill({ json: { count: 1, gaps: [{ site: 'web/api.ts:8', symbol: 'web/api.ts::load', reason: 'nessun modulo offre questa rotta' }] } });
   // An answer to a group of hosts: the state that comes back no longer has it.
   if (path === '/api/app/egress') {
     hostRequests.push(route.request().postDataJSON());
@@ -101,7 +104,10 @@ export const respond = async route => {
     await new Promise(resolve => setTimeout(resolve, mode.premapDelay));
     if (mode.premapStatus !== 200) return route.fulfill({ status: mode.premapStatus, json: { error: 'snapshot non leggibile' } });
     return route.fulfill({ json: {
-    files: ['README.md', 'src/lib/util.ts', 'src/main.ts'], languages: [{ name: 'TypeScript', files: 2 }],
+    files: [{ path: 'README.md', language: '', lines: 3, status: 'file-level', symbols: 0, imports: 0 },
+      { path: 'src/lib/util.ts', language: 'TypeScript', lines: 12, status: 'parsed', symbols: 2, imports: 1 },
+      { path: 'src/main.ts', language: 'TypeScript', lines: 40, status: 'parsed', symbols: 0, imports: 0 }],
+    excluded: [{ path: 'dist/', why: 'vendored' }, { path: '.env', why: 'forbidden' }], languages: [{ name: 'TypeScript', files: 2 }],
     technologies: [{ name: 'React', category: 'framework', state: 'recognized', source: 'package.json:12', unit: '.', mark: 'react' },
       { name: 'node', category: 'toolchain', state: 'declared', version: '24', source: '.nvmrc', unit: '.' }],
     units: [{ id: 'web', name: 'web', kind: 'npm', root: '.', manifest: 'package.json', status: 'confirmed', parent: null,

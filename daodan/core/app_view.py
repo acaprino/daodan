@@ -30,11 +30,34 @@ GRADES = ("uncertain", "observed", "inferred", "confirmed")  # a relation's stat
 BLOCK = 300  # the children a view shows of an open group at once, the view of the spec's measure
 
 
-def headers(run_dir) -> dict:
-    """The snapshot's file headers of the run in `run_dir`, by path."""
-    state = json.loads((run_dir / "state.json").read_text(encoding="utf-8"))
-    with open_snapshot(resolve_run_snapshot(run_dir, state)) as store:
-        return dict(store.iter_file_headers_only())
+def _manifest(run_dir):
+    return resolve_run_snapshot(run_dir, json.loads((run_dir / "state.json").read_text(encoding="utf-8")))
+
+
+def reading(run_dir) -> tuple[dict, dict, list]:
+    """Of the snapshot of the run in `run_dir`: its file headers by path, how many symbols each file holds, and what its
+    inventory left out, with why."""
+    with open_snapshot(_manifest(run_dir)) as store:
+        return dict(store.iter_file_headers_only()), store.symbol_counts(), store.get("excluded") or []
+
+
+def entries(run_dir) -> dict:
+    """The rows of the step that finds the entry points, as soon as it has written them: what starts each, where, and the
+    function that answers."""
+    from entry_points import flow_entries
+    rows, _gaps = flow_entries.evidence(_manifest(run_dir))
+    return {"entries": [{"kind": row.get("kind") or "", "name": row.get("label") or row.get("path") or row["shape"],
+                         "method": row.get("method") or "", "site": row["site"], "handler": row.get("handler") or ""}
+                        for row in rows]}
+
+
+def unlinked(found: dict) -> dict:
+    """The calls the link rules of the run join to nothing, each with where it is and why, from the summary of its links;
+    none while no rule is recorded."""
+    if found.get("status") != "ok" or "gap_count" not in found:
+        return {"gaps": [], "count": 0}
+    return {"gaps": [{"site": gap["site"], "symbol": gap.get("symbol") or "", "reason": gap["reason"]} for gap in found["gaps"]],
+            "count": found["gap_count"]}
 
 
 def _inside(path: str, root: str) -> bool:
@@ -69,9 +92,10 @@ def _dependencies(module: dict) -> list[dict]:
     return rows
 
 
-def premap(stack: dict, modules: dict, files: dict) -> dict:
-    """Files, languages, technologies and the units of the stack with their declared and resolved libraries. A technology
-    whose registry entry has a logo carries the entry's id in `mark`, as in the envelope; the others have none."""
+def premap(stack: dict, modules: dict, files: dict, symbols: dict = {}, excluded=()) -> dict:
+    """Files with how each was read, what was left out with why, languages, technologies and the units of the stack with
+    their declared and resolved libraries. A technology whose registry entry has a logo carries the entry's id in `mark`, as
+    in the envelope; the others have none."""
     if "modules" not in stack:  # the snapshot's gate answered in place of the stack
         raise ValueError(stack.get("reason") or "the stack of the run is not available")
     described = {module["id"]: module for module in modules.get("modules", [])}
@@ -115,7 +139,10 @@ def premap(stack: dict, modules: dict, files: dict) -> dict:
                    and _inside(unit["root"], other["root"])]
         unit["parent"] = max(parents, key=lambda other: len(other["root"]))["id"] if parents else None
     languages = Counter(header["language"] for header in files.values() if header.get("language"))
-    return {"files": sorted(files), "units": units, "technologies": technologies,
+    return {"files": [{"path": path, "language": NAMES.get(name, name.capitalize()) if (name := header.get("language")) else "",
+                       "lines": header.get("lines"), "status": header.get("status") or "", "symbols": symbols.get(path, 0),
+                       "imports": len(header.get("imports") or ())} for path, header in sorted(files.items())],
+            "excluded": [{"path": item["path"], "why": item["why"]} for item in excluded], "units": units, "technologies": technologies,
             "languages": [{"name": NAMES.get(name, name.capitalize()), "files": count}
                           for name, count in sorted(languages.items(), key=lambda item: (-item[1], item[0]))]}
 

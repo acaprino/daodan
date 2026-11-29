@@ -2,13 +2,14 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { counted, has } from '../app/facet.ts';
 import {
-  categoryFacet, dependenciesIn, dependencyFacts, dependencyRows, fileRows, filesIn, keptBranches, moduleFacet, moduleOf, modulesVerdict, openBranches,
-  provenanceFacts, scopeFacet, technologiesIn, technologiesVerdict, technologyModules, technologyRows, unitFacts, unitOf, unitTree, usedIn,
+  categoryFacet, dependenciesIn, dependencyFacts, dependencyRows, fileRows, filesIn, filesVerdict, keptBranches, languageFacet, moduleFacet, moduleOf,
+  modulesVerdict, openBranches, provenanceFacts, readFacet, readIn, readOrder, readRows, readVerdict, scopeFacet, stateFacet, stateName, technologiesIn,
+  technologiesVerdict, technologyModules, technologyRows, unitFacts, unitOf, unitTree, usedIn,
 } from '../app/premap.ts';
 
 const context = { repository: { owner: 'demo', name: 'shop' }, branch: 'main', commit: 'a'.repeat(40), run_id: 'r1' };
 const unit = (id: string, more = {}): any => ({ id, name: id, kind: 'npm', root: id, status: 'confirmed', dependencies: [], ...more });
-const premap = (more = {}): any => ({ files: [], languages: [], technologies: [], units: [], dependencies: [], ...more });
+const premap = (more = {}): any => ({ files: [], excluded: [], languages: [], technologies: [], units: [], dependencies: [], ...more });
 // The tree as it is read: the name of each row, and of what it holds.
 const names = (nodes: readonly any[]): unknown[] => nodes.map(node => (node.children ? [node.name, ...names(node.children)] : node.name));
 const shown = (rows: readonly any[]) => rows.map(row => [row.label, row.count]);
@@ -25,12 +26,37 @@ test('a file is of the module whose folder is the nearest above it, and of none 
   assert.equal(moduleOf([unit('web', { root: '.' }), unit('api', { root: 'server' })])('README.md').name, 'web');
 });
 
-test('the files are filtered by module and by their whole path', () => {
-  const rows = fileRows(premap({ files: ['README.md', 'web/a.ts', 'web/b.ts', 'api/a.py'], units: [unit('web'), unit('api')] }));
-  assert.deepEqual(shown(moduleFacet(rows)), [['Tutti', 4], ['web', 2], ['api', 1], ['Fuori dai moduli', 1]]);
-  const paths = (query: string, module = 'all') => filesIn(rows, { query, module }).map(row => row.path);
-  assert.deepEqual([paths(' WEB/a '), paths('', 'unit:api'), paths('', 'unit:'), paths('a.', 'unit:web'), paths('niente')],
-    [['web/a.ts'], ['api/a.py'], ['README.md'], ['web/a.ts'], []]);
+const file = (path: string, more = {}) => ({ path, language: '', lines: 1, status: 'file-level', symbols: 0, imports: 0, ...more });
+const code = (path: string, language: string, symbols: number, status = 'parsed') => file(path, { language, symbols, status, lines: 9 });
+
+test('the files say how each stands, and are filtered by that, by language and by their whole path', () => {
+  const found = premap({ files: [file('README.md'), code('web/a.ts', 'TypeScript', 2), code('api/a.py', 'Python', 0)], units: [unit('web'), unit('api')],
+    excluded: [{ path: 'dist/', why: 'vendored' }, { path: '.env', why: 'forbidden' }, { path: 'x', why: 'nuovo' }] });
+  const rows = fileRows(found);
+  assert.deepEqual(rows.map(row => [row.path, row.module, stateName(row)]), [['README.md', 'Fuori dai moduli', 'Non letto'], ['web/a.ts', 'web', 'Codice'],
+    ['api/a.py', 'api', 'Codice'], ['dist/', 'Fuori dai moduli', 'Copie di librerie'], ['.env', 'Fuori dai moduli', 'Contengono segreti'], ['x', 'Fuori dai moduli', 'nuovo']]);
+  assert.deepEqual(stateFacet(rows).map(row => [row.label, row.count, row.inner ?? false]), [['Tutti', 6, false], ['Codice', 2, false], ['Elencati, non letti', 1, false],
+    ['Esclusi', 3, false], ['Contengono segreti', 1, true], ['Copie di librerie', 1, true], ['nuovo', 1, true]]);
+  assert.deepEqual(shown(languageFacet(rows)), [['Tutti', 6], ['Python', 1], ['TypeScript', 1]]);
+  const paths = (part: object) => filesIn(rows, { query: '', state: 'all', language: 'all', ...part }).map(row => row.path);
+  assert.deepEqual([paths({ query: ' WEB/a ' }), paths({ state: 'out' }), paths({ state: 'why:forbidden' }), paths({ state: 'listed' }), paths({ language: 'in:Python' }), paths({ query: 'niente' })],
+    [['web/a.ts'], ['dist/', '.env', 'x'], ['.env'], ['README.md'], ['api/a.py'], []]);
+  assert.deepEqual(filesVerdict(rows), { title: 'Daodan vede 3 file; 3 restano fuori.', out: 3,
+    text: '1 contiene segreti e non viene mai aperto. Controlla che fra gli esclusi non ci sia codice tuo.' });
+  assert.deepEqual(filesVerdict(rows.slice(0, 1)), { title: 'Daodan vede 1 file.', out: 0, text: '' });
+});
+
+test('the reading says the files it could not read and those it found nothing in, the blind spots first', () => {
+  const rows = readRows(premap({ files: [file('README.md'), code('web/a.ts', 'TypeScript', 2), code('web/b.css', 'CSS', 0), code('web/c.css', 'CSS', 0), code('x.py', 'Python', 0, 'parse-skipped')],
+    units: [unit('web')] }));
+  assert.deepEqual(rows.map(row => [row.path, row.state]), [['web/a.ts', 'read'], ['web/b.css', 'blind'], ['web/c.css', 'blind'], ['x.py', 'unread']]);
+  assert.deepEqual(shown(readFacet(rows)), [['Tutti', 4], ['Non letto', 1], ['Nulla trovato', 2], ['Letto', 1]]);
+  assert.deepEqual(shown(moduleFacet(rows)), [['Tutti', 4], ['web', 3], ['Fuori dai moduli', 1]]);
+  assert.deepEqual(readIn(rows, { query: 'web', state: 'blind', module: 'unit:web' }).map(row => row.path), ['web/b.css', 'web/c.css']);
+  assert.deepEqual(readVerdict(rows), { tone: 'warning', look: 'unread', title: '3 file di codice letti, 1 non letto.',
+    text: 'In 2 non c’era nulla da ricavare (2 CSS). Se contengono codice che conta, il grafo non lo mostra.' });
+  assert.deepEqual([readVerdict(rows.slice(0, 3)).tone, readVerdict(rows.slice(0, 1))], ['info', { tone: 'success', look: null, title: '1 file di codice letto.', text: '' }]);
+  assert.ok(readOrder('unread') < readOrder('blind') && readOrder('blind') < readOrder('read'));
 });
 
 test('a module is in the one that holds it, with how many dependencies it declares', () => {

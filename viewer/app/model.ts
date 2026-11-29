@@ -20,7 +20,7 @@ import type { Conflict, Field, Keep, NetworkAnswer, Project, Revision } from './
 import { createServer } from './server.ts';
 import type { AppState, Checked, Command, CommandKind, Cursors, Engine, EventsFrame, Host, HostGroup, RunEvent } from './server.ts';
 import { ctx, ORPHAN_WRITES, slug, viewingPaths } from './snapshot.ts';
-import type { Asked, EngineDraft, EngineWork, PathPage, PathResult, PremapFound, Snapshot, Symbols } from './snapshot.ts';
+import type { Asked, EngineDraft, EngineWork, Entry, PathPage, PathResult, PremapFound, Snapshot, Symbols, Unlinked } from './snapshot.ts';
 import { readKept, STORAGE } from './storage.ts';
 import type { Kept, Place, Stage } from './storage.ts';
 
@@ -37,7 +37,8 @@ export function createModel(host: Host) {
   let now: Snapshot = {
     kept: stored.kept, server: null, serverError: '',
     checked: null, checkedUrl: '', branch: '', checking: false, checkError: '', selecting: false, selectError: '',
-    premap: null, premapError: '', graph: null, graphError: '', graphLoading: false, groupWanted: stored.kept.screen === 'graph',
+    premap: null, premapError: '', entries: null, entriesError: '', unlinked: null, unlinkedError: '',
+    graph: null, graphError: '', graphLoading: false, groupWanted: stored.kept.screen === 'graph',
     engineFromStep: false, pathPage: null, symbols: null, events: [],
     engineDraft: null, engineSaid: '', engineTone: '', engineBusy: [], question: '', asked: null,
     hostsReplying: null, project: null, projectError: '', projectBusy: '', commandDraft: null, commandBusy: '',
@@ -46,7 +47,7 @@ export function createModel(host: Host) {
   const listeners = new Set<() => void>();
   // What no screen draws: which run and groups the last answers are of, the question whose answer is awaited, the check and the
   // choice in course, and where the stream arrived.
-  let premapRun = '', graphRun = '', premapAsked = 0, graphAsked = 0;
+  let graphRun = '', graphAsked = 0;
   let generation = 0, choosing = false;
   let eventsRun = '', cursors: Cursors = { after: 0, pipeline_after: 0, pulse_after: 0 };
 
@@ -110,6 +111,8 @@ export function createModel(host: Host) {
     if (kept !== now.kept) patch.kept = kept;
     set(patch);
     if (ready && c) say(`Contesto pronto: ${slug(c)} · ${c.branch}`);
+    if (grown) for (const page of [premapPage, entriesPage, unlinkedPage]) page.stale();
+    if (linked) unlinkedPage.stale();
     if (recorded && c) reread();
     else if (c && (linked || (grown && drawsGraph()))) loadGraph();
     loadViews();
@@ -128,11 +131,17 @@ export function createModel(host: Host) {
 
   const drawsGraph = () => now.kept.analysisStage !== REPOSITORY || now.kept.screen === 'graph';
 
+  // Whether a step of the plan is over: what it writes is there.
+  const over = (id: string) => (now.server?.run?.plan?.steps ?? []).some(step => step.id === id && (step.state === 'done' || step.state === 'skipped'));
+
   function loadViews() {  // what the stage on screen draws, read once a run
     const c = ctx(now);
     if (c && graphRun !== graphKey(c.run_id, now.kept) && drawsGraph()) loadGraph();
     if (viewingPaths(now) && !now.pathPage) loadPathPage();
-    if (c && premapRun !== c.run_id && SHOWS_PREMAP.includes(now.kept.analysisStage)) loadPremap();
+    const stage = now.kept.analysisStage;
+    if (SHOWS_PREMAP.includes(stage)) premapPage.load();
+    if (stage === 'find_entry_points' && over(stage)) entriesPage.load();
+    if (stage === 'link_calls' && now.server?.links?.state === 'done') unlinkedPage.load();
   }
 
   // What the analysis can show: without a context the repository alone, and a step only while the plan has it.
@@ -145,28 +154,40 @@ export function createModel(host: Host) {
 
   // Another run is in view, or the same one chosen again: what was read of it goes, and an answer still to come changes nothing.
   function dropRun(): Partial<Snapshot> {
-    premapRun = graphRun = '';
-    premapAsked += 1;
+    graphRun = '';
+    for (const page of [premapPage, entriesPage, unlinkedPage]) page.drop();
     graphAsked += 1;
-    return { premap: null, premapError: '', graph: null, graphError: '', graphLoading: false, symbols: null, project: null, projectError: '',
-      commandPicks: {} };
+    return { premap: null, premapError: '', entries: null, entriesError: '', unlinked: null, unlinkedError: '', graph: null, graphError: '',
+      graphLoading: false, symbols: null, project: null, projectError: '', commandPicks: {} };
   }
 
-  async function loadPremap(): Promise<void> {
-    const run = ctx(now)?.run_id;
-    if (!run || premapRun === run) return;
-    const mine = ++premapAsked, wanted = () => mine === premapAsked;
-    premapRun = run;
-    set({ premapError: '', premap: null });
-    try {
-      const found = await whenFree(() => get<PremapFound>('/api/app/premap'), sayBusy, wanted);
-      if (found && wanted()) set({ premap: { ...found, dependencies: found.units.flatMap(u => u.dependencies.map(d => ({ ...d, unit: u.name }))) } });
-    } catch (error) {
-      if (!wanted()) return;
-      premapRun = '';
-      set({ premapError: causeOf(error) });
-    }
+  // What the page of a step reads of the run, once; read again when a step of it ends, and what is in sight stays meanwhile.
+  function reader<Found>(path: string, take: (found: Found) => Partial<Snapshot>, said: (error: string) => Partial<Snapshot>) {
+    let run = '', asked = 0;
+    return {
+      async load(): Promise<void> {
+        const id = ctx(now)?.run_id;
+        if (!id || run === id) return;
+        const mine = ++asked, wanted = () => mine === asked;
+        run = id;
+        set(said(''));
+        try {
+          const found = await whenFree(() => get<Found>(path), sayBusy, wanted);
+          if (found && wanted()) set(take(found));
+        } catch (error) {
+          if (!wanted()) return;
+          run = '';
+          set(said(causeOf(error)));
+        }
+      },
+      stale() { run = ''; },
+      drop() { run = ''; asked += 1; },
+    };
   }
+  const premapPage = reader<PremapFound>('/api/app/premap',
+    found => ({ premap: { ...found, dependencies: found.units.flatMap(u => u.dependencies.map(d => ({ ...d, unit: u.name }))) } }), premapError => ({ premapError }));
+  const entriesPage = reader<{ entries: Entry[] }>('/api/app/entries', ({ entries }) => ({ entries }), entriesError => ({ entriesError }));
+  const unlinkedPage = reader<Unlinked>('/api/app/unlinked', unlinked => ({ unlinked }), unlinkedError => ({ unlinkedError }));
 
   async function loadGraph(): Promise<void> {
     const run = ctx(now)?.run_id;
@@ -534,7 +555,7 @@ export function createModel(host: Host) {
     explorerUrl: () => `/?${new URLSearchParams({ token: host.token, run: ctx(now)?.run_id ?? '' })}`,
     markUrl: (mark: string | null | undefined) => markAddress('/api/app/mark', mark, host.token),
     setRepositoryUrl, verifyRepositoryUrl, selectRepository, setBranch: (branch: string) => set({ branch }),
-    retryPremap() { premapRun = ''; loadPremap(); },
+    retryPremap() { premapPage.load(); }, retryEntries() { entriesPage.load(); }, retryUnlinked() { unlinkedPage.load(); },
     retryGraph() { graphRun = ''; set({ graphError: '' }); loadGraph(); },
     selectNode: (id: string) => chosen(id), groupShown: () => set({ groupWanted: false }), openGroup, closeGroup, toggleGroup,
     showNode, showFullGraph, clearGraphFilters,

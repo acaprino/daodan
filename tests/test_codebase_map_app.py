@@ -491,8 +491,13 @@ def test_the_pre_map_lists_the_units_with_their_declared_libraries_and_the_unit_
                           "toolchains": [{"declared_in": "pkg/pyproject.toml", "tool": "python", "version": ">=3.12"}],
                           "libraries": [{"ecosystem": "pypi", "name": "pytest", "path": "pkg/pyproject.toml", "line": 9}]}]}
     found = app_view.premap(stack, {"modules": [{"id": "pkg", "status": "confirmed", "description": "a package"}]},
-                            {"pkg/a.py": {"language": "python"}, "README.md": {"language": None}})
-    assert found["files"] == ["README.md", "pkg/a.py"] and found["languages"] == [{"name": "Python", "files": 1}]
+                            {"pkg/a.py": {"language": "python", "lines": 7, "status": "parsed", "imports": ["os", "re"]},
+                             "README.md": {"language": None, "lines": 2, "status": "file-level"}},
+                            {"pkg/a.py": 3}, [{"path": "dist/", "why": "vendored"}])
+    assert found["files"] == [
+        {"path": "README.md", "language": "", "lines": 2, "status": "file-level", "symbols": 0, "imports": 0},
+        {"path": "pkg/a.py", "language": "Python", "lines": 7, "status": "parsed", "symbols": 3, "imports": 2}]
+    assert found["excluded"] == [{"path": "dist/", "why": "vendored"}] and found["languages"] == [{"name": "Python", "files": 1}]
     assert [(unit["id"], unit["parent"], unit["manifest"], unit["status"]) for unit in found["units"]] == [
         ("root", None, None, None), ("pkg", "root", "pkg/pyproject.toml", "confirmed")]
     assert found["units"][1]["dependencies"] == [{"name": "pytest", "scope": "pypi", "state": "declared",
@@ -502,6 +507,15 @@ def test_the_pre_map_lists_the_units_with_their_declared_libraries_and_the_unit_
         ("pytest", "pkg/pyproject.toml:9", "recognized", "pytest"), ("python", "pkg/pyproject.toml", "declared", None)]
     with pytest.raises(ValueError, match="stale"):
         app_view.premap({"state": "needs_refresh", "reason": "stale"}, {}, {})
+
+
+def test_the_calls_joined_to_nothing_say_where_and_why_and_none_before_the_rules():
+    assert app_view.unlinked({"status": "needs_rules"}) == {"gaps": [], "count": 0}
+    found = {"status": "ok", "gaps": [{"site": "a.py:3", "symbol": "a.py::f", "reason": "no module offers it", "key": ["GET"]},
+                                      {"site": "b.py:1", "reason": "several functions"}], "gap_count": 7}
+    assert app_view.unlinked(found) == {"count": 7, "gaps": [
+        {"site": "a.py:3", "symbol": "a.py::f", "reason": "no module offers it"},
+        {"site": "b.py:1", "symbol": "", "reason": "several functions"}]}
 
 
 def test_a_declared_library_passes_its_version_on_and_one_without_has_none():
@@ -1079,7 +1093,10 @@ def test_the_app_goes_from_an_address_to_a_run_and_says_its_state(tmp_path, monk
         assert [name for name, _ in again][:2] == ["app", "snapshot"] and not delivered(again) & delivered(seen)
         assert [run["run_id"] for run in request(port, "/api/runs")[1]["runs"]] == ["app-aaaaaaaaaaaa"]
         premap = request(port, "/api/app/premap")[1]
-        assert premap["files"] == ["a.py"] and premap["languages"] == [{"name": "Python", "files": 1}]
+        assert [(file["path"], file["language"], file["status"], file["symbols"]) for file in premap["files"]] == [("a.py", "Python", "parsed", 1)]
+        assert premap["languages"] == [{"name": "Python", "files": 1}] and isinstance(premap["excluded"], list)
+        assert isinstance(request(port, "/api/app/entries")[1]["entries"], list)
+        assert request(port, "/api/app/unlinked")[1] == {"gaps": [], "count": 0}  # no rule is recorded
         drawn = request(port, "/api/app/graph")[1]
         assert drawn["files"] == 1 and sum(len(node["files"]) for node in drawn["nodes"]) == 1
         assert drawn["open"] == []

@@ -1,54 +1,25 @@
 // A step of the plan on the screen: how it goes, and its page. Which page is of which step is a table by id; the order and the presence
 // of the steps are the plan's. What was done in it is behind «Attività» (`step-tools.tsx`).
 import type { ComponentType, ReactNode } from 'react';
-import { Badge, Button, Cluster, Column, Icon, Progress, Text } from '@acaprino/sigrid/primitives';
+import { Badge, Button, Column, Progress, Text } from '@acaprino/sigrid/primitives';
 import { Note } from '@acaprino/sigrid/components';
 import { plural } from '../src/words.ts';
+import { CallsResult } from './calls-screen.tsx';
 import { CommandsResult } from './command-list.tsx';
+import { EntriesResult } from './entries-screen.tsx';
 import { useFrame } from './frame.tsx';
-import { linksNote, passAlert } from './notices.ts';
 import { actionsOf, currentAction, planSteps } from './plan.ts';
 import type { StepRow } from './plan.ts';
-import { FilesResult, ModulesResult, TechnologiesResult } from './premap-screen.tsx';
-import { ctx } from './snapshot.ts';
-import { MapNote } from './states.tsx';
+import { FilesResult, ModulesResult, ReadingResult, TechnologiesResult } from './premap-screen.tsx';
 import { Step } from './step.tsx';
 import { StepActivity, useActivity } from './step-tools.tsx';
 import { SynthesisResult } from './synthesis-screen.tsx';
-import { model, useModel } from './use-model.ts';
-
-// Why the calls cannot be joined now is in the note's text.
-const WHY = 'links-why';
-// The buttons are beside the note, not in it: a note whose tone changes is drawn anew, and would take the focus with it.
-function Links() {
-  const s = useModel();
-  const { go } = useFrame();
-  const { tone, title, message, running, reason } = linksNote(s);
-  return <Column>
-    <Note tone={tone} title={title}><Text pre id={WHY} data-selectable="">{message}</Text></Note>
-    <Cluster>
-      <Button variant="outline" loading={running} disabled={!running && reason !== ''} aria-describedby={WHY} onClick={() => { model.findLinks(); }}>
-        <Icon name="play" />Collega le chiamate</Button>
-      {reason && <Button variant="ghost" onClick={() => go(model.chooseEngine)}><Icon name="ai" />Scegli il motore</Button>}
-    </Cluster>
-  </Column>;
-}
-
-// The calls: why the pass that refines their graph did not go, the map of the system and the calls between the modules.
-function CallsResult() {
-  const s = useModel();
-  const alert = passAlert(s);
-  return ctx(s) && <>
-    {alert && <Note tone={alert.tone} title={alert.title}><Text pre data-selectable="">{alert.message}</Text></Note>}
-    <MapNote />
-    <Links />
-  </>;
-}
+import { useModel } from './use-model.ts';
 
 // The page of a step, and whether it fills the room it has. A step with none shows what was done in it.
 const PAGE: Record<string, { Page: ComponentType; fill: boolean } | undefined> = {
-  list_files: { Page: FilesResult, fill: true }, recognize_stack: { Page: TechnologiesResult, fill: true }, find_modules: { Page: ModulesResult, fill: true },
-  link_calls: { Page: CallsResult, fill: false }, run_and_observe: { Page: CommandsResult, fill: false }, assemble_graph: { Page: SynthesisResult, fill: true },
+  list_files: { Page: FilesResult, fill: true }, read_code: { Page: ReadingResult, fill: true }, recognize_stack: { Page: TechnologiesResult, fill: true },
+  find_modules: { Page: ModulesResult, fill: true }, find_entry_points: { Page: EntriesResult, fill: true }, link_calls: { Page: CallsResult, fill: true }, run_and_observe: { Page: CommandsResult, fill: false }, assemble_graph: { Page: SynthesisResult, fill: true },
 };
 
 // How the step goes: why it failed, the action under way, the answer it waits for, and what could not be done.

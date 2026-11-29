@@ -6,6 +6,7 @@ import { DescriptionList, ItemList, ItemRow } from '@acaprino/sigrid/components'
 import { useCommand } from '@acaprino/sigrid/assemblies';
 import { Activity } from './activity.tsx';
 import { useFrame } from './frame.tsx';
+import type { Detail } from './frame.tsx';
 import { REPOSITORY } from './path.ts';
 import { actionsOf, againOff } from './plan.ts';
 import type { ActionRow } from './plan.ts';
@@ -28,6 +29,8 @@ function ActionFacts({ row }: { row: ActionRow }) {
   </Column>;
 }
 
+export const actionDetail = (row: ActionRow): Detail => ({ id: 'plan.action', key: row.id, title: 'Azione', icon: 'info', name: row.title, content: <ActionFacts row={row} /> });
+
 // The one control of an action: the answer it waits for on its hosts, else the window of the command it runs (`command-form.tsx`).
 function ActionControl({ row }: { row: ActionRow }) {
   const { ask } = useFrame();
@@ -47,7 +50,7 @@ export function StepActivity({ stage }: { stage: Stage }) {
       <ItemList aria-label="Azioni del passo">{rows.map(row =>
         <ItemRow key={row.id} title={row.title} wrapTitle description={row.note ? <Text pre>{row.note}</Text> : row.detail}
           facts={[...row.facts, row.command].filter(Boolean).map(text => ({ text }))} end={<Badge variant="secondary" tone={row.tone}>{row.state}</Badge>}
-          onClick={() => show({ id: 'plan.action', key: row.id, title: 'Azione', icon: 'info', name: row.title, content: <ActionFacts row={row} /> })}
+          onClick={() => show(actionDetail(row))}
           control={row.waiting || row.commandAt ? <ActionControl row={row} /> : undefined} controlSide="end" />)}
       </ItemList>
     </Section>}

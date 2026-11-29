@@ -2,7 +2,7 @@
 // and the modules with what each depends on. What is pressed, and where all this comes from, are in the details.
 import { useMemo } from 'react';
 import type { ComponentType } from 'react';
-import { Button, Card, Cell, Cluster, Column, Grid, Icon, Logo, Section, Text, ToggleGroup, ToggleGroupItem } from '@acaprino/sigrid/primitives';
+import { Badge, Button, Card, Cell, Cluster, Column, Grid, Icon, Logo, Section, Text, ToggleGroup, ToggleGroupItem } from '@acaprino/sigrid/primitives';
 import { DescriptionList, Empty } from '@acaprino/sigrid/components';
 import { Tree } from '@acaprino/sigrid/assemblies';
 import { DataTable } from '@acaprino/sigrid/table';
@@ -10,16 +10,16 @@ import type { DataColumn } from '@acaprino/sigrid/table';
 import { List, Listed } from '../src/listed.tsx';
 import { Mark } from '../src/mark.tsx';
 import { Failed, Loading } from '../src/states.tsx';
-import { MORE, plural } from '../src/words.ts';
+import { MORE, number, plural } from '../src/words.ts';
 import { ALL } from './facet.ts';
 import { useFrame } from './frame.tsx';
 import type { Detail } from './frame.tsx';
 import {
-  categoryFacet, categoryName, dependenciesIn, dependencyFacts, dependencyRows, fileRows, filesIn, keptBranches, moduleFacet, modulesVerdict, nameOf,
-  openBranches, PROVENANCE_NOTES, provenanceFacts, scopeFacet, technologiesIn, technologiesVerdict, technologyModules, technologyRows, unitFacts, unitOf,
-  unitTree, usedIn,
+  categoryFacet, categoryName, dependenciesIn, dependencyFacts, dependencyRows, fileRows, filesIn, filesVerdict, keptBranches, languageFacet, moduleFacet,
+  modulesVerdict, nameOf, openBranches, OUT, PROVENANCE_NOTES, provenanceFacts, READ_STATE, readFacet, readIn, readOrder, readRows, readVerdict, scopeFacet,
+  stateFacet, stateName, technologiesIn, technologiesVerdict, technologyModules, technologyRows, unitFacts, unitOf, unitTree, usedIn,
 } from './premap.ts';
-import type { DependencyRow, FileRow, TechnologyRow } from './premap.ts';
+import type { DependencyRow, FileRow, ReadRow, ReadState, TechnologyRow } from './premap.ts';
 import { RunName } from './provenance.tsx';
 import { ctx } from './snapshot.ts';
 import type { Premap, Unit } from './snapshot.ts';
@@ -31,29 +31,70 @@ const NONE_FOUND = 'Cambia la ricerca o i filtri.';
 
 // -- the files ---------------------------------------------------------------------------------------------------------
 
+const pathCell = (path: string) => <Cluster wrap={false}><Icon name="file" /><Cell grow><Text truncate>{path}</Text></Cell></Cluster>;
 const FILE_COLUMNS: readonly DataColumn<FileRow>[] = [
-  { id: 'path', header: 'File', grow: true, sortValue: row => row.path.toLowerCase(),
-    cell: row => <Cluster wrap={false}><Icon name="file" /><Cell grow><Text truncate>{row.path}</Text></Cell></Cluster> },
-  { id: 'module', header: 'Modulo', sortValue: row => row.module, cell: row => <Text variant="soft">{row.module}</Text> },
+  { id: 'path', header: 'File', grow: true, sortValue: row => row.path.toLowerCase(), cell: row => pathCell(row.path) },
+  { id: 'language', header: 'Linguaggio', sortValue: row => row.language, cell: row => <Text variant="soft">{row.language || '—'}</Text> },
+  { id: 'lines', header: 'Righe', align: 'end', sortValue: row => row.lines ?? -1, cell: row => (row.lines === null ? '—' : number(row.lines)) },
+  { id: 'state', header: 'Esito', sortValue: row => stateName(row),
+    cell: row => <Badge variant="secondary" tone={row.out ? 'warning' : row.state === 'code' ? 'success' : undefined}>{stateName(row)}</Badge> },
 ];
-const FILES = { query: '', module: ALL };
+const FILES = { query: '', state: ALL, language: ALL };
 
 function Files({ premap }: Shown) {
   const { search, field, show, detail } = useFrame();
   const tight = useTight();
   const [chosen, choose] = useChosen('list_files', FILES);
-  const files = useMemo(() => fileRows(premap), [premap]), facet = useMemo(() => moduleFacet(files), [files]);
-  const rows = filesIn(files, chosen);
+  const all = useMemo(() => fileRows(premap), [premap]), states = useMemo(() => stateFacet(all), [all]), languages = useMemo(() => languageFacet(all), [all]);
+  const rows = filesIn(all, chosen), { title, text, out } = filesVerdict(all);
   return <>
-    <Verdict tone="info" title={`Daodan vede ${plural(files.length, 'file', 'file')}.`} />
-    <Board name="files" startLabel="Filtri" endLabel="File" size={260} start={
-      <Facet title="Modulo" icon="package" value={chosen.module} rows={facet} onChange={module => choose({ module })} />}>
+    <Verdict tone="info" title={title} action={out > 0 && chosen.state !== OUT && <Button variant="outline" size="sm" onClick={() => choose({ ...FILES, state: OUT })}>Mostra gli esclusi</Button>}>{text}</Verdict>
+    <Board name="files" startLabel="Filtri" endLabel="File" size={260} start={<>
+      <Facet title="Esito" icon="filter" value={chosen.state} rows={states} onChange={state => choose({ state })} />
+      <Facet title="Linguaggio" icon="code" value={chosen.language} rows={languages} onChange={language => choose({ language })} />
+    </>}>
       <Search field={search} label="Cerca un file" value={chosen.query} onChange={query => choose({ query })} said={plural(rows.length, 'file', 'file')}
-        on={chosen.query !== '' || chosen.module !== ALL} onClear={() => { choose(FILES); field?.focus(); }} />
+        on={chosen.query !== '' || chosen.state !== ALL || chosen.language !== ALL} onClear={() => { choose(FILES); field?.focus(); }} />
       <Cell grow><DataTable aria-label="File del progetto" columns={FILE_COLUMNS} rows={rows} rowId={row => row.path} fill virtual={!tight}
         current={detail?.id === 'premap.file' ? detail.key : null} empty={<Empty title="Nessun file trovato" description={NONE_FOUND} />}
-        onRowPress={row => show({ id: 'premap.file', key: row.path, title: 'File', icon: 'file', name: nameOf(row.path), content:
-          <DescriptionList items={[{ name: 'Percorso', value: row.path, code: true }, { name: 'Modulo', value: row.module }]} /> })} /></Cell>
+        onRowPress={row => show({ id: 'premap.file', key: row.path, title: 'File', icon: 'file', name: nameOf(row.path), content: <DescriptionList items={[
+          { name: 'Percorso', value: row.path, code: true }, { name: 'Esito', value: row.out ? `Escluso: ${stateName(row).toLowerCase()}` : stateName(row) },
+          { name: 'Linguaggio', value: row.language || 'Nessuno' }, row.lines !== null && { name: 'Righe', value: number(row.lines) }, { name: 'Modulo', value: row.module }]} /> })} /></Cell>
+    </Board>
+  </>;
+}
+
+// -- the reading -------------------------------------------------------------------------------------------------------
+
+const READ_TONE: Record<ReadState, 'success' | 'warning' | 'danger'> = { read: 'success', blind: 'warning', unread: 'danger' };
+const READ_COLUMNS: readonly DataColumn<ReadRow>[] = [
+  { id: 'path', header: 'File', grow: true, sortValue: row => row.path.toLowerCase(), cell: row => pathCell(row.path) },
+  { id: 'language', header: 'Linguaggio', sortValue: row => row.language, cell: row => <Text variant="soft">{row.language}</Text> },
+  { id: 'module', header: 'Modulo', sortValue: row => row.module, cell: row => <Text variant="soft">{row.module}</Text> },
+  { id: 'symbols', header: 'Funzioni e classi', align: 'end', sortValue: row => row.symbols, cell: row => number(row.symbols) },
+  { id: 'state', header: 'Esito', sortValue: row => readOrder(row.state), cell: row => <Badge variant="secondary" tone={READ_TONE[row.state]}>{READ_STATE[row.state]}</Badge> },
+];
+const READING = { query: '', state: ALL, module: ALL };
+
+function Reading({ premap }: Shown) {
+  const { search, field, show, detail } = useFrame();
+  const tight = useTight();
+  const [chosen, choose] = useChosen('read_code', READING);
+  const all = useMemo(() => readRows(premap), [premap]), states = useMemo(() => readFacet(all), [all]), modules = useMemo(() => moduleFacet(all), [all]);
+  const rows = readIn(all, chosen), { tone, title, text, look } = readVerdict(all);
+  return <>
+    <Verdict tone={tone} title={title} action={look !== null && chosen.state !== look && <Button variant="outline" size="sm" onClick={() => choose({ ...READING, state: look })}>Controllali</Button>}>{text}</Verdict>
+    <Board name="reading" startLabel="Filtri" endLabel="File letti" size={260} start={<>
+      <Facet title="Esito" icon="filter" value={chosen.state} rows={states} onChange={state => choose({ state })} />
+      <Facet title="Modulo" icon="package" value={chosen.module} rows={modules} onChange={module => choose({ module })} />
+    </>}>
+      <Search field={search} label="Cerca un file letto" value={chosen.query} onChange={query => choose({ query })} said={plural(rows.length, 'file', 'file')}
+        on={chosen.query !== '' || chosen.state !== ALL || chosen.module !== ALL} onClear={() => { choose(READING); field?.focus(); }} />
+      <Cell grow><DataTable aria-label="File letti" columns={READ_COLUMNS} rows={rows} rowId={row => row.path} fill virtual={!tight} defaultSort={{ column: 'state', descending: false }}
+        current={detail?.id === 'premap.read' ? detail.key : null} empty={<Empty title="Nessun file trovato" description={NONE_FOUND} />}
+        onRowPress={row => show({ id: 'premap.read', key: row.path, title: 'File letto', icon: 'file', name: nameOf(row.path), content: <DescriptionList items={[
+          { name: 'Percorso', value: row.path, code: true }, { name: 'Esito', value: READ_STATE[row.state] }, { name: 'Linguaggio', value: row.language },
+          { name: 'Modulo', value: row.module }, { name: 'Funzioni e classi', value: number(row.symbols) }, { name: 'Import', value: number(row.imports) }]} /> })} /></Cell>
     </Board>
   </>;
 }
@@ -213,5 +254,6 @@ function Part({ shows: Page }: { shows: ComponentType<Shown> }) {
 }
 
 export const FilesResult = () => <Part shows={Files} />;
+export const ReadingResult = () => <Part shows={Reading} />;
 export const TechnologiesResult = () => <Part shows={Technologies} />;
 export const ModulesResult = () => <Part shows={Modules} />;

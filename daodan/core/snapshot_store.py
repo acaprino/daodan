@@ -310,6 +310,13 @@ class SnapshotStore:
             if folded is None or folded in rel.casefold() or folded in name.casefold():
                 yield {"path": rel, "name": name, **_unpack(payload)}
 
+    def symbol_counts(self) -> dict[str, int]:
+        """How many symbols each file holds; a file with none is not in it."""
+        self._open()
+        if self._json:
+            return {path: len(entry["symbols"]) for path, entry in self._json.iter_files(semantic=False) if entry.get("symbols")}
+        return dict(self.connection.execute("SELECT file,count(*) FROM symbols GROUP BY file"))
+
     def iter_records(self, kind: str, *, path: str):
         self._open()
         if kind not in FACT_KINDS:

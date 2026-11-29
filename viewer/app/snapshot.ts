@@ -12,11 +12,19 @@ export type Dependency = {
 export type Unit = {
   id: string; name: string; kind: string; root: string; manifest?: string; status: string; parent?: string; description?: string; dependencies: Dependency[];
 };
+// A file of the project and how it was read (`parsed`, or why it was only listed); and one left out, with why.
+export type FileFound = { path: string; language: string; lines: number | null; status: string; symbols: number; imports: number };
+export type Excluded = { path: string; why: string };
 export type PremapFound = {
-  files: string[]; languages: { name: string; files: number }[]; units: Unit[];
+  files: FileFound[]; excluded: Excluded[]; languages: { name: string; files: number }[]; units: Unit[];
   technologies: { name: string; category: string; state?: string; version?: string; source: string; unit?: string; mark?: string }[];
 };
 export type Premap = PremapFound & { dependencies: (Dependency & { unit: string })[] };
+
+// An entry point: what starts it, where, and the function that answers.
+export type Entry = { kind: string; name: string; method: string; site: string; handler: string };
+// The calls the link rules join to nothing, the first of them, and how many they are.
+export type Unlinked = { gaps: { site: string; symbol: string; reason: string }[]; count: number };
 
 export const ORPHAN_WRITES = Symbol('orphan writes');  // a view of its own, never sent to the server as a card's id
 export type PathCard = {
@@ -53,6 +61,8 @@ export type Snapshot = Readonly<{
   checked: Checked | null; checkedUrl: string; branch: string; checking: boolean; checkError: string;
   selecting: boolean; selectError: string;
   premap: Premap | null; premapError: string;
+  entries: readonly Entry[] | null; entriesError: string;
+  unlinked: Unlinked | null; unlinkedError: string;
   graph: Graph | null; graphError: string; graphLoading: boolean;
   groupWanted: boolean;  // the graph screen is to show the details of the group it is read from: the person came there, or chose it
   engineFromStep: boolean;  // a step of the analysis led to the engine, which leads back to it

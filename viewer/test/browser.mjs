@@ -218,15 +218,16 @@ try {
     await address.press('Enter');
     await panel('Elenco dei file').waitFor();
     await onTitle('Elenco dei file');
-    // What the first steps found, each on the page of its step: the files, with the module that holds each,
+    // What the first steps found, each on the page of its step: the files, with how each stands,
     const table = name => main.getByRole('table', { name, exact: true }), rowsOf = name => table(name).locator('tbody').getByRole('row');
     const details = name => page.getByRole('complementary', { name, exact: true });
     const counted = text => main.getByText(text, { exact: true });
     const search = name => main.getByRole('searchbox', { name, exact: true });
     const facet = (list, value) => main.getByRole('list', { name: list, exact: true }).getByRole('button', { name: new RegExp(`^${value}`) });
     const clearFilters = main.getByRole('button', { name: 'Azzera filtri', exact: true });
-    await main.getByText(/Daodan vede 3 file\.$/).waitFor();
-    assert.deepEqual((await rowsOf('File del progetto').allInnerTexts()).map(text => text.split(/\s+/).filter(Boolean)), [['README.md', 'web'], ['src/lib/util.ts', 'web'], ['src/main.ts', 'web']]);
+    await main.getByText(/Daodan vede 3 file; 2 restano fuori\.$/).waitFor();
+    assert.deepEqual((await rowsOf('File del progetto').allInnerTexts()).map(text => text.split(/\s+/).filter(Boolean)), [['README.md', '—', '3', 'Non', 'letto'],
+      ['src/lib/util.ts', 'TypeScript', '12', 'Codice'], ['src/main.ts', 'TypeScript', '40', 'Codice'], ['dist/', '—', '—', 'Copie', 'di', 'librerie'], ['.env', '—', '—', 'Contengono', 'segreti']]);
     await rowsOf('File del progetto').filter({ hasText: 'src/main.ts' }).click();
     const fileDetails = details('File');
     await fileDetails.getByRole('heading', { name: 'main.ts', exact: true }).waitFor();
@@ -252,9 +253,22 @@ try {
     await search('Cerca un file').fill('niente');
     await counted('Nessun file trovato').waitFor();
     await clearFilters.click();
-    await counted('3 file').waitFor();
+    await counted('5 file').waitFor();
     assert.ok(await focused(search('Cerca un file')));
     assert.equal(await clearFilters.count(), 0);
+    await main.getByRole('button', { name: 'Mostra gli esclusi', exact: true }).click();
+    await counted('2 file').waitFor();
+    await facet('Esito', 'Contengono segreti').click();
+    await counted('1 file').waitFor();
+    await clearFilters.click();
+    // how the code was read, the blind spots first,
+    await stage('Lettura del codice').click();
+    await panel('Lettura del codice').waitFor();
+    await main.getByText(/2 file di codice letti\.$/).waitFor();
+    assert.match(await rowsOf('File letti').first().innerText(), /src\/main\.ts[\s\S]*Nulla trovato/);
+    await main.getByRole('button', { name: 'Controllali', exact: true }).click();
+    await counted('1 file').waitFor();
+    await clearFilters.click();
     // the technologies, once each, as cards or as a list, with the file that proves each;
     await stage('Tecnologie').click();
     await panel('Tecnologie').waitFor();
@@ -520,8 +534,12 @@ try {
     await stage('Punti di ingresso').click();
     const entries = stepPanel('Punti di ingresso');
     await entries.waitFor();
-    await activity.waitFor({ state: 'hidden' });  // the details were of the other step; one with no page shows what was done in it
-    assert.match(await entries.getByRole('list', { name: 'Ultimi eventi', exact: true }).getByRole('listitem').filter({ hasText: 'Punti di ingresso · nota' }).innerText(), /Errore/);
+    await activity.waitFor({ state: 'hidden' });  // the details were of the other step
+    await entries.getByText(/2 punti di ingresso in 2 moduli\.$/).waitFor();
+    await entries.getByRole('table', { name: 'Punti di ingresso', exact: true }).getByText('/orders', { exact: true }).click();
+    assert.match(await detail('Punto di ingresso').innerText(), /rotta · POST[\s\S]*save[\s\S]*server\/orders\.ts:12[\s\S]*api/);
+    await tasks.click();
+    assert.match(await activity.getByRole('list', { name: 'Ultimi eventi', exact: true }).getByRole('listitem').filter({ hasText: 'Punti di ingresso · nota' }).innerText(), /Errore/);
     await stage('Chiamate').click();
     await run.waitFor();
     // The run is over with a step that failed; a pass that could not go says why, and one that failed is tried again.
@@ -644,6 +662,10 @@ try {
     mode.graphStatus = 500;
     await serve({ links: { state: 'done', routes: { called: 1, offered: 2, linked: 1 }, gaps: 0 } });
     await says(run, /1 chiamata, 2 rotte, 1 collegata, 0 informazioni mancanti\.$/);
+    await says(run, /1 chiamata non è collegata\.$/);
+    await run.getByRole('table', { name: 'Chiamate non collegate', exact: true }).getByText('nessun modulo offre questa rotta', { exact: true }).click();
+    await detail('Chiamata non collegata').getByText('web/api.ts::load', { exact: true }).waitFor();
+    await button(run, 'Riprova a collegarle').waitFor();
     await stage('Grafo finale').click();
     await synthesis.waitFor();
     const unread = alertIn(synthesis, 'Grafo non disponibile.');

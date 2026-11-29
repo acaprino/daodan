@@ -98,15 +98,72 @@ export function modulesVerdict(rows: readonly DependencyRow[], modules: number):
 
 // -- the files ---------------------------------------------------------------------------------------------------------
 
-export type FileRow = { path: string; moduleId: string; module: string };
-export function fileRows({ files, units }: Premap): FileRow[] {
+// How a file stands: read as code, listed and not read, or left out with why.
+const READ = 'parsed';
+const WHY: Record<string, string> = {
+  documentation: 'Documentazione', vendored: 'Copie di librerie', generated: 'Generati', binary: 'File binari', forbidden: 'Contengono segreti',
+};
+export type FileRow = { path: string; moduleId: string; module: string; language: string; lines: number | null; state: string; out: boolean };
+export function fileRows({ files, excluded, units }: Premap): FileRow[] {
   const holder = moduleOf(units);
-  return files.map(path => { const { id, name } = holder(path); return { path, moduleId: id, module: name }; });
+  const row = (path: string, language: string, lines: number | null, state: string, out: boolean): FileRow => {
+    const { id, name } = holder(path);
+    return { path, moduleId: id, module: name, language, lines, state, out };
+  };
+  return [...files.map(file => row(file.path, file.language, file.lines, file.status === READ ? 'code' : 'listed', false)),
+    ...excluded.map(({ path, why }) => row(path, '', null, why, true))];
 }
-export const moduleFacet = (rows: readonly FileRow[]): FacetRow[] =>
+export const stateName = ({ state, out }: Pick<FileRow, 'state' | 'out'>) => (out ? WHY[state] ?? state : state === 'code' ? 'Codice' : 'Non letto');
+export function stateFacet(rows: readonly FileRow[]): FacetRow[] {
+  const of = (label: string, value: string, test: (row: FileRow) => boolean): FacetRow => ({ value, label, count: rows.filter(test).length });
+  const out = rows.filter(row => row.out);
+  return [everything(rows.length), of('Codice', 'code', row => row.state === 'code' && !row.out), of('Elencati, non letti', 'listed', row => row.state === 'listed' && !row.out),
+    ...(out.length ? [of('Esclusi', OUT, row => row.out), ...counted(out, row => ({ value: `why:${row.state}`, label: stateName(row) })).map(row => ({ ...row, inner: true }))] : [])];
+}
+export const OUT = 'out';
+const inState = (row: FileRow, state: string) => state === ALL || (state === OUT ? row.out : state.startsWith('why:') ? row.out && `why:${row.state}` === state
+  : !row.out && row.state === state);
+export const languageFacet = (rows: readonly FileRow[]): FacetRow[] =>
+  [everything(rows.length), ...counted(rows.filter(row => row.language), row => ({ value: `in:${row.language}`, label: row.language }))];
+export const moduleFacet = (rows: readonly { moduleId: string; module: string }[]): FacetRow[] =>
   [everything(rows.length), ...counted(rows, row => ({ value: `unit:${row.moduleId}`, label: row.module }))];
-export const filesIn = (rows: readonly FileRow[], { query, module }: { query: string; module: string }) =>
-  rows.filter(row => (module === ALL || `unit:${row.moduleId}` === module) && has(row.path, query));
+export const filesIn = (rows: readonly FileRow[], { query, state, language }: { query: string; state: string; language: string }) =>
+  rows.filter(row => inState(row, state) && (language === ALL || `in:${row.language}` === language) && has(row.path, query));
+export function filesVerdict(rows: readonly FileRow[]): { title: string; text: string; out: number } {
+  const out = rows.filter(row => row.out).length, secret = rows.filter(row => row.out && row.state === 'forbidden').length;
+  const title = `Daodan vede ${plural(rows.length - out, 'file', 'file')}${out ? `; ${out === 1 ? '1 resta' : `${number(out)} restano`} fuori` : ''}.`;
+  return { title, out, text: !out ? '' : [secret > 0 && `${secret === 1 ? '1 contiene segreti e non viene mai aperto.' : `${number(secret)} contengono segreti e non vengono mai aperti.`}`,
+    'Controlla che fra gli esclusi non ci sia codice tuo.'].filter(Boolean).join(' ') };
+}
+
+// -- the reading -------------------------------------------------------------------------------------------------------
+
+// A file of code as it was read: with something in it, with nothing, or not at all.
+export type ReadState = 'read' | 'blind' | 'unread';
+export type ReadRow = { path: string; moduleId: string; module: string; language: string; symbols: number; imports: number; state: ReadState };
+export const READ_STATE: Record<ReadState, string> = { blind: 'Nulla trovato', unread: 'Non letto', read: 'Letto' };
+const ORDER: readonly ReadState[] = ['unread', 'blind', 'read'];
+export const readOrder = (state: ReadState) => ORDER.indexOf(state);
+export function readRows({ files, units }: Premap): ReadRow[] {
+  const holder = moduleOf(units);
+  return files.filter(file => file.language).map(({ path, language, status, symbols, imports }) => {
+    const { id, name } = holder(path);
+    return { path, moduleId: id, module: name, language, symbols, imports, state: status !== READ ? 'unread' : symbols + imports > 0 ? 'read' : 'blind' };
+  });
+}
+export const readFacet = (rows: readonly ReadRow[]): FacetRow[] => [everything(rows.length),
+  ...ORDER.map(state => ({ value: state as string, label: READ_STATE[state], count: rows.filter(row => row.state === state).length })).filter(row => row.count > 0)];
+export const readIn = (rows: readonly ReadRow[], { query, state, module }: { query: string; state: string; module: string }) => rows.filter(row =>
+  (state === ALL || row.state === state) && (module === ALL || `unit:${row.moduleId}` === module) && has(row.path, query));
+// What came out of the reading: the files it could not read, and those it found nothing in, which the graph does not show.
+export function readVerdict(rows: readonly ReadRow[]): { tone: 'success' | 'info' | 'warning'; title: string; text: string; look: ReadState | null } {
+  const of = (state: ReadState) => rows.filter(row => row.state === state);
+  const unread = of('unread').length, blind = of('blind'), read = rows.length - unread;
+  const title = `${plural(read, 'file di codice letto', 'file di codice letti')}${unread ? `, ${plural(unread, 'non letto', 'non letti')}` : ''}.`;
+  const languages = counted(blind, row => ({ value: row.language, label: row.language })).map(row => `${number(row.count)} ${row.label}`).join(', ');
+  return { tone: unread ? 'warning' : blind.length ? 'info' : 'success', title, look: unread ? 'unread' : blind.length ? 'blind' : null,
+    text: blind.length ? `In ${number(blind.length)} non c’era nulla da ricavare (${languages}). Se contengono codice che conta, il grafo non lo mostra.` : '' };
+}
 
 // -- the technologies --------------------------------------------------------------------------------------------------
 
