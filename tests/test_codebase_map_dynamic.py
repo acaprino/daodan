@@ -1080,6 +1080,106 @@ def test_a_chosen_command_the_project_no_longer_offers_is_a_gap_and_does_not_run
     assert ran == [] and asked.call_count == 0
 
 
+SCRIPT = {"root": ".", "runner": "./scripts/check.sh", "argv": ["./scripts/check.sh", "-q"],
+          "declared_in": "project.daodan", "by": "user", "grade": "confermato", "author": "ada"}
+
+
+def scripting(name: str):
+    """An observer that records an arbitrary command, the units of a project of its language at the root, its files."""
+    from dynamic import clang, go, javascript, jvm, rust
+    module, kind, files = {
+        "python": (observer, "python-project", ["app.py"]), "javascript": (javascript, "npm-package", ["package.json"]),
+        "go": (go, "go-module", ["go.mod"]), "rust": (rust, "cargo-crate", ["Cargo.toml"]),
+        "clang": (clang, "cmake-target", ["CMakeLists.txt"]), "maven": (jvm, "maven-module", ["pom.xml"]),
+        "gradle": (jvm, "gradle-project", ["build.gradle"])}[name]
+    return module, {"units": [{"kind": kind, "root": ".", "name": "fx"}]}, files
+
+
+SCRIPTING = ("python", "javascript", "go", "rust", "clang", "maven", "gradle")
+
+
+@pytest.mark.parametrize("name", SCRIPTING)
+def test_an_arbitrary_command_goes_to_the_observer_of_its_unit_with_its_source_and_its_grade(name):
+    """`benchmarks/any-command`: the languages whose recorder gives a script's rows as the direct command's. The run
+    keeps the entry's slot, so its alternative keeps who stated it and its grade: one that is `proposto`, the
+    assistant's or another author's, is offered and never preselected. A folder no unit holds has none."""
+    module, record, files = scripting(name)
+
+    def offered(test: dict) -> tuple[list[dict], list[dict]]:
+        found = dynamic.offered(module, {**record, "tests": [test]}, files, lambda rel: "")
+        return found, [one for one in found if one["runner"] == test["runner"]]
+
+    found, [mine] = offered(SCRIPT)
+    assert (mine["root"], mine["source"], mine["argv"], mine["grade"], mine["author"]) == (
+        ".", "user", SCRIPT["argv"], "confermato", "ada")
+    assert mine in dynamic.preselected(found)
+    for proposed in ({**SCRIPT, "by": "assistant", "grade": "proposto"}, {**SCRIPT, "grade": "proposto", "author": "bob"}):
+        found, [one] = offered(proposed)
+        assert (one["source"], one["grade"]) == (proposed["by"], "proposto") and one["author"] == proposed["author"]
+        assert one not in dynamic.preselected(found)
+        assert dynamic.picked(found, [{**one, "argv": ["./scripts/other.sh"]}]) == []  # chosen with other words
+    assert offered({**SCRIPT, "root": "tools"})[1] == []
+    assert offered({**SCRIPT, "runner": "dotnet test", "argv": ["dotnet", "test"]})[1] == []  # another observer's
+
+
+def test_an_arbitrary_command_runs_as_written_under_the_recorder_of_its_environment():
+    """What the measure ran (`benchmarks/any-command`): Python's environment first on the path, Node's preload, Go's
+    rewritten sources, Cargo's runner variable, CMake's emulator on the script's own configure, the JVM's agent; the
+    words are the command's own, with none of the options the convention adds."""
+    from dynamic import callgrind, clang, go, javascript, jvm, rust
+    words = "./scripts/check.sh -q"
+
+    def planned(name: str) -> dict:
+        module, record, files = scripting(name)
+        plan = module.plan({**record, "tests": [SCRIPT]}, files, lambda rel: "")
+        return {**plan, "runs": [run for run in plan["runs"] if run.get("script")]}
+
+    execute = observer.scripts(planned("python"))[1]
+    assert 'env PATH="${py%/*}:$PATH" "$@"' in execute
+    assert [line for line in execute.splitlines() if line.startswith("script 0 . ")][0].endswith(f" {words}")
+    execute = javascript.scripts(planned("javascript"), [], 2)[1]
+    assert f"script 0 . 'exec {words}'" in execute and f'--require {javascript.IN}/' in execute
+    assert f"exec timeout -k 30 {go.LIMIT} {words} )" in go.scripts(planned("go"))[1]
+    execute = rust.scripts(planned("rust"))[1]
+    assert f"export {rust.RUNNER_VARIABLE}=" in execute and f"exec timeout -k 30 {rust.LIMIT} {words} )" in execute
+    execute = clang.scripts(planned("clang"), {})[1]
+    emulator = ";".join([callgrind.VALGRIND_BIN, *callgrind.OPTIONS])
+    assert f"exec timeout -k 30 {clang.LIMIT} env CFLAGS=-g CXXFLAGS=-g" in execute and f"={emulator}' {words} )" in execute
+    assert "cmake -S" not in execute and 'cmake "$@"' not in execute  # the script's own configure and build
+    for name in ("maven", "gradle"):
+        prepare, execute = jvm.scripts(planned(name)["runs"][0])
+        assert f"\ntimeout -k 30 {jvm.LIMIT} {words} > $OUT/tests.log" in execute and "JAVA_TOOL_OPTIONS" in execute
+        assert words not in prepare  # what the preparation resolves is the convention's, not the command's
+
+
+def test_an_arbitrary_command_that_ends_well_ran_whatever_it_prints():
+    """Its output is its own: exit code 0 is `ran`, where the convention with no line of its runner is `no_tests`."""
+    from dynamic import clang, go, jvm, rust
+    run = {"root": ".", "runner": SCRIPT["runner"], "argv": SCRIPT["argv"], "tool": "maven"}
+    for outcome in (lambda run: go._outcome(run, "0", "", "ended"), lambda run: rust._outcome(run, "0 1", "", "ended"),
+                    lambda run: clang._outcome(run, "0 1", "", "ended"),
+                    lambda run: jvm._outcome(run, "0", "", "", "ended")):
+        assert outcome({**run, "script": True})[0]["state"] == "ran" and outcome({**run, "script": True})[1] == []
+        assert outcome(run)[0]["state"] != "ran"
+    for outcome in (lambda run: go._outcome(run, "3", "boom", "ended"), lambda run: rust._outcome(run, "3 1", "boom", "ended")):
+        entry, [gap] = outcome({**run, "script": True})
+        assert entry["state"] == "not_started" and "boom" in gap["detail"]
+
+
+def test_an_arbitrary_command_no_observer_takes_is_a_gap_and_a_proposal_is_none(tmp_path):
+    """The person's command in a folder no unit holds is `runner_not_observed`, naming it and its words: it was dropped
+    with nothing said. A proposal runs nowhere until the person confirms it, so nothing is said of it."""
+    import premap
+    manifest, _project, stub, _ran = chooser(tmp_path)
+    record = {**go_record({**SCRIPT, "root": "tools"}, {**SCRIPT, "root": "etc", "by": "assistant", "grade": "proposto"}),
+              "units": [{"kind": "go-module", "root": root, "name": root} for root in (".", "lib", "svc")]}
+    with mock.patch.object(premap, "ensure", return_value=record), \
+            mock.patch.object(dynamic, "observers", return_value=[stub]):
+        _result, seen, _asked = step(manifest)
+    [gap] = gaps(seen, "runner_not_observed")
+    assert (gap["path"], gap["runner"]) == ("tools", SCRIPT["runner"]) and "./scripts/check.sh -q" in gap["detail"]
+
+
 def test_a_proposed_command_put_in_the_place_of_the_chosen_one_is_not_chosen():
     """A choice names a command that is `proposto` by its words too: the assistant's, or another author's in a project
     file received from someone, put in the place of the one the person chose runs nothing until they choose again. The

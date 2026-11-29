@@ -10,7 +10,10 @@ observed rows' resolver is `NAME@VERSION`) and `LANGUAGES`, and gives:
 `plan` takes the command that runs the tests from what the project declares (the pre-map's `tests`); for a folder and
 a runner, an entry with an `argv` (`declared`: the user's and the assistant's from `commands.merged`, the CI's, in
 `PRECEDENCE`) comes before
-the tool's convention (`go test ./...`); with nothing to run it says why, and no container starts. `offered` lists
+the tool's convention (`go test ./...`); with nothing to run it says why, and no container starts. A command whose
+runner no observer declares (`arbitrary`) goes to the observers of the units of its folder (`scripted`), where the
+recorder enters it from its environment and gives the same rows (`benchmarks/any-command`); one none of them takes is
+a `runner_not_observed` gap. `offered` lists
 every run `plan` could make per slot (`slot`: folder and runner) and source (`SOURCES`), `preselected` the one each
 slot arrives with, never the assistant's proposal. `observe` runs
 project code, so only through `container.run_in_container`: the dependencies restored the project's own way in the preparation, with the
@@ -152,6 +155,28 @@ def declared(record: dict, runner: str, root: str) -> dict | None:
     return min(found, key=rank, default=None)
 
 
+def arbitrary(record: dict) -> list[dict]:
+    """The `tests` entries whose command (`argv`) starts no runner an observer declares (`RUNNERS`, `RUNNER`,
+    `NOT_OBSERVED`): `./scripts/check.sh`. Daodan does not read such a command: it runs as written, under the recorder
+    that enters it from its environment (`benchmarks/any-command`)."""
+    known = {name for module in _modules()
+             for name in (*getattr(module, "RUNNERS", ()), *getattr(module, "NOT_OBSERVED", ()),
+                          getattr(module, "RUNNER", None))}
+    return [test for test in record.get("tests") or () if isinstance(test.get("argv"), list)
+            and test.get("runner") and test["runner"] not in known]
+
+
+def scripted(record: dict, roots) -> list[dict]:
+    """The runs of an observer that records an arbitrary command, for the `arbitrary` entries of `roots`, the folders of
+    its units, by exact folder as a start belongs to its module (`app.unit_root`): `{root, runner, argv, declared_in,
+    script}`, the root as the observer names it. The runner is the entry's, so the run fills the entry's own slot: the
+    tool's convention stays beside a command Daodan does not read."""
+    held = {posixpath.normpath(root or "."): root for root in roots}
+    return [{"root": held[slot(test)[0]], "runner": test["runner"], "argv": list(test["argv"]),
+             "declared_in": test.get("declared_in"), "script": True}
+            for test in arbitrary(record) if slot(test)[0] in held]
+
+
 def offered(module, record: dict, files: list[str] = (), read=None) -> list[dict]:
     """Every run the observer `module` could make, per slot and source: one `plan` per source of the record's `tests`,
     on that source's entries alone, and one on none for the tool's convention. An alternative is `{kind: "tests",
@@ -256,6 +281,10 @@ def arguments(argv: list[str], runner: str) -> list[str]:
 
 def observers() -> list:
     """Every module of this package that declares itself an observer, by its entry's name."""
+    return _modules()
+
+
+def _modules() -> list:
     import importlib
     import pkgutil
     found = []
@@ -914,6 +943,15 @@ def run(manifest: Path, bus, run_commands: str = "none") -> dict:
                           "project changed, or its observer did not plan here; it does not run, choose again in the App")
                 say(detail, {"kind": "chosen_command_gone", "path": choice["root"], "runner": choice["runner"],
                              "source": choice["source"], "declared_in": choice["declared_in"], "detail": detail})
+        for test in arbitrary(record):  # a command no observer took is said, not dropped; a proposal runs nowhere yet
+            if test.get("grade") != commands.GRADES["assistant"] and not any(
+                    slot(one) == slot(test) and one["declared_in"] == test.get("declared_in") for one in every):
+                detail = (f"{slot(test)[0]}: `{shlex.join(test['argv'])}` ({test.get('declared_in')}) does not run: no "
+                          "observer records an arbitrary command there. Its folder must be one of the project's units, "
+                          "in a language whose recorder follows the processes a command starts (not .NET's: a "
+                          "`dotnet test` that builds undoes the recorder's rewrite)")
+                say(detail, {"kind": "runner_not_observed", "path": slot(test)[0], "runner": test["runner"],
+                             "detail": detail})
         bus.progress(STEP, len(waiting), len(waiting))
         explored = _app(manifest, snapshot, bus, say, record, picked(found[APP], choices),
                         declared["gaps"] if declared else ())

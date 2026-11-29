@@ -181,10 +181,12 @@ def plan(record: dict, files: list[str], read) -> dict:
     import premap
     tests = sorted((test for test in record.get("tests", []) if test.get("runner") in (*RUNNERS, *NOT_OBSERVED)),
                    key=lambda test: test["root"])
+    roots = premap.roots(record, typescript.UNIT_KINDS, typescript.WORKSPACES)
+    scripted = dynamic.scripted(record, [root or "." for root in roots])
     # the pre-map's: tests of scripts no declared command runs, said again where the tests' outcome is
     unrun = [{key: value for key, value in gap.items() if key != "source"} for gap in record.get("gaps", [])
              if gap.get("kind") == "tests_not_declared"]
-    if not tests:
+    if not tests and not scripted:
         return {"runs": [], "roots": [], "toolchains": [], "gaps": [{
             "kind": "no_test_command",
             "detail": "no package.json of the project declares a test script (`scripts.test`): nothing is "
@@ -206,9 +208,9 @@ def plan(record: dict, files: list[str], read) -> dict:
     for run in runs:
         if run["runner"] == "playwright" and (args := _browser_args(run, read)):
             run["browser_args"] = args
-    return {"runs": runs,
+    return {"runs": [*runs, *scripted],
             "gaps": gaps, "unrun": unrun,
-            "roots": sorted(premap.roots(record, typescript.UNIT_KINDS, typescript.WORKSPACES)),
+            "roots": sorted(roots),
             "refused": preparation.refusals(record),
             "toolchains": [item for item in record.get("toolchains", []) if item.get("tool") in ("node", "bun")]}
 
@@ -219,6 +221,8 @@ def _script(run: dict) -> str:
 
 
 def _command(run: dict) -> str:
+    if run.get("script"):
+        return shlex.join(run["argv"])
     return "npm test" if _script(run) == "test" else f"npm run {_script(run)}"
 
 
@@ -275,15 +279,22 @@ def scripts(planned: dict, restores: list[str], cpus: int = CPUS) -> tuple[str, 
         preload += '${4:+ --require $4}'
         browser_env = f'DYN_CONTROLS_OUT="${{4:+{OUT}/controls-$1}}" '
     # TURBO_ENV_MODE: Turborepo's strict env mode passes its tasks NODE_OPTIONS but not the DYN_ variables
+
+    def function(name: str, env: str, command: str) -> list[str]:  # $1 the run, $2 its folder, $3 what it starts
+        return [f"{name}() {{", "  start=$(date +%s)",
+                f'  ( cd "/work/$2" && {env} DYN_OUT={OUT}/observed-$1-%p.json'
+                f' exec ${{cpus:+taskset -c "$cpus"}} timeout -k 30 {LIMIT} {command} )'
+                f" > {OUT}/tests-$1.log 2>&1",
+                '  echo "DAODAN-DYNAMIC $1 exit $? $(( $(date +%s) - start ))"', "}"]
+
     execute = ["set -u", f"mkdir -p {OUT}", f"export DYN_ROOT=/work DYN_BABEL={CORE} TURBO_ENV_MODE=loose",
-               pinned(cpus),
-               "run() {",  # $1 the run, $2 its folder
-               "  start=$(date +%s)",
-               f'  ( cd "/work/$2" && {browser_env}NODE_OPTIONS="{preload}" DYN_OUT={OUT}/observed-$1-%p.json'
-               f' exec ${{cpus:+taskset -c "$cpus"}} timeout -k 30 {LIMIT} npm run "$3" )'
-               f" > {OUT}/tests-$1.log 2>&1",
-               '  echo "DAODAN-DYNAMIC $1 exit $? $(( $(date +%s) - start ))"', "}",
-               *(f"run {number} {shlex.quote(run['root'])} {shlex.quote(_script(run))}" +
+               pinned(cpus), *function("run", f'{browser_env}NODE_OPTIONS="{preload}"', 'npm run "$3"'),
+               # an arbitrary command, its words quoted as one line by Daodan
+               *(function("script", f'NODE_OPTIONS="--require {IN}/{RECORDER.name}"', 'sh -c "$3"')
+                 if any(run.get("script") for run in planned["runs"]) else ()),
+               *(f"script {number} {shlex.quote(run['root'])} {shlex.quote('exec ' + shlex.join(run['argv']))}"
+                 if run.get("script") else
+                 f"run {number} {shlex.quote(run['root'])} {shlex.quote(_script(run))}" +
                  (f" {IN}/{PLAYWRIGHT_CONTROLS.name}" if run["runner"] == "playwright" else "")
                  for number, run in enumerate(planned["runs"]))]
     return "\n".join([*prepare, "exit 0"]) + "\n", "\n".join([*execute, "exit 0"]) + "\n", chains

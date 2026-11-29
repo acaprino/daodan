@@ -79,6 +79,7 @@ def plan(record: dict, files: list[str], read) -> dict:
         else:
             gaps.append({"kind": "no_tests", "path": root,
                          "detail": f"the Go module in {root} holds no _test.go file: no test runs its code"})
+    runs += dynamic.scripted(record, roots)  # a command of its own calls the sources already rewritten
     return {"runs": runs, "gaps": gaps,
             "toolchains": [item for item in record.get("toolchains", []) if item.get("tool") == "go"]}
 
@@ -87,7 +88,7 @@ def scripts(planned: dict) -> tuple[str, str, dict]:
     """The preparation's script, the execution's, and what the preparation needs beside them (`{files, hosts,
     gaps, tools}`: the downloads the copy carries, the hosts beside the registries, the toolchains no installer has,
     Daodan's Go, installed as root before the preparation, which runs as `container.NOBODY`)."""
-    roots = [run["root"] for run in planned["runs"]]
+    roots = list(dict.fromkeys(run["root"] for run in planned["runs"]))
     chains = preparation.toolchains(planned.get("toolchains") or [])
     needs = preparation.setup(["go"])  # Daodan's Go builds the recorder, and runs the tests where none is stated
     prepare = ["# dynamic-go prepare", "set -u", f"mkdir -p {T}/bin {preparation.ENV['HOME']}",
@@ -167,7 +168,8 @@ def _outcome(run: dict, code: str, log: str, ended: str) -> tuple[dict, list[dic
              "exit_code": int(code) if code.strip().isdigit() else None, "packages": dict(sorted(packages.items()))}
     stop = dynamic.stopped(entry["exit_code"], None, LIMIT)
     entry["state"] = ("not_started" if entry["exit_code"] is None else stop if stop
-                      else "ran" if packages["passed"] or packages["failed"] else
+                      else "ran" if packages["passed"] or packages["failed"]
+                      or run.get("script") and entry["exit_code"] == 0 else  # its output is its own
                       "no_tests" if entry["exit_code"] == 0 else "not_started")
     command, tail = f"{' '.join(run['argv'])} in {run['root']}", " | ".join(
         line.strip() for line in log.strip().splitlines() if not line.startswith(("ok  ", "?   ")))[-600:]
