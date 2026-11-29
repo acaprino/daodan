@@ -62,7 +62,7 @@ Cambia la spec, da riscrivere nello stesso lavoro: `architettura.md`, «notifica
 | Imago | Avvisi conservati nel drawer; notifica sul desktop | L'avviso è della shell, e il lato nativo è solo `imago-shell` |
 
 Corregge quanto detto al proprietario: la campanella e il drawer delle richieste **non** chiedono Imago; lo chiedono gli avvisi nel drawer e la notifica sul desktop, che valgono per tutta la suite.
-Sigrid 6.16.1 basta per tutte le pagine (la barra dei filtri si compone con `SearchField`, `Select` e `ToggleGroup`); l'aggiornamento serve solo per il logo grande.
+Sigrid 6.16.1 basta per tutte le pagine (la barra dei filtri si compone con `SearchField`, `Select` e `ToggleGroup`); l'aggiornamento serve solo per il logo grande, e vuole Sigrid con la correzione di acaprino/sigrid#93: il foglio di stile di 6.21.9 ferma la build di Vite.
 
 ### Campi del server
 
@@ -83,13 +83,15 @@ Ognuno si legge da ciò che la corsa ha già scritto. Dove il campo manca, la pa
 
 Prima di scegliere si prova nella finestra vera, su Windows: (a) `tauri-plugin-notification`, la soluzione ufficiale; (b) le notifiche web di WebView2. Regola: si prende (a) se mostra l'avviso e la pressione riporta alla finestra sulle richieste; altrimenti (b) con la stessa condizione; se nessuna delle due la soddisfa, la voce resta una lacuna con la causa. Solo con la finestra non in primo piano, e spegnibile.
 
+Da provare in acaprino/imago#23: di (a) si usa la libreria (`tauri-winrt-notification`), non il plugin, che sostituisce `window.Notification` in ogni pagina con chiamate che una pagina servita da Daodan non ha il permesso di fare. Un programma scompattato e non installato scrive il proprio nome nel registro dell'utente, dove Windows lo cerca.
+
 ## Fette
 
 1. **Pagine senza campi nuovi:** struttura comune, passi 1, 4, 5, 8, 9 e parole. Verifica: Viewer verde, foto a 390, 620 e 1440 px.
 2. **Drawer delle richieste e moduli in drawer.** Verifica: `browser.mjs` (apertura da sola, fuoco fermo, quattro risposte, host bloccato), comandi della palette invariati.
 3. **Campi del server e passi 2, 3, 6, 7.** Verifica: test mirati su Modal, poi Viewer.
 4. **Sigrid `Logo lg`**, poi l'aggiornamento della dipendenza in una corsa sua: da 6.16.1 le finestre sono passate ad Ark UI.
-5. **Imago:** avvisi conservati e notifica sul desktop, dopo la prova.
+5. **Imago:** avvisi conservati e notifica sul desktop (acaprino/imago#23), dopo la prova. Imago 1.5.0 vuole Sigrid 6.17 o successivo: viene dopo la fetta 4.
 
 Ogni fetta è un commit con la sua corsa CI verde. La CI fallisce una volta per fetta finché non si riportano le pagine costruite (`built-assets`).
 
