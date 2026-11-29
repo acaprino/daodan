@@ -81,12 +81,22 @@ il comando ufficiale `tauri build --debug --no-bundle`, senza rete e con 4 GiB (
   arriva nella pagina in tutti e due i modi.
 - Build in 4 GiB: picco 3,7 GB e 42 secondi come è; 2,6 GB e 36 secondi senza le informazioni di debug (`CARGO_PROFILE_DEV_DEBUG=0`).
   Dopo `--`, la CLI passa a cargo `--message-format=json`, che dice l'eseguibile (`executable`).
-- Corregge l'esito qui sotto: «nessun gestore e nessuna copertura» valeva per `tauri-driver`, non per WebKitGTK.
+- **Braccio `tauri-react`** (`modal run benchmarks/webview/modal_webview.py --arms tauri-react`, `ap-VRrPmsVbvYqjCPqSCjquA4`, `results/tauri-react.json`):
+  `mix-poly-firebase/react-app` (React + Vite + `tauri-cli` 2.13.0). Build senza info di debug (`build-nodebug`): 41 s, picco cgroup 2,6 GB (`target` 1,35 GB).
+  Nella finestra costruita (`http`, 0,67 s) lo script è `tauri://localhost/assets/index-DxBtJG9J.js`, minificato e senza source map (pausa su `z0`, `la`);
+  nella finestra di sviluppo (`dev`, `npm run tauri -- dev --no-watch`, pronta in 9,0 s, 22 s totali) Vite serve `http://localhost:5173/src/App.tsx` e `src/checkout.ts`
+  con source map inline (`data:application/json;base64,...`) e il controllo `Buy` si preme con le sue funzioni e richieste.
+- **Braccio `who`** (`tauri-pilot:who`, `who.cjs`, `ap-lV6Bb4SsrLAWtNRgx782Tk`): sonda proxy che identifica il processo chiamante da `/proc/net/tcp`.
+  Durante `tauri dev --no-watch` su Linux la richiesta a `github.com:443` (e al redirect `release-assets.githubusercontent.com:443`) viene da `tauri-bundler`
+  dentro la CLI di Tauri: `crates/tauri-cli/src/interface/rust.rs` chiama `gst_plugin::install` (`crates/tauri-bundler/src/bundle/linux/gst_plugin.rs`) per
+  scaricare `libgsttauriasset-x86_64.so` (audio/video su `asset://`). Verificati `tauri dev --help` (in `results/tauri-react.json`) e il sorgente della CLI:
+  nessuna opzione ufficiale per disabilitarlo (c'è solo `TAURI_BUNDLER_TOOLS_GITHUB_MIRROR` per deviare l'URL). L'app parte anche senza (logga un avviso e prosegue),
+  ma nell'App la connessione tenuta dal proxy aspetta la risposta della persona: resta una domanda di rete.
 
 ## Esito per `T3.B.16`
 
 - Electron: `_electron.launch` di Playwright, con il lettore dell'esplorazione e la copertura CDP che ha già.
-- Tauri 2: `tauri-driver` con `webkit2gtk-driver`; niente CDP su WebKitGTK, quindi nessun gestore e nessuna copertura.
+- Tauri 2: finestra di sviluppo (`tauri dev --no-watch`) pilotata dal Web Inspector remoto di WebKitGTK (`WEBKIT_INSPECTOR_HTTP_SERVER`, `webkit.cjs`), che dà controlli, gestore con source map, blocchi eseguiti e richieste `ipc://`; `tauri-driver` non dà né gestore né copertura e non convive con l'inspector.
 - Wails v2: `wails dev` aperto come pagina web; l'app impacchettata non è pilotabile ed è una lacuna con questa causa.
 
 ## Non misurato
