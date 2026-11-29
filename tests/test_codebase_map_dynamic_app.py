@@ -353,6 +353,26 @@ def module(root: str, *idents: str) -> dict:
 def test_the_active_surfaces_are_of_the_registry_and_the_others_wait():
     import registry_build
     assert set(app.ACTIVE) < set(registry_build.SURFACES)
+    assert "ios" in registry_build.SURFACES and "ios" not in app.ACTIVE
+
+
+def test_tauri_mobile_targets_emit_deferred_gaps_while_desktop_webview_still_runs():
+    """Owner decision (28-29 Nov 2026): a Tauri app keeps its active `webview`/`web` exploration in the container and
+    emits one `ui_execution_deferred:<surface>` gap per declared mobile target (`android`, `ios`) with its declaring file."""
+    targets = [
+        {"root": "desk", "surface": "android", "technology": "tauri", "declared_in": "desk/src-tauri/tauri.android.conf.json"},
+        {"root": "desk", "surface": "ios", "technology": "tauri", "declared_in": "desk/src-tauri/tauri.ios.conf.json"},
+    ]
+    record = {"starts": [TAURI], "targets": targets}
+    planned = app.plan(record, units=[module("desk", "tauri")])
+    assert [(one["root"], one["surface"], one.get("pilot")) for one in planned["apps"]] == [("desk", "webview", "tauri")]
+    assert [(gap["kind"], gap["root"], gap["module"], gap["technology"], gap["path"]) for gap in planned["gaps"]] == [
+        ("ui_execution_deferred:android", "desk", "m@desk", "tauri", "desk/src-tauri/tauri.android.conf.json"),
+        ("ui_execution_deferred:ios", "desk", "m@desk", "tauri", "desk/src-tauri/tauri.ios.conf.json"),
+    ]
+    assert all(gap["remedy"] for gap in planned["gaps"])
+    left_out = app.plan(record, units=[module("desk", "tauri")], picked=[])
+    assert left_out["apps"] == [] and left_out["gaps"] == []
 
 
 def test_a_module_on_a_surface_not_run_yet_and_with_no_start_is_a_gap_with_the_technology_and_its_file():

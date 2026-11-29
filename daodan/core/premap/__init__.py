@@ -66,6 +66,7 @@ IDENTITY = {  # the fields that make two entries one fact, from the strictest to
     # `dotnet`, `python_build`)
     "starts": (("root", "declared_in"),),
     "builds": (("root", "declared_in"),),  # how a module builds: what a start that reads compiled output needs
+    "targets": (("root", "surface"),),  # declared platform targets of an app whose surface may wait (e.g. Tauri mobile)
     "services": (("declared_in",),),  # a service container a CI job starts beside its steps: the dynamic step's too
     "configured_services": (("declared_in", "name"),),  # Compose declarations; not instructions to start containers
     "workflow_triggers": (("declared_in", "event"),),

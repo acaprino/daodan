@@ -233,11 +233,12 @@ def plan(record: dict, explore: bool = False, seeds: tuple[str, ...] = (), pages
     gaps += [{key: value for key, value in gap.items() if key != "source"} for gap in record.get("gaps", [])
              if gap.get("kind") == "no_start_command"]
     # no gap of its modules where a start planned there states an active surface, nor for a folder left out that could
-    # start on one; a start on the active surface its module decides leaves the module's other surfaces their gaps
-    quiet = {posixpath.normpath(root or ".") for root, entry in starts.items() if entry.get("surface") in ACTIVE} | {
-        posixpath.normpath(root or ".") for root, entry in preselected.items()
-        if root not in starts and surface(entry, held) in ACTIVE}
-    gaps += _deferred(units, quiet)
+    # start on one; a start on the active surface its module decides leaves the module's other surfaces their gaps, and
+    # an explicitly declared deferred target (e.g. Tauri mobile) keeps its gap beside an active desktop/web start.
+    left_out = {posixpath.normpath(root or ".") for root, entry in preselected.items()
+                if root not in starts and surface(entry, held) in ACTIVE}
+    quiet = {posixpath.normpath(root or ".") for root, entry in starts.items() if entry.get("surface") in ACTIVE} | left_out
+    gaps += _deferred(units, quiet) + _declared_deferred(record, units, left_out)
     beside = _beside(record, apps)
     node = any(one["family"] == "node" for one in apps)  # the project's Node restore, only for a Node start
     return {"apps": apps, "gaps": [*gaps, *beside.pop("gaps")],
@@ -340,6 +341,29 @@ def _deferred(units: list[dict], started: set[str]) -> list[dict]:
                              "detail": f"the module {unit.get('name') or root} declares {ident} {where}, whose "
                                        f"{surface} surface the exploration does not run yet: its {surface} interface "
                                        "is not explored", "remedy": REMEDY})
+    return gaps
+
+
+def _declared_deferred(record: dict, units: list[dict], left_out: set[str]) -> list[dict]:
+    """The gap of each declared platform target (`record["targets"]`, e.g. Tauri mobile) whose surface is not `ACTIVE`,
+    unless its folder was explicitly left out (`left_out`): carries module when known, technology and declaring path."""
+    by_root = {unit_root(unit): unit for unit in units}
+    gaps = []
+    for target in record.get("targets") or ():
+        on = target.get("surface")
+        root = posixpath.normpath(target.get("root") or ".")
+        if not on or on in ACTIVE or root in left_out:
+            continue
+        unit = by_root.get(root) or {}
+        ident = target.get("technology") or "tauri"
+        path = target.get("declared_in")
+        where = f"in {path}" if path else "in its files"
+        gaps.append({"kind": f"{DEFERRED}:{on}", "root": root,
+                     **({"module": unit["id"]} if unit.get("id") else {}),
+                     "technology": ident, **({"path": path} if path else {}),
+                     "detail": f"the module {unit.get('name') or root} declares {ident} {where}, whose "
+                               f"{on} surface the exploration does not run yet: its {on} interface is not explored",
+                     "remedy": REMEDY})
     return gaps
 
 

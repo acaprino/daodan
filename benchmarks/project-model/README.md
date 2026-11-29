@@ -740,9 +740,7 @@ risultato sono gli ingressi che l'esplorazione dà al grafo (`observed_entries`)
 dopo aver visto a mano tre configurazioni e prima del conteggio): un lettore entra se su almeno due progetti dà una pagina o un
 bersaglio mobile che la pre-mappa non ha.
 
-- **Configurazione** (`tauri_config.py`, `ap-7Nwj6tuhGoxbnyjHjEYvot`, `results/tauri_config.json`): otto configurazioni dei tre
-  progetti del corpus con Tauri, cinque app. Pagine che la pre-mappa non ha: 0 (dove c'è, `beforeDevCommand` è lo script `dev` del
-  pacchetto, già un avvio `web`). Segni di un bersaglio mobile: 0. Il lettore non entra; la CLI di Tauri legge la sua configurazione da sé.
+- **Configurazione e bersagli mobili** (`tauri_config.py`, `ap-7Nwj6tuhGoxbnyjHjEYvot`, poi esteso a cinque progetti con `explore-fixtures/real-tauri-codex-monitor` e `explore-fixtures/real-tauri-geolibre` in `ap-DSnS94KHKAEJxMOjrRf0yk`, `results/tauri_config.json`): sette configurazioni base (`tauri.conf.json`) su cinque progetti. Pagine che la pre-mappa non ha: 0 (dove c'è, `beforeDevCommand` è lo script `dev` del pacchetto, già un avvio `web`): nessun lettore della configurazione, la CLI di Tauri la legge da sé. Bersagli mobili dai segni ufficiali di Tauri v2 (`tauri-utils/src/config/parse.rs`: `tauri.{android,ios}.conf.json[5]`, `Tauri.{android,ios}.toml`; `tauri-cli/src/mobile/mod.rs`: `gen/android`, `gen/apple`): 0 falsi positivi sui tre progetti solo desktop (`mix-poly-firebase`, `real-app-hoppscotch`, `sys-rust-tauri`); trovati su entrambi i progetti mobili aggiunti (`real-tauri-codex-monitor` → `ios` in `src-tauri/tauri.ios.conf.json` e `src-tauri/gen/apple`; `real-tauri-geolibre` → `android` e `ios` in `apps/geolibre-desktop/src-tauri/tauri.{android,ios}.conf.json`). Entra nel codice (`npm_start` v6 `targets`, `ios` in `registry_build.SURFACES`, lacune `ui_execution_deferred:android`/`:ios` in `dynamic.app.plan` senza fermare la finestra desktop o la pagina web).
 - **Pagina esplorata come `web`**, su container reale: `mix-poly-firebase/react-app` (`modal_engine.py --runner npm`,
   `ap-AuYurmc7kfFK97QTI5VNqM`, `engine-tauri-page.json`): pronta in 7 secondi, il bottone «Buy» con il gestore `App.tsx:11` e la
   chiamata a `checkout.ts:11`. Dove la cartella serve già una pagina web (`dev`/`start`), quella resta preselezionata e la finestra Tauri è l'alternativa.
@@ -759,7 +757,7 @@ bersaglio mobile che la pre-mappa non ha.
 - **Rete (`github.com`):** durante `tauri dev --no-watch` su Linux, `tauri-bundler` dentro la CLI di Tauri (`gst_plugin::install`) chiede `github.com:443`
   (poi `release-assets.githubusercontent.com:443`) per il plugin GStreamer `libgsttauriasset-x86_64.so` (`benchmarks/webview/README.md`, braccio `who`, `ap-lV6Bb4SsrLAWtNRgx782Tk`).
   La CLI non ha un'opzione per disabilitarlo: l'app parte anche senza, ma nell'App la connessione tenuta dal proxy aspetta la risposta della persona.
-- Non misurati: una finestra secondaria o un controllo dentro shadow root / frame (`webkit.cjs` guida la prima finestra con `click()` simulato, `isTrusted` falso), e un bersaglio mobile Tauri (in attesa di un progetto nel benchmark che lo dichiara).
+- Non misurati: una finestra secondaria o un controllo dentro shadow root / frame (`webkit.cjs` guida la prima finestra con `click()` simulato, `isTrusted` falso).
 
 ## Eventi fra la pagina e il guscio Tauri
 

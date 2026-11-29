@@ -63,7 +63,8 @@ CATEGORIES = ("framework", "library", "tool", "service")
 # What `run_and_observe` runs an app on (`docs/specs/architettura.md`, «Superfici attive»): an entry's `surface`, from
 # the additions, only on the frameworks and toolkits that decide it, a list on one that targets several by nature (a
 # Capacitor app is a page wrapped for Android); an app none of them decides, started at an HTTP address, is `web`.
-SURFACES = ("web", "webview", "desktop", "android", "windows")
+# `ios` stays deferred-only (macOS/iOS are outside Linux containers) so a declared iOS target emits a gap instead of silence.
+SURFACES = ("web", "webview", "desktop", "android", "ios", "windows")
 SUPPORT = ("full", "partial", "none")  # an entry's `support`, written by `support`
 # A framework or library Daodan reads beyond recognizing it, and the module of the reader, from `core/`: the framework's own tool
 # for its routes or the events of its templates (`entry_points.FRAMEWORK_SOURCES`, `entry_points.TEMPLATE_SOURCES`), its compiler

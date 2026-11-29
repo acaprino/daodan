@@ -804,3 +804,34 @@ def test_an_explore_action_lists_the_starts_of_its_folder(tmp_path, shared, monk
     found = planning._found(manifest, {}, {}, [], lambda tools, hosts=(): None, key)
     assert [(one["argv"], one["preselected"]) for one in found["explore"][0]["alternatives"]] == [
         (["npm", "run", "start"], True)]
+
+
+def test_tauri_mobile_targets_keep_an_active_desktop_action_runnable_and_defer_a_mobile_only_folder(tmp_path, monkeypatch):
+    """In `plan._found`, a Tauri folder with an active web/webview start stays runnable despite its declared mobile targets,
+    while a Tauri folder declaring only mobile targets and no active start becomes `not_possible` with `ui_execution_deferred`."""
+    import json
+    import entry_points
+    import premap
+    import stack_recognition
+    import technologies
+    planning = _planning()
+    manifest = tmp_path / "manifest.sqlite"
+    record = tmp_path / "premap.json"
+    record.write_text(json.dumps({
+        "sources": [],
+        "starts": [{"root": "desk", "mode": "dev", "runner": "npm", "argv": ["npm", "run", "tauri", "--", "dev", "--no-watch"],
+                    "surface": "webview", "pilot": "tauri", "declared_in": "desk/package.json#scripts.tauri",
+                    "port": None, "needs_build": False}],
+        "targets": [
+            {"root": "desk", "surface": "ios", "technology": "tauri", "declared_in": "desk/src-tauri/tauri.ios.conf.json"},
+            {"root": "mob", "surface": "android", "technology": "tauri", "declared_in": "mob/src-tauri/tauri.android.conf.json"},
+        ],
+    }), encoding="utf-8")
+    technologies.path(manifest).write_text(json.dumps({"schema": technologies.SCHEMA, "technologies": [], "units": []}), encoding="utf-8")
+    monkeypatch.setattr(premap, "state", lambda manifest: {"state": "fresh"})
+    monkeypatch.setattr(premap, "path", lambda manifest: record)
+    monkeypatch.setattr(entry_points, "state", lambda manifest: {"state": "stale"})
+    monkeypatch.setattr(stack_recognition, "state", lambda manifest: "stale")
+    actions = {action["target"]["root"]: action for action in planning._found(manifest, {}, {}, [], lambda *_: None)["explore"]}
+    assert actions["desk"]["state"] != "not_possible" and actions["desk"]["target"]["surface"] == "webview"
+    assert (actions["mob"]["state"], actions["mob"]["gap"]) == ("not_possible", "ui_execution_deferred:android")

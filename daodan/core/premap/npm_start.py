@@ -7,7 +7,10 @@ exploration launches (`dynamic/explore.cjs`); a `main` the snapshot does not hol
 whose `tauri` script is Tauri's own CLI (its templates' one) beside a `src-tauri` with a `Cargo.toml` and one of the
 configurations the CLI reads (`TAURI`), starts with the CLI's development command, on `webview` with its pilot; a folder
 that serves a page (`dev`, `start`) starts with that one, and the window is the other choice. The configuration is not read:
-the CLI does (`benchmarks/project-model/README.md`, «Tauri: la configurazione e la pagina»). `builds` entries `{root, runner, argv, declared_in}` for `build`; `argv` is the command, `<runner> run <script>`, the
+the CLI does (`benchmarks/project-model/README.md`, «Tauri: la configurazione e la pagina»). Any `src-tauri` folder with
+`Cargo.toml` and a Tauri configuration that also declares official mobile signs (`TAURI_MOBILE`: `tauri.{android,ios}.conf.*`,
+`Tauri.{android,ios}.toml`, or `gen/{android,apple}`) emits `targets` `{root, surface, technology, declared_in}` so `dynamic.app`
+emits `ui_execution_deferred:<surface>` without stopping the desktop/web exploration. `builds` entries `{root, runner, argv, declared_in}` for `build`; `argv` is the command, `<runner> run <script>`, the
 one the package declares (spec of the project's interfaces, section 5). A script states no surface: the technologies
 of its module decide it (`dynamic.app.surface`). The runner is the one of the nearest lockfile, the folder's or above it
 (`pnpm-lock.yaml`, `yarn.lock`, `bun.lock`, `bun.lockb`), else the one the nearest `packageManager` names (the field
@@ -33,7 +36,7 @@ from pathlib import Path, PurePosixPath
 
 from premap import shell
 
-NAME, VERSION, RANK = "npm-start", "daodan/premap/v5", "reader"
+NAME, VERSION, RANK = "npm-start", "daodan/premap/v6", "reader"
 MODES = ("dev", "start")
 LOCKFILES = (("pnpm-lock.yaml", "pnpm"), ("yarn.lock", "yarn"), ("bun.lock", "bun"), ("bun.lockb", "bun"),
              ("package-lock.json", "npm"), ("npm-shrinkwrap.json", "npm"))
@@ -43,6 +46,12 @@ NOT_STARTS = {"jest", "vitest", "mocha", "ava", "tap", "cypress",  # test runner
 NEEDS_SUBCOMMAND = {"tauri", "wails"}
 EXEC = {"bun": ["bun", "x"]}  # how a manager runs a program of the package's dependencies; the others, `exec`
 TAURI = ("tauri.conf.json", "tauri.conf.json5", "Tauri.toml")  # the configurations Tauri's CLI looks for
+# Official Tauri v2 mobile signs (`tauri-utils/src/config/parse.rs`, `tauri-cli/src/mobile/mod.rs`): platform config files
+# and initialized mobile project directories under `src-tauri/`.
+TAURI_MOBILE = (
+    ("android", ("tauri.android.conf.json", "tauri.android.conf.json5", "Tauri.android.toml"), "gen/android"),
+    ("ios", ("tauri.ios.conf.json", "tauri.ios.conf.json5", "Tauri.ios.toml"), "gen/apple"),
+)
 MAIN = ("", ".js", ".cjs", ".mjs", "/index.js")  # what Node finds a `main` by (its CommonJS resolution), in that order
 
 
@@ -98,6 +107,32 @@ def _tauri(root: str, rel: str, scripts: dict, runner: str, context) -> dict | N
     return {"root": root, "mode": "dev", "runner": runner,
             "argv": [runner, "run", "tauri", *(["--"] if runner == "npm" else []), "dev", "--no-watch"],
             "declared_in": f"{rel}#scripts.tauri", "port": None, "surface": "webview", "pilot": "tauri", "needs_build": False}
+
+
+def _tauri_targets(context) -> list[dict]:
+    """Mobile targets declared by any `src-tauri` folder in the snapshot (`TAURI_MOBILE`): one entry per `(root, surface)`,
+    preferring the platform configuration file over the generated mobile project folder."""
+    by_dir: dict[str, set[str]] = {}
+    for path in context.inventory.headers:
+        folder, _, name = path.rpartition("/")
+        if folder == "src-tauri" or folder.endswith("/src-tauri"):
+            by_dir.setdefault(folder, set()).add(name)
+    found = []
+    for tauri_dir, held in sorted(by_dir.items()):
+        if "Cargo.toml" not in held or not (held & set(TAURI)):
+            continue
+        root = "." if tauri_dir == "src-tauri" else tauri_dir[: -len("/src-tauri")]
+        for surface, configs, gen_sub in TAURI_MOBILE:
+            declared = next((f"{tauri_dir}/{name}" for name in configs if name in held), None)
+            if declared is None:
+                gen_path = f"{tauri_dir}/{gen_sub}"
+                prefix = f"{gen_path}/"
+                if gen_path in context.inventory.directories or any(
+                        path.startswith(prefix) for path in context.inventory.headers):
+                    declared = gen_path
+            if declared is not None:
+                found.append({"root": root, "surface": surface, "technology": "tauri", "declared_in": declared})
+    return found
 
 
 def _port(commands) -> int | None:
@@ -187,8 +222,9 @@ def run(context):
             gaps.append({"kind": "build_command_missing", "path": path,
                          "detail": f"{entry['declared_in']} starts what reads compiled output and the "
                                    "package declares no `build` script"})
-    if not starts and not builds and not gaps:
+    targets = _tauri_targets(context)
+    if not starts and not builds and not targets and not gaps:
         return None
     facts = {key: sorted(value, key=lambda item: (item["root"], item["declared_in"]))
-             for key, value in (("starts", starts), ("builds", builds)) if value}
+             for key, value in (("starts", starts), ("builds", builds), ("targets", targets)) if value}
     return {"facts": facts, "gaps": gaps}
