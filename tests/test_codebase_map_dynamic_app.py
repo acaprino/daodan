@@ -183,6 +183,74 @@ def test_a_python_app_runs_in_the_environment_of_its_folder_with_the_project_ins
     assert "npm ci" not in prepare and "npm install --ignore-scripts" not in prepare  # no Node restore of the project
 
 
+GRADLE = {"root": "shop/api", "mode": "start", "runner": "gradle", "argv": ["gradle", ":api:bootRun"], "port": None,
+          "needs_build": False, "declared_in": "shop/api/build.gradle.kts#plugins.org.springframework.boot"}
+MAVEN = {"root": "billing", "mode": "start", "runner": "mvn", "argv": ["mvn", "-pl", "com.acme:billing", "spring-boot:run"],
+         "port": None, "needs_build": False, "declared_in": "billing/pom.xml#build.plugins.spring-boot-maven-plugin"}
+WRAPPED = {**MAVEN, "runner": "./mvnw", "argv": ["./mvnw", "spring-boot:run"], "port": 8080, "by": "user",
+           "grade": "confermato", "declared_in": "project.daodan"}  # a person's command, with its port
+JVM = {"units": [{"root": "shop", "kind": "gradle-project"}, {"root": "shop/api", "kind": "gradle-project"},
+                 {"root": "billing", "kind": "maven-module"}],
+       "toolchains": [{"tool": "java", "version": "21", "declared_in": "shop/api/build.gradle.kts#java.toolchain"},
+                      {"tool": "java", "version": "17.0.9", "declared_in": ".java-version"}]}
+
+
+def test_a_gradle_or_maven_start_is_an_app_of_its_build_with_the_jdk_the_build_states():
+    """As its tests (`dynamic/jvm.py`): the build is the outermost unit of the tool that holds the start's folder, the JDK the
+    one stated above the image's; the program or its wrapper, as a person's command has it. No JDK is one of the plan's
+    toolchains, which mise would install as they are, the image's own too."""
+    planned = app.plan({"starts": [GRADLE, MAVEN], **JVM})
+    assert [(gap["kind"], gap.get("runner")) for gap in planned["gaps"]] == []
+    found = {one["root"]: (one["family"], one["jvm"]["root"], (one["jvm"]["jdk"] or {}).get("version")) for one in planned["apps"]}
+    assert found == {"shop/api": ("gradle", "shop", "21"), "billing": ("maven", "billing", None)}
+    assert planned["toolchains"] == [] and planned["roots"] == []
+    [one] = app.plan({"starts": [WRAPPED], **JVM})["apps"]
+    assert (one["family"], one["port"], one["argv"], one["jvm"]["root"]) == ("maven", 8080, WRAPPED["argv"], "billing")
+    [alone] = app.plan({"starts": [{**GRADLE, "root": "."}]})["apps"]  # no unit holds it: its own folder
+    assert alone["jvm"] == {"root": "", "jdk": None, "toolchains": []}
+
+
+def test_a_jvm_start_runs_under_the_head_of_its_tests_with_its_own_words(tmp_path):
+    """The preparation is a script of its own (`jvm.script`): the build tool, the JDK, the tool's restore in the build's
+    folder, the compile. The execution runs the declared words, not offline, under the same head: the build tool on the
+    path, Java's proxy, Gradle's daemon off. The other families' lines are not under it."""
+    import shlex
+    from indexers import jvm
+    planned = app.plan({"starts": [GRADLE, MAVEN, GO], **JVM})
+    own = app._restored(tmp_path, planned)
+    prepare, execute = app.scripts(planned, [], own)
+    maven, gradle = [shlex.split(line)[2] for line in own["jvm"]]  # by folder
+    for script, tool, root, jdk in ((gradle, "gradle", "shop", 21), (maven, "maven", "billing", jvm.JDK)):
+        assert f"DAODAN_JDK={jdk}\nDAODAN_ROOT={root}\n" in script and preparation.UNPACK_JDK in script
+        assert preparation.restore(tool, ["."]) in script and f"step compile {app.COMPILE[tool]}" in script
+    assert "java@21" in gradle and "java@" not in maven
+    assert own["jvm"][0] in prepare and own["jvm"][1] in prepare and "cd /work || exit 70" in prepare
+    started = [line for line in execute.splitlines() if "node " in line]
+    assert "gradle :api:bootRun" in execute and "mvn -pl com.acme:billing spring-boot:run" in execute
+    assert "--offline" not in execute and execute.count("-Dorg.gradle.daemon=false") == 2  # the JVM apps', not Go's
+    assert jvm.ON_PATH.splitlines()[0] in execute and preparation.JAVA_PROXY.split(";")[0] in execute
+    assert f"DAODAN_OUT={app.OUT} bash -c " in execute and any("go run ./cmd/api" in line for line in started)
+
+
+def test_a_jvm_app_carries_the_jdk_and_its_own_build_tool_alone_and_gets_the_jvm_s_limits_and_hosts(tmp_path):
+    from indexers import jvm
+    played = Played({"app-0.json": result()}, {"execute.log": "DAODAN-APP 0 exit 0 4\n"})
+    project = write(tmp_path / "proj", {"pom.xml": "<project/>", "build.gradle": ""})
+    record = {"starts": [{**MAVEN, "root": ".", "argv": ["mvn", "spring-boot:run"]}],
+              "units": [{"root": ".", "kind": "maven-module"}, {"root": ".", "kind": "gradle-project"}]}
+    with mock.patch.object(container, "run_in_container", played), \
+            mock.patch.object(container, "free_memory", return_value=64 * 2**30), \
+            mock.patch.object(jvm, "fetched", lambda url, target, digest, **more: target), \
+            mock.patch.object(preparation, "fetched", lambda url, digest, name: Path(name)):
+        app.observe(project, app.plan(record), tmp_path / "runs")
+        inputs = played.given["inputs"]()
+    assert preparation.JDK_IN in inputs and f"{jvm.TOOLS}/apache-maven-{jvm.MAVEN[0]}-bin.zip" in inputs
+    assert not any("gradle" in path or path.startswith(jvm.LIB) for path in inputs)  # its tool alone, no scip-java
+    assert played.given["pids"] == jvm.PIDS
+    assert set(jvm.READ_ONLY) <= set(played.given["registries"])
+    assert "proxy.golang.org" not in played.given["registries"]  # the JVM's read-only hosts, not every registry
+
+
 def test_the_chosen_start_of_a_folder_is_the_user_s_then_the_assistant_s_then_the_project_s_start_before_dev():
     mine = {**start("web", "start"), "argv": ["npm", "run", "serve"], "by": "assistant", "declared_in": "project.daodan"}
     found = app.chosen({"starts": [start("web", "dev"), start("web", "start"), mine, start("api", "dev")]})
