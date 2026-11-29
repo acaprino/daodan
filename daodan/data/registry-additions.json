@@ -160,6 +160,7 @@
    "category": "framework",
    "type": "dispositivo",
    "site": "https://developer.android.com",
+   "surface": "android",
    "by": "catalog"
   },
   {
@@ -230,6 +231,7 @@
   {
    "id": "apacheCordova",
    "category": "framework",
+   "surface": "android",
    "by": "catalog"
   },
   {
@@ -3451,6 +3453,11 @@
   {
    "id": "jest",
    "category": "tool",
+   "by": "catalog"
+  },
+  {
+   "id": "jetpack-compose",
+   "surface": "android",
    "by": "catalog"
   },
   {
