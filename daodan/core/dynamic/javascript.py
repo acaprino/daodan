@@ -80,9 +80,13 @@ RECORDER = Path(__file__).with_name("javascript_record.js").resolve()
 PLAYWRIGHT_CONTROLS = Path(__file__).with_name("playwright_controls.cjs")
 CONTROL_READER = Path(__file__).with_name("control_coverage.js")
 PLAYWRIGHT_PREPARE = Path(__file__).with_name("playwright_prepare.cjs")
-# The distro archives Playwright's install-deps uses, over HTTPS; with the browser archives of the project's own
-# Playwright, which the project asks for, preparation only.
-ARCHIVES = ("archive.ubuntu.com", "security.ubuntu.com", "ports.ubuntu.com")
+# The distro archives Playwright's install-deps uses, as the image's apt sources name them: plain HTTP, which the proxy
+# passes for apt's signed indexes and packages only (`container.PROXY_SCRIPT`). Over HTTPS (CONNECT at 443) the
+# archives, behind Cloudflare's CDN, at times answer the TLS handshake and then nothing: on 29 November 2026 apt failed
+# so through the proxy, and from the VM itself, outside Docker, 1 request of 6 had an answer (`benchmarks/egress`,
+# `measure-ubuntu-https-direct`). With the browser archives of the project's own Playwright, which the project asks
+# for, preparation only.
+ARCHIVES = ("http://archive.ubuntu.com", "http://security.ubuntu.com", "http://ports.ubuntu.com")
 BROWSER_HOSTS = ("cdn.playwright.dev", "playwright.download.prss.microsoft.com", "storage.googleapis.com",
                  "playwright.azureedge.net", "playwright-akamai.azureedge.net", "playwright-verizon.azureedge.net",
                  *ARCHIVES)
@@ -266,10 +270,8 @@ def scripts(planned: dict, restores: list[str], cpus: int = CPUS) -> tuple[str, 
                                                               run.get("browser_args", [])[1:]) if flag == "--project"]}
                     for i, run in enumerate(planned["runs"]) if run["runner"] == "playwright"]
     if browser_runs:
-        # apt must use HTTPS: the preparation proxy grants CONNECT only to the declared archive hosts.
-        prepare.extend(['for f in /etc/apt/sources.list /etc/apt/sources.list.d/ubuntu.sources; do',
-                        '  if [ -f "$f" ]; then sed -i "s|http://|https://|g" "$f"; fi', 'done',
-                        f"node {IN}/{PLAYWRIGHT_PREPARE.name} {shlex.quote(json.dumps(browser_runs))} >&2"])
+        # apt as the image's sources name it, plain HTTP: the proxy passes it to the archives (`ARCHIVES`)
+        prepare.append(f"node {IN}/{PLAYWRIGHT_PREPARE.name} {shlex.quote(json.dumps(browser_runs))} >&2")
         preload += '${4:+ --require $4}'
         browser_env = f'DYN_CONTROLS_OUT="${{4:+{OUT}/controls-$1}}" '
     # TURBO_ENV_MODE: Turborepo's strict env mode passes its tasks NODE_OPTIONS but not the DYN_ variables

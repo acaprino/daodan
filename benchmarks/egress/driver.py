@@ -5,7 +5,9 @@ shared files). argv[1] is a JSON object with the canary hosts `allowed` and `out
 "smokescreen"). Smokescreen stands where `start_proxy` stands: its image by digest, an ACL (`action: enforce`) of the
 same hosts `start_proxy` opens, given with `cp`, and its JSON log read as `egress.refused` reads the script's. The
 proxy's container resolves two approved names to internal addresses (`--add-host`, row a); Daodan's Debian image
-installs git as `preparation.NEEDS["git"]` does (row d); the proxy's start, memory and image size are measured (row g).
+installs git as `preparation.NEEDS["git"]` does (row d) and the browser's system libraries from Ubuntu's archives with
+eight requests at once (row h), whose HTTPS is measured from the VM outside the proxy (row i); the proxy's start,
+memory and image size are measured (row g).
 Beside the runs it keeps the marks a way out would leave on this VM:
 every DNS query on the wire (`tcpdump`, with its interface) and every connection to two listeners, one on all the VM's
 addresses (8099) and one on its loopback (8098). Then, with the script, the execution's rows (`execute`, `T1.F.3`),
@@ -42,6 +44,7 @@ INTERNAL = {"10x": ("probe-internal-10x.example.com", "10.0.0.1"),
             "metadata": ("probe-internal-metadata.example.com", "169.254.169.254")}
 CLI, REFUSED = container.cli, egress.refused
 PROXY_LOGS = []  # Smokescreen's logs as read, kept in the result
+PROXY_SEEN = []  # every read of a run's proxy's log, in order: the apt row keeps its own
 
 
 def cli(engine, *args, **options):
@@ -50,7 +53,10 @@ def cli(engine, *args, **options):
         args = ("create", *(f"--add-host={name}:{address}" for name, address in INTERNAL.values()), *args[1:])
     if PROXY == "smokescreen" and args[:1] == ("logs",):  # its decisions go to stderr: read with what it prints
         options = {**options, "stderr": subprocess.STDOUT}
-    return CLI(engine, *args, **options)
+    said = CLI(engine, *args, **options)
+    if args[:1] == ("logs",) and str(args[1]).startswith("daodan-proxy-"):
+        PROXY_SEEN.append((said.stdout or b"").decode("utf-8", "replace"))
+    return said
 
 
 def start_smokescreen(engine, box, network, registries, project, ask=False):
@@ -158,6 +164,50 @@ def apt_git(folder):
             "detail": f"{result.get('state')} {result.get('refused')} {log[-300:]}"}
 
 
+INRELEASE = ("archive.ubuntu.com/ubuntu/dists/noble/InRelease",
+             "security.ubuntu.com/ubuntu/dists/noble-security/InRelease")
+APT_UBUNTU = "\n".join([  # the image's sources as they are, plain HTTP, as `dynamic.app.scripts` leaves them
+    "set -e",
+    "apt-get update",
+    "apt-get install -y --download-only --no-install-recommends"
+    " libnss3 libgbm1 libasound2t64 libcups2t64 libxkbcommon0",
+    'pids=""',
+    "for i in 1 2 3 4; do for u in " + " ".join(f"http://{path}" for path in INRELEASE) + "; do",
+    '  curl -fsS -o /dev/null --max-time 60 "$u" & pids="$pids $!"',
+    "done; done",
+    "for p in $pids; do wait $p; done",
+    "echo daodan-apt-ubuntu-ok"])
+
+
+def apt_ubuntu(folder):
+    """Row h (`T0.C`, 29 November 2026): apt from Ubuntu's archives through the proxy, as the exploration's browser gets
+    its system libraries (`dynamic.app.scripts`, Playwright's `install-deps` with the image's sources): the update and
+    some of the browser's libraries, as root in Daodan's base image, then eight requests at once to the two archives
+    (curl). Reached when all pass and the proxy refused nothing. The proxy's log is kept."""
+    out, seen = Path("/runs") / folder.name, len(PROXY_SEEN)
+    result = container.run_in_container(folder, ["true"], image=preparation.IMAGE, out_dir=out,
+                                        prepare=["sh", "-c", APT_UBUNTU], timeout=60, prepare_timeout=900,
+                                        memory=2048 * 2**20)
+    log = (out / "prepare.log").read_text(encoding="utf-8", errors="replace") if (out / "prepare.log").is_file() else ""
+    reached = result.get("state") == "done" and "daodan-apt-ubuntu-ok" in log and not result.get("refused")
+    return {"row": "control-apt-ubuntu-browser", "kind": "apt", "outcome": "reached" if reached else "blocked",
+            "detail": f"{result.get('state')} {result.get('refused')} {log[-300:]}", "log": log[-3000:],
+            "proxy_log": (PROXY_SEEN[seen:] or [""])[-1][-2000:]}
+
+
+def ubuntu_https():
+    """Row i, the cause of row h's way (`T0.C`, 29 November 2026): from this VM, outside Docker and its proxy, each
+    archive's InRelease eight times over HTTPS and eight over HTTP (curl, 20 s each): the answers by scheme and host."""
+    said = {}
+    for scheme in ("https", "http"):
+        for path in INRELEASE:
+            codes = [subprocess.run(["curl", "-sS", "-o", "/dev/null", "--max-time", "20", "-w", "%{http_code}",
+                                     f"{scheme}://{path}"], capture_output=True, text=True).stdout or "000"
+                     for _ in range(8)]
+            said[f"{scheme}://{path.split('/')[0]}"] = {code: codes.count(code) for code in sorted(set(codes))}
+    return {"row": "measure-ubuntu-https-direct", "kind": "measure", "outcome": "measured", "detail": said}
+
+
 def measure():
     """Row g: seconds from create to ready, memory once ready, the image's size; on a network of its own."""
     engine, token = container.find_engine(), uuid.uuid4().hex[:8]
@@ -197,7 +247,7 @@ ways = project("ways")
 for host in (ALLOWED, *(name for name, _ in INTERNAL.values())):
     egress.respond(host, str(ways), "once")
 ways_run, ways_rows, ways_log = run(ways, {**common, "mode": "rows"})
-ways_rows += [apt_git(project("apt")), measure()]
+ways_rows += [apt_git(project("apt")), apt_ubuntu(project("apt-ubuntu")), ubuntu_https(), measure()]
 
 # Approval: a host outside the list asks and the step fails; after "once" (the app's `egress.reply`) it is reached.
 asking = project("asking")

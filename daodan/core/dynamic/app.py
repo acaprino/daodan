@@ -299,11 +299,10 @@ def scripts(planned: dict, restores: list[str]) -> tuple[str, str]:
                 *(f"( cd {_folder(root)} && {manager} --version ) >&2" for root, manager in managers)] \
         if managers else []
     # the browser Daodan carries in (`BROWSER`), unpacked where Playwright's registry looks, and its system libraries
-    # with Playwright's own `install-deps`, from the image's archive over HTTPS as the observer's (`javascript.scripts`)
+    # with Playwright's own `install-deps`, from the image's archive as its sources name it, plain HTTP through the
+    # proxy's apt path (`javascript.ARCHIVES`), as the observer's (`javascript.scripts`)
     browser = [f"{{ npm install -g --prefix {T}/npm --ignore-scripts --no-audit --no-fund --loglevel=error"
                f" playwright-core@{PLAYWRIGHT} ; }} >&2",
-               'for f in /etc/apt/sources.list /etc/apt/sources.list.d/ubuntu.sources; do',
-               '  if [ -f "$f" ]; then sed -i "s|http://|https://|g" "$f"; fi', 'done',
                f"{{ mkdir -p {SHELL} && unzip -q -o {IN}/{BROWSER[2]} -d {SHELL} && rm -f {IN}/{BROWSER[2]}"
                f" && touch {SHELL}/INSTALLATION_COMPLETE"
                f" && node {T}/npm/lib/node_modules/playwright-core/cli.js install-deps chromium ; }} >&2"

@@ -453,6 +453,7 @@ def test_exploring_adds_the_browser_to_the_preparation_and_the_exploring_driver_
     assert f"unzip -q -o {app.IN}/{app.BROWSER[2]} -d {app.SHELL}" in prepare and app.SHELL.startswith(app.BROWSERS)
     assert "cli.js install-deps chromium" in prepare and " install --with-deps" not in prepare
     assert f"DAODAN-MISSING chromium-headless-shell@{app.CHROME}" in prepare
+    assert "s|http://|https://|g" not in prepare  # apt as the image's sources name it, plain HTTP through the proxy's apt path
     assert "explore.cjs" in execute and "DAODAN_PLAYWRIGHT=" in execute and '["/admin"]' in execute
     prepare, execute = app.scripts({**planned, "explore": False}, [])
     assert "playwright" not in prepare and "explore.cjs" not in execute and "app.cjs" in execute
@@ -466,7 +467,9 @@ def test_the_counts_and_the_gaps_of_the_exploration_come_back_with_the_app(tmp_p
     assert seen["apps"][0]["explored"] == totals and [gap["kind"] for gap in seen["gaps"]] == ["explore_cap"]
     assert played.given["keep_root"] is True  # the browser's system packages are the preparation's, kept for the run
     registries = set(played.given["registries"])  # the archive of the system libraries, and no browser's host
-    assert "archive.ubuntu.com" in registries and not registries & {"storage.googleapis.com", "cdn.playwright.dev"}
+    assert "http://archive.ubuntu.com" in registries
+    assert not registries & {"storage.googleapis.com", "cdn.playwright.dev"}
+    assert "archive.ubuntu.com" not in registries  # apt over plain HTTP, the proxy's apt path: no CONNECT at 443
     assert Path(played.inputs.get(f"{app.IN}/explore.cjs")).name == "explore.cjs"
     assert played.inputs[f"{app.IN}/{app.BROWSER[2]}"] == Path(app.BROWSER[2])  # carried in, as `fetched` gives it
     assert played.given["env"]["PLAYWRIGHT_BROWSERS_PATH"] == app.BROWSERS

@@ -414,6 +414,11 @@ def test_playwright_control_observations_stay_with_their_document_and_test_run(t
     assert "playwright_prepare.cjs" in played.given["prepare"][-1]
     assert "playwright_prepare.cjs" not in played.given["command"][-1]
     assert "cdn.playwright.dev" in played.given["registries"]
+    # apt as the image's sources name it, plain HTTP through the proxy's apt path: no CONNECT to the archives, which
+    # held the requests after the TLS handshake (T0.C, 29 November 2026)
+    assert "s|http://|https://|g" not in played.given["prepare"][-1]
+    assert "http://archive.ubuntu.com" in played.given["registries"]
+    assert "archive.ubuntu.com" not in played.given["registries"]
 
 
 def test_browser_options_follow_the_project_script_and_missing_binaries_leave_a_gap(tmp_path):
