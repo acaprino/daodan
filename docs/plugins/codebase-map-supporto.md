@@ -728,15 +728,15 @@ Che cosa vuol dire «supportata» per una voce della tabella che segue, a livell
 
 ## Servizi esterni
 
-Le voci di servizio del catalogo: 833, 830 di `kind` `service` e 3 di `kind` `project` con la `category` `service` (un software che gira accanto al sistema e a cui il codice si connette); 722 con una regola del fork per riconoscerle, 453 con un marchio: 453 con il file nel prodotto (`mark`), 0 scaricato al primo uso dalla fonte ufficiale (`mark_source`); 35 hanno gli host con cui le si menziona negli URL (`hosts`). Di quelle con una regola, 3 hanno un'altra categoria (`tool` 3) e stanno nella lista della sezione precedente. Il riconoscimento misurato è la colonna Servizi della sezione precedente.
+Le voci di servizio del catalogo: 833, 830 di `kind` `service` e 3 di `kind` `project` con la `category` `service` (un software che gira accanto al sistema e a cui il codice si connette); 722 con una regola del fork per riconoscerle, 489 con un marchio: 489 con il file nel prodotto (`mark`), 0 scaricato al primo uso dalla fonte ufficiale (`mark_source`); 35 hanno gli host con cui le si menziona negli URL (`hosts`). Di quelle con una regola, 3 hanno un'altra categoria (`tool` 3) e stanno nella lista della sezione precedente. Il riconoscimento misurato è la colonna Servizi della sezione precedente.
 
 | Tipo | Voci | Con una regola del fork | Con marchio |
 | --- | --- | --- | --- |
-| servizio o API | 645 | 534 | 347 |
-| database | 122 | 122 | 76 |
-| autenticazione | 29 | 29 | 10 |
-| gateway | 17 | 17 | 11 |
-| coda | 14 | 14 | 9 |
+| servizio o API | 645 | 534 | 370 |
+| database | 122 | 122 | 84 |
+| autenticazione | 29 | 29 | 12 |
+| gateway | 17 | 17 | 13 |
+| coda | 14 | 14 | 10 |
 | filesystem | 6 | 6 | 0 |
 
 <details><summary>Servizi con una regola del fork: 719 voci</summary>
@@ -746,7 +746,7 @@ Le voci di servizio del catalogo: 833, 830 di `kind` `service` e 3 di `kind` `pr
 | 1Password | `1password` | servizio o API | — | sì | 0 |
 | Activeloop | `activeloop` | servizio o API | — | sì | 0 |
 | Adminer | `adminer` | servizio o API | — | sì | 2 |
-| Adobe | `adobe` | servizio o API | — | no | 0 |
+| Adobe | `adobe` | servizio o API | — | sì | 0 |
 | Adobe Analytics | `adobe.analytics` | servizio o API | — | no | 0 |
 | Adobe Commerce Cloud | `adobe.commercecloud` | servizio o API | — | no | 0 |
 | Adobe Experience Manager | `adobe.experiencemanager` | servizio o API | — | no | 0 |
@@ -886,8 +886,8 @@ Le voci di servizio del catalogo: 833, 830 di `kind` `service` e 3 di `kind` `pr
 | Browser Use | `browseruse` | servizio o API | — | no | 0 |
 | Browserbase | `browerbase` | servizio o API | — | no | 0 |
 | Browserless | `browserless` | servizio o API | — | no | 0 |
-| Browserstack | `browserstack` | servizio o API | — | no | 1 |
-| Bugsnag | `bugsnag` | servizio o API | — | no | 0 |
+| Browserstack | `browserstack` | servizio o API | — | sì | 1 |
+| Bugsnag | `bugsnag` | servizio o API | — | sì | 0 |
 | bunq | `bunq` | servizio o API | — | sì | 0 |
 | Caddy | `caddy` | servizio o API | — | sì | 3 |
 | Cal.com | `calcom` | servizio o API | — | sì | 0 |
@@ -939,7 +939,7 @@ Le voci di servizio del catalogo: 833, 830 di `kind` `service` e 3 di `kind` `pr
 | Cloudflare Workers | `cloudflare.workers` | servizio o API | — | sì | 1 |
 | Cloudinary | `cloudinary` | servizio o API | — | sì | 0 |
 | Cockroach Labs | `cockroach-labs` | database | — | sì | 0 |
-| CockroachDB | `cockroachdb` | database | — | no | 0 |
+| CockroachDB | `cockroachdb` | database | — | sì | 0 |
 | Code Climate | `codeclimate` | servizio o API | — | sì | 0 |
 | Codecov | `codecov` | servizio o API | — | sì | 5 |
 | CodeSandbox | `codesandbox` | servizio o API | — | sì | 0 |
@@ -984,7 +984,7 @@ Le voci di servizio del catalogo: 833, 830 di `kind` `service` e 3 di `kind` `pr
 | Discord | `discord` | servizio o API | — | sì | 1 |
 | Discord OAuth | `discord.oauth` | autenticazione | — | no | 1 |
 | Discourse | `discourse` | servizio o API | — | sì | 0 |
-| Docusign | `docusign` | servizio o API | — | no | 0 |
+| Docusign | `docusign` | servizio o API | — | sì | 0 |
 | Dodo Payments | `dodo-payments` | servizio o API | — | sì | 0 |
 | Dokku | `dokku` | servizio o API | — | sì | 0 |
 | DroneCI | `droneci` | servizio o API | — | no | 0 |
@@ -998,7 +998,7 @@ Le voci di servizio del catalogo: 833, 830 di `kind` `service` e 3 di `kind` `pr
 | Elasticsearch | `elasticsearch` | database | — | sì | 3 |
 | Elevenlabs | `elevenlabs` | servizio o API | — | sì | 0 |
 | Enable Banking | `enable-banking` | servizio o API | `api.enablebanking.com` | no | 0 |
-| Envoy | `envoy` | gateway | — | no | 1 |
+| Envoy | `envoy` | gateway | — | sì | 1 |
 | Equinix | `equinix` | servizio o API | — | no | 0 |
 | etcd | `etcd` | database | — | sì | 0 |
 | Event Store | `event-store` | database | — | sì | 0 |
@@ -1014,13 +1014,13 @@ Le voci di servizio del catalogo: 833, 830 di `kind` `service` e 3 di `kind` `pr
 | Firebase Analytics | `firebase.analytics` | servizio o API | — | no | 1 |
 | Firebase Cloud Messaging | `firebase.messaging` | servizio o API | — | no | 2 |
 | Firebase Firestore | `firebase.firestore` | database | — | no | 0 |
-| Firecrawl | `firecrawl` | servizio o API | — | no | 1 |
+| Firecrawl | `firecrawl` | servizio o API | — | sì | 1 |
 | Firepit | `firepit` | servizio o API | — | no | 0 |
 | flagd | `flagd` | servizio o API | — | no | 1 |
 | Fluentd | `fluentd` | servizio o API | — | sì | 1 |
 | Flyio | `flyio` | servizio o API | — | sì | 1 |
 | Formbricks | `formbricks` | servizio o API | — | sì | 0 |
-| FoundationDB | `foundationdb` | database | — | no | 0 |
+| FoundationDB | `foundationdb` | database | — | sì | 0 |
 | Freshdesk | `freshdesk` | servizio o API | — | no | 0 |
 | Friendly Captcha | `friendly-captcha` | servizio o API | — | no | 1 |
 | Frontegg | `frontegg` | autenticazione | — | no | 0 |
@@ -1071,7 +1071,7 @@ Le voci di servizio del catalogo: 833, 830 di `kind` `service` e 3 di `kind` `pr
 | Gravatar | `gravatar` | servizio o API | — | sì | 0 |
 | Graylog | `graylog` | servizio o API | — | sì | 0 |
 | GreenMail | `greenmail` | servizio o API | — | no | 1 |
-| Groq | `groq` | servizio o API | — | no | 0 |
+| Groq | `groq` | servizio o API | — | sì | 0 |
 | H2 | `h2` | database | — | no | 3 |
 | Hanko | `hanko` | autenticazione | — | no | 0 |
 | HAProxy | `haproxy` | servizio o API | — | sì | 0 |
@@ -1079,7 +1079,7 @@ Le voci di servizio del catalogo: 833, 830 di `kind` `service` e 3 di `kind` `pr
 | Healthchecks.io | `healthchecksio` | servizio o API | `hc-ping.com` | no | 0 |
 | Help Scout | `help-scout` | servizio o API | — | sì | 0 |
 | HERE Maps | `heremaps` | servizio o API | — | no | 0 |
-| Heroku | `heroku` | servizio o API | — | no | 0 |
+| Heroku | `heroku` | servizio o API | — | sì | 0 |
 | Hetzner | `hetzner` | servizio o API | — | sì | 0 |
 | Honeybadger | `honeybadger` | servizio o API | — | sì | 0 |
 | Honeycomb | `honeycomb` | servizio o API | — | no | 0 |
@@ -1134,13 +1134,13 @@ Le voci di servizio del catalogo: 833, 830 di `kind` `service` e 3 di `kind` `pr
 | LangChain Corporate | `langchain-corporate` | servizio o API | — | sì | 1 |
 | Laravel Nightwatch | `laravel-nightwatch` | servizio o API | — | no | 1 |
 | Last.fm | `lastfm` | servizio o API | `ws.audioscrobbler.com` | sì | 0 |
-| LaunchDarkly | `launchdarkly` | servizio o API | — | no | 0 |
+| LaunchDarkly | `launchdarkly` | servizio o API | — | sì | 0 |
 | Lemon Squeezy | `lemonsqueezy` | gateway | `api.lemonsqueezy.com` | sì | 0 |
 | Let's Encrypt | `lets-encrypt` | servizio o API | `acme-v02.api.letsencrypt.org` | sì | 0 |
 | libSQL | `libsql` | database | — | no | 0 |
 | LINE | `line` | servizio o API | — | sì | 0 |
 | Linear | `linear` | servizio o API | — | sì | 0 |
-| Linkedin | `linkedin` | servizio o API | — | no | 0 |
+| Linkedin | `linkedin` | servizio o API | — | sì | 0 |
 | ListenBrainz | `listenbrainz` | servizio o API | `api.listenbrainz.org` `labs.api.listenbrainz.org` | no | 0 |
 | LiteFS | `litefs` | database | — | no | 1 |
 | LiveChat | `livechat` | servizio o API | — | sì | 0 |
@@ -1153,8 +1153,8 @@ Le voci di servizio del catalogo: 833, 830 di `kind` `service` e 3 di `kind` `pr
 | Looker | `looker` | servizio o API | — | sì | 0 |
 | Loom | `loom` | servizio o API | — | sì | 0 |
 | Loops | `loops` | servizio o API | — | sì | 0 |
-| Lovable | `lovable` | servizio o API | — | no | 0 |
-| Magento | `magento` | servizio o API | — | no | 0 |
+| Lovable | `lovable` | servizio o API | — | sì | 0 |
+| Magento | `magento` | servizio o API | — | sì | 0 |
 | Magic | `magic` | autenticazione | — | sì | 0 |
 | MailChannels | `mailchannels` | servizio o API | — | no | 0 |
 | Mailchimp | `mailchimp` | servizio o API | — | sì | 0 |
@@ -1179,11 +1179,11 @@ Le voci di servizio del catalogo: 833, 830 di `kind` `service` e 3 di `kind` `pr
 | Mercado Pago | `mercado-pago` | servizio o API | — | sì | 0 |
 | Merge.dev | `mergedev` | servizio o API | — | no | 0 |
 | Metabase | `metabase` | servizio o API | — | sì | 0 |
-| Microsoft | `microsoft` | servizio o API | — | no | 1 |
+| Microsoft | `microsoft` | servizio o API | — | sì | 1 |
 | Microsoft Entra ID OAuth | `microsoft-entra-oauth` | autenticazione | — | no | 1 |
 | Microsoft OAuth | `microsoft.oauth` | autenticazione | — | no | 1 |
-| Microsoft Outlook | `microsoft.outlook` | servizio o API | — | no | 0 |
-| Microsoft SQL Server | `microsoft-sql-server` | database | — | no | 2 |
+| Microsoft Outlook | `microsoft.outlook` | servizio o API | — | sì | 0 |
+| Microsoft SQL Server | `microsoft-sql-server` | database | — | sì | 2 |
 | MicroStrategy | `microstrategy` | servizio o API | — | sì | 0 |
 | MilvusDB | `milvusdb` | database | — | no | 0 |
 | MinIO | `minio` | database | — | sì | 2 |
@@ -1202,7 +1202,7 @@ Le voci di servizio del catalogo: 833, 830 di `kind` `service` e 3 di `kind` `pr
 | Mysql | `mysql` | database | — | sì | 13 |
 | n8n | `n8n` | servizio o API | — | sì | 0 |
 | Nango | `nango` | servizio o API | — | no | 0 |
-| Nats | `nats` | coda | — | no | 0 |
+| Nats | `nats` | coda | — | sì | 0 |
 | Neo4j | `neo4j` | database | — | sì | 0 |
 | NeonDB | `neondb` | database | — | no | 0 |
 | NetBox Census | `netbox-census` | servizio o API | `census.netbox.oss.netboxlabs.com` | no | 0 |
@@ -1221,10 +1221,10 @@ Le voci di servizio del catalogo: 833, 830 di `kind` `service` e 3 di `kind` `pr
 | Okta OAuth | `okta.oauth` | autenticazione | — | no | 1 |
 | Ollama | `ollama` | servizio o API | — | sì | 2 |
 | OMDb | `omdb` | servizio o API | `www.omdbapi.com` | no | 0 |
-| OneDrive | `microsoft.onedrive` | servizio o API | — | no | 0 |
+| OneDrive | `microsoft.onedrive` | servizio o API | — | sì | 0 |
 | OnlineOrNot | `onlineornot` | servizio o API | — | no | 0 |
 | Open Food Facts | `open-food-facts` | servizio o API | — | no | 1 |
-| Openai | `openai` | servizio o API | `api.openai.com` | no | 6 |
+| Openai | `openai` | servizio o API | `api.openai.com` | sì | 6 |
 | OpenCage | `opencage` | servizio o API | — | sì | 0 |
 | OpenLDAP | `openldap` | autenticazione | — | no | 1 |
 | OpenRouter | `openrouter` | gateway | — | sì | 0 |
@@ -1256,7 +1256,7 @@ Le voci di servizio del catalogo: 833, 830 di `kind` `service` e 3 di `kind` `pr
 | Payload | `payloadcms` | servizio o API | — | sì | 0 |
 | Paypal | `paypal` | gateway | — | sì | 0 |
 | Paystack | `paystack` | gateway | — | no | 0 |
-| Percona | `percona` | database | — | no | 0 |
+| Percona | `percona` | database | — | sì | 0 |
 | Percy | `percy` | servizio o API | — | sì | 0 |
 | Perplexity | `perplexity` | servizio o API | — | sì | 0 |
 | Perplexity AI | `perplexityai` | servizio o API | — | no | 0 |
@@ -1272,13 +1272,13 @@ Le voci di servizio del catalogo: 833, 830 di `kind` `service` e 3 di `kind` `pr
 | Pluggy | `pluggy` | servizio o API | — | no | 1 |
 | PocketBase | `pocketbase` | database | — | sì | 0 |
 | Poe | `poe` | servizio o API | — | sì | 0 |
-| Polar | `polarsh` | gateway | — | no | 1 |
+| Polar | `polarsh` | gateway | — | sì | 1 |
 | Polkadot | `polkadot` | servizio o API | — | sì | 0 |
 | Postgres | `postgresql` | database | — | sì | 39 |
 | Postgrest | `postgrest` | servizio o API | — | no | 0 |
 | PostHog | `posthog` | servizio o API | — | sì | 3 |
 | Postman | `postman` | servizio o API | — | sì | 0 |
-| Postmark | `postmark` | servizio o API | — | no | 1 |
+| Postmark | `postmark` | servizio o API | — | sì | 1 |
 | PowerSync | `powersync` | servizio o API | — | no | 0 |
 | Prestashop | `prestashop` | servizio o API | — | sì | 0 |
 | Prisma Cloud | `prismacloud` | servizio o API | — | no | 0 |
@@ -1316,12 +1316,12 @@ Le voci di servizio del catalogo: 833, 830 di `kind` `service` e 3 di `kind` `pr
 | Replit Database | `replit.database` | database | — | no | 0 |
 | Replit Postgres | `replit.postgres` | database | — | no | 0 |
 | Resend | `resend` | servizio o API | — | sì | 1 |
-| RethinkDB | `rethinkdb` | database | — | no | 0 |
+| RethinkDB | `rethinkdb` | database | — | sì | 0 |
 | RevenueCat | `revenuecat` | gateway | — | sì | 0 |
 | Roboflow | `roboflow` | servizio o API | — | sì | 0 |
 | Rocket.Chat | `rocket-chat` | servizio o API | — | sì | 0 |
 | Rollbar | `rollbar` | servizio o API | — | sì | 1 |
-| Salesforce | `salesforce` | servizio o API | — | no | 0 |
+| Salesforce | `salesforce` | servizio o API | — | sì | 0 |
 | Sanity | `sanity` | servizio o API | — | sì | 0 |
 | SAP | `sap` | servizio o API | — | sì | 0 |
 | SAS | `sas` | servizio o API | — | no | 0 |
@@ -1353,12 +1353,12 @@ Le voci di servizio del catalogo: 833, 830 di `kind` `service` e 3 di `kind` `pr
 | SimpleSAMLphp | `simplesamlphp` | servizio o API | — | no | 0 |
 | Sitecore | `sitecore` | servizio o API | — | sì | 0 |
 | Sitecore XM cloud | `sitecore.xmlcloud` | servizio o API | — | no | 0 |
-| Slack | `slack` | servizio o API | — | no | 1 |
+| Slack | `slack` | servizio o API | — | sì | 1 |
 | SmartThings | `smartthings` | servizio o API | — | sì | 0 |
 | Snowflake | `snowflake` | database | — | sì | 0 |
 | Snyk | `snyk` | servizio o API | — | sì | 0 |
 | Solana | `solana` | servizio o API | — | sì | 0 |
-| SonarCloud | `sonarcloud` | servizio o API | — | no | 0 |
+| SonarCloud | `sonarcloud` | servizio o API | — | sì | 0 |
 | SonarQube | `sonarqube` | servizio o API | — | no | 0 |
 | SparkPost | `sparkpost` | servizio o API | — | sì | 0 |
 | Split | `splitio` | servizio o API | — | no | 0 |
@@ -1372,14 +1372,14 @@ Le voci di servizio del catalogo: 833, 830 di `kind` `service` e 3 di `kind` `pr
 | Strapi | `strapi` | servizio o API | — | sì | 0 |
 | Stripe | `stripe` | gateway | — | sì | 5 |
 | StyleCI | `styleci` | servizio o API | — | no | 0 |
-| Stytch | `stytch` | autenticazione | — | no | 0 |
+| Stytch | `stytch` | autenticazione | — | sì | 0 |
 | Supabase | `supabase` | servizio o API | — | sì | 1 |
 | Supabase Auth | `supabase.auth` | autenticazione | — | sì | 0 |
 | Supabase Functions | `supabase.functions` | servizio o API | — | sì | 0 |
 | Supabase Postgres | `supabase.postgres` | database | — | sì | 0 |
 | Supabase Realtime | `supabase.realtime` | coda | — | sì | 0 |
 | Supabase Storage | `supabase.storage` | database | — | sì | 0 |
-| SuperTokens | `supertokens` | autenticazione | — | no | 0 |
+| SuperTokens | `supertokens` | autenticazione | — | sì | 0 |
 | SurrealDB | `surrealdb` | database | — | sì | 0 |
 | Swiftype | `swiftype` | database | — | no | 0 |
 | Tailscale | `tailscale` | servizio o API | — | sì | 0 |
@@ -1407,7 +1407,7 @@ Le voci di servizio del catalogo: 833, 830 di `kind` `service` e 3 di `kind` `pr
 | Truffle Security | `trufflesecurity` | servizio o API | — | no | 0 |
 | Turso | `tursodb` | database | — | sì | 0 |
 | Twenty CRM | `twentycrm` | servizio o API | — | sì | 0 |
-| Twilio | `twilio` | servizio o API | `api.twilio.com` | no | 0 |
+| Twilio | `twilio` | servizio o API | `api.twilio.com` | sì | 0 |
 | Twitch | `twitch` | servizio o API | — | sì | 0 |
 | Twitch OAuth | `twitch.oauth` | autenticazione | — | no | 1 |
 | Typesense | `typesense` | database | — | no | 0 |
@@ -1419,12 +1419,12 @@ Le voci di servizio del catalogo: 833, 830 di `kind` `service` e 3 di `kind` `pr
 | Upstash Redis | `upstash.redis` | database | — | no | 1 |
 | Uptime Kuma | `uptimekuma` | servizio o API | — | sì | 0 |
 | Use Autumn | `useautumn` | gateway | — | no | 0 |
-| Valkey | `valkey` | database | — | no | 1 |
+| Valkey | `valkey` | database | — | sì | 1 |
 | Vault | `hashicorp_vault` | servizio o API | — | sì | 0 |
 | Vercel | `vercel` | servizio o API | — | sì | 3 |
 | Vercel AI | `vercel.ai` | servizio o API | — | no | 0 |
 | Vercel Analytics | `vercel.analytics` | servizio o API | — | no | 0 |
-| Vercel Blob | `vercel.blob` | database | — | no | 0 |
+| Vercel Blob | `vercel.blob` | database | — | sì | 0 |
 | Vercel Edge | `vercel.edge` | servizio o API | — | no | 0 |
 | Vercel Functions | `vercel.functions` | servizio o API | — | no | 0 |
 | Vercel KV | `vercel.kv` | database | — | no | 1 |
@@ -1437,7 +1437,7 @@ Le voci di servizio del catalogo: 833, 830 di `kind` `service` e 3 di `kind` `pr
 | VirusTotal | `virustotal` | servizio o API | — | sì | 0 |
 | Vonage | `vonage` | servizio o API | — | sì | 0 |
 | WakaTime | `wakatime` | servizio o API | — | sì | 0 |
-| Weaviate | `weaviate` | database | — | no | 0 |
+| Weaviate | `weaviate` | database | — | sì | 0 |
 | Webex | `webex` | servizio o API | — | sì | 0 |
 | Webflow | `webflow` | servizio o API | — | sì | 0 |
 | Weights & Biases | `wandb` | servizio o API | — | sì | 0 |
@@ -1451,7 +1451,7 @@ Le voci di servizio del catalogo: 833, 830 di `kind` `service` e 3 di `kind` `pr
 | Wordpress | `wordpress` | servizio o API | — | sì | 0 |
 | WorkOS | `workos` | autenticazione | — | no | 0 |
 | X | `twitter` | servizio o API | — | sì | 0 |
-| X AI | `xai` | servizio o API | — | no | 0 |
+| X AI | `xai` | servizio o API | — | sì | 0 |
 | Xendit | `xendit` | servizio o API | — | sì | 0 |
 | Yandex Cloud | `yandex-cloud` | servizio o API | — | sì | 0 |
 | Yousign | `yousign` | servizio o API | — | no | 0 |
