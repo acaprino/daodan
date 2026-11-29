@@ -987,6 +987,7 @@
     "stack-analyser"
    ],
    "category": "framework",
+   "surface": "android",
    "support": "partial"
   },
   {
@@ -1352,6 +1353,7 @@
     "stack-analyser"
    ],
    "category": "framework",
+   "surface": "android",
    "support": "partial"
   },
   {
@@ -4950,7 +4952,10 @@
     "stack-analyser"
    ],
    "category": "framework",
-   "surface": "android",
+   "surface": [
+    "web",
+    "android"
+   ],
    "support": "partial"
   },
   {
@@ -14307,6 +14312,10 @@
     "stack-analyser"
    ],
    "category": "framework",
+   "surface": [
+    "web",
+    "android"
+   ],
    "support": "partial"
   },
   {
@@ -14648,6 +14657,7 @@
     "stack-analyser"
    ],
    "category": "framework",
+   "surface": "android",
    "support": "partial"
   },
   {
