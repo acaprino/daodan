@@ -1,13 +1,13 @@
 {
  "arm": "tauri",
- "sandbox": "sb-01M8KB2DY6K49558NSZPW4ZDX6",
+ "sandbox": "sb-1qksEQ9Y9nWcjNqYeZKNUx",
  "measures": {
-  "pull.seconds": 6,
+  "pull.seconds": 5,
   "size.base_image": "1117683087",
-  "prepare.seconds": 78,
+  "prepare.seconds": 68,
   "apt_update.seconds": "1",
   "apt_update.exit": "0",
-  "tauri_deps.seconds": "10",
+  "tauri_deps.seconds": "9",
   "tauri_deps.exit": "0",
   "tauri_deps.apt": "After this operation, 515 MB of additional disk space will be used.",
   "driver_deps.seconds": "1",
@@ -20,19 +20,19 @@
   "npm_driver.seconds": "1",
   "npm_driver.exit": "0",
   "size.driver_node_modules": "39309317",
-  "tauri_driver.seconds": "7",
+  "tauri_driver.seconds": "5",
   "tauri_driver.exit": "0",
   "size.cargo_registry_driver": "7020043",
-  "cargo_build.seconds": "37",
+  "cargo_build.seconds": "32",
   "cargo_build.exit": "101",
   "tauri.icon_missing": "1",
-  "cargo_build_icon.seconds": "6",
+  "cargo_build_icon.seconds": "5",
   "cargo_build_icon.exit": "0",
   "size.cargo_registry": "32439813",
-  "size.target": "3226711461",
+  "size.target": "3226711458",
   "size.binary": "201051712",
-  "prepare.cgroup_peak_bytes": "6463254528",
-  "size.prepared_image": "8708926585"
+  "prepare.cgroup_peak_bytes": "6464311296",
+  "size.prepared_image": "8708940910"
  },
  "drives": {
   "plain": {
@@ -51,14 +51,14 @@
    "answer": "Hello, test! You've been greeted from Rust!",
    "server": "ready",
    "server_tail": "libEGL warning: DRI3 error: Could not get DRI3 device | libEGL warning: Ensure your X server supports DRI3 to get accelerated rendering",
-   "seconds": 1.1,
-   "rss_peak_kib": 574636,
-   "cgroup_peak_bytes": 292814848,
+   "seconds": 0.8,
+   "rss_peak_kib": 712100,
+   "cgroup_peak_bytes": 290402304,
    "container_seconds": 2
   },
   "env": {
    "mode": "webdriver",
-   "started": 0.2,
+   "started": 0.6,
    "controls": [
     {
      "role": "textbox",
@@ -72,9 +72,9 @@
    "answer": "Hello, test! You've been greeted from Rust!",
    "server": "ready",
    "server_tail": "libEGL warning: DRI3 error: Could not get DRI3 device | libEGL warning: Ensure your X server supports DRI3 to get accelerated rendering",
-   "seconds": 0.9,
-   "rss_peak_kib": 596192,
-   "cgroup_peak_bytes": 192237568,
+   "seconds": 0.8,
+   "rss_peak_kib": 466236,
+   "cgroup_peak_bytes": 192532480,
    "container_seconds": 2
   }
  },
@@ -88,8 +88,8 @@
   "cargo_build:    Compiling tauri v2.13.0",
   "cargo_build:    Compiling notes-desk v0.1.0 (/work/src-tauri)",
   "cargo_build:    Compiling tauri-macros v2.8.0",
-  "cargo_build:    Compiling pango v0.22.9",
   "cargo_build:    Compiling gdk-pixbuf v0.22.11",
+  "cargo_build:    Compiling pango v0.22.9",
   "cargo_build:    Compiling soup3 v0.9.0",
   "cargo_build:    Compiling gdk v0.19.0",
   "cargo_build:    Compiling gdkx11 v0.19.0",

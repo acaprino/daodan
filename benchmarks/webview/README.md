@@ -1,0 +1,73 @@
+# I piloti delle webview
+
+Un'app desktop con una webview si avvia e si pilota nel container di Daodan, senza schermo? Electron con Playwright, Tauri 2 con
+`tauri-driver`, Wails con `WebKitWebDriver`. Passo `T3.B.15` di `docs/plans/refactoring.md`; ne dipende `T3.B.16`.
+
+## Parametri
+
+| Parametro | Valore |
+|---|---|
+| Motore | Docker 29.10.0 in una VM Sandbox di Modal (8 CPU, 16 GiB), una per braccio, come `benchmarks/project-model/modal_engine.py` |
+| Immagine | `buildpack-deps:noble` al digest di Daodan (`indexers.typescript.IMAGE`), i pacchetti da apt dalle sue sorgenti |
+| Preparazione | `arm.sh <braccio> prepare`, con la rete: pacchetti, toolchain e build del progetto; poi il container diventa un'immagine |
+| Pilota | `arm.sh <braccio> drive <variante>` in un container nuovo di quell'immagine, `--network none`, 4 GiB (`dynamic.app.MEMORY`), con `Xvfb` 1280x800 |
+| Controlli | letti da `explore.controlsOf`, come l'esplorazione; per WebDriver dal ruolo e dal nome calcolati (`getAriaRole`, `getAccessibleName`) |
+| Prova | il campo riceve `test`, il bottone è premuto, la funzione dell'app risponde nella pagina |
+| Electron | `electron` 45.3.2, `_electron.launch` di `playwright-core` 1.64.1 (`app.PLAYWRIGHT`), fixture `fixtures/electron-greet` |
+| Tauri | `tauri` 2.13.0, `tauri-driver` 2.1.0 con `webkit2gtk-driver`, `selenium-webdriver` 4.52.0, fixture `benchmarks/project-model/fixtures/sys-rust-tauri` |
+| Wails | v2.17.1, `WebKitWebDriver`, e `wails dev` aperto nel Chromium di Daodan, fixture `fixtures/wails-greet` |
+| Varianti | `plain`; `env`, con le variabili di WebKitGTK per un container (`WEBKIT_DISABLE_DMABUF_RENDERER`, `..._COMPOSITING_MODE`, `..._SANDBOX_THIS_IS_DANGEROUS`); `noname` (Wails), il nome del browser vuoto; `dev-...` (Wails), il server di sviluppo |
+| Comando | `modal run benchmarks/webview/modal_webview.py --arms electron,tauri,wails`; risultato in `results/<braccio>.json` |
+
+La fixture `sys-rust-tauri` non ha `icons/icon.png`, che `tauri-codegen` legge su Linux: senza, `cargo build` fallisce
+(«failed to open icon»); il banco ne scrive una e ricompila (`tauri.icon_missing`).
+
+## Risultati misurati
+
+29 novembre 2026. Electron e Tauri sulla corsa `ap-Y2GX5jWIyQKUku8densTtg`, Wails su `ap-ngJP4eiyVO4dmSRdcVx4X0` (la sola
+differenza è `noname`, che nella prima corsa Selenium rifiutava senza una stringa).
+
+| Braccio e variante | Parte (s) | Controlli letti | Clic, la funzione risponde | Secondi | Memoria RSS, cgroup (MiB, MB) |
+|---|---|---|---|---|---|
+| Electron `plain` | 0,2 | campo, bottone | sì, dal processo principale (1 chiamata); con CDP il gestore e `preload.js:greet` | 0,4 | 735, 236 |
+| Tauri `plain` | 0,2 | campo, bottone | sì, da Rust | 0,8 | 695, 290 |
+| Tauri `env` | 0,6 | campo, bottone | sì, da Rust | 0,8 | 455, 193 |
+| Wails `plain` | no | no | no: «Failed to match capabilities» | 0,5 | 222, 174 |
+| Wails `noname` | no | no | no: nessuna sessione in 300 secondi | 300 | 617, 215 |
+| Wails `env` | no | no | no: «Failed to match capabilities» | 0,5 | 220, 156 |
+| Wails `dev-plain` | 14,2 | campo, bottone | sì, da Go; con CDP `main.js` e il ponte `ipc.js` | 14,5 | 1046, 1154 |
+| Wails `dev-env` | 14,0 | campo, bottone | sì, da Go | 14,3 | 992, 1142 |
+
+La memoria RSS è la somma dei processi (le pagine condivise contano più volte), un limite superiore; quella del cgroup è il picco
+del container.
+
+| Preparazione | Electron | Tauri | Wails |
+|---|---|---|---|
+| Secondi | 15 | 68 | 47 |
+| Pacchetti apt, scaricati e su disco | 94 MB, 382 MB (librerie di Chromium, GTK, Xvfb) | 115 MB, 521 MB (WebKitGTK di sviluppo, driver, Xvfb) | 115 MB, 519 MB; col Chromium di `dev` 150 MB, 620 MB |
+| Toolchain scaricata | Node 58 MB | Rust 127 MB, Node 58 MB | Go 71 MB, Node 58 MB |
+| Librerie del pilota | 14 MB | 39 MB e `tauri-driver` (crate 7 MB, 5 s) | 39 MB |
+| Progetto | Electron 124 MB in cache, `node_modules` 301 MB | crate 32 MB, `target` 3,2 GB, binario 201 MB, build 32 s e 5 s | moduli 105 MB, binario 13 MB, build 13 s |
+| Picco di memoria | 1,4 GB | 6,5 GB | 3,5 GB |
+| Immagine finale (base 1,1 GB) | 2,9 GB | 8,7 GB | 4,5 GB |
+
+- Wails con `WebKitWebDriver`: con il nome `greet` il driver dice che l'app non lo dichiara; con il nome vuoto il nome combacia e la
+  sessione non si apre mai. `WebKitWebDriver` chiede che l'app permetta l'automazione (`webkit_web_context_set_automation_allowed`):
+  wry, la webview di Tauri, la chiama (`src/webkitgtk/web_context.rs`), nel codice di `wailsapp/wails` la ricerca di GitHub non la
+  trova (ramo predefinito). Resta `wails dev`, il comando del framework: serve la stessa app su una porta (34115), con il ponte verso
+  Go, e il Chromium dell'esplorazione la pilota come una pagina web.
+- Le variabili `env` non cambiano l'esito: Tauri parte anche senza, con 100 MB in meno nel cgroup quando ci sono.
+- Electron e Tauri non chiedono la rete durante il pilota (`--network none`); `wails dev` nemmeno, con `GOPROXY=off`.
+
+## Esito per `T3.B.16`
+
+- Electron: `_electron.launch` di Playwright, con il lettore dell'esplorazione e la copertura CDP che ha già.
+- Tauri 2: `tauri-driver` con `webkit2gtk-driver`; niente CDP su WebKitGTK, quindi nessun gestore e nessuna copertura.
+- Wails v2: `wails dev` aperto come pagina web; l'app impacchettata non è pilotabile ed è una lacuna con questa causa.
+
+## Non misurato
+
+- Wails v3, e Tauri 1.
+- Un'app che chiede una GPU, il portachiavi, il vassoio di sistema o D-Bus (il container non ne ha).
+- L'archivio Debian invece di Ubuntu: l'immagine di Daodan è `noble`, e `Xvfb` viene dal suo archivio.
+- macOS e Windows (fuori perimetro, `T3.B.16`).
