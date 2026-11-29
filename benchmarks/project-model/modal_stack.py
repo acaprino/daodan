@@ -92,7 +92,8 @@ NODE_BIN = "/opt/node-v22.23.4-linux-x64/bin/node"  # where the tarball above un
 CLI = "/opt/stack-analyser/package/dist/cli.mjs"  # `stack_analyser.PROGRAM` of the unpacked release
 
 image = (modal.Image.debian_slim(python_version="3.12").apt_install("git", "ca-certificates")
-         .pip_install("tree-sitter==0.26.0", "tree-sitter-language-pack==1.13.5", "sqlglot>=30", "PyYAML>=6")
+         .pip_install("tree-sitter==0.26.0", "tree-sitter-language-pack==1.13.5", "sqlglot>=30", "PyYAML>=6",
+                      "jsonpointer==3.0.0")  # `project_file`, which the pre-map reads a project's lists through
          .run_commands(FETCH_NODE, "tar -xzf /tmp/node.tar.gz -C /opt && rm /tmp/node.tar.gz",
                        f"mkdir -p {STACK_ANALYSER[2]}", FETCH_STACK_ANALYSER,
                        f"tar -xzf {STACK_ANALYSER[2]}/release.tgz -C {STACK_ANALYSER[2]}"))
