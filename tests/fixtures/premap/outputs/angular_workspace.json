@@ -1,0 +1,140 @@
+{
+ "versions": {
+  "engine": "docker",
+  "docker": "29.10.0",
+  "image": "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"
+ },
+ "runs": [
+  {
+   "command": {
+    "tool": "renovate",
+    "argv": [
+     "renovate",
+     "--platform=local",
+     "--dry-run=extract",
+     "--report-type=file",
+     "--report-path=/dev/stdout"
+    ],
+    "cwd": ".",
+    "env": {
+     "LOG_LEVEL": "fatal",
+     "LOG_FILE": "/dev/stderr",
+     "LOG_FILE_LEVEL": "warn",
+     "NO_COLOR": "1",
+     "RENOVATE_ONBOARDING": "false",
+     "RENOVATE_REQUIRE_CONFIG": "ignored",
+     "RENOVATE_BASE_DIR": "/tmp/daodan-renovate"
+    },
+    "phase": "execute"
+   },
+   "result": {
+    "returncode": 0,
+    "stdout": "{\"problems\":[{\"name\":\"renovate\",\"level\":40,\"logContext\":\"a72fa936-de72-4dd5-b843-5f01a81c3557\",\"err\":{\"code\":\"MODULE_NOT_FOUND\",\"requireStack\":[\"/daodan/state/tools/npm/lib/node_modules/renovate/node_modules/re2/re2.js\",\"/daodan/state/tools/npm/lib/node_modules/renovate/dist/expose.js\"],\"message\":\"Cannot find module './build/Release/re2.node'\\nRequire stack:\\n- /daodan/state/tools/npm/lib/node_modules/renovate/node_modules/re2/re2.js\\n- /daodan/state/tools/npm/lib/node_modules/renovate/dist/expose.js\",\"stack\":\"Error: Cannot find module './build/Release/re2.node'\\nRequire stack:\\n- /daodan/state/tools/npm/lib/node_modules/renovate/node_modules/re2/re2.js\\n- /daodan/state/tools/npm/lib/node_modules/renovate/dist/expose.js\\n    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)\\n    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)\\n    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)\\n    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)\\n    at Module._load (node:internal/modules/cjs/loader:1341:5)\\n    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)\\n    at Module.require (node:internal/modules/cjs/loader:1674:12)\\n    at require (node:internal/modules/helpers:157:16)\\n    at Object.<anonymous> (/daodan/state/tools/npm/lib/node_modules/renovate/node_modules/re2/re2.js:4:13)\\n    at Module._compile (node:internal/modules/cjs/loader:1929:14)\"},\"msg\":\"RE2 not usable, falling back to RegExp\"}],\"repositories\":{\"local\":{\"problems\":[],\"branches\":[],\"packageFiles\":{\"npm\":[{\"deps\":[{\"depType\":\"devDependencies\",\"depName\":\"@angular/cli\",\"currentValue\":\"^20.0.0\",\"datasource\":\"npm\",\"prettyDepType\":\"devDependency\",\"packageName\":\"@angular/cli\"}],\"extractedConstraints\":{},\"managerData\":{\"packageJsonName\":\"shop-workspace\",\"hasPackageManager\":false,\"yarnZeroInstall\":false,\"npmrcFileName\":null},\"skipInstalls\":true,\"packageFile\":\"package.json\"}]}}}}",
+    "stderr": "{\"name\":\"renovate\",\"hostname\":\"ab237389fc8b\",\"pid\":12,\"level\":40,\"logContext\":\"a72fa936-de72-4dd5-b843-5f01a81c3557\",\"err\":{\"code\":\"MODULE_NOT_FOUND\",\"requireStack\":[\"/daodan/state/tools/npm/lib/node_modules/renovate/node_modules/re2/re2.js\",\"/daodan/state/tools/npm/lib/node_modules/renovate/dist/expose.js\"],\"message\":\"Cannot find module './build/Release/re2.node'\\nRequire stack:\\n- /daodan/state/tools/npm/lib/node_modules/renovate/node_modules/re2/re2.js\\n- /daodan/state/tools/npm/lib/node_modules/renovate/dist/expose.js\",\"stack\":\"Error: Cannot find module './build/Release/re2.node'\\nRequire stack:\\n- /daodan/state/tools/npm/lib/node_modules/renovate/node_modules/re2/re2.js\\n- /daodan/state/tools/npm/lib/node_modules/renovate/dist/expose.js\\n    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)\\n    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)\\n    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)\\n    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)\\n    at Module._load (node:internal/modules/cjs/loader:1341:5)\\n    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)\\n    at Module.require (node:internal/modules/cjs/loader:1674:12)\\n    at require (node:internal/modules/helpers:157:16)\\n    at Object.<anonymous> (/daodan/state/tools/npm/lib/node_modules/renovate/node_modules/re2/re2.js:4:13)\\n    at Module._compile (node:internal/modules/cjs/loader:1929:14)\"},\"msg\":\"RE2 not usable, falling back to RegExp\",\"time\":\"2026-11-29T09:26:35.687Z\",\"v\":0}\n",
+    "root": "/work"
+   }
+  },
+  {
+   "command": {
+    "tool": "angular-workspace",
+    "argv": [
+     "daodan-angular-workspace"
+    ],
+    "cwd": ".",
+    "env": {},
+    "phase": "execute"
+   },
+   "result": {
+    "returncode": 0,
+    "stdout": "{\"projects\":[{\"name\":\"shop\",\"root\":\"projects/shop\",\"targets\":{\"build\":{\"builder\":\"@angular/build:application\"},\"serve\":{\"builder\":\"@angular/build:dev-server\",\"port\":4300}}},{\"name\":\"kit\",\"root\":\"projects/kit\",\"targets\":{\"build\":{\"builder\":\"@angular/build:ng-packagr\"}}}]}\n",
+    "stderr": "",
+    "root": "/work"
+   }
+  },
+  {
+   "command": {
+    "tool": "npm",
+    "argv": [
+     "npm",
+     "--version"
+    ],
+    "cwd": ".",
+    "env": {
+     "npm_config_update_notifier": "false"
+    },
+    "phase": "execute"
+   },
+   "result": {
+    "returncode": 0,
+    "stdout": "11.19.1\n",
+    "stderr": "",
+    "root": "/work"
+   }
+  },
+  {
+   "command": {
+    "tool": "npm",
+    "argv": [
+     "npm",
+     "query",
+     ":root, .workspace",
+     "--package-lock-only"
+    ],
+    "cwd": ".",
+    "env": {
+     "npm_config_update_notifier": "false"
+    },
+    "phase": "execute"
+   },
+   "result": {
+    "returncode": 1,
+    "stdout": "{\n  \"error\": {\n    \"code\": \"EUSAGE\",\n    \"summary\": \"A package lock or shrinkwrap file is required in package-lock-only mode\\n\\nRetrieve a filtered list of packages\\n\\nUsage:\\nnpm query <selector>\\n\\nOptions:\\n[-g|--global]\\n[-w|--workspace <workspace-name> [-w|--workspace <workspace-name> ...]]\\n[--workspaces] [--include-workspace-root] [--package-lock-only]\\n[--expect-results|--expect-result-count <count>] [--before <date>]\\n[--min-release-age <days>]\\n[--min-release-age-exclude <pkg|glob> [--min-release-age-exclude <pkg|glob> ...]]\\n\\n  -g|--global\\n    Operates in \\\"global\\\" mode, so that packages are installed into the\\n\\n  -w|--workspace\\n    Enable running a command in the context of the configured workspaces of the\\n\\n  --workspaces\\n    Set to true to run the command in the context of **all** configured\\n\\n  --include-workspace-root\\n    Include the workspace root when workspaces are enabled for a command.\\n\\n  --package-lock-only\\n    If set to true, the current operation will only use the `package-lock.json`,\\n\\n  --expect-results\\n    Tells npm whether or not to expect results from the command.\\n\\n  --before\\n    If passed to `npm install`, will rebuild the npm tree such that only\\n\\n  --min-release-age\\n    If set, npm will build the npm tree such that only versions that were\\n\\n  --min-release-age-exclude\\n    A list of package names or `minimatch` glob patterns that are exempt\\n\\n\\nRun \\\"npm help query\\\" for more info\",\n    \"detail\": \"\"\n  }\n}\n",
+    "stderr": "npm error code EUSAGE\nnpm error\nnpm error A package lock or shrinkwrap file is required in package-lock-only mode\nnpm error\nnpm error Retrieve a filtered list of packages\nnpm error\nnpm error Usage:\nnpm error npm query <selector>\nnpm error\nnpm error Options:\nnpm error [-g|--global]\nnpm error [-w|--workspace <workspace-name> [-w|--workspace <workspace-name> ...]]\nnpm error [--workspaces] [--include-workspace-root] [--package-lock-only]\nnpm error [--expect-results|--expect-result-count <count>] [--before <date>]\nnpm error [--min-release-age <days>]\nnpm error [--min-release-age-exclude <pkg|glob> [--min-release-age-exclude <pkg|glob> ...]]\nnpm error\nnpm error   -g|--global\nnpm error     Operates in \"global\" mode, so that packages are installed into the\nnpm error\nnpm error   -w|--workspace\nnpm error     Enable running a command in the context of the configured workspaces of the\nnpm error\nnpm error   --workspaces\nnpm error     Set to true to run the command in the context of **all** configured\nnpm error\nnpm error   --include-workspace-root\nnpm error     Include the workspace root when workspaces are enabled for a command.\nnpm error\nnpm error   --package-lock-only\nnpm error     If set to true, the current operation will only use the `package-lock.json`,\nnpm error\nnpm error   --expect-results\nnpm error     Tells npm whether or not to expect results from the command.\nnpm error\nnpm error   --before\nnpm error     If passed to `npm install`, will rebuild the npm tree such that only\nnpm error\nnpm error   --min-release-age\nnpm error     If set, npm will build the npm tree such that only versions that were\nnpm error\nnpm error   --min-release-age-exclude\nnpm error     A list of package names or `minimatch` glob patterns that are exempt\nnpm error\nnpm error\nnpm error Run \"npm help query\" for more info\nnpm error A complete log of this run can be found in: /daodan/state/npm-cache/_logs/2026-11-29T09_26_54_958Z-debug-0.log\n",
+    "root": "/work"
+   }
+  },
+  {
+   "command": {
+    "tool": "npm",
+    "argv": [
+     "npm",
+     "query",
+     ":root, .workspace"
+    ],
+    "cwd": ".",
+    "env": {
+     "npm_config_update_notifier": "false"
+    },
+    "phase": "execute"
+   },
+   "result": {
+    "returncode": 0,
+    "stdout": "[\n  {\n    \"name\": \"shop-workspace\",\n    \"private\": true,\n    \"devDependencies\": {\n      \"@angular/cli\": \"^20.0.0\"\n    },\n    \"pkgid\": \"shop-workspace@\",\n    \"location\": \"\",\n    \"path\": \"/work\",\n    \"realpath\": \"/work\",\n    \"resolved\": null,\n    \"from\": [],\n    \"to\": [],\n    \"dev\": false,\n    \"inBundle\": false,\n    \"deduped\": false,\n    \"overridden\": false,\n    \"queryContext\": {}\n  }\n]\n",
+    "stderr": "",
+    "root": "/work"
+   }
+  },
+  {
+   "command": {
+    "tool": "npm",
+    "argv": [
+     "npm",
+     "query",
+     ":link",
+     "--package-lock-only"
+    ],
+    "cwd": ".",
+    "env": {
+     "npm_config_update_notifier": "false"
+    },
+    "phase": "execute"
+   },
+   "result": {
+    "returncode": 1,
+    "stdout": "{\n  \"error\": {\n    \"code\": \"EUSAGE\",\n    \"summary\": \"A package lock or shrinkwrap file is required in package-lock-only mode\\n\\nRetrieve a filtered list of packages\\n\\nUsage:\\nnpm query <selector>\\n\\nOptions:\\n[-g|--global]\\n[-w|--workspace <workspace-name> [-w|--workspace <workspace-name> ...]]\\n[--workspaces] [--include-workspace-root] [--package-lock-only]\\n[--expect-results|--expect-result-count <count>] [--before <date>]\\n[--min-release-age <days>]\\n[--min-release-age-exclude <pkg|glob> [--min-release-age-exclude <pkg|glob> ...]]\\n\\n  -g|--global\\n    Operates in \\\"global\\\" mode, so that packages are installed into the\\n\\n  -w|--workspace\\n    Enable running a command in the context of the configured workspaces of the\\n\\n  --workspaces\\n    Set to true to run the command in the context of **all** configured\\n\\n  --include-workspace-root\\n    Include the workspace root when workspaces are enabled for a command.\\n\\n  --package-lock-only\\n    If set to true, the current operation will only use the `package-lock.json`,\\n\\n  --expect-results\\n    Tells npm whether or not to expect results from the command.\\n\\n  --before\\n    If passed to `npm install`, will rebuild the npm tree such that only\\n\\n  --min-release-age\\n    If set, npm will build the npm tree such that only versions that were\\n\\n  --min-release-age-exclude\\n    A list of package names or `minimatch` glob patterns that are exempt\\n\\n\\nRun \\\"npm help query\\\" for more info\",\n    \"detail\": \"\"\n  }\n}\n",
+    "stderr": "npm error code EUSAGE\nnpm error\nnpm error A package lock or shrinkwrap file is required in package-lock-only mode\nnpm error\nnpm error Retrieve a filtered list of packages\nnpm error\nnpm error Usage:\nnpm error npm query <selector>\nnpm error\nnpm error Options:\nnpm error [-g|--global]\nnpm error [-w|--workspace <workspace-name> [-w|--workspace <workspace-name> ...]]\nnpm error [--workspaces] [--include-workspace-root] [--package-lock-only]\nnpm error [--expect-results|--expect-result-count <count>] [--before <date>]\nnpm error [--min-release-age <days>]\nnpm error [--min-release-age-exclude <pkg|glob> [--min-release-age-exclude <pkg|glob> ...]]\nnpm error\nnpm error   -g|--global\nnpm error     Operates in \"global\" mode, so that packages are installed into the\nnpm error\nnpm error   -w|--workspace\nnpm error     Enable running a command in the context of the configured workspaces of the\nnpm error\nnpm error   --workspaces\nnpm error     Set to true to run the command in the context of **all** configured\nnpm error\nnpm error   --include-workspace-root\nnpm error     Include the workspace root when workspaces are enabled for a command.\nnpm error\nnpm error   --package-lock-only\nnpm error     If set to true, the current operation will only use the `package-lock.json`,\nnpm error\nnpm error   --expect-results\nnpm error     Tells npm whether or not to expect results from the command.\nnpm error\nnpm error   --before\nnpm error     If passed to `npm install`, will rebuild the npm tree such that only\nnpm error\nnpm error   --min-release-age\nnpm error     If set, npm will build the npm tree such that only versions that were\nnpm error\nnpm error   --min-release-age-exclude\nnpm error     A list of package names or `minimatch` glob patterns that are exempt\nnpm error\nnpm error\nnpm error Run \"npm help query\" for more info\nnpm error A complete log of this run can be found in: /daodan/state/npm-cache/_logs/2026-11-29T09_26_55_517Z-debug-0.log\n",
+    "root": "/work"
+   }
+  }
+ ]
+}
