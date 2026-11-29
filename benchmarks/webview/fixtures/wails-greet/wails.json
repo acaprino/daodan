@@ -1,0 +1,10 @@
+{
+  "$schema": "https://wails.io/schemas/config.v2.json",
+  "name": "greet",
+  "outputfilename": "greet",
+  "frontend:install": "",
+  "frontend:build": "",
+  "author": {
+    "name": "bench"
+  }
+}
