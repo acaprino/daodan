@@ -181,12 +181,12 @@ Lo step `stack` (`scripts/technologies.py`) dà a ogni unità `frameworks`, `lib
 
 | Classe | Voci con una regola del fork | Voci con la categoria scritta, fra tutte |
 | --- | --- | --- |
-| framework | 139 | 151 |
-| library | 196 | 196 |
-| tool | 169 | 169 |
+| framework | 178 | 179 |
+| library | 217 | 217 |
+| tool | 181 | 181 |
 | service | 719 | 719 |
 
-Ognuna delle 504 voci `project` con una regola del fork ha la sua `category` scritta: nessuna è `framework` solo per il default.
+Ognuna delle 576 voci `project` con una regola del fork ha la sua `category` scritta: nessuna è `framework` solo per il default.
 
 Riconoscimento dello stack sul corpus, giro del 28 novembre 2026 (`benchmarks/project-model/results/daodan_stack.json`), 184 fixture su 186 con record; per nome conta un nome una volta per fixture, per unità ogni unità che lo tiene.
 
@@ -203,7 +203,7 @@ Riconoscimento dello stack sul corpus, giro del 28 novembre 2026 (`benchmarks/pr
 
 Che cosa vuol dire «supportata» per una voce della tabella che segue, a livelli. Riconosciuta: il fork di stack-analyser ha una regola per la voce (la colonna «Regola del fork»: `sì` se la voce viene dal catalogo del suo rilascio, `no` se il registro la nomina e il fork non la riconosce) e la riconosce da ciò che il progetto mostra (un pacchetto, un'immagine, un file, un sorgente). Lettura propria: ciò che Daodan legge del framework oltre al suo linguaggio, e vale solo per 4 voci (Vue.js, Svelte, Astro, Tailwind). Rotte e collegamenti fra le parti vengono dalle regole di collegamento che un modello scrive per ogni progetto e che `scripts/flows.py` applica a chiamate, decoratori e attributi, per qualunque framework. Le rotte lette dallo strumento del framework, nel container, sono quelle di Next.js (`next typegen`), React Router e Remix (`routes --json`), le rotte del server e le pagine di Nuxt (`nuxt prepare`, `loadNuxt`) e i moduli delle rotte di SvelteKit (`svelte-kit sync`). Gli eventi dei template li legge il compilatore del framework: con il metodo che chiamano per Angular (`parseTemplate`), con la riga e la colonna ma senza la funzione per Astro (`parse`: il gestore è una stringa di JavaScript). Non sono lette le pagine di Astro (`sync()` dell'API le elenca con l'hook `astro:routes:resolved` senza avviare l'app: misurato, non scritto) né le pagine di SvelteKit che sono solo un componente: per queste la rotta dal posto di un file è un buco dichiarato.
 
-<details><summary>Framework, librerie e strumenti: 516 voci</summary>
+<details><summary>Framework, librerie e strumenti: 577 voci</summary>
 
 | Voce | Id | Classe | Regola del fork | Lettura propria | Fixture in cui lo step la trova (28 novembre 2026) |
 | --- | --- | --- | --- | --- | --- |
@@ -221,17 +221,21 @@ Che cosa vuol dire «supportata» per una voce della tabella che segue, a livell
 | ASP.NET Core | `aspnetcore` | framework | sì | — | 6 |
 | Assemble | `assemble` | framework | sì | — | 0 |
 | Astro | `astro` | framework | sì | frontmatter e `<script>` nello snapshot (`languages/sfc.py`), del template solo gli eventi (`entry_points/astro.py`); stili con il compilatore del framework (`indexers/css_astro.py`) | 1 |
-| Avalonia | `avalonia` | framework | no | — | 0 |
+| Avalonia | `avalonia` | framework | sì | — | 0 |
 | Axum | `axum` | framework | sì | — | 3 |
+| Bevy | `bevy` | framework | sì | — | 0 |
 | Blazor | `blazor` | framework | sì | — | 2 |
 | Blitzjs | `blitzjs` | framework | sì | — | 0 |
+| Bottle | `bottle` | framework | sì | — | 0 |
 | Capacitor | `capacitorjs` | framework | sì | — | 1 |
 | Celery | `celery` | framework | sì | — | 2 |
 | Chi | `chi` | framework | sì | — | 3 |
 | Compose for Wear OS | `compose-for-wear-os` | framework | sì | — | 1 |
 | Compose Multiplatform | `compose-multiplatform` | framework | sì | — | 2 |
 | Connect | `connectrpc` | framework | sì | — | 1 |
+| Connect (Node.js) | `connect-node` | framework | sì | — | 0 |
 | Cordova | `apacheCordova` | framework | sì | — | 0 |
+| Dash | `dash` | framework | sì | — | 0 |
 | Dioxus | `dioxus` | framework | sì | — | 0 |
 | Django | `django` | framework | sì | — | 7 |
 | Django Channels | `django-channels` | framework | sì | — | 1 |
@@ -241,7 +245,9 @@ Che cosa vuol dire «supportata» per una voce della tabella che segue, a livell
 | Docusaurus | `docusaurus` | framework | sì | — | 1 |
 | Duende IdentityServer | `duende-identityserver` | framework | sì | — | 1 |
 | Echo | `echo` | framework | sì | — | 1 |
+| egui | `egui` | framework | sì | — | 0 |
 | Electron | `electron` | framework | sì | — | 1 |
+| Element UI | `element-ui` | framework | sì | — | 0 |
 | Eleventy | `eleventy` | framework | sì | — | 0 |
 | ElysiaJS | `elysiajs` | framework | sì | — | 0 |
 | Ember | `emberjs` | framework | sì | — | 0 |
@@ -254,40 +260,50 @@ Che cosa vuol dire «supportata» per una voce della tabella che segue, a livell
 | FastMCP | `fastmcp` | framework | sì | — | 1 |
 | Fiber | `fiber` | framework | sì | — | 1 |
 | Flask | `flask` | framework | sì | — | 7 |
-| Flet | `flet` | framework | no | — | 0 |
+| Flet | `flet` | framework | sì | — | 0 |
 | Flutter | `flutter` | framework | sì | — | 2 |
 | flutter_test | `flutter-test` | framework | sì | — | 2 |
 | FumaDocs | `fumadocs` | framework | sì | — | 1 |
 | Gatsby | `gatsby` | framework | sì | — | 0 |
 | Gin | `gin` | framework | sì | — | 2 |
+| go-restful | `go-restful` | framework | sì | — | 0 |
+| Goji | `goji` | framework | sì | — | 0 |
 | Gradio | `gradio` | framework | sì | — | 1 |
 | Gridsome | `gridsome` | framework | sì | — | 0 |
-| GTK | `gtk` | framework | no | — | 0 |
+| GTK | `gtk` | framework | sì | — | 0 |
 | HexoJS | `hexojs` | framework | sì | — | 0 |
 | Hono | `honojs` | framework | sì | — | 1 |
 | Hugo | `hugo` | framework | sì | — | 1 |
 | Inferno | `infernojs` | framework | sì | — | 0 |
+| Ink | `ink` | framework | sì | — | 0 |
 | Ionic | `ionic` | framework | sì | — | 0 |
-| JavaFX | `javafx` | framework | no | — | 0 |
+| Iris | `iris` | framework | sì | — | 0 |
+| JavaFX | `javafx` | framework | sì | — | 0 |
 | Jekyll | `jekyll` | framework | sì | — | 0 |
+| Jersey | `jersey` | framework | sì | — | 0 |
 | Jetpack Compose | `jetpack-compose` | framework | sì | — | 1 |
-| Kivy | `kivy` | framework | no | — | 0 |
+| Kivy | `kivy` | framework | sì | — | 0 |
+| Knockout | `knockout` | framework | sì | — | 0 |
 | Koa | `koa` | framework | sì | — | 0 |
 | Kotlin Multiplatform | `kotlin-multiplatform` | framework | sì | — | 3 |
 | Ktor | `ktor` | framework | sì | — | 2 |
 | LangChain4j | `langchain4j` | framework | sì | — | 1 |
 | Laravel | `laravel` | framework | sì | — | 3 |
 | Lit | `litjs` | framework | sì | — | 0 |
+| Livewire | `livewire` | framework | sì | — | 0 |
 | MapKit | `mapkit` | framework | sì | — | 1 |
+| Martini | `martini` | framework | sì | — | 0 |
 | Materialize | `materialize-css` | framework | sì | — | 1 |
 | Meteor | `meteorjs` | framework | sì | — | 0 |
 | Metro | `metro-kotlin` | framework | sì | — | 1 |
 | Micronaut | `micronaut` | framework | sì | — | 0 |
+| Middleman | `middleman` | framework | sì | — | 0 |
 | Mithril | `mithriljs` | framework | sì | — | 0 |
 | MkDocs | `mkdocs` | framework | sì | — | 2 |
 | MudBlazor | `mudblazor` | framework | sì | — | 1 |
 | MyBatis | `mybatis` | framework | sì | — | 1 |
 | NestJS | `nestjs` | framework | sì | — | 2 |
+| Netty | `netty` | framework | sì | — | 0 |
 | Next.js | `nextjs` | framework | sì | — | 7 |
 | Nuxt.js | `nuxtjs` | framework | sì | — | 3 |
 | Phaser | `phaserjs` | framework | sì | — | 0 |
@@ -296,8 +312,8 @@ Che cosa vuol dire «supportata» per una voce della tabella che segue, a livell
 | Pico CSS | `pico-css` | framework | sì | — | 1 |
 | Preact | `preactjs` | framework | sì | — | 1 |
 | proptest | `proptest` | framework | sì | — | 1 |
-| PyQt | `pyqt` | framework | no | — | 0 |
-| PySide | `pyside` | framework | no | — | 0 |
+| PyQt | `pyqt` | framework | sì | — | 0 |
+| PySide | `pyside` | framework | sì | — | 0 |
 | Quarkus | `quarkus` | framework | sì | — | 1 |
 | Quarkus REST | `quarkus-rest` | framework | sì | — | 1 |
 | Quarkus WebSockets Next | `quarkus-websockets-next` | framework | sì | — | 1 |
@@ -307,11 +323,15 @@ Che cosa vuol dire «supportata» per una voce della tabella che segue, a livell
 | RedwoodJs | `redwoodjs` | framework | sì | — | 0 |
 | Refine | `refinedev` | framework | sì | — | 0 |
 | Remix | `remixrun` | framework | sì | — | 0 |
+| reveal.js | `revealjs` | framework | sì | — | 0 |
+| Rocket | `rocket` | framework | sì | — | 0 |
 | Roq | `roq` | framework | sì | — | 0 |
 | rstest | `rstest` | framework | sì | — | 1 |
 | Ruby on Rails | `rails` | framework | sì | — | 3 |
 | Scrapy | `scrapy` | framework | sì | — | 0 |
+| Shelf | `shelf` | framework | sì | — | 0 |
 | Shopify Hydrogen | `shopify.hydrogen` | framework | sì | — | 0 |
+| Silex | `silex` | framework | sì | — | 0 |
 | Sinatra | `sinatra` | framework | sì | — | 1 |
 | Slate | `slatedocs` | framework | sì | — | 0 |
 | Slim | `slim` | framework | sì | — | 1 |
@@ -328,9 +348,11 @@ Che cosa vuol dire «supportata» per una voce della tabella che segue, a livell
 | Spring Data JPA | `spring-data-jpa` | framework | sì | — | 6 |
 | Spring Data MongoDB | `spring-data-mongodb` | framework | sì | — | 1 |
 | Spring Data Redis | `spring-data-redis` | framework | sì | — | 1 |
+| Spring Framework | `spring-framework` | framework | sì | — | 0 |
 | Spring MVC | `spring-mvc` | framework | sì | — | 7 |
 | Spring Security | `spring-security` | framework | sì | — | 2 |
 | Spring WebFlux | `spring-webflux` | framework | sì | — | 0 |
+| Starlette | `starlette` | framework | sì | — | 0 |
 | Stencil | `stenciljs` | framework | sì | — | 0 |
 | Stimulus | `stimulus` | framework | sì | — | 2 |
 | Strawberry GraphQL | `strawberry-graphql` | framework | sì | — | 1 |
@@ -343,21 +365,27 @@ Che cosa vuol dire «supportata» per una voce della tabella che segue, a livell
 | Tauri | `tauri` | framework | sì | — | 3 |
 | test | `dart-test` | framework | sì | — | 1 |
 | Tkinter | `tkinter` | framework | no | — | 0 |
+| Tornado | `tornado` | framework | sì | — | 0 |
+| tui-rs | `tui-rs` | framework | sì | — | 0 |
+| Twisted | `twisted` | framework | sì | — | 0 |
 | UIKit | `uikit` | framework | sì | — | 4 |
 | UmiJS | `umijs` | framework | sì | — | 0 |
-| Uno Platform | `uno-platform` | framework | no | — | 0 |
+| Uno Platform | `uno-platform` | framework | sì | — | 0 |
+| UWP | `uwp` | framework | sì | — | 0 |
 | VitePress | `vitepress` | framework | sì | — | 1 |
 | Vue.js | `vue` | framework | sì | componenti nell'indice di scip-typescript (`indexers/components.py`); `<script>` e template nello snapshot (`languages/sfc.py`); stili con il compilatore del framework (`indexers/css_vue.py`) | 9 |
 | VuePress | `vuepress` | framework | sì | — | 0 |
 | Vuetify | `vuetify` | framework | sì | — | 1 |
 | Wagtail | `wagtail` | framework | sì | — | 1 |
-| Wails | `wails` | framework | no | — | 0 |
+| Wails | `wails` | framework | sì | — | 0 |
+| Warp | `warp` | framework | sì | — | 0 |
 | Wasp | `wasp` | framework | sì | — | 0 |
-| Windows Forms | `winforms` | framework | no | — | 0 |
+| Windows Forms | `winforms` | framework | sì | — | 0 |
 | WinUI | `winui` | framework | sì | — | 1 |
-| WPF | `wpf` | framework | no | — | 0 |
+| WPF | `wpf` | framework | sì | — | 0 |
 | Yew | `yew` | framework | sì | — | 1 |
 | Yii2 | `yii2` | framework | sì | — | 0 |
+| Zend Framework | `zend-framework` | framework | sì | — | 0 |
 | _hyperscript | `hyperscript` | library | sì | — | 2 |
 | Ant Design | `antd` | library | sì | — | 1 |
 | Ant Design Icons | `antdicons` | library | sì | — | 1 |
@@ -367,16 +395,19 @@ Che cosa vuol dire «supportata» per una voce della tabella che segue, a livell
 | AriaKit UI | `ariakitui` | library | sì | — | 0 |
 | Ark UI | `arkui` | library | sì | — | 0 |
 | ArkType | `arktype` | library | sì | — | 0 |
+| Axios | `axios` | library | sì | — | 0 |
 | Base UI | `baseui` | library | sì | — | 0 |
 | Basecoat | `basecoat` | library | sì | — | 1 |
 | Bootstrap | `bootstrap` | library | sì | — | 8 |
 | Bootstrap Icons | `bootstrapicons` | library | sì | — | 1 |
 | Broadway | `broadway` | library | sì | — | 1 |
 | BullMQ | `bullmq` | library | sì | — | 1 |
+| Bulma | `bulma` | library | sì | — | 0 |
 | Casbin | `casbin` | library | sì | — | 1 |
 | Catalyst | `github-catalyst` | library | sì | — | 1 |
 | Cats | `cats` | library | sì | — | 1 |
 | Chakra UI | `chakraui` | library | sì | — | 0 |
+| Chart.js | `chartjs` | library | sì | — | 0 |
 | clap | `clap` | library | sì | — | 4 |
 | class-transformer | `class-transformer` | library | sì | — | 2 |
 | class-validator | `class-validator` | library | sì | — | 2 |
@@ -384,6 +415,7 @@ Che cosa vuol dire «supportata» per una voce della tabella che segue, a livell
 | Cobra | `cobra` | library | sì | — | 1 |
 | CodeMirror | `codemirror` | library | sì | — | 8 |
 | Coil | `coil` | library | sì | — | 2 |
+| Compass | `compass` | library | sì | — | 0 |
 | D3.js | `d3js` | library | sì | — | 1 |
 | daisyUI | `daisyui` | library | sì | — | 2 |
 | dart_mappable | `dart-mappable` | library | sì | — | 1 |
@@ -391,6 +423,7 @@ Che cosa vuol dire «supportata» per una voce della tabella che segue, a livell
 | Diesel | `dieselrs` | library | sì | — | 0 |
 | Doctrine ORM | `doctrinephp` | library | sì | — | 2 |
 | DOMPurify | `dompurify` | library | sì | — | 6 |
+| dotenv | `dotenv` | library | sì | — | 0 |
 | Drizzle ORM | `drizzleorm` | library | sì | — | 0 |
 | Ecto | `ecto` | library | sì | — | 2 |
 | EffectJS | `effectjs` | library | sì | — | 1 |
@@ -425,6 +458,8 @@ Che cosa vuol dire «supportata» per una voce della tabella che segue, a livell
 | JMS Serializer | `jms-serializer` | library | sì | — | 1 |
 | Joi | `joijs` | library | sì | — | 0 |
 | jOOQ | `jooq` | library | sì | — | 0 |
+| jQuery | `jquery` | library | sì | — | 0 |
+| jQuery UI | `jquery-ui` | library | sì | — | 0 |
 | JSON Schema | `jsonschema` | library | sì | — | 4 |
 | Json.NET | `json-net` | library | sì | — | 1 |
 | Juniper | `juniper` | library | sì | — | 1 |
@@ -439,6 +474,7 @@ Che cosa vuol dire «supportata» per una voce della tabella che segue, a livell
 | Lexical Editor | `lexicaleditor` | library | sì | — | 0 |
 | LikeC4 | `likec4` | library | sì | — | 0 |
 | LlamaIndex | `llamaindex` | library | sì | — | 0 |
+| Lodash | `lodash` | library | sì | — | 0 |
 | Lombok | `lombok` | library | sì | — | 2 |
 | Lord Icon | `lordicon` | library | sì | — | 0 |
 | Lucide Icons | `lucideicons` | library | sì | — | 9 |
@@ -454,12 +490,16 @@ Che cosa vuol dire «supportata» per una voce della tabella che segue, a livell
 | Mlflow | `mlflow` | library | sì | — | 0 |
 | Mockall | `mockall` | library | sì | — | 1 |
 | Model Context Protocol SDK | `mcp` | library | sì | — | 4 |
+| Moment.js | `momentjs` | library | sì | — | 0 |
 | Monaco Editor | `monacoeditor` | library | sì | — | 1 |
 | Mongoose | `mongoose` | library | sì | — | 1 |
 | Mono.Cecil | `mono-cecil` | library | sì | — | 0 |
 | MUI Icons | `muiicons` | library | sì | — | 1 |
+| NetworkX | `networkx` | library | sì | — | 0 |
+| ng-bootstrap | `ng-bootstrap` | library | sì | — | 0 |
 | NumPy | `numpy` | library | sì | — | 2 |
 | Oban | `oban` | library | sì | — | 2 |
+| ONNX | `onnx` | library | sì | — | 0 |
 | OpenAPI | `openapi` | library | sì | — | 9 |
 | OpenCV | `opencv` | library | sì | — | 0 |
 | OpenTelemetry | `opentelemetry` | library | sì | — | 5 |
@@ -471,6 +511,7 @@ Che cosa vuol dire «supportata» per una voce della tabella che segue, a livell
 | picocli | `picocli` | library | sì | — | 1 |
 | Pillow | `pillow` | library | sì | — | 6 |
 | Pinia | `pinia` | library | sì | — | 2 |
+| pino | `pino` | library | sì | — | 0 |
 | Plotly | `plotly` | library | sì | — | 0 |
 | Polars | `polars` | library | sì | — | 0 |
 | Prisma | `prisma` | library | sì | — | 4 |
@@ -484,13 +525,17 @@ Che cosa vuol dire «supportata» per una voce della tabella che segue, a livell
 | Radix UI | `radixui` | library | sì | — | 4 |
 | Ratatui | `ratatui` | library | sì | — | 2 |
 | Ray | `ray` | library | sì | — | 0 |
+| React Bootstrap | `react-bootstrap` | library | sì | — | 0 |
 | React DOM | `react-dom` | library | sì | — | 19 |
 | React Email | `reactemail` | library | sì | — | 4 |
 | React Flow | `react-flow` | library | sì | — | 0 |
+| React Hook Form | `react-hook-form` | library | sì | — | 0 |
 | React Icons | `reacticons` | library | sì | — | 2 |
 | React Native Elements | `react-native-elements` | library | sì | — | 2 |
 | React Navigation | `react-navigation` | library | sì | — | 3 |
 | React Router | `reactrouterdom` | library | sì | — | 7 |
+| Reactstrap | `reactstrap` | library | sì | — | 0 |
+| Redux | `redux` | library | sì | — | 0 |
 | Refena | `refena` | library | sì | — | 1 |
 | Reka UI | `rekaui` | library | sì | — | 0 |
 | Remix Icons | `remixicons` | library | sì | — | 0 |
@@ -505,6 +550,7 @@ Che cosa vuol dire «supportata» per una voce della tabella che segue, a livell
 | Sass parser | `sass-parser` | library | sì | — | 0 |
 | scikit-learn | `scikitlearn` | library | sì | — | 1 |
 | SciPy | `scipy` | library | sì | — | 0 |
+| Seaborn | `seaborn` | library | sì | — | 0 |
 | SeaORM | `sea-orm` | library | sì | — | 1 |
 | Sequel | `sequelruby` | library | sì | — | 0 |
 | Sequelize | `sequelize` | library | sì | — | 1 |
@@ -522,6 +568,7 @@ Che cosa vuol dire «supportata» per una voce della tabella che segue, a livell
 | SQLModel | `sqlmodel` | library | sì | — | 1 |
 | sqlx | `sqlx-go` | library | sì | — | 1 |
 | SQLx | `sqlx-rust` | library | sì | — | 1 |
+| styled-components | `styled-components` | library | sì | — | 0 |
 | Superstruct | `superstruct` | library | sì | — | 0 |
 | Tabler | `tabler` | library | sì | — | 1 |
 | Tabler Icons | `tablericons` | library | sì | — | 1 |
@@ -552,6 +599,8 @@ Che cosa vuol dire «supportata» per una voce della tabella che segue, a livell
 | webview2-com | `webview2-com` | library | sì | — | 0 |
 | Windows for Rust | `windows-rs` | library | sì | — | 2 |
 | wiremock | `wiremock-rs` | library | sì | — | 1 |
+| XGBoost | `xgboost` | library | sì | — | 0 |
+| XState | `xstate` | library | sì | — | 0 |
 | YARP | `yarp` | library | sì | — | 1 |
 | Zod | `zod` | library | sì | — | 7 |
 | .NET SDK | `dotnet` | tool | sì | — | 9 |
@@ -577,13 +626,17 @@ Che cosa vuol dire «supportata» per una voce della tabella che segue, a livell
 | C | `c` | tool | sì | — | 0 |
 | C# | `csharp` | tool | sì | — | 0 |
 | C++ | `cplusplus` | tool | sì | — | 0 |
+| Capistrano | `capistrano` | tool | sì | — | 0 |
 | Capybara | `capybara` | tool | sì | — | 3 |
 | Cargo | `cargo` | tool | sì | — | 17 |
+| Chai | `chai` | tool | sì | — | 0 |
 | Chef | `chef` | tool | sì | — | 0 |
 | Clojure | `clojure` | tool | sì | — | 0 |
 | CMake | `cmake` | tool | sì | — | 10 |
 | COBOL | `cobol` | tool | sì | — | 0 |
 | CoffeeScript | `coffeescript` | tool | sì | — | 0 |
+| Commitizen | `commitizen` | tool | sì | — | 0 |
+| commitlint | `commitlint` | tool | sì | — | 0 |
 | Composer | `phpcomposer` | tool | sì | — | 7 |
 | containerd | `containerd` | tool | sì | — | 0 |
 | Create React App | `create-react-app` | tool | sì | — | 1 |
@@ -598,6 +651,8 @@ Che cosa vuol dire «supportata» per una voce della tabella che segue, a livell
 | Elixir | `elixir` | tool | sì | — | 4 |
 | Esbuild | `esbuild` | tool | sì | — | 9 |
 | Eslint | `eslint` | tool | sì | — | 25 |
+| Faker | `faker` | tool | sì | — | 0 |
+| fastlane | `fastlane` | tool | sì | — | 0 |
 | Fern | `builtwithfern` | tool | sì | — | 0 |
 | Flyway | `flyway` | tool | sì | — | 0 |
 | FsCheck | `fscheck` | tool | sì | — | 0 |
@@ -610,6 +665,8 @@ Che cosa vuol dire «supportata» per una voce della tabella che segue, a livell
 | Gradle | `gradle` | tool | sì | — | 26 |
 | Grafana K6 | `k6` | tool | sì | — | 0 |
 | GraphiQL | `graphiql` | tool | sì | — | 1 |
+| Grunt | `grunt` | tool | sì | — | 0 |
+| gulp | `gulp` | tool | sì | — | 0 |
 | Gunicorn | `gunicorn` | tool | sì | — | 8 |
 | Haskell | `haskell` | tool | sì | — | 0 |
 | Hatchling | `hatchling` | tool | sì | — | 13 |
@@ -642,6 +699,7 @@ Che cosa vuol dire «supportata» per una voce della tabella che segue, a livell
 | MockK | `mockk` | tool | sì | — | 1 |
 | MockServer | `mockserver` | tool | sì | — | 0 |
 | MSTest | `mstest` | tool | sì | — | 1 |
+| mypy | `mypy` | tool | sì | — | 0 |
 | NodeJS | `nodejs` | tool | sì | — | 66 |
 | npm | `npm` | tool | sì | — | 21 |
 | NuGet | `nuget` | tool | sì | — | 9 |
@@ -665,7 +723,9 @@ Che cosa vuol dire «supportata» per una voce della tabella che segue, a livell
 | pnpm | `pnpm` | tool | sì | — | 13 |
 | Podman | `podman` | tool | sì | — | 0 |
 | Poetry | `poetry` | tool | sì | — | 0 |
+| pre-commit | `pre-commit` | tool | sì | — | 0 |
 | Prettier | `prettier` | tool | sì | — | 16 |
+| Protractor | `protractor` | tool | sì | — | 0 |
 | Pulumi | `pulumi` | tool | sì | — | 0 |
 | pytest | `pytest` | tool | sì | — | 11 |
 | Python | `python` | tool | sì | — | 19 |
@@ -704,6 +764,7 @@ Che cosa vuol dire «supportata» per una voce della tabella che segue, a livell
 | Testcontainers | `testcontainers` | tool | sì | — | 4 |
 | TestNG | `testng` | tool | sì | — | 0 |
 | TravisCI | `travisci` | tool | sì | — | 1 |
+| ts-node | `tsnode` | tool | sì | — | 0 |
 | Turborepo | `turborepo` | tool | sì | — | 3 |
 | Typescript | `typescript` | tool | sì | — | 39 |
 | Ultracite | `ultracite` | tool | sì | — | 0 |

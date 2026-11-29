@@ -1591,6 +1591,11 @@
    "by": "model"
   },
   {
+   "id": "commitizen",
+   "category": "tool",
+   "by": "catalog"
+  },
+  {
    "id": "compose-for-wear-os",
    "by": "corpus",
    "name": "Compose for Wear OS",
@@ -5194,6 +5199,11 @@
    "kind": "service",
    "type": "servizio o API",
    "category": "service",
+   "by": "catalog"
+  },
+  {
+   "id": "pre-commit",
+   "category": "tool",
    "by": "catalog"
   },
   {

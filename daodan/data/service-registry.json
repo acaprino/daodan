@@ -1,10 +1,10 @@
 {
  "schema": "daodan/service-registry/v1",
  "versions": {
-  "stack-analyser": "1.27.6-daodan.6",
+  "stack-analyser": "1.27.6-daodan.8",
   "simple-icons": "16.37.0",
-  "cncf-landscape": "75b47639d132b3a7afa31ecc84a90f61b8072dd6",
-  "rune-brands": "0.1.0"
+  "rune-brands": "0.1.0",
+  "cncf-landscape": "75b47639d132b3a7afa31ecc84a90f61b8072dd6"
  },
  "entries": [
   {
@@ -2626,11 +2626,12 @@
    "site": "https://avaloniaui.net",
    "mark": null,
    "from": [
-    "additions"
+    "additions",
+    "stack-analyser"
    ],
    "category": "framework",
    "surface": "desktop",
-   "support": "none"
+   "support": "partial"
   },
   {
    "id": "avap",
@@ -3422,6 +3423,20 @@
    "support": "full"
   },
   {
+   "id": "axios",
+   "name": "Axios",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": "marks/axios.svg",
+   "from": [
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "library",
+   "support": "partial"
+  },
+  {
    "id": "axolotl",
    "name": "Axolotl",
    "kind": "project",
@@ -4105,6 +4120,20 @@
    "support": "full"
   },
   {
+   "id": "bevy",
+   "name": "Bevy",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": "marks/bevy.svg",
+   "from": [
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "framework",
+   "support": "partial"
+  },
+  {
    "id": "bfe",
    "name": "BFE",
    "kind": "project",
@@ -4413,6 +4442,19 @@
    "support": "full"
   },
   {
+   "id": "bottle",
+   "name": "Bottle",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": null,
+   "from": [
+    "stack-analyser"
+   ],
+   "category": "framework",
+   "support": "partial"
+  },
+  {
    "id": "bouncy-castle",
    "name": "Bouncy Castle",
    "kind": "project",
@@ -4717,6 +4759,20 @@
    "support": "partial"
   },
   {
+   "id": "bulma",
+   "name": "Bulma",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": "marks/bulma.svg",
+   "from": [
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "library",
+   "support": "partial"
+  },
+  {
    "id": "bundler",
    "name": "Bundler",
    "kind": "project",
@@ -4991,6 +5047,20 @@
     "android"
    ],
    "support": "partial"
+  },
+  {
+   "id": "capistrano",
+   "name": "Capistrano",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://capistranorb.com",
+   "mark": "marks/capistrano.svg",
+   "from": [
+    "rune-brands",
+    "stack-analyser"
+   ],
+   "category": "tool",
+   "support": "full"
   },
   {
    "id": "capsule",
@@ -5354,6 +5424,21 @@
    "support": "none"
   },
   {
+   "id": "chai",
+   "name": "Chai",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://www.chaijs.com",
+   "mark": "marks/chai.svg",
+   "from": [
+    "rune-brands",
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "tool",
+   "support": "full"
+  },
+  {
    "id": "chaitin-tech",
    "name": "Chaitin Tech",
    "kind": "project",
@@ -5466,6 +5551,21 @@
    ],
    "category": "service",
    "support": "full"
+  },
+  {
+   "id": "chartjs",
+   "name": "Chart.js",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://www.chartjs.org",
+   "mark": "marks/chartjs.svg",
+   "from": [
+    "rune-brands",
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "library",
+   "support": "partial"
   },
   {
    "id": "chartmogul",
@@ -6619,6 +6719,35 @@
    "support": "full"
   },
   {
+   "id": "commitizen",
+   "name": "Commitizen",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://commitizen-tools.github.io/commitizen",
+   "mark": "marks/commitizen.svg",
+   "from": [
+    "additions",
+    "rune-brands",
+    "stack-analyser"
+   ],
+   "category": "tool",
+   "support": "full"
+  },
+  {
+   "id": "commitlint",
+   "name": "commitlint",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": "marks/commitlint.svg",
+   "from": [
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "tool",
+   "support": "full"
+  },
+  {
    "id": "commvault",
    "name": "Commvault",
    "kind": "project",
@@ -6629,6 +6758,19 @@
     "cncf-landscape"
    ],
    "support": "none"
+  },
+  {
+   "id": "compass",
+   "name": "Compass",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": null,
+   "from": [
+    "stack-analyser"
+   ],
+   "category": "library",
+   "support": "partial"
   },
   {
    "id": "componentize-js",
@@ -6749,6 +6891,19 @@
     "cncf-landscape"
    ],
    "support": "none"
+  },
+  {
+   "id": "connect-node",
+   "name": "Connect (Node.js)",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": null,
+   "from": [
+    "stack-analyser"
+   ],
+   "category": "framework",
+   "support": "partial"
   },
   {
    "id": "connect-rpc",
@@ -7634,6 +7789,20 @@
    "mark": null,
    "from": [
     "additions",
+    "stack-analyser"
+   ],
+   "category": "framework",
+   "support": "partial"
+  },
+  {
+   "id": "dash",
+   "name": "Dash",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": "marks/dash.svg",
+   "from": [
+    "simple-icons",
     "stack-analyser"
    ],
    "category": "framework",
@@ -8739,6 +8908,21 @@
    "support": "none"
   },
   {
+   "id": "dotenv",
+   "name": "dotenv",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://github.com/motdotla/dotenv",
+   "mark": "marks/dotenv.svg",
+   "from": [
+    "rune-brands",
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "library",
+   "support": "partial"
+  },
+  {
    "id": "dotnet",
    "name": ".NET SDK",
    "kind": "project",
@@ -9138,6 +9322,19 @@
    "support": "partial"
   },
   {
+   "id": "egui",
+   "name": "egui",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": null,
+   "from": [
+    "stack-analyser"
+   ],
+   "category": "framework",
+   "support": "partial"
+  },
+  {
    "id": "eideasy",
    "name": "eID Easy",
    "kind": "service",
@@ -9309,6 +9506,19 @@
     "stack-analyser"
    ],
    "category": "library",
+   "support": "partial"
+  },
+  {
+   "id": "element-ui",
+   "name": "Element UI",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": null,
+   "from": [
+    "stack-analyser"
+   ],
+   "category": "framework",
    "support": "partial"
   },
   {
@@ -9970,6 +10180,21 @@
    "support": "none"
   },
   {
+   "id": "faker",
+   "name": "Faker",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://fakerjs.dev",
+   "mark": "marks/faker.svg",
+   "from": [
+    "rune-brands",
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "tool",
+   "support": "full"
+  },
+  {
    "id": "falco",
    "name": "Falco",
    "kind": "project",
@@ -10065,6 +10290,20 @@
    ],
    "category": "framework",
    "support": "partial"
+  },
+  {
+   "id": "fastlane",
+   "name": "fastlane",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": "marks/fastlane.svg",
+   "from": [
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "tool",
+   "support": "full"
   },
   {
    "id": "fastly",
@@ -10458,11 +10697,12 @@
    "site": "https://flet.dev",
    "mark": null,
    "from": [
-    "additions"
+    "additions",
+    "stack-analyser"
    ],
    "category": "framework",
    "surface": "desktop",
-   "support": "none"
+   "support": "partial"
   },
   {
    "id": "flink",
@@ -11802,6 +12042,19 @@
    "support": "none"
   },
   {
+   "id": "go-restful",
+   "name": "go-restful",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": null,
+   "from": [
+    "stack-analyser"
+   ],
+   "category": "framework",
+   "support": "partial"
+  },
+  {
    "id": "go-zero",
    "name": "go-zero",
    "kind": "project",
@@ -11920,6 +12173,19 @@
     "cncf-landscape"
    ],
    "support": "none"
+  },
+  {
+   "id": "goji",
+   "name": "Goji",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": null,
+   "from": [
+    "stack-analyser"
+   ],
+   "category": "framework",
+   "support": "partial"
   },
   {
    "id": "golang",
@@ -12745,6 +13011,20 @@
    "support": "partial"
   },
   {
+   "id": "grunt",
+   "name": "Grunt",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": "marks/grunt.svg",
+   "from": [
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "tool",
+   "support": "full"
+  },
+  {
    "id": "grype",
    "name": "Grype",
    "kind": "project",
@@ -12777,11 +13057,12 @@
    "mark": "marks/gtk.svg",
    "from": [
     "additions",
-    "simple-icons"
+    "simple-icons",
+    "stack-analyser"
    ],
    "category": "framework",
    "surface": "desktop",
-   "support": "none"
+   "support": "partial"
   },
   {
    "id": "guance-cloud",
@@ -12830,6 +13111,20 @@
     "cncf-landscape"
    ],
    "support": "none"
+  },
+  {
+   "id": "gulp",
+   "name": "gulp",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": "marks/gulp.svg",
+   "from": [
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "tool",
+   "support": "full"
   },
   {
    "id": "gunicorn",
@@ -14207,6 +14502,19 @@
    "support": "none"
   },
   {
+   "id": "ink",
+   "name": "Ink",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": null,
+   "from": [
+    "stack-analyser"
+   ],
+   "category": "framework",
+   "support": "partial"
+  },
+  {
    "id": "inlets",
    "name": "Inlets",
    "kind": "project",
@@ -14512,6 +14820,20 @@
    "support": "full"
   },
   {
+   "id": "iris",
+   "name": "Iris",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": "marks/iris.svg",
+   "from": [
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "framework",
+   "support": "partial"
+  },
+  {
    "id": "irondb",
    "name": "IronDB",
    "kind": "project",
@@ -14649,11 +14971,12 @@
    "site": "https://openjfx.io",
    "mark": null,
    "from": [
-    "additions"
+    "additions",
+    "stack-analyser"
    ],
    "category": "framework",
    "surface": "desktop",
-   "support": "none"
+   "support": "partial"
   },
   {
    "id": "javascript",
@@ -14738,6 +15061,19 @@
     "cncf-landscape"
    ],
    "support": "none"
+  },
+  {
+   "id": "jersey",
+   "name": "Jersey",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": null,
+   "from": [
+    "stack-analyser"
+   ],
+   "category": "framework",
+   "support": "partial"
   },
   {
    "id": "jest",
@@ -14953,6 +15289,34 @@
    "mark": null,
    "from": [
     "additions",
+    "stack-analyser"
+   ],
+   "category": "library",
+   "support": "partial"
+  },
+  {
+   "id": "jquery",
+   "name": "jQuery",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://jquery.com",
+   "mark": "marks/jquery.svg",
+   "from": [
+    "rune-brands",
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "library",
+   "support": "partial"
+  },
+  {
+   "id": "jquery-ui",
+   "name": "jQuery UI",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": null,
+   "from": [
     "stack-analyser"
    ],
    "category": "library",
@@ -15717,11 +16081,12 @@
    "site": "https://kivy.org",
    "mark": null,
    "from": [
-    "additions"
+    "additions",
+    "stack-analyser"
    ],
    "category": "framework",
    "surface": "desktop",
-   "support": "none"
+   "support": "partial"
   },
   {
    "id": "klarna",
@@ -15814,6 +16179,19 @@
     "cncf-landscape"
    ],
    "support": "none"
+  },
+  {
+   "id": "knockout",
+   "name": "Knockout",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": null,
+   "from": [
+    "stack-analyser"
+   ],
+   "category": "framework",
+   "support": "partial"
   },
   {
    "id": "ko",
@@ -17818,6 +18196,20 @@
    "support": "full"
   },
   {
+   "id": "livewire",
+   "name": "Livewire",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": "marks/livewire.svg",
+   "from": [
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "framework",
+   "support": "partial"
+  },
+  {
    "id": "llama-2",
    "name": "Llama 2",
    "kind": "project",
@@ -17983,6 +18375,20 @@
    ],
    "category": "tool",
    "support": "full"
+  },
+  {
+   "id": "lodash",
+   "name": "Lodash",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": "marks/lodash.svg",
+   "from": [
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "library",
+   "support": "partial"
   },
   {
    "id": "loggie",
@@ -18672,6 +19078,19 @@
     "stack-analyser"
    ],
    "category": "library",
+   "support": "partial"
+  },
+  {
+   "id": "martini",
+   "name": "Martini",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": null,
+   "from": [
+    "stack-analyser"
+   ],
+   "category": "framework",
    "support": "partial"
   },
   {
@@ -19382,6 +19801,19 @@
    "support": "full"
   },
   {
+   "id": "middleman",
+   "name": "Middleman",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": null,
+   "from": [
+    "stack-analyser"
+   ],
+   "category": "framework",
+   "support": "partial"
+  },
+  {
    "id": "middleware",
    "name": "Middleware",
    "kind": "project",
@@ -19835,6 +20267,20 @@
    "support": "none"
   },
   {
+   "id": "momentjs",
+   "name": "Moment.js",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://momentjs.com",
+   "mark": "marks/momentjs.svg",
+   "from": [
+    "rune-brands",
+    "stack-analyser"
+   ],
+   "category": "library",
+   "support": "partial"
+  },
+  {
    "id": "monacoeditor",
    "name": "Monaco Editor",
    "kind": "project",
@@ -20172,6 +20618,20 @@
    "support": "partial"
   },
   {
+   "id": "mypy",
+   "name": "mypy",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://mypy-lang.org",
+   "mark": "marks/mypy.svg",
+   "from": [
+    "rune-brands",
+    "stack-analyser"
+   ],
+   "category": "tool",
+   "support": "full"
+  },
+  {
    "id": "mysql",
    "name": "Mysql",
    "kind": "service",
@@ -20506,6 +20966,19 @@
    "support": "none"
   },
   {
+   "id": "netty",
+   "name": "Netty",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": null,
+   "from": [
+    "stack-analyser"
+   ],
+   "category": "framework",
+   "support": "partial"
+  },
+  {
    "id": "netways-managed-kubernetes",
    "name": "NETWAYS Managed Kubernetes",
    "kind": "service",
@@ -20528,6 +21001,20 @@
     "cncf-landscape"
    ],
    "support": "none"
+  },
+  {
+   "id": "networkx",
+   "name": "NetworkX",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": "marks/networkx.svg",
+   "from": [
+    "rune-brands",
+    "stack-analyser"
+   ],
+   "category": "library",
+   "support": "partial"
   },
   {
    "id": "neuvector",
@@ -20597,6 +21084,19 @@
    ],
    "category": "framework",
    "support": "full"
+  },
+  {
+   "id": "ng-bootstrap",
+   "name": "ng-bootstrap",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": null,
+   "from": [
+    "stack-analyser"
+   ],
+   "category": "library",
+   "support": "partial"
   },
   {
    "id": "nginx",
@@ -21432,6 +21932,20 @@
    ],
    "category": "service",
    "support": "full"
+  },
+  {
+   "id": "onnx",
+   "name": "ONNX",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": "marks/onnx.svg",
+   "from": [
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "library",
+   "support": "partial"
   },
   {
    "id": "oodle-ai",
@@ -23487,6 +24001,20 @@
    "support": "none"
   },
   {
+   "id": "pino",
+   "name": "pino",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": "marks/pino.svg",
+   "from": [
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "library",
+   "support": "partial"
+  },
+  {
    "id": "pinpoint",
    "name": "Pinpoint",
    "kind": "project",
@@ -24188,6 +24716,21 @@
    "support": "none"
   },
   {
+   "id": "pre-commit",
+   "name": "pre-commit",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": "marks/pre-commit.svg",
+   "from": [
+    "additions",
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "tool",
+   "support": "full"
+  },
+  {
    "id": "preactjs",
    "name": "Preact",
    "kind": "project",
@@ -24458,6 +25001,20 @@
    "support": "partial"
   },
   {
+   "id": "protractor",
+   "name": "Protractor",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": "marks/protractor.svg",
+   "from": [
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "tool",
+   "support": "full"
+  },
+  {
    "id": "pubnub-functions",
    "name": "PubNub Functions",
    "kind": "service",
@@ -24634,11 +25191,12 @@
    "site": "https://www.riverbankcomputing.com/software/pyqt/",
    "mark": null,
    "from": [
-    "additions"
+    "additions",
+    "stack-analyser"
    ],
    "category": "framework",
    "surface": "desktop",
-   "support": "none"
+   "support": "partial"
   },
   {
    "id": "pyside",
@@ -24648,11 +25206,12 @@
    "site": "https://doc.qt.io/qtforpython-6/",
    "mark": null,
    "from": [
-    "additions"
+    "additions",
+    "stack-analyser"
    ],
    "category": "framework",
    "surface": "desktop",
-   "support": "none"
+   "support": "partial"
   },
   {
    "id": "pytest",
@@ -25421,6 +25980,20 @@
    "support": "partial"
   },
   {
+   "id": "react-bootstrap",
+   "name": "React Bootstrap",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": "marks/react-bootstrap.svg",
+   "from": [
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "library",
+   "support": "partial"
+  },
+  {
    "id": "react-dom",
    "name": "React DOM",
    "kind": "project",
@@ -25443,6 +26016,20 @@
    "mark": "marks/react-flow.svg",
    "from": [
     "additions",
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "library",
+   "support": "partial"
+  },
+  {
+   "id": "react-hook-form",
+   "name": "React Hook Form",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": "marks/react-hook-form.svg",
+   "from": [
     "simple-icons",
     "stack-analyser"
    ],
@@ -25548,6 +26135,19 @@
    ],
    "category": "library",
    "support": "full"
+  },
+  {
+   "id": "reactstrap",
+   "name": "Reactstrap",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": null,
+   "from": [
+    "stack-analyser"
+   ],
+   "category": "library",
+   "support": "partial"
   },
   {
    "id": "readme",
@@ -25681,6 +26281,21 @@
     "cncf-landscape"
    ],
    "support": "none"
+  },
+  {
+   "id": "redux",
+   "name": "Redux",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://redux.js.org/",
+   "mark": "marks/redux.svg",
+   "from": [
+    "rune-brands",
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "library",
+   "support": "partial"
   },
   {
    "id": "redwoodjs",
@@ -26013,6 +26628,20 @@
    "support": "full"
   },
   {
+   "id": "revealjs",
+   "name": "reveal.js",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": "marks/revealjs.svg",
+   "from": [
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "framework",
+   "support": "partial"
+  },
+  {
    "id": "revenuecat",
    "name": "RevenueCat",
    "kind": "service",
@@ -26129,6 +26758,20 @@
    ],
    "category": "tool",
    "support": "full"
+  },
+  {
+   "id": "rocket",
+   "name": "Rocket",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": "marks/rocket.svg",
+   "from": [
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "framework",
+   "support": "partial"
   },
   {
    "id": "rocket-chat",
@@ -27120,6 +27763,20 @@
    "support": "partial"
   },
   {
+   "id": "seaborn",
+   "name": "Seaborn",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://seaborn.pydata.org",
+   "mark": "marks/seaborn.svg",
+   "from": [
+    "rune-brands",
+    "stack-analyser"
+   ],
+   "category": "library",
+   "support": "partial"
+  },
+  {
    "id": "sealer",
    "name": "sealer",
    "kind": "project",
@@ -27581,6 +28238,19 @@
    "support": "full"
   },
   {
+   "id": "shelf",
+   "name": "Shelf",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": null,
+   "from": [
+    "stack-analyser"
+   ],
+   "category": "framework",
+   "support": "partial"
+  },
+  {
    "id": "shifu",
    "name": "Shifu",
    "kind": "project",
@@ -27808,6 +28478,19 @@
     "rune-brands"
    ],
    "support": "none"
+  },
+  {
+   "id": "silex",
+   "name": "Silex",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": null,
+   "from": [
+    "stack-analyser"
+   ],
+   "category": "framework",
+   "support": "partial"
   },
   {
    "id": "simpleanalytics",
@@ -28859,6 +29542,19 @@
    "support": "partial"
   },
   {
+   "id": "spring-framework",
+   "name": "Spring Framework",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": null,
+   "from": [
+    "stack-analyser"
+   ],
+   "category": "framework",
+   "support": "partial"
+  },
+  {
    "id": "spring-mvc",
    "name": "Spring MVC",
    "kind": "project",
@@ -29227,6 +29923,19 @@
    "support": "none"
   },
   {
+   "id": "starlette",
+   "name": "Starlette",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": null,
+   "from": [
+    "stack-analyser"
+   ],
+   "category": "framework",
+   "support": "partial"
+  },
+  {
    "id": "starlingx",
    "name": "StarlingX",
    "kind": "service",
@@ -29515,6 +30224,21 @@
    ],
    "category": "service",
    "support": "full"
+  },
+  {
+   "id": "styled-components",
+   "name": "styled-components",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://styled-components.com/",
+   "mark": "marks/styled-components.svg",
+   "from": [
+    "rune-brands",
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "library",
+   "support": "partial"
   },
   {
    "id": "stylelint",
@@ -31023,6 +31747,19 @@
    "support": "none"
   },
   {
+   "id": "tornado",
+   "name": "Tornado",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": null,
+   "from": [
+    "stack-analyser"
+   ],
+   "category": "framework",
+   "support": "partial"
+  },
+  {
    "id": "traas-bos",
    "name": "TRaaS BOS",
    "kind": "project",
@@ -31323,6 +32060,21 @@
    "support": "partial"
   },
   {
+   "id": "tsnode",
+   "name": "ts-node",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://typestrong.org/ts-node",
+   "mark": "marks/tsnode.svg",
+   "from": [
+    "rune-brands",
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "tool",
+   "support": "full"
+  },
+  {
    "id": "tsuru",
    "name": "Tsuru",
    "kind": "service",
@@ -31333,6 +32085,19 @@
     "cncf-landscape"
    ],
    "support": "none"
+  },
+  {
+   "id": "tui-rs",
+   "name": "tui-rs",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": null,
+   "from": [
+    "stack-analyser"
+   ],
+   "category": "framework",
+   "support": "partial"
   },
   {
    "id": "turborepo",
@@ -31422,6 +32187,19 @@
     "cncf-landscape"
    ],
    "support": "none"
+  },
+  {
+   "id": "twisted",
+   "name": "Twisted",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": null,
+   "from": [
+    "stack-analyser"
+   ],
+   "category": "framework",
+   "support": "partial"
   },
   {
    "id": "twitch",
@@ -31665,11 +32443,12 @@
    "site": "https://platform.uno",
    "mark": null,
    "from": [
-    "additions"
+    "additions",
+    "stack-analyser"
    ],
    "category": "framework",
    "surface": "desktop",
-   "support": "none"
+   "support": "partial"
   },
   {
    "id": "unocss",
@@ -31945,6 +32724,19 @@
    ],
    "category": "tool",
    "support": "full"
+  },
+  {
+   "id": "uwp",
+   "name": "UWP",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": null,
+   "from": [
+    "stack-analyser"
+   ],
+   "category": "framework",
+   "support": "partial"
   },
   {
    "id": "v8",
@@ -32844,11 +33636,12 @@
    "mark": "marks/wails.svg",
    "from": [
     "additions",
-    "simple-icons"
+    "simple-icons",
+    "stack-analyser"
    ],
    "category": "framework",
    "surface": "webview",
-   "support": "none"
+   "support": "partial"
   },
   {
    "id": "wakatime",
@@ -32903,6 +33696,21 @@
     "cncf-landscape"
    ],
    "support": "none"
+  },
+  {
+   "id": "warp",
+   "name": "Warp",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://www.warp.dev/",
+   "mark": "marks/warp.svg",
+   "from": [
+    "rune-brands",
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "framework",
+   "support": "partial"
   },
   {
    "id": "wasi-logging",
@@ -33455,11 +34263,12 @@
    "site": "https://learn.microsoft.com/dotnet/desktop/winforms/",
    "mark": null,
    "from": [
-    "additions"
+    "additions",
+    "stack-analyser"
    ],
    "category": "framework",
    "surface": "windows",
-   "support": "none"
+   "support": "partial"
   },
   {
    "id": "winterjs",
@@ -33654,11 +34463,12 @@
    "site": "https://learn.microsoft.com/dotnet/desktop/wpf/",
    "mark": null,
    "from": [
-    "additions"
+    "additions",
+    "stack-analyser"
    ],
    "category": "framework",
    "surface": "windows",
-   "support": "none"
+   "support": "partial"
   },
   {
    "id": "wso2-api-microgateway",
@@ -33709,9 +34519,11 @@
    "site": "https://xgboost.readthedocs.io/en/stable/",
    "mark": null,
    "from": [
-    "cncf-landscape"
+    "cncf-landscape",
+    "stack-analyser"
    ],
-   "support": "none"
+   "category": "library",
+   "support": "partial"
   },
   {
    "id": "xl-deploy",
@@ -33786,6 +34598,21 @@
     "cncf-landscape"
    ],
    "support": "none"
+  },
+  {
+   "id": "xstate",
+   "name": "XState",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://github.com/statelyai/xstate",
+   "mark": "marks/xstate.svg",
+   "from": [
+    "rune-brands",
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "library",
+   "support": "partial"
   },
   {
    "id": "xtdb",
@@ -34061,6 +34888,19 @@
    ],
    "category": "service",
    "support": "full"
+  },
+  {
+   "id": "zend-framework",
+   "name": "Zend Framework",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": null,
+   "from": [
+    "stack-analyser"
+   ],
+   "category": "framework",
+   "support": "partial"
   },
   {
    "id": "zendesk",
