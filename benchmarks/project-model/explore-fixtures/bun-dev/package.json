@@ -1,1 +1,10 @@
-{"name": "bun-dev", "private": true, "scripts": {"dev": "bun server.js"}}
+{
+  "name": "bun-dev",
+  "private": true,
+  "scripts": {
+    "dev": "bun server.js"
+  },
+  "dependencies": {
+    "ms": "2.1.3"
+  }
+}
