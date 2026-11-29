@@ -426,17 +426,19 @@ def test_the_pinned_bun_restores_the_explore_fixture_s_lockfile_and_one_out_of_d
     shutil.copytree(ROOT / "benchmarks/project-model/explore-fixtures/bun-dev", tmp_path / "good")
     shutil.copytree(tmp_path / "good", tmp_path / "bad")
     manifest = json.loads((tmp_path / "bad/package.json").read_text(encoding="utf-8"))
-    (tmp_path / "bad/package.json").write_text(json.dumps({**manifest, "dependencies": {"ms": "2.1.3"}}),
+    (tmp_path / "bad/package.json").write_text(json.dumps({**manifest, "dependencies": {**manifest["dependencies"], "picocolors": "1.1.1"}}),
                                                encoding="utf-8")
     files = ["good/package.json", "good/bun.lock", "bad/package.json", "bad/bun.lock"]
     plan = preparation.node_prepare(files, lambda rel: (tmp_path / rel).read_text(encoding="utf-8"))
-    assert [(g["kind"], g["path"]) for g in plan["gaps"]] == [("lifecycle_scripts_not_run", "bad")]
+    assert [(g["kind"], g["path"]) for g in plan["gaps"]] == [("lifecycle_scripts_not_run", "good"),
+                                                              ("lifecycle_scripts_not_run", "bad")]
     script = "\n".join(plan["lines"])  # Bun's own install before the restores, when no Bun is on the path
     done = subprocess.run(["sh", "-c", script.replace(preparation.T, str(tmp_path / "tools"))], cwd=tmp_path,
                           capture_output=True, text=True, timeout=600)
     assert preparation.missing(done.stderr) == [], done.stderr
-    [gap] = preparation.restore_gaps(done.stderr)
-    assert (gap["manager"], gap["path"]) == ("bun", "bad") and "frozen" in gap["detail"], done.stderr
+    gaps = preparation.restore_gaps(done.stderr)
+    assert [(g["manager"], g["path"]) for g in gaps] == [("bun", "bad")], (gaps, done.stderr[-3000:])
+    assert "frozen" in gaps[0]["detail"], done.stderr
 
 
 def test_uv_syncs_its_lockfile_and_one_out_of_date_is_a_gap():
