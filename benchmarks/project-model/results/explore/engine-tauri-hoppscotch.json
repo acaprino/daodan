@@ -1,0 +1,680 @@
+{
+ "fixture": "benchmarks/project-model/fixtures/real-app-hoppscotch",
+ "engine": "docker",
+ "plan": {
+  "apps": [
+   {
+    "root": "packages/hoppscotch-agent",
+    "runner": "pnpm",
+    "argv": [
+     "pnpm",
+     "run",
+     "tauri",
+     "dev",
+     "--no-watch"
+    ],
+    "surface": "webview",
+    "declared_in": "packages/hoppscotch-agent/package.json#scripts.tauri"
+   },
+   {
+    "root": "packages/hoppscotch-desktop",
+    "runner": "pnpm",
+    "argv": [
+     "pnpm",
+     "run",
+     "tauri",
+     "dev",
+     "--no-watch"
+    ],
+    "surface": "webview",
+    "declared_in": "packages/hoppscotch-desktop/package.json#scripts.tauri"
+   },
+   {
+    "root": "packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload/examples/tauri-app",
+    "runner": "pnpm",
+    "argv": [
+     "pnpm",
+     "run",
+     "tauri",
+     "dev",
+     "--no-watch"
+    ],
+    "surface": "webview",
+    "declared_in": "packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload/examples/tauri-app/package.json#scripts.tauri"
+   }
+  ],
+  "toolchains": [
+   {
+    "declared_in": "packages/hoppscotch-backend/Dockerfile",
+    "sources": [
+     "renovate@44.239.1"
+    ],
+    "tool": "node",
+    "version": "22"
+   },
+   {
+    "declared_in": "packages/hoppscotch-selfhost-web/Dockerfile",
+    "sources": [
+     "renovate@44.239.1"
+    ],
+    "tool": "node",
+    "version": "lts"
+   },
+   {
+    "declared_in": "packages/hoppscotch-sh-admin/Dockerfile",
+    "sources": [
+     "renovate@44.239.1"
+    ],
+    "tool": "node",
+    "version": "lts"
+   },
+   {
+    "declared_in": "packages/hoppscotch-cli/package.json",
+    "sources": [
+     "renovate@44.239.1"
+    ],
+    "tool": "node",
+    "version": ">=22"
+   },
+   {
+    "declared_in": "packages/hoppscotch-js-sandbox/package.json",
+    "sources": [
+     "renovate@44.239.1"
+    ],
+    "tool": "node",
+    "version": ">=22"
+   }
+  ],
+  "gaps": [],
+  "beside": {
+   "services": [],
+   "env": [],
+   "steps": []
+  },
+  "premap": {
+   "services": [],
+   "tests": [
+    [
+     ".",
+     "npm",
+     "package.json#scripts.test"
+    ],
+    [
+     "packages/hoppscotch-backend",
+     "jest",
+     "packages/hoppscotch-backend/package.json#scripts.test"
+    ],
+    [
+     "packages/hoppscotch-cli",
+     "vitest",
+     "packages/hoppscotch-cli/package.json#scripts.test"
+    ],
+    [
+     "packages/hoppscotch-common",
+     "vitest",
+     "packages/hoppscotch-common/package.json#scripts.test"
+    ],
+    [
+     "packages/hoppscotch-desktop",
+     "vitest",
+     "packages/hoppscotch-desktop/package.json#scripts.test"
+    ],
+    [
+     "packages/hoppscotch-js-sandbox",
+     "vitest",
+     "packages/hoppscotch-js-sandbox/package.json#scripts.test"
+    ]
+   ],
+   "ci_steps": [
+    [
+     ".github/workflows/tests.yml#jobs.test.steps.1",
+     "package.json#scripts.test",
+     null
+    ],
+    [
+     ".github/workflows/tests.yml#jobs.test.steps.4",
+     "package.json#scripts.test",
+     null
+    ],
+    [
+     ".github/workflows/tests.yml#jobs.test.steps.5",
+     "package.json#scripts.test",
+     null
+    ]
+   ]
+  },
+  "premap_gaps": [
+   {
+    "detail": "Directory scope cannot distinguish build ownership: curiouscorrelation-plugin-appload, tauri-plugin-appload",
+    "kind": "ownership_ambiguous",
+    "path": "packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload",
+    "source": "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+   },
+   {
+    "detail": "Directory scope cannot distinguish build ownership: curiouscorrelation-plugin-relay, tauri-plugin-relay",
+    "kind": "ownership_ambiguous",
+    "path": "packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-relay",
+    "source": "modules.py@daodan/module-graph/v1+compose.1.pyyaml.6.0.4.unit-resolution.4.image.2.sdk.1"
+   },
+   {
+    "detail": "install scripts are not run (scripts.preinstall, scripts.prepare): what they generate is unknown",
+    "kind": "not_executed",
+    "path": "package.json",
+    "source": "npm-files@daodan/premap/v1"
+   },
+   {
+    "detail": "install scripts are not run (scripts.prepare): what they generate is unknown",
+    "kind": "not_executed",
+    "path": "packages/codemirror-lang-graphql/package.json",
+    "source": "npm-files@daodan/premap/v1"
+   },
+   {
+    "detail": "install scripts are not run (scripts.postinstall): what they generate is unknown",
+    "kind": "not_executed",
+    "path": "packages/hoppscotch-backend/package.json",
+    "source": "npm-files@daodan/premap/v1"
+   },
+   {
+    "detail": "install scripts are not run (scripts.postinstall): what they generate is unknown",
+    "kind": "not_executed",
+    "path": "packages/hoppscotch-common/package.json",
+    "source": "npm-files@daodan/premap/v1"
+   },
+   {
+    "detail": "install scripts are not run (scripts.prepare): what they generate is unknown",
+    "kind": "not_executed",
+    "path": "packages/hoppscotch-data/package.json",
+    "source": "npm-files@daodan/premap/v1"
+   },
+   {
+    "detail": "install scripts are not run (scripts.postinstall): what they generate is unknown",
+    "kind": "not_executed",
+    "path": "packages/hoppscotch-js-sandbox/package.json",
+    "source": "npm-files@daodan/premap/v1"
+   },
+   {
+    "detail": "install scripts are not run (scripts.prepare): what they generate is unknown",
+    "kind": "not_executed",
+    "path": "packages/hoppscotch-kernel/package.json",
+    "source": "npm-files@daodan/premap/v1"
+   },
+   {
+    "detail": "install scripts are not run (scripts.postinstall): what they generate is unknown",
+    "kind": "not_executed",
+    "path": "packages/hoppscotch-selfhost-web/package.json",
+    "source": "npm-files@daodan/premap/v1"
+   },
+   {
+    "detail": "install scripts are not run (scripts.postinstall): what they generate is unknown",
+    "kind": "not_executed",
+    "path": "packages/hoppscotch-sh-admin/package.json",
+    "source": "npm-files@daodan/premap/v1"
+   },
+   {
+    "detail": ".npmrc is a file Daodan never reads (its name matches .npmrc) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing",
+    "kind": "file_withheld",
+    "path": ".npmrc",
+    "source": "renovate@44.239.1"
+   },
+   {
+    "detail": "packages/hoppscotch-common/src/helpers/aichat/__tests__/secret-references.spec.ts is a file Daodan never reads (its name speaks of secrets and it holds a generated value) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing",
+    "kind": "file_withheld",
+    "path": "packages/hoppscotch-common/src/helpers/aichat/__tests__/secret-references.spec.ts",
+    "source": "renovate@44.239.1"
+   },
+   {
+    "detail": "packages/hoppscotch-common/src/helpers/aichat/secret-references.ts is a file Daodan never reads (its name speaks of secrets and it holds a generated value) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing",
+    "kind": "file_withheld",
+    "path": "packages/hoppscotch-common/src/helpers/aichat/secret-references.ts",
+    "source": "renovate@44.239.1"
+   },
+   {
+    "detail": "packages/hoppscotch-desktop/plugin-workspace/relay/tests/unrelated-root.pem is a file Daodan never reads (its name matches *.pem) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing",
+    "kind": "file_withheld",
+    "path": "packages/hoppscotch-desktop/plugin-workspace/relay/tests/unrelated-root.pem",
+    "source": "renovate@44.239.1"
+   },
+   {
+    "detail": ".npmrc is a file Daodan never reads (its name matches .npmrc) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing",
+    "kind": "file_withheld",
+    "path": ".npmrc",
+    "source": "go@1.27.3"
+   },
+   {
+    "detail": "packages/hoppscotch-common/src/helpers/aichat/__tests__/secret-references.spec.ts is a file Daodan never reads (its name speaks of secrets and it holds a generated value) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing",
+    "kind": "file_withheld",
+    "path": "packages/hoppscotch-common/src/helpers/aichat/__tests__/secret-references.spec.ts",
+    "source": "go@1.27.3"
+   },
+   {
+    "detail": "packages/hoppscotch-common/src/helpers/aichat/secret-references.ts is a file Daodan never reads (its name speaks of secrets and it holds a generated value) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing",
+    "kind": "file_withheld",
+    "path": "packages/hoppscotch-common/src/helpers/aichat/secret-references.ts",
+    "source": "go@1.27.3"
+   },
+   {
+    "detail": "packages/hoppscotch-desktop/plugin-workspace/relay/tests/unrelated-root.pem is a file Daodan never reads (its name matches *.pem) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing",
+    "kind": "file_withheld",
+    "path": "packages/hoppscotch-desktop/plugin-workspace/relay/tests/unrelated-root.pem",
+    "source": "go@1.27.3"
+   },
+   {
+    "detail": ".npmrc is a file Daodan never reads (its name matches .npmrc) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing",
+    "kind": "file_withheld",
+    "path": ".npmrc",
+    "source": "cargo@1.99.1"
+   },
+   {
+    "detail": "packages/hoppscotch-common/src/helpers/aichat/__tests__/secret-references.spec.ts is a file Daodan never reads (its name speaks of secrets and it holds a generated value) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing",
+    "kind": "file_withheld",
+    "path": "packages/hoppscotch-common/src/helpers/aichat/__tests__/secret-references.spec.ts",
+    "source": "cargo@1.99.1"
+   },
+   {
+    "detail": "packages/hoppscotch-common/src/helpers/aichat/secret-references.ts is a file Daodan never reads (its name speaks of secrets and it holds a generated value) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing",
+    "kind": "file_withheld",
+    "path": "packages/hoppscotch-common/src/helpers/aichat/secret-references.ts",
+    "source": "cargo@1.99.1"
+   },
+   {
+    "detail": "packages/hoppscotch-desktop/plugin-workspace/relay/tests/unrelated-root.pem is a file Daodan never reads (its name matches *.pem) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing",
+    "kind": "file_withheld",
+    "path": "packages/hoppscotch-desktop/plugin-workspace/relay/tests/unrelated-root.pem",
+    "source": "cargo@1.99.1"
+   },
+   {
+    "detail": "package resolution and registries unknown: cargo metadata --locked: : cannot create the lock file /work/packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload/examples/tauri-app/src-tauri/Cargo.lock because --locked was passed to prevent this\nhelp: to generate the lock file without accessing the network, remove the --locked flag and use --offline instead.",
+    "kind": "model_partial",
+    "path": "packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload/examples/tauri-app/src-tauri",
+    "source": "cargo@1.99.1"
+   },
+   {
+    "detail": "a build script is present and Daodan's index does not run it: the code it generates and the cfg flags it sets are unknown",
+    "kind": "not_executed",
+    "path": "packages/hoppscotch-agent/src-tauri/build.rs",
+    "source": "premap@daodan/premap/v1",
+    "unit": "hoppscotch-agent"
+   },
+   {
+    "detail": "a build script is present and Daodan's index does not run it: the code it generates and the cfg flags it sets are unknown",
+    "kind": "not_executed",
+    "path": "packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload/build.rs",
+    "source": "premap@daodan/premap/v1",
+    "unit": "tauri-plugin-appload"
+   },
+   {
+    "detail": "a build script is present and Daodan's index does not run it: the code it generates and the cfg flags it sets are unknown",
+    "kind": "not_executed",
+    "path": "packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload/examples/tauri-app/src-tauri/build.rs",
+    "source": "premap@daodan/premap/v1",
+    "unit": "tauri-app"
+   },
+   {
+    "detail": "a build script is present and Daodan's index does not run it: the code it generates and the cfg flags it sets are unknown",
+    "kind": "not_executed",
+    "path": "packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-relay/build.rs",
+    "source": "premap@daodan/premap/v1",
+    "unit": "tauri-plugin-relay"
+   },
+   {
+    "detail": "a build script is present and Daodan's index does not run it: the code it generates and the cfg flags it sets are unknown",
+    "kind": "not_executed",
+    "path": "packages/hoppscotch-desktop/src-tauri/build.rs",
+    "source": "premap@daodan/premap/v1",
+    "unit": "hoppscotch-desktop"
+   },
+   {
+    "detail": "4 Dockerfile files and no analyzer lists the language: their code is in no graph",
+    "files": 4,
+    "kind": "no_analyzer",
+    "language": "Dockerfile",
+    "source": "premap@daodan/premap/v1"
+   },
+   {
+    "detail": "4 Nix files and no analyzer lists the language: their code is in no graph",
+    "files": 4,
+    "kind": "no_analyzer",
+    "language": "Nix",
+    "source": "premap@daodan/premap/v1"
+   },
+   {
+    "detail": "5 Shell files and no analyzer lists the language: their code is in no graph",
+    "files": 5,
+    "kind": "no_analyzer",
+    "language": "Shell",
+    "source": "premap@daodan/premap/v1"
+   }
+  ],
+  "premap_rounds": [
+   [
+    "github.com",
+    "codeload.github.com",
+    "objects.githubusercontent.com",
+    "release-assets.githubusercontent.com"
+   ],
+   [
+    "storage.googleapis.com"
+   ]
+  ]
+ },
+ "state": "ran",
+ "apps": [
+  {
+   "root": "packages/hoppscotch-agent",
+   "mode": "dev",
+   "declared_in": "packages/hoppscotch-agent/package.json#scripts.tauri",
+   "state": "ready",
+   "address": "http://127.0.0.1:1420/",
+   "port": null,
+   "seconds": 49,
+   "stopped": "exited",
+   "explored": {
+    "pages": 1,
+    "controls": 1,
+    "pressed": 1,
+    "skipped": 0,
+    "failed": 0
+   }
+  },
+  {
+   "root": "packages/hoppscotch-desktop",
+   "mode": "dev",
+   "declared_in": "packages/hoppscotch-desktop/package.json#scripts.tauri",
+   "state": "not_started"
+  },
+  {
+   "root": "packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload/examples/tauri-app",
+   "mode": "dev",
+   "declared_in": "packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload/examples/tauri-app/package.json#scripts.tauri",
+   "state": "not_started"
+  }
+ ],
+ "gaps": [
+  {
+   "kind": "file_withheld",
+   "path": ".npmrc",
+   "detail": ".npmrc is a file Daodan never reads (its name matches .npmrc) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing"
+  },
+  {
+   "kind": "file_withheld",
+   "path": "packages/hoppscotch-common/src/helpers/aichat/__tests__/secret-references.spec.ts",
+   "detail": "packages/hoppscotch-common/src/helpers/aichat/__tests__/secret-references.spec.ts is a file Daodan never reads (its name speaks of secrets and it holds a generated value) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing"
+  },
+  {
+   "kind": "file_withheld",
+   "path": "packages/hoppscotch-common/src/helpers/aichat/secret-references.ts",
+   "detail": "packages/hoppscotch-common/src/helpers/aichat/secret-references.ts is a file Daodan never reads (its name speaks of secrets and it holds a generated value) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing"
+  },
+  {
+   "kind": "file_withheld",
+   "path": "packages/hoppscotch-desktop/plugin-workspace/relay/tests/unrelated-root.pem",
+   "detail": "packages/hoppscotch-desktop/plugin-workspace/relay/tests/unrelated-root.pem is a file Daodan never reads (its name matches *.pem) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing"
+  },
+  {
+   "kind": "app_not_started",
+   "path": "packages/hoppscotch-desktop/package.json#scripts.tauri",
+   "detail": "pnpm run tauri dev --no-watch in packages/hoppscotch-desktop opened no window: fig.js:35913:12 | at async file:///work/node_modules/.pnpm/vite@7.3.7_@types+node@25.9.3_jiti@2.6.1_sass@1.103.1_terser@5.46.1_yaml@2.9.0/node_modules/vite/dist/node/chunks/config.js:31982:37 | at async addManuallyIncludedOptimizeDeps (file:///work/node_modules/.pnpm/vite@7.3.7_@types+node@25.9.3_jiti@2.6.1_sass@1.103.1_terser@5.46.1_yaml@2.9.0/node_modules/vite/dist/node/chunks/config.js:32397:19) | ELIFECYCLE\u2009 Command failed with exit code 1. | Error The \"beforeDevCommand\" terminated with a non-zero status code. | ELIFECYCLE\u2009 Command failed with exit code 1. | it ended before a window opened"
+  },
+  {
+   "kind": "app_not_started",
+   "path": "packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload/examples/tauri-app/package.json#scripts.tauri",
+   "detail": "pnpm run tauri dev --no-watch in packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload/examples/tauri-app opened no window: | | 11 |         .plugin(tauri_plugin_appload::init(/* Config */)) | |                                            ++++++++++++ |  | Building [=======================> ] 568/570: tauri-app                   \r\u001b[KFor more information about this error, try `rustc --explain E0061`. | Building [=======================> ] 568/570: tauri-app                   \r\u001b[Kerror: could not compile `tauri-app` (lib) due to 1 previous error | ELIFECYCLE\u2009 Command failed. | ELIFECYCLE\u2009 Command failed with exit code 101. | it ended before a window opened"
+  }
+ ],
+ "cause": null,
+ "remedy": null,
+ "said": [],
+ "rounds": [
+  {
+   "asked": [],
+   "downloads": [
+    {
+     "declared_in": [
+      "packages/hoppscotch-agent/package.json#scripts.tauri",
+      "packages/hoppscotch-desktop/package.json#scripts.tauri",
+      "packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload/examples/tauri-app/package.json#scripts.tauri"
+     ],
+     "download": "tauri",
+     "items": [
+      "Xvfb",
+      "WebKitGTK",
+      "Rust",
+      "crate"
+     ],
+     "megabytes": 270,
+     "tool": "app"
+    }
+   ],
+   "apps": [],
+   "gaps": [
+    {
+     "kind": "approval_required",
+     "downloads": [
+      "tauri"
+     ],
+     "detail": "packages/hoppscotch-agent/package.json#scripts.tauri, packages/hoppscotch-desktop/package.json#scripts.tauri, packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload/examples/tauri-app/package.json#scripts.tauri did not start: it needs about 270 MB to download (Xvfb, WebKitGTK, Rust, crate), which the user has not approved; answer in the app, then analyze again"
+    }
+   ],
+   "said": [],
+   "installed": {
+    "apt": [],
+    "xvfb": false
+   }
+  },
+  {
+   "asked": [
+    {
+     "address": "185.199.109.153",
+     "declared_in": [],
+     "host": "releases.hoppscotch.com",
+     "network": false,
+     "port": "443",
+     "tool": "app"
+    }
+   ],
+   "downloads": [],
+   "apps": [
+    {
+     "root": "packages/hoppscotch-agent",
+     "mode": "dev",
+     "declared_in": "packages/hoppscotch-agent/package.json#scripts.tauri",
+     "state": "ready",
+     "address": "http://127.0.0.1:1420/",
+     "port": null,
+     "seconds": 51,
+     "stopped": "exited",
+     "explored": {
+      "pages": 1,
+      "controls": 1,
+      "pressed": 1,
+      "skipped": 0,
+      "failed": 0
+     }
+    },
+    {
+     "root": "packages/hoppscotch-desktop",
+     "mode": "dev",
+     "declared_in": "packages/hoppscotch-desktop/package.json#scripts.tauri",
+     "state": "not_started"
+    },
+    {
+     "root": "packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload/examples/tauri-app",
+     "mode": "dev",
+     "declared_in": "packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload/examples/tauri-app/package.json#scripts.tauri",
+     "state": "not_started"
+    }
+   ],
+   "gaps": [
+    {
+     "kind": "file_withheld",
+     "path": ".npmrc",
+     "detail": ".npmrc is a file Daodan never reads (its name matches .npmrc) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing"
+    },
+    {
+     "kind": "file_withheld",
+     "path": "packages/hoppscotch-common/src/helpers/aichat/__tests__/secret-references.spec.ts",
+     "detail": "packages/hoppscotch-common/src/helpers/aichat/__tests__/secret-references.spec.ts is a file Daodan never reads (its name speaks of secrets and it holds a generated value) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing"
+    },
+    {
+     "kind": "file_withheld",
+     "path": "packages/hoppscotch-common/src/helpers/aichat/secret-references.ts",
+     "detail": "packages/hoppscotch-common/src/helpers/aichat/secret-references.ts is a file Daodan never reads (its name speaks of secrets and it holds a generated value) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing"
+    },
+    {
+     "kind": "file_withheld",
+     "path": "packages/hoppscotch-desktop/plugin-workspace/relay/tests/unrelated-root.pem",
+     "detail": "packages/hoppscotch-desktop/plugin-workspace/relay/tests/unrelated-root.pem is a file Daodan never reads (its name matches *.pem) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing"
+    },
+    {
+     "kind": "approval_required",
+     "hosts": [
+      "releases.hoppscotch.com"
+     ],
+     "detail": "the step ran without hosts the user has not approved: releases.hoppscotch.com:443; answer in the app, then analyze again"
+    },
+    {
+     "kind": "app_not_started",
+     "path": "packages/hoppscotch-desktop/package.json#scripts.tauri",
+     "detail": "pnpm run tauri dev --no-watch in packages/hoppscotch-desktop opened no window: fig.js:35913:12 | at async file:///work/node_modules/.pnpm/vite@7.3.7_@types+node@25.9.3_jiti@2.6.1_sass@1.103.1_terser@5.46.1_yaml@2.9.0/node_modules/vite/dist/node/chunks/config.js:31982:37 | at async addManuallyIncludedOptimizeDeps (file:///work/node_modules/.pnpm/vite@7.3.7_@types+node@25.9.3_jiti@2.6.1_sass@1.103.1_terser@5.46.1_yaml@2.9.0/node_modules/vite/dist/node/chunks/config.js:32397:19) | ELIFECYCLE\u2009 Command failed with exit code 1. | Error The \"beforeDevCommand\" terminated with a non-zero status code. | ELIFECYCLE\u2009 Command failed with exit code 1. | it ended before a window opened"
+    },
+    {
+     "kind": "app_not_started",
+     "path": "packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload/examples/tauri-app/package.json#scripts.tauri",
+     "detail": "pnpm run tauri dev --no-watch in packages/hoppscotch-desktop/plugin-workspace/tauri-plugin-appload/examples/tauri-app opened no window: | | 11 |         .plugin(tauri_plugin_appload::init(/* Config */)) | |                                            ++++++++++++ |  | Building [=======================> ] 568/570: tauri-app                   \r\u001b[KFor more information about this error, try `rustc --explain E0061`. | Building [=======================> ] 568/570: tauri-app                   \r\u001b[Kerror: could not compile `tauri-app` (lib) due to 1 previous error | ELIFECYCLE\u2009 Command failed. | ELIFECYCLE\u2009 Command failed with exit code 101. | it ended before a window opened"
+    }
+   ],
+   "said": [],
+   "installed": {
+    "apt": [
+     "Need to get 79.6 MB of archives.",
+     "After this operation, 303 MB of additional disk space will be used.",
+     "Need to get 69.7 MB of archives.",
+     "After this operation, 316 MB of additional disk space will be used."
+    ],
+    "xvfb": true
+   }
+  }
+ ],
+ "asked": [],
+ "totals": [
+  {
+   "pages": 1,
+   "controls": 1,
+   "pressed": 1,
+   "skipped": 0,
+   "failed": 0
+  }
+ ],
+ "controls": [
+  {
+   "name": "button",
+   "state": "pressed",
+   "calls": [
+    [
+     "/src/App.vue",
+     48,
+     "(anonymous)"
+    ],
+    [
+     "/src/App.vue",
+     124,
+     "(anonymous)"
+    ],
+    [
+     "/src/App.vue",
+     227,
+     "(anonymous)"
+    ],
+    [
+     "/src/App.vue",
+     227,
+     "(anonymous)"
+    ],
+    [
+     "/src/App.vue",
+     126,
+     "(anonymous)"
+    ],
+    [
+     "/src/App.vue",
+     145,
+     "(anonymous)"
+    ],
+    [
+     "/src/App.vue",
+     122,
+     "(anonymous)"
+    ],
+    [
+     "/src/App.vue",
+     227,
+     "(anonymous)"
+    ],
+    [
+     "/src/App.vue",
+     91,
+     "(anonymous)"
+    ],
+    [
+     "/src/App.vue",
+     227,
+     "(anonymous)"
+    ]
+   ]
+  }
+ ],
+ "entries": [
+  {
+   "status": "candidate",
+   "reader": "observed",
+   "shape": "control",
+   "kind": "controllo dell'interfaccia",
+   "site": "/",
+   "label": "button",
+   "event": "click",
+   "role": "button",
+   "occurrence": 0,
+   "declared_in": "packages/hoppscotch-agent/package.json#scripts.tauri",
+   "observed_calls": [
+    "packages/hoppscotch-agent/src/App.vue:48 (anonymous)",
+    "packages/hoppscotch-agent/src/App.vue:91 (anonymous)",
+    "packages/hoppscotch-agent/src/App.vue:122 (anonymous)",
+    "packages/hoppscotch-agent/src/App.vue:124 (anonymous)",
+    "packages/hoppscotch-agent/src/App.vue:126 (anonymous)",
+    "packages/hoppscotch-agent/src/App.vue:145 (anonymous)",
+    "packages/hoppscotch-agent/src/App.vue:227 (anonymous)"
+   ],
+   "requests": [
+    "POST /plugin%3Awindow%7Chide"
+   ],
+   "handler": "packages/hoppscotch-agent/src/App.vue:146 hideWindow",
+   "handler_confidence": "observed",
+   "at": {
+    "file": "packages/hoppscotch-agent/src/App.vue",
+    "line": 146,
+    "name": "hideWindow"
+   }
+  }
+ ],
+ "installed": {
+  "apt": [
+   "Need to get 79.6 MB of archives.",
+   "After this operation, 303 MB of additional disk space will be used.",
+   "Need to get 69.7 MB of archives.",
+   "After this operation, 316 MB of additional disk space will be used."
+  ],
+  "xvfb": true
+ },
+ "logs": {
+  "prepare.log": "0.0-1build1) ...\nSetting up libdbusmenu-gtk3-4:amd64 (18.10.20180917~bzr492+repack1-3.1ubuntu5) ...\nProcessing triggers for libc-bin (2.39-0ubuntu8.9) ...\nSetting up libsoup-3.0-0:amd64 (3.4.4-5ubuntu0.11) ...\nSetting up gir1.2-gtk-3.0:amd64 (3.24.41-4ubuntu1.3) ...\nSetting up libayatana-ido3-0.4-0:amd64 (0.10.1-1build2) ...\nSetting up gir1.2-soup-3.0:amd64 (3.4.4-5ubuntu0.11) ...\nSetting up gir1.2-ayatanaido3-0.4:amd64 (0.10.1-1build2) ...\nSetting up libayatana-indicator3-7:amd64 (0.9.4-1build1) ...\nSetting up gstreamer1.0-plugins-good:amd64 (1.24.2-1ubuntu1.8) ...\nSetting up libsoup-3.0-dev:amd64 (3.4.4-5ubuntu0.11) ...\nSetting up libayatana-appindicator3-1 (0.5.93-1build3) ...\nSetting up gir1.2-ayatanaappindicator3-0.1 (0.5.93-1build3) ...\nSetting up libwebkit2gtk-4.1-0:amd64 (2.52.6-0ubuntu0.24.04.2) ...\nSetting up gir1.2-webkit2-4.1:amd64 (2.52.6-0ubuntu0.24.04.2) ...\nProcessing triggers for sgml-base (1.31) ...\nSetting up libdbus-1-dev:amd64 (1.14.10-4ubuntu4.1) ...\nSetting up libatspi2.0-dev:amd64 (2.52.0-1build1) ...\nSetting up libatk-bridge2.0-dev:amd64 (2.52.0-1build1) ...\nSetting up libgtk-3-dev:amd64 (3.24.41-4ubuntu1.3) ...\nSetting up libayatana-ido3-dev (0.10.1-1build2) ...\nSetting up libayatana-indicator3-dev (0.9.4-1build1) ...\nSetting up libwebkit2gtk-4.1-dev (2.52.6-0ubuntu0.24.04.2) ...\nSetting up libayatana-appindicator3-dev (0.5.93-1build3) ...\nProcessing triggers for dictionaries-common (1.29.7) ...\nProcessing triggers for libc-bin (2.39-0ubuntu8.9) ...\n",
+  "execute.log": "DAODAN-APP 0 exit 0 49\nDAODAN-APP 1 exit 0 1\nDAODAN-APP 2 exit 0 38\n",
+  "app-0.log": "",
+  "app-1.log": "_modules/vite/dist/node/chunks/config.js:35913:12 | at async file:///work/node_modules/.pnpm/vite@7.3.7_@types+node@25.9.3_jiti@2.6.1_sass@1.103.1_terser@5.46.1_yaml@2.9.0/node_modules/vite/dist/node/chunks/config.js:31982:37 | at async addManuallyIncludedOptimizeDeps (file:///work/node_modules/.pnpm/vite@7.3.7_@types+node@25.9.3_jiti@2.6.1_sass@1.103.1_terser@5.46.1_yaml@2.9.0/node_modules/vite/dist/node/chunks/config.js:32397:19) | ELIFECYCLE\u2009 Command failed with exit code 1. | Error The \"beforeDevCommand\" terminated with a non-zero status code. | ELIFECYCLE\u2009 Command failed with exit code 1.\nit ended before a window opened",
+  "app-2.log": "| | 11 |         .plugin(tauri_plugin_appload::init(/* Config */)) | |                                            ++++++++++++ |  | Building [=======================> ] 568/570: tauri-app                   \n\u001b[KFor more information about this error, try `rustc --explain E0061`. | Building [=======================> ] 568/570: tauri-app                   \n\u001b[Kerror: could not compile `tauri-app` (lib) due to 1 previous error | ELIFECYCLE\u2009 Command failed. | ELIFECYCLE\u2009 Command failed with exit code 101.\nit ended before a window opened",
+  "driver-0.log": "",
+  "driver-1.log": "",
+  "driver-2.log": "",
+  "xvfb.log": "solve keysym XF86RadarOverlay\n> Warning:          Could not resolve keysym XF86TraditionalSonar\n> Warning:          Could not resolve keysym XF86ClearvuSonar\n> Warning:          Could not resolve keysym XF86SidevuSonar\n> Warning:          Could not resolve keysym XF86NavInfo\nErrors from xkbcomp are not fatal to the X server\nThe XKEYBOARD keymap compiler (xkbcomp) reports:\n> Warning:          Could not resolve keysym XF86CameraAccessEnable\n> Warning:          Could not resolve keysym XF86CameraAccessDisable\n> Warning:          Could not resolve keysym XF86CameraAccessToggle\n> Warning:          Could not resolve keysym XF86NextElement\n> Warning:          Could not resolve keysym XF86PreviousElement\n> Warning:          Could not resolve keysym XF86AutopilotEngageToggle\n> Warning:          Could not resolve keysym XF86MarkWaypoint\n> Warning:          Could not resolve keysym XF86Sos\n> Warning:          Could not resolve keysym XF86NavChart\n> Warning:          Could not resolve keysym XF86FishingChart\n> Warning:          Could not resolve keysym XF86SingleRangeRadar\n> Warning:          Could not resolve keysym XF86DualRangeRadar\n> Warning:          Could not resolve keysym XF86RadarOverlay\n> Warning:          Could not resolve keysym XF86TraditionalSonar\n> Warning:          Could not resolve keysym XF86ClearvuSonar\n> Warning:          Could not resolve keysym XF86SidevuSonar\n> Warning:          Could not resolve keysym XF86NavInfo\nErrors from xkbcomp are not fatal to the X server\n"
+ },
+ "seconds": 833.8
+}

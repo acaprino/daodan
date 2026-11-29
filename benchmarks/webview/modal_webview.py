@@ -28,7 +28,7 @@ IMAGE = "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e330
 MEMORY = "4g"  # dynamic.app.MEMORY
 VARIANTS = {"electron": ["plain"], "tauri": ["plain", "env"],
             "tauri-react": ["build-nodebug", "http", "dev"],
-            "tauri-pilot": ["build-plain", "build-nodebug", "xdg", "xdg-inspector", "http", "wrap"],
+            "tauri-pilot": ["build-plain", "build-nodebug", "who", "xdg", "xdg-inspector", "http", "wrap"],
             "wails": ["plain", "noname", "env", "dev-plain", "dev-env"]}
 
 image = (modal.Image.debian_slim(python_version="3.13")

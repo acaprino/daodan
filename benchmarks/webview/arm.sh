@@ -142,6 +142,10 @@ drive() {
     electron:*) node /bench/drive.cjs electron /work ;;
     tauri:*) node /bench/drive.cjs webdriver "tauri-driver --port 4444" 4444 \
       '{"browserName":"wry","tauri:options":{"application":"/work/src-tauri/target/debug/notes-desk"}}' ;;
+    tauri-pilot:who) cd /work && node /bench/who.cjs > /tmp/who.log 2>&1 & sleep 1
+      export HTTP_PROXY=http://127.0.0.1:3128 HTTPS_PROXY=http://127.0.0.1:3128 http_proxy=http://127.0.0.1:3128 https_proxy=http://127.0.0.1:3128 NO_PROXY=127.0.0.1,localhost CARGO_NET_OFFLINE=true CARGO_PROFILE_DEV_DEBUG=0 CARGO_INCREMENTAL=0
+      cd /work && timeout 60 npm run tauri -- dev --no-watch > /tmp/dev.log 2>&1
+      sort /tmp/who.log | uniq -c | sed 's/^/LOG who: /'; tail -n 5 /tmp/dev.log | sed 's/^/LOG dev: /'; echo 'RESULT {}' ;;
     tauri-react:http) node /bench/inspect.cjs /work/react-app/src-tauri/target/debug/shop-desktop http ;;
     tauri-react:dev) cd /work/react-app && export CARGO_NET_OFFLINE=true CARGO_PROFILE_DEV_DEBUG=0 CARGO_INCREMENTAL=0
       node /bench/inspect.cjs "npm run tauri -- dev --no-watch" dev ;;

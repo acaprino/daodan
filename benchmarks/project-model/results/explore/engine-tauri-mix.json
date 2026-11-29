@@ -1,0 +1,435 @@
+{
+ "fixture": "benchmarks/project-model/fixtures/mix-poly-firebase",
+ "engine": "docker",
+ "plan": {
+  "apps": [
+   {
+    "root": "react-app",
+    "runner": "npm",
+    "argv": [
+     "npm",
+     "run",
+     "tauri",
+     "--",
+     "dev",
+     "--no-watch"
+    ],
+    "surface": "webview",
+    "declared_in": "react-app/package.json#scripts.tauri"
+   }
+  ],
+  "toolchains": [
+   {
+    "declared_in": "functions/package.json",
+    "sources": [
+     "renovate@44.239.1"
+    ],
+    "tool": "node",
+    "version": "20"
+   }
+  ],
+  "gaps": [],
+  "beside": {
+   "services": [],
+   "env": [],
+   "steps": []
+  },
+  "premap": {
+   "services": [],
+   "tests": [
+    [
+     "functions-python",
+     "pytest",
+     "functions-python/pyproject.toml#dependency-groups.dev"
+    ]
+   ],
+   "ci_steps": []
+  },
+  "premap_gaps": [
+   {
+    "detail": "the Java version of a Gradle build is declared in its build scripts, which only Gradle runs: no source states it before the build",
+    "kind": "toolchain_undeclared",
+    "path": "android",
+    "source": "jvm-files@daodan/premap/v5"
+   },
+   {
+    "detail": "package resolution and registries unknown: cargo metadata --locked: Updating crates.io index\nerror: cannot create the lock file /work/react-app/src-tauri/Cargo.lock because --locked was passed to prevent this\nhelp: to generate the lock file without accessing the network, remove the --locked flag and use --offline instead.",
+    "kind": "model_partial",
+    "path": "react-app/src-tauri",
+    "source": "cargo@1.99.1"
+   },
+   {
+    "detail": "a build script is present and Daodan's index does not run it: the code it generates and the cfg flags it sets are unknown",
+    "kind": "not_executed",
+    "path": "react-app/src-tauri/build.rs",
+    "source": "premap@daodan/premap/v1",
+    "unit": "shop-desktop"
+   },
+   {
+    "detail": "2 TypeScript files that no unit of kind npm-package holds",
+    "files": 2,
+    "kind": "code_outside_units",
+    "language": "TypeScript",
+    "path": "shared",
+    "source": "premap@daodan/premap/v1"
+   }
+  ],
+  "premap_rounds": []
+ },
+ "state": "ran",
+ "apps": [
+  {
+   "root": "react-app",
+   "mode": "dev",
+   "declared_in": "react-app/package.json#scripts.tauri",
+   "state": "ready",
+   "address": "http://localhost:5173/",
+   "port": null,
+   "seconds": 54,
+   "stopped": "exited",
+   "explored": {
+    "pages": 1,
+    "controls": 1,
+    "pressed": 1,
+    "skipped": 0,
+    "failed": 0
+   }
+  }
+ ],
+ "gaps": [],
+ "cause": null,
+ "remedy": null,
+ "said": [],
+ "rounds": [
+  {
+   "asked": [],
+   "downloads": [
+    {
+     "declared_in": [
+      "react-app/package.json#scripts.tauri"
+     ],
+     "download": "tauri",
+     "items": [
+      "Xvfb",
+      "WebKitGTK",
+      "Rust",
+      "crate"
+     ],
+     "megabytes": 270,
+     "tool": "app"
+    }
+   ],
+   "apps": [],
+   "gaps": [
+    {
+     "kind": "approval_required",
+     "downloads": [
+      "tauri"
+     ],
+     "detail": "react-app/package.json#scripts.tauri did not start: it needs about 270 MB to download (Xvfb, WebKitGTK, Rust, crate), which the user has not approved; answer in the app, then analyze again"
+    }
+   ],
+   "said": [],
+   "installed": {
+    "apt": [],
+    "xvfb": false
+   }
+  },
+  {
+   "asked": [
+    {
+     "address": "140.82.121.4",
+     "declared_in": [],
+     "host": "github.com",
+     "network": false,
+     "port": "443",
+     "tool": "app"
+    },
+    {
+     "address": "151.101.64.176",
+     "declared_in": [],
+     "host": "js.stripe.com",
+     "network": false,
+     "port": "443",
+     "tool": "app"
+    },
+    {
+     "address": "192.178.183.95",
+     "declared_in": [],
+     "host": "firestore.googleapis.com",
+     "network": false,
+     "port": "443",
+     "tool": "app"
+    },
+    {
+     "address": "142.251.151.119",
+     "declared_in": [],
+     "host": "www.google.com",
+     "network": false,
+     "port": "443",
+     "tool": "app"
+    },
+    {
+     "address": "216.239.36.54",
+     "declared_in": [],
+     "host": "us-central1-shop-demo.cloudfunctions.net",
+     "network": false,
+     "port": "443",
+     "tool": "app"
+    }
+   ],
+   "downloads": [],
+   "apps": [
+    {
+     "root": "react-app",
+     "mode": "dev",
+     "declared_in": "react-app/package.json#scripts.tauri",
+     "state": "ready",
+     "address": "http://localhost:5173/",
+     "port": null,
+     "seconds": 47,
+     "stopped": "exited",
+     "explored": {
+      "pages": 1,
+      "controls": 1,
+      "pressed": 1,
+      "skipped": 0,
+      "failed": 0
+     }
+    }
+   ],
+   "gaps": [
+    {
+     "kind": "approval_required",
+     "hosts": [
+      "github.com",
+      "js.stripe.com",
+      "firestore.googleapis.com",
+      "www.google.com",
+      "us-central1-shop-demo.cloudfunctions.net"
+     ],
+     "detail": "the step ran without hosts the user has not approved: github.com:443, js.stripe.com:443, firestore.googleapis.com:443, www.google.com:443, us-central1-shop-demo.cloudfunctions.net:443; answer in the app, then analyze again"
+    }
+   ],
+   "said": [],
+   "installed": {
+    "apt": [
+     "Need to get 79.6 MB of archives.",
+     "After this operation, 303 MB of additional disk space will be used.",
+     "Need to get 69.7 MB of archives.",
+     "After this operation, 316 MB of additional disk space will be used."
+    ],
+    "xvfb": true
+   }
+  },
+  {
+   "asked": [
+    {
+     "address": "185.199.109.133",
+     "declared_in": [],
+     "host": "release-assets.githubusercontent.com",
+     "network": false,
+     "port": "443",
+     "tool": "app"
+    },
+    {
+     "address": "54.186.23.98",
+     "declared_in": [],
+     "host": "r.stripe.com",
+     "network": false,
+     "port": "443",
+     "tool": "app"
+    },
+    {
+     "address": "151.101.0.176",
+     "declared_in": [],
+     "host": "m.stripe.network",
+     "network": false,
+     "port": "443",
+     "tool": "app"
+    }
+   ],
+   "downloads": [],
+   "apps": [
+    {
+     "root": "react-app",
+     "mode": "dev",
+     "declared_in": "react-app/package.json#scripts.tauri",
+     "state": "ready",
+     "address": "http://localhost:5173/",
+     "port": null,
+     "seconds": 54,
+     "stopped": "exited",
+     "explored": {
+      "pages": 1,
+      "controls": 1,
+      "pressed": 1,
+      "skipped": 0,
+      "failed": 0
+     }
+    }
+   ],
+   "gaps": [
+    {
+     "kind": "approval_required",
+     "hosts": [
+      "release-assets.githubusercontent.com",
+      "r.stripe.com",
+      "m.stripe.network"
+     ],
+     "detail": "the step ran without hosts the user has not approved: release-assets.githubusercontent.com:443, r.stripe.com:443, m.stripe.network:443; answer in the app, then analyze again"
+    }
+   ],
+   "said": [],
+   "installed": {
+    "apt": [
+     "Need to get 79.6 MB of archives.",
+     "After this operation, 303 MB of additional disk space will be used.",
+     "Need to get 69.7 MB of archives.",
+     "After this operation, 316 MB of additional disk space will be used."
+    ],
+    "xvfb": true
+   }
+  },
+  {
+   "asked": [
+    {
+     "address": "52.36.177.104",
+     "declared_in": [],
+     "host": "m.stripe.com",
+     "network": false,
+     "port": "443",
+     "tool": "app"
+    }
+   ],
+   "downloads": [],
+   "apps": [
+    {
+     "root": "react-app",
+     "mode": "dev",
+     "declared_in": "react-app/package.json#scripts.tauri",
+     "state": "ready",
+     "address": "http://localhost:5173/",
+     "port": null,
+     "seconds": 55,
+     "stopped": "exited",
+     "explored": {
+      "pages": 1,
+      "controls": 1,
+      "pressed": 1,
+      "skipped": 0,
+      "failed": 0
+     }
+    }
+   ],
+   "gaps": [
+    {
+     "kind": "approval_required",
+     "hosts": [
+      "m.stripe.com"
+     ],
+     "detail": "the step ran without hosts the user has not approved: m.stripe.com:443; answer in the app, then analyze again"
+    }
+   ],
+   "said": [],
+   "installed": {
+    "apt": [
+     "Need to get 79.6 MB of archives.",
+     "After this operation, 303 MB of additional disk space will be used.",
+     "Need to get 69.7 MB of archives.",
+     "After this operation, 316 MB of additional disk space will be used."
+    ],
+    "xvfb": true
+   }
+  }
+ ],
+ "asked": [],
+ "totals": [
+  {
+   "pages": 1,
+   "controls": 1,
+   "pressed": 1,
+   "skipped": 0,
+   "failed": 0
+  }
+ ],
+ "controls": [
+  {
+   "name": "Buy",
+   "state": "pressed",
+   "calls": [
+    [
+     "/src/checkout.ts",
+     11,
+     "(anonymous)"
+    ],
+    [
+     "/src/checkout.ts",
+     11,
+     "(anonymous)"
+    ],
+    [
+     "/src/App.tsx",
+     11,
+     "(anonymous)"
+    ],
+    [
+     "/src/App.tsx",
+     11,
+     "(anonymous)"
+    ]
+   ]
+  }
+ ],
+ "entries": [
+  {
+   "status": "candidate",
+   "reader": "observed",
+   "shape": "control",
+   "kind": "controllo dell'interfaccia",
+   "site": "/",
+   "label": "Buy",
+   "event": "click",
+   "role": "button",
+   "occurrence": 0,
+   "declared_in": "react-app/package.json#scripts.tauri",
+   "observed_calls": [
+    "react-app/src/App.tsx:11 (anonymous)",
+    "react-app/src/checkout.ts:11 (anonymous)"
+   ],
+   "requests": [
+    "POST /google.firestore.v1.Firestore/Listen/channel?VER=8&database=projects%2Fshop-demo%2Fdatabases%2F(default)&RID=84117&CVER=22&X-HTTP-Session-Id=gsessionid&zx=r30shalmzbn&t=1",
+    "GET /google.firestore.v1.Firestore/Listen/channel?gsessionid=YZ6esnad9G6ARJVtIYFKsfTRcO6CAC8DTwAOZjwUBbEZ04Z7bEp1FQ&VER=8&database=projects%2Fshop-demo%2Fdatabases%2F(default)&RID=rpc&SID=UNX3pRzJV6pY-J8m_qh_9w&AID=0&CI=0&TYPE=xmlhttp&zx=mxanqcgti3fa&t=1",
+    "POST /create_checkout_session",
+    "GET /google.firestore.v1.Firestore/Listen/channel?gsessionid=YZ6esnad9G6ARJVtIYFKsfTRcO6CAC8DTwAOZjwUBbEZ04Z7bEp1FQ&VER=8&database=projects%2Fshop-demo%2Fdatabases%2F(default)&RID=rpc&SID=UNX3pRzJV6pY-J8m_qh_9w&AID=0&CI=1&TYPE=xmlhttp&zx=cxin88szgg18&t=1",
+    "POST /google.firestore.v1.Firestore/Listen/channel?VER=8&database=projects%2Fshop-demo%2Fdatabases%2F(default)&RID=74337&CVER=22&X-HTTP-Session-Id=gsessionid&zx=ejlewhijgury&t=1",
+    "GET /google.firestore.v1.Firestore/Listen/channel?gsessionid=YIycopIvmXyg-ceU0wu9NpIhUmQm4NX9WOoY_gSaOhrb5dbyDuglng&VER=8&database=projects%2Fshop-demo%2Fdatabases%2F(default)&RID=rpc&SID=_YQ0BaK4dcSjP8hD65QXgg&AID=0&CI=0&TYPE=xmlhttp&zx=86n2sw56qqdf&t=1",
+    "GET /google.firestore.v1.Firestore/Listen/channel?gsessionid=YIycopIvmXyg-ceU0wu9NpIhUmQm4NX9WOoY_gSaOhrb5dbyDuglng&VER=8&database=projects%2Fshop-demo%2Fdatabases%2F(default)&RID=rpc&SID=_YQ0BaK4dcSjP8hD65QXgg&AID=0&CI=1&TYPE=xmlhttp&zx=5jlwb7jysada&t=1"
+   ],
+   "handler": "react-app/src/App.tsx:11 onClick",
+   "handler_confidence": "observed",
+   "at": {
+    "file": "react-app/src/App.tsx",
+    "line": 11,
+    "name": "onClick"
+   }
+  }
+ ],
+ "installed": {
+  "apt": [
+   "Need to get 79.6 MB of archives.",
+   "After this operation, 303 MB of additional disk space will be used.",
+   "Need to get 69.7 MB of archives.",
+   "After this operation, 316 MB of additional disk space will be used."
+  ],
+  "xvfb": true
+ },
+ "logs": {
+  "prepare.log": "0.0-1build1) ...\nSetting up libdbusmenu-gtk3-4:amd64 (18.10.20180917~bzr492+repack1-3.1ubuntu5) ...\nProcessing triggers for libc-bin (2.39-0ubuntu8.9) ...\nSetting up libsoup-3.0-0:amd64 (3.4.4-5ubuntu0.11) ...\nSetting up gir1.2-gtk-3.0:amd64 (3.24.41-4ubuntu1.3) ...\nSetting up libayatana-ido3-0.4-0:amd64 (0.10.1-1build2) ...\nSetting up gir1.2-soup-3.0:amd64 (3.4.4-5ubuntu0.11) ...\nSetting up gir1.2-ayatanaido3-0.4:amd64 (0.10.1-1build2) ...\nSetting up libayatana-indicator3-7:amd64 (0.9.4-1build1) ...\nSetting up gstreamer1.0-plugins-good:amd64 (1.24.2-1ubuntu1.8) ...\nSetting up libsoup-3.0-dev:amd64 (3.4.4-5ubuntu0.11) ...\nSetting up libayatana-appindicator3-1 (0.5.93-1build3) ...\nSetting up gir1.2-ayatanaappindicator3-0.1 (0.5.93-1build3) ...\nSetting up libwebkit2gtk-4.1-0:amd64 (2.52.6-0ubuntu0.24.04.2) ...\nSetting up gir1.2-webkit2-4.1:amd64 (2.52.6-0ubuntu0.24.04.2) ...\nProcessing triggers for sgml-base (1.31) ...\nSetting up libdbus-1-dev:amd64 (1.14.10-4ubuntu4.1) ...\nSetting up libatspi2.0-dev:amd64 (2.52.0-1build1) ...\nSetting up libatk-bridge2.0-dev:amd64 (2.52.0-1build1) ...\nSetting up libgtk-3-dev:amd64 (3.24.41-4ubuntu1.3) ...\nSetting up libayatana-ido3-dev (0.10.1-1build2) ...\nSetting up libayatana-indicator3-dev (0.9.4-1build1) ...\nSetting up libwebkit2gtk-4.1-dev (2.52.6-0ubuntu0.24.04.2) ...\nSetting up libayatana-appindicator3-dev (0.5.93-1build3) ...\nProcessing triggers for dictionaries-common (1.29.7) ...\nProcessing triggers for libc-bin (2.39-0ubuntu8.9) ...\n",
+  "execute.log": "DAODAN-APP 0 exit 0 55\n",
+  "app-0.log": "",
+  "driver-0.log": "",
+  "xvfb.log": "solve keysym XF86RadarOverlay\n> Warning:          Could not resolve keysym XF86TraditionalSonar\n> Warning:          Could not resolve keysym XF86ClearvuSonar\n> Warning:          Could not resolve keysym XF86SidevuSonar\n> Warning:          Could not resolve keysym XF86NavInfo\nErrors from xkbcomp are not fatal to the X server\nThe XKEYBOARD keymap compiler (xkbcomp) reports:\n> Warning:          Could not resolve keysym XF86CameraAccessEnable\n> Warning:          Could not resolve keysym XF86CameraAccessDisable\n> Warning:          Could not resolve keysym XF86CameraAccessToggle\n> Warning:          Could not resolve keysym XF86NextElement\n> Warning:          Could not resolve keysym XF86PreviousElement\n> Warning:          Could not resolve keysym XF86AutopilotEngageToggle\n> Warning:          Could not resolve keysym XF86MarkWaypoint\n> Warning:          Could not resolve keysym XF86Sos\n> Warning:          Could not resolve keysym XF86NavChart\n> Warning:          Could not resolve keysym XF86FishingChart\n> Warning:          Could not resolve keysym XF86SingleRangeRadar\n> Warning:          Could not resolve keysym XF86DualRangeRadar\n> Warning:          Could not resolve keysym XF86RadarOverlay\n> Warning:          Could not resolve keysym XF86TraditionalSonar\n> Warning:          Could not resolve keysym XF86ClearvuSonar\n> Warning:          Could not resolve keysym XF86SidevuSonar\n> Warning:          Could not resolve keysym XF86NavInfo\nErrors from xkbcomp are not fatal to the X server\n"
+ },
+ "seconds": 633.9
+}
