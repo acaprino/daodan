@@ -101,11 +101,11 @@ function App() {
     at.focus();
   };
   // The drawer of the requests opens by itself when something new asks, and moves no focus; closed by the person, it waits for something
-  // else. On a phone it would cover the page: what asks is said there.
+  // else. Where it is not beside the page but over it, what asks is said, and the button opens it.
   const requests = requestKeys(requestsOf(s)), waiting = WAITING(requests.length);
   useEffect(() => {
     if (!asksNow(requests, s.kept.requestsClosed)) return;
-    if (narrow) notify(waiting, { id: 'daodan.requests' });
+    if (tight) notify(waiting, { id: 'daodan.requests' });
     else ask();
   }, [requests.join('\n')]);
   const closeRequests = () => {
