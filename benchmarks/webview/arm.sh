@@ -2,7 +2,8 @@
 # One arm of the webview benchmark (plan step T3.B.15) in Daodan's image (`indexers.typescript.IMAGE`, Ubuntu noble):
 #   arm.sh <electron|tauri|wails> prepare            with the network: packages, toolchain, the project's build
 #   arm.sh <electron|tauri|wails> drive <variant>    in a fresh container of the prepared image, with no network
-# A variant ending in `env` sets the WebKitGTK variables a container may need; `dev...` (Wails) drives `wails dev`.
+# A variant ending in `env` sets the WebKitGTK variables a container may need; `dev...` (Wails) drives `wails dev`,
+# `noname` (Wails) asks the session with no browser name.
 # Prints `MEASURE <arm> <key> <value>`; a failed step's last log lines as `LOG <step>: ...`.
 set -u
 arm=$1 phase=$2 variant=${3:-plain}
@@ -108,6 +109,9 @@ drive() {
     tauri:*) node /bench/drive.cjs webdriver "tauri-driver --port 4444" 4444 \
       '{"browserName":"wry","tauri:options":{"application":"/work/src-tauri/target/debug/notes-desk"}}' ;;
     wails:dev*) GOPROXY=off node /bench/drive.cjs page /work "wails dev -tags webkit2_41 -noreload" 34115 ;;
+    # the same session with no browser name: the driver compares the one asked with the one the app declares
+    wails:noname) node /bench/drive.cjs webdriver "WebKitWebDriver --port=4445" 4445 \
+      '{"webkitgtk:browserOptions":{"binary":"/work/build/bin/greet","args":[]}}' ;;
     wails:*) node /bench/drive.cjs webdriver "WebKitWebDriver --port=4445" 4445 \
       '{"browserName":"greet","webkitgtk:browserOptions":{"binary":"/work/build/bin/greet","args":[]}}' ;;
   esac

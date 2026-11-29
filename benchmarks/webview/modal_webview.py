@@ -26,7 +26,8 @@ REPO = HERE.parents[1]
 DOCKER = "https://download.docker.com/linux/static/stable/x86_64/docker-29.10.0.tgz"  # modal_engine.DOCKER
 IMAGE = "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"  # Daodan's
 MEMORY = "4g"  # dynamic.app.MEMORY
-VARIANTS = {"electron": ["plain"], "tauri": ["plain", "env"], "wails": ["plain", "env", "dev-plain", "dev-env"]}
+VARIANTS = {"electron": ["plain"], "tauri": ["plain", "env"],
+            "wails": ["plain", "noname", "env", "dev-plain", "dev-env"]}
 
 image = (modal.Image.debian_slim(python_version="3.13")
          .apt_install("ca-certificates", "curl", "iptables", "xz-utils", "procps")
