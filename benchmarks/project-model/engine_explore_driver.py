@@ -47,7 +47,7 @@ told = {"apps": [{key: one.get(key) for key in ("root", "runner", "argv", "surfa
         "premap": {"services": [item["declared_in"] for item in record.get("services", [])],
                    "tests": [[item.get("root"), item.get("runner"), item.get("declared_in")] for item in record.get("tests", [])],
                    "ci_steps": [[item["declared_in"], item.get("tests"), item.get("cause")] for item in record.get("ci_steps", [])]},
-        "premap_gaps": [gap for gap in record.get("gaps", []) if str(gap.get("source") or "").startswith("renovate")]}
+        "premap_gaps": record.get("gaps", [])}
 print("PLAN", json.dumps(told), flush=True)
 runs = out / container.RECORD_NAME
 
