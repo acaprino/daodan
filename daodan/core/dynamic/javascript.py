@@ -492,9 +492,6 @@ def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
     gaps = [*unrun, *chains["gaps"], *missing, *preparation.restore_gaps(prepared),
             *preparation.generation_gaps(prepared),
             *(result.get("gaps") or ())]  # and what the copy left out (`container.copy_perimeter`)
-    if result.get("asked") and not any(gap.get("kind") == "approval_required" for gap in gaps):
-        import egress  # a preparation that went on past a refusal: the hosts the user has yet to answer are the cause
-        gaps += egress.approval_gap(result["asked"], "ran")
     if result["state"] == "failed":
         cause = result.get("cause") or "the container run failed"
         if any(gap["tool"] == "@babel/core" for gap in missing):

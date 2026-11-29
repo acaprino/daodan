@@ -1510,9 +1510,11 @@ class Asked:
 
 
 class Said(NamedTuple):
-    """What the runs within `beside` say: each run's `services` and `ci_steps`, wherever its record lies."""
+    """What the runs within `beside` say: each run's `services` and `ci_steps`, wherever its record lies, and the hosts
+    it `asked` that the user has yet to answer (its result's, `run_in_container`)."""
     services: list
     ci_steps: list
+    asked: list
 
 
 @contextlib.contextmanager
@@ -1524,9 +1526,9 @@ def beside(services: list[dict], env: dict[str, str], steps: list[dict] = ()):
     `create`, `command` the image's command replaced when not empty), with `aliases`, `wait`, `after` and `files`
     where it has them (`start_services`); the pod's hosts name 127.0.0.1 for a `host` or an alias other than
     localhost (the module's docstring). Each step is `{declared_in, cwd, run}`, with `name`, `env` and `shell`
-    where it has them (`steps_script`). It yields a `Said` each run within extends with its result's `services`
-    and `ci_steps`."""
-    said = Said([], [])
+    where it has them (`steps_script`). It yields a `Said` each run within extends with its result's `services`,
+    `ci_steps` and `asked`."""
+    said = Said([], [], [])
     token = BESIDE.set((list(services), dict(env), list(steps), said))
     try:
         yield said
@@ -1863,21 +1865,23 @@ def declared(record: Path, image: str, command: list[str], gap: Gap) -> dict:
 def run_in_container(project: Path, command: list[str], **options) -> dict:
     """`run_once` (its arguments and its result), and once more when its tool gave up waiting for a host that the user
     then allowed (`Asked.settle`, the owner's decision of 28 November 2026): the second run opens it from the start,
-    and its result is the one; the outputs of the first are removed first, as `fetch` never writes over a file."""
+    and its result is the one; the outputs of the first are removed first, as `fetch` never writes over a file.
+    Within `beside`, the hosts the one result asked go to its `Said` (`asked`)."""
     result = run_once(project, command, **options)
-    if not result.pop("again", False):
-        return result
-    out_dir = Path(options["out_dir"]).resolve()
-    for path in options.get("outputs") or ():
-        target = out_dir / posixpath.basename(path.rstrip("/"))
-        if target.name in RUN_FILES or target == out_dir:  # never an output (`fetch`): the run's own
-            continue
-        if target.is_dir() and not target.is_symlink():
-            shutil.rmtree(target)
-        else:
-            target.unlink(missing_ok=True)
-    result = run_once(project, command, **options)
-    result.pop("again", None)
+    if result.pop("again", False):
+        out_dir = Path(options["out_dir"]).resolve()
+        for path in options.get("outputs") or ():
+            target = out_dir / posixpath.basename(path.rstrip("/"))
+            if target.name in RUN_FILES or target == out_dir:  # never an output (`fetch`): the run's own
+                continue
+            if target.is_dir() and not target.is_symlink():
+                shutil.rmtree(target)
+            else:
+                target.unlink(missing_ok=True)
+        result = run_once(project, command, **options)
+        result.pop("again", None)
+    if (beside := BESIDE.get()) and result.get("asked"):
+        beside[3].asked.extend(result["asked"])
     return result
 
 
@@ -1935,7 +1939,7 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
     out_dir.mkdir(parents=True, exist_ok=True)
     record = out_dir / RECORD_NAME
     limits = {"memory": int(memory), "pids": int(pids), "cpus": cpus}
-    services, variables, steps, said = BESIDE.get() or ((), {}, (), Said([], []))
+    services, variables, steps, said = BESIDE.get() or ((), {}, (), Said([], [], []))
     env = {**variables, **(env or {})}
     try:
         free = free_memory()

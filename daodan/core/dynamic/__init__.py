@@ -629,6 +629,16 @@ def _step_gaps(stepped: list[dict], ran: str = "the tests") -> list[dict]:
     return list(found.values())
 
 
+def _unapproved(said, gaps: list[dict]) -> list[dict]:
+    """The `approval_required` gap of the hosts an observer's container runs asked and the user has yet to answer
+    (`container.Said.asked`), where its gaps hold none: `container.run_in_container` gives it to a run that failed,
+    and a run that went on past a refusal is one too, so it is not reused (`execution_cache.RETRIED`)."""
+    if not said.asked or any(gap.get("kind") == "approval_required" for gap in gaps):
+        return []
+    import egress
+    return egress.approval_gap(list({(row["host"], row["port"]): row for row in said.asked}.values()), "ran")
+
+
 def _control_counts(tests: list[dict]) -> list[dict]:
     return [{**{key: test[key] for key in ("root", "declared_in") if key in test}, **test["controls"]}
             for test in tests if test.get("runner") == "playwright" and "controls" in test]
@@ -779,7 +789,7 @@ def run(manifest: Path, bus, run_commands: str = "none") -> dict:
             stepped = ci_steps(record, planned["runs"])  # the CI's steps before the tests it runs
             for gap in stepped["gaps"]:
                 say(gap["detail"], gap, entry)
-            said = container.Said([], [])  # what its container runs say of the services and the steps
+            said = container.Said([], [], [])  # what its container runs say of the services, the steps, the hosts
             if not asked:  # the engine found goes to the first run, which ends it; the next ones find their own
                 asked["once"] = True
                 try:
@@ -822,6 +832,7 @@ def run(manifest: Path, bus, run_commands: str = "none") -> dict:
                               *preparation.unreached(result.get("gaps") or (), planned["declared"])]
             result["gaps"] = [_unanswered(gap, record.get("services") or [])
                               if gap.get("kind") == "services_unreachable" else gap for gap in result["gaps"]]
+            result["gaps"] += _unapproved(said, result["gaps"])  # whichever observer ran
             if result["state"] != "ran":
                 cause = result["cause"] if result["state"] == "failed" else \
                     f"the tests run only in a container: {result['cause']}"

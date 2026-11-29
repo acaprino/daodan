@@ -451,20 +451,6 @@ def test_what_the_copy_of_the_project_left_out_is_a_gap_of_the_run(tmp_path):
     assert left in observe(tmp_path, played)["gaps"]
 
 
-def test_a_finished_run_that_asked_for_hosts_nobody_answered_is_the_approval_gap_and_is_not_reused(tmp_path):
-    """As the app's run (`dynamic.app.observe`): the preparation went on past a refusal (the browser's download), the
-    tests ran to their end, and the hosts to answer are the `approval_required` gap, so the run is not reused (plan
-    T3.B.12 (4), T3.B.36)."""
-    from dynamic import execution_cache
-    asked = [{"host": "cdn.example.com", "port": "443", "declared_in": []}]
-    played = Played({"tests-0.log": "ok\n"}, {"execute.log": "DAODAN-DYNAMIC 0 exit 0 3\n"},
-                    {"state": "done", "exit_code": 0, "outputs": [], "asked": asked})
-    result = observe(tmp_path, played)
-    [gap] = [gap for gap in result["gaps"] if gap["kind"] == "approval_required"]
-    assert gap["hosts"] == ["cdn.example.com"] and "cdn.example.com:443" in gap["detail"]
-    assert result["state"] == "ran" and not execution_cache.reusable(result["gaps"])
-
-
 def test_the_tests_run_on_the_cpus_and_memory_of_the_ci_runner(tmp_path):
     """mix-real-tududi: Jest starts a worker per CPU it sees but one, and the engine's host showed it 20; workers
     under the recorder take 2 to 3 GB each, and the 4 GB container killed them (SIGKILL). The tests run as on

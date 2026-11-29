@@ -688,6 +688,31 @@ def test_a_finished_run_that_asked_for_hosts_nobody_answered_runs_again_at_the_n
     assert again["languages"]["python"]["edges"] == first["languages"]["python"]["edges"] == 1
 
 
+def test_any_observer_s_finished_run_that_asked_for_hosts_nobody_answered_is_the_approval_gap_and_runs_again(tmp_path):
+    """The container's run went on past a refusal and the tests ended (`done`): `container.run_in_container` gives no
+    `approval_required` then, and the step gives it for whichever observer ran, from the hosts its runs within
+    `container.beside` asked (`Said.asked`): here Daodan's Python observer, whose run is not reused (T3.B.36)."""
+    import premap
+    _, manifest = write_project(tmp_path, {"lib.py": BOX_LIB})
+    static_store(manifest)
+    asked = [{"host": "files.example.com", "port": "443", "declared_in": []}]
+    (tmp_path / "played").mkdir()
+    played = Container(tmp_path / "played")
+
+    def box(project, command, **given):  # `run_in_container` within `container.beside`: the hosts go to its `Said`
+        done = played(project, command, **given)
+        container.BESIDE.get()[3].asked.extend(asked)
+        return {**done, "asked": asked}
+    tests = [{"root": ".", "runner": "pytest", "declared_in": "pyproject.toml", "args": ["tests"]}]
+    with mock.patch.object(premap, "ensure", return_value={"tests": tests}), \
+            mock.patch.object(dynamic, "observers", return_value=[observer]):
+        _result, seen, _asked = step(manifest, box)
+        step(manifest, box)
+    [gap] = gaps(seen, "approval_required")
+    assert gap["hosts"] == ["files.example.com"] and "the step ran without" in gap["detail"]
+    assert len(played.calls) == 2
+
+
 def union(manifest: Path, result: dict) -> list[dict]:
     seen = []
     bus = pipeline.events.Bus()
