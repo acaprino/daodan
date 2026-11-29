@@ -476,8 +476,14 @@ def _pyright_config(root: Path, target: Path, source_roots=(), unit_roots=()) ->
     if (root / "pyrightconfig.json").exists():
         return None
     pyproject = root / "pyproject.toml"
-    if pyproject.is_file() and "[tool.pyright]" in pyproject.read_text(encoding="utf-8"):
-        return None
+    if pyproject.is_file():
+        import tomllib
+        try:
+            data = tomllib.loads(pyproject.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            data = {}
+        if isinstance(data.get("tool"), dict) and "pyright" in data["tool"]:
+            return None
     roots = sorted(set(source_roots) - {"."}) if source_roots else \
         ["src"] if any((root / "src").glob("*/__init__.py")) else []
     units = sorted(set(unit_roots) - {".", *roots})
@@ -754,7 +760,7 @@ def _boxed(project_dir: Path, unit: dict, number: int, work_dir: Path, environme
     command = ["bash", "-c", BOX, "scip-python", name, version, prefix]
     result = container.run_in_container(project_dir, command, image=IMAGE, out_dir=out, outputs=[OUT],
                                         env={"HOME": "/root"}, timeout=3000, memory=CONTAINER_MEMORY, engine=engine,
-                                        inputs=inputs)
+                                        inputs=inputs, **({"keep_engine": True} if engine is not None else {}))
     if result["state"] == "gap":
         cause = (f"scip-python {VERSION} does not start on Windows (it builds a regular expression from the path "
                  f"separator `\\`), so it runs in a container: {result['cause']}")

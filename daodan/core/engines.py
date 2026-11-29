@@ -66,10 +66,13 @@ class OpenAICompatible:
         headers = {"Content-Type": "application/json", "Accept": "text/event-stream"}
         if self.api_key:
             headers["Authorization"] = f"Bearer {self.api_key}"
+        import network_guard
+        network_guard.validate_url(f"{self.base_url}/chat/completions", allow_http=True, allow_local=True)
         request = urllib.request.Request(f"{self.base_url}/chat/completions", json.dumps(body).encode("utf-8"),
                                          headers, method="POST")
         text, calls, chunks = [], {}, 0
-        with urllib.request.urlopen(request, timeout=self.seconds) as answer:
+        opener = network_guard.safe_opener(allow_http=True, allow_local=True)
+        with opener.open(request, timeout=self.seconds) as answer:
             for raw in answer:
                 if cancelled():
                     raise InterruptedError
@@ -146,7 +149,15 @@ class _CommandLine:
             return _outcome("failed", cause=f"{self.command} is not on PATH")
         folder = Path(task.get("cwd") or ".").resolve()
         state = {"text": [], "session": None, "error": None}
-        process = subprocess.Popen([program, *self.arguments(task, folder)], cwd=folder, stdin=subprocess.PIPE,
+        argv = self.arguments(task, folder)
+        ephemeral = [
+            Path(argv[i + 1]) for i in range(len(argv) - 1)
+            if argv[i] == "--mcp-config"
+            and Path(argv[i + 1]).parent == folder
+            and Path(argv[i + 1]).name.startswith("mcp-")
+            and Path(argv[i + 1]).name.endswith(".json")
+        ]
+        process = subprocess.Popen([program, *argv], cwd=folder, stdin=subprocess.PIPE,
                                    stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8",
                                    errors="replace")
         late = threading.Timer(self.seconds, process.kill)
@@ -175,6 +186,8 @@ class _CommandLine:
             if process.poll() is None:
                 process.kill()
                 process.wait()
+            for config in ephemeral:
+                config.unlink(missing_ok=True)
         text = "".join(state["text"])
         if code or state["error"]:
             cause = state["error"] or f"{self.command} ended with code {code}: {''.join(errors)[-600:].strip()}"

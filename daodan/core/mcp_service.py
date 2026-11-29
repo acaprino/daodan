@@ -211,12 +211,25 @@ class MapService:
         confinement.reject_link_chain(root)
         if (root / relative_target).resolve() != target:
             raise ValueError("snapshot and state target bindings differ")
+        checked_dirs: set[Path] = {root}
         for relative in file_headers(manifest):
-            source = root / _relative(relative)
-            confinement.reject_link_chain(source)
-            if not source.resolve().is_relative_to(self.project_root):
+            rel = _relative(relative)
+            source = root / rel
+            parent = source.parent
+            if parent not in checked_dirs:
+                pending: list[Path] = []
+                cur = parent
+                while cur not in checked_dirs and cur != cur.parent:
+                    pending.append(cur)
+                    cur = cur.parent
+                for directory in reversed(pending):
+                    confinement.reject_link(directory)
+                    checked_dirs.add(directory)
+            confinement.reject_link(source)
+            resolved_source = source.resolve()
+            if not resolved_source.is_relative_to(self.project_root):
                 raise ValueError("manifest source escapes the bound project")
-            if source.resolve() != target and not source.resolve().is_relative_to(target):
+            if resolved_source != target and not resolved_source.is_relative_to(target):
                 raise ValueError("manifest source is outside the bound target")
         if target.exists():
             snapshot._bound_manifest(run, self.root, state)
@@ -670,20 +683,23 @@ class MapService:
         with open_snapshot(manifest) as store:
             known = dict(store.connection.execute("SELECT file, language FROM sem_coverage"))
         rows, path = [], resolve_edges.default_edge_store(manifest)
-        for value, key in files.items():
-            language = known.get(key)
-            state = (languages.get(language) or {}).get("state", "missing") if language else "not-in-snapshot"
-            row = {"path": value, "file": key, "language": language, "state": state}
-            if state == "fresh" and path.is_file():
-                connection = sqlite3.connect(f"file:{path.as_posix()}?mode=ro", uri=True)
-                try:
+        connection = None
+        try:
+            for value, key in files.items():
+                language = known.get(key)
+                state = (languages.get(language) or {}).get("state", "missing") if language else "not-in-snapshot"
+                row = {"path": value, "file": key, "language": language, "state": state}
+                if state == "fresh" and path.is_file():
+                    if connection is None:
+                        connection = sqlite3.connect(f"{path.resolve().as_uri()}?mode=ro", uri=True)
                     row["edges"] = connection.execute("SELECT count(*) FROM edges WHERE file=?", (key,)).fetchone()[0]
                     row["holes"] = [{"class": cls, "count": count, "reason": reason} for cls, count, reason in
                                     connection.execute("SELECT class, count(*), min(reason) FROM holes WHERE file=? "
                                                        "GROUP BY class ORDER BY class", (key,))]
-                finally:
-                    connection.close()
-            rows.append(row)
+                rows.append(row)
+        finally:
+            if connection is not None:
+                connection.close()
         return rows
 
     def modules(self, run_id, query=None, refresh=False, brief=False, limit=10, proposals=None, replace_proposals=False):

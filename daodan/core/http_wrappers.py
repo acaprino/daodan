@@ -425,13 +425,15 @@ def report(facts: flows.Facts, view: dict, rules: list[dict]) -> dict:
 
 def applied(facts: flows.Facts, view: dict, rules: list[dict]) -> tuple[list[dict], set[tuple]]:
     """What `flows.link_facts` applies with no model: the `rotta` rule each proved wrapper proposes, with `service(rules)`
-    where the candidate names none, and the calls of the client the proofs stand on, `(file, line, column)`: their URL is
-    the wrapper's parameter, read at the wrapper's own calls, so they ask for no route of their own."""
+    where the candidate names none, and the calls of the client the accepted proofs stand on, `(file, line, column)`:
+    rejected wrappers' calls are NOT marked proved so direct HTTP reading still handles or reports them."""
     proofs, gaps = prove(facts, view)
     asking = service(rules)
+    accepted = _proposed(proofs, gaps, _ruled(facts, _calls(view), rules))
     proposed = [{"callee": callee, "link": "rotta", "route": {"service": asking, "method": method, "path": f"arg{index}"}}
-                for callee, index, method, _ in _proposed(proofs, gaps, _ruled(facts, _calls(view), rules))]
-    return proposed, {proof["at"] for proof in proofs}
+                for callee, index, method, _ in accepted]
+    accepted_symbols = {first["symbol"] for _, _, _, first in accepted}
+    return proposed, {proof["at"] for proof in proofs if proof["symbol"] in accepted_symbols}
 
 
 def wrappers(manifest: Path, rules: list[dict]) -> dict:

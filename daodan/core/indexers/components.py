@@ -168,11 +168,37 @@ def _field(number: int, wire: int, value) -> bytes:
     return _varint(number << 3 | wire) + value
 
 
+def _decode_typed_range(data: bytes, multi: bool) -> list[int]:
+    """Decode SCIP `SingleLineRange` (`multi=False`) or `MultiLineRange` (`multi=True`) into 3 or 4 ints."""
+    from code_graph import _fields
+    got = {number: value for number, wire, value in _fields(data) if wire == 0}
+    if multi:
+        return [got.get(1, 0), got.get(2, 0), got.get(3, 0), got.get(4, 0)]
+    return [got.get(1, 0), got.get(2, 0), got.get(3, 0)]
+
+
+def _encode_typed_range(values: list[int], enclosing: bool) -> bytes:
+    """Encode a 3- or 4-int SCIP range into `single_line_*` (8/10) or `multi_line_*` (9/11)."""
+    if len(values) == 3:
+        body = b"".join(_field(i, 0, v) for i, v in enumerate(values, 1) if v)
+        return _field(10 if enclosing else 8, 2, body)
+    body = b"".join(_field(i, 0, v) for i, v in enumerate(values, 1) if v)
+    return _field(11 if enclosing else 9, 2, body)
+
+
 def _parts(data: bytes) -> tuple[list[int], bytes, int]:
     """An occurrence's range, symbol and roles."""
     from code_graph import _fields, _ints
     found = {number: (wire, value) for number, wire, value in _fields(data)}
-    return (_ints(found[1][1], found[1][0]) if 1 in found else [], found.get(2, (2, b""))[1],
+    if 8 in found and found[8][0] == 2:
+        values = _decode_typed_range(found[8][1], False)
+    elif 9 in found and found[9][0] == 2:
+        values = _decode_typed_range(found[9][1], True)
+    elif 1 in found:
+        values = _ints(found[1][1], found[1][0])
+    else:
+        values = []
+    return (values, found.get(2, (2, b""))[1],
             found[3][1] if 3 in found and found[3][0] == 0 else 0)
 
 
@@ -213,13 +239,20 @@ def _occurrence(data: bytes, lines: dict, held: dict | None = None) -> bytes | N
     module = any(number == 2 and wire == 2 and value.endswith(b"/") for number, wire, value in fields)
     out, kept = bytearray(), None
     for number, wire, value in fields:
-        if number in (1, 7):  # range, enclosing range (packed int32)
+        if number in (1, 7):  # range, enclosing range (deprecated packed int32)
             values = _ints(value, wire)
             found = [0, 0, 0] if module and list(values) == [0, 0, 0] else mapped(lines, values)
             if number == 1:
                 kept = found
             if found is not None:
                 out += _field(number, 2, b"".join(_varint(item) for item in found))
+        elif number in (8, 9, 10, 11) and wire == 2:  # typed SingleLineRange / MultiLineRange
+            values = _decode_typed_range(value, number in (9, 11))
+            found = [0, 0, 0] if module and values == [0, 0, 0] else mapped(lines, values)
+            if number in (8, 9):
+                kept = found
+            if found is not None:
+                out += _encode_typed_range(found, number in (10, 11))
         elif number == 2 and wire == 2 and held and value in held:
             out += _field(number, wire, held[value])
         else:

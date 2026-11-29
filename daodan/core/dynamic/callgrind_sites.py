@@ -178,38 +178,45 @@ def _elf(path: str):
     from elftools.elf.elffile import ELFFile
     from elftools.elf.sections import SymbolTableSection
     try:
-        stream = open(path, "rb")
-        elf = ELFFile(stream)
+        with open(path, "rb") as stream:
+            elf = ELFFile(stream)
+            values = {symbol["st_value"] for section in elf.iter_sections() if isinstance(section, SymbolTableSection)
+                      for symbol in section.iter_symbols()
+                      if symbol["st_info"]["type"] == "STT_FUNC" and symbol["st_value"]}
     except (OSError, ELFError):
         return None
-    values = {symbol["st_value"] for section in elf.iter_sections() if isinstance(section, SymbolTableSection)
-              for symbol in section.iter_symbols()
-              if symbol["st_info"]["type"] == "STT_FUNC" and symbol["st_value"]}
 
     def lines(offsets: list[int]) -> dict:
         found: dict = {}
-        if not offsets or not elf.has_dwarf_info():
+        if not offsets:
             return found
-        dwarf = elf.get_dwarf_info()
-        for unit in dwarf.iter_CUs():
-            spans = _spans(dwarf, unit)
-            if spans is not None and not any(bisect.bisect_left(offsets, low) < bisect.bisect_left(offsets, high)
-                                             for low, high in spans):
-                continue
-            program = dwarf.line_program_for_CU(unit)
-            if program is None:
-                continue
-            names, previous = _files(program, unit), None
-            for entry in program.get_entries():
-                row = entry.state
-                if row is None:
-                    continue
-                if previous is not None and not previous.end_sequence:
-                    index = bisect.bisect_left(offsets, previous.address)
-                    while index < len(offsets) and offsets[index] < row.address:
-                        found[offsets[index]] = (names(previous.file), previous.line, previous.column)
-                        index += 1
-                previous = row
+        try:
+            with open(path, "rb") as stream:
+                elf = ELFFile(stream)
+                if not elf.has_dwarf_info():
+                    return found
+                dwarf = elf.get_dwarf_info()
+                for unit in dwarf.iter_CUs():
+                    spans = _spans(dwarf, unit)
+                    if spans is not None and not any(bisect.bisect_left(offsets, low) < bisect.bisect_left(offsets, high)
+                                                     for low, high in spans):
+                        continue
+                    program = dwarf.line_program_for_CU(unit)
+                    if program is None:
+                        continue
+                    names, previous = _files(program, unit), None
+                    for entry in program.get_entries():
+                        row = entry.state
+                        if row is None:
+                            continue
+                        if previous is not None and not previous.end_sequence:
+                            index = bisect.bisect_left(offsets, previous.address)
+                            while index < len(offsets) and offsets[index] < row.address:
+                                found[offsets[index]] = (names(previous.file), previous.line, previous.column)
+                                index += 1
+                        previous = row
+        except (OSError, ELFError):
+            return found
         return found
 
     return values, lines

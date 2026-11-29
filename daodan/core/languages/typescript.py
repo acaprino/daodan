@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from ._treesitter import get_parser
 from .base import ParseResult
-from .comments import CommentToken, extract_c_style_comments
+from .comments import CommentToken, extract_c_style_comments, extract_tree_comments
 from .reading import code_lines, unread
 
 # NOTE: `javascript` is imported lazily inside the methods/helpers below so a
@@ -78,8 +78,9 @@ class _TypeScriptAdapter:
         """`file_path` tells a `.tsx` file, whose JSX text is no comment, from a `.ts` file."""
         return code_lines(content, "tsx" if (file_path or "").lower().endswith(".tsx") else _LANGUAGE_NAME)
 
-    def extract_comments(self, content: str) -> list[CommentToken]:
-        return extract_c_style_comments(content)
+    def extract_comments(self, content: str, file_path: str | None = None) -> list[CommentToken]:
+        grammar = "tsx" if (file_path or "").lower().endswith(".tsx") else _LANGUAGE_NAME
+        return extract_tree_comments(grammar, content, extract_c_style_comments)
 
 
 adapter = _TypeScriptAdapter()

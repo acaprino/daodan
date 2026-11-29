@@ -193,7 +193,7 @@ def _runner(manifest: Path):
     import container_runner
     asked: dict = {}
 
-    def run(commands: list[dict], toolchains: list[dict] = ()) -> list[dict]:
+    def run(commands: list[dict], toolchains: list[dict] = (), refused: list[dict] = ()) -> list[dict]:
         if not asked:
             asked["once"] = True
             try:
@@ -202,7 +202,7 @@ def _runner(manifest: Path):
                 asked["gap"] = gap
         if "gap" in asked:
             raise asked["gap"]
-        return container_runner.runner(manifest, engine=asked.pop("engine", None))(commands, toolchains)
+        return container_runner.runner(manifest, engine=asked.pop("engine", None))(commands, toolchains, refused)
 
     run.uses_default_container = True
     return run

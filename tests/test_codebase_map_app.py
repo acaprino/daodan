@@ -1027,7 +1027,7 @@ def test_the_person_sets_confirms_and_removes_a_command_and_the_state_shows_them
         assert status == 200 and [{key: value for key, value in row.items() if key != "stated_at"}
                                   for row in told["commands"]] == [
             {"kind": "starts", "root": "web", "argv": ["npm", "run", "serve"], "by": "user", "grade": "confermato",
-             "proposed_by": "assistant", "author": getpass.getuser()}]
+             "proposed_by": "assistant", "author": egress.person()}]
         tests = {"kind": "tests", "root": ".", "argv": ["pytest", "-m", "slow"]}
         status, told = request(port, "/api/app/command", {"action": "set", "command": tests})
         assert status == 200 and [(row["kind"], row["by"]) for row in told["commands"]] == [

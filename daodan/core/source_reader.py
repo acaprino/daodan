@@ -162,17 +162,17 @@ def _binding(manifest: dict) -> tuple[Path, Path, Perimeter]:
 
 def _source_path(rel: str, root: Path, target: Path, perimeter: Perimeter) -> Path:
     _relative(rel)
-    if snapshot.is_forbidden(Path(rel).name, root / rel):
-        raise ValueError(f"forbidden source path: {rel}")
     path = root / rel
     # covers() deliberately passes paths outside its base, so check the target
-    # boundary independently before consulting it.
+    # boundary and refuse links BEFORE opening content (`is_forbidden` inspects bytes).
     if target.is_dir():
         if not path.is_relative_to(target):
             raise ValueError(f"source is outside the manifest target: {rel}")
     elif path != target:
         raise ValueError(f"source is outside the manifest target: {rel}")
     _no_links(path)
+    if snapshot.is_forbidden(Path(rel).name, path):
+        raise ValueError(f"forbidden source path: {rel}")
     if not path.is_file():
         raise ValueError(f"source is not a regular file: {rel}")
     if not perimeter.covers(path):
@@ -418,6 +418,10 @@ def graph_packet(manifest: dict, paths: list[str] | None = None,
             raise ValueError(f"invalid import metadata for {rel}; refresh the manifest")
         path = root / rel
         within = path.is_relative_to(target) if target.is_dir() else path == target
+        try:
+            _no_links(path)
+        except ValueError as exc:
+            raise ValueError(f"cannot verify graph source {rel}; refresh the manifest: {exc}") from exc
         if not within or snapshot.is_forbidden(path.name, path) or not perimeter.covers(path):
             if paths is not None and rel in selected:
                 raise ValueError(f"graph seed is outside the current perimeter: {rel}")

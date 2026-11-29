@@ -42,7 +42,7 @@ args = sys.argv[2:]
 with (state / "calls.jsonl").open("a", encoding="utf-8") as log:
     log.write(json.dumps(args) + "\n")
 VALUED = {"--name", "--network", "--memory", "--memory-swap", "--pids-limit", "--cpus", "--security-opt", "-w", "-e",
-          "-v", "--cap-drop", "--cap-add", "--user"}
+          "-v", "--cap-drop", "--cap-add", "--user", "--entrypoint"}
 box = lambda name: state / "containers" / name
 volume = lambda name: state / "volumes" / name
 verb = args[0] if args else ""
@@ -678,6 +678,7 @@ class FakeEngineTest(unittest.TestCase):
                 self.assertEqual(script.splitlines()[2:], ["emit-tools", "chown -R 65532:65532 /daodan/state"])
                 self.assertEqual(made[made.index("--network") + 1], prepare[prepare.index("--network") + 1])
                 self.assertEqual(prepare[3:7], ["--cap-drop", "ALL", "--user", "65532:65532"])
+                self.assertEqual(execute[3:5], ["--cap-drop", "ALL"])
                 self.assertNotIn("--user", execute)
                 copied = [call[2].split(":")[0] for call in self.calls() if call[:2] == ["cp", "-"]]
                 self.assertEqual(copied, [owned[2]])  # the copy goes in once, given to 65532

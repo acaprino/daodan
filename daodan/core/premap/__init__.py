@@ -532,12 +532,9 @@ def _run(source, context: Context, runner, toolchains=(), refused=(),
 def _chosen(sources, tools) -> tuple:
     """`sources` without those `BUILD_TOOLS` names for no tool of `tools` (the registry ids the stack found): they run no
     command and state no gap. With `tools` None (no stack record of this inventory, or the tool did not run) all run."""
+    from router import CatalogRouter
     sources = tuple(SOURCES if sources is None else sources)
-    if tools is None:
-        return sources
-    named = {name for names in BUILD_TOOLS.values() for name in names}
-    wanted = {name for tool in tools for name in BUILD_TOOLS.get(tool, ())}
-    return tuple(source for source in sources if source.NAME not in named or source.NAME in wanted)
+    return CatalogRouter("premap.build_tools", BUILD_TOOLS, lambda source: source.NAME).select(sources, tools)
 
 
 def _tools(manifest: Path, digest: str):
@@ -608,9 +605,13 @@ def write(manifest: Path, sources=None, runner=None, report=None) -> dict:
         record["binding"]["snapshot_stamp"] = stamp
     record["egress"] = egress_state(record)  # stale for a request only when its answer changes (`_asked`)
     descriptor, name = tempfile.mkstemp(prefix=".premap-", dir=target.parent)
-    with os.fdopen(descriptor, "wb") as stream:
-        stream.write(json.dumps(record, indent=1, ensure_ascii=False, sort_keys=True).encode("utf-8"))
-    os.replace(name, target)
+    try:
+        with os.fdopen(descriptor, "wb") as stream:
+            stream.write(json.dumps(record, indent=1, ensure_ascii=False, sort_keys=True).encode("utf-8"))
+        os.replace(name, target)
+    except BaseException:
+        Path(name).unlink(missing_ok=True)
+        raise
     return json.loads(target.read_text(encoding="utf-8"))
 
 

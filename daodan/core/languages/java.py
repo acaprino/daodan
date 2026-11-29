@@ -24,7 +24,7 @@ from .base import (
     ParameterInfo,
     ParseResult,
 )
-from .comments import CommentToken, extract_c_style_comments
+from .comments import CommentToken, extract_c_style_comments, extract_tree_comments
 from .reading import code_lines, unread
 from .semantic import java_semantics
 
@@ -381,7 +381,7 @@ class _JavaAdapter:
         return code_lines(content, "java")
 
     def extract_comments(self, content: str) -> list[CommentToken]:
-        return extract_c_style_comments(content)
+        return extract_tree_comments("java", content, extract_c_style_comments)
 
 
 adapter = _JavaAdapter()

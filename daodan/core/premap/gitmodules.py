@@ -42,8 +42,13 @@ def run(context):
     excluded, gaps = [], []
     for name, fields in sorted(found.items()):
         folder = (fields.get("path") or name).strip("/")
+        try:
+            disk = confinement.safe_subpath(context.root, folder)
+        except confinement.ConfinementError as error:
+            gaps.append({"kind": "submodule_outside_project", "path": folder,
+                         "detail": f"submodule {fields.get('url')} points outside the project or through a link: {error}"})
+            continue
         excluded.append({"path": folder + "/", "why": "submodule"})
-        disk = context.root / folder
         if not disk.is_dir() or not any(disk.iterdir()):
             gaps.append({"kind": "submodule_absent", "path": folder,
                          "detail": f"submodule {fields.get('url')} is not checked out: its code is not in the project"})

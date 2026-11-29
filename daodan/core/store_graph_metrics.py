@@ -28,10 +28,13 @@ def build_metrics(db, *, prefix, temporary, nodes, edges):
             dangling = math.fsum(row[0] for row in db.execute(f"SELECT score FROM {rank} WHERE degree=0 ORDER BY node"))
             base = (1 - damping + damping * dangling) / count
             db.execute(f"UPDATE {rank} SET next=?", (base,))
-            for source, score, degree in db.execute(f"SELECT node,score,degree FROM {rank} WHERE degree>0 ORDER BY node"):
-                contribution = damping * score / degree
-                for (target,) in db.execute(f"SELECT target FROM {links} WHERE source=? ORDER BY target", (source,)):
-                    db.execute(f"UPDATE {rank} SET next=next+? WHERE node=?", (contribution, target))
+            updates = list(db.execute(
+                f"SELECT SUM(? * r.score / r.degree), l.target FROM {links} l "
+                f"JOIN {rank} r ON r.node = l.source WHERE r.degree > 0 GROUP BY l.target",
+                (damping,),
+            ))
+            if updates:
+                db.executemany(f"UPDATE {rank} SET next = next + ? WHERE node = ?", updates)
             difference = math.fsum(abs(next_value - score) for score, next_value in db.execute(f"SELECT score,next FROM {rank} ORDER BY node"))
             db.execute(f"UPDATE {rank} SET score=next")
             if difference <= tolerance:

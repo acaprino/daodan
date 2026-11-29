@@ -91,15 +91,23 @@ GO_VERSION = "1.27.3"
 
 
 def unpack(archive: Path, destination: Path) -> None:
-    """Extract a zip or a gzip tarball into `destination`."""
+    """Extract a zip or a gzip tarball into `destination`, rejecting Zip Slip / Tar Slip path escapes."""
+    dest_root = Path(destination).resolve()
+    dest_root.mkdir(parents=True, exist_ok=True)
     if archive.name.endswith(".zip"):
         import zipfile
         with zipfile.ZipFile(archive) as bundle:
-            bundle.extractall(destination)
+            for member in bundle.infolist():
+                target = (dest_root / member.filename).resolve()
+                try:
+                    target.relative_to(dest_root)
+                except ValueError as error:
+                    raise ValueError(f"zip member escapes destination: {member.filename!r}") from error
+            bundle.extractall(dest_root)
     else:
         import tarfile
         with tarfile.open(archive) as bundle:
-            bundle.extractall(destination, filter="data")
+            bundle.extractall(dest_root, filter="data")
 
 
 def executable_name(name: str) -> str:
@@ -179,17 +187,22 @@ def download(url: str, target: Path, *, sha256: str | None = None, sha1_url: str
         os.close(descriptor)
         partial = Path(name)
         try:
-            expected = sha256
+            expected_sha1 = None
             if sha1_url:
                 with open_url(sha1_url, timeout=60) as response:
-                    expected = response.read().decode("ascii", "replace").split()[0].lower()
-            digest = hashlib.sha1() if sha1_url else hashlib.sha256()
+                    expected_sha1 = response.read().decode("ascii", "replace").split()[0].lower()
+            digest_sha256 = hashlib.sha256()
+            digest_sha1 = hashlib.sha1() if sha1_url else None
             with open_url(url, timeout=600) as response, partial.open("wb") as handle:
                 for chunk in iter(lambda: response.read(1024 * 1024), b""):
-                    digest.update(chunk)
+                    digest_sha256.update(chunk)
+                    if digest_sha1 is not None:
+                        digest_sha1.update(chunk)
                     handle.write(chunk)
-            if expected and digest.hexdigest() != expected:
+            if expected_sha1 and digest_sha1 is not None and digest_sha1.hexdigest() != expected_sha1:
                 raise ValueError(f"checksum mismatch for {url}")
+            if sha256 and digest_sha256.hexdigest() != sha256:
+                raise ValueError(f"checksum mismatch for {url}: not the pinned sha256")
             os.replace(partial, target)
             return target
         except (OSError, ValueError, http.client.HTTPException) as error:  # a cut-off body is not an OSError
@@ -215,11 +228,7 @@ def maven_artifact(coordinate: str, sha256: str | None = None) -> Path:
     target = maven_central_dir() / relative
     print(f"downloading {coordinate} into {target.parent}", flush=True)
     url = f"{MAVEN_CENTRAL}/{relative.as_posix()}"
-    path = download(url, target, sha1_url=url + ".sha1")
-    if sha256 is not None and _sha256(path) != sha256:
-        path.unlink(missing_ok=True)
-        raise ValueError(f"checksum mismatch for {url}: not the pinned sha256")
-    return path
+    return download(url, target, sha256=sha256, sha1_url=url + ".sha1")
 
 
 ENVIRONMENT_MIN_FREE = 3 * 2**30
@@ -364,7 +373,9 @@ def _inert(environment: Path) -> None:
     import lines, `sitecustomize` and `usercustomize`, code of the packages it holds. uv starts that interpreter at
     each install and the analyzers to ask it its paths: none of the project's environment runs on the host. The
     folders a `.pth` file names stay."""
-    for site in [*Path(environment).glob("lib/python*/site-packages"), *Path(environment).glob("Lib/site-packages")]:
+    for site in [*Path(environment).glob("lib/python*/site-packages"),
+                 *Path(environment).glob("lib64/python*/site-packages"),
+                 *Path(environment).glob("Lib/site-packages")]:
         for path in site.iterdir():
             if path.name.split(".", 1)[0] in ("sitecustomize", "usercustomize"):
                 shutil.rmtree(path) if path.is_dir() else path.unlink()

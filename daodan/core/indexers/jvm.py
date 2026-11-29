@@ -803,7 +803,7 @@ def run(project_dir: Path, work_dir: Path, prepare: str, execute: str, *, memory
                                       root=root)],
         outputs=[OUT], env=dict(ENV), timeout=timeout, prepare_timeout=prepare_timeout, memory=memory, pids=PIDS,
         registries=tuple(dict.fromkeys(registries(project_dir) + chains["hosts"] + sdk["hosts"] + tuple(hosts))),
-        engine=engine, inputs=inputs)
+        engine=engine, inputs=inputs, **({"keep_engine": True} if engine is not None else {}))
     runs, prepared = [], ""
     for phase in ("prepare", "execute"):
         log = out_dir / f"{phase}.log"

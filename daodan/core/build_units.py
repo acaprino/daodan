@@ -12,53 +12,14 @@ from pathlib import PurePosixPath
 from module_inventory import EMPTY_DIRECTORY, _Inventory, _dirname, _join, _line_of, _posix
 
 
-def _scalar(value: str):
-    value = value.strip()
-    if value.startswith("[") and value.endswith("]"):
-        return [_scalar(item) for item in value[1:-1].split(",") if item.strip()]
-    return value.strip("'\"")
-
-
 def _yaml(text: str) -> dict:
-    """The YAML subset workspace files use: nested maps, lists of scalars or of one-line maps."""
-    root: dict = {}
-    stack: list[tuple[int, object]] = [(-1, root)]
-    for raw in text.split("\n"):
-        if not raw.strip() or raw.lstrip().startswith("#"):
-            continue
-        indent = len(raw) - len(raw.lstrip(" "))
-        line = re.sub(r"\s+#.*$", "", raw.strip())
-        while len(stack) > 1 and stack[-1][0] >= indent:
-            stack.pop()
-        holder = stack[-1][1]
-        if isinstance(holder, tuple):
-            parent, key = holder
-            holder = [] if line.startswith("- ") else {}
-            parent[key] = holder
-            stack[-1] = (stack[-1][0], holder)
-        if line.startswith("- "):
-            if not isinstance(holder, list):
-                continue
-            item = line[2:].strip()
-            match = re.match(r"^([\w.\-/]+):\s*(.*)$", item)
-            if match:
-                entry = {match.group(1): _scalar(match.group(2))} if match.group(2) else {}
-                holder.append(entry)
-                stack.append((indent + 1, entry))
-                if not match.group(2):
-                    stack.append((indent + 1, (entry, match.group(1))))
-            else:
-                holder.append(_scalar(item))
-            continue
-        match = re.match(r"^([^:]+):\s*(.*)$", line)
-        if not match or not isinstance(holder, dict):
-            continue
-        key, value = match.group(1).strip().strip("'\""), match.group(2).strip()
-        if value:
-            holder[key] = _scalar(value)
-        else:
-            stack.append((indent, (holder, key)))
-    return root
+    """Parse YAML workspace/package manifests with PyYAML `BaseLoader` (safe, scalars kept as strings)."""
+    import yaml
+    try:
+        loaded = yaml.load(text, Loader=yaml.BaseLoader)
+    except yaml.YAMLError:
+        return {}
+    return loaded if isinstance(loaded, dict) else {}
 
 
 def _names(values) -> list[str]:
