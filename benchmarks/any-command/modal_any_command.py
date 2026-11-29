@@ -57,7 +57,8 @@ def judged(results: list[dict]) -> list[dict]:
 
 def run_case(case: str) -> list[dict]:
     boxes = modal.App.lookup("daodan-any-command-boxes", create_if_missing=True)
-    box = modal.Sandbox.create(image=image, app=boxes, cpu=4, memory=16384, timeout=7200, runtime="vm")
+    box = modal.Sandbox.create(image=image, app=boxes, cpu=4, memory=16384, timeout=7200,
+                               experimental_options={"vm_runtime": True})  # as `modal_pipeline.VM`: client 1.5 and 1.6
     found, started = [], time.monotonic()
     try:
         box.exec("sh", "-c", "PATH=/opt/docker:$PATH nohup dockerd > /tmp/dockerd.log 2>&1 &")
