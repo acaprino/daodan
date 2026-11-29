@@ -317,6 +317,16 @@ class SnapshotStore:
             return {path: len(entry["symbols"]) for path, entry in self._json.iter_files(semantic=False) if entry.get("symbols")}
         return dict(self.connection.execute("SELECT file,count(*) FROM symbols GROUP BY file"))
 
+    def iter_symbol_names(self) -> Iterator[tuple[str, str]]:
+        """Yield `(file, name)` for every stored symbol without unpacking payloads."""
+        self._open()
+        if self._json:
+            for rel, entry in self.iter_files(semantic=False):
+                for name in sorted(entry.get("symbols", ())):
+                    yield rel, name
+            return
+        yield from self.connection.execute("SELECT file,name FROM symbols ORDER BY file,name")
+
     def iter_records(self, kind: str, *, path: str):
         self._open()
         if kind not in FACT_KINDS:

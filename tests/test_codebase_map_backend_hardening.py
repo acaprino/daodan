@@ -26,6 +26,7 @@ import edge_view  # noqa: E402
 import egress  # noqa: E402
 import embedding_worker  # noqa: E402
 import http_wrappers  # noqa: E402
+import import_resolution  # noqa: E402
 import link_strategies  # noqa: E402
 import llm_orchestrator  # noqa: E402
 import network_guard  # noqa: E402
@@ -36,6 +37,8 @@ import router as router_mod  # noqa: E402
 import sandbox_factory  # noqa: E402
 import secret_mask  # noqa: E402
 import service_registry  # noqa: E402
+import snapshot  # noqa: E402
+from snapshot_store import open_snapshot  # noqa: E402
 from indexers import components as scip_components  # noqa: E402
 from indexers import css as css_indexer  # noqa: E402
 from indexers import python as py_indexer  # noqa: E402
@@ -399,3 +402,80 @@ def test_embedding_worker_recovers_stale_pid_lock_and_preserves_empty_lock(tmp_p
     empty.write_text("", encoding="ascii")
     with pytest.raises(FileExistsError):
         embedding_worker._acquire_lock(empty)
+
+
+def test_import_resolution_declaring_index_avoids_sqlite_get_file_and_handles_dict_manifest(tmp_path, monkeypatch):
+    proj = tmp_path / "proj"
+    proj.mkdir()
+    (proj / "App.cs").write_text(
+        "using System;\n"
+        "using System.Collections.Generic;\n"
+        "using Demo.UniqueType;\n"
+        "using Demo.AmbiguousType;\n"
+        "using Demo.SelfOnly;\n"
+        "public class SelfOnly {}\n",
+        encoding="utf-8",
+    )
+    (proj / "Provider.cs").write_text(
+        "public class UniqueType {}\n"
+        "public class AmbiguousType {}\n",
+        encoding="utf-8",
+    )
+    (proj / "Duplicate.cs").write_text("public class AmbiguousType {}\n", encoding="utf-8")
+    (proj / "App.kt").write_text(
+        "import kotlin.collections.List\n"
+        "import demo.UniqueKt\n"
+        "import demo.SharedKt\n"
+        "class AppKt {}\n",
+        encoding="utf-8",
+    )
+    (proj / "Provider.kt").write_text(
+        "class UniqueKt {}\n"
+        "class SharedKt {}\n",
+        encoding="utf-8",
+    )
+    (proj / "Duplicate.kt").write_text("class SharedKt {}\n", encoding="utf-8")
+
+    sqlite_snap = tmp_path / "manifest.sqlite"
+    json_snap = tmp_path / "manifest.json"
+    snapshot.read_project(proj, sqlite_snap, format="sqlite")
+    snapshot.read_project(proj, json_snap, format="json")
+
+    with open_snapshot(sqlite_snap) as store:
+        monkeypatch.setattr(
+            store,
+            "get_file",
+            lambda *a, **kw: (_ for _ in ()).throw(AssertionError("declaring() must not decode full SQLite rows")),
+        )
+        sqlite_names = list(store.iter_symbol_names())
+        resolved = import_resolution.resolved_imports(store)
+        resolved_self = import_resolution.resolved_imports(store, include_self=True)
+
+    assert resolved["App.cs"]["Demo.UniqueType"] == ["Provider.cs"]
+    assert resolved["App.cs"]["Demo.AmbiguousType"] == []
+    assert resolved["App.cs"]["Demo.SelfOnly"] == []
+    assert resolved["App.cs"]["System"] == []
+    assert resolved["App.kt"]["demo.UniqueKt"] == ["Provider.kt"]
+    assert resolved["App.kt"]["demo.SharedKt"] == []
+    assert resolved["App.kt"]["kotlin.collections.List"] == []
+    assert resolved_self["App.cs"]["Demo.SelfOnly"] == ["App.cs"]
+
+    with open_snapshot(json_snap) as jstore:
+        assert list(jstore.iter_symbol_names()) == sqlite_names
+        assert import_resolution.resolved_imports(jstore) == resolved
+
+    dict_manifest = {
+        "root": proj.as_posix(),
+        "target": ".",
+        "files": {
+            "App.cs": {"imports": ["Demo.ExportedOnly", "Demo.SymbolOnly", "Demo.Ambiguous"]},
+            "Exp.cs": {"exports": ["ExportedOnly", "Ambiguous"]},
+            "Sym.cs": {"symbols": {"SymbolOnly": {}, "Ambiguous": {}}},
+        },
+    }
+    (proj / "Exp.cs").write_text("", encoding="utf-8")
+    (proj / "Sym.cs").write_text("", encoding="utf-8")
+    resolved_dict = import_resolution.resolved_imports(dict_manifest)
+    assert resolved_dict["App.cs"]["Demo.ExportedOnly"] == ["Exp.cs"]
+    assert resolved_dict["App.cs"]["Demo.SymbolOnly"] == ["Sym.cs"]
+    assert resolved_dict["App.cs"]["Demo.Ambiguous"] == []
