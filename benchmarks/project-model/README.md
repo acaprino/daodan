@@ -657,6 +657,36 @@ L'app riceve ciò che la CI dà ai test della sua cartella (`T3.B.12`, 28 novemb
 | --- | --- | --- | --- |
 | `explore-fixtures/node-postgres` | `results/explore/engine-postgres.json` | `ap-aJe1dqzRMaOsfz3jV3sjDe` | piano: il servizio `postgres`, `DATABASE_URL`, i passi `npm install` e `node db/seed.js` (`ci.yml#jobs.test.steps.2` e `.3`) per i test `package.json#scripts.test`. Prima corsa: `storage.googleapis.com` da approvare (`approval_required`, `explore_failed`). Dopo il sì: postgres `ready`, i due passi escono con 0 («seeded 2 books»), l'app `ready` su 3000; 3 pagine, 4 controlli premuti: `Dune` e `Solaris`, le righe del seed lette dal database, e due `Back`; nessuna lacuna, 105,9 s |
 
+### Gli avvii Gradle e Maven (`T3.B.37`)
+
+29 novembre 2026, `modal_engine.py`, container reale. La pre-mappa ha anche i modelli di Gradle e Maven; un progetto con
+`source.json` è clonato nella Sandbox al suo commit; `--runner` esplora solo gli avvii di quel programma, `--port` e
+`--command` danno la porta e le parole come la persona col comando (`commands`). `real-stack-spring-petclinic` dichiara
+Maven e Gradle nella stessa radice, usa H2 e serve pagine: è la prova per i due. Prima del codice (`914f6fbf6`) i tre avvii
+sono `start_runner_not_supported` (`ap-97x97vVK9Yf31f92EKnnr9`, `ap-zuFVrpOU8AI8KzG6fswtU4`, `ap-69b6Xv1sNP3bzfzYwP4nBX`).
+
+| Progetto e comando | Porta | Esito | Secondi, esplorazione compresa | Picco | Corsa e risultato |
+| --- | --- | --- | --- | --- | --- |
+| Petclinic, `gradle :bootRun` | 8080 | `ready`, 8 pagine, 61 controlli, 54 premuti, fermata con `term`, nulla resta | 70 | 1,6 GB | `ap-vkJQTx7vycejsD2UJYaXT0`, `engine-petclinic-gradle.json` |
+| Petclinic, `mvn -pl ... spring-boot:run` | 8080 | come sopra | 60 | 1,1 GB | `ap-dMR0tnkAEFgVhwIUhDCMMU`, `engine-petclinic-mvn.json` |
+| Petclinic, `./gradlew bootRun` | 8080 | come sopra | 69 | 1,6 GB | `ap-lN2crS03kY0z7MoQbW6E1U`, `engine-petclinic-gradlew.json` |
+| Petclinic, `./mvnw spring-boot:run` | 8080 | come sopra | 60 | 1,1 GB | `ap-ydh52Gzcgayeq2R7DetMs4`, `engine-petclinic-mvnw.json` |
+| Petclinic, `gradle :bootRun` | nessuna | `port_not_declared` | 90 | 1,3 GB | `ap-3WaqR847WG913QHS7n1eG8`, `engine-petclinic-gradle-noport.json` |
+| Petclinic, `mvn ... spring-boot:run` | nessuna | `port_not_declared` | 91 | 0,8 GB | `ap-uFQ25zsW0OxrRz4KvuHS2J`, `engine-petclinic-mvn-noport.json` |
+| `jvm-spring-boot-managed`, `gradle :bootRun` | 8080 | `app_not_started`, codice 1 in 4 secondi | 6 | 0,8 GB | `ap-mSEzzxc57mvFJvsu9zM62Q`, `engine-jvm-spring-boot-managed.json` |
+
+- Discrimina solo la corsa con la porta e i controlli letti: senza porta `port_not_declared` esce anche da una build lenta (qui
+  il log dice che Spring era già partito).
+- Il tempo alla porta sta dentro i 60-70 secondi, sotto i 90 di `READY`, con la build compilata nella preparazione; senza non
+  è misurato. Il picco sta sotto i 4 GB (`app.MEMORY`).
+- Gradle dà `restore_failed` in tre corse su tre su Petclinic (alcune configurazioni di `gradle dependencies` non si risolvono),
+  e l'app parte lo stesso. La riga è quella comune dei ripristini; la causa, e se i test la danno, non sono misurate.
+- `jvm-spring-boot-managed` vuole Postgres e Docker Compose (`spring-boot-docker-compose`), che il container non ha: è la causa
+  probabile, la coda del log ha solo le parole di Gradle.
+- Non misurati: un JDK diverso da quello dell'immagine, un build Gradle composto, due build con versioni diverse dello stesso
+  strumento (prevale l'ultima spacchettata), un build che chiede un JDK che nessuno dichiara (i test rigirano sul JDK che Gradle
+  nomina, l'avvio no).
+
 ## Eventi fra la pagina e il guscio Tauri
 
 Task 11b del [piano degli ingressi](../../docs/plans/2026-11-20-ingressi-e-flussi.md). Un `emit` da una parte e un `listen` dall'altra, dello stesso nome, sono un legame con le due posizioni (`resolver` `tauri-event`, il nome come `event`), come `invoke` lo è con il comando Rust (`flows.link_facts`; lettura in `languages/semantic.py`; prova: `tests/test_codebase_map_tauri_events.py`, 7 test).
