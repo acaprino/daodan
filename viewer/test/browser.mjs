@@ -821,7 +821,7 @@ try {
     await serve({ egress: [npm] });
     await page.getByRole('status', { name: 'Avvisi', exact: true }).getByText('1 richiesta aspetta la tua risposta.', { exact: true }).waitFor();
     assert.deepEqual([await drawer.count(), await page.getByRole('dialog', { name: 'Richieste' }).count(), await fits()], [0, 0, true]);
-    await page.getByRole('button', { name: /1 richiesta aspetta/ }).click();
+    await page.getByRole('button', { name: /^Richieste. 1 richiesta aspetta/ }).click();
     await page.getByRole('dialog', { name: 'Richieste' }).getByText('nexus.local:443', { exact: true }).waitFor();
     assert.ok(await fits());
     await page.setViewportSize({ width: 1280, height: 850 });
