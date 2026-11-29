@@ -659,3 +659,22 @@ def test_an_app_with_no_login_has_no_such_gap(tmp_path, browser):
     assert "login_not_passed" not in {gap["kind"] for gap in found["gaps"]}
     assert not any("login" in page for page in found["pages"])
 
+
+def test_the_functions_that_ran_between_two_readings_of_webkit_s_blocks(tmp_path):
+    """`T3.B.16.4`: WebKit's list holds blocks and functions together (measured on a real window, `benchmarks/webview`): the
+    program, the `DOMContentLoaded` listener and the `submit` one, whose press alone changes its counts."""
+    block = lambda start, end, count=1: {"startOffset": start, "endOffset": end, "hasExecuted": count > 0, "executionCount": count}  # noqa: E731
+    before = [block(0, 86), block(384, 386), block(87, 269), block(380, 383), block(0, 386), block(87, 383), block(270, 379, 0)]
+    after = [block(276, 282), block(380, 379), block(283, 379), *before[:6], block(270, 379), block(283, 379)]
+    again = [block(276, 282, 2), block(380, 379), block(283, 379, 2), *before[:6], block(270, 379), block(283, 379)]
+    script = tmp_path / "ran.cjs"
+    script.write_text("const { functionsRan } = require(process.argv[2]);\n"
+                      "const lists = JSON.parse(process.argv[3]);\n"
+                      "console.log(JSON.stringify(lists.map(([now, was]) => functionsRan(now, was).map(f => [f.startOffset, f.endOffset]).sort())));", encoding="utf-8")
+    done = subprocess.run(["node", str(script), str(SCRIPTS / "dynamic/webkit.cjs"),
+                           json.dumps([[before, []], [after, before], [again, after], [again, again]])], capture_output=True, text=True, timeout=60)
+    assert done.returncode == 0, done.stderr[-800:]
+    load, press, second, still = json.loads(done.stdout)
+    assert load == [[0, 386], [87, 383]] and press == [[270, 379], [283, 379]]
+    assert [270, 379] in second or [283, 379] in second and not any(one in second for one in load)
+    assert still == []
