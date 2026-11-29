@@ -461,19 +461,69 @@ class PlanTest(unittest.TestCase):
     def test_the_build_s_own_test_task_runs_where_a_test_file_imports_a_test_framework(self):
         planned = self.plan([{"kind": "maven-module", "root": ".", "name": "fx:fx"},
                              {"kind": "maven-module", "root": "core", "name": "fx:core"}])
-        self.assertEqual(planned["runs"], [{"root": "", "tool": "maven", "argv": jvm.MAVEN_TEST}])
+        self.assertEqual(planned["runs"], [{"root": "", "tool": "maven", "runner": "mvn", "argv": jvm.MAVEN_TEST}])
         self.assertEqual(planned["gaps"], [])
         self.assertEqual(planned["sources"], ["core/src/main/kotlin/fx/B.kt", "src/main/java/fx/A.java",
                                               "src/test/java/fx/ATest.java"])
         self.assertEqual(planned["toolchains"], [{"tool": "java", "version": "21", "declared_in": "pom.xml"}])
         gradle = self.plan([{"kind": "gradle-project", "root": ".", "name": ":"}])
-        self.assertEqual(gradle["runs"], [{"root": "", "tool": "gradle", "argv": jvm.GRADLE_TEST}])
+        self.assertEqual(gradle["runs"], [{"root": "", "tool": "gradle", "runner": "gradle", "argv": jvm.GRADLE_TEST}])
         self.assertIn("--offline", jvm.GRADLE_TEST)
         self.assertNotIn("test", jvm.GRADLE_TEST)  # the build's own Test tasks, read in the preparation
         self.assertIn("-o", jvm.MAVEN_TEST)
         both = self.plan([{"kind": "maven-module", "root": ".", "name": "fx:fx"},
                           {"kind": "gradle-project", "root": ".", "name": ":"}])
         self.assertEqual([(run["root"], run["tool"]) for run in both["runs"]], [("", "gradle"), ("", "maven")])
+
+    def test_a_command_the_ci_declares_for_a_build_s_runner_runs_in_place_of_the_convention_in_its_slot(self):
+        """`./gradlew test --info` and `mvn -B verify` of CI steps (`renovate._ci_tests`, from `RUNNERS`): a build's
+        runner is its wrapper where its folder has one, else its program, so the CI's entry and the convention fill
+        one slot, and the CI's is preselected (T3.B.27). A wrapper the folder does not have is not that build's."""
+        ci = ".github/workflows/ci.yml#jobs.test.steps."
+        gradlew = {"root": ".", "runner": "gradlew", "argv": ["./gradlew", "test", "--info"], "source": "ci",
+                   "declared_in": ci + "1"}
+        mvn = {"root": "api", "runner": "mvn", "argv": ["mvn", "-B", "verify"], "source": "ci", "declared_in": ci + "2"}
+        files = {**self.FILES, "gradlew": "#!/bin/sh\n", **{f"api/{rel}": text for rel, text in self.FILES.items()}}
+        record = {"units": [{"kind": "gradle-project", "root": ".", "name": ":"},
+                            {"kind": "maven-module", "root": "api", "name": "fx:api"}], "tests": [gradlew, mvn]}
+        planned = jvm.plan(record, sorted(files), files.get)
+        self.assertEqual(planned["runs"], [
+            {"root": "", "tool": "gradle", "runner": "gradlew", "argv": gradlew["argv"],
+             "declared_in": gradlew["declared_in"]},
+            {"root": "api", "tool": "maven", "runner": "mvn", "argv": mvn["argv"], "declared_in": mvn["declared_in"]}])
+        self.assertEqual(set(jvm.RUNNERS), {"gradle", "gradlew", "mvn", "mvnw"})
+        alternatives = dynamic.offered(jvm, record, sorted(files), files.get)
+        self.assertEqual(sorted((one["root"], one["runner"], one["source"]) for one in alternatives), [
+            (".", "gradlew", "ci"), (".", "gradlew", "convention"), ("api", "mvn", "ci"), ("api", "mvn", "convention")])
+        self.assertEqual(sorted((one["root"], one["source"]) for one in dynamic.preselected(alternatives)),
+                         [(".", "ci"), ("api", "ci")])
+        without = {rel: text for rel, text in files.items() if rel != "gradlew"}
+        self.assertEqual([(run["runner"], run["argv"]) for run in jvm.plan(record, sorted(without), without.get)["runs"]
+                          if run["tool"] == "gradle"], [("gradle", jvm.GRADLE_TEST)])
+
+    def test_a_declared_command_runs_its_own_tasks_and_goals_with_the_options_the_run_needs(self):
+        """A declared Gradle command runs its own tasks, not the preparation's list, and a Maven one resolves
+        Surefire's provider by its own goals where the registries are; both run offline under the agent, with the
+        convention's options they do not give (`OPTIONS`, by name: the CI's `--console` and `-DforkCount` stay)."""
+        gradle = {"root": "", "tool": "gradle", "runner": "gradlew", "argv": ["./gradlew", "test", "--console=rich"],
+                  "declared_in": "ci.yml#jobs.t.steps.1"}
+        self.assertEqual(jvm.executed(gradle), ["./gradlew", "test", "--console=rich", "--no-daemon", "--offline",
+                                                "--continue"])
+        prepare, execute = jvm.scripts(gradle)
+        self.assertIn("daodanTests", prepare)  # the Test tasks compiled and resolved as for the convention
+        self.assertIn(f"timeout -k 30 {jvm.LIMIT} ./gradlew test --console=rich --no-daemon --offline --continue"
+                      " > $OUT/tests.log 2>&1", execute)
+        self.assertNotIn("test-tasks.txt", execute)
+        self.assertIn(f"-javaagent:{jvm.AGENT}/agent.jar", execute)
+        maven = {"root": "", "tool": "maven", "runner": "mvn", "argv": ["mvn", "-B", "-Pci", "verify", "-DforkCount=0"],
+                 "declared_in": "ci.yml#jobs.t.steps.2"}
+        prepare, execute = jvm.scripts(maven)
+        self.assertIn("step providers mvn -B -Pci verify -DforkCount=0 -fae -Dmaven.test.failure.ignore=true"
+                      f" -DforkCount=1 -Djvm={jvm.NO_JVM}/bin/java", prepare)
+        self.assertIn(f"timeout -k 30 {jvm.LIMIT} mvn -B -Pci verify -DforkCount=0 -o -fae"
+                      " -Dmaven.test.failure.ignore=true > $OUT/tests.log 2>&1", execute)
+        for tool, argv in (("maven", jvm.MAVEN_TEST), ("gradle", jvm.GRADLE_TEST)):  # the convention as it is
+            self.assertEqual(jvm.executed({"tool": tool, "argv": argv}), argv)
 
     def test_a_build_with_no_test_file_is_a_gap_and_does_not_run(self):
         files = {rel: text for rel, text in self.FILES.items() if "Test" not in rel}
@@ -605,7 +655,7 @@ class ObserveTest(FakeEngineTest):
         before = tree_digest(self.project)
         result = self.observe(suites=self.suite(2))
         self.assertEqual(result["state"], "ran")
-        self.assertEqual(result["runs"], [{"root": "", "runner": "maven", "state": "ran", "tool": "maven",
+        self.assertEqual(result["runs"], [{"root": "", "runner": "mvn", "state": "ran", "tool": "maven",
                                            "argv": jvm.MAVEN_TEST, "exit_code": 0, "tests": 2, "failures": 0,
                                            "errors": 0, "skipped": 0, "jvms": 1}])
         self.assertIsNone(dynamic.malformed(result))
@@ -685,6 +735,29 @@ class ObserveTest(FakeEngineTest):
         for needed in ("withType(Test)", "findByName('test')", "classpath", "DAODAN_TESTS"):
             self.assertIn(needed, script)
 
+    def test_a_command_the_ci_declares_runs_as_written_under_the_agent_and_is_its_run(self):
+        """The CI's `./gradlew test` runs in the container as its step writes it, the preparation's Test tasks
+        aside, and the run's entry is that command's, under the wrapper's name (T3.B.27)."""
+        files = {rel: (self.project / rel).read_text(encoding="utf-8") for rel in PROJECT}
+        ci = {"root": ".", "runner": "gradlew", "argv": ["./gradlew", "test"], "source": "ci",
+              "declared_in": ".github/workflows/ci.yml#jobs.test.steps.1"}
+        self.planned = jvm.plan({"units": [{"kind": "gradle-project", "root": ".", "name": ":"}], "tests": [ci]},
+                                sorted([*files, "gradlew"]), files.get)
+        out = jvm.jvm.OUT.lstrip("/")
+        self.play("prepare", text=log(("agent", 0, ""), ("compile", 0, "BUILD SUCCESSFUL")))
+        project_calls(self.scratch / "played")
+        self.play("execute", files={f"{out}/tests.code": "0\n", f"{out}/suites.txt": self.suite(2),
+                                    f"{out}/test-tasks.txt": ":test\n", f"{out}/calls": self.scratch / "played"},
+                  text=log(("tests", 0, "")))
+        with mock.patch.object(container, "free_memory", return_value=64 * 2**30):
+            result = jvm.observe(self.project, self.planned, self.work, self.engine)
+        self.assertEqual([(run["runner"], run["state"], run["argv"]) for run in result["runs"]],
+                         [("gradlew", "ran", ["./gradlew", "test"])])
+        self.assertTrue(result["sites"])
+        execute = (self.state / "scripts" / "execute.sh").read_text(encoding="utf-8")
+        self.assertIn("./gradlew test --no-daemon --offline --continue --console=plain > $OUT/tests.log", execute)
+        self.assertIn(f"-javaagent:{jvm.AGENT}/agent.jar=out=$OUT/calls,root=$WORK", execute)
+
     def test_under_gradle_the_tests_run_on_the_toolchain_the_scripts_ask_for_with_gradle_on_the_image_s_jdk(self):
         """Gradle 9 runs on JDK 17 or newer and compiles and tests on the toolchain its scripts ask for (11 here),
         which the preparation installs and hands it (`org.gradle.java.installations.paths`): the agent, of Java 8's
@@ -732,7 +805,7 @@ class ObserveTest(FakeEngineTest):
             result = self.observe(suites=self.suite(2))
         self.assertEqual(seen, ["gradle", "maven"])
         self.assertIsNone(dynamic.malformed(result))
-        self.assertEqual([(item["runner"], item["state"]) for item in result["runs"]], [("maven", "ran")])
+        self.assertEqual([(item["runner"], item["state"]) for item in result["runs"]], [("mvn", "ran")])
         self.assertEqual(result["equivalent_completed"], [0])
         self.assertNotIn("tests_not_started", self.gaps(result))  # the folder's tests ran
         seen.clear()
@@ -755,7 +828,7 @@ class ObserveTest(FakeEngineTest):
             result = self.observe(suites=self.suite(2))
         self.assertIsNone(dynamic.malformed(result))
         self.assertEqual([(item["root"], item["runner"], item["state"]) for item in result["runs"]],
-                         [("", "maven", "ran"), ("sub", "maven", "not_started")])
+                         [("", "mvn", "ran"), ("sub", "mvn", "not_started")])
         [gap] = [gap for gap in result["gaps"] if gap["kind"] == "tests_not_started"]
         self.assertEqual(gap["path"], "sub")
 

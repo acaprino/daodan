@@ -922,6 +922,41 @@ def test_renovate_reader_gives_declared_toolchains(tmp_path):
     assert "dependencies" not in record
 
 
+def test_a_ci_step_that_runs_a_jvm_or_dotnet_build_s_tests_is_a_tests_entry_of_the_ci(tmp_path):
+    """`./gradlew test --info`, `mvn -B -Pci verify` and `dotnet test -c Release` in workflow steps: runners the JVM
+    and .NET observers declare (`dynamic.jvm.RUNNERS`, the wrapper under its own name, its folder aside;
+    `dynamic.dotnet.RUNNER`), so each is a `tests` entry of the CI in its step's folder with its words, by the
+    reader's one rule (`renovate._runners`, T3.B.27)."""
+    workflow = {"jobs": {
+        "jvm": {"steps": [{"uses": "actions/checkout@v5"}, {"run": "./gradlew test --info"},
+                          {"run": "mvn -B -Pci verify", "working-directory": "api"}]},
+        "dotnet": {"defaults": {"run": {"working-directory": "tests/Shop.Tests"}},
+                   "steps": [{"run": "dotnet test -c Release"}]}}}
+    project = tmp_path / "proj"
+    for rel, text in {"build.gradle.kts": "plugins { java }\n", ".github/workflows/ci.yml": "jobs: {}\n"}.items():
+        (project / rel).parent.mkdir(parents=True, exist_ok=True)
+        (project / rel).write_text(text, encoding="utf-8", newline="\n")
+    manifest = tmp_path / "out" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    report = {"repositories": {"local": {"packageFiles": {}}}}
+    printed = f".github/workflows/ci.yml\n{json.dumps(workflow)}\n"
+    with open_snapshot(manifest) as store:
+        context = premap.Context(manifest, store)
+        context.stated = {"tests": []}
+        facts = renovate.read(context, renovate.commands(context),
+                              [{"returncode": 0, "stdout": json.dumps(report), "stderr": ""},
+                               {"returncode": 0, "stdout": printed, "stderr": ""}])["facts"]
+    path = ".github/workflows/ci.yml#jobs."
+    assert facts["tests"] == [
+        {"root": ".", "runner": "gradlew", "argv": ["./gradlew", "test", "--info"], "declared_in": path + "jvm.steps.1",
+         "source": "ci"},
+        {"root": "api", "runner": "mvn", "argv": ["mvn", "-B", "-Pci", "verify"], "declared_in": path + "jvm.steps.2",
+         "source": "ci"},
+        {"root": "tests/Shop.Tests", "runner": "dotnet test", "argv": ["dotnet", "test", "-c", "Release"],
+         "declared_in": path + "dotnet.steps.0", "source": "ci"}]
+    assert {"gradle", "gradlew", "mvn", "mvnw", "dotnet test"} <= set(renovate._runners())
+
+
 def test_a_repository_renovate_ends_before_reading_its_files_is_a_gap_not_an_empty_answer(tmp_path):
     """Renovate's local platform reads the project's config and resolves the presets it extends: with the network
     blocked one of GitHub's ends the repository, and so does a config that disables Renovate, each with exit 0 and no

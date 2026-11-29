@@ -171,6 +171,32 @@ def test_each_project_that_names_a_test_framework_runs_dotnet_test_as_its_global
     assert planned["toolchains"] == [{"tool": "dotnet", "version": "10.0.302", "declared_in": "global.json"}]
 
 
+def test_the_command_a_ci_step_declares_in_a_test_project_s_folder_runs_in_place_of_the_convention():
+    """`dotnet test -c Release` of a CI step in the project's folder (`renovate._ci_tests`, from `RUNNER`): its words
+    fill the project's slot, the CI's preselected; the preparation builds them as written, listing the tests
+    instead of running them, and the execution runs them with `--no-build`, before the runner's own `--` (T3.B.27)."""
+    ci = {"root": "tests/Shop.Tests", "runner": "dotnet test", "source": "ci",
+          "argv": ["dotnet", "test", "-c", "Release", "--no-build", "--", "NUnit.NumberOfTestWorkers=1"],
+          "declared_in": ".github/workflows/ci.yml#jobs.test.steps.2"}
+    record = {"tests": [ci]}
+    planned = _plan(SHOP, record)
+    assert planned["runs"] == [{"root": "tests/Shop.Tests", "runner": "dotnet test",
+                                "project": "tests/Shop.Tests/Shop.Tests.csproj", "argv": ci["argv"],
+                                "declared_in": ci["declared_in"]}]
+    alternatives = dynamic.offered(dotnet, record, sorted(SHOP), SHOP.get)
+    assert sorted((one["root"], one["source"]) for one in alternatives) == [("tests/Shop.Tests", "ci"),
+                                                                           ("tests/Shop.Tests", "convention")]
+    assert [one["source"] for one in dynamic.preselected(alternatives)] == ["ci"]
+    prepare, execute = dotnet.scripts(planned["runs"], ["install the sdk"])
+    assert ("step build-1 within tests/Shop.Tests dotnet test -c Release --list-tests -- NUnit.NumberOfTestWorkers=1"
+            f" && touch {dotnet.BUILT}/built-1") in prepare
+    assert (f"{dotnet.LIMIT} dotnet test -c Release --no-build -- NUnit.NumberOfTestWorkers=1 ) > "
+            f"{dotnet.OUT}/tests-1.log") in execute
+    assert dotnet.executed({"argv": ["dotnet", "test", "-c", "Release"]}) == ["dotnet", "test", "-c", "Release",
+                                                                            "--no-build"]
+    assert _plan(SHOP, {"tests": [{**ci, "root": "."}]})["runs"][0]["argv"][-1] == "--no-build"  # another folder's
+
+
 def test_without_a_test_project_nothing_runs_and_the_gap_says_why():
     planned = _plan({rel: text for rel, text in SHOP.items() if not rel.startswith("tests/")})
     assert planned["runs"] == [] and [gap["kind"] for gap in planned["gaps"]] == ["no_tests"]

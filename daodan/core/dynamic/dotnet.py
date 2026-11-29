@@ -25,7 +25,10 @@ to the recorder. A process that clears its environment runs unrecorded: the `not
 `plan` reads the snapshot's C# project files: each that names a test framework (`TESTS`: MSTest.Sdk,
 Microsoft.NET.Test.Sdk, MSTest, xUnit, NUnit, TUnit, `IsTestProject`) runs its tests with the SDK's own command
 from its folder, `dotnet test`: with `--project` where the global.json above it states Microsoft.Testing.Platform
-as the test runner (the SDK then takes no bare path), with the path alone otherwise. A framework a
+as the test runner (the SDK then takes no bare path), with the path alone otherwise; a `tests` entry that runs
+`RUNNER` in the project's folder with its own words (the CI's `dotnet test -c Release`: `dynamic.declared`) runs in
+its place, built in the preparation by itself with `--list-tests` (the SDK's way to build and discover the tests
+without running them) and run with `--no-build`, so the build does not undo the rewrite. A framework a
 Directory.Build.props adds is not seen. A test project that is an Aspire app host, or tests one with
 Aspire.Hosting.Testing (`ASPIRE`), starts its services as containers through Aspire: the container engine that
 needs is one the execution does not give, since it would let a test start any container on any network, so its
@@ -78,6 +81,8 @@ ASPIRE = (("is an Aspire app host (Aspire.AppHost.Sdk)",
           ("tests an Aspire app host with Aspire.Hosting.Testing",
            re.compile(r'Include="Aspire\.Hosting\.Testing"', re.I)))
 PLATFORM = "Microsoft.Testing.Platform"
+RUNNER = "dotnet test"  # the SDK's command that runs a project's tests, read by the CI's reader too
+NO_BUILD = "--no-build"  # the execution's: a build there would overwrite the rewritten assemblies
 LIMIT = 1800  # the seconds one project's tests may take
 EXAMPLES = 20
 NO_CALL = "no call of that name in its statement"
@@ -111,8 +116,9 @@ def _global(rel: str, files: set, read) -> dict:
 
 def plan(record: dict, files: list[str], read) -> dict:
     """`{runs, gaps, sources, toolchains}` from the pre-map `record` and the snapshot's `files`: a run is `{root,
-    runner, project, argv}`, the folder and file of a test project and its `dotnet test`; without one, a `no_tests`
-    gap. `sources` are the C# files `place` reads, `toolchains` the SDK the pre-map states."""
+    runner, project, argv}`, the folder and file of a test project and its `dotnet test`, the one a `tests` entry
+    declares for that folder (`dynamic.declared`, with its `declared_in`) else the convention; without one, a
+    `no_tests` gap. `sources` are the C# files `place` reads, `toolchains` the SDK the pre-map states."""
     common = {"sources": sorted(rel for rel in files if rel.endswith(".cs")),
               "toolchains": csharp.structure(record)["toolchains"]}
     listed, runs, gaps = set(files), [], []
@@ -128,9 +134,14 @@ def plan(record: dict, files: list[str], read) -> dict:
                 "a test start any container on any network); its tests do not run")})
             continue
         root, name = posixpath.dirname(rel), posixpath.basename(rel)
+        chosen = dynamic.declared(record, RUNNER, root)
+        if chosen:
+            runs.append({"root": root, "runner": RUNNER, "project": rel, "argv": chosen["argv"],
+                         "declared_in": chosen.get("declared_in")})
+            continue
         runner = ((_global(rel, listed, read).get("test") or {}).get("runner") or "")
         argv = ["dotnet", "test", *(["--project"] if runner == PLATFORM else []), name, "--no-build"]
-        runs.append({"root": root, "runner": "dotnet test", "project": rel, "argv": argv})
+        runs.append({"root": root, "runner": RUNNER, "project": rel, "argv": argv})
     if not runs and not gaps:
         gaps.append({"kind": "no_tests", "detail": "no C# project names a test framework (MSTest.Sdk, "
                      "Microsoft.NET.Test.Sdk, MSTest, xUnit, NUnit, TUnit, IsTestProject): no test runs"})
@@ -145,22 +156,41 @@ def agent_commands(folder: str) -> str:
             " -p:DaodanRuntime=$(dotnet --version | cut -d. -f1-2)")
 
 
+def _option(argv: list[str], word: str) -> list[str]:
+    """`argv` with `word` among `dotnet test`'s own options: before a `--`, whose words are the test runner's."""
+    at = argv.index("--") if "--" in argv else len(argv)
+    return [*argv[:at], word, *argv[at:]]
+
+
+def executed(run: dict) -> list[str]:
+    """The words the execution runs: the run's `argv`, with `--no-build` where it does not give it."""
+    return list(run["argv"]) if NO_BUILD in run["argv"] else _option(run["argv"], NO_BUILD)
+
+
+def _build(number: int, run: dict) -> str:
+    """The preparation's line that builds a run's project: the convention's `dotnet build`, or a declared command
+    itself, which builds as it is written and lists its tests instead of running them."""
+    folder = shlex.quote(run["root"] or ".")
+    words = (f"within {folder} {shlex.join(_option([w for w in run['argv'] if w != NO_BUILD], '--list-tests'))}"
+             if run.get("declared_in") else f"build {folder} {shlex.quote(posixpath.basename(run['project']))}")
+    return f"step build-{number} {words} && touch {BUILT}/built-{number}\n"
+
+
 def scripts(runs: list[dict], setup: list[str]) -> tuple[str, str]:
     """The two phases' bash scripts: the preparation installs the SDK with `setup`, builds Daodan's recorder and
-    rewriter and each test project, marking the ones built; the execution rewrites the copy's assemblies and runs
-    the tests of each project built, under the recorder."""
+    rewriter and each test project (`_build`), marking the ones built; the execution rewrites the copy's assemblies
+    and runs the tests of each project built, under the recorder (`executed`)."""
     lines = "\n".join(setup)
     agent = agent_commands(AGENT)
-    builds = "".join(f"step build-{number} build {shlex.quote(run['root'] or '.')} "
-                     f"{shlex.quote(posixpath.basename(run['project']))} && touch {BUILT}/built-{number}\n"
-                     for number, run in enumerate(runs, 1))
+    builds = "".join(_build(number, run) for number, run in enumerate(runs, 1))
     prepare = (f"# daodan prepare\n{csharp.HEAD}mkdir -p {preparation.T}/bin {BUILT}\nsdk() {{\n{lines}\n}}\n"
                'build() {\n  ( cd "$WORK/$1" && dotnet build "$2" -nologo )\n}\n'
+               'within() {\n  ( cd "$WORK/$1" && shift && "$@" )\n}\n'
                f"step sdk sdk\nstep agent sh -c {shlex.quote(agent)} || exit 70\n{builds}exit 0\n")
     record = f"DOTNET_STARTUP_HOOKS={HOOK} DAODAN_RECORD={OUT}/calls DAODAN_RECORD_TABLE={OUT}/table.tsv"
     tests = "".join(f"if [ -f {BUILT}/built-{number} ]; then ( cd {_folder(run)} && {record} timeout -k 30 {LIMIT}"
-                    f" {shlex.join(run['argv'])} ) > {OUT}/tests-{number}.log 2>&1; echo $? > {OUT}/tests-{number}.code;"
-                    " fi\n" for number, run in enumerate(runs, 1))
+                    f" {shlex.join(executed(run))} ) > {OUT}/tests-{number}.log 2>&1;"
+                    f" echo $? > {OUT}/tests-{number}.code; fi\n" for number, run in enumerate(runs, 1))
     execute = (f"# daodan execute\n{csharp.HEAD}mkdir -p {OUT}/calls\n"
                f'step rewrite dotnet {AGENT}/out/rewrite/Daodan.Rewrite.dll "$WORK" {OUT}/table.tsv "$WORK"\n'
                f"{tests}exit 0\n")

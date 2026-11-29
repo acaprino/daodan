@@ -37,8 +37,11 @@ file (one that imports JUnit, TestNG, kotlin.test, Kotest or Spock) runs its bui
 phase, Surefire's where the packaging binds it; under Gradle, in each project, its `test` task, else (Kotlin
 Multiplatform, which has none) each task of type Test it has (`jvmTest`), as Gradle names them once it has
 configured the build. A folder Gradle and Maven both build runs the same tests under each: Maven's run only when
-Gradle's did not. `observe` is one container run per build, `indexers/jvm.py` `run`: its image, build tools and
-restore, on the JDK `jvm.build_jdk` names. The preparation, with the registries: the agent is built, the tests are
+Gradle's did not. A build's runner is its program, or its wrapper where its folder has one (`RUNNERS`): a `tests`
+entry that runs it there with its own words (the CI's `./gradlew test`, `mvn -B verify`: `dynamic.declared`) runs in
+place of the convention, its goals and tasks as written, with the convention's options it does not give (`OPTIONS`:
+offline, every module's tests); its preparation is the convention's, Surefire's provider resolved by its goals.
+`observe` is one container run per build, `indexers/jvm.py` `run`: its image, build tools and restore, on the JDK `jvm.build_jdk` names. The preparation, with the registries: the agent is built, the tests are
 compiled and their
 classpath resolved. Under Gradle that is `jvm_record/tests.gradle`, an init script that writes the paths of the
 Test tasks to run: their runtime-only dependencies (a JUnit engine, a JDBC driver) are not on the compile
@@ -82,8 +85,16 @@ AGENT = f"{preparation.IN}/dynamic-jvm"  # the agent's sources and ASM, and the 
 RELEASE = 8  # the agent's class files, for test JVMs from 8 on; its JDK 9 and 10 parts are of their JDK
 IMAGE_JDK = f"{preparation.JDK_HOME}/bin/"  # Temurin's JDK (`UNPACK_JDK`), which builds the agent whatever JDK runs the build
 SYNTHETIC, BRIDGE = 0x1000, 0x40
-GRADLE_TEST = ["gradle", "--no-daemon", "--offline", "--continue", "--console=plain"]  # + the preparation's tasks
-MAVEN_TEST = ["mvn", "-B", "-o", "-fae", "-Dmaven.test.failure.ignore=true", "test"]
+# What the tests need of a build tool's command line here: offline (the execution reaches no registry), every
+# module's tests whatever fails, a log to read; the convention has them, a declared command gets those it lacks.
+OPTIONS = {"gradle": ["--no-daemon", "--offline", "--continue", "--console=plain"],
+           "maven": ["-B", "-o", "-fae", "-Dmaven.test.failure.ignore=true"]}
+GRADLE_TEST = ["gradle", *OPTIONS["gradle"]]  # + the preparation's tasks
+MAVEN_TEST = ["mvn", *OPTIONS["maven"], "test"]
+# The programs that run a build's tests, read by the CI's reader (`premap.renovate._runners`): each tool's, and
+# its wrapper, which in the container only calls the tool Daodan brought (`indexers/jvm.py` `PREPARE`).
+PROGRAMS = {"gradle": ("gradle", "gradlew"), "maven": ("mvn", "mvnw")}
+RUNNERS = tuple(name for names in PROGRAMS.values() for name in names)
 TASKS = "$OUT/test-tasks.txt"  # the Test tasks the preparation's Gradle names, one path per line
 COMPILE = {"gradle": f'env DAODAN_TESTS="{TASKS}" gradle --no-daemon --console=plain --init-script '
                      f"{AGENT}/tests.gradle daodanTests",
@@ -129,8 +140,10 @@ def external(callee: dict) -> dict:
 
 def plan(record: dict, files: list[str], read) -> dict:
     """`{runs, gaps, sources, toolchains}` from the pre-map `record` and the snapshot's `files`: a run is `{root,
-    tool, argv}`, a build without a test file a `no_tests` gap; `sources` are the Java and Kotlin files `place`
-    reads and `toolchains` the JDKs the pre-map states."""
+    tool, runner, argv}`, the runner the build's wrapper where its folder has one, else its program (`PROGRAMS`),
+    the command a `tests` entry declares for that runner and folder (`dynamic.declared`, with its `declared_in`)
+    else the convention; a build without a test file a `no_tests` gap; `sources` are the Java and Kotlin files
+    `place` reads and `toolchains` the JDKs the pre-map states."""
     common = {"sources": sorted(rel for rel in files if rel.endswith(SOURCES)), "toolchains": jvm.toolchains(record)}
     builds = jvm.build_tools(record)
     if not builds:
@@ -138,20 +151,33 @@ def plan(record: dict, files: list[str], read) -> dict:
         detail = (f"built with {others}: Daodan runs the tests of Gradle and Maven builds only" if others else
                   "the pre-map names no Gradle or Maven build: no `test` to run")
         return {"runs": [], "gaps": [{"kind": "no_tests", "detail": detail}], **common}
-    runs, gaps = [], []
+    runs, gaps, listed = [], [], set(files)
     for root, tools in sorted(builds.items()):
         for tool in tools:
             if any(jvm.inside(rel, root) and rel.endswith((*SOURCES, ".groovy")) and TESTS.search(read(rel) or "")
                    for rel in files):
-                runs.append({"root": root, "tool": tool, "argv": GRADLE_TEST if tool == "gradle" else MAVEN_TEST})
+                program, wrapper = PROGRAMS[tool]
+                runner = wrapper if posixpath.join(root, wrapper) in listed else program
+                chosen = dynamic.declared(record, runner, root)
+                runs.append({"root": root, "tool": tool, "runner": runner, "argv": chosen["argv"],
+                             "declared_in": chosen.get("declared_in")} if chosen else
+                            {"root": root, "tool": tool, "runner": runner,
+                             "argv": GRADLE_TEST if tool == "gradle" else MAVEN_TEST})
             else:
                 gaps.append({"kind": "no_tests", "path": root, "detail": f"the {tool} build in {root or '.'} holds no "
                              "test file (none imports JUnit, TestNG, kotlin.test, Kotest or Spock): no test runs"})
     return {"runs": runs, "gaps": gaps, **common}
 
 
+def executed(run: dict) -> list[str]:
+    """The words the execution runs: the run's `argv` with each option of `OPTIONS` it does not give (by name)."""
+    given = {word.split("=", 1)[0] for word in run["argv"]}
+    return [*run["argv"], *(word for word in OPTIONS[run["tool"]] if word.split("=", 1)[0] not in given)]
+
+
 def scripts(run: dict) -> tuple[str, str]:
-    """The preparation's body and the execution's, each after `indexers/jvm.py`'s head (`jvm.script`)."""
+    """The preparation's body and the execution's, each after `indexers/jvm.py`'s head (`jvm.script`). The
+    convention's Gradle run takes the Test tasks the preparation named; a declared command runs its own."""
     build = " && ".join(shlex.join(command) for command in agent_commands(AGENT, AGENT, bin=IMAGE_JDK))
     # The build compiles as declared; a Gradle one that fails and states a level under 8, which the image's JDK
     # does not compile, compiles once more with the levels raised (`jvm.RAISE_LEVELS`), a declared second attempt.
@@ -159,13 +185,15 @@ def scripts(run: dict) -> tuple[str, str]:
     again = (f' || {{ code=$?; [ -n "${{DAODAN_RAISE:-}}" ] || exit $code; raise_levels; {compile}; }}'
              if run["tool"] == "gradle" else "")
     prepare = [f"step agent sh -c {shlex.quote(build)} || exit 70", f"{{ {compile}{again}; }} || exit $?"]
-    if run["tool"] == "maven":
+    words = executed(run)
+    if run["tool"] == "maven":  # the command's own goals, online, with a `java` that runs no test
+        online = shlex.join(word for word in words if word not in ("-o", "--offline"))
         prepare += [f"mkdir -p {NO_JVM}/bin && printf '#!/bin/sh\\nexit 0\\n' > {NO_JVM}/bin/java"
                     f" && chmod +x {NO_JVM}/bin/java", f'cp "$JAVA_HOME/release" {NO_JVM}/ 2>/dev/null',
-                    f"step providers mvn -B -fae test -Dmaven.test.failure.ignore=true -DforkCount=1"
-                    f" -Djvm={NO_JVM}/bin/java"]
-    tests = f"timeout -k 30 {LIMIT} {shlex.join(run['argv'])}"
-    tests = [f"{tests} > $OUT/tests.log 2>&1", "echo $? > $OUT/tests.code"] if run["tool"] == "maven" else [
+                    f"step providers {online} -DforkCount=1 -Djvm={NO_JVM}/bin/java"]
+    tests = f"timeout -k 30 {LIMIT} {shlex.join(words)}"
+    tests = [f"{tests} > $OUT/tests.log 2>&1", "echo $? > $OUT/tests.code"] \
+        if run["tool"] == "maven" or run.get("declared_in") else [
         f'if [ -s "{TASKS}" ]; then', f'  {tests} $(sort -u "{TASKS}") > $OUT/tests.log 2>&1',
         "  echo $? > $OUT/tests.code", "else",
         "  echo 'the build has no Test task' > $OUT/tests.log && echo 0 > $OUT/tests.code", "fi"]
@@ -426,7 +454,7 @@ def _outcome(run: dict, code: str, log: str, suites: str, ended: str) -> tuple[d
     counts = collections.Counter()
     for key, value in SUITE.findall(suites):
         counts[key] += int(value)
-    entry = {"root": run["root"], "runner": run["tool"], "state": "ran", "tool": run["tool"], "argv": run["argv"],
+    entry = {"root": run["root"], "runner": run["runner"], "state": "ran", "tool": run["tool"], "argv": run["argv"],
              "exit_code": int(code) if code.strip().isdigit() else None,
              **{key: counts[key] for key in ("tests", "failures", "errors", "skipped")}}
     command = f"{' '.join(run['argv'])} in {run['root'] or '.'}"
@@ -511,13 +539,14 @@ def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
             failing = next((step for step in steps if step["returncode"]), steps[-1] if steps else {})
             tail = (failing.get("stderr_tail") or "").strip()[-800:]
             cause = result.get("cause") or "the container run failed"
-            attempt["stopped"] = {"root": run["root"], "tool": run["tool"], "argv": run["argv"],
+            attempt["stopped"] = {"root": run["root"], "tool": run["tool"], "runner": run["runner"],
+                                  "argv": run["argv"],
                                   "state": result["state"],
                                   "cause": f"{cause}: {tail}" if result["state"] == "failed" and tail else cause,
                                   "remedy": result.get("remedy")
                                   or f"see prepare.log and execute.log in {work / 'container'}"}
             continue
-        if run["tool"] == "gradle":  # the Test tasks the preparation named
+        if run["tool"] == "gradle" and not run.get("declared_in"):  # the Test tasks the preparation named
             run = {**run, "argv": [*run["argv"], *sorted(set(_text(back / "test-tasks.txt").split()))]}
         entry, own = _outcome(run, _text(back / "tests.code"), _text(back / "tests.log"), _text(back / "suites.txt"),
                               result["state"])
@@ -562,7 +591,7 @@ def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
         return {"state": first["state"], "cause": first["cause"], "remedy": first["remedy"], "sites": [], "runs": [],
                 "gaps": gaps, "facts": {}}
     for item in stopped:
-        entries.append({"root": item["root"], "runner": item["tool"], "state": "not_started", "tool": item["tool"],
+        entries.append({"root": item["root"], "runner": item["runner"], "state": "not_started", "tool": item["tool"],
                         "argv": item["argv"]})
         gaps.append({"kind": "tests_not_started", "path": item["root"],
                      "detail": f"the {item['tool']} build in {item['root'] or '.'} did not run its tests: "
