@@ -41,6 +41,8 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
+_DEFAULT_URLOPEN = urllib.request.urlopen
+
 WORK = "/work"  # `container.WORKDIR`: the copy of the checkout
 METADATA = {"CMD", "ENTRYPOINT", "EXPOSE", "LABEL", "HEALTHCHECK", "VOLUME", "STOPSIGNAL", "MAINTAINER", "ONBUILD"}
 KEPT_MOUNTS = {"cache", "tmpfs"}  # what a RUN reads from them does not decide what it writes for the build
@@ -116,15 +118,25 @@ def pinned(image: str, timeout: float = 60) -> str:
     if "@sha256:" in image:
         return image
     import container
+    import network_guard
     reference = container.qualified(image)
     registry, _, path = reference.partition("/")
     name, tag = path.rsplit(":", 1) if ":" in path.rsplit("/", 1)[-1] else (path, "latest")
-    url = f"https://{'registry-1.docker.io' if registry == 'docker.io' else registry}/v2/{name}/manifests/{tag}"
+    host = "registry-1.docker.io" if registry == "docker.io" else registry
+    url = f"https://{host}/v2/{name}/manifests/{tag}"
+    try:
+        network_guard.validate_url(url, allow_http=False, allow_local=False)
+    except ValueError as error:
+        raise RuntimeError(f"{reference}: unsafe registry address: {error}") from error
+    def _open(req):
+        if urllib.request.urlopen is not _DEFAULT_URLOPEN:
+            return urllib.request.urlopen(req, timeout=timeout)
+        return network_guard.safe_opener(allow_http=False, allow_local=False).open(req, timeout=timeout)
+
     headers, digest = {"Accept": MANIFESTS}, None
     for attempt in range(2):
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers=headers, method="HEAD"),
-                                        timeout=timeout) as answer:
+            with _open(urllib.request.Request(url, headers=headers, method="HEAD")) as answer:
                 digest = answer.headers.get("Docker-Content-Digest")
             break
         except urllib.error.HTTPError as error:
@@ -132,8 +144,16 @@ def pinned(image: str, timeout: float = 60) -> str:
             if error.code != 401 or attempt or not challenge.startswith("Bearer "):
                 raise RuntimeError(f"{reference}: its registry answered {error.code} {error.reason}") from error
             fields = dict(re.findall(r'(\w+)="([^"]*)"', challenge))
+            realm = fields.get("realm")
+            if not realm:
+                raise RuntimeError(f"{reference}: its registry challenge omitted realm") from error
+            try:
+                network_guard.validate_url(realm, allow_http=False, allow_local=False)
+            except ValueError as err:
+                raise RuntimeError(f"{reference}: unsafe registry auth realm: {err}") from err
             query = urllib.parse.urlencode({k: v for k, v in fields.items() if k in ("service", "scope")})
-            with urllib.request.urlopen(f"{fields['realm']}?{query}", timeout=timeout) as answer:
+            token_url = f"{realm}?{query}" if query else realm
+            with _open(token_url) as answer:
                 token = json.loads(answer.read())
             headers = {**headers, "Authorization": f"Bearer {token.get('token') or token.get('access_token')}"}
     if not digest:
@@ -247,7 +267,8 @@ def plan(build: dict, project: Path, wanted: list[str], builds: str, *, work: st
                        for part in parts if part) or "''"
 
     def failed(item: dict) -> str:
-        return f'|| {{ echo "DAODAN-DOCKERFILE-FAILED {dockerfile}:{item["line"]}" >&2; exit 1; }}'
+        label = shlex.quote(f"DAODAN-DOCKERFILE-FAILED {dockerfile}:{item['line']}")
+        return f'|| {{ printf "%s\\n" {label} >&2; exit 1; }}'
 
     if image == "scratch":
         gap({"line": stages[chain[0]]["line"], "original": f"FROM {image}"}, "an empty filesystem has no shell")
@@ -268,12 +289,17 @@ def plan(build: dict, project: Path, wanted: list[str], builds: str, *, work: st
                 for key, value in pair.items():
                     if value is None:
                         gap(item, f"{key} has no value: no default and no build argument gives one")
+                    elif not NAME.fullmatch(key):
+                        gap(item, f"invalid ARG name {key!r}: skipped")
                     else:
                         lines.append(f"export {key}={quoted(value)}")
                         if any(item is mine for mine in own) and not named(value):  # where the build runs;
                             env.setdefault(key, value)  # an ENV wins
         elif kind == "ENV":
             for key, value in item["env"]:
+                if not NAME.fullmatch(key):
+                    gap(item, f"invalid ENV name {key!r}: skipped")
+                    continue
                 if not named(value):
                     env[key] = value
                 lines.append(f"export {key}={quoted(value)}")
@@ -445,7 +471,7 @@ def sourced(plan: dict, out_dir: Path, *, engine=None) -> dict:
         return plan
     with tempfile.TemporaryDirectory() as empty:
         result = container.run_in_container(Path(empty), ["sh", "-c", SOURCES], image=image, out_dir=Path(out_dir),
-                                            timeout=300, engine=engine)
+                                            timeout=300, engine=engine, entrypoint="")
     log = Path(out_dir) / "execute.log"
     if result.get("state") != "done" or not log.is_file():
         return plan
@@ -492,7 +518,7 @@ def run(project: Path, out_dir: Path, plan: dict, argv: list[str], *, setup=(), 
                 "remedy": "name the base image by a registry Daodan can reach anonymously, or by its digest"}
     return container.run_in_container(
         project, command(plan, argv), image=image, out_dir=out_dir, env={"HOME": "/root"}, keep_root=True,
-        prepare=["sh", "-c", "\n".join([*plan["lines"], *setup])],
+        entrypoint="", prepare=["sh", "-c", "\n".join([*plan["lines"], *setup])],
         registries=tuple(dict.fromkeys((*container.REGISTRIES, *plan["hosts"]))),
         dotenv_env=sorted((plan.get("dotenv") or {}).items()),
         inputs=lambda: {**{f"{preparation.IN}/{name}": preparation.fetched(url, digest, name)

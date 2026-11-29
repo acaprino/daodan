@@ -108,13 +108,14 @@ def from_envelope(envelope: dict, hashes: dict[str, str] | None = None) -> list[
                      "fields": {"flow_id": ref, "name": "predefinita", "profile": None, "condition": None},
                      "endpoints": [{"role": "entry", "node_id": flow["entry"]}]})
         for order, step in enumerate(flow["steps"]):
-            edge = f"step:{step['type']}:{step['source']}->{step['target']}@{step.get('site')}"
+            grade = step.get("confidence") or "confirmed"
+            edge = f"step:{step['type']}:{grade}:{step['source']}->{step['target']}@{step.get('site')}"
             if edge not in step_edges:  # two steps may walk the same edge
                 step_edges.add(edge)
                 rows.append({"key": edge, "kind": "edge", "provenance": "analysis",
                              "evidence": [_site(step["site"])] if step.get("site") else [],
                              "fields": {"source_id": step["source"], "target_id": step["target"], "kind": step["type"],
-                                        "grade": step.get("confidence") or "confirmed", "profile": None,
+                                        "grade": grade, "profile": None,
                                         "attributes": {"identity": _identity(edge),
                                                        **{key: step[key] for key in STEP_FIELDS if key in step}}}})
             following = order + 1 < len(flow["steps"])

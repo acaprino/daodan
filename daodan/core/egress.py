@@ -42,6 +42,7 @@ import getpass
 import ipaddress
 import json
 import os
+import secrets
 import socket
 import sqlite3
 import sys
@@ -216,7 +217,10 @@ def respond(host: str, project: str, reply: str) -> None:
         rows = _read(PENDING_FILE)
         rows[project] = [row for row in rows.get(project, []) if row.get("host") != host.lower()]
         _write(PENDING_FILE, rows)
-    PENDING.get(project, {}).pop(next((k for k in PENDING.get(project, {}) if k[0] == host.lower()), None), None)
+    pending_map = PENDING.get(project)
+    if pending_map:
+        for key in [k for k in pending_map if k[0] == host.lower()]:
+            pending_map.pop(key, None)
 
 
 def begin(project: str) -> None:
@@ -236,22 +240,83 @@ def end(project: str) -> None:
         _write(SESSION_FILE, shared)
 
 
-def person() -> str:
-    """Who runs Daodan, the author of what the app writes in a project file (`getpass.getuser`); "" when the system
-    names nobody, whose lists are then none."""
+IDENTITY_FILE = "local-identity"  # machine-local secret outside every `.daodan` file
+
+
+_FALLBACK_TOKEN: str | None = None
+
+
+def _local_token() -> str:
+    """Persistent 128-bit machine-local token stored under `shared_cache_dir()` (0600), never exported into `.daodan`."""
+    global _FALLBACK_TOKEN
     try:
-        return getpass.getuser()
+        folder = shared_cache_dir()
+    except OSError:
+        if _FALLBACK_TOKEN is None:
+            _FALLBACK_TOKEN = secrets.token_hex(16)
+        return _FALLBACK_TOKEN
+    path = folder / IDENTITY_FILE
+    try:
+        existing = path.read_text(encoding="ascii").strip()
+        if len(existing) >= 16:
+            return existing
+    except OSError:
+        pass
+    token = _FALLBACK_TOKEN or secrets.token_hex(16)
+    try:
+        folder.mkdir(parents=True, exist_ok=True)
+        descriptor = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+        try:
+            os.write(descriptor, (token + "\n").encode("ascii"))
+        finally:
+            os.close(descriptor)
+        return token
+    except FileExistsError:
+        try:
+            existing = path.read_text(encoding="ascii").strip()
+            if len(existing) >= 16:
+                return existing
+        except OSError:
+            pass
+    except OSError:
+        pass
+    _FALLBACK_TOKEN = token
+    return token
+
+
+def person() -> str:
+    """Who runs Daodan on this machine: `<os-user>#<local-token>`, preventing username-collision spoofing on received
+    `.daodan` files while remaining compatible with the v1 schema."""
+    try:
+        user = getpass.getuser()
     except (OSError, KeyError):
         return ""
+    if not user:
+        return ""
+    return f"{user}#{_local_token()[:16]}"
 
 
 def project_file_of(project: str | None) -> Path | None:
     """The project file of the project, where its lists are: the `.daodan` of the app's checkout (`repository`), which
-    may not exist yet; None for any other folder."""
+    may not exist yet; None for any other folder. Validates the `repositories/<owner>/<name>/<commit>/source` layout
+    and rejects symlinks/junctions so an untrusted local repo cannot supply a forged `project.daodan`."""
+    import confinement
     import repository
-    if not project or Path(project).name != repository.CHECKOUT:
+    if not project:
         return None
-    return repository.project_path(project)
+    checkout = Path(project)
+    if ".." in checkout.parts or checkout.name != repository.CHECKOUT:
+        return None
+    parents = checkout.parents
+    if len(parents) < 4 or parents[3].name != "repositories":
+        return None
+    target = repository.project_path(checkout)
+    try:
+        confinement.reject_link_chain(checkout)
+        confinement.reject_link_chain(target)
+    except confinement.ConfinementError:
+        return None
+    return target
 
 
 def load(project: str | None) -> dict:
@@ -438,14 +503,10 @@ def full(log: str, most: int) -> list[dict]:
 
 
 def private(address: str) -> bool:
-    """Whether an address is private, loopback or link-local: the user's own network, which a host must not reach
-    unasked. An IPv4 address inside an IPv6 one counts as the IPv4 one."""
-    try:
-        ip = ipaddress.ip_address(address)
-    except ValueError:
-        return False
-    ip = getattr(ip, "ipv4_mapped", None) or ip
-    return ip.is_private or ip.is_loopback or ip.is_link_local
+    """Whether an address is non-public (private, loopback, link-local, CGNAT, multicast, NAT64, etc.): the user's
+    own network, which a host must not reach unasked. Delegates to `network_guard.is_non_public_ip`."""
+    import network_guard
+    return network_guard.is_non_public_ip(address)
 
 
 def _name(host: str) -> str | None:
@@ -475,21 +536,24 @@ def resolve(requests: list[dict], lookups: int = LOOKUPS, seconds: float = LOOKU
                 found[asked[future]] = future.result()[0][4][0]
             except (OSError, ValueError, IndexError):  # ValueError: an empty label or one past 63 characters
                 pass
-    return [{**request, "address": found[host], "network": found[host] is not None and private(found[host])}
+    return [{**request, "address": found[host],
+             "network": (found[host] is not None and private(found[host]))
+             or host.lower().rstrip(".") == "localhost" or host.lower().rstrip(".").endswith(".localhost")}
             for request, host in zip(requests, hosts)]
 
 
 def requests(refused: list[dict], project: str, state: dict, session: dict, where: dict | None = None,
-             lookups: int = LOOKUPS, known: dict | None = None) -> tuple[list[dict], list[dict]]:
+             lookups: int = LOOKUPS, known: dict | None = None, *,
+             resolve_dns: bool = False) -> tuple[list[dict], list[dict]]:
     """What the refusals of a run (`refused`) are: the requests to answer, each `{host, port, address, network,
-    declared_in}` (`resolve`, but for a request `known`, by `(host, port)`, already has them; `where`,
-    `preparation.declared`'s, gives the files that declare a host), and the `host_denied` gaps, for a host the user
-    blocked or refused in this analysis and for an allowed host the proxy refused at a port it does not open (at 443,
-    an allowed host the run did not list is neither)."""
+    declared_in}` (literal IPs are always classified; host DNS lookup only runs when `resolve_dns=True`, preventing
+    unapproved container-triggered DNS exfiltration on the host), and the `host_denied` gaps."""
     where, known = where or {}, known or {}
     decided = [(row, decide(row["host"], project, state, session)) for row in refused]
+    effective_lookups = lookups if resolve_dns else 0
     fresh = {(row["host"], row["port"]): row for row in resolve(
-        [row for row, decision in decided if decision == "ask" and (row["host"], row["port"]) not in known], lookups)}
+        [row for row, decision in decided if decision == "ask" and (row["host"], row["port"]) not in known],
+        effective_lookups)}
     asked = [{**row, "address": (fresh.get(key) or known[key]).get("address"),
               "network": bool((fresh.get(key) or known[key]).get("network")), "declared_in": where.get(row["host"], [])}
              for row, decision in decided if decision == "ask" for key in [(row["host"], row["port"])]]
@@ -502,19 +566,18 @@ def requests(refused: list[dict], project: str, state: dict, session: dict, wher
 
 
 def collect(project: str, refused: list[dict], where: dict | None = None,
-            waits: bool = False) -> tuple[list[dict], list[dict]]:
+            waits: bool = False, *, resolve_dns: bool = False) -> tuple[list[dict], list[dict]]:
     """The refusals of a run (`container.run_in_container`): the requests join the project's pending ones, in this
-    process and in the shared file, and come back with the `host_denied` gaps, `(asked, gaps)`. A request already
-    pending is not looked up again, and one analysis looks up `LOOKUPS` names in all (`_looked`). `waits`: the
-    connections of a running step wait for the answer (`container.Asked`), and its new requests say so (`held`)."""
+    process and in the shared file, and come back with the `host_denied` gaps, `(asked, gaps)`. Unapproved hostnames
+    are NOT automatically DNS-resolved on the host unless `resolve_dns=True` (blocking DNS exfiltration channels)."""
     known = {(row["host"], row["port"]): row for row in pending(project)}
     state, answers, budget = load(project), session(project), max(LOOKUPS - _looked(project), 0)
     asks, gaps = requests(refused, project, state, answers, WHERE.get(project) if where is None else where, budget,
-                          known)
+                          known, resolve_dns=resolve_dns)
     asks = [{**row, "tool": (known.get((row["host"], row["port"])) or {}).get("tool", ASKER.get()),
              **({"held": True} if waits else {})} for row in asks]
-    looked =min(len({_name(row["host"]) for row in asks if (row["host"], row["port"]) not in known} - {None}),
-                 budget)
+    looked = (min(len({_name(row["host"]) for row in asks if (row["host"], row["port"]) not in known} - {None}), budget)
+              if resolve_dns else 0)
     held = PENDING.setdefault(project, {})
     for row in asks:
         held.setdefault((row["host"], row["port"]), row)

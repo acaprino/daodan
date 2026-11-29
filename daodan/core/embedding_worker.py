@@ -185,13 +185,68 @@ def _load(index):
     return metadata, members, vectors
 
 
+def _process_alive(pid: int) -> bool:
+    """Whether `pid` currently refers to a live OS process (stdlib-only, no heavy imports)."""
+    if pid <= 0:
+        return False
+    if os.name == "nt":
+        import ctypes
+        handle = ctypes.windll.kernel32.OpenProcess(0x1000, False, pid)  # PROCESS_QUERY_LIMITED_INFORMATION
+        if not handle:
+            return ctypes.GetLastError() == 5  # ACCESS_DENIED -> process exists
+        try:
+            code = ctypes.c_ulong()
+            if not ctypes.windll.kernel32.GetExitCodeProcess(handle, ctypes.byref(code)):
+                return True
+            return code.value == 259  # STILL_ACTIVE
+        finally:
+            ctypes.windll.kernel32.CloseHandle(handle)
+    try:
+        os.kill(pid, 0)
+        return True
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    except OSError:
+        return False
+
+
+def _acquire_lock(lock: Path) -> None:
+    """Create `lock` exclusively with this process's PID; recover once if an earlier PID in `lock` has exited."""
+    for attempt in range(2):
+        try:
+            descriptor = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+            try:
+                os.write(descriptor, f'{os.getpid()}\n'.encode('ascii'))
+            finally:
+                os.close(descriptor)
+            return
+        except FileExistsError:
+            if attempt > 0:
+                raise
+            try:
+                confinement.reject_link_chain(lock)
+                raw = lock.read_text(encoding='ascii').strip()
+                pid = int(raw) if raw.isdigit() else None
+            except (OSError, ValueError):
+                pid = None
+            if pid is None or _process_alive(pid):
+                raise
+            try:
+                if lock.read_text(encoding='ascii').strip() != raw:
+                    raise FileExistsError(f'lock {lock} was replaced concurrently')
+            except FileNotFoundError:
+                continue
+            lock.unlink(missing_ok=True)
+
+
 def refresh_index(manifest: Path, index: Path, *, provider) -> dict:
     """Publish a complete generation atomically; reuse only exact encoded inputs."""
     manifest, index = _destination(manifest, index)
     profile = _profile(provider)
     lock = index.with_name(index.name + '.lock')
-    descriptor = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
-    os.close(descriptor)
+    _acquire_lock(lock)
     temporary = None
     started = time.perf_counter()
     try:
@@ -248,7 +303,7 @@ def refresh_index(manifest: Path, index: Path, *, provider) -> dict:
     finally:
         if temporary is not None and temporary.exists():
             temporary.unlink()
-        lock.unlink()
+        lock.unlink(missing_ok=True)
 
 
 def search(manifest: Path, index: Path, query: str, *, provider, limit=500) -> dict:
@@ -387,7 +442,9 @@ class GemmaProvider:
                         'tokenizer_sha256': TOKENIZER_SHA256,
                         'encoder_version': 1, 'dimensions': DIMENSIONS, 'max_tokens': MAX_TOKENS,
                         'inference_batch': 1,
-                        'runtime': {'python': platform.python_version(), 'platform': platform.system(),
+                        'runtime': {'python': platform.python_version(),
+                                    'platform': {'win32': 'Windows', 'darwin': 'Darwin', 'linux': 'Linux'}.get(
+                                        sys.platform, sys.platform),
                                     'numpy': np.__version__, 'onnxruntime': ort.__version__,
                                     'tokenizers': tokenizers.__version__, 'device': 'CPU', 'threads': [4, 1]}}
 

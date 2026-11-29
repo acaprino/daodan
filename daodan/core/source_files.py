@@ -202,12 +202,13 @@ def git_attributes(root: Path, paths: list[str], names) -> tuple[dict[str, dict[
     fields = said.split(b"\0")
     for path, name, value in zip(fields[0::3], fields[1::3], fields[2::3]):
         if value != b"unspecified":
-            found.setdefault(path.decode(), {})[name.decode()] = value.decode()
+            found.setdefault(path.decode("utf-8", "replace"), {})[
+                name.decode("utf-8", "replace")] = value.decode("utf-8", "replace")
     return found, None
 
 
 BINARY_SECONDS = 300  # `git grep` reads every file of the perimeter once
-PATHSPECS_PER_CALL = 2000  # pathspecs on one command line, well under the system's limit on its length
+PATHSPECS_PER_CALL = 250 if os.name == "nt" else 2000  # stay well under Windows 32 KB CreateProcessW argv limit
 
 
 def _pathspecs(root: Path, paths: list[str]) -> list[str]:

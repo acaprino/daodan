@@ -42,7 +42,7 @@ args = sys.argv[2:]
 with (state / "calls.jsonl").open("a", encoding="utf-8") as log:
     log.write(json.dumps(args) + "\n")
 VALUED = {"--name", "--network", "--memory", "--memory-swap", "--pids-limit", "--cpus", "--security-opt", "-w", "-e",
-          "-v", "--cap-drop", "--cap-add", "--user"}
+          "-v", "--cap-drop", "--cap-add", "--user", "--entrypoint"}
 box = lambda name: state / "containers" / name
 volume = lambda name: state / "volumes" / name
 verb = args[0] if args else ""

@@ -102,6 +102,47 @@ def reject_link_chain(path: Path) -> None:
         reject_link(component)
 
 
+def reject_relative_link_chain(root: Path, target: Path) -> None:
+    """Reject symbolic links or reparse points on `target` and every directory between `root` and `target`."""
+    resolved_root = Path(root).resolve()
+    current = resolved_root
+    rel = Path(target)
+    if rel.is_absolute():
+        try:
+            rel = rel.relative_to(resolved_root)
+        except ValueError as error:
+            raise ConfinementError(f"path escapes root {resolved_root}: {target}") from error
+    for part in rel.parts:
+        if part in ("", "."):
+            continue
+        if part == "..":
+            raise ConfinementError(f"path traversal is not permitted: {target}")
+        current = current / part
+        reject_link(current)
+
+
+def safe_subpath(root: Path, relative: str | Path, *, check_links: bool = True) -> Path:
+    """Resolve `relative` strictly inside `root`, rejecting absolute paths, drive letters, `..`, NUL bytes, and links."""
+    raw = str(relative)
+    if not raw or "\x00" in raw:
+        raise ConfinementError(f"invalid relative path: {relative!r}")
+    normalized = raw.replace("\\", "/")
+    if normalized.startswith("/") or (len(normalized) >= 2 and normalized[0].isalpha() and normalized[1] == ":"):
+        raise ConfinementError(f"absolute or drive-qualified path is not permitted: {relative!r}")
+    parts = [part for part in normalized.split("/") if part and part != "."]
+    if any(part == ".." or (len(part) >= 2 and part[0].isalpha() and part[1] == ":") for part in parts):
+        raise ConfinementError(f"path traversal or drive-qualified segment is not permitted: {relative!r}")
+    resolved_root = Path(root).resolve()
+    candidate = resolved_root.joinpath(*parts) if parts else resolved_root
+    if check_links:
+        reject_relative_link_chain(resolved_root, Path(*parts) if parts else Path("."))
+    try:
+        candidate.resolve(strict=False).relative_to(resolved_root)
+    except ValueError as error:
+        raise ConfinementError(f"path escapes root {resolved_root}: {relative!r}") from error
+    return candidate
+
+
 def bind_project(value: str | Path) -> Path:
     candidate = Path(value).absolute()
     reject_link_chain(candidate)

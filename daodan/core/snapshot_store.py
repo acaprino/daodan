@@ -381,34 +381,38 @@ class SnapshotWriter:
                     payload_utf8 BLOB NOT NULL,
                     payload_ascii BLOB
                 );
-                CREATE TRIGGER trg_files_tamper_i AFTER INSERT ON files BEGIN
-                    DELETE FROM file_json_cache WHERE path = NEW.path;
-                END;
-                CREATE TRIGGER trg_files_tamper_u AFTER UPDATE ON files BEGIN
-                    DELETE FROM file_json_cache WHERE path = OLD.path OR path = NEW.path;
-                END;
-                CREATE TRIGGER trg_files_tamper_d AFTER DELETE ON files BEGIN
-                    DELETE FROM file_json_cache WHERE path = OLD.path;
-                END;
-                CREATE TRIGGER trg_symbols_tamper_i AFTER INSERT ON symbols BEGIN
-                    DELETE FROM file_json_cache WHERE path = NEW.file;
-                END;
-                CREATE TRIGGER trg_symbols_tamper_u AFTER UPDATE ON symbols BEGIN
-                    DELETE FROM file_json_cache WHERE path = OLD.file OR path = NEW.file;
-                END;
-                CREATE TRIGGER trg_symbols_tamper_d AFTER DELETE ON symbols BEGIN
-                    DELETE FROM file_json_cache WHERE path = OLD.file;
-                END;
-                CREATE TRIGGER trg_facts_tamper_i AFTER INSERT ON facts BEGIN
-                    DELETE FROM file_json_cache WHERE path = NEW.file;
-                END;
-                CREATE TRIGGER trg_facts_tamper_u AFTER UPDATE ON facts BEGIN
-                    DELETE FROM file_json_cache WHERE path = OLD.file OR path = NEW.file;
-                END;
-                CREATE TRIGGER trg_facts_tamper_d AFTER DELETE ON facts BEGIN
-                    DELETE FROM file_json_cache WHERE path = OLD.file;
-                END;
             """)
+
+    def _create_tamper_triggers(self) -> None:
+        self.connection.executescript("""
+            CREATE TRIGGER IF NOT EXISTS trg_files_tamper_i AFTER INSERT ON files BEGIN
+                DELETE FROM file_json_cache WHERE path = NEW.path;
+            END;
+            CREATE TRIGGER IF NOT EXISTS trg_files_tamper_u AFTER UPDATE ON files BEGIN
+                DELETE FROM file_json_cache WHERE path = OLD.path OR path = NEW.path;
+            END;
+            CREATE TRIGGER IF NOT EXISTS trg_files_tamper_d AFTER DELETE ON files BEGIN
+                DELETE FROM file_json_cache WHERE path = OLD.path;
+            END;
+            CREATE TRIGGER IF NOT EXISTS trg_symbols_tamper_i AFTER INSERT ON symbols BEGIN
+                DELETE FROM file_json_cache WHERE path = NEW.file;
+            END;
+            CREATE TRIGGER IF NOT EXISTS trg_symbols_tamper_u AFTER UPDATE ON symbols BEGIN
+                DELETE FROM file_json_cache WHERE path = OLD.file OR path = NEW.file;
+            END;
+            CREATE TRIGGER IF NOT EXISTS trg_symbols_tamper_d AFTER DELETE ON symbols BEGIN
+                DELETE FROM file_json_cache WHERE path = OLD.file;
+            END;
+            CREATE TRIGGER IF NOT EXISTS trg_facts_tamper_i AFTER INSERT ON facts BEGIN
+                DELETE FROM file_json_cache WHERE path = NEW.file;
+            END;
+            CREATE TRIGGER IF NOT EXISTS trg_facts_tamper_u AFTER UPDATE ON facts BEGIN
+                DELETE FROM file_json_cache WHERE path = OLD.file OR path = NEW.file;
+            END;
+            CREATE TRIGGER IF NOT EXISTS trg_facts_tamper_d AFTER DELETE ON facts BEGIN
+                DELETE FROM file_json_cache WHERE path = OLD.file;
+            END;
+        """)
 
     def _open(self):
         if self.closed:
@@ -571,13 +575,19 @@ class SnapshotWriter:
                     )
             conn.execute("DROP TABLE _reused_paths")
             conn.commit()
+        except BaseException:
+            if attached:
+                try:
+                    conn.rollback()
+                except sqlite3.Error:
+                    pass
+            raise
         finally:
             if attached:
                 try:
-                    conn.commit()
+                    conn.execute("DETACH DATABASE prev_snap")
                 except sqlite3.Error:
                     pass
-                conn.execute("DETACH DATABASE prev_snap")
 
     def put_index_records(self, kind: str, records: Iterable[dict]) -> None:
         self._open()
@@ -594,6 +604,12 @@ class SnapshotWriter:
         return SnapshotStore(self.path, "sqlite", connection=self.connection,
                              metadata=self._metadata, borrowed=True)
 
+    def seal_files(self) -> None:
+        """Install tamper triggers once file rows are populated so `logical_digest` hits `file_json_cache`."""
+        self._open()
+        if self.format == "sqlite":
+            self._create_tamper_triggers()
+
     def finish(self, metadata: dict) -> None:
         self._open()
         self._metadata.update(metadata)
@@ -606,6 +622,7 @@ class SnapshotWriter:
             self._handle.write(b"}\n")
             self._handle.flush()
         else:
+            self._create_tamper_triggers()
             self.connection.executemany("INSERT INTO metadata VALUES(?,?)",
                                         ((key, _pack(value)) for key, value in metadata.items()))
             self.connection.commit()

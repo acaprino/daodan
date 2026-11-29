@@ -708,9 +708,23 @@ def _record_meta_changeset(
             CASE WHEN o.id IS NOT NULL THEN o.start || '-' || o.end ELSE NULL END AS old_span,
             CASE WHEN n.id IS NOT NULL THEN n.start || '-' || n.end ELSE NULL END AS new_span
         FROM prev_snap.meta_symbols o
-        FULL OUTER JOIN main.meta_symbols n ON o.id = n.id
-        WHERE o.id IS NULL OR n.id IS NULL OR o.body_hash != n.body_hash
+        LEFT JOIN main.meta_symbols n ON o.id = n.id
+        WHERE n.id IS NULL OR o.body_hash != n.body_hash
            OR o.interface_hash != n.interface_hash OR o.effects_hash != n.effects_hash
+        UNION ALL
+        SELECT
+            n.id AS symbol_id,
+            n.file AS file,
+            n.name AS name,
+            'added' AS change_kind,
+            NULL AS old_body_hash, n.body_hash,
+            NULL AS old_interface_hash, n.interface_hash,
+            NULL AS old_effects_hash, n.effects_hash,
+            NULL AS old_span,
+            n.start || '-' || n.end AS new_span
+        FROM main.meta_symbols n
+        LEFT JOIN prev_snap.meta_symbols o ON o.id = n.id
+        WHERE o.id IS NULL
         ORDER BY file, name
     """).fetchall()
 
@@ -979,10 +993,21 @@ def build_semantic_store(
 
         db.execute("DROP TABLE IF EXISTS _sem_ref_reused")
         db.execute("DROP TABLE IF EXISTS _sem_reused")
-    finally:
         if prev_attached:
             db.commit()
-            db.execute("DETACH DATABASE prev_snap")
+    except BaseException:
+        if prev_attached:
+            try:
+                db.rollback()
+            except sqlite3.Error:
+                pass
+        raise
+    finally:
+        if prev_attached:
+            try:
+                db.execute("DETACH DATABASE prev_snap")
+            except sqlite3.Error:
+                pass
 
     db.execute("INSERT INTO sem_meta VALUES('resolver_version',?)", (_pack(RESOLVER_VERSION),))
     db.execute("INSERT INTO sem_meta VALUES('manifest_digest',?)", (_pack(logical_digest(store, ensure_ascii=False)),))
@@ -1377,7 +1402,7 @@ class _ImpactIndex:
     def declarations(self, file):
         if file not in self._declarations:
             rows = self.db.execute(
-                "SELECT id,name,l0,payload FROM sem_declarations WHERE file=? AND kind IN ('function','class')",
+                "SELECT id,name,l0,payload FROM sem_declarations WHERE file=? AND kind IN ('function','method','class')",
                 (file,),
             ).fetchall()
             self._declarations[file] = [

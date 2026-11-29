@@ -81,6 +81,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
+import confinement  # noqa: E402
 import egress  # noqa: E402
 from embedding_worker import shared_cache_dir  # noqa: E402
 from resolve_edges import _platform, _process_alive, download, free_memory, shared_engine_dir  # noqa: E402
@@ -252,16 +253,48 @@ from urllib.parse import urlsplit
 ASK = os.environ.get("DAODAN_ASK", "")
 allowed = {host.lower() for host in sys.argv[2:] if not host.startswith("http://")}
 archives = {host[len("http://"):].lower() for host in sys.argv[2:] if host.startswith("http://")}
-ARCHIVE = re.compile(r"(?:/[^/?#\s]+)*/(?:dists|pool)/[^?#\s]*")
-HOP = {b"connection", b"proxy-connection", b"keep-alive", b"proxy-authorization", b"te", b"upgrade"}
+ARCHIVE = re.compile(r"(?:/[^/?#\s\\]+)*/(?:dists|pool)/[^?#\s\\]*")
+HOP = {b"connection", b"proxy-connection", b"keep-alive", b"proxy-authorization", b"te", b"upgrade", b"content-length", b"transfer-encoding"}
+NAT64 = ipaddress.IPv6Network("64:ff9b::/96")
+def public(text):
+    """Whether an address is on the public Internet (`is_global`), unwrapping IPv4-mapped and NAT64 forms."""
+    address = ipaddress.ip_address(text.split("%", 1)[0])
+    if isinstance(address, ipaddress.IPv6Address):
+        if address.ipv4_mapped is not None:
+            address = address.ipv4_mapped
+        elif address in NAT64:
+            address = ipaddress.IPv4Address(int(address) & 0xFFFFFFFF)
+    return (address.is_global and not address.is_private and not address.is_loopback and not address.is_link_local
+            and not address.is_multicast and not address.is_reserved and not address.is_unspecified)
+def connect_public(host, port):
+    cleaned = host.strip("[]")
+    address = next((found[4][:2] for found in socket.getaddrinfo(cleaned, port, type=socket.SOCK_STREAM)
+                    if public(found[4][0])), None)
+    if address is None:
+        return None
+    return socket.create_connection(address, timeout=30)
 def fetch(client, method, host, path, head):
     """One request to an apt archive, at its port 80, and its answer back: the next ones never leave."""
-    lines = [line for line in head.split(b"\r\n\r\n", 1)[0].split(b"\r\n")[1:]
-             if line and line.split(b":", 1)[0].strip().lower() not in HOP | {b"host"}]
+    raw_headers = head.split(b"\r\n\r\n", 1)[0].split(b"\r\n")[1:]
+    lines = []
+    for line in raw_headers:
+        if not line:
+            continue
+        if b"\n" in line or b"\r" in line or b":" not in line:
+            client.sendall(b"HTTP/1.1 400 Bad Request\r\n\r\n"); client.close(); return
+        if line.split(b":", 1)[0].strip().lower() not in HOP | {b"host"}:
+            lines.append(line)
     request = b"\r\n".join([method + b" " + path.encode("latin-1") + b" HTTP/1.1", b"Host: " + host.encode("latin-1"),
                             *lines, b"Connection: close", b"", b""])
     try:
-        upstream = socket.create_connection((host, 80), timeout=30)
+        ipaddress.ip_address(host)
+        explicit_ip = True
+    except ValueError:
+        explicit_ip = False
+    try:
+        upstream = socket.create_connection((host, 80), timeout=30) if explicit_ip else connect_public(host, 80)
+        if upstream is None:
+            return refuse(client, [method, b"http://" + host.encode("latin-1") + path.encode("latin-1")])
     except OSError:
         client.sendall(b"HTTP/1.1 502 Bad Gateway\r\n\r\n"); client.close(); return
     try:
@@ -276,8 +309,10 @@ def fetch(client, method, host, path, head):
         pass
     finally:
         upstream.close(); client.close()
-def relay(a, b):
+def relay(a, b, initial=b""):
     try:
+        if initial:
+            b.sendall(initial)
         while True:
             ready, _, _ = select.select([a, b], [], [], 300)
             if not ready:
@@ -291,10 +326,6 @@ def relay(a, b):
         pass
     finally:
         a.close(); b.close()
-def public(text):
-    """Whether an address is on the Internet (`is_global`), an IPv4 one inside an IPv6 one judged as itself."""
-    address = ipaddress.ip_address(text.split("%", 1)[0])
-    return (getattr(address, "ipv4_mapped", None) or address).is_global
 def refuse(client, words):
     """The refusal, said on one line for the host that reads the log, and a 403."""
     target = words[1].decode("latin-1") if len(words) > 1 else ""
@@ -307,7 +338,11 @@ def refuse(client, words):
         except ValueError:
             host, port = target, ""
     print("@@daodan-refused " + json.dumps({"host": host[:255], "port": port[:5]}), flush=True)
-    client.sendall(b"HTTP/1.1 403 Forbidden\r\n\r\n"); client.close()
+    try:
+        client.sendall(b"HTTP/1.1 403 Forbidden\r\n\r\n")
+    except OSError:
+        pass
+    client.close()
 def answer(host):
     """What the host copied in for `host`: "allow", "deny", or anything else while there is no answer."""
     try:
@@ -335,19 +370,35 @@ def held(client, host):
         said = answer(host)
     return said == "allow"
 def serve(client):
+    try:
+        _serve(client)
+    except OSError:
+        pass
+    finally:
+        client.close()
+def _serve(client):
     head = b""
+    client.settimeout(30)
     while b"\r\n\r\n" not in head and len(head) < 8192:
         chunk = client.recv(4096)
         if not chunk:
-            client.close(); return
+            return
         head += chunk
-    words = head.split(b"\r\n", 1)[0].split()
+    if b"\r\n\r\n" not in head:
+        client.sendall(b"HTTP/1.1 431 Request Header Fields Too Large\r\n\r\n"); return
+    client.settimeout(None)
+    head_part, trailing = head.split(b"\r\n\r\n", 1)
+    words = head_part.split(b"\r\n", 1)[0].split()
     if len(words) == 3 and words[0] in (b"GET", b"HEAD") and words[1].startswith(b"http://"):
         place, _, path = words[1].decode("latin-1")[len("http://"):].partition("/")
         path = "/" + path
-        if place.lower() in archives and ARCHIVE.fullmatch(path) and "/../" not in path + "/":
+        lower_path = path.lower()
+        if (place.lower() in archives and ARCHIVE.fullmatch(path) and "/../" not in path + "/"
+                and "%2e" not in lower_path and "%2f" not in lower_path and "%5c" not in lower_path):
             return fetch(client, words[0], place.lower(), path, head)
     host, _, port = words[1].decode("latin-1").rpartition(":") if len(words) == 3 and words[0] == b"CONNECT" else ("", "", "")
+    if len(host) > 255:
+        return refuse(client, words)
     if host.lower() not in allowed or port != "443":
         if not ASK or not host or port != "443":
             return refuse(client, words)
@@ -357,15 +408,13 @@ def serve(client):
         if not opened:
             return refuse(client, words)
     try:  # the address it is opened at, checked: an approved name that resolves into the user's network is refused
-        address = next((found[4][:2] for found in socket.getaddrinfo(host, 443, type=socket.SOCK_STREAM)
-                        if public(found[4][0])), None)
-        if address is None:
+        upstream = connect_public(host, 443)
+        if upstream is None:
             return refuse(client, words)
-        upstream = socket.create_connection(address, timeout=30)
     except OSError:
-        client.sendall(b"HTTP/1.1 502 Bad Gateway\r\n\r\n"); client.close(); return
+        client.sendall(b"HTTP/1.1 502 Bad Gateway\r\n\r\n"); return
     client.sendall(b"HTTP/1.1 200 Connection established\r\n\r\n")
-    relay(client, upstream)
+    relay(client, upstream, trailing)
 server = socket.create_server(("0.0.0.0", int(sys.argv[1])))
 print("ready", server.getsockname()[1], flush=True)
 while True:
@@ -704,7 +753,13 @@ def own_engine() -> Engine:
         lock.close()
         raise
 
+    stopped = False
+
     def stop() -> None:
+        nonlocal stopped
+        if stopped:
+            return
+        stopped = True
         wsl("--terminate", DISTRO)
         try:
             daemon.wait(timeout=30)
@@ -858,7 +913,24 @@ def carried(project: Path) -> tuple[set[str], list[tuple[str, Path, int | None]]
     for relative in sorted(files):
         path = project / relative
         mode, sha = modes.get(relative, (None, ""))
+        # Reject symlinks/junctions on ancestor directories inside the project so tracked paths cannot escape.
+        parent = Path(relative).parent
+        parent_safe = True
+        if parent != Path("."):
+            try:
+                confinement.reject_relative_link_chain(project, parent)
+            except confinement.ConfinementError:
+                parent_safe = False
+        if not parent_safe:
+            gaps.append({"kind": "link_outside", "path": relative, "target": str(parent),
+                         "detail": f"{relative} traverses a symbolic link or junction inside the project: left out"})
+            continue
         plain = path.is_file() and not path.is_symlink()
+        if plain:
+            try:
+                confinement.reject_link(path)
+            except confinement.ConfinementError:
+                plain = False
         if is_forbidden(path.name, path if plain else None):
             if plain and mode not in (None, LINK) and dotenv(path.name):  # as the CI's checkout holds it
                 kept.append((relative, path, mode))
@@ -1089,7 +1161,7 @@ def scrubbed(paths: list[str], hide: Callable[[str], str] | None, values: dict[s
     whose bytes hold a value (an index, an object file) is never patched: it is removed, and a gap names it by its
     path under `root` and the variables that hold the value."""
     labels = _labels(values) if hide else {}
-    if not labels:
+    if not hide:
         return list(paths), []
     kept, gaps = [], []
     for item in paths:
@@ -1202,7 +1274,8 @@ def sweep(engine: Engine) -> None:
 def phase(engine: Engine, name: str, *, image: str, command: list[str], network: str, env: dict[str, str],
           limits: dict, timeout: float, copy: Path | None, outputs: list[str], out_dir: Path,
           volumes: list[str] = (), commit: str | None = None, flags: tuple[str, ...] = (),
-          log: str | None = None, paused: Callable[[], bool] | None = None) -> dict:
+          log: str | None = None, paused: Callable[[], bool] | None = None,
+          entrypoint: str | None = None) -> dict:
     """One container from create to rm, with the `name:path` volumes mounted and `flags` (its user and
     capabilities) after its name: its record, with the outputs brought back; with `commit`, a container that exited
     with 0 is first committed as that image (`committed` in the record, or `commit_failed` with the engine's
@@ -1218,6 +1291,8 @@ def phase(engine: Engine, name: str, *, image: str, command: list[str], network:
         args += ["-e", f"{key}={value}"]
     for mount in volumes:
         args += ["-v", mount]
+    if entrypoint is not None:
+        args += ["--entrypoint", entrypoint]
     row = {"phase": name, "engine": engine.name, "image": image, "command": list(command), "network": network,
            "limits": {**limits, "seconds": timeout}, "volumes": list(volumes),
            **({"flags": list(flags)} if flags else {}),
@@ -1265,16 +1340,22 @@ def attached(engine: Engine, box: str, handle, timeout: float, paused: Callable[
     argv = [*engine.argv, "start", "-a", box]
     process = subprocess.Popen(argv, stdin=subprocess.DEVNULL, stdout=handle, stderr=subprocess.STDOUT)
     spent, last = 0.0, time.monotonic()
-    while True:
-        try:
-            return process.wait(timeout=egress.POLL)
-        except subprocess.TimeoutExpired:
-            now = time.monotonic()
-            spent, last = spent + (0.0 if paused() else now - last), now
-            if spent >= timeout:
-                process.kill()
-                process.wait()
-                raise subprocess.TimeoutExpired(argv, timeout) from None
+    try:
+        while True:
+            try:
+                return process.wait(timeout=egress.POLL)
+            except subprocess.TimeoutExpired:
+                now = time.monotonic()
+                spent, last = spent + (0.0 if paused() else now - last), now
+                if spent >= timeout:
+                    process.kill()
+                    process.wait()
+                    raise subprocess.TimeoutExpired(argv, timeout) from None
+    except BaseException:
+        if process.poll() is None:
+            process.kill()
+            process.wait()
+        raise
 
 
 class Header(tarfile.TarInfo):
@@ -1884,11 +1965,25 @@ def run_in_container(project: Path, command: list[str], **options) -> dict:
                 shutil.rmtree(target)
             else:
                 target.unlink(missing_ok=True)
-        result = run_once(project, command, **options)
+        retry_options = ({**options, "engine": None}
+                         if isinstance(options.get("engine"), Engine) and not options.get("keep_engine") else options)
+        result = run_once(project, command, **retry_options)
         result.pop("again", None)
     if (beside := BESIDE.get()) and result.get("asked"):
         beside[3].asked.extend(result["asked"])
     return result
+
+
+@contextlib.contextmanager
+def lease(engine: Engine | str | None = None):
+    """RAII lease over a container engine: acquires when not supplied, and always stops owned engines on exit."""
+    owned = not isinstance(engine, Engine)
+    found = engine if isinstance(engine, Engine) else own_engine() if engine == "daodan" else find_engine()
+    try:
+        yield found
+    finally:
+        if owned:
+            found.stop()
 
 
 def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, prepare: list[str] | None = None,
@@ -1899,7 +1994,8 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
              inputs: dict[str, Path] | Callable[[], dict[str, Path]] | None = None,
              keep_root: bool = False, dotenv_env: list[tuple[str, str]] = (), blind: bool = False,
              node_restore: dict | None = None, tools: dict | None = None,
-             generate: str | None = None) -> dict:
+             generate: str | None = None, entrypoint: str | None = None,
+             keep_engine: bool = False) -> dict:
     """Run `command` in a container over a copy of `project`; `prepare` first. Both, and every phase between them that
     runs the project's code, reach out only through the run's proxy, which opens the hosts `egress` allows. Where a
     person answers (`egress.answerable`), a connection to a host that asks waits for the answer (`Asked`), and that
@@ -2115,7 +2211,7 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
                             else prepare, env=proxied, limits=limits,
                             timeout=prepare_timeout + (timeout if inside else 0), copy=prepare_copy, outputs=[],
                             out_dir=out_dir, volumes=mounts, commit=kept_image, flags=user, log="prepare",
-                            paused=paused())
+                            paused=paused(), entrypoint=entrypoint)
                 append_record(record, {**hidden(row), "copy": digest})
                 last = row  # the row of the container committed as `kept_image`
                 if generate and row["outcome"] == "exited" and row["exit_code"] == 0 and (
@@ -2127,7 +2223,7 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
                         row = phase(found, name, image=kept_image or image, network=net, command=argv, env=given,
                                     limits=limits, timeout=seconds, copy=None, outputs=[], out_dir=out_dir,
                                     volumes=mounts, commit=kept_image if name == "steps" else None, flags=user,
-                                    log="prepare", paused=paused())
+                                    log="prepare", paused=paused(), entrypoint=entrypoint)
                         append_record(record, hidden(row))
                         last = row if name == "steps" else last
                         if row["outcome"] != "exited" or row["exit_code"] != 0:
@@ -2156,7 +2252,7 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
             report()
             row = phase(found, "execute", image=image, command=command, network=joined or network, env=proxied,
                         limits=limits, timeout=timeout, copy=run_copy, outputs=list(outputs), out_dir=out_dir,
-                        volumes=mounts, paused=paused())
+                        volumes=mounts, paused=paused(), entrypoint=entrypoint)
             append_record(record, {**hidden(row), "copy": digest, **({"from": based} if kept_image else {})})
             result.update(exit_code=row.get("exit_code"), outputs=row["outputs"],
                           state={"exited": "done", "timeout": "timeout"}.get(row["outcome"], "failed"))
@@ -2190,7 +2286,8 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
                 remove_volumes(found, held[0], os.getpid(), held[1], [kept_image] if kept_image else ())
             except (OSError, subprocess.TimeoutExpired):
                 pass
-        found.stop()
+        if not keep_engine:
+            found.stop()
         if asking and not interrupted:  # the run stops here for the answers its tool did not wait for
             denied_late, result["again"] = asking[0].settle()
             said_refused = result.get("refused") or []

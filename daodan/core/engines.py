@@ -35,6 +35,8 @@ import urllib.request
 from contextlib import closing
 from pathlib import Path
 
+_DEFAULT_URLOPEN = urllib.request.urlopen
+
 ENGINES = ("openai", "claude", "codex")
 TURNS = 24  # the model's turns in one task: a loop of tool calls ends there
 SECONDS = 900  # one task
@@ -66,10 +68,17 @@ class OpenAICompatible:
         headers = {"Content-Type": "application/json", "Accept": "text/event-stream"}
         if self.api_key:
             headers["Authorization"] = f"Bearer {self.api_key}"
-        request = urllib.request.Request(f"{self.base_url}/chat/completions", json.dumps(body).encode("utf-8"),
-                                         headers, method="POST")
+        import network_guard
+        url = f"{self.base_url}/chat/completions"
+        network_guard.validate_url(url, allow_http=True, allow_local=True)
+        request = urllib.request.Request(url, json.dumps(body).encode("utf-8"), headers, method="POST")
         text, calls, chunks = [], {}, 0
-        with urllib.request.urlopen(request, timeout=self.seconds) as answer:
+        opened = (
+            urllib.request.urlopen(request, timeout=self.seconds)
+            if urllib.request.urlopen is not _DEFAULT_URLOPEN
+            else network_guard.safe_opener(allow_http=True, allow_local=True).open(request, timeout=self.seconds)
+        )
+        with opened as answer:
             for raw in answer:
                 if cancelled():
                     raise InterruptedError
@@ -146,15 +155,25 @@ class _CommandLine:
             return _outcome("failed", cause=f"{self.command} is not on PATH")
         folder = Path(task.get("cwd") or ".").resolve()
         state = {"text": [], "session": None, "error": None}
-        process = subprocess.Popen([program, *self.arguments(task, folder)], cwd=folder, stdin=subprocess.PIPE,
-                                   stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8",
-                                   errors="replace")
-        late = threading.Timer(self.seconds, process.kill)
-        late.start()
+        argv = self.arguments(task, folder)
+        ephemeral = [
+            Path(argv[i + 1]) for i in range(len(argv) - 1)
+            if argv[i] == "--mcp-config"
+            and Path(argv[i + 1]).parent == folder
+            and Path(argv[i + 1]).name.startswith("mcp-")
+            and Path(argv[i + 1]).name.endswith(".json")
+        ]
+        process = None
+        late = None
         errors: list[str] = []
-        drain = threading.Thread(target=lambda: errors.extend(process.stderr), daemon=True)
-        drain.start()
         try:
+            process = subprocess.Popen([program, *argv], cwd=folder, stdin=subprocess.PIPE,
+                                       stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8",
+                                       errors="replace")
+            late = threading.Timer(self.seconds, process.kill)
+            late.start()
+            drain = threading.Thread(target=lambda: errors.extend(process.stderr), daemon=True)
+            drain.start()
             process.stdin.write((f"{task['system']}\n\n" if task.get("system") else "") + task["prompt"])
             process.stdin.close()
             for line in process.stdout:
@@ -171,10 +190,13 @@ class _CommandLine:
             code = process.wait()
             drain.join(2)
         finally:
-            late.cancel()
-            if process.poll() is None:
+            if late is not None:
+                late.cancel()
+            if process is not None and process.poll() is None:
                 process.kill()
                 process.wait()
+            for config in ephemeral:
+                config.unlink(missing_ok=True)
         text = "".join(state["text"])
         if code or state["error"]:
             cause = state["error"] or f"{self.command} ended with code {code}: {''.join(errors)[-600:].strip()}"

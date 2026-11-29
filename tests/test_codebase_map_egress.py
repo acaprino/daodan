@@ -228,18 +228,25 @@ def test_one_analysis_looks_up_lookups_names_in_all_and_a_pending_request_not_ag
     monkeypatch.setattr(egress, "LOOKUPS", 3)
     monkeypatch.setattr(egress.socket, "getaddrinfo",
                         lambda host, *_, **__: asked.append(host) or [(0, 0, 0, "", ("93.184.216.34", 0))])
-    egress.collect(PROJECT, [{"host": "a.example.com", "port": "443"}, {"host": "b.example.com", "port": "443"}])
-    egress.collect(PROJECT, [{"host": "a.example.com", "port": "443"}, {"host": "10.0.0.9", "port": "443"}])
+    # Default `collect` never resolves unapproved domain names on the host (blocks DNS exfiltration).
+    egress.collect(PROJECT, [{"host": "silent.example.com", "port": "443"}])
+    assert asked == []
+    egress.end(PROJECT)
+    egress.begin(PROJECT)
+    egress.collect(PROJECT, [{"host": "a.example.com", "port": "443"}, {"host": "b.example.com", "port": "443"}],
+                   resolve_dns=True)
+    egress.collect(PROJECT, [{"host": "a.example.com", "port": "443"}, {"host": "10.0.0.9", "port": "443"}],
+                   resolve_dns=True)
     assert sorted(asked) == ["a.example.com", "b.example.com"]  # pending, a is not looked up again
     [*_, late] = egress.collect(PROJECT, [{"host": "c.example.com", "port": "443"},
-                                          {"host": "d.example.com", "port": "443"}])[0]
+                                          {"host": "d.example.com", "port": "443"}], resolve_dns=True)[0]
     assert len(asked) == 3 and late["address"] is None  # the third name of the analysis, then no more
     egress.respond("c.example.com", PROJECT, "no")  # an answer keeps the count
-    egress.collect(PROJECT, [{"host": "e.example.com", "port": "443"}])
+    egress.collect(PROJECT, [{"host": "e.example.com", "port": "443"}], resolve_dns=True)
     assert len(asked) == 3
     egress.end(PROJECT)  # the next analysis looks up again
     egress.begin(PROJECT)
-    egress.collect(PROJECT, [{"host": "e.example.com", "port": "443"}])
+    egress.collect(PROJECT, [{"host": "e.example.com", "port": "443"}], resolve_dns=True)
     assert asked[-1] == "e.example.com" and len(asked) == 4
 
 
@@ -270,7 +277,7 @@ def test_requests_split_the_refusals_into_requests_and_host_denied_gaps(monkeypa
     refused = [{"host": host, "port": "443"} for host in
                ("blocked.example.com", "no.example.com", "ask.example.com", "pypi.org")]
     refused.append({"host": "10.0.0.5", "port": "8080"})
-    asked, gaps = egress.requests(refused, PROJECT, state, session, {"ask.example.com": ["pom.xml"]})
+    asked, gaps = egress.requests(refused, PROJECT, state, session, {"ask.example.com": ["pom.xml"]}, resolve_dns=True)
     assert [(g["kind"], g["host"], g["port"]) for g in gaps] == [("host_denied", "blocked.example.com", "443"),
                                                                  ("host_denied", "no.example.com", "443")]
     assert [(r["host"], r["port"], r["address"], r["network"], r["declared_in"]) for r in asked] == [

@@ -78,10 +78,18 @@ def path(manifest: Path) -> Path:
     return Path(manifest).with_name(FILE)
 
 
-def _inputs(manifest: Path, registry: dict, facts: dict, stack: dict) -> tuple[str, str, str]:
+def _inputs(manifest: Path, registry: dict, facts: dict, stack: dict, *, readonly: bool = False) -> tuple[str | None, str, str]:
     """The digest of what the record is derived from (the stack step's record `stack` among it), and the snapshot's root
-    and target."""
-    graph_digest = modules.load_graph(Path(modules.ensure_structure(manifest)["graph"])).get("inputs_digest")
+    and target. With `readonly=True` (used by `state`), never derives or writes `modules.json`."""
+    if readonly:
+        if modules.graph_state(manifest).get("state") != "fresh":
+            return None, "", "."
+        try:
+            graph_digest = modules.load_graph(modules.graph_name(manifest)).get("inputs_digest")
+        except (OSError, ValueError):
+            return None, "", "."
+    else:
+        graph_digest = modules.load_graph(Path(modules.ensure_structure(manifest)["graph"])).get("inputs_digest")
     with open_snapshot(manifest) as store:
         root, target = store["root"], store.get("target") or "."
         value = [inventory_digest(store), graph_digest, root, registry, SCHEMA, MATCHER_VERSION, stack,
@@ -235,6 +243,7 @@ def derive(manifest: Path, registry: dict, facts: dict) -> dict:
         for sign in entry["signs"]:
             if sign["sign"] == "package":
                 known_pkg.setdefault((sign["value"].casefold(), sign["path"]), entry)
+                known_pkg.setdefault((service_registry.package_key("pypi", sign["value"]), sign["path"]), entry)
         for sign in sites(entry["signs"]):
             if module_declaration(sign):
                 declarations_by_path.setdefault(sign["path"], []).append((entry["id"], sign))
@@ -274,7 +283,8 @@ def derive(manifest: Path, registry: dict, facts: dict) -> dict:
             previous = libraries.get(key)
             if previous and (eco != "pypi" or previous.get("version") or not version):
                 continue
-            reg_entry = known_pkg.get((pkg_name.casefold(), pkg_path))
+            reg_entry = (known_pkg.get((pkg_name.casefold(), pkg_path))
+                         or known_pkg.get((service_registry.package_key(eco, pkg_name), pkg_path)))
             libraries[key] = {
                 "ecosystem": eco, "name": pkg_name, "path": pkg_path, "line": pkg_line,
                 **({"version": version} if version else {}),
@@ -359,8 +369,8 @@ def state(manifest: Path, *, facts: dict | None = None) -> str:
         if premap.state(manifest)["state"] != "fresh":
             return "stale"
         facts = premap.ensure(manifest)
-    digest = _inputs(manifest, registry, facts, stack_recognition.recorded(manifest))[0]
-    return "fresh" if _read(manifest, digest) else "stale"
+    digest = _inputs(manifest, registry, facts, stack_recognition.recorded(manifest), readonly=True)[0]
+    return "fresh" if digest and _read(manifest, digest) else "stale"
 
 
 def ensure(manifest: Path, *, facts: dict | None = None) -> dict:
@@ -376,7 +386,11 @@ def ensure(manifest: Path, *, facts: dict | None = None) -> dict:
         confinement.reject_link_chain(target)
         record = derive(manifest, registry, facts)
         descriptor, name = tempfile.mkstemp(prefix=".technologies-", dir=target.parent)
-        with os.fdopen(descriptor, "wb") as stream:
-            stream.write(json.dumps(record, indent=1, ensure_ascii=False, sort_keys=True).encode("utf-8"))
-        os.replace(name, target)
+        try:
+            with os.fdopen(descriptor, "wb") as stream:
+                stream.write(json.dumps(record, indent=1, ensure_ascii=False, sort_keys=True).encode("utf-8"))
+            os.replace(name, target)
+        except BaseException:
+            Path(name).unlink(missing_ok=True)
+            raise
     return record

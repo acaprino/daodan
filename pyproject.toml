@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "daodan"
-version = "1.4.1"
+version = "1.4.2"
 description = "Code Intelligence Platform: a verifiable map of the code and a composed, evidence-bound review."
 readme = "README.md"
 license = "MIT"
@@ -17,6 +17,7 @@ daodan = "daodan.__main__:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["daodan"]
+exclude = ["daodan/core/tests"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]  # the benchmarks keep their own suites: some of their modules share a name with the core's

@@ -190,7 +190,7 @@ def plan(rows) -> dict:
 # container: an action's `project_code` holds only where its `container` does).
 ACTIONS = ("read", "recognize", "model", "entries", "resolve", "observe", "explore", "assemble")
 KINDS = {"read": (READ_CODE, False), "recognize": ("recognize_stack", False), "model": ("find_modules", True),
-         "entries": ("find_entry_points", False), "resolve": (LINK_CALLS, True), "observe": (RUN_AND_OBSERVE, True),
+         "entries": ("find_entry_points", True), "resolve": (LINK_CALLS, True), "observe": (RUN_AND_OBSERVE, True),
          "explore": (RUN_AND_OBSERVE, True), "assemble": ("assemble_graph", False)}
 NODE_KIND = {READ_CODE: "read", LINK_CALLS: "resolve", RUN_AND_OBSERVE: "observe"}
 STEPWIDE = ("recognize", "model", "entries", "assemble")  # the steps with no adapter: one action each

@@ -125,6 +125,23 @@ def _sha(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()[:12]
 
 
+def _read_json(path: Path) -> dict:
+    """Read a JSON object from `path`, returning `{}` on unreadable, malformed, or non-dict files."""
+    if not path.is_file():
+        return {}
+    try:
+        loaded = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return loaded if isinstance(loaded, dict) else {}
+
+
+def _package_name(spec: str) -> str:
+    """The npm package name of `spec`, keeping `@scope/name` intact for scoped packages."""
+    parts = spec.split("/")
+    return "/".join(parts[:2]) if spec.startswith("@") and len(parts) >= 2 else parts[0]
+
+
 # The files the graph reads, or lists as missing with the reason.
 SUFFIXES = STYLESHEETS + MARKUP + tuple(COMPONENTS) + css_typescript.SUFFIXES + tuple(UNREAD)
 MIN_FREE = 1536 * 2**20  # 1,458 MB peak of the TypeScript run on a real project (benchmarks/inference-audit, 14 November 2026)
@@ -1810,8 +1827,7 @@ def resolve(project_dir: Path, rel: str, spec: str, script: bool = False, base: 
                 at = len(parts_) - 1 - parts_[::-1].index("node_modules")
                 name = "/".join(parts_[at + 1:at + 3]) if parts_[at + 1].startswith("@") else parts_[at + 1]
                 folder = Path("/".join(parts_[:at + 1])) / name
-                meta = json.loads((folder / "package.json").read_text(encoding="utf-8")) \
-                    if (folder / "package.json").is_file() else {}
+                meta = _read_json(folder / "package.json")
                 return "external", f"{name}/{found.resolve().relative_to(folder.resolve()).as_posix()}", \
                     {"manager": "npm", "package": name, "version": meta.get("version")}, found
     if clean.startswith(".") and not tilde:
@@ -1822,7 +1838,7 @@ def resolve(project_dir: Path, rel: str, spec: str, script: bool = False, base: 
     folder = _package(project_dir, base, name)
     if folder is None:
         return "hole", "unresolved-import", spec
-    meta = json.loads((folder / "package.json").read_text(encoding="utf-8")) if (folder / "package.json").is_file() else {}
+    meta = _read_json(folder / "package.json")
     # Through the package's `exports` first, with the conditions Sass's package importer and Tailwind's loader ask.
     target = _exported(meta.get("exports"), f"./{sub}" if sub else ".",
                        ("sass", "style", "default") if sass else ("style", "default"))
@@ -2537,11 +2553,11 @@ def graph(project_dir: Path, records: list, tailwind: dict | None, files: list[s
                      {"manager": "checkout", "package": "unknown", "version": "unknown", "from": None})
                 targets = [(rel, ())]
             else:
-                folder = _package(project_dir, base, spec.split("/")[0])
+                pkg = _package_name(spec)
+                folder = _package(project_dir, base, pkg)
                 if folder is not None:
-                    meta = json.loads((folder / "package.json").read_text(encoding="utf-8")) \
-                        if (folder / "package.json").is_file() else {}
-                    node(spec, "module", None, None, {"manager": "npm", "package": spec, "version": meta.get("version")})
+                    meta = _read_json(folder / "package.json")
+                    node(spec, "module", None, None, {"manager": "npm", "package": pkg, "version": meta.get("version")})
                     targets = [(spec, ())]
         if kind in ("class", "id") and targets:
             loops = [generated[(target, (kind, name, None))] for target, _ in targets
@@ -2563,13 +2579,13 @@ def graph(project_dir: Path, records: list, tailwind: dict | None, files: list[s
                 cls, reason = "css-in-js", f"a selector key of a script's object literal at {cssinjs[(kind, name)]}"
             elif kind == "class" and tailwind.get("valid") is not None and NAMED_GROUP_RE.match(name):
                 cls, reason = "tailwind-named-group", f"Tailwind {version}: a variant anchor, not a utility"
-            elif kind in ("class", "id") and any(
-                    {"class": ".", "id": "#"}[kind] == mark and (prefix or suffix) and name.startswith(prefix)
-                    and name.endswith(suffix) and len(name) > len(prefix) + len(suffix)
-                    for (mark, prefix, suffix), _ in interpolated):  # a bare `.#{$x}` would claim every name
-                where = next(site for (mark, prefix, suffix), site in interpolated
-                             if (prefix or suffix) and name.startswith(prefix) and name.endswith(suffix))
-                cls, reason = "interpolated-selector", f"a selector built at compile time at {where} may name it"
+            elif kind in ("class", "id") and (matched_site := next(
+                    (site for (mark, prefix, suffix), site in interpolated
+                     if {"class": ".", "id": "#"}[kind] == mark and (prefix or suffix)
+                     and name.startswith(prefix) and name.endswith(suffix)
+                     and len(name) > len(prefix) + len(suffix)),
+                    None)):  # a bare `.#{$x}` would claim every name
+                cls, reason = "interpolated-selector", f"a selector built at compile time at {matched_site} may name it"
             elif kind in LOADED_KINDS and cls in ("no-rule", "undeclared", "no-keyframes", "no-font-face",
                                                   "no-container"):
                 away = sorted({url for unit in units.get(ref["file"], ()) for url in unit if url in unread})
