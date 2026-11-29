@@ -253,16 +253,16 @@ async function explore(ready, out, name, seeds, pilot) {
       const { context, page } = tab.session = await pilot.visit();
       tab.page = page;
       const cdp = tab.cdp = await context.newCDPSession(page);
-      await cdp.send('Profiler.enable');
-      await cdp.send('Debugger.enable');
-      await cdp.send('Debugger.setBlackboxPatterns', { patterns: [LIBRARY.source] });
       const scripts = new Map(); // a call frame's `url` is empty in recent Chromium: its script's url comes from `scriptParsed`
-      cdp.on('Debugger.scriptParsed', event => scripts.set(event.scriptId, event.url));
+      cdp.on('Debugger.scriptParsed', event => scripts.set(event.scriptId, event.url)); // before `enable`, which says those already there
       cdp.on('Debugger.paused', event => { // the first pause of a press names the handler; every pause resumes at once
         const top = event.callFrames[0], url = top && scripts.get(top.location.scriptId);
         if (!state.frame && url && url.startsWith(origin)) state.frame = { frame: top, url };
         cdp.send('Debugger.resume').catch(() => {});
       });
+      await cdp.send('Profiler.enable');
+      await cdp.send('Debugger.enable');
+      await cdp.send('Debugger.setBlackboxPatterns', { patterns: [LIBRARY.source] });
       page.on('request', request => { if (['fetch', 'xhr'].includes(request.resourceType())) state.requests.push({ method: request.method(), url: request.url() }); });
       page.on('dialog', dialog => { state.dialogs.push(dialog.type()); dialog.dismiss().catch(() => {}); });
       page.on('pageerror', error => state.errors.push(String(error.message).slice(0, 200)));

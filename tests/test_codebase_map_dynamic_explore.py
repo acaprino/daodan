@@ -112,6 +112,39 @@ def names(control: dict) -> set[str]:
 APP_FILES = {"src/app.js": APP, "src/details.js": DETAILS}
 
 
+def test_the_handler_of_a_page_already_loaded_when_it_is_visited_is_found_too(tmp_path, browser):
+    """A pilot's window (Electron's) has loaded its page before the debugger is enabled: the scripts it already parsed are
+    said once, as the debugger is enabled."""
+    port = free_port()
+    project = write(tmp_path / "proj", {**APP_FILES, "server.js": SERVER.replace("PORT", str(port))})
+    out = tmp_path / "out"
+    out.mkdir()
+    harness = tmp_path / "harness.cjs"
+    harness.write_text("""
+const { chromium } = require(process.env.DAODAN_PLAYWRIGHT);
+const [driver, app, project, out, port] = process.argv.slice(2);
+const { explore } = require(driver), { startApp, waitReady, stopApp } = require(app);
+(async () => {
+  const served = startApp(project, 'node server.js'), ready = await waitReady(served, Number(port), 30);
+  const browser = await chromium.launch({ headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage'] });
+  await explore(ready, out, '0', [], { first: ready.address, left: () => [], close: () => browser.close(),
+    visit: async () => {
+      const context = await browser.newContext(), page = await context.newPage();
+      await page.goto(ready.address, { waitUntil: 'load' });
+      return { context, page, close: () => context.close() };
+    } });
+  await stopApp(served, Number(port));
+})().then(() => process.exit(0), error => { console.error(error); process.exit(1); });
+""", encoding="utf-8")
+    done = subprocess.run(["node", str(harness), str(SCRIPTS / "dynamic/explore.cjs"), str(SCRIPTS / "dynamic/app.cjs"),
+                           str(project), str(out), str(port)], capture_output=True, text=True, timeout=300,
+                          env={**os.environ, "DAODAN_PLAYWRIGHT": str(browser)})
+    assert done.returncode == 0, done.stderr[-1500:]
+    found = controls(json.loads((out / "explore-0.json").read_text(encoding="utf-8")), "/")
+    assert found["button", "Save"]["handler"]["name"] == "save"
+    assert found["button", "Reset"]["handler"]["name"] == "reset"
+
+
 def test_a_page_of_a_file_is_its_own_origin_and_its_script_is_the_project_s_own_file(tmp_path, browser):
     """An Electron window shows a file (`file://`), which is no HTTP origin: its pages are told apart by their path, and a
     script with no source map is read where it lies, since it is the project's file."""
