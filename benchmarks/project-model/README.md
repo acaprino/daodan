@@ -516,6 +516,26 @@ Tempi in secondi, sulle 178 fixture con record (completa: mediana 0,029 e massim
 - Nel primo giro, con lo stesso registro, `registry_fast` aveva mediana 0,013 e massimo 4,544, e `fork_fast` mediana 0,456 e massimo 4,982: fra due giri lo stesso codice si muove, e i tempi del fork si leggono con quella variazione.
 - Senza risposta: `real-stack-jellyfin` e `real-stack-kuvasz`, `no answer in 1800 s`; il record dice dove stavano (`snapshot_store._unpack`, da `import_resolution.declaring`). Sono le stesse due senza record nel giro sopra e in `modal_premap.py` (D-302).
 
+### Il passaggio al rilascio `.8`, 29 novembre 2026
+
+Il rilascio `1.27.6-daodan.8` del fork (le 27 tecnologie del catalogo di Rune Icons Brands e i pacchetti ufficiali che 21 regole non avevano, più i 33 framework del `.7`; [spec](../../docs/specs/2026-11-29-catalogo-rune.md)) contro il giro precedente, con il `.6`. Stesso driver e stesse fixture; «prima» è il `results/daodan_stack.json` del `.6` (nella storia, commit `46c959c`), «dopo» quello di oggi. Il confronto è `compare_stack_runs.py` (test: `test_compare_stack_runs.py`), che scrive `results/daodan_stack_06_vs_08.json`:
+
+    python benchmarks/project-model/compare_stack_runs.py PRIMA.json benchmarks/project-model/results/daodan_stack.json --out benchmarks/project-model/results/daodan_stack_06_vs_08.json
+
+- Giro su Modal: 186 fixture, 184 con record ai due lati; `real-stack-jellyfin` e `real-stack-kuvasz` senza risposta in 1.800 s, come con il `.6`. `executed_project_code: no` in tutte le 184.
+- Codice: `57e4650aeafad509` per 179 record, `8c1a7badc7d9ff2f` per 5. Al primo giro cinque fixture (`real-app-hoppscotch`, `real-bank-of-anthos`, `real-stack-jellyfin-ios`, `real-stack-peopleinspace`, `sys-rust-path-git`) finivano con `ModuleNotFoundError: jsonpointer`: l'immagine non installava il modulo che `project_file` importa. Aggiunto a `modal_stack.py`, rifatte solo quelle cinque; i due codici differiscono per quella riga dell'immagine.
+- Nessun nome atteso perso (`lost` vuoto), nessun id sparito; `test_stack_losses.py` passa.
+
+| Misura | Attesi | `.6` | `.8` |
+| --- | ---: | ---: | ---: |
+| Framework per nome, trovati | 645 | 586 | 609 |
+| Framework per unità, trovati | 1.166 | 951 | 995 |
+| Servizi, trovati | 614 | 261 | 261 |
+
+- Guadagnati per nome: 23 in 16 fixture, JUnit Jupiter 6, Hibernate 5, Bootstrap 3, jQuery 2, Mockito 2, e uno ciascuno TestNG, kotlin.test, Starlette, AngularJS, Ionicons. jQuery è del catalogo di Rune; gli altri vengono dal `.7`.
+- Id nuovi: 114 coppie in 49 fixture. Del catalogo di Rune 68: `dotenv` 12, `axios` 10, `chartjs` 6, `mypy` 6, `lodash` 5, `commitlint` 5, `pino` 4, `react-hook-form` 4, `jquery` 4, `tsnode` 3, `momentjs` 2, `fastlane` 2, `pre-commit` 2, `chai`, `xstate`, `styled-components` 1; dai pacchetti aggiunti a una regola, `fontawesome` 2 e `stylelint` 2. Nessuno di questi è un nome di `expected.json` tranne jQuery: gli attesi non elencano le librerie.
+- Scansione veloce (`fast_seconds`): mediana 0,039 s contro 0,032 s, massimo 2,577 s. Una misura per fixture, senza ripetizioni.
+
 ### Non misurato
 
 Aspetta Modal (il client non raggiunge Modal da questa macchina: gRPC non passa dalla rete) e chi coordina, dopo la conferma del proprietario. Ogni comando, dalla radice del repository:
