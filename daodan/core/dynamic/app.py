@@ -61,6 +61,7 @@ its gaps; a run that wrote no file is `explore_failed` with the driver's reason.
 from __future__ import annotations
 
 import json
+import os
 import posixpath
 import shlex
 from pathlib import Path
@@ -110,6 +111,10 @@ FAMILIES = ("node", "cargo", "go", "dotnet", "python", "gradle", "maven")
 # What compiles a JVM build in the preparation: a start compiles what it runs, and has `READY` seconds to answer.
 # What a desktop app needs to show a window in a container: an X server with no screen and the libraries of GTK, from the
 # image's archive beside those Playwright's `install-deps` brings (`benchmarks/webview`).
+# What the app a pilot launches needs beyond the browser, and about how many MB of it are downloaded: its weight waits for
+# the person's consent (`consented`). shortcut: a measure of one version of each (`benchmarks/project-model/README.md`,
+# «Electron nella sua finestra»), since apt says its own only once the run started; measure again with another SCREEN.
+DOWNLOADS = {"electron": {"items": ("Xvfb", "GTK 3", "NSS", "GBM", "ALSA", "Electron"), "megabytes": 220}}
 SCREEN = {"packages": ("xvfb", "libgtk-3-0t64", "libnss3", "libgbm1", "libasound2t64"), "display": ":99"}
 COMPILE = {"gradle": "gradle --no-daemon --console=plain classes", "maven": jvm_tests.COMPILE["maven"]}
 OWN = ("cargo", "go", "dotnet")  # those whose manager is the start's own runner, restored in the app's folder
@@ -372,6 +377,21 @@ def _windowed(planned: dict) -> list[str]:
     return lines + [f"( cd {_folder(one['root'])} && node \"$({find})\" ) >&2"
                     " || echo 'DAODAN-MISSING electron@project its binary did not install (prepare.log)' >&2"
                     for one in _piloted(planned) if one["pilot"] == "electron"]
+
+
+def consented(project: Path, planned: dict) -> tuple[dict, list[dict]]:
+    """The plan without the apps whose pilot's download (`DOWNLOADS`) the person has not agreed to, and the gap of each
+    one, asked before anything is downloaded (`egress.consent`: in the app it waits for the answer)."""
+    import egress
+    if os.environ.get("DAODAN_CONTAINER") == "off":  # nothing will run: the run says its own gap
+        return planned, []
+    pilots = {pilot: [one["declared_in"] for one in _piloted(planned) if one["pilot"] == pilot]
+              for pilot in sorted({one["pilot"] for one in _piloted(planned)})}
+    gaps = egress.consent(egress.name(project), [
+        {"download": pilot, "items": list(DOWNLOADS[pilot]["items"]), "megabytes": DOWNLOADS[pilot]["megabytes"],
+         "declared_in": declared} for pilot, declared in pilots.items()])
+    without = {name for gap in gaps for name in gap["downloads"]}
+    return {**planned, "apps": [one for one in planned["apps"] if one.get("pilot") not in without]} if without else planned, gaps
 
 
 def _chains(planned: dict) -> dict:
@@ -750,7 +770,9 @@ def explore(manifest: Path, project: Path, record_: dict, digest: str, folder: P
     except (OSError, ValueError, KeyError, TypeError):
         pass
     cache.unlink(missing_ok=True)
+    planned, waiting = consented(project, planned)
     seen = observe(project, planned, folder, engine)
+    seen["gaps"] = [*waiting, *seen["gaps"]]
     seen["kept"] = record(manifest, planned, folder, digest)
     if seen["state"] == "ran" and planned["apps"] and execution_cache.reusable(seen["gaps"], planned["gaps"]):
         Path(folder).mkdir(parents=True, exist_ok=True)

@@ -26,6 +26,11 @@ each connection to a host that asks (`container.PROXY_SCRIPT`, `ASKED`), the req
 connection waits for the answer, with no time limit (`container.Asked`); a run that has not started waits for its
 tool's hosts the same way (`preflight`). Elsewhere (MCP, the command line) nobody answers: the proxy refuses at once and
 the request stays (`approval_required`).
+
+A run that downloads a lot from canonical hosts (the X server and GTK of an app in a window) asks no host: its weight
+asks, before the first download (`consent`), with the same four answers, kept in the same places. A download is no
+host: its requests and answers are rows of their own (`downloads`, `agree`), the project file names one `DOWNLOAD` and
+its name, and a host that reads so is refused (`decide`).
 """
 from __future__ import annotations
 
@@ -65,6 +70,7 @@ POLL = 0.5  # how often a run that waits for an answer reads the answers again, 
 LOOKUPS = 16  # the names one analysis looks up at most, counted in its row of `SESSION_FILE` ("looked")
 LOOKUP_SECONDS = 5  # how long the names of one run's refusals are looked up, all together
 REPLIES = ("always", "once", "no", "block")
+DOWNLOAD = "download:"  # what the project file names a lasting answer about a download with, which no host is named
 EMPTY = {"always": [], "block": []}  # the lists of a project with none (`load`): "always" and "block" are kept
 ASKER = contextvars.ContextVar("egress_asker", default="")  # the tool whose runs ask now (`asking`); "" none named
 PROJECT = contextvars.ContextVar("egress_project", default="")  # the analysed project's name (`within`); "" none
@@ -249,7 +255,12 @@ def project_file_of(project: str | None) -> Path | None:
 
 
 def load(project: str | None) -> dict:
-    """The project's lists, `{"always": [<host>], "block": [<host>]}`: the rows of its project file that are `person`'s
+    """The project's lists, `{"always": [<host>], "block": [<host>]}`, of its hosts (`_kept`)."""
+    return {key: [host for host in hosts if not host.startswith(DOWNLOAD)] for key, hosts in _kept(project).items()}
+
+
+def _kept(project: str | None) -> dict:
+    """What lasts of the person's answers, hosts and downloads: the rows of the project file that are `person`'s
     (`project_file.answers`). A project with no file, or one that cannot be read, has none: a run asks again."""
     import project_file
     path = project_file_of(project)
@@ -277,12 +288,13 @@ def keep(project: str, host: str, reply: str) -> None:
 
 
 def decide(host: str, project: str, state: dict, session: dict | None = None) -> str:
-    """"deny" for a host the project blocked or one refused in this analysis, "allow" for a canonical, an approved or
-    a once-allowed host, "ask" for any other. `state` is the project's lists (`load(project)`)."""
+    """"deny" for a host the project blocked or one refused in this analysis (and for a name that reads as a download's,
+    `DOWNLOAD`), "allow" for a canonical, an approved or a once-allowed host, "ask" for any other. `state` is the
+    project's lists (`load(project)`)."""
     from container import REGISTRIES  # here, not above: `container` will use this module to filter its proxy's hosts
     host, session = host.lower(), session or new_session()
     bare = host.removeprefix("http://")  # an apt archive is approved as its host is
-    if bare in state["block"] or bare in session["deny"]:
+    if bare in state["block"] or bare in session["deny"] or bare.startswith(DOWNLOAD):
         return "deny"
     if host in REGISTRIES or bare in state["always"] or bare in session["allow"]:
         return "allow"
@@ -320,10 +332,81 @@ def answerable() -> bool:
 def wait(project: str, hosts, stop=None) -> None:
     """Until the user has answered for each of `hosts` (none decides "ask" any more), read again every `POLL` seconds,
     with no time limit: the app's analysis stops there for the person. `stop`, an Event, ends the wait sooner."""
+    _until(lambda: all(decide(host, project, load(project), session(project)) != "ask" for host in hosts), stop)
+
+
+def _until(answered, stop=None) -> None:
     stop = stop or threading.Event()
-    while any(decide(host, project, load(project), session(project)) == "ask" for host in hosts):
+    while not answered():
         if stop.wait(POLL):
             return
+
+
+def agreed(project: str, download: str) -> str:
+    """What the person said of a `download` (`consent`): "allow", "deny" or "ask", as `decide` says of a host."""
+    kept, said = _kept(project), _said(_row(_read(SESSION_FILE), project)).get(download)
+    if DOWNLOAD + download in kept["block"] or said == "no":
+        return "deny"
+    return "allow" if DOWNLOAD + download in kept["always"] or said == "once" else "ask"
+
+
+def _said(row: dict) -> dict:
+    """The answers about downloads that last for the analysis, `{<download>: "once" | "no"}`, of its shared row."""
+    said = row.get("downloads")
+    return said if isinstance(said, dict) else {}
+
+
+def consent(project: str, asks: list[dict]) -> list[dict]:
+    """The person's consent to the weight of the downloads a run starts with, `asks`, each `{download, items, megabytes,
+    declared_in}` (what it is called, what it brings, about how much it weighs and where the project declares what needs it):
+    the gap of each one the person has not agreed to, none where they all are. `approval_required` for one nobody
+    answered, which now waits for the answer (`downloads`), and `download_denied` for a refused one. Where a person
+    answers (`answerable`), the run waits for the answers (`wait`), all asked together."""
+    asked = [{**ask, "tool": ASKER.get()} for ask in asks if agreed(project, ask["download"]) == "ask"]
+    if asked:
+        with locked():
+            rows = _read(PENDING_FILE)
+            there = rows.get(project) if isinstance(rows.get(project), list) else []
+            have = {row.get("download") for row in there if isinstance(row, dict)}
+            rows[project] = [*there, *(row for row in asked if row["download"] not in have)]
+            _write(PENDING_FILE, rows)
+        if answerable():
+            _until(lambda: all(agreed(project, row["download"]) != "ask" for row in asked))
+    gaps = []
+    for ask in asks:
+        said = agreed(project, ask["download"])
+        what = f"about {ask['megabytes']} MB to download ({', '.join(ask['items'])})"
+        if said != "allow":
+            gaps.append({"kind": "approval_required" if said == "ask" else "download_denied", "downloads": [ask["download"]],
+                         "detail": f"{', '.join(ask['declared_in'])} did not start: it needs {what}, which the user "
+                                   + ("has not approved; answer in the app, then analyze again" if said == "ask" else
+                                      "refused; analyze again to be asked again, where it was not blocked for the project")})
+    return gaps
+
+
+def downloads(project: str) -> list[dict]:
+    """The downloads of the project's analysis that wait for the person's consent, whichever process asked."""
+    shared = _read(PENDING_FILE).get(project)
+    return [row for row in shared if isinstance(row, dict) and isinstance(row.get("download"), str)] \
+        if isinstance(shared, list) else []
+
+
+def agree(project: str, names: list[str], said: str) -> None:
+    """The person's answer `said` (one of `REPLIES`) to the consent the project's `names` wait for: the app's action, as
+    `reply` is for hosts. "always" and "block" are kept in the project file (`keep`), "once" and "no" for the analysis."""
+    _reply_to("downloads", names, said, {row["download"] for row in downloads(project)})
+    for name in dict.fromkeys(name.lower() for name in names):
+        with locked():
+            if said in ("always", "block"):
+                keep(project, DOWNLOAD + name, said)
+            shared = _read(SESSION_FILE)
+            row = _row(shared, project)
+            held = {key: value for key, value in _said(row).items() if key != name}
+            shared[project] = {**row, "downloads": {**held, **({name: said} if said in ("once", "no") else {})}}
+            _write(SESSION_FILE, shared)
+            rows = _read(PENDING_FILE)
+            rows[project] = [row for row in rows.get(project, []) if row.get("download") != name]
+            _write(PENDING_FILE, rows)
 
 
 def refused(log: str, mark: str = MARK) -> list[dict]:
@@ -495,7 +578,8 @@ def pending(project: str) -> list[dict]:
 def groups(projects: list[str]) -> list[dict]:
     """The requests waiting for an answer of `projects` (the names of one analysis), one group a tool that asked, in
     the order asked: `[{"tool", "project", "requests": [{"host", "port", "address", "network", "declared_in"}]}]`;
-    `tool` is "" for runs no tool named (`asking`)."""
+    `tool` is "" for runs no tool named (`asking`). The downloads a tool's run waits for the consent of (`consent`) are a
+    group of their own, after the hosts': no requests, and `"downloads": [{"download", "items", "megabytes", "declared_in"}]`."""
     found = {}
     for project in dict.fromkeys(projects):
         for row in pending(project):
@@ -503,6 +587,12 @@ def groups(projects: list[str]) -> list[dict]:
             found.setdefault((project, tool), {"tool": tool, "project": project, "requests": []})["requests"].append(
                 {"host": row["host"], "port": row["port"], "address": row.get("address"),
                  "network": bool(row.get("network")), "declared_in": list(row.get("declared_in") or ())})
+    for project in dict.fromkeys(projects):
+        for row in downloads(project):
+            tool = row.get("tool") if isinstance(row.get("tool"), str) else ""
+            found.setdefault((project, tool, DOWNLOAD), {"tool": tool, "project": project, "requests": [], "downloads": []})[
+                "downloads"].append({"download": row["download"], "items": list(row.get("items") or ()),
+                                     "megabytes": row.get("megabytes"), "declared_in": list(row.get("declared_in") or ())})
     return list(found.values())
 
 
@@ -510,15 +600,19 @@ def reply(project: str, hosts: list[str], said: str) -> None:
     """The user's answer `said` (one of `REPLIES`) to the requests of `project` for `hosts`, a group of them: the
     app's action, the only one that answers (MCP and the command line only read `groups`). A host that does not wait
     for an answer is refused, so that a page answers what was asked and nothing else."""
-    if said not in REPLIES:
-        raise ValueError(f"the answer must be one of {', '.join(REPLIES)}")
-    if not isinstance(hosts, list) or not hosts or not all(isinstance(host, str) for host in hosts):
-        raise ValueError("hosts must be a nonempty list of the hosts asked")
-    waiting = {row["host"] for row in pending(project)}
-    if unknown := sorted({host.lower() for host in hosts} - waiting):
-        raise ValueError(f"no request waits for an answer for {', '.join(unknown)}")
+    _reply_to("hosts", hosts, said, {row["host"] for row in pending(project)})
     for host in dict.fromkeys(host.lower() for host in hosts):
         respond(host, project, said)
+
+
+def _reply_to(what: str, names, said: str, waiting: set[str]) -> None:
+    """A ValueError for an answer that is none of `REPLIES`, or about names that do not wait for one."""
+    if said not in REPLIES:
+        raise ValueError(f"the answer must be one of {', '.join(REPLIES)}")
+    if not isinstance(names, list) or not names or not all(isinstance(name, str) for name in names):
+        raise ValueError(f"{what} must be a nonempty list of the {what} asked")
+    if unknown := sorted({name.lower() for name in names} - waiting):
+        raise ValueError(f"no request waits for an answer for {', '.join(unknown)}")
 
 
 def main(argv: list[str] | None = None) -> int:

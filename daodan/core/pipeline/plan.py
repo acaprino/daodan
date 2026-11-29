@@ -317,15 +317,19 @@ def _asked(project: str | None):
     its `tools` waits for (`egress.pending`: the tool `egress.asking` named), else `not_possible` with `host_denied` for
     the hosts of its gaps the user refused (`egress.decide`), else None. The requests' ports, addresses and declaring
     files stay in `egress.groups`. With `held`, also a request a running step's connection waits on (its `held`, from
-    `egress.collect`'s `waits`: in the app the run stops there for the person), whichever tool asked it."""
+    `egress.collect`'s `waits`: in the app the run stops there for the person), whichever tool asked it. A download one
+    of its `tools` waits for the consent of (`egress.consent`) is `awaiting_approval` too, with its `downloads`."""
     import egress
     waiting = egress.pending(project) if project else []
+    weighty = egress.downloads(project) if project else []
     state, answers = (egress.load(project), egress.session(project)) if project else (None, None)
 
     def asked(tools, hosts=(), held=False) -> dict | None:
         found = sorted({row["host"] for row in waiting if row.get("tool") in tools or held and row.get("held")})
-        if found:
-            return {"state": "awaiting_approval", "hosts": found}
+        heavy = sorted({row["download"] for row in weighty if row.get("tool") in tools})
+        if found or heavy:
+            return {"state": "awaiting_approval", **({"hosts": found} if found else {}),
+                    **({"downloads": heavy} if heavy else {})}
         refused = sorted({host for host in hosts if project and egress.decide(host, project, state, answers) == "deny"})
         if refused:
             return {"state": "not_possible", "gap": "host_denied", "hosts": refused,

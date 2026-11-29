@@ -921,6 +921,54 @@ def test_a_run_that_asked_for_hosts_nobody_answered_is_not_kept_so_the_next_anal
     assert len(calls) == 2 and first.get("reused") is None and again.get("reused") is None
 
 
+def test_an_app_in_a_window_waits_for_the_consent_to_its_download_and_the_others_run(tmp_path, monkeypatch):
+    """`T3.B.16.2`: an app a pilot launches needs an X server, GTK and its own binary, hundreds of MB from canonical
+    hosts: without the person's consent it alone does not start (`approval_required`), the web app of the same run does,
+    and the next analysis tries again; after a no the gap says so. With it, both run."""
+    import egress
+    monkeypatch.delenv("DAODAN_CONTAINER", raising=False)
+    monkeypatch.setenv("DAODAN_SHARED_DIR", str(tmp_path / "shared"))
+    record = {"starts": [ELECTRON, start("web", "dev")], "builds": []}
+    calls = []
+
+    def explored():
+        with mock.patch.object(app, "observe", explorer(calls)), egress.asking(dynamic.APP):
+            return app.explore(tmp_path / "manifest.sqlite", tmp_path, record, "digest-1", tmp_path / "runs")
+    seen = explored()
+    assert [[one["root"] for one in planned["apps"]] for planned in calls] == [["web"]]
+    [gap] = [gap for gap in seen["gaps"] if gap["kind"] == "approval_required"]
+    weight = app.DOWNLOADS["electron"]
+    assert gap["downloads"] == ["electron"] and f"{weight['megabytes']} MB" in gap["detail"]
+    project = egress.name(tmp_path)
+    [group] = egress.groups([project])
+    assert group["tool"] == dynamic.APP and group["downloads"] == [
+        {"download": "electron", "items": list(weight["items"]), "megabytes": weight["megabytes"],
+         "declared_in": [ELECTRON["declared_in"]]}]
+    egress.agree(project, ["electron"], "no")
+    assert "download_denied" in [gap["kind"] for gap in explored()["gaps"]]
+    assert [one["root"] for one in calls[-1]["apps"]] == ["web"] and len(calls) == 2  # neither run was kept for reuse
+    egress.end(project)
+    explored()
+    egress.agree(project, ["electron"], "once")
+    seen = explored()
+    assert [one["root"] for one in calls[-1]["apps"]] == ["desk", "web"]
+    assert not [gap for gap in seen["gaps"] if gap["kind"] in ("approval_required", "download_denied")]
+    egress.end(project)
+    assert explored()["reused"] is True  # what was seen stays: nothing is downloaded, nothing is asked
+    assert egress.groups([project]) == []
+
+
+def test_nothing_is_asked_for_a_window_where_no_container_runs_nor_for_a_web_app(tmp_path, monkeypatch):
+    import egress
+    monkeypatch.setenv("DAODAN_SHARED_DIR", str(tmp_path / "shared"))
+    planned = app.plan({"starts": [ELECTRON]}, explore=True)
+    monkeypatch.setenv("DAODAN_CONTAINER", "off")
+    assert app.consented(tmp_path, planned) == (planned, [])  # the run says its own gap
+    monkeypatch.delenv("DAODAN_CONTAINER")
+    web = app.plan({"starts": [start("web", "start", port=3000)]}, explore=True)
+    assert app.consented(tmp_path, web) == (web, []) and egress.groups([egress.name(tmp_path)]) == []
+
+
 @pytest.mark.parametrize("kind", ["service_unavailable", "ci_step_failed", "ci_step_not_run"])
 def test_a_run_without_a_service_or_a_step_of_the_ci_is_not_kept_so_the_next_analysis_runs_again(tmp_path, kind):
     """The owner's decision (28 November 2026, T3.B.36): the rule of the observers' runs (`execution_cache.reusable`),
