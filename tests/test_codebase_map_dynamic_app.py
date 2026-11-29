@@ -126,10 +126,10 @@ def test_a_project_declaring_no_start_is_a_gap_and_nothing_runs():
 
 def surfaced(deferred: bool) -> tuple[str, str]:
     """A technology whose registry entry decides a surface the exploration runs (`deferred` False) or does not run yet,
-    and that surface: read from the registry, never named here."""
+    and that surface, its only one: read from the registry, never named here."""
     import service_registry
     return next((entry["id"], entry["surface"]) for entry in service_registry.load()["entries"]
-                if entry.get("surface") and (entry["surface"] not in app.ACTIVE) is deferred)
+                if isinstance(entry.get("surface"), str) and (entry["surface"] not in app.ACTIVE) is deferred)
 
 
 def module(root: str, *idents: str) -> dict:
@@ -194,6 +194,23 @@ def test_a_start_that_states_no_surface_runs_on_the_active_one_of_its_module_and
     assert left_out["apps"] == [] and left_out["gaps"] == []  # a folder left out that could start: no gap of it
 
 
+def test_a_capacitor_module_explores_its_page_and_keeps_android_a_gap_and_a_react_native_one_explores_none():
+    """The registry's surfaces (`registry-additions.json`): Capacitor targets `web` and `android` (a page wrapped),
+    React Native only `android`, React none. The `dev` script of the first serves the page; of the second, no page."""
+    planned = app.plan({"starts": [start("hybrid", "dev"), start("mobile", "dev")]},
+                       units=[module("hybrid", "capacitorjs", "react"), module("mobile", "react-native", "react")])
+    assert [(one["root"], one["surface"]) for one in planned["apps"]] == [("hybrid", "web")]
+    assert [(gap["kind"], gap["root"], gap["technology"]) for gap in planned["gaps"]] == [
+        ("ui_execution_deferred:android", "hybrid", "capacitorjs"),
+        ("ui_execution_deferred:android", "mobile", "react-native")]
+
+
+def test_a_technology_with_several_surfaces_gives_its_module_each_of_them():
+    with mock.patch.object(app, "_surfaces", return_value={"kit": ["android", "web"], "shell": ["webview"]}):
+        assert app.surfaces([module("a", "kit"), module("b", "kit", "shell"), module("c", "other")]) == {
+            "a": ["web", "android"], "b": ["web", "webview", "android"], "c": []}
+
+
 def test_a_start_on_a_surface_not_run_yet_does_not_start_whatever_its_runner():
     _, surface = surfaced(deferred=True)
     stated = {**start("mobile", "start", runner="flutter"), "surface": surface, "declared_in": "commands.json"}
@@ -222,8 +239,8 @@ def test_one_picked_folder_starts_alone_with_the_start_picked_there():
     record = {"starts": [start("web", "dev"), start("web", "start", port=3000), start("api", "dev")]}
     offered = dynamic.offered(None, record)
     assert [(one["kind"], one["root"], one["source"], one["mode"], one["surface"], one["port"]) for one in offered] == [
-        ("starts", "web", "project", "dev", "web", None), ("starts", "web", "project", "start", "web", 3000),
-        ("starts", "api", "project", "dev", "web", None)]
+        ("starts", "web", "project", "dev", None, None), ("starts", "web", "project", "start", None, 3000),
+        ("starts", "api", "project", "dev", None, None)]  # stated by none: its module's decides (`app.surface`)
     assert offered[0]["argv"] == ["npm", "run", "dev"] and offered[0]["declared_in"] == "web/package.json#scripts.dev"
     assert app.plan(record, picked=dynamic.picked(offered, None))["apps"] == app.plan(record)["apps"]
     choice = commands._choice("/project", offered[0])

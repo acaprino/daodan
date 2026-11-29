@@ -12,8 +12,8 @@ per entry in `data/marks/ID.svg` (the entry's `mark`), and the official marks of
 additions and in REGISTRY-NOTICES.md);
 the entries of the CNCF Landscape (CC BY 4.0) with name, category and site; and
 `registry-additions.json`, what the catalogs lack: a name, a site, a category, the surface of a framework or toolkit that
-decides it (`surface`, one of `SURFACES`), a mark, the name of the CNCF item that is the entry when the two write it
-otherwise (`cncf`). An entry has no signs: what a
+decides it (`surface`, one of `SURFACES`, or a list of them for one that targets several), a mark, the name of the
+CNCF item that is the entry when the two write it otherwise (`cncf`). An entry has no signs: what a
 project shows is the release's, and the additions may not hold any.
 
     python registry_build.py build --out FILE [--cache DIR]
@@ -53,8 +53,8 @@ SOURCES = ("stack-analyser", "simple-icons", "cncf-landscape", "additions")
 KINDS = ("service", "project")
 CATEGORIES = ("framework", "library", "tool", "service")
 # What `run_and_observe` runs an app on (`docs/specs/architettura.md`, «Superfici attive»): an entry's `surface`, from
-# the additions, only on the frameworks and toolkits that decide it; an app none of them decides, started at an HTTP
-# address, is `web`.
+# the additions, only on the frameworks and toolkits that decide it, a list on one that targets several by nature (a
+# Capacitor app is a page wrapped for Android); an app none of them decides, started at an HTTP address, is `web`.
 SURFACES = ("web", "webview", "desktop", "android", "windows")
 SUPPORT = ("full", "partial", "none")  # an entry's `support`, written by `support`
 # A framework or library Daodan reads beyond recognizing it, and the module of the reader, from `core/`: the framework's own tool
@@ -122,8 +122,11 @@ def check(value: object, data: Path | None = None, additions: list[dict] | None 
             problems.append(f"{ident}: kind is one of {', '.join(KINDS)}")
         if entry.get("category") is not None and entry.get("category") not in CATEGORIES:
             problems.append(f"{ident}: category is one of {', '.join(CATEGORIES)}")
-        if "surface" in entry and entry["surface"] not in SURFACES:
-            problems.append(f"{ident}: surface is one of {', '.join(SURFACES)}")
+        given = entry.get("surface")
+        listed = given if isinstance(given, list) else [given]  # one surface, or the several a technology targets
+        if "surface" in entry and not (listed and len(set(map(str, listed))) == len(listed)
+                                       and all(isinstance(one, str) and one in SURFACES for one in listed)):
+            problems.append(f"{ident}: surface is one of {', '.join(SURFACES)}, or a list of them")
         if entry.get("type") not in flows.NODE_TYPES:
             problems.append(f"{ident}: type is one of {', '.join(flows.NODE_TYPES)}")
         if "signs" in entry:

@@ -278,18 +278,20 @@ def _alternatives(offered: list[dict], units, choices: list[dict] | None) -> lis
     source, declared_in, argv, ...}`), each with the module of the map that holds its folder, by exact folder
     (`unit`, `{id, name}`, None where none does: `dynamic.app.unit_root`), whether it arrives chosen (`preselected`,
     `dynamic.preselected`) and whether the person chose it (`chosen`, `dynamic.picked` of `choices`: none where they
-    never pressed the button)."""
+    never pressed the button). A start shows the surface it runs on (`dynamic.app.surface`)."""
     import dynamic
     from dynamic import app
     held: dict = {}
     for unit in units:
         held.setdefault(app.unit_root(unit), unit)
+    on = app.surfaces(units) if any(one.get("kind") == "starts" for one in offered) else {}
     first = {id(one) for one in dynamic.preselected(offered)}
     picks = {id(one) for one in dynamic.picked(offered, choices)} if choices is not None else set()
     shown = []
     for one in offered:
         unit = held.get(dynamic.slot(one)[0])
         shown.append({**one, "unit": {"id": unit.get("id"), "name": unit.get("name")} if unit else None,
+                      **({"surface": app.surface(one, on)} if one.get("kind") == "starts" else {}),
                       "preselected": id(one) in first, "chosen": id(one) in picks})
     return shown
 

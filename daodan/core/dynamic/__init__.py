@@ -160,13 +160,12 @@ def offered(module, record: dict, files: list[str] = (), read=None) -> list[dict
     each of the record's `starts`, `{kind: "starts", root, source, declared_in, argv, mode, surface, port}` with the
     same three where stated, its slot its folder."""
     if module is None:  # a start is its own alternative: nothing to plan
-        from .app import WEB
         starts = {}
         for entry in record.get("starts") or ():
             one = {"kind": "starts", "root": slot(entry)[0], "source": source(entry),
                    "declared_in": entry.get("declared_in"),
                    "argv": list(entry["argv"]) if entry.get("argv") is not None else None, "mode": entry.get("mode"),
-                   "surface": entry.get("surface") or WEB, "port": entry.get("port"),
+                   "surface": entry.get("surface"), "port": entry.get("port"),  # None: its module's (`app.surface`)
                    **{key: entry[key] for key in ("by", "grade", "proposed_by") if key in entry}}
             starts.setdefault((one["root"], one["source"], one["declared_in"]), one)
         return list(starts.values())

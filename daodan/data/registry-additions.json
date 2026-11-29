@@ -1343,7 +1343,10 @@
   {
    "id": "capacitorjs",
    "category": "framework",
-   "surface": "android",
+   "surface": [
+    "web",
+    "android"
+   ],
    "by": "catalog"
   },
   {
@@ -3369,6 +3372,10 @@
   {
    "id": "ionic",
    "category": "framework",
+   "surface": [
+    "web",
+    "android"
+   ],
    "by": "catalog"
   },
   {

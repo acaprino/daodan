@@ -186,11 +186,12 @@ def _beside(record: dict, apps: list[dict]) -> dict:
             "paths": _service_paths(record), "gaps": [*declared["gaps"], *stepped["gaps"]]}
 
 
-def _surfaces() -> dict[str, str]:
-    """The surface of each technology whose registry entry decides one (`registry_build.SURFACES`), read from the
-    registry."""
+def _surfaces() -> dict[str, list[str]]:
+    """The surfaces of each technology whose registry entry decides some (`registry_build.SURFACES`: one, or the list of
+    those it targets), read from the registry."""
     import service_registry
-    return {entry["id"]: entry["surface"] for entry in service_registry.load()["entries"] if entry.get("surface")}
+    return {entry["id"]: [entry["surface"]] if isinstance(entry["surface"], str) else list(entry["surface"])
+            for entry in service_registry.load()["entries"] if entry.get("surface")}
 
 
 def surfaces(units: list[dict]) -> dict[str, list[str]]:
@@ -199,7 +200,7 @@ def surfaces(units: list[dict]) -> dict[str, list[str]]:
     known = _surfaces() if units else {}
     held: dict[str, list[str]] = {}
     for unit in units:
-        found = {known[ident] for ident in unit.get("technologies") or () if ident in known}
+        found = {one for ident in unit.get("technologies") or () for one in known.get(ident, ())}
         held.setdefault(unit_root(unit), sorted(found, key=lambda one: ((*ACTIVE, one).index(one), one)))
     return held
 
@@ -220,23 +221,23 @@ def unit_root(unit: dict) -> str:
 def _deferred(units: list[dict], started: set[str]) -> list[dict]:
     """The gap of each technology of a module of `units` whose surface is not `ACTIVE`, but in the folders `started`
     (`plan`): with the module, the technology and the file that declares it."""
-    surfaces = _surfaces() if units else {}
+    known = _surfaces() if units else {}
     gaps = []
     for unit in units:
         root = unit_root(unit)
         if root in started:
             continue
         for ident in unit.get("technologies") or ():
-            surface = surfaces.get(ident)
-            if surface is None or surface in ACTIVE:
-                continue
-            site = (unit.get("technology_evidence") or {}).get(ident) or {}
-            where = f"in {site['path']}" if site.get("path") else "in its files"
-            gaps.append({"kind": f"{DEFERRED}:{surface}", "root": root, "module": unit.get("id"), "technology": ident,
-                         **{key: site[key] for key in ("path", "line") if site.get(key)},
-                         "detail": f"the module {unit.get('name') or root} declares {ident} {where}, whose surface, "
-                                   f"{surface}, the exploration does not run yet, and nothing starts {root} on "
-                                   f"{' or '.join(ACTIVE)}: its interface is not explored", "remedy": REMEDY})
+            for surface in known.get(ident, ()):
+                if surface in ACTIVE:
+                    continue
+                site = (unit.get("technology_evidence") or {}).get(ident) or {}
+                where = f"in {site['path']}" if site.get("path") else "in its files"
+                gaps.append({"kind": f"{DEFERRED}:{surface}", "root": root, "module": unit.get("id"),
+                             "technology": ident, **{key: site[key] for key in ("path", "line") if site.get(key)},
+                             "detail": f"the module {unit.get('name') or root} declares {ident} {where}, whose "
+                                       f"{surface} surface the exploration does not run yet: its {surface} interface "
+                                       "is not explored", "remedy": REMEDY})
     return gaps
 
 

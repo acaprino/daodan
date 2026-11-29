@@ -591,7 +591,7 @@ def test_a_folder_on_a_surface_not_run_yet_is_an_explore_action_not_possible_wit
     from dynamic import app
     planning = _planning()
     ident, surface = next((entry["id"], entry["surface"]) for entry in service_registry.load()["entries"]
-                          if entry.get("surface") and entry["surface"] not in app.ACTIVE)
+                          if isinstance(entry.get("surface"), str) and entry["surface"] not in app.ACTIVE)
     manifest = tmp_path / "manifest.sqlite"
     record = tmp_path / "premap.json"
     record.write_text(json.dumps({"sources": [], "starts": [
@@ -635,7 +635,7 @@ def test_a_start_that_states_no_surface_shows_its_module_s_and_waits_only_where_
     planning = _planning()
     entries = service_registry.load()["entries"]
     deferred, surface = next((e["id"], e["surface"]) for e in entries
-                             if e.get("surface") and e["surface"] not in app.ACTIVE)
+                             if isinstance(e.get("surface"), str) and e["surface"] not in app.ACTIVE)
     active, on = next((e["id"], e["surface"]) for e in entries if e.get("surface") in app.ACTIVE)
     manifest = tmp_path / "manifest.sqlite"
     record = tmp_path / "premap.json"
@@ -657,6 +657,8 @@ def test_a_start_that_states_no_surface_shows_its_module_s_and_waits_only_where_
             for root, action in actions.items()} == {
         "app": ("pending", None, on), "mobile": ("not_possible", f"ui_execution_deferred:{surface}", surface)}
     assert deferred in actions["mobile"]["cause"] and "mobile/package.json" in actions["mobile"]["cause"]
+    assert [(one["root"], one["surface"]) for action in actions.values() for one in action["alternatives"]] == [
+        ("app", on), ("mobile", surface)]  # the App shows the surface each start runs on
 
 
 # The alternatives of the `observe` and `explore` actions (`plan._alternatives`), which the App lists for the person

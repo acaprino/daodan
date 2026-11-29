@@ -88,8 +88,10 @@ class DistributedRegistryTests(unittest.TestCase):
         """`webview`, `desktop`, `android` and `windows` on the frameworks and toolkits that decide the surface; a web
         framework has none, its app is `web` by default."""
         for surface, idents in (("webview", ("electron", "tauri", "wails")), ("desktop", ("pyqt", "tkinter", "gtk")),
-                                ("android", ("react-native", "expojs", "flutter", "capacitorjs", "dotnet-maui")),
-                                ("windows", ("winforms", "wpf", "winui"))):
+                                ("android", ("react-native", "expojs", "flutter", "dotnet-maui", "android",
+                                             "apacheCordova", "jetpack-compose")),
+                                ("windows", ("winforms", "wpf", "winui")),
+                                (["web", "android"], ("capacitorjs", "ionic"))):  # a page wrapped for Android
             for ident in idents:
                 self.assertEqual((ident, self.entries[ident].get("surface")), (ident, surface))
         for ident in ("react", "vue", "nextjs", "django", "express", "react-native-elements"):
@@ -161,9 +163,10 @@ class CheckTests(unittest.TestCase):
     def test_a_surface_is_one_of_the_surfaces(self):
         for surface in registry_build.SURFACES:
             self.assertEqual(self.problems(lambda e: e[0].update(surface=surface)), [])
-        for surface in ("ios", "", None):
+        self.assertEqual(self.problems(lambda e: e[0].update(surface=["web", "android"])), [])  # it targets both
+        for surface in ("ios", "", None, [], ["web", "web"], ["web", "ios"], [["web"]]):
             self.assertEqual(self.problems(lambda e: e[0].update(surface=surface)),
-                             [f"e0: surface is one of {', '.join(registry_build.SURFACES)}"])
+                             [f"e0: surface is one of {', '.join(registry_build.SURFACES)}, or a list of them"])
 
     def test_a_sign_is_refused_in_an_entry_and_in_the_additions(self):
         """The rules are the fork's: the registry names, it does not recognize."""
