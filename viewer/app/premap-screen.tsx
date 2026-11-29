@@ -120,11 +120,12 @@ const technologyDetail = (row: TechnologyRow): Detail => ({ id: TECHNOLOGY, key:
     </Section>
   </Column> });
 
-// A logo with no picture is its icon, in the same box.
+// shortcut: the largest of Sigrid's logos is 20px, until its `lg`.
 function TechnologyCard({ row, current, onOpen }: { row: TechnologyRow; current: boolean; onOpen: () => void }) {
+  const image = model.markUrl(row.mark);
   return <Card as="article" aria-label={row.name} variant={current ? 'quiet' : 'raised'}>
-    <Cluster wrap={false} align="start" gap="md">
-      <Logo src={model.markUrl(row.mark) ?? ''} icon="labels" size="lg" decorative />
+    <Cluster wrap={false} align="start">
+      {image ? <Logo src={image} icon="labels" size="md" decorative /> : <Icon name="labels" />}
       <Cell grow><Column gap="xs">
         <Cluster><Button variant="link" size="inline" onClick={onOpen}>{row.name}</Button></Cluster>
         <Text variant="note">{row.version ? `Versione ${row.version}` : 'Versione non trovata'}</Text>
