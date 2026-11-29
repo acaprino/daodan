@@ -951,10 +951,10 @@ def go_record(*tests: dict) -> dict:
 
 
 GO_FILES = ["main_test.go", "lib/lib_test.go", "svc/svc_test.go"]
-USER = {"root": "svc", "runner": "go test", "argv": ["go", "test", "./pkg/..."], "declared_in": "commands.json",
+USER = {"root": "svc", "runner": "go test", "argv": ["go", "test", "./pkg/..."], "declared_in": "project.daodan",
         "by": "user", "grade": "confermato", "proposed_by": "assistant"}
 ASSISTANT = {"root": "lib", "runner": "go test", "argv": ["go", "test", "-count=1", "./..."],
-             "declared_in": "commands.json", "by": "assistant", "grade": "proposto"}
+             "declared_in": "project.daodan", "by": "assistant", "grade": "proposto"}
 CI = {"root": "", "runner": "go test", "argv": ["go", "test", "-race", "./..."],
       "declared_in": ".github/workflows/ci.yml#jobs.test.steps.2", "source": "ci"}
 PROJECT = {"root": "svc", "runner": "go test", "argv": ["go", "test", "-short", "./..."], "declared_in": "Makefile#test"}
@@ -969,7 +969,7 @@ def test_every_command_of_a_slot_is_an_alternative_with_its_source_and_a_record_
     assert module.plan.call_count == len(dynamic.SOURCES)
     assert [(one["root"], one["source"], one["declared_in"], one["argv"]) for one in found] == [
         (".", "convention", None, go.ARGV), ("lib", "convention", None, go.ARGV),
-        ("svc", "user", "commands.json", USER["argv"]), ("lib", "assistant", "commands.json", ASSISTANT["argv"]),
+        ("svc", "user", "project.daodan", USER["argv"]), ("lib", "assistant", "project.daodan", ASSISTANT["argv"]),
         ("svc", "convention", None, go.ARGV), (".", "ci", CI["declared_in"], CI["argv"]),
         ("svc", "project", "Makefile#test", PROJECT["argv"])]
     assert {one["kind"] for one in found} == {"tests"} and {one["runner"] for one in found} == {go.RUNNER}
@@ -997,7 +997,7 @@ def test_each_slot_arrives_with_the_user_s_then_the_ci_s_then_the_project_s_then
            "argv": ["npm", "run", "dev"], "source": "project", "mode": "dev"}
     starts = [web, {**web, "argv": ["npm", "run", "start"], "declared_in": "web/package.json#scripts.start",
                     "mode": "start"},
-              {**web, "argv": ["npm", "run", "serve"], "declared_in": "commands.json", "mode": "start",
+              {**web, "argv": ["npm", "run", "serve"], "declared_in": "project.daodan", "mode": "start",
                "source": "assistant", "by": "assistant", "grade": "proposto"}]
     assert [one["argv"] for one in dynamic.preselected(starts)] == [["npm", "run", "start"]]
     assert dynamic.preselected(starts[2:]) == []
@@ -1087,7 +1087,7 @@ def test_of_the_person_s_and_the_project_s_pytest_for_one_folder_only_the_picked
     import premap
     project, manifest = write_project(tmp_path, {"lib.py": BOX_LIB})
     static_store(manifest)
-    mine = {"root": ".", "runner": "pytest", "argv": ["pytest", "-k", "one"], "declared_in": "commands.json",
+    mine = {"root": ".", "runner": "pytest", "argv": ["pytest", "-k", "one"], "declared_in": "project.daodan",
             "by": "user", "grade": "confermato"}
     theirs = {"root": ".", "runner": "pytest", "declared_in": "pyproject.toml", "args": ["tests"]}
     given = []
@@ -1102,6 +1102,6 @@ def test_of_the_person_s_and_the_project_s_pytest_for_one_folder_only_the_picked
         commands.choose(str(project.resolve()), [found])
         step(manifest, run_commands="chosen")
     assert [[(run["declared_in"], run["argv"][:4]) for run in runs] for runs in given] == [
-        [("commands.json", ["-m", "pytest", "-k", "one"])],
+        [("project.daodan", ["-m", "pytest", "-k", "one"])],
         [("pyproject.toml", ["-m", "pytest", "tests", observer.KEEP_GOING])]]
 

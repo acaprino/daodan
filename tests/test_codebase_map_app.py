@@ -983,12 +983,14 @@ def test_the_state_shows_the_host_requests_by_tool_and_only_its_guarded_action_a
 
 def test_the_person_sets_confirms_and_removes_a_command_and_the_state_shows_them(tmp_path):
     """`/api/app/command` keeps the person's command (`confermato`), makes the assistant's proposal theirs, removes it;
-    under the server's guard, and a command that is not well formed is refused."""
+    under the server's guard, and a command that is not well formed is refused. They are kept in the repository's
+    project file, beside the checkout, never in it, with their author and instant."""
     import commands
-    project = tmp_path / "checkout"
+    project = tmp_path / "repositories" / "o" / "n" / "c" / repository.CHECKOUT
     (project / "web").mkdir(parents=True)
     key = str(project.resolve())
     commands.set(key, {"kind": "starts", "root": "web", "argv": ["npm", "run", "serve"]}, "assistant")
+    assert repository.project_path(project).is_file() and [item.name for item in project.rglob("*")] == ["web"]
     app = launcher.App(tmp_path / "work", environment={})
     server = app.serve(token="t")
     threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -1000,8 +1002,10 @@ def test_the_person_sets_confirms_and_removes_a_command_and_the_state_shows_them
         confirm = {"action": "confirm", "kind": "starts", "root": "web"}
         assert request(port, "/api/app/command", confirm, token=None)[0] == 403
         status, told = request(port, "/api/app/command", confirm)
-        assert status == 200 and told["commands"] == [{"kind": "starts", "root": "web", "argv": ["npm", "run", "serve"],
-                                                       "by": "user", "grade": "confermato", "proposed_by": "assistant"}]
+        assert status == 200 and [{key: value for key, value in row.items() if key != "stated_at"}
+                                  for row in told["commands"]] == [
+            {"kind": "starts", "root": "web", "argv": ["npm", "run", "serve"], "by": "user", "grade": "confermato",
+             "proposed_by": "assistant", "author": getpass.getuser()}]
         tests = {"kind": "tests", "root": ".", "argv": ["pytest", "-m", "slow"]}
         status, told = request(port, "/api/app/command", {"action": "set", "command": tests})
         assert status == 200 and [(row["kind"], row["by"]) for row in told["commands"]] == [

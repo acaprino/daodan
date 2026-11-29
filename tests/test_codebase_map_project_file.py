@@ -39,13 +39,13 @@ def _node(db: sqlite3.Connection, number: int, species: str) -> None:
                "VALUES (?, ?, ?, 'interno', 'confermato', 'concreto')", (number, f"n{number}", species))
 
 
-def test_a_new_file_has_the_identity_the_version_and_the_22_tables(tmp_path):
+def test_a_new_file_has_the_identity_the_version_and_the_24_tables(tmp_path):
     path = tmp_path / "project.daodan"
     project_file.create(path)
     with closing(project_file.open_project(path)) as db:
         assert db.execute("PRAGMA application_id").fetchone()[0] == 0x44414F44
         assert db.execute("PRAGMA user_version").fetchone()[0] == 1
-        assert db.execute("SELECT count(*) FROM sqlite_schema WHERE type = 'table'").fetchone()[0] == 22
+        assert db.execute("SELECT count(*) FROM sqlite_schema WHERE type = 'table'").fetchone()[0] == 24
         assert db.execute("PRAGMA journal_mode").fetchone()[0] == "delete"
     assert sorted(item.name for item in tmp_path.iterdir()) == ["project.daodan"]
     with pytest.raises(ProjectError, match="esiste già"):
@@ -231,6 +231,41 @@ def test_a_file_with_the_network_answers_alone_is_no_project_yet_and_the_first_a
         project_file.create(path, name="demo", source=SOURCE, analysis=ANALYSIS, rows=_rows())
     with pytest.raises(ProjectError, match="esiste già"):
         project_file.create(path)
+
+
+COMMAND = {"kind": "tests", "root": ".", "runner": "pytest", "argv": ["pytest", "-q"], "by": "user", "author": "ada",
+           "stated_at": "2026-11-28T10:00:00+00:00"}
+
+
+def test_the_commands_are_one_a_kind_folder_and_runner_with_author_and_instant_and_kept_whole(tmp_path):
+    """`change_commands` writes the commands whole, in their order, all or nothing; the DDL refuses one that breaks
+    its rules, and the file stays as it was. The choice is one row with its author and instant, beside them."""
+    path = tmp_path / "project.daodan"
+    project_file.ensure(path)
+    project_file.ensure(path)  # there already: no error
+    start = {"kind": "starts", "root": "web", "argv": ["npm", "run", "dev"], "port": 5173, "surface": "web",
+             "by": "user", "proposed_by": "assistant", "author": "bob", "stated_at": "2026-11-28T11:00:00+00:00"}
+    with closing(project_file.open_project(path, write=True)) as db:
+        assert project_file.commands_kept(db) == [] and project_file.choice_kept(db) is None
+        assert project_file.change_commands(db, lambda rows: [*rows, start, COMMAND]) == [start, COMMAND]
+        assert project_file.commands_kept(db) == [start, COMMAND]
+        for bad in ({**COMMAND, "kind": "lint"}, {**COMMAND, "runner": None}, {**start, "runner": "npm"},
+                    {**COMMAND, "argv": []}, {**start, "port": 0}, {**COMMAND, "by": "ci"}, {**COMMAND, "author": ""}):
+            with pytest.raises(ProjectError, match="comando non valido"):
+                project_file.change_commands(db, lambda rows, bad=bad: [*rows, bad])
+        with pytest.raises(ProjectError, match="comando non valido"):  # one a kind, folder and runner
+            project_file.change_commands(db, lambda rows: [*rows, {**COMMAND, "argv": ["pytest"]}])
+        assert project_file.commands_kept(db) == [start, COMMAND]
+        project_file.keep_choice(db, [], "ada")
+        project_file.keep_choice(db, [{"kind": "tests", "root": ".", "source": None}], "bob")
+        held = project_file.choice_kept(db)
+        assert (held["choices"], held["author"]) == ([{"kind": "tests", "root": ".", "source": None}], "bob")
+        assert held["chosen_at"].endswith("+00:00")
+        with pytest.raises(ProjectError, match="scelta non valida"):
+            project_file.keep_choice(db, [], "")
+        project_file.keep_choice(db, None, "ada")
+        assert project_file.choice_kept(db) is None
+    assert not project_file.started(path)  # outside the revisions: the first analysis fills the file
 
 
 STEP_S1 = {"id": "s1", "kind": "step", "fields": {"variant_id": "variant", "display_order": 0, "label": "chiama"},

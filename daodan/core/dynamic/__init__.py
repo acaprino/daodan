@@ -155,10 +155,10 @@ def declared(record: dict, runner: str, root: str) -> dict | None:
 def offered(module, record: dict, files: list[str] = (), read=None) -> list[dict]:
     """Every run the observer `module` could make, per slot and source: one `plan` per source of the record's `tests`,
     on that source's entries alone, and one on none for the tool's convention. An alternative is `{kind: "tests",
-    root, runner, source, declared_in, argv}` (`argv` None where the run has none), with the `by`, `grade` and
-    `proposed_by` of the entry it runs; the same run planned twice is one. With `module` None, the app's (`APP`):
-    each of the record's `starts`, `{kind: "starts", root, source, declared_in, argv, mode, surface, port}` with the
-    same three where stated, its slot its folder."""
+    root, runner, source, declared_in, argv}` (`argv` None where the run has none), with the `by`, `grade`,
+    `proposed_by` and `author` of the entry it runs (`commands.merged`); the same run planned twice is one. With
+    `module` None, the app's (`APP`): each of the record's `starts`, `{kind: "starts", root, source, declared_in, argv,
+    mode, surface, port}` with the same four where stated, its slot its folder."""
     if module is None:  # a start is its own alternative: nothing to plan
         starts = {}
         for entry in record.get("starts") or ():
@@ -166,7 +166,7 @@ def offered(module, record: dict, files: list[str] = (), read=None) -> list[dict
                    "declared_in": entry.get("declared_in"),
                    "argv": list(entry["argv"]) if entry.get("argv") is not None else None, "mode": entry.get("mode"),
                    "surface": entry.get("surface"), "port": entry.get("port"),  # None: its module's (`app.surface`)
-                   **{key: entry[key] for key in ("by", "grade", "proposed_by") if key in entry}}
+                   **{key: entry[key] for key in ("by", "grade", "proposed_by", "author") if key in entry}}
             starts.setdefault((one["root"], one["source"], one["declared_in"]), one)
         return list(starts.values())
     groups = collections.defaultdict(list)
@@ -184,7 +184,7 @@ def offered(module, record: dict, files: list[str] = (), read=None) -> list[dict
             argv = list(run["argv"]) if run.get("argv") is not None else None
             one = {"kind": "tests", "root": root, "runner": runner, "source": source({**run, **entry}),
                    "declared_in": run.get("declared_in"), "argv": argv,
-                   **{key: entry[key] for key in ("by", "grade", "proposed_by") if key in entry}}
+                   **{key: entry[key] for key in ("by", "grade", "proposed_by", "author") if key in entry}}
             key = (root, runner, one["source"], one["declared_in"], None if argv is None else tuple(argv))
             found.setdefault(key, one)
     return list(found.values())
@@ -192,7 +192,8 @@ def offered(module, record: dict, files: list[str] = (), read=None) -> list[dict
 
 def preselected(alternatives: list[dict]) -> list[dict]:
     """The alternative each slot arrives with: the first by `user`, `ci`, `project`, `convention` (`SOURCES`), for a
-    start `start` before `dev`; never the assistant's proposal (`proposto`). A start's slot is its folder."""
+    start `start` before `dev`; never one that is `proposto`, the assistant's or another author's (`commands.listed`).
+    A start's slot is its folder."""
     from commands import GRADES
     first = {}
     for one in sorted((one for one in alternatives if one.get("grade") != GRADES["assistant"]),

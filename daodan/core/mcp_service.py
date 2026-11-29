@@ -513,7 +513,8 @@ class MapService:
 
     def set_command(self, run_id, kind, root, argv, port=None, surface=None):
         """The assistant proposes the command of a folder of the run's project (`commands.set`, always `assistant`,
-        grade `proposto`): only the person confirms it, in the app. The run's alternatives are planned again with it
+        grade `proposto`), in the project file of the app's checkout, else for this process's run alone: only the person
+        confirms it, in the app. The run's alternatives are planned again with it
         (`offer`), so the app lists it; it runs only in the container, when chosen, and the hosts it reaches are
         approved only in the app."""
         import commands

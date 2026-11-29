@@ -210,7 +210,7 @@ test('a refused answer is said and the group waits; one put aside is offered aga
 });
 
 test('the person\'s command is sent from the form, once, and the new state and a notice follow; a refusal keeps the window', async () => {
-  const proposed: Command = { kind: 'starts', root: 'web', argv: ['pnpm', 'dev'], by: 'assistant', grade: 'proposto', surface: 'web' };
+  const proposed: Command = { kind: 'starts', root: 'web', argv: ['pnpm', 'dev'], by: 'assistant', grade: 'proposto', author: 'ada', stated_at: '2026-11-28T10:00:00+00:00', surface: 'web' };
   let answer: (value: unknown) => void = () => undefined;
   const { model, sources, now, asked, said, notices } = setup({ '/api/app/command': call =>
     (call.body.action === 'remove' ? fails(400, 'no single starts command of web is kept') : new Promise(resolve => { answer = resolve; })) });

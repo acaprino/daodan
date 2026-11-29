@@ -1,6 +1,7 @@
 """The project file `.daodan` (`docs/specs/architettura.md`, «File di progetto»): a SQLite database of format version 1, its
 DDL in `project_schema.sql`, the one place it lives. This module creates, opens and recognises the file, writes its
-revisions and reads its state, and keeps the project's network answers (`answers`, for `egress`); it has no interface.
+revisions and reads its state, and keeps the project's network answers (`answers`, for `egress`) and its commands with
+the choice of what runs (`commands_kept`, `choice_kept`, for `commands`); it has no interface.
 
 Standard library `sqlite3` only: the format's version is `PRAGMA user_version`, its identity `PRAGMA application_id`,
 and the expected schema is compared by SQLite itself with a database created in memory from the same DDL (no parser
@@ -27,9 +28,9 @@ from jsonpointer import JsonPointer, JsonPointerException, resolve_pointer, set_
 from snapshot_store import _plain
 
 __all__ = ["ABSENT", "APPLICATION_ID", "FORMAT_VERSION", "ProjectError", "adopt", "analyse", "answers", "applied",
-           "changes", "commit", "confirm", "conflicts", "copy", "create", "edit", "find", "head", "history", "incoming",
-           "keep_answer", "key_of", "open_project", "pair", "read", "release", "resolve", "source_of", "started",
-           "state"]
+           "change_commands", "changes", "choice_kept", "commands_kept", "commit", "confirm", "conflicts", "copy",
+           "create", "edit", "ensure", "find", "head", "history", "incoming", "keep_answer", "keep_choice", "key_of",
+           "open_project", "pair", "read", "release", "resolve", "source_of", "started", "state"]
 
 SCHEMA_FILE = Path(__file__).with_name("project_schema.sql")
 APPLICATION_ID = 0x44414F44  # "DAOD"
@@ -153,8 +154,8 @@ def create(path: Path | str, *, name: str | None = None, source: dict | None = N
     """A project file of this version at `path`. With `source` and `analysis` it holds the project: snapshot,
     analysis, revision 1 (`analysis`, by `author`) with `rows`, and the one row of `project`, written together in a
     file beside `path` and moved onto it only once checked, or in one transaction into a file at `path` that holds no
-    project yet (the network's answers given before the first analysis, `keep_answer`); without them, the empty
-    schema, where no file is. `source` has the columns of `source_snapshots`; `analysis` has `daodan_version`,
+    project yet (the network's answers and the commands given before the first analysis, `ensure`); without them, the
+    empty schema, where no file is. `source` has the columns of `source_snapshots`; `analysis` has `daodan_version`,
     `config` (an object) and optionally `started_at`."""
     path = Path(path)
     _plain(path)
@@ -196,6 +197,18 @@ def _first(db: sqlite3.Connection, path: Path, name: str, source: dict, analysis
     except BaseException:
         db.execute("ROLLBACK")
         raise
+
+
+def ensure(path: Path | str) -> None:
+    """A file at `path`, with the schema alone where there is none yet (`create`), which the first analysis fills: what
+    is kept beside the revisions (the network's answers, the commands) may come before it. One that another writer made
+    meanwhile is no error."""
+    if not Path(path).exists():
+        try:
+            create(path)
+        except ProjectError:
+            if not Path(path).exists():
+                raise
 
 
 def started(path: Path | str) -> bool:
@@ -950,3 +963,60 @@ def adopt(db: sqlite3.Connection, hosts: list[str], person: str) -> None:
     except BaseException:
         db.execute("ROLLBACK")
         raise
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# The commands and the choice of what runs (`commands`): one row a command, one row the choice
+
+COMMAND_COLUMNS = ("kind", "root", "runner", "argv", "port", "surface", "by", "proposed_by", "author", "stated_at")
+
+
+def commands_kept(db: sqlite3.Connection) -> list[dict]:
+    """The commands the file keeps, in the order they were kept, each `{kind, root, argv, by, author, stated_at}` with
+    `runner`, `port`, `surface` and `proposed_by` where it has them: the entries of `commands`, as written there."""
+    found = []
+    for row in db.execute("SELECT kind, root, runner, argv_json, port, surface, stated_by, proposed_by, author,"
+                          " stated_at FROM commands ORDER BY rowid"):
+        held = dict(zip(COMMAND_COLUMNS, row))
+        held["argv"] = json.loads(held["argv"])
+        found.append({key: value for key, value in held.items() if value not in (None, "")})
+    return found
+
+
+def change_commands(db: sqlite3.Connection, change) -> list[dict]:
+    """The commands after `change(commands_kept) -> rows`, written whole in their place, all or nothing."""
+    db.execute("BEGIN IMMEDIATE")
+    try:
+        rows = change(commands_kept(db))
+        db.execute("DELETE FROM commands")
+        db.executemany("INSERT INTO commands VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", [
+            (row["kind"], row["root"], row.get("runner") or "", json.dumps(row["argv"]), row.get("port"),
+             row.get("surface"), row["by"], row.get("proposed_by"), row["author"], row["stated_at"]) for row in rows])
+        db.execute("COMMIT")
+    except sqlite3.IntegrityError as error:
+        db.execute("ROLLBACK")
+        raise ProjectError(f"comando non valido: {error}") from error
+    except BaseException:
+        db.execute("ROLLBACK")
+        raise
+    return rows
+
+
+def choice_kept(db: sqlite3.Connection) -> dict | None:
+    """The choice of what runs the file keeps, `{choices, author, chosen_at}` (`choices` the list `commands.choose`
+    keeps); None where none is kept."""
+    found = db.execute("SELECT choices_json, author, chosen_at FROM command_choice").fetchone()
+    return None if found is None else {"choices": json.loads(found[0]), "author": found[1], "chosen_at": found[2]}
+
+
+def keep_choice(db: sqlite3.Connection, choices: list | None, author: str) -> None:
+    """`author`'s choice of what runs, made now, in place of the one kept; None removes it."""
+    try:
+        if choices is None:
+            db.execute("DELETE FROM command_choice")
+        else:
+            db.execute("INSERT INTO command_choice VALUES (1, ?, ?, ?) ON CONFLICT (one) DO UPDATE SET choices_json ="
+                       " excluded.choices_json, author = excluded.author, chosen_at = excluded.chosen_at",
+                       (json.dumps(choices), author, _now()))
+    except sqlite3.IntegrityError as error:
+        raise ProjectError(f"scelta non valida: {error}") from error

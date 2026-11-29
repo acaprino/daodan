@@ -12,10 +12,11 @@ import type { AppState, Command, Plan } from '../app/server.ts';
 const PLAN: Plan = JSON.parse(readFileSync(new URL('./plan.json', import.meta.url), 'utf8'));
 
 // The commands as the state has them (`commands.listed`): the person's start, the assistant's tests, and a start it proposed and the
-// person confirmed.
-const start: Command = { kind: 'starts', root: 'web', argv: ['npm', 'run', 'dev'], by: 'user', grade: 'confermato', port: 5173 };
-const tests: Command = { kind: 'tests', root: '.', argv: ['pytest', '-p', 'xdist', '-p', 'no:cacheprovider'], by: 'assistant', grade: 'proposto', runner: 'pytest' };
-const confirmed: Command = { kind: 'builds', root: 'web', argv: ['npm', 'run', 'build'], by: 'user', grade: 'confermato', proposed_by: 'assistant', surface: 'webview' };
+// person confirmed; each with its author and instant.
+const AT = '2026-11-28T10:00:00+00:00';
+const start: Command = { kind: 'starts', root: 'web', argv: ['npm', 'run', 'dev'], by: 'user', grade: 'confermato', author: 'ada', stated_at: AT, port: 5173 };
+const tests: Command = { kind: 'tests', root: '.', argv: ['pytest', '-p', 'xdist', '-p', 'no:cacheprovider'], by: 'assistant', grade: 'proposto', author: 'ada', stated_at: AT, runner: 'pytest' };
+const confirmed: Command = { kind: 'builds', root: 'web', argv: ['npm', 'run', 'build'], by: 'user', grade: 'confermato', author: 'ada', stated_at: AT, proposed_by: 'assistant', surface: 'webview' };
 
 test('a command says what it does, where, its words and who stated it', () => {
   assert.deepEqual(KINDS.map(kind => kind.value), ['starts', 'tests', 'builds']);
@@ -31,6 +32,9 @@ test('a command says what it does, where, its words and who stated it', () => {
   assert.deepEqual(commandFacts(tests).filter(Boolean).map(fact => [fact!.name, fact!.value]),
     [['Comando', 'pytest -p xdist -p no:cacheprovider'], ['Chi', 'Proposto dall’assistente: aspetta la tua conferma'], ['Runner', 'pytest']]);
   assert.deepEqual(commandFacts(confirmed).filter(Boolean).map(fact => fact!.name), ['Comando', 'Chi', 'Superficie']);
+  // One of another author (a project file received from someone) is proposed, with its author, until the person confirms it.
+  assert.deepEqual(gradeOf({ ...start, grade: 'proposto', author: 'bob' }),
+    { badge: 'Proposto', tone: 'warning', who: 'Impostato da bob: aspetta la tua conferma' });
 });
 
 test('the form opens on the command kept for its kind and folder, one word a line, else empty', () => {
@@ -96,6 +100,9 @@ test('the commands found are grouped by the module that holds their folder, one 
     'start · File del progetto: web/package.json#scripts.start · porta 3000', 'dev · File del progetto: web/package.json#scripts.dev', 'Nessuno']);
   assert.equal(web[0].choices.find(choice => choice.value === web[0].pick)?.alternative?.mode, 'start');
   assert.deepEqual([sourceOf({ source: 'user', declared_in: null }), commandList(null), commandList(undefined)], ['Tuo', [], []]);
+  // One of another author, from a project file received from someone, names its author until the person confirms it.
+  assert.equal(sourceOf({ source: 'user', declared_in: 'project.daodan', grade: 'proposto', author: 'bob' }), 'Di bob: project.daodan');
+  assert.equal(sourceOf({ source: 'user', declared_in: 'project.daodan', grade: 'confermato', author: 'ada' }), 'Tuo: project.daodan');
 });
 
 test('a slot shows the person\'s pick, else the command they chose, else the one it arrives with, else none', () => {

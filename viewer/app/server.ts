@@ -22,12 +22,13 @@ export type HostRequest = { host: string; port: number; address: string | null; 
 // The requests of one tool, answered together.
 export type HostGroup = { tool: string; project: string; requests: HostRequest[] };
 // A command the person or the assistant stated for a folder of the project (`commands.py`): what runs its tests, starts or builds
-// it, as its words. `by` `user` is `confermato`, `assistant` `proposto`; one the person confirmed keeps `proposed_by`. A `tests` one
-// has the `runner` it starts.
+// it, as its words, with its `author` and the instant it was stated, kept in the project file. `by` `user` is `confermato`,
+// `assistant` `proposto`, and so is one of another author than the person until the person confirms it; one the person confirmed
+// keeps `proposed_by`. A `tests` one has the `runner` it starts.
 export type CommandKind = 'tests' | 'starts' | 'builds';
 export type Command = {
   kind: CommandKind; root: string; argv: string[]; by: 'user' | 'assistant'; grade: 'confermato' | 'proposto';
-  port?: number; surface?: string; runner?: string; proposed_by?: 'assistant';
+  author: string; stated_at: string; port?: number; surface?: string; runner?: string; proposed_by?: 'assistant';
 };
 // The one plan of the run (`codebase_map_status.plan`, `daodan snapshot plan`): the eight steps in order with their state, what a run
 // may reach, the actions with theirs, and the gaps. The states and kinds are the server's closed lists (`plan.STATES`,
@@ -56,7 +57,8 @@ export type CommandSource = 'user' | 'assistant' | 'ci' | 'project' | 'conventio
 export type Alternative = {
   kind: 'tests' | 'starts'; root: string; runner?: string | null; source: CommandSource; declared_in: string | null;
   argv: string[] | null; unit: { id: string; name: string } | null; preselected: boolean; chosen: boolean;
-  by?: Command['by']; grade?: Command['grade']; proposed_by?: 'assistant'; surface?: string; port?: number | null; mode?: string | null;
+  by?: Command['by']; grade?: Command['grade']; proposed_by?: 'assistant'; author?: string; surface?: string; port?: number | null;
+  mode?: string | null;
 };
 export type Policy = {
   network: { canonical: string[]; approved: string[]; blocked: string[]; other: string; answered_in: string };

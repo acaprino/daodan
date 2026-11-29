@@ -1,27 +1,37 @@
 """The commands the user and the assistant state for a folder of the project: what runs its tests, starts or builds it.
 
-They live in `commands.json` in the per-user shared folder (`egress.shared_cache_dir`), never in the project, as the
-answers of `egress` do: `{<project>: [entry]}`, the project named as `egress.project_of` names it, the file written
-whole under `egress.locked`. An entry is `{kind, root, argv, by, grade}`, with `port`, `surface` (one of
-`registry_build.SURFACES`) and, for `tests`, the `runner` where given: `kind` one of `KINDS`, `root` the folder from the
-project's root (`.` the root), `argv` the command's words. `by` says who stated it, `user` (grade `confermato`) or
-`assistant` (`proposto`); an entry the user confirmed keeps `proposed_by`. One entry per kind, folder and, for
+They live in the project's file, the `.daodan` the app keeps beside a checkout of its own (`egress.project_file_of`,
+named `FILE`), never in the analysed project, beside its network answers: one row a command
+(`project_file.commands_kept`) with who stated it, its author (`egress.person`, as for a manual edit) and its instant.
+A project with no project file (MCP and the command line, on a folder of their own) keeps them in this process alone
+(`HELD`): they hold for its run and are not saved. An entry is `{kind, root, argv, by, author, stated_at}`, with
+`port`, `surface` (one of `registry_build.SURFACES`) and, for `tests`, the `runner` where given: `kind` one of
+`KINDS`, `root` the folder from the project's root (`.` the root), `argv` the command's words. `by` says who stated
+it, `user` or `assistant`; an entry the user confirmed keeps `proposed_by`. One entry per kind, folder and, for
 `tests`, runner: a new one takes its place, but the assistant never takes the place of the user's.
+
+`listed` gives each its `grade`: `confermato` for the user's of the person who runs Daodan, `proposto` for the
+assistant's and for any of another author (a file received from someone), which is listed with its author and never
+preselected (`dynamic.preselected`, `dynamic.app.chosen`), so that MCP and the command line never run it, until the
+person confirms it (`confirm`) and it is theirs.
 
 `merged` puts them before the pre-map's entries of the same kind, which `dynamic.declared` and `dynamic.app.plan` rank
 by `dynamic.PRECEDENCE` (user, assistant, CI). A command runs only in the container, as every other does, and the hosts
 it reaches are approved only in the app (`egress`). The app sets, confirms and removes (`/api/app/command`, `user`);
 MCP only proposes (`codebase_map_set_command`, always `assistant`).
 
-What the person chose to run lives beside them, in `choices.json` (`choose`, `chosen`): `{<project>: [choice]}`, a
-choice `{kind, root, runner, source, declared_in, argv}` for a slot (`dynamic.slot`), `source` None for none of its
-alternatives; a project with no entry never pressed the button, `[]` pressed it with nothing ticked.
+What the person chose to run lives beside them, one row with its author and instant (`choose`, `chosen`,
+`project_file.choice_kept`): a list of choices `{kind, root, runner, source, declared_in, argv}`, one a slot
+(`dynamic.slot`), `source` None for none of its alternatives. A project with no choice never pressed the button, `[]`
+pressed it with nothing ticked; the choice of another author is none, until the person presses the button.
 """
 from __future__ import annotations
 
-import json
+import contextlib
 import posixpath
+import sqlite3
 import sys
+import threading
 from pathlib import Path
 
 SCRIPT_DIR = Path(__file__).resolve().parent
@@ -29,11 +39,14 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 import egress  # noqa: E402
+import project_file  # noqa: E402
+import repository  # noqa: E402
 
-FILE = "commands.json"
-CHOICES = "choices.json"  # beside FILE: what the person chose to run (`choose`)
+FILE = repository.PROJECT  # where a command is kept, its `declared_in` (`merged`): the project file
 KINDS = ("tests", "starts", "builds")
 GRADES = {"user": "confermato", "assistant": "proposto"}
+HELD: dict[str, dict] = {}  # {<project>: {"commands": [entry], "choice": {choices, author} | None}}, with no file
+_HELD_LOCK = threading.Lock()
 
 
 def _root(project: str, root) -> str:
@@ -59,7 +72,8 @@ def _words(argv) -> bool:
 
 
 def entry(project: str, given: dict, by: str) -> dict:
-    """The entry `given` as it is kept, checked: a ValueError names what is wrong."""
+    """The entry `given` as it is kept, stated now by the person who runs Daodan, checked: a ValueError names what is
+    wrong."""
     if by not in GRADES:
         raise ValueError(f"by must be one of {', '.join(GRADES)}: {by!r}")
     if not isinstance(given, dict):
@@ -76,7 +90,7 @@ def entry(project: str, given: dict, by: str) -> dict:
     if surface is not None and surface not in SURFACES:
         raise ValueError(f"surface must be one of {', '.join(SURFACES)}: {surface!r}")
     kept = {"kind": kind, "root": _root(project, given.get("root", ".")), "argv": list(argv), "by": by,
-            "grade": GRADES[by]}
+            "author": egress.person(), "stated_at": project_file._now()}
     if kind == "tests":
         kept["runner"] = given["runner"] if isinstance(given.get("runner"), str) and given["runner"] else _runner(argv)
     return {**kept, **({"port": port} if port is not None else {}), **({"surface": surface} if surface else {})}
@@ -86,35 +100,54 @@ def _key(entry: dict) -> tuple:
     return entry["kind"], entry["root"], entry.get("runner")
 
 
-def _read(name: str) -> dict:
-    """The shared file `name`, `{<project>: ...}`; empty where it is missing or not well formed."""
+def _graded(row: dict, person: str) -> dict:
+    """The entry with its `grade`: `proposto` for the assistant's, and for any of another author than `person`."""
+    return {**row, "grade": GRADES[row["by"]] if row.get("author") == person else GRADES["assistant"]}
+
+
+@contextlib.contextmanager
+def _file(project: str, write: bool = False):
+    """The project file of `project`, open; to `write`, made with the schema alone where there is none yet
+    (`project_file.ensure`). None where the project has none, and, to read, where it is not there yet."""
+    path = egress.project_file_of(project)
+    if path is None or not (write or path.exists()):
+        yield None
+        return
+    if write:
+        project_file.ensure(path)
+    with contextlib.closing(project_file.open_project(path, write=write)) as db:
+        yield db
+
+
+def _stored(project: str) -> list[dict]:
+    """The project's commands as kept; none where its file cannot be read."""
     try:
-        held = json.loads((egress.shared_cache_dir() / name).read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return {}
-    return held if isinstance(held, dict) else {}
+        with _file(project) as db:
+            if db is None:
+                return [dict(row) for row in HELD.get(project, {}).get("commands", ())]
+            return project_file.commands_kept(db)
+    except (sqlite3.Error, ValueError, OSError):  # `ProjectError` is a ValueError
+        return []
 
 
 def listed(project: str) -> list[dict]:
-    """The project's commands, as kept; an entry that is not well formed is left out."""
-    rows = _read(FILE).get(project)
-    if not isinstance(rows, list):
-        return []
-    return [row for row in rows if isinstance(row, dict) and row.get("kind") in KINDS
-            and isinstance(row.get("root"), str) and isinstance(row.get("argv"), list) and row.get("by") in GRADES]
+    """The project's commands, as kept, each with its `grade` (see the module's docstring)."""
+    person = egress.person()
+    return [_graded(row, person) for row in _stored(project)]
 
 
 def _change(project: str, change) -> list[dict]:
-    """The project's commands after `change(rows) -> rows`, written whole under the lock."""
-    with egress.locked():
-        held = _read(FILE)
-        rows = change(listed(project))
-        if rows:
-            held[project] = rows
+    """The project's commands after `change(rows) -> rows`, written whole, all or nothing
+    (`project_file.change_commands`, else `HELD`), each with its `grade`."""
+    with _file(project, write=True) as db:
+        if db is not None:
+            rows = project_file.change_commands(db, change)
         else:
-            held.pop(project, None)
-        egress._replace(egress.shared_cache_dir() / FILE, held)
-    return rows
+            with _HELD_LOCK:
+                held = HELD.setdefault(project, {})
+                rows = held["commands"] = change([dict(row) for row in held.get("commands", ())])
+    person = egress.person()
+    return [_graded(row, person) for row in rows]
 
 
 def set(project: str, given: dict, by: str) -> list[dict]:  # noqa: A001 - the module's verb, `commands.set`
@@ -140,15 +173,17 @@ def _match(rows: list[dict], kind: str, root: str, runner: str | None) -> dict:
 
 
 def confirm(project: str, kind: str, root: str, runner: str | None = None) -> list[dict]:
-    """The user confirms the assistant's command: it is the user's (`confermato`) and keeps who proposed it."""
-    root = _root(project, root)
+    """The person confirms a command that is `proposto`, the assistant's or another author's: it is the person's, the
+    user's (`confermato`), given now, and the assistant's keeps who proposed it."""
+    root, person = _root(project, root), egress.person()
 
     def change(rows: list[dict]) -> list[dict]:
         row = _match(rows, kind, root, runner)
-        if row["by"] != "assistant":
+        if row["by"] == "user" and row.get("author") == person:
             raise ValueError(f"the {kind} command of {root} is the user's: there is nothing to confirm")
-        return [{**other, "by": "user", "grade": GRADES["user"], "proposed_by": "assistant"} if other is row else other
-                for other in rows]
+        mine = {**row, "by": "user", "author": person, "stated_at": project_file._now(),
+                **({"proposed_by": "assistant"} if row["by"] == "assistant" else {})}
+        return [mine if other is row else other for other in rows]
     return _change(project, change)
 
 
@@ -182,13 +217,18 @@ def _choice(project: str, given: dict) -> dict:
 
 
 def chosen(project: str) -> list[dict] | None:
-    """What the person chose to run for the project (`choose`): None where they never pressed the button, `[]` where
-    they pressed it with nothing ticked; a choice that is not well formed is left out."""
-    rows = _read(CHOICES).get(project)
-    if not isinstance(rows, list):
+    """What the person chose to run for the project (`choose`): None where they never pressed the button, or the
+    choice kept is another author's; `[]` where they pressed it with nothing ticked. A choice that is not well formed
+    is left out."""
+    try:
+        with _file(project) as db:
+            held = HELD.get(project, {}).get("choice") if db is None else project_file.choice_kept(db)
+    except (sqlite3.Error, ValueError, OSError):  # `ProjectError` is a ValueError
+        return None
+    if not held or held.get("author") != egress.person() or not isinstance(held.get("choices"), list):
         return None
     kept = []
-    for row in rows:
+    for row in held["choices"]:
         try:
             kept.append(_choice(project, row))
         except ValueError:
@@ -197,18 +237,18 @@ def chosen(project: str) -> list[dict] | None:
 
 
 def choose(project: str, choices: list[dict] | None) -> list[dict] | None:
-    """Keep `choices` as the project's, whole, in place of the earlier ones; None forgets them, as if the button was
+    """Keep `choices` as the person's, whole, in place of the earlier ones; None forgets them, as if the button was
     never pressed. All are checked first: a ValueError names what is wrong, and nothing changes."""
     if choices is not None and not isinstance(choices, list):
         raise ValueError("the choices are a list, or null")
     kept = None if choices is None else [_choice(project, one) for one in choices]
-    with egress.locked():
-        held = _read(CHOICES)
-        if kept is None:
-            held.pop(project, None)
+    person = egress.person()
+    with _file(project, write=True) as db:
+        if db is not None:
+            project_file.keep_choice(db, kept, person)
         else:
-            held[project] = kept  # `[]` too: pressed, nothing ticked (`_change` would drop it)
-        egress._replace(egress.shared_cache_dir() / CHOICES, held)
+            with _HELD_LOCK:
+                HELD.setdefault(project, {})["choice"] = None if kept is None else {"choices": kept, "author": person}
     return kept
 
 
@@ -216,7 +256,8 @@ def merged(record: dict, project: str) -> dict:
     """The pre-map `record` with the project's commands before its own entries of the same kind, in the pre-map's form:
     a `starts` or `builds` entry runs its `argv` (`mode` `start` or `build`, `runner` its first word, no build before
     it), a start with its `surface` where the row states one (else its module's decides, `dynamic.app.surface`), and
-    `declared_in` names this file. The record itself is not changed."""
+    `declared_in` names the project file (`FILE`); each keeps its `grade` and `author`. The record itself is not
+    changed."""
     rows = sorted(listed(project), key=lambda row: list(GRADES).index(row["by"]))
     if not rows:
         return record
@@ -225,7 +266,8 @@ def merged(record: dict, project: str) -> dict:
         mine = [row for row in rows if row["kind"] == kind]
         if not mine:
             continue
-        shaped = [{key: value for key, value in row.items() if key != "kind"} | {"declared_in": FILE} |
+        shaped = [{key: value for key, value in row.items() if key not in ("kind", "stated_at")}
+                  | {"declared_in": FILE} |
                   ({} if kind == "tests" else {"mode": "start" if kind == "starts" else "build",
                                                "runner": row["argv"][0], "port": row.get("port"),
                                                "needs_build": False})

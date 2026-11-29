@@ -70,7 +70,7 @@ def test_pnpm_yarn_and_node_s_own_programs_run_and_a_runner_with_no_preparation_
     """Node's own programs and the managers corepack runs as the restores do (`preparation.RESTORES`' `before`) have
     their preparation; a program none prepares is `start_runner_not_supported`, naming it."""
     assert set(app.COREPACK) == {"pnpm", "yarn"}
-    user = {**start("api", "start", runner="node"), "argv": ["node", "server.js"], "declared_in": "commands.json"}
+    user = {**start("api", "start", runner="node"), "argv": ["node", "server.js"], "declared_in": "project.daodan"}
     planned = app.plan({"starts": [start(".", "dev", runner="pnpm"), start("web", "dev", runner="yarn"), user,
                                    start("deno", "dev", runner="deno")]})
     assert [(one["root"], one["argv"]) for one in planned["apps"]] == [
@@ -184,7 +184,7 @@ def test_a_python_app_runs_in_the_environment_of_its_folder_with_the_project_ins
 
 
 def test_the_chosen_start_of_a_folder_is_the_user_s_then_the_assistant_s_then_the_project_s_start_before_dev():
-    mine = {**start("web", "start"), "argv": ["npm", "run", "serve"], "by": "assistant", "declared_in": "commands.json"}
+    mine = {**start("web", "start"), "argv": ["npm", "run", "serve"], "by": "assistant", "declared_in": "project.daodan"}
     found = app.chosen({"starts": [start("web", "dev"), start("web", "start"), mine, start("api", "dev")]})
     assert {root: entry["argv"] for root, entry in found.items()} == {
         "web": ["npm", "run", "serve"], "api": ["npm", "run", "dev"]}
@@ -192,7 +192,7 @@ def test_the_chosen_start_of_a_folder_is_the_user_s_then_the_assistant_s_then_th
 
 def test_the_assistant_s_proposal_is_never_the_chosen_start_until_the_user_confirms_it():
     proposed = {**start("web", "start"), "argv": ["npm", "run", "serve"], "by": "assistant", "grade": "proposto",
-                "declared_in": "commands.json"}
+                "declared_in": "project.daodan"}
     assert app.chosen({"starts": [start("web", "dev"), proposed]})["web"]["argv"] == ["npm", "run", "dev"]
     assert app.chosen({"starts": [proposed]}) == {}
     confirmed = {**proposed, "by": "user", "grade": "confermato", "proposed_by": "assistant"}
@@ -295,18 +295,18 @@ def test_a_technology_with_several_surfaces_gives_its_module_each_of_them():
 
 def test_a_start_on_a_surface_not_run_yet_does_not_start_whatever_its_runner():
     _, surface = surfaced(deferred=True)
-    stated = {**start("mobile", "start", runner="flutter"), "surface": surface, "declared_in": "commands.json"}
+    stated = {**start("mobile", "start", runner="flutter"), "surface": surface, "declared_in": "project.daodan"}
     planned = app.plan({"starts": [stated]})
     assert planned["apps"] == []
     assert [(gap["kind"], gap["root"], gap["path"]) for gap in planned["gaps"]] == [
-        (f"ui_execution_deferred:{surface}", "mobile", "commands.json")]
+        (f"ui_execution_deferred:{surface}", "mobile", "project.daodan")]
 
 
 def test_with_no_start_picked_nothing_starts_and_a_folder_left_out_is_no_gap():
     """The step plans the starts picked (`dynamic.picked`): none picked starts nothing, and a folder left out gives no
     gap for it, not its start's surface nor its module's; the project's own gaps stay."""
     ident, surface = surfaced(deferred=True)
-    mobile = {**start("mobile", "start", runner="flutter"), "surface": surface, "declared_in": "commands.json"}
+    mobile = {**start("mobile", "start", runner="flutter"), "surface": surface, "declared_in": "project.daodan"}
     record = {"starts": [{**start("web", "dev"), "surface": "web"}, start("api", "start"), mobile],
               "gaps": [{"kind": "no_start_command", "path": "t/package.json", "detail": "only tests"}]}
     planned = app.plan(record, picked=[], units=[module("web", ident)])

@@ -1272,8 +1272,10 @@ def test_the_assistant_s_command_from_mcp_is_proposto_and_no_tool_confirms_it(tm
     key = str(project.resolve())
     monkeypatch.setattr(egress, "project_of", lambda manifest: key)
     told = service.set_command("r1", "tests", "src", ["pytest", "-m", "integration"])
-    assert told["commands"] == [{"kind": "tests", "root": "src", "argv": ["pytest", "-m", "integration"],
-                                 "by": "assistant", "grade": "proposto", "runner": "pytest"}]
+    assert [{key: value for key, value in row.items() if key != "stated_at"} for row in told["commands"]] == [
+        {"kind": "tests", "root": "src", "argv": ["pytest", "-m", "integration"], "by": "assistant", "grade": "proposto",
+         "runner": "pytest", "author": egress.person()}]
+    assert not egress.project_file_of(key) and commands.HELD[key]["commands"]  # no project file: for this run alone
     import dynamic
     offered = service.root / "runs/r1/snapshot" / dynamic.RUNS / dynamic.OFFERED
     assert offered.is_file()  # the alternatives planned again with it, so the app lists it; nothing ran

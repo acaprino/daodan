@@ -117,8 +117,8 @@ def family(entry: dict, record: dict) -> str | None:
 
 def chosen(record: dict) -> dict[str, dict]:
     """The start the exploration runs in each folder of the `starts` of `record`: the user's command
-    (`commands.merged`), then the project's (`dynamic.rank`); `start` before `dev`. The assistant's proposal
-    (`proposto`) never runs until the user confirms it."""
+    (`commands.merged`), then the project's (`dynamic.rank`); `start` before `dev`. A command that is `proposto`, the
+    assistant's or another author's, never runs until the person confirms it."""
     from commands import GRADES
     from dynamic import rank
     found: dict[str, dict] = {}
@@ -166,9 +166,11 @@ def plan(record: dict, explore: bool = False, seeds: tuple[str, ...] = (), pages
     (`technologies.derive`), the technologies that decide the surface of a start stating none (`surface`) and whose
     surface may not be run yet. An app carries the surface it runs on."""
     import premap
-    from dynamic import rank  # the user's command, then the assistant's (`commands.merged`), then the project's
+    from commands import GRADES
+    from dynamic import rank  # the user's command, then the project's (`commands.merged`); a `proposto` one, never
     builds: dict[str, dict] = {}
-    for entry in sorted(record.get("builds", []), key=rank):
+    for entry in sorted((entry for entry in record.get("builds", []) if entry.get("grade") != GRADES["assistant"]),
+                        key=rank):
         builds.setdefault(entry["root"], entry)
     preselected = chosen(record)
     starts = preselected if picked is None else _picked(record, picked)

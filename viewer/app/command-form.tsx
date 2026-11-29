@@ -15,13 +15,14 @@ import { model, useModel } from './use-model.ts';
 // The form is in the window's body and its button in the footer: the button names the form.
 const FORM = 'daodan-command-form';
 
-// A command kept: what it does and where, its words, who stated it; «Conferma» while it is the assistant's.
+// A command kept: what it does and where, its words, who stated it; «Conferma» while it is proposed, the assistant's or another
+// author's.
 function Kept({ command, busy }: { command: Command; busy: string }) {
   const grade = gradeOf(command), title = titleOf(command);
   return <Section title={title} level={3} icon={<Icon name="terminal" />} end={<Badge variant="secondary" tone={grade.tone}>{grade.badge}</Badge>}>
     <DescriptionList aria-label={title} items={commandFacts(command)} />
     <Cluster>
-      {command.by === 'assistant' && <Button size="sm" variant="outline" aria-label={`Conferma il comando: ${title}`}
+      {command.grade === 'proposto' && <Button size="sm" variant="outline" aria-label={`Conferma il comando: ${title}`}
         loading={busy === workOf('confirm', command)} disabled={busy !== ''} onClick={() => { model.confirmCommand(command); }}>
         <Icon name="check" />Conferma</Button>}
       <Button size="sm" variant="ghost" aria-label={`Togli il comando: ${title}`}
@@ -39,7 +40,7 @@ export function CommandDialog() {
   const errors: DraftErrors = draft ? draftErrors(draft) : {};
   return <Dialog open={draft !== null} onOpenChange={open => { if (!open) model.hideCommand(); }} width="lg"
     title="Comandi del progetto"
-    description="Il comando che imposti entra nell’elenco dei comandi da eseguire, già scelto davanti a quelli della CI e del progetto, e gira quando lo avvii, solo nel container. Quello proposto dall’assistente aspetta la tua conferma."
+    description="Il comando che imposti entra nell’elenco dei comandi da eseguire, già scelto davanti a quelli della CI e del progetto, e gira quando lo avvii, solo nel container. Quello proposto dall’assistente, o impostato da un altro autore, aspetta la tua conferma."
     footer={<>
       <Button variant="ghost" disabled={busy !== ''} onClick={model.hideCommand}>Chiudi</Button>
       <Button type="submit" form={FORM} loading={busy === 'set'} disabled={busy !== '' || !draft || !isReady(draft)}>

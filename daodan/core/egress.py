@@ -264,15 +264,13 @@ def load(project: str | None) -> dict:
 
 def keep(project: str, host: str, reply: str) -> None:
     """`person`'s `reply` ("always" or "block") about `host`, in the project file (`project_file.keep_answer`): a file
-    with the schema alone where there is none yet, which the first analysis fills (`project_file.create`)."""
+    with the schema alone where there is none yet, which the first analysis fills (`project_file.ensure`)."""
     import project_file
     path = project_file_of(project)
     if path is None:
         raise ValueError(f"{project} is no checkout of the app, so it has no project file to keep the answer in: "
                          "answer for this analysis")
-    if not path.exists():
-        with contextlib.suppress(project_file.ProjectError):  # another writer made it meanwhile
-            project_file.create(path)
+    project_file.ensure(path)
     with contextlib.closing(project_file.open_project(path, write=True)) as db:
         project_file.keep_answer(db, host, reply, person())
 

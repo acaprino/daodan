@@ -30,7 +30,9 @@ records the graph in the repository's project file (`project_file`, `repositorie
 a revision `analysis` each time, with the names and descriptions chosen by hand kept and shown on the graph, their
 conflicts and the history read and settled through `/api/app/project/*`. The same file keeps the project's network
 answers «always» and «block» (`egress`); those of a file received from someone apply once the person confirms them
-(`/api/app/project/network`). MCP reads the analysis as before.
+(`/api/app/project/network`). It keeps the project's commands and the choice of what runs too (`commands`): one of a
+file received from someone is `proposto` until the person confirms it (`/api/app/command`). MCP reads the analysis as
+before.
 """
 from __future__ import annotations
 
@@ -322,7 +324,8 @@ class App:
     def command(self, body: dict) -> dict:
         """The person's command of a folder of the selected checkout, kept as the user's (`confermato`, `commands`):
         `{"action": "set", "command": {kind, root, argv, port?, surface?}}`, or `{"action": "confirm" | "remove", kind,
-        root, runner?}` for the one kept, `confirm` making the assistant's proposal the user's. The run's alternatives
+        root, runner?}` for the one kept, `confirm` making the person's a `proposto` one, the assistant's or another
+        author's. They are kept in the repository's project file (`commands.FILE`). The run's alternatives
         are planned again with it (`_replan`); it runs when chosen (`run`), in the container."""
         project, action = self._project(), body.get("action")
         if action == "set":

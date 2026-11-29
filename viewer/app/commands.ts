@@ -18,9 +18,11 @@ export const titleOf = ({ kind, root }: Pick<Command, 'kind' | 'root'>) =>
 // The words of a command side by side, to be read: the form holds them one per line, as they are kept.
 export const lineOf = (command: Pick<Command, 'argv'>) => command.argv.join(' ');
 
-// Who stated it: the person's is confirmed, the assistant's is proposed until the person confirms it.
-export function gradeOf(command: Pick<Command, 'by' | 'proposed_by'>): { badge: string; tone: BadgeTone; who: string } {
+// Who stated it: the person's is confirmed; the assistant's, and one of another author (a project file received from someone), is
+// proposed until the person confirms it.
+export function gradeOf(command: Pick<Command, 'by' | 'grade' | 'author' | 'proposed_by'>): { badge: string; tone: BadgeTone; who: string } {
   if (command.by === 'assistant') return { badge: 'Proposto', tone: 'warning', who: 'Proposto dall’assistente: aspetta la tua conferma' };
+  if (command.grade === 'proposto') return { badge: 'Proposto', tone: 'warning', who: `Impostato da ${command.author}: aspetta la tua conferma` };
   return { badge: 'Confermato', tone: 'success', who: command.proposed_by ? 'Proposto dall’assistente, confermato da te' : 'Impostato da te' };
 }
 
@@ -93,8 +95,11 @@ export const removedWords = (command: Command) => `Comando tolto: ${titleOf(comm
 const SOURCE: Record<CommandSource, string> = {
   user: 'Tuo', assistant: 'Proposto dall’assistente', ci: 'CI', project: 'File del progetto', convention: 'Convenzione dello strumento',
 };
-export const sourceOf = ({ source, declared_in }: Pick<Alternative, 'source' | 'declared_in'>) =>
-  declared_in ? `${SOURCE[source]}: ${declared_in}` : SOURCE[source];
+// A command of another author than the person, still to confirm, names its author.
+export function sourceOf({ source, declared_in, grade, author }: Pick<Alternative, 'source' | 'declared_in' | 'grade' | 'author'>) {
+  const who = source === 'user' && grade === 'proposto' && author ? `Di ${author}` : SOURCE[source];
+  return declared_in ? `${who}: ${declared_in}` : who;
+}
 
 // A slot is filled by one command at most: the tests of a runner in a folder, or the start of a folder (`dynamic.preselected`).
 const slotKey = (one: Pick<Alternative, 'kind' | 'root' | 'runner'>) =>
