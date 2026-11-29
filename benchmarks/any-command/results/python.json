@@ -4,7 +4,7 @@
   "variant": "direct",
   "state": "ran",
   "cause": null,
-  "minutes": 0.1,
+  "minutes": 0.14,
   "asked": [],
   "runs": [
    {
@@ -13,18 +13,12 @@
     "declared_in": "pytest.ini",
     "state": "ran",
     "exit_code": 0,
-    "seconds": 1,
+    "seconds": 0,
     "python": "3.13.18",
     "processes": 1
    }
   ],
-  "gaps": [
-   {
-    "kind": "runner_brought",
-    "path": ".",
-    "detail": "pytest.ini declares pytest and the restored environment does not hold it: Daodan's pytest 9.1.1 ran the tests"
-   }
-  ],
+  "gaps": [],
   "facts": null,
   "sites": [
    {
@@ -267,9 +261,9 @@
    }
   ],
   "logs": {
-   "execute.log": "DAODAN-DYNAMIC 0 python 3.13.18 1\nDAODAN-DYNAMIC 0 exit 0 1\n",
-   "out/tests-0.log": "============================= test session starts ==============================\nplatform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.7.0\nrootdir: /work\nconfigfile: pytest.ini\ntestpaths: tests\ncollected 3 items\n\ntests/test_calc.py ...                                                   [100%]\n\n============================== 3 passed in 0.08s ===============================\n",
-   "prepare.log": "DAODAN-DYNAMIC 0 brought pytest 9.1.1\n"
+   "execute.log": "DAODAN-DYNAMIC 0 python 3.13.18 1\nDAODAN-DYNAMIC 0 exit 0 0\n",
+   "out/tests-0.log": "============================= test session starts ==============================\nplatform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.7.0\nrootdir: /work\nconfigfile: pytest.ini\ntestpaths: tests\ncollected 3 items\n\ntests/test_calc.py ...                                                   [100%]\n\n============================== 3 passed in 0.09s ===============================\n",
+   "prepare.log": ""
   },
   "verdict": {
    "sites": 10,
@@ -282,26 +276,24 @@
      "exit_code": 0,
      "tests": null,
      "packages": null,
-     "seconds": 1
+     "seconds": 0
     }
    ],
-   "gaps": [
-    "runner_brought"
-   ]
+   "gaps": []
   }
  },
  {
   "case": "python",
-  "variant": "script-sitecustomize",
+  "variant": "product",
   "state": "ran",
   "cause": null,
-  "minutes": 0.06,
+  "minutes": 0.07,
   "asked": [],
   "runs": [
    {
     "root": ".",
-    "runner": "pytest",
-    "declared_in": "pytest.ini",
+    "runner": "./scripts/check.sh",
+    "declared_in": "project.daodan",
     "state": "ran",
     "exit_code": 0,
     "seconds": 1,
@@ -309,13 +301,7 @@
     "processes": 1
    }
   ],
-  "gaps": [
-   {
-    "kind": "runner_brought",
-    "path": ".",
-    "detail": "pytest.ini declares pytest and the restored environment does not hold it: Daodan's pytest 9.1.1 ran the tests"
-   }
-  ],
+  "gaps": [],
   "facts": null,
   "sites": [
    {
@@ -560,7 +546,7 @@
   "logs": {
    "execute.log": "DAODAN-DYNAMIC 0 python 3.13.18 1\nDAODAN-DYNAMIC 0 exit 0 1\n",
    "out/tests-0.log": "...                                                                      [100%]\n3 passed in 0.02s\n",
-   "prepare.log": "DAODAN-DYNAMIC 0 brought pytest 9.1.1\n"
+   "prepare.log": ""
   },
   "verdict": {
    "sites": 10,
@@ -576,9 +562,7 @@
      "seconds": 1
     }
    ],
-   "gaps": [
-    "runner_brought"
-   ]
+   "gaps": []
   }
  }
 ]

@@ -4,7 +4,7 @@
   "variant": "direct",
   "state": "ran",
   "cause": null,
-  "minutes": 0.32,
+  "minutes": 0.38,
   "asked": [],
   "runs": [
    {
@@ -22,7 +22,7 @@
      "failed": 0
     },
     "exit_code": 0,
-    "seconds": 0
+    "seconds": 1
    }
   ],
   "gaps": [],
@@ -177,7 +177,7 @@
       "failed": 0
      },
      "packages": null,
-     "seconds": 0
+     "seconds": 1
     }
    ],
    "gaps": []
@@ -185,7 +185,7 @@
  },
  {
   "case": "rust",
-  "variant": "script-cargo-runner-variable",
+  "variant": "product",
   "state": "ran",
   "cause": null,
   "minutes": 0.17,
@@ -193,7 +193,7 @@
   "runs": [
    {
     "root": ".",
-    "runner": "cargo test",
+    "runner": "./scripts/check.sh",
     "argv": [
      "./scripts/check.sh"
     ],
@@ -203,7 +203,7 @@
      "failed": 0
     },
     "exit_code": 0,
-    "seconds": 0
+    "seconds": 1
    }
   ],
   "gaps": [],
@@ -339,7 +339,7 @@
   "logs": {
    "dynamic-rust/recorder.log": "",
    "dynamic-rust/sites.log": "",
-   "dynamic-rust/tests-0.log": "   Compiling fx v0.1.0 (/work)\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.10s\n     Running unittests src/lib.rs (target/debug/deps/fx-8f924d21c1108f02)\n\nrunning 3 tests\ntest tests::doubles ... ok\ntest tests::totals ... ok\ntest tests::deposits ... ok\n\ntest result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s\n\n   Doc-tests fx\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n",
+   "dynamic-rust/tests-0.log": "   Compiling fx v0.1.0 (/work)\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.10s\n     Running unittests src/lib.rs (target/debug/deps/fx-8f924d21c1108f02)\n\nrunning 3 tests\ntest tests::deposits ... ok\ntest tests::totals ... ok\ntest tests::doubles ... ok\n\ntest result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s\n\n   Doc-tests fx\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n",
    "dynamic-rust/valgrind.log": "",
    "execute.log": "",
    "prepare.log": ""
@@ -358,7 +358,7 @@
       "failed": 0
      },
      "packages": null,
-     "seconds": 0
+     "seconds": 1
     }
    ],
    "gaps": []
@@ -369,7 +369,7 @@
   "variant": "script-valgrind-children",
   "state": "ran",
   "cause": null,
-  "minutes": 0.16,
+  "minutes": 0.17,
   "asked": [],
   "runs": [
    {
@@ -399,7 +399,7 @@
   "logs": {
    "dynamic-rust/recorder.log": "",
    "dynamic-rust/sites.log": "",
-   "dynamic-rust/tests-0.log": "   Compiling fx v0.1.0 (/work)\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.10s\n     Running unittests src/lib.rs (target/debug/deps/fx-8f924d21c1108f02)\n\nrunning 3 tests\ntest tests::deposits ... ok\ntest tests::doubles ... ok\ntest tests::totals ... ok\n\ntest result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n   Doc-tests fx\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n",
+   "dynamic-rust/tests-0.log": "   Compiling fx v0.1.0 (/work)\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.11s\n     Running unittests src/lib.rs (target/debug/deps/fx-8f924d21c1108f02)\n\nrunning 3 tests\ntest tests::doubles ... ok\ntest tests::totals ... ok\ntest tests::deposits ... ok\n\ntest result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n   Doc-tests fx\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n",
    "dynamic-rust/valgrind.log": "",
    "execute.log": "",
    "prepare.log": ""
