@@ -13,15 +13,17 @@ Ogni passo sta in una colonna di 768 px (`viewer/app/step.tsx`, `Column width="p
 2. Un numero c'è solo se dice che cosa fare. Niente grafici decorativi, niente riquadri di conteggi.
 3. Permessi, richieste e notifiche stanno in un drawer loro, e la persona se ne accorge anche con Daodan dietro.
 4. Parole naturali, un nome solo per ogni cosa («modulo», mai «unità»).
+5. Il grafo ha il massimo spazio e si naviga senza altro intorno: nessun avviso, colonna o riga glielo toglie (proprietario, 29 novembre 2026).
 
-Fuori: le finestre Grafo, Motore e Mappa; nuovi calcoli nella pipeline; la traduzione dei testi che il server scrive in inglese.
+Fuori: le finestre Motore e Mappa, e i filtri e i dettagli della vista Grafo; nuovi calcoli nella pipeline; la traduzione dei testi che il server scrive in inglese.
 
 ## Struttura comune
 
 - `Panel` del passo: numero e nome, che cosa fa, stato, «Attività», «Rianalizza». Il percorso resta a sinistra, il piede resta com'è (Indietro, Continua).
-- **Esito** in testa: una `Note` con una frase su che cosa è uscito e, se c'è, la sola cosa da fare.
+- **Esito:** nelle pagine con un elenco o un grafo è una riga accanto al titolo; intero, con la sola cosa da fare, è nel drawer di «Attività», che dice quanti avvisi ci sono (`advice.ts`). Nelle pagine senza elenco (7 e 8) resta una `Note`.
 - **Filtri** (`ItemList` con i conteggi) all'inizio di uno `SplitPane`; la tabella (`DataTable fill`) prende il resto. Una riga premuta apre i suoi dettagli nell'`Inspector`, chiuso finché non serve.
 - Sotto 1000 px la pagina scorre intera; sotto 620 px gli strumenti della testata sono un menu.
+- **Grafo** (passo 9 e vista Grafo): il disegno va da bordo a bordo, la legenda è nel piede della finestra, i dettagli si aprono solo a un nodo premuto. «Grafo a tutta finestra» toglie percorso, stato e barra delle azioni; Esc li rimette. A 1440×850 il disegno del passo 9 passa dal 28% al 64% della finestra, all'87% a tutta finestra.
 
 ## Le pagine
 
@@ -35,7 +37,7 @@ Fuori: le finestre Grafo, Motore e Mappa; nuovi calcoli nella pipeline; la tradu
 | 6 Punti di ingresso | Moduli senza ingressi | Filtri per modulo e metodo; da una rotta al suo percorso |
 | 7 Chiamate | Quante collegate → «Riprova a collegarle» | Le non collegate con il motivo; linguaggi analizzati e non supportati |
 | 8 Esecuzione | — | Un riquadro per modulo con i comandi; «Esegui i selezionati» |
-| 9 Grafo finale | Collegamenti incerti e informazioni mancanti → «Vedi che cosa manca» | Grafo, Percorsi, Che cosa manca |
+| 9 Grafo finale | Collegamenti incerti e informazioni mancanti → «Vedi che cosa manca» | Grafo da bordo a bordo; Percorsi e Che cosa manca da un selettore nella testata |
 
 «Informazioni mancanti» è il nome a schermo delle lacune; nel codice, nei dati e nei documenti restano lacune.
 
