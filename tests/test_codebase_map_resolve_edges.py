@@ -137,6 +137,32 @@ class EdgeStoreTests(unittest.TestCase):
         self.assertIsNotNone(binding)
         self.assertIn("not in snapshot", reason)
 
+    def test_a_store_another_process_reads_is_replaced_when_it_lets_go_and_else_stays_as_it_was(self):
+        """Windows refuses to replace a file that is open, and the app reads the store while the pass writes it."""
+        import edge_store
+        self.answer_run()
+        before, real, refused = self.edges.read_bytes(), os.replace, []
+
+        def held(times):
+            def replace(source, target):
+                if len(refused) < times:
+                    refused.append(target)
+                    raise PermissionError(13, "Accesso negato")
+                real(source, target)
+            return replace
+
+        with mock.patch.object(edge_store.time, "sleep"):
+            with mock.patch.object(edge_store.os, "replace", side_effect=held(3)):
+                edge_store.write_edge_store(self.edges, [], {"schema": edge_store.EDGE_SCHEMA})
+            self.assertEqual(len(refused), 3)
+            self.assertNotEqual(self.edges.read_bytes(), before)
+            kept = self.edges.read_bytes()
+            refused.clear()
+            with mock.patch.object(edge_store.os, "replace", side_effect=held(10**6)), self.assertRaises(PermissionError):
+                edge_store.write_edge_store(self.edges, [], {"schema": edge_store.EDGE_SCHEMA})
+        self.assertEqual(self.edges.read_bytes(), kept)
+        self.assertEqual(list(self.edges.parent.glob("*.partial")) + list(self.edges.parent.glob(".*.partial")), [])
+
     def test_divergent_targets_remain_conflicts(self):
         import edge_view
         _identity, _before = self.unresolved_run_reference()

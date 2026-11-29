@@ -48,6 +48,7 @@ function ended(step: PlanStep, actions: readonly PlanAction[]): { status: PathSt
 export type StepRow = {
   id: string; label: string; what: string; status: PathStatus; note: string; time: string;
   said: string; tone: BadgeTone | undefined;  // its state in a word, and the tone of its badge
+  brief: string;  // its state in the list of the steps, with how far the one under way is; never why
   why: string;  // why it failed or was left out, and what to do: its cause and remedy
 };
 // The steps of the plan, in its order: the state for `Steps`, a note (why one failed or was left out, that one is up to date, how far the
@@ -61,7 +62,7 @@ export function planSteps(s: Run, now = Date.now()): StepRow[] {
     const { status, said, why, tone } = ended(step, planOf(s)?.actions ?? []) ?? {
       status: plain, said: left ? LEFT_OUT : SAID[step.state], why: step.state === 'failed' || left ? cause(step) : '', tone: left ? undefined : TONE[plain],
     };
-    return { id: step.id, label: title, what, status, note: [said + far, why].filter(Boolean).join(' · '), said, why, tone,
+    return { id: step.id, label: title, what, status, note: [said + far, why].filter(Boolean).join(' · '), brief: said + far, said, why, tone,
       time: step.started_at ? duration(step.started_at, step.ended_at, now) : '' };
   });
 }

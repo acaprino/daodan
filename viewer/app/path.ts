@@ -10,7 +10,7 @@ export const REPOSITORY = 'repository';
 // The steps that show what `/api/app/premap` holds, read when one is on the screen.
 export const SHOWS_PREMAP: readonly string[] = ['list_files', 'recognize_stack', 'find_modules', 'assemble_graph'];
 
-// `detail`: what the step found or how it is; `meta`: how long it took.
+// `detail`: what the step found or how it is, never why; `meta`: how long it took.
 export type PathRow = { id: string; label: string; detail: string; state: PathStatus; meta: string };
 
 // The plan is of a context: without one the path is «Repository» alone.
@@ -19,7 +19,7 @@ export function pathRows(s: Pick<Snapshot, 'server'>): PathRow[] {
   return [
     { id: REPOSITORY, label: 'Repository', detail: c ? `${slug(c)} · ${c.branch}` : 'GitHub e branch', meta: '',
       state: isPreparing(s) ? 'running' : s.server?.job?.state === 'failed' ? 'error' : c ? 'done' : 'todo' },
-    ...(c ? planSteps(s) : []).map(row => ({ id: row.id, label: row.label, detail: row.note, state: row.status, meta: row.time })),
+    ...(c ? planSteps(s) : []).map(row => ({ id: row.id, label: row.label, detail: row.brief, state: row.status, meta: row.time })),
   ];
 }
 
