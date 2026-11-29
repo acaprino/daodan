@@ -19,7 +19,7 @@ import { useModel } from './use-model.ts';
 // The page of a step, and whether it fills the room it has. A step with none shows what was done in it.
 const PAGE: Record<string, { Page: ComponentType; fill: boolean } | undefined> = {
   list_files: { Page: FilesResult, fill: true }, read_code: { Page: ReadingResult, fill: true }, recognize_stack: { Page: TechnologiesResult, fill: true },
-  find_modules: { Page: ModulesResult, fill: true }, find_entry_points: { Page: EntriesResult, fill: true }, link_calls: { Page: CallsResult, fill: true }, run_and_observe: { Page: CommandsResult, fill: false }, assemble_graph: { Page: SynthesisResult, fill: true },
+  find_modules: { Page: ModulesResult, fill: true }, find_entry_points: { Page: EntriesResult, fill: true }, link_calls: { Page: CallsResult, fill: false }, run_and_observe: { Page: CommandsResult, fill: false }, assemble_graph: { Page: SynthesisResult, fill: true },
 };
 
 // How the step goes: why it failed, the action under way, the answer it waits for, and what could not be done.
