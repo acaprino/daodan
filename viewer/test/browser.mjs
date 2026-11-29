@@ -2134,7 +2134,7 @@ try {
   await popup.getByRole('option', { name: 'Vista logica' }).waitFor();
   assert.equal(await popup.getByRole('option', { name: says }).count(), 0);
   await popup.close();
-  // In a window of its own, what asks is said on the desktop too, until the person turns it off.
+  // In a window of its own, what asks and an analysis that ends are said on the desktop too, until the person turns it off.
   {
     quiet();
     const win = await opened(browser, { width: 1280, own: true });
@@ -2143,16 +2143,28 @@ try {
     const asks = host => win.evaluate(one => window.setServerState({ egress: [{ tool: 'gradle', project: '/p', requests: [{ host: one, port: 443, address: null, network: false, declared_in: [] }] }] }), host);
     const onDesktop = () => win.evaluate(() => window.calls.filter(([command]) => command === 'plugin:imago-shell|notice').map(([, args]) => args));
     const drawer = win.getByRole('complementary', { name: 'Richieste', exact: true });
+    await win.getByRole('status').filter({ hasText: 'Contesto pronto' }).waitFor();
+    assert.deepEqual(await onDesktop(), []);  // never on a run that is already over when the window opens
     await asks('repo.example.com');
     await drawer.waitFor();
     await win.waitForFunction(() => window.calls.some(([command]) => command === 'plugin:imago-shell|notice'));
     assert.deepEqual(await onDesktop(), [{ key: '1', title: '1 richiesta aspetta la tua risposta.', text: 'Apri Daodan per rispondere.' }]);
+    await win.evaluate(running => window.setServerState({ run: { pass: { state: 'running' }, plan: running } }), plan);
+    await win.getByRole('status').filter({ hasText: 'Analisi in corso' }).waitFor();
+    await win.evaluate(() => window.setServerState({}));
+    await win.getByRole('status').filter({ hasText: 'Contesto pronto' }).waitFor();
+    await win.waitForFunction(() => window.calls.filter(([command]) => command === 'plugin:imago-shell|notice').length === 2);
+    assert.deepEqual((await onDesktop())[1], { key: '2', title: 'Analisi completata.', text: 'demo/shop · main — Apri Daodan per vedere i risultati.' });
     await drawer.getByRole('switch', { name: 'Notifiche di Windows', exact: true }).focus();
     await win.keyboard.press('Space');
     await asks('other.example.com');
     await drawer.getByText('other.example.com:443', { exact: true }).waitFor();
+    await win.evaluate(running => window.setServerState({ run: { pass: { state: 'running' }, plan: running } }), plan);
+    await win.getByRole('status').filter({ hasText: 'Analisi in corso' }).waitFor();
+    await win.evaluate(() => window.setServerState({}));
+    await win.getByRole('status').filter({ hasText: 'Contesto pronto' }).waitFor();
     await win.waitForTimeout(200);
-    assert.equal((await onDesktop()).length, 1);
+    assert.equal((await onDesktop()).length, 2);
     await win.context().close();
   }
   {

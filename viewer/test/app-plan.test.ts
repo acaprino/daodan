@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { actionsOf, againOff, currentAction, duration, gapRows, permissions, planCount, planGaps, planPercent, planSteps, statusOf, wordsOf } from '../app/plan.ts';
+import { actionsOf, againOff, currentAction, duration, finishedNotice, gapRows, permissions, planCount, planGaps, planPercent, planSteps, runningAnalysis, statusOf, wordsOf } from '../app/plan.ts';
 import type { Plan } from '../app/server.ts';
 import type { Snapshot } from '../app/snapshot.ts';
 
@@ -136,4 +136,20 @@ test('the status row follows the plan, and the policy is said before anything ru
   assert.equal(permissions({ ...PLAN.policy, network: { ...PLAN.policy.network, blocked: [] } })[2].text, 'Nessuno');
   const off = permissions({ ...PLAN.policy, container: { engine: 'off', cause: 'DAODAN_CONTAINER=off', remedy: 'unset it' } });
   assert.equal(off[3].text, 'Spento · DAODAN_CONTAINER=off · Rimedio: unset it');
+});
+
+test('the end of an analysis says its outcome for Windows notices, and nothing while it runs or without a context', () => {
+  const donePlan = { ...PLAN, steps: PLAN.steps.map(step => ({ ...step, state: 'done' as const })),
+    actions: PLAN.actions.map(action => ({ ...action, state: 'done' as const })) };
+  assert.deepEqual([runningAnalysis(of(PLAN)), finishedNotice(of(PLAN))], [true, null]);
+  const preparing = of(null, {}, { context: null, job: { state: 'preparing', step: 'checkout' } });
+  assert.deepEqual([runningAnalysis(preparing), finishedNotice(preparing)], [true, null]);
+  const idle = of(null, {}, { context: null, job: { state: 'idle' } });
+  assert.deepEqual([runningAnalysis(idle), finishedNotice(idle)], [false, null]);
+  const ok = of(donePlan, { pass: { state: 'fresh' } });
+  assert.deepEqual([runningAnalysis(ok), finishedNotice(ok)], [false, { title: 'Analisi completata.', text: 'demo/shop · main — Apri Daodan per vedere i risultati.' }]);
+  const failedPass = of(donePlan, { pass: { state: 'failed', reason: 'memoria' } });
+  assert.equal(finishedNotice(failedPass)?.title, 'Analisi incompleta.');
+  const failedStep = of({ ...donePlan, steps: donePlan.steps.map((step, i) => (i === 0 ? { ...step, state: 'failed' as const } : step)) }, { pass: { state: 'fresh' } });
+  assert.equal(finishedNotice(failedStep)?.title, 'Analisi incompleta.');
 });

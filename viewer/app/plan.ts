@@ -7,7 +7,7 @@ import { number, plural } from '../src/words.ts';
 import { isPreparing, preparation } from './repository.ts';
 import { MEMORY_REMEDY, memoryWords, passAlert, passWord } from './notices.ts';
 import type { CommandKind, Plan, PlanAction, PlanStep, Policy } from './server.ts';
-import { complete, ctx, pass } from './snapshot.ts';
+import { complete, ctx, pass, slug } from './snapshot.ts';
 import type { Snapshot } from './snapshot.ts';
 
 type Run = Pick<Snapshot, 'server'>;
@@ -184,6 +184,15 @@ export function planPhase(s: Run): string {
 }
 
 const working = (s: Run) => !complete(s) || planSteps(s).some(row => row.status === 'running');
+// Whether an analysis is under way (preparing the repository or running its plan).
+export const runningAnalysis = (s: Run) => isPreparing(s) || (ctx(s) !== null && working(s));
+// What Windows says when an analysis ends while Daodan is not in front, or null while it is not over.
+export function finishedNotice(s: Run): { title: string; text: string } | null {
+  const c = ctx(s);
+  if (!c || runningAnalysis(s)) return null;
+  const partial = (passAlert(s) !== null && pass(s).state !== 'off') || planSteps(s).some(row => row.status === 'error');
+  return { title: partial ? 'Analisi incompleta.' : 'Analisi completata.', text: `${slug(c)} · ${c.branch} — Apri Daodan per vedere i risultati.` };
+}
 // Why the analysis cannot be made again now, or nothing: the server refuses while it, or the engine's work on it, runs.
 export function againOff(s: Run): string {
   if (!ctx(s)) return 'Scegli prima una repository.';

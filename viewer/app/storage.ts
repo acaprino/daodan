@@ -13,7 +13,7 @@ export type Kept = {
   graphList: boolean;  // the relations of the graph as a list, in place of the drawing
   graphWhole: boolean;  // the graph has the whole window: no path, no status, no foot
   requestsClosed: string[];  // what asked as the person closed the drawer of the requests (`requestKeys`)
-  desktopNotices: boolean;  // what asks is said by Windows too, with Daodan not in front
+  desktopNotices: boolean;  // what asks or an analysis that ends is said by Windows too, with Daodan not in front
   graphSearch: string; graphRoot: string; graphOpen: string[];
   graphDirection: 'out' | 'in' | 'both'; graphDepth: '1' | '2' | 'all'; graphKind: 'all' | 'calls' | 'imports' | 'uses';
 };

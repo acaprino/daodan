@@ -57,7 +57,7 @@ function Said() {
     {items.length > 0
       ? <ItemList aria-label="Notifiche">{items.map(item => <ItemRow key={item.id} plain title={item.text} wrapTitle unread={item.unread} meta={clock.format(item.at)} />)}</ItemList>
       : <Text as="p" variant="muted">Nessuna notifica.</Text>}
-    {own && <SettingRow label="Notifiche di Windows" description="Quando arriva una richiesta e Daodan non è in primo piano."
+    {own && <SettingRow label="Notifiche di Windows" description="Quando arriva una richiesta o termina un’analisi e Daodan non è in primo piano."
       control={<Switch aria-label="Notifiche di Windows" checked={desktopNotices} onCheckedChange={on => model.keep({ desktopNotices: on })} />} />}
   </Section>;
 }

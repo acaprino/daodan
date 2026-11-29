@@ -26,7 +26,7 @@ import { short } from './repository.ts';
 import { asksNow, requestKeys, requestsOf } from './requests.ts';
 import { RequestsDrawer, WAITING } from './requests-drawer.tsx';
 import { serviceLine } from './notices.ts';
-import { statusOf } from './plan.ts';
+import { finishedNotice, runningAnalysis, statusOf } from './plan.ts';
 import { legendFor } from './scene.ts';
 import { ctx, slug } from './snapshot.ts';
 import { AgainCommand } from './step-tools.tsx';
@@ -119,6 +119,15 @@ function App() {
     else ask();
     if (s.kept.desktopNotices) void window_.tell(waiting, 'Apri Daodan per rispondere.', ask);
   }, [requests.join('\n')]);
+  // When an analysis ends while Daodan is not in front, Windows says so too (never on the first load of one already done).
+  const busy = runningAnalysis(s), wasBusy = useRef(false);
+  useEffect(() => {
+    const ended = wasBusy.current && !busy;
+    wasBusy.current = busy;
+    if (!ended || !s.kept.desktopNotices) return;
+    const done = finishedNotice(s);
+    if (done) void window_.tell(done.title, done.text, () => { hush(); model.selectStage('assemble_graph'); });
+  }, [busy]);
   const closeRequests = () => {
     hush();
     model.keep({ requestsClosed: requests });
