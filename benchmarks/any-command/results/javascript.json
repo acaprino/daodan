@@ -1,0 +1,618 @@
+[
+ {
+  "case": "javascript",
+  "variant": "direct",
+  "state": "ran",
+  "cause": null,
+  "minutes": 0.24,
+  "asked": [],
+  "runs": [
+   {
+    "root": ".",
+    "runner": "node:test",
+    "declared_in": "package.json#scripts.test",
+    "state": "ran",
+    "exit_code": 0,
+    "seconds": 0,
+    "processes": 1,
+    "cpus": 4,
+    "memory": 10737418240
+   }
+  ],
+  "gaps": [],
+  "facts": null,
+  "sites": [
+   {
+    "file": "src/calc.js",
+    "line": 5,
+    "column": 9,
+    "name": "add",
+    "callees": [
+     {
+      "column": 0,
+      "type": "function",
+      "kind": "project",
+      "file": "src/calc.js",
+      "name": "add",
+      "line": 0
+     }
+    ],
+    "role": "call"
+   },
+   {
+    "file": "src/calc.js",
+    "line": 9,
+    "column": 16,
+    "name": "map",
+    "callees": [
+     {
+      "kind": "native",
+      "name": "map",
+      "line": 0,
+      "version": "24.22.3"
+     }
+    ],
+    "role": "call"
+   },
+   {
+    "file": "src/calc.js",
+    "line": 9,
+    "column": 31,
+    "name": "double",
+    "callees": [
+     {
+      "column": 0,
+      "type": "function",
+      "kind": "project",
+      "file": "src/calc.js",
+      "name": "double",
+      "line": 4
+     }
+    ],
+    "role": "call"
+   },
+   {
+    "file": "src/calc.js",
+    "line": 9,
+    "column": 46,
+    "name": "reduce",
+    "callees": [
+     {
+      "kind": "native",
+      "name": "reduce",
+      "line": 0,
+      "version": "24.22.3"
+     }
+    ],
+    "role": "call"
+   },
+   {
+    "file": "src/calc.js",
+    "line": 9,
+    "column": 69,
+    "name": "add",
+    "callees": [
+     {
+      "column": 0,
+      "type": "function",
+      "kind": "project",
+      "file": "src/calc.js",
+      "name": "add",
+      "line": 0
+     }
+    ],
+    "role": "call"
+   },
+   {
+    "file": "src/calc.js",
+    "line": 18,
+    "column": 19,
+    "name": "add",
+    "callees": [
+     {
+      "column": 0,
+      "type": "function",
+      "kind": "project",
+      "file": "src/calc.js",
+      "name": "add",
+      "line": 0
+     }
+    ],
+    "role": "call"
+   },
+   {
+    "file": "test/calc.test.js",
+    "line": 4,
+    "column": 0,
+    "name": "test",
+    "callees": [
+     {
+      "kind": "runtime",
+      "module": "node:internal/test_runner/harness",
+      "name": "test",
+      "line": 400,
+      "version": "24.22.3"
+     }
+    ],
+    "role": "call"
+   },
+   {
+    "file": "test/calc.test.js",
+    "line": 5,
+    "column": 9,
+    "name": "strictEqual",
+    "callees": [
+     {
+      "kind": "runtime",
+      "module": "node:assert",
+      "name": "strictEqual",
+      "line": 385,
+      "version": "24.22.3"
+     }
+    ],
+    "role": "call"
+   },
+   {
+    "file": "test/calc.test.js",
+    "line": 5,
+    "column": 21,
+    "name": "double",
+    "callees": [
+     {
+      "column": 0,
+      "type": "function",
+      "kind": "project",
+      "file": "src/calc.js",
+      "name": "double",
+      "line": 4
+     }
+    ],
+    "role": "call"
+   },
+   {
+    "file": "test/calc.test.js",
+    "line": 8,
+    "column": 0,
+    "name": "test",
+    "callees": [
+     {
+      "kind": "runtime",
+      "module": "node:internal/test_runner/harness",
+      "name": "test",
+      "line": 400,
+      "version": "24.22.3"
+     }
+    ],
+    "role": "call"
+   },
+   {
+    "file": "test/calc.test.js",
+    "line": 9,
+    "column": 9,
+    "name": "strictEqual",
+    "callees": [
+     {
+      "kind": "runtime",
+      "module": "node:assert",
+      "name": "strictEqual",
+      "line": 385,
+      "version": "24.22.3"
+     }
+    ],
+    "role": "call"
+   },
+   {
+    "file": "test/calc.test.js",
+    "line": 9,
+    "column": 21,
+    "name": "total",
+    "callees": [
+     {
+      "column": 0,
+      "type": "function",
+      "kind": "project",
+      "file": "src/calc.js",
+      "name": "total",
+      "line": 8
+     }
+    ],
+    "role": "call"
+   },
+   {
+    "file": "test/calc.test.js",
+    "line": 12,
+    "column": 0,
+    "name": "test",
+    "callees": [
+     {
+      "kind": "runtime",
+      "module": "node:internal/test_runner/harness",
+      "name": "test",
+      "line": 400,
+      "version": "24.22.3"
+     }
+    ],
+    "role": "call"
+   },
+   {
+    "file": "test/calc.test.js",
+    "line": 13,
+    "column": 22,
+    "name": "Account",
+    "callees": [
+     {
+      "column": 2,
+      "type": "function",
+      "kind": "project",
+      "file": "src/calc.js",
+      "name": "Account",
+      "line": 13
+     }
+    ],
+    "role": "call"
+   },
+   {
+    "file": "test/calc.test.js",
+    "line": 14,
+    "column": 9,
+    "name": "strictEqual",
+    "callees": [
+     {
+      "kind": "runtime",
+      "module": "node:assert",
+      "name": "strictEqual",
+      "line": 385,
+      "version": "24.22.3"
+     }
+    ],
+    "role": "call"
+   },
+   {
+    "file": "test/calc.test.js",
+    "line": 14,
+    "column": 29,
+    "name": "deposit",
+    "callees": [
+     {
+      "column": 2,
+      "type": "function",
+      "kind": "project",
+      "file": "src/calc.js",
+      "name": "deposit",
+      "line": 17
+     }
+    ],
+    "role": "call"
+   }
+  ],
+  "logs": {
+   "execute.log": "DAODAN-DYNAMIC 0 exit 0 0\n",
+   "out/tests-0.log": "\n> fx@1.0.0 test\n> node --test\n\n\u2714 double (4.886356ms)\n\u2714 total (0.581722ms)\n\u2714 account (0.494792ms)\n\u2139 tests 3\n\u2139 suites 0\n\u2139 pass 3\n\u2139 fail 0\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 267.467151\n",
+   "prepare.log": "\nadded 39 packages in 1s\n"
+  },
+  "verdict": {
+   "sites": 16,
+   "same": true,
+   "missing": [],
+   "new": [],
+   "tests": [
+    {
+     "state": "ran",
+     "exit_code": 0,
+     "tests": null,
+     "packages": null,
+     "seconds": 0
+    }
+   ],
+   "gaps": []
+  }
+ },
+ {
+  "case": "javascript",
+  "variant": "script-node-options",
+  "state": "ran",
+  "cause": null,
+  "minutes": 0.09,
+  "asked": [],
+  "runs": [
+   {
+    "root": ".",
+    "runner": "node:test",
+    "declared_in": "package.json#scripts.test",
+    "state": "ran",
+    "exit_code": 0,
+    "seconds": 0,
+    "processes": 1,
+    "cpus": 4,
+    "memory": 10737418240
+   }
+  ],
+  "gaps": [],
+  "facts": null,
+  "sites": [
+   {
+    "file": "src/calc.js",
+    "line": 5,
+    "column": 9,
+    "name": "add",
+    "callees": [
+     {
+      "column": 0,
+      "type": "function",
+      "kind": "project",
+      "file": "src/calc.js",
+      "name": "add",
+      "line": 0
+     }
+    ],
+    "role": "call"
+   },
+   {
+    "file": "src/calc.js",
+    "line": 9,
+    "column": 16,
+    "name": "map",
+    "callees": [
+     {
+      "kind": "native",
+      "name": "map",
+      "line": 0,
+      "version": "24.22.3"
+     }
+    ],
+    "role": "call"
+   },
+   {
+    "file": "src/calc.js",
+    "line": 9,
+    "column": 31,
+    "name": "double",
+    "callees": [
+     {
+      "column": 0,
+      "type": "function",
+      "kind": "project",
+      "file": "src/calc.js",
+      "name": "double",
+      "line": 4
+     }
+    ],
+    "role": "call"
+   },
+   {
+    "file": "src/calc.js",
+    "line": 9,
+    "column": 46,
+    "name": "reduce",
+    "callees": [
+     {
+      "kind": "native",
+      "name": "reduce",
+      "line": 0,
+      "version": "24.22.3"
+     }
+    ],
+    "role": "call"
+   },
+   {
+    "file": "src/calc.js",
+    "line": 9,
+    "column": 69,
+    "name": "add",
+    "callees": [
+     {
+      "column": 0,
+      "type": "function",
+      "kind": "project",
+      "file": "src/calc.js",
+      "name": "add",
+      "line": 0
+     }
+    ],
+    "role": "call"
+   },
+   {
+    "file": "src/calc.js",
+    "line": 18,
+    "column": 19,
+    "name": "add",
+    "callees": [
+     {
+      "column": 0,
+      "type": "function",
+      "kind": "project",
+      "file": "src/calc.js",
+      "name": "add",
+      "line": 0
+     }
+    ],
+    "role": "call"
+   },
+   {
+    "file": "test/calc.test.js",
+    "line": 4,
+    "column": 0,
+    "name": "test",
+    "callees": [
+     {
+      "kind": "runtime",
+      "module": "node:internal/test_runner/harness",
+      "name": "test",
+      "line": 400,
+      "version": "24.22.3"
+     }
+    ],
+    "role": "call"
+   },
+   {
+    "file": "test/calc.test.js",
+    "line": 5,
+    "column": 9,
+    "name": "strictEqual",
+    "callees": [
+     {
+      "kind": "runtime",
+      "module": "node:assert",
+      "name": "strictEqual",
+      "line": 385,
+      "version": "24.22.3"
+     }
+    ],
+    "role": "call"
+   },
+   {
+    "file": "test/calc.test.js",
+    "line": 5,
+    "column": 21,
+    "name": "double",
+    "callees": [
+     {
+      "column": 0,
+      "type": "function",
+      "kind": "project",
+      "file": "src/calc.js",
+      "name": "double",
+      "line": 4
+     }
+    ],
+    "role": "call"
+   },
+   {
+    "file": "test/calc.test.js",
+    "line": 8,
+    "column": 0,
+    "name": "test",
+    "callees": [
+     {
+      "kind": "runtime",
+      "module": "node:internal/test_runner/harness",
+      "name": "test",
+      "line": 400,
+      "version": "24.22.3"
+     }
+    ],
+    "role": "call"
+   },
+   {
+    "file": "test/calc.test.js",
+    "line": 9,
+    "column": 9,
+    "name": "strictEqual",
+    "callees": [
+     {
+      "kind": "runtime",
+      "module": "node:assert",
+      "name": "strictEqual",
+      "line": 385,
+      "version": "24.22.3"
+     }
+    ],
+    "role": "call"
+   },
+   {
+    "file": "test/calc.test.js",
+    "line": 9,
+    "column": 21,
+    "name": "total",
+    "callees": [
+     {
+      "column": 0,
+      "type": "function",
+      "kind": "project",
+      "file": "src/calc.js",
+      "name": "total",
+      "line": 8
+     }
+    ],
+    "role": "call"
+   },
+   {
+    "file": "test/calc.test.js",
+    "line": 12,
+    "column": 0,
+    "name": "test",
+    "callees": [
+     {
+      "kind": "runtime",
+      "module": "node:internal/test_runner/harness",
+      "name": "test",
+      "line": 400,
+      "version": "24.22.3"
+     }
+    ],
+    "role": "call"
+   },
+   {
+    "file": "test/calc.test.js",
+    "line": 13,
+    "column": 22,
+    "name": "Account",
+    "callees": [
+     {
+      "column": 2,
+      "type": "function",
+      "kind": "project",
+      "file": "src/calc.js",
+      "name": "Account",
+      "line": 13
+     }
+    ],
+    "role": "call"
+   },
+   {
+    "file": "test/calc.test.js",
+    "line": 14,
+    "column": 9,
+    "name": "strictEqual",
+    "callees": [
+     {
+      "kind": "runtime",
+      "module": "node:assert",
+      "name": "strictEqual",
+      "line": 385,
+      "version": "24.22.3"
+     }
+    ],
+    "role": "call"
+   },
+   {
+    "file": "test/calc.test.js",
+    "line": 14,
+    "column": 29,
+    "name": "deposit",
+    "callees": [
+     {
+      "column": 2,
+      "type": "function",
+      "kind": "project",
+      "file": "src/calc.js",
+      "name": "deposit",
+      "line": 17
+     }
+    ],
+    "role": "call"
+   }
+  ],
+  "logs": {
+   "execute.log": "DAODAN-DYNAMIC 0 exit 0 0\n",
+   "out/tests-0.log": "\u2714 double (5.003087ms)\n\u2714 total (0.605932ms)\n\u2714 account (0.498832ms)\n\u2139 tests 3\n\u2139 suites 0\n\u2139 pass 3\n\u2139 fail 0\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 259.561325\n",
+   "prepare.log": "\nadded 39 packages in 1s\n"
+  },
+  "verdict": {
+   "sites": 16,
+   "same": true,
+   "missing": [],
+   "new": [],
+   "tests": [
+    {
+     "state": "ran",
+     "exit_code": 0,
+     "tests": null,
+     "packages": null,
+     "seconds": 0
+    }
+   ],
+   "gaps": []
+  }
+ }
+]
