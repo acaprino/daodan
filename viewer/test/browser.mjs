@@ -551,9 +551,18 @@ try {
     await alertIn(run, 'Il passo non è riuscito.').filter({ hasText: 'Non riuscita · memoria' }).waitFor();
     const pass = alertIn(run, 'Il passaggio che rifinisce il grafo delle chiamate non è riuscito.');
     assert.match(await pass.innerText(), /Errore[\s\S]*memoria/);
-    await button(pass, 'Riprova').click();
+    // The analysis is made again from any step, and from any screen; while it runs its button stays, off.
+    const again = button(main, 'Rianalizza');
+    await again.click();
     await notices.getByText('il server ha risposto 404', { exact: true }).waitFor();  // the fixture has no answer to it
     await closeNotice('il server ha risposto 404');
+    await choose('Rianalizza');
+    await notices.getByText('il server ha risposto 404', { exact: true }).waitFor();
+    await closeNotice('il server ha risposto 404');
+    await line('Analisi incompleta').waitFor();
+    await serve({ run: { pass: { state: 'running' }, plan } });
+    await page.waitForFunction(() => [...document.querySelectorAll('main button')].some(one => one.textContent === 'Rianalizza' && one.disabled));
+    await serve({ run: { pass: { state: 'failed', reason: 'memoria' }, plan: failing('link_calls') } });
     await page.reload();
     await run.waitFor();
     // The command of an app, from its action: a port that is no port is said, and nothing is sent; once the server has it, it is said

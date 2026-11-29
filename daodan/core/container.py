@@ -411,9 +411,14 @@ while True:
     connection, _ = server.accept()
     try:
         threading.Thread(target=serve, args=(connection,), daemon=True).start()
-    except RuntimeError:  # no thread left under its pids limit (held connections count): this one is closed
+    except RuntimeError:  # no thread left under its pids limit (held connections count): this one is closed, and said
+        print("@@daodan-full", flush=True)
         connection.close()
 '''
+# The proxy's threads, one a connection: a build that opens more sees the rest reset (`egress.full`). Measured
+# (`benchmarks/gradle-restore`): Gradle's `dependencies` of spring-petclinic opens up to 82 at once, and 256 held cost 28 MB of
+# the proxy's 128; `relay` reads its two descriptors with `select`, which takes none above 1023.
+PROXY_PIDS = 256
 ANSWER_DIR = "/tmp/daodan-answers"  # in the proxy's container: where `Asked` copies each answer (`PROXY_SCRIPT`)
 
 KIRI_VERSION = "0.2.0"
@@ -1467,7 +1472,8 @@ def start_proxy(engine: Engine, box: str, network: str, registries: tuple[str, .
                                                        *answers["allow"]])
                        if egress.decide(host, project, state, answers) == "allow")
     source = base64.b64encode(PROXY_SCRIPT.encode("utf-8")).decode("ascii")
-    checked(cli(engine, "create", "--name", box, *UNPRIVILEGED, "--memory", str(128 * 2**20), "--pids-limit", "64",
+    checked(cli(engine, "create", "--name", box, *UNPRIVILEGED, "--memory", str(128 * 2**20), "--pids-limit",
+                str(PROXY_PIDS),
                 *(("-e", f"DAODAN_ASK={ANSWER_DIR}") if ask else ()),
                 PROXY_IMAGE, "python", "-c", f"import base64;exec(base64.b64decode('{source}'))",
                 str(PROXY_PORT), *registries), "create of the proxy")
@@ -1984,7 +1990,8 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
     execution joins and its variables reach both phases under `env`. The result's `state` is
     `done` (the command exited, `exit_code` says how), `timeout`, `failed` (with `cause`) or `gap`
     (with `cause` and `remedy`); `refused`, when the run's proxy refused a host, lists each `{host, port}`
-    asked of it, and `asked` those the user has yet to answer (`egress.collect`), with their `gaps`:
+    asked of it, and `asked` those the user has yet to answer (`egress.collect`), with their `gaps`
+    (`proxy_connections_full` too, where the proxy had no thread for a connection, `egress.full`):
     `host_denied`, and `approval_required` when the run failed (for `run_commands`, a command did); `outputs` lists the files brought back into `out_dir`; `services`, with
     services, each `{name, image, pinned, outcome}`, `outcome` `ready` or `failed` with `cause`: the execution
     runs without a service that failed. Within `beside` with steps, they run at the end of the preparation
@@ -2040,8 +2047,11 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
 
     def read_refusals() -> None:
         while logged:
-            if turned := egress.refused(cli(found, "logs", logged.pop()).stdout.decode("utf-8", "replace")):
+            log = cli(found, "logs", logged.pop()).stdout.decode("utf-8", "replace")
+            if turned := egress.refused(log):
                 result["refused"] = turned
+            if closed := egress.full(log, PROXY_PIDS):
+                result["gaps"] = [*(result.get("gaps") or ()), *closed]
 
     try:
         sweep(found)

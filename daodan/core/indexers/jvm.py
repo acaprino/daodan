@@ -217,6 +217,9 @@ mkdir -p "$GRADLE_USER_HOME" && printf 'org.gradle.java.installations.%s\n' "pat
   > "$GRADLE_USER_HOME/gradle.properties"
 '''
 
+# The build tools the preparation unpacked, first on the path of an execution (`PREPARE` does it in its own phase).
+ON_PATH = ("for tool in /daodan/state/tools/*/*/bin/gradle /daodan/state/tools/*/*/bin/mvn; do\n"
+           '  [ -f "$tool" ] && PATH="${tool%/*}:$PATH"\ndone\nexport PATH')
 # The JVM ignores HTTPS_PROXY: the preparation's proxy for Java tools (`preparation.JAVA_PROXY`). The build
 # tools Daodan brought are unpacked and put first on the PATH, and a wrapper only calls them.
 PREPARE = preparation.JAVA_PROXY + "\n" + r'''export JAVA_TOOL_OPTIONS
@@ -480,6 +483,23 @@ def build_jdk(run: dict, stated) -> dict | None:
     return {**newest, "version": str(max(level, 8)), "stated": newest["version"]} if level < JDK else None
 
 
+def jdks(jdk: dict | None, toolchains) -> dict:
+    """What installs the JDK a build runs on (`jdk`, None for the image's) and each other one a Gradle toolchain of
+    `toolchains` asks for, which Gradle finds beside it (`HEAD`): `{files, lines, hosts, gaps}`."""
+    others, runs_on = {}, _major(jdk["version"]) if jdk else JDK
+    for item in toolchains:
+        major = _major(item.get("version")) if item.get("tool") == "java" else None
+        # A level under 8 names no JDK to find: none is built, and the image's compiles it raised.
+        if major and major >= 8 and ".gradle" in item.get("declared_in", "") and major not in (JDK, runs_on):
+            others.setdefault(major, {**item, "version": str(major)})
+    parts = [preparation.toolchains([item]) for item in [*([jdk] if jdk else []), *others.values()]]
+    return {"files": list(dict.fromkeys(file for part in parts for file in part["files"])),
+            "lines": [line for line in ([f"mkdir -p {preparation.T}/bin"] if parts else [])
+                      + [line for part in parts for line in part["lines"]]],
+            "hosts": tuple(dict.fromkeys(host for part in parts for host in part["hosts"])),
+            "gaps": [gap for part in parts for gap in part["gaps"]]}
+
+
 def raise_line(toolchains, root: str, under: int, what: str) -> str:
     """Before a preparation's body: `DAODAN_RAISE=what`, exported, when a Gradle script of the build in `root`
     states a Java under `under`; else nothing."""
@@ -596,15 +616,22 @@ def maven_jars(folder: str, pinned) -> dict[str, Path]:
 
 
 def tools(project_dir: Path) -> dict[str, Path]:
-    """The container paths and host files of the JDK, scip-java's classpath and the build tools the project asks for,
-    downloaded once into the shared directory; a Gap when a wrapper names another site or a file cannot be
-    verified."""
+    """The container paths and host files of the JDK, scip-java's classpath and the build tools the project asks for
+    (`builders`)."""
+    return {**builders(project_dir), **maven_jars(LIB, CLASSPATH)}
+
+
+def builders(project_dir: Path, only: str | None = None) -> dict[str, Path]:
+    """The container paths and host files of the JDK and the build tools the project asks for (`wanted`; with `only`,
+    that tool alone), downloaded once into the shared directory; a Gap when a wrapper names another site or a file
+    cannot be verified."""
     import container
     from resolve_edges import shared_engine_dir
     jdk = preparation.JDK_IN
     inputs = {jdk: preparation.fetched(*preparation.TEMURIN, jdk.rsplit("/", 1)[1])}  # where the pre-map's is
-    inputs.update(maven_jars(LIB, CLASSPATH))
     for tool, url, digest, where in wanted(project_dir):
+        if only not in (None, tool):
+            continue
         if not DISTRIBUTION[tool].fullmatch(url):
             site = GRADLE_SITE if tool == "gradle" else "Maven Central"
             raise container.Gap(f"the {tool} wrapper ({where}) asks for {url}, which is not {site}; nothing is "
@@ -756,21 +783,9 @@ def run(project_dir: Path, work_dir: Path, prepare: str, execute: str, *, memory
     root = Path(project_dir).relative_to(checkout).as_posix().removeprefix(".")
     toolchains = applying(toolchains, root)
     jdk = jdk or wanted_jdk(toolchains)
-    # Each other JDK a Gradle toolchain asks for is installed beside it, for Gradle to find (`HEAD`).
-    others, runs_on = {}, _major(jdk["version"]) if jdk else JDK
-    for item in toolchains:
-        major = _major(item.get("version")) if item.get("tool") == "java" else None
-        # A level under 8 names no JDK to find: none is built, and the image's compiles it raised.
-        if major and major >= 8 and ".gradle" in item.get("declared_in", "") and major not in (JDK, runs_on):
-            others.setdefault(major, {**item, "version": str(major)})
-    parts = [preparation.toolchains([item]) for item in [*([jdk] if jdk else []), *others.values()]]
-    chains = {"files": list(dict.fromkeys(file for part in parts for file in part["files"])),
-              "lines": [line for part in parts for line in part["lines"]],
-              "hosts": tuple(dict.fromkeys(host for part in parts for host in part["hosts"])),
-              "gaps": [gap for part in parts for gap in part["gaps"]]}
+    chains = jdks(jdk, toolchains)
     sdk = preparation.android(toolchains)
-    setup = "".join(f"{line}\n" for line in ([f"mkdir -p {preparation.T}/bin"] if parts else []) + chains["lines"]
-                    + sdk["lines"])
+    setup = "".join(f"{line}\n" for line in chains["lines"] + sdk["lines"])
     used = _major(jdk["version"]) if jdk else JDK
 
     inputs_given = inputs

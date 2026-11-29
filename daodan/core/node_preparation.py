@@ -190,8 +190,12 @@ def _seed(engine, image, request, visibility, limits, timeout, out_dir, hide, sh
     container.record_volumes(entry, engine.name, owner, names)
     logged = []  # the proxy whose refusals are still to read
 
+    closed: list[dict] = []  # the connections its proxy had no thread for (`egress.full`)
+
     def refusals():
-        return egress.refused(container.cli(engine, "logs", logged.pop()).stdout.decode("utf-8", "replace"))
+        log = container.cli(engine, "logs", logged.pop()).stdout.decode("utf-8", "replace")
+        closed.extend(egress.full(log, container.PROXY_PIDS))
+        return egress.refused(log)
 
     asking: list[container.Asked] = []
     try:
@@ -240,9 +244,10 @@ def _seed(engine, image, request, visibility, limits, timeout, out_dir, hide, sh
         asked, denied = egress.collect(project, refusals())  # before the proxy goes
         if row.get("outcome") != "exited" or row.get("exit_code") != 0:  # the run says the gaps of its proxy
             raise container.Gap(row.get("cause") or "Node dependency preparation failed", "see node-restore.log",
-                                [*opened, *denied, *egress.approval_gap(asked)])
+                                [*opened, *denied, *closed, *egress.approval_gap(asked)])
         log = Path(began).read_text(encoding="utf-8", errors="replace")  # the restore's, then the scripts'
-        gaps = [*preparation.missing(log), *preparation.restore_gaps(log), *preparation.generation_gaps(log), *denied]
+        gaps = [*preparation.missing(log), *preparation.restore_gaps(log), *preparation.generation_gaps(log),
+                *denied, *closed]
         if not gaps:  # a partial install remains usable by this consumer alone
             ready.write_text(token, encoding="ascii")
     except BaseException:

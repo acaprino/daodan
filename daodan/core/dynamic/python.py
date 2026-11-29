@@ -179,7 +179,9 @@ def plan(record: dict, files: list[str], read) -> dict:
     `argv` follows the environment's Python, `env` is the folder whose environment it uses (None: an empty
     one), `manager` what restores it, `install` whether the folder's project is installed in it; `deps` are the
     entry's, and `python_request` is said where uv picks the Python (`_request`)."""
-    tests = sorted((test for test in record.get("tests", []) if test.get("runner") in RUNNERS),
+    import premap
+    tests = sorted([*(test for test in record.get("tests", []) if test.get("runner") in RUNNERS),
+                    *dynamic.scripted(record, [root or "." for root in premap.roots(record, ("python-project",))])],
                    key=lambda test: (test["root"], test["runner"]))
     if not tests:
         return {"runs": [], "toolchains": [], "gaps": [{
@@ -226,9 +228,10 @@ def plan(record: dict, files: list[str], read) -> dict:
         packaged = env is not None and (posixpath.normpath(f"{env}/setup.py") in files or (
             manifest in files and "[build-system]" in read(manifest)))
         runs.append({"root": root, "runner": test["runner"], "declared_in": test.get("declared_in"),
-                     "argv": ["-m", test["runner"], *(dynamic.arguments(test["argv"], test["runner"])
-                                                       if test.get("argv") else test.get("args", ())), *(
-                         [KEEP_GOING] if test["runner"] == "pytest" else [])],
+                     **({"argv": test["argv"], "script": True} if test.get("script") else {"argv": [
+                         "-m", test["runner"], *(dynamic.arguments(test["argv"], test["runner"])
+                                                 if test.get("argv") else test.get("args", ())), *(
+                             [KEEP_GOING] if test["runner"] == "pytest" else [])]}),
                      "env": env, "manager": held.get(env), "install": bool(packaged),
                      **({"deps": deps} if deps else {}), **({"python_request": request} if request else {})})
     # an environment whose restore would install a local dependency outside the copy is not made: its runs do not run
@@ -288,17 +291,23 @@ def scripts(planned: dict) -> tuple[str, str, dict]:
     prepare = ["set -u", f"mkdir -p {preparation.T}/bin {preparation.ENV['HOME']} {VENVS}", *chains["lines"],
                *([] if apart else needs["lines"]), preparation.UV_ENV, *([preparation.without(vcs["names"])] if vcs["names"] else []),
                *(preparation.restore(manager, folders) for manager, folders in restores.items())]
+
+    def function(name: str, command: str) -> list[str]:  # $1 the run, $2 its folder, $3 its Python, then the words
+        return [f"{name}() {{", "  n=$1; folder=$2; py=$3; shift 3",
+                '  [ -x "$py" ] || { echo "DAODAN-DYNAMIC $n no-python"; return; }',
+                "  echo \"DAODAN-DYNAMIC $n python $(\"$py\" -c 'import sys; print(\"%d.%d.%d\" % "
+                "sys.version_info[:3], int(hasattr(sys, \"monitoring\")))')\"",
+                "  \"$py\" -c 'import sys; sys.exit(not hasattr(sys, \"monitoring\"))' || return",
+                "  start=$(date +%s)",
+                f'  ( cd "/work/$folder" && exec env PYTHONPATH={SITE} DYN_ROOT=/work DYN_OUT={OUT}/observed-$n-%p.json'
+                f' timeout -s INT -k 30 {LIMIT} {command} ) > {OUT}/tests-$n.log 2>&1',
+                '  echo "DAODAN-DYNAMIC $n exit $? $(( $(date +%s) - start ))"', "}"]
+
     execute = ["set -u", f"mkdir -p {OUT}", f"{PYTHON3} {IN}/{RECORDER.name} site {SITE} || exit 70",
-               # $1 the run, $2 its folder, $3 its Python, then the runner's arguments
-               "run() {", "  n=$1; folder=$2; py=$3; shift 3",
-               '  [ -x "$py" ] || { echo "DAODAN-DYNAMIC $n no-python"; return; }',
-               "  echo \"DAODAN-DYNAMIC $n python $(\"$py\" -c 'import sys; print(\"%d.%d.%d\" % "
-               "sys.version_info[:3], int(hasattr(sys, \"monitoring\")))')\"",
-               "  \"$py\" -c 'import sys; sys.exit(not hasattr(sys, \"monitoring\"))' || return",
-               "  start=$(date +%s)",
-               f'  ( cd "/work/$folder" && exec env PYTHONPATH={SITE} DYN_ROOT=/work DYN_OUT={OUT}/observed-$n-%p.json'
-               f' timeout -s INT -k 30 {LIMIT} "$py" "$@" ) > {OUT}/tests-$n.log 2>&1',
-               '  echo "DAODAN-DYNAMIC $n exit $? $(( $(date +%s) - start ))"', "}"]
+               *function("run", '"$py" "$@"'),
+               # an arbitrary command, its environment first on the path as an activated one is
+               *(function("script", 'env PATH="${py%/*}:$PATH" "$@"')
+                 if any(run.get("script") for run in runs) else ())]
     for number, run in enumerate(runs):
         python = _interpreter(number, run)
         if run["env"] is None:
@@ -314,7 +323,8 @@ def scripts(planned: dict) -> tuple[str, str, dict]:
         if run["runner"] == "pytest":
             prepare.append(f"{python} -c 'import pytest' 2>/dev/null || {{ uv pip install -q --python {python}"
                            f" pytest=={PYTEST} >&2 && echo 'DAODAN-DYNAMIC {number} brought pytest {PYTEST}' >&2; }}")
-        execute.append(f"run {number} {shlex.quote(run['root'])} {python} {shlex.join(run['argv'])}")
+        execute.append(f"{'script' if run.get('script') else 'run'} {number} {shlex.quote(run['root'])} {python}"
+                       f" {shlex.join(run['argv'])}")
     declared = (planned.get("declared") or {}).get("hosts", ())
     return ("\n".join([*prepare, "exit 0"]) + "\n", "\n".join([*execute, "exit 0"]) + "\n",
             {"files": [*chains["files"], *needs["files"]], "gaps": chains["gaps"],
@@ -369,7 +379,7 @@ def _outcome(run: dict, marks: dict, log: str, processes: int, ended: str) -> tu
     def gap(kind: str, detail: str) -> dict:
         return {"kind": kind, "path": run["root"], "detail": detail}
 
-    command = f"python {' '.join(run['argv'])} in {run['root']}"
+    command = f"{'' if run.get('script') else 'python '}{' '.join(run['argv'])} in {run['root']}"
     if "no-python" in marks:
         return entry, [gap("tests_not_started", f"{command}: no Python environment to run it in (its restore "
                                                 "failed, or the manager made none)")]
@@ -387,7 +397,7 @@ def _outcome(run: dict, marks: dict, log: str, processes: int, ended: str) -> tu
         entry["state"] = "killed"
         gaps.append(gap("tests_killed", f"{command} was killed after {entry['seconds']} s, as a process is when the "
                                         f"container's memory limit ({MEMORY // 2**30} GB) is reached: {tail}"))
-    elif entry["exit_code"] == 5:
+    elif entry["exit_code"] == 5 and not run.get("script"):  # an arbitrary command's codes are its own
         entry["state"] = "no_tests"
         gaps.append(gap("no_tests", f"{command} found no test to run: {tail}"))
     elif entry["exit_code"] == 0 or (entry["exit_code"] == 1 and f"No module named {run['runner']}" not in log):

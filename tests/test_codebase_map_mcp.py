@@ -119,14 +119,17 @@ class MapServiceTests(unittest.TestCase):
             self.create(engine=True)
             self.service.index("example", run_commands="preselected")
             self.service.index("example")
+            self.service.index("example", again=True)
         self.assertEqual([call.kwargs["run_commands"] for call in ensure.call_args_list],
-                         ["none", "preselected", "none"])
+                         ["none", "preselected", "none", "none"])
+        self.assertEqual(ensure.call_args.kwargs["again"], True)
         self.assertEqual({Path(call.args[0]).resolve() for call in ensure.call_args_list},
                          {(self.run_dir / "snapshot/manifest.sqlite").resolve()})
         with self.assertRaisesRegex(ValueError, "run_commands"):
             self.service.index("example", run_commands="all")
-        with self.assertRaisesRegex(ValueError, "check starts nothing"):
-            self.service.index("example", check=True, run_commands="preselected")
+        for asked in ({"run_commands": "preselected"}, {"again": True}):
+            with self.assertRaisesRegex(ValueError, "check starts nothing"):
+                self.service.index("example", check=True, **asked)
         with self.assertRaisesRegex(ValueError, "run_commands"):
             self.service.create_run("src", "other", engine=False, run_commands="all")
         self.assertFalse((self.project / ".daodan/map/runs/other").exists())

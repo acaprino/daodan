@@ -1,0 +1,487 @@
+[
+ {
+  "case": "gradle",
+  "variant": "direct",
+  "state": "ran",
+  "cause": null,
+  "minutes": 0.53,
+  "asked": [],
+  "runs": [
+   {
+    "root": "",
+    "runner": "gradle",
+    "state": "ran",
+    "tool": "gradle",
+    "argv": [
+     "gradle",
+     "--no-daemon",
+     "--offline",
+     "--continue",
+     "--console=plain",
+     ":test"
+    ],
+    "exit_code": 0,
+    "tests": 3,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "jvms": 1
+   }
+  ],
+  "gaps": [],
+  "facts": {
+   "jvms": 1,
+   "skipped": 0,
+   "recorded": 13,
+   "placed": 11,
+   "ambiguous": {
+    "count": 0,
+    "examples": []
+   },
+   "unplaced": {
+    "no call of that name on its line": 2
+   }
+  },
+  "sites": [
+   {
+    "file": "src/main/java/fx/Calc.java",
+    "line": 8,
+    "column": 15,
+    "name": "add",
+    "role": "call",
+    "callees": [
+     {
+      "kind": "project",
+      "file": "src/main/java/fx/Calc.java",
+      "line": 3,
+      "column": 4,
+      "name": "add",
+      "type": "method"
+     }
+    ]
+   },
+   {
+    "file": "src/main/java/fx/Calc.java",
+    "line": 14,
+    "column": 18,
+    "name": "add",
+    "role": "call",
+    "callees": [
+     {
+      "kind": "project",
+      "file": "src/main/java/fx/Calc.java",
+      "line": 3,
+      "column": 4,
+      "name": "add",
+      "type": "method"
+     }
+    ]
+   },
+   {
+    "file": "src/main/java/fx/Calc.java",
+    "line": 14,
+    "column": 27,
+    "name": "twice",
+    "role": "call",
+    "callees": [
+     {
+      "kind": "project",
+      "file": "src/main/java/fx/Calc.java",
+      "line": 7,
+      "column": 4,
+      "name": "twice",
+      "type": "method"
+     }
+    ]
+   },
+   {
+    "file": "src/main/java/fx/Calc.java",
+    "line": 27,
+    "column": 22,
+    "name": "add",
+    "role": "call",
+    "callees": [
+     {
+      "kind": "project",
+      "file": "src/main/java/fx/Calc.java",
+      "line": 3,
+      "column": 4,
+      "name": "add",
+      "type": "method"
+     }
+    ]
+   },
+   {
+    "file": "src/test/java/fx/CalcTest.java",
+    "line": 9,
+    "column": 23,
+    "name": "twice",
+    "role": "call",
+    "callees": [
+     {
+      "kind": "project",
+      "file": "src/main/java/fx/Calc.java",
+      "line": 7,
+      "column": 4,
+      "name": "twice",
+      "type": "method"
+     }
+    ]
+   },
+   {
+    "file": "src/test/java/fx/CalcTest.java",
+    "line": 10,
+    "column": 8,
+    "name": "assertEquals",
+    "role": "call",
+    "callees": [
+     {
+      "kind": "external",
+      "module": "org.junit.jupiter.api.Assertions",
+      "name": "assertEquals"
+     }
+    ]
+   },
+   {
+    "file": "src/test/java/fx/CalcTest.java",
+    "line": 15,
+    "column": 23,
+    "name": "total",
+    "role": "call",
+    "callees": [
+     {
+      "kind": "project",
+      "file": "src/main/java/fx/Calc.java",
+      "line": 11,
+      "column": 4,
+      "name": "total",
+      "type": "method"
+     }
+    ]
+   },
+   {
+    "file": "src/test/java/fx/CalcTest.java",
+    "line": 16,
+    "column": 8,
+    "name": "assertEquals",
+    "role": "call",
+    "callees": [
+     {
+      "kind": "external",
+      "module": "org.junit.jupiter.api.Assertions",
+      "name": "assertEquals"
+     }
+    ]
+   },
+   {
+    "file": "src/test/java/fx/CalcTest.java",
+    "line": 21,
+    "column": 40,
+    "name": "Account",
+    "role": "call",
+    "callees": [
+     {
+      "kind": "project",
+      "file": "src/main/java/fx/Calc.java",
+      "line": 22,
+      "column": 8,
+      "name": "Account",
+      "type": "constructor"
+     }
+    ]
+   },
+   {
+    "file": "src/test/java/fx/CalcTest.java",
+    "line": 22,
+    "column": 26,
+    "name": "deposit",
+    "role": "call",
+    "callees": [
+     {
+      "kind": "project",
+      "file": "src/main/java/fx/Calc.java",
+      "line": 26,
+      "column": 8,
+      "name": "deposit",
+      "type": "method"
+     }
+    ]
+   },
+   {
+    "file": "src/test/java/fx/CalcTest.java",
+    "line": 23,
+    "column": 8,
+    "name": "assertEquals",
+    "role": "call",
+    "callees": [
+     {
+      "kind": "external",
+      "module": "org.junit.jupiter.api.Assertions",
+      "name": "assertEquals"
+     }
+    ]
+   }
+  ],
+  "logs": {
+   "build-0/container/execute.log": "DAODAN_PEAK 642379776\n",
+   "build-0/container/out/tests.log": "Picked up JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=80.0 -XX:+UseContainerSupport -Duser.home=/daodan/state/home -javaagent:/daodan/state/in/dynamic-jvm/agent.jar=out=/daodan/out/calls,root=/work\nTo honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.\nDaemon will be stopped at the end of the build \n> Task :compileJava UP-TO-DATE\n> Task :processResources NO-SOURCE\n> Task :classes UP-TO-DATE\n> Task :compileTestJava UP-TO-DATE\n> Task :processTestResources NO-SOURCE\n> Task :testClasses UP-TO-DATE\n\n> Task :test\nPicked up JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=80.0 -XX:+UseContainerSupport -Duser.home=/daodan/state/home -javaagent:/daodan/state/in/dynamic-jvm/agent.jar=out=/daodan/out/calls,root=/work\n\nBUILD SUCCESSFUL in 3s\n3 actionable tasks: 1 executed, 2 up-to-date\nConsider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.1/userguide/configuration_cache_enabling.html\n",
+   "build-0/container/prepare.log": "ainerSupport -Duser.home=/daodan/state/home -Duser.home=/daodan/state/home -Dhttps.proxyHost=proxy -Dhttps.proxyPort=3128 -Dhttp.proxyHost=proxy -Dhttp.proxyPort=3128 -Duser.home=/daodan/state/home -Dhttps.proxyHost=proxy -Dhttps.proxyPort=3128 -Dhttp.proxyHost=proxy -Dhttp.proxyPort=3128\nPicked up JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=80.0 -XX:+UseContainerSupport -Duser.home=/daodan/state/home -Duser.home=/daodan/state/home -Dhttps.proxyHost=proxy -Dhttps.proxyPort=3128 -Dhttp.proxyHost=proxy -Dhttp.proxyPort=3128 -Duser.home=/daodan/state/home -Dhttps.proxyHost=proxy -Dhttps.proxyPort=3128 -Dhttp.proxyHost=proxy -Dhttp.proxyPort=3128\nPicked up JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=80.0 -XX:+UseContainerSupport -Duser.home=/daodan/state/home -Duser.home=/daodan/state/home -Dhttps.proxyHost=proxy -Dhttps.proxyPort=3128 -Dhttp.proxyHost=proxy -Dhttp.proxyPort=3128 -Duser.home=/daodan/state/home -Dhttps.proxyHost=proxy -Dhttps.proxyPort=3128 -Dhttp.proxyHost=proxy -Dhttp.proxyPort=3128\nDAODAN_STEP end agent 0 1795950093.333095347\nDAODAN_STEP begin compile 1795950093.334407681\nPicked up JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=80.0 -XX:+UseContainerSupport -Duser.home=/daodan/state/home -Duser.home=/daodan/state/home -Dhttps.proxyHost=proxy -Dhttps.proxyPort=3128 -Dhttp.proxyHost=proxy -Dhttp.proxyPort=3128 -Duser.home=/daodan/state/home -Dhttps.proxyHost=proxy -Dhttps.proxyPort=3128 -Dhttp.proxyHost=proxy -Dhttp.proxyPort=3128\n\nWelcome to Gradle 9.9.1!\n\nHere are the highlights of this release:\n - Performance improvements for Kotlin DSL compilation\n - Test filtering for non-method JUnit Platform tests\n - Wrapper settings preserved on upgrade\n - Predefined groups in the Problems API\n\nFor more details see https://docs.gradle.org/9.9.1/release-notes.html\n\nTo honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.\nDaemon will be stopped at the end of the build \n> Task :compileJava\n> Task :processResources NO-SOURCE\n> Task :classes\n> Task :compileTestJava\n> Task :processTestResources NO-SOURCE\n> Task :testClasses\n> Task :daodanTests\n\nBUILD SUCCESSFUL in 4s\n3 actionable tasks: 3 executed\nConsider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.1/userguide/configuration_cache_enabling.html\nDAODAN_STEP end compile 0 1795950098.038965112\nDAODAN_PEAK 1187979264\n"
+  },
+  "verdict": {
+   "sites": 11,
+   "same": true,
+   "missing": [],
+   "new": [],
+   "tests": [
+    {
+     "state": "ran",
+     "exit_code": 0,
+     "tests": 3,
+     "packages": null,
+     "seconds": null
+    }
+   ],
+   "gaps": []
+  }
+ },
+ {
+  "case": "gradle",
+  "variant": "product",
+  "state": "ran",
+  "cause": null,
+  "minutes": 0.34,
+  "asked": [],
+  "runs": [
+   {
+    "root": "",
+    "runner": "./scripts/check.sh",
+    "state": "ran",
+    "tool": "gradle",
+    "argv": [
+     "./scripts/check.sh"
+    ],
+    "exit_code": 0,
+    "tests": 3,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "jvms": 1
+   }
+  ],
+  "gaps": [],
+  "facts": {
+   "jvms": 1,
+   "skipped": 0,
+   "recorded": 13,
+   "placed": 11,
+   "ambiguous": {
+    "count": 0,
+    "examples": []
+   },
+   "unplaced": {
+    "no call of that name on its line": 2
+   }
+  },
+  "sites": [
+   {
+    "file": "src/main/java/fx/Calc.java",
+    "line": 8,
+    "column": 15,
+    "name": "add",
+    "role": "call",
+    "callees": [
+     {
+      "kind": "project",
+      "file": "src/main/java/fx/Calc.java",
+      "line": 3,
+      "column": 4,
+      "name": "add",
+      "type": "method"
+     }
+    ]
+   },
+   {
+    "file": "src/main/java/fx/Calc.java",
+    "line": 14,
+    "column": 18,
+    "name": "add",
+    "role": "call",
+    "callees": [
+     {
+      "kind": "project",
+      "file": "src/main/java/fx/Calc.java",
+      "line": 3,
+      "column": 4,
+      "name": "add",
+      "type": "method"
+     }
+    ]
+   },
+   {
+    "file": "src/main/java/fx/Calc.java",
+    "line": 14,
+    "column": 27,
+    "name": "twice",
+    "role": "call",
+    "callees": [
+     {
+      "kind": "project",
+      "file": "src/main/java/fx/Calc.java",
+      "line": 7,
+      "column": 4,
+      "name": "twice",
+      "type": "method"
+     }
+    ]
+   },
+   {
+    "file": "src/main/java/fx/Calc.java",
+    "line": 27,
+    "column": 22,
+    "name": "add",
+    "role": "call",
+    "callees": [
+     {
+      "kind": "project",
+      "file": "src/main/java/fx/Calc.java",
+      "line": 3,
+      "column": 4,
+      "name": "add",
+      "type": "method"
+     }
+    ]
+   },
+   {
+    "file": "src/test/java/fx/CalcTest.java",
+    "line": 9,
+    "column": 23,
+    "name": "twice",
+    "role": "call",
+    "callees": [
+     {
+      "kind": "project",
+      "file": "src/main/java/fx/Calc.java",
+      "line": 7,
+      "column": 4,
+      "name": "twice",
+      "type": "method"
+     }
+    ]
+   },
+   {
+    "file": "src/test/java/fx/CalcTest.java",
+    "line": 10,
+    "column": 8,
+    "name": "assertEquals",
+    "role": "call",
+    "callees": [
+     {
+      "kind": "external",
+      "module": "org.junit.jupiter.api.Assertions",
+      "name": "assertEquals"
+     }
+    ]
+   },
+   {
+    "file": "src/test/java/fx/CalcTest.java",
+    "line": 15,
+    "column": 23,
+    "name": "total",
+    "role": "call",
+    "callees": [
+     {
+      "kind": "project",
+      "file": "src/main/java/fx/Calc.java",
+      "line": 11,
+      "column": 4,
+      "name": "total",
+      "type": "method"
+     }
+    ]
+   },
+   {
+    "file": "src/test/java/fx/CalcTest.java",
+    "line": 16,
+    "column": 8,
+    "name": "assertEquals",
+    "role": "call",
+    "callees": [
+     {
+      "kind": "external",
+      "module": "org.junit.jupiter.api.Assertions",
+      "name": "assertEquals"
+     }
+    ]
+   },
+   {
+    "file": "src/test/java/fx/CalcTest.java",
+    "line": 21,
+    "column": 40,
+    "name": "Account",
+    "role": "call",
+    "callees": [
+     {
+      "kind": "project",
+      "file": "src/main/java/fx/Calc.java",
+      "line": 22,
+      "column": 8,
+      "name": "Account",
+      "type": "constructor"
+     }
+    ]
+   },
+   {
+    "file": "src/test/java/fx/CalcTest.java",
+    "line": 22,
+    "column": 26,
+    "name": "deposit",
+    "role": "call",
+    "callees": [
+     {
+      "kind": "project",
+      "file": "src/main/java/fx/Calc.java",
+      "line": 26,
+      "column": 8,
+      "name": "deposit",
+      "type": "method"
+     }
+    ]
+   },
+   {
+    "file": "src/test/java/fx/CalcTest.java",
+    "line": 23,
+    "column": 8,
+    "name": "assertEquals",
+    "role": "call",
+    "callees": [
+     {
+      "kind": "external",
+      "module": "org.junit.jupiter.api.Assertions",
+      "name": "assertEquals"
+     }
+    ]
+   }
+  ],
+  "logs": {
+   "build-0/container/execute.log": "DAODAN_PEAK 642523136\n",
+   "build-0/container/out/tests.log": "Picked up JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=80.0 -XX:+UseContainerSupport -Duser.home=/daodan/state/home -javaagent:/daodan/state/in/dynamic-jvm/agent.jar=out=/daodan/out/calls,root=/work\nStarting a Gradle Daemon (subsequent builds will be faster)\n> Task :compileJava UP-TO-DATE\n> Task :processResources NO-SOURCE\n> Task :classes UP-TO-DATE\n> Task :compileTestJava UP-TO-DATE\n> Task :processTestResources NO-SOURCE\n> Task :testClasses UP-TO-DATE\n\n> Task :test\nPicked up JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=80.0 -XX:+UseContainerSupport -Duser.home=/daodan/state/home -javaagent:/daodan/state/in/dynamic-jvm/agent.jar=out=/daodan/out/calls,root=/work\n\nBUILD SUCCESSFUL in 3s\n3 actionable tasks: 1 executed, 2 up-to-date\nConsider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.1/userguide/configuration_cache_enabling.html\n",
+   "build-0/container/prepare.log": "ainerSupport -Duser.home=/daodan/state/home -Duser.home=/daodan/state/home -Dhttps.proxyHost=proxy -Dhttps.proxyPort=3128 -Dhttp.proxyHost=proxy -Dhttp.proxyPort=3128 -Duser.home=/daodan/state/home -Dhttps.proxyHost=proxy -Dhttps.proxyPort=3128 -Dhttp.proxyHost=proxy -Dhttp.proxyPort=3128\nPicked up JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=80.0 -XX:+UseContainerSupport -Duser.home=/daodan/state/home -Duser.home=/daodan/state/home -Dhttps.proxyHost=proxy -Dhttps.proxyPort=3128 -Dhttp.proxyHost=proxy -Dhttp.proxyPort=3128 -Duser.home=/daodan/state/home -Dhttps.proxyHost=proxy -Dhttps.proxyPort=3128 -Dhttp.proxyHost=proxy -Dhttp.proxyPort=3128\nPicked up JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=80.0 -XX:+UseContainerSupport -Duser.home=/daodan/state/home -Duser.home=/daodan/state/home -Dhttps.proxyHost=proxy -Dhttps.proxyPort=3128 -Dhttp.proxyHost=proxy -Dhttp.proxyPort=3128 -Duser.home=/daodan/state/home -Dhttps.proxyHost=proxy -Dhttps.proxyPort=3128 -Dhttp.proxyHost=proxy -Dhttp.proxyPort=3128\nDAODAN_STEP end agent 0 1795950114.094327296\nDAODAN_STEP begin compile 1795950114.095718591\nPicked up JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=80.0 -XX:+UseContainerSupport -Duser.home=/daodan/state/home -Duser.home=/daodan/state/home -Dhttps.proxyHost=proxy -Dhttps.proxyPort=3128 -Dhttp.proxyHost=proxy -Dhttp.proxyPort=3128 -Duser.home=/daodan/state/home -Dhttps.proxyHost=proxy -Dhttps.proxyPort=3128 -Dhttp.proxyHost=proxy -Dhttp.proxyPort=3128\n\nWelcome to Gradle 9.9.1!\n\nHere are the highlights of this release:\n - Performance improvements for Kotlin DSL compilation\n - Test filtering for non-method JUnit Platform tests\n - Wrapper settings preserved on upgrade\n - Predefined groups in the Problems API\n\nFor more details see https://docs.gradle.org/9.9.1/release-notes.html\n\nTo honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.\nDaemon will be stopped at the end of the build \n> Task :compileJava\n> Task :processResources NO-SOURCE\n> Task :classes\n> Task :compileTestJava\n> Task :processTestResources NO-SOURCE\n> Task :testClasses\n> Task :daodanTests\n\nBUILD SUCCESSFUL in 4s\n3 actionable tasks: 3 executed\nConsider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.1/userguide/configuration_cache_enabling.html\nDAODAN_STEP end compile 0 1795950118.876895887\nDAODAN_PEAK 1176506368\n"
+  },
+  "verdict": {
+   "sites": 11,
+   "same": true,
+   "missing": [],
+   "new": [],
+   "tests": [
+    {
+     "state": "ran",
+     "exit_code": 0,
+     "tests": 3,
+     "packages": null,
+     "seconds": null
+    }
+   ],
+   "gaps": []
+  }
+ }
+]

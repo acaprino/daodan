@@ -4,7 +4,7 @@
   "variant": "direct",
   "state": "ran",
   "cause": null,
-  "minutes": 0.3,
+  "minutes": 0.28,
   "asked": [],
   "runs": [
    {
@@ -181,7 +181,7 @@
  },
  {
   "case": "go",
-  "variant": "script-rewritten-sources",
+  "variant": "product",
   "state": "ran",
   "cause": null,
   "minutes": 0.14,
@@ -189,7 +189,7 @@
   "runs": [
    {
     "root": ".",
-    "runner": "go test",
+    "runner": "./scripts/check.sh",
     "argv": [
      "./scripts/check.sh"
     ],
@@ -333,7 +333,7 @@
   ],
   "logs": {
    "dynamic-go/recorder.log": "",
-   "dynamic-go/tests-0.log": "ok  \texample.com/fx\t0.002s\n?   \texample.com/fx/daodanrec\t[no test files]\n",
+   "dynamic-go/tests-0.log": "ok  \texample.com/fx\t0.003s\n?   \texample.com/fx/daodanrec\t[no test files]\n",
    "execute.log": "",
    "prepare.log": ""
   },

@@ -174,3 +174,39 @@ def test_no_module_of_the_pre_map_splits_shell_text_with_shlex():
         used = {node.attr for node in ast.walk(tree) if isinstance(node, ast.Attribute)
                 and isinstance(node.value, ast.Name) and node.value.id == "shlex"}
         assert used <= {"join", "quote"}, (path.name, used)
+
+
+def test_an_electron_package_is_a_webview_start_of_its_main(tmp_path):
+    """Electron's own command, `electron .`, in the folder of a package that declares `main` and the `electron`
+    dependency, through the package's manager; piloted, not waited for at a port. The built file of `main` needs the
+    package's build. One that only names `main`, or `electron` without it, is none."""
+    files = {"app/package.json": json.dumps({"main": "./main.js", "devDependencies": {"electron": "45.3.2"}}),
+             "app/main.js": "", "app/pnpm-lock.yaml": "",
+             "built/package.json": json.dumps({"main": "dist/main.js", "dependencies": {"electron": "^45"},
+                                               "scripts": {"build": "tsc"}}),
+             "unbuilt/package.json": json.dumps({"main": "out/main", "devDependencies": {"electron": "1"}}),
+             "bare/package.json": json.dumps({"main": "src/index", "devDependencies": {"electron": "1"}}),
+             "bare/src/index.js": "", "bare/bun.lock": "",
+             "library/package.json": json.dumps({"main": "index.js"}), "library/index.js": "",
+             "types/package.json": json.dumps({"devDependencies": {"electron": "1"}, "scripts": {"lint": "eslint"}})}
+    record = premapped(tmp_path, files)
+    shown = {entry["root"]: (entry["argv"], entry["surface"], entry["pilot"], entry["needs_build"], entry["declared_in"])
+             for entry in record["starts"]}
+    assert shown == {
+        "app": (["pnpm", "exec", "electron", "."], "webview", "electron", False, "app/package.json#main"),
+        "built": (["npm", "exec", "electron", "."], "webview", "electron", True, "built/package.json#main"),
+        "unbuilt": (["npm", "exec", "electron", "."], "webview", "electron", True, "unbuilt/package.json#main"),
+        "bare": (["bun", "x", "electron", "."], "webview", "electron", False, "bare/package.json#main")}
+    assert [gap["path"] for gap in record["gaps"] if gap["kind"] == "build_command_missing"] == ["unbuilt/package.json"]
+
+
+def test_electron_s_start_comes_before_a_script_of_its_folder(tmp_path):
+    """The folder's scripts stay alternatives; the app itself is what the folder arrives with."""
+    import dynamic
+    record = premapped(tmp_path, {"package.json": json.dumps({"main": "main.js", "devDependencies": {"electron": "1"},
+                                                              "scripts": {"start": "electron .", "dev": "vite"}}),
+                                  "main.js": ""})
+    offered = dynamic.offered(None, record)
+    assert {one["declared_in"] for one in offered} == {"package.json#main", "package.json#scripts.start",
+                                                       "package.json#scripts.dev"}
+    assert [one["declared_in"] for one in dynamic.preselected(offered)] == ["package.json#main"]

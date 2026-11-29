@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { actionsOf, currentAction, duration, planCount, planGaps, planPercent, planSteps, policyFacts, statusOf, wordsOf } from '../app/plan.ts';
+import { actionsOf, againOff, currentAction, duration, planCount, planGaps, planPercent, planSteps, policyFacts, statusOf, wordsOf } from '../app/plan.ts';
 import type { Plan } from '../app/server.ts';
 import type { Snapshot } from '../app/snapshot.ts';
 
@@ -41,6 +41,27 @@ test('a step under way says how far it is, and one that failed says why and what
   assert.equal(duration(undefined, undefined, 0), '');
 });
 
+test('a step that is done says so only when its actions are', () => {
+  const link = (...states: Plan['actions'][number]['state'][]) => planSteps(of({ ...PLAN,
+    steps: PLAN.steps.map(step => (step.id === 'link_calls' ? { ...step, state: 'done' as const } : step)),
+    actions: states.map((state, at) => ({ ...PLAN.actions.find(action => action.step === 'link_calls')!, id: `link_calls:${at}`, state })),
+  })).find(step => step.id === 'link_calls')!;
+  const said = (...states: Plan['actions'][number]['state'][]) => { const row = link(...states); return [row.status, row.said, row.tone]; };
+  assert.deepEqual(said('done', 'skipped'), ['done', 'Completata', 'success']);
+  assert.deepEqual(said(), ['done', 'Completata', 'success']);
+  assert.deepEqual(said('done', 'failed'), ['done', 'Completata con lacune', 'warning']);
+  assert.deepEqual(said('failed', 'not_possible'), ['error', 'Non riuscita', 'danger']);
+  assert.equal(link('failed').why, 'Nessuna azione del passo è riuscita.');
+});
+
+test('memory that lacks is said in words, with what to do', () => {
+  const memory = { free: 1.1 * 2 ** 30, needed: 3 * 2 ** 30 };
+  const lacked = { ...PLAN, actions: PLAN.actions.map(action => (action.id === 'link_calls:scip-go'
+    ? { ...action, state: 'failed' as const, cause: 'not enough memory: …', remedy: 'close programs', memory } : action)) };
+  assert.equal(actionsOf(of(lacked), 'link_calls')[0].note,
+    'Memoria insufficiente: 1,1 GB liberi, ne servono 3. · Rimedio: chiudi dei programmi e premi «Rianalizza».');
+});
+
 test('a step that ran nothing says why and what to do, not that it is up to date', () => {
   const cause = 'no command was chosen to run for this project (run_commands=chosen): no command of the project runs, the graph stays static';
   const remedy = 'choose the commands to run in the App, or analyze with run_commands=preselected';
@@ -58,6 +79,10 @@ test('an action says what it does, where it runs, and an action waiting names it
   assert.deepEqual([waiting.title, waiting.state, waiting.tone, waiting.waiting, waiting.hosts, waiting.note],
     ['Modello di build: gradle', 'Attende la tua risposta', 'warning', true, ['repo.example.com'], 'Host da approvare: repo.example.com']);
   assert.deepEqual(waiting.facts, ['Esegue il codice del progetto', 'Nel container', 'Rete dietro il firewall di Daodan']);
+  const weighing = { ...PLAN, actions: PLAN.actions.filter(action => action.id.startsWith('find_modules') && action.hosts) };
+  const noted = (more: object) => actionsOf(of({ ...weighing, actions: weighing.actions.map(action => ({ ...action, ...more })) }), 'find_modules')[0].note;
+  assert.equal(noted({ hosts: undefined, downloads: ['electron'] }), 'Download da approvare: electron');
+  assert.equal(noted({ downloads: ['electron'] }), 'Host da approvare: repo.example.com · Download da approvare: electron');
   const [go, python] = actionsOf(of(PLAN), 'link_calls');
   assert.deepEqual([go.title, go.detail, go.state], ['Chiamate: go', 'Strumento: scip-go · 3 file', 'In corso']);
   assert.deepEqual([python.state, python.note], ['Non possibile', 'no container engine answers · Rimedio: start Docker or Podman']);
@@ -79,6 +104,15 @@ test('an app\'s exploration and the tests open the window of their command; a st
   assert.equal(actionsOf(of(stated('confermato')), 'run_and_observe')[1].command, 'Comando confermato da te');
 });
 
+test('the analysis is made again when there is one and it is over, and why not otherwise', () => {
+  const over = { ...PLAN, steps: PLAN.steps.map(step => ({ ...step, state: 'done' as const })) };
+  for (const state of ['fresh', 'failed', 'unavailable', 'off']) assert.equal(againOff(of(over, { pass: { state } })), '', state);
+  assert.equal(againOff(of(PLAN)), 'L’analisi è in corso.');
+  assert.equal(againOff(of(over, { pass: { state: 'fresh' } }, { mapped: { state: 'running' } })), 'L’analisi è in corso.');
+  assert.equal(againOff(of(over, { pass: { state: 'fresh' } }, { links: { state: 'running' } })), 'L’analisi è in corso.');
+  assert.equal(againOff(of(null, {}, { context: null })), 'Scegli prima una repository.');
+});
+
 test('the gaps are the plan\'s and the graph\'s, never the events\'', () => {
   const s = { ...of(PLAN), events: [{ kind: 'gap', message: 'dagli eventi', data: { gap: { detail: 'dagli eventi' } } }],
     graph: { unassigned: { count: 2 }, gaps: [{ reason: 'del grafo' }] } } as unknown as Snapshot;
@@ -93,6 +127,11 @@ test('the status row follows the plan, and the policy is said before anything ru
   assert.deepEqual(statusOf(of(PLAN)), { state: 'Analisi in corso', tone: 'info', text: 'Chiamate', percent: Math.round(100 * 5 / 8) });
   const over = of({ ...PLAN, steps: PLAN.steps.map(step => ({ ...step, state: 'done' as const })) }, { pass: { state: 'fresh' } });
   assert.deepEqual(statusOf(over), { state: 'Contesto pronto', tone: 'success', text: 'Pipeline completata', percent: null });
+  const ended = (pass: object) => statusOf(of({ ...PLAN, steps: PLAN.steps.map(step => ({ ...step, state: 'done' as const })) }, { pass }));
+  assert.deepEqual(ended({ state: 'failed', reason: 'caduto' }),
+    { state: 'Analisi incompleta', tone: 'warning', text: 'Grafo delle chiamate non rifinito', percent: null });
+  assert.equal(ended({ state: 'failed', reason: 'x', memory: { free: 2 ** 30, needed: 2 ** 31 } }).text, 'Memoria insufficiente: 1 GB liberi, ne servono 2.');
+  assert.deepEqual(ended({ state: 'unavailable' }), { state: 'Analisi incompleta', tone: 'warning', text: 'Pipeline completata con lacune', percent: null });
   const facts = policyFacts(PLAN.policy);
   assert.deepEqual(facts.map(fact => fact.name), ['Registri aperti', 'Host approvati', 'Host bloccati', 'Ogni altro host', 'Container']);
   assert.equal(facts[1].value, 'git.example.com');

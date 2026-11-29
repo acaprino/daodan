@@ -118,7 +118,7 @@ PYTHON = {"root": "py", "kind": "python-project", "manifest": "py/pyproject.toml
 def test_each_family_of_the_restores_is_prepared_and_a_runner_of_none_is_a_gap_with_its_name():
     """The runner's manager names the family (`preparation.RESTORES`); a program of a Python folder's environment is Python's; a
     program of no family is `start_runner_not_supported`, as before."""
-    odd = {**SCRIPT, "root": "elsewhere", "runner": "uvicorn", "argv": ["uvicorn", "main:app"], "declared_in": "commands.json"}
+    odd = {**SCRIPT, "root": "elsewhere", "runner": "uvicorn", "argv": ["uvicorn", "main:app"], "declared_in": "project.daodan"}
     planned = app.plan({"starts": [CARGO, GO, DOTNET, SCRIPT, odd], "builds": [CARGO_BUILD], "units": [PYTHON]})
     assert {one["root"]: (one["family"], one["argv"]) for one in planned["apps"]} == {
         "cli": ("cargo", CARGO["argv"]), ".": ("go", GO["argv"]), "src/Api": ("dotnet", DOTNET["argv"]),
@@ -181,6 +181,107 @@ def test_a_python_app_runs_in_the_environment_of_its_folder_with_the_project_ins
     assert f"{app.IN}/uv.tar.gz" in inputs and f"{app.IN}/node.tar.gz" in inputs  # uv for the restore, Node for the driver
     assert set(container.REGISTRIES) <= set(played.given["registries"])
     assert "npm ci" not in prepare and "npm install --ignore-scripts" not in prepare  # no Node restore of the project
+
+
+GRADLE = {"root": "shop/api", "mode": "start", "runner": "gradle", "argv": ["gradle", ":api:bootRun"], "port": None,
+          "needs_build": False, "declared_in": "shop/api/build.gradle.kts#plugins.org.springframework.boot"}
+MAVEN = {"root": "billing", "mode": "start", "runner": "mvn", "argv": ["mvn", "-pl", "com.acme:billing", "spring-boot:run"],
+         "port": None, "needs_build": False, "declared_in": "billing/pom.xml#build.plugins.spring-boot-maven-plugin"}
+WRAPPED = {**MAVEN, "runner": "./mvnw", "argv": ["./mvnw", "spring-boot:run"], "port": 8080, "by": "user",
+           "grade": "confermato", "declared_in": "project.daodan"}  # a person's command, with its port
+JVM = {"units": [{"root": "shop", "kind": "gradle-project"}, {"root": "shop/api", "kind": "gradle-project"},
+                 {"root": "billing", "kind": "maven-module"}],
+       "toolchains": [{"tool": "java", "version": "21", "declared_in": "shop/api/build.gradle.kts#java.toolchain"},
+                      {"tool": "java", "version": "17.0.9", "declared_in": ".java-version"}]}
+
+
+def test_a_gradle_or_maven_start_is_an_app_of_its_build_with_the_jdk_the_build_states():
+    """As its tests (`dynamic/jvm.py`): the build is the outermost unit of the tool that holds the start's folder, the JDK the
+    one stated above the image's; the program or its wrapper, as a person's command has it. No JDK is one of the plan's
+    toolchains, which mise would install as they are, the image's own too."""
+    planned = app.plan({"starts": [GRADLE, MAVEN], **JVM})
+    assert [(gap["kind"], gap.get("runner")) for gap in planned["gaps"]] == []
+    found = {one["root"]: (one["family"], one["jvm"]["root"], (one["jvm"]["jdk"] or {}).get("version")) for one in planned["apps"]}
+    assert found == {"shop/api": ("gradle", "shop", "21"), "billing": ("maven", "billing", None)}
+    assert planned["toolchains"] == [] and planned["roots"] == []
+    [one] = app.plan({"starts": [WRAPPED], **JVM})["apps"]
+    assert (one["family"], one["port"], one["argv"], one["jvm"]["root"]) == ("maven", 8080, WRAPPED["argv"], "billing")
+    [alone] = app.plan({"starts": [{**GRADLE, "root": "."}]})["apps"]  # no unit holds it: its own folder
+    assert alone["jvm"] == {"root": "", "jdk": None, "toolchains": []}
+
+
+def test_a_jvm_start_runs_under_the_head_of_its_tests_with_its_own_words(tmp_path):
+    """The preparation is a script of its own (`jvm.script`): the build tool, the JDK, the tool's restore in the build's
+    folder, the compile. The execution runs the declared words, not offline, under the same head: the build tool on the
+    path, Java's proxy, Gradle's daemon off. The other families' lines are not under it."""
+    import shlex
+    from indexers import jvm
+    planned = app.plan({"starts": [GRADLE, MAVEN, GO], **JVM})
+    own = app._restored(tmp_path, planned)
+    prepare, execute = app.scripts(planned, [], own)
+    maven, gradle = [shlex.split(line)[2] for line in own["jvm"]]  # by folder
+    for script, tool, root, jdk in ((gradle, "gradle", "shop", 21), (maven, "maven", "billing", jvm.JDK)):
+        assert f"DAODAN_JDK={jdk}\nDAODAN_ROOT={root}\n" in script and preparation.UNPACK_JDK in script
+        assert preparation.restore(tool, ["."]) in script and f"step compile {app.COMPILE[tool]}" in script
+    assert "java@21" in gradle and "java@" not in maven
+    assert own["jvm"][0] in prepare and own["jvm"][1] in prepare and "cd /work || exit 70" in prepare
+    started = [line for line in execute.splitlines() if "node " in line]
+    assert "gradle :api:bootRun" in execute and "mvn -pl com.acme:billing spring-boot:run" in execute
+    assert "--offline" not in execute and execute.count("-Dorg.gradle.daemon=false") == 2  # the JVM apps', not Go's
+    assert jvm.ON_PATH.splitlines()[0] in execute and preparation.JAVA_PROXY.split(";")[0] in execute
+    assert f"DAODAN_OUT={app.OUT} bash -c " in execute and any("go run ./cmd/api" in line for line in started)
+
+
+def test_a_jvm_app_carries_the_jdk_and_its_own_build_tool_alone_and_gets_the_jvm_s_limits_and_hosts(tmp_path):
+    from indexers import jvm
+    played = Played({"app-0.json": result()}, {"execute.log": "DAODAN-APP 0 exit 0 4\n"})
+    project = write(tmp_path / "proj", {"pom.xml": "<project/>", "build.gradle": ""})
+    record = {"starts": [{**MAVEN, "root": ".", "argv": ["mvn", "spring-boot:run"]}],
+              "units": [{"root": ".", "kind": "maven-module"}, {"root": ".", "kind": "gradle-project"}]}
+    with mock.patch.object(container, "run_in_container", played), \
+            mock.patch.object(container, "free_memory", return_value=64 * 2**30), \
+            mock.patch.object(jvm, "fetched", lambda url, target, digest, **more: target), \
+            mock.patch.object(preparation, "fetched", lambda url, digest, name: Path(name)):
+        app.observe(project, app.plan(record), tmp_path / "runs")
+        inputs = played.given["inputs"]()
+    assert preparation.JDK_IN in inputs and f"{jvm.TOOLS}/apache-maven-{jvm.MAVEN[0]}-bin.zip" in inputs
+    assert not any("gradle" in path or path.startswith(jvm.LIB) for path in inputs)  # its tool alone, no scip-java
+    assert played.given["pids"] == jvm.PIDS
+    assert set(jvm.READ_ONLY) <= set(played.given["registries"])
+    assert "proxy.golang.org" not in played.given["registries"]  # the JVM's read-only hosts, not every registry
+
+
+ELECTRON = {"root": "desk", "mode": "start", "runner": "npm", "argv": ["npm", "exec", "electron", "."], "port": None,
+            "needs_build": False, "declared_in": "desk/package.json#main", "surface": "webview", "pilot": "electron"}
+
+
+def test_an_electron_app_is_launched_by_its_pilot_on_a_screen_of_its_own_and_the_others_are_not():
+    """`T3.B.16.1`: the package's own installer brings the binary in the preparation, through the proxy; the execution has
+    an X server; the explorer gets the pilot, and waits for no port. A web app of the same run has none of it."""
+    planned = app.plan({"starts": [ELECTRON, start("web", "start", port=3000)]}, explore=True)
+    assert [(one["root"], one["surface"], one.get("pilot"), one["family"]) for one in planned["apps"]] == [
+        ("desk", "webview", "electron", "node"), ("web", "web", None, "node")]
+    prepare, execute = app.scripts(planned, ["RESTORE"])
+    assert "electron/install.js" in prepare and "cd /work/desk" in prepare and app.SCREEN["packages"][0] in prepare
+    assert prepare.index("RESTORE") < prepare.index("electron/install.js")
+    assert "Xvfb :99" in execute and "export DISPLAY=:99" in execute
+    [desk, web] = [line for line in execute.splitlines() if "explore.cjs" in line]
+    assert " electron >" in desk and " electron >" not in web
+    alone = app.scripts(app.plan({"starts": [start("web", "start", port=3000)]}, explore=True), [])
+    assert not any("Xvfb" in script or "electron" in script for script in alone)
+
+
+def test_an_electron_app_that_opens_no_window_is_not_started_with_what_it_said(tmp_path):
+    played = Played({"app-0.json": json.dumps({"state": "not_launched", "address": None, "port": None, "seconds": 3,
+                                               "stopped": "exited", "left": [], "tail": "Error: no window"})}, {"execute.log": "DAODAN-APP 0 exit 0 4\n"})
+    project = write(tmp_path / "proj", {"desk/package.json": "{}"})
+    with mock.patch.object(container, "run_in_container", played), \
+            mock.patch.object(container, "free_memory", return_value=64 * 2**30), \
+            mock.patch.object(preparation, "fetched", lambda url, digest, name: Path(name)):
+        seen = app.observe(project, app.plan({"starts": [ELECTRON]}, explore=True), tmp_path / "runs")
+    [gap] = [gap for gap in seen["gaps"] if gap["kind"] == "app_not_started"]
+    assert gap["detail"] == "npm exec electron . in desk opened no window: Error: no window"
+    assert played.given["env"]["ELECTRON_GET_USE_PROXY"] == "1"
 
 
 def test_the_chosen_start_of_a_folder_is_the_user_s_then_the_assistant_s_then_the_project_s_start_before_dev():
@@ -581,6 +682,7 @@ def test_the_counts_and_the_gaps_of_the_exploration_come_back_with_the_app(tmp_p
     assert played.inputs[f"{app.IN}/{app.BROWSER[2]}"] == Path(app.BROWSER[2])  # carried in, as `fetched` gives it
     assert played.given["env"]["PLAYWRIGHT_BROWSERS_PATH"] == app.BROWSERS
     assert f"{app.IN}/app.cjs" in played.inputs
+    assert f"{app.IN}/login_wall.cjs" in played.inputs  # the explorer requires it beside itself
 
 
 def test_an_exploration_that_wrote_nothing_is_a_gap_with_the_drivers_reason(tmp_path):
@@ -817,6 +919,54 @@ def test_a_run_that_asked_for_hosts_nobody_answered_is_not_kept_so_the_next_anal
         first = app.explore(tmp_path / "manifest.sqlite", tmp_path, record, "digest-1", tmp_path / "runs")
         again = app.explore(tmp_path / "manifest.sqlite", tmp_path, record, "digest-1", tmp_path / "runs")
     assert len(calls) == 2 and first.get("reused") is None and again.get("reused") is None
+
+
+def test_an_app_in_a_window_waits_for_the_consent_to_its_download_and_the_others_run(tmp_path, monkeypatch):
+    """`T3.B.16.2`: an app a pilot launches needs an X server, GTK and its own binary, hundreds of MB from canonical
+    hosts: without the person's consent it alone does not start (`approval_required`), the web app of the same run does,
+    and the next analysis tries again; after a no the gap says so. With it, both run."""
+    import egress
+    monkeypatch.delenv("DAODAN_CONTAINER", raising=False)
+    monkeypatch.setenv("DAODAN_SHARED_DIR", str(tmp_path / "shared"))
+    record = {"starts": [ELECTRON, start("web", "dev")], "builds": []}
+    calls = []
+
+    def explored():
+        with mock.patch.object(app, "observe", explorer(calls)), egress.asking(dynamic.APP):
+            return app.explore(tmp_path / "manifest.sqlite", tmp_path, record, "digest-1", tmp_path / "runs")
+    seen = explored()
+    assert [[one["root"] for one in planned["apps"]] for planned in calls] == [["web"]]
+    [gap] = [gap for gap in seen["gaps"] if gap["kind"] == "approval_required"]
+    weight = app.DOWNLOADS["electron"]
+    assert gap["downloads"] == ["electron"] and f"{weight['megabytes']} MB" in gap["detail"]
+    project = egress.name(tmp_path)
+    [group] = egress.groups([project])
+    assert group["tool"] == dynamic.APP and group["downloads"] == [
+        {"download": "electron", "items": list(weight["items"]), "megabytes": weight["megabytes"],
+         "declared_in": [ELECTRON["declared_in"]]}]
+    egress.agree(project, ["electron"], "no")
+    assert "download_denied" in [gap["kind"] for gap in explored()["gaps"]]
+    assert [one["root"] for one in calls[-1]["apps"]] == ["web"] and len(calls) == 2  # neither run was kept for reuse
+    egress.end(project)
+    explored()
+    egress.agree(project, ["electron"], "once")
+    seen = explored()
+    assert [one["root"] for one in calls[-1]["apps"]] == ["desk", "web"]
+    assert not [gap for gap in seen["gaps"] if gap["kind"] in ("approval_required", "download_denied")]
+    egress.end(project)
+    assert explored()["reused"] is True  # what was seen stays: nothing is downloaded, nothing is asked
+    assert egress.groups([project]) == []
+
+
+def test_nothing_is_asked_for_a_window_where_no_container_runs_nor_for_a_web_app(tmp_path, monkeypatch):
+    import egress
+    monkeypatch.setenv("DAODAN_SHARED_DIR", str(tmp_path / "shared"))
+    planned = app.plan({"starts": [ELECTRON]}, explore=True)
+    monkeypatch.setenv("DAODAN_CONTAINER", "off")
+    assert app.consented(tmp_path, planned) == (planned, [])  # the run says its own gap
+    monkeypatch.delenv("DAODAN_CONTAINER")
+    web = app.plan({"starts": [start("web", "start", port=3000)]}, explore=True)
+    assert app.consented(tmp_path, web) == (web, []) and egress.groups([egress.name(tmp_path)]) == []
 
 
 @pytest.mark.parametrize("kind", ["service_unavailable", "ci_step_failed", "ci_step_not_run"])

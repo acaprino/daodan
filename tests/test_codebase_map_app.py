@@ -973,6 +973,14 @@ def test_the_state_shows_the_host_requests_by_tool_and_only_its_guarded_action_a
         status, told = request(port, "/api/app/egress", {"hosts": ["10.0.0.3"], "reply": "block"})
         assert status == 200 and told["egress"] == [] and egress.load(key) == {"always": [], "block": ["10.0.0.3"]}
         assert egress.project_file_of(key) == Path(app.context["project"]) and Path(app.context["project"]).exists()
+        row = {"download": "electron", "items": ["Electron"], "megabytes": 220, "declared_in": ["package.json#main"]}
+        with egress.asking("app"):
+            egress.consent(key, [row])
+        assert request(port, "/api/app/state")[1]["egress"] == [
+            {"tool": "app", "project": key, "requests": [], "downloads": [row]}]
+        assert request(port, "/api/app/egress", {"downloads": ["tauri"], "reply": "once"})[0] == 400  # not asked
+        status, told = request(port, "/api/app/egress", {"downloads": ["electron"], "reply": "always"})
+        assert status == 200 and told["egress"] == [] and egress.consent(key, [row]) == []
         assert request(port, "/api/app/project/history")[0] == 400  # the answers alone: no project yet
         assert request(port, "/api/app/project/network") == (200, {"answers": []})
     finally:
@@ -1116,8 +1124,9 @@ def test_a_pass_that_failed_starts_again_when_asked_and_when_its_commit_is_selec
         def create_run(self, *given):
             asked.append(("create", *given))
 
-        def index(self, run_id):
-            asked.append(("index", run_id))
+        def index(self, run_id, **how):
+            asked.append(("index", run_id, *how.items()))
+            return {"engine": {"state": "running", "action": "started"}}
 
         def status(self, run_id):
             return {}
@@ -1132,7 +1141,8 @@ def test_a_pass_that_failed_starts_again_when_asked_and_when_its_commit_is_selec
     app._prepare("https://github.com/o/n", "main")
     assert app.job["state"] == "ready" and asked == [("root", "commit"), ("index", "app-aaaaaaaaaaaa")]
     assert app.retry({})["context"]["run_id"] == "app-aaaaaaaaaaaa"
-    assert asked[2:] == [("index", "app-aaaaaaaaaaaa")]
+    # What the person chose to run runs again, so an analysis made again never loses what a run observed.
+    assert asked[2:] == [("index", "app-aaaaaaaaaaaa", ("run_commands", "chosen"), ("again", True))]
 
 
 RULE = {"written": "fetch", "in": ["app/client"], "link": "rotta", "route": {"service": "api", "method": "GET", "path": "arg0"}}
@@ -1369,9 +1379,11 @@ class Passing(Flows):
     def runs(self):
         return {"runs": [{"run_id": "app-aaaaaaaaaaaa"}]}
 
-    def index(self, run_id):
-        if self.passes:
+    def index(self, run_id, run_commands="none", again=False):
+        started = bool(self.passes)
+        if started:
             self.states = list(self.passes.pop(0))
+        return {"engine": {"state": self.states[0], "action": "started" if started else "none", "reason": None}}
 
     def status(self, run_id):
         return {"engine": {"state": self.states.pop(0) if len(self.states) > 1 else self.states[0], "reason": None}}
@@ -1439,7 +1451,8 @@ def test_when_the_pass_ends_fresh_the_links_and_then_the_map_start_by_themselves
     for _ in range(3):
         app.state({})
     assert [name for name, _ in app.stream(quiet)({"run": "app-aaaaaaaaaaaa", "max_seconds": "0.3"}, lambda: False)]
-    app.retry({})
+    with pytest.raises(ValueError, match="did not start"):
+        app.retry({})
     app._follow()
     assert len(engine.started) == 2 and service.asked == read
     # the graph is recorded once, at the chain's end, in the repository's file beside the commits
@@ -1472,11 +1485,9 @@ class Choosing(Passing):
         super().__init__(*passes)
         self.ran, self.planned, self.broken = [], 0, None
 
-    def index(self, run_id, run_commands="none"):
+    def index(self, run_id, run_commands="none", again=False):
         self.ran.append(run_commands)
-        started = bool(self.passes)
-        super().index(run_id)
-        return {"engine": {"state": self.states[0], "action": "started" if started else "none", "reason": None}}
+        return super().index(run_id)
 
     def offer(self, run_id, check=False):
         if self.broken:
@@ -1520,14 +1531,40 @@ def test_the_button_keeps_the_choice_starts_a_chosen_pass_and_follows_its_end_ag
     assert service.ran == ["none", "chosen"]
     waited(lambda: app._followed is app.context and app._following is None)  # the chain of that pass has ended
     assert recorded == ["done", "done"] and engine.started == []
-    app.retry({})  # the end of that pass is followed once
-    app._follow()
+    app._follow()  # the end of that pass is followed once
     assert len(recorded) == 2
     with pytest.raises(ValueError, match="did not start"):
         app.run({"choices": []})
     assert commands.chosen(app._project()) == []
     assert app.run({"choices": None}) and commands.chosen(app._project()) is None  # forgotten: nothing starts
-    assert service.ran == ["none", "chosen", "none", "chosen"]
+    assert service.ran == ["none", "chosen", "chosen"]
+
+
+def test_an_analysis_that_is_over_is_made_again_whatever_its_end_and_refused_while_it_runs(tmp_path, monkeypatch):
+    """`/api/app/retry`: a pass that ended fresh too is started again with what the person chose to run, and its end is
+    followed again, so the project file gets the new revision; rules and a map recorded before ask no engine."""
+    service = Choosing(("fresh",), ("running", "fresh"))
+    service.rules, service.map = [RULE], PROPOSAL
+    app = selecting(tmp_path, monkeypatch, service)
+    engine = Doing(app)
+    monkeypatch.setattr(engines, "configured", lambda chosen: engine)
+    recorded = []
+    monkeypatch.setattr(launcher.App, "_record", lambda self, context: recorded.append(self.mapped["state"]))
+    app._prepare("https://github.com/o/n", "main")
+    assert recorded == ["done"]
+    app._following = app.context
+    with pytest.raises(ValueError, match="running"):
+        app.retry({})
+    app._following = None
+    for work in ("linked", "mapped"):
+        before = getattr(app, work)
+        setattr(app, work, {**before, "state": "running"})
+        with pytest.raises(ValueError, match="running"):
+            app.retry({})
+        setattr(app, work, before)
+    app.retry({})
+    waited(lambda: app._followed is app.context and app._following is None)
+    assert recorded == ["done", "done"] and engine.started == [] and service.ran == ["none", "chosen"]
 
 
 def test_a_command_the_person_sets_plans_the_alternatives_again_off_the_request(tmp_path, monkeypatch):

@@ -119,6 +119,9 @@ def plan(record: dict, files: list[str], read) -> dict:
         else:
             gaps.append({"kind": "no_tests", "path": root, "detail": f"the crates of {root} hold no test (no "
                          "#[test] attribute, no file in tests/): no test runs their code"})
+    for run in dynamic.scripted(record, {*roots, *crates}):  # Cargo reads the runner's variable in any process
+        runs.append(run)
+        chains += [item for item in _toolchain(record.get("toolchains") or [], run["root"]) if item not in chains]
     return {"runs": runs, "gaps": gaps, "toolchains": chains}
 
 
@@ -126,7 +129,7 @@ def scripts(planned: dict) -> tuple[str, str, dict]:
     """The preparation's script, the execution's, and what the preparation needs beside them (`{files, hosts,
     gaps, tools}`: the downloads the copy carries, the hosts beside the registries, the toolchains no installer has,
     Daodan's Rust, installed as root before the preparation, which runs as `container.NOBODY`)."""
-    roots = [run["root"] for run in planned["runs"]]
+    roots = list(dict.fromkeys(run["root"] for run in planned["runs"]))
     chains = preparation.toolchains(planned.get("toolchains") or [])
     needs = preparation.setup(["rust"])  # Daodan's Rust runs the tests where no rustup file names one
     prepare = ["# dynamic-rust prepare", "set -u", f"mkdir -p {preparation.T}/bin {preparation.ENV['HOME']}",
@@ -169,7 +172,7 @@ def _outcome(run: dict, code: str, log: str, ended: str) -> tuple[dict, list[dic
         if STARTED not in "\n" + log:  # stopped in the build: no test ran
             entry["state"] = "not_started"
         return entry, [stop]
-    if not results:
+    if not results and not (run.get("script") and entry["exit_code"] == 0):  # a script's output is its own
         if entry["exit_code"]:
             return entry, [gap("tests_not_started", f"{command}: the tests did not start (exit code "
                                                     f"{entry['exit_code']}): {tail}")]

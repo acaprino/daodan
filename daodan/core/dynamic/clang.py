@@ -50,6 +50,9 @@ from container_runner import IMAGE  # Ubuntu 24.04: gcc, g++, make, dpkg, python
 
 # The observer this module is (`dynamic.observers`): its entry, its recorder's version, the languages it observes.
 NAME, VERSION, LANGUAGES = "dynamic-callgrind-clang", f"{callgrind.VALGRIND_VERSION}+1", ("c", "cpp")
+# What an arbitrary command's own configure reads from its environment beside the emulator (CMake's environment
+# variable, from CMake 3.28; a build tree keeps what its first configure read): a build with debug information.
+EMULATED = ("CFLAGS=-g", "CXXFLAGS=-g")
 RUNNER, ARGV = "ctest", ["ctest", "--output-on-failure", "--timeout", "1800"]  # a test's own TIMEOUT stays its own
 TESTS = re.compile(r"(?im)^[ \t]*(?:add_test|gtest_discover_tests|gtest_add_tests|catch_discover_tests"
                    r"|doctest_discover_tests)[ \t]*\(")
@@ -98,6 +101,7 @@ def plan(record: dict, files: list[str], read) -> dict:
         chosen = dynamic.declared(record, RUNNER, root)
         runs.append({"root": root, "runner": RUNNER, "argv": chosen["argv"], "declared_in": chosen["declared_in"]}
                     if chosen else {"root": root, "runner": RUNNER, "argv": ARGV})
+    runs += dynamic.scripted(record, roots)
     wanted = index.wanted_cmake([item for item in record.get("toolchains") or [] if item.get("tool") == "cmake"])
     return {"runs": runs, "gaps": gaps, "toolchains": [wanted] if wanted and runs else []}
 
@@ -124,7 +128,11 @@ def scripts(planned: dict, restored: dict) -> tuple[str, str, dict]:
                  f' && cmake --build {build} -j "$(nproc)" && cd {build}'
                  f' && {valgrind} "$CTEST" {shlex.join(run["argv"][1:])}')
         folder = shlex.quote(posixpath.normpath(f"{WORK}/{run['root']}"))
-        execute += callgrind.timed(number, f"( cd {folder} && exec timeout -k 30 {LIMIT} sh -c {shlex.quote(steps)} )")
+        words = ["sh", "-c", steps]
+        if run.get("script"):  # its own configure reads `EMULATED`, and CTest puts Valgrind before each test
+            emulator = ";".join([callgrind.VALGRIND_BIN, *callgrind.OPTIONS])
+            words = ["env", *EMULATED, f"CMAKE_CROSSCOMPILING_EMULATOR={emulator}", *run["argv"]]
+        execute += callgrind.timed(number, f"( cd {folder} && exec timeout -k 30 {LIMIT} {shlex.join(words)} )")
     execute += [f"  {line}" for line in callgrind.symbolize("$OUT")]
     return ("\n".join([*prepare, "exit 0"]) + "\n", "\n".join([*execute, "fi", "exit 0"]) + "\n",
             {"files": [CMAKE, *needs["files"], *chains["files"]], "hosts": (*needs["hosts"], *chains["hosts"]),
@@ -156,7 +164,7 @@ def _outcome(run: dict, code: str, log: str, ended: str) -> tuple[dict, list[dic
         if STARTED not in log:  # stopped in the configure or the build: no test ran
             entry["state"] = "not_started"
         return entry, [stop]
-    if STARTED not in log:
+    if STARTED not in log and not (run.get("script") and entry["exit_code"] == 0):  # a script's output is its own
         return entry, [gap("tests_not_started", f"the configure or the build of {run['root']} failed (exit code "
                                                 f"{entry['exit_code']}), so no test ran: {tail}")]
     if NONE in log:

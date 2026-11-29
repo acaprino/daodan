@@ -1,0 +1,2533 @@
+{
+ "commit": "500158f732419217507c7656904b8e6aa1bcc0d6",
+ "line": "gradle --no-daemon --console=plain -q dependencies",
+ "state": "done",
+ "cause": null,
+ "refused": null,
+ "hosts_asked": null,
+ "code": "0",
+ "stderr": "Picked up JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=80.0 -XX:+UseContainerSupport -Duser.home=/daodan/state/home -Duser.home=/daodan/state/home -Dhttps.proxyHost=proxy -Dhttps.proxyPort=3128 -Dhttp.proxyHost=proxy -Dhttp.proxyPort=3128\n",
+ "failed": {
+  "aotCompileClasspath": 25,
+  "aotTestCompileClasspath": 74,
+  "checkstyle": 3,
+  "compileClasspath": 16,
+  "developmentOnly": 1,
+  "nativeImageClasspath": 25,
+  "nativeImageTestClasspath": 45,
+  "nativeImageTestClasspathInternal": 42,
+  "nohttp": 1,
+  "nohttp-cli": 1,
+  "processAotClasspath": 25,
+  "processTestAotClasspath": 74,
+  "productionRuntimeClasspath": 25,
+  "runtimeClasspath": 26,
+  "testCompileClasspath": 32,
+  "testRuntimeClasspath": 42
+ },
+ "asked": [
+  "aotCompileClasspath org.springframework.boot:spring-boot-starter 0",
+  "aotTestCompileClasspath org.springframework.boot:spring-boot-starter 0",
+  "checkstyle io.spring.javaformat:spring-javaformat-checkstyle 0",
+  "compileClasspath org.springframework.boot:spring-boot-starter 0",
+  "developmentOnly org.springframework.boot:spring-boot-devtools 0",
+  "nativeImageClasspath org.springframework.boot:spring-boot-starter 0",
+  "nativeImageTestClasspath org.springframework.boot:spring-boot-starter 0",
+  "nativeImageTestClasspathInternal org.springframework.boot:spring-boot-starter 0",
+  "nohttp io.spring.nohttp:nohttp-checkstyle 0",
+  "nohttp-cli io.spring.nohttp:nohttp-cli 0",
+  "processAotClasspath org.springframework.boot:spring-boot-starter 0",
+  "processTestAotClasspath org.springframework.boot:spring-boot-starter 0",
+  "productionRuntimeClasspath org.springframework.boot:spring-boot-starter 0",
+  "runtimeClasspath org.springframework.boot:spring-boot-devtools 0",
+  "testCompileClasspath org.springframework.boot:spring-boot-starter 0",
+  "testRuntimeClasspath org.springframework.boot:spring-boot-starter 0"
+ ],
+ "insight": {
+  "aotCompileClasspath": "Picked up JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=80.0 -XX:+UseContainerSupport -Duser.home=/daodan/state/home -Duser.home=/daodan/state/home -Dhttps.proxyHost=proxy -Dhttps.proxyPort=3128 -Dhttp.proxyHost=proxy -Dhttp.proxyPort=3128\norg.springframework.boot:spring-boot-starter:4.1.0 (selected by rule)\n  Variant runtimeElements:\n    | Attribute Name                 | Provided     | Requested         |\n    |--------------------------------|--------------|-------------------|\n    | org.gradle.status              | release      |                   |\n    | org.gradle.category            | library      | library           |\n    | org.gradle.dependency.bundling | external     | external          |\n    | org.gradle.jvm.version         | 17           | 17                |\n    | org.gradle.libraryelements     | jar          | classes+resources |\n    | org.gradle.usage               | java-runtime | java-runtime      |\n    | org.gradle.jvm.environment     |              | standard-jvm      |\n\norg.springframework.boot:spring-boot-starter:4.1.0\n+--- org.springframework.boot:spring-boot-starter-actuator:4.1.0\n|    \\--- aotCompileClasspath (requested org.springframework.boot:spring-boot-starter-actuator)\n+--- org.springframework.boot:spring-boot-starter-cache:4.1.0\n|    \\--- aotCompileClasspath (requested org.springframework.boot:spring-boot-starter-cache)\n+--- org.springframework.boot:spring-boot-starter-data-jpa:4.1.0\n|    \\--- aotCompileClasspath (requested org.springframework.boot:spring-boot-starter-data-jpa)\n+--- org.springframework.boot:spring-boot-starter-jackson:4.1.0\n|    \\--- org.springframework.boot:spring-boot-starter-webmvc:4.1.0\n|         \\--- aotCompileClasspath (requested org.springframework.boot:spring-boot-starter-webmvc)\n+--- org.springframework.boot:spring-boot-starter-jdbc:4.1.0\n|    \\--- org.springframework.boot:spring-boot-starter-data-jpa:4.1.0 (*)\n+--- org.springframework.boot:spring-boot-starter-micrometer-metrics:4.1.0\n|    \\--- org.springframework.boot:spring-boot-starter-actuator:4.1.0 (*)\n+--- org.springframework.boot:spring-boot-starter-thymeleaf:4.1.0\n|    \\--- aotCompileClasspath (requested org.springframework.boot:spring-boot-starter-thymeleaf)\n+--- org.springframework.boot:spring-boot-starter-tomcat:4.1.0\n|    \\--- org.springframework.boot:spring-boot-starter-webmvc:4.1.0 (*)\n+--- org.springframework.boot:spring-boot-starter-validation:4.1.0\n|    \\--- aotCompileClasspath (requested org.springframework.boot:spring-boot-starter-validation)\n\\--- org.springframework.boot:spring-boot-starter-webmvc:4.1.0 (*)\n\norg.springframework.boot:spring-boot-starter-actuator:4.1.0 (selected by rule)\n  Variant runtimeElements:\n    | Attribute Name                 | Provided     | Requested         |\n    |--------------------------------|--------------|-------------------|\n    | org.gradle.status              | release      |                   |\n    | org.gradle.category            | library      | library           |\n    | org.gradle.dependency.bundling | external     | external          |\n    | org.gradle.jvm.version         | 17           | 17                |\n    | org.gradle.libraryelements     | jar          | classes+resources |\n    | org.gradle.usage               | java-runtime | java-runtime      |\n    | org.gradle.jvm.environment     |              | standard-jvm      |\n\norg.springframework.boot:spring-boot-starter-actuator -> 4.1.0\n\\--- aotCompileClasspath\n\norg.springframework.boot:spring-boot-starter-cache:4.1.0 (selected by rule)\n  Variant runtimeElements:\n    | Attribute Name                 | Provided     | Requested         |\n    |--------------------------------|--------------|-------------------|\n    | org.gradle.status              | release      |                   |\n    | org.gradle.category            | library      | library           |\n    | org.gradle.dependency.bundling | external     | external          |\n    | org.gradle.jvm.version         | 17           | 17                |\n    | org.gradle.libraryelements     | jar          | classes+resources |\n    | org.gradle.usage               | java-runtime | java-runtime      |\n    | org.gradle.jvm.environment     |              | standard-jvm      |\n\norg.springframework.boot:spring-boot-starter-cache -> 4.1.0\n\\--- aotCompileClasspath\n\norg.springframework.boot:spring-boot-starter-data-jpa:4.1.0 (selected by rule)\n  Variant runtimeElements:\n    | Attribute Name                 | Provided     | Requested         |\n    |--------------------------------|--------------|-------------------|\n    | org.gradle.status              | release      |                   |\n    | org.gradle.category            | library      | library           |\n    | org.gradle.dependency.bundling | external     | external          |\n    | org.gradle.jvm.version         | 17           | 17                |\n    | org.gradle.libraryelements     | jar          | classes+resources |\n    | org.gradle.usage               | java-runtime | java-runtime      |\n    | org.gradle.jvm.environment     |              | standard-jvm      |\n\norg.springframework.boot:spring-boot-starter-data-jpa -> 4.1.0\n\\--- aotCompileClasspath\n\norg.springframework.boot:spring-boot-starter-jackson:4.1.0 (selected by rule)\n  Variant runtimeElements:\n    | Attribute Name                 | Provided     | Requested         |\n    |--------------------------------|--------------|-------------------|\n    | org.gradle.status              | release      |                   |\n    | org.gradle.category            | library      | library           |\n    | org.gradle.dependency.bundling | external     | external          |\n    | org.gradle.jvm.version         | 17           | 17                |\n    | org.gradle.libraryelements     | jar          | classes+resources |\n    | org.gradle.usage               | java-runtime | java-runtime      |\n    | org.gradle.jvm.environment     |              | standard-jvm      |\n\norg.springframework.boot:spring-boot-starter-jackson:4.1.0\n\\--- org.springfr",
+  "aotTestCompileClasspath": "Picked up JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=80.0 -XX:+UseContainerSupport -Duser.home=/daodan/state/home -Duser.home=/daodan/state/home -Dhttps.proxyHost=proxy -Dhttps.proxyPort=3128 -Dhttp.proxyHost=proxy -Dhttp.proxyPort=3128\norg.springframework.boot:spring-boot-starter:4.1.0\n  Variant runtimeElements:\n    | Attribute Name                 | Provided     | Requested         |\n    |--------------------------------|--------------|-------------------|\n    | org.gradle.status              | release      |                   |\n    | org.gradle.category            | library      | library           |\n    | org.gradle.dependency.bundling | external     | external          |\n    | org.gradle.jvm.version         | 17           | 17                |\n    | org.gradle.libraryelements     | jar          | classes+resources |\n    | org.gradle.usage               | java-runtime | java-runtime      |\n    | org.gradle.jvm.environment     |              | standard-jvm      |\n   Selection reasons:\n      - Selected by rule\n      - By constraint\n\norg.springframework.boot:spring-boot-starter:4.1.0\n+--- org.springframework.boot:spring-boot-dependencies:4.1.0\n|    \\--- aotTestCompileClasspath\n+--- org.springframework.boot:spring-boot-starter-actuator:4.1.0\n|    +--- aotTestCompileClasspath (requested org.springframework.boot:spring-boot-starter-actuator)\n|    \\--- org.springframework.boot:spring-boot-dependencies:4.1.0 (*)\n+--- org.springframework.boot:spring-boot-starter-cache:4.1.0\n|    +--- aotTestCompileClasspath (requested org.springframework.boot:spring-boot-starter-cache)\n|    \\--- org.springframework.boot:spring-boot-dependencies:4.1.0 (*)\n+--- org.springframework.boot:spring-boot-starter-data-jpa:4.1.0\n|    +--- aotTestCompileClasspath (requested org.springframework.boot:spring-boot-starter-data-jpa)\n|    +--- org.springframework.boot:spring-boot-dependencies:4.1.0 (*)\n|    \\--- org.springframework.boot:spring-boot-starter-data-jpa-test:4.1.0\n|         +--- aotTestCompileClasspath (requested org.springframework.boot:spring-boot-starter-data-jpa-test)\n|         \\--- org.springframework.boot:spring-boot-dependencies:4.1.0 (*)\n+--- org.springframework.boot:spring-boot-starter-jackson:4.1.0\n|    +--- org.springframework.boot:spring-boot-dependencies:4.1.0 (*)\n|    +--- org.springframework.boot:spring-boot-starter-webmvc:4.1.0\n|    |    +--- aotTestCompileClasspath (requested org.springframework.boot:spring-boot-starter-webmvc)\n|    |    +--- org.springframework.boot:spring-boot-dependencies:4.1.0 (*)\n|    |    \\--- org.springframework.boot:spring-boot-starter-webmvc-test:4.1.0\n|    |         +--- aotTestCompileClasspath (requested org.springframework.boot:spring-boot-starter-webmvc-test)\n|    |         \\--- org.springframework.boot:spring-boot-dependencies:4.1.0 (*)\n|    +--- org.springframework.boot:spring-boot-starter-jackson-test:4.1.0\n|    |    +--- org.springframework.boot:spring-boot-dependencies:4.1.0 (*)\n|    |    +--- org.springframework.boot:spring-boot-starter-webmvc-test:4.1.0 (*)\n|    |    \\--- org.springframework.boot:spring-boot-starter-restclient-test:4.1.0\n|    |         +--- aotTestCompileClasspath (requested org.springframework.boot:spring-boot-starter-restclient-test)\n|    |         \\--- org.springframework.boot:spring-boot-dependencies:4.1.0 (*)\n|    \\--- org.springframework.boot:spring-boot-starter-restclient:4.1.0\n|         +--- org.springframework.boot:spring-boot-dependencies:4.1.0 (*)\n|         \\--- org.springframework.boot:spring-boot-starter-restclient-test:4.1.0 (*)\n+--- org.springframework.boot:spring-boot-starter-jdbc:4.1.0\n|    +--- org.springframework.boot:spring-boot-dependencies:4.1.0 (*)\n|    +--- org.springframework.boot:spring-boot-starter-data-jpa:4.1.0 (*)\n|    \\--- org.springframework.boot:spring-boot-starter-jdbc-test:4.1.0\n|         +--- org.springframework.boot:spring-boot-dependencies:4.1.0 (*)\n|         \\--- org.springframework.boot:spring-boot-starter-data-jpa-test:4.1.0 (*)\n+--- org.springframework.boot:spring-boot-starter-micrometer-metrics:4.1.0\n|    +--- org.springframework.boot:spring-boot-dependencies:4.1.0 (*)\n|    \\--- org.springframework.boot:spring-boot-starter-actuator:4.1.0 (*)\n+--- org.springframework.boot:spring-boot-starter-restclient:4.1.0 (*)\n+--- org.springframework.boot:spring-boot-starter-test:4.1.0\n|    +--- org.springframework.boot:spring-boot-dependencies:4.1.0 (*)\n|    +--- org.springframework.boot:spring-boot-starter-data-jpa-test:4.1.0 (*)\n|    +--- org.springframework.boot:spring-boot-starter-webmvc-test:4.1.0 (*)\n|    +--- org.springframework.boot:spring-boot-starter-restclient-test:4.1.0 (*)\n|    +--- org.springframework.boot:spring-boot-starter-jdbc-test:4.1.0 (*)\n|    \\--- org.springframework.boot:spring-boot-starter-jackson-test:4.1.0 (*)\n+--- org.springframework.boot:spring-boot-starter-thymeleaf:4.1.0\n|    +--- aotTestCompileClasspath (requested org.springframework.boot:spring-boot-starter-thymeleaf)\n|    \\--- org.springframework.boot:spring-boot-dependencies:4.1.0 (*)\n+--- org.springframework.boot:spring-boot-starter-tomcat:4.1.0\n|    +--- org.springframework.boot:spring-boot-dependencies:4.1.0 (*)\n|    \\--- org.springframework.boot:spring-boot-starter-webmvc:4.1.0 (*)\n+--- org.springframework.boot:spring-boot-starter-validation:4.1.0\n|    +--- aotTestCompileClasspath (requested org.springframework.boot:spring-boot-starter-validation)\n|    \\--- org.springframework.boot:spring-boot-dependencies:4.1.0 (*)\n\\--- org.springframework.boot:spring-boot-starter-webmvc:4.1.0 (*)\n\norg.springframework.boot:spring-boot-starter-actuator:4.1.0\n  Variant runtimeElements:\n    | Attribute Name                 | Provided     | Requested         |\n    |--------------------------------|--------------|-------------------|\n    | org.gradle.status              | release      |                   |\n    | org.gradle.category            | library      | library           |\n    | org.gradle.dependency.bundling | external     | external          |\n ",
+  "checkstyle": "Picked up JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=80.0 -XX:+UseContainerSupport -Duser.home=/daodan/state/home -Duser.home=/daodan/state/home -Dhttps.proxyHost=proxy -Dhttps.proxyPort=3128 -Dhttp.proxyHost=proxy -Dhttp.proxyPort=3128\nio.spring.javaformat:spring-javaformat-checkstyle:0.0.47 (selected by rule)\n  Variant runtime:\n    | Attribute Name                 | Provided     | Requested    |\n    |--------------------------------|--------------|--------------|\n    | org.gradle.status              | release      |              |\n    | org.gradle.category            | library      | library      |\n    | org.gradle.libraryelements     | jar          | jar          |\n    | org.gradle.usage               | java-runtime | java-runtime |\n    | org.gradle.dependency.bundling |              | external     |\n    | org.gradle.jvm.environment     |              | standard-jvm |\n\nio.spring.javaformat:spring-javaformat-checkstyle:0.0.47\n\\--- checkstyle\n\nA web-based, searchable dependency report is available by adding the --scan option.\n",
+  "compileClasspath": "Picked up JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=80.0 -XX:+UseContainerSupport -Duser.home=/daodan/state/home -Duser.home=/daodan/state/home -Dhttps.proxyHost=proxy -Dhttps.proxyPort=3128 -Dhttp.proxyHost=proxy -Dhttp.proxyPort=3128\norg.springframework.boot:spring-boot-starter:4.1.0 (selected by rule)\n  Variant apiElements:\n    | Attribute Name                 | Provided | Requested    |\n    |--------------------------------|----------|--------------|\n    | org.gradle.status              | release  |              |\n    | org.gradle.category            | library  | library      |\n    | org.gradle.dependency.bundling | external | external     |\n    | org.gradle.jvm.version         | 17       | 17           |\n    | org.gradle.libraryelements     | jar      | classes      |\n    | org.gradle.usage               | java-api | java-api     |\n    | org.gradle.jvm.environment     |          | standard-jvm |\n\norg.springframework.boot:spring-boot-starter:4.1.0\n+--- org.springframework.boot:spring-boot-starter-cache:4.1.0\n|    \\--- compileClasspath (requested org.springframework.boot:spring-boot-starter-cache)\n+--- org.springframework.boot:spring-boot-starter-data-jpa:4.1.0\n|    \\--- compileClasspath (requested org.springframework.boot:spring-boot-starter-data-jpa)\n+--- org.springframework.boot:spring-boot-starter-jackson:4.1.0\n|    \\--- org.springframework.boot:spring-boot-starter-webmvc:4.1.0\n|         \\--- compileClasspath (requested org.springframework.boot:spring-boot-starter-webmvc)\n+--- org.springframework.boot:spring-boot-starter-jdbc:4.1.0\n|    \\--- org.springframework.boot:spring-boot-starter-data-jpa:4.1.0 (*)\n+--- org.springframework.boot:spring-boot-starter-thymeleaf:4.1.0\n|    \\--- compileClasspath (requested org.springframework.boot:spring-boot-starter-thymeleaf)\n+--- org.springframework.boot:spring-boot-starter-tomcat:4.1.0\n|    \\--- org.springframework.boot:spring-boot-starter-webmvc:4.1.0 (*)\n+--- org.springframework.boot:spring-boot-starter-validation:4.1.0\n|    \\--- compileClasspath (requested org.springframework.boot:spring-boot-starter-validation)\n\\--- org.springframework.boot:spring-boot-starter-webmvc:4.1.0 (*)\n\norg.springframework.boot:spring-boot-starter-cache:4.1.0 (selected by rule)\n  Variant apiElements:\n    | Attribute Name                 | Provided | Requested    |\n    |--------------------------------|----------|--------------|\n    | org.gradle.status              | release  |              |\n    | org.gradle.category            | library  | library      |\n    | org.gradle.dependency.bundling | external | external     |\n    | org.gradle.jvm.version         | 17       | 17           |\n    | org.gradle.libraryelements     | jar      | classes      |\n    | org.gradle.usage               | java-api | java-api     |\n    | org.gradle.jvm.environment     |          | standard-jvm |\n\norg.springframework.boot:spring-boot-starter-cache -> 4.1.0\n\\--- compileClasspath\n\norg.springframework.boot:spring-boot-starter-data-jpa:4.1.0 (selected by rule)\n  Variant apiElements:\n    | Attribute Name                 | Provided | Requested    |\n    |--------------------------------|----------|--------------|\n    | org.gradle.status              | release  |              |\n    | org.gradle.category            | library  | library      |\n    | org.gradle.dependency.bundling | external | external     |\n    | org.gradle.jvm.version         | 17       | 17           |\n    | org.gradle.libraryelements     | jar      | classes      |\n    | org.gradle.usage               | java-api | java-api     |\n    | org.gradle.jvm.environment     |          | standard-jvm |\n\norg.springframework.boot:spring-boot-starter-data-jpa -> 4.1.0\n\\--- compileClasspath\n\norg.springframework.boot:spring-boot-starter-jackson:4.1.0 (selected by rule)\n  Variant apiElements:\n    | Attribute Name                 | Provided | Requested    |\n    |--------------------------------|----------|--------------|\n    | org.gradle.status              | release  |              |\n    | org.gradle.category            | library  | library      |\n    | org.gradle.dependency.bundling | external | external     |\n    | org.gradle.jvm.version         | 17       | 17           |\n    | org.gradle.libraryelements     | jar      | classes      |\n    | org.gradle.usage               | java-api | java-api     |\n    | org.gradle.jvm.environment     |          | standard-jvm |\n\norg.springframework.boot:spring-boot-starter-jackson:4.1.0\n\\--- org.springframework.boot:spring-boot-starter-webmvc:4.1.0\n     \\--- compileClasspath (requested org.springframework.boot:spring-boot-starter-webmvc)\n\norg.springframework.boot:spring-boot-starter-jdbc:4.1.0 (selected by rule)\n  Variant apiElements:\n    | Attribute Name                 | Provided | Requested    |\n    |--------------------------------|----------|--------------|\n    | org.gradle.status              | release  |              |\n    | org.gradle.category            | library  | library      |\n    | org.gradle.dependency.bundling | external | external     |\n    | org.gradle.jvm.version         | 17       | 17           |\n    | org.gradle.libraryelements     | jar      | classes      |\n    | org.gradle.usage               | java-api | java-api     |\n    | org.gradle.jvm.environment     |          | standard-jvm |\n\norg.springframework.boot:spring-boot-starter-jdbc:4.1.0\n\\--- org.springframework.boot:spring-boot-starter-data-jpa:4.1.0\n     \\--- compileClasspath (requested org.springframework.boot:spring-boot-starter-data-jpa)\n\norg.springframework.boot:spring-boot-starter-logging:4.1.0 (selected by rule)\n  Variant apiElements:\n    | Attribute Name                 | Provided | Requested    |\n    |--------------------------------|----------|--------------|\n    | org.gradle.status              | release  |              |\n    | org.gradle.category            | library  | library      |\n    | org.gradle.dependency.bundling | external | external     |\n    | org.gradle.jvm.version         | 17       | 17           |\n    |",
+  "developmentOnly": "Picked up JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=80.0 -XX:+UseContainerSupport -Duser.home=/daodan/state/home -Duser.home=/daodan/state/home -Dhttps.proxyHost=proxy -Dhttps.proxyPort=3128 -Dhttp.proxyHost=proxy -Dhttp.proxyPort=3128\norg.springframework.boot:spring-boot-devtools:4.1.0 (selected by rule)\n  Variant runtimeElements:\n    | Attribute Name                 | Provided     | Requested |\n    |--------------------------------|--------------|-----------|\n    | org.gradle.category            | library      |           |\n    | org.gradle.dependency.bundling | external     |           |\n    | org.gradle.jvm.version         | 17           |           |\n    | org.gradle.libraryelements     | jar          |           |\n    | org.gradle.status              | release      |           |\n    | org.gradle.usage               | java-runtime |           |\n\norg.springframework.boot:spring-boot-devtools -> 4.1.0\n\\--- developmentOnly\n\nA web-based, searchable dependency report is available by adding the --scan option.\n",
+  "nativeImageClasspath": "Picked up JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=80.0 -XX:+UseContainerSupport -Duser.home=/daodan/state/home -Duser.home=/daodan/state/home -Dhttps.proxyHost=proxy -Dhttps.proxyPort=3128 -Dhttp.proxyHost=proxy -Dhttp.proxyPort=3128\norg.springframework.boot:spring-boot-starter:4.1.0 (selected by rule)\n  Variant runtimeElements:\n    | Attribute Name                 | Provided     | Requested    |\n    |--------------------------------|--------------|--------------|\n    | org.gradle.status              | release      |              |\n    | org.gradle.category            | library      | library      |\n    | org.gradle.dependency.bundling | external     | external     |\n    | org.gradle.jvm.version         | 17           | 17           |\n    | org.gradle.libraryelements     | jar          | jar          |\n    | org.gradle.usage               | java-runtime | java-runtime |\n    | org.gradle.jvm.environment     |              | standard-jvm |\n\norg.springframework.boot:spring-boot-starter:4.1.0\n+--- org.springframework.boot:spring-boot-starter-actuator:4.1.0\n|    \\--- root project : (requested org.springframework.boot:spring-boot-starter-actuator)\n|         \\--- root project : (*)\n+--- org.springframework.boot:spring-boot-starter-cache:4.1.0\n|    \\--- root project : (requested org.springframework.boot:spring-boot-starter-cache) (*)\n+--- org.springframework.boot:spring-boot-starter-data-jpa:4.1.0\n|    \\--- root project : (requested org.springframework.boot:spring-boot-starter-data-jpa) (*)\n+--- org.springframework.boot:spring-boot-starter-jackson:4.1.0\n|    \\--- org.springframework.boot:spring-boot-starter-webmvc:4.1.0\n|         \\--- root project : (requested org.springframework.boot:spring-boot-starter-webmvc) (*)\n+--- org.springframework.boot:spring-boot-starter-jdbc:4.1.0\n|    \\--- org.springframework.boot:spring-boot-starter-data-jpa:4.1.0 (*)\n+--- org.springframework.boot:spring-boot-starter-micrometer-metrics:4.1.0\n|    \\--- org.springframework.boot:spring-boot-starter-actuator:4.1.0 (*)\n+--- org.springframework.boot:spring-boot-starter-thymeleaf:4.1.0\n|    \\--- root project : (requested org.springframework.boot:spring-boot-starter-thymeleaf) (*)\n+--- org.springframework.boot:spring-boot-starter-tomcat:4.1.0\n|    \\--- org.springframework.boot:spring-boot-starter-webmvc:4.1.0 (*)\n+--- org.springframework.boot:spring-boot-starter-validation:4.1.0\n|    \\--- root project : (requested org.springframework.boot:spring-boot-starter-validation) (*)\n\\--- org.springframework.boot:spring-boot-starter-webmvc:4.1.0 (*)\n\norg.springframework.boot:spring-boot-starter-actuator:4.1.0 (selected by rule)\n  Variant runtimeElements:\n    | Attribute Name                 | Provided     | Requested    |\n    |--------------------------------|--------------|--------------|\n    | org.gradle.status              | release      |              |\n    | org.gradle.category            | library      | library      |\n    | org.gradle.dependency.bundling | external     | external     |\n    | org.gradle.jvm.version         | 17           | 17           |\n    | org.gradle.libraryelements     | jar          | jar          |\n    | org.gradle.usage               | java-runtime | java-runtime |\n    | org.gradle.jvm.environment     |              | standard-jvm |\n\norg.springframework.boot:spring-boot-starter-actuator -> 4.1.0\n\\--- root project :\n     \\--- root project : (*)\n\norg.springframework.boot:spring-boot-starter-cache:4.1.0 (selected by rule)\n  Variant runtimeElements:\n    | Attribute Name                 | Provided     | Requested    |\n    |--------------------------------|--------------|--------------|\n    | org.gradle.status              | release      |              |\n    | org.gradle.category            | library      | library      |\n    | org.gradle.dependency.bundling | external     | external     |\n    | org.gradle.jvm.version         | 17           | 17           |\n    | org.gradle.libraryelements     | jar          | jar          |\n    | org.gradle.usage               | java-runtime | java-runtime |\n    | org.gradle.jvm.environment     |              | standard-jvm |\n\norg.springframework.boot:spring-boot-starter-cache -> 4.1.0\n\\--- root project :\n     \\--- root project : (*)\n\norg.springframework.boot:spring-boot-starter-data-jpa:4.1.0 (selected by rule)\n  Variant runtimeElements:\n    | Attribute Name                 | Provided     | Requested    |\n    |--------------------------------|--------------|--------------|\n    | org.gradle.status              | release      |              |\n    | org.gradle.category            | library      | library      |\n    | org.gradle.dependency.bundling | external     | external     |\n    | org.gradle.jvm.version         | 17           | 17           |\n    | org.gradle.libraryelements     | jar          | jar          |\n    | org.gradle.usage               | java-runtime | java-runtime |\n    | org.gradle.jvm.environment     |              | standard-jvm |\n\norg.springframework.boot:spring-boot-starter-data-jpa -> 4.1.0\n\\--- root project :\n     \\--- root project : (*)\n\norg.springframework.boot:spring-boot-starter-jackson:4.1.0 (selected by rule)\n  Variant runtimeElements:\n    | Attribute Name                 | Provided     | Requested    |\n    |--------------------------------|--------------|--------------|\n    | org.gradle.status              | release      |              |\n    | org.gradle.category            | library      | library      |\n    | org.gradle.dependency.bundling | external     | external     |\n    | org.gradle.jvm.version         | 17           | 17           |\n    | org.gradle.libraryelements     | jar          | jar          |\n    | org.gradle.usage               | java-runtime | java-runtime |\n    | org.gradle.jvm.environment     |              | standard-jvm |\n\norg.springframework.boot:spring-boot-starter-jackson:4.1.0\n\\--- org.springframework.boot:spring-boot-starter-webmvc:4.1.0\n     \\--- root project : (requested org.springframework.boot:spring-boot-starter-we",
+  "nativeImageTestClasspath": "Picked up JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=80.0 -XX:+UseContainerSupport -Duser.home=/daodan/state/home -Duser.home=/daodan/state/home -Dhttps.proxyHost=proxy -Dhttps.proxyPort=3128 -Dhttp.proxyHost=proxy -Dhttp.proxyPort=3128\norg.springframework.boot:spring-boot-starter:4.1.0 (selected by rule)\n  Variant runtimeElements:\n    | Attribute Name                 | Provided     | Requested    |\n    |--------------------------------|--------------|--------------|\n    | org.gradle.status              | release      |              |\n    | org.gradle.category            | library      | library      |\n    | org.gradle.dependency.bundling | external     | external     |\n    | org.gradle.jvm.version         | 17           | 17           |\n    | org.gradle.libraryelements     | jar          | jar          |\n    | org.gradle.usage               | java-runtime | java-runtime |\n    | org.gradle.jvm.environment     |              | standard-jvm |\n\norg.springframework.boot:spring-boot-starter:4.1.0\n+--- org.springframework.boot:spring-boot-starter-actuator:4.1.0\n|    \\--- root project : (requested org.springframework.boot:spring-boot-starter-actuator)\n|         \\--- root project : (*)\n+--- org.springframework.boot:spring-boot-starter-cache:4.1.0\n|    \\--- root project : (requested org.springframework.boot:spring-boot-starter-cache) (*)\n+--- org.springframework.boot:spring-boot-starter-data-jpa:4.1.0\n|    +--- root project : (requested org.springframework.boot:spring-boot-starter-data-jpa) (*)\n|    \\--- org.springframework.boot:spring-boot-starter-data-jpa-test:4.1.0\n|         \\--- root project : (requested org.springframework.boot:spring-boot-starter-data-jpa-test) (*)\n+--- org.springframework.boot:spring-boot-starter-jackson:4.1.0\n|    +--- org.springframework.boot:spring-boot-starter-webmvc:4.1.0\n|    |    +--- root project : (requested org.springframework.boot:spring-boot-starter-webmvc) (*)\n|    |    \\--- org.springframework.boot:spring-boot-starter-webmvc-test:4.1.0\n|    |         \\--- root project : (requested org.springframework.boot:spring-boot-starter-webmvc-test) (*)\n|    +--- org.springframework.boot:spring-boot-starter-jackson-test:4.1.0\n|    |    +--- org.springframework.boot:spring-boot-starter-webmvc-test:4.1.0 (*)\n|    |    \\--- org.springframework.boot:spring-boot-starter-restclient-test:4.1.0\n|    |         \\--- root project : (requested org.springframework.boot:spring-boot-starter-restclient-test) (*)\n|    \\--- org.springframework.boot:spring-boot-starter-restclient:4.1.0\n|         \\--- org.springframework.boot:spring-boot-starter-restclient-test:4.1.0 (*)\n+--- org.springframework.boot:spring-boot-starter-jdbc:4.1.0\n|    +--- org.springframework.boot:spring-boot-starter-data-jpa:4.1.0 (*)\n|    \\--- org.springframework.boot:spring-boot-starter-jdbc-test:4.1.0\n|         \\--- org.springframework.boot:spring-boot-starter-data-jpa-test:4.1.0 (*)\n+--- org.springframework.boot:spring-boot-starter-micrometer-metrics:4.1.0\n|    \\--- org.springframework.boot:spring-boot-starter-actuator:4.1.0 (*)\n+--- org.springframework.boot:spring-boot-starter-restclient:4.1.0 (*)\n+--- org.springframework.boot:spring-boot-starter-test:4.1.0\n|    +--- org.springframework.boot:spring-boot-starter-data-jpa-test:4.1.0 (*)\n|    +--- org.springframework.boot:spring-boot-starter-webmvc-test:4.1.0 (*)\n|    +--- org.springframework.boot:spring-boot-starter-restclient-test:4.1.0 (*)\n|    +--- org.springframework.boot:spring-boot-starter-jdbc-test:4.1.0 (*)\n|    \\--- org.springframework.boot:spring-boot-starter-jackson-test:4.1.0 (*)\n+--- org.springframework.boot:spring-boot-starter-thymeleaf:4.1.0\n|    \\--- root project : (requested org.springframework.boot:spring-boot-starter-thymeleaf) (*)\n+--- org.springframework.boot:spring-boot-starter-tomcat:4.1.0\n|    \\--- org.springframework.boot:spring-boot-starter-webmvc:4.1.0 (*)\n+--- org.springframework.boot:spring-boot-starter-validation:4.1.0\n|    \\--- root project : (requested org.springframework.boot:spring-boot-starter-validation) (*)\n\\--- org.springframework.boot:spring-boot-starter-webmvc:4.1.0 (*)\n\norg.springframework.boot:spring-boot-starter-actuator:4.1.0 (selected by rule)\n  Variant runtimeElements:\n    | Attribute Name                 | Provided     | Requested    |\n    |--------------------------------|--------------|--------------|\n    | org.gradle.status              | release      |              |\n    | org.gradle.category            | library      | library      |\n    | org.gradle.dependency.bundling | external     | external     |\n    | org.gradle.jvm.version         | 17           | 17           |\n    | org.gradle.libraryelements     | jar          | jar          |\n    | org.gradle.usage               | java-runtime | java-runtime |\n    | org.gradle.jvm.environment     |              | standard-jvm |\n\norg.springframework.boot:spring-boot-starter-actuator -> 4.1.0\n\\--- root project :\n     \\--- root project : (*)\n\norg.springframework.boot:spring-boot-starter-cache:4.1.0 (selected by rule)\n  Variant runtimeElements:\n    | Attribute Name                 | Provided     | Requested    |\n    |--------------------------------|--------------|--------------|\n    | org.gradle.status              | release      |              |\n    | org.gradle.category            | library      | library      |\n    | org.gradle.dependency.bundling | external     | external     |\n    | org.gradle.jvm.version         | 17           | 17           |\n    | org.gradle.libraryelements     | jar          | jar          |\n    | org.gradle.usage               | java-runtime | java-runtime |\n    | org.gradle.jvm.environment     |              | standard-jvm |\n\norg.springframework.boot:spring-boot-starter-cache -> 4.1.0\n\\--- root project :\n     \\--- root project : (*)\n\norg.springframework.boot:spring-boot-starter-data-jpa:4.1.0 (selected by rule)\n  Variant runtimeElements:\n    | Attribute Name                 | Provided     | Requested    |\n    |--------------------------------|---------",
+  "nativeImageTestClasspathInternal": "Picked up JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=80.0 -XX:+UseContainerSupport -Duser.home=/daodan/state/home -Duser.home=/daodan/state/home -Dhttps.proxyHost=proxy -Dhttps.proxyPort=3128 -Dhttp.proxyHost=proxy -Dhttp.proxyPort=3128\norg.springframework.boot:spring-boot-starter:4.1.0 (selected by rule)\n  Variant runtimeElements:\n    | Attribute Name                 | Provided     | Requested    |\n    |--------------------------------|--------------|--------------|\n    | org.gradle.status              | release      |              |\n    | org.gradle.category            | library      | library      |\n    | org.gradle.dependency.bundling | external     | external     |\n    | org.gradle.jvm.version         | 17           | 17           |\n    | org.gradle.libraryelements     | jar          | jar          |\n    | org.gradle.usage               | java-runtime | java-runtime |\n    | org.gradle.jvm.environment     |              | standard-jvm |\n\norg.springframework.boot:spring-boot-starter:4.1.0\n+--- org.springframework.boot:spring-boot-starter-actuator:4.1.0\n|    \\--- root project : (requested org.springframework.boot:spring-boot-starter-actuator)\n|         \\--- root project : (*)\n+--- org.springframework.boot:spring-boot-starter-cache:4.1.0\n|    \\--- root project : (requested org.springframework.boot:spring-boot-starter-cache) (*)\n+--- org.springframework.boot:spring-boot-starter-data-jpa:4.1.0\n|    +--- root project : (requested org.springframework.boot:spring-boot-starter-data-jpa) (*)\n|    \\--- org.springframework.boot:spring-boot-starter-data-jpa-test:4.1.0\n|         \\--- root project : (requested org.springframework.boot:spring-boot-starter-data-jpa-test) (*)\n+--- org.springframework.boot:spring-boot-starter-jackson:4.1.0\n|    +--- org.springframework.boot:spring-boot-starter-webmvc:4.1.0\n|    |    +--- root project : (requested org.springframework.boot:spring-boot-starter-webmvc) (*)\n|    |    \\--- org.springframework.boot:spring-boot-starter-webmvc-test:4.1.0\n|    |         \\--- root project : (requested org.springframework.boot:spring-boot-starter-webmvc-test) (*)\n|    +--- org.springframework.boot:spring-boot-starter-jackson-test:4.1.0\n|    |    +--- org.springframework.boot:spring-boot-starter-webmvc-test:4.1.0 (*)\n|    |    \\--- org.springframework.boot:spring-boot-starter-restclient-test:4.1.0\n|    |         \\--- root project : (requested org.springframework.boot:spring-boot-starter-restclient-test) (*)\n|    \\--- org.springframework.boot:spring-boot-starter-restclient:4.1.0\n|         \\--- org.springframework.boot:spring-boot-starter-restclient-test:4.1.0 (*)\n+--- org.springframework.boot:spring-boot-starter-jdbc:4.1.0\n|    +--- org.springframework.boot:spring-boot-starter-data-jpa:4.1.0 (*)\n|    \\--- org.springframework.boot:spring-boot-starter-jdbc-test:4.1.0\n|         \\--- org.springframework.boot:spring-boot-starter-data-jpa-test:4.1.0 (*)\n+--- org.springframework.boot:spring-boot-starter-micrometer-metrics:4.1.0\n|    \\--- org.springframework.boot:spring-boot-starter-actuator:4.1.0 (*)\n+--- org.springframework.boot:spring-boot-starter-restclient:4.1.0 (*)\n+--- org.springframework.boot:spring-boot-starter-test:4.1.0\n|    +--- org.springframework.boot:spring-boot-starter-data-jpa-test:4.1.0 (*)\n|    +--- org.springframework.boot:spring-boot-starter-webmvc-test:4.1.0 (*)\n|    +--- org.springframework.boot:spring-boot-starter-restclient-test:4.1.0 (*)\n|    +--- org.springframework.boot:spring-boot-starter-jdbc-test:4.1.0 (*)\n|    \\--- org.springframework.boot:spring-boot-starter-jackson-test:4.1.0 (*)\n+--- org.springframework.boot:spring-boot-starter-thymeleaf:4.1.0\n|    \\--- root project : (requested org.springframework.boot:spring-boot-starter-thymeleaf) (*)\n+--- org.springframework.boot:spring-boot-starter-tomcat:4.1.0\n|    \\--- org.springframework.boot:spring-boot-starter-webmvc:4.1.0 (*)\n+--- org.springframework.boot:spring-boot-starter-validation:4.1.0\n|    \\--- root project : (requested org.springframework.boot:spring-boot-starter-validation) (*)\n\\--- org.springframework.boot:spring-boot-starter-webmvc:4.1.0 (*)\n\norg.springframework.boot:spring-boot-starter-actuator:4.1.0 (selected by rule)\n  Variant runtimeElements:\n    | Attribute Name                 | Provided     | Requested    |\n    |--------------------------------|--------------|--------------|\n    | org.gradle.status              | release      |              |\n    | org.gradle.category            | library      | library      |\n    | org.gradle.dependency.bundling | external     | external     |\n    | org.gradle.jvm.version         | 17           | 17           |\n    | org.gradle.libraryelements     | jar          | jar          |\n    | org.gradle.usage               | java-runtime | java-runtime |\n    | org.gradle.jvm.environment     |              | standard-jvm |\n\norg.springframework.boot:spring-boot-starter-actuator -> 4.1.0\n\\--- root project :\n     \\--- root project : (*)\n\norg.springframework.boot:spring-boot-starter-cache:4.1.0 (selected by rule)\n  Variant runtimeElements:\n    | Attribute Name                 | Provided     | Requested    |\n    |--------------------------------|--------------|--------------|\n    | org.gradle.status              | release      |              |\n    | org.gradle.category            | library      | library      |\n    | org.gradle.dependency.bundling | external     | external     |\n    | org.gradle.jvm.version         | 17           | 17           |\n    | org.gradle.libraryelements     | jar          | jar          |\n    | org.gradle.usage               | java-runtime | java-runtime |\n    | org.gradle.jvm.environment     |              | standard-jvm |\n\norg.springframework.boot:spring-boot-starter-cache -> 4.1.0\n\\--- root project :\n     \\--- root project : (*)\n\norg.springframework.boot:spring-boot-starter-data-jpa:4.1.0 (selected by rule)\n  Variant runtimeElements:\n    | Attribute Name                 | Provided     | Requested    |\n    |--------------------------------|---------",
+  "nohttp": "Picked up JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=80.0 -XX:+UseContainerSupport -Duser.home=/daodan/state/home -Duser.home=/daodan/state/home -Dhttps.proxyHost=proxy -Dhttps.proxyPort=3128 -Dhttp.proxyHost=proxy -Dhttp.proxyPort=3128\nio.spring.nohttp:nohttp-checkstyle:0.0.11 (selected by rule)\n  Variant runtime:\n    | Attribute Name             | Provided     | Requested |\n    |----------------------------|--------------|-----------|\n    | org.gradle.category        | library      |           |\n    | org.gradle.libraryelements | jar          |           |\n    | org.gradle.status          | release      |           |\n    | org.gradle.usage           | java-runtime |           |\n\nio.spring.nohttp:nohttp-checkstyle:0.0.11\n\\--- nohttp\n\nA web-based, searchable dependency report is available by adding the --scan option.\n",
+  "nohttp-cli": "Picked up JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=80.0 -XX:+UseContainerSupport -Duser.home=/daodan/state/home -Duser.home=/daodan/state/home -Dhttps.proxyHost=proxy -Dhttps.proxyPort=3128 -Dhttp.proxyHost=proxy -Dhttp.proxyPort=3128\nio.spring.nohttp:nohttp-cli:0.0.11 (selected by rule)\n  Variant runtime:\n    | Attribute Name             | Provided     | Requested |\n    |----------------------------|--------------|-----------|\n    | org.gradle.category        | library      |           |\n    | org.gradle.libraryelements | jar          |           |\n    | org.gradle.status          | release      |           |\n    | org.gradle.usage           | java-runtime |           |\n\nio.spring.nohttp:nohttp-cli:0.0.11\n\\--- nohttp-cli\n\nA web-based, searchable dependency report is available by adding the --scan option.\n",
+  "processAotClasspath": "Picked up JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=80.0 -XX:+UseContainerSupport -Duser.home=/daodan/state/home -Duser.home=/daodan/state/home -Dhttps.proxyHost=proxy -Dhttps.proxyPort=3128 -Dhttp.proxyHost=proxy -Dhttp.proxyPort=3128\norg.springframework.boot:spring-boot-starter:4.1.0 (selected by rule)\n  Variant runtimeElements:\n    | Attribute Name                 | Provided     | Requested    |\n    |--------------------------------|--------------|--------------|\n    | org.gradle.status              | release      |              |\n    | org.gradle.category            | library      | library      |\n    | org.gradle.dependency.bundling | external     | external     |\n    | org.gradle.jvm.version         | 17           | 17           |\n    | org.gradle.libraryelements     | jar          | jar          |\n    | org.gradle.usage               | java-runtime | java-runtime |\n    | org.gradle.jvm.environment     |              | standard-jvm |\n\norg.springframework.boot:spring-boot-starter:4.1.0\n+--- org.springframework.boot:spring-boot-starter-actuator:4.1.0\n|    \\--- processAotClasspath (requested org.springframework.boot:spring-boot-starter-actuator)\n+--- org.springframework.boot:spring-boot-starter-cache:4.1.0\n|    \\--- processAotClasspath (requested org.springframework.boot:spring-boot-starter-cache)\n+--- org.springframework.boot:spring-boot-starter-data-jpa:4.1.0\n|    \\--- processAotClasspath (requested org.springframework.boot:spring-boot-starter-data-jpa)\n+--- org.springframework.boot:spring-boot-starter-jackson:4.1.0\n|    \\--- org.springframework.boot:spring-boot-starter-webmvc:4.1.0\n|         \\--- processAotClasspath (requested org.springframework.boot:spring-boot-starter-webmvc)\n+--- org.springframework.boot:spring-boot-starter-jdbc:4.1.0\n|    \\--- org.springframework.boot:spring-boot-starter-data-jpa:4.1.0 (*)\n+--- org.springframework.boot:spring-boot-starter-micrometer-metrics:4.1.0\n|    \\--- org.springframework.boot:spring-boot-starter-actuator:4.1.0 (*)\n+--- org.springframework.boot:spring-boot-starter-thymeleaf:4.1.0\n|    \\--- processAotClasspath (requested org.springframework.boot:spring-boot-starter-thymeleaf)\n+--- org.springframework.boot:spring-boot-starter-tomcat:4.1.0\n|    \\--- org.springframework.boot:spring-boot-starter-webmvc:4.1.0 (*)\n+--- org.springframework.boot:spring-boot-starter-validation:4.1.0\n|    \\--- processAotClasspath (requested org.springframework.boot:spring-boot-starter-validation)\n\\--- org.springframework.boot:spring-boot-starter-webmvc:4.1.0 (*)\n\norg.springframework.boot:spring-boot-starter-actuator:4.1.0 (selected by rule)\n  Variant runtimeElements:\n    | Attribute Name                 | Provided     | Requested    |\n    |--------------------------------|--------------|--------------|\n    | org.gradle.status              | release      |              |\n    | org.gradle.category            | library      | library      |\n    | org.gradle.dependency.bundling | external     | external     |\n    | org.gradle.jvm.version         | 17           | 17           |\n    | org.gradle.libraryelements     | jar          | jar          |\n    | org.gradle.usage               | java-runtime | java-runtime |\n    | org.gradle.jvm.environment     |              | standard-jvm |\n\norg.springframework.boot:spring-boot-starter-actuator -> 4.1.0\n\\--- processAotClasspath\n\norg.springframework.boot:spring-boot-starter-cache:4.1.0 (selected by rule)\n  Variant runtimeElements:\n    | Attribute Name                 | Provided     | Requested    |\n    |--------------------------------|--------------|--------------|\n    | org.gradle.status              | release      |              |\n    | org.gradle.category            | library      | library      |\n    | org.gradle.dependency.bundling | external     | external     |\n    | org.gradle.jvm.version         | 17           | 17           |\n    | org.gradle.libraryelements     | jar          | jar          |\n    | org.gradle.usage               | java-runtime | java-runtime |\n    | org.gradle.jvm.environment     |              | standard-jvm |\n\norg.springframework.boot:spring-boot-starter-cache -> 4.1.0\n\\--- processAotClasspath\n\norg.springframework.boot:spring-boot-starter-data-jpa:4.1.0 (selected by rule)\n  Variant runtimeElements:\n    | Attribute Name                 | Provided     | Requested    |\n    |--------------------------------|--------------|--------------|\n    | org.gradle.status              | release      |              |\n    | org.gradle.category            | library      | library      |\n    | org.gradle.dependency.bundling | external     | external     |\n    | org.gradle.jvm.version         | 17           | 17           |\n    | org.gradle.libraryelements     | jar          | jar          |\n    | org.gradle.usage               | java-runtime | java-runtime |\n    | org.gradle.jvm.environment     |              | standard-jvm |\n\norg.springframework.boot:spring-boot-starter-data-jpa -> 4.1.0\n\\--- processAotClasspath\n\norg.springframework.boot:spring-boot-starter-jackson:4.1.0 (selected by rule)\n  Variant runtimeElements:\n    | Attribute Name                 | Provided     | Requested    |\n    |--------------------------------|--------------|--------------|\n    | org.gradle.status              | release      |              |\n    | org.gradle.category            | library      | library      |\n    | org.gradle.dependency.bundling | external     | external     |\n    | org.gradle.jvm.version         | 17           | 17           |\n    | org.gradle.libraryelements     | jar          | jar          |\n    | org.gradle.usage               | java-runtime | java-runtime |\n    | org.gradle.jvm.environment     |              | standard-jvm |\n\norg.springframework.boot:spring-boot-starter-jackson:4.1.0\n\\--- org.springframework.boot:spring-boot-starter-webmvc:4.1.0\n     \\--- processAotClasspath (requested org.springframework.boot:spring-boot-starter-webmvc)\n\norg.springframework.boot:spring-boot-starter-jdbc:4.1.0 (selected by rule)\n  Variant",
+  "processTestAotClasspath": "Picked up JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=80.0 -XX:+UseContainerSupport -Duser.home=/daodan/state/home -Duser.home=/daodan/state/home -Dhttps.proxyHost=proxy -Dhttps.proxyPort=3128 -Dhttp.proxyHost=proxy -Dhttp.proxyPort=3128\norg.springframework.boot:spring-boot-starter:4.1.0\n  Variant runtimeElements:\n    | Attribute Name                 | Provided     | Requested    |\n    |--------------------------------|--------------|--------------|\n    | org.gradle.status              | release      |              |\n    | org.gradle.category            | library      | library      |\n    | org.gradle.dependency.bundling | external     | external     |\n    | org.gradle.jvm.version         | 17           | 17           |\n    | org.gradle.libraryelements     | jar          | jar          |\n    | org.gradle.usage               | java-runtime | java-runtime |\n    | org.gradle.jvm.environment     |              | standard-jvm |\n   Selection reasons:\n      - Selected by rule\n      - By constraint\n\norg.springframework.boot:spring-boot-starter:4.1.0\n+--- org.springframework.boot:spring-boot-dependencies:4.1.0\n|    \\--- processTestAotClasspath\n+--- org.springframework.boot:spring-boot-starter-actuator:4.1.0\n|    +--- processTestAotClasspath (requested org.springframework.boot:spring-boot-starter-actuator)\n|    \\--- org.springframework.boot:spring-boot-dependencies:4.1.0 (*)\n+--- org.springframework.boot:spring-boot-starter-cache:4.1.0\n|    +--- processTestAotClasspath (requested org.springframework.boot:spring-boot-starter-cache)\n|    \\--- org.springframework.boot:spring-boot-dependencies:4.1.0 (*)\n+--- org.springframework.boot:spring-boot-starter-data-jpa:4.1.0\n|    +--- processTestAotClasspath (requested org.springframework.boot:spring-boot-starter-data-jpa)\n|    +--- org.springframework.boot:spring-boot-dependencies:4.1.0 (*)\n|    \\--- org.springframework.boot:spring-boot-starter-data-jpa-test:4.1.0\n|         +--- processTestAotClasspath (requested org.springframework.boot:spring-boot-starter-data-jpa-test)\n|         \\--- org.springframework.boot:spring-boot-dependencies:4.1.0 (*)\n+--- org.springframework.boot:spring-boot-starter-jackson:4.1.0\n|    +--- org.springframework.boot:spring-boot-dependencies:4.1.0 (*)\n|    +--- org.springframework.boot:spring-boot-starter-webmvc:4.1.0\n|    |    +--- processTestAotClasspath (requested org.springframework.boot:spring-boot-starter-webmvc)\n|    |    +--- org.springframework.boot:spring-boot-dependencies:4.1.0 (*)\n|    |    \\--- org.springframework.boot:spring-boot-starter-webmvc-test:4.1.0\n|    |         +--- processTestAotClasspath (requested org.springframework.boot:spring-boot-starter-webmvc-test)\n|    |         \\--- org.springframework.boot:spring-boot-dependencies:4.1.0 (*)\n|    +--- org.springframework.boot:spring-boot-starter-jackson-test:4.1.0\n|    |    +--- org.springframework.boot:spring-boot-dependencies:4.1.0 (*)\n|    |    +--- org.springframework.boot:spring-boot-starter-webmvc-test:4.1.0 (*)\n|    |    \\--- org.springframework.boot:spring-boot-starter-restclient-test:4.1.0\n|    |         +--- processTestAotClasspath (requested org.springframework.boot:spring-boot-starter-restclient-test)\n|    |         \\--- org.springframework.boot:spring-boot-dependencies:4.1.0 (*)\n|    \\--- org.springframework.boot:spring-boot-starter-restclient:4.1.0\n|         +--- org.springframework.boot:spring-boot-dependencies:4.1.0 (*)\n|         \\--- org.springframework.boot:spring-boot-starter-restclient-test:4.1.0 (*)\n+--- org.springframework.boot:spring-boot-starter-jdbc:4.1.0\n|    +--- org.springframework.boot:spring-boot-dependencies:4.1.0 (*)\n|    +--- org.springframework.boot:spring-boot-starter-data-jpa:4.1.0 (*)\n|    \\--- org.springframework.boot:spring-boot-starter-jdbc-test:4.1.0\n|         +--- org.springframework.boot:spring-boot-dependencies:4.1.0 (*)\n|         \\--- org.springframework.boot:spring-boot-starter-data-jpa-test:4.1.0 (*)\n+--- org.springframework.boot:spring-boot-starter-micrometer-metrics:4.1.0\n|    +--- org.springframework.boot:spring-boot-dependencies:4.1.0 (*)\n|    \\--- org.springframework.boot:spring-boot-starter-actuator:4.1.0 (*)\n+--- org.springframework.boot:spring-boot-starter-restclient:4.1.0 (*)\n+--- org.springframework.boot:spring-boot-starter-test:4.1.0\n|    +--- org.springframework.boot:spring-boot-dependencies:4.1.0 (*)\n|    +--- org.springframework.boot:spring-boot-starter-data-jpa-test:4.1.0 (*)\n|    +--- org.springframework.boot:spring-boot-starter-webmvc-test:4.1.0 (*)\n|    +--- org.springframework.boot:spring-boot-starter-restclient-test:4.1.0 (*)\n|    +--- org.springframework.boot:spring-boot-starter-jdbc-test:4.1.0 (*)\n|    \\--- org.springframework.boot:spring-boot-starter-jackson-test:4.1.0 (*)\n+--- org.springframework.boot:spring-boot-starter-thymeleaf:4.1.0\n|    +--- processTestAotClasspath (requested org.springframework.boot:spring-boot-starter-thymeleaf)\n|    \\--- org.springframework.boot:spring-boot-dependencies:4.1.0 (*)\n+--- org.springframework.boot:spring-boot-starter-tomcat:4.1.0\n|    +--- org.springframework.boot:spring-boot-dependencies:4.1.0 (*)\n|    \\--- org.springframework.boot:spring-boot-starter-webmvc:4.1.0 (*)\n+--- org.springframework.boot:spring-boot-starter-validation:4.1.0\n|    +--- processTestAotClasspath (requested org.springframework.boot:spring-boot-starter-validation)\n|    \\--- org.springframework.boot:spring-boot-dependencies:4.1.0 (*)\n\\--- org.springframework.boot:spring-boot-starter-webmvc:4.1.0 (*)\n\norg.springframework.boot:spring-boot-starter-actuator:4.1.0\n  Variant runtimeElements:\n    | Attribute Name                 | Provided     | Requested    |\n    |--------------------------------|--------------|--------------|\n    | org.gradle.status              | release      |              |\n    | org.gradle.category            | library      | library      |\n    | org.gradle.dependency.bundling | external     | external     |\n    | org.gradle.jvm.version         | 17           | 17           |\n  ",
+  "productionRuntimeClasspath": "Picked up JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=80.0 -XX:+UseContainerSupport -Duser.home=/daodan/state/home -Duser.home=/daodan/state/home -Dhttps.proxyHost=proxy -Dhttps.proxyPort=3128 -Dhttp.proxyHost=proxy -Dhttp.proxyPort=3128\norg.springframework.boot:spring-boot-starter:4.1.0\n  Variant runtimeElements:\n    | Attribute Name                 | Provided     | Requested    |\n    |--------------------------------|--------------|--------------|\n    | org.gradle.status              | release      |              |\n    | org.gradle.category            | library      | library      |\n    | org.gradle.dependency.bundling | external     | external     |\n    | org.gradle.jvm.version         | 17           | 17           |\n    | org.gradle.libraryelements     | jar          | jar          |\n    | org.gradle.usage               | java-runtime | java-runtime |\n    | org.gradle.jvm.environment     |              | standard-jvm |\n   Selection reasons:\n      - Selected by rule\n      - By constraint: version resolved in configuration ':runtimeClasspath' by consistent resolution\n\norg.springframework.boot:spring-boot-starter:{strictly 4.1.0} -> 4.1.0\n\\--- productionRuntimeClasspath\n\norg.springframework.boot:spring-boot-starter:4.1.0\n+--- org.springframework.boot:spring-boot-starter-actuator:4.1.0\n|    \\--- productionRuntimeClasspath (requested org.springframework.boot:spring-boot-starter-actuator)\n+--- org.springframework.boot:spring-boot-starter-cache:4.1.0\n|    \\--- productionRuntimeClasspath (requested org.springframework.boot:spring-boot-starter-cache)\n+--- org.springframework.boot:spring-boot-starter-data-jpa:4.1.0\n|    \\--- productionRuntimeClasspath (requested org.springframework.boot:spring-boot-starter-data-jpa)\n+--- org.springframework.boot:spring-boot-starter-jackson:4.1.0\n|    +--- productionRuntimeClasspath (requested org.springframework.boot:spring-boot-starter-jackson:{strictly 4.1.0})\n|    \\--- org.springframework.boot:spring-boot-starter-webmvc:4.1.0\n|         \\--- productionRuntimeClasspath (requested org.springframework.boot:spring-boot-starter-webmvc)\n+--- org.springframework.boot:spring-boot-starter-jdbc:4.1.0\n|    +--- productionRuntimeClasspath (requested org.springframework.boot:spring-boot-starter-jdbc:{strictly 4.1.0})\n|    \\--- org.springframework.boot:spring-boot-starter-data-jpa:4.1.0 (*)\n+--- org.springframework.boot:spring-boot-starter-micrometer-metrics:4.1.0\n|    +--- productionRuntimeClasspath (requested org.springframework.boot:spring-boot-starter-micrometer-metrics:{strictly 4.1.0})\n|    \\--- org.springframework.boot:spring-boot-starter-actuator:4.1.0 (*)\n+--- org.springframework.boot:spring-boot-starter-thymeleaf:4.1.0\n|    \\--- productionRuntimeClasspath (requested org.springframework.boot:spring-boot-starter-thymeleaf)\n+--- org.springframework.boot:spring-boot-starter-tomcat:4.1.0\n|    +--- productionRuntimeClasspath (requested org.springframework.boot:spring-boot-starter-tomcat:{strictly 4.1.0})\n|    \\--- org.springframework.boot:spring-boot-starter-webmvc:4.1.0 (*)\n+--- org.springframework.boot:spring-boot-starter-validation:4.1.0\n|    \\--- productionRuntimeClasspath (requested org.springframework.boot:spring-boot-starter-validation)\n\\--- org.springframework.boot:spring-boot-starter-webmvc:4.1.0 (*)\n\norg.springframework.boot:spring-boot-starter-actuator:4.1.0\n  Variant runtimeElements:\n    | Attribute Name                 | Provided     | Requested    |\n    |--------------------------------|--------------|--------------|\n    | org.gradle.status              | release      |              |\n    | org.gradle.category            | library      | library      |\n    | org.gradle.dependency.bundling | external     | external     |\n    | org.gradle.jvm.version         | 17           | 17           |\n    | org.gradle.libraryelements     | jar          | jar          |\n    | org.gradle.usage               | java-runtime | java-runtime |\n    | org.gradle.jvm.environment     |              | standard-jvm |\n   Selection reasons:\n      - Selected by rule\n      - By constraint: version resolved in configuration ':runtimeClasspath' by consistent resolution\n\norg.springframework.boot:spring-boot-starter-actuator:{strictly 4.1.0} -> 4.1.0\n\\--- productionRuntimeClasspath\n\norg.springframework.boot:spring-boot-starter-actuator -> 4.1.0\n\\--- productionRuntimeClasspath\n\norg.springframework.boot:spring-boot-starter-cache:4.1.0\n  Variant runtimeElements:\n    | Attribute Name                 | Provided     | Requested    |\n    |--------------------------------|--------------|--------------|\n    | org.gradle.status              | release      |              |\n    | org.gradle.category            | library      | library      |\n    | org.gradle.dependency.bundling | external     | external     |\n    | org.gradle.jvm.version         | 17           | 17           |\n    | org.gradle.libraryelements     | jar          | jar          |\n    | org.gradle.usage               | java-runtime | java-runtime |\n    | org.gradle.jvm.environment     |              | standard-jvm |\n   Selection reasons:\n      - Selected by rule\n      - By constraint: version resolved in configuration ':runtimeClasspath' by consistent resolution\n\norg.springframework.boot:spring-boot-starter-cache:{strictly 4.1.0} -> 4.1.0\n\\--- productionRuntimeClasspath\n\norg.springframework.boot:spring-boot-starter-cache -> 4.1.0\n\\--- productionRuntimeClasspath\n\norg.springframework.boot:spring-boot-starter-data-jpa:4.1.0\n  Variant runtimeElements:\n    | Attribute Name                 | Provided     | Requested    |\n    |--------------------------------|--------------|--------------|\n    | org.gradle.status              | release      |              |\n    | org.gradle.category            | library      | library      |\n    | org.gradle.dependency.bundling | external     | external     |\n    | org.gradle.jvm.version         | 17           | 17           |\n    | org.gradle.libraryelements     | jar          | jar          |\n    | org.gradle.us",
+  "runtimeClasspath": "Picked up JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=80.0 -XX:+UseContainerSupport -Duser.home=/daodan/state/home -Duser.home=/daodan/state/home -Dhttps.proxyHost=proxy -Dhttps.proxyPort=3128 -Dhttp.proxyHost=proxy -Dhttp.proxyPort=3128\norg.springframework.boot:spring-boot-devtools:4.1.0 (selected by rule)\n  Variant runtimeElements:\n    | Attribute Name                 | Provided     | Requested    |\n    |--------------------------------|--------------|--------------|\n    | org.gradle.status              | release      |              |\n    | org.gradle.category            | library      | library      |\n    | org.gradle.dependency.bundling | external     | external     |\n    | org.gradle.jvm.version         | 17           | 17           |\n    | org.gradle.libraryelements     | jar          | jar          |\n    | org.gradle.usage               | java-runtime | java-runtime |\n    | org.gradle.jvm.environment     |              | standard-jvm |\n\norg.springframework.boot:spring-boot-devtools -> 4.1.0\n\\--- runtimeClasspath\n\nA web-based, searchable dependency report is available by adding the --scan option.\n",
+  "testCompileClasspath": "Picked up JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=80.0 -XX:+UseContainerSupport -Duser.home=/daodan/state/home -Duser.home=/daodan/state/home -Dhttps.proxyHost=proxy -Dhttps.proxyPort=3128 -Dhttp.proxyHost=proxy -Dhttp.proxyPort=3128\norg.springframework.boot:spring-boot-starter:4.1.0 (selected by rule)\n  Variant apiElements:\n    | Attribute Name                 | Provided | Requested    |\n    |--------------------------------|----------|--------------|\n    | org.gradle.status              | release  |              |\n    | org.gradle.category            | library  | library      |\n    | org.gradle.dependency.bundling | external | external     |\n    | org.gradle.jvm.version         | 17       | 17           |\n    | org.gradle.libraryelements     | jar      | classes      |\n    | org.gradle.usage               | java-api | java-api     |\n    | org.gradle.jvm.environment     |          | standard-jvm |\n\norg.springframework.boot:spring-boot-starter:4.1.0\n+--- org.springframework.boot:spring-boot-starter-cache:4.1.0\n|    \\--- testCompileClasspath (requested org.springframework.boot:spring-boot-starter-cache)\n+--- org.springframework.boot:spring-boot-starter-data-jpa:4.1.0\n|    +--- testCompileClasspath (requested org.springframework.boot:spring-boot-starter-data-jpa)\n|    \\--- org.springframework.boot:spring-boot-starter-data-jpa-test:4.1.0\n|         \\--- testCompileClasspath (requested org.springframework.boot:spring-boot-starter-data-jpa-test)\n+--- org.springframework.boot:spring-boot-starter-jackson:4.1.0\n|    +--- org.springframework.boot:spring-boot-starter-webmvc:4.1.0\n|    |    +--- testCompileClasspath (requested org.springframework.boot:spring-boot-starter-webmvc)\n|    |    \\--- org.springframework.boot:spring-boot-starter-webmvc-test:4.1.0\n|    |         \\--- testCompileClasspath (requested org.springframework.boot:spring-boot-starter-webmvc-test)\n|    +--- org.springframework.boot:spring-boot-starter-jackson-test:4.1.0\n|    |    +--- org.springframework.boot:spring-boot-starter-webmvc-test:4.1.0 (*)\n|    |    \\--- org.springframework.boot:spring-boot-starter-restclient-test:4.1.0\n|    |         \\--- testCompileClasspath (requested org.springframework.boot:spring-boot-starter-restclient-test)\n|    \\--- org.springframework.boot:spring-boot-starter-restclient:4.1.0\n|         \\--- org.springframework.boot:spring-boot-starter-restclient-test:4.1.0 (*)\n+--- org.springframework.boot:spring-boot-starter-jdbc:4.1.0\n|    +--- org.springframework.boot:spring-boot-starter-data-jpa:4.1.0 (*)\n|    \\--- org.springframework.boot:spring-boot-starter-jdbc-test:4.1.0\n|         \\--- org.springframework.boot:spring-boot-starter-data-jpa-test:4.1.0 (*)\n+--- org.springframework.boot:spring-boot-starter-restclient:4.1.0 (*)\n+--- org.springframework.boot:spring-boot-starter-test:4.1.0\n|    +--- org.springframework.boot:spring-boot-starter-data-jpa-test:4.1.0 (*)\n|    +--- org.springframework.boot:spring-boot-starter-webmvc-test:4.1.0 (*)\n|    +--- org.springframework.boot:spring-boot-starter-restclient-test:4.1.0 (*)\n|    +--- org.springframework.boot:spring-boot-starter-jdbc-test:4.1.0 (*)\n|    \\--- org.springframework.boot:spring-boot-starter-jackson-test:4.1.0 (*)\n+--- org.springframework.boot:spring-boot-starter-thymeleaf:4.1.0\n|    \\--- testCompileClasspath (requested org.springframework.boot:spring-boot-starter-thymeleaf)\n+--- org.springframework.boot:spring-boot-starter-tomcat:4.1.0\n|    \\--- org.springframework.boot:spring-boot-starter-webmvc:4.1.0 (*)\n+--- org.springframework.boot:spring-boot-starter-validation:4.1.0\n|    \\--- testCompileClasspath (requested org.springframework.boot:spring-boot-starter-validation)\n\\--- org.springframework.boot:spring-boot-starter-webmvc:4.1.0 (*)\n\norg.springframework.boot:spring-boot-starter-cache:4.1.0 (selected by rule)\n  Variant apiElements:\n    | Attribute Name                 | Provided | Requested    |\n    |--------------------------------|----------|--------------|\n    | org.gradle.status              | release  |              |\n    | org.gradle.category            | library  | library      |\n    | org.gradle.dependency.bundling | external | external     |\n    | org.gradle.jvm.version         | 17       | 17           |\n    | org.gradle.libraryelements     | jar      | classes      |\n    | org.gradle.usage               | java-api | java-api     |\n    | org.gradle.jvm.environment     |          | standard-jvm |\n\norg.springframework.boot:spring-boot-starter-cache -> 4.1.0\n\\--- testCompileClasspath\n\norg.springframework.boot:spring-boot-starter-data-jpa:4.1.0 (selected by rule)\n  Variant apiElements:\n    | Attribute Name                 | Provided | Requested    |\n    |--------------------------------|----------|--------------|\n    | org.gradle.status              | release  |              |\n    | org.gradle.category            | library  | library      |\n    | org.gradle.dependency.bundling | external | external     |\n    | org.gradle.jvm.version         | 17       | 17           |\n    | org.gradle.libraryelements     | jar      | classes      |\n    | org.gradle.usage               | java-api | java-api     |\n    | org.gradle.jvm.environment     |          | standard-jvm |\n\norg.springframework.boot:spring-boot-starter-data-jpa:4.1.0\n\\--- org.springframework.boot:spring-boot-starter-data-jpa-test:4.1.0\n     \\--- testCompileClasspath (requested org.springframework.boot:spring-boot-starter-data-jpa-test)\n\norg.springframework.boot:spring-boot-starter-data-jpa -> 4.1.0\n\\--- testCompileClasspath\n\norg.springframework.boot:spring-boot-starter-data-jpa-test:4.1.0 (selected by rule)\n  Variant apiElements:\n    | Attribute Name                 | Provided | Requested    |\n    |--------------------------------|----------|--------------|\n    | org.gradle.status              | release  |              |\n    | org.gradle.category            | library  | library      |\n    | org.gradle.dependency.bundling | external | external     |\n    | org.gradle.jvm.version         | 17     ",
+  "testRuntimeClasspath": "Picked up JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=80.0 -XX:+UseContainerSupport -Duser.home=/daodan/state/home -Duser.home=/daodan/state/home -Dhttps.proxyHost=proxy -Dhttps.proxyPort=3128 -Dhttp.proxyHost=proxy -Dhttp.proxyPort=3128\norg.springframework.boot:spring-boot-starter:4.1.0 (selected by rule)\n  Variant runtimeElements:\n    | Attribute Name                 | Provided     | Requested    |\n    |--------------------------------|--------------|--------------|\n    | org.gradle.status              | release      |              |\n    | org.gradle.category            | library      | library      |\n    | org.gradle.dependency.bundling | external     | external     |\n    | org.gradle.jvm.version         | 17           | 17           |\n    | org.gradle.libraryelements     | jar          | jar          |\n    | org.gradle.usage               | java-runtime | java-runtime |\n    | org.gradle.jvm.environment     |              | standard-jvm |\n\norg.springframework.boot:spring-boot-starter:4.1.0\n+--- org.springframework.boot:spring-boot-starter-actuator:4.1.0\n|    \\--- testRuntimeClasspath (requested org.springframework.boot:spring-boot-starter-actuator)\n+--- org.springframework.boot:spring-boot-starter-cache:4.1.0\n|    \\--- testRuntimeClasspath (requested org.springframework.boot:spring-boot-starter-cache)\n+--- org.springframework.boot:spring-boot-starter-data-jpa:4.1.0\n|    +--- testRuntimeClasspath (requested org.springframework.boot:spring-boot-starter-data-jpa)\n|    \\--- org.springframework.boot:spring-boot-starter-data-jpa-test:4.1.0\n|         \\--- testRuntimeClasspath (requested org.springframework.boot:spring-boot-starter-data-jpa-test)\n+--- org.springframework.boot:spring-boot-starter-jackson:4.1.0\n|    +--- org.springframework.boot:spring-boot-starter-webmvc:4.1.0\n|    |    +--- testRuntimeClasspath (requested org.springframework.boot:spring-boot-starter-webmvc)\n|    |    \\--- org.springframework.boot:spring-boot-starter-webmvc-test:4.1.0\n|    |         \\--- testRuntimeClasspath (requested org.springframework.boot:spring-boot-starter-webmvc-test)\n|    +--- org.springframework.boot:spring-boot-starter-jackson-test:4.1.0\n|    |    +--- org.springframework.boot:spring-boot-starter-webmvc-test:4.1.0 (*)\n|    |    \\--- org.springframework.boot:spring-boot-starter-restclient-test:4.1.0\n|    |         \\--- testRuntimeClasspath (requested org.springframework.boot:spring-boot-starter-restclient-test)\n|    \\--- org.springframework.boot:spring-boot-starter-restclient:4.1.0\n|         \\--- org.springframework.boot:spring-boot-starter-restclient-test:4.1.0 (*)\n+--- org.springframework.boot:spring-boot-starter-jdbc:4.1.0\n|    +--- org.springframework.boot:spring-boot-starter-data-jpa:4.1.0 (*)\n|    \\--- org.springframework.boot:spring-boot-starter-jdbc-test:4.1.0\n|         \\--- org.springframework.boot:spring-boot-starter-data-jpa-test:4.1.0 (*)\n+--- org.springframework.boot:spring-boot-starter-micrometer-metrics:4.1.0\n|    \\--- org.springframework.boot:spring-boot-starter-actuator:4.1.0 (*)\n+--- org.springframework.boot:spring-boot-starter-restclient:4.1.0 (*)\n+--- org.springframework.boot:spring-boot-starter-test:4.1.0\n|    +--- org.springframework.boot:spring-boot-starter-data-jpa-test:4.1.0 (*)\n|    +--- org.springframework.boot:spring-boot-starter-webmvc-test:4.1.0 (*)\n|    +--- org.springframework.boot:spring-boot-starter-restclient-test:4.1.0 (*)\n|    +--- org.springframework.boot:spring-boot-starter-jdbc-test:4.1.0 (*)\n|    \\--- org.springframework.boot:spring-boot-starter-jackson-test:4.1.0 (*)\n+--- org.springframework.boot:spring-boot-starter-thymeleaf:4.1.0\n|    \\--- testRuntimeClasspath (requested org.springframework.boot:spring-boot-starter-thymeleaf)\n+--- org.springframework.boot:spring-boot-starter-tomcat:4.1.0\n|    \\--- org.springframework.boot:spring-boot-starter-webmvc:4.1.0 (*)\n+--- org.springframework.boot:spring-boot-starter-validation:4.1.0\n|    \\--- testRuntimeClasspath (requested org.springframework.boot:spring-boot-starter-validation)\n\\--- org.springframework.boot:spring-boot-starter-webmvc:4.1.0 (*)\n\norg.springframework.boot:spring-boot-starter-actuator:4.1.0 (selected by rule)\n  Variant runtimeElements:\n    | Attribute Name                 | Provided     | Requested    |\n    |--------------------------------|--------------|--------------|\n    | org.gradle.status              | release      |              |\n    | org.gradle.category            | library      | library      |\n    | org.gradle.dependency.bundling | external     | external     |\n    | org.gradle.jvm.version         | 17           | 17           |\n    | org.gradle.libraryelements     | jar          | jar          |\n    | org.gradle.usage               | java-runtime | java-runtime |\n    | org.gradle.jvm.environment     |              | standard-jvm |\n\norg.springframework.boot:spring-boot-starter-actuator -> 4.1.0\n\\--- testRuntimeClasspath\n\norg.springframework.boot:spring-boot-starter-cache:4.1.0 (selected by rule)\n  Variant runtimeElements:\n    | Attribute Name                 | Provided     | Requested    |\n    |--------------------------------|--------------|--------------|\n    | org.gradle.status              | release      |              |\n    | org.gradle.category            | library      | library      |\n    | org.gradle.dependency.bundling | external     | external     |\n    | org.gradle.jvm.version         | 17           | 17           |\n    | org.gradle.libraryelements     | jar          | jar          |\n    | org.gradle.usage               | java-runtime | java-runtime |\n    | org.gradle.jvm.environment     |              | standard-jvm |\n\norg.springframework.boot:spring-boot-starter-cache -> 4.1.0\n\\--- testRuntimeClasspath\n\norg.springframework.boot:spring-boot-starter-data-jpa:4.1.0 (selected by rule)\n  Variant runtimeElements:\n    | Attribute Name                 | Provided     | Requested    |\n    |--------------------------------|--------------|--------------|\n    | org.gradle.status             "
+ },
+ "said": "      7 DAODAN-WHY\tprocessTestAotClasspath\torg.springframework.boot:spring-boot-starter:4.1.0\tModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-starter:4.1.0. <- ModuleVersionResolveException: Repository MavenRepo is disabled due to earlier error below: <- ModuleVersionRe\n      7 DAODAN-WHY\taotTestCompileClasspath\torg.springframework.boot:spring-boot-starter:4.1.0\tModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-starter:4.1.0. <- ModuleVersionResolveException: Repository MavenRepo is disabled due to earlier error below: <- ModuleVersionRe\n      6 DAODAN-WHY\ttestRuntimeClasspath\torg.springframework.boot:spring-boot-starter:4.1.0\tModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-starter:4.1.0. <- ModuleVersionResolveException: Repository MavenRepo is disabled due to earlier error below: <- ModuleVersionResol\n      6 DAODAN-WHY\truntimeClasspath\torg.springframework.boot:spring-boot-starter:4.1.0\tModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-starter:4.1.0. <- ModuleVersionResolveException: Repository MavenRepo is disabled due to earlier error below: <- ModuleVersionResolveEx\n      6 DAODAN-WHY\tproductionRuntimeClasspath\torg.springframework.boot:spring-boot-starter:4.1.0\tModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-starter:4.1.0. <- ModuleVersionResolveException: Repository MavenRepo is disabled due to earlier error below: <- ModuleVersio\n      6 DAODAN-WHY\tprocessAotClasspath\torg.springframework.boot:spring-boot-starter:4.1.0\tModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-starter:4.1.0. <- ModuleVersionResolveException: Repository MavenRepo is disabled due to earlier error below: <- ModuleVersionResolv\n      6 DAODAN-WHY\tnativeImageTestClasspathInternal\torg.springframework.boot:spring-boot-starter:4.1.0\tModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-starter:4.1.0. <- ModuleVersionResolveException: Repository MavenRepo is disabled due to earlier error below: <- Module\n      6 DAODAN-WHY\tnativeImageTestClasspath\torg.springframework.boot:spring-boot-starter:4.1.0\tModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-starter:4.1.0. <- ModuleVersionResolveException: Repository MavenRepo is disabled due to earlier error below: <- ModuleVersionR\n      6 DAODAN-WHY\tnativeImageClasspath\torg.springframework.boot:spring-boot-starter:4.1.0\tModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-starter:4.1.0. <- ModuleVersionResolveException: Repository MavenRepo is disabled due to earlier error below: <- ModuleVersionResol\n      6 DAODAN-WHY\taotCompileClasspath\torg.springframework.boot:spring-boot-starter:4.1.0\tModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-starter:4.1.0. <- ModuleVersionResolveException: Repository MavenRepo is disabled due to earlier error below: <- ModuleVersionResolv\n      5 DAODAN-WHY\ttestCompileClasspath\torg.springframework.boot:spring-boot-starter:4.1.0\tModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-starter:4.1.0. <- ModuleVersionResolveException: Repository MavenRepo is disabled due to earlier error below: <- ModuleVersionResol\n      5 DAODAN-WHY\tcompileClasspath\torg.springframework.boot:spring-boot-starter:4.1.0\tModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-starter:4.1.0. <- ModuleVersionResolveException: Repository MavenRepo is disabled due to earlier error below: <- ModuleVersionResolveEx\n      4 DAODAN-WHY\tprocessTestAotClasspath\torg.springframework.boot:spring-boot-starter-test:4.1.0\tModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-starter-test:4.1.0. <- ModuleVersionResolveException: Repository MavenRepo is disabled due to earlier error below: <- Modul\n      4 DAODAN-WHY\taotTestCompileClasspath\torg.springframework.boot:spring-boot-starter-test:4.1.0\tModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-starter-test:4.1.0. <- ModuleVersionResolveException: Repository MavenRepo is disabled due to earlier error below: <- Modul\n      3 DAODAN-WHY\ttestRuntimeClasspath\torg.springframework.boot:spring-boot-starter-test:4.1.0\tModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-starter-test:4.1.0. <- ModuleVersionResolveException: Repository MavenRepo is disabled due to earlier error below: <- ModuleVe\n      3 DAODAN-WHY\ttestCompileClasspath\torg.springframework.boot:spring-boot-starter-test:4.1.0\tModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-starter-test:4.1.0. <- ModuleVersionResolveException: Repository MavenRepo is disabled due to earlier error below: <- ModuleVe\n      3 DAODAN-WHY\tprocessTestAotClasspath\torg.testcontainers:testcontainers:2.0.5\tModuleVersionResolveException: Could not resolve org.testcontainers:testcontainers:2.0.5. <- ModuleVersionResolveException: Repository MavenRepo is disabled due to earlier error below: <- ModuleVersionResolveException: Could \n      3 DAODAN-WHY\tprocessTestAotClasspath\torg.springframework.boot:spring-boot-starter-jackson-test:4.1.0\tModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-starter-jackson-test:4.1.0. <- ModuleVersionResolveException: Repository MavenRepo is disabled due to earlier error\n      3 DAODAN-WHY\tprocessTestAotClasspath\torg.springframework.boot:spring-boot-autoconfigure:4.1.0\tModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-autoconfigure:4.1.0. <- ModuleVersionResolveException: Repository MavenRepo is disabled due to earlier error below: <- Mod\n      3 DAODAN-WHY\tprocessTestAotClasspath\torg.jspecify:jspecify:1.0.0\tModuleVersionResolveException: Could not resolve org.jspecify:jspecify:1.0.0. <- ModuleVersionResolveException: Repository MavenRepo is disabled due to earlier error below: <- ModuleVersionResolveException: Could not resolve org.springfr\n      3 DAODAN-WHY\tnativeImageTestClasspathInternal\torg.springframework.boot:spring-boot-starter-test:4.1.0\tModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-starter-test:4.1.0. <- ModuleVersionResolveException: Repository MavenRepo is disabled due to earlier error below:\n      3 DAODAN-WHY\tnativeImageTestClasspath\torg.springframework.boot:spring-boot-starter-test:4.1.0\tModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-starter-test:4.1.0. <- ModuleVersionResolveException: Repository MavenRepo is disabled due to earlier error below: <- Modu\n      3 DAODAN-WHY\taotTestCompileClasspath\torg.testcontainers:testcontainers:2.0.5\tModuleVersionResolveException: Could not resolve org.testcontainers:testcontainers:2.0.5. <- ModuleVersionResolveException: Repository MavenRepo is disabled due to earlier error below: <- ModuleVersionResolveException: Could \n      3 DAODAN-WHY\taotTestCompileClasspath\torg.springframework.boot:spring-boot-starter-jackson-test:4.1.0\tModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-starter-jackson-test:4.1.0. <- ModuleVersionResolveException: Repository MavenRepo is disabled due to earlier error\n      3 DAODAN-WHY\taotTestCompileClasspath\torg.springframework.boot:spring-boot-autoconfigure:4.1.0\tModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-autoconfigure:4.1.0. <- ModuleVersionResolveException: Repository MavenRepo is disabled due to earlier error below: <- Mod\n      3 DAODAN-WHY\taotTestCompileClasspath\torg.jspecify:jspecify:1.0.0\tModuleVersionResolveException: Could not resolve org.jspecify:jspecify:1.0.0. <- ModuleVersionResolveException: Repository MavenRepo is disabled due to earlier error below: <- ModuleVersionResolveException: Could not resolve org.springfr\n      2 DAODAN-WHY\ttestRuntimeClasspath\torg.testcontainers:testcontainers:2.0.5\tModuleVersionResolveException: Could not resolve org.testcontainers:testcontainers:2.0.5. <- ModuleVersionResolveException: Repository MavenRepo is disabled due to earlier error below: <- ModuleVersionResolveException: Could not\n      2 DAODAN-WHY\ttestRuntimeClasspath\torg.springframework.boot:spring-boot-starter-jackson-test:4.1.0\tModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-starter-jackson-test:4.1.0. <- ModuleVersionResolveException: Repository MavenRepo is disabled due to earlier error be\n      2 DAODAN-WHY\ttestRuntimeClasspath\torg.springframework.boot:spring-boot-autoconfigure:4.1.0\tModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-autoconfigure:4.1.0. <- ModuleVersionResolveException: Repository MavenRepo is disabled due to earlier error below: <- Module\n      2 DAODAN-WHY\ttestRuntimeClasspath",
+ "said_lines": 297,
+ "modules": [
+  "     72 org.springframework.boot:spring-boot-starter",
+  "     22 org.jspecify:jspecify",
+  "     20 org.springframework.boot:spring-boot-starter-test",
+  "     14 org.testcontainers:testcontainers",
+  "     14 org.springframework.boot:spring-boot-webmvc",
+  "     14 org.springframework.boot:spring-boot-validation",
+  "     14 org.springframework.boot:spring-boot-thymeleaf",
+  "     14 org.springframework.boot:spring-boot-starter-tomcat",
+  "     14 org.springframework.boot:spring-boot-starter-jdbc",
+  "     14 org.springframework.boot:spring-boot-starter-jackson-test",
+  "     14 org.springframework.boot:spring-boot-starter-jackson",
+  "     14 org.springframework.boot:spring-boot-jdbc",
+  "     14 org.springframework.boot:spring-boot-http-converter",
+  "     14 org.springframework.boot:spring-boot-data-jpa",
+  "     14 org.springframework.boot:spring-boot-cache",
+  "     14 org.springframework.boot:spring-boot-autoconfigure",
+  "     14 jakarta.activation:jakarta.activation-api",
+  "     12 org.springframework.boot:spring-boot-starter-micrometer-metrics",
+  "     12 org.springframework.boot:spring-boot-health",
+  "     12 org.springframework.boot:spring-boot-actuator-autoconfigure",
+  "     12 io.micrometer:micrometer-observation",
+  "     12 io.micrometer:micrometer-jakarta9",
+  "     10 com.google.errorprone:error_prone_annotations",
+  "      8 org.testcontainers:testcontainers-jdbc",
+  "      8 org.springframework.boot:spring-boot-webmvc-test",
+  "      8 org.springframework.boot:spring-boot-starter-restclient",
+  "      8 org.springframework.boot:spring-boot-starter-jdbc-test",
+  "      8 org.springframework.boot:spring-boot-resttestclient",
+  "      8 org.springframework.boot:spring-boot-restclient-test",
+  "      8 org.springframework.boot:spring-boot-data-jpa-test",
+  "      7 tools.jackson.core:jackson-databind",
+  "      5 org.junit.platform:junit-platform-launcher",
+  "      2 org.springframework.boot:spring-boot-devtools",
+  "      2 io.spring.nohttp:nohttp-checkstyle",
+  "      1 org.junit.platform:junit-platform-reporting",
+  "      1 org.junit.platform:junit-platform-console",
+  "      1 io.spring.nohttp:nohttp-cli",
+  "      1 io.spring.javaformat:spring-javaformat-checkstyle",
+  "      1 com.puppycrawl.tools:checkstyle"
+ ],
+ "failed_again": "0",
+ "why": "     72 ModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-starter:4.1.0. <- ModuleVersionResolveException: Repository MavenRepo is disabled due to earlier error below: <- ModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-devtools:4.1.0. <- ResourceException: Could not get resource 'https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-devtools/4.1.0/spring-boot-devtools-4.1.0.pom'. <- HttpRequestException: Could not GET 'https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-devtools/4.1.0/spring-boot-devtools-4.1.0.pom'. <- HttpRequestException: Got socket exception during request. It might be caused by SSL misconfiguration\n     22 ModuleVersionResolveException: Could not resolve org.jspecify:jspecify:1.0.0. <- ModuleVersionResolveException: Repository MavenRepo is disabled due to earlier error below: <- ModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-devtools:4.1.0. <- ResourceException: Could not get resource 'https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-devtools/4.1.0/spring-boot-devtools-4.1.0.pom'. <- HttpRequestException: Could not GET 'https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-devtools/4.1.0/spring-boot-devtools-4.1.0.pom'. <- HttpRequestException: Got socket exception during request. It might be caused by SSL misconfiguration\n     20 ModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-starter-test:4.1.0. <- ModuleVersionResolveException: Repository MavenRepo is disabled due to earlier error below: <- ModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-devtools:4.1.0. <- ResourceException: Could not get resource 'https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-devtools/4.1.0/spring-boot-devtools-4.1.0.pom'. <- HttpRequestException: Could not GET 'https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-devtools/4.1.0/spring-boot-devtools-4.1.0.pom'. <- HttpRequestException: Got socket exception during request. It might be caused by SSL misconfiguration\n     14 ModuleVersionResolveException: Could not resolve org.testcontainers:testcontainers:2.0.5. <- ModuleVersionResolveException: Repository MavenRepo is disabled due to earlier error below: <- ModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-devtools:4.1.0. <- ResourceException: Could not get resource 'https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-devtools/4.1.0/spring-boot-devtools-4.1.0.pom'. <- HttpRequestException: Could not GET 'https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-devtools/4.1.0/spring-boot-devtools-4.1.0.pom'. <- HttpRequestException: Got socket exception during request. It might be caused by SSL misconfiguration\n     14 ModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-webmvc:4.1.0. <- ModuleVersionResolveException: Repository MavenRepo is disabled due to earlier error below: <- ModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-devtools:4.1.0. <- ResourceException: Could not get resource 'https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-devtools/4.1.0/spring-boot-devtools-4.1.0.pom'. <- HttpRequestException: Could not GET 'https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-devtools/4.1.0/spring-boot-devtools-4.1.0.pom'. <- HttpRequestException: Got socket exception during request. It might be caused by SSL misconfiguration\n     14 ModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-validation:4.1.0. <- ModuleVersionResolveException: Repository MavenRepo is disabled due to earlier error below: <- ModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-devtools:4.1.0. <- ResourceException: Could not get resource 'https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-devtools/4.1.0/spring-boot-devtools-4.1.0.pom'. <- HttpRequestException: Could not GET 'https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-devtools/4.1.0/spring-boot-devtools-4.1.0.pom'. <- HttpRequestException: Got socket exception during request. It might be caused by SSL misconfiguration\n     14 ModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-thymeleaf:4.1.0. <- ModuleVersionResolveException: Repository MavenRepo is disabled due to earlier error below: <- ModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-devtools:4.1.0. <- ResourceException: Could not get resource 'https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-devtools/4.1.0/spring-boot-devtools-4.1.0.pom'. <- HttpRequestException: Could not GET 'https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-devtools/4.1.0/spring-boot-devtools-4.1.0.pom'. <- HttpRequestException: Got socket exception during request. It might be caused by SSL misconfiguration\n     14 ModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-starter-tomcat:4.1.0. <- ModuleVersionResolveException: Repository MavenRepo is disabled due to earlier error below: <- ModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-devtools:4.1.0. <- ResourceException: Could not get resource 'https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-devtools/4.1.0/spring-boot-devtools-4.1.0.pom'. <- HttpRequestException: Could not GET 'https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-devtools/4.1.0/spring-boot-devtools-4.1.0.pom'. <- HttpRequestException: Got socket exception during request. It might be caused by SSL misconfiguration\n     14 ModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-starter-jdbc:4.1.0. <- ModuleVersionResolveException: Repository MavenRepo is disabled due to earlier error below: <- ModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-devtools:4.1.0. <- ResourceException: Could not get resource 'https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-devtools/4.1.0/spring-boot-devtools-4.1.0.pom'. <- HttpRequestException: Could not GET 'https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-devtools/4.1.0/spring-boot-devtools-4.1.0.pom'. <- HttpRequestException: Got socket exception during request. It might be caused by SSL misconfiguration\n     14 ModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-starter-jackson:4.1.0. <- ModuleVersionResolveException: Repository MavenRepo is disabled due to earlier error below: <- ModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-devtools:4.1.0. <- ResourceException: Could not get resource 'https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-devtools/4.1.0/spring-boot-devtools-4.1.0.pom'. <- HttpRequestException: Could not GET 'https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-devtools/4.1.0/spring-boot-devtools-4.1.0.pom'. <- HttpRequestException: Got socket exception during request. It might be caused by SSL misconfiguration\n     14 ModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-starter-jackson-test:4.1.0. <- ModuleVersionResolveException: Repository MavenRepo is disabled due to earlier error below: <- ModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-devtools:4.1.0. <- ResourceException: Could not get resource 'https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-devtools/4.1.0/spring-boot-devtools-4.1.0.pom'. <- HttpRequestException: Could not GET 'https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-devtools/4.1.0/spring-boot-devtools-4.1.0.pom'. <- HttpRequestException: Got socket exception during request. It might be caused by SSL misconfiguration\n     14 ModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-jdbc:4.1.0. <- ModuleVersionResolveException: Repository MavenRepo is disabled due to earlier error below: <- ModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-devtools:4.1.0. <- ResourceException: Could not get resource 'https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-devtools/4.1.0/spring-boot-devtools-4.1.0.pom'. <- HttpRequestException: Could not GET 'https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-devtools/4.1.0/spring-boot-devtools-4.1.0.pom'. <- HttpRequestException: Got socket exception during request. It might be caused by SSL misconfiguration\n     14 ModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-http-converter:4.1.0. <- ModuleVersionResolveException: Repository MavenRepo is disabled due to earlier error below: <- ModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-devtools:4.1.0. <- ResourceException: Could not get resource 'https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-devtools/4.1.0/spring-boot-devtools-4.1.0.pom'. <- HttpRequestException: Could not GET 'https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-devtools/4.1.0/spring-boot-devtools-4.1.0.pom'. <- HttpRequestException: Got socket exception during request. It might be caused by SSL misconfiguration\n     14 ModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-data-jpa:4.1.0. <- ModuleVersionResolveException: Repository MavenRepo is disabled due to earlier error below: <- ModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-devtools:4.1.0. <- ResourceException: Could not get resource 'https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-devtools/4.1.0/spring-boot-devtools-4.1.0.pom'. <- HttpRequestException: Could not GET 'https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-devtools/4.1.0/spring-boot-devtools-4.1.0.pom'. <- HttpRequestException: Got socket exception during request. It might be caused by SSL misconfiguration\n     14 ModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-cache:4.1.0. <- ModuleVersionResolveException: Repository MavenRepo is disabled due to earlier error below: <- ModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-devtools:4.1.0. <- ResourceException: Could not get resource 'https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-devtools/4.1.0/spring-boot-devtools-4.1.0.pom'. <- HttpRequestException: Could not GET 'https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-devtools/4.1.0/spring-boot-devtools-4.1.0.pom'. <- HttpRequestException: Got socket exception during request. It might be caused by SSL misconfiguration\n     14 ModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-autoconfigure:4.1.0. <- ModuleVersionResolveException: Repository MavenRepo is disabled due to earlier error below: <- ModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-devtools:4.1.0. <- ResourceException: Could not get resource 'https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-devtools/4.1.0/spring-boot-devtools-4.1.0.pom'. <- HttpRequestException: Could not GET 'https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-devtools/4.1.0/spring-boot-devtools-4.1.0.pom'. <- HttpRequestException: Got socket exception during request. It might be caused by SSL misconfiguration\n     14 ModuleVersionResolveException: Could not resolve jakarta.activation:jakarta.activation-api:2.1.4. <- ModuleVersionResolveException: Repository MavenRepo is disabled due to earlier error below: <- ModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-devtools:4.1.0. <- ResourceException: Could not get resource 'https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-devtools/4.1.0/spring-boot-devtools-4.1.0.pom'. <- HttpRequestException: Could not GET 'https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-devtools/4.1.0/spring-boot-devtools-4.1.0.pom'. <- HttpRequestException: Got socket exception during request. It might be caused by SSL misconfiguration\n     12 ModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-starter-micrometer-metrics:4.1.0. <- ModuleVersionResolveException: Repository MavenRepo is disabled due to earlier error below: <- ModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-devtools:4.1.0. <- ResourceException: Could not get resource 'https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-devtools/4.1.0/spring-boot-devtools-4.1.0.pom'. <- HttpRequestException: Could not GET 'https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-devtools/4.1.0/spring-boot-devtools-4.1.0.pom'. <- HttpRequestException: Got socket exception during request. It might be caused by SSL misconfiguration\n     12 ModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-health:4.1.0. <- ModuleVersionResolveException: Repository MavenRepo is disabled due to earlier error below: <- ModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-devtools:4.1.0. <- ResourceException: Could not get resource 'https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-devtools/4.1.0/spring-boot-devtools-4.1.0.pom'. <- HttpRequestException: Could not GET 'https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-devtools/4.1.0/spring-boot-devtools-4.1.0.pom'. <- HttpRequestException: Got socket exception during request. It might be caused by SSL misconfiguration\n     12 ModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-actuator-autoconfigure:4.1.0. <- ModuleVersionResolveException: Repository MavenRepo is disabled due to earlier error below: <- ModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-devtools:4.1.0. <- ResourceException: Could not get resource 'https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-devtools/4.1.0/spring-boot-devtools-4.1.0.pom'. <- HttpRequestException: Could not GET 'https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-devtools/4.1.0/spring-boot-devtools-4.1.0.pom'. <- HttpRequestException: Got socket exception during request. It might be caused by SSL misconfiguration\n     12 ModuleVersionResolveException: Could not resolve io.micrometer:micrometer-observation:1.17.0. <- ModuleVersionResolveException: Repository MavenRepo is disabled due to earlier error below: <- ModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-devtools:4.1.0. <- ResourceException: Could not get resource 'https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-devtools/4.1.0/spring-boot-devtools-4.1.0.pom'. <- HttpRequestException: Could not GET 'https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-devtools/4.1.0/spring-boot-devtools-4.1.0.pom'. <- HttpRequestException: Got socket exception during request. It might be caused by SSL misconfiguration\n     12 ModuleVersionResolveException: Could not resolve io.micrometer:micrometer-jakarta9:1.17.0. <- ModuleVersionResolveException: Repository MavenRepo is disabled due to earlier error below: <- ModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-devtools:4.1.0. <- ResourceException: Could not get resource 'https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-devtools/4.1.0/spring-boot-devtools-4.1.0.pom'. <- HttpRequestException: Could not GET 'https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-devtools/4.1.0/spring-boot-devtools-4.1.0.pom'. <- HttpRequestException: Got socket exception during request. It might be caused by SSL misconfiguration\n     10 ModuleVersionResolveException: Could not resolve com.google.errorprone:error_prone_annotations:2.49.0. <- ModuleVersionResolveException: Repository MavenRepo is disabled due to earlier error below: <- ModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-devtools:4.1.0. <- ResourceException: Could not get resource 'https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-devtools/4.1.0/spring-boot-devtools-4.1.0.pom'. <- HttpRequestException: Could not GET 'https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-devtools/4.1.0/spring-boot-devtools-4.1.0.pom'. <- HttpRequestException: Got socket exception during request. It might be caused by SSL misconfiguration\n      8 ModuleVersionResolveException: Could not resolve org.testcontainers:testcontainers-jdbc:2.0.5. <- ModuleVersionResolveException: Repository MavenRepo is disabled due to earlier error below: <- ModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-devtools:4.1.0. <- ResourceException: Could not get resource 'https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-devtools/4.1.0/spring-boot-devtools-4.1.0.pom'. <- HttpRequestException: Could not GET 'https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-devtools/4.1.0/spring-boot-devtools-4.1.0.pom'. <- HttpRequestException: Got socket exception during request. It might be caused by SSL misconfiguration\n      8 ModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-webmvc-test:4.1.0. <- ModuleVersionResolveException: Repository MavenRepo is disabled due to earlier error below: <- ModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-devtools:4.1.0. <- ResourceException: Could not get resource 'https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-devtools/4.1.0/spring-boot-devtools-4.1.0.pom'. <- HttpRequestException: Could not GET 'https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-devtools/4.1.0/spring-boot-devtools-4.1.0.pom'. <- HttpRequestException: Got socket exception during request. It might be caused by SSL misconfiguration\n      8 ModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-starter-restclient:4.1.0. <- ModuleVersionResolveException: Repository MavenRepo is disabled due to earlier error below: <- ModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-devtools:4.1.0. <- ResourceException: Could not get resource 'https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-devtools/4.1.0/spring-boot-devtools-4.1.0.pom'. <- HttpRequestException: Could not GET 'https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-devtools/4.1.0/spring-boot-devtools-4.1.0.pom'. <- HttpRequestException: Got socket exception during request. It might be caused by SSL misconfiguration\n      8 ModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-starter-jdbc-test:4.1.0. <- ModuleVersionResolveException: Repository MavenRepo is disabled due to earlier error below: <- ModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-devtools:4.1.0. <- ResourceException: Could not get resource 'https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-devtools/4.1.0/spring-boot-devtools-4.1.0.pom'. <- HttpRequestException: Could not GET 'https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-devtools/4.1.0/spring-boot-devtools-4.1.0.pom'. <- HttpRequestException: Got socket exception during request. It might be caused by SSL misconfiguration\n      8 ModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-resttestclient:4.1.0. <- ModuleVersionResolveException: Repository MavenRepo is disabled due to earlier error below: <- ModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-devtools:4.1.0. <- ResourceException: Could not get resource 'https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-devtools/4.1.0/spring-boot-devtools-4.1.0.pom'. <- HttpRequestException: Could not GET 'https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-devtools/4.1.0/spring-boot-devtools-4.1.0.pom'. <- HttpRequestException: Got socket exception during request. It might be caused by SSL misconfiguration\n      8 ModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-restclient-test:4.1.0. <- ModuleVersionResolveException: Repository MavenRepo is disabled due to earlier error below: <- ModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-devtools:4.1.0. <- ResourceException: Could not get resource 'https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-devtools/4.1.0/spring-boot-devtools-4.1.0.pom'. <- HttpRequestException: Could not GET 'https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-devtools/4.1.0/spring-boot-devtools-4.1.0.pom'. <- HttpRequestException: Got socket exception during request. It might be caused by SSL misconfiguration\n      8 ModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-data-jpa-test:4.1.0. <- ModuleVersionResolveException: Repository MavenRepo is disabled due to earlier error below: <- ModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-devtools:4.1.0. <- ResourceException: Could not get resource 'https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-devtools/4.1.0/spring-boot-devtools-4.1.0.pom'. <- HttpRequestException: Could not GET 'https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-devtools/4.1.0/spring-boot-devtools-4.1.0.pom'. <- HttpRequestException: Got socket exception during request. It might be caused by SSL misconfiguration\n      7 ModuleVersionResolveException: Could not resolve tools.jackson.core:jackson-databind:3.1.4. <- ModuleVersionResolveException: Repository MavenRepo is disabled due to earlier error below: <- ModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-devtools:4.1.0. <- ResourceException: Could not get resource 'https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-devtools/4.1.0/spring-boot-devtools-4.1.0.pom'. <- HttpRequestException: Could not GET 'https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-devtools/4.1.0/spring-boot-devtools-4.1.0.pom'. <- HttpRequestException: Got socket exception during request. It might be caused by SSL misconfiguration\n      5 ModuleVersionResolveException: Could not resolve org.junit.platform:junit-platform-launcher:6.0.3. <- ModuleVersionResolveException: Repository MavenRepo is disabled due to earlier error below: <- ModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-devtools:4.1.0. <- ResourceException: Could not get resource 'https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-devtools/4.1.0/spring-boot-devtools-4.1.0.pom'. <- HttpRequestException: Could not GET 'https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-devtools/4.1.0/spring-boot-devtools-4.1.0.pom'. <- HttpRequestException: Got socket exception during request. It might be caused by SSL misconfiguration\n      2 ModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-devtools:4.1.0. <- ModuleVersionResolveException: Repository MavenRepo is disabled due to earlier error below: <- ModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-devtools:4.1.0. <- ResourceException: Could not get resource 'https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-devtools/4.1.0/spring-boot-devtools-4.1.0.pom'. <- HttpRequestException: Could not GET 'https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-devtools/4.1.0/spring-boot-devtools-4.1.0.pom'. <- HttpRequestException: Got socket exception during request. It might be caused by SSL misconfiguration\n      2 ModuleVersionResolveException: Could not resolve io.spring.nohttp:nohttp-checkstyle:0.0.11. <- ModuleVersionResolveException: Repository MavenRepo is disabled due to earlier error below: <- ModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-devtools:4.1.0. <- ResourceException: Could not get resource 'https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-devtools/4.1.0/spring-boot-devtools-4.1.0.pom'. <- HttpRequestException: Could not GET 'https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-devtools/4.1.0/spring-boot-devtools-4.1.0.pom'. <- HttpRequestException: Got socket exception during request. It might be caused by SSL misconfiguration\n      1 ModuleVersionResolveException: Could not resolve org.junit.platform:junit-platform-reporting:6.0.3. <- ModuleVersionResolveException: Repository MavenRepo is disabled due to earlier error below: <- ModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-devtools:4.1.0. <- ResourceException: Could not get resource 'https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-devtools/4.1.0/spring-boot-devtools-4.1.0.pom'. <- HttpRequestException: Could not GET 'https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-devtools/4.1.0/spring-boot-devtools-4.1.0.pom'. <- HttpRequestException: Got socket exception during request. It might be caused by SSL misconfiguration\n      1 ModuleVersionResolveException: Could not resolve org.junit.platform:junit-platform-console:6.0.3. <- ModuleVersionResolveException: Repository MavenRepo is disabled due to earlier error below: <- ModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-devtools:4.1.0. <- ResourceException: Could not get resource 'https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-devtools/4.1.0/spring-boot-devtools-4.1.0.pom'. <- HttpRequestException: Could not GET 'https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-devtools/4.1.0/spring-boot-devtools-4.1.0.pom'. <- HttpRequestException: Got socket exception during request. It might be caused by SSL misconfiguration\n      1 ModuleVersionResolveException: Could not resolve io.spring.nohttp:nohttp-cli:0.0.11. <- ModuleVersionResolveException: Repository MavenRepo is disabled due to earlier error below: <- ModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-devtools:4.1.0. <- ResourceException: Could not get resource 'https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-devtools/4.1.0/spring-boot-devtools-4.1.0.pom'. <- HttpRequestException: Could not GET 'https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-devtools/4.1.0/spring-boot-devtools-4.1.0.pom'. <- HttpRequestException: Got socket exception during request. It might be caused by SSL misconfiguration\n      1 ModuleVersionResolveException: Could not resolve io.spring.javaformat:spring-javaformat-checkstyle:0.0.47. <- ModuleVersionResolveException: Repository MavenRepo is disabled due to earlier error below: <- ModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-devtools:4.1.0. <- ResourceException: Could not get resource 'https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-devtools/4.1.0/spring-boot-devtools-4.1.0.pom'. <- HttpRequestException: Could not GET 'https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-devtools/4.1.0/spring-boot-devtools-4.1.0.pom'. <- HttpRequestException: Got socket exception during request. It might be caused by SSL misconfiguration\n      1 ModuleVersionResolveException: Could not resolve com.puppycrawl.tools:checkstyle:12.3.1. <- ModuleVersionResolveException: Repository MavenRepo is disabled due to earlier error below: <- ModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-devtools:4.1.0. <- ResourceException: Could not get resource 'https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-devtools/4.1.0/spring-boot-devtools-4.1.0.pom'. <- HttpRequestException: Could not GET 'https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-devtools/4.1.0/spring-boot-devtools-4.1.0.pom'. <- HttpRequestException: Got socket exception during request. It might be caused by SSL misconfiguration\n",
+ "seen": [
+  "DAODAN-SEEN\t:\t24\t737"
+ ],
+ "head": "\n------------------------------------------------------------\nRoot project 'spring-petclinic'\n------------------------------------------------------------\n\nannotationProcessor - Annotation processors and their dependencies for source set 'main'.\nNo dependencies\n\naotAnnotationProcessor - Annotation processors and their dependencies for source set 'aot'.\nNo dependencies\n\naotCompileClasspath - Compile classpath for source set 'aot'.\n+--- org.springframework.boot:spring-boot-starter-cache -> 4.1.0\n|    +--- org.springframework.boot:spring-boot-starter:4.1.0 FAILED\n|    \\--- org.springframework.boot:spring-boot-cache:4.1.0 FAILED\n+--- org.springframework.boot:spring-boot-starter-data-jpa -> 4.1.0\n|    +--- org.springframework.boot:spring-boot-starter:4.1.0 FAILED\n|    +--- org.springframework.boot:spring-boot-starter-jdbc:4.1.0 FAILED\n|    +--- org.springframework.boot:spring-boot-data-jpa:4.1.0 FAILED\n|    \\--- org.springframework.boot:spring-boot-jdbc:4.1.0 FAILED\n+--- org.springframework.boot:spring-boot-starter-thymeleaf -> 4.1.0\n|    +--- org.springframework.boot:spring-boot-starter:4.1.0 FAILED\n|    \\--- org.springframework.boot:spring-boot-thymeleaf:4.1.0 FAILED\n+--- org.springframework.boot:spring-boot-starter-webmvc -> 4.1.0\n|    +--- org.springframework.boot:spring-boot-starter:4.1.0 FAILED\n|    +--- org.springframework.boot:spring-boot-starter-jackson:4.1.0 FAILED\n|    +--- org.springframework.boot:spring-boot-starter-tomcat:4.1.0 FAILED\n|    +--- org.springframework.bo",
+ "why_configurations": [
+  "     74 processTestAotClasspath",
+  "     74 aotTestCompileClasspath",
+  "     45 nativeImageTestClasspath",
+  "     42 testRuntimeClasspath",
+  "     42 nativeImageTestClasspathInternal",
+  "     32 testCompileClasspath",
+  "     26 runtimeClasspath",
+  "     25 productionRuntimeClasspath",
+  "     25 processAotClasspath",
+  "     25 nativeImageClasspath",
+  "     25 aotCompileClasspath",
+  "     16 compileClasspath",
+  "      3 checkstyle",
+  "      1 nohttp-cli",
+  "      1 nohttp",
+  "      1 developmentOnly"
+ ],
+ "downloads": "0",
+ "first": "881-(c) - A dependency constraint, not a dependency. The dependency affected by the constraint occurs elsewhere in the tree.\n882-(*) - Indicates repeated occurrences of a transitive dependency subtree. Gradle expands transitive dependency subtrees only once per project; repeat occurrences only display the root of the subtree, followed by this annotation.\n883-\n884-(n) - A dependency or dependency configuration that cannot be resolved.\n885-\n886-A web-based, searchable dependency report is available by adding the --scan option.\n887:DAODAN-WHY\taotCompileClasspath\torg.springframework.boot:spring-boot-starter:4.1.0\tModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-starter:4.1.0. <- ModuleVersionResolveException: Repository MavenRepo is disabled due to\n888-DAODAN-WHY\taotCompileClasspath\torg.springframework.boot:spring-boot-cache:4.1.0\tModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-cache:4.1.0. <- ModuleVersionResolveException: Repository MavenRepo is disabled due to ear\n889-DAODAN-WHY\taotCompileClasspath\torg.springframework.boot:spring-boot-starter:4.1.0\tModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-starter:4.1.0. <- ModuleVersionResolveException: Repository MavenRepo is disabled due to\n890-DAODAN-WHY\taotCompileClasspath\torg.springframework.boot:spring-boot-starter-jdbc:4.1.0\tModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-starter-jdbc:4.1.0. <- ModuleVersionResolveException: Repository MavenRepo is disab\n891-DAODAN-WHY\taotCompileClasspath\torg.springframework.boot:spring-boot-data-jpa:4.1.0\tModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-data-jpa:4.1.0. <- ModuleVersionResolveException: Repository MavenRepo is disabled due \n892-DAODAN-WHY\taotCompileClasspath\torg.springframework.boot:spring-boot-jdbc:4.1.0\tModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-jdbc:4.1.0. <- ModuleVersionResolveException: Repository MavenRepo is disabled due to earli\n893-DAODAN-WHY\taotCompileClasspath\torg.springframework.boot:spring-boot-starter:4.1.0\tModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-starter:4.1.0. <- ModuleVersionResolveException: Repository MavenRepo is disabled due to\n894-DAODAN-WHY\taotCompileClasspath\torg.springframework.boot:spring-boot-thymeleaf:4.1.0\tModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-thymeleaf:4.1.0. <- ModuleVersionResolveException: Repository MavenRepo is disabled du\n895-DAODAN-WHY\taotCompileClasspath\torg.springframework.boot:spring-boot-starter:4.1.0\tModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-starter:4.1.0. <- ModuleVersionResolveException: Repository MavenRepo is disabled due to\n896-DAODAN-WHY\taotCompileClasspath\torg.springframework.boot:spring-boot-starter-jackson:4.1.0\tModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-starter-jackson:4.1.0. <- ModuleVersionResolveException: Repository MavenRepo is\n897-DAODAN-WHY\taotCompileClasspath\torg.springframework.boot:spring-boot-starter-tomcat:4.1.0\tModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-starter-tomcat:4.1.0. <- ModuleVersionResolveException: Repository MavenRepo is d\n898-DAODAN-WHY\taotCompileClasspath\torg.springframework.boot:spring-boot-http-converter:4.1.0\tModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-http-converter:4.1.0. <- ModuleVersionResolveException: Repository MavenRepo is d\n899-DAODAN-WHY\taotCompileClasspath\torg.springframework.boot:spring-boot-webmvc:4.1.0\tModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-webmvc:4.1.0. <- ModuleVersionResolveException: Repository MavenRepo is disabled due to e\n900-DAODAN-WHY\taotCompileClasspath\torg.springframework.boot:spring-boot-starter:4.1.0\tModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-starter:4.1.0. <- ModuleVersionResolveException: Repository MavenRepo is disabled due to\n901-DAODAN-WHY\taotCompileClasspath\torg.springframework.boot:spring-boot-validation:4.1.0\tModuleVersionResolveException: Could not resolve org.springframework.boot:spring-boot-validation:4.1.0. <- ModuleVersionResolveException: Repository MavenRepo is disabled \n",
+ "proxy": {
+  "tunnels": 179,
+  "ends": {
+   "client": 179
+  },
+  "peak_threads": 64,
+  "memory_peak": 39002112,
+  "pids": "64",
+  "nothread": 36,
+  "first_at": 1795960021.15,
+  "rows": [
+   {
+    "kind": "peak",
+    "at": 1795960021.15,
+    "threads": 2,
+    "memory": 12828672
+   },
+   {
+    "kind": "peak",
+    "at": 1795960021.78,
+    "threads": 3,
+    "memory": 14381056
+   },
+   {
+    "kind": "peak",
+    "at": 1795960022.08,
+    "threads": 4,
+    "memory": 14381056
+   },
+   {
+    "kind": "peak",
+    "at": 1795960022.15,
+    "threads": 5,
+    "memory": 14381056
+   },
+   {
+    "kind": "peak",
+    "at": 1795960022.46,
+    "threads": 6,
+    "memory": 14381056
+   },
+   {
+    "kind": "peak",
+    "at": 1795960022.77,
+    "threads": 7,
+    "memory": 14381056
+   },
+   {
+    "kind": "peak",
+    "at": 1795960022.92,
+    "threads": 8,
+    "memory": 14381056
+   },
+   {
+    "kind": "peak",
+    "at": 1795960023.19,
+    "threads": 9,
+    "memory": 14381056
+   },
+   {
+    "kind": "peak",
+    "at": 1795960023.9,
+    "threads": 10,
+    "memory": 14381056
+   },
+   {
+    "kind": "peak",
+    "at": 1795960024.08,
+    "threads": 11,
+    "memory": 14381056
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960024.25,
+    "threads": 11,
+    "memory": 14381056,
+    "end": "client",
+    "seconds": 2.5,
+    "up": 1456,
+    "down": 4342
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960024.25,
+    "threads": 10,
+    "memory": 14381056,
+    "end": "client",
+    "seconds": 2.2,
+    "up": 1444,
+    "down": 4262
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960024.25,
+    "threads": 9,
+    "memory": 14381056,
+    "end": "client",
+    "seconds": 1.3,
+    "up": 2831,
+    "down": 4745
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960024.25,
+    "threads": 9,
+    "memory": 14381056,
+    "end": "client",
+    "seconds": 2.1,
+    "up": 1556,
+    "down": 6299
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960024.25,
+    "threads": 9,
+    "memory": 14381056,
+    "end": "client",
+    "seconds": 1.5,
+    "up": 1996,
+    "down": 8220
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960024.25,
+    "threads": 9,
+    "memory": 14381056,
+    "end": "client",
+    "seconds": 1.8,
+    "up": 1372,
+    "down": 4339
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960024.25,
+    "threads": 8,
+    "memory": 14381056,
+    "end": "client",
+    "seconds": 1.1,
+    "up": 1370,
+    "down": 4337
+   },
+   {
+    "kind": "peak",
+    "at": 1795960027.36,
+    "threads": 13,
+    "memory": 14381056
+   },
+   {
+    "kind": "peak",
+    "at": 1795960027.36,
+    "threads": 14,
+    "memory": 14381056
+   },
+   {
+    "kind": "peak",
+    "at": 1795960027.36,
+    "threads": 15,
+    "memory": 14381056
+   },
+   {
+    "kind": "peak",
+    "at": 1795960027.36,
+    "threads": 16,
+    "memory": 14381056
+   },
+   {
+    "kind": "peak",
+    "at": 1795960027.36,
+    "threads": 17,
+    "memory": 14381056
+   },
+   {
+    "kind": "peak",
+    "at": 1795960027.36,
+    "threads": 18,
+    "memory": 14381056
+   },
+   {
+    "kind": "peak",
+    "at": 1795960027.36,
+    "threads": 18,
+    "memory": 14381056
+   },
+   {
+    "kind": "peak",
+    "at": 1795960027.36,
+    "threads": 21,
+    "memory": 14462976
+   },
+   {
+    "kind": "peak",
+    "at": 1795960027.36,
+    "threads": 21,
+    "memory": 14462976
+   },
+   {
+    "kind": "peak",
+    "at": 1795960027.36,
+    "threads": 22,
+    "memory": 14716928
+   },
+   {
+    "kind": "peak",
+    "at": 1795960027.36,
+    "threads": 23,
+    "memory": 14979072
+   },
+   {
+    "kind": "peak",
+    "at": 1795960027.36,
+    "threads": 23,
+    "memory": 14979072
+   },
+   {
+    "kind": "peak",
+    "at": 1795960027.36,
+    "threads": 25,
+    "memory": 14979072
+   },
+   {
+    "kind": "peak",
+    "at": 1795960027.36,
+    "threads": 25,
+    "memory": 14979072
+   },
+   {
+    "kind": "peak",
+    "at": 1795960027.36,
+    "threads": 27,
+    "memory": 15241216
+   },
+   {
+    "kind": "peak",
+    "at": 1795960027.36,
+    "threads": 27,
+    "memory": 15241216
+   },
+   {
+    "kind": "peak",
+    "at": 1795960027.37,
+    "threads": 28,
+    "memory": 15405056
+   },
+   {
+    "kind": "peak",
+    "at": 1795960027.38,
+    "threads": 29,
+    "memory": 15405056
+   },
+   {
+    "kind": "peak",
+    "at": 1795960027.38,
+    "threads": 30,
+    "memory": 15405056
+   },
+   {
+    "kind": "peak",
+    "at": 1795960027.38,
+    "threads": 31,
+    "memory": 15405056
+   },
+   {
+    "kind": "peak",
+    "at": 1795960027.4,
+    "threads": 34,
+    "memory": 15405056
+   },
+   {
+    "kind": "peak",
+    "at": 1795960027.4,
+    "threads": 34,
+    "memory": 15405056
+   },
+   {
+    "kind": "peak",
+    "at": 1795960027.4,
+    "threads": 34,
+    "memory": 15405056
+   },
+   {
+    "kind": "peak",
+    "at": 1795960027.43,
+    "threads": 35,
+    "memory": 15405056
+   },
+   {
+    "kind": "peak",
+    "at": 1795960027.43,
+    "threads": 36,
+    "memory": 15405056
+   },
+   {
+    "kind": "peak",
+    "at": 1795960027.43,
+    "threads": 37,
+    "memory": 15405056
+   },
+   {
+    "kind": "peak",
+    "at": 1795960027.43,
+    "threads": 38,
+    "memory": 15405056
+   },
+   {
+    "kind": "peak",
+    "at": 1795960027.43,
+    "threads": 39,
+    "memory": 15405056
+   },
+   {
+    "kind": "peak",
+    "at": 1795960027.44,
+    "threads": 40,
+    "memory": 15405056
+   },
+   {
+    "kind": "peak",
+    "at": 1795960027.44,
+    "threads": 41,
+    "memory": 15405056
+   },
+   {
+    "kind": "peak",
+    "at": 1795960031.04,
+    "threads": 42,
+    "memory": 16625664
+   },
+   {
+    "kind": "peak",
+    "at": 1795960031.05,
+    "threads": 43,
+    "memory": 16875520
+   },
+   {
+    "kind": "peak",
+    "at": 1795960036.45,
+    "threads": 44,
+    "memory": 22810624
+   },
+   {
+    "kind": "peak",
+    "at": 1795960038.21,
+    "threads": 46,
+    "memory": 22810624
+   },
+   {
+    "kind": "peak",
+    "at": 1795960038.21,
+    "threads": 46,
+    "memory": 22810624
+   },
+   {
+    "kind": "peak",
+    "at": 1795960038.22,
+    "threads": 48,
+    "memory": 22810624
+   },
+   {
+    "kind": "peak",
+    "at": 1795960038.22,
+    "threads": 48,
+    "memory": 22810624
+   },
+   {
+    "kind": "peak",
+    "at": 1795960038.22,
+    "threads": 49,
+    "memory": 22810624
+   },
+   {
+    "kind": "peak",
+    "at": 1795960038.22,
+    "threads": 50,
+    "memory": 22810624
+   },
+   {
+    "kind": "peak",
+    "at": 1795960038.22,
+    "threads": 52,
+    "memory": 22810624
+   },
+   {
+    "kind": "peak",
+    "at": 1795960038.22,
+    "threads": 53,
+    "memory": 22810624
+   },
+   {
+    "kind": "peak",
+    "at": 1795960038.22,
+    "threads": 54,
+    "memory": 22810624
+   },
+   {
+    "kind": "peak",
+    "at": 1795960038.22,
+    "threads": 56,
+    "memory": 22810624
+   },
+   {
+    "kind": "peak",
+    "at": 1795960038.22,
+    "threads": 56,
+    "memory": 22810624
+   },
+   {
+    "kind": "peak",
+    "at": 1795960038.22,
+    "threads": 58,
+    "memory": 22810624
+   },
+   {
+    "kind": "peak",
+    "at": 1795960038.22,
+    "threads": 58,
+    "memory": 22810624
+   },
+   {
+    "kind": "peak",
+    "at": 1795960038.22,
+    "threads": 58,
+    "memory": 22810624
+   },
+   {
+    "kind": "peak",
+    "at": 1795960038.22,
+    "threads": 59,
+    "memory": 22810624
+   },
+   {
+    "kind": "peak",
+    "at": 1795960038.23,
+    "threads": 61,
+    "memory": 22810624
+   },
+   {
+    "kind": "peak",
+    "at": 1795960038.23,
+    "threads": 63,
+    "memory": 22810624
+   },
+   {
+    "kind": "peak",
+    "at": 1795960038.23,
+    "threads": 63,
+    "memory": 22810624
+   },
+   {
+    "kind": "peak",
+    "at": 1795960038.23,
+    "threads": 63,
+    "memory": 22810624
+   },
+   {
+    "kind": "peak",
+    "at": 1795960038.23,
+    "threads": 64,
+    "memory": 22810624
+   },
+   {
+    "kind": "nothread",
+    "at": 1795960038.38,
+    "threads": 64,
+    "memory": 22810624
+   },
+   {
+    "kind": "nothread",
+    "at": 1795960038.38,
+    "threads": 64,
+    "memory": 22810624
+   },
+   {
+    "kind": "nothread",
+    "at": 1795960038.38,
+    "threads": 64,
+    "memory": 22810624
+   },
+   {
+    "kind": "nothread",
+    "at": 1795960038.38,
+    "threads": 64,
+    "memory": 22810624
+   },
+   {
+    "kind": "nothread",
+    "at": 1795960039.39,
+    "threads": 64,
+    "memory": 22810624
+   },
+   {
+    "kind": "nothread",
+    "at": 1795960039.39,
+    "threads": 64,
+    "memory": 22810624
+   },
+   {
+    "kind": "nothread",
+    "at": 1795960039.39,
+    "threads": 64,
+    "memory": 22810624
+   },
+   {
+    "kind": "nothread",
+    "at": 1795960039.39,
+    "threads": 64,
+    "memory": 22810624
+   },
+   {
+    "kind": "nothread",
+    "at": 1795960041.39,
+    "threads": 64,
+    "memory": 22810624
+   },
+   {
+    "kind": "nothread",
+    "at": 1795960041.39,
+    "threads": 64,
+    "memory": 22810624
+   },
+   {
+    "kind": "nothread",
+    "at": 1795960041.39,
+    "threads": 64,
+    "memory": 22810624
+   },
+   {
+    "kind": "nothread",
+    "at": 1795960041.39,
+    "threads": 64,
+    "memory": 22810624
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960041.96,
+    "threads": 64,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 3.7,
+    "up": 1907,
+    "down": 13138
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960041.96,
+    "threads": 64,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 3.7,
+    "up": 1385,
+    "down": 10690
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960041.96,
+    "threads": 63,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 17.1,
+    "up": 18534,
+    "down": 163255
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960041.96,
+    "threads": 63,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 3.7,
+    "up": 1401,
+    "down": 11395
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960041.96,
+    "threads": 63,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 14.5,
+    "up": 25436,
+    "down": 4091006
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960041.96,
+    "threads": 63,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 14.6,
+    "up": 7009,
+    "down": 5849392
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960041.96,
+    "threads": 63,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 14.6,
+    "up": 2681,
+    "down": 14246
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960041.96,
+    "threads": 63,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 3.7,
+    "up": 1681,
+    "down": 8570
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960041.96,
+    "threads": 63,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 14.6,
+    "up": 2142,
+    "down": 10182
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960041.96,
+    "threads": 63,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 14.6,
+    "up": 3125,
+    "down": 18010
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960041.96,
+    "threads": 63,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 3.7,
+    "up": 1094,
+    "down": 2945
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960041.96,
+    "threads": 63,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 14.5,
+    "up": 17678,
+    "down": 5647717
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960041.96,
+    "threads": 63,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 17.1,
+    "up": 5376,
+    "down": 33984
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960041.96,
+    "threads": 63,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 14.5,
+    "up": 5410,
+    "down": 5594223
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960041.96,
+    "threads": 63,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 14.6,
+    "up": 8768,
+    "down": 57790
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960041.96,
+    "threads": 63,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 14.6,
+    "up": 4236,
+    "down": 26011
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960041.96,
+    "threads": 63,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 3.7,
+    "up": 1658,
+    "down": 8242
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960041.96,
+    "threads": 63,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 14.6,
+    "up": 1842,
+    "down": 3876
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960041.96,
+    "threads": 63,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 14.6,
+    "up": 2444,
+    "down": 12195
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960041.96,
+    "threads": 63,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 3.7,
+    "up": 1443,
+    "down": 11730
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960041.96,
+    "threads": 61,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 3.8,
+    "up": 1966,
+    "down": 10681
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960041.96,
+    "threads": 61,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 14.6,
+    "up": 4421,
+    "down": 1067934
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960041.96,
+    "threads": 63,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 14.6,
+    "up": 6650,
+    "down": 42092
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960041.96,
+    "threads": 63,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 17.1,
+    "up": 10019,
+    "down": 67428
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960041.96,
+    "threads": 61,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 3.7,
+    "up": 1432,
+    "down": 10914
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960041.96,
+    "threads": 61,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 3.7,
+    "up": 2423,
+    "down": 13888
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960041.96,
+    "threads": 61,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 3.7,
+    "up": 1663,
+    "down": 8755
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960041.96,
+    "threads": 61,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 3.7,
+    "up": 1089,
+    "down": 2337
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960041.96,
+    "threads": 61,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 15.5,
+    "up": 4808,
+    "down": 34180
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960041.97,
+    "threads": 60,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 3.7,
+    "up": 1676,
+    "down": 8457
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960041.97,
+    "threads": 58,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 14.6,
+    "up": 1851,
+    "down": 7215
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960041.97,
+    "threads": 58,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 14.6,
+    "up": 3165,
+    "down": 18185
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960041.97,
+    "threads": 58,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 14.5,
+    "up": 4675,
+    "down": 3050256
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960041.96,
+    "threads": 63,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 14.6,
+    "up": 2476,
+    "down": 12219
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960041.97,
+    "threads": 57,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 14.6,
+    "up": 2964,
+    "down": 16153
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960041.97,
+    "threads": 56,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 17.1,
+    "up": 11000,
+    "down": 4038200
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960041.96,
+    "threads": 63,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 3.7,
+    "up": 876,
+    "down": 6002
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960041.96,
+    "threads": 63,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 5.5,
+    "up": 35674,
+    "down": 185855
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960041.97,
+    "threads": 54,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 20.8,
+    "up": 1233,
+    "down": 7136
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960041.96,
+    "threads": 63,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 14.6,
+    "up": 2878,
+    "down": 16057
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960041.96,
+    "threads": 63,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 10.9,
+    "up": 1080,
+    "down": 158897
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960041.96,
+    "threads": 63,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 3.7,
+    "up": 870,
+    "down": 5882
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960041.96,
+    "threads": 61,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 3.7,
+    "up": 1377,
+    "down": 10555
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960041.96,
+    "threads": 61,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 14.6,
+    "up": 1328,
+    "down": 1997
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960041.96,
+    "threads": 61,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 17.9,
+    "up": 3882,
+    "down": 1960997
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960041.96,
+    "threads": 61,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 14.6,
+    "up": 2417,
+    "down": 12313
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960041.97,
+    "threads": 60,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 3.7,
+    "up": 1662,
+    "down": 6509
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960041.97,
+    "threads": 58,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 14.6,
+    "up": 1308,
+    "down": 2340
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960041.96,
+    "threads": 63,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 18.1,
+    "up": 7820,
+    "down": 50884
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960041.97,
+    "threads": 56,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 17.1,
+    "up": 6756,
+    "down": 43870
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960041.96,
+    "threads": 63,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 14.5,
+    "up": 6699,
+    "down": 15644778
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960041.96,
+    "threads": 63,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 14.6,
+    "up": 1287,
+    "down": 4183
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960041.96,
+    "threads": 63,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 14.5,
+    "up": 5204,
+    "down": 710879
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960041.96,
+    "threads": 63,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 14.6,
+    "up": 2650,
+    "down": 14102
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960041.96,
+    "threads": 61,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 3.7,
+    "up": 818,
+    "down": 5476
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960041.97,
+    "threads": 58,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 10.9,
+    "up": 1050,
+    "down": 23582
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960041.96,
+    "threads": 63,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 3.7,
+    "up": 1431,
+    "down": 5884
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960041.96,
+    "threads": 63,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 14.6,
+    "up": 16283,
+    "down": 110803
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960041.96,
+    "threads": 61,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 14.6,
+    "up": 2672,
+    "down": 14152
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960041.97,
+    "threads": 57,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 17.6,
+    "up": 18996,
+    "down": 1136341
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960041.96,
+    "threads": 61,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 14.6,
+    "up": 18177,
+    "down": 3438574
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960041.97,
+    "threads": 56,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 14.5,
+    "up": 4674,
+    "down": 7262840
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960041.96,
+    "threads": 63,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 3.7,
+    "up": 1941,
+    "down": 11148
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960048.41,
+    "threads": 26,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 3.4,
+    "up": 6655,
+    "down": 40421
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960048.41,
+    "threads": 25,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 2.9,
+    "up": 1367,
+    "down": 2400
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960048.41,
+    "threads": 25,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 2.9,
+    "up": 2370,
+    "down": 7092
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960048.41,
+    "threads": 25,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 2.6,
+    "up": 1884,
+    "down": 2656
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960048.41,
+    "threads": 23,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 2.6,
+    "up": 3953,
+    "down": 9106
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960048.41,
+    "threads": 23,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 3.2,
+    "up": 5023,
+    "down": 23785
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960048.41,
+    "threads": 23,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 2.6,
+    "up": 5950,
+    "down": 20007
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960048.41,
+    "threads": 23,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 2.7,
+    "up": 3506,
+    "down": 6543
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960048.41,
+    "threads": 21,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 2.6,
+    "up": 2438,
+    "down": 2061
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960048.41,
+    "threads": 23,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 2.2,
+    "up": 1660,
+    "down": 3483
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960048.41,
+    "threads": 21,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 2.8,
+    "up": 2787,
+    "down": 3857
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960052.89,
+    "threads": 25,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 1.1,
+    "up": 13392,
+    "down": 11695
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960054.01,
+    "threads": 31,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 7.6,
+    "up": 7039,
+    "down": 39142
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960054.01,
+    "threads": 31,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 1.3,
+    "up": 1850,
+    "down": 2944
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960054.01,
+    "threads": 31,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 1.3,
+    "up": 1822,
+    "down": 3012
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960054.01,
+    "threads": 31,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 6.4,
+    "up": 17925,
+    "down": 129138
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960054.01,
+    "threads": 31,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 6.4,
+    "up": 1811,
+    "down": 6943
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960054.01,
+    "threads": 31,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 1.3,
+    "up": 2833,
+    "down": 13684
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960054.01,
+    "threads": 30,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 1.3,
+    "up": 3389,
+    "down": 10190
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960054.01,
+    "threads": 29,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 6.4,
+    "up": 42168,
+    "down": 272914
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960054.01,
+    "threads": 29,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 7.6,
+    "up": 34760,
+    "down": 185574
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960054.01,
+    "threads": 29,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 0.6,
+    "up": 2151,
+    "down": 7989
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960054.01,
+    "threads": 29,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 6.4,
+    "up": 1303,
+    "down": 2697
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960054.01,
+    "threads": 29,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 6.4,
+    "up": 1305,
+    "down": 2175
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960054.01,
+    "threads": 29,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 6.4,
+    "up": 13889,
+    "down": 90003
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960054.01,
+    "threads": 28,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 7.6,
+    "up": 2119,
+    "down": 7107
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960054.01,
+    "threads": 31,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 6.4,
+    "up": 1305,
+    "down": 2238
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960054.01,
+    "threads": 30,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 6.4,
+    "up": 1311,
+    "down": 2216
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960054.01,
+    "threads": 30,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 0.5,
+    "up": 2756,
+    "down": 14009
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960054.01,
+    "threads": 29,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 1.3,
+    "up": 4942,
+    "down": 11786
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960054.01,
+    "threads": 26,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 0.2,
+    "up": 1609,
+    "down": 6263
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960054.01,
+    "threads": 29,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 0.6,
+    "up": 1644,
+    "down": 3290
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960054.01,
+    "threads": 24,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 1.3,
+    "up": 5333,
+    "down": 38075
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960054.01,
+    "threads": 24,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 1.4,
+    "up": 6406,
+    "down": 33198
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960054.01,
+    "threads": 29,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 7.6,
+    "up": 4236,
+    "down": 21202
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960054.01,
+    "threads": 28,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 0.6,
+    "up": 1119,
+    "down": 2201
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960054.01,
+    "threads": 28,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 1.4,
+    "up": 3098,
+    "down": 35729
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960054.01,
+    "threads": 24,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 7.6,
+    "up": 11842,
+    "down": 67684
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960054.01,
+    "threads": 29,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 0.5,
+    "up": 1641,
+    "down": 8034
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960054.01,
+    "threads": 31,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 0.6,
+    "up": 1112,
+    "down": 2525
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960054.01,
+    "threads": 29,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 6.4,
+    "up": 1323,
+    "down": 1877
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960054.01,
+    "threads": 23,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 1.3,
+    "up": 6403,
+    "down": 39069
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960057.52,
+    "threads": 2,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 0.4,
+    "up": 1422,
+    "down": 5458
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960064.31,
+    "threads": 2,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 0.5,
+    "up": 5148,
+    "down": 8710
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960086.45,
+    "threads": 2,
+    "memory": 22810624,
+    "end": "client",
+    "seconds": 0.3,
+    "up": 849,
+    "down": 4995
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960113.28,
+    "threads": 62,
+    "memory": 39002112,
+    "end": "client",
+    "seconds": 0.1,
+    "up": 1226,
+    "down": 1477
+   },
+   {
+    "kind": "nothread",
+    "at": 1795960113.51,
+    "threads": 64,
+    "memory": 39002112
+   },
+   {
+    "kind": "nothread",
+    "at": 1795960113.51,
+    "threads": 64,
+    "memory": 39002112
+   },
+   {
+    "kind": "nothread",
+    "at": 1795960113.51,
+    "threads": 64,
+    "memory": 39002112
+   },
+   {
+    "kind": "nothread",
+    "at": 1795960113.51,
+    "threads": 64,
+    "memory": 39002112
+   },
+   {
+    "kind": "nothread",
+    "at": 1795960114.51,
+    "threads": 64,
+    "memory": 39002112
+   },
+   {
+    "kind": "nothread",
+    "at": 1795960114.51,
+    "threads": 64,
+    "memory": 39002112
+   },
+   {
+    "kind": "nothread",
+    "at": 1795960114.51,
+    "threads": 64,
+    "memory": 39002112
+   },
+   {
+    "kind": "nothread",
+    "at": 1795960114.51,
+    "threads": 64,
+    "memory": 39002112
+   },
+   {
+    "kind": "nothread",
+    "at": 1795960116.51,
+    "threads": 64,
+    "memory": 39002112
+   },
+   {
+    "kind": "nothread",
+    "at": 1795960116.51,
+    "threads": 64,
+    "memory": 39002112
+   },
+   {
+    "kind": "nothread",
+    "at": 1795960116.51,
+    "threads": 64,
+    "memory": 39002112
+   },
+   {
+    "kind": "nothread",
+    "at": 1795960116.51,
+    "threads": 64,
+    "memory": 39002112
+   },
+   {
+    "kind": "nothread",
+    "at": 1795960116.52,
+    "threads": 64,
+    "memory": 39002112
+   },
+   {
+    "kind": "nothread",
+    "at": 1795960116.52,
+    "threads": 64,
+    "memory": 39002112
+   },
+   {
+    "kind": "nothread",
+    "at": 1795960116.52,
+    "threads": 64,
+    "memory": 39002112
+   },
+   {
+    "kind": "nothread",
+    "at": 1795960116.52,
+    "threads": 64,
+    "memory": 39002112
+   },
+   {
+    "kind": "nothread",
+    "at": 1795960117.52,
+    "threads": 64,
+    "memory": 39002112
+   },
+   {
+    "kind": "nothread",
+    "at": 1795960117.52,
+    "threads": 64,
+    "memory": 39002112
+   },
+   {
+    "kind": "nothread",
+    "at": 1795960117.52,
+    "threads": 64,
+    "memory": 39002112
+   },
+   {
+    "kind": "nothread",
+    "at": 1795960117.52,
+    "threads": 64,
+    "memory": 39002112
+   },
+   {
+    "kind": "nothread",
+    "at": 1795960119.52,
+    "threads": 64,
+    "memory": 39002112
+   },
+   {
+    "kind": "nothread",
+    "at": 1795960119.52,
+    "threads": 64,
+    "memory": 39002112
+   },
+   {
+    "kind": "nothread",
+    "at": 1795960119.52,
+    "threads": 64,
+    "memory": 39002112
+   },
+   {
+    "kind": "nothread",
+    "at": 1795960119.52,
+    "threads": 64,
+    "memory": 39002112
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960119.82,
+    "threads": 64,
+    "memory": 39002112,
+    "end": "client",
+    "seconds": 6.4,
+    "up": 1200,
+    "down": 1477
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960119.82,
+    "threads": 64,
+    "memory": 39002112,
+    "end": "client",
+    "seconds": 6.5,
+    "up": 1226,
+    "down": 1477
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960119.82,
+    "threads": 62,
+    "memory": 39002112,
+    "end": "client",
+    "seconds": 6.5,
+    "up": 1227,
+    "down": 1477
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960125.16,
+    "threads": 61,
+    "memory": 39002112,
+    "end": "client",
+    "seconds": 12.6,
+    "up": 1115,
+    "down": 218725
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960125.16,
+    "threads": 61,
+    "memory": 39002112,
+    "end": "client",
+    "seconds": 12.7,
+    "up": 1120,
+    "down": 22230
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960125.16,
+    "threads": 61,
+    "memory": 39002112,
+    "end": "client",
+    "seconds": 12.8,
+    "up": 1338,
+    "down": 286353
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960125.16,
+    "threads": 61,
+    "memory": 39002112,
+    "end": "client",
+    "seconds": 12.7,
+    "up": 1111,
+    "down": 31105
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960125.16,
+    "threads": 61,
+    "memory": 39002112,
+    "end": "client",
+    "seconds": 12.8,
+    "up": 1364,
+    "down": 721833
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960125.16,
+    "threads": 61,
+    "memory": 39002112,
+    "end": "client",
+    "seconds": 12.9,
+    "up": 1130,
+    "down": 1512
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960125.16,
+    "threads": 61,
+    "memory": 39002112,
+    "end": "client",
+    "seconds": 12.8,
+    "up": 1337,
+    "down": 1008039
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960125.16,
+    "threads": 60,
+    "memory": 39002112,
+    "end": "client",
+    "seconds": 12.9,
+    "up": 1093,
+    "down": 2080816
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960125.16,
+    "threads": 60,
+    "memory": 39002112,
+    "end": "client",
+    "seconds": 13.5,
+    "up": 3415,
+    "down": 2667802
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960125.16,
+    "threads": 61,
+    "memory": 39002112,
+    "end": "client",
+    "seconds": 12.8,
+    "up": 1397,
+    "down": 17316
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960125.16,
+    "threads": 60,
+    "memory": 39002112,
+    "end": "client",
+    "seconds": 12.5,
+    "up": 845,
+    "down": 13965
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960125.16,
+    "threads": 61,
+    "memory": 39002112,
+    "end": "client",
+    "seconds": 12.8,
+    "up": 872,
+    "down": 5030
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960125.16,
+    "threads": 59,
+    "memory": 39002112,
+    "end": "client",
+    "seconds": 12.4,
+    "up": 1089,
+    "down": 1087734
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960125.16,
+    "threads": 59,
+    "memory": 39002112,
+    "end": "client",
+    "seconds": 12.9,
+    "up": 1624,
+    "down": 303562
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960125.16,
+    "threads": 59,
+    "memory": 39002112,
+    "end": "client",
+    "seconds": 12.9,
+    "up": 1589,
+    "down": 1203118
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960125.16,
+    "threads": 59,
+    "memory": 39002112,
+    "end": "client",
+    "seconds": 13.5,
+    "up": 2365,
+    "down": 1893526
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960125.16,
+    "threads": 59,
+    "memory": 39002112,
+    "end": "client",
+    "seconds": 13.5,
+    "up": 4012,
+    "down": 1275802
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960125.17,
+    "threads": 59,
+    "memory": 39002112,
+    "end": "client",
+    "seconds": 12.5,
+    "up": 1093,
+    "down": 6195
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960125.17,
+    "threads": 58,
+    "memory": 39002112,
+    "end": "client",
+    "seconds": 12.5,
+    "up": 1110,
+    "down": 1514
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960125.17,
+    "threads": 58,
+    "memory": 39002112,
+    "end": "client",
+    "seconds": 13.5,
+    "up": 2473,
+    "down": 238586
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960125.17,
+    "threads": 58,
+    "memory": 39002112,
+    "end": "client",
+    "seconds": 12.7,
+    "up": 1119,
+    "down": 16831
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960125.17,
+    "threads": 58,
+    "memory": 39002112,
+    "end": "client",
+    "seconds": 12.9,
+    "up": 1605,
+    "down": 573778
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960125.17,
+    "threads": 57,
+    "memory": 39002112,
+    "end": "client",
+    "seconds": 12.9,
+    "up": 1090,
+    "down": 133210
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960125.17,
+    "threads": 57,
+    "memory": 39002112,
+    "end": "client",
+    "seconds": 12.5,
+    "up": 1116,
+    "down": 1515
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960125.17,
+    "threads": 57,
+    "memory": 39002112,
+    "end": "client",
+    "seconds": 12.7,
+    "up": 1112,
+    "down": 105304
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960125.17,
+    "threads": 57,
+    "memory": 39002112,
+    "end": "client",
+    "seconds": 13.5,
+    "up": 5049,
+    "down": 2276268
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960125.17,
+    "threads": 57,
+    "memory": 39002112,
+    "end": "client",
+    "seconds": 13.5,
+    "up": 3952,
+    "down": 6474912
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960125.17,
+    "threads": 57,
+    "memory": 39002112,
+    "end": "client",
+    "seconds": 12.8,
+    "up": 1373,
+    "down": 1048331
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960125.17,
+    "threads": 57,
+    "memory": 39002112,
+    "end": "client",
+    "seconds": 12.5,
+    "up": 1129,
+    "down": 1512
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960125.17,
+    "threads": 57,
+    "memory": 39002112,
+    "end": "client",
+    "seconds": 12.9,
+    "up": 1423,
+    "down": 237269
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960125.17,
+    "threads": 56,
+    "memory": 39002112,
+    "end": "client",
+    "seconds": 12.5,
+    "up": 1104,
+    "down": 1514
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960125.17,
+    "threads": 56,
+    "memory": 39002112,
+    "end": "client",
+    "seconds": 12.9,
+    "up": 1368,
+    "down": 190045
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960125.17,
+    "threads": 56,
+    "memory": 39002112,
+    "end": "client",
+    "seconds": 12.7,
+    "up": 1093,
+    "down": 35067
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960125.16,
+    "threads": 60,
+    "memory": 39002112,
+    "end": "client",
+    "seconds": 12.5,
+    "up": 1083,
+    "down": 2799058
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960125.17,
+    "threads": 56,
+    "memory": 39002112,
+    "end": "client",
+    "seconds": 12.9,
+    "up": 2146,
+    "down": 406988
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960125.16,
+    "threads": 60,
+    "memory": 39002112,
+    "end": "client",
+    "seconds": 13.5,
+    "up": 2982,
+    "down": 3730368
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960125.16,
+    "threads": 60,
+    "memory": 39002112,
+    "end": "client",
+    "seconds": 13.5,
+    "up": 2866,
+    "down": 4746059
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960125.16,
+    "threads": 59,
+    "memory": 39002112,
+    "end": "client",
+    "seconds": 13.5,
+    "up": 3007,
+    "down": 135199
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960125.16,
+    "threads": 59,
+    "memory": 39002112,
+    "end": "client",
+    "seconds": 12.4,
+    "up": 1077,
+    "down": 266373
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960125.17,
+    "threads": 59,
+    "memory": 39002112,
+    "end": "client",
+    "seconds": 12.9,
+    "up": 1632,
+    "down": 51550
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960125.17,
+    "threads": 58,
+    "memory": 39002112,
+    "end": "client",
+    "seconds": 13.5,
+    "up": 2964,
+    "down": 1215335
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960125.17,
+    "threads": 58,
+    "memory": 39002112,
+    "end": "client",
+    "seconds": 12.5,
+    "up": 1097,
+    "down": 204302
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960125.17,
+    "threads": 57,
+    "memory": 39002112,
+    "end": "client",
+    "seconds": 12.9,
+    "up": 1077,
+    "down": 5794863
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960125.17,
+    "threads": 57,
+    "memory": 39002112,
+    "end": "client",
+    "seconds": 12.5,
+    "up": 1093,
+    "down": 1514
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960125.17,
+    "threads": 57,
+    "memory": 39002112,
+    "end": "client",
+    "seconds": 12.7,
+    "up": 1119,
+    "down": 13819
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960125.17,
+    "threads": 56,
+    "memory": 39002112,
+    "end": "client",
+    "seconds": 13.5,
+    "up": 2909,
+    "down": 479662
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960125.16,
+    "threads": 61,
+    "memory": 39002112,
+    "end": "client",
+    "seconds": 12.8,
+    "up": 1414,
+    "down": 75313
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960125.17,
+    "threads": 56,
+    "memory": 39002112,
+    "end": "client",
+    "seconds": 13.5,
+    "up": 2366,
+    "down": 1617675
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960125.17,
+    "threads": 55,
+    "memory": 39002112,
+    "end": "client",
+    "seconds": 12.5,
+    "up": 1118,
+    "down": 15632
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960125.16,
+    "threads": 59,
+    "memory": 39002112,
+    "end": "client",
+    "seconds": 13.5,
+    "up": 3968,
+    "down": 578344
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960125.17,
+    "threads": 59,
+    "memory": 39002112,
+    "end": "client",
+    "seconds": 12.8,
+    "up": 1095,
+    "down": 221768
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960125.17,
+    "threads": 57,
+    "memory": 39002112,
+    "end": "client",
+    "seconds": 13.5,
+    "up": 3494,
+    "down": 2850590
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960125.17,
+    "threads": 57,
+    "memory": 39002112,
+    "end": "client",
+    "seconds": 12.8,
+    "up": 1444,
+    "down": 174890
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960125.17,
+    "threads": 57,
+    "memory": 39002112,
+    "end": "client",
+    "seconds": 13.5,
+    "up": 2939,
+    "down": 698654
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960125.16,
+    "threads": 60,
+    "memory": 39002112,
+    "end": "client",
+    "seconds": 13.5,
+    "up": 2404,
+    "down": 2147565
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960125.17,
+    "threads": 58,
+    "memory": 39002112,
+    "end": "client",
+    "seconds": 13.5,
+    "up": 2398,
+    "down": 4249773
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960125.17,
+    "threads": 57,
+    "memory": 39002112,
+    "end": "client",
+    "seconds": 13.5,
+    "up": 2923,
+    "down": 2128324
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960125.16,
+    "threads": 61,
+    "memory": 39002112,
+    "end": "client",
+    "seconds": 13.5,
+    "up": 1379,
+    "down": 18890887
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960125.16,
+    "threads": 61,
+    "memory": 39002112,
+    "end": "client",
+    "seconds": 12.5,
+    "up": 1115,
+    "down": 1514
+   },
+   {
+    "kind": "tunnel",
+    "at": 1795960125.17,
+    "threads": 57,
+    "memory": 39002112,
+    "end": "client",
+    "seconds": 13.5,
+    "up": 3550,
+    "down": 2444440
+   }
+  ]
+ },
+ "configurations": 524,
+ "resolvable": "Picked up JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=80.0 -XX:+UseContainerSupport -Duser.home=/daodan/state/home -Duser.home=/daodan/state/home -Dhttps.proxyHost=proxy -Dhttps.proxyPort=3128 -Dhttp.proxyHost=proxy -Dhttp.proxyPort=3128\n--------------------------------------------------\nConfiguration annotationProcessor\n--------------------------------------------------\nAnnotation processors and their dependencies for source set 'main'.\n\nAttributes\n    - org.gradle.category            = library\n    - org.gradle.dependency.bundling = external\n    - org.gradle.jvm.environment     = standard-jvm\n    - org.gradle.libraryelements     = jar\n    - org.gradle.usage               = java-runtime\n\n--------------------------------------------------\nConfiguration aotAnnotationProcessor\n--------------------------------------------------\nAnnotation processors and their dependencies for source set 'aot'.\n\nAttributes\n    - org.gradle.category            = library\n    - org.gradle.dependency.bundling = external\n    - org.gradle.jvm.environment     = standard-jvm\n    - org.gradle.libraryelements     = jar\n    - org.gradle.usage               = java-runtime\n\n--------------------------------------------------\nConfiguration aotCompileClasspath\n--------------------------------------------------\nCompile classpath for source set 'aot'.\n\nAttributes\n    - org.gradle.category            = library\n    - org.gradle.dependency.bundling = external\n    - org.gradle.jvm.environment     = standard-jvm\n    - org.gradle.jvm.version         = 17\n    - org.gradle.libraryelements     = classes+resources\n    - org.gradle.usage               = java-runtime\nExtended Configurations\n    - aotCompileOnly\n    - aotImplementation\n    - processAotClasspath\n\n--------------------------------------------------\nConfiguration aotRuntimeClasspath\n--------------------------------------------------\nRuntime classpath of source set 'aot'.\n\nAttributes\n    - org.gradle.category            = library\n    - org.gradle.dependency.bundling = external\n    - org.gradle.jvm.environment     = standard-jvm\n    - org.gradle.jvm.version         = 17\n    - org.gradle.libraryelements     = jar\n    - org.gradle.usage               = java-runtime\nExtended Configurations\n    - aotImplementation\n    - aotRuntimeOnly\n\n--------------------------------------------------\nConfiguration aotTestAnnotationProcessor\n--------------------------------------------------\nAnnotation processors and their dependencies for source set 'aot test'.\n\nAttributes\n    - org.gradle.category            = library\n    - org.gradle.dependency.bundling = external\n    - org.gradle.jvm.environment     = standard-jvm\n    - org.gradle.libraryelements     = jar\n    - org.gradle.usage               = java-runtime\n\n--------------------------------------------------\nConfiguration aotTestCompileClasspath\n--------------------------------------------------\nCompile classpath for source set 'aot test'.\n\nAttributes\n    - org.gradle.category            = library\n    - org.gradle.dependency.bundling = external\n    - org.gradle.jvm.environment     = standard-jvm\n    - org.gradle.jvm.version         = 17\n    - org.gradle.libraryelements     = classes+resources\n    - org.gradle.usage               = java-runtime\nExtended Configurations\n    - aotTestCompileOnly\n    - aotTestImplementation\n    - processTestAotClasspath\n\n--------------------------------------------------\nConfiguration aotTestRuntimeClasspath\n--------------------------------------------------\nRuntime classpath of source set 'aot test'.\n\nAttributes\n    - org.gradle.category            = library\n    - org.gradle.dependency.bundling = external\n    - org.gradle.jvm.environment     = standard-jvm\n    - org.gradle.jvm.version         = 17\n    - org.gradle.libraryelements     = jar\n    - org.gradle.usage               = java-runtime\nExtended Configurations\n    - aotTestImplementation\n    - aotTestRuntimeOnly\n\n--------------------------------------------------\nConfiguration checkstyle\n--------------------------------------------------\nThe Checkstyle libraries to be used for this project.\n\nAttributes\n    - org.gradle.category            = library\n    - org.gradle.dependency.bundling = external\n    - org.gradle.jvm.environment     = standard-jvm\n    - org.gradle.libraryelements     = jar\n    - org.gradle.usage               = java-runtime\nExtended Configurations\n    - nohttp\n\n--------------------------------------------------\nConfiguration compileClasspath\n--------------------------------------------------\nCompile classpath for source set 'main'.\n\nAttributes\n    - org.gradle.category            = library\n    - org.gradle.dependency.bundling = external\n    - org.gradle.jvm.environment     = standard-jvm\n    - org.gradle.jvm.version         = 17\n    - org.gradle.libraryelements     = classes\n    - org.gradle.usage               = java-api\nExtended Configurations\n    - compileOnly\n    - implementation\n\n--------------------------------------------------\nConfiguration cyclonedxBom (n)\n--------------------------------------------------\n\n--------------------------------------------------\nConfiguration nativeImageClasspath\n--------------------------------------------------\n\nAttributes\n    - org.gradle.category            = library\n    - org.gradle.dependency.bundling = external\n    - org.gradle.jvm.environment     = standard-jvm\n    - org.gradle.jvm.version         = 17\n    - org.gradle.libraryelements     = jar\n    - org.gradle.usage               = java-runtime\nExtended Configurations\n    - implementation\n    - nativeImageCompileOnly\n    - runtimeOnly\n\n--------------------------------------------------\nConfiguration nativeImageTestClasspath\n--------------------------------------------------\n\nAttributes\n    - org.gradle.category            = library\n    - org.gradle.dependency.bundling = external\n    - org.gradle.jvm.environment     = standard-jvm\n    - org.gradle.jvm.version         = 17\n    - org.gradle.libraryelements     = jar\n    - org.gradle.usage               = java-runtime\nExtended Configurations\n    - nativeImageTestCompileOnly\n    - nativeImageTestCompileOnlyAuto\n    - testImplementation\n    - testRuntimeOnly\n\n--------------------------------------------------\nConfiguration nativeImageTestClasspathInternal\n--------------------------------------------------\nInfers missing dependencies which are required to run native tests\n\nAttributes\n    - org.gradle.category            = library\n    - org.gradle.dependency.bundling = external\n    - org.gradle.jvm.environment     = standard-jvm\n    - org.gradle.jvm.version         = 17\n    - org.gradle.libraryelements     = jar\n    - org.gradle.usage               = java-runtime\nExtended Configurations\n    - nativeImageTestCompileOnly\n    - testImplementation\n    - testRuntimeOnly\n\n--------------------------------------------------\nConfiguration processAotClasspath\n--------------------------------------------------\nClasspath of the processAot task.\n\nAttributes\n    - org.gradle.category            = library\n    - org.gradle.dependency.bundling = external\n    - org.gradle.jvm.environment     = standard-jvm\n    - org.gradle.jvm.version         = 17\n    - org.gradle.libraryelements     = jar\n    - org.gradle.usage               = java-runtime\nExtended Configurations\n    - implementation\n    - runtimeOnly\n\n--------------------------------------------------\nConfiguration processTestAotClasspath\n--------------------------------------------------\nClasspath of the processTestAot task.\n\nAttributes\n    - org.gradle.category            = library\n    - org.gradle.dependency.bundling = external\n    - org.gradle.jvm.environment     = standard-jvm\n    - org.gradle.jvm.version         = 17\n    - org.gradle.libraryelements     = jar\n    - org.gradle.usage               = java-runtime\nExtended Configurations\n    - testImplementation\n    - testRuntimeOnly\n\n--------------------------------------------------\nConfiguration productionRuntimeClasspath\n--------------------------------------------------\n\nAttribute",
+ "prepare_log": "Picked up JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=80.0 -XX:+UseContainerSupport -Duser.home=/daodan/state/home -Duser.home=/daodan/state/home -Dhttps.proxyHost=proxy -Dhttps.proxyPort=3128 -Dhttp.proxyHost=proxy -Dhttp.proxyPort=3128\nDAODAN_STEP begin compile 1795960108.468104597\nPicked up JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=80.0 -XX:+UseContainerSupport -Duser.home=/daodan/state/home -Duser.home=/daodan/state/home -Dhttps.proxyHost=proxy -Dhttps.proxyPort=3128 -Dhttp.proxyHost=proxy -Dhttp.proxyPort=3128\n\nWelcome to Gradle 9.5.1!\n\nHere are the highlights of this release:\n - Task provenance in reports and failure messages\n - Type-safe accessors for precompiled Kotlin Settings plugins\n\nFor more details see https://docs.gradle.org/9.5.1/release-notes.html\n\nTo honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.5.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.\nDaemon will be stopped at the end of the build \n> Task :compileJava\n\n> Task :cyclonedxDirectBom\nUnknown keyword meta:enum - you should define your own Meta Schema. If the keyword is irrelevant for validation, just use a NonValidationKeyword or if it should generate annotations AnnotationKeyword\nUnknown keyword deprecated - you should define your own Meta Schema. If the keyword is irrelevant for validation, just use a NonValidationKeyword or if it should generate annotations AnnotationKeyword\n\n> Task :cyclonedxBom\n> Task :processResources\n> Task :classes\n\nBUILD SUCCESSFUL in 16s\n4 actionable tasks: 4 executed\nConsider enabling configuration cache to speed up this build: https://docs.gradle.org/9.5.1/userguide/configuration_cache_enabling.html\nDAODAN_STEP end compile 0 1795960125.175983486\nDAODAN_PEAK 1791574016\n"
+}

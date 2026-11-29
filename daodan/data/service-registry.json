@@ -1,8 +1,9 @@
 {
  "schema": "daodan/service-registry/v1",
  "versions": {
-  "stack-analyser": "1.27.6-daodan.6",
+  "stack-analyser": "1.27.6-daodan.8",
   "simple-icons": "16.37.0",
+  "rune-brands": "0.1.0",
   "cncf-landscape": "75b47639d132b3a7afa31ecc84a90f61b8072dd6"
  },
  "entries": [
@@ -93,9 +94,10 @@
    "name": "Adminer",
    "kind": "service",
    "type": "servizio o API",
-   "site": null,
+   "site": "https://www.adminer.org",
    "mark": "marks/adminer.svg",
    "from": [
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -107,9 +109,10 @@
    "name": "Adobe",
    "kind": "service",
    "type": "servizio o API",
-   "site": null,
-   "mark": null,
+   "site": "https://www.adobe.com/",
+   "mark": "marks/adobe.svg",
    "from": [
+    "rune-brands",
     "stack-analyser"
    ],
    "category": "service",
@@ -159,10 +162,11 @@
    "name": "AdonisJS",
    "kind": "project",
    "type": "servizio o API",
-   "site": null,
+   "site": "https://adonisjs.com",
    "mark": "marks/adonisjs.svg",
    "from": [
     "additions",
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -174,9 +178,10 @@
    "name": "Adyen",
    "kind": "service",
    "type": "gateway",
-   "site": null,
+   "site": "https://www.adyen.com/press-and-media/presskit",
    "mark": "marks/adyen.svg",
    "from": [
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -404,9 +409,10 @@
    "name": "Airbyte",
    "kind": "service",
    "type": "servizio o API",
-   "site": null,
+   "site": "https://airbyte.com",
    "mark": "marks/airbyte.svg",
    "from": [
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -456,9 +462,10 @@
    "name": "Airtable",
    "kind": "service",
    "type": "servizio o API",
-   "site": null,
+   "site": "https://airtable.com/newsroom",
    "mark": "marks/airtable.svg",
    "from": [
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -484,9 +491,10 @@
    "name": "Akamai",
    "kind": "service",
    "type": "servizio o API",
-   "site": null,
+   "site": "https://www.akamai.com",
    "mark": "marks/akamai.svg",
    "from": [
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -523,9 +531,10 @@
    "kind": "service",
    "type": "servizio o API",
    "site": "https://akka.io/",
-   "mark": null,
+   "mark": "marks/akka.svg",
    "from": [
-    "cncf-landscape"
+    "cncf-landscape",
+    "rune-brands"
    ],
    "support": "none"
   },
@@ -788,9 +797,10 @@
    "name": "Alibaba Cloud",
    "kind": "service",
    "type": "servizio o API",
-   "site": null,
+   "site": "https://www.alibabagroup.com/en/ir/reports",
    "mark": "marks/alibabacloud.svg",
    "from": [
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -843,10 +853,11 @@
    "name": "Alpine.js",
    "kind": "project",
    "type": "schermata",
-   "site": null,
+   "site": "https://alpinejs.dev",
    "mark": "marks/alpinejs.svg",
    "from": [
     "additions",
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -995,10 +1006,11 @@
    "name": "Angular",
    "kind": "project",
    "type": "schermata",
-   "site": null,
+   "site": "https://angular.dev/",
    "mark": "marks/angular.svg",
    "from": [
     "additions",
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -1011,9 +1023,10 @@
    "kind": "project",
    "type": "schermata",
    "site": "https://angularjs.org",
-   "mark": null,
+   "mark": "marks/angularjs.svg",
    "from": [
     "additions",
+    "rune-brands",
     "stack-analyser"
    ],
    "category": "framework",
@@ -1040,10 +1053,11 @@
    "name": "Ant Design",
    "kind": "project",
    "type": "schermata",
-   "site": null,
+   "site": "https://ant.design/",
    "mark": "marks/antd.svg",
    "from": [
     "additions",
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -1361,9 +1375,10 @@
    "name": "Apache Airflow",
    "kind": "service",
    "type": "servizio o API",
-   "site": null,
+   "site": "https://apache.org/logos",
    "mark": "marks/apache_airflow.svg",
    "from": [
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -1390,9 +1405,10 @@
    "name": "Apache CouchDB",
    "kind": "service",
    "type": "database",
-   "site": null,
+   "site": "https://couchdb.apache.org",
    "mark": "marks/apache_couchdb.svg",
    "from": [
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -1477,9 +1493,10 @@
    "name": "Apache Solr",
    "kind": "service",
    "type": "database",
-   "site": null,
+   "site": "https://solr.apache.org",
    "mark": "marks/apache_solr.svg",
    "from": [
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -1717,9 +1734,10 @@
    "name": "Apple",
    "kind": "service",
    "type": "servizio o API",
-   "site": null,
+   "site": "https://www.apple.com",
    "mark": "marks/apple.svg",
    "from": [
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -2055,10 +2073,11 @@
    "name": "Ark UI",
    "kind": "project",
    "type": "schermata",
-   "site": null,
-   "mark": null,
+   "site": "https://ark-ui.com/",
+   "mark": "marks/arkui.svg",
    "from": [
     "additions",
+    "rune-brands",
     "stack-analyser"
    ],
    "category": "library",
@@ -2238,10 +2257,11 @@
    "name": "Astro",
    "kind": "project",
    "type": "schermata",
-   "site": null,
+   "site": "https://astro.build",
    "mark": "marks/astro.svg",
    "from": [
     "additions",
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -2353,9 +2373,10 @@
    "name": "Atlassian",
    "kind": "service",
    "type": "servizio o API",
-   "site": null,
+   "site": "https://www.atlassian.com/",
    "mark": "marks/atlassian.svg",
    "from": [
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -2393,9 +2414,10 @@
    "name": "Confluence",
    "kind": "service",
    "type": "servizio o API",
-   "site": null,
+   "site": "https://www.atlassian.com/company/news/press-kit",
    "mark": "marks/atlassian.confluence.svg",
    "from": [
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -2407,9 +2429,10 @@
    "name": "Jira",
    "kind": "service",
    "type": "servizio o API",
-   "site": null,
+   "site": "https://atlassian.design/resources/logo-library",
    "mark": "marks/atlassian.jira.svg",
    "from": [
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -2603,11 +2626,12 @@
    "site": "https://avaloniaui.net",
    "mark": null,
    "from": [
-    "additions"
+    "additions",
+    "stack-analyser"
    ],
    "category": "framework",
    "surface": "desktop",
-   "support": "none"
+   "support": "partial"
   },
   {
    "id": "avap",
@@ -3399,6 +3423,20 @@
    "support": "full"
   },
   {
+   "id": "axios",
+   "name": "Axios",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": "marks/axios.svg",
+   "from": [
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "library",
+   "support": "partial"
+  },
+  {
    "id": "axolotl",
    "name": "Axolotl",
    "kind": "project",
@@ -3817,10 +3855,11 @@
    "name": "Babel",
    "kind": "project",
    "type": "altro",
-   "site": null,
+   "site": "https://babeljs.io/",
    "mark": "marks/babel.svg",
    "from": [
     "additions",
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -3963,10 +4002,11 @@
    "name": "Base UI",
    "kind": "project",
    "type": "schermata",
-   "site": null,
+   "site": "https://base-ui.com/",
    "mark": "marks/baseui.svg",
    "from": [
     "additions",
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -3978,9 +4018,10 @@
    "name": "Bash",
    "kind": "project",
    "type": "altro",
-   "site": null,
-   "mark": null,
+   "site": "https://www.gnu.org/software/bash/",
+   "mark": "marks/bash.svg",
    "from": [
+    "rune-brands",
     "stack-analyser"
    ],
    "category": "tool",
@@ -4042,9 +4083,10 @@
    "name": "Better Auth",
    "kind": "service",
    "type": "autenticazione",
-   "site": null,
+   "site": "https://www.better-auth.com/",
    "mark": "marks/betterauth.svg",
    "from": [
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -4078,6 +4120,20 @@
    "support": "full"
   },
   {
+   "id": "bevy",
+   "name": "Bevy",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": "marks/bevy.svg",
+   "from": [
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "framework",
+   "support": "partial"
+  },
+  {
    "id": "bfe",
    "name": "BFE",
    "kind": "project",
@@ -4106,9 +4162,10 @@
    "name": "BigCommerce",
    "kind": "service",
    "type": "servizio o API",
-   "site": null,
+   "site": "https://www.bigcommerce.co.uk/press",
    "mark": "marks/bigcommerce.svg",
    "from": [
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -4147,10 +4204,11 @@
    "name": "Biome JS",
    "kind": "project",
    "type": "altro",
-   "site": null,
-   "mark": null,
+   "site": "https://biomejs.dev/",
+   "mark": "marks/biomejs.svg",
    "from": [
     "additions",
+    "rune-brands",
     "stack-analyser"
    ],
    "category": "tool",
@@ -4320,10 +4378,11 @@
    "name": "Bootstrap",
    "kind": "project",
    "type": "schermata",
-   "site": null,
+   "site": "https://getbootstrap.com/",
    "mark": "marks/bootstrap.svg",
    "from": [
     "additions",
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -4381,6 +4440,19 @@
    ],
    "category": "service",
    "support": "full"
+  },
+  {
+   "id": "bottle",
+   "name": "Bottle",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": null,
+   "from": [
+    "stack-analyser"
+   ],
+   "category": "framework",
+   "support": "partial"
   },
   {
    "id": "bouncy-castle",
@@ -4560,8 +4632,9 @@
    "kind": "service",
    "type": "servizio o API",
    "site": null,
-   "mark": null,
+   "mark": "marks/browserstack.svg",
    "from": [
+    "rune-brands",
     "stack-analyser"
    ],
    "category": "service",
@@ -4623,9 +4696,10 @@
    "kind": "service",
    "type": "servizio o API",
    "site": "https://www.bugsnag.com",
-   "mark": null,
+   "mark": "marks/bugsnag.svg",
    "from": [
     "additions",
+    "rune-brands",
     "stack-analyser"
    ],
    "category": "service",
@@ -4679,6 +4753,20 @@
    "mark": null,
    "from": [
     "additions",
+    "stack-analyser"
+   ],
+   "category": "library",
+   "support": "partial"
+  },
+  {
+   "id": "bulma",
+   "name": "Bulma",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": "marks/bulma.svg",
+   "from": [
+    "simple-icons",
     "stack-analyser"
    ],
    "category": "library",
@@ -4742,10 +4830,11 @@
    "name": "Bun",
    "kind": "project",
    "type": "altro",
-   "site": null,
+   "site": "https://bun.sh",
    "mark": "marks/bunsh.svg",
    "from": [
     "additions",
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -4944,10 +5033,11 @@
    "name": "Capacitor",
    "kind": "project",
    "type": "dispositivo",
-   "site": null,
+   "site": "https://capacitorjs.com",
    "mark": "marks/capacitorjs.svg",
    "from": [
     "additions",
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -4957,6 +5047,20 @@
     "android"
    ],
    "support": "partial"
+  },
+  {
+   "id": "capistrano",
+   "name": "Capistrano",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://capistranorb.com",
+   "mark": "marks/capistrano.svg",
+   "from": [
+    "rune-brands",
+    "stack-analyser"
+   ],
+   "category": "tool",
+   "support": "full"
   },
   {
    "id": "capsule",
@@ -5114,9 +5218,10 @@
    "kind": "project",
    "type": "database",
    "site": "https://cassandra.apache.org/_/index.html",
-   "mark": null,
+   "mark": "marks/cassandra.svg",
    "from": [
-    "cncf-landscape"
+    "cncf-landscape",
+    "rune-brands"
    ],
    "support": "none"
   },
@@ -5319,6 +5424,21 @@
    "support": "none"
   },
   {
+   "id": "chai",
+   "name": "Chai",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://www.chaijs.com",
+   "mark": "marks/chai.svg",
+   "from": [
+    "rune-brands",
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "tool",
+   "support": "full"
+  },
+  {
    "id": "chaitin-tech",
    "name": "Chaitin Tech",
    "kind": "project",
@@ -5335,10 +5455,11 @@
    "name": "Chakra UI",
    "kind": "project",
    "type": "schermata",
-   "site": null,
+   "site": "https://chakra-ui.com",
    "mark": "marks/chakraui.svg",
    "from": [
     "additions",
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -5432,6 +5553,21 @@
    "support": "full"
   },
   {
+   "id": "chartjs",
+   "name": "Chart.js",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://www.chartjs.org",
+   "mark": "marks/chartjs.svg",
+   "from": [
+    "rune-brands",
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "library",
+   "support": "partial"
+  },
+  {
    "id": "chartmogul",
    "name": "ChartMogul",
    "kind": "service",
@@ -5503,10 +5639,11 @@
    "name": "Chef",
    "kind": "project",
    "type": "altro",
-   "site": null,
+   "site": "https://www.chef.io",
    "mark": "marks/chef.svg",
    "from": [
     "additions",
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -5641,9 +5778,10 @@
    "kind": "project",
    "type": "database",
    "site": "https://github.com/chroma-core/chroma",
-   "mark": null,
+   "mark": "marks/chroma.svg",
    "from": [
-    "cncf-landscape"
+    "cncf-landscape",
+    "rune-brands"
    ],
    "support": "none"
   },
@@ -5827,9 +5965,10 @@
    "name": "Clerk",
    "kind": "service",
    "type": "autenticazione",
-   "site": null,
+   "site": "https://clerk.com",
    "mark": "marks/clerk.svg",
    "from": [
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -5896,9 +6035,10 @@
    "name": "ClickUp",
    "kind": "service",
    "type": "servizio o API",
-   "site": null,
+   "site": "https://clickup.com/brand",
    "mark": "marks/clickup.svg",
    "from": [
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -5910,9 +6050,10 @@
    "name": "Clojure",
    "kind": "project",
    "type": "altro",
-   "site": null,
+   "site": "https://clojure.org",
    "mark": "marks/clojure.svg",
    "from": [
+    "additions",
     "simple-icons",
     "stack-analyser"
    ],
@@ -6036,9 +6177,10 @@
    "name": "Cloudflare",
    "kind": "service",
    "type": "servizio o API",
-   "site": null,
+   "site": "https://www.cloudflare.com/",
    "mark": "marks/cloudflare.svg",
    "from": [
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -6062,9 +6204,10 @@
    "name": "Cloudflare Pages",
    "kind": "service",
    "type": "servizio o API",
-   "site": null,
+   "site": "https://pages.cloudflare.com",
    "mark": "marks/cloudflare.pages.svg",
    "from": [
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -6317,9 +6460,10 @@
    "name": "COBOL",
    "kind": "project",
    "type": "altro",
-   "site": null,
-   "mark": null,
+   "site": "https://en.wikipedia.org/wiki/COBOL",
+   "mark": "marks/cobol.svg",
    "from": [
+    "rune-brands",
     "stack-analyser"
    ],
    "category": "tool",
@@ -6360,9 +6504,10 @@
    "kind": "service",
    "type": "database",
    "site": "https://www.cockroachlabs.com/",
-   "mark": null,
+   "mark": "marks/cockroachdb.svg",
    "from": [
     "cncf-landscape",
+    "rune-brands",
     "stack-analyser"
    ],
    "category": "service",
@@ -6385,9 +6530,10 @@
    "name": "Code Climate",
    "kind": "service",
    "type": "servizio o API",
-   "site": null,
+   "site": "https://codeclimate.com/github/codeclimate/python-test-reporter/badges/",
    "mark": "marks/codeclimate.svg",
    "from": [
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -6399,9 +6545,10 @@
    "name": "Codecov",
    "kind": "service",
    "type": "servizio o API",
-   "site": null,
+   "site": "https://codecov.io",
    "mark": "marks/codecov.svg",
    "from": [
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -6572,6 +6719,35 @@
    "support": "full"
   },
   {
+   "id": "commitizen",
+   "name": "Commitizen",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://commitizen-tools.github.io/commitizen",
+   "mark": "marks/commitizen.svg",
+   "from": [
+    "additions",
+    "rune-brands",
+    "stack-analyser"
+   ],
+   "category": "tool",
+   "support": "full"
+  },
+  {
+   "id": "commitlint",
+   "name": "commitlint",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": "marks/commitlint.svg",
+   "from": [
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "tool",
+   "support": "full"
+  },
+  {
    "id": "commvault",
    "name": "Commvault",
    "kind": "project",
@@ -6582,6 +6758,19 @@
     "cncf-landscape"
    ],
    "support": "none"
+  },
+  {
+   "id": "compass",
+   "name": "Compass",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": null,
+   "from": [
+    "stack-analyser"
+   ],
+   "category": "library",
+   "support": "partial"
   },
   {
    "id": "componentize-js",
@@ -6615,9 +6804,10 @@
    "kind": "project",
    "type": "schermata",
    "site": "https://www.jetbrains.com/lp/compose-multiplatform/",
-   "mark": null,
+   "mark": "marks/compose-multiplatform.svg",
    "from": [
     "additions",
+    "rune-brands",
     "stack-analyser"
    ],
    "category": "framework",
@@ -6701,6 +6891,19 @@
     "cncf-landscape"
    ],
    "support": "none"
+  },
+  {
+   "id": "connect-node",
+   "name": "Connect (Node.js)",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": null,
+   "from": [
+    "stack-analyser"
+   ],
+   "category": "framework",
+   "support": "partial"
   },
   {
    "id": "connect-rpc",
@@ -6836,9 +7039,10 @@
    "name": "Contentful",
    "kind": "service",
    "type": "servizio o API",
-   "site": null,
+   "site": "https://press.contentful.com/media_kits",
    "mark": "marks/contentful.svg",
    "from": [
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -6901,9 +7105,10 @@
    "name": "Convex",
    "kind": "service",
    "type": "database",
-   "site": null,
+   "site": "https://www.convex.dev/",
    "mark": "marks/convexdb.svg",
    "from": [
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -7065,9 +7270,10 @@
    "name": "Coveralls",
    "kind": "service",
    "type": "servizio o API",
-   "site": null,
+   "site": "https://coveralls.io",
    "mark": "marks/coveralls.svg",
    "from": [
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -7106,9 +7312,10 @@
    "name": "C++",
    "kind": "project",
    "type": "altro",
-   "site": null,
+   "site": "https://en.wikipedia.org/wiki/C_(programming_language)",
    "mark": "marks/cplusplus.svg",
    "from": [
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -7224,9 +7431,10 @@
    "kind": "project",
    "type": "altro",
    "site": "https://crossplane.io/",
-   "mark": null,
+   "mark": "marks/crossplane.svg",
    "from": [
-    "cncf-landscape"
+    "cncf-landscape",
+    "rune-brands"
    ],
    "support": "none"
   },
@@ -7273,9 +7481,10 @@
    "name": "C#",
    "kind": "project",
    "type": "altro",
-   "site": null,
+   "site": "https://en.wikipedia.org/wiki/C_(programming_language)",
    "mark": "marks/csharp.svg",
    "from": [
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -7421,10 +7630,11 @@
    "name": "Cypress",
    "kind": "service",
    "type": "servizio o API",
-   "site": null,
+   "site": "https://www.cypress.io/",
    "mark": "marks/cypressci.svg",
    "from": [
     "additions",
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -7463,10 +7673,11 @@
    "name": "D3.js",
    "kind": "project",
    "type": "schermata",
-   "site": null,
+   "site": "https://d3js.org/",
    "mark": "marks/d3js.svg",
    "from": [
     "additions",
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -7478,10 +7689,11 @@
    "name": "daisyUI",
    "kind": "project",
    "type": "schermata",
-   "site": null,
+   "site": "https://daisyui.com/",
    "mark": "marks/daisyui.svg",
    "from": [
     "additions",
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -7577,6 +7789,20 @@
    "mark": null,
    "from": [
     "additions",
+    "stack-analyser"
+   ],
+   "category": "framework",
+   "support": "partial"
+  },
+  {
+   "id": "dash",
+   "name": "Dash",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": "marks/dash.svg",
+   "from": [
+    "simple-icons",
     "stack-analyser"
    ],
    "category": "framework",
@@ -7808,9 +8034,10 @@
    "name": "Dato CMS",
    "kind": "service",
    "type": "servizio o API",
-   "site": null,
+   "site": "https://www.datocms.com/company/brand-assets",
    "mark": "marks/datocms.svg",
    "from": [
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -7835,9 +8062,10 @@
    "kind": "project",
    "type": "database",
    "site": "https://www.getdbt.com",
-   "mark": null,
+   "mark": "marks/dbt.svg",
    "from": [
     "additions",
+    "rune-brands",
     "stack-analyser"
    ],
    "category": "tool",
@@ -7914,9 +8142,10 @@
    "name": "Deepseek",
    "kind": "service",
    "type": "servizio o API",
-   "site": null,
+   "site": "https://deepseek.com/",
    "mark": "marks/deepseek.svg",
    "from": [
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -7977,10 +8206,11 @@
    "name": "Deno",
    "kind": "project",
    "type": "altro",
-   "site": null,
+   "site": "https://deno.com/",
    "mark": "marks/deno.svg",
    "from": [
     "additions",
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -8006,9 +8236,10 @@
    "name": "Dependabot",
    "kind": "service",
    "type": "servizio o API",
-   "site": null,
+   "site": "https://dependabot.com",
    "mark": "marks/dependabot.svg",
    "from": [
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -8273,9 +8504,10 @@
    "name": "DigitalOcean",
    "kind": "service",
    "type": "servizio o API",
-   "site": null,
+   "site": "https://www.digitalocean.com/press/",
    "mark": "marks/digitalocean.svg",
    "from": [
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -8340,9 +8572,10 @@
    "name": "Discord",
    "kind": "service",
    "type": "servizio o API",
-   "site": null,
+   "site": "https://discord.com/",
    "mark": "marks/discord.svg",
    "from": [
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -8524,7 +8757,7 @@
    "name": "Docsify",
    "kind": "project",
    "type": "schermata",
-   "site": null,
+   "site": "https://docsify.js.org",
    "mark": "marks/docsify.svg",
    "from": [
     "additions",
@@ -8568,10 +8801,11 @@
    "name": "Docusaurus",
    "kind": "project",
    "type": "schermata",
-   "site": null,
+   "site": "https://docusaurus.io/",
    "mark": "marks/docusaurus.svg",
    "from": [
     "additions",
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -8584,9 +8818,10 @@
    "kind": "service",
    "type": "servizio o API",
    "site": "https://www.docusign.com",
-   "mark": null,
+   "mark": "marks/docusign.svg",
    "from": [
     "additions",
+    "rune-brands",
     "stack-analyser"
    ],
    "category": "service",
@@ -8612,10 +8847,11 @@
    "name": "Dokku",
    "kind": "service",
    "type": "servizio o API",
-   "site": null,
+   "site": "https://dokku.com",
    "mark": "marks/dokku.svg",
    "from": [
     "additions",
+    "rune-brands",
     "stack-analyser"
    ],
    "category": "service",
@@ -8672,6 +8908,21 @@
    "support": "none"
   },
   {
+   "id": "dotenv",
+   "name": "dotenv",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://github.com/motdotla/dotenv",
+   "mark": "marks/dotenv.svg",
+   "from": [
+    "rune-brands",
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "library",
+   "support": "partial"
+  },
+  {
    "id": "dotnet",
    "name": ".NET SDK",
    "kind": "project",
@@ -8721,9 +8972,10 @@
    "kind": "project",
    "type": "altro",
    "site": "https://d7y.io/",
-   "mark": null,
+   "mark": "marks/dragonfly.svg",
    "from": [
-    "cncf-landscape"
+    "cncf-landscape",
+    "rune-brands"
    ],
    "support": "none"
   },
@@ -8768,10 +9020,11 @@
    "name": "Drizzle ORM",
    "kind": "project",
    "type": "database",
-   "site": null,
-   "mark": null,
+   "site": "https://orm.drizzle.team/",
+   "mark": "marks/drizzleorm.svg",
    "from": [
     "additions",
+    "rune-brands",
     "stack-analyser"
    ],
    "category": "library",
@@ -8822,9 +9075,10 @@
    "name": "Drupal",
    "kind": "service",
    "type": "servizio o API",
-   "site": null,
+   "site": "https://www.drupal.org/about/media-kit/logos",
    "mark": "marks/drupal.svg",
    "from": [
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -9020,9 +9274,10 @@
    "kind": "project",
    "type": "database",
    "site": "https://hex.pm/packages/ecto",
-   "mark": null,
+   "mark": "marks/ecto.svg",
    "from": [
     "additions",
+    "rune-brands",
     "stack-analyser"
    ],
    "category": "library",
@@ -9064,6 +9319,19 @@
     "stack-analyser"
    ],
    "category": "library",
+   "support": "partial"
+  },
+  {
+   "id": "egui",
+   "name": "egui",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": null,
+   "from": [
+    "stack-analyser"
+   ],
+   "category": "framework",
    "support": "partial"
   },
   {
@@ -9214,10 +9482,11 @@
    "name": "Electron",
    "kind": "project",
    "type": "dispositivo",
-   "site": null,
+   "site": "https://www.electronjs.org",
    "mark": "marks/electron.svg",
    "from": [
     "additions",
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -9237,6 +9506,19 @@
     "stack-analyser"
    ],
    "category": "library",
+   "support": "partial"
+  },
+  {
+   "id": "element-ui",
+   "name": "Element UI",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": null,
+   "from": [
+    "stack-analyser"
+   ],
+   "category": "framework",
    "support": "partial"
   },
   {
@@ -9286,9 +9568,10 @@
    "name": "Elixir",
    "kind": "project",
    "type": "altro",
-   "site": null,
+   "site": "https://elixir-lang.org",
    "mark": "marks/elixir.svg",
    "from": [
+    "additions",
     "simple-icons",
     "stack-analyser"
    ],
@@ -9314,10 +9597,11 @@
    "name": "ElysiaJS",
    "kind": "project",
    "type": "servizio o API",
-   "site": null,
-   "mark": null,
+   "site": "https://elysiajs.com/",
+   "mark": "marks/elysiajs.svg",
    "from": [
     "additions",
+    "rune-brands",
     "stack-analyser"
    ],
    "category": "framework",
@@ -9328,10 +9612,11 @@
    "name": "Ember",
    "kind": "project",
    "type": "schermata",
-   "site": null,
+   "site": "https://emberjs.com/",
    "mark": "marks/emberjs.svg",
    "from": [
     "additions",
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -9459,10 +9744,11 @@
    "kind": "service",
    "type": "gateway",
    "site": "https://www.envoyproxy.io",
-   "mark": null,
+   "mark": "marks/envoy.svg",
    "from": [
     "additions",
     "cncf-landscape",
+    "rune-brands",
     "stack-analyser"
    ],
    "category": "service",
@@ -9583,10 +9869,11 @@
    "name": "Esbuild",
    "kind": "project",
    "type": "altro",
-   "site": null,
+   "site": "https://esbuild.github.io/",
    "mark": "marks/esbuild.svg",
    "from": [
     "additions",
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -9598,10 +9885,11 @@
    "name": "Eslint",
    "kind": "project",
    "type": "altro",
-   "site": null,
+   "site": "https://eslint.org",
    "mark": "marks/eslint.svg",
    "from": [
     "additions",
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -9723,10 +10011,11 @@
    "name": "Expo",
    "kind": "project",
    "type": "dispositivo",
-   "site": null,
+   "site": "https://expo.dev/",
    "mark": "marks/expojs.svg",
    "from": [
     "additions",
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -9765,7 +10054,7 @@
    "name": "Express",
    "kind": "project",
    "type": "servizio o API",
-   "site": null,
+   "site": "https://expressjs.com",
    "mark": "marks/express.svg",
    "from": [
     "additions",
@@ -9868,9 +10157,10 @@
    "name": "Facebook",
    "kind": "service",
    "type": "servizio o API",
-   "site": null,
+   "site": "https://www.facebook.com",
    "mark": "marks/facebook.svg",
    "from": [
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -9888,6 +10178,21 @@
     "cncf-landscape"
    ],
    "support": "none"
+  },
+  {
+   "id": "faker",
+   "name": "Faker",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://fakerjs.dev",
+   "mark": "marks/faker.svg",
+   "from": [
+    "rune-brands",
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "tool",
+   "support": "full"
   },
   {
    "id": "falco",
@@ -9975,10 +10280,11 @@
    "name": "Fastify",
    "kind": "project",
    "type": "servizio o API",
-   "site": null,
+   "site": "https://www.fastify.io",
    "mark": "marks/fastify.svg",
    "from": [
     "additions",
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -9986,13 +10292,28 @@
    "support": "partial"
   },
   {
+   "id": "fastlane",
+   "name": "fastlane",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": "marks/fastlane.svg",
+   "from": [
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "tool",
+   "support": "full"
+  },
+  {
    "id": "fastly",
    "name": "Fastly",
    "kind": "service",
    "type": "servizio o API",
-   "site": null,
+   "site": "https://assets.fastly.com/style-guide/docs/",
    "mark": "marks/fastly.svg",
    "from": [
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -10132,9 +10453,10 @@
    "kind": "project",
    "type": "servizio o API",
    "site": "https://pkg.go.dev/github.com/gofiber/fiber",
-   "mark": null,
+   "mark": "marks/fiber.svg",
    "from": [
     "additions",
+    "rune-brands",
     "stack-analyser"
    ],
    "category": "framework",
@@ -10145,9 +10467,10 @@
    "name": "Figma",
    "kind": "service",
    "type": "servizio o API",
-   "site": null,
+   "site": "https://www.figma.com/",
    "mark": "marks/figma.svg",
    "from": [
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -10254,9 +10577,10 @@
    "kind": "service",
    "type": "servizio o API",
    "site": "https://www.firecrawl.dev/",
-   "mark": null,
+   "mark": "marks/firecrawl.svg",
    "from": [
     "cncf-landscape",
+    "rune-brands",
     "stack-analyser"
    ],
    "category": "service",
@@ -10373,11 +10697,12 @@
    "site": "https://flet.dev",
    "mark": null,
    "from": [
-    "additions"
+    "additions",
+    "stack-analyser"
    ],
    "category": "framework",
    "surface": "desktop",
-   "support": "none"
+   "support": "partial"
   },
   {
    "id": "flink",
@@ -10567,9 +10892,10 @@
    "name": "Flyio",
    "kind": "service",
    "type": "servizio o API",
-   "site": null,
+   "site": "https://fly.io",
    "mark": "marks/flyio.svg",
    "from": [
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -10581,7 +10907,7 @@
    "name": "Flyway",
    "kind": "project",
    "type": "database",
-   "site": null,
+   "site": "https://www.red-gate.com/products/flyway/community/",
    "mark": "marks/flyway.svg",
    "from": [
     "additions",
@@ -10608,10 +10934,11 @@
    "name": "Font Awesome",
    "kind": "project",
    "type": "altro",
-   "site": null,
+   "site": "https://fontawesome.com",
    "mark": "marks/fontawesome.svg",
    "from": [
     "additions",
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -10700,10 +11027,11 @@
    "kind": "service",
    "type": "database",
    "site": "https://www.foundationdb.org/",
-   "mark": null,
+   "mark": "marks/foundationdb.svg",
    "from": [
     "additions",
     "cncf-landscape",
+    "rune-brands",
     "stack-analyser"
    ],
    "category": "service",
@@ -10794,9 +11122,10 @@
    "name": "Fusionauth",
    "kind": "service",
    "type": "autenticazione",
-   "site": null,
+   "site": "https://fusionauth.io/brand-logo-guidelines",
    "mark": "marks/fusionauth.svg",
    "from": [
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -10835,10 +11164,11 @@
    "name": "Gatsby",
    "kind": "project",
    "type": "schermata",
-   "site": null,
+   "site": "https://www.gatsbyjs.org/",
    "mark": "marks/gatsby.svg",
    "from": [
     "additions",
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -11361,9 +11691,10 @@
    "name": "Ghost",
    "kind": "service",
    "type": "servizio o API",
-   "site": null,
+   "site": "https://ghost.org",
    "mark": "marks/ghost.svg",
    "from": [
+    "additions",
     "simple-icons",
     "stack-analyser"
    ],
@@ -11546,9 +11877,10 @@
    "name": "Github Pages",
    "kind": "service",
    "type": "servizio o API",
-   "site": null,
+   "site": "https://pages.github.com",
    "mark": "marks/github.pages.svg",
    "from": [
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -11604,9 +11936,10 @@
    "kind": "project",
    "type": "altro",
    "site": "https://gitness.com/",
-   "mark": null,
+   "mark": "marks/gitness.svg",
    "from": [
-    "cncf-landscape"
+    "cncf-landscape",
+    "rune-brands"
    ],
    "support": "none"
   },
@@ -11707,6 +12040,19 @@
     "cncf-landscape"
    ],
    "support": "none"
+  },
+  {
+   "id": "go-restful",
+   "name": "go-restful",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": null,
+   "from": [
+    "stack-analyser"
+   ],
+   "category": "framework",
+   "support": "partial"
   },
   {
    "id": "go-zero",
@@ -11829,6 +12175,19 @@
    "support": "none"
   },
   {
+   "id": "goji",
+   "name": "Goji",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": null,
+   "from": [
+    "stack-analyser"
+   ],
+   "category": "framework",
+   "support": "partial"
+  },
+  {
    "id": "golang",
    "name": "Golang",
    "kind": "project",
@@ -11898,9 +12257,10 @@
    "name": "Google",
    "kind": "service",
    "type": "servizio o API",
-   "site": null,
+   "site": "https://www.google.com/",
    "mark": "marks/google.svg",
    "from": [
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -12086,9 +12446,10 @@
    "name": "Google Drive",
    "kind": "service",
    "type": "servizio o API",
-   "site": null,
+   "site": "https://www.google.com/drive/",
    "mark": "marks/google.drive.svg",
    "from": [
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -12295,9 +12656,10 @@
    "name": "Gradle",
    "kind": "project",
    "type": "altro",
-   "site": null,
+   "site": "https://gradle.com/brand",
    "mark": "marks/gradle.svg",
    "from": [
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -12597,9 +12959,10 @@
    "kind": "service",
    "type": "servizio o API",
    "site": "https://groq.com",
-   "mark": null,
+   "mark": "marks/groq.svg",
    "from": [
     "additions",
+    "rune-brands",
     "stack-analyser"
    ],
    "category": "service",
@@ -12623,10 +12986,11 @@
    "kind": "project",
    "type": "servizio o API",
    "site": "https://grpc.io",
-   "mark": null,
+   "mark": "marks/grpc.svg",
    "from": [
     "additions",
     "cncf-landscape",
+    "rune-brands",
     "stack-analyser"
    ],
    "category": "library",
@@ -12645,6 +13009,20 @@
    ],
    "category": "library",
    "support": "partial"
+  },
+  {
+   "id": "grunt",
+   "name": "Grunt",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": "marks/grunt.svg",
+   "from": [
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "tool",
+   "support": "full"
   },
   {
    "id": "grype",
@@ -12679,11 +13057,12 @@
    "mark": "marks/gtk.svg",
    "from": [
     "additions",
-    "simple-icons"
+    "simple-icons",
+    "stack-analyser"
    ],
    "category": "framework",
    "surface": "desktop",
-   "support": "none"
+   "support": "partial"
   },
   {
    "id": "guance-cloud",
@@ -12732,6 +13111,20 @@
     "cncf-landscape"
    ],
    "support": "none"
+  },
+  {
+   "id": "gulp",
+   "name": "gulp",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": "marks/gulp.svg",
+   "from": [
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "tool",
+   "support": "full"
   },
   {
    "id": "gunicorn",
@@ -13012,10 +13405,11 @@
    "name": "Headless UI",
    "kind": "project",
    "type": "schermata",
-   "site": null,
+   "site": "https://headlessui.com",
    "mark": "marks/headlessui.svg",
    "from": [
     "additions",
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -13126,9 +13520,10 @@
    "kind": "service",
    "type": "servizio o API",
    "site": "https://www.heroku.com",
-   "mark": null,
+   "mark": "marks/heroku.svg",
    "from": [
     "cncf-landscape",
+    "rune-brands",
     "stack-analyser"
    ],
    "category": "service",
@@ -13139,10 +13534,11 @@
    "name": "Hero UI",
    "kind": "project",
    "type": "schermata",
-   "site": null,
+   "site": "https://www.heroui.com/",
    "mark": "marks/heroui.svg",
    "from": [
     "additions",
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -13339,10 +13735,11 @@
    "name": "Hono",
    "kind": "project",
    "type": "servizio o API",
-   "site": null,
+   "site": "https://hono.dev/",
    "mark": "marks/honojs.svg",
    "from": [
     "additions",
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -13380,9 +13777,10 @@
    "name": "Hostinger",
    "kind": "service",
    "type": "servizio o API",
-   "site": null,
+   "site": "https://www.hostinger.com/newsroom",
    "mark": "marks/hostinger.svg",
    "from": [
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -13473,7 +13871,7 @@
    "name": "HTMX",
    "kind": "project",
    "type": "schermata",
-   "site": null,
+   "site": "https://htmx.org",
    "mark": "marks/htmx.svg",
    "from": [
     "additions",
@@ -13634,10 +14032,11 @@
    "name": "Hugo",
    "kind": "project",
    "type": "schermata",
-   "site": null,
+   "site": "https://gohugo.io/",
    "mark": "marks/hugo.svg",
    "from": [
     "additions",
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -13991,10 +14390,11 @@
    "name": "Inferno",
    "kind": "project",
    "type": "schermata",
-   "site": null,
-   "mark": null,
+   "site": "https://infernojs.org",
+   "mark": "marks/infernojs.svg",
    "from": [
     "additions",
+    "rune-brands",
     "stack-analyser"
    ],
    "category": "framework",
@@ -14102,6 +14502,19 @@
    "support": "none"
   },
   {
+   "id": "ink",
+   "name": "Ink",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": null,
+   "from": [
+    "stack-analyser"
+   ],
+   "category": "framework",
+   "support": "partial"
+  },
+  {
    "id": "inlets",
    "name": "Inlets",
    "kind": "project",
@@ -14156,9 +14569,10 @@
    "name": "Instagram",
    "kind": "service",
    "type": "servizio o API",
-   "site": null,
+   "site": "https://www.instagram.com/",
    "mark": "marks/instagram.svg",
    "from": [
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -14186,9 +14600,10 @@
    "kind": "project",
    "type": "altro",
    "site": "https://python.useinstructor.com/",
-   "mark": null,
+   "mark": "marks/instructor.svg",
    "from": [
-    "cncf-landscape"
+    "cncf-landscape",
+    "rune-brands"
    ],
    "support": "none"
   },
@@ -14304,10 +14719,11 @@
    "name": "Ionic",
    "kind": "project",
    "type": "schermata",
-   "site": null,
+   "site": "https://ionicframework.com/press",
    "mark": "marks/ionic.svg",
    "from": [
     "additions",
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -14402,6 +14818,20 @@
     "api.ipinfo.io"
    ],
    "support": "full"
+  },
+  {
+   "id": "iris",
+   "name": "Iris",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": "marks/iris.svg",
+   "from": [
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "framework",
+   "support": "partial"
   },
   {
    "id": "irondb",
@@ -14523,10 +14953,11 @@
    "name": "Java",
    "kind": "project",
    "type": "altro",
-   "site": null,
-   "mark": null,
+   "site": "https://www.java.com/",
+   "mark": "marks/java.svg",
    "from": [
     "additions",
+    "rune-brands",
     "stack-analyser"
    ],
    "category": "tool",
@@ -14540,20 +14971,22 @@
    "site": "https://openjfx.io",
    "mark": null,
    "from": [
-    "additions"
+    "additions",
+    "stack-analyser"
    ],
    "category": "framework",
    "surface": "desktop",
-   "support": "none"
+   "support": "partial"
   },
   {
    "id": "javascript",
    "name": "JavaScript",
    "kind": "project",
    "type": "altro",
-   "site": null,
+   "site": "https://developer.mozilla.org/docs/Web/JavaScript",
    "mark": "marks/javascript.svg",
    "from": [
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -14577,7 +15010,7 @@
    "name": "Jekyll",
    "kind": "project",
    "type": "schermata",
-   "site": null,
+   "site": "https://jekyllrb.com",
    "mark": "marks/jekyll.svg",
    "from": [
     "additions",
@@ -14630,14 +15063,28 @@
    "support": "none"
   },
   {
+   "id": "jersey",
+   "name": "Jersey",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": null,
+   "from": [
+    "stack-analyser"
+   ],
+   "category": "framework",
+   "support": "partial"
+  },
+  {
    "id": "jest",
    "name": "Jest",
    "kind": "project",
    "type": "altro",
-   "site": null,
+   "site": "https://jestjs.io/",
    "mark": "marks/jest.svg",
    "from": [
     "additions",
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -14779,10 +15226,11 @@
    "name": "Apache JMeter",
    "kind": "project",
    "type": "altro",
-   "site": null,
+   "site": "https://apache.org/logos",
    "mark": "marks/jmeter.svg",
    "from": [
     "additions",
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -14822,9 +15270,10 @@
    "name": "Joomla!",
    "kind": "service",
    "type": "servizio o API",
-   "site": null,
+   "site": "https://docs.joomla.org/Joomla:Brand_Identity_Elements/Official_Logo",
    "mark": "marks/joomla.svg",
    "from": [
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -14840,6 +15289,34 @@
    "mark": null,
    "from": [
     "additions",
+    "stack-analyser"
+   ],
+   "category": "library",
+   "support": "partial"
+  },
+  {
+   "id": "jquery",
+   "name": "jQuery",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://jquery.com",
+   "mark": "marks/jquery.svg",
+   "from": [
+    "rune-brands",
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "library",
+   "support": "partial"
+  },
+  {
+   "id": "jquery-ui",
+   "name": "jQuery UI",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": null,
+   "from": [
     "stack-analyser"
    ],
    "category": "library",
@@ -14876,10 +15353,11 @@
    "name": "JSON Schema",
    "kind": "project",
    "type": "altro",
-   "site": null,
-   "mark": null,
+   "site": "https://json-schema.org/",
+   "mark": "marks/jsonschema.svg",
    "from": [
     "additions",
+    "rune-brands",
     "stack-analyser"
    ],
    "category": "library",
@@ -15512,9 +15990,10 @@
    "name": "Kibana",
    "kind": "service",
    "type": "servizio o API",
-   "site": null,
+   "site": "https://www.elastic.co/brand",
    "mark": "marks/kibana.svg",
    "from": [
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -15602,20 +16081,22 @@
    "site": "https://kivy.org",
    "mark": null,
    "from": [
-    "additions"
+    "additions",
+    "stack-analyser"
    ],
    "category": "framework",
    "surface": "desktop",
-   "support": "none"
+   "support": "partial"
   },
   {
    "id": "klarna",
    "name": "Klarna",
    "kind": "service",
    "type": "gateway",
-   "site": null,
+   "site": "https://klarna.design",
    "mark": "marks/klarna.svg",
    "from": [
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -15677,10 +16158,11 @@
    "name": "Knex",
    "kind": "project",
    "type": "database",
-   "site": null,
-   "mark": null,
+   "site": "https://knexjs.org",
+   "mark": "marks/knex.svg",
    "from": [
     "additions",
+    "rune-brands",
     "stack-analyser"
    ],
    "category": "library",
@@ -15697,6 +16179,19 @@
     "cncf-landscape"
    ],
    "support": "none"
+  },
+  {
+   "id": "knockout",
+   "name": "Knockout",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": null,
+   "from": [
+    "stack-analyser"
+   ],
+   "category": "framework",
+   "support": "partial"
   },
   {
    "id": "ko",
@@ -17190,10 +17685,11 @@
    "name": "Laravel",
    "kind": "project",
    "type": "servizio o API",
-   "site": null,
+   "site": "https://laravel.com/",
    "mark": "marks/laravel.svg",
    "from": [
     "additions",
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -17250,9 +17746,10 @@
    "kind": "service",
    "type": "servizio o API",
    "site": "https://launchdarkly.com",
-   "mark": null,
+   "mark": "marks/launchdarkly.svg",
    "from": [
     "cncf-landscape",
+    "rune-brands",
     "stack-analyser"
    ],
    "category": "service",
@@ -17299,9 +17796,10 @@
    "name": "Lemon Squeezy",
    "kind": "service",
    "type": "gateway",
-   "site": null,
+   "site": "https://www.lemonsqueezy.com",
    "mark": "marks/lemonsqueezy.svg",
    "from": [
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -17425,7 +17923,7 @@
    "name": "Lighthouse",
    "kind": "project",
    "type": "altro",
-   "site": null,
+   "site": "https://developer.chrome.com/docs/lighthouse",
    "mark": "marks/lighthouse.svg",
    "from": [
     "additions",
@@ -17517,9 +18015,10 @@
    "name": "Linear",
    "kind": "service",
    "type": "servizio o API",
-   "site": null,
+   "site": "https://linear.app/",
    "mark": "marks/linear.svg",
    "from": [
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -17531,9 +18030,10 @@
    "name": "Linkedin",
    "kind": "service",
    "type": "servizio o API",
-   "site": null,
-   "mark": null,
+   "site": "https://www.linkedin.com/",
+   "mark": "marks/linkedin.svg",
    "from": [
+    "rune-brands",
     "stack-analyser"
    ],
    "category": "service",
@@ -17641,10 +18141,11 @@
    "name": "Lit",
    "kind": "project",
    "type": "schermata",
-   "site": null,
+   "site": "https://lit.dev/",
    "mark": "marks/litjs.svg",
    "from": [
     "additions",
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -17657,9 +18158,10 @@
    "kind": "project",
    "type": "altro",
    "site": "https://litmuschaos.io/",
-   "mark": null,
+   "mark": "marks/litmus.svg",
    "from": [
-    "cncf-landscape"
+    "cncf-landscape",
+    "rune-brands"
    ],
    "support": "none"
   },
@@ -17692,6 +18194,20 @@
    ],
    "category": "service",
    "support": "full"
+  },
+  {
+   "id": "livewire",
+   "name": "Livewire",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": "marks/livewire.svg",
+   "from": [
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "framework",
+   "support": "partial"
   },
   {
    "id": "llama-2",
@@ -17735,10 +18251,11 @@
    "kind": "project",
    "type": "altro",
    "site": "https://developers.llamaindex.ai/",
-   "mark": null,
+   "mark": "marks/llamaindex.svg",
    "from": [
     "additions",
     "cncf-landscape",
+    "rune-brands",
     "stack-analyser"
    ],
    "category": "library",
@@ -17858,6 +18375,20 @@
    ],
    "category": "tool",
    "support": "full"
+  },
+  {
+   "id": "lodash",
+   "name": "Lodash",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": "marks/lodash.svg",
+   "from": [
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "library",
+   "support": "partial"
   },
   {
    "id": "loggie",
@@ -18076,9 +18607,10 @@
    "name": "Lovable",
    "kind": "service",
    "type": "servizio o API",
-   "site": null,
-   "mark": null,
+   "site": "https://lovable.dev/",
+   "mark": "marks/lovable.svg",
    "from": [
+    "rune-brands",
     "stack-analyser"
    ],
    "category": "service",
@@ -18101,9 +18633,10 @@
    "name": "Lua",
    "kind": "project",
    "type": "altro",
-   "site": null,
+   "site": "https://lua.org/",
    "mark": "marks/lua.svg",
    "from": [
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -18228,8 +18761,9 @@
    "kind": "service",
    "type": "servizio o API",
    "site": null,
-   "mark": null,
+   "mark": "marks/magento.svg",
    "from": [
+    "rune-brands",
     "stack-analyser"
    ],
    "category": "service",
@@ -18547,6 +19081,19 @@
    "support": "partial"
   },
   {
+   "id": "martini",
+   "name": "Martini",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": null,
+   "from": [
+    "stack-analyser"
+   ],
+   "category": "framework",
+   "support": "partial"
+  },
+  {
    "id": "massdriver",
    "name": "Massdriver",
    "kind": "project",
@@ -18575,7 +19122,7 @@
    "name": "Material Design Icons",
    "kind": "project",
    "type": "altro",
-   "site": null,
+   "site": "https://pictogrammers.com/library/mdi/",
    "mark": "marks/materialdesignicons.svg",
    "from": [
     "additions",
@@ -18591,9 +19138,10 @@
    "kind": "project",
    "type": "schermata",
    "site": "https://materializeweb.com/",
-   "mark": null,
+   "mark": "marks/materialize-css.svg",
    "from": [
     "additions",
+    "rune-brands",
     "stack-analyser"
    ],
    "category": "framework",
@@ -18604,10 +19152,11 @@
    "name": "Material UI",
    "kind": "project",
    "type": "schermata",
-   "site": null,
+   "site": "https://mui.com/",
    "mark": "marks/materialui.svg",
    "from": [
     "additions",
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -18619,9 +19168,10 @@
    "name": "MATLAB",
    "kind": "project",
    "type": "altro",
-   "site": null,
-   "mark": null,
+   "site": "https://www.mathworks.com/products/matlab.html",
+   "mark": "marks/matlab.svg",
    "from": [
+    "rune-brands",
     "stack-analyser"
    ],
    "category": "tool",
@@ -18647,9 +19197,10 @@
    "kind": "project",
    "type": "altro",
    "site": "https://matplotlib.org",
-   "mark": null,
+   "mark": "marks/matplotlib.svg",
    "from": [
     "additions",
+    "rune-brands",
     "stack-analyser"
    ],
    "category": "library",
@@ -19152,9 +19703,10 @@
    "name": "Microsoft",
    "kind": "service",
    "type": "servizio o API",
-   "site": null,
-   "mark": null,
+   "site": "https://www.microsoft.com/",
+   "mark": "marks/microsoft.svg",
    "from": [
+    "rune-brands",
     "stack-analyser"
    ],
    "category": "service",
@@ -19180,10 +19732,11 @@
    "kind": "service",
    "type": "database",
    "site": "https://www.microsoft.com/en-us/sql-server",
-   "mark": null,
+   "mark": "marks/microsoft-sql-server.svg",
    "from": [
     "additions",
     "cncf-landscape",
+    "rune-brands",
     "stack-analyser"
    ],
    "category": "service",
@@ -19208,9 +19761,10 @@
    "name": "OneDrive",
    "kind": "service",
    "type": "servizio o API",
-   "site": null,
-   "mark": null,
+   "site": "https://www.microsoft.com/microsoft-365/onedrive/online-cloud-storage",
+   "mark": "marks/microsoft.onedrive.svg",
    "from": [
+    "rune-brands",
     "stack-analyser"
    ],
    "category": "service",
@@ -19221,10 +19775,11 @@
    "name": "Microsoft Outlook",
    "kind": "service",
    "type": "servizio o API",
-   "site": null,
-   "mark": null,
+   "site": "https://www.microsoft.com/microsoft-365/outlook/email-and-calendar-software-application",
+   "mark": "marks/microsoft.outlook.svg",
    "from": [
     "additions",
+    "rune-brands",
     "stack-analyser"
    ],
    "category": "service",
@@ -19244,6 +19799,19 @@
    ],
    "category": "service",
    "support": "full"
+  },
+  {
+   "id": "middleman",
+   "name": "Middleman",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": null,
+   "from": [
+    "stack-analyser"
+   ],
+   "category": "framework",
+   "support": "partial"
   },
   {
    "id": "middleware",
@@ -19369,9 +19937,10 @@
    "name": "Miro",
    "kind": "service",
    "type": "servizio o API",
-   "site": null,
+   "site": "https://miro.com",
    "mark": "marks/miro.svg",
    "from": [
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -19423,9 +19992,10 @@
    "kind": "project",
    "type": "schermata",
    "site": null,
-   "mark": null,
+   "mark": "marks/mithriljs.svg",
    "from": [
     "additions",
+    "rune-brands",
     "stack-analyser"
    ],
    "category": "framework",
@@ -19480,7 +20050,7 @@
    "name": "Material for MkDocs",
    "kind": "project",
    "type": "schermata",
-   "site": null,
+   "site": "https://squidfunk.github.io/mkdocs-material/",
    "mark": "marks/mkdocs-material.svg",
    "from": [
     "additions",
@@ -19523,10 +20093,11 @@
    "name": "Mocha",
    "kind": "project",
    "type": "altro",
-   "site": null,
+   "site": "https://getmocha.com/",
    "mark": "marks/mochajs.svg",
    "from": [
     "additions",
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -19694,6 +20265,20 @@
     "cncf-landscape"
    ],
    "support": "none"
+  },
+  {
+   "id": "momentjs",
+   "name": "Moment.js",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://momentjs.com",
+   "mark": "marks/momentjs.svg",
+   "from": [
+    "rune-brands",
+    "stack-analyser"
+   ],
+   "category": "library",
+   "support": "partial"
   },
   {
    "id": "monacoeditor",
@@ -20033,6 +20618,20 @@
    "support": "partial"
   },
   {
+   "id": "mypy",
+   "name": "mypy",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://mypy-lang.org",
+   "mark": "marks/mypy.svg",
+   "from": [
+    "rune-brands",
+    "stack-analyser"
+   ],
+   "category": "tool",
+   "support": "full"
+  },
+  {
    "id": "mysql",
    "name": "Mysql",
    "kind": "service",
@@ -20104,9 +20703,10 @@
    "kind": "service",
    "type": "coda",
    "site": "https://nats.io/",
-   "mark": null,
+   "mark": "marks/nats.svg",
    "from": [
     "cncf-landscape",
+    "rune-brands",
     "stack-analyser"
    ],
    "category": "service",
@@ -20206,10 +20806,11 @@
    "name": "NestJS",
    "kind": "project",
    "type": "servizio o API",
-   "site": null,
+   "site": "https://nestjs.com/",
    "mark": "marks/nestjs.svg",
    "from": [
     "additions",
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -20330,9 +20931,10 @@
    "name": "Netlify",
    "kind": "service",
    "type": "servizio o API",
-   "site": null,
+   "site": "https://www.netlify.com/",
    "mark": "marks/netlify.svg",
    "from": [
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -20364,6 +20966,19 @@
    "support": "none"
   },
   {
+   "id": "netty",
+   "name": "Netty",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": null,
+   "from": [
+    "stack-analyser"
+   ],
+   "category": "framework",
+   "support": "partial"
+  },
+  {
    "id": "netways-managed-kubernetes",
    "name": "NETWAYS Managed Kubernetes",
    "kind": "service",
@@ -20386,6 +21001,20 @@
     "cncf-landscape"
    ],
    "support": "none"
+  },
+  {
+   "id": "networkx",
+   "name": "NetworkX",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": "marks/networkx.svg",
+   "from": [
+    "rune-brands",
+    "stack-analyser"
+   ],
+   "category": "library",
+   "support": "partial"
   },
   {
    "id": "neuvector",
@@ -20445,15 +21074,29 @@
    "name": "Next.js",
    "kind": "project",
    "type": "altro",
-   "site": null,
+   "site": "https://nextjs.org",
    "mark": "marks/nextjs.svg",
    "from": [
     "additions",
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
    "category": "framework",
    "support": "full"
+  },
+  {
+   "id": "ng-bootstrap",
+   "name": "ng-bootstrap",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": null,
+   "from": [
+    "stack-analyser"
+   ],
+   "category": "library",
+   "support": "partial"
   },
   {
    "id": "nginx",
@@ -20738,9 +21381,10 @@
    "name": "Notion",
    "kind": "service",
    "type": "servizio o API",
-   "site": null,
+   "site": "https://notion.so/",
    "mark": "marks/notion.svg",
    "from": [
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -20766,10 +21410,11 @@
    "name": "npm",
    "kind": "project",
    "type": "altro",
-   "site": null,
+   "site": "https://www.npmjs.com/",
    "mark": "marks/npm.svg",
    "from": [
     "additions",
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -20972,7 +21617,7 @@
    "name": "nvm",
    "kind": "project",
    "type": "altro",
-   "site": null,
+   "site": "https://github.com/nvm-sh/nvm",
    "mark": "marks/nvm.svg",
    "from": [
     "additions",
@@ -21000,10 +21645,11 @@
    "name": "NX",
    "kind": "project",
    "type": "altro",
-   "site": null,
+   "site": "https://nx.dev",
    "mark": "marks/nxjs.svg",
    "from": [
     "additions",
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -21056,8 +21702,9 @@
    "kind": "project",
    "type": "altro",
    "site": null,
-   "mark": null,
+   "mark": "marks/objectivec.svg",
    "from": [
+    "rune-brands",
     "stack-analyser"
    ],
    "category": "tool",
@@ -21174,9 +21821,10 @@
    "kind": "project",
    "type": "altro",
    "site": "https://okteto.com/",
-   "mark": null,
+   "mark": "marks/okteto.svg",
    "from": [
-    "cncf-landscape"
+    "cncf-landscape",
+    "rune-brands"
    ],
    "support": "none"
   },
@@ -21284,6 +21932,20 @@
    ],
    "category": "service",
    "support": "full"
+  },
+  {
+   "id": "onnx",
+   "name": "ONNX",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": "marks/onnx.svg",
+   "from": [
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "library",
+   "support": "partial"
   },
   {
    "id": "oodle-ai",
@@ -21461,9 +22123,10 @@
    "kind": "service",
    "type": "servizio o API",
    "site": "https://openai.com",
-   "mark": null,
+   "mark": "marks/openai.svg",
    "from": [
     "additions",
+    "rune-brands",
     "stack-analyser"
    ],
    "category": "service",
@@ -21478,10 +22141,11 @@
    "kind": "project",
    "type": "altro",
    "site": "https://www.openapis.org/",
-   "mark": null,
+   "mark": "marks/openapi.svg",
    "from": [
     "additions",
     "cncf-landscape",
+    "rune-brands",
     "stack-analyser"
    ],
    "category": "library",
@@ -22089,10 +22753,11 @@
    "name": "Opsgenie",
    "kind": "service",
    "type": "servizio o API",
-   "site": null,
+   "site": "https://www.atlassian.com/company/news/press-kit",
    "mark": "marks/opsgenie.svg",
    "from": [
     "additions",
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -22612,9 +23277,10 @@
    "name": "Paddle",
    "kind": "service",
    "type": "gateway",
-   "site": null,
+   "site": "https://www.paddle.com",
    "mark": "marks/paddle.svg",
    "from": [
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -22790,10 +23456,11 @@
    "name": "Parcel",
    "kind": "project",
    "type": "altro",
-   "site": null,
-   "mark": null,
+   "site": "https://parceljs.org/",
+   "mark": "marks/parceljs.svg",
    "from": [
     "additions",
+    "rune-brands",
     "stack-analyser"
    ],
    "category": "tool",
@@ -22870,9 +23537,10 @@
    "name": "Payload",
    "kind": "service",
    "type": "servizio o API",
-   "site": null,
+   "site": "https://payloadcms.com",
    "mark": "marks/payloadcms.svg",
    "from": [
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -22938,9 +23606,10 @@
    "name": "Percona",
    "kind": "service",
    "type": "database",
-   "site": null,
-   "mark": null,
+   "site": "https://www.percona.com",
+   "mark": "marks/percona.svg",
    "from": [
+    "rune-brands",
     "stack-analyser"
    ],
    "category": "service",
@@ -22990,9 +23659,10 @@
    "name": "Perl",
    "kind": "project",
    "type": "altro",
-   "site": null,
+   "site": "https://www.perl.org",
    "mark": "marks/perl.svg",
    "from": [
+    "additions",
     "simple-icons",
     "stack-analyser"
    ],
@@ -23095,10 +23765,11 @@
    "name": "Phaser",
    "kind": "project",
    "type": "schermata",
-   "site": null,
-   "mark": null,
+   "site": "https://phaser.io",
+   "mark": "marks/phaserjs.svg",
    "from": [
     "additions",
+    "rune-brands",
     "stack-analyser"
    ],
    "category": "framework",
@@ -23330,6 +24001,20 @@
    "support": "none"
   },
   {
+   "id": "pino",
+   "name": "pino",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": "marks/pino.svg",
+   "from": [
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "library",
+   "support": "partial"
+  },
+  {
    "id": "pinpoint",
    "name": "Pinpoint",
    "kind": "project",
@@ -23486,9 +24171,10 @@
    "name": "PlanetScale",
    "kind": "service",
    "type": "database",
-   "site": null,
+   "site": "https://planetscale.com/",
    "mark": "marks/planetscale.svg",
    "from": [
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -23565,9 +24251,10 @@
    "kind": "project",
    "type": "servizio o API",
    "site": "https://playwright.dev",
-   "mark": null,
+   "mark": "marks/playwright.svg",
    "from": [
     "additions",
+    "rune-brands",
     "stack-analyser"
    ],
    "category": "tool",
@@ -23643,10 +24330,11 @@
    "name": "pnpm",
    "kind": "project",
    "type": "altro",
-   "site": null,
+   "site": "https://pnpm.io/",
    "mark": "marks/pnpm.svg",
    "from": [
     "additions",
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -23794,9 +24482,10 @@
    "name": "Polar",
    "kind": "service",
    "type": "gateway",
-   "site": null,
-   "mark": null,
+   "site": "https://polar.sh/",
+   "mark": "marks/polarsh.svg",
    "from": [
+    "rune-brands",
     "stack-analyser"
    ],
    "category": "service",
@@ -23952,9 +24641,10 @@
    "name": "Postman",
    "kind": "service",
    "type": "servizio o API",
-   "site": null,
+   "site": "https://www.getpostman.com/",
    "mark": "marks/postman.svg",
    "from": [
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -23966,9 +24656,10 @@
    "name": "Postmark",
    "kind": "service",
    "type": "servizio o API",
-   "site": null,
-   "mark": null,
+   "site": "https://postmarkapp.com",
+   "mark": "marks/postmark.svg",
    "from": [
+    "rune-brands",
     "stack-analyser"
    ],
    "category": "service",
@@ -24025,14 +24716,30 @@
    "support": "none"
   },
   {
+   "id": "pre-commit",
+   "name": "pre-commit",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": "marks/pre-commit.svg",
+   "from": [
+    "additions",
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "tool",
+   "support": "full"
+  },
+  {
    "id": "preactjs",
    "name": "Preact",
    "kind": "project",
    "type": "schermata",
-   "site": null,
+   "site": "https://preactjs.com/",
    "mark": "marks/preactjs.svg",
    "from": [
     "additions",
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -24084,10 +24791,11 @@
    "name": "Prettier",
    "kind": "project",
    "type": "altro",
-   "site": null,
+   "site": "https://prettier.io/",
    "mark": "marks/prettier.svg",
    "from": [
     "additions",
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -24123,10 +24831,11 @@
    "name": "Prisma",
    "kind": "project",
    "type": "database",
-   "site": null,
+   "site": "https://prisma.io/",
    "mark": "marks/prisma.svg",
    "from": [
     "additions",
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -24231,9 +24940,10 @@
    "kind": "project",
    "type": "altro",
    "site": "https://www.promptfoo.dev/",
-   "mark": null,
+   "mark": "marks/promptfoo.svg",
    "from": [
-    "cncf-landscape"
+    "cncf-landscape",
+    "rune-brands"
    ],
    "support": "none"
   },
@@ -24289,6 +24999,20 @@
    ],
    "category": "library",
    "support": "partial"
+  },
+  {
+   "id": "protractor",
+   "name": "Protractor",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": "marks/protractor.svg",
+   "from": [
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "tool",
+   "support": "full"
   },
   {
    "id": "pubnub-functions",
@@ -24348,9 +25072,10 @@
    "name": "Puppeteer",
    "kind": "service",
    "type": "servizio o API",
-   "site": null,
+   "site": "https://pptr.dev",
    "mark": "marks/puppeteer.svg",
    "from": [
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -24466,11 +25191,12 @@
    "site": "https://www.riverbankcomputing.com/software/pyqt/",
    "mark": null,
    "from": [
-    "additions"
+    "additions",
+    "stack-analyser"
    ],
    "category": "framework",
    "surface": "desktop",
-   "support": "none"
+   "support": "partial"
   },
   {
    "id": "pyside",
@@ -24480,11 +25206,12 @@
    "site": "https://doc.qt.io/qtforpython-6/",
    "mark": null,
    "from": [
-    "additions"
+    "additions",
+    "stack-analyser"
    ],
    "category": "framework",
    "surface": "desktop",
-   "support": "none"
+   "support": "partial"
   },
   {
    "id": "pytest",
@@ -24854,10 +25581,11 @@
    "name": "Qwik",
    "kind": "project",
    "type": "schermata",
-   "site": null,
+   "site": "https://qwik.builder.io/",
    "mark": "marks/qwikjs.svg",
    "from": [
     "additions",
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -24869,9 +25597,10 @@
    "name": "R",
    "kind": "project",
    "type": "altro",
-   "site": null,
+   "site": "https://www.r-project.org",
    "mark": "marks/r.svg",
    "from": [
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -24949,10 +25678,11 @@
    "name": "Radix UI",
    "kind": "project",
    "type": "schermata",
-   "site": null,
+   "site": "https://www.radix-ui.com/",
    "mark": "marks/radixui.svg",
    "from": [
     "additions",
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -25027,9 +25757,10 @@
    "name": "Railway",
    "kind": "service",
    "type": "servizio o API",
-   "site": null,
+   "site": "https://railway.app/",
    "mark": "marks/railway.svg",
    "from": [
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -25237,14 +25968,29 @@
    "name": "React",
    "kind": "project",
    "type": "schermata",
-   "site": null,
+   "site": "https://react.dev/",
    "mark": "marks/react.svg",
    "from": [
     "additions",
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
    "category": "framework",
+   "support": "partial"
+  },
+  {
+   "id": "react-bootstrap",
+   "name": "React Bootstrap",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": "marks/react-bootstrap.svg",
+   "from": [
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "library",
    "support": "partial"
   },
   {
@@ -25270,6 +26016,20 @@
    "mark": "marks/react-flow.svg",
    "from": [
     "additions",
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "library",
+   "support": "partial"
+  },
+  {
+   "id": "react-hook-form",
+   "name": "React Hook Form",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": "marks/react-hook-form.svg",
+   "from": [
     "simple-icons",
     "stack-analyser"
    ],
@@ -25365,15 +26125,29 @@
    "name": "React Router",
    "kind": "project",
    "type": "schermata",
-   "site": null,
+   "site": "https://reactrouter.com/en/main",
    "mark": "marks/reactrouterdom.svg",
    "from": [
     "additions",
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
    "category": "library",
    "support": "full"
+  },
+  {
+   "id": "reactstrap",
+   "name": "Reactstrap",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": null,
+   "from": [
+    "stack-analyser"
+   ],
+   "category": "library",
+   "support": "partial"
   },
   {
    "id": "readme",
@@ -25395,7 +26169,7 @@
    "name": "Read The Docs",
    "kind": "project",
    "type": "schermata",
-   "site": null,
+   "site": "https://about.readthedocs.com",
    "mark": "marks/readthedocs.svg",
    "from": [
     "additions",
@@ -25459,9 +26233,10 @@
    "name": "Reddit",
    "kind": "service",
    "type": "servizio o API",
-   "site": null,
+   "site": "https://www.reddit.com/",
    "mark": "marks/reddit.svg",
    "from": [
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -25508,14 +26283,30 @@
    "support": "none"
   },
   {
+   "id": "redux",
+   "name": "Redux",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://redux.js.org/",
+   "mark": "marks/redux.svg",
+   "from": [
+    "rune-brands",
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "library",
+   "support": "partial"
+  },
+  {
    "id": "redwoodjs",
    "name": "RedwoodJs",
    "kind": "project",
    "type": "altro",
-   "site": null,
+   "site": "https://redwoodjs.com/",
    "mark": "marks/redwoodjs.svg",
    "from": [
     "additions",
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -25541,10 +26332,11 @@
    "name": "Refine",
    "kind": "project",
    "type": "schermata",
-   "site": null,
+   "site": "https://refine.dev/",
    "mark": "marks/refinedev.svg",
    "from": [
     "additions",
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -25612,10 +26404,11 @@
    "name": "Remix",
    "kind": "project",
    "type": "altro",
-   "site": null,
+   "site": "https://remix.run/",
    "mark": "marks/remixrun.svg",
    "from": [
     "additions",
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -25656,9 +26449,10 @@
    "name": "Render",
    "kind": "service",
    "type": "servizio o API",
-   "site": null,
+   "site": "https://render.com",
    "mark": "marks/render.svg",
    "from": [
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -25670,7 +26464,7 @@
    "name": "Renovate",
    "kind": "service",
    "type": "servizio o API",
-   "site": null,
+   "site": "https://docs.renovatebot.com",
    "mark": "marks/renovate.svg",
    "from": [
     "additions",
@@ -25712,9 +26506,10 @@
    "name": "Replit",
    "kind": "service",
    "type": "servizio o API",
-   "site": null,
+   "site": "https://replit.com/",
    "mark": "marks/replit.svg",
    "from": [
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -25823,13 +26618,28 @@
    "kind": "service",
    "type": "database",
    "site": "https://rethinkdb.com/",
-   "mark": null,
+   "mark": "marks/rethinkdb.svg",
    "from": [
     "cncf-landscape",
+    "rune-brands",
     "stack-analyser"
    ],
    "category": "service",
    "support": "full"
+  },
+  {
+   "id": "revealjs",
+   "name": "reveal.js",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": "marks/revealjs.svg",
+   "from": [
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "framework",
+   "support": "partial"
   },
   {
    "id": "revenuecat",
@@ -25950,6 +26760,20 @@
    "support": "full"
   },
   {
+   "id": "rocket",
+   "name": "Rocket",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": "marks/rocket.svg",
+   "from": [
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "framework",
+   "support": "partial"
+  },
+  {
    "id": "rocket-chat",
    "name": "Rocket.Chat",
    "kind": "service",
@@ -25999,10 +26823,11 @@
    "name": "Rollup",
    "kind": "project",
    "type": "altro",
-   "site": null,
-   "mark": null,
+   "site": "https://rollupjs.org",
+   "mark": "marks/rollup.svg",
    "from": [
     "additions",
+    "rune-brands",
     "stack-analyser"
    ],
    "category": "tool",
@@ -26080,10 +26905,11 @@
    "name": "Rspack",
    "kind": "project",
    "type": "altro",
-   "site": null,
-   "mark": null,
+   "site": "https://rspack.rs/",
+   "mark": "marks/rspack.svg",
    "from": [
     "additions",
+    "rune-brands",
     "stack-analyser"
    ],
    "category": "tool",
@@ -26095,9 +26921,10 @@
    "kind": "project",
    "type": "altro",
    "site": "https://rspec.info/",
-   "mark": null,
+   "mark": "marks/rspec.svg",
    "from": [
     "additions",
+    "rune-brands",
     "stack-analyser"
    ],
    "category": "tool",
@@ -26270,9 +27097,10 @@
    "name": "Salesforce",
    "kind": "service",
    "type": "servizio o API",
-   "site": null,
-   "mark": null,
+   "site": "https://www.salesforce.com",
+   "mark": "marks/salesforce.svg",
    "from": [
+    "rune-brands",
     "stack-analyser"
    ],
    "category": "service",
@@ -26370,9 +27198,10 @@
    "name": "Sanity",
    "kind": "service",
    "type": "servizio o API",
-   "site": null,
+   "site": "https://www.sanity.io/",
    "mark": "marks/sanity.svg",
    "from": [
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -26384,9 +27213,10 @@
    "name": "SAP",
    "kind": "service",
    "type": "servizio o API",
-   "site": null,
+   "site": "https://www.sap.com",
    "mark": "marks/sap.svg",
    "from": [
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -26478,9 +27308,10 @@
    "name": "Scala",
    "kind": "project",
    "type": "altro",
-   "site": null,
+   "site": "https://www.scala-lang.org/",
    "mark": "marks/scala.svg",
    "from": [
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -26521,6 +27352,7 @@
    "site": "https://scale.sh/",
    "mark": null,
    "from": [
+    "additions",
     "cncf-landscape"
    ],
    "support": "none"
@@ -26554,9 +27386,10 @@
    "name": "Scaleway",
    "kind": "service",
    "type": "servizio o API",
-   "site": null,
+   "site": "https://ultraviolet.scaleway.com",
    "mark": "marks/scaleway.svg",
    "from": [
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -26711,9 +27544,10 @@
    "kind": "service",
    "type": "servizio o API",
    "site": "https://scalingo.com/",
-   "mark": null,
+   "mark": "marks/scalingo.svg",
    "from": [
-    "cncf-landscape"
+    "cncf-landscape",
+    "rune-brands"
    ],
    "support": "none"
   },
@@ -26923,6 +27757,20 @@
    "mark": null,
    "from": [
     "additions",
+    "stack-analyser"
+   ],
+   "category": "library",
+   "support": "partial"
+  },
+  {
+   "id": "seaborn",
+   "name": "Seaborn",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://seaborn.pydata.org",
+   "mark": "marks/seaborn.svg",
+   "from": [
+    "rune-brands",
     "stack-analyser"
    ],
    "category": "library",
@@ -27172,10 +28020,11 @@
    "name": "Sequelize",
    "kind": "project",
    "type": "database",
-   "site": null,
+   "site": "https://sequelize.org/",
    "mark": "marks/sequelize.svg",
    "from": [
     "additions",
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -27387,6 +28236,19 @@
    ],
    "category": "tool",
    "support": "full"
+  },
+  {
+   "id": "shelf",
+   "name": "Shelf",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": null,
+   "from": [
+    "stack-analyser"
+   ],
+   "category": "framework",
+   "support": "partial"
   },
   {
    "id": "shifu",
@@ -27610,11 +28472,25 @@
    "kind": "project",
    "type": "altro",
    "site": "https://www.sigstore.dev/",
-   "mark": null,
+   "mark": "marks/sigstore.svg",
    "from": [
-    "cncf-landscape"
+    "cncf-landscape",
+    "rune-brands"
    ],
    "support": "none"
+  },
+  {
+   "id": "silex",
+   "name": "Silex",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": null,
+   "from": [
+    "stack-analyser"
+   ],
+   "category": "framework",
+   "support": "partial"
   },
   {
    "id": "simpleanalytics",
@@ -27821,9 +28697,10 @@
    "kind": "service",
    "type": "servizio o API",
    "site": "https://slack.com",
-   "mark": null,
+   "mark": "marks/slack.svg",
    "from": [
     "additions",
+    "rune-brands",
     "stack-analyser"
    ],
    "category": "service",
@@ -28005,10 +28882,11 @@
    "name": "Socket.io",
    "kind": "project",
    "type": "servizio o API",
-   "site": null,
+   "site": "https://socket.io",
    "mark": "marks/socketio.svg",
    "from": [
     "additions",
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -28121,10 +28999,11 @@
    "name": "Solid js",
    "kind": "project",
    "type": "schermata",
-   "site": null,
-   "mark": null,
+   "site": "https://www.solidjs.com/",
+   "mark": "marks/solidjs.svg",
    "from": [
     "additions",
+    "rune-brands",
     "stack-analyser"
    ],
    "category": "framework",
@@ -28135,9 +29014,10 @@
    "name": "SonarCloud",
    "kind": "service",
    "type": "servizio o API",
-   "site": null,
-   "mark": null,
+   "site": "https://sonarcloud.io",
+   "mark": "marks/sonarcloud.svg",
    "from": [
+    "rune-brands",
     "stack-analyser"
    ],
    "category": "service",
@@ -28472,9 +29352,10 @@
    "name": "Spotify",
    "kind": "service",
    "type": "servizio o API",
-   "site": null,
+   "site": "https://www.spotify.com/",
    "mark": "marks/spotify.svg",
    "from": [
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -28655,6 +29536,19 @@
    "mark": null,
    "from": [
     "additions",
+    "stack-analyser"
+   ],
+   "category": "framework",
+   "support": "partial"
+  },
+  {
+   "id": "spring-framework",
+   "name": "Spring Framework",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": null,
+   "from": [
     "stack-analyser"
    ],
    "category": "framework",
@@ -29029,6 +29923,19 @@
    "support": "none"
   },
   {
+   "id": "starlette",
+   "name": "Starlette",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": null,
+   "from": [
+    "stack-analyser"
+   ],
+   "category": "framework",
+   "support": "partial"
+  },
+  {
    "id": "starlingx",
    "name": "StarlingX",
    "kind": "service",
@@ -29093,10 +30000,11 @@
    "name": "Stencil",
    "kind": "project",
    "type": "schermata",
-   "site": null,
+   "site": "https://stenciljs.com",
    "mark": "marks/stenciljs.svg",
    "from": [
     "additions",
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -29159,9 +30067,10 @@
    "name": "Storyblok",
    "kind": "service",
    "type": "servizio o API",
-   "site": null,
+   "site": "https://www.storyblok.com/",
    "mark": "marks/storyblok.svg",
    "from": [
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -29173,10 +30082,11 @@
    "name": "Storybook",
    "kind": "project",
    "type": "schermata",
-   "site": null,
+   "site": "https://storybook.js.org/",
    "mark": "marks/storybook.svg",
    "from": [
     "additions",
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -29200,9 +30110,10 @@
    "name": "Strapi",
    "kind": "service",
    "type": "servizio o API",
-   "site": null,
+   "site": "https://strapi.io/",
    "mark": "marks/strapi.svg",
    "from": [
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -29315,11 +30226,26 @@
    "support": "full"
   },
   {
+   "id": "styled-components",
+   "name": "styled-components",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://styled-components.com/",
+   "mark": "marks/styled-components.svg",
+   "from": [
+    "rune-brands",
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "library",
+   "support": "partial"
+  },
+  {
    "id": "stylelint",
    "name": "Stylelint",
    "kind": "project",
    "type": "altro",
-   "site": null,
+   "site": "https://stylelint.io",
    "mark": "marks/stylelint.svg",
    "from": [
     "additions",
@@ -29350,9 +30276,10 @@
    "kind": "service",
    "type": "autenticazione",
    "site": "https://stytch.com",
-   "mark": null,
+   "mark": "marks/stytch.svg",
    "from": [
     "additions",
+    "rune-brands",
     "stack-analyser"
    ],
    "category": "service",
@@ -29523,9 +30450,10 @@
    "name": "SuperTokens",
    "kind": "service",
    "type": "autenticazione",
-   "site": null,
-   "mark": null,
+   "site": "https://supertokens.com",
+   "mark": "marks/supertokens.svg",
    "from": [
+    "rune-brands",
     "stack-analyser"
    ],
    "category": "service",
@@ -29536,9 +30464,10 @@
    "name": "SurrealDB",
    "kind": "service",
    "type": "database",
-   "site": null,
+   "site": "https://surrealdb.com/",
    "mark": "marks/surrealdb.svg",
    "from": [
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -29550,10 +30479,11 @@
    "name": "Svelte",
    "kind": "project",
    "type": "schermata",
-   "site": null,
+   "site": "https://svelte.dev/",
    "mark": "marks/sveltejs.svg",
    "from": [
     "additions",
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -29565,10 +30495,11 @@
    "name": "SvelteKit",
    "kind": "project",
    "type": "altro",
-   "site": null,
-   "mark": null,
+   "site": "https://kit.svelte.dev",
+   "mark": "marks/sveltekit.svg",
    "from": [
     "additions",
+    "rune-brands",
     "stack-analyser"
    ],
    "category": "framework",
@@ -29579,10 +30510,11 @@
    "name": "SWC",
    "kind": "project",
    "type": "altro",
-   "site": null,
+   "site": "https://swc.rs/",
    "mark": "marks/swc.svg",
    "from": [
     "additions",
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -29672,10 +30604,11 @@
    "name": "Symfony",
    "kind": "project",
    "type": "servizio o API",
-   "site": null,
+   "site": "https://symfony.com/logo",
    "mark": "marks/symfony.svg",
    "from": [
     "additions",
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -29775,9 +30708,10 @@
    "name": "Tailscale",
    "kind": "service",
    "type": "servizio o API",
-   "site": null,
+   "site": "https://tailscale.com/press",
    "mark": "marks/tailscale.svg",
    "from": [
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -30012,9 +30946,10 @@
    "name": "Telegram",
    "kind": "service",
    "type": "servizio o API",
-   "site": null,
+   "site": "https://web.telegram.org/",
    "mark": "marks/telegram.svg",
    "from": [
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -30042,9 +30977,10 @@
    "kind": "project",
    "type": "altro",
    "site": "https://goteleport.com",
-   "mark": null,
+   "mark": "marks/teleport.svg",
    "from": [
-    "cncf-landscape"
+    "cncf-landscape",
+    "rune-brands"
    ],
    "support": "none"
   },
@@ -30262,10 +31198,11 @@
    "name": "Terragrunt",
    "kind": "project",
    "type": "altro",
-   "site": null,
-   "mark": null,
+   "site": "https://terragrunt.gruntwork.io",
+   "mark": "marks/terragrunt.svg",
    "from": [
     "additions",
+    "rune-brands",
     "stack-analyser"
    ],
    "category": "tool",
@@ -30810,6 +31747,19 @@
    "support": "none"
   },
   {
+   "id": "tornado",
+   "name": "Tornado",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": null,
+   "from": [
+    "stack-analyser"
+   ],
+   "category": "framework",
+   "support": "partial"
+  },
+  {
    "id": "traas-bos",
    "name": "TRaaS BOS",
    "kind": "project",
@@ -31059,10 +32009,11 @@
    "name": "TRPC",
    "kind": "project",
    "type": "servizio o API",
-   "site": null,
+   "site": "https://trpc.io/",
    "mark": "marks/trpc.svg",
    "from": [
     "additions",
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -31109,6 +32060,21 @@
    "support": "partial"
   },
   {
+   "id": "tsnode",
+   "name": "ts-node",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://typestrong.org/ts-node",
+   "mark": "marks/tsnode.svg",
+   "from": [
+    "rune-brands",
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "tool",
+   "support": "full"
+  },
+  {
    "id": "tsuru",
    "name": "Tsuru",
    "kind": "service",
@@ -31121,14 +32087,28 @@
    "support": "none"
   },
   {
+   "id": "tui-rs",
+   "name": "tui-rs",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": null,
+   "from": [
+    "stack-analyser"
+   ],
+   "category": "framework",
+   "support": "partial"
+  },
+  {
    "id": "turborepo",
    "name": "Turborepo",
    "kind": "project",
    "type": "altro",
-   "site": null,
+   "site": "https://turborepo.com",
    "mark": "marks/turborepo.svg",
    "from": [
     "additions",
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -31140,9 +32120,10 @@
    "name": "Turso",
    "kind": "service",
    "type": "database",
-   "site": null,
+   "site": "https://turso.tech",
    "mark": "marks/tursodb.svg",
    "from": [
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -31183,9 +32164,10 @@
    "kind": "service",
    "type": "servizio o API",
    "site": "https://www.twilio.com",
-   "mark": null,
+   "mark": "marks/twilio.svg",
    "from": [
     "additions",
+    "rune-brands",
     "stack-analyser"
    ],
    "category": "service",
@@ -31207,13 +32189,27 @@
    "support": "none"
   },
   {
+   "id": "twisted",
+   "name": "Twisted",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": null,
+   "from": [
+    "stack-analyser"
+   ],
+   "category": "framework",
+   "support": "partial"
+  },
+  {
    "id": "twitch",
    "name": "Twitch",
    "kind": "service",
    "type": "servizio o API",
-   "site": null,
+   "site": "https://twitch.tv",
    "mark": "marks/twitch.svg",
    "from": [
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -31239,9 +32235,10 @@
    "name": "X",
    "kind": "service",
    "type": "servizio o API",
-   "site": null,
+   "site": "https://x.com",
    "mark": "marks/twitter.svg",
    "from": [
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -31291,10 +32288,11 @@
    "name": "TypeORM",
    "kind": "project",
    "type": "database",
-   "site": null,
+   "site": "https://typeorm.io/",
    "mark": "marks/typeorm.svg",
    "from": [
     "additions",
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -31445,11 +32443,12 @@
    "site": "https://platform.uno",
    "mark": null,
    "from": [
-    "additions"
+    "additions",
+    "stack-analyser"
    ],
    "category": "framework",
    "surface": "desktop",
-   "support": "none"
+   "support": "partial"
   },
   {
    "id": "unocss",
@@ -31558,9 +32557,10 @@
    "name": "Upstash",
    "kind": "service",
    "type": "servizio o API",
-   "site": null,
+   "site": "https://upstash.com/",
    "mark": "marks/upstash.svg",
    "from": [
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -31726,6 +32726,19 @@
    "support": "full"
   },
   {
+   "id": "uwp",
+   "name": "UWP",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": null,
+   "from": [
+    "stack-analyser"
+   ],
+   "category": "framework",
+   "support": "partial"
+  },
+  {
    "id": "v8",
    "name": "V8",
    "kind": "project",
@@ -31769,10 +32782,11 @@
    "name": "Valibot",
    "kind": "project",
    "type": "altro",
-   "site": null,
-   "mark": null,
+   "site": "https://valibot.dev",
+   "mark": "marks/valibot.svg",
    "from": [
     "additions",
+    "rune-brands",
     "stack-analyser"
    ],
    "category": "library",
@@ -31784,9 +32798,10 @@
    "kind": "service",
    "type": "database",
    "site": "https://valkey.io/",
-   "mark": null,
+   "mark": "marks/valkey.svg",
    "from": [
     "cncf-landscape",
+    "rune-brands",
     "stack-analyser"
    ],
    "category": "service",
@@ -31910,9 +32925,10 @@
    "name": "Vercel Blob",
    "kind": "service",
    "type": "database",
-   "site": null,
-   "mark": null,
+   "site": "https://vercel.com/docs/storage/vercel-blob",
+   "mark": "marks/vercel.blob.svg",
    "from": [
+    "rune-brands",
     "stack-analyser"
    ],
    "category": "service",
@@ -32169,10 +33185,11 @@
    "name": "Vite",
    "kind": "project",
    "type": "altro",
-   "site": null,
+   "site": "https://vitejs.dev",
    "mark": "marks/vite.svg",
    "from": [
     "additions",
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -32199,7 +33216,7 @@
    "name": "VitePress",
    "kind": "project",
    "type": "schermata",
-   "site": null,
+   "site": "https://vitepress.dev",
    "mark": "marks/vitepress.svg",
    "from": [
     "additions",
@@ -32227,10 +33244,11 @@
    "name": "Vitest",
    "kind": "project",
    "type": "altro",
-   "site": null,
+   "site": "https://vitest.dev/",
    "mark": "marks/vitest.svg",
    "from": [
     "additions",
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -32462,10 +33480,11 @@
    "name": "Vue.js",
    "kind": "project",
    "type": "schermata",
-   "site": null,
+   "site": "https://vuejs.org/",
    "mark": "marks/vue.svg",
    "from": [
     "additions",
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -32505,10 +33524,11 @@
    "name": "Vue",
    "kind": "project",
    "type": "schermata",
-   "site": null,
+   "site": "https://vuejs.org/",
    "mark": "marks/vuejs.svg",
    "from": [
     "additions",
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -32585,7 +33605,7 @@
    "name": "Wagtail",
    "kind": "project",
    "type": "servizio o API",
-   "site": null,
+   "site": "https://wagtail.org",
    "mark": "marks/wagtail.svg",
    "from": [
     "additions",
@@ -32616,11 +33636,12 @@
    "mark": "marks/wails.svg",
    "from": [
     "additions",
-    "simple-icons"
+    "simple-icons",
+    "stack-analyser"
    ],
    "category": "framework",
    "surface": "webview",
-   "support": "none"
+   "support": "partial"
   },
   {
    "id": "wakatime",
@@ -32675,6 +33696,21 @@
     "cncf-landscape"
    ],
    "support": "none"
+  },
+  {
+   "id": "warp",
+   "name": "Warp",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://www.warp.dev/",
+   "mark": "marks/warp.svg",
+   "from": [
+    "rune-brands",
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "framework",
+   "support": "partial"
   },
   {
    "id": "wasi-logging",
@@ -32964,10 +34000,11 @@
    "kind": "service",
    "type": "database",
    "site": "https://weaviate.io/developers/weaviate/current/index.html",
-   "mark": null,
+   "mark": "marks/weaviate.svg",
    "from": [
     "additions",
     "cncf-landscape",
+    "rune-brands",
     "stack-analyser"
    ],
    "category": "service",
@@ -33005,9 +34042,10 @@
    "name": "Webflow",
    "kind": "service",
    "type": "servizio o API",
-   "site": null,
+   "site": "https://www.webflow.com",
    "mark": "marks/webflow.svg",
    "from": [
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -33031,10 +34069,11 @@
    "name": "Webpack",
    "kind": "project",
    "type": "altro",
-   "site": null,
+   "site": "https://webpack.js.org/branding",
    "mark": "marks/webpack.svg",
    "from": [
     "additions",
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -33125,9 +34164,10 @@
    "name": "WhatsApp",
    "kind": "service",
    "type": "servizio o API",
-   "site": null,
+   "site": "https://web.whatsapp.com",
    "mark": "marks/whatsapp.svg",
    "from": [
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -33223,11 +34263,12 @@
    "site": "https://learn.microsoft.com/dotnet/desktop/winforms/",
    "mark": null,
    "from": [
-    "additions"
+    "additions",
+    "stack-analyser"
    ],
    "category": "framework",
    "surface": "windows",
-   "support": "none"
+   "support": "partial"
   },
   {
    "id": "winterjs",
@@ -33364,9 +34405,10 @@
    "name": "WooCommerce",
    "kind": "service",
    "type": "servizio o API",
-   "site": null,
+   "site": "https://woocommerce.com/style-guide",
    "mark": "marks/woocommerce.svg",
    "from": [
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -33390,9 +34432,10 @@
    "name": "Wordpress",
    "kind": "service",
    "type": "servizio o API",
-   "site": null,
+   "site": "https://wordpress.org/",
    "mark": "marks/wordpress.svg",
    "from": [
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -33420,11 +34463,12 @@
    "site": "https://learn.microsoft.com/dotnet/desktop/wpf/",
    "mark": null,
    "from": [
-    "additions"
+    "additions",
+    "stack-analyser"
    ],
    "category": "framework",
    "surface": "windows",
-   "support": "none"
+   "support": "partial"
   },
   {
    "id": "wso2-api-microgateway",
@@ -33443,9 +34487,10 @@
    "name": "X AI",
    "kind": "service",
    "type": "servizio o API",
-   "site": null,
-   "mark": null,
+   "site": "https://x.ai",
+   "mark": "marks/xai.svg",
    "from": [
+    "rune-brands",
     "stack-analyser"
    ],
    "category": "service",
@@ -33474,9 +34519,11 @@
    "site": "https://xgboost.readthedocs.io/en/stable/",
    "mark": null,
    "from": [
-    "cncf-landscape"
+    "cncf-landscape",
+    "stack-analyser"
    ],
-   "support": "none"
+   "category": "library",
+   "support": "partial"
   },
   {
    "id": "xl-deploy",
@@ -33553,6 +34600,21 @@
    "support": "none"
   },
   {
+   "id": "xstate",
+   "name": "XState",
+   "kind": "project",
+   "type": "altro",
+   "site": "https://github.com/statelyai/xstate",
+   "mark": "marks/xstate.svg",
+   "from": [
+    "rune-brands",
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "library",
+   "support": "partial"
+  },
+  {
    "id": "xtdb",
    "name": "XTDB",
    "kind": "project",
@@ -33598,10 +34660,11 @@
    "name": "Yarn",
    "kind": "project",
    "type": "altro",
-   "site": null,
+   "site": "https://yarnpkg.com/",
    "mark": "marks/yarn.svg",
    "from": [
     "additions",
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -33753,9 +34816,10 @@
    "name": "Youtube",
    "kind": "service",
    "type": "servizio o API",
-   "site": null,
+   "site": "https://www.youtube.com",
    "mark": "marks/youtube.svg",
    "from": [
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -33780,9 +34844,10 @@
    "kind": "project",
    "type": "database",
    "site": "https://www.yugabyte.com/yugabytedb/",
-   "mark": null,
+   "mark": "marks/yugabytedb.svg",
    "from": [
-    "cncf-landscape"
+    "cncf-landscape",
+    "rune-brands"
    ],
    "support": "none"
   },
@@ -33823,6 +34888,19 @@
    ],
    "category": "service",
    "support": "full"
+  },
+  {
+   "id": "zend-framework",
+   "name": "Zend Framework",
+   "kind": "project",
+   "type": "altro",
+   "site": null,
+   "mark": null,
+   "from": [
+    "stack-analyser"
+   ],
+   "category": "framework",
+   "support": "partial"
   },
   {
    "id": "zendesk",
@@ -33921,10 +34999,11 @@
    "name": "Zod",
    "kind": "project",
    "type": "altro",
-   "site": null,
+   "site": "https://zod.dev/",
    "mark": "marks/zod.svg",
    "from": [
     "additions",
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],
@@ -33949,9 +35028,10 @@
    "name": "Zoom",
    "kind": "service",
    "type": "servizio o API",
-   "site": null,
+   "site": "https://zoom.us/",
    "mark": "marks/zoom.svg",
    "from": [
+    "rune-brands",
     "simple-icons",
     "stack-analyser"
    ],

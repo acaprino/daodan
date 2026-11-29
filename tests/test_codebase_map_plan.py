@@ -4,6 +4,7 @@
 """
 from __future__ import annotations
 
+import json
 import shutil
 import sys
 from pathlib import Path
@@ -14,6 +15,7 @@ import pytest
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
 sys.path.insert(0, str(SCRIPTS))
 
+import container  # noqa: E402
 import dynamic  # noqa: E402
 import engine_pass  # noqa: E402
 import pipeline  # noqa: E402
@@ -306,6 +308,13 @@ def test_the_plan_of_the_stored_rows_is_the_plan_the_pass_runs(tmp_path):
 # The one plan (`plan.current`): the steps, the policy, the actions and the gaps, from their owners
 
 
+def test_an_analyzer_that_lacked_memory_gives_its_action_the_two_numbers():
+    from pipeline import plan as planning
+    lacked = {"free": 2**30, "needed": 3 * 2**30}
+    event = {"kind": "analyzer.finished", "level": "error", "data": {"cause": "c", "remedy": "r", "memory": lacked}}
+    assert planning._analyzer_state(event) == {"state": "failed", "cause": "c", "remedy": "r", "memory": lacked}
+
+
 @pytest.fixture
 def shared(tmp_path, monkeypatch):
     import egress
@@ -478,6 +487,36 @@ def test_a_running_step_whose_connection_waits_for_the_person_is_awaiting_approv
     assert {a["id"]: a for a in planning.current(manifest)["actions"]}["find_modules"]["state"] == "running"
 
 
+def test_an_app_whose_download_the_person_refused_is_not_possible_with_the_cause(tmp_path, shared, monkeypatch):
+    """`T3.B.16.2`: an Electron app alone, whose weight the person refused: nothing starts and nothing is left running;
+    before the answer its action waits for it."""
+    import egress
+    import premap
+    from dynamic import app
+    planning = _planning()
+    monkeypatch.delenv("DAODAN_CONTAINER", raising=False)
+    root = _project(tmp_path / "project", {"package.json": json.dumps({"main": "main.js", "devDependencies": {"electron": "45.3.2"}}),
+                                           "main.js": "require('electron');\n"})
+    manifest = tmp_path / "out" / "manifest.sqlite"
+    snapshot.read_project(root, manifest)
+    premap.write(manifest)
+    project = egress.project_of(manifest)
+    bus = events.Bus(manifest.with_name(events.JOURNAL))
+
+    def explored() -> dict:
+        bus.emit("step.started", "run_and_observe", step="run_and_observe")
+        with mock.patch.object(container, "run_in_container", side_effect=AssertionError("nothing starts")), \
+                mock.patch.object(resolve_edges, "read_edge_store", return_value=([], {"languages": {}}, None)):
+            dynamic.run(manifest, bus, "preselected")
+        return {action["id"]: action for action in planning.current(manifest)["actions"]}[f"run_and_observe:{dynamic.APP}:."]
+    waiting = explored()
+    assert (waiting["state"], waiting["downloads"]) == ("awaiting_approval", ["electron"])
+    egress.agree(project, ["electron"], "no")
+    refused = explored()
+    assert refused["state"] == "not_possible" and f"{app.DOWNLOADS['electron']['megabytes']} MB" in refused["cause"]
+    assert refused["remedy"] and "downloads" not in refused
+
+
 def test_a_request_of_the_exploration_waits_for_its_explore_action_alone(tmp_path, shared):
     """The exploration's run asks under its own name (`dynamic.APP`, as an observer's under its own, `egress.asking`): a
     host the proxy refused it and nobody answered puts the `explore` action of the app in `awaiting_approval`, with the
@@ -509,6 +548,10 @@ def test_a_request_of_the_exploration_waits_for_its_explore_action_alone(tmp_pat
     egress.reply(project, ["storage.googleapis.com"], "once")
     answered = {action["id"]: action for action in planning.current(manifest)["actions"]}[waiting["id"]]
     assert answered["state"] != "awaiting_approval" and "hosts" not in answered
+    with egress.asking(dynamic.APP):  # a consent to its download waits as its hosts do, named apart from them
+        egress.consent(project, [{"download": "electron", "items": ["Electron"], "megabytes": 1, "declared_in": []}])
+    waiting = {action["id"]: action for action in planning.current(manifest)["actions"]}[waiting["id"]]
+    assert (waiting["state"], waiting["downloads"]) == ("awaiting_approval", ["electron"]) and "hosts" not in waiting
 
 
 def test_the_command_line_prints_the_plan_the_app_and_mcp_show(tmp_path, shared, capsys):
@@ -538,7 +581,7 @@ def test_the_plan_of_the_viewer_s_tests_has_the_server_s_ids_states_kinds_and_ke
                                                                      "started_at", "ended_at"} for step in fixture["steps"])
     base = set(planning._action("x", "x", "read", {}, False, False, {"state": "pending"}))
     assert all(base <= set(action) <= base | {"tools", "phases", "hosts", "gap", "cause", "remedy", "by", "grade",
-                                              "alternatives", "none_chosen"} for action in fixture["actions"])
+                                              "alternatives", "none_chosen", "memory"} for action in fixture["actions"])
     assert {action["state"] for action in fixture["actions"]} <= set(planning.ACTION_STATES)
     assert {action["kind"] for action in fixture["actions"]} <= set(planning.ACTIONS)
     assert all(action["step"] == planning.KINDS[action["kind"]][0] for action in fixture["actions"])

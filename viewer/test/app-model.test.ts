@@ -167,8 +167,8 @@ test('a result takes the place of the same one, and an error never does', async 
   model.start();
   model.clearGraphFilters();
   model.clearGraphFilters();
-  await model.retryPass();
-  await model.retryPass();
+  await model.analyseAgain();
+  await model.analyseAgain();
   const cleared = 'Filtri azzerati: tutti i gruppi del grafo sono visibili.';
   assert.deepEqual(notices, [{ id: cleared, text: cleared }, { kind: 'error', text: 'caduto' }, { kind: 'error', text: 'caduto' }]);
 });
@@ -192,6 +192,17 @@ test('the answer to a group of hosts is sent for all its hosts, once, and the ne
   await sent;
   assert.deepEqual([now().server?.egress, now().hostsReplying], [[npm], '']);
   assert.ok(said().includes('Host approvati per questa analisi: repo.example.com.'));
+});
+
+test('the consent to a download is sent by its name, not as a host', async () => {
+  const heavy = { tool: 'app', project: '/p', requests: [], downloads: [{ download: 'electron', items: ['Electron'], megabytes: 140, declared_in: ['package.json#main'] }] };
+  const { model, sources, now, asked, said } = setup({ '/api/app/egress': () => ({ ...ready, egress: [] }) });
+  model.start();
+  sources[0].send('app', { ...ready, egress: [heavy] });
+  await model.replyHosts('once');
+  assert.deepEqual(asked('/api/app/egress').map(call => call.body), [{ downloads: ['electron'], reply: 'once' }]);
+  assert.deepEqual(now().server?.egress, []);
+  assert.ok(said().includes('Download approvati per questa analisi: electron.'));
 });
 
 test('a refused answer is said and the group waits; one put aside is offered again from the palette', async () => {

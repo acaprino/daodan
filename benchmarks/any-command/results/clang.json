@@ -1,0 +1,379 @@
+[
+ {
+  "case": "clang",
+  "variant": "direct",
+  "state": "ran",
+  "cause": null,
+  "minutes": 0.26,
+  "asked": [],
+  "runs": [
+   {
+    "root": ".",
+    "runner": "ctest",
+    "argv": [
+     "ctest",
+     "--output-on-failure",
+     "--timeout",
+     "1800"
+    ],
+    "state": "ran",
+    "tests": {
+     "passed": 1,
+     "failed": 0
+    },
+    "exit_code": 0,
+    "seconds": 0
+   }
+  ],
+  "gaps": [],
+  "facts": {
+   "processes": 2,
+   "calls": 7,
+   "unplaced": {
+    "made outside the project": 8933
+   }
+  },
+  "sites": [
+   {
+    "file": "calc.c",
+    "line": 7,
+    "column": 11,
+    "name": "add",
+    "role": "call",
+    "callees": [
+     {
+      "kind": "project",
+      "file": "calc.c",
+      "type": "function",
+      "line": 2,
+      "column": 0,
+      "name": "add"
+     }
+    ]
+   },
+   {
+    "file": "calc.c",
+    "line": 13,
+    "column": 14,
+    "name": "add",
+    "role": "call",
+    "callees": [
+     {
+      "kind": "project",
+      "file": "calc.c",
+      "type": "function",
+      "line": 2,
+      "column": 0,
+      "name": "add"
+     },
+     {
+      "kind": "project",
+      "file": "calc.c",
+      "type": "function",
+      "line": 6,
+      "column": 0,
+      "name": "twice"
+     }
+    ]
+   },
+   {
+    "file": "calc_test.c",
+    "line": 9,
+    "column": 14,
+    "name": "check",
+    "role": "call",
+    "callees": [
+     {
+      "kind": "project",
+      "file": "calc.c",
+      "type": "function",
+      "line": 6,
+      "column": 0,
+      "name": "twice"
+     },
+     {
+      "kind": "project",
+      "file": "calc_test.c",
+      "type": "function",
+      "line": 2,
+      "column": 0,
+      "name": "check"
+     }
+    ]
+   },
+   {
+    "file": "calc_test.c",
+    "line": 10,
+    "column": 14,
+    "name": "check",
+    "role": "call",
+    "callees": [
+     {
+      "kind": "project",
+      "file": "calc.c",
+      "type": "function",
+      "line": 10,
+      "column": 0,
+      "name": "total"
+     },
+     {
+      "kind": "project",
+      "file": "calc_test.c",
+      "type": "function",
+      "line": 2,
+      "column": 0,
+      "name": "check"
+     }
+    ]
+   }
+  ],
+  "logs": {
+   "dynamic-clang/recorder.log": "",
+   "dynamic-clang/sites.log": "",
+   "dynamic-clang/tests-0.log": "-- The C compiler identification is GNU 13.3.0\n-- Detecting C compiler ABI info\n-- Detecting C compiler ABI info - done\n-- Check for working C compiler: /usr/bin/cc - skipped\n-- Detecting C compile features\n-- Detecting C compile features - done\n-- Configuring done (0.1s)\n-- Generating done (0.0s)\nCMake Warning:\n  Manually-specified variables were not used by the project:\n\n    BUILD_TESTING\n\n\n-- Build files have been written to: /daodan/state/build/root\n[ 25%] Building C object CMakeFiles/calc.dir/calc.c.o\n[ 50%] Linking C static library libcalc.a\n[ 50%] Built target calc\n[ 75%] Building C object CMakeFiles/calc_test.dir/calc_test.c.o\n[100%] Linking C executable calc_test\n[100%] Built target calc_test\nTest project /daodan/state/build/root\n    Start 1: calc\n1/1 Test #1: calc .............................   Passed    0.09 sec\n\n100% tests passed, 0 tests failed out of 1\n\nTotal Test time (real) =   0.21 sec\n",
+   "dynamic-clang/valgrind.log": "",
+   "execute.log": "",
+   "prepare.log": ""
+  },
+  "verdict": {
+   "sites": 4,
+   "same": true,
+   "missing": [],
+   "new": [],
+   "tests": [
+    {
+     "state": "ran",
+     "exit_code": 0,
+     "tests": {
+      "passed": 1,
+      "failed": 0
+     },
+     "packages": null,
+     "seconds": 0
+    }
+   ],
+   "gaps": []
+  }
+ },
+ {
+  "case": "clang",
+  "variant": "product",
+  "state": "ran",
+  "cause": null,
+  "minutes": 0.06,
+  "asked": [],
+  "runs": [
+   {
+    "root": ".",
+    "runner": "./scripts/check.sh",
+    "argv": [
+     "./scripts/check.sh"
+    ],
+    "state": "ran",
+    "tests": {
+     "passed": 1,
+     "failed": 0
+    },
+    "exit_code": 0,
+    "seconds": 0
+   }
+  ],
+  "gaps": [],
+  "facts": {
+   "processes": 1,
+   "calls": 7,
+   "unplaced": {
+    "made outside the project": 348
+   }
+  },
+  "sites": [
+   {
+    "file": "calc.c",
+    "line": 7,
+    "column": 11,
+    "name": "add",
+    "role": "call",
+    "callees": [
+     {
+      "kind": "project",
+      "file": "calc.c",
+      "type": "function",
+      "line": 2,
+      "column": 0,
+      "name": "add"
+     }
+    ]
+   },
+   {
+    "file": "calc.c",
+    "line": 13,
+    "column": 14,
+    "name": "add",
+    "role": "call",
+    "callees": [
+     {
+      "kind": "project",
+      "file": "calc.c",
+      "type": "function",
+      "line": 2,
+      "column": 0,
+      "name": "add"
+     },
+     {
+      "kind": "project",
+      "file": "calc.c",
+      "type": "function",
+      "line": 6,
+      "column": 0,
+      "name": "twice"
+     }
+    ]
+   },
+   {
+    "file": "calc_test.c",
+    "line": 9,
+    "column": 14,
+    "name": "check",
+    "role": "call",
+    "callees": [
+     {
+      "kind": "project",
+      "file": "calc.c",
+      "type": "function",
+      "line": 6,
+      "column": 0,
+      "name": "twice"
+     },
+     {
+      "kind": "project",
+      "file": "calc_test.c",
+      "type": "function",
+      "line": 2,
+      "column": 0,
+      "name": "check"
+     }
+    ]
+   },
+   {
+    "file": "calc_test.c",
+    "line": 10,
+    "column": 14,
+    "name": "check",
+    "role": "call",
+    "callees": [
+     {
+      "kind": "project",
+      "file": "calc.c",
+      "type": "function",
+      "line": 10,
+      "column": 0,
+      "name": "total"
+     },
+     {
+      "kind": "project",
+      "file": "calc_test.c",
+      "type": "function",
+      "line": 2,
+      "column": 0,
+      "name": "check"
+     }
+    ]
+   }
+  ],
+  "logs": {
+   "dynamic-clang/recorder.log": "",
+   "dynamic-clang/sites.log": "",
+   "dynamic-clang/tests-0.log": "-- The C compiler identification is GNU 13.3.0\n-- Detecting C compiler ABI info\n-- Detecting C compiler ABI info - done\n-- Check for working C compiler: /usr/bin/cc - skipped\n-- Detecting C compile features\n-- Detecting C compile features - done\n-- Configuring done (0.1s)\n-- Generating done (0.0s)\n-- Build files have been written to: /work/build\n[ 25%] Building C object CMakeFiles/calc.dir/calc.c.o\n[ 50%] Linking C static library libcalc.a\n[ 50%] Built target calc\n[ 75%] Building C object CMakeFiles/calc_test.dir/calc_test.c.o\n[100%] Linking C executable calc_test\n[100%] Built target calc_test\nTest project /work/build\n    Start 1: calc\n1/1 Test #1: calc .............................   Passed    0.08 sec\n\n100% tests passed, 0 tests failed out of 1\n\nTotal Test time (real) =   0.08 sec\n",
+   "dynamic-clang/valgrind.log": "",
+   "execute.log": "",
+   "prepare.log": ""
+  },
+  "verdict": {
+   "sites": 4,
+   "same": true,
+   "missing": [],
+   "new": [],
+   "tests": [
+    {
+     "state": "ran",
+     "exit_code": 0,
+     "tests": {
+      "passed": 1,
+      "failed": 0
+     },
+     "packages": null,
+     "seconds": 0
+    }
+   ],
+   "gaps": []
+  }
+ },
+ {
+  "case": "clang",
+  "variant": "script-valgrind-children",
+  "state": "ran",
+  "cause": null,
+  "minutes": 0.06,
+  "asked": [],
+  "runs": [
+   {
+    "root": ".",
+    "runner": "ctest",
+    "argv": [
+     "ctest",
+     "--output-on-failure",
+     "--timeout",
+     "1800"
+    ],
+    "state": "ran",
+    "tests": {
+     "passed": 1,
+     "failed": 0
+    },
+    "exit_code": 0,
+    "seconds": 1
+   }
+  ],
+  "gaps": [],
+  "facts": {
+   "processes": 1,
+   "calls": 0,
+   "unplaced": {
+    "made outside the project": 676
+   }
+  },
+  "sites": [],
+  "logs": {
+   "dynamic-clang/recorder.log": "",
+   "dynamic-clang/sites.log": "",
+   "dynamic-clang/tests-0.log": "-- The C compiler identification is GNU 13.3.0\n-- Detecting C compiler ABI info\n-- Detecting C compiler ABI info - done\n-- Check for working C compiler: /usr/bin/cc - skipped\n-- Detecting C compile features\n-- Detecting C compile features - done\n-- Configuring done (0.1s)\n-- Generating done (0.0s)\n-- Build files have been written to: /work/build\n[ 25%] Building C object CMakeFiles/calc.dir/calc.c.o\n[ 50%] Linking C static library libcalc.a\n[ 50%] Built target calc\n[ 75%] Building C object CMakeFiles/calc_test.dir/calc_test.c.o\n[100%] Linking C executable calc_test\n[100%] Built target calc_test\nTest project /work/build\n    Start 1: calc\n1/1 Test #1: calc .............................   Passed    0.00 sec\n\n100% tests passed, 0 tests failed out of 1\n\nTotal Test time (real) =   0.00 sec\n",
+   "dynamic-clang/valgrind.log": "",
+   "execute.log": "",
+   "prepare.log": ""
+  },
+  "verdict": {
+   "sites": 0,
+   "same": false,
+   "missing": [
+    "{\"callees\": [\"{\\\"column\\\": 0, \\\"file\\\": \\\"calc.c\\\", \\\"kind\\\": \\\"project\\\", \\\"line\\\": 10, \\\"name\\\": \\\"total\\\", \\\"type\\\": \\\"function\\\"}\", \"{\\\"column\\\": 0, \\\"file\\\": \\\"calc_test.c\\\", \\\"kind\\\": \\\"project\\\", \\\"line\\\": 2, \\\"name\\\": \\\"check\\\", \\\"type\\\": \\\"function\\\"}\"], \"column\": 14, \"file\": \"calc_test.c\", \"line\": 10, \"name\": \"check\", \"role\": \"call\"}",
+    "{\"callees\": [\"{\\\"column\\\": 0, \\\"file\\\": \\\"calc.c\\\", \\\"kind\\\": \\\"project\\\", \\\"line\\\": 2, \\\"name\\\": \\\"add\\\", \\\"type\\\": \\\"function\\\"}\", \"{\\\"column\\\": 0, \\\"file\\\": \\\"calc.c\\\", \\\"kind\\\": \\\"project\\\", \\\"line\\\": 6, \\\"name\\\": \\\"twice\\\", \\\"type\\\": \\\"function\\\"}\"], \"column\": 14, \"file\": \"calc.c\", \"line\": 13, \"name\": \"add\", \"role\": \"call\"}",
+    "{\"callees\": [\"{\\\"column\\\": 0, \\\"file\\\": \\\"calc.c\\\", \\\"kind\\\": \\\"project\\\", \\\"line\\\": 2, \\\"name\\\": \\\"add\\\", \\\"type\\\": \\\"function\\\"}\"], \"column\": 11, \"file\": \"calc.c\", \"line\": 7, \"name\": \"add\", \"role\": \"call\"}",
+    "{\"callees\": [\"{\\\"column\\\": 0, \\\"file\\\": \\\"calc.c\\\", \\\"kind\\\": \\\"project\\\", \\\"line\\\": 6, \\\"name\\\": \\\"twice\\\", \\\"type\\\": \\\"function\\\"}\", \"{\\\"column\\\": 0, \\\"file\\\": \\\"calc_test.c\\\", \\\"kind\\\": \\\"project\\\", \\\"line\\\": 2, \\\"name\\\": \\\"check\\\", \\\"type\\\": \\\"function\\\"}\"], \"column\": 14, \"file\": \"calc_test.c\", \"line\": 9, \"name\": \"check\", \"role\": \"call\"}"
+   ],
+   "new": [],
+   "tests": [
+    {
+     "state": "ran",
+     "exit_code": 0,
+     "tests": {
+      "passed": 1,
+      "failed": 0
+     },
+     "packages": null,
+     "seconds": 1
+    }
+   ],
+   "gaps": []
+  }
+ }
+]
