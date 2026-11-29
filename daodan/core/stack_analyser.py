@@ -17,6 +17,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import threading
 from pathlib import Path
 
 from container import Gap
@@ -28,6 +29,7 @@ PROGRAM = "package/dist/cli.mjs"  # in the archive
 TIMEOUT = 300  # seconds for one project, start included; the real run time is not measured yet
 UNSET = "NODE_"  # what Node reads as its own options or module paths
 _failed: dict[str, Gap] = {}  # an install that failed, by tool: it is not tried again in this process
+_failed_lock = threading.Lock()
 
 
 def _remembered(function):
@@ -36,15 +38,24 @@ def _remembered(function):
     so analyzing again returns the same `Gap`: its remedy, completed once when it is stored, says to restart."""
     @functools.wraps(function)
     def wrapper(*arguments):
-        if function.__name__ not in _failed:
+        with _failed_lock:
+            remembered = _failed.get(function.__name__)
+        if remembered is None:
             try:
                 return function(*arguments)
             except Gap as gap:
                 gap.remedy += "; this process remembers the failure, so restart Daodan before analyzing again"
-                _failed[function.__name__] = gap
-        raise _failed[function.__name__].with_traceback(None)  # a stored exception's traceback grows at each raise
+                with _failed_lock:
+                    _failed[function.__name__] = gap
+                    remembered = gap
+        raise remembered.with_traceback(None)  # a stored exception's traceback grows at each raise
 
-    wrapper.cache_clear = lambda: (_failed.pop(function.__name__, None), getattr(function, "cache_clear", int)())
+    def _clear():
+        with _failed_lock:
+            _failed.pop(function.__name__, None)
+        getattr(function, "cache_clear", int)()
+
+    wrapper.cache_clear = _clear
     return wrapper
 
 
@@ -63,7 +74,7 @@ def cli() -> Path:
     try:
         home = engine_tools.shared_engine_dir("stack-analyser") / VERSION
         if not (home / ".installed").is_file():
-            print(f"installing stack-analyser {VERSION} into {home} (first use)", flush=True)
+            print(f"installing stack-analyser {VERSION} into {home} (first use)", file=sys.stderr, flush=True)
             engine_tools.publish(home, fill, VERSION)
     except (OSError, ValueError, http.client.HTTPException, tarfile.TarError) as error:
         raise Gap(f"stack-analyser {VERSION} could not be downloaded and verified: {error}",

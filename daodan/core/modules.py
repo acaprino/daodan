@@ -111,9 +111,13 @@ def _publish(graph: dict, manifest: Path) -> None:
     graph_path, view_path = graph_name(manifest), Path(manifest).with_name(VIEW_FILE)
     for path, data in ((graph_path, _json(graph).encode("utf-8")), (view_path, render(graph).encode("utf-8"))):
         descriptor, name = tempfile.mkstemp(prefix=".modules-", dir=path.parent)
-        with os.fdopen(descriptor, "wb") as stream:
-            stream.write(data)
-        os.replace(name, path)
+        try:
+            with os.fdopen(descriptor, "wb") as stream:
+                stream.write(data)
+            os.replace(name, path)
+        except BaseException:
+            Path(name).unlink(missing_ok=True)
+            raise
 
 
 def write_graph(manifest: Path, *, edges: bool = True) -> dict:

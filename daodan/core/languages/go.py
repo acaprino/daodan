@@ -40,7 +40,7 @@ from .base import (
     ParameterInfo,
     ParseResult,
 )
-from .comments import CommentToken, extract_c_style_comments
+from .comments import CommentToken, extract_c_style_comments, extract_tree_comments
 from .reading import code_lines, unread
 from .semantic import go_semantics
 
@@ -296,7 +296,7 @@ class _GoAdapter:
         return code_lines(content, _LANGUAGE_NAME)
 
     def extract_comments(self, content: str) -> list[CommentToken]:
-        return extract_c_style_comments(content)
+        return extract_tree_comments("go", content, extract_c_style_comments)
 
 
 adapter = _GoAdapter()

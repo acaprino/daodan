@@ -38,7 +38,7 @@ from .base import (
     ParameterInfo,
     ParseResult,
 )
-from .comments import CommentToken, extract_rust_comments
+from .comments import CommentToken, extract_rust_comments, extract_tree_comments
 from .reading import code_lines, unread
 from .semantic import rust_semantics
 
@@ -641,7 +641,7 @@ class _RustAdapter:
         return code_lines(content, _LANGUAGE_NAME)
 
     def extract_comments(self, content: str) -> list[CommentToken]:
-        return extract_rust_comments(content)
+        return extract_tree_comments("rust", content, extract_rust_comments)
 
 
 adapter = _RustAdapter()

@@ -206,19 +206,22 @@ def _store_answer(rows, target_kinds: dict) -> dict | None:
     direct = list(dict.fromkeys(row["target_id"] for row in reached if "implementation" not in chains[id(row)]))
     implemented = list(dict.fromkeys(row["target_id"] for row in reached if "implementation" in chains[id(row)]))
     external = [row for row in sure if row["verdict"] == "external"]
+    doubtful = [row for row in rows if row["confidence"] == "uncertain"]
     target = None
-    if len(direct) == 1:
-        target = direct[0]
-        if target_kinds.get(target) in ("interface", "protocol") and len(implemented) == 1 and not external:
+    if not doubtful:
+        if len(direct) == 1:
+            target = direct[0]
+            if target_kinds.get(target) in ("interface", "protocol") and len(implemented) == 1 and not external:
+                target = implemented[0]
+        elif not direct and len(implemented) == 1 and not external:
             target = implemented[0]
-    elif not direct and len(implemented) == 1 and not external:
-        target = implemented[0]
     if target is not None:
         return {"target": target, "row": next(row for row in reached if row["target_id"] == target)}
-    doubtful = [row for row in rows if row["confidence"] == "uncertain"]
     if doubtful:
         row = next((row for row in doubtful if row.get("target_id")), doubtful[0])
-        return {"target": None, "row": row, "candidate": row["payload"].get("uncertain", {}).get("reason")}
+        candidates = sorted({r["target_id"] for r in (*reached, *doubtful) if r.get("target_id")})
+        return {"target": None, "row": row, "candidate": row["payload"].get("uncertain", {}).get("reason"),
+                **({"target_ids": candidates} if len(candidates) > 1 else {})}
     if len(set(direct + implemented)) > 1:
         return {"target": None, "row": reached[0], "candidate": "several-targets",
                 "target_ids": sorted(set(direct + implemented))}

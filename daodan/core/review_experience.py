@@ -111,9 +111,16 @@ def checkout_home(project):
     for a directory the enclosing repository ignores, or when the common directory is
     not a plain `.git`, the project is its own home.
     """
+    import tree_scope
+
+    git_bin = tree_scope.git_executable()
+    if not git_bin:
+        return project
+
     def git(*args):
-        return subprocess.run(["git", "-C", str(project), *args], capture_output=True, text=True,
-                              encoding="utf-8", errors="replace", check=False, timeout=GIT_WAIT)
+        return subprocess.run([git_bin, *tree_scope.GIT_OPTIONS, "-C", str(project), *args], capture_output=True, text=True,
+                              encoding="utf-8", errors="replace", check=False, timeout=GIT_WAIT,
+                              stdin=subprocess.DEVNULL)
 
     try:
         common = git("rev-parse", "--path-format=absolute", "--git-common-dir")

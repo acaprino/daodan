@@ -320,29 +320,15 @@ def adapter_fingerprint(indexer: str) -> str:
 
 def from_source(language: str, entry: dict) -> bool:
     """An older index stays readable, but is reused only with the exact engine pin and the adapter that wrote it."""
+    import analyzer_strategy
     spec = ENGINE_LANGUAGES.get(language)
     if spec is None or entry.get("adapter_digest") != adapter_fingerprint(spec.indexer):
         return False
-    module = importlib.import_module(f"indexers.{spec.indexer}")
     indexer = entry.get("indexer")
     if not isinstance(indexer, dict):
         return False
-    if spec.indexer in ("java", "kotlin"):
-        from indexers import jvm
-        version = jvm.VERSION
-    elif spec.indexer == "rust":
-        version = engine_tools.RUST_ANALYZER_RELEASE
-    elif spec.indexer == "csharp":
-        version = module.BUILD
-    elif spec.indexer == "css":
-        # Only the parsers used by this snapshot enter the stylesheet stage's composite release.
-        versions = indexer.get("versions")
-        if not isinstance(versions, str) or not versions:
-            return False
-        version = hashlib.sha256(versions.encode()).hexdigest()[:12]
-    else:
-        version = module.VERSION
-    return indexer.get("version") == version and entry.get("engine") == f"{spec.name}@{version}"
+    version = analyzer_strategy.ModuleIndexerAdapter(spec.indexer).expected_version(indexer)
+    return version is not None and indexer.get("version") == version and entry.get("engine") == f"{spec.name}@{version}"
 
 
 def stage_command(spec: EngineSpec, manifest: Path, report_path: Path) -> list[str] | None:
@@ -568,10 +554,12 @@ def _index_stage(spec: EngineSpec, manifest: Path, project_root: Path, out: Path
         inputs = _inputs(spec, record, snap)
     cache = Path(manifest).parent / INDEX_CACHE / spec.name
     result = _cached(cache, _key(inputs))
+    leased = None
     if result is None and spec.needs_container:
         import container
         try:
-            options["engine"] = container.find_engine()
+            leased = container.find_engine()
+            options["engine"] = leased
         except container.Gap as gap:
             if options.get("roots") or options.get("units"):  # with nothing to build, the indexer says that
                 return {"available": False, "engine": spec.name,
@@ -579,6 +567,8 @@ def _index_stage(spec: EngineSpec, manifest: Path, project_root: Path, out: Path
         if options.get("roots") or options.get("units") or options.get("docker"):  # it will build: its hosts first
             asked, said = egress.preflight(egress.name(project_root), declared["hosts"])
             if asked:  # a host the project declares that nobody decided: the stage does not start
+                if hasattr(leased, "stop"):
+                    leased.stop()
                 return {"available": False, "engine": spec.name, "reason": said[0]["detail"], "gaps": said}
     work = Path(tempfile.mkdtemp(prefix=f"daodan-{spec.name}-"))
     try:
@@ -643,6 +633,8 @@ def _index_stage(spec: EngineSpec, manifest: Path, project_root: Path, out: Path
         return {"available": True, "engine": resolver, "indexer": indexer, "languages": states,
                 **({"gaps": noted} if noted else {})}
     finally:
+        if hasattr(leased, "stop"):
+            leased.stop()
         shutil.rmtree(work, ignore_errors=True)
 
 
@@ -660,9 +652,11 @@ def _inputs(spec: EngineSpec, record: dict, snap) -> dict:
     declared = sorted({unit["manifest"] for unit in record.get("units", ()) if unit.get("manifest")}
                       | {item["declared_in"] for name in ("packages", "toolchains") for item in record.get(name, ())
                          if item.get("declared_in")})
+    import analyzer_strategy
+    reads = set(analyzer_strategy.ModuleIndexerAdapter(spec.indexer).descriptor.reads_languages)
     return {"adapter": adapter_fingerprint(spec.indexer), "declared": [[rel, hashes.get(rel)] for rel in declared],
             "files": {snap.checkout[rel]: digests.get(rel) for rel, language in snap.languages.items()
-                      if language in spec.languages and rel in snap.checkout}}
+                      if language in reads and rel in snap.checkout}}
 
 
 def _key(inputs: dict) -> str:

@@ -177,7 +177,10 @@ class _PathGraph:
         return "v2-" + _digest([entry, label, self.revisions[self.owner[entry["symbol"]]]])
 
 
+import threading
+
 _last_graph = (None, None)
+_graph_lock = threading.Lock()
 
 
 def _build_graph(links):
@@ -187,13 +190,15 @@ def _build_graph(links):
 def _graph(links, revision):
     # Keep at most one indexed graph in the service. A CLI process builds it at most once per revision.
     global _last_graph
-    previous, graph = _last_graph
-    if revision and revision == previous:
-        return graph
-    graph = _build_graph(links)
+    with _graph_lock:
+        previous, graph = _last_graph
+        if revision and revision == previous:
+            return graph
+    built = _build_graph(links)
     if revision:
-        _last_graph = revision, graph
-    return graph
+        with _graph_lock:
+            _last_graph = revision, built
+    return built
 
 
 def _steps(graph, card):

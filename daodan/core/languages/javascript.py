@@ -27,7 +27,7 @@ from .base import (
     ParameterInfo,
     ParseResult,
 )
-from .comments import CommentToken, extract_c_style_comments
+from .comments import CommentToken, extract_c_style_comments, extract_tree_comments
 from .reading import code_lines, unread
 from .semantic import javascript_semantics
 
@@ -495,7 +495,7 @@ class _JavaScriptAdapter:
         return code_lines(content, self.language)
 
     def extract_comments(self, content: str) -> list[CommentToken]:
-        return extract_c_style_comments(content)
+        return extract_tree_comments("javascript", content, extract_c_style_comments)
 
 
 adapter = _JavaScriptAdapter()

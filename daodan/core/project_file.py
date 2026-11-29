@@ -441,18 +441,23 @@ def state(db: sqlite3.Connection, rev: int | None = None, only=None) -> dict[str
                  f" FROM versions AS v JOIN {table} AS t USING (version_id)"
                  f" WHERE v.from_rev <= ? AND (v.until_rev IS NULL OR ? < v.until_rev)")
         chosen = sorted(set(only)) if only is not None else None
-        if chosen is not None:
-            query += f" AND v.object_id IN ({', '.join('?' * len(chosen))})"
-        for object_id, version, provenance, *values in db.execute(query, (rev, rev, *(chosen or ()))):
-            fields = {column: json.loads(value) if column in JSON_COLUMNS else value
-                      for column, value in zip(COLUMNS[kind], values)}
-            row = {"id": object_id, "kind": kind, "provenance": provenance, "version_id": version, "fields": fields,
-                   "evidence": []}
-            if kind == "variant":
-                row["endpoints"] = []
-            if kind == "step":
-                row["edges"], row["transitions"] = [], []
-            rows[object_id] = by_version[version] = row
+        chunks = ([chosen[start:start + 500] for start in range(0, len(chosen), 500)]
+                  if chosen is not None else [None])
+        for chunk in chunks:
+            if chunk is not None and not chunk:
+                continue
+            sql = query + (f" AND v.object_id IN ({', '.join('?' * len(chunk))})" if chunk is not None else "")
+            params = (rev, rev, *(chunk or ()))
+            for object_id, version, provenance, *values in db.execute(sql, params):
+                fields = {column: json.loads(value) if column in JSON_COLUMNS else value
+                          for column, value in zip(COLUMNS[kind], values)}
+                row = {"id": object_id, "kind": kind, "provenance": provenance, "version_id": version, "fields": fields,
+                       "evidence": []}
+                if kind == "variant":
+                    row["endpoints"] = []
+                if kind == "step":
+                    row["edges"], row["transitions"] = [], []
+                rows[object_id] = by_version[version] = row
     versions = sorted(by_version)
     for chunk in (versions[start:start + 500] for start in range(0, len(versions), 500)):
         marks = ", ".join("?" * len(chunk))
@@ -808,8 +813,30 @@ def resolve(db: sqlite3.Connection, conflict_id: int, keep: str, *, author: str)
     value = chosen if keep == "manual" else incoming
     action = "release" if keep == "analysis" else "set"
     if removed and keep != "manual":  # the analysis took the object away and the person agrees
+        is_open = db.execute(
+            "SELECT 1 FROM versions WHERE object_id = ? AND until_rev IS NULL", (object_id,)
+        ).fetchone() is not None
+        to_close: list[str] = []
+        if is_open:
+            # Cascade-close active dependent objects in the same commit so `check(db, rev)` stays satisfied.
+            active = state(db, current)
+            closing_set = {object_id}
+            changed = True
+            while changed:
+                changed = False
+                for oid, row in active.items():
+                    if oid in closing_set:
+                        continue
+                    f, kind = row["fields"], row["kind"]
+                    if (kind == "node" and f.get("parent_id") in closing_set
+                            or kind == "edge" and (f.get("source_id") in closing_set or f.get("target_id") in closing_set)
+                            or kind == "variant" and f.get("flow_id") in closing_set
+                            or kind == "step" and f.get("variant_id") in closing_set):
+                        closing_set.add(oid)
+                        changed = True
+            to_close = sorted(closing_set)
         return commit(db, expected_head=current, kind="resolution", author=author, summary=f"conflitto {conflict_id}: {keep}",
-                      closed=[object_id], resolved=[conflict_id],
+                      closed=to_close, resolved=[conflict_id],
                       edits=[{"object_id": object_id, "field_path": field_path, "action": action, "base_rev": current,
                               "base": incoming, "value": _ABSENT if action == "release" else incoming}])
     return _settle(db, current, object_id, field_path, value, action, incoming, author, f"conflitto {conflict_id}: {keep}",

@@ -635,16 +635,16 @@ class DocReviewer:
         return validation
 
     def _find_source_file(self, source_file: str) -> Path | None:
-        """Try to find a source file in common project layouts."""
-        possible_paths = [
-            self.base_path / source_file,
-            self.base_path / "src" / source_file,
-            self.base_path / "lib" / source_file,
-            self.base_path / "app" / source_file,
-        ]
-        for p in possible_paths:
-            if p.exists():
-                return p
+        """Try to find a source file in common project layouts, strictly confined inside `self.base_path`."""
+        import confinement
+        for prefix in ("", "src", "lib", "app"):
+            rel = f"{prefix}/{source_file}" if prefix else source_file
+            try:
+                candidate = confinement.safe_subpath(self.base_path, rel)
+            except confinement.ConfinementError:
+                continue
+            if candidate.is_file():
+                return candidate
         return None
 
     def _validate_symbol_marker(self, validation: MarkerValidation,

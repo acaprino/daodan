@@ -206,35 +206,51 @@ def _tool_parts(item):
         yield literal, literal
 
 
+def _neutralize_directives(text: str) -> str:
+    """Replace inline `secretlint-disable` directives with equal-length inert text so untrusted project content
+    cannot disable Secretlint across concatenated tool response fields, preserving exact UTF-16 code-unit offsets."""
+    needle = "secretlint-disable"
+    lower = text.lower()
+    if needle not in lower:
+        return text
+    out, start = [], 0
+    while True:
+        pos = lower.find(needle, start)
+        if pos < 0:
+            out.append(text[start:])
+            return "".join(out)
+        out.append(text[start:pos])
+        out.append(text[pos:pos + 10] + "_" + text[pos + 11:pos + len(needle)])
+        start = pos + len(needle)
+
+
 def tool_result(value: dict) -> dict:
     """Check the whole local response once. Keep its JSON shape, or withhold it if redaction would change it."""
     try:
         parts = list(_tool_parts(value))
-        source = "".join(raw for raw, _output in parts)
+        scan_parts = [(_neutralize_directives(raw), raw, output) for raw, output in parts]
+        source = "".join(scanned for scanned, _raw, _output in scan_parts)
         checked = masked(source, "tool-output.txt")
         if not checked["found"]:
             if checked["text"] != source:
                 raise ValueError("unexpected clean scan")
             return value
         encoded = checked["text"].encode("utf-16-le")
-        offset, redactions = 0, {}
-        for raw, output in parts:
-            end = offset + len(raw.encode("utf-16-le"))
+        offset, wire = 0, []
+        for scanned, raw, output in scan_parts:
+            end = offset + len(scanned.encode("utf-16-le"))
             replacement = encoded[offset:end].decode("utf-16-le")
-            if replacement != raw:
-                if not callable(output) or replacement != redactions.setdefault(raw, replacement):
-                    raise ValueError("ambiguous redaction")
             offset = end
-        if offset != len(encoded) or "masked_secrets" in value:
-            raise ValueError("invalid masked response")
-        wire = []
-        for raw, output in parts:
-            if callable(output):
-                wire.append(output(redactions.get(raw, raw)))
-            elif raw in redactions:
-                raise ValueError("a protected JSON token also contains a redacted value")
+            if replacement != scanned:
+                if not callable(output):
+                    raise ValueError("a protected JSON token contains a redacted value")
+                wire.append(output(replacement))
+            elif callable(output):
+                wire.append(output(raw))
             else:
                 wire.append(output)
+        if offset != len(encoded) or "masked_secrets" in value:
+            raise ValueError("invalid masked response")
         return {**json.loads("".join(wire)), "masked_secrets": checked["found"]}
     except Exception:
         # A diagnostic from the scanner can quote its input.

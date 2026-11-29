@@ -556,7 +556,7 @@ def restore(manager: str, folders: list[str], unlocked: bool = False) -> str:
         attempt = (f"( cd \"$f\" && {line} ) > {LOG} 2>&1 || if [ -s {WITHOUT} ]; then mv {LOG} {first};"
                    f" ( cd \"$f\" && {spec['without']} ) > {LOG} 2>&1 && {report('VCS', first)}"
                    f" || {{ cat {LOG} >> {first}; {report('RESTORE', first)}; }}; else {report('RESTORE')}; fi")
-    names = " ".join(f"'{f}'" for f in folders)
+    names = " ".join(shlex.quote(f) for f in folders)
     before = f"{spec['before']}; " if spec.get("before") else ""
     return f"{before}for f in {names}; do {attempt}; done; true"
 
@@ -569,7 +569,7 @@ def rebuild(manager: str, folders: list[str]) -> str:
     `generate`): a folder whose scripts fail or outlast `LIMIT`, one that downloads among them, prints
     `DAODAN-GENERATE-FAILED manager folder`, its error lines, `DAODAN-GENERATE-END`; the line goes on."""
     spec = RESTORES[manager]
-    names = " ".join(f"'{f}'" for f in folders)
+    names = " ".join(shlex.quote(f) for f in folders)
     before = f"{COREPACK_INSTALL}; {COREPACK}; " if spec.get("before") == COREPACK else ""
     return (f"{before}for f in {names}; do ( cd \"$f\" && timeout {LIMIT} sh -c '{spec['rebuild']}' ) > {LOG} 2>&1"
             f" || {_report(manager, 'GENERATE')}; done; true")
@@ -935,7 +935,7 @@ def python_restores(files, read) -> dict:
 def without(names: list[str]) -> str:
     """The line that writes `WITHOUT`: each of the VCS requirements `names` (`python_vcs`) as a uv override no
     environment matches, so an install with it takes everything else."""
-    return f"printf '%s ; sys_platform == \"never\"\\n' {' '.join(names)} > {WITHOUT}"
+    return f"printf '%s ; sys_platform == \"never\"\\n' {' '.join(shlex.quote(name) for name in names)} > {WITHOUT}"
 
 
 def declared(record: dict) -> dict:

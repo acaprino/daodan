@@ -4,12 +4,12 @@
   "gradle": ["gradle"],
   "maven": ["maven"],
   "nodejs": ["npm", "npm-files", "npm-tests", "npm-start"],
-  "npm": ["npm"],
+  "npm": ["npm", "npm-files", "npm-tests", "npm-start"],
   "pip": ["requirements"],
-  "pnpm": ["npm"],
+  "pnpm": ["npm", "npm-files", "npm-tests", "npm-start"],
   "poetry": ["python-build"],
   "python": ["uv", "requirements", "python-build", "python-tests"],
   "typescript": ["tsc"],
   "uv": ["uv"],
-  "yarn": ["npm"]
+  "yarn": ["npm", "npm-files", "npm-tests", "npm-start"]
 }

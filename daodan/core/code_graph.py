@@ -464,7 +464,19 @@ class Index:
             return
         key = self.key(symbol, rel)
         key = locals_.get(key, key)
-        self.info[key] = entry
+        existing = self.info.get(key)
+        if existing is None:
+            self.info[key] = entry
+        else:
+            merged_impl = list(dict.fromkeys([*(existing.get("implements") or ()), *(entry.get("implements") or ())]))
+            self.info[key] = {
+                "kind": existing.get("kind") or entry.get("kind"),
+                "display": existing.get("display") or entry.get("display"),
+                "enclosing": existing.get("enclosing") or entry.get("enclosing"),
+                "documentation": existing.get("documentation") or entry.get("documentation"),
+                "signature": existing.get("signature") or entry.get("signature"),
+                **({"implements": merged_impl} if merged_impl else {}),
+            }
         for target in entry.get("implements", ()):
             self.implementers[target].add(key)
 
@@ -693,7 +705,7 @@ class Traversal:
         self.same_range, self.classify, self.unanswered = same_range or {}, classify, unanswered
         self.own = {tuple(parts[1:4]) for parts in map(split_symbol, map(_global, index.defs)) if parts}
         self.memo: dict[str, list[End]] = {}
-        self.active: set = set()
+        self.active: dict[str, int] = {}  # key -> recursion depth, for cycle-safe memoization
         self._stated: dict = {}
         self._occurrences: dict | None = None  # key -> its occurrences, built at the first value end (`_read_sites`)
         self._readers: dict = {}
@@ -709,11 +721,18 @@ class Traversal:
         return stated if isinstance(stated, dict) else package(key)
 
     def ends(self, key: str) -> list[End]:
+        return self._ends(key)[0]
+
+    def _ends(self, key: str) -> tuple[list[End], int]:
+        """`(ends, min_cycle_depth)` — results that broke on an ancestor strictly above `key` on the active DFS stack
+        are never stored in `self.memo`, preventing order-dependent cycle memoization poisoning."""
         if key in self.memo:
-            return self.memo[key]
+            return self.memo[key], len(self.active) + 1
         if key in self.active:
-            return [End("dead-end", key, None, "cycle")]
-        self.active.add(key)
+            return [End("dead-end", key, None, "cycle")], self.active[key]
+        depth = len(self.active)
+        self.active[key] = depth
+        min_cycle = depth + 1
         index, found, aliased, stated = self.index, [], False, self.stated(key)
         places = index.defs.get(key, ()) if stated in (None, "project", "value") else ()
         rebound = [target for target, tag in self.hops.get(key, ()) if tag == "rebinding"]
@@ -739,7 +758,9 @@ class Traversal:
             defined = {item.key for item in here if item.definition}
             same = sorted({item.key for item in here if self.same_range.get((key, item.key), item.key not in defined)})
             for other in same:
-                found += [end._replace(chain=("same-range",) + end.chain, binding=None) for end in self.ends(other)]
+                sub_ends, sub_cycle = self._ends(other)
+                min_cycle = min(min_cycle, sub_cycle)
+                found += [end._replace(chain=("same-range",) + end.chain, binding=None) for end in sub_ends]
             aliased = aliased or bool(same)
         if not any(end.cls in CALLABLE and end.chain in ((), ("rebinding",)) for end in found):
             for target, tag in self.hops.get(key, ()):
@@ -747,7 +768,9 @@ class Traversal:
                     continue
                 aliased = True
                 if isinstance(target, str):
-                    found += [end._replace(chain=(tag,) + end.chain, binding=None) for end in self.ends(target)]
+                    sub_ends, sub_cycle = self._ends(target)
+                    min_cycle = min(min_cycle, sub_cycle)
+                    found += [end._replace(chain=(tag,) + end.chain, binding=None) for end in sub_ends]
                 else:
                     rel, line, column = target
                     identity = self.snapshot.function_at(self.snapshot.rel.get(rel, rel), line, column)
@@ -762,11 +785,15 @@ class Traversal:
         # suffix `#`) are never the target of a reference to the type itself.
         if not key.endswith("#"):
             for other in sorted(index.implementers.get(key, ())):
-                found += [end._replace(chain=("implementation",) + end.chain, binding=None) for end in self.ends(other)
+                sub_ends, sub_cycle = self._ends(other)
+                min_cycle = min(min_cycle, sub_cycle)
+                found += [end._replace(chain=("implementation",) + end.chain, binding=None) for end in sub_ends
                           if end.cls in CALLABLE]
-        self.active.discard(key)
-        self.memo[key] = found = list(dict.fromkeys(found))
-        return found
+        self.active.pop(key, None)
+        found = list(dict.fromkeys(found))
+        if min_cycle >= depth:
+            self.memo[key] = found
+        return found, min_cycle
 
     def _binding(self, key: str, places) -> str | None:
         """The snapshot's binding declaration of a symbol the index defines once, at a binding, that nothing writes
@@ -958,9 +985,13 @@ def adapter_traversal(module, index: Index, snapshot: Snapshot) -> tuple[dict, T
     """What a driver passes from an indexer module before building: `prepare(index, snapshot)` first, when the
     module defines it, then its hops, and the traversal with its `same_range`, `classify` and `unanswered`, each
     when the module defines it. Returns the hops, the traversal and what `prepare` reported (None without it)."""
-    prepared = module.prepare(index, snapshot) if hasattr(module, "prepare") else None
-    hops = module.hops(index)
-    options = {name: getattr(module, name)(index) for name in TRAVERSAL_HOOKS[1:] if hasattr(module, name)}
+    from analyzer_strategy import TraversalHooks
+    hooks = TraversalHooks.from_module(module)
+    prepared = hooks.prepare(index, snapshot) if hooks.prepare is not None else None
+    hops = hooks.hops(index) if hooks.hops is not None else {}
+    options = {name: hook(index) for name, hook in (
+        ("same_range", hooks.same_range), ("classify", hooks.classify), ("unanswered", hooks.unanswered))
+        if hook is not None}
     return hops, Traversal(index, snapshot, hops, **options), prepared
 
 
@@ -1140,9 +1171,14 @@ def _settled(index: Index, graph: dict, references: dict, snapshot: Snapshot, tr
         return
     known = {node["id"] for node in graph["nodes"]}
     for key in {end.key for end in moved.values()} - known:
-        rel, occurrence = index.defs[key][0]
-        graph["nodes"].append({"id": key, "kind": node_kind(key, index.info.get(key)), "file": rel,
-                               "line": occurrence.line, "external": None})
+        places = index.defs.get(key)
+        if places:
+            rel, occurrence = places[0]
+            graph["nodes"].append({"id": key, "kind": node_kind(key, index.info.get(key)), "file": rel,
+                                   "line": occurrence.line, "external": None})
+        else:
+            graph["nodes"].append({"id": key, "kind": node_kind(key, index.info.get(key)), "file": None,
+                                   "line": None, "external": traversal.package(key)})
     for reference in references.values():
         rel, line = reference["site"].rsplit(":", 1)
         site = f"{snapshot.checkout.get(rel, rel)}:{line}"

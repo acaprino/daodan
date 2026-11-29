@@ -790,29 +790,35 @@ def run(manifest: Path, bus, run_commands: str = "none") -> dict:
             for gap in stepped["gaps"]:
                 say(gap["detail"], gap, entry)
             said = container.Said([], [], [])  # what its container runs say of the services, the steps, the hosts
-            if not asked:  # the engine found goes to the first run, which ends it; the next ones find their own
-                asked["once"] = True
-                try:
-                    asked["engine"] = container.find_engine()
-                except container.Gap as gap:
-                    asked["gap"] = gap
-            result = {"state": "gap", "cause": asked["gap"].cause, "remedy": asked["gap"].remedy} \
-                if "gap" in asked else None
-            if result is None:  # a host the project declares that nobody decided: the runs do not start
-                with egress.asking(entry):  # the observer's hosts are asked about together
-                    pending, said_hosts = egress.preflight(project, planned["declared"]["hosts"])
-                if pending:
-                    result = {"state": "failed", "cause": said_hosts[0]["detail"],
-                              "remedy": "answer in the app, then analyze again", "gaps": said_hosts}
+            result = None
+            with egress.asking(entry):  # preflight BEFORE acquiring container engine so Kiri/engine.lock never leak
+                pending, said_hosts = egress.preflight(project, planned["declared"]["hosts"])
+            if pending:
+                result = {"state": "failed", "cause": said_hosts[0]["detail"],
+                          "remedy": "answer in the app, then analyze again", "gaps": said_hosts}
+            if result is None:
+                if not asked:  # the engine found goes to the first run, which ends it; the next ones find their own
+                    asked["once"] = True
+                    try:
+                        asked["engine"] = container.find_engine()
+                    except container.Gap as gap:
+                        asked["gap"] = gap
+                if "gap" in asked:
+                    result = {"state": "gap", "cause": asked["gap"].cause, "remedy": asked["gap"].remedy}
             if result is None:
                 bus.progress(STEP, number, len(waiting), analyzer=entry, phase="tests",
                              message=f"{entry}: {len(planned['runs'])} runs of the tests in the container")
-                with container.beside(declared["services"], {**declared["env"], **stepped["env"]},
-                                      stepped["steps"]) as said, egress.asking(entry), egress.within(project):
-                    # Preserve the first attempt's raw per-process files and logs for audit.
-                    output = folder / f"retry-{cached['attempt'] + 1}" if cached else folder
-                    result = module.observe(snapshot.root, planned, output,
-                                            asked.pop("engine", None))
+                engine_for_run = asked.pop("engine", None)
+                try:
+                    with container.beside(declared["services"], {**declared["env"], **stepped["env"]},
+                                          stepped["steps"]) as said, egress.asking(entry), egress.within(project):
+                        # Preserve the first attempt's raw per-process files and logs for audit.
+                        output = folder / f"retry-{cached['attempt'] + 1}" if cached else folder
+                        result = module.observe(snapshot.root, planned, output, engine_for_run)
+                except BaseException:
+                    if engine_for_run is not None:
+                        engine_for_run.stop()
+                    raise
             broken = malformed(result)
             if broken:
                 detail = f"{entry} returned a result that breaks the observer contract: {broken}; nothing is kept"

@@ -171,23 +171,29 @@ def write(target: Path, out: Path, *, parse_results: dict | None = None, progres
             counts: dict[str, list] = {}
             walked: list[str] = []
             forbidden: list[Path] = []
+            gaps: list[dict] = []
             for path in iter_walked(target, perimeter, forbidden):
-                walked.append(relative_to_root(path, root))
+                rel = relative_to_root(path, root)
+                walked.append(rel)
                 if not is_inventory_path(path):
                     _count(counts, path)  # nothing of it is read
                     continue
                 try:
                     read = _read_source(path, supplied, metrics)
-                except OSError:
+                except OSError as error:
+                    gaps.append({"kind": "file_unreadable", "path": rel,
+                                 "detail": f"{rel} could not be read: {error}"})
                     continue
                 if read is None:
+                    gaps.append({"kind": "file_too_large", "path": rel, "limit_bytes": MAX_FILE_BYTES,
+                                 "detail": f"{rel} exceeds {MAX_FILE_BYTES} bytes and was not inventoried"})
                     continue
                 st, data, _parsed = read
                 del read
                 count += 1
                 if progress is not None:
                     progress("reading", count)
-                writer.put_inventory(relative_to_root(path, root), {
+                writer.put_inventory(rel, {
                     "size": len(data), "mtime": round(st.st_mtime, 3),
                     "raw_hash": hashlib.sha256(data).hexdigest(), "language": (
                         language := detect_language(path, _text(data)))})
@@ -201,6 +207,7 @@ def write(target: Path, out: Path, *, parse_results: dict | None = None, progres
             header = {"schema": SCHEMA, "target": relative_to_root(target, root) or ".", "root": root.as_posix(),
                       "scope": scope_record(perimeter, root), "git": git_info(root), "metrics": metrics,
                       "unread": _unread(counts), "excluded": left_out,
+                      **({"gaps": gaps} if gaps else {}),
                       **({"excluded_unknown": unknown} if unknown else {}), "reading": "not-started"}
             writer.finish(header)
         os.replace(temporary, out)

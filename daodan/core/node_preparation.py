@@ -193,12 +193,17 @@ def _seed(engine, image, request, visibility, limits, timeout, out_dir, hide, sh
     def refusals():
         return egress.refused(container.cli(engine, "logs", logged.pop()).stdout.decode("utf-8", "replace"))
 
+    asking: list[container.Asked] = []
     try:
         for name in names:
             container.checked(container.cli(engine, "volume", "create", name), "Node seed volume create")
         opened = container.internal_network(engine, network)  # a note of an engine older than Docker 28
-        container.start_proxy(engine, proxy, network, tuple(request["hosts"]), project)
+        interactive = egress.answerable()
+        container.start_proxy(engine, proxy, network, tuple(request["hosts"]), project, ask=interactive)
         logged.append(proxy)
+        if interactive:
+            asking.append(container.Asked(engine, proxy, project))
+        paused = asking[0].waiting if asking else None
         script = (container.named() if visibility == "blind" else "") + request["script"]
         env = {**preparation.ENV, **container.proxy_environment(f"http://proxy:{container.PROXY_PORT}")}
         mounts = [f"{names[0]}:{container.WORKDIR}", f"{names[1]}:{container.STATE}"]
@@ -216,7 +221,7 @@ def _seed(engine, image, request, visibility, limits, timeout, out_dir, hide, sh
                                     f"see {Path(made['log']).name}", opened)
         row = container.phase(engine, "node-restore", image=image, network=network, command=["sh", "-ec", script],
                               env=env, limits=limits, timeout=timeout, copy=None, outputs=[], out_dir=out_dir,
-                              volumes=mounts, flags=container.RESTORE, log="node-restore")
+                              volumes=mounts, flags=container.RESTORE, log="node-restore", paused=paused)
         container.mask_file(row.get("log"), hide)
         container.append_record(out_dir / container.RECORD_NAME,
                                 {**container.mask_row(row, hide), "preparation": lock.name})
@@ -226,10 +231,12 @@ def _seed(engine, image, request, visibility, limits, timeout, out_dir, hide, sh
             row = container.phase(engine, "node-generate", image=image, network=network,
                                   command=["sh", "-c", request["generate"]], env=env, limits=limits,
                                   timeout=timeout, copy=None, outputs=[], out_dir=out_dir, volumes=mounts,
-                                  flags=container.RESTORE, log="node-restore")
+                                  flags=container.RESTORE, log="node-restore", paused=paused)
             container.mask_file(row.get("log"), hide)
             container.append_record(out_dir / container.RECORD_NAME,
                                     {**container.mask_row(row, hide), "preparation": lock.name})
+        if asking:
+            asking[0].end()
         asked, denied = egress.collect(project, refusals())  # before the proxy goes
         if row.get("outcome") != "exited" or row.get("exit_code") != 0:  # the run says the gaps of its proxy
             raise container.Gap(row.get("cause") or "Node dependency preparation failed", "see node-restore.log",
@@ -242,11 +249,16 @@ def _seed(engine, image, request, visibility, limits, timeout, out_dir, hide, sh
         container.remove_volumes(engine, entry, owner, names)
         raise
     finally:
+        if asking:
+            asking[0].end()
         if logged:  # the restore stopped before they were read: its requests still wait for an answer
             try:
                 egress.collect(project, refusals())
             except (OSError, subprocess.TimeoutExpired):
                 pass
-        container.cli(engine, "rm", "-f", proxy)
-        container.cli(engine, "network", "rm", network)
+        for args in (("rm", "-f", proxy), ("network", "rm", network)):
+            try:
+                container.cli(engine, *args)
+            except (OSError, subprocess.TimeoutExpired):
+                pass
     return names, gaps
