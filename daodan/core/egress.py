@@ -243,9 +243,18 @@ def end(project: str) -> None:
 IDENTITY_FILE = "local-identity"  # machine-local secret outside every `.daodan` file
 
 
+_FALLBACK_TOKEN: str | None = None
+
+
 def _local_token() -> str:
     """Persistent 128-bit machine-local token stored under `shared_cache_dir()` (0600), never exported into `.daodan`."""
-    folder = shared_cache_dir()
+    global _FALLBACK_TOKEN
+    try:
+        folder = shared_cache_dir()
+    except OSError:
+        if _FALLBACK_TOKEN is None:
+            _FALLBACK_TOKEN = secrets.token_hex(16)
+        return _FALLBACK_TOKEN
     path = folder / IDENTITY_FILE
     try:
         existing = path.read_text(encoding="ascii").strip()
@@ -253,7 +262,7 @@ def _local_token() -> str:
             return existing
     except OSError:
         pass
-    token = secrets.token_hex(16)
+    token = _FALLBACK_TOKEN or secrets.token_hex(16)
     try:
         folder.mkdir(parents=True, exist_ok=True)
         descriptor = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
@@ -271,6 +280,7 @@ def _local_token() -> str:
             pass
     except OSError:
         pass
+    _FALLBACK_TOKEN = token
     return token
 
 
@@ -295,13 +305,14 @@ def project_file_of(project: str | None) -> Path | None:
     if not project:
         return None
     checkout = Path(project)
-    if checkout.name != repository.CHECKOUT:
+    if ".." in checkout.parts or checkout.name != repository.CHECKOUT:
         return None
     parents = checkout.parents
     if len(parents) < 4 or parents[3].name != "repositories":
         return None
     target = repository.project_path(checkout)
     try:
+        confinement.reject_link_chain(checkout)
         confinement.reject_link_chain(target)
     except confinement.ConfinementError:
         return None
@@ -525,7 +536,9 @@ def resolve(requests: list[dict], lookups: int = LOOKUPS, seconds: float = LOOKU
                 found[asked[future]] = future.result()[0][4][0]
             except (OSError, ValueError, IndexError):  # ValueError: an empty label or one past 63 characters
                 pass
-    return [{**request, "address": found[host], "network": found[host] is not None and private(found[host])}
+    return [{**request, "address": found[host],
+             "network": (found[host] is not None and private(found[host]))
+             or host.lower().rstrip(".") == "localhost" or host.lower().rstrip(".").endswith(".localhost")}
             for request, host in zip(requests, hosts)]
 
 

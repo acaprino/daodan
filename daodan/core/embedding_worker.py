@@ -185,6 +185,33 @@ def _load(index):
     return metadata, members, vectors
 
 
+def _process_alive(pid: int) -> bool:
+    """Whether `pid` currently refers to a live OS process (stdlib-only, no heavy imports)."""
+    if pid <= 0:
+        return False
+    if os.name == "nt":
+        import ctypes
+        handle = ctypes.windll.kernel32.OpenProcess(0x1000, False, pid)  # PROCESS_QUERY_LIMITED_INFORMATION
+        if not handle:
+            return ctypes.GetLastError() == 5  # ACCESS_DENIED -> process exists
+        try:
+            code = ctypes.c_ulong()
+            if not ctypes.windll.kernel32.GetExitCodeProcess(handle, ctypes.byref(code)):
+                return True
+            return code.value == 259  # STILL_ACTIVE
+        finally:
+            ctypes.windll.kernel32.CloseHandle(handle)
+    try:
+        os.kill(pid, 0)
+        return True
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    except OSError:
+        return False
+
+
 def _acquire_lock(lock: Path) -> None:
     """Create `lock` exclusively with this process's PID; recover once if an earlier PID in `lock` has exited."""
     for attempt in range(2):
@@ -204,11 +231,13 @@ def _acquire_lock(lock: Path) -> None:
                 pid = int(raw) if raw.isdigit() else None
             except (OSError, ValueError):
                 pid = None
-            if pid is None:
+            if pid is None or _process_alive(pid):
                 raise
-            import engine_pass
-            if engine_pass._process_alive(pid):
-                raise
+            try:
+                if lock.read_text(encoding='ascii').strip() != raw:
+                    raise FileExistsError(f'lock {lock} was replaced concurrently')
+            except FileNotFoundError:
+                continue
             lock.unlink(missing_ok=True)
 
 

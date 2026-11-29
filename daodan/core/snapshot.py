@@ -435,6 +435,7 @@ class _SnapshotPass:
         """Bind the semantic store to the finished header and seal the snapshot."""
         if self.format == "sqlite":
             from semantic_store import build_semantic_store
+            self.writer.seal_files()
             reused_set = set(self.exact_reused_paths) | set(self.touched_reused_headers)
             with self.writer.reader() as current:
                 current.metadata.update(metadata_record)

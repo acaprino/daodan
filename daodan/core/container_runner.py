@@ -293,8 +293,7 @@ def runner(manifest: Path, engine=None, toolchains: list[dict] = ()):
                     values=spec.get("values", False), engine=engine,
                     inputs=lambda: {**{f"{IN}/{name}": fetched(url, sha, name) for url, sha, name in files}, **written},
                     registries=container.REGISTRIES + tuple(dict.fromkeys(allowed)),
-                    memory=int(spec.get("memory", 2) * 2**30), timeout=1800, tools=tools,
-                    **({"keep_engine": True} if engine is not None else {}), **shared)
+                    memory=int(spec.get("memory", 2) * 2**30), timeout=1800, tools=tools, **shared)
 
         import egress
         waiting, said = egress.preflight(str(project.resolve()), hosts)  # a host of the tool nobody decided: no run

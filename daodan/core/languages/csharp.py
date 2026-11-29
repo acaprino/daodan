@@ -242,6 +242,8 @@ def _ts_parse(content: str) -> ParseResult | None:
             signature_fields=("bases", "decorators", "attributes"),
         )
         classes.append(info)
+        if vis == "public" and not prefix:
+            exported.append(name)
         for nested in nested_types:
             walk_type(nested, prefix=name)
 
@@ -272,9 +274,6 @@ def _ts_parse(content: str) -> ParseResult | None:
                 walk_declarations(body if body is not None else child)
             elif ct in kind_map:
                 walk_type(child)
-                classes.append(info)
-                if vis == "public":
-                    exported.append(name)
 
     walk_declarations(tree.root_node)
 

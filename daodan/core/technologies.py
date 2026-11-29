@@ -82,7 +82,7 @@ def _inputs(manifest: Path, registry: dict, facts: dict, stack: dict, *, readonl
     """The digest of what the record is derived from (the stack step's record `stack` among it), and the snapshot's root
     and target. With `readonly=True` (used by `state`), never derives or writes `modules.json`."""
     if readonly:
-        if modules.state(manifest).get("state") != "fresh":
+        if modules.graph_state(manifest).get("state") != "fresh":
             return None, "", "."
         try:
             graph_digest = modules.load_graph(modules.graph_name(manifest)).get("inputs_digest")
@@ -368,10 +368,7 @@ def state(manifest: Path, *, facts: dict | None = None) -> str:
     if facts is None:
         if premap.state(manifest)["state"] != "fresh":
             return "stale"
-        try:
-            facts = json.loads(premap.path(manifest).read_text(encoding="utf-8"))
-        except (OSError, ValueError):
-            return "stale"
+        facts = premap.ensure(manifest)
     digest = _inputs(manifest, registry, facts, stack_recognition.recorded(manifest), readonly=True)[0]
     return "fresh" if digest and _read(manifest, digest) else "stale"
 

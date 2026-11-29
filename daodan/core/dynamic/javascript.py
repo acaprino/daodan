@@ -205,7 +205,7 @@ def plan(record: dict, files: list[str], read) -> dict:
     gaps += served
     hosted = {gap["path"] for gap in served if gap["kind"] == "tests_need_container_engine"}
     runs = [{"root": test["root"], "runner": test["runner"], "declared_in": test.get("declared_in"),
-             **({"argv": test["argv"]} if test.get("argv") else {})}
+             **({"argv": test["argv"], "script": True} if test.get("argv") else {})}
             for test in tests if test["runner"] in RUNNERS and test.get("declared_in") not in hosted]
     for run in runs:
         if run["runner"] == "playwright" and (args := _browser_args(run, read)):

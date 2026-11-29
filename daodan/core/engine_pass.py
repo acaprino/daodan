@@ -327,7 +327,7 @@ def from_source(language: str, entry: dict) -> bool:
     indexer = entry.get("indexer")
     if not isinstance(indexer, dict):
         return False
-    version = analyzer_strategy.ModuleIndexerAdapter(spec.indexer).expected_version(indexer)
+    version = analyzer_strategy.adapter_for(spec.indexer).expected_version(indexer)
     return version is not None and indexer.get("version") == version and entry.get("engine") == f"{spec.name}@{version}"
 
 
@@ -556,24 +556,23 @@ def _index_stage(spec: EngineSpec, manifest: Path, project_root: Path, out: Path
         inputs = _inputs(spec, record, snap)
     cache = Path(manifest).parent / INDEX_CACHE / spec.name
     result = _cached(cache, _key(inputs))
-    leased = None
-    if result is None and spec.needs_container:
-        import container
-        try:
-            leased = container.find_engine()
-            options["engine"] = leased
-        except container.Gap as gap:
-            if options.get("roots") or options.get("units"):  # with nothing to build, the indexer says that
-                return {"available": False, "engine": spec.name,
-                        "reason": f"the build runs only in a container: {gap.cause}", "install": gap.remedy}
-        if options.get("roots") or options.get("units") or options.get("docker"):  # it will build: its hosts first
-            asked, said = egress.preflight(egress.name(project_root), declared["hosts"])
-            if asked:  # a host the project declares that nobody decided: the stage does not start
-                if hasattr(leased, "stop"):
-                    leased.stop()
-                return {"available": False, "engine": spec.name, "reason": said[0]["detail"], "gaps": said}
-    work = Path(tempfile.mkdtemp(prefix=f"daodan-{spec.name}-"))
-    try:
+    import contextlib
+    import sandbox_factory
+    with contextlib.ExitStack() as stack:
+        if result is None and spec.needs_container:
+            import container
+            if options.get("roots") or options.get("units") or options.get("docker"):  # preflight BEFORE acquiring engine
+                asked, said = egress.preflight(egress.name(project_root), declared["hosts"])
+                if asked:  # a host the project declares that nobody decided: the stage does not start
+                    return {"available": False, "engine": spec.name, "reason": said[0]["detail"], "gaps": said}
+            try:
+                options["engine"] = stack.enter_context(sandbox_factory.ContainerRuntimeFactory.acquire())
+            except container.Gap as gap:
+                if options.get("roots") or options.get("units"):  # with nothing to build, the indexer says that
+                    return {"available": False, "engine": spec.name,
+                            "reason": f"the build runs only in a container: {gap.cause}", "install": gap.remedy}
+        work = Path(tempfile.mkdtemp(prefix=f"daodan-{spec.name}-"))
+        stack.callback(shutil.rmtree, work, True)
         if result is None:
             result = module.index(Path(project_root), work, **options)
             _keep(cache, inputs, result, work)
@@ -634,10 +633,6 @@ def _index_stage(spec: EngineSpec, manifest: Path, project_root: Path, out: Path
                                           for language, reason in failed.items())]
         return {"available": True, "engine": resolver, "indexer": indexer, "languages": states,
                 **({"gaps": noted} if noted else {})}
-    finally:
-        if hasattr(leased, "stop"):
-            leased.stop()
-        shutil.rmtree(work, ignore_errors=True)
 
 
 INDEX_CACHE = "index-cache"
@@ -655,7 +650,7 @@ def _inputs(spec: EngineSpec, record: dict, snap) -> dict:
                       | {item["declared_in"] for name in ("packages", "toolchains") for item in record.get(name, ())
                          if item.get("declared_in")})
     import analyzer_strategy
-    reads = set(analyzer_strategy.ModuleIndexerAdapter(spec.indexer).descriptor.reads_languages)
+    reads = set(analyzer_strategy.adapter_for(spec.indexer).descriptor.reads_languages)
     return {"adapter": adapter_fingerprint(spec.indexer), "declared": [[rel, hashes.get(rel)] for rel in declared],
             "files": {snap.checkout[rel]: digests.get(rel) for rel, language in snap.languages.items()
                       if language in reads and rel in snap.checkout}}

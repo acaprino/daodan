@@ -5,9 +5,7 @@ Replaces scattered hardcoded dispatch dicts and `if/elif` chains with a small, t
 """
 from __future__ import annotations
 
-import json
 from collections.abc import Callable, Iterable, Mapping
-from pathlib import Path
 from typing import Generic, TypeVar
 
 K = TypeVar("K")
@@ -26,14 +24,6 @@ class Router(Generic[K, T]):
     def register(self, key: K, target: T) -> T:
         self._by_key[key] = target
         return target
-
-    def handler(self, *keys: K) -> Callable[[T], T]:
-        """Decorator registering one strategy under one or more keys."""
-        def bind(target: T) -> T:
-            for key in keys:
-                self.register(key, target)
-            return target
-        return bind
 
     def get(self, key: K, default: T | None = None) -> T | None:
         return self._by_key.get(key, default)
@@ -79,14 +69,6 @@ class CatalogRouter(Generic[T]):
             ident: tuple(names) for ident, names in catalog.items()
         }
         self._gated: frozenset[str] = frozenset(item for items in self._catalog.values() for item in items)
-
-    @classmethod
-    def from_json(cls, name: str, path: Path, key_of: Callable[[T], str]) -> CatalogRouter[T]:
-        data = json.loads(Path(path).read_text(encoding="utf-8"))
-        if not isinstance(data, dict):
-            raise ValueError(f"{name}: catalog {path} must be a JSON object")
-        normalized = {k: (v if isinstance(v, list) else [v]) for k, v in data.items()}
-        return cls(name, normalized, key_of)
 
     def select(self, sources: Iterable[T], detected: Iterable[str] | None) -> tuple[T, ...]:
         items = tuple(sources)

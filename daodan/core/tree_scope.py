@@ -53,7 +53,7 @@ __all__ = ["DEPENDENCY_DIRS", "GIT_OPTIONS", "Perimeter", "READ_DOT_DIRECTORIES"
 # command writes the index). A setting given here wins over every configuration file, and Git passes it on to the
 # commands it starts, a submodule's among them. A filter is a program the checkout names too: `source_files.git_info`
 # asks Git which ones it declares before any command that reads a file's content.
-GIT_OPTIONS = ("-c", "core.fsmonitor=false", "-c", f"core.hooksPath={'NUL' if os.name == 'nt' else '/dev/null'}")
+GIT_OPTIONS = ("-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null")
 
 
 def workspace_glob(pattern: str) -> re.Pattern:

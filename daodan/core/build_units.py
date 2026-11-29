@@ -12,13 +12,26 @@ from pathlib import PurePosixPath
 from module_inventory import EMPTY_DIRECTORY, _Inventory, _dirname, _join, _line_of, _posix
 
 
+_YAML_LOADER = None
+
+
 def _yaml(text: str) -> dict:
-    """Parse YAML workspace/package manifests with PyYAML `BaseLoader` (safe, scalars kept as strings)."""
+    """Parse YAML workspace/package manifests with PyYAML (safe, null -> None, all other scalars kept as strings)."""
+    global _YAML_LOADER
     import yaml
+    if _YAML_LOADER is None:
+        class _Loader(yaml.BaseLoader):
+            pass
+        _Loader.add_constructor("tag:yaml.org,2002:null", lambda _loader, _node: None)
+        for first, resolvers in yaml.SafeLoader.yaml_implicit_resolvers.items():
+            for tag, pattern in resolvers:
+                if tag == "tag:yaml.org,2002:null":
+                    _Loader.add_implicit_resolver(tag, pattern, [first] if first is not None else [None])
+        _YAML_LOADER = _Loader
     try:
-        loaded = yaml.load(text, Loader=yaml.BaseLoader)
-    except yaml.YAMLError:
-        return {}
+        loaded = yaml.load(text, Loader=_YAML_LOADER)
+    except yaml.YAMLError as error:
+        raise ValueError(f"invalid YAML: {error}") from error
     return loaded if isinstance(loaded, dict) else {}
 
 
@@ -143,7 +156,8 @@ def _package_json(inv, rel, text):
 
 def _pnpm_workspace(inv, rel, text):
     data = _yaml(text)
-    packages = [p for p in (data.get("packages") or []) if isinstance(p, str)]
+    raw = data.get("packages")
+    packages = [p for p in raw if isinstance(p, str)] if isinstance(raw, list) else []
     return [_unit(rel, "pnpm-workspace", None, members=packages)]
 
 
@@ -496,7 +510,8 @@ def _pubspec(inv, rel, text):
 
 def _melos(inv, rel, text):
     data = _yaml(text)
-    packages = [p for p in (data.get("packages") or []) if isinstance(p, str)]
+    raw = data.get("packages")
+    packages = [p for p in raw if isinstance(p, str)] if isinstance(raw, list) else []
     return [_unit(rel, "melos-workspace", data.get("name") if isinstance(data.get("name"), str) else None,
                   members=packages)]
 
@@ -551,7 +566,8 @@ def _cabal(inv, rel, text):
 def _stack(inv, rel, text):
     data = _yaml(text)
     members = []
-    for item in data.get("packages") or []:
+    raw = data.get("packages")
+    for item in raw if isinstance(raw, list) else ():
         if isinstance(item, str):
             members.append(item)
         elif isinstance(item, dict) and isinstance(item.get("location"), str):

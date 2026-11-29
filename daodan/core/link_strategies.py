@@ -7,6 +7,7 @@ generic link assembly (`docs/specs/architettura.md:66`). Zero regular expression
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+import functools
 from typing import Any, Protocol, runtime_checkable
 
 from router import Router
@@ -32,6 +33,8 @@ class BoundaryLinkStrategy(Protocol):
     @property
     def kind(self) -> str: ...
 
+    def match_ref(self, ref: dict, facts: Any, caller: str, site: str) -> tuple[LinkMatch | None, dict | None]: ...
+
     def match(self, facts: Any, view: dict, rules: list[dict]) -> tuple[list[LinkMatch], list[dict]]: ...
 
 
@@ -48,6 +51,9 @@ class LinkRouter:
 
     def strategies(self) -> tuple[BoundaryLinkStrategy, ...]:
         return self._router.values()
+
+    def match_ref(self, ref: dict, facts: Any, caller: str, site: str) -> list[tuple[LinkMatch | None, dict | None]]:
+        return [strategy.match_ref(ref, facts, caller, site) for strategy in self.strategies()]
 
     def resolve_all(self, facts: Any, view: dict, rules: list[dict]) -> tuple[list[LinkMatch], list[dict]]:
         matches: list[LinkMatch] = []
@@ -66,28 +72,49 @@ class IpcCommandAdapter:
     def kind(self) -> str:
         return "ipc_command"
 
-    def match(self, facts: Any, view: dict, rules: list[dict]) -> tuple[list[LinkMatch], list[dict]]:
+    def match_ref(self, ref: dict, facts: Any, caller: str, site: str) -> tuple[LinkMatch | None, dict | None]:
         import edge_view
+        if "tauri_command" not in ref:
+            return None, None
+        command = ref["tauri_command"]
+        lexical = ref.get("lexical_target_id")
+        declaration = facts.declarations.get(lexical) if facts is not None else None
+        if (command and declaration and declaration["file"].endswith(".rs") and not edge_view.uncertainty(ref)
+                and (ref.get("target_id") == lexical or edge_view.into_command_sdk(ref))):
+            return LinkMatch(
+                kind=self.kind,
+                source=caller,
+                target=facts.node(lexical),
+                site=site,
+                confidence="dedotto",
+                resolver="tauri-invoke",
+                attributes={
+                    "native": lexical,
+                    "target_site": f"{declaration['file']}:{declaration['line']}",
+                    "command": command,
+                },
+            ), None
+        reason = ("Tauri invoke: command name is not a string literal" if command is None else
+                  f"Tauri invoke: no unique registered destination proved for {command!r}")
+        return None, {"site": site, "symbol": caller, "reason": reason}
+
+    def match(self, facts: Any, view: dict, rules: list[dict]) -> tuple[list[LinkMatch], list[dict]]:
         matches: list[LinkMatch] = []
         gaps: list[dict] = []
         for ref in view.get("references") or ():
             if ref.get("kind") != "call":
                 continue
-            if not edge_view.into_command_sdk(ref):
-                continue
-            target = ref.get("target_id")
-            if target:
-                matches.append(LinkMatch(
-                    kind=self.kind,
-                    source=ref.get("caller") or ref["file"],
-                    target=target,
-                    site=f"{ref['file']}:{ref['span'][0]}",
-                    confidence=ref.get("confidence") or "confirmed",
-                    resolver="ipc-invoke",
-                ))
+            caller = (facts.node(ref["caller"]) if facts is not None and ref.get("caller") else None) or ref["file"]
+            site = f"{ref['file']}:{ref['span'][0]}"
+            found, gap = self.match_ref(ref, facts, caller, site)
+            if found is not None:
+                matches.append(found)
+            if gap is not None:
+                gaps.append(gap)
         return matches, gaps
 
 
+@functools.cache
 def default_link_router() -> LinkRouter:
     """Default router of registered pluggable boundary link adapters."""
     return LinkRouter((IpcCommandAdapter(),))

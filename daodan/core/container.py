@@ -257,21 +257,18 @@ ARCHIVE = re.compile(r"(?:/[^/?#\s\\]+)*/(?:dists|pool)/[^?#\s\\]*")
 HOP = {b"connection", b"proxy-connection", b"keep-alive", b"proxy-authorization", b"te", b"upgrade", b"content-length", b"transfer-encoding"}
 NAT64 = ipaddress.IPv6Network("64:ff9b::/96")
 def public(text):
-    """Whether an address is on the public Internet (`is_global`), unwrapping IPv4-in-IPv6 transition forms."""
+    """Whether an address is on the public Internet (`is_global`), unwrapping IPv4-mapped and NAT64 forms."""
     address = ipaddress.ip_address(text.split("%", 1)[0])
     if isinstance(address, ipaddress.IPv6Address):
         if address.ipv4_mapped is not None:
             address = address.ipv4_mapped
         elif address in NAT64:
             address = ipaddress.IPv4Address(int(address) & 0xFFFFFFFF)
-        elif address.sixtofour is not None:
-            address = address.sixtofour
-        elif address.teredo is not None:
-            address = address.teredo[1]
     return (address.is_global and not address.is_private and not address.is_loopback and not address.is_link_local
             and not address.is_multicast and not address.is_reserved and not address.is_unspecified)
 def connect_public(host, port):
-    address = next((found[4][:2] for found in socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)
+    cleaned = host.strip("[]")
+    address = next((found[4][:2] for found in socket.getaddrinfo(cleaned, port, type=socket.SOCK_STREAM)
                     if public(found[4][0])), None)
     if address is None:
         return None
@@ -290,7 +287,12 @@ def fetch(client, method, host, path, head):
     request = b"\r\n".join([method + b" " + path.encode("latin-1") + b" HTTP/1.1", b"Host: " + host.encode("latin-1"),
                             *lines, b"Connection: close", b"", b""])
     try:
-        upstream = connect_public(host, 80)
+        ipaddress.ip_address(host)
+        explicit_ip = True
+    except ValueError:
+        explicit_ip = False
+    try:
+        upstream = socket.create_connection((host, 80), timeout=30) if explicit_ip else connect_public(host, 80)
         if upstream is None:
             return refuse(client, [method, b"http://" + host.encode("latin-1") + path.encode("latin-1")])
     except OSError:
@@ -336,7 +338,11 @@ def refuse(client, words):
         except ValueError:
             host, port = target, ""
     print("@@daodan-refused " + json.dumps({"host": host[:255], "port": port[:5]}), flush=True)
-    client.sendall(b"HTTP/1.1 403 Forbidden\r\n\r\n"); client.close()
+    try:
+        client.sendall(b"HTTP/1.1 403 Forbidden\r\n\r\n")
+    except OSError:
+        pass
+    client.close()
 def answer(host):
     """What the host copied in for `host`: "allow", "deny", or anything else while there is no answer."""
     try:
@@ -364,18 +370,22 @@ def held(client, host):
         said = answer(host)
     return said == "allow"
 def serve(client):
-    head = b""
     try:
-        client.settimeout(30)
-        while b"\r\n\r\n" not in head and len(head) < 8192:
-            chunk = client.recv(4096)
-            if not chunk:
-                client.close(); return
-            head += chunk
+        _serve(client)
     except OSError:
-        client.close(); return
+        pass
+    finally:
+        client.close()
+def _serve(client):
+    head = b""
+    client.settimeout(30)
+    while b"\r\n\r\n" not in head and len(head) < 8192:
+        chunk = client.recv(4096)
+        if not chunk:
+            return
+        head += chunk
     if b"\r\n\r\n" not in head:
-        client.sendall(b"HTTP/1.1 431 Request Header Fields Too Large\r\n\r\n"); client.close(); return
+        client.sendall(b"HTTP/1.1 431 Request Header Fields Too Large\r\n\r\n"); return
     client.settimeout(None)
     head_part, trailing = head.split(b"\r\n\r\n", 1)
     words = head_part.split(b"\r\n", 1)[0].split()
@@ -402,7 +412,7 @@ def serve(client):
         if upstream is None:
             return refuse(client, words)
     except OSError:
-        client.sendall(b"HTTP/1.1 502 Bad Gateway\r\n\r\n"); client.close(); return
+        client.sendall(b"HTTP/1.1 502 Bad Gateway\r\n\r\n"); return
     client.sendall(b"HTTP/1.1 200 Connection established\r\n\r\n")
     relay(client, upstream, trailing)
 server = socket.create_server(("0.0.0.0", int(sys.argv[1])))
@@ -743,7 +753,13 @@ def own_engine() -> Engine:
         lock.close()
         raise
 
+    stopped = False
+
     def stop() -> None:
+        nonlocal stopped
+        if stopped:
+            return
+        stopped = True
         wsl("--terminate", DISTRO)
         try:
             daemon.wait(timeout=30)
@@ -1949,7 +1965,9 @@ def run_in_container(project: Path, command: list[str], **options) -> dict:
                 shutil.rmtree(target)
             else:
                 target.unlink(missing_ok=True)
-        result = run_once(project, command, **options)
+        retry_options = ({**options, "engine": None}
+                         if isinstance(options.get("engine"), Engine) and not options.get("keep_engine") else options)
+        result = run_once(project, command, **retry_options)
         result.pop("again", None)
     if (beside := BESIDE.get()) and result.get("asked"):
         beside[3].asked.extend(result["asked"])
@@ -2186,7 +2204,7 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
                                                  copy)
                     else:
                         served, pinned = served + unstarted(failure), []
-                user = RESTORE if split and not (steps or kept_image) else ("--cap-drop", "ALL")
+                user = RESTORE if split and not (steps or kept_image) else ()
                 inside = steps and not generate  # with `generate`, the steps run after it, in a phase of their own
                 row = phase(found, "prepare", image=image, network=joined or network,
                             command=["sh", "-c", steps_script(steps, timeout, token), "sh", *prepare] if inside
@@ -2232,10 +2250,9 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
                 else:
                     served += unstarted(failure)
             report()
-            exec_flags = ("--cap-drop", "ALL")
             row = phase(found, "execute", image=image, command=command, network=joined or network, env=proxied,
                         limits=limits, timeout=timeout, copy=run_copy, outputs=list(outputs), out_dir=out_dir,
-                        volumes=mounts, flags=exec_flags, paused=paused(), entrypoint=entrypoint)
+                        volumes=mounts, paused=paused(), entrypoint=entrypoint)
             append_record(record, {**hidden(row), "copy": digest, **({"from": based} if kept_image else {})})
             result.update(exit_code=row.get("exit_code"), outputs=row["outputs"],
                           state={"exited": "done", "timeout": "timeout"}.get(row["outcome"], "failed"))

@@ -418,10 +418,6 @@ def graph_packet(manifest: dict, paths: list[str] | None = None,
             raise ValueError(f"invalid import metadata for {rel}; refresh the manifest")
         path = root / rel
         within = path.is_relative_to(target) if target.is_dir() else path == target
-        try:
-            _no_links(path)
-        except ValueError as exc:
-            raise ValueError(f"cannot verify graph source {rel}; refresh the manifest: {exc}") from exc
         if not within or snapshot.is_forbidden(path.name, path) or not perimeter.covers(path):
             if paths is not None and rel in selected:
                 raise ValueError(f"graph seed is outside the current perimeter: {rel}")
@@ -429,6 +425,7 @@ def graph_packet(manifest: dict, paths: list[str] | None = None,
                              "verified_source": False, "reference_count": 0, "resolved_count": 0}
             continue
         try:
+            _no_links(path)
             _source_path(rel, root, target, perimeter)
         except ValueError as exc:
             raise ValueError(f"cannot verify graph source {rel}; refresh the manifest: {exc}") from exc

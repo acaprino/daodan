@@ -706,6 +706,8 @@ class Traversal:
         self.own = {tuple(parts[1:4]) for parts in map(split_symbol, map(_global, index.defs)) if parts}
         self.memo: dict[str, list[End]] = {}
         self.active: dict[str, int] = {}  # key -> recursion depth, for cycle-safe memoization
+        self._scoped_memo: dict[str, tuple[list[End], frozenset[int]]] = {}
+        self._scoped_owners: dict[int, list[str]] = {}
         self._stated: dict = {}
         self._occurrences: dict | None = None  # key -> its occurrences, built at the first value end (`_read_sites`)
         self._readers: dict = {}
@@ -723,16 +725,19 @@ class Traversal:
     def ends(self, key: str) -> list[End]:
         return self._ends(key)[0]
 
-    def _ends(self, key: str) -> tuple[list[End], int]:
-        """`(ends, min_cycle_depth)` — results that broke on an ancestor strictly above `key` on the active DFS stack
-        are never stored in `self.memo`, preventing order-dependent cycle memoization poisoning."""
+    def _ends(self, key: str) -> tuple[list[End], frozenset[int]]:
+        """`(ends, ancestor_depths)` — results depending on any active strict ancestor are stored only in
+        `_scoped_memo` and evicted when their deepest ancestor pops, preventing both cycle-memoization poisoning
+        and exponential blowup on reconvergent diamonds inside cycles."""
         if key in self.memo:
-            return self.memo[key], len(self.active) + 1
+            return self.memo[key], frozenset()
+        if key in self._scoped_memo:
+            return self._scoped_memo[key]
         if key in self.active:
-            return [End("dead-end", key, None, "cycle")], self.active[key]
+            return [End("dead-end", key, None, "cycle")], frozenset((self.active[key],))
         depth = len(self.active)
         self.active[key] = depth
-        min_cycle = depth + 1
+        deps: set[int] = set()
         index, found, aliased, stated = self.index, [], False, self.stated(key)
         places = index.defs.get(key, ()) if stated in (None, "project", "value") else ()
         rebound = [target for target, tag in self.hops.get(key, ()) if tag == "rebinding"]
@@ -758,8 +763,8 @@ class Traversal:
             defined = {item.key for item in here if item.definition}
             same = sorted({item.key for item in here if self.same_range.get((key, item.key), item.key not in defined)})
             for other in same:
-                sub_ends, sub_cycle = self._ends(other)
-                min_cycle = min(min_cycle, sub_cycle)
+                sub_ends, sub_deps = self._ends(other)
+                deps.update(sub_deps)
                 found += [end._replace(chain=("same-range",) + end.chain, binding=None) for end in sub_ends]
             aliased = aliased or bool(same)
         if not any(end.cls in CALLABLE and end.chain in ((), ("rebinding",)) for end in found):
@@ -768,8 +773,8 @@ class Traversal:
                     continue
                 aliased = True
                 if isinstance(target, str):
-                    sub_ends, sub_cycle = self._ends(target)
-                    min_cycle = min(min_cycle, sub_cycle)
+                    sub_ends, sub_deps = self._ends(target)
+                    deps.update(sub_deps)
                     found += [end._replace(chain=(tag,) + end.chain, binding=None) for end in sub_ends]
                 else:
                     rel, line, column = target
@@ -785,15 +790,23 @@ class Traversal:
         # suffix `#`) are never the target of a reference to the type itself.
         if not key.endswith("#"):
             for other in sorted(index.implementers.get(key, ())):
-                sub_ends, sub_cycle = self._ends(other)
-                min_cycle = min(min_cycle, sub_cycle)
+                sub_ends, sub_deps = self._ends(other)
+                deps.update(sub_deps)
                 found += [end._replace(chain=("implementation",) + end.chain, binding=None) for end in sub_ends
                           if end.cls in CALLABLE]
         self.active.pop(key, None)
+        for evicted in self._scoped_owners.pop(depth, ()):
+            self._scoped_memo.pop(evicted, None)
+        deps.discard(depth)
+        frozen_deps = frozenset(deps)
         found = list(dict.fromkeys(found))
-        if min_cycle >= depth:
+        if not frozen_deps:
             self.memo[key] = found
-        return found, min_cycle
+        else:
+            owner = max(frozen_deps)
+            self._scoped_memo[key] = (found, frozen_deps)
+            self._scoped_owners.setdefault(owner, []).append(key)
+        return found, frozen_deps
 
     def _binding(self, key: str, places) -> str | None:
         """The snapshot's binding declaration of a symbol the index defines once, at a binding, that nothing writes

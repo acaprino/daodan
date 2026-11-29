@@ -830,8 +830,14 @@ def resolve(db: sqlite3.Connection, conflict_id: int, keep: str, *, author: str)
                     f, kind = row["fields"], row["kind"]
                     if (kind == "node" and f.get("parent_id") in closing_set
                             or kind == "edge" and (f.get("source_id") in closing_set or f.get("target_id") in closing_set)
-                            or kind == "variant" and f.get("flow_id") in closing_set
-                            or kind == "step" and f.get("variant_id") in closing_set):
+                            or kind == "flow" and f.get("feature_id") in closing_set
+                            or kind == "variant" and (
+                                f.get("flow_id") in closing_set
+                                or any(ep.get("node_id") in closing_set for ep in row.get("endpoints", ())))
+                            or kind == "step" and (
+                                f.get("variant_id") in closing_set
+                                or any(edge_id in closing_set for edge_id in row.get("edges", ()))
+                                or any(t.get("to_step_id") in closing_set for t in row.get("transitions", ())))):
                         closing_set.add(oid)
                         changed = True
             to_close = sorted(closing_set)

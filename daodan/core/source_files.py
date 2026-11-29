@@ -202,8 +202,8 @@ def git_attributes(root: Path, paths: list[str], names) -> tuple[dict[str, dict[
     fields = said.split(b"\0")
     for path, name, value in zip(fields[0::3], fields[1::3], fields[2::3]):
         if value != b"unspecified":
-            found.setdefault(path.decode("utf-8", "surrogateescape"), {})[
-                name.decode("utf-8", "surrogateescape")] = value.decode("utf-8", "surrogateescape")
+            found.setdefault(path.decode("utf-8", "replace"), {})[
+                name.decode("utf-8", "replace")] = value.decode("utf-8", "replace")
     return found, None
 
 

@@ -118,13 +118,16 @@ def tree_comments(root: Any, source: bytes) -> list[CommentToken]:
 
 
 def extract_tree_comments(grammar: str, content: str, fallback) -> list[CommentToken]:
-    """Extract comments from the tree-sitter syntax tree when `grammar` loads, else `fallback`."""
+    """Extract comments from the tree-sitter syntax tree when `grammar` loads and size is within `MAX_PARSE_BYTES`."""
+    from source_files import MAX_PARSE_BYTES
     from ._treesitter import get_parser
+    src = content.encode("utf-8")
+    if len(src) > MAX_PARSE_BYTES:
+        return fallback(content)
     loaded = get_parser(grammar)
     if loaded is None:
         return fallback(content)
     parser, _language = loaded
-    src = content.encode("utf-8")
     tree = parser.parse(src)
     return tree_comments(tree.root_node, src)
 

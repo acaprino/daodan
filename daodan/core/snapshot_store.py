@@ -584,7 +584,10 @@ class SnapshotWriter:
             raise
         finally:
             if attached:
-                conn.execute("DETACH DATABASE prev_snap")
+                try:
+                    conn.execute("DETACH DATABASE prev_snap")
+                except sqlite3.Error:
+                    pass
 
     def put_index_records(self, kind: str, records: Iterable[dict]) -> None:
         self._open()
@@ -600,6 +603,12 @@ class SnapshotWriter:
             raise ValueError("JSON staging cannot be read before completion")
         return SnapshotStore(self.path, "sqlite", connection=self.connection,
                              metadata=self._metadata, borrowed=True)
+
+    def seal_files(self) -> None:
+        """Install tamper triggers once file rows are populated so `logical_digest` hits `file_json_cache`."""
+        self._open()
+        if self.format == "sqlite":
+            self._create_tamper_triggers()
 
     def finish(self, metadata: dict) -> None:
         self._open()

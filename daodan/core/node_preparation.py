@@ -203,10 +203,13 @@ def _seed(engine, image, request, visibility, limits, timeout, out_dir, hide, sh
             container.checked(container.cli(engine, "volume", "create", name), "Node seed volume create")
         opened = container.internal_network(engine, network)  # a note of an engine older than Docker 28
         interactive = egress.answerable()
-        container.start_proxy(engine, proxy, network, tuple(request["hosts"]), project, ask=interactive)
+        container.start_proxy(engine, proxy, network, tuple(request["hosts"]), project,
+                              **({"ask": True} if interactive else {}))
         logged.append(proxy)
         if interactive:
-            asking.append(container.Asked(engine, proxy, project))
+            asked = container.Asked(engine, proxy, project)
+            asked.start()
+            asking.append(asked)
         paused = asking[0].waiting if asking else None
         script = (container.named() if visibility == "blind" else "") + request["script"]
         env = {**preparation.ENV, **container.proxy_environment(f"http://proxy:{container.PROXY_PORT}")}
@@ -240,7 +243,7 @@ def _seed(engine, image, request, visibility, limits, timeout, out_dir, hide, sh
             container.append_record(out_dir / container.RECORD_NAME,
                                     {**container.mask_row(row, hide), "preparation": lock.name})
         if asking:
-            asking[0].end()
+            asking.pop().end()
         asked, denied = egress.collect(project, refusals())  # before the proxy goes
         if row.get("outcome") != "exited" or row.get("exit_code") != 0:  # the run says the gaps of its proxy
             raise container.Gap(row.get("cause") or "Node dependency preparation failed", "see node-restore.log",
@@ -255,7 +258,7 @@ def _seed(engine, image, request, visibility, limits, timeout, out_dir, hide, sh
         raise
     finally:
         if asking:
-            asking[0].end()
+            asking.pop().end()
         if logged:  # the restore stopped before they were read: its requests still wait for an answer
             try:
                 egress.collect(project, refusals())

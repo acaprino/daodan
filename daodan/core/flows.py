@@ -1186,23 +1186,18 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
                     (heard if happened["kind"] == "listen" else sent).append({
                         "name": happened["name"], "file": ref["file"], "site": site,
                         "node": (facts.node(named_callback[0]) if len(named_callback) == 1 else None) or caller})
-            # SCIP may identify invoke itself in the SDK. Its registered Rust command is a separate,
-            # static dispatch destination, already resolved in the snapshot of the same application.
+            # Delegate cross-boundary IPC calls (e.g. Tauri invoke -> Rust command) to the registered link router.
             native = None
-            if "tauri_command" in ref:
-                command = ref["tauri_command"]
-                lexical = ref.get("lexical_target_id")
-                declaration = facts.declarations.get(lexical)
-                if (command and declaration and declaration["file"].endswith(".rs") and not edge_view.uncertainty(ref) and
-                        (ref["target_id"] == lexical or edge_view.into_command_sdk(ref))):
-                    native = lexical
-                    calls.append({"from": caller, "to": facts.node(native), "site": site,
-                                  "target_site": f"{declaration['file']}:{declaration['line']}",
-                                  "origin": "dedotto", "resolver": "tauri-invoke", "command": command})
-                else:
-                    reason = ("Tauri invoke: command name is not a string literal" if command is None else
-                              f"Tauri invoke: no unique registered destination proved for {command!r}")
-                    gaps.append({"site": site, "symbol": caller, "reason": reason})
+            import link_strategies
+            for ipc_match, ipc_gap in link_strategies.default_link_router().match_ref(ref, facts, caller, site):
+                if ipc_match is not None:
+                    native = ipc_match.attributes["native"]
+                    calls.append({"from": ipc_match.source, "to": ipc_match.target, "site": ipc_match.site,
+                                  "target_site": ipc_match.attributes["target_site"],
+                                  "origin": ipc_match.confidence, "resolver": ipc_match.resolver,
+                                  "command": ipc_match.attributes["command"]})
+                elif ipc_gap is not None:
+                    gaps.append(ipc_gap)
             for end in edge_view.call_ends(ref):
                 if end["target_id"] == native and end["confidence"] != edge_view.OBSERVED:
                     continue

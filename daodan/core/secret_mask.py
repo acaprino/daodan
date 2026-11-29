@@ -206,11 +206,15 @@ def _tool_parts(item):
         yield literal, literal
 
 
+_ASCII_LOWER = str.maketrans("ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz")
+
+
 def _neutralize_directives(text: str) -> str:
     """Replace inline `secretlint-disable` directives with equal-length inert text so untrusted project content
-    cannot disable Secretlint across concatenated tool response fields, preserving exact UTF-16 code-unit offsets."""
+    cannot disable Secretlint across concatenated tool response fields, preserving exact UTF-16 code-unit offsets
+    (ASCII-only folding avoids Unicode length expansions such as U+0130)."""
     needle = "secretlint-disable"
-    lower = text.lower()
+    lower = text.translate(_ASCII_LOWER)
     if needle not in lower:
         return text
     out, start = [], 0
@@ -236,21 +240,34 @@ def tool_result(value: dict) -> dict:
                 raise ValueError("unexpected clean scan")
             return value
         encoded = checked["text"].encode("utf-16-le")
-        offset, wire = 0, []
+        offset, redactions = 0, {}
         for scanned, raw, output in scan_parts:
-            end = offset + len(scanned.encode("utf-16-le"))
-            replacement = encoded[offset:end].decode("utf-16-le")
+            scanned_u16 = scanned.encode("utf-16-le")
+            end = offset + len(scanned_u16)
+            masked_u16 = encoded[offset:end]
+            if masked_u16 != scanned_u16:
+                raw_u16 = raw.encode("utf-16-le")
+                if scanned_u16 == raw_u16:
+                    replacement = masked_u16.decode("utf-16-le")
+                else:
+                    merged = bytearray(raw_u16)
+                    for pos in range(0, len(raw_u16), 2):
+                        if masked_u16[pos:pos + 2] != scanned_u16[pos:pos + 2]:
+                            merged[pos:pos + 2] = masked_u16[pos:pos + 2]
+                    replacement = merged.decode("utf-16-le")
+                if not callable(output) or replacement != redactions.setdefault(raw, replacement):
+                    raise ValueError("ambiguous redaction")
             offset = end
-            if replacement != scanned:
-                if not callable(output):
-                    raise ValueError("a protected JSON token contains a redacted value")
-                wire.append(output(replacement))
-            elif callable(output):
-                wire.append(output(raw))
-            else:
-                wire.append(output)
         if offset != len(encoded) or "masked_secrets" in value:
             raise ValueError("invalid masked response")
+        wire = []
+        for _scanned, raw, output in scan_parts:
+            if callable(output):
+                wire.append(output(redactions.get(raw, raw)))
+            elif raw in redactions:
+                raise ValueError("a protected JSON token also contains a redacted value")
+            else:
+                wire.append(output)
         return {**json.loads("".join(wire)), "masked_secrets": checked["found"]}
     except Exception:
         # A diagnostic from the scanner can quote its input.

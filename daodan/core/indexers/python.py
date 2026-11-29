@@ -760,7 +760,7 @@ def _boxed(project_dir: Path, unit: dict, number: int, work_dir: Path, environme
     command = ["bash", "-c", BOX, "scip-python", name, version, prefix]
     result = container.run_in_container(project_dir, command, image=IMAGE, out_dir=out, outputs=[OUT],
                                         env={"HOME": "/root"}, timeout=3000, memory=CONTAINER_MEMORY, engine=engine,
-                                        inputs=inputs, **({"keep_engine": True} if engine is not None else {}))
+                                        inputs=inputs, **({"keep_engine": True} if isinstance(engine, container.Engine) else {}))
     if result["state"] == "gap":
         cause = (f"scip-python {VERSION} does not start on Windows (it builds a regular expression from the path "
                  f"separator `\\`), so it runs in a container: {result['cause']}")
