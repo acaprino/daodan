@@ -18,6 +18,9 @@ the drivers, of `premap/` and of the modules that run its commands is printed on
     python -m modal run benchmarks/project-model/modal_premap.py --score js,py,jvm,sys,mix,real --out OUT.json
     python -m modal run benchmarks/project-model/modal_premap.py --score ... --out OUT.json --runs results/premap-runs
 
+`--out` is written after each sandbox ends, and a run with an `--out` that exists scores only the fixtures it holds
+no result of, or an error for: a client lost midway loses no finished sandbox.
+
 `--runs` also keeps, per fixture, every model command with its answer (`results/premap-runs/<fixture>.json.gz`):
 `tools/premap_replay.py` replays them on this PC, so a change to a reader is scored without a new run.
 
@@ -162,9 +165,11 @@ def _boxed_job(job: dict, hours: float) -> tuple[dict, dict]:
     return start, {name: done.get(name) or {"error": f"no answer: {said}"} for name in job["names"]}
 
 
-def _boxed_jobs(jobs: list[dict], hours: float, parallel: int) -> list[tuple[dict, dict]]:
-    with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, min(parallel, len(jobs)))) as pool:
-        return list(pool.map(lambda job: _boxed_job(job, hours), jobs))
+def _boxed_jobs(jobs: list[dict], hours: float, parallel: int):
+    """Each job's `(start, done)` as soon as its sandbox ends, so the caller keeps it before the others end."""
+    with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, min(parallel, len(jobs) or 1))) as pool:
+        for future in concurrent.futures.as_completed([pool.submit(_boxed_job, job, hours) for job in jobs]):
+            yield future.result()
 
 
 def _versions() -> dict:
@@ -293,7 +298,13 @@ def main(store: str = "", score: str = "", out: str = "", runs: str = "", preset
             batches += [[n] for n in fixtures if (HERE / "fixtures" / n / "source.json").is_file()]
         elif spec:
             batches.append([spec])
-    results, codes, asked = {}, set(), {}
+    # what an earlier run of the same `--out` kept: a fixture scored without an error is not run again
+    results = json.loads(Path(out).read_text(encoding="utf-8")) if Path(out).is_file() else {}
+    kept = {name for name, result in results.items() if "error" not in result}
+    batches = [[name for name in names if name not in kept] for names in batches]
+    if kept:
+        print("kept from", out, len(kept), "fixtures", flush=True)
+    codes, asked = set(), {}
     for start, done in _boxed_jobs([{"mode": "score", "names": names} for names in batches if names], hours, parallel):
         codes.add(start.get("code"))
         for name, result in done.items():
@@ -308,6 +319,7 @@ def main(store: str = "", score: str = "", out: str = "", runs: str = "", preset
                 for request in group["requests"]:
                     asked.setdefault(f"{request['host']}:{request['port']}", set()).add(f"{name} ({group['tool']})")
         results.update(done)
+        Path(out).write_text(json.dumps(results, indent=1), encoding="utf-8")  # kept at once: a lost client loses no job
     print("remote code", sorted(map(str, codes)), "same" if codes == {local} else "DIFFERENT", flush=True)
     print("requests without an answer:", json.dumps({host: sorted(seen) for host, seen in sorted(asked.items())},
                                                     indent=1) if asked else "none", flush=True)
