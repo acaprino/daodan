@@ -27,7 +27,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import container  # noqa: E402
 import dynamic  # noqa: E402
 import preparation  # noqa: E402
-from dynamic import app  # noqa: E402
+from dynamic import app, rust  # noqa: E402
 from test_codebase_map_dynamic_javascript import Played, write  # noqa: E402
 
 
@@ -152,6 +152,7 @@ def test_each_family_s_toolchain_and_restore_run_in_the_preparation_and_the_decl
     own = app._restored(Path("/nowhere"), planned)
     prepare, execute = app.scripts(planned, [], own)
     assert all(line in prepare for line in preparation.setup(["rust", "go", "dotnet"])["lines"])
+    assert rust.STD_SETUP in prepare and rust.RUST_STD in own["files"]  # `cargo build` needs `core` (T3.B.13 on Docker)
     assert preparation.restore("cargo", ["cli"]) in prepare and preparation.restore("go", ["."]) in prepare
     assert preparation.restore("dotnet", ["src/Api"]) in prepare
     assert prepare.index(preparation.setup(["node"])["lines"][0]) < prepare.index("cd /work")  # Node: the driver's

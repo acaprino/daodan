@@ -61,6 +61,7 @@ from pathlib import Path
 
 import preparation
 from dynamic import javascript  # the archives of the browser's system libraries, as the observer reaches them
+from dynamic import rust  # the standard library Daodan's Rust compiles against, as the observer carries it
 from indexers import typescript  # the image and the restores of the analyzer of the same languages
 
 DRIVER = Path(__file__).with_name("app.cjs").resolve()
@@ -378,8 +379,11 @@ def _restored(project: Path, planned: dict) -> dict:
                                     f" {shlex.quote(env)}; tail -n 30 {preparation.LOG}; echo DAODAN-RESTORE-END; }} >&2")
     needs = sorted({need for manager in restores for need in preparation.RESTORES[manager].get("needs", ())} - stated)
     tools = preparation.setup(needs)
+    # Daodan's rustc and cargo compile against the standard library the Rust observer carries (`rust.RUST_STD`)
+    std = "rust" in needs
     venvs = any(preparation.RESTORES[manager].get("family") == "python" for manager in restores)
-    return {"setup": tools["lines"], "files": tools["files"],
+    return {"setup": [*tools["lines"], *([rust.STD_SETUP] if std else [])],
+            "files": [*tools["files"], *([rust.RUST_STD] if std else [])],
             "lines": [*([f"mkdir -p {preparation.VENVS}"] if venvs else []),
                       *(preparation.restore(manager, folders) for manager, folders in restores.items()), *installs],
             "hosts": (*tools["hosts"], *(host for manager in restores for host in preparation.RESTORES[manager]["hosts"])),
