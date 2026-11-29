@@ -65,6 +65,8 @@ ricompila: resta `runner_not_observed`.
   configurazione), o che usa un CMake precedente al 3.28 (la variabile d'ambiente non c'è).
 - Uno script alla radice di un workspace virtuale, o in una cartella dentro un build Gradle o Maven: non è la cartella di
   un'unità dell'osservatore, quindi `runner_not_observed`.
-- Uno script con un `PATH` proprio per Python.
+- Uno script con un `PATH` proprio per Python, o un progetto Python che non dichiara il suo runner: la corsa dello script non porta
+  pytest (quella diretta sì, `runner_brought`). La fixture ha `requirements.txt` con pytest dalla seconda misura.
+- Una cartella che è un'unità di due linguaggi: lo script gira una volta per osservatore.
 - Il codice di ritorno 126: lo script senza il bit di esecuzione. Il prodotto lo prende dal disco su POSIX e da Git su
   Windows; il driver lo dà alla fixture, che un client su Windows carica senza.

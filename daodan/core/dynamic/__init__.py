@@ -947,9 +947,9 @@ def run(manifest: Path, bus, run_commands: str = "none") -> dict:
             if test.get("grade") != commands.GRADES["assistant"] and not any(
                     slot(one) == slot(test) and one["declared_in"] == test.get("declared_in") for one in every):
                 detail = (f"{slot(test)[0]}: `{shlex.join(test['argv'])}` ({test.get('declared_in')}) does not run: no "
-                          "observer records an arbitrary command there. Its folder must be one of the project's units, "
-                          "in a language whose recorder follows the processes a command starts (not .NET's: a "
-                          "`dotnet test` that builds undoes the recorder's rewrite)")
+                          "observer took it. One does where the folder is exactly a unit of the project, in a language "
+                          "that has its static graph and whose recorder follows the processes a command starts (not "
+                          ".NET's: a `dotnet test` that builds undoes the recorder's rewrite)")
                 say(detail, {"kind": "runner_not_observed", "path": slot(test)[0], "runner": test["runner"],
                              "detail": detail})
         bus.progress(STEP, len(waiting), len(waiting))

@@ -1122,6 +1122,22 @@ def test_an_arbitrary_command_goes_to_the_observer_of_its_unit_with_its_source_a
     assert offered({**SCRIPT, "runner": "dotnet test", "argv": ["dotnet", "test"]})[1] == []  # another observer's
 
 
+def test_a_command_of_a_folder_of_two_languages_is_one_choice_that_runs_once_per_observer():
+    """A folder that is a Python and an npm unit: each language's observer takes the command, under its own recorder, and
+    both offer the same alternative of the same slot, so the one choice, none included, holds for both."""
+    import commands
+    first, record, _files = scripting("python")
+    second, other, _files = scripting("javascript")
+    both = {"units": [*record["units"], *other["units"]], "tests": [SCRIPT]}
+    offered = [[one for one in dynamic.offered(module, both, ["app.py", "package.json"], lambda rel: "")
+                if one["runner"] == SCRIPT["runner"]] for module in (first, second)]
+    assert len(offered[0]) == 1 and offered[0] == offered[1]
+    choice = commands._choice("/project", offered[0][0])
+    assert [dynamic.picked(found, [choice]) for found in offered] == offered
+    none = commands._choice("/project", {**offered[0][0], "source": None, "declared_in": None, "argv": None})
+    assert [dynamic.picked(found, [none]) for found in offered] == [[], []]
+
+
 def test_an_arbitrary_command_runs_as_written_under_the_recorder_of_its_environment():
     """What the measure ran (`benchmarks/any-command`): Python's environment first on the path, Node's preload, Go's
     rewritten sources, Cargo's runner variable, CMake's emulator on the script's own configure, the JVM's agent; the
