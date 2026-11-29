@@ -502,18 +502,6 @@ def test_a_manage_py_in_a_subfolder_gives_the_rows_of_that_folder_on_the_paths_f
     assert row["symbol"] == "src/mysite/urls.py::hello" and [c["cwd"] for c in asked] == ["src"] and not [g for g in gaps if g["kind"] == "model_failed"]
 
 
-def test_the_project_its_manage_py_loaded_starts_with_runserver_there_declared_by_that_manage_py(tmp_path):
-    """Django's documented `runserver`, by the `manage.py` the script ran (its settings module), in its folder, with the Python of the
-    environment the exploration restores; a project that does not load has no start."""
-    record, _, _ = read(tmp_path, project(LAYOUTS / "subfolder"), [recorded("routes-subfolder")], sources=SOURCES)
-    assert [{key: value for key, value in entry.items() if key != "sources"} for entry in record["starts"]] == [
-        {"root": "src", "mode": "run", "runner": "python", "argv": ["python", "manage.py", "runserver"], "declared_in": "src/manage.py",
-         "port": None, "needs_build": False}]
-    assert record["starts"][0]["sources"] == [SOURCE]
-    failed, _, _ = read(tmp_path / "failed", project(), [recorded("settings-error")])
-    assert "starts" not in failed
-
-
 def test_two_projects_each_with_its_own_manage_py_are_read_one_by_one(tmp_path):
     files = project(LAYOUTS / "two-projects")
     record, gaps, asked = read(tmp_path, files, [recorded("routes-two-projects-a"), recorded("routes-two-projects-b")], sources=SOURCES)

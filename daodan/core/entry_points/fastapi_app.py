@@ -266,7 +266,7 @@ def read(context, commands, results):
     import entries
     from entry_points import frameworks
     kinds = {"http": entries.QUERIES[NAME]["route"]["kind"], "websocket": entries.QUERIES[NAME]["websocket"]["kind"]}
-    gaps, rows, starts = [], [], []
+    gaps, rows = [], []
     for command, result in zip(commands, results):
         folder = command["cwd"]
         if result["returncode"] != 0:
@@ -285,20 +285,7 @@ def read(context, commands, results):
         found, notes = _rules(context, folder, document, kinds)
         rows += found
         gaps += notes
-        starts.append(_start(folder, document))
-    return {"facts": {**({"framework_entries": rows} if rows else {}), **({"starts": starts} if starts else {})},
-            "gaps": gaps}
-
-
-def _start(folder: str, document: dict) -> dict:
-    """The start of the application the loader found in `folder`: `fastapi run` there, which finds it the same way (the script
-    gives the CLI no argument), with the host the driver reads back from its print (`fastapi run` serves and prints `0.0.0.0`,
-    which the browser does not open); declared by `[tool.fastapi] entrypoint` where the loader read it, else the CLI's convention
-    (no file: `declared_in` None). No port: the address it prints."""
-    pyproject = posixpath.normpath(posixpath.join(folder, "pyproject.toml"))
-    return {"root": folder, "mode": "run", "runner": "fastapi", "argv": ["fastapi", "run", "--host", "127.0.0.1"],
-            "declared_in": f"{pyproject}#tool.fastapi.entrypoint" if document["found"] == "entrypoint-pyproject" else None,
-            "port": None, "needs_build": False}
+    return {"facts": {"framework_entries": rows} if rows else {}, "gaps": gaps}
 
 
 def from_record(report):

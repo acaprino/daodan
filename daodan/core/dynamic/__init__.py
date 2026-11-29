@@ -666,7 +666,7 @@ def run(manifest: Path, bus, run_commands: str = "none") -> dict:
     import egress
     import preparation
     import resolve_edges as rx
-    from . import app, execution_cache  # `app.declared`: the entry points' starts joined to the record
+    from . import execution_cache
     manifest = Path(manifest).resolve()
     outcomes: dict = {}
     ui_controls, ui_gaps = [], []
@@ -736,7 +736,7 @@ def run(manifest: Path, bus, run_commands: str = "none") -> dict:
                     return ""
 
             if record is None:
-                record = app.declared(manifest, commands.merged(premap.ensure(manifest), project))  # the user's first
+                record = commands.merged(premap.ensure(manifest), project)  # the user's and the assistant's first
             plans: dict = {}  # one plan per `tests` list: the alternatives' and the run's share it
 
             def plan(given: dict, files: list[str], read) -> dict:
@@ -894,7 +894,7 @@ def run(manifest: Path, bus, run_commands: str = "none") -> dict:
             told = ", ".join(f"{language}: {_told(outcomes[language])}" for language in wanted)
             bus.emit("analyzer.finished", f"{entry}: {told}", step=STEP, analyzer=entry, languages=wanted)
         if record is None:  # no observer planned: the app's starts are offered all the same
-            record = app.declared(manifest, commands.merged(premap.ensure(manifest), project))
+            record = commands.merged(premap.ensure(manifest), project)
         found[APP] = offered(None, record)
         (manifest.parent / RUNS).mkdir(parents=True, exist_ok=True)
         _write_json_atomic(manifest.parent / RUNS / OFFERED, found)

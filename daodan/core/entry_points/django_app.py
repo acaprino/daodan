@@ -248,7 +248,7 @@ def read(context, commands, results):
     import entries
     from entry_points import frameworks
     kind = entries.QUERIES[NAME]["route"]["kind"]
-    gaps, rows, starts = [], [], []
+    gaps, rows = [], []
     for command, result in zip(commands, results):
         folder = command["cwd"]
         if result["returncode"] != 0:
@@ -263,13 +263,7 @@ def read(context, commands, results):
         found, notes = _routes(context, folder, document, kind)
         rows += found
         gaps += notes
-        # the project the script loaded through its own `manage.py`, started by Django's documented `runserver` in that folder with the
-        # Python of the environment the exploration restores (`dynamic.app`); no port, the address it prints
-        manage = posixpath.normpath(posixpath.join(folder, "manage.py"))
-        starts.append({"root": folder, "mode": "run", "runner": "python", "argv": ["python", "manage.py", "runserver"],
-                       "declared_in": manage, "port": None, "needs_build": False})
-    return {"facts": {**({"framework_entries": rows} if rows else {}), **({"starts": starts} if starts else {})},
-            "gaps": gaps}
+    return {"facts": {"framework_entries": rows} if rows else {}, "gaps": gaps}
 
 
 def from_record(report):

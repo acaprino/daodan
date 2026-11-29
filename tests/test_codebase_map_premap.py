@@ -220,12 +220,10 @@ def test_an_unavailable_or_failing_source_is_a_gap_and_states_nothing(tmp_path):
 
 def test_no_source_of_the_premap_writes_the_rows_of_the_entry_points(tmp_path):
     """Noir and the frameworks' own tools are `find_entry_points`' (`entry_points.SOURCES`, `entry-points.json`): the pre-map has
-    no facet for their rows, so a source of it that stated one fails as a source does, and the pre-map holds none. Both have
-    `starts`: the app a framework's own loader found is a start of the entry points (`dynamic.app.declared` joins them)."""
+    no facet for their rows, so a source of it that stated one fails as a source does, and the pre-map holds none."""
     import entry_points
     rows = {"noir_entries", "framework_entries"}
-    assert not rows & set(premap.IDENTITY) and set(entry_points.IDENTITY) == rows | {"starts"}
-    assert entry_points.IDENTITY["starts"] == premap.IDENTITY["starts"]
+    assert not rows & set(premap.IDENTITY) and set(entry_points.IDENTITY) == rows
     assert not set(premap.SOURCES) & set(entry_points.SOURCES)
     stray = fake("stray", "reader", lambda context: {"facts": {"noir_entries": [{"site": "app.py:1"}]}})
     _, _, record = build(tmp_path, "mixed", sources=[*premap.SOURCES, stray])

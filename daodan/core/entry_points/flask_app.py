@@ -265,7 +265,7 @@ def read(context, commands, results):
     import entries
     from entry_points import frameworks
     kind = entries.QUERIES[NAME]["route"]["kind"]
-    gaps, rows, starts = [], [], []
+    gaps, rows = [], []
     for command, result in zip(commands, results):
         folder = command["cwd"]
         if result["returncode"] != 0:
@@ -287,13 +287,7 @@ def read(context, commands, results):
             notes.append({"kind": "model_partial", "path": folder, "detail": _dispatched(dispatch)})
         rows += found
         gaps += notes
-        # the application Flask's loader found, started by the `flask` command, which loads it the same way (the script gives the loader
-        # no import path but `FLASK_APP`, and reads `.flaskenv` and `.env` as the command does): the tool's convention, no file declares
-        # it (`declared_in` None); no port, the address it prints
-        starts.append({"root": folder, "mode": "run", "runner": NAME, "argv": [NAME, "run"], "declared_in": None, "port": None,
-                       "needs_build": False})
-    return {"facts": {**({"framework_entries": rows} if rows else {}), **({"starts": starts} if starts else {})},
-            "gaps": gaps}
+    return {"facts": {"framework_entries": rows} if rows else {}, "gaps": gaps}
 
 
 def from_record(report):

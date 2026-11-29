@@ -1,7 +1,7 @@
 """Starting the app the project declares, in the container (plan task 11.2; spec of the project's interfaces, 7.1-7.3).
 
-`plan` reads the pre-map's `starts` and `builds` (`premap/npm_start.py` and the others below, the entry points' starts
-joined by `declared`, and the commands of the user and the assistant, `commands`): per module the `start` script, else the `dev` one, or the start the step picked for its folder
+`plan` reads the pre-map's `starts` and `builds` (`premap/npm_start.py` and the others below, and the commands of the
+user and the assistant, `commands`): per module the `start` script, else the `dev` one, or the start the step picked for its folder
 (`dynamic.picked`), a folder not picked starting nothing; the module's `build` first where the start
 reads compiled output (`needs_build`). The command is the declared one, its words (`argv`, `<runner> run <script>` for
 a script), never changed; its environment is the container's, plus the variables of the example `.env` files the
@@ -14,9 +14,9 @@ with corepack as the restores run them (`preparation.RESTORES`' `before`), its s
 folder names fetched in the preparation, and Bun with mise at the version the pre-map states
 (`preparation.toolchains`), never one mise would pick. The starts of the other families of the restores
 (`preparation.RESTORES`: the runner's, Python's for a program of the environment of a Python folder at or above the
-start's, `family`) are those Cargo, Go and MSBuild give (`premap/{cargo,go,dotnet}.py`), the scripts of a
-`pyproject.toml` (`premap/python_build.py`) and the app a framework's own loader found (`entry_points/{fastapi_app,
-flask_app,django_app}.py`, in `entry-points.json`, joined to the record by `declared`); they get what their observers
+start's, `family`) are those Cargo, Go and MSBuild give (`premap/{cargo,go,dotnet}.py`) and the scripts of a
+`pyproject.toml` (`premap/python_build.py`); a Python web app with no script has no start, the `no_start_command` gap,
+and the person or the assistant gives its command in the App's list (`commands`). They get what their observers
 get: the toolchain the pre-map states for the tool (the rustup file of the folder, Go's, the .NET SDK), else Daodan's
 (`preparation.NEEDS`), and the manager's own restore in the app's folder, for Python the environment of the folder that
 holds it with the project installed in it, without its dependencies, where it has a build configuration, its programs
@@ -96,20 +96,6 @@ COREPACK = tuple(manager for manager, spec in preparation.RESTORES.items()  # pn
 MISE = ("bun",)  # the runners mise installs at the version the pre-map states: none of Daodan's own
 FAMILIES = ("node", "cargo", "go", "dotnet", "python")  # the families of `preparation.RESTORES` a start is prepared for
 OWN = ("cargo", "go", "dotnet")  # those whose manager is the start's own runner, restored in the app's folder
-
-
-def declared(manifest: Path, record: dict) -> dict:
-    """`record` (the pre-map, with the project's commands) with, after its own, the starts the sources of the entry points
-    write (`entry-points.json`: the app a framework's own loader found, by the framework's command) that it does not hold;
-    `record` itself where the record of the entry points cannot be read."""
-    import entry_points
-    try:
-        found = entry_points.read_record(manifest).get("starts") or []
-    except (OSError, KeyError, TypeError, ValueError):
-        return record
-    held = {(entry["root"], entry.get("declared_in")) for entry in record.get("starts") or ()}
-    more = [entry for entry in found if (entry["root"], entry.get("declared_in")) not in held]
-    return {**record, "starts": [*(record.get("starts") or ()), *more]} if more else record
 
 
 def family(entry: dict, record: dict) -> str | None:

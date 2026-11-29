@@ -50,7 +50,6 @@ TREE_SOURCES = (express,)
 IDENTITY = {  # individual observations: no two rows are one fact
     "noir_entries": (),  # of a single scanner
     "framework_entries": (),  # of a framework's own tool (`next`, `react-router`, `angular`)
-    "starts": (("root", "declared_in"),),  # the app a framework's own loader found, by its command (`dynamic.app.declared`)
 }
 
 
