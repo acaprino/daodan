@@ -6,11 +6,13 @@ refused a host is the app's question (`egress`): the driver answers "once" for t
 the app, and runs again, at most `ROUNDS` times; `rounds` keeps each run's gaps with the hosts it asked. What the
 project's CI gives the tests of the app's folder (the plan's `beside`: services, variables, steps) is printed with the
 pre-map's facts it comes from, the variables by name only, and `said` keeps the rows of the container record that say
-how each service and step of the last run went. argv[1] is `{"runner", "port"}`: the starts of that runner alone, and
-a port each is given, its words stated as the person's command (`commands.merged`). A project with a `source.json`
+how each service and step of the last run went. argv[1] is `{"runner", "port",
+"command"}`: the starts of that runner alone, and a port each is given, its words, or the command's, stated as the
+person's command (`commands.merged`). A project with a `source.json`
 (`/work/real`) is cloned at its commit."""
 import json
 import os
+import shlex
 import subprocess
 import sys
 import time
@@ -63,9 +65,11 @@ while (asked := egress.pending(egress.name(project))) and len(premap_rounds) < R
 print("STARTS", json.dumps(record.get("starts", [])), flush=True)
 if asks.get("runner"):
     record = {**record, "starts": [item for item in record.get("starts", []) if item["runner"] == asks["runner"]]}
-if asks.get("port"):  # the person's command: the start's own words, with its port
+if asks.get("port"):  # the person's command: the start's own words or the ones given, with its port
+    words = shlex.split(asks.get("command") or "")
     record = {**record, "starts": [{**item, "port": asks["port"], "by": "user", "grade": "confermato", "surface": "web",
-                                    "declared_in": "project.daodan"} for item in record.get("starts", [])]}
+                                    "declared_in": "project.daodan", **({"argv": words, "runner": words[0]} if words else {})}
+                                   for item in record.get("starts", [])]}
 planned = app.plan(record, explore=True)
 beside = planned["beside"]
 told = {"apps": [{key: one.get(key) for key in ("root", "runner", "argv", "surface", "declared_in")} for one in planned["apps"]],
