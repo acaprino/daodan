@@ -14,7 +14,7 @@ import { useFrame } from './frame.tsx';
 import { complete } from './snapshot.ts';
 import type { Entry } from './snapshot.ts';
 import { model, useModel } from './use-model.ts';
-import { Board, choseOn, Facet, Search, useChosen, useTight, Verdict } from './work.tsx';
+import { Board, choseOn, Facet, Search, useChosen, useColumns, useTight, Verdict } from './work.tsx';
 
 const STEP = 'find_entry_points';
 const COLUMNS: readonly DataColumn<EntryRow>[] = [
@@ -60,7 +60,7 @@ function Entries({ entries }: { entries: readonly Entry[] }) {
       <Search field={search} label="Cerca un ingresso" value={chosen.query} onChange={query => choose({ query })}
         said={plural(rows.length, 'ingresso', 'ingressi')} on={chosen.query !== '' || chosen.what !== ALL || chosen.module !== ALL}
         onClear={() => { choose(FIRST); field?.focus(); }} />
-      <Cell grow><DataTable aria-label="Punti di ingresso" columns={COLUMNS} rows={rows} rowId={row => row.id} fill virtual={!tight}
+      <Cell grow><DataTable aria-label="Punti di ingresso" columns={useColumns(COLUMNS, ['what', 'name'])} rows={rows} rowId={row => row.id} fill virtual={!tight}
         current={detail?.id === ENTRY ? detail.key : null} empty={<Empty title="Nessun ingresso trovato" description={all.length ? 'Cambia la ricerca o i filtri.' : undefined} />}
         onRowPress={row => show({ id: ENTRY, key: row.id, title: 'Punto di ingresso', icon: 'gateway', name: row.name, content: <EntryDetails row={row} /> })} /></Cell>
     </Board>

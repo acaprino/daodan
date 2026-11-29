@@ -43,7 +43,8 @@ const REQUESTS = { egress: [hosts('gradle', 'repo.example.com'), hosts('npm', 'n
   commands: [{ kind: 'tests', root: '.', argv: ['pytest', '-q'], by: 'assistant', grade: 'proposto', author: 'ada', stated_at: '2026-11-28T10:00:00+00:00' }] };
 const planOf = how => {
   const at = second => new Date(Date.now() - 300_000 + second * 1000).toISOString();
-  return { ...plan, steps: plan.steps.map((step, n) => {
+  const over = how === 'done' && { actions: plan.actions.map(action => ({ ...action, state: 'done', hosts: undefined, cause: undefined, remedy: undefined })) };
+  return { ...plan, ...over, steps: plan.steps.map((step, n) => {
     if (n < 5 || how === 'done') return { ...step, state: 'done', started_at: at(n * 40), ended_at: at(n * 40 + 31 + n) };
     if (n > 5) return { ...step, state: 'pending' };
     return how === 'failed' ? { ...step, state: 'failed', cause: 'memoria esaurita', started_at: at(170), ended_at: at(260) }

@@ -2,8 +2,6 @@
 // between the modules, those joined to nothing with the reason, and the languages that are in the graph and those that are not.
 import { Badge, Button, Cluster, Column, Grid, Icon, ScrollArea, Section, Text } from '@acaprino/sigrid/primitives';
 import { DescriptionList, Empty, ItemList, ItemRow, Note } from '@acaprino/sigrid/components';
-import { DataTable } from '@acaprino/sigrid/table';
-import type { DataColumn } from '@acaprino/sigrid/table';
 import { Failed, Loading } from '../src/states.tsx';
 import { number, plural } from '../src/words.ts';
 import { has } from './facet.ts';
@@ -34,28 +32,24 @@ function Links() {
   </Column>;
 }
 
-type Row = Unlinked['gaps'][number] & { id: string };
-const COLUMNS: readonly DataColumn<Row>[] = [
-  { id: 'reason', header: 'Motivo', grow: true, sortValue: row => row.reason, cell: row => <Text>{row.reason}</Text> },
-  { id: 'site', header: 'Dove', sortValue: row => row.site, cell: row => <Text mono variant="note">{row.site}</Text> },
-];
 const FIRST = { query: '' };
-const CALL = 'calls.unlinked';
-
 function Open({ found }: { found: Unlinked }) {
   const { search, field, show, detail } = useFrame();
   const [{ query }, choose] = useChosen(STEP, FIRST);
-  const all: Row[] = found.gaps.map((gap, index) => ({ ...gap, id: String(index) })), rows = all.filter(row => has(`${row.site} ${row.symbol} ${row.reason}`, query));
+  const rows = found.gaps.map((gap, index) => ({ ...gap, id: String(index) })).filter(row => has(`${row.site} ${row.symbol} ${row.reason}`, query));
+  if (!found.gaps.length) return <Empty title="Tutte le chiamate sono collegate" />;
   return <>
     <Search field={search} label="Cerca una chiamata" value={query} onChange={text => choose({ query: text })} said={plural(rows.length, 'chiamata', 'chiamate')}
       on={query !== ''} onClear={() => { choose(FIRST); field?.focus(); }} />
     {found.count > found.gaps.length && <Text as="p" variant="note">Le prime {number(found.gaps.length)} di {number(found.count)}.</Text>}
-    <ScrollArea bounded aria-label="Elenco delle chiamate non collegate"><DataTable aria-label="Chiamate non collegate" columns={COLUMNS} rows={rows} rowId={row => row.id}
-      current={detail?.id === CALL ? detail.key : null} empty={<Empty title={all.length ? 'Nessuna chiamata trovata' : 'Tutte le chiamate sono collegate'} />}
-      onRowPress={row => show({ id: CALL, key: row.id, title: 'Chiamata non collegata', icon: 'link', name: row.site, content: <DescriptionList items={[
-        { name: 'Dove', value: row.site, code: true }, row.symbol ? { name: 'Funzione', value: row.symbol, code: true } : null, { name: 'Motivo', value: row.reason }]} /> })} /></ScrollArea>
+    {rows.length ? <ScrollArea bounded aria-label="Elenco delle chiamate non collegate"><ItemList aria-label="Chiamate non collegate">{rows.map(row =>
+      <ItemRow key={row.id} title={<Text mono>{row.site}</Text>} wrapTitle description={row.reason} end={<Icon name="chevron" />} current={detail?.id === CALL && detail.key === row.id}
+        onClick={() => show({ id: CALL, key: row.id, title: 'Chiamata non collegata', icon: 'link', name: row.site, content: <DescriptionList items={[
+          { name: 'Dove', value: row.site, code: true }, row.symbol ? { name: 'Funzione', value: row.symbol, code: true } : null, { name: 'Motivo', value: row.reason }]} /> })} />)}
+    </ItemList></ScrollArea> : <Empty title="Nessuna chiamata trovata" description="Cambia la ricerca." />}
   </>;
 }
+const CALL = 'calls.unlinked';
 
 function Unjoined() {
   const s = useModel();

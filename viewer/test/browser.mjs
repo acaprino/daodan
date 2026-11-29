@@ -663,7 +663,7 @@ try {
     await serve({ links: { state: 'done', routes: { called: 1, offered: 2, linked: 1 }, gaps: 0 } });
     await says(run, /1 chiamata, 2 rotte, 1 collegata, 0 informazioni mancanti\.$/);
     await says(run, /1 chiamata non è collegata\.$/);
-    await run.getByRole('table', { name: 'Chiamate non collegate', exact: true }).getByText('nessun modulo offre questa rotta', { exact: true }).click();
+    await run.getByRole('list', { name: 'Chiamate non collegate', exact: true }).getByText('nessun modulo offre questa rotta', { exact: true }).click();
     await detail('Chiamata non collegata').getByText('web/api.ts::load', { exact: true }).waitFor();
     await button(run, 'Riprova a collegarle').waitFor();
     await stage('Grafo finale').click();

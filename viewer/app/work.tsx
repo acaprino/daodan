@@ -16,6 +16,10 @@ import { model, useModelSlice } from './use-model.ts';
 // Where a list beside its filters has no room, across or down: the page is one column, and scrolls whole.
 export const useTight = () => useMedia('(width < 1000px), (height < 640px)');
 export const useNarrow = () => useMedia('(width < 620px)');
+// On a phone a table keeps two or three columns; the others are in the details of a row.
+export function useColumns<Column extends { id: string }>(columns: readonly Column[], narrow: readonly string[]): readonly Column[] {
+  return useNarrow() ? columns.filter(column => narrow.includes(column.id)) : columns;
+}
 
 // What came out of the step, and the one thing to do about it.
 export function Verdict({ tone, title, action, children }: { tone?: NoteTone; title: string; action?: ReactNode; children?: ReactNode }) {

@@ -24,7 +24,7 @@ import { RunName } from './provenance.tsx';
 import { ctx } from './snapshot.ts';
 import type { Premap, Unit } from './snapshot.ts';
 import { model, useModel } from './use-model.ts';
-import { Board, Facet, Rest, Search, useChosen, useTight, Verdict } from './work.tsx';
+import { Board, Facet, Rest, Search, useChosen, useColumns, useTight, Verdict } from './work.tsx';
 
 type Shown = { premap: Premap };
 const NONE_FOUND = 'Cambia la ricerca o i filtri.';
@@ -55,7 +55,7 @@ function Files({ premap }: Shown) {
     </>}>
       <Search field={search} label="Cerca un file" value={chosen.query} onChange={query => choose({ query })} said={plural(rows.length, 'file', 'file')}
         on={chosen.query !== '' || chosen.state !== ALL || chosen.language !== ALL} onClear={() => { choose(FILES); field?.focus(); }} />
-      <Cell grow><DataTable aria-label="File del progetto" columns={FILE_COLUMNS} rows={rows} rowId={row => row.path} fill virtual={!tight}
+      <Cell grow><DataTable aria-label="File del progetto" columns={useColumns(FILE_COLUMNS, ['path', 'state'])} rows={rows} rowId={row => row.path} fill virtual={!tight}
         current={detail?.id === 'premap.file' ? detail.key : null} empty={<Empty title="Nessun file trovato" description={NONE_FOUND} />}
         onRowPress={row => show({ id: 'premap.file', key: row.path, title: 'File', icon: 'file', name: nameOf(row.path), content: <DescriptionList items={[
           { name: 'Percorso', value: row.path, code: true }, { name: 'Esito', value: row.out ? `Escluso: ${stateName(row).toLowerCase()}` : stateName(row) },
@@ -90,7 +90,7 @@ function Reading({ premap }: Shown) {
     </>}>
       <Search field={search} label="Cerca un file letto" value={chosen.query} onChange={query => choose({ query })} said={plural(rows.length, 'file', 'file')}
         on={chosen.query !== '' || chosen.state !== ALL || chosen.module !== ALL} onClear={() => { choose(READING); field?.focus(); }} />
-      <Cell grow><DataTable aria-label="File letti" columns={READ_COLUMNS} rows={rows} rowId={row => row.path} fill virtual={!tight} defaultSort={{ column: 'state', descending: false }}
+      <Cell grow><DataTable aria-label="File letti" columns={useColumns(READ_COLUMNS, ['path', 'state'])} rows={rows} rowId={row => row.path} fill virtual={!tight} defaultSort={{ column: 'state', descending: false }}
         current={detail?.id === 'premap.read' ? detail.key : null} empty={<Empty title="Nessun file trovato" description={NONE_FOUND} />}
         onRowPress={row => show({ id: 'premap.read', key: row.path, title: 'File letto', icon: 'file', name: nameOf(row.path), content: <DescriptionList items={[
           { name: 'Percorso', value: row.path, code: true }, { name: 'Esito', value: READ_STATE[row.state] }, { name: 'Linguaggio', value: row.language },
@@ -143,6 +143,7 @@ function Technologies({ premap }: Shown) {
   const [chosen, choose] = useChosen('recognize_stack', TECHNOLOGIES);
   const all = useMemo(() => technologyRows(premap), [premap]);
   const categories = useMemo(() => categoryFacet(all), [all]), modules = useMemo(() => technologyModules(all), [all]);
+  const columns = useColumns(TECHNOLOGY_COLUMNS, ['name', 'version']);
   const rows = technologiesIn(all, chosen), layout = s.kept.technologyLayout, current = detail?.id === TECHNOLOGY ? detail.key : undefined;
   const empty = <Empty title={all.length ? 'Nessuna tecnologia trovata' : 'Nessuna tecnologia riconosciuta'} description={all.length ? NONE_FOUND : undefined} />;
   const open = (row: TechnologyRow) => show(technologyDetail(row));
@@ -162,7 +163,7 @@ function Technologies({ premap }: Shown) {
         </ToggleGroup>
       </Search>
       {layout === 'list'
-        ? <Cell grow><DataTable aria-label="Tecnologie" columns={TECHNOLOGY_COLUMNS} rows={rows} rowId={row => row.key} fill current={current} onRowPress={open} empty={empty} /></Cell>
+        ? <Cell grow><DataTable aria-label="Tecnologie" columns={columns} rows={rows} rowId={row => row.key} fill current={current} onRowPress={open} empty={empty} /></Cell>
         : <Rest label="Griglia delle tecnologie"><Column gap="xl" pad="xs">
           {!rows.length && empty}
           {categories.slice(1).map(({ value, label }) => {
@@ -236,7 +237,7 @@ function Modules({ premap }: Shown) {
       <Search field={search} label="Cerca una dipendenza" value={chosen.query} onChange={query => choose({ query })}
         said={plural(rows.length, 'dipendenza', 'dipendenze') + (unit ? ` di ${unit.name}` : '')}
         on={chosen.query !== '' || chosen.scope !== ALL || unit !== null} onClear={clear} />
-      <Cell grow><DataTable aria-label="Dipendenze" columns={DEPENDENCY_COLUMNS} rows={rows} rowId={row => row.id} fill virtual={!tight}
+      <Cell grow><DataTable aria-label="Dipendenze" columns={useColumns(DEPENDENCY_COLUMNS, ['name', 'wanted', 'installed'])} rows={rows} rowId={row => row.id} fill virtual={!tight}
         current={detail?.id === DEPENDENCY ? detail.key : null}
         empty={<Empty title="Nessuna dipendenza" description={all.length ? 'Questo modulo non ne dichiara, o i filtri le escludono.' : undefined} />}
         onRowPress={row => show({ id: DEPENDENCY, key: row.id, title: 'Dipendenza', icon: 'package', name: row.dependency.name, content: <DescriptionList items={dependencyFacts(row)} /> })} /></Cell>
