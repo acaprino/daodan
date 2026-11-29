@@ -73,7 +73,9 @@ const SCREENS = [
   ['analisi-9-grafo', { ...from, analysisStage: 'assemble_graph' }, '9. Grafo finale'],
   ['analisi-9-percorsi', { ...from, analysisStage: 'assemble_graph', chosen: { assemble_graph: { tab: 'paths' } } }, '9. Grafo finale'],
   ['analisi-9-manca', { ...from, analysisStage: 'assemble_graph', chosen: { assemble_graph: { tab: 'gaps' } } }, '9. Grafo finale'],
+  ['analisi-9-intero', { ...from, analysisStage: 'assemble_graph', graphWhole: true }, '9. Grafo finale', { whole: true }],
   ['grafo', { ...from, screen: 'graph' }, 'Grafo del codice'],
+  ['grafo-intero', { ...from, screen: 'graph', graphWhole: true }, 'Grafo del codice'],
   ['motore', { ...from, screen: 'engine' }, 'Motore e domande'],
 ];
 const MAPS = [
@@ -110,7 +112,7 @@ try {
           if (await where.locator(`[data-slot="${form}"] [data-slot="toolbar-tabs"]`).count() !== 1) wrong.push(`${label}: the views are not in ${form}`);
           if (await where.evaluate(() => document.documentElement.dataset.scheme) !== scheme) wrong.push(`${label}: not ${scheme}`);
           // The foot of the process never moves: the way back at the start, the action at the end.
-          if (name.startsWith('analisi-')) {
+          if (name.startsWith('analisi-') && name !== 'analisi-9-intero') {
             const foot = where.locator('[data-slot="app-shell-actions"]').getByRole('button');
             const [from, to] = [await foot.first().boundingBox(), await foot.last().boundingBox()];
             const at = JSON.stringify([from.x, from.y, to.x + to.width, to.y].map(Math.round));

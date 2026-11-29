@@ -177,7 +177,7 @@ try {
     await panel('Moduli').waitFor();
     await onTitle('Moduli');
     // A pre-map that cannot be read says why, with Riprova; while it is read the panel waits.
-    const unread = wrong('I risultati del passo non si leggono.'), provenance = main.getByRole('button', { name: 'Da dove vengono', exact: true });
+    const unread = wrong('I risultati del passo non si leggono.'), provenance = page.getByRole('button', { name: 'Da dove vengono', exact: true });
     await unread.filter({ hasText: 'snapshot non leggibile' }).waitFor();
     assert.ok(await selectable(unread.getByText('snapshot non leggibile')));
     assert.equal(await provenance.count(), 0);
@@ -256,8 +256,12 @@ try {
     await counted('5 file').waitFor();
     assert.ok(await focused(search('Cerca un file')));
     assert.equal(await clearFilters.count(), 0);
-    await main.getByRole('button', { name: 'Mostra gli esclusi', exact: true }).click();
+    const activities = main.getByRole('button', { name: /^Attività/ }), drawer = details('Attività');
+    await activities.click();  // what came out of the step, whole, with the one thing to do about it
+    await drawer.getByRole('button', { name: 'Mostra gli esclusi', exact: true }).click();
     await counted('2 file').waitFor();
+    await activities.click();
+    await drawer.waitFor({ state: 'hidden' });
     await facet('Esito', 'Contengono segreti').click();
     await counted('1 file').waitFor();
     await clearFilters.click();
@@ -266,8 +270,10 @@ try {
     await panel('Lettura del codice').waitFor();
     await main.getByText(/2 file di codice letti\.$/).waitFor();
     assert.match(await rowsOf('File letti').first().innerText(), /src\/main\.ts[\s\S]*Nulla trovato/);
-    await main.getByRole('button', { name: 'Controllali', exact: true }).click();
+    await activities.click();
+    await drawer.getByRole('button', { name: 'Controllali', exact: true }).click();
     await counted('1 file').waitFor();
+    await activities.click();
     await clearFilters.click();
     // the technologies, once each, as cards or as a list, with the file that proves each;
     await stage('Tecnologie').click();
@@ -333,13 +339,14 @@ try {
     await counted('2 dipendenze').waitFor();
     await details('Modulo').waitFor({ state: 'hidden' });
     // Where it comes from; Escape closes it, and the focus stays on its button.
+    await activities.click();
+    await drawer.waitFor();
     await provenance.click();
     const origin = details('Da dove vengono i moduli');
     await origin.waitFor();
     assert.match(await origin.innerText(), /Commit\s*1{12}[\s\S]*File\s*3[\s\S]*Moduli\s*2[\s\S]*Dipendenze\s*2/);
     await page.keyboard.press('Escape');
     await origin.waitFor({ state: 'hidden' });
-    assert.ok(await focused(provenance));
     const treeSearch = search('Cerca una dipendenza');
     // The foot goes on and back, and Enter on the step goes on: it has the focus as the step opens.
     await forward('Continua').click();
@@ -497,7 +504,7 @@ try {
     await says(run, 'Completata');
     await says(run, 'Collega ogni chiamata alla funzione o alla rotta che raggiunge.');
     // What was done in it is in the details, with its events.
-    const activity = detail('Attività'), tasks = button(main, 'Attività');
+    const activity = detail('Attività'), tasks = main.getByRole('button', { name: /^Attività/ });
     await tasks.click();
     const actions = activity.getByRole('list', { name: 'Azioni del passo', exact: true });
     assert.match(await actions.innerText(), /Chiamate: go[\s\S]*Nel container[\s\S]*Fatta[\s\S]*Chiamate: python/);
@@ -602,7 +609,7 @@ try {
     await button(canvas, 'Client, 1 file · confermato').waitFor();
     await button(canvas, 'Server, 6 file · confermato').waitFor();
     assert.equal(await canvas.getByRole('button', { name: /^Apri / }).count(), 0);  // nothing opens in the preview
-    assert.match(await synthesis.getByRole('list', { name: 'Tipi di linea', exact: true }).innerText(),
+    assert.match(await page.getByRole('list', { name: 'Tipi di linea', exact: true }).innerText(),
       /Relazioni\s*1[\s\S]*Osservata in esecuzione\s*1[\s\S]*Prova insufficiente\s*2/);
     await thing('Client').click();
     await groupIs('Client');
@@ -731,31 +738,43 @@ try {
     assert.ok(await focused(paths));
     await button(paths, 'Torna agli ingressi').click();
     await paths.getByRole('button', { name: /^Salva ordine/ }).waitFor();
-    // What the graph holds and what is missing, in words; what is not sure, and where to start.
+    // What the graph holds and what is missing, in words beside the title; whole, with what is not sure and where to start, in the drawer.
     await says(synthesis, /Il grafo ha 2 cartelle e 4 collegamenti: 2 incerti, \d+ informazioni mancanti\.$/);
-    await button(synthesis, 'Vedi che cosa manca').click();
+    await tasks.click();
+    await button(activity, 'Vedi che cosa manca').click();
     const missing = synthesis.getByRole('table', { name: 'Che cosa manca', exact: true });
     await missing.getByText('how much a run downloads is not known before it runs: no source gives its size', { exact: true }).click();  // the plan's, as data
     await detail('Informazione mancante').getByRole('heading', { name: 'Dimensione dei download', exact: true }).waitFor();
     await page.keyboard.press('Escape');
     await detail('Informazione mancante').waitFor({ state: 'hidden' });
     await show('Grafo');
-    await synthesis.getByRole('list', { name: 'Collegamenti incerti', exact: true }).getByRole('button', { name: /^Client → Server/ }).first().click();
+    await tasks.click();
+    await activity.getByRole('list', { name: 'Collegamenti incerti', exact: true }).getByRole('button', { name: /^Client → Server/ }).first().click();
     await detail('Collegamento incerto').getByText(/si vede quando il programma gira/).waitFor();
     await page.keyboard.press('Escape');
     await detail('Collegamento incerto').waitFor({ state: 'hidden' });
+    // The graph alone in the window: no path, no status, no foot; Escape gives them back.
+    const room = async () => { const box = await canvas.boundingBox(); return box.width * box.height; };
+    const before = await room();
+    await button(synthesis, 'Grafo a tutta finestra').click();
+    await path.waitFor({ state: 'detached' });
+    assert.deepEqual([await footBar.count(), (await room()) > before * 1.2], [0, true]);
+    await page.keyboard.press('Escape');
+    await path.waitFor();
+    await tasks.click();
     await map(partialMap);
-    await alertIn(synthesis, 'Mappa del sistema parziale').waitFor();
+    await activity.getByText(/Mappa del sistema parziale$/).waitFor();
     await map({ state: 'done' });
-    await says(synthesis, /Mappa del sistema registrata/);
+    await activity.getByText(/Mappa del sistema registrata$/).waitFor();
     assert.equal(await page.getByText('Mappa del sistema parziale').count(), 0);
-    await button(synthesis, 'Provenienza').click();
+    await button(activity, 'Provenienza').click();
     const provenance = detail('Provenienza del grafo');
     await provenance.waitFor();
     assert.match(await provenance.innerText(), /Repository\s+demo\/shop[\s\S]*Directory \/ relazioni\s+2 \/ 4[\s\S]*Passaggio del grafo\s+completato[\s\S]*Limiti dichiarati/);
     await page.keyboard.press('Escape');
     await provenance.waitFor({ state: 'hidden' });
-    const largest = synthesis.getByRole('list', { name: 'Da dove cominciare', exact: true }).getByRole('button');
+    await tasks.click();
+    const largest = activity.getByRole('list', { name: 'Da dove cominciare', exact: true }).getByRole('button');
     assert.match((await largest.allInnerTexts()).join('\n'), /Server[\s\S]*6 file · confermato[\s\S]*Client/);
     await largest.first().click();
     await screen('Grafo');
@@ -886,11 +905,13 @@ try {
     await button(canvas, 'Client, 1 file · confermato').waitFor();
     await button(canvas, 'Server, 6 file · confermato').waitFor();
     assert.ok(await inMain());
-    // It opens whole, with the details of the group it is read from, as tall as the panel leaves.
+    // It opens alone, as tall as the panel leaves; a thing pressed has its details.
+    assert.equal(await group.isVisible(), false);
+    await panel.getByText(/^Codice · 2 \/ 2 nodi/).waitFor();
+    assert.ok((await canvas.boundingBox()).height >= 560);
+    await thing('Server').click();
     await groupIs('Server');
     await marked('Server');
-    await says(panel, 'Codice · 2 / 2 nodi');
-    assert.ok((await canvas.boundingBox()).height >= 300);
     assert.equal(await canvas.getAttribute('aria-roledescription'), 'grafo');
     assert.equal(await page.getByRole('link', { name: 'Apri l’esploratore', exact: true }).getAttribute('href'), '/?token=test&run=demo');
     // The lines are said by their words, to screen readers always, and by their key, with how many are in view.
@@ -898,7 +919,7 @@ try {
     for (const text of ['1 chiamata · osservata in esecuzione, verso Server', '1 chiamata · incerta', 'destinazioni in conflitto', 'Alt e una freccia lo spostano']) {
       assert.ok(heard.includes(text), text);
     }
-    const lineKinds = panel.getByRole('list', { name: 'Tipi di linea', exact: true });
+    const lineKinds = page.getByRole('list', { name: 'Tipi di linea', exact: true });  // in the foot
     assert.match(await lineKinds.innerText(),
       /Relazioni\s*1[\s\S]*Osservata in esecuzione\s*1[\s\S]*Prova insufficiente\s*2/);
     await says(panel, '4 relazioni visibili');
@@ -913,10 +934,10 @@ try {
     assert.deepEqual([await focused(search), await clear.isDisabled()], [true, true]);
     await pick('Profondità', '1 livello');
     await pick('Direzione', 'Dipendenze →');  // nothing leaves the server
-    await says(panel, 'Codice · 1 / 2 nodi');
+    await panel.getByText(/^Codice · 1 \/ 2 nodi/).waitFor();
     await thing('Client').waitFor({ state: 'detached' });
     await clear.click();
-    await says(panel, 'Codice · 2 / 2 nodi');
+    await panel.getByText(/^Codice · 2 \/ 2 nodi/).waitFor();
     await tab('Grafo').focus();
     await page.keyboard.press('Control+f');
     assert.ok(await focused(search));

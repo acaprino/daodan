@@ -38,7 +38,7 @@ export function createModel(host: Host) {
     kept: stored.kept, server: null, serverError: '',
     checked: null, checkedUrl: '', branch: '', checking: false, checkError: '', selecting: false, selectError: '',
     premap: null, premapError: '', entries: null, entriesError: '', unlinked: null, unlinkedError: '',
-    graph: null, graphError: '', graphLoading: false, groupWanted: stored.kept.screen === 'graph',
+    graph: null, graphError: '', graphLoading: false, groupWanted: false,
     engineFromStep: false, pathPage: null, symbols: null, events: [],
     engineDraft: null, engineSaid: '', engineTone: '', engineBusy: [], question: '', asked: null,
     hostsReplying: null, project: null, projectError: '', projectBusy: '', commandDraft: null, commandBusy: '',
@@ -372,7 +372,7 @@ export function createModel(host: Host) {
     if (patch.graphOpen) loadViews();
   }
   function navigate(screen: Place) {
-    set({ kept: { ...now.kept, screen }, groupWanted: screen === 'graph', engineFromStep: false });
+    set({ kept: { ...now.kept, screen }, groupWanted: false, engineFromStep: false });
     loadViews();  // the graph screen draws its level, the analysis the first one
     settle();
   }
@@ -399,6 +399,7 @@ export function createModel(host: Host) {
   function showNode(graphRoot: string) {  // from another screen: the node and what is next to it
     keep({ graphRoot, graphOpen: [], graphDepth: '1', graphSearch: '' });
     navigate('graph');
+    set({ groupWanted: true });
   }
   function showFullGraph() {
     keep({ graphDepth: 'all', graphSearch: '', graphOpen: [] });

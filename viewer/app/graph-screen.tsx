@@ -2,7 +2,7 @@
 import { memo, useCallback, useEffect, useMemo, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { useFocusKept } from '@acaprino/imago';
-import { Button, Cluster, Column, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, Icon, Select, Split, Text } from '@acaprino/sigrid/primitives';
+import { Button, Cluster, Column, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, Icon, Select, Text } from '@acaprino/sigrid/primitives';
 import { Empty, SearchField } from '@acaprino/sigrid/components';
 import { useMedia } from '@acaprino/sigrid';
 import { GraphCanvas, GraphLegend } from '@acaprino/sigrid/graph';
@@ -24,14 +24,15 @@ import type { Snapshot } from './snapshot.ts';
 import { GraphFailed, NoGroups } from './states.tsx';
 import type { Kept } from './storage.ts';
 import { model, useModelSlice } from './use-model.ts';
+import { useNarrow, WholeButton } from './work.tsx';
 
 const CANVAS = 'Grafo interattivo';
 
-// In the window's action bar, where the run has the same link.
-export const graphActions = (s: Snapshot): ReactNode => ctx(s) && <ExplorerLink />;
+// In the window's action bar of a phone alone: elsewhere the link is in the header, and the bar is the graph's room.
+export const graphActions = (s: Snapshot, narrow: boolean): ReactNode => narrow && ctx(s) && <ExplorerLink />;
 
-// The details of the group the graph is read from, when the person has just come to the screen or chosen it: as soon as the graph has it,
-// and nothing waits in their place for an answer.
+// The details of the group the graph is read from, when the person has chosen it: as soon as the graph has it, and nothing waits in their
+// place for an answer. Who comes to the screen finds the graph alone.
 function useWantedGroup() {
   const { show, asking } = useFrame();
   const graph = useModelSlice(s => s.graph), root = useModelSlice(s => s.kept.graphRoot), wanted = useModelSlice(s => s.groupWanted);
@@ -84,8 +85,9 @@ const WHOLE: readonly { detail: Detail; icon: 'history' | 'file'; label: string 
 function GraphActions({ ready }: { ready: boolean }) {
   const { show } = useFrame();
   const narrow = useMedia('(width < 620px)'), menu = useRef<HTMLButtonElement>(null);
-  if (!narrow) return WHOLE.map(({ detail, icon, label }) =>
-    <Button key={detail.id} variant="ghost" size="sm" disabled={!ready} onClick={() => show(detail)}><Icon name={icon} />{label}</Button>);
+  if (!narrow) return <>{WHOLE.map(({ detail, icon, label }) =>
+    <Button key={detail.id} variant="ghost" size="sm" disabled={!ready} onClick={() => show(detail)}><Icon name={icon} />{label}</Button>)}
+    {ready && <><ExplorerLink small /><WholeButton /></>}</>;
   return <DropdownMenu>
     <DropdownMenuTrigger asChild><Button ref={menu} variant="ghost" size="sm" disabled={!ready}><Icon name="more" />Altro</Button></DropdownMenuTrigger>
     <DropdownMenuContent align="end">
@@ -98,17 +100,16 @@ function GraphActions({ ready }: { ready: boolean }) {
 type Visible = Pick<Graph, 'nodes' | 'edges'>;
 
 // What is in view, or that another graph is being read while this one stays.
-function InView({ relations }: { relations: number }) {
-  const loading = useModelSlice(s => s.graphLoading);
-  return <Text variant="note">
-    <Text aria-live="polite">{loading ? 'Lettura del grafo…' : plural(relations, 'relazione visibile', 'relazioni visibili')}</Text> · seleziona un nodo, apri un gruppo sul posto
-  </Text>;
+function InView({ graph, visible }: { graph: Graph; visible: Visible }) {
+  const loading = useModelSlice(s => s.graphLoading), levels = levelsName(graph);
+  return <>{levels && `${levels} · `}{`${visible.nodes.length} / ${graph.nodes.length} nodi`} · <Text aria-live="polite">{loading ? 'Lettura del grafo…' : plural(visible.edges.length, 'relazione visibile', 'relazioni visibili')}</Text></>;
 }
 
 // Drawn again when the graph, what is in view of it or the choice is another: an event of the run does not touch the canvas.
 const Canvas = memo(function Canvas({ graph, visible, selected, onSelect }: {
   graph: Graph; visible: Visible; selected: string | null; onSelect: (id: string | null) => void;
 }) {
+  const narrow = useNarrow();  // a phone has no foot for the key
   const direction = useMedia('(width < 850px)') ? 'down' : 'right';
   const scene = useMemo(() => sceneOf({ ...visible, open: graph.open }, model.markUrl), [graph, visible]);
   // A group just opened or closed is brought into the view, which a new layout fits to the whole graph, from its start where it is large.
@@ -123,10 +124,7 @@ const Canvas = memo(function Canvas({ graph, visible, selected, onSelect }: {
   return <>
     <GraphCanvas ref={canvas} aria-label={CANVAS} model="graph" fill movable animated nodes={scene.nodes} edges={scene.edges} direction={direction}
       layoutKey={`${direction}|${scene.key}`} selected={selected} onSelect={onSelect} onToggle={model.toggleGroup} />
-    <Split>
-      <GraphLegend aria-label="Tipi di linea" entries={scene.legend} />
-      <InView relations={scene.edges.length} />
-    </Split>
+    {narrow && <GraphLegend aria-label="Tipi di linea" entries={scene.legend} />}
   </>;
 });
 
@@ -145,7 +143,7 @@ function Drawing({ graph, visible }: { graph: Graph; visible: Visible }) {
 
 // What is in view of the graph with the filters. Where the whole graph is, a choice alone does not lay it out again: only the depth is
 // counted from the group chosen.
-function useVisible(graph: Graph | null): Visible | null {
+export function useVisible(graph: Graph | null): Visible | null {
   const { graphSearch, graphRoot, graphDirection, graphDepth, graphKind } = useModelSlice(s => s.kept);
   const root = graphDepth === 'all' ? '' : graphRoot;
   return useMemo(() => graph && visibleGraph(graph, { graphSearch, graphRoot: root, graphDirection, graphDepth, graphKind }),
@@ -162,15 +160,14 @@ export function GraphScreen() {
   useFocusKept(error, graph === null, visible?.nodes.length === 0);  // the canvas goes, with the focus that was in it
   const ready = graph !== null && visible !== null && error === '';
   return <ScreenPanel title="Grafo del codice" tools={<Filters ready={ready} />}
-    subtitle={ready && [levelsName(graph), `${visible.nodes.length} / ${graph.nodes.length} nodi`].filter(Boolean).join(' · ')}
+    subtitle={ready && <InView graph={graph} visible={visible} />}
     actions={<GraphActions ready={graph !== null} />}>
     {!read ? !serverError && <Column pad="lg"><Loading label="Lettura dello stato del server…" /></Column>
       : !context ? <Empty fill title="Nessun grafo" description="Seleziona prima una repository e un branch."
           action={<Button variant="outline" size="sm" onClick={() => go(() => model.selectStage('repository'))}>Vai al repository</Button>} />
-      : <Column fill pad="lg" gap="md" aria-busy={loading || undefined}>
-          <Text as="p" variant="soft">Gruppi di file, dipendenze e percorsi del run. Ogni relazione conserva le sue evidenze.</Text>
-          {error ? <GraphFailed />
-            : !graph || !visible ? <Loading label="Lettura del grafo…" />
+      : <Column fill gap="xs" aria-busy={loading || undefined}>
+          {error ? <Column pad="lg"><GraphFailed /></Column>
+            : !graph || !visible ? <Column pad="lg"><Loading label="Lettura del grafo…" /></Column>
             : !graph.nodes.length ? <NoGroups fill />
             : visible.nodes.length ? <Drawing graph={graph} visible={visible} />
             : <Empty fill title="Nessun gruppo trovato" description="Cambia ricerca o amplia il perimetro del grafo."

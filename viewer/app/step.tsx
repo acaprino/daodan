@@ -2,9 +2,11 @@
 // Sigrid's `Wizard` is not it: its path is a row alone, its steps go one after the other, and its buttons are in the content. What it does
 // is kept: the way back is off on the first step, and the step takes the focus when it changes, named by its title.
 import { useEffect, useId } from 'react';
-import type { KeyboardEvent, ReactNode } from 'react';
+import type { ComponentType, KeyboardEvent, ReactNode } from 'react';
 import { useFocusKept } from '@acaprino/imago';
-import { Button, Cell, Column, Icon, Spacer, Split, Text } from '@acaprino/sigrid/primitives';
+import { useMedia } from '@acaprino/sigrid';
+import { Button, Cell, Cluster, Column, Icon, Spacer, Split, Text } from '@acaprino/sigrid/primitives';
+import type { Advice } from './advice.ts';
 import { ScreenPanel, useFrame } from './frame.tsx';
 import { repositorySlug } from './repository.ts';
 import { footOf, pathRows, REPOSITORY } from './path.ts';
@@ -32,24 +34,28 @@ export function useGoOn(): () => void {
   };
 }
 
-// Its number and title are its place on the path and its words there. `fill`: its page takes the room there is, and its lists scroll by
-// themselves; `path`: the way through the steps, where it is not beside them.
-export function Step({ stage, line, badge, fill = false, path, children }: {
-  stage: Stage; line: ReactNode; badge?: ReactNode; fill?: boolean; path?: ReactNode; children: ReactNode;
+// Its number and title are its place on the path and its words there; beside them what it does, or what came out of it where its
+// page is all for a list or a graph. `fill`: its page takes the room there is, and its lists scroll by themselves; `bare`: to its edges too; `Tools`: what its header has of its own; `path`:
+// the way through the steps, where it is not beside them.
+export function Step({ stage, line, badge, advice = [], fill = false, bare = false, Tools, path, children }: {
+  stage: Stage; line: ReactNode; badge?: ReactNode; advice?: readonly Advice[]; fill?: boolean; bare?: boolean; Tools?: ComponentType; path?: ReactNode; children: ReactNode;
 }) {
   const rows = pathRows(useModel()), at = rows.findIndex(row => row.id === stage), name = rows[at]?.label ?? stage, title = `${at + 1}. ${name}`;
   const { close } = useFrame();
   const goOn = useGoOn();
-  const narrow = useNarrow(), tight = useTight();
+  const narrow = useNarrow(), tight = useTight(), roomy = useMedia('(width >= 1400px)');
   useEffect(() => close, []);  // the details are of the step
   const enter = (event: KeyboardEvent) => {
     if (event.key !== 'Enter' || event.repeat || event.target !== event.currentTarget) return;
     event.preventDefault();
     goOn();
   };
-  return <ScreenPanel title={title} subtitle={!narrow && line} tools={path} actions={<>{!narrow && badge}<StepTools stage={stage} name={name} /></>}>
-    <Column id={STEP} role="group" aria-label={title} tabIndex={-1} onKeyDown={enter} fill={fill && !tight} pad="lg" gap="lg">
-      {narrow && <Split><Text variant="soft">{line}</Text>{badge}</Split>}
+  const said = fill && advice[0] ? <Text tone={advice[0].tone === 'warning' ? 'warning' : advice[0].tone === 'error' ? 'danger' : undefined}>{advice[0].title}</Text> : line;
+  const own = Tools && (roomy ? null : <Cluster><Tools /></Cluster>);
+  return <ScreenPanel title={title} subtitle={!narrow && said} tools={(path || own) && <>{path}{own}</>}
+    actions={<>{Tools && roomy && <Tools />}{!narrow && badge}<StepTools stage={stage} name={name} advice={advice} /></>}>
+    <Column id={STEP} role="group" aria-label={title} tabIndex={-1} onKeyDown={enter} fill={fill && !tight} pad={bare ? undefined : 'lg'} gap="lg">
+      {narrow && <Split pad={bare ? 'lg' : undefined}><Text variant="soft">{said}</Text>{badge}</Split>}
       {children}
     </Column>
   </ScreenPanel>;

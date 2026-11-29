@@ -7,14 +7,14 @@ import { DataTable } from '@acaprino/sigrid/table';
 import type { DataColumn } from '@acaprino/sigrid/table';
 import { Failed, Loading } from '../src/states.tsx';
 import { plural } from '../src/words.ts';
-import { entriesIn, entriesVerdict, entryModules, entryRows, whatFacet } from './entries.ts';
+import { entriesIn, entryModules, entryRows, whatFacet } from './entries.ts';
 import type { EntryRow } from './entries.ts';
 import { ALL } from './facet.ts';
 import { useFrame } from './frame.tsx';
 import { complete } from './snapshot.ts';
 import type { Entry } from './snapshot.ts';
 import { model, useModel } from './use-model.ts';
-import { Board, choseOn, Facet, Search, useChosen, useColumns, useTight, Verdict } from './work.tsx';
+import { Board, choseOn, Facet, Search, useChosen, useColumns, useTight } from './work.tsx';
 
 const STEP = 'find_entry_points';
 const COLUMNS: readonly DataColumn<EntryRow>[] = [
@@ -50,9 +50,8 @@ function Entries({ entries }: { entries: readonly Entry[] }) {
   const units = premap?.units;
   const all = useMemo(() => entryRows(entries, units ?? []), [entries, units]);
   const kinds = useMemo(() => whatFacet(all), [all]), modules = useMemo(() => entryModules(all), [all]);
-  const rows = entriesIn(all, chosen), { title, text } = entriesVerdict(all, units ?? []);
-  return <>
-    <Verdict tone="info" title={title}>{units && text}</Verdict>
+  const rows = entriesIn(all, chosen);
+  return (
     <Board name="entries" startLabel="Filtri" endLabel="Punti di ingresso" size={240} start={<>
       <Facet title="Tipo" icon="gateway" value={chosen.what} rows={kinds} onChange={what => choose({ what })} />
       <Facet title="Modulo" icon="package" value={chosen.module} rows={modules} onChange={module => choose({ module })} />
@@ -64,7 +63,7 @@ function Entries({ entries }: { entries: readonly Entry[] }) {
         current={detail?.id === ENTRY ? detail.key : null} empty={<Empty title="Nessun ingresso trovato" description={all.length ? 'Cambia la ricerca o i filtri.' : undefined} />}
         onRowPress={row => show({ id: ENTRY, key: row.id, title: 'Punto di ingresso', icon: 'gateway', name: row.name, content: <EntryDetails row={row} /> })} /></Cell>
     </Board>
-  </>;
+  );
 }
 
 export function EntriesResult() {

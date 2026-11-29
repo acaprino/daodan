@@ -64,7 +64,7 @@ export type Snapshot = Readonly<{
   entries: readonly Entry[] | null; entriesError: string;
   unlinked: Unlinked | null; unlinkedError: string;
   graph: Graph | null; graphError: string; graphLoading: boolean;
-  groupWanted: boolean;  // the graph screen is to show the details of the group it is read from: the person came there, or chose it
+  groupWanted: boolean;  // the graph screen is to show the details of the group it is read from: the person chose it
   engineFromStep: boolean;  // a step of the analysis led to the engine, which leads back to it
   pathPage: PathPage | null;
   symbols: Symbols | null;

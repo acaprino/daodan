@@ -1,6 +1,6 @@
 // The graph as it takes shape: its groups and relations on the canvas, which lays them out, and the details of the one chosen.
 import { memo, useCallback, useMemo } from 'react';
-import { Button, Column, Icon, Text } from '@acaprino/sigrid/primitives';
+import { Button, Cluster, Column, Icon, Text } from '@acaprino/sigrid/primitives';
 import { useMedia } from '@acaprino/sigrid';
 import { GraphCanvas, GraphLegend } from '@acaprino/sigrid/graph';
 import { Loading } from '../src/states.tsx';
@@ -13,16 +13,16 @@ import { sceneOf } from './scene.ts';
 import { complete } from './snapshot.ts';
 import { GraphFailed, NoGroups } from './states.tsx';
 import { model, useModel } from './use-model.ts';
-import { useTight } from './work.tsx';
+import { useNarrow, useTight } from './work.tsx';
 
 // Drawn again when the graph or the choice is another: an event of the run, which draws the screen again, does not touch the canvas.
 const Canvas = memo(function Canvas({ graph, fill, selected, onSelect }: { graph: Graph; fill: boolean; selected: string | null; onSelect: (id: string | null) => void }) {
   const direction = useMedia('(width < 850px)') ? 'down' : 'right';
-  const scene = useMemo(() => sceneOf(graph, model.markUrl), [graph]);
+  const scene = useMemo(() => sceneOf(graph, model.markUrl), [graph]), narrow = useNarrow();  // a phone has no foot for the key
   return <>
     <GraphCanvas aria-label="Costruzione del grafo" model="graph" fill={fill} nodes={scene.nodes} edges={scene.edges} direction={direction}
       layoutKey={`${direction}|${scene.key}`} selected={selected} onSelect={onSelect} />
-    <GraphLegend aria-label="Tipi di linea" entries={scene.legend} />
+    {narrow && <GraphLegend aria-label="Tipi di linea" entries={scene.legend} />}
   </>;
 });
 
@@ -40,11 +40,11 @@ function Drawing({ graph, fill }: { graph: Graph; fill: boolean }) {
 export function Preview() {
   const s = useModel();
   const fill = !useTight(), graph = s.graph;
-  return <Column fill={fill}>
+  return <Column fill={fill} gap="xs">
     {s.graphError ? !complete(s) && <GraphFailed />
       : !graph ? <Loading label="Lettura del grafo…" />
       : graph.nodes.length ? <Drawing graph={graph} fill={fill} />
       : <NoGroups />}
-    {!complete(s) && <Text variant="note">{buildCounts(graph)} · {buildStatus(s)}</Text>}
+    {!complete(s) && <Cluster pad="xs"><Text variant="note">{buildCounts(graph)} · {buildStatus(s)}</Text></Cluster>}
   </Column>;
 }

@@ -13,6 +13,7 @@ import { PlanStepScreen } from './plan-step.tsx';
 import { RepositoryScreen } from './repository-screen.tsx';
 import { focusStep, StepFoot } from './step.tsx';
 import { model, useModel } from './use-model.ts';
+import { wholeGraph } from './whole.ts';
 
 // In the window's action bar. The notices sit above the bar, never over the action.
 export const analysisActions = () => <StepFoot />;
@@ -45,6 +46,7 @@ export function AnalysisScreen() {
   }
   const rows = pathRows(s), where = `Passo ${rows.findIndex(step => step.id === stage) + 1} di ${rows.length}`;
   const path = panes === 1 && <Cell grow><Fold label="Percorso" summary={where}><Path /></Fold></Cell>;
+  if (wholeGraph(s)) return <PlanStepScreen path={false} />;
   return <ContentSplit aside={<Column pad="lg"><Path /></Column>} asideLabel="Percorso" width="sm" show="main" step={720} onPanesChange={setPanes}>
     {stage === REPOSITORY ? <RepositoryScreen path={path} /> : <PlanStepScreen path={path} />}
   </ContentSplit>;

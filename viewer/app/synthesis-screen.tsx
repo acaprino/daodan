@@ -1,18 +1,16 @@
-// The last step: the graph as it takes shape, then what it holds and what in it is not sure or is missing, the paths by entry, and what
-// is missing from the picture.
-import type { ReactNode } from 'react';
-import { Button, Cell, Cluster, Column, Icon, Section, Split, Text, ToggleGroup, ToggleGroupItem } from '@acaprino/sigrid/primitives';
+// The last step: the graph, which has all the room of the page; beside it, by a switch of its header, the paths by entry and what is
+// missing. What it holds, what in it is not sure and where to start are in the drawer of the step (`step-tools.tsx`).
+import { Button, Cell, Column, Icon, Section, Text, ToggleGroup, ToggleGroupItem } from '@acaprino/sigrid/primitives';
 import { DescriptionList, Empty, ItemList, ItemRow } from '@acaprino/sigrid/components';
 import { DataTable } from '@acaprino/sigrid/table';
 import type { DataColumn } from '@acaprino/sigrid/table';
 import { Listed } from '../src/listed.tsx';
 import { Mark } from '../src/mark.tsx';
-import { Failed, Loading } from '../src/states.tsx';
-import { MORE, plural } from '../src/words.ts';
+import { MORE } from '../src/words.ts';
 import { ExplorerLink } from './explorer-link.tsx';
 import { useFrame } from './frame.tsx';
 import type { Detail } from './frame.tsx';
-import { endName, graphVerdict, isUncertain, markOf, nodeFacts, nodeName, relationWords } from './graph.ts';
+import { endName, isUncertain, markOf, nodeFacts, nodeName, relationWords } from './graph.ts';
 import type { Graph, GraphEdge } from './graph.ts';
 import { Paths } from './paths-section.tsx';
 import { gapRows } from './plan.ts';
@@ -21,9 +19,12 @@ import { Preview } from './preview.tsx';
 import { PROVENANCE } from './provenance.tsx';
 import { complete, ctx } from './snapshot.ts';
 import { iconOf } from './scene.ts';
-import { GraphFailed, MapNote } from './states.tsx';
-import { model, useModel } from './use-model.ts';
-import { Board, Rest, useChosen, Verdict } from './work.tsx';
+import { GraphFailed } from './states.tsx';
+import { model, useModel, useModelSlice } from './use-model.ts';
+import { Rest, useChosen, WholeButton } from './work.tsx';
+
+const STEP = 'assemble_graph';
+const TABS = { tab: 'graph' };
 
 // The largest groups, to start from: the one pressed is shown on the graph.
 function Starts({ graph }: { graph: Graph }) {
@@ -37,7 +38,7 @@ function Starts({ graph }: { graph: Graph }) {
   </Section>;
 }
 
-const FIRST = 3;  // beside a canvas that fills, the page is as tall as this pane
+const FIRST = 12;
 const relationName = (graph: Graph, edge: GraphEdge) => `${endName(graph, edge.source)} → ${endName(graph, edge.target)}`;
 const relationDetail = (graph: Graph, edge: GraphEdge, key: string): Detail => ({ id: 'synthesis.relation', key, title: 'Collegamento incerto', icon: 'link', name: relationName(graph, edge),
   content: <Column gap="lg">
@@ -57,6 +58,17 @@ function Uncertain({ graph }: { graph: Graph }) {
   </Section>;
 }
 
+// In the drawer of the step, after what came out of it.
+export function GraphPicture() {
+  const s = useModel();
+  const { show } = useFrame();
+  return s.graph && complete(s) && <>
+    <Starts graph={s.graph} />
+    <Uncertain graph={s.graph} />
+    <Cell align="start"><Button variant="ghost" size="sm" onClick={() => show(PROVENANCE)}><Icon name="info" />Provenienza</Button></Cell>
+  </>;
+}
+
 const GAP_COLUMNS: readonly DataColumn<GapRow>[] = [
   { id: 'what', header: 'Che cosa', sortValue: row => row.what, cell: row => <Text variant="strong">{row.what}</Text> },
   { id: 'detail', header: 'Dettaglio', grow: true, cell: row => <Text truncate>{row.detail}</Text> },
@@ -68,48 +80,26 @@ function Missing({ rows }: { rows: GapRow[] }) {
     onRowPress={row => show({ id: 'synthesis.gap', key: row.line, title: 'Informazione mancante', icon: 'alert', name: row.what, content: <Text as="p" pre>{row.detail}</Text> })} /></Cell>;
 }
 
-const TABS = { tab: 'graph' };
-function Result() {
-  const s = useModel();
-  const { show } = useFrame();
-  const [{ tab }, choose] = useChosen('assemble_graph', TABS);
-  const { graph, graphError } = s;
-  const gaps = gapRows(s), verdict = graph && graphVerdict(graph, gaps.length);
-  const pages: Record<string, ReactNode> = {
-    graph: <Board name="graph" startLabel="Quadro" endLabel="Grafo" size={280} start={graph && <><Starts graph={graph} /><Uncertain graph={graph} /></>}><Preview /></Board>,
-    paths: <Rest label="Area dei percorsi"><Paths /></Rest>,
-    gaps: <Missing rows={gaps} />,
-  };
+// In the header of the step: what the page shows, the map on its own page, and the graph alone in the window.
+export function GraphTools() {
+  const done = useModelSlice(complete);
+  const [{ tab }, choose] = useChosen(STEP, TABS);
   return <>
-    <MapNote />
-    {graphError ? <GraphFailed /> : !verdict && <Loading label="Lettura del grafo…" />}
-    {verdict && <Verdict tone={verdict.sure ? 'success' : 'warning'} title={verdict.title}
-      action={gaps.length > 0 && tab !== 'gaps' && <Button variant="outline" size="sm" onClick={() => choose({ tab: 'gaps' })}>Vedi che cosa manca</Button>}>
-      {!verdict.sure && 'Un collegamento incerto può essere sbagliato; ogni informazione mancante è un pezzo che il grafo non mostra.'}</Verdict>}
-    <Split>
-      <ToggleGroup aria-label="Che cosa mostra" value={tab} onValueChange={next => choose({ tab: next })}>
-        <ToggleGroupItem value="graph">Grafo</ToggleGroupItem>
-        <ToggleGroupItem value="paths">Percorsi</ToggleGroupItem>
-        <ToggleGroupItem value="gaps">Che cosa manca</ToggleGroupItem>
-      </ToggleGroup>
-      <Cluster>
-        <Button variant="ghost" size="sm" onClick={() => show(PROVENANCE)}><Icon name="info" />Provenienza</Button>
-        <ExplorerLink />
-      </Cluster>
-    </Split>
-    {pages[tab] ?? pages.graph}
+    {done && <ToggleGroup aria-label="Che cosa mostra" value={tab} onValueChange={next => choose({ tab: next })}>
+      <ToggleGroupItem value="graph">Grafo</ToggleGroupItem>
+      <ToggleGroupItem value="paths">Percorsi</ToggleGroupItem>
+      <ToggleGroupItem value="gaps">Che cosa manca</ToggleGroupItem>
+    </ToggleGroup>}
+    <ExplorerLink small />
+    <WholeButton />
   </>;
 }
 
 export function SynthesisResult() {
   const s = useModel();
+  const [{ tab }] = useChosen(STEP, TABS);
   if (!ctx(s)) return null;
-  if (complete(s)) return <Result />;
-  return <>
-    <Split>
-      <Text variant="muted">Il grafo cresce mentre l’analisi va avanti: percorsi e informazioni mancanti si leggono quando è conclusa.</Text>
-      <ExplorerLink />
-    </Split>
-    <Preview />
-  </>;
+  if (complete(s) && tab === 'paths') return <Column fill pad="lg"><Rest label="Area dei percorsi"><Paths /></Rest></Column>;
+  if (complete(s) && tab === 'gaps') return <Column fill pad="lg"><Missing rows={gapRows(s)} /></Column>;
+  return s.graphError && complete(s) ? <Column pad="lg"><GraphFailed /></Column> : <Preview />;
 }

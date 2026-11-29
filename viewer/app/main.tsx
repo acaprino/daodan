@@ -9,6 +9,7 @@ import { useMedia } from '@acaprino/sigrid';
 import { Badge, Cluster, Column, Heading, Icon, Progress, Spacer, Text } from '@acaprino/sigrid/primitives';
 import { Inspector, ToolbarButton } from '@acaprino/sigrid/layout';
 import { useCommand } from '@acaprino/sigrid/assemblies';
+import { GraphLegend } from '@acaprino/sigrid/graph';
 import '@acaprino/sigrid/styles.css';
 import '@acaprino/sigrid/graph.css';
 import { Mark } from '../src/mark.tsx';
@@ -19,22 +20,25 @@ import { CommandDialog } from './command-form.tsx';
 import { engineActions, EngineScreen } from './engine-screen.tsx';
 import { FrameContext } from './frame.tsx';
 import type { Detail, Frame } from './frame.tsx';
-import { graphActions, GraphScreen } from './graph-screen.tsx';
+import { graphActions, GraphScreen, useVisible } from './graph-screen.tsx';
 import { ProjectFileCommands } from './project-screen.tsx';
 import { short } from './repository.ts';
 import { asksNow, requestKeys, requestsOf } from './requests.ts';
 import { RequestsDrawer, WAITING } from './requests-drawer.tsx';
 import { serviceLine } from './notices.ts';
 import { statusOf } from './plan.ts';
+import { legendFor } from './scene.ts';
 import { ctx, slug } from './snapshot.ts';
 import { AgainCommand } from './step-tools.tsx';
 import type { Snapshot } from './snapshot.ts';
 import type { Place } from './storage.ts';
 import { model, useModel } from './use-model.ts';
+import { graphShown, wholeGraph } from './whole.ts';
+import { toggleWhole } from './work.tsx';
 
 // The screens: their word in the bar, their command, what they draw, and what is in the window's action bar once the server is read
 // (null where there is nothing: an element that draws nothing would leave an empty bar).
-type Screen = AppView<Place> & { Screen: ComponentType; actions: (s: Snapshot) => ReactNode };
+type Screen = AppView<Place> & { Screen: ComponentType; actions: (s: Snapshot, narrow: boolean) => ReactNode };
 const PLACES: Screen[] = [
   { id: 'analysis', label: 'Analisi', icon: 'layers', command: 'Vai ad Analisi', Screen: AnalysisScreen, actions: analysisActions },
   { id: 'graph', label: 'Grafo', icon: 'graph', command: 'Vai al Grafo', Screen: GraphScreen, actions: graphActions },
@@ -79,6 +83,14 @@ function useShared(): { frame: Frame; leave: () => void } {
   return { frame: useMemo(() => ({ search, field, reveal, detail, show, close, asking, ask, hush, go }), [field, detail, asking]), leave };
 }
 
+// The key of the graph in view, in the foot: the graph has the room it took.
+function Key() {
+  const s = useModel();
+  const shown = useVisible(s.graph), edges = s.kept.screen === 'graph' ? shown?.edges : s.graph?.edges;
+  const entries = useMemo(() => legendFor(edges ?? []), [edges]);
+  return entries.length > 0 && <GraphLegend aria-label="Tipi di linea" entries={entries} />;
+}
+
 function App() {
   const s = useModel();
   const { frame, leave } = useShared();
@@ -117,6 +129,13 @@ function App() {
   useCommand({ id: 'daodan.details.close', label: 'Chiudi dettaglio', group: 'Viste', keys: 'Escape', icon: <Icon name="close" />, when: detail !== null || asking,
     run: () => (asking ? closeRequests() : close()) });
 
+  // The graph alone in the window: Escape gives the rest back, once nothing else is open.
+  const whole = wholeGraph(s);
+  useFocusKept(whole);
+  useCommand({ id: 'daodan.graph.whole', label: 'Grafo a tutta finestra', group: 'Viste', icon: <Icon name="windowMaximize" />, when: graphShown(s), run: toggleWhole });
+  useCommand({ id: 'daodan.graph.back', label: 'Esci dal grafo a tutta finestra', group: 'Viste', keys: 'Escape', icon: <Icon name="windowRestore" />,
+    when: whole && detail === null && !asking, run: toggleWhole });
+
   const groups = s.graph?.nodes.length ?? 0;  // at the foot, and not on the tab: a number that changes would move the tab beside it (R14)
   const state = statusOf(s), c = ctx(s);
   // The row is announced when it changes: the percent, which changes all the time, is not heard from it but from the bars.
@@ -134,8 +153,8 @@ function App() {
     <AppWindow views={PLACES} view={place.id} onView={screen => { leave(); model.navigate(screen); }} search={field && (() => find(field))}
       tools={<ToolbarButton label={requests.length ? `Richieste. ${waiting}` : 'Richieste'} variant="quiet" keepWord={requests.length > 0} pressed={asking} onClick={toggleRequests}
         icon={<Icon name={requests.length ? 'alert' : 'notifications'} />}>{requests.length ? plural(requests.length, 'richiesta', 'richieste') : 'Richieste'}</ToolbarButton>}
-      status={status} actions={s.server && place.actions(s)}
-      footer={<Text>{[serviceLine(s), groups > 0 && `${plural(groups, 'gruppo', 'gruppi')} nel grafo`].filter(Boolean).join(' · ')}</Text>}
+      status={whole ? undefined : status} actions={!whole && s.server && place.actions(s, narrow)}
+      footer={graphShown(s) && groups > 0 ? <Key /> : <Text>{[serviceLine(s), groups > 0 && `${plural(groups, 'gruppo', 'gruppi')} nel grafo`].filter(Boolean).join(' · ')}</Text>}
       inspector={<Inspector title={asking ? 'Richieste' : detail?.title ?? 'Dettaglio'} open={asking || detail !== null}
         onOpenChange={open => { if (!open) { if (asking) closeRequests(); else close(); } }} footer={asking ? undefined : detail?.footer}>
         {asking ? <ScreenBoundary key="requests"><RequestsDrawer /></ScreenBoundary> : <Column gap="lg" data-selectable="">

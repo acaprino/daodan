@@ -15,16 +15,16 @@ import { ALL } from './facet.ts';
 import { useFrame } from './frame.tsx';
 import type { Detail } from './frame.tsx';
 import {
-  categoryFacet, categoryName, dependenciesIn, dependencyFacts, dependencyRows, fileRows, filesIn, filesVerdict, keptBranches, languageFacet, moduleFacet,
-  modulesVerdict, nameOf, openBranches, OUT, PROVENANCE_NOTES, provenanceFacts, READ_STATE, readFacet, readIn, readOrder, readRows, readVerdict, scopeFacet,
-  stateFacet, stateName, technologiesIn, technologiesVerdict, technologyModules, technologyRows, unitFacts, unitOf, unitTree, usedIn,
+  categoryFacet, categoryName, dependenciesIn, dependencyFacts, dependencyRows, fileRows, filesIn, keptBranches, languageFacet, moduleFacet,
+  nameOf, openBranches, PROVENANCE_NOTES, provenanceFacts, READ_STATE, readFacet, readIn, readOrder, readRows, scopeFacet,
+  stateFacet, stateName, technologiesIn, technologyModules, technologyRows, unitFacts, unitOf, unitTree, usedIn,
 } from './premap.ts';
 import type { DependencyRow, FileRow, ReadRow, ReadState, TechnologyRow } from './premap.ts';
 import { RunName } from './provenance.tsx';
 import { ctx } from './snapshot.ts';
 import type { Premap, Unit } from './snapshot.ts';
 import { model, useModel } from './use-model.ts';
-import { Board, Facet, Rest, Search, useChosen, useColumns, useTight, Verdict } from './work.tsx';
+import { Board, Facet, Rest, Search, useChosen, useColumns, useTight } from './work.tsx';
 
 type Shown = { premap: Premap };
 const NONE_FOUND = 'Cambia la ricerca o i filtri.';
@@ -46,9 +46,8 @@ function Files({ premap }: Shown) {
   const tight = useTight();
   const [chosen, choose] = useChosen('list_files', FILES);
   const all = useMemo(() => fileRows(premap), [premap]), states = useMemo(() => stateFacet(all), [all]), languages = useMemo(() => languageFacet(all), [all]);
-  const rows = filesIn(all, chosen), { title, text, out } = filesVerdict(all);
-  return <>
-    <Verdict tone="info" title={title} action={out > 0 && chosen.state !== OUT && <Button variant="outline" size="sm" onClick={() => choose({ ...FILES, state: OUT })}>Mostra gli esclusi</Button>}>{text}</Verdict>
+  const rows = filesIn(all, chosen);
+  return (
     <Board name="files" startLabel="Filtri" endLabel="File" size={260} start={<>
       <Facet title="Esito" icon="filter" value={chosen.state} rows={states} onChange={state => choose({ state })} />
       <Facet title="Linguaggio" icon="code" value={chosen.language} rows={languages} onChange={language => choose({ language })} />
@@ -61,7 +60,7 @@ function Files({ premap }: Shown) {
           { name: 'Percorso', value: row.path, code: true }, { name: 'Esito', value: row.out ? `Escluso: ${stateName(row).toLowerCase()}` : stateName(row) },
           { name: 'Linguaggio', value: row.language || 'Nessuno' }, row.lines !== null && { name: 'Righe', value: number(row.lines) }, { name: 'Modulo', value: row.module }]} /> })} /></Cell>
     </Board>
-  </>;
+  );
 }
 
 // -- the reading -------------------------------------------------------------------------------------------------------
@@ -81,9 +80,8 @@ function Reading({ premap }: Shown) {
   const tight = useTight();
   const [chosen, choose] = useChosen('read_code', READING);
   const all = useMemo(() => readRows(premap), [premap]), states = useMemo(() => readFacet(all), [all]), modules = useMemo(() => moduleFacet(all), [all]);
-  const rows = readIn(all, chosen), { tone, title, text, look } = readVerdict(all);
-  return <>
-    <Verdict tone={tone} title={title} action={look !== null && chosen.state !== look && <Button variant="outline" size="sm" onClick={() => choose({ ...READING, state: look })}>Controllali</Button>}>{text}</Verdict>
+  const rows = readIn(all, chosen);
+  return (
     <Board name="reading" startLabel="Filtri" endLabel="File letti" size={260} start={<>
       <Facet title="Esito" icon="filter" value={chosen.state} rows={states} onChange={state => choose({ state })} />
       <Facet title="Modulo" icon="package" value={chosen.module} rows={modules} onChange={module => choose({ module })} />
@@ -96,7 +94,7 @@ function Reading({ premap }: Shown) {
           { name: 'Percorso', value: row.path, code: true }, { name: 'Esito', value: READ_STATE[row.state] }, { name: 'Linguaggio', value: row.language },
           { name: 'Modulo', value: row.module }, { name: 'Funzioni e classi', value: number(row.symbols) }, { name: 'Import', value: number(row.imports) }]} /> })} /></Cell>
     </Board>
-  </>;
+  );
 }
 
 // -- the technologies --------------------------------------------------------------------------------------------------
@@ -147,9 +145,7 @@ function Technologies({ premap }: Shown) {
   const rows = technologiesIn(all, chosen), layout = s.kept.technologyLayout, current = detail?.id === TECHNOLOGY ? detail.key : undefined;
   const empty = <Empty title={all.length ? 'Nessuna tecnologia trovata' : 'Nessuna tecnologia riconosciuta'} description={all.length ? NONE_FOUND : undefined} />;
   const open = (row: TechnologyRow) => show(technologyDetail(row));
-  const { title, text } = technologiesVerdict(all);
-  return <>
-    {all.length > 0 && <Verdict tone="info" title={title}>{text}</Verdict>}
+  return (
     <Board name="technologies" startLabel="Filtri" endLabel="Tecnologie" size={240} start={<>
       <Facet title="Categoria" icon="tag" value={chosen.category} rows={categories} onChange={category => choose({ category })} />
       <Facet title="Modulo" icon="package" value={chosen.module} rows={modules} onChange={module => choose({ module })} />
@@ -174,7 +170,7 @@ function Technologies({ premap }: Shown) {
           })}
         </Column></Rest>}
     </Board>
-  </>;
+  );
 }
 
 // -- the modules -------------------------------------------------------------------------------------------------------
@@ -193,6 +189,12 @@ function Provenance() {
   </>;
 }
 const PROVENANCE: Detail = { id: 'premap.provenance', title: 'Da dove vengono i moduli', icon: 'info', name: <RunName />, content: <Provenance /> };
+
+// In the drawer of the step of the modules.
+export function ModulesSource() {
+  const { show } = useFrame();
+  return <Cell align="start"><Button variant="ghost" size="sm" onClick={() => show(PROVENANCE)}><Icon name="info" />Da dove vengono</Button></Cell>;
+}
 
 const DEPENDENCY_COLUMNS: readonly DataColumn<DependencyRow>[] = [
   { id: 'name', header: 'Dipendenza', grow: true, sortValue: row => row.dependency.name.toLowerCase(), cell: row => <Text variant="strong" truncate>{row.dependency.name}</Text> },
@@ -214,7 +216,7 @@ function Modules({ premap }: Shown) {
   const nodes = useMemo(() => [{ id: ALL, name: 'Tutti i moduli', icon: 'layers' as const }, ...unitTree(premap.units)], [premap]);
   const expanded = useMemo(() => openBranches(nodes, treeOpen), [nodes, treeOpen]);
   const all = useMemo(() => dependencyRows(premap.units), [premap]), scopes = useMemo(() => scopeFacet(all), [all]);
-  const rows = dependenciesIn(all, chosen, unit), { tone, title, text } = modulesVerdict(all, premap.units.length);
+  const rows = dependenciesIn(all, chosen, unit);
   const clear = () => { choose(DEPENDENCIES); model.keep({ treeSelected: '' }); field?.focus(); };
   // The module pressed filters the dependencies, and is in the details: closing them leaves the filter.
   const press = (id: string) => {
@@ -223,9 +225,7 @@ function Modules({ premap }: Shown) {
     if (pressed) show(unitDetail(pressed));
     else close();
   };
-  const from = <Button variant="ghost" size="sm" onClick={() => show(PROVENANCE)}><Icon name="info" />Da dove vengono</Button>;
-  return <>
-    <Verdict tone={tone} title={title} action={from}>{text}</Verdict>
+  return (
     <Board name="modules" first startLabel="Moduli" endLabel="Dipendenze" size={260} start={<>
       <Section title="Moduli" level={3} icon={<Icon name="structure" />}>
         {premap.units.length ? <Tree aria-label="Moduli" nodes={nodes} selected={unit ? treeSelected : ALL} expanded={expanded}
@@ -242,7 +242,7 @@ function Modules({ premap }: Shown) {
         empty={<Empty title="Nessuna dipendenza" description={all.length ? 'Questo modulo non ne dichiara, o i filtri le escludono.' : undefined} />}
         onRowPress={row => show({ id: DEPENDENCY, key: row.id, title: 'Dipendenza', icon: 'package', name: row.dependency.name, content: <DescriptionList items={dependencyFacts(row)} /> })} /></Cell>
     </Board>
-  </>;
+  );
 }
 
 // What the steps found in the repository, read once for the three of them: its part, or why it cannot be read.

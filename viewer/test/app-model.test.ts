@@ -599,7 +599,7 @@ test('the groups opened while the graph is read are asked when it is, and so are
   assert.equal(opened().length, 3);
 });
 
-test('the graph screen is to show the details of the group the person came for, chose, opened or closed', () => {
+test('the graph screen is to show the details of the group the person chose, opened or closed, not of one they did not ask for', () => {
   const { model, now } = setup();
   const wanted = () => now().groupWanted;
   assert.equal(wanted(), false);
@@ -607,19 +607,21 @@ test('the graph screen is to show the details of the group the person came for, 
   assert.deepEqual([wanted(), now().kept.graphRoot], [true, 'b']);
   model.groupShown();
   assert.equal(wanted(), false);
-  for (const act of [() => model.selectNode('a'), () => model.openGroup('a'), () => model.closeGroup('a'), () => model.navigate('graph')]) {
+  for (const act of [() => model.selectNode('a'), () => model.openGroup('a'), () => model.closeGroup('a')]) {
     act();
     assert.equal(wanted(), true);
     model.groupShown();
   }
   assert.deepEqual([now().kept.graphRoot, now().kept.graphOpen], ['a', []]);
-  model.navigate('graph');
+  model.navigate('graph');  // who comes to the screen finds the graph alone
+  assert.equal(wanted(), false);
+  model.showNode('b');
   model.navigate('engine');  // anywhere else it is void
   assert.equal(wanted(), false);
   model.showNode('b');
   model.selectStage('link_calls');
   assert.equal(wanted(), false);
-  assert.equal(setup({}, { ...DEFAULTS, screen: 'graph' }).now().groupWanted, true);  // the page opens there
+  assert.equal(setup({}, { ...DEFAULTS, screen: 'graph' }).now().groupWanted, false);
 });
 
 test('from another screen a node is shown with what is next to it, and the whole graph with no filter', () => {

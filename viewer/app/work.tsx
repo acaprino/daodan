@@ -5,8 +5,7 @@ import { useFocusKept } from '@acaprino/imago';
 import { useMedia } from '@acaprino/sigrid';
 import { Button, Cell, Cluster, Column, Grid, Icon, ScrollArea, Section, Text } from '@acaprino/sigrid/primitives';
 import type { IconName } from '@acaprino/sigrid/primitives';
-import { ItemList, ItemRow, Note, SearchField } from '@acaprino/sigrid/components';
-import type { NoteTone } from '@acaprino/sigrid/components';
+import { ItemList, ItemRow, SearchField } from '@acaprino/sigrid/components';
 import { SplitPane } from '@acaprino/sigrid/layout';
 import { number } from '../src/words.ts';
 import { ALL } from './facet.ts';
@@ -21,9 +20,12 @@ export function useColumns<Column extends { id: string }>(columns: readonly Colu
   return useNarrow() ? columns.filter(column => narrow.includes(column.id)) : columns;
 }
 
-// What came out of the step, and the one thing to do about it.
-export function Verdict({ tone, title, action, children }: { tone?: NoteTone; title: string; action?: ReactNode; children?: ReactNode }) {
-  return <Note tone={tone} announce={false} title={title} actions={action}>{children && <Text data-selectable="">{children}</Text>}</Note>;
+// The graph alone in the window, and back.
+export const toggleWhole = () => model.keep({ graphWhole: !model.snapshot().kept.graphWhole });
+export function WholeButton() {
+  const whole = useModelSlice(s => s.kept.graphWhole);
+  return <Button variant="ghost" size="icon-sm" aria-label="Grafo a tutta finestra" aria-pressed={whole} onClick={toggleWhole}>
+    <Icon name={whole ? 'windowRestore' : 'windowMaximize'} /></Button>;
 }
 
 // The filters at the start and the list that takes the rest. `first`: they come before it where the page is one column too.
