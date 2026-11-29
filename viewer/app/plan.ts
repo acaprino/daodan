@@ -88,12 +88,17 @@ const STATED: Record<NonNullable<PlanAction['grade']>, string> = { confermato: '
 
 export type ActionRow = {
   id: string; step: string; title: string; detail: string; state: string; tone?: BadgeTone; facts: string[]; note: string; hosts: string[];
-  waiting: boolean;  // it waits for the person's answer on its hosts, in the window of the hosts
+  waiting: boolean;  // it waits for the person's answer on its hosts or its downloads, in the window of the hosts
   command: string;  // who stated the command it runs, or nothing
   // The kind and the folder the window of the commands opens on from it: an app's start in its folder, the tests from the root (an
   // observer's action is of every folder its language has). Null for an action that runs no command of the project.
   commandAt: { kind: CommandKind; root: string } | null;
 };
+// What an action waits for the person's answer on: hosts, downloads, or both.
+const waitingFor = (action: PlanAction) => [
+  action.hosts?.length && `Host da approvare: ${action.hosts.join(', ')}`,
+  action.downloads?.length && `Download da approvare: ${action.downloads.join(', ')}`,
+].filter(Boolean).join(' · ');
 // An action in words: what it does, the tool or the adapter, its state, the three facts of where it runs, and why it cannot.
 export function actionRow(action: PlanAction): ActionRow {
   const adapter = action.id.startsWith(action.step + ':') ? action.id.slice(action.step.length + 1) : '';
@@ -112,7 +117,7 @@ export function actionRow(action: PlanAction): ActionRow {
       action.container ? 'Nel container' : 'Sull’host, senza eseguire nulla',
       action.container ? 'Rete dietro il firewall di Daodan' : 'Nessuna rete',  // every phase of a container run (T1.F.3)
     ],
-    note: waiting ? `Host da approvare: ${(action.hosts ?? []).join(', ')}` : action.state === 'failed' || action.state === 'not_possible' ? cause(action) : '',
+    note: waiting ? waitingFor(action) : action.state === 'failed' || action.state === 'not_possible' ? cause(action) : '',
   };
 }
 export const actionsOf = (s: Run, step: string): ActionRow[] => (planOf(s)?.actions ?? []).filter(action => action.step === step).map(actionRow);

@@ -21,8 +21,10 @@ export type Mapped = {
 // A host a tool of the project asked to reach outside the registries: its port, the address it resolves to (null where it does
 // not), whether that address is in the user's own network, and the files of the project that declare it.
 export type HostRequest = { host: string; port: number; address: string | null; network: boolean; declared_in: string[] };
-// The requests of one tool, answered together.
-export type HostGroup = { tool: string; project: string; requests: HostRequest[] };
+// A heavy download a run starts with, from hosts that ask nothing: what it brings, about how many MB, and the files that need it.
+export type Download = { download: string; items: string[]; megabytes: number; declared_in: string[] };
+// The requests of one tool, answered together: hosts, or the consent to the weight of its downloads, never both in one group.
+export type HostGroup = { tool: string; project: string; requests: HostRequest[]; downloads?: Download[] };
 // A command the person or the assistant stated for a folder of the project (`commands.py`): what runs its tests, starts or builds
 // it, as its words, with its `author` and the instant it was stated, kept in the project file. `by` `user` is `confermato`,
 // `assistant` `proposto`, and so is one of another author than the person until the person confirms it; one the person confirmed
@@ -45,7 +47,7 @@ export type PlanAction = {
   id: string; step: string; kind: ActionKind; project_code: boolean; container: boolean;
   target: { languages?: string[]; files?: number; unit_kinds?: string[]; source?: string; technologies?: number; root?: string };
   state: StepState | 'not_possible' | 'awaiting_approval';
-  tools?: string[]; phases?: string[]; hosts?: string[]; gap?: string; cause?: string | null; remedy?: string | null; memory?: Memory;
+  tools?: string[]; phases?: string[]; hosts?: string[]; downloads?: string[]; gap?: string; cause?: string | null; remedy?: string | null; memory?: Memory;
   by?: Command['by']; grade?: Command['grade'];  // an app explored with a command the person or the assistant stated
   alternatives?: Alternative[];  // of an `observe` or `explore` action: every command that could fill its slots
   none_chosen?: { kind: Alternative['kind']; root: string; runner: string | null }[];  // its slots the person chose none for

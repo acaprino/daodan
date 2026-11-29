@@ -194,6 +194,17 @@ test('the answer to a group of hosts is sent for all its hosts, once, and the ne
   assert.ok(said().includes('Host approvati per questa analisi: repo.example.com.'));
 });
 
+test('the consent to a download is sent by its name, not as a host', async () => {
+  const heavy = { tool: 'app', project: '/p', requests: [], downloads: [{ download: 'electron', items: ['Electron'], megabytes: 140, declared_in: ['package.json#main'] }] };
+  const { model, sources, now, asked, said } = setup({ '/api/app/egress': () => ({ ...ready, egress: [] }) });
+  model.start();
+  sources[0].send('app', { ...ready, egress: [heavy] });
+  await model.replyHosts('once');
+  assert.deepEqual(asked('/api/app/egress').map(call => call.body), [{ downloads: ['electron'], reply: 'once' }]);
+  assert.deepEqual(now().server?.egress, []);
+  assert.ok(said().includes('Download approvati per questa analisi: electron.'));
+});
+
 test('a refused answer is said and the group waits; one put aside is offered again from the palette', async () => {
   const gradle = hostGroup('gradle', 'repo.example.com');
   const { model, sources, now, notices, asked } = setup({ '/api/app/egress': () => fails(400, 'risposta sconosciuta') });
