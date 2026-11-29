@@ -1,13 +1,13 @@
 # Rune Icons Brands come catalogo di tecnologie e marchi
 
-**Stato:** approvata dal proprietario il 29 novembre 2026, con le decisioni sotto. La parte 1 è nel codice; le parti 2 e 3 no. Tocca due repository: il fork [`acaprino/stack-analyzer-daodan`](https://github.com/acaprino/stack-analyzer-daodan) e Daodan.
+**Stato:** approvata dal proprietario il 29 novembre 2026, con le decisioni sotto. La parte 1 è nel codice; la parte 2 è sul ramo `daodan-rune-brands` del fork, senza rilascio; la parte 3 aspetta il rilascio. Tocca due repository: il fork [`acaprino/stack-analyzer-daodan`](https://github.com/acaprino/stack-analyzer-daodan) e Daodan.
 
 ## Decisioni del proprietario
 
 Prese il 29 novembre 2026, dopo la prima stesura.
 
 1. **Tutti i marchi di Rune, qualunque licenza:** «tanto poi ce li ridisegniamo noi», come i pittogrammi dei servizi cloud. Le scelte sulle licenze della prima stesura cadono.
-2. **Non tutte le tecnologie:** «una 20, 25, 50 tra le più importanti, o che le usano tutte». Il fork prende le 50 più usate (2.1), comprese le librerie che usano tutti.
+2. **Non tutte le tecnologie:** «una 20, 25, 50 tra le più importanti, o che le usano tutte». Il fork prende le più usate (2.1), comprese le librerie che usano tutti.
 
 ## Perché
 
@@ -29,12 +29,13 @@ Dalla [spec del 21 novembre](2026-11-21-stack-dal-fork.md) il registro è anagra
 - **Marchi mancanti che Rune dà, puliti:** 77. Sono 54 con licenza MIT, Apache o BSD; 16 «brand-use» o marchio con la pagina delle linee guida del proprietario; 7 marchio senza linee guida. Dei primi 70, 40 sono voci `full`, 16 `partial`, 14 `none`. Restano fuori 7 marchi bianchi (`tone: dark`, invisibili sulla tessera bianca) e 3 che `clean_svg` rifiuta.
 - **Marchi di Rune senza voce:** 669. Per gruppo: strumenti per sviluppatori 122, IA 121, framework e librerie 97, design 72, sistemi, browser e grandi aziende 60, collaborazione 41, linguaggi 28, piattaforme 27, media 22, cripto 21, sicurezza 20, database 19, pagamenti 12, CMS 7. È un massimo: comprende voci che il registro ha con un altro nome.
 - **Parte 1, fatta** (`registry_build.py marks`, stesso giorno): 204 siti e 82 marchi in più (da 773 a 855 file), 299 voci con `rune-brands` in `from`; 5 file di Rune rifiutati da `clean_svg` (`kyverno`, `memcached`, `openvino`, `traefik`, `xgboost`). I 60 marchi bianchi entrano nella tessera scura. `tile` rifà identiche le 668 tessere spedite con un marchio su 24 unità; 5 marchi di Simple Icons spediti senza tessera (`cmake`, `dotnet`, `gtk`, `mix`, `wails`) ora ce l'hanno.
+- **Parte 2, sul ramo del fork** (`daodan-rune-brands`, stesso giorno): 139 candidati, 27 tecnologie nuove (`faker`, `lodash`, `dotenv`, `momentjs`, `jquery`, `redux`, `tsnode`, `grunt`, `protractor`, `seaborn`, `chai`, `networkx`, `axios`, `styled-components`, `mypy`, `gulp`, `pre-commit`, `chartjs`, `commitlint`, `capistrano`, `xstate`, `xgboost`, `fastlane`, `react-hook-form`, `commitizen`, `onnx`, `pino`) e 21 marchi i cui pacchetti si aggiungono alla regola che hanno (Firebase, Font Awesome, D3, Docker, AWS e altri); i motivi in `benchmarks/rune-brands.json` del fork.
 - **L'unione per nome sbaglia in due modi.** Manca voci scritte altrimenti (`nuxt` contro `nuxtjs` «Nuxt.js», `tailwindcss` contro `tailwind`, `amazon-web-services` contro `aws`) e ne unisce di diverse (`vite-plus` «Vite+» con `vite`). L'unione per dominio del sito è stata provata e scartata: dà `nvidia` a `cumulus`, `android-studio` ad `android`, `dell` a `dell-emc`.
 
 ## Obiettivi
 
 - Ogni voce del registro che Rune conosce ha il suo sito e il suo marchio.
-- Le 50 tecnologie di Rune più usate che il fork non riconosce sono decise: diventano una regola, oppure restano fuori con il motivo.
+- Le tecnologie di Rune che il fork non riconosce, fra i pacchetti più usati degli ecosistemi, sono decise: diventano una regola, oppure restano fuori con il motivo.
 - Nessun nome atteso del corpus va perso con il rilascio nuovo del fork.
 
 ## Fuori scopo
@@ -61,8 +62,8 @@ Dalla [spec del 21 novembre](2026-11-21-stack-dal-fork.md) il registro è anagra
    1. *Lista:* i pacchetti dei nove ecosistemi fino all'1% dei repository dipendenti del pacchetto più usato dell'ecosistema, come li prende `ecosystem-coverage.mjs fetch`, con la homepage e il repository di ognuno.
    2. *Marchio di un pacchetto:* il marchio di Rune il cui slug o nome, ridotto a lettere e cifre minuscole, è il nome del pacchetto, il suo scope npm o l'ultimo segmento del suo percorso; oppure il cui sito ha lo stesso host della homepage del pacchetto, se quell'host non ospita codice (non è l'host di un repository nelle liste).
    3. *Candidato:* un marchio con almeno un pacchetto che il riconoscitore del rilascio `1.27.6-daodan.7` non riconosce.
-   4. *Ordine e scelta:* per la quota migliore dei suoi pacchetti (repository dipendenti sul pacchetto più usato dell'ecosistema). I primi 50 si decidono a mano: tenuto se il pacchetto è la tecnologia del marchio e rientra in un tipo del fork; un linguaggio è di go-enry. Le librerie che usano tutti restano (Decisione 2).
-   5. *Decisioni:* i 50, tenuti o esclusi con il motivo, in `benchmarks/rune-brands.json` del fork, con un `check` come quello di `ecosystem-frameworks.json`.
+   4. *Ordine e scelta:* per la quota migliore dei suoi pacchetti (repository dipendenti sul pacchetto più usato dell'ecosistema). Si decidono a mano: tenuto se il pacchetto è la tecnologia del marchio e rientra in un tipo del fork; un linguaggio è di go-enry. Le librerie che usano tutti restano (Decisione 2). L'emendamento del 29 novembre, scritto prima delle decisioni, le estende dai primi 50 a tutti i 139 candidati, perché i primi 50 davano 15 tecnologie nuove; e un marchio che ha già una regola le dà i pacchetti del suo SDK che le mancavano.
+   5. *Decisioni:* ognuna, tenuta o esclusa con il motivo, in `benchmarks/rune-brands.json` del fork, con un `check` come quello di `ecosystem-frameworks.json`.
 2. **Regole.** Un file per tecnologia nella cartella del suo tipo, con `types/techs.ts`, l'indice della cartella, le istantanee e i casi di `packageIdentities.test.ts`. L'ID è quello del registro di Daodan quando il registro ha la tecnologia, altrimenti lo slug di Rune.
 3. **Prima e dopo.** `stack-corpus.py` e `replay-declarations.mjs` sul corpus di Daodan: i nomi guadagnati e quelli persi.
 4. **Rilascio** `1.27.6-daodan.8` con `daodan-release.yaml`.
