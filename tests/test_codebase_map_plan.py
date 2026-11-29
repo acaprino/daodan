@@ -306,6 +306,13 @@ def test_the_plan_of_the_stored_rows_is_the_plan_the_pass_runs(tmp_path):
 # The one plan (`plan.current`): the steps, the policy, the actions and the gaps, from their owners
 
 
+def test_an_analyzer_that_lacked_memory_gives_its_action_the_two_numbers():
+    from pipeline import plan as planning
+    lacked = {"free": 2**30, "needed": 3 * 2**30}
+    event = {"kind": "analyzer.finished", "level": "error", "data": {"cause": "c", "remedy": "r", "memory": lacked}}
+    assert planning._analyzer_state(event) == {"state": "failed", "cause": "c", "remedy": "r", "memory": lacked}
+
+
 @pytest.fixture
 def shared(tmp_path, monkeypatch):
     import egress
@@ -538,7 +545,7 @@ def test_the_plan_of_the_viewer_s_tests_has_the_server_s_ids_states_kinds_and_ke
                                                                      "started_at", "ended_at"} for step in fixture["steps"])
     base = set(planning._action("x", "x", "read", {}, False, False, {"state": "pending"}))
     assert all(base <= set(action) <= base | {"tools", "phases", "hosts", "gap", "cause", "remedy", "by", "grade",
-                                              "alternatives", "none_chosen"} for action in fixture["actions"])
+                                              "alternatives", "none_chosen", "memory"} for action in fixture["actions"])
     assert {action["state"] for action in fixture["actions"]} <= set(planning.ACTION_STATES)
     assert {action["kind"] for action in fixture["actions"]} <= set(planning.ACTIONS)
     assert all(action["step"] == planning.KINDS[action["kind"]][0] for action in fixture["actions"])

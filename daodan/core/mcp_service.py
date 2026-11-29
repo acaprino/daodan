@@ -351,15 +351,15 @@ class MapService:
         return {"at": last.get("at"), "step": last.get("step"), "analyzer": last.get("analyzer"),
                 **last.get("data", {}), "message": str(last.get("message", ""))[:MAX_MESSAGE]}
 
-    def _engine(self, state, manifest, *, repair, run_commands="none"):
-        """The run's engine store, repaired when asked, its dynamic step running `run_commands`
-        (`dynamic.RUN_COMMANDS`), unless the run declined the pass."""
+    def _engine(self, state, manifest, *, repair, run_commands="none", again=False):
+        """The run's engine store, repaired when asked (`again`: also when its pass is over), its dynamic step running
+        `run_commands` (`dynamic.RUN_COMMANDS`), unless the run declined the pass."""
         if state.get("engine", True) is False:
             return {"state": "off", "action": "none", "reason": "the run was created with engine=false",
                     "coverage": resolve_edges.edge_state(manifest).get("coverage")}
         if not repair:
             return resolve_edges.edge_state(manifest)
-        return resolve_edges.ensure_edges(manifest, run_commands=run_commands)
+        return resolve_edges.ensure_edges(manifest, run_commands=run_commands, again=again)
 
     def _update_state(self, run, updates, *, remove=()):
         # Workers write state.json outside the service lock. Re-read just
@@ -597,7 +597,7 @@ class MapService:
                                       verify=False)
             return {**retrieval.public_result(result), "run_id": run_id, "index_state": "fresh"}
 
-    def index(self, run_id, check=False, break_lock=False, targets=None, run_commands="none"):
+    def index(self, run_id, check=False, break_lock=False, targets=None, run_commands="none", again=False):
         """Report or repair the run's lexical index beside its snapshot.
 
         `targets`, paths of the project inside the run's target, are indexed again at once unless `check`: a target
@@ -606,9 +606,12 @@ class MapService:
         per target, the state of its language's edges and, once fresh, its edges and its holes by class with their
         cause. Only the working run takes `targets`: a published run's snapshot never changes. `run_commands`
         (`dynamic.RUN_COMMANDS`) is what the pass's dynamic step runs; asked to run something, a fresh store starts
-        the pass again, its fresh static steps reused (`engine_pass.ensure_edges`)."""
+        the pass again, its fresh static steps reused (`engine_pass.ensure_edges`); `again`, the app's alone, does so
+        whatever its end."""
         if not isinstance(check, bool) or not isinstance(break_lock, bool):
             raise ValueError("check and break_lock must be booleans")
+        if again and check:
+            raise ValueError("check starts nothing: again starts the analysis")
         if resolve_edges.checked_run_commands(run_commands) != "none" and check:
             raise ValueError("check starts nothing: run_commands asks to run the project's commands")
         if targets is not None and (not isinstance(targets, list) or not 1 <= len(targets) <= MAX_LIMIT
@@ -627,7 +630,7 @@ class MapService:
             result = retrieval.ensure_index(manifest.path, check=check, break_lock=break_lock)
             if not check and result.get("action") in ("rebuilt", "refreshed"):
                 self._event(run, "index_refreshed", message=result["action"])
-            engine = self._engine(state, manifest.path, repair=not check, run_commands=run_commands)
+            engine = self._engine(state, manifest.path, repair=not check, run_commands=run_commands, again=again)
             if not check:
                 self._engine_event(run, engine)
             answer = {**result, "engine": engine, "run_id": run_id}

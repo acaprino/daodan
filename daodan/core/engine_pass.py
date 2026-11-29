@@ -247,7 +247,7 @@ def edge_state(manifest: Path) -> dict:
             state = next((name for name in STATE_ORDER if name in states), "fresh" if last else "missing")
             result = {**base, "state": state}
             first = next((value for value in languages.values() if value["state"] == state), {})
-            for key in ("reason", "install"):
+            for key in ("reason", "install", "memory"):
                 if first.get(key):
                     result[key] = first[key]
             if state == "missing" and "reason" not in result:
@@ -428,13 +428,13 @@ def run_pass(manifest: Path, report_path: Path, bus=None) -> dict:
             continue
         bus.emit("analyzer.started", f"{spec.name} for {', '.join(wanted)}", step=STEP, analyzer=spec.name,
                  languages=wanted)
-        free, remedy = free_memory(), None
+        free, remedy, memory = free_memory(), None, None
         if exhausted:
             reason, state, install, remedy = f"not started: {exhausted}", "failed", None, MEMORY_REMEDY
         elif free is not None and free < spec.min_free:
             reason, state, install = (f"not enough memory: {free / 2**30:.1f} GB of memory free; {spec.name} starts with "
                                       f"at least {spec.min_free / 2**30:.1f} GB"), "failed", None
-            remedy = MEMORY_REMEDY
+            remedy, memory = MEMORY_REMEDY, {"free": free, "needed": spec.min_free}
         else:
             started = time.monotonic()
             state, reason, install, stage = _launch(spec, wanted, manifest)
@@ -457,7 +457,7 @@ def run_pass(manifest: Path, report_path: Path, bus=None) -> dict:
                 bus.emit("analyzer.finished", f"{stage.get('engine')}: {', '.join(wanted)}", step=STEP,
                          analyzer=spec.name, languages=wanted, engine=stage.get("engine"))
                 continue
-        _not_fresh(bus, spec, wanted, outcomes, state, reason, install, remedy=remedy)
+        _not_fresh(bus, spec, wanted, outcomes, state, reason, install, remedy=remedy, memory=memory)
         _write_report(report_path, report)
     report["available"] = any(outcome["state"] == "fresh" for outcome in outcomes.values())
     report["finished_at"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -503,18 +503,20 @@ def _launch(spec: EngineSpec, wanted: list[str], manifest: Path) -> tuple[str | 
 
 
 def _not_fresh(bus, spec: EngineSpec, wanted: list[str], outcomes: dict, state: str, reason, install,
-               need: str | None = None, remedy: str | None = None) -> None:
+               need: str | None = None, remedy: str | None = None, memory: dict | None = None) -> None:
     """A stage that is unavailable here or failed: its event and its languages' outcomes. `need` is the plan's node
-    whose failure stopped it, when one did; `remedy` what to do for one that failed, when its log does not say it."""
+    whose failure stopped it, when one did; `remedy` what to do for one that failed, when its log does not say it, and `memory`
+    the bytes free and needed of one that did not start for want of it."""
     if state == "unavailable":
         bus.emit("analyzer.unavailable", f"{spec.name} cannot run here", step=STEP, analyzer=spec.name,
                  level="warning", cause=reason, remedy=install, languages=wanted, **({"need": need} if need else {}))
     else:
         bus.emit("analyzer.finished", f"{spec.name} failed", step=STEP, analyzer=spec.name, level="error",
-                 cause=reason, remedy=remedy or f"see {LOG_NAME} beside the snapshot", languages=wanted)
+                 cause=reason, remedy=remedy or f"see {LOG_NAME} beside the snapshot", languages=wanted,
+                 **({"memory": memory} if memory else {}))
     for language in wanted:
         outcomes[language] = {key: value for key, value in (("state", state), ("engine", spec.name), ("need", need),
-                                                            ("reason", reason), ("install", install))
+                                                            ("reason", reason), ("install", install), ("memory", memory))
                               if value is not None}
 
 
@@ -819,7 +821,7 @@ def checked_run_commands(value: str) -> str:
     return value
 
 
-def ensure_edges(manifest: Path, *, check: bool = False, run_commands: str = "none") -> dict:
+def ensure_edges(manifest: Path, *, check: bool = False, run_commands: str = "none", again: bool = False) -> dict:
     """Start the pass unless `check`, when some engine language is neither fresh nor settled.
 
     The pass is a detached child (`engine_command`) that runs one stage per engine
@@ -828,8 +830,9 @@ def ensure_edges(manifest: Path, *, check: bool = False, run_commands: str = "no
     `fresh`, `running`, `stopped` and `unavailable` start nothing: only a new
     snapshot reopens them. Asked to run commands (`run_commands` other than `none`,
     `dynamic.RUN_COMMANDS`), a `fresh` store starts the pass too: its static steps
-    answer fresh and its dynamic step runs what is picked; one `running` is never
-    started twice. When no stage could start, the report says so and no
+    answer fresh and its dynamic step runs what is picked. Asked `again`, as the
+    person does, every pass that is over starts another, which reuses what is fresh;
+    one `running` is never started twice. When no stage could start, the report says so and no
     process is spawned. Returns the state plus `action`: `none`, `reported` or `started`.
     """
     checked_run_commands(run_commands)
@@ -841,7 +844,8 @@ def ensure_edges(manifest: Path, *, check: bool = False, run_commands: str = "no
         import premap
         if premap.state(manifest, runner=True)["state"] == "stale" or entry_points.state(manifest, runner=True)["state"] == "stale":
             before = {**before, "state": "stale", "reason": "the pre-map or the entry points have model commands to retry"}
-    settled = ("running", "stopped", "unavailable") + (("fresh",) if run_commands == "none" else ())
+    settled = ("running",) if again else \
+        ("running", "stopped", "unavailable") + (("fresh",) if run_commands == "none" else ())
     if before["state"] in settled or before.get("format") == "json":
         return {**before, "action": "none"}
     if check:

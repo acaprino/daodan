@@ -288,6 +288,21 @@ class PassLifecycleTests(unittest.TestCase):
         spawn.assert_called_once()
         self.assertEqual(spawn.call_args.args[0][-2:], ["--run-commands", "preselected"])
 
+    def test_a_pass_that_is_over_starts_again_when_the_person_asks_whatever_its_end_and_one_that_runs_does_not(self):
+        """A repair leaves alone what is settled; the person who asks again has closed programs or started Docker."""
+        self.addCleanup(resolve_edges.running_record(self.manifest).unlink, missing_ok=True)
+        real = engine_pass.edge_state
+        for end in ("fresh", "failed", "unavailable", "stopped"):
+            resolve_edges.running_record(self.manifest).unlink(missing_ok=True)
+            over = {"state": end, "languages": {"python": {"state": end}}}
+            with mock.patch.object(engine_pass, "edge_state", side_effect=[over, real(self.manifest)]), \
+                    mock.patch.object(engine_pass, "_spawn_detached", return_value=mock.Mock(pid=os.getpid())) as spawn:
+                self.assertEqual(resolve_edges.ensure_edges(self.manifest, again=True)["action"], "started", end)
+            spawn.assert_called_once()
+        with mock.patch.object(engine_pass, "_spawn_detached") as spawn:
+            self.assertEqual(resolve_edges.ensure_edges(self.manifest, again=True)["action"], "none")
+        spawn.assert_not_called()
+
     def test_the_pass_reads_what_to_run_and_hands_it_to_the_pipeline(self):
         import contextlib
         import io
@@ -768,7 +783,10 @@ class MultiLanguageTests(unittest.TestCase):
                             and "GB of memory free" in outcome["reason"]
                             for outcome in result["languages"].values()), result)
         self.assertEqual(self.remedies(), {engine_pass.MEMORY_REMEDY})
-        self.assertEqual(resolve_edges.edge_state(self.manifest)["state"], "failed")
+        self.assertEqual(result["languages"]["python"]["memory"], {
+            "free": 2**30, "needed": engine_pass.ENGINE_LANGUAGES["python"].min_free})
+        state = resolve_edges.edge_state(self.manifest)
+        self.assertEqual((state["state"], state["memory"]["free"]), ("failed", 2**30))
 
     def test_a_stage_without_a_report_failed_and_says_where_to_look(self):
         result, _calls = self.run_whole_pass({"scip-python": None, "scip-typescript": {"available": True}})

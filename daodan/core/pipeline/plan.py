@@ -526,7 +526,7 @@ def _node_action(node: dict, steps: dict, begun: dict, recorded: list[dict], unp
 
 def _analyzer_state(event: dict) -> dict:
     data = event.get("data") or {}
-    said = {key: data[key] for key in ("cause", "remedy") if data.get(key)}
+    said = {key: data[key] for key in ("cause", "remedy", "memory") if data.get(key)}
     if event["kind"] == "analyzer.started":
         return {"state": "running"}
     if event["kind"] == "analyzer.unavailable":
