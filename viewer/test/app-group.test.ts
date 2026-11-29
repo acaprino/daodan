@@ -58,8 +58,8 @@ test('a file says the relations recorded in it, or that name it', () => {
 
 test('the symbols of a file and the calls among them are said with their lines', () => {
   const symbols = { file: 'file:a.ts', symbols: [{ id: 'a.ts::save', name: 'save', lines: [1, 5], freshness: 'fresh' }, { id: 'a.ts::x', name: 'x' }],
-    calls: [{ source: 'a.ts::save', target: 'file:src/b.ts', status: 'sampled', evidence: [{ path: 'src/a.ts', line: 2 }, { path: 'src/a.ts', line: 4 }] }] };
+    calls: [{ source: 'a.ts::save', target: 'file:src/b.ts', status: 'observed', evidence: [{ path: 'src/a.ts', line: 2 }, { path: 'src/a.ts', line: 4 }] }] };
   assert.deepEqual(symbolRows(symbols), [{ name: 'save', about: 'righe 1–5 · scheda aggiornata' }, { name: 'x', about: '' }]);
-  assert.deepEqual(callRows(symbols), [{ name: 'save → src/b.ts', about: 'a.ts:2, a.ts:4 · campionata dal profiler' }]);
+  assert.deepEqual(callRows(symbols), [{ name: 'save → src/b.ts', about: 'a.ts:2, a.ts:4 · osservata in esecuzione' }]);
   assert.deepEqual([symbolRows({ file: 'f', loading: true }), callRows({ file: 'f', error: 'x' })], [[], []]);
 });

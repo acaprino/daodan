@@ -1270,11 +1270,11 @@ def write_observed(snapshot: Snapshot, out: Path, language: str, rows: list[dict
     it did not join or execute, its conflicts with proven edges), join the coverage's `observed`. The store must
     hold the language: an observed edge answers a reference of a graph that is there."""
     import resolve_edges as rx
-    from edge_store import OBSERVED, SEEN
+    from edge_store import OBSERVED
     edges, binding, reason = rx.read_edge_store(out, snapshot.store)
     if reason is not None or language not in binding["languages"]:
         raise ValueError(reason or f"the edge store holds no {language} graph")
-    edges = [edge for edge in edges if edge.get("language") != language or edge["confidence"] not in SEEN] + rows
+    edges = [edge for edge in edges if edge.get("language") != language or edge["confidence"] != OBSERVED] + rows
     holes = rx.read_edge_holes(out)
     entry = binding["languages"][language]
     coverage = rx.language_coverage(_sites(snapshot, language),

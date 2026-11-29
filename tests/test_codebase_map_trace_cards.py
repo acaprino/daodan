@@ -89,15 +89,15 @@ class TraceTests(unittest.TestCase):
             traces.next_question(self.manifest, [])
         self.assertFalse(linked.exists())
 
-    def test_new_evidence_invalidates_an_old_step_number_and_sampled_is_visible(self):
+    def test_new_evidence_invalidates_an_old_step_number_and_a_conflict_is_visible(self):
         old = traces.page(self.manifest, [])["cards"][0]
-        self.links["edges"][0].update(confidence="sampled", origin="osservato")
+        self.links["edges"][0].update(confidence="observed", origin="osservato", conflict=True)
         with self.assertRaisesRegex(ValueError, "card"):
             traces.page(self.manifest, [], card_id=old["card_id"])
         card = traces.page(self.manifest, [])["cards"][0]
         steps = traces.page(self.manifest, [], card_id=card["card_id"])["steps"]
-        sample = next(s for s in steps if s.get("confidence") == "sampled")
-        self.assertEqual((sample["from"], sample["to"], sample["end"]), ("a.py::pay", "a.py::submit", "lacuna"))
+        unsure = next(s for s in steps if s.get("conflict"))
+        self.assertEqual((unsure["from"], unsure["to"], unsure["end"]), ("a.py::pay", "a.py::submit", "lacuna"))
 
     def test_the_whole_unicode_answer_fits_even_with_a_long_card_and_nested_edge_data(self):
         text = "😀" * 5000

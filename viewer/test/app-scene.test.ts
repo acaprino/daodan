@@ -46,18 +46,17 @@ test('a group has the logo of the one framework its files declare, closed and op
 
 test('a line says its kind by its dash and its words, and each is a line of its own', () => {
   const { edges, legend } = sceneOf({ nodes: [node('a'), node('b')], edges: [
-    edge('confirmed', { counts: { calls: 2, imports: 1 } }), edge('observed'), edge('sampled'), edge('uncertain'), edge('observed', { conflict: true }),
+    edge('confirmed', { counts: { calls: 2, imports: 1 } }), edge('observed'), edge('uncertain'), edge('observed', { conflict: true }),
   ] });
   assert.deepEqual(edges.map(line => [line.id, line.style, line.tone, line.label]), [
     ['0', 'solid', 'default', '2 chiamate, 1 import'],
     ['1', 'solid', 'accent', '1 chiamata · osservata in esecuzione'],
-    ['2', 'dashed', 'accent', '1 chiamata · campionata dal profiler'],
-    ['3', 'dashed', 'warning', '1 chiamata · incerta'],
-    ['4', 'dashed', 'warning', '1 chiamata · osservata in esecuzione · destinazioni in conflitto'],
+    ['2', 'dashed', 'warning', '1 chiamata · incerta'],
+    ['3', 'dashed', 'warning', '1 chiamata · osservata in esecuzione · destinazioni in conflitto'],
   ]);
   assert.ok(edges.every(line => line.from === 'a' && line.to === 'b' && line.directed && line.labelShown === 'chosen' && line.points === undefined));
   assert.deepEqual(legend.map(entry => [entry.label, entry.count]), [
-    ['Relazioni', 1], ['Osservata in esecuzione', 1], ['Campionata dal profiler', 1], ['Prova insufficiente', 2],
+    ['Relazioni', 1], ['Osservata in esecuzione', 1], ['Prova insufficiente', 2],
   ]);
   assert.deepEqual(sceneOf({ nodes: [], edges: [] }).legend, []);
 });

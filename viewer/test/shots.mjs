@@ -77,7 +77,7 @@ const more = ['Catalogo', 'Magazzino', 'Pagamenti', 'Notifiche'].map((name, n) =
 const line = (source, target, counts, status = 'confirmed') => ({ source, target, counts, status, evidence: [] });
 graph.nodes.push(...more);
 graph.edges.push(line('Server', 'Catalogo', { calls: 12, imports: 3 }), line('Server', 'Pagamenti', { calls: 4 }, 'observed'), line('Catalogo', 'Magazzino', { imports: 2 }),
-  line('Pagamenti', 'Notifiche', { calls: 1 }, 'sampled'), line('Client', 'Notifiche', { uses: 1 }));
+  line('Pagamenti', 'Notifiche', { calls: 1 }, 'uncertain'), line('Client', 'Notifiche', { uses: 1 }));
 const browser = await chromium.launch({ args: ['--disable-lcd-text'] });  // text in gray, as the window draws it
 try {
   for (const own of [false, true]) {

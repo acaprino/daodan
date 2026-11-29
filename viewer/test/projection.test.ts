@@ -147,7 +147,7 @@ test('old exports with a shared handler still allow selecting either event', () 
 test('uncertain and proved steps between the same groups stay distinguishable on export', () => {
   const first = env.flows[0];
   const base = { source: 'component:web', target: 'component:server', type: 'scrive', origin: 'dedotto', site: 'a:1' };
-  const envelope = { ...env, flows: [{ ...first, steps: [base, { ...base, confidence: 'sampled', site: 'a:2' }] }] };
+  const envelope = { ...env, flows: [{ ...first, steps: [base, { ...base, conflict: true, site: 'a:2' }] }] };
   const projection = project(envelope, 'logical', null);
   for (const edges of [flowFocus(envelope, first.ref, projection).edges, dataLinks(envelope, projection)]) {
     assert.equal(edges.length, 2);

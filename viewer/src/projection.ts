@@ -143,7 +143,7 @@ export function project(env: Envelope, view: View, scope: string | null, filters
     if (STRUCTURE.has(relation.kind)) continue;
     for (const source of owners[relation.source] ?? []) for (const target of owners[relation.target] ?? []) {
       if (source === target) { aggregated += 1; continue; }
-      const uncertain = relation.conflict || relation.status === 'sampled' || relation.status === 'uncertain';
+      const uncertain = relation.conflict || relation.status === 'uncertain';
       const id = `${source}->${target}${uncertain ? ' uncertain' : ''}`;
       const edge = edges.get(id) ?? { id, source, target, kinds: [], uncertain };
       if (!edge.kinds.includes(relation.kind)) edge.kinds.push(relation.kind);
@@ -176,7 +176,7 @@ export function flowFocus(env: Envelope, flowRef: string, projection: Projection
   const edges = new Map<string, ProjectedEdge>();
   for (const step of flow.steps) for (const source of lift(step.source)) for (const target of lift(step.target)) {
     if (source === target) continue;
-    const uncertain = step.conflict || step.confidence === 'sampled';
+    const uncertain = Boolean(step.conflict);
     const id = `flow:${source}->${target}${uncertain ? ' uncertain' : ''}`;
     const edge = edges.get(id) ?? { id, source, target, kinds: [], flow: true, uncertain };
     if (!edge.kinds.includes(step.type)) edge.kinds.push(step.type);
@@ -192,7 +192,7 @@ export function dataLinks(env: Envelope, projection: Projection): ProjectedEdge[
     if (!DATA.has(step.type)) continue;
     for (const source of projection.owners[step.source] ?? []) for (const target of projection.owners[step.target] ?? []) {
       if (source === target) continue;
-      const uncertain = step.conflict || step.confidence === 'sampled';
+      const uncertain = Boolean(step.conflict);
       const id = `data:${source}->${target}${uncertain ? ' uncertain' : ''}`;
       const edge = edges.get(id) ?? { id, source, target, kinds: [], uncertain };
       if (!edge.kinds.includes(step.type)) edge.kinds.push(step.type);

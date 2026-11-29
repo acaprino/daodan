@@ -25,7 +25,7 @@ export const groups = ['Client', 'Server'].map(name => ({
   id: name, name, mark: null, kind: 'directory', files: Array.from({ length: name === 'Server' ? 6 : 1 }, (_, n) => `${name}/file${n}.ts`), location: 'internal', status: 'confirmed', group: null, evidence: [],
   ...(name === 'Client' && { projects: [{ mark: 'react', name: 'React', category: 'framework', evidence: [{ path: 'package.json', line: 12 }] }], other_dependencies: 3 }),
 }));
-export const graph = { grouping: 'directories', nodes: groups, open: [], edges: ['confirmed', 'observed', 'sampled'].map(status => ({
+export const graph = { grouping: 'directories', nodes: groups, open: [], edges: ['confirmed', 'observed', 'uncertain'].map(status => ({
     source: 'Client', target: 'Server', counts: { calls: 1 }, status,
     evidence: status === 'observed' ? [{ path: 'Client/file0.ts', line: 3, target: 'Server/file1.ts', kind: 'calls', key: 'save' }] : [],
   })).concat({source: 'Client', target: 'Server', counts: { calls: 1 }, status: 'observed', conflict: true, evidence: []}),
@@ -49,7 +49,7 @@ export const respond = async route => {
       cards: [offset ? { ...card, card_id: 'cancel', label: 'Annulla ordine' } : card] } });
     const steps = [{ n: 1, type: 'scrive', from: card.handler, to: 'store:ordini', site: 'ui.ts:6',
       end: 'effetto', origin: 'dedotto' }, { n: 2, type: 'chiama', from: card.handler, to: 'ui.ts::notify',
-      site: 'ui.ts:8', end: 'lacuna', confidence: 'sampled', reason: 'Destinazione campionata' }];
+      site: 'ui.ts:8', end: 'lacuna', conflict: true, reason: 'Destinazione non provata' }];
     return route.fulfill({ json: { card, steps: [steps[offset]], offset, count: 2, next_offset: offset ? null : 1 } });
   }
   if (path === '/api/app/engine') {

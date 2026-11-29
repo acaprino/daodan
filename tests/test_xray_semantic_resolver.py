@@ -441,8 +441,8 @@ class SemanticResolverTests(unittest.TestCase):
 
         A method inherited from a project base class and a callable reached as an
         attribute of a module bound by `from . import worker` were 146 of the
-        positions an engine resolved and the symbol table did not; 40 of 40 sampled
-        records read true at both ends (evals/codebase-map/python-parser/RESULTS.md,
+        positions an engine resolved and the symbol table did not; 40 of 40 records
+        drawn at random read true at both ends (evals/codebase-map/python-parser/RESULTS.md,
         section 6). Both resolve lexically now, and neither invents an edge where
         the target is not a project callable.
         """

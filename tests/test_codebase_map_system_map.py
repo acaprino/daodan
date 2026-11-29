@@ -243,11 +243,11 @@ class VerifyTests(Fixture):
             {"from": "store:web state/payment", "to": "web/badge.ts::renderBadge", "type": "legge",
              "site": "web/badge.ts:4", "origin": "dedotto"}])
 
-    def test_a_sampled_call_keeps_its_confidence_and_conflict_in_the_map_and_its_code_view(self):
+    def test_an_observed_call_keeps_its_confidence_and_conflict_in_the_map_and_its_code_view(self):
         import system_levels
         links = copy.deepcopy(self.links)
         call = next(e for e in links["edges"] if e.get("route") and e["from"] == "web/checkout.ts::submitPayment")
-        source = {"origin": "osservato", "confidence": "sampled", "resolver": "test-recorder", "conflict": True}
+        source = {"origin": "osservato", "confidence": "observed", "resolver": "test-recorder", "conflict": True}
         call.update(source)
         value = system_map.validate(TEST_MAP)
         flow = system_map.verify(self.manifest, links, value)["flows"][0]

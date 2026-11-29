@@ -74,11 +74,11 @@ test('nodes, lines and the whole graph are said in words', () => {
   assert.equal(nodeName({ kind: 'directory', name: '.' }), 'radice del repository');
   assert.deepEqual([nodeFacts(node('a')), nodeFacts(node('r', { location: 'external', node_type: 'database' })), nodeFacts(node('s', { kind: 'symbol', lines: [1, 5], members: ['x', 'y'] }))],
     ['1 file · confermato', 'database · esterno', 'righe 1–5 · 2 simboli']);
-  assert.deepEqual([proofLabel('observed'), proofLabel('sampled', true), proofLabel('confirmed')], ['osservata in esecuzione', 'campionata dal profiler · destinazioni in conflitto', '']);
-  assert.deepEqual([relationWords({ counts: { calls: 2, imports: 1 }, status: 'sampled' }), relationWords({ counts: { uses: 1 } })],
-    ['2 chiamate, 1 import · campionata dal profiler', '1 utilizzo']);
-  assert.equal(runtimeSummary([{ status: 'observed' }, { status: 'observed' }, { status: 'sampled' }, { status: 'observed', conflict: true }]),
-    '2 osservate in esecuzione · 1 campionata dal profiler · 1 in conflitto');
+  assert.deepEqual([proofLabel('observed'), proofLabel('observed', true), proofLabel('confirmed')], ['osservata in esecuzione', 'osservata in esecuzione · destinazioni in conflitto', '']);
+  assert.deepEqual([relationWords({ counts: { calls: 2, imports: 1 }, status: 'observed' }), relationWords({ counts: { uses: 1 } })],
+    ['2 chiamate, 1 import · osservata in esecuzione', '1 utilizzo']);
+  assert.equal(runtimeSummary([{ status: 'observed' }, { status: 'observed' }, { status: 'confirmed' }, { status: 'observed', conflict: true }]),
+    '2 osservate in esecuzione · 1 in conflitto');
   assert.deepEqual([buildCounts(null), levelsName(graph)], ['—', 'Codice · Fisico']);
   assert.match(buildCounts(graph), /^4 directory · 3 relazioni · 1\.?234 file$/);
 });

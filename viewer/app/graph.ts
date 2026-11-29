@@ -107,10 +107,8 @@ export const relationWords = (edge: Pick<GraphEdge, 'counts' | 'status' | 'confl
   [relationCounts(edge.counts), proofLabel(edge.status, edge.conflict)].filter(Boolean).join(' · ');
 export function runtimeSummary(edges: readonly Pick<GraphEdge, 'status' | 'conflict'>[]): string {
   const observed = edges.filter(e => !e.conflict && e.status === 'observed').length;
-  const sampled = edges.filter(e => !e.conflict && e.status === 'sampled').length;
   const conflicts = edges.filter(e => e.conflict).length;
   return [observed && plural(observed, 'osservata in esecuzione', 'osservate in esecuzione'),
-    sampled && plural(sampled, 'campionata dal profiler', 'campionate dal profiler'),
     conflicts && plural(conflicts, 'in conflitto', 'in conflitto')].filter(Boolean).join(' · ');
 }
 export const buildCounts = (graph: Graph | null) => (graph

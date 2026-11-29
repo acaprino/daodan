@@ -595,7 +595,7 @@ try {
     await button(canvas, 'Server, 6 file · confermato').waitFor();
     assert.equal(await canvas.getByRole('button', { name: /^Apri / }).count(), 0);  // nothing opens in the preview
     assert.match(await synthesis.getByRole('list', { name: 'Tipi di linea', exact: true }).innerText(),
-      /Relazioni\s*1[\s\S]*Osservata in esecuzione\s*1[\s\S]*Campionata dal profiler\s*1[\s\S]*Prova insufficiente\s*1/);
+      /Relazioni\s*1[\s\S]*Osservata in esecuzione\s*1[\s\S]*Prova insufficiente\s*2/);
     await synthesis.getByText('Codice', { exact: true }).first().waitFor();
     await says(synthesis, 'Costruzione conclusa');
     assert.equal(await synthesis.getByText('2 directory · 4 relazioni · 2 file', { exact: true }).count(), 2);  // on its row, and under the canvas
@@ -699,9 +699,9 @@ try {
     assert.ok(await focused(paths));  // what was pressed has gone with its page
     assert.match(await paths.innerText(), /Evento\s+onClick · azione\s+Gestore\s+ui\.ts::save\s+Ingresso\s+ui\.ts:4/);
     await button(paths, 'Passaggi successivi').click();
-    await says(paths, 'Destinazione campionata');
+    await says(paths, 'Destinazione non provata');
     assert.ok(await focused(paths));
-    assert.match(await paths.innerText(), /Passaggio 2[\s\S]*Lacuna[\s\S]*campionata dal profiler/);
+    assert.match(await paths.innerText(), /Passaggio 2[\s\S]*Lacuna[\s\S]*destinazioni in conflitto/);
     await button(paths, 'Passaggi precedenti').click();
     await says(paths, 'store:ordini');
     await button(paths, 'Torna agli ingressi').click();
@@ -722,8 +722,8 @@ try {
     await button(paths, 'Torna agli ingressi').click();
     await paths.getByRole('button', { name: /^Salva ordine/ }).waitFor();
     // What the graph counts, the inventory, what is missing, and where to start.
-    await says(synthesis, '1 osservata in esecuzione · 1 campionata dal profiler · 1 in conflitto');
-    assert.ok(await selectable(synthesis.getByText('1 osservata in esecuzione · 1 campionata dal profiler · 1 in conflitto', { exact: true })));
+    await says(synthesis, '1 osservata in esecuzione · 1 in conflitto');
+    assert.ok(await selectable(synthesis.getByText('1 osservata in esecuzione · 1 in conflitto', { exact: true })));
     for (const label of ['Dipendenze dopo l’analisi', 'Cosa manca al quadro']) await fold(label);
     await says(synthesis, '1 voce con versione risolta nel modello di build.');
     await says(synthesis, 'how much a run downloads is not known before it runs: no source gives its size');  // the plan's, as data
@@ -810,12 +810,12 @@ try {
     assert.equal(await page.getByRole('link', { name: 'Apri l’esploratore', exact: true }).getAttribute('href'), '/?token=test&run=demo');
     // The lines are said by their words, to screen readers always, and by their key, with how many are in view.
     const heard = await thing('Client').evaluate(el => el.getAttribute('aria-describedby').split(' ').map(id => document.getElementById(id)?.textContent).join(' '));
-    for (const text of ['1 chiamata · osservata in esecuzione, verso Server', 'campionata dal profiler', 'destinazioni in conflitto', 'Alt e una freccia lo spostano']) {
+    for (const text of ['1 chiamata · osservata in esecuzione, verso Server', '1 chiamata · incerta', 'destinazioni in conflitto', 'Alt e una freccia lo spostano']) {
       assert.ok(heard.includes(text), text);
     }
     const lineKinds = panel.getByRole('list', { name: 'Tipi di linea', exact: true });
     assert.match(await lineKinds.innerText(),
-      /Relazioni\s*1[\s\S]*Osservata in esecuzione\s*1[\s\S]*Campionata dal profiler\s*1[\s\S]*Prova insufficiente\s*1/);
+      /Relazioni\s*1[\s\S]*Osservata in esecuzione\s*1[\s\S]*Prova insufficiente\s*2/);
     await says(panel, '4 relazioni visibili');
     // The filters: the kind of relation, the neighbourhood of the group it is read from, the search. One button clears them.
     assert.ok(await clear.isDisabled());
@@ -862,13 +862,13 @@ try {
     await relations.first().waitFor();
     assert.equal(await relations.count(), 4);
     assert.match(await relations.first().innerText(), /→ Server\s*1 chiamata/);
-    await button(group, 'Prove delle chiamate (3)').click();
-    const proofs = group.getByRole('list', { name: 'Prove delle chiamate (3)', exact: true });
-    for (const text of ['Client → Server · osservata in esecuzione', 'Client → Server · campionata dal profiler',
+    await button(group, 'Prove delle chiamate (2)').click();
+    const proofs = group.getByRole('list', { name: 'Prove delle chiamate (2)', exact: true });
+    for (const text of ['Client → Server · osservata in esecuzione',
       'Client → Server · osservata in esecuzione · destinazioni in conflitto']) await says(proofs, text);
     await button(group, 'Client/file0.ts').click();
     await says(group, 'chiama · save · osservata in esecuzione · riga 3 · Server/file1.ts');
-    assert.ok(await selectable(proofs.getByText('Client → Server · campionata dal profiler', { exact: true })));
+    assert.ok(await selectable(proofs.getByText('Client → Server · osservata in esecuzione', { exact: true })));
     // By keyboard the arrows follow the lines and Enter chooses; the details follow the choice, with every file in place.
     await thing('Client').focus();
     await page.keyboard.press('ArrowRight');

@@ -17,7 +17,7 @@ What these rules recover was measured rather than assumed:
 evals/codebase-map/python-parser/RESULTS.md section 6 records 146 positions an engine
 resolved and the symbol table did not, 125 of them a method inherited from a project
 base class and 21 a callable reached as an attribute of a module, with 40 of 40
-sampled records reading true at both ends and zero of them caused by the parser.
+records drawn at random reading true at both ends and zero of them caused by the parser.
 """
 from __future__ import annotations
 

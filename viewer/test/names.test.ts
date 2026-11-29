@@ -35,8 +35,8 @@ test('the inspector is named by the element, else by the flow, else by the proje
 test('a step says its route, its site, where its proof comes from and what weakens it', () => {
   const step = { source: 'a', target: 'b', type: 'chiama', origin: 'dedotto', site: 'web/api.ts:4' };
   assert.equal(stepMeta(step), 'web/api.ts:4 · dedotto');
-  assert.equal(stepMeta({ ...step, route: ['http', 'POST', '/payments'], confidence: 'sampled', conflict: true }),
-    'POST /payments · web/api.ts:4 · dedotto · campionata dal profiler · destinazioni in conflitto');
+  assert.equal(stepMeta({ ...step, route: ['http', 'POST', '/payments'], confidence: 'observed', conflict: true }),
+    'POST /payments · web/api.ts:4 · dedotto · osservata in esecuzione · destinazioni in conflitto');
 });
 
 test('an entry the interface has no word for keeps its own', () => {

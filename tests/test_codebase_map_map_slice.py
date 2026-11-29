@@ -65,12 +65,12 @@ class MapSliceTests(unittest.TestCase):
                 'caller': 'client.py::run', 'target_id': None, 'resolution': 'unresolved', 'provenance': [],
                 'observations': [
                     {'target_id': 'service.py::calculate', 'confidence': 'observed', 'resolver': 'recorder'},
-                    {'target_id': 'client.py::run', 'confidence': 'sampled', 'resolver': 'profiler'}]}]}
+                    {'target_id': 'client.py::run', 'confidence': 'observed', 'resolver': 'other-recorder'}]}]}
 
         with mock.patch.object(map_slice.edge_view, 'load_edge_view', observed):
             evidence = [edge['evidence'] for edge in self.project()['edges']]
         self.assertEqual([(item['target_id'], item['confidence'], item['provenance']) for item in evidence],
-                         [('service.py::calculate', 'observed', ['recorder']), ('client.py::run', 'sampled', ['profiler'])])
+                         [('service.py::calculate', 'observed', ['recorder']), ('client.py::run', 'observed', ['other-recorder'])])
 
     def test_public_I1_envelope_is_bound_to_its_request(self):
         result = self.project()

@@ -521,25 +521,10 @@ def test_export_reopens_two_controls_with_their_own_binding_sites(tmp_path):
 def test_exported_store_relation_inherits_weak_evidence_on_either_side():
     read = {"type": "legge", "from": "store:db/orders", "site": "read.py:3"}
     write = {"type": "scrive", "to": "store:db/orders", "site": "save.py:8"}
-    for status, access in [({"conflict": True}, read), ({"confidence": "sampled"}, write)]:
+    for access in (read, write):
         [relation] = visual._link_relations({"gaps": [], "edges": [
-            {**edge, **(status if edge is access else {})} for edge in (read, write)]})
+            {**edge, **({"conflict": True} if edge is access else {})} for edge in (read, write)]})
         assert relation["status"] == "uncertain"
-
-
-def test_exported_event_stops_at_a_sampled_binding_even_if_the_handler_can_write(tmp_path, monkeypatch):
-    import flows
-    manifest = tmp_path / "manifest.sqlite"
-    manifest.with_name("flow-rules.json").write_text(json.dumps({"schema": flows.RULES_SCHEMA, "rules": []}))
-    links = {"stores": [], "gaps": [], "entries": [
-        {"symbol": "ui.py::save", "kind": "azione", "site": "ui.py:3", "handler_confidence": "sampled"}],
-        "edges": [{"from": "ui.py::save", "to": "store:db/order", "type": "scrive", "site": "ui.py:5", "origin": "dedotto"}]}
-    monkeypatch.setattr(flows, "cached_links", lambda *_: links)
-    entities = {}
-    entity, _ = visual._collector(entities, {})
-    [flow], _ = visual._flows(manifest, entities, {}, {}, [], entity)
-    assert not flow["complete"] and not flow["steps"] and flow["nodes"] == ["symbol:ui.py::save"]
-    assert flow["gaps"][0]["site"] == "ui.py:3" and "sampled" in flow["gaps"][0]["reason"]
 
 
 def test_without_flow_rules_the_envelope_has_flows_and_an_http_arc_between_two_modules(tmp_path):

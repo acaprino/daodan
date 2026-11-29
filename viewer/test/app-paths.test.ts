@@ -23,8 +23,8 @@ test('a page says what it lists, which part of it, and where one can go', () => 
 });
 
 test('a step says where it comes from, what ends there and how it is proven', () => {
-  assert.deepEqual(stepWords({ n: 2, parent: 1, from: 'a', site: 'a:1', end: 'lacuna', confidence: 'sampled', conflict: true, origin: 'dedotto', resolver: 'pyright' }),
-    { title: 'Passaggio 2 · dal passo 1', end: 'Lacuna', proof: 'a:1 · campionata dal profiler · destinazioni in conflitto · dedotto · pyright' });
+  assert.deepEqual(stepWords({ n: 2, parent: 1, from: 'a', site: 'a:1', end: 'lacuna', confidence: 'observed', conflict: true, origin: 'dedotto', resolver: 'pyright' }),
+    { title: 'Passaggio 2 · dal passo 1', end: 'Lacuna', proof: 'a:1 · osservata in esecuzione · destinazioni in conflitto · dedotto · pyright' });
   assert.deepEqual(stepWords({ n: 1, from: 'a', site: 'a:1', end: 'effetto', confidence: 'altro' }), { title: 'Passaggio 1', end: 'Effetto', proof: 'a:1 · altro' });
   assert.equal(stepWords({ n: 1, from: 'a', site: 'a:1', end: 'continua' }).end, '');
   assert.deepEqual([handlerSource(card), handlerSource({ ...card, handler_source: 'decoratore', handler_confidence: 'observed' }), handlerSource({ ...card, handler_confidence: 'certa' })],

@@ -104,7 +104,7 @@ test('a line says its kind in words, a data link and an insufficient proof with 
 });
 
 test('every line has a name of its own, an arrowhead, and is of the kind the arrows follow', () => {
-  const unsure = { ...env, relations: [...env.relations, { ...env.relations.find(relation => relation.ref === MONEY)!, ref: 'sampled', status: 'sampled' }] };
+  const unsure = { ...env, relations: [...env.relations, { ...env.relations.find(relation => relation.ref === MONEY)!, ref: 'uncertain', status: 'uncertain' }] };
   const drawn = scene(drawing(unsure, PAY));
   // Three lines between the same two nodes: proved, insufficiently proved, and the flow's.
   assert.equal(drawn.edges.filter(item => item.from === WEB && item.to === SERVER).length, 3);
@@ -119,8 +119,8 @@ test('a flow\'s lines, and no other, are its path: first, in the accent and with
   assert.ok(scene(drawing()).edges.every(item => item.path === false));
   const { tone, style, label, labelShown } = line(drawn, `flow:${WEB}->${SERVER}`)!;
   assert.deepEqual([tone, style, label, labelShown], ['accent', 'solid', 'chiama', 'always']);
-  const sampled: Flow = { ...PAY, steps: PAY.steps.map(step => ({ ...step, confidence: 'sampled' })) };
-  const unsure = line(scene(drawing({ ...env, flows: [sampled] }, sampled)), `flow:${WEB}->${SERVER} uncertain`)!;
+  const weak: Flow = { ...PAY, steps: PAY.steps.map(step => ({ ...step, conflict: true })) };
+  const unsure = line(scene(drawing({ ...env, flows: [weak] }, weak)), `flow:${WEB}->${SERVER} uncertain`)!;
   assert.deepEqual([unsure.tone, unsure.style, unsure.label, unsure.labelShown, unsure.path], ['warning', 'dashed', 'chiama · prova insufficiente', 'always', true]);
 });
 

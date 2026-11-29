@@ -2,13 +2,12 @@
 import type { GraphLegendEntry } from '@acaprino/sigrid/graph';
 
 type Look = Pick<GraphLegendEntry, 'label' | 'style' | 'tone'>;
-export type LineKind = 'relation' | 'data' | 'flow' | 'observed' | 'sampled' | 'uncertain';
+export type LineKind = 'relation' | 'data' | 'flow' | 'observed' | 'uncertain';
 export const LINES: Record<LineKind, Look> = {
   relation: { label: 'Relazioni', style: 'solid', tone: 'default' },
   data: { label: 'Collegamenti di dati', style: 'dashed', tone: 'default' },
   flow: { label: 'Linee del flusso', style: 'solid', tone: 'accent' },
   observed: { label: 'Osservata in esecuzione', style: 'solid', tone: 'accent' },
-  sampled: { label: 'Campionata dal profiler', style: 'dashed', tone: 'accent' },
   uncertain: { label: 'Prova insufficiente', style: 'dashed', tone: 'warning' },
 };
 

@@ -38,7 +38,7 @@ function Provenance() {
       { name: 'Digest dello snapshot', value: meta?.snapshot_digest || '—', code: true },
     ]} />
     <Section title="Limiti dichiarati" level={3} icon={<Icon name="info" />} gap="md">
-      <Text as="p" variant="soft">Le relazioni osservate provengono da chiamate registrate durante l’esecuzione. Le relazioni campionate provengono dal profiler. Possono esserci altre chiamate.</Text>
+      <Text as="p" variant="soft">Le relazioni osservate provengono da chiamate registrate durante l’esecuzione. Possono esserci altre chiamate.</Text>
       <Gaps />
     </Section>
   </>;

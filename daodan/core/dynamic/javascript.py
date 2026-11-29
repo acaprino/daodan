@@ -12,7 +12,7 @@ coverage); its Debugger would pause at every call. OpenTelemetry's auto-instrume
 through a function of its own, and asks the inspector where the function called is defined; it prints with
 @babel/core (`BABEL`, MIT, from npm at that version). V8's sampling profiler (`--cpu-prof`) would help only where
 the recorder has no hook: the one runner of that kind is Bun's, which is not V8, and the files the recorder misses
-are said (`not_observed`), so the step takes no sampled source.
+are said (`not_observed`), so the step takes no profiler as a source.
 
 `plan` reads the pre-map, and a Playwright script's configuration. The command is the one the project declares:
 the `test` script of each package and, for a folder and runner it does not reach, the package's script that starts

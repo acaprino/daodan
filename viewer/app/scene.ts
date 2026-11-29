@@ -13,7 +13,7 @@ import type { Graph, GraphEdge, GraphNode, OpenGroup, Thing } from './graph.ts';
 export type Scene = { nodes: Drawn[]; edges: Line[]; legend: GraphLegendEntry[]; key: string };
 
 const kindOf = (edge: GraphEdge): LineKind => (edge.conflict || edge.status === 'uncertain' ? 'uncertain'
-  : edge.status === 'observed' || edge.status === 'sampled' ? edge.status : 'relation');
+  : edge.status === 'observed' ? 'observed' : 'relation');
 
 // What a thing is, by its kind; a group of any other kind is layers.
 export const iconOf = (thing: Pick<OpenGroup, 'kind'> & Partial<Pick<GraphNode, 'location' | 'node_type'>>): IconName =>

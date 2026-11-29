@@ -26,7 +26,7 @@ STRUCTURE = ("file", "directory", "symbol")
 EVIDENCE = 20  # sites kept per relation, as the envelope keeps
 BUILT = ("codice", "fisico")  # the natures the app builds: files and groups, external nodes
 MODES = ("highlight", "hide")  # what the filter by nature does to the other nodes: dims them, or hides them
-GRADES = ("uncertain", "sampled", "observed", "inferred", "confirmed")  # a relation's statuses, weakest first
+GRADES = ("uncertain", "observed", "inferred", "confirmed")  # a relation's statuses, weakest first
 BLOCK = 300  # the children a view shows of an open group at once, the view of the spec's measure
 
 
@@ -416,7 +416,7 @@ def _calls(read: dict) -> list:
         if source != target and (source.startswith("symbol:") or target.startswith("symbol:")):
             status = call.get("confidence") or "confirmed"
             evidence = {"path": call["file"], "line": call["line"]}
-            if call.get("conflict") or status in ("observed", "sampled"):
+            if call.get("conflict") or status == "observed":
                 evidence.update({key: call[key] for key in ("resolver", "conflict") if key in call})
             out.append({"ref": f"calls:{source}->{target}", "kind": "calls", "source": source, "target": target, "status": status,
                         "counts": {"calls": 1}, "evidence": [evidence], **({"conflict": True} if call.get("conflict") else {})})
@@ -555,12 +555,12 @@ def _edges(relations: list, nodes: dict, owner: dict) -> list:
         status = relation["status"]
         # Older envelopes kept the marker only on individual sites.
         conflict = relation.get("conflict") or any(site.get("conflict") for site in relation.get("evidence", []))
-        pair = (not key and not conflict and status not in ("observed", "sampled") and
+        pair = (not key and not conflict and status != "observed" and
                 relation["source"].startswith("file:") and relation["target"].startswith("file:"))
         counts = {relation["kind"]: 1} if pair else relation.get("counts") or {relation["kind"]: 1}
         site = {"path": relation["source"].removeprefix("file:"), "line": None,
                 "target": relation["target"].removeprefix("file:")} if pair else None
-        separate = status if status in ("uncertain", "observed", "sampled") else ""
+        separate = status if status in ("uncertain", "observed") else ""
         if conflict:
             separate = status + " conflict"
         edge = edges.setdefault((source, target, separate), {

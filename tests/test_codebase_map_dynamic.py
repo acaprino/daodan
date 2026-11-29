@@ -746,7 +746,6 @@ def test_one_successful_suite_is_reused_with_evidence_in_only_one_of_its_languag
         pipeline.AssembleGraph.run(context)
         report = pipeline.runtime(manifest)
         assert report["state"] == "observed" and report["languages"]["python"]["edges"] == 1
-        assert "sampled" not in report["languages"]["python"]
 
 
 @pytest.mark.parametrize("runs, broken", [
@@ -765,7 +764,7 @@ def test_an_observer_result_that_breaks_the_contract_is_a_gap_naming_the_observe
     assert result["languages"]["python"]["state"] == "failed"
     with code_graph.Snapshot(manifest) as snap:
         edges, _binding, _reason = rx.read_edge_store(out, snap.store)
-    assert not [edge for edge in edges if edge["confidence"] in ("observed", "sampled")]
+    assert not [edge for edge in edges if edge["confidence"] == "observed"]
     assert union(manifest, result)[-1]["kind"] == "graph.ready"
 
 

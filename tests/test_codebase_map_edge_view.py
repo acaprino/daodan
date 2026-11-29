@@ -191,7 +191,6 @@ class EdgeViewTests(unittest.TestCase):
         self.assertEqual(holed_view["coverage"]["status"], "lower-bound")
         python = holed_view["coverage"]["languages"]["python"]
         self.assertEqual((python["state"], python["holes"]["no-occurrence"]["count"] > 0), ("lower-bound", True))
-        self.assertNotIn("sampled", holed_view["coverage"])
         self.assertTrue(holed_view["profile"]["engine_available"])
 
         self.edges.write_bytes(b"corrupted")

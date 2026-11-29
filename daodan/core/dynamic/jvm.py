@@ -13,8 +13,7 @@ Gradle's Test task and Surefire fork, on Kotlin's bytecode too. Compared from th
   every class, and the declared callee only.
 - ByteBuddy (Apache-2.0) is a library to write an agent with; the agents built on it (OpenTelemetry's, Elastic's,
   Glowroot) record chosen library methods as spans, not every call.
-- JFR: `jdk.ExecutionSample` samples, so it loses short calls (a declared second source at most, provenance
-  `sampled`); `jdk.MethodTrace` (JDK 25, JEP 520) records each call of the methods its filter names, by method
+- JFR: `jdk.ExecutionSample` samples, so it loses short calls, and gives no call site; `jdk.MethodTrace` (JDK 25, JEP 520) records each call of the methods its filter names, by method
   or class, with the stack, but only in a test JVM of JDK 25 or later, and the JEP sets no overhead bound for it.
 
 So the recorder is Daodan's own, `jvm_record/`: `Agent.java` rewrites every class loaded from the project's copy

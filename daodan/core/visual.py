@@ -114,7 +114,7 @@ def _collector(entities: dict, relations: dict):
 def _call(relations: dict, source: str, target: str, call: dict) -> None:
     """A resolved call from `source` to `target`, counted, with its site among the 20 a relation keeps."""
     status = call.get("confidence") or "confirmed"
-    ref = f"calls:{source}->{target}" + (f" {status}" if status in edge_view.SEEN else "")
+    ref = f"calls:{source}->{target}" + (f" {status}" if status == edge_view.OBSERVED else "")
     conflict = bool(call.get("conflict"))
     if conflict:
         ref += " conflict"
@@ -122,7 +122,7 @@ def _call(relations: dict, source: str, target: str, call: dict) -> None:
                                        "status": status, "evidence": [], **({"conflict": True} if conflict else {})})
     found["counts"] = {"calls": found.get("counts", {}).get("calls", 0) + 1}
     evidence = {"path": call["file"], "line": call["span"][0]}
-    if conflict or status in edge_view.SEEN:
+    if conflict or status == edge_view.OBSERVED:
         evidence.update({key: call[key] for key in ("resolver", "conflict") if key in call})
     found["evidence"] = [*found["evidence"], evidence][:20]
 

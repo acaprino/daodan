@@ -100,7 +100,7 @@ from snapshot_store import _unpack, open_snapshot  # noqa: E402
 from languages.semantic import NAMELESS  # noqa: E402
 
 RULES_SCHEMA = "daodan/flow-rules/v1"
-LINKS_SCHEMA = "daodan/flow-links/v4"  # callee-based effects inherit sampled or conflicting evidence
+LINKS_SCHEMA = "daodan/flow-links/v4"  # callee-based effects inherit conflicting evidence
 FLOW_SCHEMA = "daodan/flow/v1"
 LINKS = ("scrive", "legge", "rotta", "offre", "attiva", "ingresso")
 MAX_EDGES = 5000
@@ -1204,14 +1204,14 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
                               f"Tauri invoke: no unique registered destination proved for {command!r}")
                     gaps.append({"site": site, "symbol": caller, "reason": reason})
             for end in edge_view.call_ends(ref):
-                if end["target_id"] == native and end["confidence"] not in edge_view.SEEN:
+                if end["target_id"] == native and end["confidence"] != edge_view.OBSERVED:
                     continue
                 callee = facts.node(end["target_id"])
                 if callee:
                     evidence = {}
-                    if end["confidence"] in edge_view.SEEN or end.get("conflict"):
+                    if end["confidence"] == edge_view.OBSERVED or end.get("conflict"):
                         evidence = {key: end[key] for key in ("resolver", "confidence", "conflict") if key in end}
-                        if end["confidence"] in edge_view.SEEN:
+                        if end["confidence"] == edge_view.OBSERVED:
                             evidence["origin"] = "osservato"
                     calls.append({"from": caller, "to": callee, "site": site, **evidence})
             if target is None and len(parts) == 1 and parts[0] in wanted:
@@ -1238,7 +1238,7 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
             for rule in matched:
                 basis = {}
                 if "callee" in rule:
-                    if ref.get("confidence") in edge_view.SEEN or ref.get("conflict"):
+                    if ref.get("confidence") == edge_view.OBSERVED or ref.get("conflict"):
                         basis = {key: ref[key] for key in ("confidence", "resolver", "conflict") if key in ref}
                     reason = edge_view.uncertainty(basis)
                     if reason and (rule["link"] not in ("scrive", "legge") or rule.get("actions_in")):

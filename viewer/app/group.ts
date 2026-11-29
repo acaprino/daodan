@@ -16,7 +16,7 @@ export function stateOf(thing: Thing): string {
 
 export const relationsOf = (graph: Graph, id: string) => graph.edges.filter(edge => edge.source === id || edge.target === id);
 export const isProven = (edge: Pick<GraphEdge, 'status' | 'conflict'>) =>
-  Boolean(edge.conflict) || edge.status === 'observed' || edge.status === 'sampled';
+  Boolean(edge.conflict) || edge.status === 'observed';
 
 const span = (lines?: readonly (number | null)[] | null) => (lines ?? []).filter(Boolean).join('–');
 export const siteOf = (at: Evidence) => `${at.path}${at.line ? `:${at.line}` : ''}`;
