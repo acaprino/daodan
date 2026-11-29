@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.16)
+project(fx C)
+enable_testing()
+add_library(calc calc.c)
+add_executable(calc_test calc_test.c)
+target_link_libraries(calc_test calc)
+add_test(NAME calc COMMAND calc_test)
