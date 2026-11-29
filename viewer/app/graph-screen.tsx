@@ -18,13 +18,14 @@ import type { Graph } from './graph.ts';
 import { graphDetail, groupOf } from './group-details.tsx';
 import { PROJECT_HISTORY } from './project-screen.tsx';
 import { PROVENANCE } from './provenance.tsx';
+import { RelationsTable } from './relations-table.tsx';
 import { sceneOf } from './scene.ts';
 import { ctx } from './snapshot.ts';
 import type { Snapshot } from './snapshot.ts';
 import { GraphFailed, NoGroups } from './states.tsx';
 import type { Kept } from './storage.ts';
 import { model, useModelSlice } from './use-model.ts';
-import { useNarrow, WholeButton } from './work.tsx';
+import { ListButton, useNarrow, WholeButton } from './work.tsx';
 
 const CANVAS = 'Grafo interattivo';
 
@@ -87,7 +88,7 @@ function GraphActions({ ready }: { ready: boolean }) {
   const narrow = useMedia('(width < 620px)'), menu = useRef<HTMLButtonElement>(null);
   if (!narrow) return <>{WHOLE.map(({ detail, icon, label }) =>
     <Button key={detail.id} variant="ghost" size="sm" disabled={!ready} onClick={() => show(detail)}><Icon name={icon} />{label}</Button>)}
-    {ready && <><ExplorerLink small /><WholeButton /></>}</>;
+    {ready && <><ListButton /><ExplorerLink small /><WholeButton /></>}</>;
   return <DropdownMenu>
     <DropdownMenuTrigger asChild><Button ref={menu} variant="ghost" size="sm" disabled={!ready}><Icon name="more" />Altro</Button></DropdownMenuTrigger>
     <DropdownMenuContent align="end">
@@ -155,8 +156,9 @@ export function GraphScreen() {
   const clear = useClear();
   const graph = useModelSlice(s => s.graph), error = useModelSlice(s => s.graphError), loading = useModelSlice(s => s.graphLoading);
   const read = useModelSlice(s => s.server !== null), context = useModelSlice(ctx), serverError = useModelSlice(s => s.serverError);
-  const visible = useVisible(graph);
+  const visible = useVisible(graph), list = useModelSlice(s => s.kept.graphList);
   useWantedGroup();
+  useFocusKept(list);
   useFocusKept(error, graph === null, visible?.nodes.length === 0);  // the canvas goes, with the focus that was in it
   const ready = graph !== null && visible !== null && error === '';
   return <ScreenPanel title="Grafo del codice" tools={<Filters ready={ready} />}
@@ -169,6 +171,7 @@ export function GraphScreen() {
           {error ? <Column pad="lg"><GraphFailed /></Column>
             : !graph || !visible ? <Column pad="lg"><Loading label="Lettura del grafo…" /></Column>
             : !graph.nodes.length ? <NoGroups fill />
+            : list ? <RelationsTable graph={graph} edges={visible.edges} />
             : visible.nodes.length ? <Drawing graph={graph} visible={visible} />
             : <Empty fill title="Nessun gruppo trovato" description="Cambia ricerca o amplia il perimetro del grafo."
                 action={<Button variant="outline" size="sm" onClick={clear}>Azzera filtri</Button>} />}

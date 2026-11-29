@@ -20,6 +20,12 @@ export function useColumns<Column extends { id: string }>(columns: readonly Colu
   return useNarrow() ? columns.filter(column => narrow.includes(column.id)) : columns;
 }
 
+// The relations of the graph as a list, and back to the drawing.
+export function ListButton() {
+  const list = useModelSlice(s => s.kept.graphList);
+  return <Button variant="ghost" size="icon-sm" aria-label="Elenco dei collegamenti" aria-pressed={list} onClick={() => model.keep({ graphList: !list })}>
+    <Icon name="bulletList" /></Button>;
+}
 // The graph alone in the window, and back.
 export const toggleWhole = () => model.keep({ graphWhole: !model.snapshot().kept.graphWhole });
 export function WholeButton() {

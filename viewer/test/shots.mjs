@@ -75,6 +75,7 @@ const SCREENS = [
   ['analisi-9-manca', { ...from, analysisStage: 'assemble_graph', chosen: { assemble_graph: { tab: 'gaps' } } }, '9. Grafo finale'],
   ['analisi-9-intero', { ...from, analysisStage: 'assemble_graph', graphWhole: true }, '9. Grafo finale', { whole: true }],
   ['grafo', { ...from, screen: 'graph' }, 'Grafo del codice'],
+  ['grafo-elenco', { ...from, screen: 'graph', graphList: true }, 'Grafo del codice'],
   ['grafo-intero', { ...from, screen: 'graph', graphWhole: true }, 'Grafo del codice'],
   ['motore', { ...from, screen: 'engine' }, 'Motore e domande'],
 ];

@@ -23,7 +23,7 @@ Fuori: le finestre Motore e Mappa, e i filtri e i dettagli della vista Grafo; nu
 - **Esito:** nelle pagine con un elenco o un grafo è una riga accanto al titolo; intero, con la sola cosa da fare, è nel drawer di «Attività», che dice quanti avvisi ci sono (`advice.ts`). Nelle pagine senza elenco (7 e 8) resta una `Note`.
 - **Filtri** (`ItemList` con i conteggi) all'inizio di uno `SplitPane`; la tabella (`DataTable fill`) prende il resto. Una riga premuta apre i suoi dettagli nell'`Inspector`, chiuso finché non serve.
 - Sotto 1000 px la pagina scorre intera; sotto 620 px gli strumenti della testata sono un menu.
-- **Grafo** (passo 9 e vista Grafo): il disegno va da bordo a bordo, la legenda è nel piede della finestra, i dettagli si aprono solo a un nodo premuto. «Grafo a tutta finestra» toglie percorso, stato e barra delle azioni; Esc li rimette. A 1440×850 il disegno del passo 9 passa dal 28% al 64% della finestra, all'87% a tutta finestra.
+- **Grafo** (passo 9 e vista Grafo): il disegno va da bordo a bordo, la legenda è nel piede della finestra, i dettagli si aprono solo a un nodo premuto. «Grafo a tutta finestra» toglie percorso, stato e barra delle azioni; Esc li rimette. «Elenco dei collegamenti» mette al posto del disegno la tabella delle relazioni, con gli stessi filtri e la prova di ognuna. A 1440×850 il disegno del passo 9 passa dal 28% al 64% della finestra, all'87% a tutta finestra.
 
 ## Le pagine
 

@@ -753,6 +753,15 @@ try {
     await detail('Collegamento incerto').getByText(/si vede quando il programma gira/).waitFor();
     await page.keyboard.press('Escape');
     await detail('Collegamento incerto').waitFor({ state: 'hidden' });
+    // Its relations as a list, in place of the drawing, each with what proves it.
+    await button(synthesis, 'Elenco dei collegamenti').click();
+    const listed = synthesis.getByRole('table', { name: 'Collegamenti', exact: true });
+    assert.match(await listed.innerText(), /Client\s+Server\s+1 chiamata\s+dal codice/);
+    await listed.locator('tbody').getByRole('row').filter({ hasText: 'osservata in esecuzione' }).first().click();
+    await detail('Collegamento').or(detail('Collegamento incerto')).getByText('Client/file0.ts:3', { exact: true }).or(page.getByText('Mostra nel grafo', { exact: true })).first().waitFor();
+    await page.keyboard.press('Escape');
+    await button(synthesis, 'Elenco dei collegamenti').click();
+    await thing('Client').waitFor();
     // The graph alone in the window: no path, no status, no foot; Escape gives them back.
     const room = async () => { const box = await canvas.boundingBox(); return box.width * box.height; };
     const before = await room();
@@ -1063,6 +1072,15 @@ try {
     await tab('Grafo').click();
     await thing('Client').waitFor();
     assert.equal(await group.isVisible(), false);
+    // The relations in view as a list, with the same filters.
+    await button(panel, 'Elenco dei collegamenti').click();
+    const relationTable = panel.getByRole('table', { name: 'Collegamenti', exact: true });
+    await relationTable.locator('tbody').getByRole('row').nth(3).waitFor();
+    await pick('Relazioni', 'Import');
+    await panel.getByText('Nessun collegamento', { exact: true }).waitFor();
+    await clear.click();
+    await button(panel, 'Elenco dei collegamenti').click();
+    await thing('Client').waitFor();
     // The graph alone in the window; Escape closes the details first, then gives the rest back.
     const whole = button(panel, 'Grafo a tutta finestra');
     await whole.click();

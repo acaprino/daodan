@@ -10,6 +10,7 @@ export type Kept = {
   treeSelected: string; treeOpen: Record<string, boolean>;
   chosen: Record<string, Record<string, string>>;  // what is chosen on the page of each step: its filters
   technologyLayout: 'grid' | 'list';
+  graphList: boolean;  // the relations of the graph as a list, in place of the drawing
   graphWhole: boolean;  // the graph has the whole window: no path, no status, no foot
   requestsClosed: string[];  // what asked as the person closed the drawer of the requests (`requestKeys`)
   graphSearch: string; graphRoot: string; graphOpen: string[];
@@ -19,7 +20,7 @@ export type Kept = {
 const PLACES: readonly string[] = ['analysis', 'graph', 'engine'];
 export const DEFAULTS: Kept = {
   screen: 'analysis', analysisStage: 'repository', repositoryUrl: '', runId: '',
-  treeSelected: '', treeOpen: {}, chosen: {}, technologyLayout: 'grid', graphWhole: false, requestsClosed: [],
+  treeSelected: '', treeOpen: {}, chosen: {}, technologyLayout: 'grid', graphList: false, graphWhole: false, requestsClosed: [],
   graphSearch: '', graphRoot: '', graphOpen: [], graphDirection: 'both', graphDepth: 'all', graphKind: 'all',
 };
 

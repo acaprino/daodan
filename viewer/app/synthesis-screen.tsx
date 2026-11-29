@@ -1,27 +1,26 @@
 // The last step: the graph, which has all the room of the page; beside it, by a switch of its header, the paths by entry and what is
 // missing. What it holds, what in it is not sure and where to start are in the drawer of the step (`step-tools.tsx`).
 import { Button, Cell, Column, Icon, Section, Text, ToggleGroup, ToggleGroupItem } from '@acaprino/sigrid/primitives';
-import { DescriptionList, Empty, ItemList, ItemRow } from '@acaprino/sigrid/components';
+import { Empty, ItemList, ItemRow } from '@acaprino/sigrid/components';
 import { DataTable } from '@acaprino/sigrid/table';
 import type { DataColumn } from '@acaprino/sigrid/table';
-import { Listed } from '../src/listed.tsx';
 import { Mark } from '../src/mark.tsx';
 import { MORE } from '../src/words.ts';
 import { ExplorerLink } from './explorer-link.tsx';
 import { useFrame } from './frame.tsx';
-import type { Detail } from './frame.tsx';
-import { endName, isUncertain, markOf, nodeFacts, nodeName, relationWords } from './graph.ts';
-import type { Graph, GraphEdge } from './graph.ts';
+import { isUncertain, markOf, nodeFacts, nodeName, relationWords } from './graph.ts';
+import type { Graph } from './graph.ts';
 import { Paths } from './paths-section.tsx';
 import { gapRows } from './plan.ts';
 import type { GapRow } from './plan.ts';
 import { Preview } from './preview.tsx';
 import { PROVENANCE } from './provenance.tsx';
+import { relationDetail, relationName, RelationsTable } from './relations-table.tsx';
 import { complete, ctx } from './snapshot.ts';
 import { iconOf } from './scene.ts';
 import { GraphFailed } from './states.tsx';
 import { model, useModel, useModelSlice } from './use-model.ts';
-import { Rest, useChosen, useTight, WholeButton } from './work.tsx';
+import { ListButton, Rest, useChosen, useTight, WholeButton } from './work.tsx';
 
 const STEP = 'assemble_graph';
 const TABS = { tab: 'graph' };
@@ -39,14 +38,6 @@ function Starts({ graph }: { graph: Graph }) {
 }
 
 const FIRST = 12;
-const relationName = (graph: Graph, edge: GraphEdge) => `${endName(graph, edge.source)} → ${endName(graph, edge.target)}`;
-const relationDetail = (graph: Graph, edge: GraphEdge, key: string): Detail => ({ id: 'synthesis.relation', key, title: 'Collegamento incerto', icon: 'link', name: relationName(graph, edge),
-  content: <Column gap="lg">
-    <Text as="p">Il codice non basta a dire quale sia la destinazione: si vede quando il programma gira, nel passo Esecuzione.</Text>
-    <DescriptionList items={[{ name: 'Che cosa', value: relationWords(edge) }]} />
-    {edge.evidence.length > 0 && <Listed label="Dove" more={MORE.evidence} items={edge.evidence.map(at => <Text mono>{at.path}{at.line ? `:${at.line}` : ''}</Text>)} />}
-  </Column> });
-
 function Uncertain({ graph }: { graph: Graph }) {
   const { show } = useFrame();
   const edges = graph.edges.filter(isUncertain), rest = edges.length - FIRST;
@@ -90,6 +81,7 @@ export function GraphTools() {
       <ToggleGroupItem value="paths">Percorsi</ToggleGroupItem>
       <ToggleGroupItem value="gaps">Che cosa manca</ToggleGroupItem>
     </ToggleGroup>}
+    {done && <ListButton />}
     <ExplorerLink small />
     <WholeButton />
   </>;
@@ -101,5 +93,6 @@ export function SynthesisResult() {
   if (!ctx(s)) return null;
   if (complete(s) && tab === 'paths') return <Column fill={!tight} pad="lg"><Rest label="Area dei percorsi"><Paths /></Rest></Column>;
   if (complete(s) && tab === 'gaps') return <Column fill pad="lg"><Missing rows={gapRows(s)} /></Column>;
-  return s.graphError && complete(s) ? <Column pad="lg"><GraphFailed /></Column> : <Preview />;
+  if (s.graphError && complete(s)) return <Column pad="lg"><GraphFailed /></Column>;
+  return s.graph && complete(s) && s.kept.graphList ? <RelationsTable graph={s.graph} edges={s.graph.edges} /> : <Preview />;
 }

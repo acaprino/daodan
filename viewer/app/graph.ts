@@ -106,6 +106,8 @@ export const levelsName = (graph: Graph | null) => (graph?.levels ?? []).map(lev
 export const relationWords = (edge: Pick<GraphEdge, 'counts' | 'status' | 'conflict'>) =>
   [relationCounts(edge.counts), proofLabel(edge.status, edge.conflict)].filter(Boolean).join(' · ');
 export const isUncertain = (edge: Pick<GraphEdge, 'status' | 'conflict'>) => edge.status === 'uncertain' || Boolean(edge.conflict);
+// What proves a relation, in words: the code, where nothing else does.
+export const proofName = (edge: Pick<GraphEdge, 'status' | 'conflict'>) => proofLabel(edge.status, edge.conflict) || 'dal codice';
 // What the graph holds, and what in it is not sure or is missing.
 export function graphVerdict(graph: Graph, missing: number): { sure: boolean; title: string } {
   const uncertain = graph.edges.filter(isUncertain).length;

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  buildCounts, endName, filtersOn, graphKey, graphVerdict, isOpenGroup, isUncertain, levelsName, nodeById, nodeFacts, nodeName, openWithout, relationWords, rootOf,
+  buildCounts, endName, filtersOn, graphKey, graphVerdict, isOpenGroup, isUncertain, proofName, levelsName, nodeById, nodeFacts, nodeName, openWithout, relationWords, rootOf,
   shownOpen, thingById, toggledGroup, visibleGraph,
 } from '../app/graph.ts';
 import type { Graph, GraphNode } from '../app/graph.ts';
@@ -78,6 +78,7 @@ test('nodes, lines and the whole graph are said in words', () => {
   assert.deepEqual([relationWords({ counts: { calls: 2, imports: 1 }, status: 'observed' }), relationWords({ counts: { uses: 1 } })],
     ['2 chiamate, 1 import · osservata in esecuzione', '1 utilizzo']);
   assert.deepEqual([{ status: 'observed' }, { status: 'confirmed' }, { status: 'uncertain' }, { status: 'observed', conflict: true }].map(isUncertain), [false, false, true, true]);
+  assert.deepEqual([{ status: 'confirmed' }, { status: 'observed' }, { status: 'uncertain' }].map(proofName), ['dal codice', 'osservata in esecuzione', 'incerta']);
   assert.deepEqual(graphVerdict(graph, 0), { sure: true, title: 'Il grafo ha 4 cartelle e 3 collegamenti.' });
   assert.deepEqual(graphVerdict({ ...graph, grouping: 'modules', edges: [{ ...graph.edges[0], status: 'uncertain' }] }, 2),
     { sure: false, title: 'Il grafo ha 4 moduli e 1 collegamento: 1 incerto, 2 informazioni mancanti.' });
