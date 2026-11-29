@@ -1,0 +1,584 @@
+[
+ {
+  "case": "python",
+  "variant": "direct",
+  "state": "ran",
+  "cause": null,
+  "minutes": 0.12,
+  "asked": [],
+  "runs": [
+   {
+    "root": ".",
+    "runner": "pytest",
+    "declared_in": "pytest.ini",
+    "state": "ran",
+    "exit_code": 0,
+    "seconds": 1,
+    "python": "3.13.18",
+    "processes": 1
+   }
+  ],
+  "gaps": [
+   {
+    "kind": "runner_brought",
+    "path": ".",
+    "detail": "pytest.ini declares pytest and the restored environment does not hold it: Daodan's pytest 9.1.1 ran the tests"
+   }
+  ],
+  "facts": null,
+  "sites": [
+   {
+    "file": "app/calc.py",
+    "line": 5,
+    "column": 11,
+    "name": "add",
+    "role": "call",
+    "end": [
+     6,
+     11,
+     6,
+     20
+    ],
+    "callees": [
+     {
+      "kind": "project",
+      "file": "app/calc.py",
+      "name": "add",
+      "line": 0,
+      "column": 0,
+      "type": "function",
+      "native": false
+     }
+    ]
+   },
+   {
+    "file": "app/calc.py",
+    "line": 9,
+    "column": 11,
+    "name": "sum",
+    "role": "call",
+    "end": [
+     10,
+     11,
+     10,
+     49
+    ],
+    "callees": [
+     {
+      "kind": "runtime",
+      "module": "builtins",
+      "version": "3.13.18",
+      "name": "sum",
+      "type": "builtin",
+      "native": true
+     }
+    ]
+   },
+   {
+    "file": "app/calc.py",
+    "line": 9,
+    "column": 14,
+    "name": "",
+    "role": "GeneratorExp",
+    "end": [
+     10,
+     14,
+     10,
+     49
+    ],
+    "callees": [
+     {
+      "kind": "project",
+      "file": "app/calc.py",
+      "name": "total.<locals>.<genexpr>",
+      "line": 9,
+      "column": 14,
+      "type": "function",
+      "native": false
+     }
+    ]
+   },
+   {
+    "file": "app/calc.py",
+    "line": 9,
+    "column": 15,
+    "name": "double",
+    "role": "call",
+    "end": [
+     10,
+     15,
+     10,
+     28
+    ],
+    "callees": [
+     {
+      "kind": "project",
+      "file": "app/calc.py",
+      "name": "double",
+      "line": 4,
+      "column": 0,
+      "type": "function",
+      "native": false
+     }
+    ]
+   },
+   {
+    "file": "app/calc.py",
+    "line": 12,
+    "column": 0,
+    "name": "",
+    "role": "ClassDef",
+    "end": [
+     13,
+     0,
+     19,
+     27
+    ],
+    "callees": [
+     {
+      "kind": "runtime",
+      "module": "builtins",
+      "version": "3.13.18",
+      "name": "__build_class__",
+      "type": "builtin",
+      "native": true
+     }
+    ]
+   },
+   {
+    "file": "app/calc.py",
+    "line": 17,
+    "column": 23,
+    "name": "add",
+    "role": "call",
+    "end": [
+     18,
+     23,
+     18,
+     48
+    ],
+    "callees": [
+     {
+      "kind": "project",
+      "file": "app/calc.py",
+      "name": "add",
+      "line": 0,
+      "column": 0,
+      "type": "function",
+      "native": false
+     }
+    ]
+   },
+   {
+    "file": "tests/test_calc.py",
+    "line": 4,
+    "column": 11,
+    "name": "double",
+    "role": "call",
+    "end": [
+     5,
+     11,
+     5,
+     20
+    ],
+    "callees": [
+     {
+      "kind": "project",
+      "file": "app/calc.py",
+      "name": "double",
+      "line": 4,
+      "column": 0,
+      "type": "function",
+      "native": false
+     }
+    ]
+   },
+   {
+    "file": "tests/test_calc.py",
+    "line": 8,
+    "column": 11,
+    "name": "total",
+    "role": "call",
+    "end": [
+     9,
+     11,
+     9,
+     24
+    ],
+    "callees": [
+     {
+      "kind": "project",
+      "file": "app/calc.py",
+      "name": "total",
+      "line": 8,
+      "column": 0,
+      "type": "function",
+      "native": false
+     }
+    ]
+   },
+   {
+    "file": "tests/test_calc.py",
+    "line": 12,
+    "column": 14,
+    "name": "Account",
+    "role": "call",
+    "end": [
+     13,
+     14,
+     13,
+     24
+    ],
+    "callees": [
+     {
+      "kind": "project",
+      "file": "app/calc.py",
+      "name": "Account",
+      "line": 12,
+      "column": 0,
+      "type": "class",
+      "native": false
+     }
+    ]
+   },
+   {
+    "file": "tests/test_calc.py",
+    "line": 13,
+    "column": 19,
+    "name": "deposit",
+    "role": "call",
+    "end": [
+     14,
+     11,
+     14,
+     29
+    ],
+    "callees": [
+     {
+      "kind": "project",
+      "file": "app/calc.py",
+      "name": "Account.deposit",
+      "line": 16,
+      "column": 4,
+      "type": "function",
+      "native": false
+     }
+    ]
+   }
+  ],
+  "logs": {
+   "execute.log": "DAODAN-DYNAMIC 0 python 3.13.18 1\nDAODAN-DYNAMIC 0 exit 0 1\n",
+   "out/tests-0.log": "============================= test session starts ==============================\nplatform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.7.0\nrootdir: /work\nconfigfile: pytest.ini\ntestpaths: tests\ncollected 3 items\n\ntests/test_calc.py ...                                                   [100%]\n\n============================== 3 passed in 0.07s ===============================\n",
+   "prepare.log": "DAODAN-DYNAMIC 0 brought pytest 9.1.1\n"
+  },
+  "verdict": {
+   "sites": 10,
+   "same": true,
+   "missing": [],
+   "new": [],
+   "tests": [
+    {
+     "state": "ran",
+     "exit_code": 0,
+     "tests": null,
+     "packages": null,
+     "seconds": 1
+    }
+   ],
+   "gaps": [
+    "runner_brought"
+   ]
+  }
+ },
+ {
+  "case": "python",
+  "variant": "script-sitecustomize",
+  "state": "ran",
+  "cause": null,
+  "minutes": 0.05,
+  "asked": [],
+  "runs": [
+   {
+    "root": ".",
+    "runner": "pytest",
+    "declared_in": "pytest.ini",
+    "state": "ran",
+    "exit_code": 0,
+    "seconds": 1,
+    "python": "3.13.18",
+    "processes": 1
+   }
+  ],
+  "gaps": [
+   {
+    "kind": "runner_brought",
+    "path": ".",
+    "detail": "pytest.ini declares pytest and the restored environment does not hold it: Daodan's pytest 9.1.1 ran the tests"
+   }
+  ],
+  "facts": null,
+  "sites": [
+   {
+    "file": "app/calc.py",
+    "line": 5,
+    "column": 11,
+    "name": "add",
+    "role": "call",
+    "end": [
+     6,
+     11,
+     6,
+     20
+    ],
+    "callees": [
+     {
+      "kind": "project",
+      "file": "app/calc.py",
+      "name": "add",
+      "line": 0,
+      "column": 0,
+      "type": "function",
+      "native": false
+     }
+    ]
+   },
+   {
+    "file": "app/calc.py",
+    "line": 9,
+    "column": 11,
+    "name": "sum",
+    "role": "call",
+    "end": [
+     10,
+     11,
+     10,
+     49
+    ],
+    "callees": [
+     {
+      "kind": "runtime",
+      "module": "builtins",
+      "version": "3.13.18",
+      "name": "sum",
+      "type": "builtin",
+      "native": true
+     }
+    ]
+   },
+   {
+    "file": "app/calc.py",
+    "line": 9,
+    "column": 14,
+    "name": "",
+    "role": "GeneratorExp",
+    "end": [
+     10,
+     14,
+     10,
+     49
+    ],
+    "callees": [
+     {
+      "kind": "project",
+      "file": "app/calc.py",
+      "name": "total.<locals>.<genexpr>",
+      "line": 9,
+      "column": 14,
+      "type": "function",
+      "native": false
+     }
+    ]
+   },
+   {
+    "file": "app/calc.py",
+    "line": 9,
+    "column": 15,
+    "name": "double",
+    "role": "call",
+    "end": [
+     10,
+     15,
+     10,
+     28
+    ],
+    "callees": [
+     {
+      "kind": "project",
+      "file": "app/calc.py",
+      "name": "double",
+      "line": 4,
+      "column": 0,
+      "type": "function",
+      "native": false
+     }
+    ]
+   },
+   {
+    "file": "app/calc.py",
+    "line": 12,
+    "column": 0,
+    "name": "",
+    "role": "ClassDef",
+    "end": [
+     13,
+     0,
+     19,
+     27
+    ],
+    "callees": [
+     {
+      "kind": "runtime",
+      "module": "builtins",
+      "version": "3.13.18",
+      "name": "__build_class__",
+      "type": "builtin",
+      "native": true
+     }
+    ]
+   },
+   {
+    "file": "app/calc.py",
+    "line": 17,
+    "column": 23,
+    "name": "add",
+    "role": "call",
+    "end": [
+     18,
+     23,
+     18,
+     48
+    ],
+    "callees": [
+     {
+      "kind": "project",
+      "file": "app/calc.py",
+      "name": "add",
+      "line": 0,
+      "column": 0,
+      "type": "function",
+      "native": false
+     }
+    ]
+   },
+   {
+    "file": "tests/test_calc.py",
+    "line": 4,
+    "column": 11,
+    "name": "double",
+    "role": "call",
+    "end": [
+     5,
+     11,
+     5,
+     20
+    ],
+    "callees": [
+     {
+      "kind": "project",
+      "file": "app/calc.py",
+      "name": "double",
+      "line": 4,
+      "column": 0,
+      "type": "function",
+      "native": false
+     }
+    ]
+   },
+   {
+    "file": "tests/test_calc.py",
+    "line": 8,
+    "column": 11,
+    "name": "total",
+    "role": "call",
+    "end": [
+     9,
+     11,
+     9,
+     24
+    ],
+    "callees": [
+     {
+      "kind": "project",
+      "file": "app/calc.py",
+      "name": "total",
+      "line": 8,
+      "column": 0,
+      "type": "function",
+      "native": false
+     }
+    ]
+   },
+   {
+    "file": "tests/test_calc.py",
+    "line": 12,
+    "column": 14,
+    "name": "Account",
+    "role": "call",
+    "end": [
+     13,
+     14,
+     13,
+     24
+    ],
+    "callees": [
+     {
+      "kind": "project",
+      "file": "app/calc.py",
+      "name": "Account",
+      "line": 12,
+      "column": 0,
+      "type": "class",
+      "native": false
+     }
+    ]
+   },
+   {
+    "file": "tests/test_calc.py",
+    "line": 13,
+    "column": 19,
+    "name": "deposit",
+    "role": "call",
+    "end": [
+     14,
+     11,
+     14,
+     29
+    ],
+    "callees": [
+     {
+      "kind": "project",
+      "file": "app/calc.py",
+      "name": "Account.deposit",
+      "line": 16,
+      "column": 4,
+      "type": "function",
+      "native": false
+     }
+    ]
+   }
+  ],
+  "logs": {
+   "execute.log": "DAODAN-DYNAMIC 0 python 3.13.18 1\nDAODAN-DYNAMIC 0 exit 0 1\n",
+   "out/tests-0.log": "...                                                                      [100%]\n3 passed in 0.02s\n",
+   "prepare.log": "DAODAN-DYNAMIC 0 brought pytest 9.1.1\n"
+  },
+  "verdict": {
+   "sites": 10,
+   "same": true,
+   "missing": [],
+   "new": [],
+   "tests": [
+    {
+     "state": "ran",
+     "exit_code": 0,
+     "tests": null,
+     "packages": null,
+     "seconds": 1
+    }
+   ],
+   "gaps": [
+    "runner_brought"
+   ]
+  }
+ }
+]
