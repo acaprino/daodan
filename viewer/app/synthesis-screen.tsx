@@ -12,7 +12,7 @@ import { MORE, plural } from '../src/words.ts';
 import { ExplorerLink } from './explorer-link.tsx';
 import { useFrame } from './frame.tsx';
 import type { Detail } from './frame.tsx';
-import { endName, graphVerdict, isUncertain, markOf, nodeFacts, nodeName, relationWords, responsibilityOf } from './graph.ts';
+import { endName, graphVerdict, isUncertain, markOf, nodeFacts, nodeName, relationWords } from './graph.ts';
 import type { Graph, GraphEdge } from './graph.ts';
 import { Paths } from './paths-section.tsx';
 import { gapRows } from './plan.ts';
@@ -32,12 +32,12 @@ function Starts({ graph }: { graph: Graph }) {
   return <Section title="Da dove cominciare" level={3} icon={<Icon name="layers" />}>
     {!largest.length ? <Text as="p" variant="muted">Nessun gruppo nel grafo.</Text>
       : <ItemList aria-label="Da dove cominciare">{largest.map(n =>
-        <ItemRow key={n.id} title={nodeName(n)} wrapTitle leading={<Mark image={model.markUrl(markOf(n))} icon={iconOf(n)} />} description={<Text pre>{responsibilityOf(n)}</Text>}
+        <ItemRow key={n.id} title={nodeName(n)} wrapTitle leading={<Mark image={model.markUrl(markOf(n))} icon={iconOf(n)} />} description={n.responsibility}
           facts={[{ text: nodeFacts(n) }]} onClick={() => go(() => model.showNode(n.id))} />)}</ItemList>}
   </Section>;
 }
 
-const FIRST = 12;
+const FIRST = 3;  // beside a canvas that fills, the page is as tall as this pane
 const relationName = (graph: Graph, edge: GraphEdge) => `${endName(graph, edge.source)} → ${endName(graph, edge.target)}`;
 const relationDetail = (graph: Graph, edge: GraphEdge, key: string): Detail => ({ id: 'synthesis.relation', key, title: 'Collegamento incerto', icon: 'link', name: relationName(graph, edge),
   content: <Column gap="lg">

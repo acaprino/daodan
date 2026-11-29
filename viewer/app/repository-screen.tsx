@@ -37,7 +37,7 @@ function Permissions() {
     {children}
   </Card>;
   const hosts = (label: string, list: readonly string[]) => <Listed label={label} first={5} more={MORE.hosts} items={list.map(host => <Text mono>{host}</Text>)} />;
-  return <Section title="Permessi dell’analisi" level={3} icon={<Icon name="service" />} gap="md">
+  return <Section title="Permessi dell’analisi" level={3} icon={<Icon name="gateway" />} gap="md">
     <Grid min="sm" data-selectable="">
       {waiting.length > 0 && box('In attesa della tua risposta', <Icon name="alert" />, <>
         {hosts('In attesa della tua risposta', waiting)}
