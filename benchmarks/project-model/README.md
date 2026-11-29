@@ -959,7 +959,8 @@ preparazione rifiuti solo quelle assolute o fuori dalla copia (decisione del pro
 ## Renovate con la rete e senza, 28 novembre 2026
 
 Perché la corsa di prova del Cancello T1 (`modal_pipeline.py --cases real-bank-of-anthos`) dà 5 toolchain su 37 e il
-riferimento `results/daodan_premap_corpus.json` (`modal_premap.py`) 18.
+riferimento di allora, a rete aperta (`modal_premap.py` del commit `435058de`; il caso è in
+`results/daodan_premap_open_network.json`), 18.
 
 - Comando (uscito il 28 novembre 2026, decisione del proprietario: ogni corsa gira dietro il firewall di Daodan, `T1.F.4`; si legge in `git show 208c3e92:benchmarks/project-model/modal_premap.py`): `modal run benchmarks/project-model/modal_premap.py --network real-bank-of-anthos --tools <gli id dello stack
   della corsa di prova> --out OUT.json` (`renovate_network`). Parametri: la rete dei comandi di Renovate (aperta, come
@@ -1026,7 +1027,7 @@ che ignora la `network` dei comandi.
 | Risposta | Toolchain | Lacune di Renovate | Richieste in `egress` | Azione del piano | Corse di Renovate |
 | --- | --- | --- | --- | --- | --- |
 | nessuna | 5 | `approval_required` (`api.github.com`) e `model_failed` (Host error, `api.github.com`) | `api.github.com:443`, strumento `renovate` | `awaiting_approval` | `renovate` (senza rete) |
-| «sempre» | 18, voce per voce (strumento, versione, file) quelle del riferimento `results/daodan_premap_corpus.json` | nessuna | nessuna | `done` | `renovate`, poi `renovate-hosts` (preparazione, con l'host) |
+| «sempre» | 18, voce per voce (strumento, versione, file) quelle del riferimento di allora, a rete aperta (`results/daodan_premap_open_network.json`) | nessuna | nessuna | `done` | `renovate`, poi `renovate-hosts` (preparazione, con l'host) |
 
 - Il rilancio gira nella preparazione dietro lo stesso proxy che installa Renovate: oltre all'host approvato raggiunge i
   registri canonici, come ogni comando `registries`; il resto resta chiuso.
@@ -1078,21 +1079,59 @@ del prodotto (`T1.F.3`).
 
 ### Risultati
 
-Da riempire dopo la corsa. «Prima»: `results/daodan_premap_corpus.json` del commit `435058de` (`_runner`, rete aperta,
-184 fixture); «dopo»: la corsa con `egress-answers.json` vuoto. Voci trovate, in più e sbagliate sulle attese, sommate
-come `tools/premap_replay.py` (`totals`).
+Corsa `ap-eUh8bx7y2DSaTg9ZRHjcWk` del 29 novembre 2026 (codice `11ce6a5a50678191`, la stampa di `START`): 186 fixture con un
+risultato, 0 `error`, `egress-answers.json` vuoto. «Prima»: `results/daodan_premap_corpus.json` del commit `435058de`
+(`_runner`, rete aperta, 184 fixture). Voci trovate, in più e sbagliate sulle attese, sommate come `tools/premap_replay.py`
+(`totals`); `jellyfin` e `kuvasz`, le due fixture nuove, non hanno attese in queste faccette, quindi le due colonne contano le
+stesse voci. Fra le due corse è cambiato anche il codice della pre-mappa (27 novembre - 29 novembre): la differenza non è del
+firewall soltanto.
 
 | Faccetta | Prima | Dopo | Attese |
 | --- | --- | --- | --- |
-| `units` | | | |
-| `units.depends_on` | | | |
-| `workspace` | | | |
-| `workspace.members` | | | |
-| `toolchains` | | | |
-| `dependencies` | | | |
+| `units` | 364, +6, 19 sbagliate | 382, +6, 10 sbagliate | 487 |
+| `units.depends_on` | 124, +2, 0 | 136, +1, 0 | 211 |
+| `workspace` | 24, +8, 2 | 24, +30, 2 | 34 |
+| `workspace.members` | 103, +0, 0 | 106, +3, 0 | 119 |
+| `toolchains` | 217, +108, 6 | 234, +114, 16 | 458 |
+| `dependencies` | non data | non data | 1016 |
+
+Le voci perse, tutte e otto le coppie fixture e faccetta in cui se ne trova meno di prima:
+
+| Fixture | Faccetta | Prima e dopo | Causa |
+| --- | --- | --- | --- |
+| `real-bank-of-anthos` | `toolchains` | 18, 5 | firewall: Renovate chiede `api.github.com` per il preset e nessuno risponde (`approval_required`, «Renovate con la rete e senza»; approvato, tornano 18: `test_renovate_preset.py`) |
+| `sys-go-toolchain`, `mix-infra-gha`, `real-app-hoppscotch` | `toolchains` | 3, 2; 5, 4; 11, 10 | firewall: `go` non parte (`model_not_run`, gli host di GitHub), resta la versione di Renovate, `1.24.1` per `go1.24.1`: stessa dopo la normalizzazione |
+| `sys-go-workspace` | `toolchains` | 4, 3 | firewall: `go` non parte, manca `go@go.work` |
+| `sys-rust-toolchain-conflict` | `toolchains` | 3, 2 | firewall: `cargo` non parte, manca `rust@Cargo.toml` |
+| `mix-infra-devcontainer` | `toolchains` | 1, 0 | prodotto: senza Git una cartella con il punto fuori da `read_dot_directories` (`.github`, `.maestro`) non è nell'inventario, quindi Renovate non riceve `.devcontainer/`; con Git sì (`real-app-kotlinconf` la trova). Nessuna lacuna lo dice |
+| `jvm-gradle-kts-catalog-composite` | `units` | 5, 4 | codice: ora risponde Gradle, e la radice senza build script ha `manifest` vuoto invece di `settings.gradle.kts` |
+
+Guadagni e voci in più: +18 `units` e +12 `depends_on` (Meson e CMake ora girano: 7 fixture); `toolchains` +36 in 23 fixture,
+soprattutto i modelli di Gradle e di CMake, e -19 nelle sette fixture della tabella. Dei `workspace` in più nuovi, 21 sono di Gradle e 1 di Maven: un build di un solo progetto dà un
+workspace con il solo membro `.`. Dei 10 `toolchains` sbagliati nuovi, 3 sono la versione di Go senza prefisso qui sopra, 5 lo
+standard di C e C++ letto dal bersaglio invece che dalla variabile di CMake, 1 il minimo di `cmake_minimum_required` di zlib
+senza il massimo, 1 il Java di `jvm-gradle-kts-catalog-composite`, letto da `api` e non dal plugin di convenzione.
+
+Gli host chiesti e rimasti senza risposta, con gli strumenti che li hanno chiesti, in 83 fixture su 186:
 
 | Host chiesto senza risposta | Strumenti | Fixture |
 | --- | --- | --- |
-| | | |
+| `github.com` | bazel, cargo, cmake, dotnet, go, gradle, npm, tsc | 56 |
+| `codeload.github.com`, `objects.githubusercontent.com`, `release-assets.githubusercontent.com` | bazel, cargo, cmake, dotnet, go, npm, tsc | 53 |
+| `oss.sonatype.org`, `repository.apache.org` | maven | 24 |
+| `central.sonatype.com` | maven | 6 |
+| `dotnetcli.azureedge.net` | dotnet | 4 |
+| `api.github.com` | renovate | 3 |
+| `androidx.dev`; `repo.gradle.org`, `repository.jboss.org`, `repository.ow2.org`, `repo.spring.io`, `maven.aliyun.com`, `maven-central.storage-download.googleapis.com` | gradle; maven | 1 ciascuno |
+| `storage.googleapis.com`, `download.cypress.io` | tsc | 1 ciascuno |
+| `scala.jfrog.io` | sbt | 1 |
+| `otel-collector` | daodan-dockerfile | 1 |
 
-- Corsa: id dell'app, commit, fixture con un risultato e con `error`, secondi della più lenta.
+- Una sorgente che chiede un host prima di partire non parte: `npm` in 28 fixture, `go` in 20, `tsc` in 17, `cargo` in 7,
+  `dotnet` in 4, `bazel`, `cmake` e `sbt` in 1. Gli host di GitHub sono quelli da cui mise prende le toolchain (decisione del
+  proprietario, `T3.B.11`: si chiedono).
+- La fixture più lenta è `real-stack-jellyfin`, 8.823 secondi di `snapshot_and_graph` e 63 di pre-mappa; poi
+  `real-stack-kuvasz`, 4.428 e 99; tutte le altre stanno sotto i 271 in tutto. Il tempo è prima della pre-mappa: la causa non è misurata.
+- Le registrazioni in `results/premap-runs/` sono 185: manca `real-stack-jellyfin`.
+- `results/daodan_premap_open_network.json` tiene il caso `real-bank-of-anthos` com'era «prima»: lo rileggono
+  `test_renovate_preset.py` e `test_gate_t1.py`, che si confrontano con la rete aperta.

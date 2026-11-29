@@ -6,9 +6,9 @@ Il risultato è il più recente `results/pipeline/*-t1-gate*.json` per nome (la 
 - un solo piano (`plan.current`): gli otto step nell'ordine di `pipeline.IDS`, ogni azione `failed` o `not_possible` con la
   sua `cause`, ogni lacuna del piano con `kind` e `detail`;
 - i moduli e le toolchain: il punteggio di `score.score` contro `fixtures/real-bank-of-anthos/expected.json`, che il driver
-  calcola come oggi, non perde una voce che la pre-mappa di oggi trova (`results/daodan_premap_corpus.json`, di
-  `modal_premap.py`) senza una lacuna. Una voce persa è mancata o sbagliata ora e non lì, e una faccia data lì e non ora le
-  perde tutte; è ammessa solo se la pre-mappa del risultato ha una lacuna di `SILENT` di una sorgente che scrive la sua
+  calcola come oggi, non perde una voce che la pre-mappa trova con tutta la rete aperta
+  (`results/daodan_premap_open_network.json`, il caso com'era nel riferimento del commit `435058de`, prima di `T1.F.4`)
+  senza una lacuna. Una voce persa è mancata o sbagliata ora e non lì, e una faccia data lì e non ora le perde tutte; è ammessa solo se la pre-mappa del risultato ha una lacuna di `SILENT` di una sorgente che scrive la sua
   faccia (`writers`);
 - gli ingressi: `entries_vs_reference.compare(system.json, {"static_sites": entry_sites, "observed_spans": []})` copre almeno
   `STATIC` controlli iniziali dei flussi del riferimento;
@@ -142,7 +142,7 @@ def test_the_caller_gets_one_plan_with_the_eight_steps_in_order(case):
 
 
 def test_the_modules_and_toolchains_lose_nothing_the_pre_map_of_today_finds_without_a_gap(case):
-    reference = json.loads((RESULTS / "daodan_premap_corpus.json").read_text(encoding="utf-8"))[CASE]
+    reference = json.loads((RESULTS / "daodan_premap_open_network.json").read_text(encoding="utf-8"))[CASE]
     now = case.get("premap") or {}
     losses = lost(now, reference["premap"])
     silent = [gap for gap in case.get("gaps") or () if gap.get("kind") in SILENT]
