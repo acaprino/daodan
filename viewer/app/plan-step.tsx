@@ -54,6 +54,7 @@ const PAGE: Record<string, { Page: ComponentType; fill: boolean } | undefined> =
 // How the step goes: why it failed, the action under way, the answer it waits for, and what could not be done.
 function Going({ row }: { row: StepRow }) {
   const s = useModel();
+  const { ask } = useFrame();
   const { shown, toggle } = useActivity(row.id, row.label);
   const actions = actionsOf(s, row.id), now = currentAction(s);
   const waiting = actions.filter(action => action.waiting), undone = actions.filter(action => action.note !== '' && !action.waiting);
@@ -64,7 +65,7 @@ function Going({ row }: { row: StepRow }) {
       <Progress aria-label="Azione in corso" value={now.total ? Math.round(100 * now.done / now.total) : null} showValue={now.total > 0} />
     </Column>}
     {waiting.length > 0 && <Note tone="warning" announce={false} title="Il passo aspetta la tua risposta."
-      actions={<Button variant="outline" size="sm" onClick={model.showHosts}>Rispondi</Button>}>
+      actions={<Button variant="outline" size="sm" onClick={ask}>Rispondi</Button>}>
       <Text data-selectable="">{waiting.flatMap(action => action.hosts).join(', ')}</Text></Note>}
     {undone.length > 0 && <Note tone="warning" announce={false} title={`${plural(undone.length, 'azione non conclusa', 'azioni non concluse')}: il risultato è parziale.`}
       items={undone.slice(0, 3).map(action => `${action.title}: ${action.note}`)}

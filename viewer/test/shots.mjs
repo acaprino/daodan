@@ -38,6 +38,9 @@ const WIDTHS = [340, 390, 620, 860, 1440], SHOT = [390, 620, 1440];
 const from = { screen: 'analysis', runId: 'demo', repositoryUrl: 'https://github.com/demo/shop' };
 const none = { context: null, job: { state: 'idle' } };
 // The plan of a run as the server gives it: some steps over, each with its time; the one under way began just now, or failed.
+const hosts = (tool, host, more) => ({ tool, project: '/p', requests: [{ host, port: 443, address: '93.184.216.34', network: false, declared_in: ['build.gradle'], ...more }] });
+const REQUESTS = { egress: [hosts('gradle', 'repo.example.com'), hosts('npm', 'nexus.azienda.local', { address: '192.168.1.20', network: true, declared_in: [] })],
+  commands: [{ kind: 'tests', root: '.', argv: ['pytest', '-q'], by: 'assistant', grade: 'proposto', author: 'ada', stated_at: '2026-11-28T10:00:00+00:00' }] };
 const planOf = how => {
   const at = second => new Date(Date.now() - 300_000 + second * 1000).toISOString();
   return { ...plan, steps: plan.steps.map((step, n) => {
@@ -59,6 +62,7 @@ const SCREENS = [
   ['analisi-4-tecnologie', { ...from, analysisStage: 'recognize_stack' }, '4. Tecnologie'],
   ['analisi-4-elenco', { ...from, analysisStage: 'recognize_stack', technologyLayout: 'list' }, '4. Tecnologie'],
   ['analisi-5-moduli', { ...from, analysisStage: 'find_modules' }, '5. Moduli'],
+  ['analisi-5-richieste', { ...from, analysisStage: 'find_modules' }, '5. Moduli', { serve: REQUESTS }],
   ['analisi-5-errore', { ...from, analysisStage: 'find_modules' }, '5. Moduli', { premapStatus: 500 }],
   ['analisi-7-in-corso', { ...from, analysisStage: 'link_calls' }, '7. Chiamate', { serve: { run: { pass: { state: 'running' }, progress: { step: 'link_calls', analyzer: 'pyright', done: 1, total: 4 }, plan: planOf('running') } } }],
   ['analisi-7-fallita', { ...from, analysisStage: 'link_calls' }, '7. Chiamate', { serve: { run: { pass: { state: 'failed', reason: 'memoria esaurita durante link_calls' }, plan: planOf('failed') } } }],

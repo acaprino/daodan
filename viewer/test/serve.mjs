@@ -18,8 +18,8 @@ export const marksAsked = [];
 Object.assign(envelope.entities.find(entity => entity.ref === 'component:web'), { technologies: ['react'], evidence: parts.map((path, n) => ({ path, line: n + 1 })) });
 envelope.flows.push({ ...envelope.flows[1], ref: 'flow:lungo', label: 'Flusso lungo', complete: true, gaps: [], steps: Array(43).fill(envelope.flows[1].steps[0]) });
 // What the fixture server does next, so that a test can make a route fail or wait.
-export const engineRequests = [], askRequests = [], checkRequests = [], selectRequests = [], markRequests = [], commandRequests = [];
-export const mode = { graphStatus: 200, premapStatus: 200, premapDelay: 0, linkStatus: 200, checkDelay: 0, selectRefused: '', exportBroken: false, exportDelay: 0, exportBusy: 0, layoutLost: false, pathsBroken: false, pathsClassified: false, marks: false };
+export const engineRequests = [], askRequests = [], checkRequests = [], selectRequests = [], markRequests = [], commandRequests = [], hostRequests = [];
+export const mode = { graphStatus: 200, premapStatus: 200, premapDelay: 0, linkStatus: 200, checkDelay: 0, selectRefused: '', exportBroken: false, exportDelay: 0, exportBusy: 0, layoutLost: false, pathsBroken: false, pathsClassified: false, marks: false, egress: [] };
 export const run = { repository: { owner: 'demo', name: 'shop' }, branch: 'main', commit: '1'.repeat(40), run_id: 'demo' };
 export const groups = ['Client', 'Server'].map(name => ({
   id: name, name, mark: null, kind: 'directory', files: Array.from({ length: name === 'Server' ? 6 : 1 }, (_, n) => `${name}/file${n}.ts`), location: 'internal', status: 'confirmed', group: null, evidence: [],
@@ -67,6 +67,11 @@ export const respond = async route => {
     commandRequests.push(body);
     const kept = body.action === 'set' ? [{ ...body.command, by: 'user', grade: 'confermato' }] : [];
     return route.fulfill({ json: { ...fresh, commands: kept } });
+  }
+  // An answer to a group of hosts: the state that comes back no longer has it.
+  if (path === '/api/app/egress') {
+    hostRequests.push(route.request().postDataJSON());
+    return route.fulfill({ json: { ...fresh, egress: mode.egress } });
   }
   if (path === '/api/app/symbols') return route.fulfill({ json: { file: 'child', symbols: [{ id: 'child::save', name: 'save', lines: [1, 5] }], calls: [] } });
   if (path === '/api/app/ask') {

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import {
-  askRequests, checkRequests, commandRequests, engineRequests, envelope, errors, fresh, graph, groups, markRequests, marksAsked, mode, opened, plan, planDone, quiet,
+  askRequests, checkRequests, commandRequests, engineRequests, envelope, errors, fresh, graph, groups, hostRequests, markRequests, marksAsked, mode, opened, plan, planDone, quiet,
   respond, run, selectRequests, stream,
 } from './serve.mjs';
 
@@ -757,6 +757,75 @@ try {
     await run.waitFor();
     assert.ok(await fits());
     await page.setViewportSize({ width: 1280, height: 850 });
+    await page.evaluate(() => localStorage.removeItem('daodan-app-v3'));
+    await page.reload();
+    await stage('Repository').waitFor();
+  }
+  // What waits for the person's answer: the drawer opens by itself and moves no focus, and closed it waits for something else.
+  {
+    const serve = patch => page.evaluate(state => window.setServerState(state), patch);
+    const drawer = page.getByRole('complementary', { name: 'Richieste', exact: true });
+    const bell = name => page.getByRole('toolbar', { name: 'Daodan', exact: true }).getByRole('button', { name });
+    const button = (where, name) => where.getByRole('button', { name, exact: true });
+    const card = tool => drawer.getByRole('article', { name: new RegExp(`^${tool} vuole accedere`) });
+    const closeNotice = text => page.getByRole('button', { name: `Chiudi l'avviso: ${text}`, exact: true }).click();
+    const asks = (tool, host, more) => ({ tool, project: '/p', requests: [{ host, port: 443, address: '93.184.216.34', network: false, declared_in: [], ...more }] });
+    const gradle = asks('gradle', 'repo.example.com', { declared_in: ['build.gradle'] }), npm = asks('npm', 'nexus.local', { address: '192.168.1.20', network: true });
+    await stage('Moduli').click();
+    await onTitle('Moduli');
+    await serve({ egress: [gradle] });
+    await drawer.waitFor();
+    await onTitle('Moduli');  // the focus is where it was
+    assert.match(await card('gradle').innerText(),
+      /repo\.example\.com:443[\s\S]*93\.184\.216\.34[\s\S]*build\.gradle[\s\S]*Consenti per questa analisi[\s\S]*Consenti sempre per il progetto[\s\S]*Rifiuta[\s\S]*Blocca sempre/);
+    await bell(/1 richiesta aspetta la tua risposta/).and(page.locator('[aria-pressed="true"]')).waitFor();
+    await button(drawer, 'Chiudi').click();
+    await drawer.waitFor({ state: 'hidden' });
+    await serve({ egress: [gradle], links: { state: 'running' } });  // the same: it stays closed
+    await page.waitForTimeout(300);
+    assert.equal(await drawer.isVisible(), false);
+    await serve({ egress: [gradle, npm] });  // another: it opens
+    await card('npm').getByText('Rete locale', { exact: true }).waitFor();
+    await card('npm').getByText('È nella tua rete locale.').waitFor();
+    mode.egress = [gradle];
+    await button(card('npm'), 'Rifiuta').click();
+    await card('npm').waitFor({ state: 'detached' });
+    await card('gradle').waitFor();
+    assert.deepEqual(hostRequests, [{ hosts: ['nexus.local'], reply: 'no' }]);
+    await closeNotice('Host rifiutati per questa analisi: nexus.local.');
+    // What is chosen takes its place, and the button brings it back; on the repository the wait is said too.
+    await main.getByRole('treeitem', { name: 'web', exact: true }).click();
+    await page.getByRole('complementary', { name: 'Modulo', exact: true }).waitFor();
+    await bell(/1 richiesta/).click();
+    await card('gradle').waitFor();
+    await stage('Repository').click();  // it is not of a step
+    await card('gradle').waitFor();
+    await main.getByRole('region', { name: 'In attesa della tua risposta', exact: true }).getByText('repo.example.com:443', { exact: true }).waitFor();
+    await page.keyboard.press('Escape');
+    await drawer.waitFor({ state: 'hidden' });
+    await button(main, 'Rispondi').click();
+    await card('gradle').waitFor();
+    // A command someone proposes waits there too. With nothing left the drawer says so, and the palette opens and closes it.
+    await serve({ egress: [], commands: [{ kind: 'tests', root: '.', argv: ['pytest', '-q'], by: 'assistant', grade: 'proposto', author: 'ada', stated_at: '' }] });
+    await drawer.getByText('Nessun host in attesa.', { exact: true }).waitFor();
+    await drawer.getByText('pytest -q', { exact: true }).waitFor();
+    await drawer.getByRole('button', { name: /^Conferma il comando/ }).click();
+    await drawer.getByText('Nessuna richiesta.', { exact: true }).waitFor();
+    assert.equal(commandRequests.at(-1).action, 'confirm');
+    await closeNotice('Comando confermato: Esecuzione dei test nella radice del progetto.');
+    await choose('Richieste');
+    await drawer.waitFor({ state: 'hidden' });
+    await bell('Richieste').waitFor();
+    // On a phone it would cover the page: it is said, and the button says how many.
+    await page.setViewportSize({ width: 390, height: 820 });
+    await serve({ egress: [npm] });
+    await page.getByRole('status', { name: 'Avvisi', exact: true }).getByText('1 richiesta aspetta la tua risposta.', { exact: true }).waitFor();
+    assert.deepEqual([await drawer.count(), await page.getByRole('dialog', { name: 'Richieste' }).count(), await fits()], [0, 0, true]);
+    await page.getByRole('button', { name: /1 richiesta aspetta/ }).click();
+    await page.getByRole('dialog', { name: 'Richieste' }).getByText('nexus.local:443', { exact: true }).waitFor();
+    assert.ok(await fits());
+    await page.setViewportSize({ width: 1280, height: 850 });
+    await serve({});
     await page.evaluate(() => localStorage.removeItem('daodan-app-v3'));
     await page.reload();
     await stage('Repository').waitFor();

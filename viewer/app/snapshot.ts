@@ -61,8 +61,7 @@ export type Snapshot = Readonly<{
   events: readonly RunEvent[];
   engineDraft: EngineDraft | null; engineSaid: string; engineTone: '' | 'good' | 'bad'; engineBusy: readonly EngineWork[];
   question: string; asked: Asked | null;
-  hostsHidden: readonly string[];  // the groups of host requests the person put aside, by `groupKey`
-  hostsReplying: Reply | '';  // the answer to the group in view being sent
+  hostsReplying: { key: string; reply: Reply } | null;  // the answer being sent, and the group it is for (`groupKey`)
   project: Project | null; projectError: string;  // the project file's history and conflicts, read with the graph
   projectBusy: string;  // what is being sent to the project file: an edit, a resolution, a copy
   commandDraft: CommandDraft | null;  // the form of the window of the commands, null while it is closed

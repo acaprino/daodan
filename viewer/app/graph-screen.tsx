@@ -30,16 +30,17 @@ const CANVAS = 'Grafo interattivo';
 // In the window's action bar, where the run has the same link.
 export const graphActions = (s: Snapshot): ReactNode => ctx(s) && <ExplorerLink />;
 
-// The details of the group the graph is read from, when the person has just come to the screen or chosen it: as soon as the graph has it.
+// The details of the group the graph is read from, when the person has just come to the screen or chosen it: as soon as the graph has it,
+// and nothing waits in their place for an answer.
 function useWantedGroup() {
-  const { show } = useFrame();
+  const { show, asking } = useFrame();
   const graph = useModelSlice(s => s.graph), root = useModelSlice(s => s.kept.graphRoot), wanted = useModelSlice(s => s.groupWanted);
   useEffect(() => {
-    const n = wanted ? graph?.nodes.find(item => item.id === root) : undefined;
+    const n = wanted && !asking ? graph?.nodes.find(item => item.id === root) : undefined;
     if (!n) return;
     show(graphDetail(n));
     model.groupShown();
-  }, [graph, root, wanted]);
+  }, [graph, root, wanted, asking]);
 }
 
 // The search takes the focus: what was pressed is disabled or gone.
@@ -130,14 +131,15 @@ const Canvas = memo(function Canvas({ graph, visible, selected, onSelect }: {
 });
 
 function Drawing({ graph, visible }: { graph: Graph; visible: Visible }) {
-  const { detail, show, close } = useFrame();
+  const { detail, show, close, hush } = useFrame();
   const shown = groupOf(detail);
   const choose = useCallback((id: string | null) => {
     const thing = id === null ? undefined : thingById(graph, id);
     if (!thing) { if (shown !== null) close(); return; }
+    hush();
     if (isOpenGroup(thing)) show(graphDetail(thing));  // the graph is read from a node, never from an open group
     else model.selectNode(thing.id);
-  }, [graph, shown, show, close]);
+  }, [graph, shown, show, close, hush]);
   return <Canvas graph={graph} visible={visible} selected={shown} onSelect={choose} />;
 }
 

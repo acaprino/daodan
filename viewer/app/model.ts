@@ -8,7 +8,7 @@ import {
   commandList, confirmBody, confirmedWords, draftOf, isReady, PRESELECTED, removeBody, removedWords, runBody, runOff, runWords, setBody, setWords, workOf,
 } from './commands.ts';
 import type { CommandDraft } from './commands.ts';
-import { groupKey, pendingGroup, repliedWords, replyBody } from './egress.ts';
+import { groupKey, repliedWords, replyBody } from './egress.ts';
 import type { Reply } from './egress.ts';
 import { isAsking } from './engine.ts';
 import { endName, graphKey, openWithout, rootOf, shownOpen } from './graph.ts';
@@ -18,7 +18,7 @@ import { accessible, preferredBranch, repositorySlug, urlError } from './reposit
 import { confirmAnswersBody, confirmedAnswersWords, editBody, pathError } from './project.ts';
 import type { Conflict, Field, Keep, NetworkAnswer, Project, Revision } from './project.ts';
 import { createServer } from './server.ts';
-import type { AppState, Checked, Command, CommandKind, Cursors, Engine, EventsFrame, Host, RunEvent } from './server.ts';
+import type { AppState, Checked, Command, CommandKind, Cursors, Engine, EventsFrame, Host, HostGroup, RunEvent } from './server.ts';
 import { ctx, ORPHAN_WRITES, slug, viewingPaths } from './snapshot.ts';
 import type { Asked, EngineDraft, EngineWork, PathPage, PathResult, PremapFound, Snapshot, Symbols } from './snapshot.ts';
 import { readKept, STORAGE } from './storage.ts';
@@ -40,7 +40,7 @@ export function createModel(host: Host) {
     premap: null, premapError: '', graph: null, graphError: '', graphLoading: false, groupWanted: stored.kept.screen === 'graph',
     engineFromStep: false, pathPage: null, symbols: null, events: [],
     engineDraft: null, engineSaid: '', engineTone: '', engineBusy: [], question: '', asked: null,
-    hostsHidden: [], hostsReplying: '', project: null, projectError: '', projectBusy: '', commandDraft: null, commandBusy: '',
+    hostsReplying: null, project: null, projectError: '', projectBusy: '', commandDraft: null, commandBusy: '',
     commandPicks: {},
   };
   const listeners = new Set<() => void>();
@@ -458,29 +458,22 @@ export function createModel(host: Host) {
 
   // -- the hosts the project's tools asked to reach -------------------------------------------------------------------
 
-  // The person's answer to the group in view, for all its hosts; one at a time. The server's answer is its new state, without the
-  // group; a refusal is said and the window stays.
-  async function replyHosts(reply: Reply): Promise<void> {
-    const group = pendingGroup(now.server?.egress, now.hostsHidden);
-    if (!group || now.hostsReplying) return;
+  // The person's answer to a group, for all its hosts; one at a time. The server's answer is its new state, without the group; a refusal
+  // is said and the group waits.
+  async function replyHosts(group: HostGroup, reply: Reply): Promise<void> {
+    if (now.hostsReplying) return;
     const body = replyBody(group, reply);
-    set({ hostsReplying: reply });
+    set({ hostsReplying: { key: groupKey(group), reply } });
     try {
       const found = await post<AppState>('/api/app/egress', body);
-      set({ hostsReplying: '' });
+      set({ hostsReplying: null });
       applyState(found);
       say(repliedWords(reply, body.hosts));
     } catch (error) {
-      set({ hostsReplying: '' });
+      set({ hostsReplying: null });
       say(causeOf(error), 'error');
     }
   }
-  // The window closed without an answer: the group waits, and the palette offers it again (`showHosts`).
-  function hideHosts() {
-    const group = pendingGroup(now.server?.egress, now.hostsHidden);
-    if (group && !now.hostsReplying) set({ hostsHidden: [...now.hostsHidden, groupKey(group)] });
-  }
-  const showHosts = () => set({ hostsHidden: [] });
 
   // -- the commands the person states for a folder of the project -----------------------------------------------------
 
@@ -549,7 +542,7 @@ export function createModel(host: Host) {
     openPaths, nextPaths, previousPaths, listPaths, retryPaths,
     analyseAgain: () => act('/api/app/retry'), findLinks: () => act('/api/app/link'),
     editEngine, saveEngine, probeEngine, forgetKey, setQuestion: (question: string) => set({ question }), ask,
-    replyHosts, hideHosts, showHosts,
+    replyHosts,
     showCommand, hideCommand, editCommand, setCommand, confirmCommand, removeCommand, pickCommand, runCommands,
     changeNode, resolveConflict, openProject, saveProject, confirmAnswers,
   };

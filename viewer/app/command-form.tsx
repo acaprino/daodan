@@ -17,7 +17,7 @@ const FORM = 'daodan-command-form';
 
 // A command kept: what it does and where, its words, who stated it; «Conferma» while it is proposed, the assistant's or another
 // author's.
-function Kept({ command, busy }: { command: Command; busy: string }) {
+export function KeptCommand({ command, busy }: { command: Command; busy: string }) {
   const grade = gradeOf(command), title = titleOf(command);
   return <Section title={title} level={3} icon={<Icon name="terminal" />} end={<Badge variant="secondary" tone={grade.tone}>{grade.badge}</Badge>}>
     <DescriptionList aria-label={title} items={commandFacts(command)} />
@@ -38,7 +38,7 @@ export function CommandDialog() {
   useCommand({ id: 'daodan.commands', label: 'Comandi del progetto…', group: 'Analisi', icon: <Icon name="terminal" />,
     when: ctx(s) !== null && draft === null, run: () => model.showCommand('tests', '.') });
   const errors: DraftErrors = draft ? draftErrors(draft) : {};
-  return <Dialog open={draft !== null} onOpenChange={open => { if (!open) model.hideCommand(); }} width="lg"
+  return <Dialog open={draft !== null} onOpenChange={open => { if (!open) model.hideCommand(); }} drawer
     title="Comandi del progetto"
     description="Il comando che imposti entra nell’elenco dei comandi da eseguire, già scelto davanti a quelli della CI e del progetto, e gira quando lo avvii, solo nel container. Quello proposto dall’assistente, o impostato da un altro autore, aspetta la tua conferma."
     footer={<>
@@ -48,7 +48,7 @@ export function CommandDialog() {
     </>}>
     {draft && <Column gap="lg" data-selectable="">
       {kept.length === 0 && <Text as="p" variant="muted">Nessun comando impostato o proposto per questo progetto.</Text>}
-      {kept.map(command => <Kept key={JSON.stringify([command.kind, command.root, command.runner])} command={command} busy={busy} />)}
+      {kept.map(command => <KeptCommand key={JSON.stringify([command.kind, command.root, command.runner])} command={command} busy={busy} />)}
       <Section title="Il tuo comando" level={3} icon={<Icon name="rename" />}>
         <form id={FORM} noValidate onSubmit={event => { event.preventDefault(); model.setCommand(); }}>
           <Column gap="md">

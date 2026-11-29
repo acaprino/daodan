@@ -30,7 +30,8 @@ function ActionFacts({ row }: { row: ActionRow }) {
 
 // The one control of an action: the answer it waits for on its hosts, else the window of the command it runs (`command-form.tsx`).
 function ActionControl({ row }: { row: ActionRow }) {
-  if (row.waiting) return <Button variant="outline" size="sm" onClick={model.showHosts}>Rispondi</Button>;
+  const { ask } = useFrame();
+  if (row.waiting) return <Button variant="outline" size="sm" onClick={ask}>Rispondi</Button>;
   const at = row.commandAt;
   return at && <Button variant="outline" size="sm" aria-label={`Comando: ${row.title}`} onClick={() => model.showCommand(at.kind, at.root)}>
     <Icon name="terminal" />Comando</Button>;
@@ -59,8 +60,8 @@ export function StepActivity({ stage }: { stage: Stage }) {
 const ACTIVITY = 'step.activity';
 // `opener`: what takes the focus back, where the control that was pressed goes.
 export function useActivity(stage: Stage, name: string) {
-  const { detail, show, close } = useFrame();
-  const shown = detail?.id === ACTIVITY;
+  const { detail, show, close, asking } = useFrame();
+  const shown = detail?.id === ACTIVITY && !asking;
   const toggle = (opener?: HTMLElement | null) => (shown ? close()
     : show({ id: ACTIVITY, key: stage, title: 'Attività', icon: 'tasks', name, content: <StepActivity stage={stage} />, ...(opener && { opener }) }));
   return { shown, toggle };

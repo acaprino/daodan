@@ -6,6 +6,7 @@ import { Listed } from '../src/listed.tsx';
 import { Failed } from '../src/states.tsx';
 import { MORE, plural } from '../src/words.ts';
 import { waitingHosts } from './egress.ts';
+import { useFrame } from './frame.tsx';
 import { permissions, planOf } from './plan.ts';
 import { accessFeedback, accessible, isPreparing, preparation, repositoryContext, repositorySlug, RESTART, sameChoice, short } from './repository.ts';
 import { ctx } from './snapshot.ts';
@@ -30,6 +31,7 @@ function ProjectInUse() {
 // What the analysis may reach and where it runs, once a project is chosen (the plan is of one).
 function Permissions() {
   const s = useModel();
+  const { ask } = useFrame();
   const policy = planOf(s)?.policy, waiting = waitingHosts(s.server?.egress);
   if (!policy) return null;
   const box = (title: string, icon: ReactNode, children: ReactNode) => <Card key={title} as="section" variant="quiet" aria-label={title} gap="sm">
@@ -41,7 +43,7 @@ function Permissions() {
     <Grid min="sm" data-selectable="">
       {waiting.length > 0 && box('In attesa della tua risposta', <Icon name="alert" />, <>
         {hosts('In attesa della tua risposta', waiting)}
-        <Cluster><Button variant="outline" size="sm" onClick={model.showHosts}>Rispondi</Button></Cluster>
+        <Cluster><Button variant="outline" size="sm" onClick={ask}>Rispondi</Button></Cluster>
       </>)}
       {permissions(policy).map(({ title, icon, hosts: list, text }) =>
         box(title, <Icon name={icon} />, list.length ? hosts(title, list) : <Text variant="soft">{text}</Text>))}

@@ -10,6 +10,7 @@ export type Kept = {
   treeSelected: string; treeOpen: Record<string, boolean>;
   chosen: Record<string, Record<string, string>>;  // what is chosen on the page of each step: its filters
   technologyLayout: 'grid' | 'list';
+  requestsClosed: string[];  // what asked as the person closed the drawer of the requests (`requestKeys`)
   graphSearch: string; graphRoot: string; graphOpen: string[];
   graphDirection: 'out' | 'in' | 'both'; graphDepth: '1' | '2' | 'all'; graphKind: 'all' | 'calls' | 'imports' | 'uses';
 };
@@ -17,7 +18,7 @@ export type Kept = {
 const PLACES: readonly string[] = ['analysis', 'graph', 'engine'];
 export const DEFAULTS: Kept = {
   screen: 'analysis', analysisStage: 'repository', repositoryUrl: '', runId: '',
-  treeSelected: '', treeOpen: {}, chosen: {}, technologyLayout: 'grid',
+  treeSelected: '', treeOpen: {}, chosen: {}, technologyLayout: 'grid', requestsClosed: [],
   graphSearch: '', graphRoot: '', graphOpen: [], graphDirection: 'both', graphDepth: 'all', graphKind: 'all',
 };
 
@@ -36,5 +37,6 @@ export function readKept(storage: Host['storage']): { kept: Kept; available: boo
   if (typeof kept.analysisStage !== 'string' || !kept.analysisStage) kept.analysisStage = 'repository';
   if (!Array.isArray(kept.graphOpen) || kept.graphOpen.some(id => typeof id !== 'string')) kept.graphOpen = [];
   if (!isChosen(kept.chosen)) kept.chosen = {};
+  if (!Array.isArray(kept.requestsClosed) || kept.requestsClosed.some(key => typeof key !== 'string')) kept.requestsClosed = [];
   return { kept, available };
 }

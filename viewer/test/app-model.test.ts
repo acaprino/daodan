@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import type { Notify } from '@acaprino/imago';
 import { commandList, NONE } from '../app/commands.ts';
+import { groupKey } from '../app/egress.ts';
 import { createModel } from '../app/model.ts';
 import type { Command } from '../app/server.ts';
 import { ORPHAN_WRITES } from '../app/snapshot.ts';
@@ -141,7 +142,7 @@ test('what was kept is read in the shape it has, and what does not fit is the de
   const kept = { screen: 'graph', analysisStage: 'find_modules', repositoryUrl: 'https://github.com/demo/shop', runId: 'r1',
     treeOpen: { 'unit:web': true }, chosen: { list_files: { query: 'a' } }, technologyLayout: 'list', graphOpen: ['a'], graphDepth: '2' };
   assert.deepEqual(read(JSON.stringify(kept)), { kept: { ...DEFAULTS, ...kept }, available: true });
-  assert.deepEqual(read(JSON.stringify({ screen: 'altro', analysisStage: 7, graphOpen: [1], chosen: { list_files: { query: 1 } } })), { kept: DEFAULTS, available: true });
+  assert.deepEqual(read(JSON.stringify({ screen: 'altro', analysisStage: 7, graphOpen: [1], chosen: { list_files: { query: 1 } }, requestsClosed: [1] })), { kept: DEFAULTS, available: true });
   assert.deepEqual(read('{'), { kept: DEFAULTS, available: false });
   assert.deepEqual(readKept(() => { throw new Error('blocked'); }), { kept: DEFAULTS, available: false });
 });
@@ -182,31 +183,24 @@ test('the answer to a group of hosts is sent for all its hosts, once, and the ne
   const { model, sources, now, asked, said } = setup({ '/api/app/egress': () => new Promise(resolve => { answer = resolve; }) });
   model.start();
   sources[0].send('app', { ...ready, egress: [gradle, npm] });
-  const sent = model.replyHosts('once');
-  model.replyHosts('block');  // one answer at a time
-  model.hideHosts();  // nor is the window put aside while it is sent
-  assert.deepEqual([asked('/api/app/egress').map(call => call.body), now().hostsReplying, now().hostsHidden],
-    [[{ hosts: ['repo.example.com'], reply: 'once' }], 'once', []]);
+  const sent = model.replyHosts(gradle, 'once');
+  model.replyHosts(npm, 'block');  // one answer at a time
+  assert.deepEqual([asked('/api/app/egress').map(call => call.body), now().hostsReplying],
+    [[{ hosts: ['repo.example.com'], reply: 'once' }], { key: groupKey(gradle), reply: 'once' }]);
   assert.equal((asked('/api/app/egress')[0].init?.headers as Record<string, string>)['X-Daodan-Token'], 'segreto');  // the server's guard
   answer({ ...ready, egress: [npm] });
   await sent;
-  assert.deepEqual([now().server?.egress, now().hostsReplying], [[npm], '']);
+  assert.deepEqual([now().server?.egress, now().hostsReplying], [[npm], null]);
   assert.ok(said().includes('Host approvati per questa analisi: repo.example.com.'));
 });
 
-test('a refused answer is said and the group waits; one put aside is offered again from the palette', async () => {
+test('a refused answer is said and the group waits', async () => {
   const gradle = hostGroup('gradle', 'repo.example.com');
-  const { model, sources, now, notices, asked } = setup({ '/api/app/egress': () => fails(400, 'risposta sconosciuta') });
+  const { model, sources, now, notices } = setup({ '/api/app/egress': () => fails(400, 'risposta sconosciuta') });
   model.start();
   sources[0].send('app', { ...ready, egress: [gradle] });
-  await model.replyHosts('always');
-  assert.deepEqual([notices.at(-1), now().hostsReplying, now().server?.egress], [{ kind: 'error', text: 'risposta sconosciuta' }, '', [gradle]]);
-  model.hideHosts();
-  assert.equal(now().hostsHidden.length, 1);
-  await model.replyHosts('no');  // nothing is in view: nothing is sent
-  assert.equal(asked('/api/app/egress').length, 1);
-  model.showHosts();
-  assert.deepEqual(now().hostsHidden, []);
+  await model.replyHosts(gradle, 'always');
+  assert.deepEqual([notices.at(-1), now().hostsReplying, now().server?.egress], [{ kind: 'error', text: 'risposta sconosciuta' }, null, [gradle]]);
 });
 
 test('the person\'s command is sent from the form, once, and the new state and a notice follow; a refusal keeps the window', async () => {
