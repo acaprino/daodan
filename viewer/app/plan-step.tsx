@@ -37,15 +37,12 @@ function Links() {
   </Column>;
 }
 
-// Under the step of the calls: why the pass that refines their graph did not go, with «Riprova» where it failed (`app.retry`, on
-// `run.pass.state === 'failed'`), the map of the system and the links between the modules.
+// Under the step of the calls: why the pass that refines their graph did not go, the map of the system and the links between the modules.
 function CallsResult() {
   const s = useModel();
   const c = ctx(s), alert = passAlert(s);
   return c && <>
-    {alert && <Note tone={alert.tone} title={alert.title}
-      actions={alert.retry && <Button variant="outline" onClick={() => { model.retryPass(); }}><Icon name="refresh" />Riprova</Button>}>
-      <Text pre data-selectable="">{alert.message}</Text></Note>}
+    {alert && <Note tone={alert.tone} title={alert.title}><Text pre data-selectable="">{alert.message}</Text></Note>}
     <MapNote />
     <Links />
     <Column gap="xs">

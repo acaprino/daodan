@@ -5,7 +5,7 @@ import type { BadgeTone } from '@acaprino/sigrid/primitives';
 import { STEPS } from '../pipeline/data.ts';
 import { number, plural } from '../src/words.ts';
 import { isPreparing, preparation } from './repository.ts';
-import { passAlert, passWord } from './notices.ts';
+import { MEMORY_REMEDY, memoryWords, passAlert, passWord } from './notices.ts';
 import type { CommandKind, Plan, PlanAction, PlanStep, Policy } from './server.ts';
 import { complete, ctx, pass } from './snapshot.ts';
 import type { Snapshot } from './snapshot.ts';
@@ -32,7 +32,18 @@ export function duration(from: string | undefined, to: string | undefined, now: 
   return !(seconds >= 0) ? '' : seconds < 60 ? `${seconds} s` : `${Math.floor(seconds / 60)} min ${seconds % 60} s`;
 }
 
-const cause = (entry: Pick<PlanStep, 'cause' | 'remedy'>) => [entry.cause, entry.remedy && `Rimedio: ${entry.remedy}`].filter(Boolean).join(' · ');
+const cause = (entry: Pick<PlanStep, 'cause' | 'remedy'> & Pick<PlanAction, 'memory'>) =>
+  (entry.memory ? [memoryWords(entry.memory), `Rimedio: ${MEMORY_REMEDY}`] : [entry.cause, entry.remedy && `Rimedio: ${entry.remedy}`]).filter(Boolean).join(' · ');
+
+// A step that ended says how its actions did: all of them, some, or none.
+const PARTLY = 'Completata con lacune';
+function ended(step: PlanStep, actions: readonly PlanAction[]): { status: PathStatus; said: string; why: string; tone: BadgeTone | undefined } | null {
+  const own = step.state === 'done' ? actions.filter(action => action.step === step.id) : [];
+  if (!own.some(action => action.state === 'failed' || action.state === 'not_possible')) return null;
+  return own.some(action => action.state === 'done' || action.state === 'skipped')
+    ? { status: 'done', said: PARTLY, why: '', tone: 'warning' }
+    : { status: 'error', said: SAID.failed, why: 'Nessuna azione del passo è riuscita.', tone: TONE.error };
+}
 
 export type StepRow = {
   id: string; label: string; what: string; status: PathStatus; note: string; time: string;
@@ -46,10 +57,12 @@ export function planSteps(s: Run, now = Date.now()): StepRow[] {
   return (planOf(s)?.steps ?? []).map((step): StepRow => {
     const { title, what } = wordsOf(step.id);
     const far = step.state === 'running' && progress?.step === step.id && progress.total ? ` · ${progress.done}/${progress.total}` : '';
-    const left = step.state === 'skipped' && Boolean(step.cause), status = STATUS[step.state] ?? 'todo';
-    const why = step.state === 'failed' || left ? cause(step) : '', said = left ? LEFT_OUT : SAID[step.state];
-    return { id: step.id, label: title, what, status, note: [said + far, why].filter(Boolean).join(' · '), said, why,
-      tone: left ? undefined : TONE[status], time: step.started_at ? duration(step.started_at, step.ended_at, now) : '' };
+    const left = step.state === 'skipped' && Boolean(step.cause), plain = STATUS[step.state] ?? 'todo';
+    const { status, said, why, tone } = ended(step, planOf(s)?.actions ?? []) ?? {
+      status: plain, said: left ? LEFT_OUT : SAID[step.state], why: step.state === 'failed' || left ? cause(step) : '', tone: left ? undefined : TONE[plain],
+    };
+    return { id: step.id, label: title, what, status, note: [said + far, why].filter(Boolean).join(' · '), said, why, tone,
+      time: step.started_at ? duration(step.started_at, step.ended_at, now) : '' };
   });
 }
 
@@ -121,7 +134,8 @@ export function planGaps(s: Run & Pick<Snapshot, 'graph'>): string[] {
   for (const action of plan?.actions ?? []) {
     if (action.state === 'failed' || action.state === 'not_possible') lines.push(`${actionRow(action).title}: ${cause(action) || actionRow(action).state}`);
   }
-  if (passAlert(s)) lines.push('Grafo delle chiamate non rifinito: ' + (pass(s).reason || passWord(s)));
+  const { memory, reason } = pass(s);
+  if (passAlert(s)) lines.push('Grafo delle chiamate non rifinito: ' + (memory ? memoryWords(memory) : reason || passWord(s)));
   if (s.graph?.unassigned.count) lines.push(`${number(s.graph.unassigned.count)} file non assegnati a un modulo.`);
   for (const gap of s.graph?.gaps ?? []) lines.push(gap.reason);
   return [...new Set(lines)];
@@ -144,11 +158,20 @@ export function planPercent(s: Run): number {
 
 const PHASE: Record<string, string> = {
   fresh: 'Pipeline completata', unavailable: 'Pipeline completata con lacune',
-  failed: 'Pipeline conclusa, grafo delle chiamate non rifinito', off: 'Passaggio del grafo spento',
+  failed: 'Grafo delle chiamate non rifinito', off: 'Passaggio del grafo spento',
 };
 // The step under way by its title, else how the run ended.
-export const planPhase = (s: Run) =>
-  planSteps(s).find(row => row.status === 'running')?.label ?? PHASE[pass(s).state ?? ''] ?? 'In attesa del passaggio del grafo';
+export function planPhase(s: Run): string {
+  const { state, memory } = pass(s), running = planSteps(s).find(row => row.status === 'running');
+  return running?.label ?? (memory && complete(s) ? memoryWords(memory) : PHASE[state ?? ''] ?? 'In attesa del passaggio del grafo');
+}
+
+const working = (s: Run) => !complete(s) || planSteps(s).some(row => row.status === 'running');
+// Why the analysis cannot be made again now, or nothing: the server refuses while it, or the engine's work on it, runs.
+export function againOff(s: Run): string {
+  if (!ctx(s)) return 'Scegli prima una repository.';
+  return working(s) || s.server?.links?.state === 'running' || s.server?.mapped?.state === 'running' ? 'L’analisi è in corso.' : '';
+}
 
 // The status row: the state, what is under way, and how far it is where that is known. A step under way is said by its title: the
 // row stays one line at 620 px.
@@ -158,9 +181,9 @@ export function statusOf(s: Run & Pick<Snapshot, 'serverError'>): { state: strin
   const work = preparation(s.server.job);
   if (isPreparing(s)) return { state: 'Preparazione in corso', tone: 'info', text: work?.step ?? '', percent: null };
   if (!ctx(s)) return { state: 'Nessuna repository', text: work ? `Preparazione non riuscita (${work.step})` : '', percent: null };
-  const running = !complete(s) || planSteps(s).some(row => row.status === 'running');
-  return { state: running ? 'Analisi in corso' : 'Contesto pronto', tone: running ? 'info' : 'success', text: planPhase(s),
-    percent: running ? planPercent(s) : null };
+  if (working(s)) return { state: 'Analisi in corso', tone: 'info', text: planPhase(s), percent: planPercent(s) };
+  const whole = passAlert(s) === null || pass(s).state === 'off';
+  return { state: whole ? 'Contesto pronto' : 'Analisi incompleta', tone: whole ? 'success' : 'warning', text: planPhase(s), percent: null };
 }
 
 // What a run may reach and where it runs, before anything of the project is run: the registries, the hosts approved and blocked,

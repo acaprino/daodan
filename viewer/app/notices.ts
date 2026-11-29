@@ -4,7 +4,7 @@ import { STEPS } from '../pipeline/data.ts';
 import { EVENT_LABEL, plural } from '../src/words.ts';
 import { complete, pass } from './snapshot.ts';
 import type { Snapshot } from './snapshot.ts';
-import type { Links, Mapped } from './server.ts';
+import type { Links, Mapped, Memory } from './server.ts';
 
 export type Message = { tone: 'info' | 'warning' | 'error'; title: string; message: string };
 
@@ -15,12 +15,17 @@ export function passWord(s: Pick<Snapshot, 'server'>): string {
   return state ? PASS[state] ?? 'in corso' : '';
 }
 
-// Why the pass that refines the graph of the calls did not; one that failed can be tried again.
-export function passAlert(s: Pick<Snapshot, 'server'>): (Message & { retry: boolean }) | null {
+const gigabytes = (bytes: number) => (bytes / 2 ** 30).toLocaleString('it-IT', { maximumFractionDigits: 1 });
+export const memoryWords = ({ free, needed }: Memory) => `Memoria insufficiente: ${gigabytes(free)} GB liberi, ne servono ${gigabytes(needed)}.`;
+export const MEMORY_REMEDY = 'chiudi dei programmi e premi «Rianalizza».';
+
+// Why the pass that refines the graph of the calls did not.
+export function passAlert(s: Pick<Snapshot, 'server'>): Message | null {
   const p = pass(s), failed = p.state === 'failed';
   if (!failed && p.state !== 'unavailable' && p.state !== 'off') return null;
   return {
-    tone: failed ? 'error' : 'warning', retry: failed, message: p.reason || 'Nessuna causa registrata.',
+    tone: failed ? 'error' : 'warning',
+    message: p.memory ? `${memoryWords(p.memory)} Rimedio: ${MEMORY_REMEDY}` : p.reason || 'Nessuna causa registrata.',
     title: failed ? 'Il passaggio che rifinisce il grafo delle chiamate non è riuscito.'
       : 'Lacuna: il passaggio che rifinisce il grafo delle chiamate non è disponibile.',
   };

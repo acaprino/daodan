@@ -167,8 +167,8 @@ test('a result takes the place of the same one, and an error never does', async 
   model.start();
   model.clearGraphFilters();
   model.clearGraphFilters();
-  await model.retryPass();
-  await model.retryPass();
+  await model.analyseAgain();
+  await model.analyseAgain();
   const cleared = 'Filtri azzerati: tutti i gruppi del grafo sono visibili.';
   assert.deepEqual(notices, [{ id: cleared, text: cleared }, { kind: 'error', text: 'caduto' }, { kind: 'error', text: 'caduto' }]);
 });

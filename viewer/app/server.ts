@@ -5,7 +5,9 @@ import type { Fetch } from '../src/http.ts';
 
 export type Context = { repository: { owner: string; name: string }; branch: string; commit: string; run_id: string };
 export type Job = { state: string; step?: string | null; detail?: string };
-export type Pass = { state?: string | null; reason?: string | null };
+// The bytes free and needed of an analyzer that did not start for want of memory.
+export type Memory = { free: number; needed: number };
+export type Pass = { state?: string | null; reason?: string | null; memory?: Memory | null };
 export type RunProgress = { step?: string; analyzer?: string; message?: string; done: number; total: number };
 export type Engine = { engine: string | null; engines: string[]; base_url?: string; model?: string; api_key?: string; unkept?: string | null };
 export type Links = {
@@ -43,7 +45,7 @@ export type PlanAction = {
   id: string; step: string; kind: ActionKind; project_code: boolean; container: boolean;
   target: { languages?: string[]; files?: number; unit_kinds?: string[]; source?: string; technologies?: number; root?: string };
   state: StepState | 'not_possible' | 'awaiting_approval';
-  tools?: string[]; phases?: string[]; hosts?: string[]; gap?: string; cause?: string | null; remedy?: string | null;
+  tools?: string[]; phases?: string[]; hosts?: string[]; gap?: string; cause?: string | null; remedy?: string | null; memory?: Memory;
   by?: Command['by']; grade?: Command['grade'];  // an app explored with a command the person or the assistant stated
   alternatives?: Alternative[];  // of an `observe` or `explore` action: every command that could fill its slots
   none_chosen?: { kind: Alternative['kind']; root: string; runner: string | null }[];  // its slots the person chose none for
