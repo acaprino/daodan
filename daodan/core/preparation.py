@@ -402,9 +402,10 @@ RESTORES = {  # manager -> the files that mark where its build starts, its own r
              "unlocked": "if [ -f .yarnrc.yml ]; then corepack yarn install --mode=skip-build;"
                          " else corepack yarn install --ignore-scripts; fi"},
     # Bun has no `rebuild`, and an install from its lockfile runs the lifecycle scripts only of the packages it
-    # installs (bun.sh/docs/install/lifecycle): they run in its restore, as Bun runs them, its trusted packages' only
+    # installs (bun.sh/docs/install/lifecycle): its packages' scripts do not run, a gap (`node_prepare`)
     "bun": {"marks": ("package.json",), "family": "node", "locks": ("bun.lock",), "before": BUN_INSTALL,
-            "error": "error:", "hosts": (), "rebuild": "true", "line": "bun install --frozen-lockfile"},
+            "error": "error:", "hosts": (), "rebuild": "true",
+            "line": "bun install --frozen-lockfile --ignore-scripts"},
     # Python: one family, the lockfile names the manager (none: pip); the environment lives outside the project. uv
     # picks the Python of a folder it restores as `uv sync` does (a version file, else requires-python), downloading
     # it from its host when no interpreter installed has it; the others' Python comes from the toolchains. `without`
@@ -537,8 +538,8 @@ def _report(manager: str, mark: str, log: str | None = None) -> str:
 def restore(manager: str, folders: list[str], unlocked: bool = False) -> str:
     """The shell line restoring `manager`'s dependencies in each of `folders` (`unlocked`: none has a lockfile, the
     manager resolves): a folder that fails prints `DAODAN-RESTORE-FAILED manager folder`, its error lines,
-    `DAODAN-RESTORE-END` on stderr; the line goes on. A Node restore runs no lifecycle script, but Bun's: `rebuild`
-    runs them after. A Python folder whose install fails, in a project that declares VCS
+    `DAODAN-RESTORE-END` on stderr; the line goes on. A Node restore runs no lifecycle script: `rebuild` runs them
+    after. A Python folder whose install fails, in a project that declares VCS
     requirements (`WITHOUT`, written by `without`), is installed again without them: one that then succeeds prints
     `DAODAN-VCS-FAILED manager folder`, the first install's error lines, `DAODAN-VCS-END`; one that fails again
     prints the restore's mark with the error lines of both."""
@@ -657,7 +658,8 @@ def node_prepare(files, read, stated=()) -> dict:
     reads, names the manager), the shell lines that restore them without their lifecycle scripts (`restore`), on
     the proxy's network, and those that then run the scripts (`generate`, `rebuild`), each
     whole on its own (pnpm's and Yarn's install the corepack they run, `COREPACK_INSTALL`), the hosts they reach
-    beside npm's registry, and a `restore_failed` gap for each package
+    beside npm's registry, a `lifecycle_scripts_not_run` gap for each Bun folder with packages, and a
+    `restore_failed` gap for each package
     folder that declares dependencies no restore installs: one inside a restore's folder whose workspaces do not
     name it, unless the `lerna.json` of such a folder names it and its Lerna is older than 7 (`lerna_major`): then
     Lerna's `bootstrap` installs it there, after the root's restore (`RESTORES["lerna"]`). A folder holding a local
@@ -710,6 +712,13 @@ def node_prepare(files, read, stated=()) -> dict:
     owner = {folder: manager for manager, folders in plan.items() for folder in folders}
     lerna = {_folder(rel): _lerna(read(rel)) for rel in files if posixpath.basename(rel) == "lerna.json"}
     gaps, bootstrap = list(local), set()
+    # Bun has no `rebuild` (`RESTORES["bun"]`): a folder its restore installs packages in, the folder's or a member's
+    # its workspaces name (the frozen lockfile holds what the manifests declare), runs none of their scripts
+    gaps += [{"kind": "lifecycle_scripts_not_run", "manager": "bun", "path": folder,
+              "detail": "Bun has no rebuild: the packages' lifecycle scripts were not run"}
+             for folder in plan.get("bun", ()) if any(
+                 (other == folder or covered(other, {folder: "bun"})) and any(manifest.get(f) for f in DECLARED)
+                 for other, manifest in manifests.items())]
     for folder, manifest in sorted(manifests.items()):
         if folder in owner or not any(manifest.get(field) for field in DECLARED) or any(
                 _inside(folder, b) for b in blocked):
