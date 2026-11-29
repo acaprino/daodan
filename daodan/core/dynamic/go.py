@@ -11,7 +11,7 @@ rewrites the copy inside the container, never the project.
 `plan` reads the pre-map alone: `go test ./...` in each `go-module` unit that holds a `_test.go` file of its own,
 on the Go the pre-map states (`preparation.toolchains`), else Daodan's. `observe` is one container run
 (`container.run_in_container`, `IMAGE`). The preparation, with the registries: the toolchains and `go mod
-download` in each module (`preparation.restore`). The execution, with no network: the recorder is built and
+download` in each module (`preparation.restore`). The execution, behind the run's proxy: the recorder is built and
 rewrites every planned module, then each module's tests run with `-vet=off` (vet reads the rewritten sources)
 under `DAODAN_GO_RECORD`, stopped after `LIMIT` seconds; a record is on disk as soon as its call happens, so a
 run that is cut keeps what it saw. Back come the recorder's table, the calls and each module's log.
@@ -33,10 +33,10 @@ from pathlib import Path
 
 import dynamic
 import preparation
-from premap.container_runner import IMAGE  # gcc for cgo, git, timeout
+from container_runner import IMAGE  # gcc for cgo, git, timeout
 
 # The observer this module is (`dynamic.observers`): its entry, its recorder's version, the languages it observes.
-ENTRY, VERSION, LANGUAGES = "dynamic-record-go", "1", ("go",)
+NAME, VERSION, LANGUAGES = "dynamic-record-go", "1", ("go",)
 UNIT_KINDS = frozenset({"go-module"})
 RECORDER = Path(__file__).with_name("go_record.go")
 RUNNER, ARGV = "go test", ["go", "test", "-vet=off", "./..."]
@@ -59,7 +59,8 @@ def _inside(rel: str, folder: str) -> bool:
 
 def plan(record: dict, files: list[str], read) -> dict:
     """`{runs, gaps, toolchains}` from the pre-map `record` and the snapshot's `files`: a run is `{root, runner,
-    argv}`, a module with no test file of its own a `no_tests` gap. The pre-map names the project's root `.` or
+    argv}`, the command a `tests` entry declares for the module (`dynamic.declared`, with its `declared_in`) else
+    `ARGV`; a module with no test file of its own a `no_tests` gap. The pre-map names the project's root `.` or
     the empty path: one root."""
     roots = sorted({posixpath.normpath(unit["root"] or ".") for unit in record.get("units", [])
                     if unit["kind"] in UNIT_KINDS})
@@ -71,8 +72,10 @@ def plan(record: dict, files: list[str], read) -> dict:
         nested = [other for other in roots if other != root and _inside(other, root)]
         tested = any(rel.endswith("_test.go") and _inside(rel, root) and "testdata" not in rel.split("/")
                      and not any(_inside(rel, other) for other in nested) for rel in files)
+        chosen = dynamic.declared(record, RUNNER, root)
         if tested:
-            runs.append({"root": root, "runner": RUNNER, "argv": ARGV})
+            runs.append({"root": root, "runner": RUNNER, "argv": chosen["argv"], "declared_in": chosen["declared_in"]}
+                        if chosen else {"root": root, "runner": RUNNER, "argv": ARGV})
         else:
             gaps.append({"kind": "no_tests", "path": root,
                          "detail": f"the Go module in {root} holds no _test.go file: no test runs its code"})
@@ -82,11 +85,12 @@ def plan(record: dict, files: list[str], read) -> dict:
 
 def scripts(planned: dict) -> tuple[str, str, dict]:
     """The preparation's script, the execution's, and what the preparation needs beside them (`{files, hosts,
-    gaps}`: the downloads the copy carries, the hosts beside the registries, the toolchains no installer has)."""
+    gaps, tools}`: the downloads the copy carries, the hosts beside the registries, the toolchains no installer has,
+    Daodan's Go, installed as root before the preparation, which runs as `container.NOBODY`)."""
     roots = [run["root"] for run in planned["runs"]]
     chains = preparation.toolchains(planned.get("toolchains") or [])
     needs = preparation.setup(["go"])  # Daodan's Go builds the recorder, and runs the tests where none is stated
-    prepare = ["# dynamic-go prepare", "set -u", f"mkdir -p {T}/bin {preparation.ENV['HOME']}", *needs["lines"],
+    prepare = ["# dynamic-go prepare", "set -u", f"mkdir -p {T}/bin {preparation.ENV['HOME']}",
                *chains["lines"], preparation.restore("go", roots)]
     words = " ".join(shlex.quote(root) for root in roots)
     own = "GOTOOLCHAIN=local GOFLAGS= GOWORK=off"  # the recorder's build is no build of the project
@@ -102,7 +106,7 @@ def scripts(planned: dict) -> tuple[str, str, dict]:
                     f"  echo $? > $OUT/tests-{number}.code"]
     return ("\n".join([*prepare, "exit 0"]) + "\n", "\n".join([*execute, "fi", "exit 0"]) + "\n",
             {"files": [*needs["files"], *chains["files"]], "hosts": (*needs["hosts"], *chains["hosts"]),
-             "gaps": chains["gaps"]})
+             "gaps": chains["gaps"], "tools": {"lines": needs["lines"], "caps": needs["caps"]}})
 
 
 def read(folder: Path, root: str = WORK) -> tuple[list[dict], dict]:
@@ -214,6 +218,7 @@ def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
     result = container.run_in_container(
         project, ["sh", "-c", execute], image=IMAGE, out_dir=out_dir, prepare=["sh", "-c", prepare], outputs=[OUT],
         env=preparation.ENV, timeout=BUILD + len(runs) * (LIMIT + 60), memory=MEMORY, engine=engine, inputs=inputs,
+        tools=needs["tools"],
         registries=container.REGISTRIES + tuple(dict.fromkeys(  # with the hosts the project declares (`dynamic.run`)
             [*needs["hosts"], *(planned.get("declared") or {}).get("hosts", ())])))
     if result["state"] == "gap":

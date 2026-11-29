@@ -5,16 +5,15 @@ indexer module, and the invariant that every call and read of their snapshots en
     python -B -m pytest -q -p no:cacheprovider tests/test_codebase_map_code_graph.py
 
 Rebuild a fixture's index after changing its sources (the snapshot is written by the test):
-- `ts`: `scip-typescript index --cwd . --output index.scip --no-progress-bar` (0.5.2, with `node_modules` beside
-  `ts`, removed afterwards) in `fixtures/code-graph/ts`;
 - `rust`: `rust-analyzer scip . --output index.scip` in `fixtures/code-graph/rust`;
-- `go`, `python`, `java`, `kotlin`, `c`, `cpp`: on Modal with the pinned indexers, since Java, Kotlin, C and C++
+- `go`, `python`, `java`, `kotlin`, `c`, `cpp`, `ts` (scip-typescript 0.5.2 after npm's install of the fixture's
+  packages): on Modal with the pinned indexers, since Java, Kotlin, C and C++
   need their build, from the checkout's root, with the proxy variables empty:
 
       export HTTPS_PROXY= https_proxy= HTTP_PROXY= http_proxy= PYTHONIOENCODING=utf-8
       modal deploy benchmarks/inference-audit/fixture_indexes.py
-      python benchmarks/inference-audit/fixture_indexes.py spawn --languages go,python,java,kotlin,c,cpp
-      python benchmarks/inference-audit/fixture_indexes.py fetch --languages go,python,java,kotlin,c,cpp
+      python benchmarks/inference-audit/fixture_indexes.py spawn --languages go,python,java,kotlin,c,cpp,ts
+      python benchmarks/inference-audit/fixture_indexes.py fetch --languages go,python,java,kotlin,c,cpp,ts
 
   `fetch`, once the calls end, writes `index.scip` (and Kotlin's `kotlin-configs/`) into each fixture.
 """
@@ -325,14 +324,20 @@ def test_an_indexer_takes_the_folders_it_runs_in_from_the_pre_map():
 
 def test_every_hook_an_indexer_defines_is_reached():
     """A hook an indexer module defines and nothing calls is a silent difference between the measured graph and
-    the product's: each is reached through `adapter_traversal`, which the driver calls, or by the driver itself."""
+    the product's: each is reached through `adapter_traversal`, which the driver calls, or by the driver itself.
+    The driver is `engine_pass._index_stage`, which `index_stage` runs inside the indexer's `egress` scope; its calls
+    are read with Python's own parser."""
+    import ast
     import importlib
     import inspect
     import pkgutil
-    import resolve_edges
-    driver = inspect.getsource(resolve_edges.index_stage)
-    reached = set(re.findall(r'hasattr\(module, "(\w+)"\)', driver))
-    if "code_graph.adapter_traversal(module" in driver:
+    import engine_pass
+    calls = [node for node in ast.walk(ast.parse(inspect.getsource(engine_pass._index_stage)))
+             if isinstance(node, ast.Call) and node.args and isinstance(node.args[0], ast.Name)
+             and node.args[0].id == "module"]
+    reached = {call.args[1].value for call in calls if isinstance(call.func, ast.Name) and call.func.id == "hasattr"
+               and len(call.args) == 2 and isinstance(call.args[1], ast.Constant)}
+    if any(ast.unparse(call.func) == "code_graph.adapter_traversal" for call in calls):
         reached |= set(code_graph.TRAVERSAL_HOOKS)
     unreached = {}
     for item in pkgutil.iter_modules([str(SCRIPTS / "indexers")]):
@@ -358,7 +363,7 @@ def test_a_document_without_occurrences_of_a_file_that_holds_nothing_to_answer_i
     (project / "app/Lost.java").write_text("package app;\n\nclass Lost {\n    int run() { return Math.abs(-1); }\n}\n",
                                            encoding="utf-8")
     manifest = tmp_path / "manifest.sqlite"
-    snapshot.write_snapshot(project, manifest)
+    snapshot.read_project(project, manifest)
     (tmp_path / "index.scip").write_bytes(document("app/package-info.java", []) + document("app/Lost.java", []))
     with code_graph.Snapshot(manifest) as snap:
         index = code_graph.Index(snap.root)
@@ -388,7 +393,7 @@ def test_a_constructor_end_names_its_class(tmp_path):
                                          "    static Box make() {\n        return new Box(3);\n    }\n}\n",
                                          encoding="utf-8")
     manifest = tmp_path / "manifest.sqlite"
-    snapshot.write_snapshot(project, manifest)
+    snapshot.read_project(project, manifest)
     box, init = "scip-java maven . . fx/Box#", "scip-java maven . . fx/Box#`<init>`()."
     (tmp_path / "index.scip").write_bytes(document("fx/Box.java", [
         occurrence(3, 6, 9, box, True), occurrence(6, 4, 7, init, True), occurrence(9, 19, 22, init)]))
@@ -424,7 +429,7 @@ def test_a_call_with_no_callee_name_is_answered_by_its_literal_or_named_by_its_c
     for rel, text in CALLED.items():
         (project / rel).write_text(text, encoding="utf-8")
     manifest = tmp_path / "manifest.sqlite"
-    snapshot.write_snapshot(project, manifest)
+    snapshot.read_project(project, manifest)
     found = {}
     with code_graph.Snapshot(manifest) as snap:
         for language in ("go", "javascript"):
@@ -739,7 +744,7 @@ def test_clang_a_macros_arguments_take_the_symbols_the_index_writes_at_the_macro
     project.mkdir()
     (project / "run.c").write_text(MACRO_C, encoding="utf-8")
     manifest = tmp_path / "manifest.sqlite"
-    snapshot.write_snapshot(project, manifest)
+    snapshot.read_project(project, manifest)
     macro, pair, first, twice, run = ("cxx . . $ `run.c:1:9`!", "cxx . project 0$ pair#", "cxx . project 0$ pair#first.",
                                       "cxx . project 0$ twice(1a).", "cxx . project 0$ run(2b).")
     (tmp_path / "index.scip").write_bytes(document("run.c", [
@@ -794,7 +799,8 @@ DROPPED_C = ("#define Assert(cond, msg)\n"
              "    return bits + (note != 0);\n"
              "}\n")
 CAST_CPP = ("unsigned twice(unsigned v) {\n    return v + unsigned(1);\n}\n"
-            "template <class T> void reset(T *node) {\n    node->pool = 0;\n}\n")
+            "template <class T> void reset(T *node) {\n    node->pool = 0;\n}\n"
+            "void say(const char *s) {\n    std::puts(s);\n    geo::puts(s);\n}\n")
 
 
 def test_clang_the_index_names_no_occurrence_where_the_build_compiles_nothing(tmp_path):
@@ -812,7 +818,7 @@ def test_clang_the_index_names_no_occurrence_where_the_build_compiles_nothing(tm
     (project / "run.c").write_text(DROPPED_C, encoding="utf-8")
     (project / "cast.cpp").write_text(CAST_CPP, encoding="utf-8")
     manifest = tmp_path / "manifest.sqlite"
-    snapshot.write_snapshot(project, manifest)
+    snapshot.read_project(project, manifest)
     assert_, trace, keep = ("cxx . . $ `run.c:1:9`!", "cxx . . $ `run.c:2:9`!", "cxx . . $ `run.c:3:9`!")
     twice, run, cast = "cxx . project 0$ twice(1a).", "cxx . project 0$ run(2b).", "cxx . project 0$ twice(3c)."
     drop, code, field, use = ("cxx . . $ `run.c:17:9`!", "cxx . project 0$ code#", "cxx . project 0$ code#bits.",
@@ -854,6 +860,10 @@ def test_clang_the_index_names_no_occurrence_where_the_build_compiles_nothing(tm
     assert found[("run.c:22", "UNSET")] == clang.UNDEFINED  # tinyxml2's `#ifdef TINYXML2_DEBUG` in an initializer
     assert found[("cast.cpp:2", "unsigned")] == clang.BUILT_IN.format("unsigned")
     assert found[("cast.cpp:5", "node.pool")] == clang.DEPENDENT  # tinyxml2.h's `returnNode->_memPool`
+    # A name the index defines nowhere, unqualified or `std::`'s, is the C library's through `extern "C"`; one another
+    # namespace qualifies is not.
+    puts = {key[0]: hole for key, hole in found.items() if "puts" in key[1]}
+    assert puts == {"cast.cpp:8": clang.EXTERN_C.format("puts"), "cast.cpp:9": "no-occurrence"}, puts
 
 
 def test_clang_an_explicit_destructor_call_ends_at_the_destructor(tmp_path):
@@ -866,7 +876,7 @@ def test_clang_an_explicit_destructor_call_ends_at_the_destructor(tmp_path):
     (project / "dtor.cpp").write_text("struct Node { ~Node(); };\nNode::~Node() {}\nvoid drop(Node *node) {\n"
                                       "    node->~Node();\n}\n", encoding="utf-8")
     manifest = tmp_path / "manifest.sqlite"
-    snapshot.write_snapshot(project, manifest)
+    snapshot.read_project(project, manifest)
     node, dtor, drop = ("cxx . project 0$ Node#", "cxx . project 0$ Node#`~Node`(1a).",
                         "cxx . project 0$ drop(2b).")
     (tmp_path / "index.scip").write_bytes(document("dtor.cpp", [
@@ -881,6 +891,37 @@ def test_clang_an_explicit_destructor_call_ends_at_the_destructor(tmp_path):
     call = next(row for row in references.values() if row["site"] == "dtor.cpp:4" and row["kind"] == "call")
     assert prepared["destructor_calls"] == 1
     assert call["hole"] == "" and any(end.cls == "project-callable" for end in call["ends"]), call
+
+
+def test_clang_a_c_type_is_a_value_and_a_cpp_class_its_constructor(tmp_path):
+    """zlib's `(uch)c` in `_tr_tally_lit` and `sizeof(z_stream)` in `deflateInit`: a C `typedef` or struct, which the
+    snapshot declares as a class, is a value, since C has no constructor; a C++ class is what `Box()` calls."""
+    import snapshot
+    from indexers import clang
+    project = tmp_path / "proj"
+    project.mkdir()
+    (project / "cast.c").write_text("typedef unsigned char uch;\nstruct box { int n; };\n"
+                                    "int put(struct box *b, int c) {\n    return b->n + (uch)c;\n}\n", encoding="utf-8")
+    (project / "make.cpp").write_text("class Box {};\nBox make() { return Box(); }\n", encoding="utf-8")
+    manifest = tmp_path / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    uch, box, n, put = ("cxx . project 0$ uch#", "cxx . project 0$ box#", "cxx . project 0$ box#n.",
+                        "cxx . project 0$ put(1a).")
+    cpp_box, make = "cxx . project 0$ Box#", "cxx . project 0$ make(2b)."
+    (tmp_path / "index.scip").write_bytes(document("cast.c", [
+        occurrence(1, 22, 25, uch, True), occurrence(2, 7, 10, box, True), occurrence(2, 17, 18, n, True),
+        occurrence(3, 4, 7, put, True), occurrence(3, 15, 18, box), occurrence(3, 20, 21, "local 0", True),
+        occurrence(3, 27, 28, "local 1", True), occurrence(4, 11, 12, "local 0"), occurrence(4, 14, 15, n),
+        occurrence(4, 19, 22, uch), occurrence(4, 23, 24, "local 1")]) + document("make.cpp", [
+        occurrence(1, 6, 9, cpp_box, True), occurrence(2, 0, 3, cpp_box), occurrence(2, 4, 8, make, True),
+        occurrence(2, 20, 23, cpp_box)]))
+    with code_graph.Snapshot(manifest) as snap:
+        index = code_graph.Index(snap.root)
+        index.load(tmp_path / "index.scip")
+        _hops, traversal, _prepared = code_graph.adapter_traversal(clang, index, snap)
+        ends = {key: [(end.cls, end.detail) for end in traversal.ends(key)] for key in (uch, box, cpp_box)}
+    assert ends == {uch: [("project-value", "class")], box: [("project-value", "class")],
+                    cpp_box: [("project-callable", "")]}, ends
 
 
 def test_clang_an_operator_call_is_an_edge_of_kind_unknown(built):

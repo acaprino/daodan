@@ -7,6 +7,8 @@ import subprocess
 import sys
 import tempfile
 import unittest
+
+import pytest
 from pathlib import Path
 from unittest import mock
 
@@ -16,6 +18,7 @@ if str(SCRIPTS) not in sys.path:
     sys.path.insert(0, str(SCRIPTS))
 import card_store  # noqa: E402
 import mcp_service  # noqa: E402
+import node_model  # noqa: E402
 import semantic_store  # noqa: E402
 import visual  # noqa: E402
 from snapshot_store import open_snapshot, resolve_run_snapshot  # noqa: E402
@@ -73,7 +76,9 @@ def test_payload_bytes_for_ten_distinct_inspectors_and_one_source_edit(tmp_path,
     try:
         first, *other = files
         app.symbols({"file": "file:" + first.name})
-        expected = {path.name: len(data) for path, data in files.items()}
+        # twice: the graph's evidence is verified (`store_graph`), and the static links read the syntax trees
+        # (`flows.cached_links`, kept in `flow-links.json` after it)
+        expected = {path.name: 2 * len(data) for path, data in files.items()}
         if cacheable:
             assert reads == expected
         reads.clear()
@@ -115,6 +120,7 @@ class EnvelopeTests(unittest.TestCase):
         self.service.create_run(".", "r1", engine=False)
         self.envelope = visual.build_envelope(self.project / ".daodan/map/runs/r1")
 
+    @pytest.mark.usefixtures("real_stack")
     def test_the_technologies_of_the_stack_step_and_of_each_build_unit(self):
         (self.project / "requirements.txt").write_text("fastapi==0.110\n", encoding="utf-8")
         git_project(self.project)
@@ -147,6 +153,47 @@ class EnvelopeTests(unittest.TestCase):
         self.assertEqual(refs["symbol:src/app/b.py::helper"]["freshness"], "uncovered")
         self.assertEqual(envelope["flows"], [])
         self.assertTrue(envelope["meta"]["snapshot_digest"])
+
+    def test_every_entity_has_a_species_and_says_if_it_is_concrete(self):
+        refs = {entity["ref"]: entity for entity in self.envelope["entities"]}
+        for entity in refs.values():
+            self.assertIn(entity["species"], node_model.SPECIES, entity["ref"])
+            self.assertIsInstance(entity["concrete"], bool, entity["ref"])
+            self.assertNotIn("nature", entity)
+        self.assertEqual((refs["file:src/app/a.py"]["species"], refs["file:src/app/a.py"]["concrete"]), ("file", True))
+        self.assertEqual((refs["component:runner"]["species"], refs["component:runner"]["concrete"]), ("modulo", False))
+        self.assertEqual((refs["feature:running"]["species"], refs["feature:running"]["concrete"]), ("funzionalità", False))
+
+    def test_a_library_with_a_central_version_is_used_by_each_module_at_its_use(self):
+        """The stack places a library whose version a central file writes at each module's use of it (`used_in`, a
+        `libraries` row of the module): one arrow per module, at that site, to its node under «Tecnologie»."""
+        original, used = visual._derived, {"runner": ("src/app/a.py", 1), "helpers": ("src/app/b.py", 1)}
+
+        def derived(manifest):
+            graph, stack = original(manifest)
+            zod = {"id": "zod", "name": "Zod", "type": None, "category": "library", "site": None,
+                   "signs": [{"sign": "package", "value": "zod", "path": "gradle/libs.versions.toml", "line": 3,
+                              "strength": "declared"}]}
+            modules = [{**unit, "libraries": [*(unit.get("libraries") or ()), {
+                "ecosystem": "maven", "name": "zod", "id": "zod", "path": used[unit["name"]][0],
+                "line": used[unit["name"]][1]}]} if unit["name"] in used else unit
+                       for unit in stack.get("modules", stack["units"])]
+            return graph, {**stack, "technologies": [*stack["technologies"], zod], "modules": modules}
+
+        with mock.patch.object(visual, "_derived", derived):
+            envelope = visual.build_envelope(self.project / ".daodan/map/runs/r1")
+        visual.validate_envelope(envelope)
+        arrows = {(item["source"], item["target"]): item for item in envelope["relations"] if item["kind"] == "uses"}
+        self.assertEqual({source: arrows[(source, "technology:zod")]["evidence"] for source, target in arrows
+                          if target == "technology:zod"},
+                         {"component:runner": [{"path": "src/app/a.py", "line": 1}],
+                          "component:helpers": [{"path": "src/app/b.py", "line": 1}]})
+        self.assertIn({"member": "technology:zod", "group": "group:technologies", "view": "logical"},
+                      envelope["memberships"])
+        refs = {item["ref"]: item for item in envelope["entities"]}
+        self.assertEqual((refs["technology:zod"]["species"], refs["technology:zod"]["concrete"],
+                          refs["group:technologies"]["species"], refs["group:technologies"]["concrete"]),
+                         ("tecnologia", True, "gruppo", False))
 
     def card(self, run_id: str, purpose: str) -> None:
         run = self.project / ".daodan/map/runs" / run_id
@@ -348,19 +395,22 @@ class LinkRelationTests(unittest.TestCase):
         self.assertIn((worker, server, {"reads": 1}), [(e["source"], e["target"], e["counts"]) for e in graph["edges"]])
 
 
+@pytest.mark.usefixtures("real_stack")
 class ServiceNodeTests(unittest.TestCase):
     """A service the stack recognises is an external node with its name, type and mark, used by the files that show
-    it; a framework is the stack of a module, not a node, and a service only mentioned in a line is no node."""
+    it; a framework is the stack of a module, not a node, and a service only mentioned in a line is no node. A line
+    mentions a service by a host of its in a URL (`registry_hosts`): Lemon Squeezy, declared too, and Pushbullet."""
 
     MANIFEST = ('{\n  "name": "shop",\n  "version": "1.0.0",\n  "dependencies": {\n    "express": "^4.18.0",\n'
-                '    "stripe": "^14.0.0",\n    "@adobe/aio-lib-analytics": "^3.0.0"\n  }\n}\n')
+                '    "stripe": "^14.0.0",\n    "@adobe/aio-lib-analytics": "^3.0.0",\n    "lemonsqueezy.ts": "^0.1.0"\n'
+                '  }\n}\n')
 
     @classmethod
     def setUpClass(cls):
         cls.project = Path(tempfile.mkdtemp(prefix="map-visual-services-")).resolve()
         files = {"package.json": cls.MANIFEST,
-                 "src/pay.js": 'const stripe = require("stripe")(process.env.STRIPE_SECRET_KEY);\nmodule.exports = stripe;\n',
-                 "src/config.js": "module.exports = { key: process.env.FIREBASE_API_KEY };\n"}
+                 "src/pay.js": 'module.exports = "https://api.lemonsqueezy.com/v1/checkouts";\n',
+                 "src/config.js": 'module.exports = { push: "https://api.pushbullet.com/v2" };\n'}
         for rel, text in files.items():
             (cls.project / rel).parent.mkdir(parents=True, exist_ok=True)
             (cls.project / rel).write_text(text, encoding="utf-8")
@@ -391,7 +441,7 @@ class ServiceNodeTests(unittest.TestCase):
         self.assertEqual((declared["status"], declared["counts"], declared["evidence"]),
                          ("confirmed", {"uses": 1}, [{"path": "package.json", "line": self.line}]))
         # a line that names it, in a file that does not declare it, is a use the graph keeps uncertain
-        mentioned = uses["uses:file:src/pay.js->external:stripe uncertain"]
+        mentioned = uses["uses:file:src/pay.js->external:lemonsqueezy uncertain"]
         self.assertEqual((mentioned["status"], mentioned["evidence"]), ("uncertain", [{"path": "src/pay.js", "line": 1}]))
 
     def test_the_app_graph_draws_the_node_beside_the_groups_used_by_the_group_of_each_file(self):
@@ -404,22 +454,40 @@ class ServiceNodeTests(unittest.TestCase):
         uses = {(edge["source"], edge["target"], edge["status"]): edge for edge in graph["edges"] if "uses" in edge["counts"]}
         self.assertEqual(uses[("directory:.", "external:stripe", "confirmed")]["evidence"],
                          [{"kind": "uses", "path": "package.json", "line": self.line}])
-        self.assertEqual(uses[("directory:src", "external:stripe", "uncertain")]["counts"], {"uses": 1})
+        self.assertEqual(uses[("directory:src", "external:lemonsqueezy", "uncertain")]["counts"], {"uses": 1})
 
     def test_an_entry_without_a_mark_is_a_node_all_the_same_with_no_image_to_ask(self):
         adobe = self.refs["external:adobe.analytics"]
         self.assertEqual((adobe["name"], adobe["location"], adobe.get("mark")), ("Adobe Analytics", "external", None))
         self.assertIn("uses:file:package.json->external:adobe.analytics", {item["ref"] for item in self.envelope["relations"]})
 
-    def test_a_framework_or_a_library_is_no_node(self):
+    def test_a_technology_names_the_mark_of_its_entry_when_it_has_one(self):
+        technologies = {item["id"]: item for item in self.envelope["technologies"]}
+        self.assertEqual((technologies["stripe"]["mark"], technologies["express"]["mark"]), ("stripe", "express"))
+        self.assertNotIn("mark", technologies["adobe.analytics"])
+
+    def test_a_framework_or_a_library_is_a_technology_under_technologies_never_an_external_node(self):
         externals = {ref for ref, item in self.refs.items() if item["type"] == "external"}
         self.assertIn("express", {item["id"] for item in self.envelope["technologies"]})  # the stack has it
-        self.assertEqual(externals, {"external:stripe", "external:adobe.analytics"})
+        # `adobe`, the generic service the release gives beside `adobe.analytics`, stays as it gives it (the owner's
+        # confirmed choice 6 of docs/plans/2026-11-22-stack-dal-fork-3-passaggio.md)
+        self.assertEqual(externals, {"external:stripe", "external:lemonsqueezy", "external:adobe.analytics",
+                                     "external:adobe"})
+        express = self.refs["technology:express"]
+        self.assertEqual((express["name"], express["location"], express["mark"], express["species"], express["concrete"]),
+                         ("Express", "external", "express", "tecnologia", True))
+        self.assertIn({"member": "technology:express", "group": "group:technologies", "view": "logical"},
+                      self.envelope["memberships"])
+        sites = [site for item in self.envelope["relations"] if item["kind"] == "uses"
+                 and item["target"] == "technology:express" for site in item["evidence"]]
+        self.assertTrue(sites)
+        self.assertEqual({site["path"] for site in sites}, {"package.json"})
+        self.assertNotIn("technology:pushbullet", self.refs)
 
     def test_a_service_only_mentioned_in_a_line_is_no_node(self):
-        self.assertIn("firebase", {item["id"] for item in self.stack["mentioned"]})  # the stack keeps it apart
-        self.assertNotIn("external:firebase", self.refs)
-        self.assertNotIn("firebase", {item["target"].removeprefix("external:") for item in self.envelope["relations"]})
+        self.assertIn("pushbullet", {item["id"] for item in self.stack["mentioned"]})  # the stack keeps it apart
+        self.assertNotIn("external:pushbullet", self.refs)
+        self.assertNotIn("pushbullet", {item["target"].removeprefix("external:") for item in self.envelope["relations"]})
 
 
 def visual_app_graph(envelope):
@@ -453,22 +521,55 @@ def test_export_reopens_two_controls_with_their_own_binding_sites(tmp_path):
 def test_exported_store_relation_inherits_weak_evidence_on_either_side():
     read = {"type": "legge", "from": "store:db/orders", "site": "read.py:3"}
     write = {"type": "scrive", "to": "store:db/orders", "site": "save.py:8"}
-    for status, access in [({"conflict": True}, read), ({"confidence": "sampled"}, write)]:
+    for access in (read, write):
         [relation] = visual._link_relations({"gaps": [], "edges": [
-            {**edge, **(status if edge is access else {})} for edge in (read, write)]})
+            {**edge, **({"conflict": True} if edge is access else {})} for edge in (read, write)]})
         assert relation["status"] == "uncertain"
 
 
-def test_exported_event_stops_at_a_sampled_binding_even_if_the_handler_can_write(tmp_path, monkeypatch):
-    import flows
-    manifest = tmp_path / "manifest.sqlite"
-    manifest.with_name("flow-rules.json").write_text(json.dumps({"schema": flows.RULES_SCHEMA, "rules": []}))
-    links = {"stores": [], "gaps": [], "entries": [
-        {"symbol": "ui.py::save", "kind": "azione", "site": "ui.py:3", "handler_confidence": "sampled"}],
-        "edges": [{"from": "ui.py::save", "to": "store:db/order", "type": "scrive", "site": "ui.py:5", "origin": "dedotto"}]}
-    monkeypatch.setattr(flows, "cached_links", lambda *_: links)
-    entities = {}
-    entity, _ = visual._collector(entities, {})
-    [flow], _ = visual._flows(manifest, entities, {}, {}, [], entity)
-    assert not flow["complete"] and not flow["steps"] and flow["nodes"] == ["symbol:ui.py::save"]
-    assert flow["gaps"][0]["site"] == "ui.py:3" and "sampled" in flow["gaps"][0]["reason"]
+def test_without_flow_rules_the_envelope_has_flows_and_an_http_arc_between_two_modules(tmp_path):
+    """The static union with no rule of the model (`flows.cached_links(manifest, [])`): the declared routes are flows,
+    the call of the client in one module meets the route of the other, and the app's graph draws the arc between the
+    two. The snapshot is the one of `fixtures/http-wrapper` with the index scip-typescript wrote for it, Noir's report
+    written here."""
+    import app_view
+    import code_graph
+    import entry_points
+    import resolve_edges
+    from entry_points import noir
+    from indexers import typescript
+    from snapshot_store import STORAGE_VERSION
+    sys.path.insert(0, str(ROOT / "tests"))
+    from test_codebase_map_flows import read_project
+    from test_codebase_map_flows_http_static import NOIR
+    from test_codebase_map_flows_http_wrapper import FIXTURE, sources
+    declared = {"schema": "daodan/declared-modules/v1", "modules": [
+        {"name": name, "kind": "component", "location": "internal", "responsibility": responsibility,
+         "members": [path], "evidence": [path]}
+        for name, responsibility, path in (("orders-client", "Asks for orders", "src/static.ts"),
+                                           ("orders-server", "Serves the orders", "src/server.ts"))]}
+    manifest = read_project(tmp_path, {**sources(), "codebase-modules.json": json.dumps(declared)})
+    with code_graph.Snapshot(manifest) as snap:
+        index = code_graph.Index(snap.root)
+        index.load(FIXTURE / "index.scip")
+        hops, traversal, _ = code_graph.adapter_traversal(typescript, index, snap)
+        built = {language: code_graph.build(index, snap, language, hops,
+                                            {"name": "scip-typescript", "version": typescript.VERSION}, None, traversal)
+                 for language in ("javascript", "typescript")}
+        code_graph.write_store(snap, resolve_edges.default_edge_store(manifest), built,
+                               f"scip-typescript@{typescript.VERSION}")
+    entry_points.write(manifest, sources=(noir,), runner=lambda commands: [
+        {"root": "/work", "returncode": 0, "stdout": json.dumps(NOIR), "stderr": ""}])
+    (tmp_path / "state.json").write_text(json.dumps({"snapshot": {
+        "format": "sqlite", "storage_version": STORAGE_VERSION, "path": "snapshot/manifest.sqlite"}}), encoding="utf-8")
+    assert not manifest.with_name("flow-rules.json").exists()
+    envelope = visual.build_envelope(tmp_path)
+    visual.validate_envelope(envelope)
+    assert "symbol:src/server.ts::createOrder" in {flow["entry"] for flow in envelope["flows"]}
+    [relation] = [item for item in envelope["relations"]
+                  if item.get("key") == "* POST /api/orders" and item["source"] == "file:src/static.ts"]
+    assert (relation["kind"], relation["target"], relation["status"]) == ("calls", "file:src/server.ts", "confirmed")
+    modules = {item["name"]: item["ref"] for item in envelope["entities"] if item["type"] == "component"}
+    arcs = {(edge["source"], edge["target"]) for edge in app_view.graph(envelope)["edges"]
+            if any(site.get("key") == "* POST /api/orders" for site in edge["evidence"])}
+    assert (modules["orders-client"], modules["orders-server"]) in arcs

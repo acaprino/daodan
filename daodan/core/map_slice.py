@@ -52,7 +52,7 @@ def project_slice(plan, request, *, authority, indexes=None):
                 target = end['target_id'].split('::', 1)[0]
                 if target in by_file:
                     evidence = {**ref, **end}
-                    if end['confidence'] in ('observed', 'sampled'):
+                    if end['confidence'] == 'observed':
                         evidence['provenance'] = [end['resolver']]
                     calls.append((source, target, evidence))
         # Each distinct file pair is cited once before any pair is cited twice, so repeated

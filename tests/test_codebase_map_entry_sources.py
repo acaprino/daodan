@@ -4,10 +4,11 @@ from unittest.mock import Mock
 
 import pytest
 
-from test_codebase_map_premap_container_runner import manifest_of, premap
+from test_codebase_map_container_runner import manifest_of, entry_points, premap
 import flows
-from premap import cargo, noir, python_build, renovate
-from premap.flow_entries import evidence
+from premap import cargo, python_build, renovate
+from entry_points import nextjs, noir, react_router
+from entry_points.flow_entries import evidence
 
 
 @pytest.mark.parametrize("extra", [
@@ -36,6 +37,10 @@ def test_legacy_python_entries_wait_for_refresh_but_cargo_stays_available(tmp_pa
         '[project.scripts]\nrun="pkg.cli:main"\n[tool.setuptools.package-dir]\npkg="src/real"\n'})
     report = premap.write(manifest, sources=(python_build,))
     report["sources"][0]["source"] = "python-build@daodan/premap/v2"
+    from entry_points.flow_entries import declarations
+    from snapshot_store import open_snapshot
+    with open_snapshot(manifest) as store:  # an older pre-map carried the declared entries, bound to the symbols
+        report["declared_entries"] = declarations(report["units"], store)
     report["declared_entries"][0].update(symbol="pkg/cli.py::main", site="pkg/cli.py:1")
     report["declared_entries"][0].pop("gap", None)
     report["declared_entries"].append({"reader": "manifesto", "shape": "cargo.bin", "label": "worker",
@@ -72,7 +77,7 @@ def test_one_endpoint_outside_the_project_survives_as_a_gap_beside_the_valid_rou
                 "handler": {"path": file, "name": "save", "line": 1}}
     run = Mock(return_value=[{"root": "/work", "returncode": 0, "stderr": "", "stdout": json.dumps({"endpoints": [
         route("/bad", "/other/api.py"), route("/save", "/work/api.py")]})}])
-    premap.write(manifest, sources=(noir,), runner=run)
+    entry_points.write(manifest, sources=(noir,), runner=run)
     for _ in range(2):
         rows, gaps = evidence(manifest)
         assert [(r["path"], r["symbol"]) for r in rows] == [("/save", "api.py::save")]
@@ -81,3 +86,63 @@ def test_one_endpoint_outside_the_project_survives_as_a_gap_beside_the_valid_rou
         assert gaps[0] in links["source_gaps"]
         assert any(row["symbol"] == "api.py::save" and row.get("path") == "/save" for row in links["entries"])
     assert run.call_count == 1
+
+
+def test_a_framework_source_runs_only_for_a_framework_the_stack_found():
+    """`find_entry_points` follows the stack: a source `registry_build.READERS` names runs for an id of it the stack found, Noir
+    on every project, and without the stack's ids (None) every source runs. Each source READERS names is one of `SOURCES`."""
+    from registry_build import READERS
+    readers = {entry_points._reader(source) for source in entry_points.SOURCES}
+    assert {path for path in READERS.values() if path.startswith("entry_points/")} == readers - {"entry_points/noir.py"}
+    assert entry_points._chosen(None, None) == entry_points.SOURCES
+    assert entry_points._chosen(None, []) == (noir,)
+    assert entry_points._chosen(None, ["remixrun", "tailwind"]) == (noir, react_router)
+
+
+def test_the_entry_points_follow_the_frameworks_of_the_stack_record_of_its_inventory(tmp_path):
+    """A stack record of this inventory chooses the sources, and the record is stale once it names other frameworks; a stack
+    that did not run, or a record of another inventory, chooses nothing."""
+    import stack_recognition
+    from snapshot_store import inventory_digest, open_snapshot
+    _, manifest = manifest_of(tmp_path, {"web/package.json": '{"dependencies": {"next": "15.0.0"}}\n'})
+    with open_snapshot(manifest) as store:
+        digest = inventory_digest(store)
+    asked = []
+
+    def run(commands):
+        asked.extend(command["tool"] for command in commands)
+        return [{"root": "/work", "returncode": 1, "stdout": "", "stderr": "no tool here"} for _ in commands]
+
+    def stack(ids, inventory=digest, ran="ran"):
+        stack_recognition.path(manifest).write_text(json.dumps({
+            "schema": stack_recognition.SCHEMA, "inventory_digest": inventory,
+            "checkers": [{"checker": "stack-analyser", "state": ran}],
+            "found": [{"id": ident, "category": "framework", "signs": [{"source": "stack-analyser"}]} for ident in ids]}),
+            encoding="utf-8")
+
+    stack(["nodejs"])
+    record = entry_points.ensure(manifest, sources=(noir, nextjs), runner=run)
+    assert [s["source"].partition("@")[0] for s in record["sources"]] == ["noir"] and nextjs.NAME not in asked
+    assert entry_points.state(manifest, sources=(noir, nextjs), runner=run)["state"] == "fresh"
+    stack(["nextjs", "nodejs"])
+    assert entry_points.state(manifest, sources=(noir, nextjs), runner=run)["state"] == "stale"
+    record = entry_points.ensure(manifest, sources=(noir, nextjs), runner=run)
+    assert [s["source"].partition("@")[0] for s in record["sources"]] == ["noir", "next"] and nextjs.NAME in asked
+    for other in ({"inventory": "another"}, {"ran": "failed"}):  # every source again
+        stack([], **other)
+        assert entry_points.state(manifest, sources=(noir, nextjs), runner=run)["state"] == "fresh"
+
+
+def test_the_entry_points_are_a_step_of_their_own_after_scan(tmp_path):
+    """`scan` writes the pre-map and no entry point; `find_entry_points`, the step after it, writes their record and says what
+    it does under its own name."""
+    import pipeline
+    _, manifest = manifest_of(tmp_path, {"api.py": "def submit():\n    pass\n"})
+    result = pipeline.run(manifest, start="find_modules", stop="find_modules", fast_scan=True)
+    assert "failed" not in result["find_modules"] and not entry_points.path(manifest).exists()
+    seen = []
+    result = pipeline.run(manifest, listeners=[seen.append], start="find_entry_points", stop="find_entry_points",
+                          fast_scan=True)
+    assert result["find_entry_points"]["entry_points"] == str(entry_points.path(manifest))
+    assert entry_points.state(manifest)["state"] == "fresh"
+    assert {event["step"] for event in seen} == {"find_entry_points"}

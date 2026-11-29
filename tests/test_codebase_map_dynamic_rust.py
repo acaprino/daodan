@@ -31,6 +31,7 @@ for path in (str(SCRIPTS), str(HERE)):
 
 import code_graph  # noqa: E402
 import container  # noqa: E402
+import egress  # noqa: E402
 import dynamic  # noqa: E402
 import preparation  # noqa: E402
 import snapshot  # noqa: E402
@@ -355,7 +356,7 @@ def test_without_the_readers_file_nothing_is_read(tmp_path):
 def test_the_sites_join_the_snapshots_references_and_close_what_only_a_run_shows(tmp_path):
     project = write_project(tmp_path / "project")
     manifest = tmp_path / "out" / "manifest.sqlite"
-    snapshot.write_snapshot(project, manifest)
+    snapshot.read_project(project, manifest)
     sites, _facts = callgrind.read(observation(tmp_path / "observed"), project)
     with code_graph.Snapshot(manifest) as snap:
         rows, facts = dynamic.join(snap, "rust", sites, [], observer)
@@ -599,18 +600,19 @@ class ObserveTest(unittest.TestCase):
             self.assertIn(left, self.observe()["gaps"])
 
     def test_the_preparation_reaches_the_hosts_the_project_declares(self):
+        egress.respond("crates.corp.example", str(self.project), "once")  # approved for this analysis: it opens only then
         self.play_run()
         self.observe(declared=("crates.corp.example",))
-        self.assertIn("crates.corp.example", self.created()[0])
+        self.assertIn("crates.corp.example", self.created()[1])  # after `own`: the proxy
 
-    def test_the_dependencies_arrive_in_the_preparation_and_the_tests_run_with_no_network(self):
+    def test_the_dependencies_arrive_in_the_preparation_and_the_tests_run_behind_the_same_proxy(self):
         self.play_run()
         self.observe()
-        proxy, prepare, execute = self.created()
+        _owned, proxy, _tools, prepare, execute = self.created()  # `T3.A`: the copy given to 65532, the recipes as root
         for host in ("index.crates.io", "static.crates.io"):
             self.assertIn(host, proxy)
         self.assertTrue(prepare[prepare.index("--network") + 1].startswith("daodan-net-"))
-        self.assertEqual(execute[execute.index("--network") + 1], "none")
+        self.assertEqual(execute[execute.index("--network") + 1], prepare[prepare.index("--network") + 1])  # T1.F.3
         prepared, executed = self.script("prepare"), self.script("execute")
         self.assertIn("cargo fetch", prepared)
         self.assertIn("dpkg-deb -x", prepared)  # Valgrind is unpacked, never installed in the system
@@ -628,7 +630,7 @@ class ObserveTest(unittest.TestCase):
         self.play_run()
         self.observe()
         self.assertEqual(tree_digest(self.project), before)
-        prepare = self.created()[1]
+        prepare = self.created()[0]  # `own`: the copy goes in there, given to 65532
         carried = self.state / "containers" / prepare[prepare.index("--name") + 1] / "fs"
         self.assertEqual((carried / preparation.IN.lstrip("/") / "callgrind_sites.py").read_bytes(),
                          callgrind.READER.read_bytes())
@@ -638,7 +640,7 @@ class ObserveTest(unittest.TestCase):
         prepared = self.script("prepare")  # rustc and cargo alone compile nothing: the standard library beside them
         self.assertIn(observer.STD_SETUP, prepared)
         self.assertIn("rust-std-*/rust-std-*/.", observer.STD_SETUP)
-        self.assertLess(prepared.index("for c in rustc cargo"), prepared.index(observer.STD_SETUP))
+        self.assertNotIn("for c in rustc cargo", prepared)  # rustc and cargo before it, as root (`tools`)
 
     def test_a_rust_version_a_rustup_file_names_is_installed_by_the_preparation(self):
         self.play_run()

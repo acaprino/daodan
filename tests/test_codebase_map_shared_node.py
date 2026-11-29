@@ -8,10 +8,11 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "daodan/core"))
 import container
+import egress
 from dynamic import javascript
 from indexers import typescript
 import node_preparation
-from premap import container_runner
+import container_runner
 import preparation
 import snapshot
 
@@ -31,26 +32,42 @@ def engine(tmp_path, monkeypatch):
             states.pop(args[2], None)
         elif args[:2] == ("volume", "inspect") and args[2] not in states:
             return subprocess.CompletedProcess(args, 1, b"", b"not found")
+        elif args[0] == "version":  # Docker 29: its networks take the option that keeps the host off them
+            return subprocess.CompletedProcess(args, 0, b"1.51\n", b"")
         return subprocess.CompletedProcess(args, 0, b"", b"")
     monkeypatch.setattr(container, "cli", cli)
     def phase(_engine, name, *, out_dir, volumes, copy, command, network, **opts):
         row = {"phase": name, "outcome": "exited", "exit_code": 0, "outputs": [],
                "log": str(out_dir / f"{name}.log")}
         Path(row["log"]).write_text("", encoding="utf-8")
-        work = states[volumes[0].split(":")[0]]
         phases.append((name, list(volumes), command))
+        if name == "tools":  # root, on the state volume alone: Node's recipe, never the project (`T3.A.6b`)
+            assert copy is None and len(volumes) == 1 and volumes[0].endswith(":/daodan/state")
+            assert opts["flags"][:2] == ("--cap-drop", "ALL") and "--user" not in opts["flags"]
+            assert any("node.tar.gz" in line for line in command[-1].splitlines())
+            return row
+        work = states[volumes[0].split(":")[0]]
         # As Docker does: what is copied in before the start reaches a volume only while that volume is empty.
         state = volumes[1].split(":")[0]
         if copy is not None and state not in written:
             with tarfile.open(copy) as bundle:
                 arrived[state] = {path for path in bundle.getnames() if path.startswith("daodan/state/")}
         written.update(volume.split(":")[0] for volume in volumes[:2])
-        if name == "node-restore":
-            assert network.startswith("daodan-net-")
-            with tarfile.open(copy) as bundle:
-                assert "work/package-lock.json" in bundle.getnames()
-                assert all("recorder" not in path and "scip-typescript" not in path for path in bundle.getnames())
+        if name == "own":  # the copy, given to 65532 by Daodan's chown alone
+            assert network == "none" and command[:2] == ["chown", "-R"] and command[3] == "/work"
+            if copy is not None:  # the seed's: the checkout and Node's tools, no consumer's helper
+                with tarfile.open(copy) as bundle:
+                    assert "work/package-lock.json" in bundle.getnames()
+                    assert all("recorder" not in path and "scip-typescript" not in path for path in bundle.getnames())
+        elif name == "node-restore":
+            assert network.startswith("daodan-net-") and copy is None
+            assert opts["flags"] == container.RESTORE  # as 65532, with no capability
+            assert "node.tar.gz" not in command[-1]  # Node installed before, as root
             work.add("node_modules/restored")
+        elif name == "node-generate":  # the lifecycle scripts, behind the restore's proxy, as 65532 (`T3.A.6d`, `T1.F.3`)
+            assert network.startswith("daodan-net-") and copy is None and opts["flags"] == container.RESTORE
+            assert opts["env"]["HTTPS_PROXY"] == f"http://proxy:{container.PROXY_PORT}"
+            assert work == {"node_modules/restored"} and "npm rebuild" in command[-1]
         elif name == "clone-node":
             assert network == "none" and all(v.endswith(":ro") for v in volumes[2:])
             with tarfile.open(copy) as bundle:
@@ -62,7 +79,7 @@ def engine(tmp_path, monkeypatch):
             assert "daodan/state/in/node.tar.gz" in arrived.get(state, ())  # its own tools install from it
             work.add("consumer-write")
         elif name == "execute":
-            assert network == "none" and work == {"node_modules/restored", "consumer-write"}
+            assert network.startswith("daodan-net-") and work == {"node_modules/restored", "consumer-write"}
             if "/daodan/out/results" in opts.get("outputs", ()):
                 for number in ("0", "1"):
                     path = out_dir / "results" / number
@@ -84,8 +101,8 @@ def test_tsc_index_and_observer_share_one_restore_and_isolate_every_consumer(tmp
     lock = project / "package-lock.json"
     lock.write_text('{"lockfileVersion":3}', encoding="utf-8")
     manifest = tmp_path / "snapshot" / "manifest.sqlite"
-    snapshot.write_snapshot(project, manifest)
-    tsc = [{"tool": "tsc", "argv": ["tsc", "--showConfig"], "cwd": ".", "network": "none"}]
+    snapshot.read_project(project, manifest)
+    tsc = [{"tool": "tsc", "argv": ["tsc", "--showConfig"], "cwd": ".", "phase": "execute"}]
     plan = {"roots": ["."], "runs": [{"runner": "vitest", "root": ".", "declared_in": "package.json#scripts.test"}]}
     with node_preparation.analysis():
         container_runner.runner(manifest, fake)(tsc)
@@ -96,12 +113,16 @@ def test_tsc_index_and_observer_share_one_restore_and_isolate_every_consumer(tmp
             typescript.index(project, tmp_path / "index", roots={"."}, engine=fake)
         javascript.observe(project, plan, tmp_path / "observe", fake)
         assert [name for name, _, _ in phases].count("node-restore") == 1
+        assert [name for name, _, _ in phases].count("node-generate") == 1
         assert len({mounts[0] for name, mounts, _ in phases if name == "clone-node"}) == 3
         assert len(volumes) == 2
         lock.write_text('{"lockfileVersion":3,"packages":{"":{}}}', encoding="utf-8")
         container_runner.runner(manifest, fake)(tsc)
         assert [name for name, _, _ in phases].count("node-restore") == 2
         assert len(volumes) == 4
+        for host in ("github.com", "codeload.github.com", "objects.githubusercontent.com",
+                     "release-assets.githubusercontent.com"):  # mise takes node from GitHub: approved for this analysis
+            egress.respond(host, str(project.resolve()), "once")
         container_runner.runner(manifest, fake)(tsc, toolchains=[{"tool": "node", "version": "20.19.0"}])
         assert [name for name, _, _ in phases].count("node-restore") == 3
     assert volumes == {}
@@ -114,8 +135,8 @@ def test_partial_restore_is_reported_once_per_attempt_and_retried(tmp_path, monk
     (project / "package.json").write_text('{"name":"app"}')
     (project / "package-lock.json").write_text('{"lockfileVersion":3}')
     manifest = tmp_path / "snapshot" / "manifest.sqlite"
-    snapshot.write_snapshot(project, manifest)
-    tsc = [{"tool": "tsc", "argv": ["tsc", "--showConfig"], "cwd": ".", "network": "none"}]
+    snapshot.read_project(project, manifest)
+    tsc = [{"tool": "tsc", "argv": ["tsc", "--showConfig"], "cwd": ".", "phase": "execute"}]
     original = container.phase
     def partial(_engine, name, **kwargs):
         row = original(_engine, name, **kwargs)
@@ -161,14 +182,93 @@ def test_failed_node_seed_is_removed_before_the_consumer_can_start(tmp_path, mon
     (project / "package.json").write_text('{"name":"app"}')
     (project / "package-lock.json").write_text('{"lockfileVersion":3}')
     manifest = tmp_path / "snapshot" / "manifest.sqlite"
-    snapshot.write_snapshot(project, manifest)
+    snapshot.read_project(project, manifest)
     original = container.phase
     def fail(_engine, name, **kwargs):
         row = original(_engine, name, **kwargs)
-        assert name == "node-restore"
-        return {**row, "exit_code": 1}
+        assert name in ("own", "tools", "node-restore")
+        return {**row, "exit_code": 1 if name == "node-restore" else 0}
     monkeypatch.setattr(container, "phase", fail)
     with node_preparation.analysis(), pytest.raises(container.Gap, match="Node dependency preparation failed"):
         container_runner.runner(manifest, fake)([{"tool": "tsc", "argv": ["tsc", "--showConfig"], "cwd": "."}])
     assert not volumes
-    assert [p[0] for p in phases] == ["node-restore"]
+    assert [p[0] for p in phases] == ["own", "tools", "node-restore"]
+
+
+def _refusing(monkeypatch, lines):
+    """The proxies started, each with the project it serves; the first, the seed's, says `lines` in its log."""
+    started, cli = [], container.cli
+    monkeypatch.setattr(container, "start_proxy", lambda *args: started.append(args))
+    monkeypatch.setattr(container, "cli", lambda engine, *args, **options: subprocess.CompletedProcess(
+        args, 0, "".join(f"{egress.MARK}{line}\n" for line in lines).encode(), b"")
+        if args[:1] == ("logs",) and started and args[1] == started[0][1] else cli(engine, *args, **options))
+    return started
+
+
+def _node_project(tmp_path):
+    project = tmp_path / "project"
+    project.mkdir()
+    (project / "package.json").write_text('{"name":"app"}')
+    (project / "package-lock.json").write_text('{"lockfileVersion":3}')
+    manifest = tmp_path / "snapshot" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    return project, manifest
+
+
+def test_the_seed_s_proxy_serves_its_project_and_its_refusals_are_requests_and_host_denied_gaps(tmp_path, monkeypatch,
+                                                                                               engine):
+    fake, volumes, phases = engine
+    project, manifest = _node_project(tmp_path)
+    key = str(project.resolve())
+    monkeypatch.setattr(egress, "project_file_of", lambda project: tmp_path / "project.daodan")  # the project's lists
+    egress.respond("blocked.example.com", key, "block")
+    started = _refusing(monkeypatch, ['{"host": "10.0.0.7", "port": "443"}',
+                                      '{"host": "blocked.example.com", "port": "443"}'])
+    with node_preparation.analysis():
+        first, = container_runner.runner(manifest, fake)([{"tool": "tsc", "argv": ["tsc", "--showConfig"], "cwd": "."}])
+    assert [phase for phase, _, _ in phases][:3] == ["own", "tools", "node-restore"] and started
+    assert all(args[4] == key for args in started)  # the seed's proxy and the consumer's serve the project (`project`)
+    assert [(g["host"], g["port"]) for g in first["gaps"] if g["kind"] == "host_denied"] == [
+        ("blocked.example.com", "443")]
+    assert not any(g["kind"] == "approval_required" for g in first["gaps"])  # the restore succeeded: its result stands
+    assert [row["host"] for row in egress.pending(key)] == ["10.0.0.7"]
+
+
+def test_a_seed_that_failed_asking_for_a_host_says_approval_required(tmp_path, monkeypatch, engine):
+    fake, volumes, phases = engine
+    project, manifest = _node_project(tmp_path)
+    _refusing(monkeypatch, ['{"host": "10.0.0.7", "port": "443"}'])
+    original = container.phase
+    monkeypatch.setattr(container, "phase", lambda _engine, name, **kwargs: {**original(_engine, name, **kwargs),
+                                                                             "exit_code": int(name == "node-restore")})
+    with node_preparation.analysis(), pytest.raises(container.Gap) as raised:
+        container_runner.runner(manifest, fake)([{"tool": "tsc", "argv": ["tsc", "--showConfig"], "cwd": "."}])
+    [gap] = [g for g in raised.value.gaps if g["kind"] == "approval_required"]
+    assert gap["hosts"] == ["10.0.0.7"] and gap["detail"].startswith("the step failed and asked for hosts")
+    assert raised.value.remedy == "see node-restore.log"  # a gap of its own, not words in the remedy
+    assert [row["host"] for row in egress.pending(str(project.resolve()))] == ["10.0.0.7"]
+    assert not volumes
+
+
+def test_a_step_without_a_container_is_a_gap_with_its_cause_and_starts_nothing(tmp_path, monkeypatch):
+    project = tmp_path / "project"
+    project.mkdir()
+    (project / "package.json").write_text('{"name":"app"}')
+    (project / "package-lock.json").write_text('{"lockfileVersion":3}')
+    manifest = tmp_path / "snapshot" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+
+    def no_engine():
+        raise container.Gap("no engine can run here", "start one")
+
+    def started(*args, **options):
+        raise AssertionError("a phase started with no engine")
+
+    monkeypatch.setattr(container, "find_engine", no_engine)
+    monkeypatch.setattr(container, "free_memory", lambda: 16 * 2**30)
+    monkeypatch.setattr(container, "volume_registry", lambda: tmp_path / "registry")
+    monkeypatch.setattr(container, "phase", started)
+    with node_preparation.analysis(), pytest.raises(container.Gap) as raised:
+        container_runner.runner(manifest)([{"tool": "tsc", "argv": ["tsc", "--showConfig"], "cwd": "."}])
+    assert (raised.value.cause, raised.value.remedy) == ("no engine can run here", "start one")
+    assert not (tmp_path / "registry").exists()  # no volume was recorded: nothing was created, nothing to remove

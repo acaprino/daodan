@@ -12,7 +12,7 @@ SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
 sys.path.insert(0, str(SCRIPTS))
 
 import premap  # noqa: E402
-from premap import cargo, enry, go, module_graph, npm, renovate, tsc, uv  # noqa: E402
+from premap import cargo, go, module_graph, npm, renovate, tsc, uv  # noqa: E402
 import snapshot  # noqa: E402
 from snapshot_store import open_snapshot  # noqa: E402
 
@@ -27,7 +27,7 @@ def build(tmp_path, name, *, sources=None, extra=None, runner=None):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8", newline="\n")
     manifest = tmp_path / "out" / "manifest.sqlite"
-    snapshot.write_snapshot(project, manifest)
+    snapshot.read_project(project, manifest)
     return project, manifest, premap.write(manifest, sources=sources, runner=runner)
 
 
@@ -74,16 +74,15 @@ def test_premap_beside_the_manifest_every_fact_with_its_source(tmp_path):
     assert {(u["root"], u["kind"], u["name"]) for u in record["units"]} == {
         (".", "python-project", "acme"), ("web", "npm-package", "@acme/web")}
     assert all(item["sources"] and all("@" in s for s in item["sources"]) for item in record["units"])
-    assert "languages" not in record  # go-enry runs in the container only
     assert {s["source"].split("@")[0]: s["state"] for s in record["sources"]} == {
         "modules.py": "ran", "python-build": "not_needed", "requirements": "not_needed", "npm-files": "ran", "jvm-files": "not_needed",
         "gitmodules": "not_needed", "python-tests": "not_needed", "npm-tests": "not_needed", "npm-start": "not_needed", "autotools": "not_needed",
-        "go-enry": "not_run", "noir": "not_run", "renovate": "not_run", "compose": "not_needed", "buildkit": "not_needed",
+        "renovate": "not_run", "compose": "not_needed", "buildkit": "not_needed",
         "go": "not_needed", "cargo": "not_needed",
         "uv": "not_needed",
         "tsc": "not_needed", "npm": "not_run", "cmake": "not_needed", "meson": "not_needed", "bazel": "not_needed",
         "make": "not_needed", "project-files": "not_needed", "gradle": "not_needed", "maven": "not_needed",
-        "sbt": "not_needed", "dotnet": "not_needed", "next": "not_needed"}
+        "sbt": "not_needed", "dotnet": "not_needed"}
     assert all(u["run"] == {"executes_project_code": False, "reason": ""} for u in record["units"])
     assert "needs" not in record
 
@@ -92,7 +91,18 @@ def test_fresh_until_the_snapshot_changes(tmp_path):
     project, manifest, _ = build(tmp_path, "mixed")
     assert premap.state(manifest)["state"] == "fresh"
     (project / "web" / "index.js").write_text("export const b = 2;\n", encoding="utf-8")
-    snapshot.write_snapshot(project, manifest)
+    snapshot.read_project(project, manifest)
+    assert premap.state(manifest)["state"] == "stale"
+    assert premap.ensure(manifest)["schema"] == premap.SCHEMA
+    assert premap.state(manifest)["state"] == "fresh"
+
+
+def test_an_added_file_no_reader_reads_makes_the_premap_stale(tmp_path):
+    """Unread files are no inventory rows, so the digest alone would keep a `no_analyzer` gap fresh and old."""
+    project, manifest, _ = build(tmp_path, "mixed")
+    assert premap.state(manifest)["state"] == "fresh"
+    (project / "extra.rb").write_text("puts 1\n", encoding="utf-8")
+    snapshot.read_project(project, manifest)
     assert premap.state(manifest)["state"] == "stale"
     assert premap.ensure(manifest)["schema"] == premap.SCHEMA
     assert premap.state(manifest)["state"] == "fresh"
@@ -207,6 +217,18 @@ def test_an_unavailable_or_failing_source_is_a_gap_and_states_nothing(tmp_path):
     assert not any(s in ("tool@1", "other@1") for item in record["units"] for s in item["sources"])
 
 
+def test_no_source_of_the_premap_writes_the_rows_of_the_entry_points(tmp_path):
+    """Noir and the frameworks' own tools are `find_entry_points`' (`entry_points.SOURCES`, `entry-points.json`): the pre-map has
+    no facet for their rows, so a source of it that stated one fails as a source does, and the pre-map holds none."""
+    import entry_points
+    rows = {"noir_entries", "framework_entries"}
+    assert not rows & set(premap.IDENTITY) and set(entry_points.IDENTITY) == rows
+    assert not set(premap.SOURCES) & set(entry_points.SOURCES)
+    stray = fake("stray", "reader", lambda context: {"facts": {"noir_entries": [{"site": "app.py:1"}]}})
+    _, _, record = build(tmp_path, "mixed", sources=[*premap.SOURCES, stray])
+    assert {s["source"]: s["state"] for s in record["sources"]}["stray@1"] == "failed" and not rows & set(record)
+
+
 def test_a_source_with_nothing_to_read_is_not_needed(tmp_path):
     sources = [*premap.SOURCES, fake("extra", "reader", lambda context: None)]
     _, _, record = build(tmp_path, "mixed", sources=sources)
@@ -237,8 +259,66 @@ def test_ensure_with_a_runner_runs_the_model_commands_a_fresh_premap_left_not_ru
     assert premap.ensure(manifest, runner=lambda commands: pytest.fail("ran twice")) == again
 
 
+def test_a_premap_whose_run_asked_the_user_about_a_host_is_stale_only_when_the_answer_changes(tmp_path, monkeypatch):
+    """`T0.C.10`, the owner's decision of 28 November 2026: the record keeps what `egress` says of each host its sources
+    asked about (`egress`, `premap.egress_state`), and with a runner it is stale only when that changes. A request that
+    waits keeps it fresh (MCP and the command line, where nobody answers, do not run it again at each analysis), and
+    the user's answer makes it stale, so the next analysis runs with it; a host refused for one analysis ("no") is
+    stale once that analysis has ended (it asks again) and fresh again once blocked; an allowed host the proxy refused
+    at a port other than 443 stays fresh. Without a runner it stays as it is."""
+    import egress
+    monkeypatch.setenv("DAODAN_SHARED_DIR", str(tmp_path / "shared"))
+    monkeypatch.setattr(egress, "project_file_of", lambda project: tmp_path / "project.daodan")  # the project's lists
+    runner = lambda commands: []  # noqa: E731 - any runner
+    for case, gap in (("asked", {"kind": "approval_required", "hosts": ["api.github.com"], "detail": "asked"}),
+                      ("port", {"kind": "host_denied", "host": "pypi.org", "port": "80", "detail": "443 only"}),
+                      ("refused", {"kind": "host_denied", "host": "api.github.com", "port": "443", "detail": "no"})):
+        sources = [fake("asker", "reader", lambda context, gap=gap: {"facts": {}, "gaps": [gap]})]
+        name = str((tmp_path / case / "proj").resolve())  # `build`'s project
+        if case == "refused":
+            egress.respond("api.github.com", name, "no")  # refused in this analysis, before its record is written
+        project, manifest, record = build(tmp_path / case, "mixed", sources=sources)
+        assert str(project.resolve()) == name
+        assert premap.state(manifest, sources=sources)["state"] == "fresh"
+        if case == "asked":
+            assert record["egress"] == {"api.github.com": "ask"}
+            assert premap.state(manifest, sources=sources, runner=runner)["state"] == "fresh"  # it waits
+            egress.respond("api.github.com", name, "always")
+            assert premap.state(manifest, sources=sources, runner=runner)["state"] == "stale"  # answered
+            continue
+        if case == "port":  # an allowed host the proxy opens at 443 only stays refused at 80
+            assert premap.state(manifest, sources=sources, runner=runner)["state"] == "fresh"
+            continue
+        assert record["egress"] == {"api.github.com": "deny"}
+        assert premap.state(manifest, sources=sources, runner=runner)["state"] == "fresh"  # what it said stands
+        egress.end(name)  # the analysis ended, and its "no" with it: the next one asks again
+        assert premap.state(manifest, sources=sources, runner=runner)["state"] == "stale"
+        egress.respond("api.github.com", name, "block")
+        assert premap.state(manifest, sources=sources, runner=runner)["state"] == "fresh"
+
+
+def test_a_premap_kept_with_a_request_that_waits_asks_it_again_in_the_next_analysis(tmp_path, monkeypatch):
+    """`egress.begin` empties the requests when an analysis starts, and a pre-map whose request still waits is kept as it
+    is: `ensure` with a runner makes the request pending again, under the tool of the source that asked, so MCP and the
+    app show it until the user answers."""
+    import egress
+    monkeypatch.setenv("DAODAN_SHARED_DIR", str(tmp_path / "shared"))
+    monkeypatch.setattr(egress, "resolve", lambda rows, *_: [{**row, "address": None, "network": False} for row in rows])
+    gap = {"kind": "approval_required", "hosts": ["api.github.com"], "detail": "asked"}
+    sources = [fake("asker", "reader", lambda context: {"facts": {}, "gaps": [gap]})]
+    project, manifest, record = build(tmp_path, "mixed", sources=sources)
+    name = str(project.resolve())
+    egress.begin(name)  # the next analysis
+    assert egress.pending(name) == []
+    kept = premap.ensure(manifest, sources=sources, runner=lambda commands: pytest.fail("ran again"))
+    assert kept == record
+    assert [row["host"] for row in egress.pending(name)] == ["api.github.com"]
+    assert premap.ensure(manifest, sources=sources) == record  # without a runner nothing is asked
+    assert len(egress.pending(name)) == 1
+
+
 def test_every_command_is_data_with_its_network():
-    for source in (go, cargo, uv, renovate, tsc, enry, npm):
+    for source in (go, cargo, uv, renovate, tsc, npm):
         assert hasattr(source, "commands") and hasattr(source, "read")
     assert all(source.RANK == "model" for source in (go, cargo, uv, tsc, npm)) and renovate.RANK == "reader"
     import resolve_edges as rx
@@ -502,13 +582,27 @@ wheels = [{ url = "https://files.corp.example/corp-1.0-py3-none-any.whl" }]
 name = "direct"
 archive = { url = "https://user:token@archive.example.org/direct-1.0.tar.gz" }
 """
-    commands = [{"tool": "uv", "argv": argv, "cwd": ".", "env": uv.ENV, "network": "none"}
+    commands = [{"tool": "uv", "argv": argv, "cwd": ".", "env": uv.ENV, "phase": "execute"}
                 for argv in (uv.EXPORT, uv.TREE)]
     answers = [{"returncode": 0, "stdout": text, "stderr": ""} for text in (lock, "app v0.1.0\n")]
     [app] = uv.read(None, commands, answers)["facts"]["units"]
     assert app["registries"] == ["https://archive.example.org", "https://files.corp.example",
                                  "https://files.pythonhosted.org", "https://github.com", "https://pypi.corp.example",
                                  "https://pypi.org"]
+
+
+def test_uv_reader_makes_one_unit_without_a_name_of_a_root_that_is_no_package():
+    """A workspace root with no `[project]` lists its dependency groups as roots of `uv tree` (`zizmor v1 (group: dev)`):
+    they are dependencies, not packages, and the root is one unit with no name (the fastapi template)."""
+    lock = ('lock-version = "1.0"\n[[packages]]\nname = "app"\ndirectory = { path = "backend", editable = true }\n'
+            '[[packages]]\nname = "zizmor"\nindex = "https://pypi.org/simple"\n')
+    tree = ("zizmor v1.30.1 (group: dev)\ntyper v0.27.2 (group: dev)\n├── rich v15.0.0\nprek v0.5.3 (group: dev)\n"
+            "app v0.1.0\n├── alembic v1.20.0\n├── coverage v7.16.1 (group: dev)\n")
+    commands = [{"tool": "uv", "argv": argv, "cwd": ".", "env": uv.ENV, "phase": "execute"} for argv in (uv.EXPORT, uv.TREE)]
+    answers = [{"returncode": 0, "stdout": text, "stderr": ""} for text in (lock, tree)]
+    facts = uv.read(None, commands, answers)["facts"]
+    assert [(u.get("name"), u["root"]) for u in facts["units"]] == [("app", "backend"), (None, ".")]
+    assert facts["workspace"] == [{"tool": "uv", "root": ".", "members": ["backend"]}]
 
 
 def test_tsc_reader_gives_the_tsconfigs_in_reference_order_and_their_aliases(tmp_path):
@@ -521,14 +615,18 @@ def test_tsc_reader_gives_the_tsconfigs_in_reference_order_and_their_aliases(tmp
     assert failed["path"] == "tools/tsconfig.json"
 
 
-def test_enry_reader_gives_languages_and_the_files_to_leave_out_with_why(tmp_path):
-    _, _, record = build(tmp_path, "enry_files", runner=replay("enry_files"))
-    label = premap.label(enry)
-    assert {(e["path"], e["why"]) for e in record["excluded"] if label in e["sources"]} == {
-        ("vendor/", "vendored"), ("docs/", "documentation"), ("README.md", "documentation"), ("gen/", "generated")}
-    languages = {item["language"]: item["files"] for item in record["languages"]}
-    assert languages["TypeScript"] == 1 and languages["JavaScript"] == 1 and "Go" not in languages
-    assert not any(e["path"].startswith(".github") for e in record["excluded"])
+def test_the_files_to_leave_out_come_from_list_files_with_why(tmp_path):
+    """The snapshot's header leaves out what Linguist's expressions say (`file_inventory.excluded`), and the pre-map
+    holds it with no command: `vendor/` is a dependency folder the walk never enters, named by Linguist's expression,
+    `gen/` is generated only where `.gitattributes` says so, and a dot folder is outside the perimeter."""
+    _, _, record = build(tmp_path, "enry_files")
+    assert {(e["path"], e["why"]) for e in record["excluded"]} == {("docs/", "documentation"),
+                                                                   ("README.md", "documentation"),
+                                                                   ("vendor/", "vendored")}
+    assert all(e["sources"] == [premap.LISTED] for e in record["excluded"])
+    assert record["binding"]["excluded"] == [{"path": "README.md", "why": "documentation"},
+                                             {"path": "docs/", "why": "documentation"},
+                                             {"path": "vendor/", "why": "vendored"}]
 
 
 def _stated_empty(facts) -> set:
@@ -553,7 +651,7 @@ def test_a_command_that_did_not_answer_never_states_a_fact_empty(tmp_path):
         runner = replay(case)
         with open_snapshot(manifest) as store:
             context = premap.Context(manifest, store)
-            for source in (go, cargo, uv, tsc, npm, renovate, enry):
+            for source in (go, cargo, uv, tsc, npm, renovate):
                 commands = source.commands(context)
                 if not commands:
                     continue
@@ -679,7 +777,7 @@ def _renovate(tmp_path, files: dict, package_files: dict) -> dict:
         (project / rel).parent.mkdir(parents=True, exist_ok=True)
         (project / rel).write_text(text, encoding="utf-8", newline="\n")
     manifest = tmp_path / "out" / "manifest.sqlite"
-    snapshot.write_snapshot(project, manifest)
+    snapshot.read_project(project, manifest)
     report = {"repositories": {"local": {"packageFiles": package_files}}}
     with open_snapshot(manifest) as store:
         context = premap.Context(manifest, store)
@@ -696,6 +794,23 @@ def test_a_constraint_renovate_extracts_from_the_file_is_a_toolchain_not_a_packa
     assert facts == {"toolchains": [{"tool": "python", "version": "^3.10", "declared_in": "pyproject.toml"}],
                      "packages": [{"ecosystem": "pypi", "name": "rich", "declared_in": "pyproject.toml",
                                    "version": "^13"}]}
+
+
+def test_a_pub_sdk_is_the_module_graph_s_toolchain_and_no_package(tmp_path):
+    """`flutter: {sdk: flutter}` is the Flutter SDK, which the pubspec's `sdk:` names: a toolchain, not the package
+    Renovate's pub manager reports; `flutter_test`, a package the SDK ships, stays one."""
+    files = {"pubspec.yaml": "name: app\ndependencies:\n  flutter:\n    sdk: flutter\n  dio: ^5.0.0\n"
+                             "dev_dependencies:\n  flutter_test:\n    sdk: flutter\n"}
+    facts = _renovate(tmp_path, files, {"pub": [{"packageFile": "pubspec.yaml", "deps": [
+        {"depName": "flutter", "depType": "dependencies", "currentValue": "", "datasource": "dart"},
+        {"depName": "dio", "depType": "dependencies", "currentValue": "^5.0.0", "datasource": "dart"},
+        {"depName": "flutter_test", "depType": "dev_dependencies", "currentValue": "", "datasource": "dart"}],
+        "extractedConstraints": {}}]})
+    assert [p["name"] for p in facts["packages"]] == ["dio", "flutter_test"]
+    with open_snapshot(tmp_path / "out" / "manifest.sqlite") as store:
+        found = module_graph.run(premap.Context(tmp_path / "out" / "manifest.sqlite", store))["facts"]
+    assert found["toolchains"] == [{"tool": "flutter", "declared_in": "pubspec.yaml"}]
+    assert {p["name"] for p in found["packages"]} == {"dio", "flutter_test"}
 
 
 def test_the_sdk_of_global_json_is_the_dotnet_toolchain(tmp_path):
@@ -807,6 +922,35 @@ def test_renovate_reader_gives_declared_toolchains(tmp_path):
     assert "dependencies" not in record
 
 
+def test_a_repository_renovate_ends_before_reading_its_files_is_a_gap_not_an_empty_answer(tmp_path):
+    """Renovate's local platform reads the project's config and resolves the presets it extends: with the network
+    blocked one of GitHub's ends the repository, and so does a config that disables Renovate, each with exit 0 and no
+    file read (answers recorded on Modal, `fixtures/premap/renovate/ended.json`). Each is a `model_failed` gap that says
+    why, not an extraction that found nothing."""
+    recorded = json.loads((FIXTURES / "renovate" / "ended.json").read_text(encoding="utf-8"))
+    files = {"pyproject.toml": '[project]\nname = "syn"\nversion = "0"\nrequires-python = ">=3.12"\n',
+             ".python-version": "3.12\n", "main.py": "print(1)\n"}
+    for case, said in (("preset", "Host error: getaddrinfo EAI_AGAIN api.github.com: https://api.github.com/repos/"
+                                  "GoogleCloudPlatform/kubernetes-engine-samples/contents/.github/renovate-configs/"
+                                  "dee-platform-ops.json5"), ("disabled", "(disabled)")):
+        project, manifest = tmp_path / case / "proj", tmp_path / case / "out" / "manifest.sqlite"
+        for rel, text in {**files, "renovate.json": json.dumps(recorded[case]["renovate.json"])}.items():
+            (project / rel).parent.mkdir(parents=True, exist_ok=True)
+            (project / rel).write_text(text, encoding="utf-8", newline="\n")
+        snapshot.read_project(project, manifest)
+        answer = recorded[case]["answer"]
+        assert answer["returncode"] == 0
+        with open_snapshot(manifest) as store:
+            result = renovate.read(premap.Context(manifest, store), [], [answer])
+        assert "toolchains" not in result["facts"] and "packages" not in result["facts"]
+        [gap] = [g for g in result["gaps"] if g["kind"] == "model_failed"]
+        assert gap["detail"].startswith("renovate ended the repository (") and said in gap["detail"], gap
+        # the host of the URL the preset was asked at, which the runner asks the user about (`container_runner.reach`)
+        assert renovate.asked(answer) == (["api.github.com"] if case == "preset" else [])
+    for other in ({"stdout": '{"yarn.lock": []}'}, {"stdout": ".github/workflows/ci.yml\nnull\n"}, {"stdout": ""}):
+        assert renovate.asked(other) == []  # the answers of the other commands name no host
+
+
 # -------------------------------------------------------- requirements files
 
 def test_a_requirements_file_alone_makes_a_unit_and_its_includes_belong_to_it(tmp_path):
@@ -827,6 +971,16 @@ def test_the_links_and_url_requirements_of_a_requirements_file_are_registries(tm
     assert by_root(record, "python-project")["."]["registries"] == [
         "https://archive.example.org", "https://download.example.com", "https://files.example.net",
         "https://github.com", "https://pypi.example.org", "ssh://gitlab.example.com"]
+
+
+def test_a_requirement_path_outside_the_copy_is_refused_and_one_inside_is_unresolved(tmp_path):
+    """The preparation's rule (`preparation.refusal`): a path outside the copy or absolute is
+    `local_dependency_refused`; one inside the copy with no build unit there stays `dependency_unresolved`."""
+    extra = {"requirements-local.txt": "../outside/pkg\n/srv/abs/pkg\n./missing\n"}
+    _, _, record = build(tmp_path, "req_includes", extra=extra)
+    assert {(g["entry"], g["file"], g["path"]) for g in gaps(record, "local_dependency_refused")} == {
+        ("../outside/pkg", "requirements-local.txt", "."), ("/srv/abs/pkg", "requirements-local.txt", ".")}
+    assert [g["detail"] for g in gaps(record, "dependency_unresolved")] == ["./missing: no build unit at missing"]
 
 
 def test_a_pip_compile_output_is_the_lock_of_its_in_file(tmp_path):
@@ -871,7 +1025,7 @@ def test_a_uv_workspace_is_one_python_run_at_its_root(tmp_path):
 
 def test_an_absent_submodule_is_excluded_and_a_gap(tmp_path):
     _, _, record = build(tmp_path, "submodule_absent")
-    [excluded] = record["excluded"]
+    [excluded] = [e for e in record["excluded"] if e["why"] == "submodule"]  # `.gitmodules` is Linguist's vendored
     assert excluded["path"] == "vendor/logfmt/" and excluded["why"] == "submodule"
     [gap] = gaps(record, "submodule_absent")
     assert gap["path"] == "vendor/logfmt" and gap["source"].startswith("gitmodules@")
@@ -986,33 +1140,17 @@ def test_the_gaps_the_runner_hands_back_are_the_sources_gaps(tmp_path):
 
 # ------------------------------------------------------------------ analyzers
 
-def test_a_programming_language_no_analyzer_lists_is_a_gap_with_its_files(tmp_path):
-    """go-enry counts Scala and PHP files, programming languages no analyzer lists: each is a gap with its files.
-    One an analyzer lists (TSX is TypeScript's), one that is data, markup or prose, and one whose type the answer
-    does not give (a recording older than `type`) are none."""
-    counted = fake("counted", "scanner", lambda context: {"facts": {"languages": [
-        {"language": name, "files": files, **({"type": kind} if kind else {})}
-        for name, files, kind in (("Scala", 3, "programming"), ("PHP", 2, "programming"), ("Python", 4, "programming"),
-                                  ("TSX", 1, "programming"), ("C++", 1, "programming"), ("JSON", 5, "data"),
-                                  ("SCSS", 1, "markup"), ("Markdown", 2, "prose"), ("Ruby", 6, None))]}})
-    _, _, record = build(tmp_path, "mixed", sources=(counted,))
+def test_files_no_reader_reads_are_a_no_analyzer_gap_from_linguists_catalogue(tmp_path):
+    """A Ruby file and a PHP file are counted by name and type from the catalogue alone; Markdown and JSON are not
+    programming languages."""
+    extra = {"lib/a.rb": "puts 1\n", "lib/b.rb": "puts 2\n", "web/index.php": "<?php\n", "NOTES.md": "# n\n",
+             "data.json": "{}\n"}
+    _, _, record = build(tmp_path, "mixed", extra=extra)
+    assert "languages" not in record
     found = {gap["language"]: gap for gap in gaps(record, "no_analyzer")}
-    assert set(found) == {"Scala", "PHP"}
-    assert found["Scala"]["files"] == 3 and found["Scala"]["source"] == premap.RULE
-    assert "3 Scala files" in found["Scala"]["detail"]
-
-
-def test_enry_gives_each_language_its_type_when_the_answer_has_it(tmp_path):
-    """`daodan-enry` prints go-enry's type of each file's language: the facet carries it. An answer without it
-    (the stored one) states no type, and the pre-map raises no `no_analyzer` gap from it."""
-    rows = [{"path": "a.scala", "language": "Scala", "type": "programming"},
-            {"path": "b.scala", "language": "Scala", "type": "programming"},
-            {"path": "c.json", "language": "JSON", "type": "data"}, {"path": "d.rb", "language": "Ruby"}]
-    facts = enry.read(None, [{}], [{"returncode": 0, "stdout": json.dumps(rows), "stderr": ""}])["facts"]
-    assert facts["languages"] == [{"language": "JSON", "files": 1, "type": "data"}, {"language": "Ruby", "files": 1},
-                                  {"language": "Scala", "files": 2, "type": "programming"}]
-    _, _, record = build(tmp_path, "enry_files", runner=replay("enry_files"))
-    assert not any("type" in item for item in record["languages"]) and not gaps(record, "no_analyzer")
+    assert found["Ruby"]["files"] == 2 and found["Ruby"]["source"] == premap.RULE
+    assert found["Hack / PHP"]["files"] == 1  # `.php` is listed by two languages: Linguist's order, no guess
+    assert set(found) == {"Ruby", "Hack / PHP"}  # `.md` is Markdown or GCC Machine Description: two types, no gap
 
 
 def test_the_unit_kinds_able_to_index_a_language_are_the_ones_its_analyzer_declares(tmp_path):
@@ -1046,21 +1184,89 @@ def test_python_code_outside_every_project_makes_the_checkout_one_run():
     assert [run["root"] for run in premap.python_runs(record)] == ["pkg"]
 
 
-def test_a_language_whose_files_are_all_build_definitions_is_no_gap(tmp_path):
-    """CMake, Starlark, Meson and makefiles declare the build the pre-map runs: what they declare is the pre-map's
-    (units, targets, links), and their own code has no call graph to give. A language with any other file stays a
-    gap."""
-    rows = [{"path": "CMakeLists.txt", "language": "CMake", "type": "programming"},
-            {"path": "cmake/FindZ.cmake", "language": "CMake", "type": "programming"},
-            {"path": "tools/defs.bzl", "language": "Starlark", "type": "programming"},
-            {"path": "BUILD.bazel", "language": "Starlark", "type": "programming"},
-            {"path": "Makefile", "language": "Makefile", "type": "programming"},
-            {"path": "scripts/gen.mk", "language": "Makefile", "type": "programming"},
-            {"path": "deploy.sh", "language": "Shell", "type": "programming"}]
-    facts = enry.read(None, [{}], [{"returncode": 0, "stdout": json.dumps(rows), "stderr": ""}])["facts"]
-    by_name = {item["language"]: item for item in facts["languages"]}
-    assert by_name["CMake"]["build"] and by_name["Starlark"]["build"] and "build" not in by_name["Shell"]
-    assert "build" not in by_name["Makefile"]  # gen.mk is a fragment no build tool of the pre-map names
-    counted = fake("counted", "scanner", lambda context: {"facts": {"languages": facts["languages"]}})
-    _, _, record = build(tmp_path, "mixed", sources=(counted,))
-    assert {gap["language"] for gap in gaps(record, "no_analyzer")} == {"Makefile", "Shell"}
+# The sources with model commands that no build tool of the registry names, each with why.
+NOT_A_BUILD_TOOL = {
+    "renovate": "the declared files of every manager, not one build tool's model",
+    "compose": "the services Compose declares, not a build",
+    "buildkit": "the stages of a Dockerfile, the images: the stack's services",
+    "cmake": "the registry has no entry for it until the fork's .6 (T1.B.4)",
+    "meson": "the registry has no entry for it until the fork's .6 (T1.B.4)",
+    "bazel": "the registry has no entry for it until the fork's .6 (T1.B.4)",
+    "make": "the registry has no entry for it until the fork's .6 (T1.B.4)",
+    "sbt": "the registry has no entry for it until the fork's .6 (T1.B.4)",
+    "dotnet": "the registry has no entry for it until the fork's .6 (T1.B.4)",
+}
+
+
+def test_build_tools_names_registry_tools_and_pre_map_sources_and_every_model_source_has_a_tool():
+    import service_registry
+    tools = {e["id"] for e in service_registry.load()["entries"] if service_registry.entry_category(e) == "tool"}
+    named = {name for names in premap.BUILD_TOOLS.values() for name in names}
+    assert set(premap.BUILD_TOOLS) <= tools
+    assert named <= {source.NAME for source in premap.SOURCES}
+    modelled = {source.NAME for source in premap.SOURCES if hasattr(source, "commands")}
+    assert modelled - named == set(NOT_A_BUILD_TOOL)
+
+
+def test_a_source_build_tools_names_runs_only_for_a_tool_the_stack_found():
+    """`find_modules` follows the stack: a source of `build-tools.json` runs for a tool the stack found, one it does not
+    name runs on every project, and without the stack's tools (None) every source runs."""
+    named = {name for names in premap.BUILD_TOOLS.values() for name in names}
+    kept = {source.NAME for source in premap._chosen(None, ["cargo"])}
+    assert "cargo" in kept and not (named - {"cargo"}) & kept
+    assert {source.NAME for source in premap.SOURCES} - named <= kept  # renovate, compose, noir, cmake...
+    assert premap._chosen(None, None) == premap.SOURCES
+    assert {source.NAME for source in premap._chosen(None, ["nodejs"])} & named == {"npm", "npm-files", "npm-tests",
+                                                                                   "npm-start"}
+
+
+def test_the_pre_map_follows_the_build_tools_of_the_stack_record_of_its_inventory(tmp_path):
+    """A stack record of this inventory chooses the sources, and the pre-map is stale once it names other tools; a
+    record of another inventory chooses nothing."""
+    import stack_recognition
+    from snapshot_store import inventory_digest
+    _, manifest, everything = build(tmp_path, "npm_workspace")
+    assert "npm-files" in {s["source"].partition("@")[0] for s in everything["sources"]}
+    with open_snapshot(manifest) as store:
+        digest = inventory_digest(store)
+
+    def stack(tools, inventory=digest):
+        stack_recognition.path(manifest).write_text(json.dumps({
+            "schema": stack_recognition.SCHEMA, "inventory_digest": inventory, "tools": tools}), encoding="utf-8")
+
+    stack(["golang"])
+    assert premap.state(manifest)["state"] == "stale"
+    record = premap.ensure(manifest)
+    stated = {s["source"].partition("@")[0] for s in record["sources"]}
+    assert not {"npm", "npm-files", "npm-tests", "npm-start"} & stated and {"go", "renovate"} <= stated
+    assert premap.state(manifest)["state"] == "fresh"
+    stack(["golang"], inventory="another")
+    assert premap.state(manifest)["state"] == "stale"  # every source again
+
+
+def test_a_bom_and_a_pom_parent_are_dependencies_with_their_role(tmp_path):
+    """Renovate's maven depTypes: `import` is a BOM of `dependencyManagement`, `parent` and `parent-root` the POM parent;
+    both stay dependencies, with `role`; a dependency to compile with has none."""
+    files = {"pom.xml": "<project/>\n"}
+    facts = _renovate(tmp_path, files, {"maven": [{"packageFile": "pom.xml", "deps": [
+        {"depName": "org.springframework.boot:spring-boot-starter-parent", "currentValue": "3.4.0", "depType": "parent"},
+        {"depName": "org.acme:root", "currentValue": "1", "depType": "parent-root"},
+        {"depName": "org.springframework.cloud:spring-cloud-dependencies", "currentValue": "2025.1.0", "depType": "import",
+         "sharedVariableName": "spring-cloud.version"},
+        {"depName": "junit:junit", "currentValue": "4.13.2", "depType": "test"}]}]})
+    assert [(p["name"], p.get("role")) for p in facts["packages"]] == [
+        ("org.springframework.boot:spring-boot-starter-parent", "parent"), ("org.acme:root", "parent"),
+        ("org.springframework.cloud:spring-cloud-dependencies", "bom"), ("junit:junit", None)]
+
+
+def test_a_composer_platform_requirement_is_no_package(tmp_path):
+    """`php`, `ext-*` and `lib-*` are what the PHP running the project has (Composer's platform packages): no package a
+    unit downloads. A vendor's package whose name starts the same way stays."""
+    files = {"composer.json": '{"require": {"php": "^8.2", "ext-json": "*", "lib-icu": "*", "monolog/monolog": "^3"}}\n'}
+    facts = _renovate(tmp_path, files, {"composer": [{"packageFile": "composer.json", "deps": [
+        {"depName": "php", "currentValue": "^8.2", "depType": "require", "datasource": "github-tags"},
+        {"depName": "ext-json", "currentValue": "*", "depType": "require", "skipReason": "unsupported"},
+        {"depName": "lib-icu", "currentValue": "*", "depType": "require"},
+        {"depName": "phpunit/phpunit", "currentValue": "^11", "depType": "require-dev"},
+        {"depName": "php-http/client", "currentValue": "^1", "depType": "require"}]}]})
+    assert [p["name"] for p in facts["packages"]] == ["phpunit/phpunit", "php-http/client"]

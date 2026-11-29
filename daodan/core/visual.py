@@ -14,14 +14,19 @@ Every node carries `location` (`internal`, `external`) and, when known, `node_ty
 from the closed list of the flow model: an external module is a service or API, a service
 the stack recognises the type of its registry entry, a route handler a service or API, the
 symbol that binds a user action a screen, a store the type its link rule names. A node of
-unknown type has none.
+unknown type has none. Every node carries its `species` and whether it is `concrete` (`node_model`); its natures are
+derived from those, never written. A framework, a library or a tool the stack recognises is a node of its own
+(`technology:<id>`) under the abstract group «Tecnologie» (`group:technologies`), used by each module that declares
+it. An external service and an item of `technologies` whose registry entry has a
+logo carry the entry's id in `mark`; the others have none.
 
     python visual.py envelope RUN_DIR [--out FILE]
     python visual.py export RUN_DIR        # publishes .daodan/map/views/<run>/<digest>/visual.json
     python visual.py serve EXPORT_DIR      # http://127.0.0.1:<port>/, read-only
 
 The MCP server serves the same page live (`codebase_map_ui`): `live_routes` answers with the
-project's runs, a run's events and a run's envelope built at each request.
+project's runs, a run's events and a run's envelope built at each request. Every server of the page
+answers `/api/mark?id=ID` with the logo of a registry entry (`mark_files`).
 """
 from __future__ import annotations
 
@@ -50,6 +55,7 @@ import card_store  # noqa: E402
 import confinement  # noqa: E402
 import edge_view  # noqa: E402
 import modules  # noqa: E402
+import node_model  # noqa: E402
 import snapshot  # noqa: E402
 import semantic_store  # noqa: E402
 import source_reader  # noqa: E402
@@ -57,6 +63,8 @@ from snapshot_store import logical_digest, open_snapshot, resolve_run_snapshot  
 
 SCHEMA = "daodan/visual@1"
 LIMIT = 1000  # the readers' maximum per list: larger inputs are split, never cut in silence
+TECHNOLOGY_CATEGORIES = ("framework", "library", "tool")  # the registry's categories that are nodes under TECHNOLOGIES
+TECHNOLOGIES = "group:technologies"
 _SECRET_WORDS = ("password=", "passwd=", "secret=", "token=", "apikey=", "api_key=")
 
 
@@ -106,7 +114,7 @@ def _collector(entities: dict, relations: dict):
 def _call(relations: dict, source: str, target: str, call: dict) -> None:
     """A resolved call from `source` to `target`, counted, with its site among the 20 a relation keeps."""
     status = call.get("confidence") or "confirmed"
-    ref = f"calls:{source}->{target}" + (f" {status}" if status in edge_view.SEEN else "")
+    ref = f"calls:{source}->{target}" + (f" {status}" if status == edge_view.OBSERVED else "")
     conflict = bool(call.get("conflict"))
     if conflict:
         ref += " conflict"
@@ -114,7 +122,7 @@ def _call(relations: dict, source: str, target: str, call: dict) -> None:
                                        "status": status, "evidence": [], **({"conflict": True} if conflict else {})})
     found["counts"] = {"calls": found.get("counts", {}).get("calls", 0) + 1}
     evidence = {"path": call["file"], "line": call["span"][0]}
-    if conflict or status in edge_view.SEEN:
+    if conflict or status == edge_view.OBSERVED:
         evidence.update({key: call[key] for key in ("resolver", "conflict") if key in call})
     found["evidence"] = [*found["evidence"], evidence][:20]
 
@@ -144,16 +152,29 @@ def _symbols(store, paths: list[str], cards_path: Path, entity, relation, gaps: 
             relation("defines", f"file:{path}", ref)
 
 
-def build_envelope(run_dir: Path, *, symbols: bool = True) -> dict:
-    """The run's envelope; without `symbols`, no file's outline or cards are read and its symbols are only the ends
-    of its flows (the app's graph reads a file's symbols when the file is opened: `file_symbols`)."""
-    run_dir = Path(run_dir)
-    state = json.loads((run_dir / "state.json").read_text(encoding="utf-8"))
-    manifest = resolve_run_snapshot(run_dir, state)
+def _derived(manifest: Path) -> tuple[dict, dict]:
+    """The module graph and the stack the envelope is built on, written first when they are not fresh."""
+    import technologies
     built = modules.ensure_graph(manifest)
     if built.get("state") == "failed":
         raise ValueError(f"module graph not available: {built.get('reason')}")
-    graph = modules.load_graph(Path(built["graph"]))
+    return modules.load_graph(Path(built["graph"])), technologies.ensure(manifest)
+
+
+def settle(run_dir: Path) -> None:
+    """Write what `build_envelope` derives, so that an `inputs_stamp` taken next is the one the envelope is built on."""
+    run_dir = Path(run_dir)
+    _derived(resolve_run_snapshot(run_dir, json.loads((run_dir / "state.json").read_text(encoding="utf-8"))))
+
+
+def build_envelope(run_dir: Path, *, symbols: bool = True) -> dict:
+    """The run's envelope; without `symbols`, no file's outline or cards are read and its symbols are only the ends
+    of its flows (the app's graph reads a file's symbols when the file is opened: `file_symbols`)."""
+    import technologies
+    run_dir = Path(run_dir)
+    state = json.loads((run_dir / "state.json").read_text(encoding="utf-8"))
+    manifest = resolve_run_snapshot(run_dir, state)
+    graph, stack = _derived(manifest)
     cards_path = card_store.default_cards_path(manifest)
 
     entities: dict[str, dict] = {}
@@ -168,8 +189,10 @@ def build_envelope(run_dir: Path, *, symbols: bool = True) -> dict:
         ref = _module_ref(module)
         by_id[module["id"]] = ref
         external = module.get("location") == "external"
-        entity(ref, ref.split(":", 1)[0], module["name"], description=module.get("responsibility") or module.get("description") or "",
-               provenance=module.get("provenance"), nature=module.get("nature"), status=module.get("status"),
+        kind = ref.split(":", 1)[0]
+        entity(ref, kind, module["name"], description=module.get("responsibility") or module.get("description") or "",
+               provenance=module.get("provenance"), status=module.get("status"),
+               concrete=node_model.concrete(node_model.ENVELOPE_SPECIES[kind], module.get("nature")),
                languages=module.get("languages"), toolchains=module.get("toolchains"),
                location="external" if external else "internal", node_type="servizio o API" if external else None,
                evidence=[{"path": item.get("path"), "line": item.get("line")} for item in module.get("evidence", [])],
@@ -189,8 +212,6 @@ def build_envelope(run_dir: Path, *, symbols: bool = True) -> dict:
                      counts={edge["kind"]: edge.get("evidence_total", len(edge.get("evidence", [])))},
                      evidence=[{"path": site.get("path"), "line": site.get("line")} for site in edge.get("evidence", [])[:20]])
 
-    import technologies
-    stack = technologies.ensure(manifest)
     for unit in stack.get("modules", stack["units"]):
         if unit["id"] in by_id:
             target_entity = entities[by_id[unit["id"]]]
@@ -242,17 +263,17 @@ def build_envelope(run_dir: Path, *, symbols: bool = True) -> dict:
     # Services the stack recognises (one it only saw mentioned is no module's, nor a node): external modules the
     # registry proposes, with type, site and mark, used by each file that shows them; a mention is an uncertain use.
     import service_registry
-    marked = {entry["id"] for entry in service_registry.load()["entries"] if entry.get("mark") or entry.get("mark_source")}
+    marked = service_registry.marked()
     for item in stack["technologies"]:
         if item["category"] != "service":
             continue
         ref = f"external:{item['id']}"
         proposed = {} if ref in entities else {  # a module the project declares keeps its own states and evidence
             "provenance": "registry", "status": "inferred",
-            "evidence": [{"path": s["path"], "line": s["line"]} for s in item["signs"] if s["strength"] == "declared" and s["path"]][:20]}
+            "evidence": [{"path": s["path"], "line": s["line"]} for s in technologies.sites(item["signs"]) if s["strength"] == "declared" and s["path"]][:20]}
         entity(ref, "external", item["name"], location="external", node_type=item["type"], site=item["site"],
                mark=item["id"] if item["id"] in marked else None, **proposed)
-        for sign in item["signs"]:
+        for sign in technologies.sites(item["signs"]):
             source, certain = f"file:{sign['path']}", sign["strength"] == "declared"
             if source in entities:
                 key = f"uses:{source}->{ref}" + ("" if certain else " uncertain")
@@ -260,6 +281,31 @@ def build_envelope(run_dir: Path, *, symbols: bool = True) -> dict:
                                                   "status": "confirmed" if certain else "uncertain", "evidence": []})
                 used["counts"]["uses"] += 1
                 used["evidence"] = [*used["evidence"], {"path": sign["path"], "line": sign["line"]}][:20]
+
+    # Frameworks, libraries and tools the stack recognises (a mention is none): a node each, with its entry's type and
+    # mark, under the abstract group «Tecnologie»; each module uses those it declares, at the declaring site (a
+    # library with a central version at the site of the module's use of it: its `libraries` row).
+    built = {item["id"]: item for item in stack["technologies"] if item["category"] in TECHNOLOGY_CATEGORIES}
+    for ident, item in built.items():
+        ref = f"technology:{ident}"
+        entity(ref, "technology", item["name"], location="external", node_type=item["type"], provenance="registry",
+               status="inferred", mark=ident if ident in marked else None,
+               evidence=[{"path": s["path"], "line": s["line"]} for s in technologies.sites(item["signs"])
+                         if technologies.module_declaration(s)][:20])
+        memberships.append({"member": ref, "group": TECHNOLOGIES, "view": "logical"})
+    if built:
+        entity(TECHNOLOGIES, "group", "Tecnologie", location="internal",
+               description="Framework, librerie e strumenti dello stack")
+    for unit in stack.get("modules", stack["units"]):
+        if unit["id"] not in by_id:
+            continue
+        used = {ident: site for ident, site in (unit.get("technology_evidence") or {}).items() if ident in built}
+        for library in unit.get("libraries") or ():
+            if library.get("id") in built:
+                used.setdefault(library["id"], {"path": library["path"], "line": library.get("line")})
+        for ident, site in used.items():
+            relation("uses", by_id[unit["id"]], f"technology:{ident}", counts={"uses": 1},
+                     evidence=[{"path": site["path"], "line": site.get("line")}])
 
     # Memberships: a file belongs to every logical module that holds it; build and virtual units are physical groups.
     for module in graph.get("modules", []):
@@ -274,6 +320,8 @@ def build_envelope(run_dir: Path, *, symbols: bool = True) -> dict:
     for found in entities.values():
         if "address" in found:
             found["address"] = sanitize_address(found["address"])
+        found["species"] = node_model.species_of(found)
+        found.setdefault("concrete", node_model.concrete(found["species"]))
     return {
         "schema": SCHEMA,
         "meta": {"project_root": root, "run_id": run_dir.name, "target": target,
@@ -287,11 +335,11 @@ def build_envelope(run_dir: Path, *, symbols: bool = True) -> dict:
         "gaps": gaps,
         "flows": envelope_flows,
         "technologies": [{"id": item["id"], "name": item["name"], "type": item["type"] or "altro",
-                          "category": item["category"],
+                          "category": item["category"], **({"mark": item["id"]} if item["id"] in marked else {}),
                           "paths": sorted({sign["path"] for sign in item["signs"]
                                            if sign["strength"] == "declared" and sign["path"]}),
                           # the declared sites by which a module's stack holds it, as `technologies.ensure` matches them
-                          "evidence": [{"path": sign["path"], "line": sign["line"]} for sign in item["signs"]
+                          "evidence": [{"path": sign["path"], "line": sign["line"]} for sign in technologies.sites(item["signs"])
                                        if technologies.module_declaration(sign)]}
                          for item in stack["technologies"]],
     }
@@ -414,14 +462,13 @@ def _link_relations(links: dict) -> list[dict]:
 
 
 def _flows(manifest: Path, entities: dict, by_id: dict, graph: dict, gaps: list, entity) -> tuple[list[dict], list[dict]]:
-    """The run's flows, one per entry point, and its deduced links as relations, when link rules are recorded
-    beside its snapshot."""
-    rules_path = Path(manifest).with_name("flow-rules.json")
-    if not rules_path.is_file():
-        return [], []
+    """The run's flows, one per entry point, and its links as relations: the static ones (entry points bound to their
+    definitions, direct calls, HTTP calls to the declared routes, uses of the services) without a model, and what the
+    link rules recorded beside its snapshot add."""
     import flow_paths
     import flows
-    links = flows.cached_links(Path(manifest), flows.load_rules(rules_path))
+    rules_path = Path(manifest).with_name("flow-rules.json")
+    links = flows.cached_links(Path(manifest), flows.load_rules(rules_path) if rules_path.is_file() else [])
     names = {module["name"]: by_id[module["id"]] for module in graph.get("modules", []) if module["id"] in by_id}
     store_types = links.get("store_types", {})
 
@@ -524,7 +571,9 @@ def export(run_dir: Path, store_root: Path) -> Path:
 _TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
           ".mjs": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json",
           ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon", ".woff2": "font/woff2", ".txt": "text/plain; charset=utf-8"}
-_POLICY = "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:"
+# `http://ipc.localhost` is where a page in Daodan's window speaks to the window (Tauri); no server answers there.
+_POLICY = ("default-src 'self'; connect-src 'self' http://ipc.localhost; img-src 'self' data:; "
+           "style-src 'self' 'unsafe-inline'; worker-src 'self' blob:")
 
 
 class _Server(ThreadingHTTPServer):
@@ -620,6 +669,12 @@ def live_actions(service) -> dict:
     """What the page may ask: a request for the host session, and a run, which starts no model."""
     return {"/api/requests": lambda body: service.ui_request(body.get("kind"), body.get("scope"), body.get("text", "")),
             "/api/runs": lambda body: service.create_run(body["target"], body["run_id"])}
+
+
+def mark_files(marks) -> dict:
+    """The image the map's page asks of every server: the mark of the registry entry `id` (`service_registry.Marks`);
+    any other id, or none, is 404."""
+    return {"/api/mark": lambda query: marks.file(query.get("id"))}
 
 
 def make_server(export_dir: Path | None, assets_dir: Path, port: int = 0, routes: dict | None = None,
@@ -789,7 +844,9 @@ def main(argv=None) -> int:
         run_dir = args.run_dir.resolve()
         print(export(run_dir, run_dir.parent.parent))
         return 0
-    server = make_server(args.export_dir, args.assets, args.port)
+    import service_registry
+    marks = service_registry.Marks()
+    server = make_server(args.export_dir, args.assets, args.port, files=mark_files(marks))
     print(f"http://127.0.0.1:{server.server_address[1]}/", flush=True)
     try:
         server.serve_forever()
@@ -797,6 +854,7 @@ def main(argv=None) -> int:
         pass
     finally:
         server.server_close()
+        marks.close()
     return 0
 
 

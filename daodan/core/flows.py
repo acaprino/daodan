@@ -24,8 +24,11 @@ What (`link`):
   argument), `member` (the property read on the call's result) or `holder` (the
   call is made on a handle assigned in the same file as `handle = store.key` or
   `handle = store[KEY]`: a variable the snapshot's scopes bind to that assignment, or an
-  attribute of `self` or `this` that the class assigns so; a receiver with no such
-  assignment is not this store, one the snapshot does not resolve is a gap). With `actions_in`
+  attribute of `self` or `this` that the class assigns so, or on `store[KEY]` itself
+  (`db[COLLECTION].find()`, `get_db()[COLLECTION].find()`); KEY is a text or a constant bound
+  to one; a receiver with no such assignment is not this store, one the snapshot does not
+  resolve is a gap, and so is an index that is no such text, with its own cause: computed,
+  imported and linked to no declaration, `module.NAME`, `self.NAME`). With `actions_in`
   a key naming a function declared as a property under those prefixes is a call to
   it, also through the variable that holds it.
 - `rotta` / `offre`: a route reached or declared; `route` gives `service`, `method`,
@@ -51,7 +54,14 @@ a grammar that does not load) the rule yields a gap for that call, with the caus
 A value counts only when it is a literal or a constant bound to one; a computed
 one is a gap, never a guess. A store link needs the same store and key, a route
 link the same service and method and a path schema that meets: the most literal
-route wins, a tie is an uncertain link, a gap with its candidates. The services of others the brief lists (the
+route wins, a tie is an uncertain link, a gap with its candidates. A route `find_entry_points` declares (a route
+handler, not a page, on a function the snapshot resolves) is offered too, with the service `*`: it meets a call of
+any service, and a route of the call's own service, from a rule, comes before it; a catch-all path is a gap. A call the
+engine resolves into the HTTP client table (`daodan/data/http-clients.json`) asks for a route with no rule, its URL and method
+read where the table says, as a rule reads them (at their place, or passed by name where the engine's occurrence at
+the keyword names the parameter of that place, the row's `parameters`), and so does a call of a wrapper
+`http_wrappers.py` proves, by the rule it proposes; with no rule naming one service, they ask with none and meet only
+the declared routes. The services of others the brief lists (the
 stack step's technologies and the external modules of the module graph, by id) are nodes too: a symbol in a file
 a service cites as evidence uses it (`dichiarato`), except in a file where an engine resolved a call into a package
 the stack step ties to that service: there the function that makes such a call uses it, once per service and at its
@@ -63,6 +73,7 @@ A component written as an element (`<Paywall />`) is called by the function that
 
     python flows.py links MANIFEST --rules RULES
     python flows.py trace MANIFEST --rules RULES (--from NODE | --to NODE | --through NODE)
+    python flows.py wrappers MANIFEST [--rules RULES]    (the `rotta` rules `http_wrappers.py` proposes, and its gaps)
 """
 from __future__ import annotations
 
@@ -72,23 +83,24 @@ import hashlib
 import json
 import re
 import sys
-from collections import defaultdict, deque
+from collections import Counter, defaultdict, deque
 from functools import cache, cached_property
 from pathlib import Path, PurePosixPath
-from typing import Callable, NamedTuple
-from urllib.parse import urlsplit
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
+import binder  # noqa: E402
 import edge_view  # noqa: E402
+from link_types import ANY_SERVICE, REST, join  # noqa: E402
 import semantic_store  # noqa: E402
 import snapshot  # noqa: E402
 from snapshot_store import _unpack, open_snapshot  # noqa: E402
+from languages.semantic import NAMELESS  # noqa: E402
 
 RULES_SCHEMA = "daodan/flow-rules/v1"
-LINKS_SCHEMA = "daodan/flow-links/v4"  # callee-based effects inherit sampled or conflicting evidence
+LINKS_SCHEMA = "daodan/flow-links/v4"  # callee-based effects inherit conflicting evidence
 FLOW_SCHEMA = "daodan/flow/v1"
 LINKS = ("scrive", "legge", "rotta", "offre", "attiva", "ingresso")
 MAX_EDGES = 5000
@@ -150,11 +162,13 @@ def validate_rules(rules: list, *, recorded=False) -> list[dict]:
             raise ValueError(f"{where}: link must be one of {', '.join(LINKS)}")
         if "shape" in rule or "reader" in rule:
             import entries
+            import entry_points
             if rule.get("source") != "modello":
                 raise ValueError(f"{where}: supplied classifications must have source modello; registry decisions come from Daodan")
             if set(rule) != {"link", "reader", "shape", "entry", "source"} or rule["link"] != "ingresso" or (
                     rule["reader"] not in (entries.ATTRIBUTE, entries.ARGUMENT, entries.DECORATOR, entries.NOIR, entries.MANIFEST,
-                                             entries.NEXT)
+                                             *(source.NAME for source in (*entry_points.FRAMEWORK_SOURCES, *entry_points.TEMPLATE_SOURCES)),
+                                             *entry_points.tree_readers())
                     or not isinstance(rule["shape"], str) or not rule["shape"]
                     or rule["entry"] not in (*entries.ENTRY_KINDS, entries.NO_ENTRY)):
                 raise ValueError(f"{where}: invalid shape classification or entry kind")
@@ -182,6 +196,9 @@ def validate_rules(rules: list, *, recorded=False) -> list[dict]:
                 raise ValueError(f"{where}: unknown entry kind {rule['entry']!r}")
         if rule["link"] in ("rotta", "offre") and set(rule["route"]) != {"service", "method", "path"}:
             raise ValueError(f"{where}: route has exactly service, method and path")
+        if rule["link"] in ("rotta", "offre") and rule["route"]["service"] == ANY_SERVICE:
+            raise ValueError(f"{where}: the service {ANY_SERVICE} is reserved for the routes find_entry_points declares: "
+                             "a rule names the service of its route")
         if "handler" in rule:
             # `handler` is a field of the rule (`arg1`, `last`), not source text.
             if rule["link"] not in ("offre", "attiva") or not re.fullmatch(r"arg\d+|last", str(rule["handler"])):
@@ -276,6 +293,11 @@ class Facts:
             span = ref.get("span") or [None, None]
             self.reads[(ref["file"], span[0], span[1])].append(ref)
             self.uses[ref["file"]].append(ref)
+        # The symbols the index names where the snapshot lists no reference (a keyword argument's parameter), by place.
+        self.occurrences = defaultdict(list)
+        for edge in view.get("occurrences") or ():
+            if edge.get("c0") is not None:
+                self.occurrences[(edge["file"], edge["l0"], edge["c0"])].append(edge["symbol"])
         self.called = defaultdict(list)
         self.calls_at = defaultdict(list)  # the calls the snapshot records, by where their callee starts
         self.native_dispatch_callers = {r["caller"] for r in view["references"] if "tauri_command" in r}
@@ -302,6 +324,7 @@ class Facts:
                 self.outside[file, name] = module or "another module"
         self._nodes: dict[str, str | None] = {}
         self.route_named: dict[str, str] = {}  # a function written in place as a route handler: its route
+        self._held: dict[str, Counter] = {}  # per file: how many functions hold each node as their own (`own_node`)
 
     def targets(self, name: str, file: str, line: int, column: int, kinds: tuple) -> list[str]:
         """Declarations an identifier names: its resolved read, else the one module-level
@@ -407,13 +430,11 @@ class Facts:
         property it is the value of, inside its owner, or as its owner."""
         if declaration_id not in self._nodes:
             declaration, labels = self.declarations.get(declaration_id or ""), []
-            while declaration is not None and declaration["name"] == "(anonymous)" \
-                    and declaration["id"] not in self.route_named:
+            while declaration is not None and self.folds(declaration):
                 label = self.property_label(declaration)
                 if label:
                     labels.insert(0, label)
-                scope = str(declaration.get("scope") or "")
-                declaration = self.declarations.get(f"{declaration['file']}::{scope.removeprefix('scope-')}")
+                declaration = self.owner(declaration)
             name, file = None, declaration_id.split("::", 1)[0] if declaration_id else None
             if declaration is not None:
                 base = self.route_named.get(declaration["id"]) or \
@@ -424,6 +445,52 @@ class Facts:
                 name = f"{file}::{'.'.join(labels)}"
             self._nodes[declaration_id] = name
         return self._nodes[declaration_id]
+
+    def owner(self, declaration: dict) -> dict | None:
+        """The declaration whose scope holds this one: the class of a method, the function a closure is written in."""
+        scope = str(declaration.get("scope") or "")
+        return self.declarations.get(f"{declaration['file']}::{scope.removeprefix('scope-')}")
+
+    def folds(self, declaration: dict) -> bool:
+        """Whether a declaration is no node of its own: an anonymous function counts as the function that holds it, unless a
+        route names it. So does a function the other readers write with no name (`NAMELESS`: a lambda, a Go func literal) when a
+        function that holds it is one a route names (`route_named`): its calls are the handler's. Elsewhere it keeps its node, as in
+        the rest of the graph."""
+        if declaration["id"] in self.route_named or declaration["name"] not in NAMELESS:
+            return False
+        if declaration["name"] == "(anonymous)":
+            return True
+        holder = self.owner(declaration)
+        while holder is not None and holder["id"] not in self.route_named:
+            holder = self.owner(holder)
+        return holder is not None
+
+    def notes(self, file: str) -> list[str]:
+        """What the semantic reading of a file says it left unresolved (`semantic.ANONYMOUS_DEFAULT`, ...)."""
+        row = self.db.execute("SELECT payload FROM sem_coverage WHERE file=?", (file,)).fetchone()
+        return _unpack(row[0]).get("notes", []) if row else []
+
+    def name_routes(self, names: dict[str, str]) -> None:
+        """Name functions written in place as route handlers by their route (`route_named`); the nodes read so far are read again."""
+        self.route_named.update(names)
+        self._nodes.clear()
+        self._held.clear()
+
+    def own_node(self, declaration_id: str | None) -> str | None:
+        """The node of a function that is its own: a function with a name, an anonymous one a route names or that is the value of a
+        property (its node is the property's), and the only one of its file to hold that node (the `(lambda)` of one method are one
+        name). None otherwise: a route bound to it would carry the steps of the others, or of the function that holds it."""
+        declaration = self.declarations.get(declaration_id or "")
+        if declaration is None or not self._holds(declaration):
+            return None
+        node = self.node(declaration_id)
+        file = declaration["file"]
+        if file not in self._held:
+            self._held[file] = Counter(self.node(d["id"]) for d in self.functions.get(file, ()) if self._holds(d))
+        return node if self._held[file][node] == 1 else None
+
+    def _holds(self, declaration: dict) -> bool:
+        return not self.folds(declaration) or self.property_label(declaration) is not None
 
     def named(self, declaration_id: str | None) -> str | None:
         declaration = self.declarations.get(declaration_id or "")
@@ -466,7 +533,7 @@ class Facts:
         if node is None:
             return None
         found = entries._string(node, tree.source, tree.grammar, exact=True)
-        if found is not None or node.type not in NAMES:
+        if found is not None or not (node.type in NAMES or node.type in MEMBERS and _dotted(node)):
             return found
         for declaration in self.constants(entries._text(tree.source, node), tree.file, *entries._at(node)):
             home = self.tree(declaration["file"])
@@ -554,30 +621,35 @@ def _key_name(node, tree: Tree) -> str | None:
 
 
 def _members(node, tree: Tree) -> tuple[dict[str, object], bool] | None:
-    """The named entries of an object literal, `{name: value node}` (None for a method), and whether a spread may add
-    others; None when the node is no object literal. A computed key adds nothing."""
+    """The named entries of an object literal, `{name: value node}` (None for a method), and whether other members may
+    exist that these do not name: a spread, a computed key (`['method']`) and a prototype (`__proto__: {...}`) may each set
+    any member; None when the node is no object literal. A key that is no name (a number) names no member we read."""
     import entries
     node = _unwrapped(node)
     if node is None or node.type not in OBJECTS:
         return None
     found, spread = {}, False
     for child in node.named_children:
-        if child.type in SPREADS:
+        key = child.child_by_field_name("key") if child.type == "pair" else \
+            child.child_by_field_name("name") if child.type == "method_definition" else None
+        if child.type in SPREADS or key is not None and (
+                key.type == "computed_property_name" or child.type == "pair" and _key_name(key, tree) == "__proto__"):
             spread = True
         elif child.type == "pair":
-            if (name := _key_name(child.child_by_field_name("key"), tree)) is not None:
+            if (name := _key_name(key, tree)) is not None:
                 found[name] = child.child_by_field_name("value")
         elif child.type == "shorthand_property_identifier":
             found[entries._text(tree.source, child)] = child
         elif child.type == "method_definition":
-            if (name := _key_name(child.child_by_field_name("name"), tree)) is not None:
+            if (name := _key_name(key, tree)) is not None:
                 found[name] = None
     return found, spread
 
 
 def _positional(node, tree: Tree) -> list | None:
     """The arguments of a call node as `_read_call` lists them: a node each, None where the argument has a keyword
-    (`f(a, key=b)`: its place is not the one a rule counts); None when the node is no call."""
+    (`f(a, key=b)`: its place is not the one a rule counts, `_argument` reads it by the engine's binding, `_named`);
+    None when the node is no call."""
     import entries
     listed = node.child_by_field_name("arguments")
     if listed is None or not listed.children or listed.children[0].type != "(":
@@ -585,10 +657,23 @@ def _positional(node, tree: Tree) -> list | None:
     return [None if keyword else value for keyword, value in entries._arguments(node, tree.source)]
 
 
+def _named(node) -> list[tuple]:
+    """The arguments of a call node passed by name, `(keyword node, value node)`, as `entries._arguments` reads them."""
+    out = []
+    for child in node.child_by_field_name("arguments").named_children:
+        name, value = child.child_by_field_name("name"), child.child_by_field_name("value")
+        if not child.is_extra and name is not None and value is not None:
+            out.append((name, value))
+    return out
+
+
 def _read_call(facts: Facts, ref: dict, parts: list[str]) -> dict | str:
     """The call a reference records, read from its file's tree, or why it cannot be read: the node of the call, its
-    arguments (`_positional`) and the file's tree."""
+    arguments (`_positional`), the file's tree, and what `_argument` needs to read an argument passed by name: the
+    functions the engine ends the call in (`callees`, its `external_symbols`) and the names of their parameters by place
+    (`parameters`, the client table's row, `http_wrappers.asked`; None for any other call)."""
     import entries
+    import http_wrappers
     span = ref.get("span") or [None] * 4
     tree = facts.tree(ref["file"])
     if isinstance(tree, str):
@@ -597,13 +682,58 @@ def _read_call(facts: Facts, ref: dict, parts: list[str]) -> dict | str:
     args = _positional(node, tree) if node is not None else None
     if args is None:
         return "call arguments not readable"
+    spec = http_wrappers.asked(ref)
     return {"file": ref["file"], "line": span[0], "parts": parts, "tree": tree, "node": node, "args": args,
-            "scope": ref.get("scope")}
+            "scope": ref.get("scope"), "callees": ref.get("external_symbols") or [],
+            "parameters": spec.get("parameters") if spec else None}
+
+
+def _parameter(symbol: str, callee: str) -> str | None:
+    """The name of the parameter of `callee` that the engine's `symbol` is: in SCIP's grammar the callee's symbol
+    followed by one parameter descriptor (scip-python's `request().(method)`); None for any other symbol."""
+    import code_graph
+    found = code_graph.descriptors(symbol[len(callee):]) if symbol.startswith(callee) else []
+    return found[0][0] if len(found) == 1 and found[0][1] == "parameter" else None
+
+
+ABSENT = object()  # no argument of the call is the one asked for
+
+
+def _argument(call: dict, index: int, facts) -> object:
+    """Argument `index` of a call: the one written at that place, else the one passed by name that the engine binds to
+    parameter `index` of the function called. The binding is the engine's: its occurrence at the keyword names the
+    parameter's symbol, `callee().(name)`; the name of parameter `index` is the table's row (`call["parameters"]`),
+    from the signature the package declares, since the index gives no parameter's place (`_read_call`). `ABSENT` when no
+    argument is it; None when an argument passed by name may be it and the engine binds that keyword to no parameter
+    of the function called, the cause in `call["unbound"]`. A call with no `parameters` reads its arguments by place
+    alone: one passed by name is None."""
+    import entries
+    args, parameters = call["args"], call.get("parameters")
+    if index < len(args) and args[index] is not None:
+        return args[index]
+    if parameters is None:
+        return None if index < len(args) else ABSENT
+    unbound = []
+    for keyword, value in _named(call["node"]):
+        names = {name for symbol in facts.occurrences.get((call["file"], *entries._at(keyword)), ())
+                 for callee in call["callees"] if (name := _parameter(symbol, callee)) is not None}
+        if index < len(parameters) and parameters[index] in names:
+            return value
+        if not names:
+            unbound.append(entries._text(call["tree"].source, keyword))
+    if unbound:
+        call["unbound"] = (f"argument {index} may be the one passed by name as {', '.join(unbound)}, which the engine "
+                          "binds to no parameter of the function called")
+        return None
+    return ABSENT
 
 
 def _not_literal(call: dict) -> str:
-    """Why a value is a gap: it is computed, or its grammar has no reader of strings (`QUERIES["strings"]`)."""
+    """Why a value is a gap: an argument passed by name the engine binds to no parameter (`_argument`), else it is
+    computed, or its grammar has no reader of strings (`QUERIES["strings"]`)."""
     import entries
+    if call.get("unbound"):
+        return call["unbound"]
     grammar = call["tree"].grammar
     return "not a literal" if grammar in entries.QUERIES["strings"] else f"not a literal ({grammar} strings are not read)"
 
@@ -613,16 +743,17 @@ def _nested(spec: str, call: dict, facts, strip: str, template: bool = False):
     in the object written as argument N; after `|`, the value when that argument or key is absent."""
     match = _NESTED.match(spec)
     index, inner, default = int(match.group(1)), match.group(2), match.group(3)
-    if index >= len(call["args"]):
+    node, tree = _argument(call, index, facts), call["tree"]
+    if node is ABSENT:
         return default
-    node, tree = call["args"][index], call["tree"]
     if node is None:
         return None
     if inner.startswith("arg") and inner[3:].isdigit():
         args = _positional(node, tree)
         if args is None:
             return None
-        return _value(inner, {**call, "args": args}, facts, strip, template) if int(inner[3:]) < len(args) else default
+        inside = {**call, "node": node, "args": args, "parameters": None}  # a call no table row names
+        return _value(inner, inside, facts, strip, template) if int(inner[3:]) < len(args) else default
     members = _members(node, tree)
     if members is None or members[1]:  # no object literal, or a spread that may hold the key
         return None
@@ -630,8 +761,9 @@ def _nested(spec: str, call: dict, facts, strip: str, template: bool = False):
 
 
 def _value(spec, call, facts, strip: str = "", template: bool = False):
-    """A rule field: a literal string, `argN` read from the call, `partN` of the written callee,
-    or a value nested in an argument (`_nested`). A template is refused unless `template`."""
+    """A rule field: a literal string, `argN` read from the call (`_argument`: at its place, else passed by name and
+    bound by the engine), `partN` of the written callee, or a value nested in an argument (`_nested`). A template is
+    refused unless `template`."""
     if _NESTED.match(str(spec)):
         return _nested(str(spec), call, facts, strip, template)
     match = _ARG.match(str(spec))
@@ -640,111 +772,25 @@ def _value(spec, call, facts, strip: str = "", template: bool = False):
     index = int(match.group(2))
     if match.group(1) == "part":
         return call["parts"][index] if index < len(call["parts"]) else None
-    if index >= len(call["args"]):
+    node = _argument(call, index, facts)
+    if node is None or node is ABSENT:
         return None
-    value = facts.literal(call["args"][index], call["tree"])
+    value = facts.literal(node, call["tree"])
     if value is not None and strip and value.startswith(strip):
         value = value[len(strip):]
     return None if value is None or ("${" in value and not template) else value
 
 
-# ---------------------------------------------------------------- link types
-
-class LinkType(NamedTuple):
-    """A link type: its name, its role pair (who asks, who offers), how the raw values a rule reads become a
-    key (None: a gap) and how an asking key meets an offering one (None: they do not; higher is closer)."""
-    name: str
-    pair: tuple[str, str]
-    key: Callable[..., tuple | None]
-    meet: Callable[[tuple, tuple], tuple | None]
-
-
-def join(kind: LinkType, asking: list[dict], offering: list[dict]) -> list[tuple[dict, list[dict]]]:
-    """Each asking point (a dict with a `key`) with the offering points it meets best: one is a link,
-    several an uncertain link, none a single side."""
-    out = []
-    for point in asking:
-        met = [(m, o) for o in offering if (m := kind.meet(point["key"], o["key"])) is not None]
-        best = max((m for m, _ in met), default=None)
-        out.append((point, [o for m, o in met if m == best]))
-    return out
-
-
-# A route's segment is text with no grammar: the parameter spellings of the frameworks (`<id>`, `{id}`).
-_PATH_PARAMETER = re.compile(r"<[^<>/]*>|\{[^{}/]*\}")
-
-
-def _holes(text: str) -> str | None:
-    """The text with every `${...}` as `\\0`; None when one is not closed."""
-    out, i = [], 0
-    while i < len(text):
-        if not text.startswith("${", i):
-            out.append(text[i])
-            i += 1
-            continue
-        depth, j = 0, i + 1
-        while j < len(text):
-            depth += {"{": 1, "}": -1}.get(text[j], 0)
-            if depth == 0:
-                break
-            j += 1
-        if depth:
-            return None
-        out.append("\0")
-        i = j + 1
-    return "".join(out)
-
-
-def _rest_key(service, method, path) -> tuple | None:
-    """(service, METHOD, path schema). The query, the fragment and the base URL before the first segment,
-    literal or not, are not part of the key; a parameter, interpolated (`${id}`) or declared (`:id`, `<id>`,
-    `{id}`), is `{}`. A path whose first segment is interpolated is computed: a gap."""
-    text = None if None in (service, method, path) else _holes(path)
-    if text is None:
+def _store_index(node):
+    """The index of `store[INDEX]`: `store` is a name, a dotted name all the way down, or the result of a call
+    (`get_db()[NAME]`); None for any other node."""
+    # shortcut: the object indexed is a name or a call, not a longer expression (`a.b()[NAME]`, `x[0][NAME]`), when a measured project holds its store that way
+    if node is None or node.type not in SUBSCRIPTS:
         return None
-    head = text.lstrip("\0")
-    try:
-        split = urlsplit(head)  # the query and the fragment end the path; `//host` or `scheme://host` is the base URL
-    except ValueError:  # a host in brackets that never closes
-        return None
-    # A scheme with no `//` after it (`items:batch`) is no base URL: it stays a segment.
-    based = bool(split.netloc) or bool(split.scheme) and head[len(split.scheme) + 1:].startswith("//")
-    rest = split.path if based else (head[:len(split.scheme) + 1] if split.scheme else "") + split.path
-    if not rest or (based or head != text) and not rest.startswith("/"):
-        return None  # an interpolation glued to what follows it, or nothing after the base
-    segments = [s for s in rest.split("/") if s]
-    if segments and "\0" in segments[0]:
-        return None
-    segments = ["{}" if s.startswith(":") else _PATH_PARAMETER.sub("{}", s.replace("\0", "{}")) for s in segments]
-    return str(service), str(method).upper(), "/" + "/".join(segments)
-
-
-def _segment_grade(asked: str, offered: str) -> int | None:
-    """2 the same, 1 a literal filling a parameter, 0 a hole glued to a literal that must equal one, None no."""
-    if asked == offered:
-        return 2
-    if offered == "{}":
-        return 1
-    if "{}" in asked and "{" not in offered:
-        # Both texts are Daodan's own, made by `_rest_key`: segments with `{}` for a hole, no grammar.
-        pattern = "".join("[^/]*" if part == "{}" else re.escape(part) for part in re.split(r"(\{\})", asked))
-        return 0 if re.fullmatch(pattern, offered) else None
+    base = _unwrapped(node.child_by_field_name("object") or node.child_by_field_name("value"))
+    if base is not None and (_dotted(base) or base.child_by_field_name("arguments") is not None):
+        return node.child_by_field_name("index") or node.child_by_field_name("subscript")
     return None
-
-
-def _rest_meet(asked: tuple, offered: tuple) -> tuple | None:
-    """Same service, method and number of segments, every segment meeting; (True, total) when no hole has to
-    equal a literal, the most literal route first; (False, 0) otherwise, so loose candidates always tie."""
-    if asked[:2] != offered[:2]:
-        return None
-    calls, routes = asked[2].strip("/").split("/"), offered[2].strip("/").split("/")
-    grades = [_segment_grade(c, r) for c, r in zip(calls, routes)] if len(calls) == len(routes) else [None]
-    if None in grades:
-        return None
-    return (True, sum(grades)) if min(grades) >= 1 else (False, 0)
-
-
-REST = LinkType("rest", ("rotta", "offre"), _rest_key, _rest_meet)  # the guide's "metodo e schema del percorso"
 
 
 def _store_key(value, tree: Tree, facts) -> str | None:
@@ -757,21 +803,58 @@ def _store_key(value, tree: Tree, facts) -> str | None:
     if node.type in MEMBERS and _dotted(node):
         name = node.child_by_field_name("property") or node.child_by_field_name("attribute")
         return entries._text(tree.source, name) if name is not None else None
-    if node.type in SUBSCRIPTS and _dotted(node.child_by_field_name("object") or node.child_by_field_name("value")):
-        text = facts.literal(node.child_by_field_name("index") or node.child_by_field_name("subscript"), tree)
+    if (index := _store_index(node)) is not None:
+        text = facts.literal(index, tree)
         return text if text is not None and "${" not in text else None
     return None
 
 
+def _unread_index(index, call: dict, facts) -> str:
+    """Why the index of a receiver is no text: one cause for each case, so a gap says what is missing. An attribute of
+    `self`/`this`, or a dotted name, is read through the engine's declaration of it (`Facts.literal`); it is a gap when
+    the engine names none as written once."""
+    import entries
+    tree, node = call["tree"], _unwrapped(index)
+    if node is not None and node.type in MEMBERS and _dotted(node):
+        if any(ref.get("binding_id") for ref in facts.reads.get((tree.file, *entries._at(node)), ())):
+            return f"receiver index {entries._text(tree.source, node)} names a declaration whose value is no text"
+        owner = entries._text(tree.source, node.child_by_field_name("object"))
+        if owner in entries.RECEIVERS:
+            return (f"receiver index is an attribute of {owner} with no declaration the engine names as written once "
+                    "(no engine index, an inherited or outside attribute, or a value written again)")
+        return ("receiver index is a dotted name (`module.NAME`, `Class.NAME`) with no declaration the engine names as "
+                "written once (no engine index, an outside name, or a value written again)")
+    if node is not None and node.type in NAMES and any(
+            ref.get("imported_name") for ref in facts.reads.get((tree.file, *entries._at(node)), ())):
+        return f"receiver index {entries._text(tree.source, node)} is imported and the snapshot links it to no declaration"
+    return f"receiver index {_not_literal(call)}"
+
+
+def _inline_handle(call: dict, facts) -> tuple[str | None, str | None]:
+    """`(key, why)` of a call made on `store[INDEX]` itself, `db[COLLECTION].find()`, a receiver that is no name: the key
+    is read as for `handle = store[INDEX]` (`_store_key`); the rule's `callee` or `written` says which calls are the store's.
+    An index that is no constant is `why` (`_unread_index`), never a key. No key and no `why`: the receiver is no
+    `store[...]` (the result of a call that is not indexed, a text)."""
+    callee = call["node"].child_by_field_name("function")
+    node = _unwrapped(callee.child_by_field_name("object")) if callee is not None else None
+    if (index := _store_index(node)) is None:
+        return None, None
+    key = _store_key(node, call["tree"], facts)
+    return (key, None) if key else (None, _unread_index(index, call, facts))
+
+
 def _handle(call: dict, facts) -> tuple[str | None, str | None]:
     """`(key, why)` of the store handle a call is made on: `handle = store.key` or `handle = store[KEY]`, assigned where
-    the snapshot's scopes bind the receiver (a variable), or in the class that holds it (`self.handle`, `this.handle`).
+    the snapshot's scopes bind the receiver (a variable), or in the class that holds it (`self.handle`, `this.handle`);
+    or the receiver itself, `store[KEY]` (`_inline_handle`).
     No key and no `why`: the receiver is no handle of the store (a parameter, an import, a value of another shape);
-    `why`: the snapshot does not tell what the receiver is, or it is assigned from several keys."""
+    `why`: the snapshot does not tell what the receiver is, it is assigned from several keys, or its index is no constant."""
     import entries
     tree, receiver = call["tree"], call["parts"][:-1]
     name = ".".join(receiver)
-    if not receiver or receiver[0] == DYNAMIC or (len(receiver) == 1 and receiver[0] in entries.RECEIVERS):
+    if receiver[:1] == [DYNAMIC]:
+        return _inline_handle(call, facts)
+    if not receiver or (len(receiver) == 1 and receiver[0] in entries.RECEIVERS):
         return None, None
     if len(receiver) == 1:
         found, why = facts.bindings(tree.file, call["scope"], name)
@@ -935,9 +1018,14 @@ def _route_handler(facts: Facts, spec: str, call: dict) -> str | None:
 
 def _name_written_handlers(facts: Facts, view: dict, rules: list[dict]) -> None:
     """A function written in place as a route handler is named by its route, before any link reads names."""
+    if rules:
+        facts.name_routes(_written_names(facts, view, rules))
+
+
+def _written_names(facts: Facts, view: dict, rules: list[dict]) -> dict[str, str]:
+    """The functions written in place as route handlers that `rules` name, by their route; nothing is named here."""
     import entries
-    if not rules:
-        return
+    names = {}
     for ref in view["references"]:
         parts = [str(part) for part in ref.get("parts") or []]
         for rule in (r for r in rules if _written(r, parts, ref["file"])):
@@ -949,36 +1037,86 @@ def _name_written_handlers(facts: Facts, view: dict, rules: list[dict]) -> None:
             method, path = (_value(rule["route"][k], call, facts, rule.get("strip", "") if k == "path" else "")
                             for k in ("method", "path"))
             if written and written["name"] == "(anonymous)" and method and path is not None:
-                facts.route_named[written["id"]] = f"{method.upper()} {path}"
-    facts._nodes.clear()
+                names[written["id"]] = f"{method.upper()} {path}"
+    return names
 
 
-def _next_handlers(facts: Facts, resolver, item: dict) -> list[dict]:
-    """The functions a Next.js candidate starts from. The framework's rule is data (`QUERIES["next"]`): the exports of
-    the file that start its config type, the default export of a page or each method a route handler exports. The
-    snapshot's own export records name the function (`exported_target`), so a page is one entry on that function and
-    a route handler one per exported method. A type with no export in the table (a layout) stays as it is; what is not
-    found, or not resolved (a re-export), keeps the file-level symbol with a gap that says which export was looked
-    for, beside the entries of the others."""
+def bind_declared(declared: list[dict], facts: Facts, view: dict, rules: list[dict], manifest: Path | None = None) -> list[dict]:
+    """The declared rows as the links bind them (`binder.bind`), for the links and the candidates alike: a function written in place as a
+    handler a rule offers is named by that route first, and then the binder names the closures Noir cites, so that both end on the same nodes.
+    Where the rules name no such function, the routes are bound as the step of the entry points of `manifest` binds them, with no rule
+    (`entry_points.bound`, the one its record keeps for this reading), and only the manifests' rows here: the same binding."""
     import entries
-    spec = entries.QUERIES["next"].get(item["shape"], {})
-    methods = "methods" in spec
-    names = spec.get("methods") or spec.get("exports")
-    if not names:
-        return [item]
-    file, found, unread = item["site"], [], []
-    for name in names:
-        identity, reason = resolver.exported_target(file, name)
-        symbol = facts.node(identity) if identity else None
-        if symbol:
-            found.append({**item, "symbol": symbol, "site": f"{file}:{facts.declarations[identity]['line']}",
-                          "handler_source": entries.NEXT, **({"method": name} if methods else {})})
-        elif reason != "export-missing-or-ambiguous":
-            unread.append(f"{name}: {reason}")
-    if found and not unread:
-        return found
-    looked = "; ".join(unread) or ", ".join(names)
-    return [*found, {**item, "gap": f"no function found for the export Next.js starts {item['path']} from: {looked}"}]
+    written = [r for r in rules if "written" in r and "shape" not in r and r["link"] == "offre" and r.get("handler")]
+    names = _written_names(facts, view, written) if written else {}
+    if not names and manifest is not None:
+        import entry_points
+        try:
+            record = entry_points.read_record(manifest)
+        except (OSError, KeyError, TypeError, ValueError):
+            record = None
+        if record is not None:
+            found = entry_points.bound(manifest, record, facts, [row for row in declared if row["reader"] != entries.MANIFEST])
+            facts.name_routes(found["route_named"])
+            return [*found["rows"], *binder.bind([row for row in declared if row["reader"] == entries.MANIFEST], facts, facts.resolver)]
+    if written:
+        facts.name_routes(names)
+    return binder.bind(declared, facts, facts.resolver)
+
+
+def path_schema(path: str) -> str | None:
+    """The path of a route as `REST` reads one (`/orders/{}`: `:id` and `[id]` alike), or None when it has none (nothing after
+    the base URL, or a computed first segment). The adapter that knows its tool's spelling gives it as the row's `schema`."""
+    key = REST.key(ANY_SERVICE, "", path)  # the key wants a method, the schema is the same under any
+    return key[2] if key else None
+
+
+def _declared_routes(found: list[dict], offered: list[dict]) -> tuple[list[dict], list[dict]]:
+    """`(points, gaps)`: the routes the adapters declare as offered points of `REST`, and those that cannot be one. `found` are
+    the entries already classified (an entry of kind `rotta` on a function, no gap: the same classification as the entries
+    themselves), `offered` the points the rules gave. A row offers a route when it has a `schema` (the path as `REST` reads it,
+    written by the adapter that knows its tool's spelling) and a `method` of its own (a page has none and answers any); a `schema`
+    that is None is a path that stands for no single schema, and a gap. A point is dropped when one of the same function, method
+    and path schema exists, whatever its service: the rule's comes first, then the first declared."""
+    points, gaps = [], []
+    taken = {(o["symbol"], *o["key"][1:]) for o in offered}
+    for item in found:
+        method = item.get("method")
+        if item.get("kind") != "rotta" or "schema" not in item or item.get("page") or not item.get("symbol"):
+            continue  # a page answers any method: it is no route and no gap
+        cause = "it has no method" if not method else None if item["schema"] is not None else (
+            "the tool's path is no single path schema (a catch-all, an optional segment, a group, or nothing after the base URL)")
+        if cause:
+            gaps.append({"site": item["site"], "symbol": item["symbol"], "reason": f"declared route {method} {item.get('path')}: {cause}"})
+            continue
+        key = REST.key(ANY_SERVICE, method, item["schema"])
+        # shortcut: the declared route goes whatever the calling service, so a call of another service than the rule's finds no declared route of that function, when one function is offered under two services
+        if key and (item["symbol"], *key[1:]) not in taken:
+            taken.add((item["symbol"], *key[1:]))
+            points.append({"symbol": item["symbol"], "key": key, "site": item["site"]})
+    return points, gaps
+
+
+def _spec_routes(rows: list[dict], offered: list[dict]) -> tuple[list[dict], list[dict]]:
+    """`(points, gaps)`: the routes a specification file declares and no function holds, offered at the file's own symbol. `rows` are
+    the step's rows tagged `spec-only` that the binder could not place on a function (the tool says it is a contract, so nothing is
+    guessed from the file's name). A route a point of `offered` already has, by method and path schema and whatever its service, is
+    the contract agreeing with the code and adds none; a row with no single method and schema is a gap. A call that meets such a
+    point meets the contract: its edge says `spec`.
+    shortcut: the symbol is the file's module symbol, which the snapshot may not read (a `.yaml` has no declarations); the
+    edge is there for the route, the node is the file; upgrade when a specification's operations are nodes of their own."""
+    points, gaps = [], []
+    taken = {o["key"][1:] for o in offered}
+    for row in rows:
+        method = row.get("method")
+        key = REST.key(ANY_SERVICE, method, row["schema"]) if method and row.get("schema") else None
+        if not key:
+            gaps.append({"site": row["site"], "symbol": row["symbol"],
+                         "reason": f"declared route {method} {row.get('path')}: the specification gives no single method and path schema"})
+        elif key[1:] not in taken:
+            taken.add(key[1:])
+            points.append({"symbol": row["symbol"], "key": key, "site": row["site"], "spec": True})
+    return points, gaps
 
 
 def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
@@ -1001,56 +1139,30 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
         view = edge_view.load_edge_view(store)
         facts = Facts(store, db, view)
         candidates = entry_reader._cached_rows(manifest, (facts, db, view))
-        from premap.flow_entries import evidence
+        import entry_points
+        from entry_points.flow_entries import evidence
         declared, source_gaps = evidence(manifest)
         resolver = semantic_store._Resolver(db)
-        declared = [row for item in declared
-                    for row in (_next_handlers(facts, resolver, item) if item["reader"] == entry_reader.NEXT else [item])]
-        for item in declared:
-            if item["reader"] != entry_reader.NOIR:
-                continue
-            file, _, line = item["site"].rpartition(":")
-            name = item.get("handler")
-            at = int(line) if line.isdecimal() else 0
-            matches = [d for d in facts.functions.get(file, ()) if name and name == d["name"] and
-                       d["line"] <= at <= (d["end"] or d["line"])]
-            if len(matches) == 1:
-                item.update(symbol=facts.node(matches[0]["id"]), handler_source="noir")
-            else:
-                item["gap"] = "Noir reports this endpoint without a unique snapshot handler at its site"
-        # One route, one entry: Noir's route on the path of a Next entry, in the file or on the function that entry
-        # starts, is that entry, provided it is of Noir's method (a page carries none and answers any, a route
-        # handler's entry has its method); the method goes to an entry that lacks one. Another path, or a method no
-        # entry of that file and path carries, is a route of its own.
-        def file_of(site: str) -> str:
-            file, _, line = site.rpartition(":")
-            return file if line.isdecimal() else site
-
-        by_path = defaultdict(list)
-        for item in declared:
-            if item["reader"] == entry_reader.NEXT and not item.get("gap"):
-                by_path[item["path"]].append(item)
-        kept = []
-        for item in declared:
-            method = item.get("method")
-            same = next((n for n in by_path.get(item.get("path"), ())
-                         if (file_of(n["site"]) == file_of(item["site"]) or n["symbol"] == item["symbol"])
-                         and (not method or n.get("method") in (None, method))), None) \
-                if item["reader"] == entry_reader.NOIR else None
-            if same is None:
-                kept.append(item)
-            elif method:
-                same.setdefault("method", method)
-        declared = kept
-        candidates = candidates + declared
-        _name_written_handlers(facts, view, [r for r in written if r["link"] == "offre" and r.get("handler")])
+        declared = bind_declared(declared, facts, view, rules, manifest)
+        # The HTTP calls the engine resolves into the client table, read with no model: the rule each proved wrapper
+        # proposes, and a call of the client outside them, read as a `rotta` rule reads it (`http_wrappers.asked`).
+        import http_wrappers
+        proposed, proved = http_wrappers.applied(facts, view, rules)
+        for rule in proposed:
+            by_callee[rule["callee"]].append(rule)
+        asking = http_wrappers.service(rules)
+        declared = entry_points.one_entry(declared)  # one route, one entry: the step's own rows decide
+        # A route only a specification declares has no function to hold it: it is no entry and no gap, a point offered below.
+        spec_rows = [item for item in declared if item.get("spec_only") and item.get("gap")]
+        declared = [item for item in declared if not (item.get("spec_only") and item.get("gap"))]
+        candidates = candidates + declared + _observed_entries(manifest, store, facts, gaps)
         callbacks = {item["symbol"]: item["owner"] for item in candidates
                      if item.get("handler_source") == "inline" and item["symbol"] in facts.declarations
                      and item["symbol"] not in facts.route_named}
         # An event has its own callable scope, including when it has no outgoing call.
         facts._nodes.update((symbol, symbol) for symbol in callbacks)
         members = {id(rule): facts.property_functions(rule["actions_in"]) for rule in rules if rule.get("actions_in")}
-        plain = []
+        plain, sent, heard = [], [], []
         for ref in view["references"]:
             target = facts.named(ref.get("target_id")) if ref["resolution"] == "resolved" else None
             named = facts.node(ref.get("caller"))
@@ -1062,6 +1174,18 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
             if package and package.get("manager") in ECOSYSTEMS:
                 called.setdefault((caller, ECOSYSTEMS[package["manager"]], package["package"]),
                                   (site, ref.get("resolver"), ref["file"]))
+            if "tauri_event" in ref:  # a call Tauri owns (`semantic.TAURI_PAGE_EVENTS`, `TAURI_RUST_EVENTS`): the name is the key
+                happened = ref["tauri_event"]
+                if happened["name"] is None:
+                    gaps.append({"site": site, "symbol": caller, "reason": "Tauri event: the name is not a string literal"})
+                else:
+                    callback = happened.get("handler") or {}
+                    named_callback = facts.targets(callback["name"], ref["file"], callback["line"], callback["column"],
+                                                   ("function", "method")) if callback.get("name") else []
+                    # a listener ends at the function its callback is; a closure is no declaration: it ends where it is held
+                    (heard if happened["kind"] == "listen" else sent).append({
+                        "name": happened["name"], "file": ref["file"], "site": site,
+                        "node": (facts.node(named_callback[0]) if len(named_callback) == 1 else None) or caller})
             # SCIP may identify invoke itself in the SDK. Its registered Rust command is a separate,
             # static dispatch destination, already resolved in the snapshot of the same application.
             native = None
@@ -1069,9 +1193,8 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
                 command = ref["tauri_command"]
                 lexical = ref.get("lexical_target_id")
                 declaration = facts.declarations.get(lexical)
-                sdk = ref.get("external") or {}
                 if (command and declaration and declaration["file"].endswith(".rs") and not edge_view.uncertainty(ref) and
-                        (ref["target_id"] == lexical or (sdk.get("manager"), sdk.get("package")) == ("npm", "@tauri-apps/api"))):
+                        (ref["target_id"] == lexical or edge_view.into_command_sdk(ref))):
                     native = lexical
                     calls.append({"from": caller, "to": facts.node(native), "site": site,
                                   "target_site": f"{declaration['file']}:{declaration['line']}",
@@ -1081,14 +1204,14 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
                               f"Tauri invoke: no unique registered destination proved for {command!r}")
                     gaps.append({"site": site, "symbol": caller, "reason": reason})
             for end in edge_view.call_ends(ref):
-                if end["target_id"] == native and end["confidence"] not in edge_view.SEEN:
+                if end["target_id"] == native and end["confidence"] != edge_view.OBSERVED:
                     continue
                 callee = facts.node(end["target_id"])
                 if callee:
                     evidence = {}
-                    if end["confidence"] in edge_view.SEEN or end.get("conflict"):
+                    if end["confidence"] == edge_view.OBSERVED or end.get("conflict"):
                         evidence = {key: end[key] for key in ("resolver", "confidence", "conflict") if key in end}
-                        if end["confidence"] in edge_view.SEEN:
+                        if end["confidence"] == edge_view.OBSERVED:
                             evidence["origin"] = "osservato"
                     calls.append({"from": caller, "to": callee, "site": site, **evidence})
             if target is None and len(parts) == 1 and parts[0] in wanted:
@@ -1096,6 +1219,10 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
                 holders = facts.targets(parts[0], ref["file"], -1, -1, ("binding",))
                 target = facts.named(holders[0]) if holders else None
             matched = by_callee.get(target or "", []) + [rule for rule in written if _written(rule, parts, ref["file"])]
+            if (spec := http_wrappers.asked(ref)) and (ref["file"], *span[:2]) not in proved \
+                    and not any(rule["link"] == "rotta" for rule in matched):
+                matched.append({"link": "rotta", "route": {"service": asking, "method": spec["method"],
+                                                           "path": f"arg{spec['url']}"}})
             if not matched:
                 if ref["resolution"] != "resolved":
                     if ref.get("last_name") in wanted:
@@ -1111,7 +1238,7 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
             for rule in matched:
                 basis = {}
                 if "callee" in rule:
-                    if ref.get("confidence") in edge_view.SEEN or ref.get("conflict"):
+                    if ref.get("confidence") == edge_view.OBSERVED or ref.get("conflict"):
                         basis = {key: ref[key] for key in ("confidence", "resolver", "conflict") if key in ref}
                     reason = edge_view.uncertainty(basis)
                     if reason and (rule["link"] not in ("scrive", "legge") or rule.get("actions_in")):
@@ -1184,6 +1311,13 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
             if component:
                 calls.append({"from": facts.node(holder) or f"{file}::{MODULE}", "to": component,
                               "site": f"{file}:{line}"})
+        # An emit and a listen of the same name on the two sides of the bridge, Rust and the page, are linked, each pair: the name is
+        # the key and an event has no declaration, so the link has both positions. Several listeners are normal, none a gap.
+        for out in sent:
+            for into in heard:
+                if out["name"] == into["name"] and out["file"].endswith(".rs") != into["file"].endswith(".rs"):
+                    calls.append({"from": out["node"], "to": into["node"], "site": out["site"], "target_site": into["site"],
+                                  "origin": "dedotto", "resolver": "tauri-event", "event": out["name"]})
         # A store function held in a variable is called where that variable is called.
         for file, name, caller, site, scope in plain:
             owner = callbacks.get(caller, caller)
@@ -1197,6 +1331,14 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
                     continue
             calls.append({"from": caller, "to": target, "site": site, "origin": "dedotto"})
         _classify_entries(candidates, attributes, decisions, held, actions, entries, gaps)
+        starts = {entry["symbol"] for entry in entries if entry.get("reader") != "observed"}
+        entries[:] = [entry for entry in entries if entry.get("reader") != "observed" or entry["symbol"] not in starts]
+        actions[:] = [action for action in actions if action.get("reader") != "observed" or action["handler"] not in starts]
+        # The routes `find_entry_points` declares are offered too, for a call to meet: they are entries already, and add none.
+        declared_points, declared_gaps = _declared_routes(entries, routes_offered)
+        spec_points, spec_gaps = _spec_routes(spec_rows, [*routes_offered, *declared_points])
+        routes_offered += declared_points + spec_points
+        gaps += declared_gaps + spec_gaps
         external = _external_nodes(manifest, module_graph)
         ties = _package_services(manifest)
         symbols_by_file = defaultdict(set)
@@ -1206,8 +1348,8 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
                 if node:
                     symbols_by_file[declaration["file"]].add(node)
 
-    edges = [{"type": "chiama", "origin": "diretto", **c}
-             for c in calls]
+    edges = [{"type": "chiama", "origin": "diretto", **call}
+             for call in calls]
     for access in accesses:
         store_node = f"store:{access['store']}/{access['key']}"
         ends = (access["symbol"], store_node) if access["link"] == "scrive" else (store_node, access["symbol"])
@@ -1216,12 +1358,14 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
     for call, found in join(REST, route_calls, routes_offered):
         if len(found) != 1:
             gap = {"site": call["site"], "symbol": call["symbol"],
-                   "reason": f"route {' '.join(call['key'])}: {'several handlers' if found else 'no handler'}"}
+                   "reason": f"route {' '.join(part for part in call['key'] if part)}: "
+                             f"{'several handlers' if found else 'no handler'}"}
             gaps.append({**gap, "key": list(call["key"]), "candidates": sorted(o["symbol"] for o in found),
                          "offered": sorted(o["site"] for o in found)} if found else gap)
             continue
         edges.append({"from": call["symbol"], "to": found[0]["symbol"], "type": "chiama", "origin": "dedotto",
-                      "site": call["site"], "route": list(found[0]["key"]), "offered": found[0]["site"]})
+                      "site": call["site"], "route": list(found[0]["key"]), "offered": found[0]["site"],
+                      **({"spec": True} if found[0].get("spec") else {})})
     for action in actions:
         edges.append({"from": action["symbol"], "to": action["handler"], "type": "attiva", "origin": "dedotto",
                       "site": action["site"], "label": action["label"],
@@ -1293,12 +1437,16 @@ def _symbol_coverage(symbols_by_file, entries, edges):
 @cache
 def _links_reader_digest() -> str:
     """Installed link readers and rules; one bounded read of Daodan's own code per process."""
+    from entry_points import FRAMEWORK_SOURCES, TEMPLATE_SOURCES
     digest = hashlib.sha256()
-    for path in (Path(__file__), SCRIPT_DIR / "edge_view.py", SCRIPT_DIR / "edge_store.py", SCRIPT_DIR / "entries.py",
-                 SCRIPT_DIR / "premap" / "flow_entries.py", SCRIPT_DIR / "premap" / "noir.py",
-                 SCRIPT_DIR / "premap" / "nextjs.py", SCRIPT_DIR / "technologies.py",
+    for path in (Path(__file__), SCRIPT_DIR / "binder.py", SCRIPT_DIR / "edge_view.py", SCRIPT_DIR / "edge_store.py", SCRIPT_DIR / "entries.py",
+                 SCRIPT_DIR / "entry_points" / "__init__.py", SCRIPT_DIR / "entry_points" / "flow_entries.py",
+                 SCRIPT_DIR / "entry_points" / "noir.py", SCRIPT_DIR / "link_types.py",
+                 *(Path(source.__file__) for source in (*FRAMEWORK_SOURCES, *TEMPLATE_SOURCES)),
+                 SCRIPT_DIR / "entry_points" / "angular_templates.mjs", SCRIPT_DIR / "technologies.py",
                  SCRIPT_DIR / "premap" / "python_build.py", SCRIPT_DIR / "languages" / "rust.py",
-                 SCRIPT_DIR / "engine_pass.py", SCRIPT_DIR.parent / "data" / "entry-queries.json"):
+                 SCRIPT_DIR / "engine_pass.py", SCRIPT_DIR.parent / "data" / "entry-queries.json",
+                 SCRIPT_DIR / "http_wrappers.py", SCRIPT_DIR.parent / "data" / "http-clients.json"):
         digest.update(path.name.encode() + b"\0" + path.read_bytes().replace(b"\r\n", b"\n"))
     return digest.hexdigest()
 
@@ -1309,10 +1457,13 @@ def _links_stamp(manifest: Path, *, premap=True) -> list:
     edges = manifest.with_name("engine-edges.sqlite")
     files = (manifest, manifest.with_name(manifest.name + "-wal"), edges, edges.with_name(edges.name + "-wal"),
              modules.graph_name(manifest), manifest.with_name(modules.LEDGER_FILE))
-    if premap:  # the pre-map's record, and the stack step's: its services are the links' external nodes
+    if premap:  # the pre-map's record, the entry points', and the stack step's: its services are the links' external nodes
+        import entry_points
+        import observed_entries
         import technologies
         from premap import path
-        files += (path(manifest), technologies.path(manifest))
+        files += (path(manifest), entry_points.path(manifest), technologies.path(manifest),
+                  manifest.with_name(observed_entries.FILE))
     stamp = []
     for path in files:
         try:
@@ -1373,6 +1524,54 @@ def cached_links(manifest: Path, rules: list[dict], *, with_key: bool = False):
     raise ValueError("the mapping inputs changed while computing flow links; retry")
 
 
+def _handler_at(facts, at: dict) -> dict | None:
+    """The function of the snapshot the browser's handler is. The browser says where the function starts (`start`, from
+    `callFrame.functionLocation`): the one function that starts on that line, the nearest by column when several do. Without
+    it, the innermost function whose lines hold the place it paused at, when one stands out (a callback on that line
+    would be taken for the handler, so two of the same lines and name are none)."""
+    functions = facts.functions.get(at["file"], ())
+    start = at.get("start")
+    if start:
+        same = sorted((d for d in functions if d["line"] == start["line"]), key=lambda d: abs(d["column"] - start["column"]))
+        return same[0] if same and (len(same) == 1 or abs(same[0]["column"] - start["column"])
+                                    < abs(same[1]["column"] - start["column"])) else None
+    inside = [d for d in functions if d["line"] <= at["line"] <= (d["end"] or d["line"])]
+    deepest = max(inside, key=lambda d: (d["line"], -(d["end"] or d["line"])), default=None)
+    same = [d for d in inside if deepest and (d["line"], d["end"]) == (deepest["line"], deepest["end"])]
+    same = same if len(same) == 1 else [d for d in same if d["name"] == at["name"]]
+    return same[0] if len(same) == 1 else None
+
+
+def _observed_entries(manifest: Path, store, facts, gaps: list[dict]) -> list[dict]:
+    """The controls the browser pressed (`observed_entries`) as candidates at their handler (`_handler_at`). An inline arrow
+    is its own node, owned by the function that holds it (as the static reader's `inline` handlers are). A handler the
+    browser isolated that no function of the snapshot stands for is a gap at the place it paused; one handler is one entry,
+    at the first control that reached it, and `link_facts` leaves it out where a static reader starts there. A static
+    candidate of the same name does not leave it out: it may start from another function (a member of a type that the
+    handler implements), and the two are told apart by the function."""
+    import observed_entries
+    found: dict[str, dict] = {}
+    for row in observed_entries.rows(manifest, [], set(store.iter_paths())):  # no static row: the function is the identity, not the name
+        at = row.get("at")
+        if not at:
+            continue
+        handler = _handler_at(facts, at)
+        if handler is None:
+            gap = {"site": f"{at['file']}:{at['line']}", "reason": f"observed: the handler {at['name']} the browser isolated "
+                   "is no one function of the snapshot"}
+            if gap not in gaps:
+                gaps.append(gap)
+            continue
+        anonymous = handler["name"] == "(anonymous)"
+        symbol = handler["id"] if anonymous else facts.node(handler["id"])
+        if symbol:
+            found.setdefault(symbol, {
+                **{key: value for key, value in row.items() if key != "declared_in"}, "symbol": symbol,
+                "site": f"{at['file']}:{handler['line']}", "handler_source": "inline" if anonymous else "osservato",
+                **({"owner": facts.node(handler["id"])} if anonymous else {})})
+    return list(found.values())
+
+
 def _classify_entries(candidates, attributes, decisions, held, actions, found, gaps):
     """Apply classifications to snapshot evidence, including the original attribute glob rules."""
     import entries
@@ -1404,6 +1603,10 @@ def _classify_entries(candidates, attributes, decisions, held, actions, found, g
             continue
         evidence = {key: item[key] for key in ("reader", "shape", "column", "event", "label", "label_gap", "handler_source",
                                                "path", "method", "declared_in", "handler_confidence") if item.get(key) is not None}
+        if "schema" in item:  # None is a path that stands for no single schema: a gap of the declared routes
+            evidence["schema"] = item["schema"]
+            if item.get("page"):
+                evidence["page"] = True
         found.append({"symbol": handler, "site": site, "kind": "azione" if legacy else rule["entry"],
                       "source": "regola" if legacy else rule["source"], **evidence})
         if owner:
@@ -1560,7 +1763,16 @@ def _trace_path(links, start, direction, boundary, max_edges, outgoing, incoming
 
 # ---------------------------------------------------------------- levels
 
-LEVELS = ("fisico", "logico", "dati", "ux")
+LEVELS = ("codice", "moduli", "dati", "persone")
+RENAMED = {"fisico": "codice", "logico": "moduli", "ux": "persone"}  # the old names, still taken until T2.D
+
+
+def level_name(level: str) -> str:
+    """A flow's level as LEVELS names it; an old name (`RENAMED`) is taken as its new one."""
+    level = RENAMED.get(level, level)
+    if level not in LEVELS:
+        raise ValueError(f"level must be one of {', '.join(LEVELS)}")
+    return level
 
 
 def file_modules(manifest: Path) -> dict[str, str]:
@@ -1581,24 +1793,24 @@ def file_modules(manifest: Path) -> dict[str, str]:
 
 
 def at_level(flow: dict, level: str, modules_of: dict[str, str]) -> dict:
-    """One flow seen at a level; the flow itself does not change.
+    """One flow seen at a level (`level_name`); the flow itself does not change.
 
-    `logico` contracts the symbols of one module into a node and keeps a symbol with
-    no module as it is; `dati` keeps the store accesses; `ux` keeps the user
-    actions and who shows the data. Every contracted link counts the links it stands for.
+    `codice` is the flow's symbols as they are; `moduli` is the same nature, code, at the depth of a module: it
+    contracts the symbols of one module into a node and keeps a symbol with no module as it is; `dati` keeps the
+    store accesses; `persone` keeps the user actions and who shows the data. Every contracted link counts the links
+    it stands for.
     """
-    if level == "fisico":
+    level = level_name(level)
+    if level == "codice":
         return flow
-    if level not in LEVELS:
-        raise ValueError(f"level must be one of {', '.join(LEVELS)}")
     edges = flow["edges"]
     if level == "dati":
         edges = [edge for edge in edges if edge["type"] in ("scrive", "legge")]
-    elif level == "ux":
+    elif level == "persone":
         edges = [edge for edge in edges if edge["type"] in ("attiva", "legge")]
 
     def seen_as(node: str) -> str:
-        if level != "logico" or "::" not in node:
+        if level != "moduli" or "::" not in node:
             return node
         module = modules_of.get(node.split("::", 1)[0])
         return f"module:{module}" if module else node
@@ -1797,7 +2009,7 @@ def file_sizes(manifest: Path) -> dict[str, int]:
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="command", required=True)
-    for name in ("links", "trace", "units", "candidates", "shapes", "paths"):
+    for name in ("links", "trace", "units", "candidates", "shapes", "paths", "wrappers"):
         command = sub.add_parser(name)
         command.add_argument("manifest", type=Path)
         command.add_argument("--rules", type=Path, help="default: the rules recorded beside this snapshot")
@@ -1820,7 +2032,7 @@ def main(argv=None) -> int:
     group.add_argument("--to", dest="start_to")
     group.add_argument("--through", dest="start_through")
     trace_parser.add_argument("--boundary", action="append", default=None)
-    trace_parser.add_argument("--level", choices=LEVELS, default="fisico")
+    trace_parser.add_argument("--level", choices=LEVELS + tuple(RENAMED), default="codice")
     args = parser.parse_args(argv)
     manifest = args.manifest.resolve()
     from run_store import store_of
@@ -1843,6 +2055,10 @@ def _cli_query(args, manifest, parser):
         parser.error("offset must be nonnegative and limit between 1 and 1000")
     recorded = manifest.with_name("flow-rules.json")
     rules = load_rules(args.rules) if args.rules else load_rules(recorded) if recorded.is_file() else []
+    if args.command == "wrappers":
+        import http_wrappers
+        print(json.dumps(http_wrappers.wrappers(manifest, rules), indent=2, ensure_ascii=False))
+        return 0
     if args.command in ("candidates", "shapes", "paths"):
         import entries
         import flow_questions
@@ -1890,7 +2106,8 @@ def _cli_query(args, manifest, parser):
                                                                 (args.start_through, "through")) if value)
     flow = trace(links, start, direction, args.boundary)
     if direction != "through":
-        flow = at_level(flow, args.level, file_modules(args.manifest.resolve()) if args.level == "logico" else {})
+        level = level_name(args.level)
+        flow = at_level(flow, level, file_modules(args.manifest.resolve()) if level == "moduli" else {})
     print(json.dumps(flow, indent=2, sort_keys=True))
     return 0
 

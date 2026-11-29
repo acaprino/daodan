@@ -34,7 +34,7 @@ def build(tmp_path, name, change=None):
     own = ANSWERS / name  # a project written for this source, beside its answers
     shutil.copytree(own if own.is_dir() else CORPUS / name, project, ignore=shutil.ignore_patterns("expected.json"))
     manifest = tmp_path / "out" / "manifest.sqlite"
-    snapshot.write_snapshot(project, manifest)
+    snapshot.read_project(project, manifest)
     return premap.write(manifest, sources=(meson,), runner=replay(name, change))
 
 
@@ -84,7 +84,7 @@ def test_commands_configure_each_top_meson_folder_with_the_network_closed():
         inventory = Inventory()
 
     commands = meson.commands(Context())
-    assert {c["cwd"] for c in commands} == {"."} and {c["network"] for c in commands} == {"none"}
+    assert {c["cwd"] for c in commands} == {"."} and {c["phase"] for c in commands} == {"execute"}
     assert {c["tool"] for c in commands} == {"meson"} and len(commands) == 2
 
 

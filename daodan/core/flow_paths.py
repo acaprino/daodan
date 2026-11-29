@@ -319,8 +319,6 @@ def _correct(step, fix, links, manifest):
 
 
 def _chain(links, card, decision, manifest, cacheable):
-    if card.get("handler_confidence") == "sampled":
-        raise ValueError("the sampled handler is not a proved binding")
     all_steps = _detail(manifest, links, card, cacheable)
     numbers, corrections = decision.get("steps"), decision.get("corrections", [])
     if not isinstance(numbers, list) or not numbers or any(type(n) is not int or not 1 <= n <= len(all_steps) for n in numbers):

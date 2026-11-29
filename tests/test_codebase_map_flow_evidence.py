@@ -32,52 +32,18 @@ def ordinary_map():
                    "arrows": [{"from": "Invio", "to": "Ordini", "data": "ordine"}]}]}
 
 
-def install_observation(manifest, name, *, sampled=False):
+def install_observation(manifest, name):
     with code_graph.Snapshot(manifest) as snap:
         out = edge_store.default_edge_store(manifest)
         static, _, _ = edge_store.read_edge_store(out, snap.store)
-        decl, line = snap.connection.execute("SELECT id,l0 FROM sem_declarations WHERE name=?", (name,)).fetchone()
-        ref, caller, line0, col = snap.connection.execute(
-            "SELECT id,caller,l0,c0 FROM sem_references WHERE last_name='fn' AND kind='call'").fetchone()
-        if sampled:
-            rows = [{"file": "controls.py", "reference_id": ref, "kind": "call", "caller": caller, "l0": line0,
-                     "c0": col, "language": "python", "confidence": "sampled", "resolver": "fixture-sampler",
-                     "verdict": "project-callable", "target_id": decl, "symbol": name, "payload": {}}]
-            facts = {}
-        else:
-            sites = [{"file": "controls.py", "line": line0 - 1, "column": col, "name": "fn", "role": "call",
-                      "callees": [{"kind": "project", "name": name, "file": "handlers.py", "line": line - 1}]}]
-            rows, facts = dynamic.join(snap, "python", sites, static, observer)
+        line, = snap.connection.execute("SELECT l0 FROM sem_declarations WHERE name=?", (name,)).fetchone()
+        line0, col = snap.connection.execute(
+            "SELECT l0,c0 FROM sem_references WHERE last_name='fn' AND kind='call'").fetchone()
+        sites = [{"file": "controls.py", "line": line0 - 1, "column": col, "name": "fn", "role": "call",
+                  "callees": [{"kind": "project", "name": name, "file": "handlers.py", "line": line - 1}]}]
+        rows, facts = dynamic.join(snap, "python", sites, static, observer)
         code_graph.write_observed(snap, out, "python", rows, {"resolver": "fixture", **facts})
         return facts
-
-
-def test_sampled_callee_cannot_certify_a_write_or_an_inverse_path(tmp_path):
-    _, manifest = write_project(tmp_path, FILES)
-    static_store(manifest)
-    install_observation(manifest, "save", sampled=True)
-    for _ in range(2):  # Reload the published links and trace cache, too.
-        links = flows.cached_links(manifest, RULES)
-        card, = flow_paths.page(manifest, RULES)["cards"]
-        steps = flow_paths.page(manifest, RULES, card_id=card["card_id"])["steps"]
-        write, = [s for s in steps if s["to"] == EFFECT]
-        assert (write["end"], write["confidence"], write["resolver"]) == ("lacuna", "sampled", "fixture-sampler")
-        decision = {"card_id": card["card_id"], "steps": [write["n"]], "data": ["ordine"],
-                    "name": "Registrazione degli ordini", "area": AREA, "types": ["funzionale"]}
-        assert flow_paths.record(manifest, RULES, decision)["status"] == "refused"
-        for target in (EFFECT, "handlers.py::save"):
-            result = flows.trace(links, target, "through")
-            assert not result["entries"] and not result["complete"]
-        direct = flows.trace(links, ENTRY, "from")
-        assert EFFECT not in direct["nodes"] and any(g.get("to") == EFFECT for g in direct["gaps"])
-    report = system_map.record(manifest, RULES, ordinary_map())["flows"][0]
-    assert (report["status"], report["reachability"]) == ("refused", "unproved")
-    # A separate rule about the literal call syntax does not require knowing
-    # which project function the sampled frame represents.
-    independent = [*RULES, {"link": "scrive", "written": "fn", "store": "db", "key": "arg0"}]
-    result = system_map.record(manifest, independent, ordinary_map())["flows"][0]
-    assert result["reachability"] == "verified"
-    assert all("confidence" not in p for p in result["arrows"][0]["proof"])
 
 
 def test_an_exact_observation_disagreeing_with_scip_rechecks_the_saved_flow(tmp_path):
@@ -98,7 +64,7 @@ def test_an_exact_observation_disagreeing_with_scip_rechecks_the_saved_flow(tmp_
     assert system_map.load(manifest, RULES)["flows"][0]["reachability"] == "verified"
 
 
-def test_an_old_callee_based_write_survives_only_exact_evidence(tmp_path):
+def test_an_old_callee_based_write_survives_exact_evidence(tmp_path):
     _, manifest = write_project(tmp_path, FILES)
     static_store(manifest)
     assert install_observation(manifest, "save")["joined"] == 1
@@ -117,9 +83,6 @@ def test_an_old_callee_based_write_survives_only_exact_evidence(tmp_path):
     path.write_text(json.dumps(prior))
     loaded, = system_map.load(manifest, RULES)["flows"]
     assert loaded["fresh"] and loaded["arrows"][0]["proof"][0]["confidence"] == "observed"
-    install_observation(manifest, "save", sampled=True)
-    loaded, = system_map.load(manifest, RULES)["flows"]
-    assert not loaded["fresh"] and loaded["reachability"] == "unproved"
 
 
 def test_live_graph_stamp_tracks_input_files_and_the_indexer_identity(tmp_path, monkeypatch):

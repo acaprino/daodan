@@ -16,7 +16,7 @@
     "env": {
      "LC_ALL": "C"
     },
-    "network": "none"
+    "phase": "execute"
    },
    "result": {
     "returncode": 0,

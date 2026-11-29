@@ -33,6 +33,7 @@ import code_graph  # noqa: E402
 import container  # noqa: E402
 import preparation  # noqa: E402
 from indexers import components, typescript  # noqa: E402
+from read_manifest import read_manifest  # noqa: E402
 
 FIXTURE = HERE / "fixtures/components"
 SVELTEKIT = HERE.parent / "benchmarks/project-model/fixtures/js-sveltekit"
@@ -304,7 +305,7 @@ def test_the_components_are_turned_into_typescript_in_the_run_and_their_index_gi
     prepare, execute = seen["prepare"][2], seen["command"][2]
     # Daodan's Vue tool, installed after the restore: the execution takes the project's where it has one.
     [install] = components.install(LISTED)
-    assert prepare.index(install) > prepare.index(preparation.restore("npm", ["."], scripts=True))
+    assert prepare.index(install) > prepare.index(preparation.restore("npm", ["."]))
     # The generated files come before the indexer, in the copy, with no network, once the tsconfig is in place.
     generate = execute.index(components.generate(typescript.WORK, INDEXER))
     assert execute.index(f"cp {typescript.CONFIG} tsconfig.json") < generate < execute.index('scip-typescript)" index')
@@ -349,7 +350,7 @@ def test_sveltekit_writes_its_tsconfig_in_the_preparation_with_the_projects_kit(
                             brought=False)
     prepare = seen["prepare"][2]
     sync = typescript.generator(".", typescript.GENERATORS[".svelte-kit"])
-    assert prepare.index(sync) > prepare.index(preparation.restore("npm", ["."], scripts=True))
+    assert prepare.index(sync) > prepare.index(preparation.restore("npm", ["."]))
     assert "npx --no -- svelte-kit sync" in sync and "npx --no -- svelte-kit --version" in sync  # the project's kit
     assert result["indexer"]["generated"] == [{"command": "svelte-kit sync", "path": ".", "version": "2.8.0"}]
     assert not [gap for gap in result.get("gaps", ()) if gap["kind"] == "config_not_generated"]
@@ -371,6 +372,8 @@ def test_the_generators_line_says_what_the_projects_command_wrote_or_why_not(tmp
     bin_dir.mkdir()
     (work / "app").mkdir(parents=True)
     monkeypatch.setattr(typescript, "WORK", str(work))
+    # a log of its own: `preparation.LOG` is one file of the host's /tmp, which the workers running at once share
+    monkeypatch.setattr(preparation, "LOG", str(tmp_path / "restore.log"))
     line = typescript.generator("app", "svelte-kit sync")
 
     def played(npx: str) -> str:
@@ -432,8 +435,7 @@ def test_no_code_of_the_project_runs_on_the_host(tmp_path, monkeypatch):
             if rel.endswith((".js", "svelte-kit")):
                 subprocess.run(["node", str(probe / rel)], check=True, capture_output=True)
         assert len(list(probe.rglob("MARK-*"))) == 3
-    import snapshot
-    snapshot.build_manifest(project)
+    read_manifest(project)
     result, seen = _indexed(tmp_path / "run", monkeypatch, project)
     components.rewrite(Path(result["indexes"][0][0]), FIXTURE / "components.json", project)
     assert not list(project.rglob("MARK-*")) and not list((tmp_path / "run").rglob("MARK-*"))

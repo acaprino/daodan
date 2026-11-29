@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["mcp>=2.0.0,<3", "tree-sitter==0.26.0", "tree-sitter-language-pack==1.13.5", "sqlglot>=30", "PyYAML>=6"]
+# dependencies = ["mcp>=2.0.0,<3", "tree-sitter==0.26.0", "tree-sitter-language-pack==1.13.5", "sqlglot>=30", "PyYAML>=6", "protobuf==7.36.2", "pip-requirements-parser==32.0.1"]
 # ///
 """Local stdio access to the project-bound Codebase Map service.
 
@@ -74,11 +74,13 @@ def create_server(project: str | Path, store: str | None = None) -> MCPServer:
         comments: bool = False, docs_only: bool = False,
         phase: int | None = None, stop_after: int | None = None,
         format: Literal["sqlite", "json"] = "sqlite", engine: bool = True,
+        run_commands: Literal["none", "preselected"] = "none",
     ) -> dict:
-        """Prepare a classic run and snapshot, and start the call-resolution engine pass beside it in the background (engine=false skips it); the result's engine reports its state and, per language, its coverage (sites with an answer by class, holes by class, uncertain arcs, complete or lower-bound). The host must dispatch its analysis workers."""
+        """Prepare a classic run and snapshot, and start the call-resolution engine pass beside it in the background (engine=false skips it); the result's engine reports its state and, per language, its coverage (sites with an answer by class, holes by class, uncertain arcs, complete or lower-bound). The host must dispatch its analysis workers. run_commands=preselected also runs the project's tests and starts its apps in Daodan's container, each folder's preselected command, to observe the calls they make: it costs time and memory, so ask the person before turning it on; none (the default) runs nothing."""
         return await _invoke(ctx, service.create_run, target, run_id, depth=depth,
                              critical=critical, comments=comments, docs_only=docs_only,
-                             phase=phase, stop_after=stop_after, format=format, engine=engine)
+                             phase=phase, stop_after=stop_after, format=format, engine=engine,
+                             run_commands=run_commands)
 
     @server.tool(annotations=read_only)
     async def codebase_map_runs(ctx: Context) -> dict:
@@ -87,8 +89,16 @@ def create_server(project: str | Path, store: str | None = None) -> MCPServer:
 
     @server.tool(annotations=read_only)
     async def codebase_map_status(ctx: Context, run_id: str) -> dict:
-        """Read canonical state and actual delivery gaps, including direct worker changes, and the call-resolution engine state and, per language, its coverage (sites with an answer by class, holes by class, uncertain arcs, complete or lower-bound), and the analysis's last progress (step, analyzer, done of total)."""
+        """Read canonical state and actual delivery gaps, including direct worker changes, and the call-resolution engine state and, per language, its coverage (sites with an answer by class, holes by class, uncertain arcs, complete or lower-bound), and the analysis's last progress (step, analyzer, done of total), the one plan (`plan`: the eight steps with their state, the policy of network and container, the actions with their state, `awaiting_approval` included, and the gaps), and the hosts it waits for the person to approve, by tool (`egress`: read only, they are answered only in Daodan's app)."""
         return await _invoke(ctx, service.status, run_id)
+
+    @server.tool(annotations=writes)
+    async def codebase_map_set_command(
+        ctx: Context, run_id: str, kind: Literal["tests", "starts", "builds"], root: str, argv: list[str],
+        port: int | None = None, surface: str | None = None,
+    ) -> dict:
+        """Propose the command that runs the tests of, starts or builds a folder (`root`, from the project's root) of the run's project, as its words (`argv`). It is kept as the assistant's (`proposto`) and listed in Daodan's app, never preselected; only the person confirms, removes or chooses it there, and it never replaces theirs. It runs only in Daodan's container."""
+        return await _invoke(ctx, service.set_command, run_id, kind, root, argv, port=port, surface=surface)
 
     @server.tool(annotations=read_only)
     async def codebase_map_outline(
@@ -124,20 +134,23 @@ def create_server(project: str | Path, store: str | None = None) -> MCPServer:
         return await _invoke(ctx, service.search, run_id, query, anchors=anchors, limit=limit)
 
     @server.tool(annotations=writes)
-    async def codebase_map_index(ctx: Context, run_id: str, check: bool = False, break_lock: bool = False) -> dict:
-        """Report the bound run's lexical index state (fresh, missing, stale, corrupt, failed) and repair it unless check is true; break_lock removes the lock a crashed build left behind. Also reports the call-resolution engine store (fresh, running, missing, stale, failed, unavailable) and, per language, its coverage (sites with an answer by class, holes by class, uncertain arcs, complete or lower-bound), and, unless check is true, restarts its pass when it is not fresh or running."""
-        return await _invoke(ctx, service.index, run_id, check=check, break_lock=break_lock)
+    async def codebase_map_index(ctx: Context, run_id: str, check: bool = False, break_lock: bool = False,
+                                 targets: list[str] | None = None,
+                                 run_commands: Literal["none", "preselected"] = "none") -> dict:
+        """Report the bound run's lexical index state (fresh, missing, stale, corrupt, failed) and repair it unless check is true; break_lock removes the lock a crashed build left behind. Also reports the call-resolution engine store (fresh, running, missing, stale, failed, unavailable) and, per language, its coverage (sites with an answer by class, holes by class, uncertain arcs, complete or lower-bound), and, unless check is true, restarts its pass when it is not fresh or running. targets (working run only): paths of the project inside the run's target (no path::symbol) to index again at once, after you edit them: a changed one is read again into the snapshot and only what its change moves is indexed again; each target comes back with its language's edge state (fresh, running, ...) and, when fresh, its edges and holes by class with their cause. run_commands=preselected restarts the pass, even on a fresh store, its fresh static steps reused, to run the project's tests and start its apps in Daodan's container, each folder's preselected command: it costs time and memory, so ask the person before turning it on; none (the default) runs nothing."""
+        return await _invoke(ctx, service.index, run_id, check=check, break_lock=break_lock, targets=targets,
+                             run_commands=run_commands)
 
     @server.tool(annotations=writes)
     async def codebase_map_flows(ctx: Context, run_id: str, rules: list[dict] | None = None, start: str | None = None,
-                                 direction: str = "from", level: str = "fisico", limit: int = 100,
+                                 direction: str = "from", level: str = "codice", limit: int = 100,
                                  card: dict | None = None, brief: bool = False, map: dict | None = None,
                                  about: str | None = None, levels: list[str] | None = None,
                                  entry_offset: int | None = None, shape_offset: int | None = None,
                                  shape_answers: dict | None = None, trace_offset: int | None = None,
                                  trace_id: str | None = None, trace_decision: dict | None = None,
                                  next_question: bool = False, effect_offset: int | None = None) -> dict:
-        """Flows of the bound run, from the project's link rules. Without recorded rules it returns the rule format (status needs_rules) and the technologies the registry recognizes in each build unit: read the few files that decide how the project reads and writes its state, calls and declares its routes, reaches its stores and binds user actions, then pass rules to record them. Without start: entry points (routes, user actions, scheduled work), stores with their writers and readers, routes linked and declared gaps. With start, a node as file::symbol, store:name/key or module:name: direction from follows what it causes, to follows where its data comes from, through lists the entry points whose flow holds it. level is fisico (symbols), logico (modules), dati (store accesses) or ux (user actions and who shows the data). Links are direct (in the code), deduced (a rule pairs both ends) or declared (an external module); a value a rule cannot read is a gap, never a guess. card {name, type (dati, ux, servizio, dispositivo, misto), text} records your card of the flow at start: read the steps, open the source only where the data is written, read or changed, and write what happens to the data at each step; every line cites a file:line that is a step of this flow, or the card is refused. A flow answer carries its card, with fresh false when its files or supporting flow evidence changed. The system map (named nodes, flows, areas): brief=true returns the system brief, the map format and the areas to go through; map={...} records a proposal and reports accepted and refused evidence and flags incomplete flows with the missing steps, and the coverage; about="name" answers for an area, a flow or a node by id or current name, and with levels (persone, funzioni, dati, codice, infrastruttura) shows that flow at those levels. level is for a flow from start, levels for the system map. entry_offset=0 pages through unclassified AST entry candidates, even before rules; continue at next_offset. shape_offset pages the unknown forms; classify their rows with shape_answers. trace_offset pages the path cards; trace_id reads one card by numbered steps. next_question returns the next unreviewed card. trace_decision records a named chain by step numbers or an unresolved/excluded reason. These queries reuse snapshot evidence, even before custom link rules."""
+        """Flows of the bound run, from the project's link rules. Without recorded rules it returns the rule format (status needs_rules) and the technologies the registry recognizes in each build unit: read the few files that decide how the project reads and writes its state, calls and declares its routes, reaches its stores and binds user actions, then pass rules to record them. Without start: entry points (routes, user actions, scheduled work), stores with their writers and readers, routes linked and declared gaps. With start, a node as file::symbol, store:name/key or module:name: direction from follows what it causes, to follows where its data comes from, through lists the entry points whose flow holds it. level is codice (symbols), moduli (the same code by module), dati (store accesses) or persone (user actions and who shows the data); the old names fisico, logico and ux are still taken. Links are direct (in the code), deduced (a rule pairs both ends) or declared (an external module); a value a rule cannot read is a gap, never a guess. card {name, type (dati, ux, servizio, dispositivo, misto), text} records your card of the flow at start: read the steps, open the source only where the data is written, read or changed, and write what happens to the data at each step; every line cites a file:line that is a step of this flow, or the card is refused. A flow answer carries its card, with fresh false when its files or supporting flow evidence changed. The system map (named nodes, flows, areas): brief=true returns the system brief, the map format and the areas to go through; map={...} records a proposal and reports accepted and refused evidence and flags incomplete flows with the missing steps, and the coverage; about="name" answers for an area, a flow or a node by id or current name, and with levels, the natures of its nodes (persone, logico, dati, codice, fisico; the old funzioni and infrastruttura are still taken), shows that flow at those levels. level is for a flow from start, levels for the system map. entry_offset=0 pages through unclassified AST entry candidates, even before rules; continue at next_offset. shape_offset pages the unknown forms; classify their rows with shape_answers. trace_offset pages the path cards; trace_id reads one card by numbered steps. next_question returns the next unreviewed card. trace_decision records a named chain by step numbers or an unresolved/excluded reason. These queries reuse snapshot evidence, even before custom link rules."""
         return await _invoke(ctx, service.flows, run_id, rules=rules, start=start, direction=direction,
                              level=level, limit=limit, card=card, brief=brief, map=map, about=about, levels=levels,
                              entry_offset=entry_offset, shape_offset=shape_offset, shape_answers=shape_answers,
@@ -249,12 +262,14 @@ def create_server(project: str | Path, store: str | None = None) -> MCPServer:
         if not explorer:
             import secrets
             import threading
+            import service_registry
             import visual
             token = secrets.token_urlsafe(24)
             explorer.append((visual.make_server(None, visual.SCRIPT_DIR.parent / "assets" / "viewer",
                                                 routes=visual.live_routes(service),
                                                 actions=visual.live_actions(service), token=token,
-                                                stream=visual.live_stream(service)), token))
+                                                stream=visual.live_stream(service),
+                                                files=visual.mark_files(service_registry.Marks())), token))
             threading.Thread(target=explorer[0][0].serve_forever, daemon=True).start()
         server_, token = explorer[0]
         return {"url": f"http://127.0.0.1:{server_.server_address[1]}/?token={token}"}

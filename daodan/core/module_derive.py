@@ -1,8 +1,13 @@
 """Derivation of the module graph from one snapshot: build units merged per
 directory, declared and proposed modules verified, identities, file ownership
-and the edges between modules. Deterministic for the same inputs."""
+and the edges between modules. Deterministic for the same inputs.
+
+A module's `nature` (NATURES) is how concrete it is, not the nature of a node of the map (`node_model.NATURES`,
+derived): the envelope turns it into `concrete` (`node_model.concrete`). It keeps its name because renaming it touches
+the cache and a dozen tests with no new reader."""
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path, PurePosixPath
 
@@ -214,6 +219,7 @@ def _merge_units(units: list[dict]) -> dict[tuple[str, str, str | None], dict]:
                 "kinds": [unit["kind"]], "ecosystems": [unit["ecosystem"]], "description": unit["description"],
                 "manifests": [unit["path"]], "evidence": [{"path": unit["path"], "line": unit["line"]}],
                 "dependencies": set(unit["dependencies"]), "versions": {unit["path"]: dict(unit["versions"])},
+                "sdks": {unit["path"]: unit["sdks"]} if unit.get("sdks") else {},
                 "path_dependencies": list(unit["path_dependencies"]),
                 "patterns": [(pattern, unit["path"]) for pattern in unit["members"]], "registered_by": []}
             continue
@@ -229,6 +235,8 @@ def _merge_units(units: list[dict]) -> dict[tuple[str, str, str | None], dict]:
         merged["evidence"].append({"path": unit["path"], "line": unit["line"]})
         merged["dependencies"].update(unit["dependencies"])
         merged["versions"].setdefault(unit["path"], {}).update(unit["versions"])
+        if unit.get("sdks"):
+            merged["sdks"][unit["path"]] = unit["sdks"]
         merged["path_dependencies"].extend(unit["path_dependencies"])
         merged["patterns"].extend((pattern, unit["path"]) for pattern in unit["members"])
     return by_directory
@@ -255,7 +263,7 @@ def _register_members(inventory: _Inventory, by_directory: dict, gaps: list[dict
                     by_directory[member_key] = {
                         "directory": member, "name": None, "aliases": [], "kinds": ["workspace-member"],
                         "ecosystems": [merged["ecosystems"][0]], "description": None, "manifests": [],
-                        "evidence": [], "dependencies": set(), "versions": {}, "path_dependencies": [], "patterns": [],
+                        "evidence": [], "dependencies": set(), "versions": {}, "sdks": {}, "path_dependencies": [], "patterns": [],
                         "registered_by": []}
                 site = {"path": manifest, "line": _line_of(inventory.text(manifest), pattern)}
                 by_directory[member_key]["registered_by"].append((key, site))
@@ -282,6 +290,7 @@ def _build_module(inventory: _Inventory, merged: dict, by_directory: dict) -> di
         "registered_by": sorted({key[0] for key, _ in merged["registered_by"]}), "registrations": merged["registered_by"],
         "evidence": merged["evidence"], "dependencies": sorted(merged["dependencies"]),
         "versions": merged["versions"],  # manifest -> dependency -> its version requirement: the pre-map's, not modules.json's
+        "sdks": merged["sdks"],  # manifest -> the SDKs pub's `sdk:` source names: the pre-map's toolchains
         "path_dependencies": merged["path_dependencies"], "conflicts": [], "gaps": [], "status": "confirmed",
     }
 
@@ -311,9 +320,9 @@ def _virtual_source_tree(inventory: _Inventory, build_modules: list[dict]) -> li
     }]
 
 
-def _verified_module(inventory: _Inventory, store, provenance: str, record: dict) -> dict:
+def _verified_module(inventory: _Inventory, store, provenance: str, record: dict, symbols: bool = True) -> dict:
     """A declared or proposed module with every member and evidence resolved against the snapshot."""
-    members = [_member(inventory, store, text) for text in record["members"]]
+    members = [_member(inventory, store, text, symbols) for text in record["members"]]
     evidence = [_evidence(inventory, text) for text in record["evidence"]]
     module_gaps = [{"kind": "member_missing", "detail": f"{m['id']}: {m['reason']}"} for m in members if not m["resolved"]]
     module_gaps.extend({"kind": "evidence_missing", "detail": f"{e['path']}: {e['reason']}"} for e in evidence if not e["resolved"])
@@ -337,7 +346,8 @@ def _verified_module(inventory: _Inventory, store, provenance: str, record: dict
     }
 
 
-def _declared_modules(inventory: _Inventory, store, ledger: list[dict] | None, gaps: list[dict]) -> list[dict]:
+def _declared_modules(inventory: _Inventory, store, ledger: list[dict] | None, gaps: list[dict],
+                      symbols: bool = True) -> list[dict]:
     """Declared and proposed modules, every member verified."""
     declared: list[dict] = []
     if DECLARED_FILE in inventory.headers:
@@ -350,7 +360,7 @@ def _declared_modules(inventory: _Inventory, store, ledger: list[dict] | None, g
     for record in proposals:
         if slug(record["name"]) in declared_names:
             gaps.append({"kind": "proposal_superseded", "detail": f"proposal {record['name']} is now declared in {DECLARED_FILE}"})
-    return [_verified_module(inventory, store, provenance, record)
+    return [_verified_module(inventory, store, provenance, record, symbols)
             for provenance, records in (("declared", declared),
                                         ("proposed", [r for r in proposals if slug(r["name"]) not in declared_names]))
             for record in records]
@@ -592,11 +602,12 @@ def _uses_edges(modules: list[dict], edges: _Edges) -> None:
 
 
 def _module_edges(store, inventory: _Inventory, modules: list[dict], units: list[dict], build_by_key: dict,
-                  file_owner: dict, symbol_owner: dict, by_id: dict, gaps: list[dict]) -> list[dict]:
+                  file_owner: dict, symbol_owner: dict, by_id: dict, gaps: list[dict], symbols: bool = True) -> list[dict]:
     edges = _Edges(by_id)
     _build_edges(inventory, modules, units, build_by_key, edges)
-    _import_edges(store, file_owner, symbol_owner, edges)
-    if symbol_owner or any(m["provenance"] not in PHYSICAL for m in modules):
+    if symbols:  # `imports` and `calls` join what `parse` reads to the modules: they are `connect`'s, not `scan`'s
+        _import_edges(store, file_owner, symbol_owner, edges)
+    if symbols and (symbol_owner or any(m["provenance"] not in PHYSICAL for m in modules)):
         try:
             for call in _call_edges(store, symbol_owner, file_owner):
                 edges.add("calls", call["source"], call["target"], edges.status(call["source"], call["target"]),
@@ -607,12 +618,16 @@ def _module_edges(store, inventory: _Inventory, modules: list[dict], units: list
     return edges.listed()
 
 
+def status_counts(modules: list[dict]) -> dict:
+    return {s: sum(1 for m in modules if m["status"] == s) for s in STATUSES}
+
+
 def _coverage_summary(inventory: _Inventory, modules: list[dict], edge_list: list[dict]) -> dict:
     return {
         "files": len(inventory.files), "ecosystems": ECOSYSTEMS,
         "modules": {p: sum(1 for m in modules if m["provenance"] == p) for p in PROVENANCES},
         "natures": {n: sum(1 for m in modules if m["nature"] == n) for n in NATURES},
-        "statuses": {s: sum(1 for m in modules if m["status"] == s) for s in STATUSES},
+        "statuses": status_counts(modules),
         "edges": {k: sum(1 for e in edge_list if e["kind"] == k) for k in ("declares", "contains", "imports", "calls", "uses")},
     }
 
@@ -655,24 +670,40 @@ def build_graph(inventory: _Inventory) -> dict:
     return {"modules": modules, "edges": edges.listed(), "gaps": gaps}
 
 
-def derive(store, *, ledger: list[dict] | None = None) -> dict:
-    """Derive the module graph of a snapshot; deterministic for the same inputs."""
+def derive(store, *, ledger: list[dict] | None = None, edges: bool = True) -> dict:
+    """Derive the module graph of a snapshot; deterministic for the same inputs. With `edges=False` no symbol is read
+    and the graph has no `imports` and `calls` edges."""
     inventory = _Inventory(store)
     units, by_directory, build_modules, gaps = _build_units(inventory)
     modules = [*build_modules, *_virtual_source_tree(inventory, build_modules),
-               *_declared_modules(inventory, store, ledger, gaps)]
+               *_declared_modules(inventory, store, ledger, gaps, edges)]
     _assign_identities(modules)
     by_id = {m["id"]: m for m in modules}
     _measure_modules(inventory, modules)
     attach_toolchains(modules)
     file_owner, symbol_owner = _ownership(inventory, modules, by_id, gaps)
     build_by_key = {key: module["id"] for key, module in zip(by_directory, build_modules)}
-    edge_list = _module_edges(store, inventory, modules, units, build_by_key, file_owner, symbol_owner, by_id, gaps)
+    edge_list = _module_edges(store, inventory, modules, units, build_by_key, file_owner, symbol_owner, by_id, gaps,
+                              edges)
     modules.sort(key=lambda m: m["id"])
     for module in modules:
         module.pop("path_dependencies", None)
         module.pop("versions", None)
+        module.pop("sdks", None)
     return _graph(store, inventory, modules, edge_list, gaps)
+
+
+def premap_digest(premap_record: dict) -> str | None:
+    """Which pre-map a module graph holds: its `inputs_digest` with the state of each source (without its `seconds`).
+    The commands a quick caller left `not_run` and a later run ran give the same inputs and other facts (a toolchain's
+    version), and the graph must take them; the binding to the store file stays out, so an inventory and its read
+    snapshot hold the same graph. None for a record with no `inputs_digest`, which binds to no snapshot."""
+    if not premap_record.get("inputs_digest"):
+        return None
+    sources = [{key: value for key, value in source.items() if key != "seconds"}
+               for source in premap_record.get("sources") or ()]
+    text = json.dumps([premap_record["inputs_digest"], sources], sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
 def enrich_with_premap(store, graph: dict, premap_record: dict) -> dict:
@@ -781,6 +812,6 @@ def enrich_with_premap(store, graph: dict, premap_record: dict) -> dict:
     edge_list = [edge_map[k] for k in sorted(edge_map)]
     updated = {**graph, "modules": modules, "edges": edge_list,
                "coverage": _coverage_summary(inventory, modules, edge_list)}
-    if premap_record.get("inputs_digest"):
-        updated["premap_digest"] = premap_record["inputs_digest"]
+    if premap_digest(premap_record):
+        updated["premap_digest"] = premap_digest(premap_record)
     return updated

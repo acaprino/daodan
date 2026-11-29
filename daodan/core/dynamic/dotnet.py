@@ -31,7 +31,7 @@ Aspire.Hosting.Testing (`ASPIRE`), starts its services as containers through Asp
 needs is one the execution does not give, since it would let a test start any container on any network, so its
 tests do not run (`tests_need_container_engine`); one that only references an app host reads its model, and runs. `observe` is one container run on the SDK the pre-map states
 (`csharp.structure`), else Daodan's: the preparation, with the registries, builds Daodan's two projects and each
-test project (which restores it); the execution, with no network, rewrites the assemblies under the copy of the
+test project (which restores it); the execution, behind the run's proxy, rewrites the assemblies under the copy of the
 checkout and runs each project's tests, `--no-build`, stopped after `LIMIT` seconds. Back come the rewriter's
 table, the recorder's files (one per process) and each run's log and exit code.
 
@@ -60,7 +60,7 @@ import preparation
 from indexers import csharp, jvm
 
 # The observer this module is (`dynamic.observers`): its entry, its recorder's version, the languages it observes.
-ENTRY, VERSION, LANGUAGES = "dynamic-record-dotnet", "1", ("csharp",)
+NAME, VERSION, LANGUAGES = "dynamic-record-dotnet", "1", ("csharp",)
 CECIL = ("https://api.nuget.org/v3-flatcontainer/mono.cecil/0.11.6/mono.cecil.0.11.6.nupkg",
          "d2a23832aaa948ba9a01acc42b5726e34c5f995958f1b30d45c0e7c70b3a72d5", "mono.cecil.0.11.6.nupkg")  # MIT,
 # published 2024-10-02: its sha512 is the one NuGet's catalog states
@@ -124,7 +124,7 @@ def plan(record: dict, files: list[str], read) -> dict:
         if aspire:
             gaps.append({"kind": "tests_need_container_engine", "path": rel, "detail": (
                 f"{rel} {aspire}, which starts its services as containers: Aspire needs a container engine reachable "
-                "from the tests, which Daodan's execution does not give (no network, no engine socket: one would let "
+                "from the tests, which Daodan's execution does not give (no engine socket: one would let "
                 "a test start any container on any network); its tests do not run")})
             continue
         root, name = posixpath.dirname(rel), posixpath.basename(rel)

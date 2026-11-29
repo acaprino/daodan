@@ -21,7 +21,7 @@
      "RENOVATE_REQUIRE_CONFIG": "ignored",
      "RENOVATE_BASE_DIR": "/tmp/daodan-renovate"
     },
-    "network": "none"
+    "phase": "execute"
    },
    "result": {
     "returncode": 0,

@@ -14,7 +14,6 @@ if str(SCRIPTS) not in sys.path:
     sys.path.insert(0, str(SCRIPTS))
 
 import import_resolution  # noqa: E402
-import resolve_edges  # noqa: E402
 import semantic_index  # noqa: E402
 import semantic_store  # noqa: E402
 import snapshot  # noqa: E402
@@ -26,49 +25,7 @@ from languages import (  # noqa: E402
     get_adapter,
 )
 from snapshot_store import open_snapshot  # noqa: E402
-
-
-def _encode_varint(value: int) -> bytes:
-    out = bytearray()
-    while value > 0x7F:
-        out.append((value & 0x7F) | 0x80)
-        value >>= 7
-    out.append(value & 0x7F)
-    return bytes(out)
-
-
-def _pb_field_varint(field_no: int, value: int) -> bytes:
-    return _encode_varint((field_no << 3) | 0) + _encode_varint(value)
-
-
-def _pb_field_bytes(field_no: int, payload: bytes) -> bytes:
-    return _encode_varint((field_no << 3) | 2) + _encode_varint(len(payload)) + payload
-
-
-def _pb_scip_occurrence(rng: list[int], symbol: str, roles: int) -> bytes:
-    packed_range = b"".join(_encode_varint(x) for x in rng)
-    return (
-        _pb_field_bytes(1, packed_range)
-        + _pb_field_bytes(2, symbol.encode("utf-8"))
-        + (_pb_field_varint(3, roles) if roles else b"")
-    )
-
-
-def _pb_scip_document(relative_path: str, language: str, occurrences: list[bytes]) -> bytes:
-    body = _pb_field_bytes(1, relative_path.encode("utf-8"))
-    for occ in occurrences:
-        body += _pb_field_bytes(2, occ)
-    body += _pb_field_bytes(4, language.encode("utf-8"))
-    return body
-
-
-def _pb_scip_index(tool_name: str, tool_version: str, documents: list[bytes]) -> bytes:
-    tool_info = _pb_field_bytes(1, tool_name.encode("utf-8")) + _pb_field_bytes(2, tool_version.encode("utf-8"))
-    metadata = _pb_field_varint(1, 0) + _pb_field_bytes(2, tool_info)
-    out = _pb_field_bytes(1, metadata)
-    for doc in documents:
-        out += _pb_field_bytes(2, doc)
-    return out
+from read_manifest import read_manifest  # noqa: E402
 
 
 class KotlinLanguageTests(unittest.TestCase):
@@ -131,7 +88,7 @@ class KotlinLanguageTests(unittest.TestCase):
                 "package demo.billing\n\nimport demo.core.record\n\nfun run(): Boolean {\n    return record(10)\n}\n",
                 encoding="utf-8",
             )
-            manifest = snapshot.build_manifest(root)
+            manifest = read_manifest(root)
             index = semantic_index.build_semantic_index(manifest)
             self.assertEqual(index["coverage"]["src/Invoice.kt"]["status"], "ast")
             calls = [r for r in index["references"] if r["file"] == "src/Invoice.kt" and r["kind"] == "call"]
@@ -206,7 +163,7 @@ class CSharpLanguageTests(unittest.TestCase):
             root = Path(tmp) / "csproj"
             root.mkdir(parents=True)
             (root / "Service.cs").write_text(code, encoding="utf-8")
-            manifest = snapshot.build_manifest(root)
+            manifest = read_manifest(root)
             index = semantic_index.build_semantic_index(manifest)
             self.assertEqual(index["coverage"]["Service.cs"]["status"], "ast")
             calls = [r for r in index["references"] if r["file"] == "Service.cs" and r["kind"] == "call"]
@@ -259,7 +216,7 @@ class SingleFileComponentTests(unittest.TestCase):
             (root / "Button.vue").write_text(self.VUE_SOURCE, encoding="utf-8")
             (root / "Panel.svelte").write_text(self.SVELTE_SOURCE, encoding="utf-8")
 
-            manifest = snapshot.build_manifest(root)
+            manifest = read_manifest(root)
             self.assertEqual(manifest["files"]["Button.vue"]["status"], "parsed")
             self.assertEqual(manifest["files"]["Panel.svelte"]["status"], "parsed")
             self.assertIn("submit", manifest["files"]["Button.vue"]["symbols"])
@@ -312,7 +269,7 @@ class SingleFileComponentTests(unittest.TestCase):
             (root / "Page.astro").write_text(self.ASTRO_SOURCE, encoding="utf-8")
             lines = self.ASTRO_SOURCE.split("\n")
 
-            manifest = snapshot.build_manifest(root)
+            manifest = read_manifest(root)
             page = manifest["files"]["Page.astro"]
             self.assertEqual(page["language"], "astro")
             self.assertEqual(page["status"], "parsed")
@@ -348,7 +305,7 @@ class SingleFileComponentTests(unittest.TestCase):
             root = Path(tmp) / "site"
             root.mkdir(parents=True)
             (root / "Plain.astro").write_text(source, encoding="utf-8")
-            entry = snapshot.build_manifest(root)["files"]["Plain.astro"]
+            entry = read_manifest(root)["files"]["Plain.astro"]
             self.assertEqual(entry["status"], "parsed")
             self.assertEqual(entry["imports"], [])
             self.assertEqual(entry["symbols"][".x"]["start"], 3)
@@ -377,7 +334,7 @@ class TauriCrossLanguageBridgeTests(unittest.TestCase):
                 '#[tauri::command]\nfn persist() {}\n'
                 'fn main() { tauri::Builder::default().invoke_handler(tauri::generate_handler![persist]).run(tauri::generate_context!()); }\n')
             manifest = Path(tmp) / "manifest.sqlite"
-            snapshot.write_snapshot(root, manifest)
+            snapshot.read_project(root, manifest)
             button = next(c for c in flow_paths.page(manifest, [])["cards"] if c.get("label") == "Salva profilo")
             self.assertEqual((button["event"], button["handler"], button["site"]),
                              ("click", "src/view.tsx::save", "src/view.tsx:3"))
@@ -413,7 +370,7 @@ class TauriCrossLanguageBridgeTests(unittest.TestCase):
                 "#[tauri::command]\nfn retired() {}\n"
                 "fn main() { tauri::Builder::default().invoke_handler(tauri::generate_handler![persist]).run(tauri::generate_context!()); }\n")
             manifest = Path(tmp) / "manifest.sqlite"
-            snapshot.write_snapshot(root, manifest)
+            snapshot.read_project(root, manifest)
             # SCIP identifies the TypeScript SDK function. The exact registration identifies the next hop.
             with open_snapshot(manifest) as store:
                 row = store.connection.execute(
@@ -466,7 +423,7 @@ class TauriCrossLanguageBridgeTests(unittest.TestCase):
                 "mod commands; fn main() { tauri::Builder::default().invoke_handler("
                 "tauri::generate_handler![commands::load_user_profile]).run(tauri::generate_context!()); }\n", encoding="utf-8")
 
-            manifest = snapshot.build_manifest(root)
+            manifest = read_manifest(root)
             index = semantic_index.build_semantic_index(manifest)
             app_calls = [
                 r for r in index["references"]
@@ -480,7 +437,7 @@ class TauriCrossLanguageBridgeTests(unittest.TestCase):
             self.assertEqual(app_calls[0]["span"][0], 5)
 
             db_path = root / "manifest.sqlite"
-            snapshot.write_snapshot(root, db_path)
+            snapshot.read_project(root, db_path)
             with open_snapshot(db_path) as store:
                 impact = semantic_store.build_edit_impact(store, ["src-tauri/src/commands.rs::load_user_profile"])
                 callers = impact["targets"][0]["callers"]["listed"]
@@ -502,7 +459,7 @@ class TauriCrossLanguageBridgeTests(unittest.TestCase):
                 write(f"{app}/src-tauri/src/main.rs", rust)
             write("tools/helper.rs", "pub fn save() {}\n")
             old, new = Path(tmp) / "before.sqlite", Path(tmp) / "after.sqlite"
-            snapshot.write_snapshot(root, old)
+            snapshot.read_project(root, old)
             def targets(path):
                 with open_snapshot(path) as store:
                     return {file: target for file, target in store.connection.execute(
@@ -512,12 +469,12 @@ class TauriCrossLanguageBridgeTests(unittest.TestCase):
             write("one/src-tauri/src/main.rs", "#[tauri::command]\nfn save() {}\n" + register)
             write("two/src-tauri/src/main.rs", "#[tauri::command]\nfn save() {}\n")
             with open_snapshot(old) as previous:
-                snapshot.write_snapshot(root, new, previous=previous)
+                snapshot.read_project(root, new, previous=previous)
             self.assertEqual(targets(new), {"one/src/ui.ts": "one/src-tauri/src/main.rs::function@2:0",
                                             "two/src/ui.ts": None, "three/src/ui.ts": None})
 
 
-class SqlAstAndScipEngineTests(unittest.TestCase):
+class SqlAstTests(unittest.TestCase):
     def test_sql_adapter_populates_semantic_declarations_and_table_references(self):
         sql_code = (
             "CREATE TABLE orders (id INT PRIMARY KEY, user_id INT);\n"
@@ -529,7 +486,7 @@ class SqlAstAndScipEngineTests(unittest.TestCase):
             root = Path(tmp) / "sqlproj"
             root.mkdir(parents=True)
             (root / "schema.sql").write_text(sql_code, encoding="utf-8")
-            manifest = snapshot.build_manifest(root)
+            manifest = read_manifest(root)
             index = semantic_index.build_semantic_index(manifest)
             self.assertEqual(index["coverage"]["schema.sql"]["status"], "ast")
             view_Symbols = [c for c in get_adapter("sql").parse(sql_code, "schema.sql").classes if c.name == "active_orders"]
@@ -573,67 +530,6 @@ class SqlAstAndScipEngineTests(unittest.TestCase):
                 "view.sql",
             )
             self.assertTrue(any("sqlglot" in n for n in result.notes))
-
-    def test_resolve_edges_scip_engine_resolves_multi_language_calls_from_protobuf_index(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp) / "tsproj"
-            root.mkdir(parents=True)
-            # `service.execute()` on an unannotated parameter is unresolved lexically ("unknown-receiver")
-            (root / "caller.ts").write_text(
-                "export function run(service: any) {\n"
-                "  return service.execute();\n"
-                "}\n",
-                encoding="utf-8",
-            )
-            (root / "worker.ts").write_text(
-                "export class Worker {\n"
-                "  execute() {\n"
-                "    return 42;\n"
-                "  }\n"
-                "}\n",
-                encoding="utf-8",
-            )
-            manifest = root.parent / "manifest.sqlite"
-            snapshot.write_snapshot(root, manifest)
-
-            sym = "scip-typescript npm pkg 1.0.0 worker.ts/Worker#execute()."
-            doc_worker = _pb_scip_document(
-                "worker.ts",
-                "typescript",
-                # line 1 (0-based) = line 2 (`  execute() {`), char 2..9
-                [_pb_scip_occurrence([1, 2, 1, 9], sym, 1)],
-            )
-            doc_caller = _pb_scip_document(
-                "caller.ts",
-                "typescript",
-                # line 1 (0-based) = line 2 (`  return service.execute();`), char 17..24 (`execute`)
-                [_pb_scip_occurrence([1, 17, 1, 24], sym, 0)],
-            )
-            scip_bytes = _pb_scip_index("scip-typescript", "0.3.14", [doc_worker, doc_caller])
-            scip_path = root / "index.scip"
-            scip_path.write_bytes(scip_bytes)
-
-            edges_out = root.parent / "engine-edges.sqlite"
-            engine = resolve_edges.ScipEngine(root, [scip_path])
-            report = resolve_edges.resolve_edges(
-                manifest,
-                engine=engine,
-                limit=None,
-                stride=1,
-                out=edges_out,
-            )
-            self.assertTrue(report["available"], report)
-            self.assertEqual(report["confirmed_edges"], 1)
-            with open_snapshot(manifest) as store:
-                edges, binding, reason = resolve_edges.read_edge_store(edges_out, store)
-            self.assertIsNone(reason)
-            self.assertEqual(len(edges), 1)
-            self.assertEqual(edges[0]["resolver"], "scip:scip-typescript@0.3.14")
-            self.assertEqual(edges[0]["payload"]["detail"], "edge-call")
-            self.assertTrue(
-                edges[0]["target_id"].startswith(("worker.ts::method@", "worker.ts::function@")),
-                edges[0]["target_id"],
-            )
 
 
 if __name__ == "__main__":

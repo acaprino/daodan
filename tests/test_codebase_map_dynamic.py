@@ -99,7 +99,7 @@ def write_project(folder: Path, files: dict = FILES) -> tuple[Path, Path]:
         (project / rel).parent.mkdir(parents=True, exist_ok=True)
         (project / rel).write_text(text, encoding="utf-8", newline="\n")
     manifest = folder / "out" / "manifest.sqlite"
-    snapshot.write_snapshot(project, manifest)
+    snapshot.read_project(project, manifest)
     return project, manifest
 
 
@@ -295,9 +295,9 @@ def test_a_mock_is_not_a_destination(tmp_path):
     assert ("lib.py", 6, "real") not in ends(rows, manifest) and facts["mocked"] == 1
 
 
-# ------------------------------------------------------------------ sampled pairs
+# ------------------------------------------------------------------ a library with method calls
 
-SAMPLED_LIB = '''def one(box):
+BOX_LIB = '''def one(box):
     return 1
 
 
@@ -316,61 +316,16 @@ def use(box):
 def twice(box):
     return box.get() + box.get()
 '''
-AT = {name: f"lib.py::function@{at}" for name, at in (("one", "1:0"), ("get", "6:4"), ("put", "9:4"),
-                                                         ("use", "13:0"), ("twice", "17:0"))}
 
 
 def frame(name: str, line: int, column: int | None = 0) -> dict:
-    """A function of lib.py as a profiler's frame names it: its line from 0, its column when the profiler has it."""
+    """A function of lib.py as a recorder's callee names it: its line from 0, its column when the recorder has it."""
     return {"kind": "project", "file": "lib.py", "line": line, "column": column, "name": name, "type": "function"}
 
 
-# What a profiler gives: caller and callee of one stack, with the line of the call when it has it.
-PAIRS = [{"caller": frame("use", 12), "callee": frame("get", 5, 4), "line": 13},
-         {"caller": frame("use", 12, None), "callee": frame("put", 8, None), "line": 13},
-         {"caller": frame("put", 8, 4), "callee": frame("one", 0), "line": 9},  # through a parameter: `fn`
-         {"caller": frame("twice", 16), "callee": frame("get", 5, 4), "line": 17},  # two calls of `get` there
-         {"caller": frame("twice", 16), "callee": frame("get", 5, 4), "line": None}]
-SAMPLER = dynamic.resolver(observer, sampled=True)
-
-
-def test_a_sampled_pair_closes_the_hole_of_the_one_call_its_line_names_else_joins_two_declarations(tmp_path):
-    """A pair is placed on the call of its line in the caller with the callee's name when there is one only; else
-    it is an edge between the two declarations that answers no reference. Where the exact recorder saw the same
-    call, the exact end closes the hole; the two are counted apart."""
-    _project, manifest = write_project(tmp_path, {"lib.py": SAMPLED_LIB})
-    out = static_store(manifest)
-    exact = [{"file": "lib.py", "line": 13, "column": 15, "name": "get", "role": "call",
-              "callees": [frame("get", 5, 4)]}]
-    with code_graph.Snapshot(manifest) as snap:
-        edges, _binding, _reason = rx.read_edge_store(out, snap.store)
-        rows, facts = dynamic.join(snap, "python", exact, edges, observer)
-        sampled, said = dynamic.join_sampled(snap, "python", PAIRS, observer)
-        assert SAMPLER != RESOLVER and all(row["confidence"] == "sampled" and row["resolver"] == SAMPLER
-                                           for row in sampled)
-        assert {(row["l0"], row["target_id"]) for row in sampled if row["reference_id"]} == {
-            (14, AT["get"]), (14, AT["put"])}
-        assert {(row["caller"], row["l0"], row["target_id"], row["payload"]["unplaced"]) for row in sampled
-                if row["reference_id"] is None} == {(AT["put"], 10, AT["one"], "not-found"),
-                                                    (AT["twice"], 18, AT["get"], "ambiguous"),
-                                                    (AT["twice"], None, AT["get"], "no-line")}
-        assert said == {"pairs": 5, "placed": 2, "unplaced": {"ambiguous": 1, "no-line": 1, "not-found": 1}}
-        coverage = code_graph.write_observed(snap, out, "python", rows + sampled,
-                                             {"resolver": RESOLVER, **facts, "sampled": {"resolver": SAMPLER, **said}})
-    assert (coverage["answered"]["observed"], coverage["answered"]["sampled"]) == (1, 1)
-    assert coverage["observed"]["closed"] == coverage["sampled"]["closed"] == {"no-occurrence": 1}
-    assert (coverage["sampled"]["sites"], coverage["sampled"]["edges"]) == (2, 5)
-    assert coverage["sampled"]["resolver"] == SAMPLER and coverage["sampled"]["pairs"] == 5
-    assert coverage["sites"] == sum(coverage["answered"].values()) + sum(
-        hole["count"] for hole in coverage["holes"].values())
-    view = edge_view.load_edge_view(manifest)
-    calls = {(record["file"], record["span"][0], (record.get("parts") or [""])[-1]): record
-             for record in view["references"]}
-    assert (calls[("lib.py", 14, "get")]["target_id"], calls[("lib.py", 14, "get")]["confidence"]) == (
-        AT["get"], "observed")  # the exact end first
-    put = calls[("lib.py", 14, "put")]
-    assert (put["target_id"], put["confidence"], put["provenance"]) == (AT["put"], "sampled", [SAMPLER])
-    assert calls[("lib.py", 10, "fn")]["target_id"] is None  # an edge between declarations answers no call
+# The exact sites of `use`: `box.get()` and `box.put(one)`, each with its callee.
+GET = {"file": "lib.py", "line": 13, "column": 15, "name": "get", "role": "call", "callees": [frame("get", 5, 4)]}
+PUT = {"file": "lib.py", "line": 13, "column": 27, "name": "put", "role": "call", "callees": [frame("put", 8, 4)]}
 
 
 # ------------------------------------------------------------------ the step
@@ -391,8 +346,10 @@ class Container:
         return {"state": "done", "exit_code": 0, "outputs": []}
 
 
-def step(manifest: Path, box=None, engine=container.Engine("fake", ("fake",))) -> tuple[dict, list[dict], mock.Mock]:
-    """The dynamic step alone, with `box` as the container (none may start without one) and `engine` found."""
+def step(manifest: Path, box=None, engine=container.Engine("fake", ("fake",)), run_commands: str = "preselected") \
+        -> tuple[dict, list[dict], mock.Mock]:
+    """The dynamic step alone, with `box` as the container (none may start without one) and `engine` found; it runs
+    each slot's preselection unless told otherwise (`run_commands`)."""
     seen: list[dict] = []
     bus = pipeline.events.Bus()
     bus.subscribe(seen.append)
@@ -400,7 +357,7 @@ def step(manifest: Path, box=None, engine=container.Engine("fake", ("fake",))) -
     found = {"side_effect": engine} if isinstance(engine, Exception) else {"return_value": engine}
     with mock.patch.object(container, "find_engine", **found) as asked, \
             mock.patch.object(container, "run_in_container", side_effect=box):
-        result = pipeline.Dynamic.run(pipeline.Context(manifest, bus))
+        result = pipeline.RunAndObserve.run(pipeline.Context(manifest, bus, run_commands=run_commands))
     return result, seen, asked
 
 
@@ -417,13 +374,13 @@ def test_the_step_runs_the_declared_tests_in_the_container_and_saves_what_they_c
     result, seen, asked = step(manifest, box)
     assert asked.call_count == 1 and len(box.calls) == 1
     [call] = box.calls
-    assert call["out_dir"] == manifest.parent / dynamic.RUNS / observer.ENTRY  # beside the manifest
+    assert call["out_dir"] == manifest.parent / dynamic.RUNS / observer.NAME  # beside the manifest
     assert "run 0 . " in call["command"][2] and call["command"][2].count("-m pytest tests") == 1
     python = result["languages"]["python"]
     assert python["state"] == "observed" and python["edges"] > 0 and python["closed"] >= 6
     kinds = [(event["kind"], event["analyzer"]) for event in seen if event["kind"].startswith("analyzer.")]
-    assert kinds == [("analyzer.started", observer.ENTRY), ("analyzer.finished", observer.ENTRY)]
-    assert {event["step"] for event in seen} == {"dynamic"}
+    assert kinds == [("analyzer.started", observer.NAME), ("analyzer.finished", observer.NAME)]
+    assert {event["step"] for event in seen} == {"run_and_observe"}
     assert {event["data"].get("phase") for event in seen if event["kind"] == "progress"} >= {"plan", "tests", "join"}
     assert [event["data"]["gap"]["kind"] for event in seen if event["kind"] == "gap"] == ["runner_brought"]
     with code_graph.Snapshot(manifest) as snap:
@@ -449,7 +406,7 @@ def test_without_a_container_engine_the_step_states_the_gap_and_the_pipeline_goe
     assert asked.call_count == 1
     [event] = [event for event in seen if event["kind"] == "analyzer.unavailable"]
     assert event["level"] == "warning" and refused.cause in event["data"]["cause"]
-    assert event["data"]["remedy"] == refused.remedy and event["analyzer"] == observer.ENTRY
+    assert event["data"]["remedy"] == refused.remedy and event["analyzer"] == observer.NAME
     assert result["languages"]["python"]["state"] == "unavailable"
     with code_graph.Snapshot(manifest) as snap:
         edges, _binding, _reason = rx.read_edge_store(out, snap.store)
@@ -458,8 +415,8 @@ def test_without_a_container_engine_the_step_states_the_gap_and_the_pipeline_goe
     bus = pipeline.events.Bus()
     bus.subscribe(seen.append)
     context = pipeline.Context(manifest, bus)
-    context.results["dynamic"] = result
-    pipeline.Union.run(context)
+    context.results["run_and_observe"] = result
+    pipeline.AssembleGraph.run(context)
     [gap] = gaps(seen, "not-observed")
     assert refused.cause in gap["detail"]  # the union says the graph is static only, and why
 
@@ -491,13 +448,102 @@ def test_observed_edges_need_the_static_graph_they_answer(tmp_path):
     assert result["languages"]["python"]["state"] == "no-static-graph"
 
 
-def test_the_step_is_skipped_when_it_is_switched_off(case, monkeypatch):
-    _played, manifest, _sites = case
+@pytest.mark.parametrize("run_commands, said", [("none", "run_commands=none"),
+                                                 ("chosen", "no command was chosen")])
+def test_off_or_with_nothing_chosen_the_step_runs_nothing_and_says_why(tmp_path, run_commands, said):
+    """The step is off by default: no engine is asked, no container starts, nothing is explored, and the result says
+    why and how to turn it on; `chosen` with no choice the person made is the same."""
+    from dynamic import app
+    _project, manifest = write_project(tmp_path, {**FILES, **APP_FILES})
     static_store(manifest)
-    monkeypatch.setenv("DAODAN_DYNAMIC", "off")
-    result, seen, asked = step(manifest)
-    assert asked.call_count == 0 and [event["kind"] for event in seen] == ["gap"]
-    assert "DAODAN_DYNAMIC=off" in seen[0]["message"] and result["languages"] == {}
+    with mock.patch.object(app, "explore", side_effect=AssertionError("the app was explored")), \
+            mock.patch("egress.preflight", side_effect=AssertionError("a host was asked for")):
+        result, seen, asked = step(manifest, run_commands=run_commands)
+    assert asked.call_count == 0 and seen == []
+    assert result["languages"] == {} and said in result["skipped"] and "the graph stays static" in result["skipped"]
+    assert "run_commands=preselected" in result["remedy"] and "App" in result["remedy"]
+    # planning runs nothing: the alternatives are written all the same, for the plan and the App
+    found = dynamic.offered_of(manifest)[observer.NAME]
+    assert {(one["kind"], one["runner"]) for one in found} == {("tests", "pytest")}
+    with pytest.raises(ValueError, match="run_commands"):
+        dynamic.run(manifest, pipeline.events.Bus(), "all")
+
+
+APP_FILES = {"package.json": '{"scripts": {"dev": "vite --port 5173"}}', "src/main.ts": "export const x = 1\n"}
+
+
+def test_the_step_explores_the_app_the_project_declares_and_says_what_it_could_not(tmp_path):
+    from dynamic import app
+    _project, manifest = write_project(tmp_path, APP_FILES)
+    explored = mock.Mock(return_value={"state": "ran", "apps": [{}], "kept": 1,
+                                       "gaps": [{"kind": "explore_cap", "detail": "stopped at 300 presses"}]})
+    with mock.patch.object(app, "explore", explored):
+        result, seen, _asked = step(manifest)
+    [call] = explored.call_args_list
+    assert call.args[0] == manifest and call.args[4] == manifest.parent / dynamic.RUNS / dynamic.APP
+    assert result["app"] == {"state": "ran", "apps": 1, "kept": 1}
+    assert len(gaps(seen, "explore_cap")) == 1
+    [done] = [event for event in seen if event["kind"] == "analyzer.finished" and event["analyzer"] == dynamic.APP]
+    assert "1 apps started, 1 explored" in done["message"]
+
+
+def test_an_exploration_that_breaks_is_a_gap_and_the_rest_of_the_step_stays(tmp_path):
+    from dynamic import app
+    _project, manifest = write_project(tmp_path, APP_FILES)
+    with mock.patch.object(app, "explore", side_effect=RuntimeError("engine died")):
+        result, seen, _asked = step(manifest)
+    assert result["app"]["state"] == "failed" and "engine died" in result["app"]["cause"]
+    [gap] = gaps(seen, "explore_failed")
+    assert "engine died" in gap["detail"]
+    [event] = [event for event in seen if event["kind"] == "analyzer.finished" and event["analyzer"] == dynamic.APP]
+    assert event["level"] == "error"
+
+
+def test_an_app_that_cannot_run_for_want_of_an_engine_is_unavailable_with_its_cause_and_remedy(tmp_path):
+    from dynamic import app
+    _project, manifest = write_project(tmp_path, APP_FILES)
+    refused = {"state": "gap", "cause": "no container engine answers", "remedy": "start Docker", "apps": [], "kept": 0,
+               "gaps": []}
+    with mock.patch.object(app, "explore", return_value=refused):
+        result, seen, _asked = step(manifest)
+    assert result["app"] == {"state": "gap", "cause": "no container engine answers", "remedy": "start Docker",
+                             "apps": 0, "kept": 0}
+    [event] = [event for event in seen if event["kind"] == "analyzer.unavailable" and event["analyzer"] == dynamic.APP]
+    assert event["level"] == "warning" and event["data"]["remedy"] == "start Docker"
+
+
+def test_a_project_with_no_app_to_start_says_so_and_starts_nothing(tmp_path):
+    _project, manifest = write_project(tmp_path, {"lib.py": "def f():\n    return 1\n"})
+    result, seen, asked = step(manifest)  # a container that started would raise
+    assert result["app"] == {"state": "ran", "apps": 0, "kept": 0} and len(gaps(seen, "no_start_command")) == 1
+    assert not [event for event in seen if event.get("analyzer") == dynamic.APP and event["kind"] != "gap"]
+
+
+def test_the_app_starts_only_in_the_folders_chosen_and_with_none_chosen_nothing_is_explored(tmp_path):
+    """The app's starts are offered beside the tests, even with `none` (`OFFERED` under `APP`); with `chosen`, none
+    ticked explores nothing and says no gap, and the folder ticked is the one the exploration is given."""
+    import commands
+    import premap
+    from dynamic import app
+    project, manifest = write_project(tmp_path, APP_FILES)
+    starts = [{"root": root, "mode": "dev", "runner": "npm", "argv": ["npm", "run", "dev"], "surface": "web",
+               "declared_in": f"{root}/package.json#scripts.dev", "port": None, "needs_build": False}
+              for root in ("web", "api")]
+    explored = mock.Mock(return_value={"state": "ran", "apps": [{}], "kept": 1, "gaps": []})
+    with mock.patch.object(premap, "ensure", return_value={"starts": starts}), \
+            mock.patch.object(app, "explore", explored):
+        step(manifest, run_commands="none")
+        offered = dynamic.offered_of(manifest)[dynamic.APP]
+        assert [(one["kind"], one["root"], one["source"]) for one in offered] == [
+            ("starts", "web", "project"), ("starts", "api", "project")]
+        commands.choose(str(project.resolve()), [])  # the button pressed, nothing ticked
+        result, seen, _asked = step(manifest, run_commands="chosen")
+        assert explored.call_count == 0 and result["app"] == {"state": "ran", "apps": 0, "kept": 0}
+        assert not [event for event in seen if event["analyzer"] == dynamic.APP and event["kind"] != "log"]
+        commands.choose(str(project.resolve()), [offered[1]])
+        step(manifest, run_commands="chosen")
+    [call] = explored.call_args_list
+    assert call.kwargs["picked"] == [offered[1]]
 
 
 def test_the_union_says_what_was_observed_and_what_stayed_unobserved(case):
@@ -507,7 +553,7 @@ def test_the_union_says_what_was_observed_and_what_stayed_unobserved(case):
     seen = []
     bus = pipeline.events.Bus()
     bus.subscribe(seen.append)
-    union = pipeline.Union.run(pipeline.Context(manifest, bus))
+    union = pipeline.AssembleGraph.run(pipeline.Context(manifest, bus))
     assert not gaps(seen, "not-observed")
     [said] = [event for event in seen if event["kind"] == "log"]
     python = result["languages"]["python"]
@@ -528,7 +574,7 @@ def test_a_report_reads_what_the_dynamic_step_observed_from_the_run(case):
     manifest.with_name(pipeline.events.JOURNAL).unlink(missing_ok=True)
     assert pipeline.runtime(manifest)["state"] == "not-run"  # no analysis has observed anything yet
     result, _seen, _asked = step(manifest, Container(played))
-    pipeline.Union.run(pipeline.Context(manifest, pipeline.events.Bus(manifest.with_name(pipeline.events.JOURNAL))))
+    pipeline.AssembleGraph.run(pipeline.Context(manifest, pipeline.events.Bus(manifest.with_name(pipeline.events.JOURNAL))))
     said = pipeline.runtime(manifest)
     python, seen = result["languages"]["python"], said["languages"]["python"]
     assert said["state"] == "observed"
@@ -546,8 +592,8 @@ def test_a_report_says_why_a_run_observed_nothing(case):
     refused = container.Gap("no container engine answers: neither docker nor podman", "start Docker or Podman")
     result, _seen, _asked = step(manifest, engine=refused)
     context = pipeline.Context(manifest, pipeline.events.Bus(manifest.with_name(pipeline.events.JOURNAL)))
-    context.results["dynamic"] = result
-    pipeline.Union.run(context)
+    context.results["run_and_observe"] = result
+    pipeline.AssembleGraph.run(context)
     said = pipeline.runtime(manifest)
     assert said["state"] == "none" and said["languages"] == {}
     [gap] = said["gaps"]
@@ -567,14 +613,14 @@ def test_the_runtime_coverage_of_a_run_is_one_shell_command(tmp_path, capsys):
 def fake(observed: dict, entry: str = "dynamic-fake-python") -> SimpleNamespace:
     """An observer of Python whose run returns `observed`, planned with one run."""
     planned = {"runs": [{"root": ".", "runner": "pytest"}], "gaps": []}
-    return SimpleNamespace(ENTRY=entry, VERSION="1", LANGUAGES=("python",), external=observer.external,
+    return SimpleNamespace(NAME=entry, VERSION="1", LANGUAGES=("python",), external=observer.external,
                            plan=lambda record, files, read: planned,
                            observe=lambda project, given, out_dir, engine: observed)
 
 
 @pytest.mark.parametrize("interrupted", ["timeout", "killed"])
 def test_retry_only_the_interrupted_suite_and_keep_its_earlier_edges(tmp_path, interrupted):
-    _, manifest = write_project(tmp_path, {"lib.py": SAMPLED_LIB})
+    _, manifest = write_project(tmp_path, {"lib.py": BOX_LIB})
     store = static_store(manifest)
     suites = [{"root": "first", "runner": "pytest"}, {"root": "second", "runner": "playwright"}]
     stub = fake({})
@@ -586,17 +632,16 @@ def test_retry_only_the_interrupted_suite_and_keep_its_earlier_edges(tmp_path, i
         browser = {"status": "observed", "documents": 1, "observed": 2, "pending": 1}
         entries = [{**test, "state": state, **({"controls": browser} if test["runner"] == "playwright" else {})}
                    for test, state in zip(planned["runs"], states)]
-        return {"state": "ran", "sites": [], "sampled": [PAIRS[0] if len(calls) == 1 else PAIRS[2]],
-                "runs": entries[::-1], "gaps": []}
+        return {"state": "ran", "sites": [GET if len(calls) == 1 else PUT], "runs": entries[::-1], "gaps": []}
     stub.observe = observe
     with mock.patch.object(dynamic, "observers", return_value=[stub]):
         first, _, _ = step(manifest)
         completed, _, _ = step(manifest)
         hot, _, asked = step(manifest)
     assert calls == [["first", "second"], ["second"]]
-    assert first["languages"]["python"]["sampled"]["edges"] == 1
+    assert first["languages"]["python"]["edges"] == 1
     assert hot == completed and not asked.called
-    assert hot["languages"]["python"]["sampled"]["edges"] == 2
+    assert hot["languages"]["python"]["edges"] == 2
     assert hot["ui_controls"] == [{"root": "second", "status": "observed", "documents": 2, "observed": 4, "pending": 2}]
     with code_graph.Snapshot(manifest) as snap:
         _, binding, _ = rx.read_edge_store(store, snap.store)
@@ -613,19 +658,74 @@ def test_skipped_alternative_build_tool_is_reused_without_counting_another_test_
     assert all(execution_cache.finished(test) for test in tests)
 
 
+@pytest.mark.parametrize("kind", ["service_unavailable", "ci_step_failed", "ci_step_not_run", "approval_required"])
+def test_one_rule_says_a_run_failed_for_the_environment_is_not_reused_and_a_gap_of_its_plan_does_not_count(kind):
+    """The owner's decision (28 November 2026, T3.B.36), for the observers and the app alike: the next analysis tries
+    the run again; a gap its plan said is said again by the same plan, which the key covers."""
+    from dynamic import execution_cache
+    said, other = {"kind": kind, "detail": "the environment"}, {"kind": "explore_cap", "detail": "stopped"}
+    assert not execution_cache.reusable([other, said]) and execution_cache.reusable([other])
+    assert execution_cache.reusable([said, other], [said])
+    tests = [{"root": ".", "runner": "pytest", "state": "ran", "exit_code": 0}, None]
+    execution_cache.retried(tests, [0, 1], [said])
+    assert not any(execution_cache.finished(test) for test in tests)
+
+
+def test_a_finished_run_that_asked_for_hosts_nobody_answered_runs_again_at_the_next_analysis(tmp_path):
+    """A run that went on without hosts the user has yet to answer (`approval_required`) is not reused: after the
+    answer the next analysis runs it again, with what the first one observed (T3.B.36)."""
+    _, manifest = write_project(tmp_path, {"lib.py": BOX_LIB})
+    static_store(manifest)
+    asked = {"kind": "approval_required", "hosts": ["cdn.example.com"],
+             "detail": "the step ran without hosts the user has not approved: cdn.example.com:443"}
+    run = {"root": ".", "runner": "pytest", "state": "ran", "exit_code": 0}
+    stub = fake({"state": "ran", "sites": [GET], "runs": [run], "gaps": [asked]})
+    stub.observe = mock.Mock(wraps=stub.observe)
+    with mock.patch.object(dynamic, "observers", return_value=[stub]):
+        first, _, _ = step(manifest)
+        again, _, cold = step(manifest)
+    assert stub.observe.call_count == 2 and cold.called
+    assert again["languages"]["python"]["edges"] == first["languages"]["python"]["edges"] == 1
+
+
+def test_any_observer_s_finished_run_that_asked_for_hosts_nobody_answered_is_the_approval_gap_and_runs_again(tmp_path):
+    """The container's run went on past a refusal and the tests ended (`done`): `container.run_in_container` gives no
+    `approval_required` then, and the step gives it for whichever observer ran, from the hosts its runs within
+    `container.beside` asked (`Said.asked`): here Daodan's Python observer, whose run is not reused (T3.B.36)."""
+    import premap
+    _, manifest = write_project(tmp_path, {"lib.py": BOX_LIB})
+    static_store(manifest)
+    asked = [{"host": "files.example.com", "port": "443", "declared_in": []}]
+    (tmp_path / "played").mkdir()
+    played = Container(tmp_path / "played")
+
+    def box(project, command, **given):  # `run_in_container` within `container.beside`: the hosts go to its `Said`
+        done = played(project, command, **given)
+        container.BESIDE.get()[3].asked.extend(asked)
+        return {**done, "asked": asked}
+    tests = [{"root": ".", "runner": "pytest", "declared_in": "pyproject.toml", "args": ["tests"]}]
+    with mock.patch.object(premap, "ensure", return_value={"tests": tests}), \
+            mock.patch.object(dynamic, "observers", return_value=[observer]):
+        _result, seen, _asked = step(manifest, box)
+        step(manifest, box)
+    [gap] = gaps(seen, "approval_required")
+    assert gap["hosts"] == ["files.example.com"] and "the step ran without" in gap["detail"]
+    assert len(played.calls) == 2
+
+
 def union(manifest: Path, result: dict) -> list[dict]:
     seen = []
     bus = pipeline.events.Bus()
     bus.subscribe(seen.append)
     context = pipeline.Context(manifest, bus)
-    context.results["dynamic"] = result
-    pipeline.Union.run(context)
+    context.results["run_and_observe"] = result
+    pipeline.AssembleGraph.run(context)
     return seen
 
 
 @pytest.mark.parametrize("status", ["observed", "partial"])
 def test_runtime_reports_browser_actions_even_when_no_call_edge_was_placed(tmp_path, status):
-    _, manifest = write_project(tmp_path, {"lib.py": SAMPLED_LIB})
+    _, manifest = write_project(tmp_path, {"lib.py": BOX_LIB})
     static_store(manifest)
     controls = {"status": status, "documents": 1, "observed": 1, "pending": 0}
     run = {"root": ".", "runner": "playwright", "state": "ran", "controls": controls}
@@ -639,8 +739,8 @@ def test_runtime_reports_browser_actions_even_when_no_call_edge_was_placed(tmp_p
     assert result["languages"]["python"]["state"] == "not-observed"
     context = pipeline.Context(manifest, pipeline.events.Bus(manifest.with_name(pipeline.events.JOURNAL)))
     for analyzed in (result, warm):
-        context.results["dynamic"] = analyzed
-        pipeline.Union.run(context)
+        context.results["run_and_observe"] = analyzed
+        pipeline.AssembleGraph.run(context)
         report = pipeline.runtime(manifest)
         assert report["state"] == "observed"
         assert report["ui_controls"] == [{"root": ".", **controls}]
@@ -651,7 +751,7 @@ def test_runtime_reports_browser_actions_even_when_no_call_edge_was_placed(tmp_p
 def test_a_completed_zero_edge_suite_runs_again_if_its_producer_changes(tmp_path, monkeypatch, changed):
     import engine_pass
     from dynamic import execution_cache
-    _, manifest = write_project(tmp_path, {"lib.py": SAMPLED_LIB})
+    _, manifest = write_project(tmp_path, {"lib.py": BOX_LIB})
     static_store(manifest)
     run = {"root": ".", "runner": "playwright", "state": "ran", "exit_code": 0}
     stub = fake({"state": "ran", "sites": [], "runs": [run], "gaps": []})
@@ -679,14 +779,14 @@ def test_a_completed_zero_edge_suite_runs_again_if_its_producer_changes(tmp_path
 
 
 def test_one_successful_suite_is_reused_with_evidence_in_only_one_of_its_languages(tmp_path):
-    _, manifest = write_project(tmp_path, {"lib.py": SAMPLED_LIB, "ui.js": "export const label = 1;\n"})
+    _, manifest = write_project(tmp_path, {"lib.py": BOX_LIB, "ui.js": "export const label = 1;\n"})
     store = static_store(manifest)
     with code_graph.Snapshot(manifest) as snap:
         edges, binding, _ = rx.read_edge_store(store, snap.store)
         binding["languages"]["javascript"] = {"engine": "fixture@1", "state": "fresh", "coverage": {}}
         rx.write_edge_store(store, edges, binding, rx.read_edge_holes(store))
     run = {"root": ".", "runner": "pytest", "state": "ran", "exit_code": 0}
-    stub = fake({"state": "ran", "sites": [], "sampled": [PAIRS[0]], "runs": [run], "gaps": []})
+    stub = fake({"state": "ran", "sites": [GET], "runs": [run], "gaps": []})
     stub.LANGUAGES = ("python", "javascript")
     stub.observe = mock.Mock(wraps=stub.observe)
     with mock.patch.object(dynamic, "observers", return_value=[stub]):
@@ -694,21 +794,20 @@ def test_one_successful_suite_is_reused_with_evidence_in_only_one_of_its_languag
         hot, _, asked = step(manifest)
     assert cold == hot and stub.observe.call_count == 1 and not asked.called
     assert hot["languages"]["javascript"]["state"] == "not-observed"
-    assert hot["languages"]["python"]["sampled"]["edges"] == 1
+    assert hot["languages"]["python"]["edges"] == 1
     for analyzed in (cold, hot):
         context = pipeline.Context(manifest, pipeline.events.Bus(manifest.with_name(pipeline.events.JOURNAL)))
-        context.results["dynamic"] = analyzed
-        pipeline.Union.run(context)
+        context.results["run_and_observe"] = analyzed
+        pipeline.AssembleGraph.run(context)
         report = pipeline.runtime(manifest)
-        assert report["state"] == "observed" and report["languages"]["python"]["edges"] == 0
-        assert report["languages"]["python"]["sampled"]["edges"] == 1
+        assert report["state"] == "observed" and report["languages"]["python"]["edges"] == 1
 
 
 @pytest.mark.parametrize("runs, broken", [
     ([{"root": ".", "argv": ["go", "test", "./..."], "exit_code": 0}], "runner, state"),
     ([{"root": ".", "runner": "go test", "state": "done"}], "done")])
 def test_an_observer_result_that_breaks_the_contract_is_a_gap_naming_the_observer(tmp_path, runs, broken):
-    _project, manifest = write_project(tmp_path, {"lib.py": SAMPLED_LIB})
+    _project, manifest = write_project(tmp_path, {"lib.py": BOX_LIB})
     out = static_store(manifest)
     observed = {"state": "ran", "sites": [], "runs": runs, "gaps": []}
     with mock.patch.object(dynamic, "observers", return_value=[fake(observed)]):
@@ -720,19 +819,19 @@ def test_an_observer_result_that_breaks_the_contract_is_a_gap_naming_the_observe
     assert result["languages"]["python"]["state"] == "failed"
     with code_graph.Snapshot(manifest) as snap:
         edges, _binding, _reason = rx.read_edge_store(out, snap.store)
-    assert not [edge for edge in edges if edge["confidence"] in ("observed", "sampled")]
+    assert not [edge for edge in edges if edge["confidence"] == "observed"]
     assert union(manifest, result)[-1]["kind"] == "graph.ready"
 
 
 def test_the_union_ends_the_run_whatever_one_language_holds(tmp_path):
     """A store an older observer wrote, with a test entry that names no state: the union says it and goes on."""
-    _project, manifest = write_project(tmp_path, {"lib.py": SAMPLED_LIB})
+    _project, manifest = write_project(tmp_path, {"lib.py": BOX_LIB})
     out = static_store(manifest)
     with code_graph.Snapshot(manifest) as snap:
         code_graph.write_observed(snap, out, "python", [], {"resolver": "old@1", "tests": [{"root": "."}]})
     seen = union(manifest, {"languages": {}})
     [said] = [event for event in seen if event["level"] == "error"]
-    assert said["step"] == "union" and said["data"]["language"] == "python" and "KeyError" in said["data"]["cause"]
+    assert said["step"] == "assemble_graph" and said["data"]["language"] == "python" and "KeyError" in said["data"]["cause"]
     assert seen[-1]["kind"] == "graph.ready"
 
 
@@ -745,7 +844,7 @@ def test_the_union_ends_the_run_whatever_one_language_holds(tmp_path):
      "not-observed", "no call")])
 def test_a_run_that_ran_no_test_or_recorded_nothing_is_not_observed(tmp_path, observed, state, why):
     """Nothing is kept of it, so the next analysis tries again; the union says the graph is static, and why."""
-    _project, manifest = write_project(tmp_path, {"lib.py": SAMPLED_LIB})
+    _project, manifest = write_project(tmp_path, {"lib.py": BOX_LIB})
     out = static_store(manifest)
     with mock.patch.object(dynamic, "observers", return_value=[fake(observed)]):
         result, seen, _asked = step(manifest)
@@ -758,20 +857,17 @@ def test_a_run_that_ran_no_test_or_recorded_nothing_is_not_observed(tmp_path, ob
     assert why in gap["detail"]
 
 
-SITE = {"line": 13, "column": 15, "name": "get", "role": "call", "callees": [frame("get", 5, 4)]}
-
-
 @pytest.mark.parametrize("sites, said", [
     ([], "made no call from a python file of the project; the files with calls, which no test executed: lib.py"),
-    ([{**SITE, "file": "venv/lib/python3.13/site-packages/lib.py"}],
+    ([{**GET, "file": "venv/lib/python3.13/site-packages/lib.py"}],
      "the recorder saw calls in 1 files the snapshot does not hold: venv/lib/python3.13/site-packages/lib.py"),
-    ([{**SITE, "file": "lib.py", "line": 0, "column": 0, "name": "", "role": "ClassDef"}],
+    ([{**GET, "line": 0, "column": 0, "name": "", "role": "ClassDef"}],
      "saw 1 call sites in python files, none at a reference of the static graph (ClassDef 1)")])
 def test_a_run_that_placed_nothing_says_what_its_recorder_saw(tmp_path, sites, said):
     """Tests that call nothing of the project (an import and an assert) leave nothing to place: the reason says
     so, with the files with calls that no test executed, apart from a recorder that saw calls in files the snapshot
     does not hold or at no reference."""
-    _project, manifest = write_project(tmp_path, {"lib.py": SAMPLED_LIB})
+    _project, manifest = write_project(tmp_path, {"lib.py": BOX_LIB})
     static_store(manifest)
     observed = {"state": "ran", "sites": sites, "gaps": [], "runs": [{"root": ".", "runner": "pytest", "state": "ran"}]}
     with mock.patch.object(dynamic, "observers", return_value=[fake(observed)]):
@@ -780,39 +876,11 @@ def test_a_run_that_placed_nothing_says_what_its_recorder_saw(tmp_path, sites, s
     assert python["state"] == "not-observed" and said in python["reason"]
 
 
-def test_a_profiler_alone_gives_sampled_edges_and_no_claim_on_what_it_did_not_see(tmp_path):
-    """An observer whose run returns sampled pairs and no exact site: its edges are counted apart, and nothing is
-    said of the files no sample named."""
-    _project, manifest = write_project(tmp_path, {"lib.py": SAMPLED_LIB})
-    static_store(manifest)
-    ran = [{"root": ".", "runner": "pytest", "declared_in": "conftest.py", "state": "ran"}]
-    sampler = SimpleNamespace(ENTRY="dynamic-sample-python", VERSION="1", LANGUAGES=("python",),
-                              external=observer.external, plan=lambda record, files, read: {"runs": ran, "gaps": []},
-                              observe=lambda project, planned, out_dir, engine: {
-                                  "state": "ran", "sites": [], "sampled": PAIRS, "runs": ran, "gaps": []})
-    with mock.patch.object(dynamic, "observers", return_value=[sampler]):
-        result, seen, asked = step(manifest)
-    assert asked.call_count == 1
-    assert result["languages"]["python"] == {"state": "observed", "sites": 0, "edges": 0, "closed": 0,
-                                             "sampled": {"sites": 2, "edges": 5, "closed": 2}}
-    seen = []
-    bus = pipeline.events.Bus()
-    bus.subscribe(seen.append)
-    context = pipeline.Context(manifest, bus)
-    context.results["dynamic"] = result
-    union = pipeline.Union.run(context)
-    assert not gaps(seen, "not-observed") and not gaps(seen, "files-not-executed")
-    [said] = [event for event in seen if event["kind"] == "log"]
-    assert said["message"] == "python: 2 sites and 5 edges sampled in a run, 2 holes closed"
-    assert said["data"]["resolver"] == "dynamic-sample-python@1:sampled"
-    assert "files" not in union["languages"]["python"]["coverage"]["observed"]
-
-
 def test_every_observer_reaches_the_hosts_the_project_declares_and_one_that_did_not_answer_is_a_gap(tmp_path):
     """The step gives each plan the hosts the project declares for its dependencies (`preparation.declared`,
     which the observer's preparation reaches), and turns a failed restore whose words name one it could not reach
     into a gap naming the host and the files that declare it, whichever observer ran."""
-    _project, manifest = write_project(tmp_path, {"lib.py": SAMPLED_LIB})
+    _project, manifest = write_project(tmp_path, {"lib.py": BOX_LIB})
     static_store(manifest)
     declared = {"hosts": ("pypi.corp.example",), "where": {"pypi.corp.example": ["requirements.txt"]}}
     failed = {"kind": "restore_failed", "manager": "pip", "path": ".",
@@ -823,12 +891,43 @@ def test_every_observer_reaches_the_hosts_the_project_declares_and_one_that_did_
                 "runs": [{"root": ".", "runner": "pytest", "state": "ran"}]}
     module = fake(observed)
     module.observe = lambda project, given, out_dir, engine: planned.append(given) or observed
+    import egress
+    egress.respond("pypi.corp.example", str(Path(_project).resolve()), "once")  # approved for this analysis
     with mock.patch.object(dynamic, "observers", return_value=[module]), \
             mock.patch("preparation.declared", return_value=declared):
         _result, seen, _asked = step(manifest)
     assert planned[0]["declared"] == declared
+    assert egress.WHERE[str(Path(_project).resolve())] == declared["where"]  # the requests of its runs name the files
     [gap] = gaps(seen, "host_unreachable")
     assert gap["host"] == "pypi.corp.example" and gap["declared_in"] == ["requirements.txt"]
+
+
+def test_a_declared_host_nobody_decided_stops_the_observer_and_after_the_answer_it_runs(tmp_path, monkeypatch):
+    """The preventive request: the observer does not start and the step says `approval_required`, naming the file that
+    declares the host; the host waits in `egress.pending`; the same step, run again after the answer, observes."""
+    import egress
+    monkeypatch.setenv("DAODAN_SHARED_DIR", str(tmp_path / "shared"))
+    monkeypatch.setattr(egress.socket, "getaddrinfo", lambda host, *_, **__: [(0, 0, 0, "", ("93.184.216.34", 0))])
+    project, manifest = write_project(tmp_path, {"lib.py": BOX_LIB})
+    static_store(manifest)
+    key = str(Path(project).resolve())
+    declared = {"hosts": ("pypi.corp.example",), "where": {"pypi.corp.example": ["requirements.txt"]}}
+    observed = {"state": "ran", "sites": [], "gaps": [], "runs": [{"root": ".", "runner": "pytest", "state": "ran"}]}
+    started = []
+    module = fake(observed)
+    module.observe = lambda project, given, out_dir, engine: started.append(given) or observed
+    with mock.patch.object(dynamic, "observers", return_value=[module]), \
+            mock.patch("preparation.declared", return_value=declared):
+        _result, seen, _asked = step(manifest)
+        assert started == []
+        [gap] = gaps(seen, "approval_required")
+        assert gap["hosts"] == ["pypi.corp.example"] and "did not start" in gap["detail"]
+        assert "pypi.corp.example:443 (declared in requirements.txt)" in gap["detail"]
+        [request] = egress.pending(key)
+        assert (request["host"], request["declared_in"]) == ("pypi.corp.example", ["requirements.txt"])
+        egress.respond("pypi.corp.example", key, "once")
+        step(manifest)
+    assert len(started) == 1 and egress.pending(key) == []
 
 
 @pytest.mark.parametrize("exit_code, seconds, state", [
@@ -843,5 +942,166 @@ def test_one_rule_says_how_a_stopped_run_ended_for_every_observer(exit_code, sec
     assert dynamic.stopped(exit_code, seconds, 3600) == state
     import inspect
     for module in dynamic.observers():
-        assert "137" not in inspect.getsource(module), module.ENTRY
+        assert "137" not in inspect.getsource(module), module.NAME
+
+
+def go_record(*tests: dict) -> dict:
+    """A pre-map of three Go modules, each with a test file, and `tests` its entries."""
+    return {"units": [{"kind": "go-module", "root": root} for root in (".", "lib", "svc")], "tests": list(tests)}
+
+
+GO_FILES = ["main_test.go", "lib/lib_test.go", "svc/svc_test.go"]
+USER = {"root": "svc", "runner": "go test", "argv": ["go", "test", "./pkg/..."], "declared_in": "commands.json",
+        "by": "user", "grade": "confermato", "proposed_by": "assistant"}
+ASSISTANT = {"root": "lib", "runner": "go test", "argv": ["go", "test", "-count=1", "./..."],
+             "declared_in": "commands.json", "by": "assistant", "grade": "proposto"}
+CI = {"root": "", "runner": "go test", "argv": ["go", "test", "-race", "./..."],
+      "declared_in": ".github/workflows/ci.yml#jobs.test.steps.2", "source": "ci"}
+PROJECT = {"root": "svc", "runner": "go test", "argv": ["go", "test", "-short", "./..."], "declared_in": "Makefile#test"}
+
+
+def test_every_command_of_a_slot_is_an_alternative_with_its_source_and_a_record_with_none_costs_one_plan():
+    """One `plan` per source of the record's `tests` and one for the tool's convention: each run they make is an
+    alternative of its slot, once, with where it comes from and, for a stated command, who stated it."""
+    from dynamic import go
+    module = SimpleNamespace(plan=mock.Mock(wraps=go.plan))
+    found = dynamic.offered(module, go_record(USER, ASSISTANT, CI, PROJECT), GO_FILES, lambda rel: "")
+    assert module.plan.call_count == len(dynamic.SOURCES)
+    assert [(one["root"], one["source"], one["declared_in"], one["argv"]) for one in found] == [
+        (".", "convention", None, go.ARGV), ("lib", "convention", None, go.ARGV),
+        ("svc", "user", "commands.json", USER["argv"]), ("lib", "assistant", "commands.json", ASSISTANT["argv"]),
+        ("svc", "convention", None, go.ARGV), (".", "ci", CI["declared_in"], CI["argv"]),
+        ("svc", "project", "Makefile#test", PROJECT["argv"])]
+    assert {one["kind"] for one in found} == {"tests"} and {one["runner"] for one in found} == {go.RUNNER}
+    assert [{key: one[key] for key in ("by", "grade", "proposed_by") if key in one} for one in found
+            if one["source"] in ("user", "assistant")] == [
+        {"by": "user", "grade": "confermato", "proposed_by": "assistant"}, {"by": "assistant", "grade": "proposto"}]
+    assert all({"by", "grade"}.isdisjoint(one) for one in found if one["source"] not in ("user", "assistant"))
+    module.plan.reset_mock()
+    alone = dynamic.offered(module, go_record(), GO_FILES, lambda rel: "")
+    assert module.plan.call_count == 1
+    assert [(one["root"], one["source"]) for one in alone] == [(".", "convention"), ("lib", "convention"),
+                                                              ("svc", "convention")]
+
+
+def test_each_slot_arrives_with_the_user_s_then_the_ci_s_then_the_project_s_then_the_convention_never_a_proposto():
+    """The preselection: per slot the first by `SOURCES` that is not the assistant's proposal; per folder, a start's
+    `start` script before its `dev` one."""
+    from dynamic import go
+    found = dynamic.offered(go, go_record(USER, ASSISTANT, CI, PROJECT), GO_FILES, lambda rel: "")
+    assert sorted((one["root"], one["source"]) for one in dynamic.preselected(found)) == [
+        (".", "ci"), ("lib", "convention"), ("svc", "user")]
+    assert [one["source"] for one in dynamic.preselected([one for one in found if one["source"] != "user"])
+            if one["root"] == "svc"] == ["project"]
+    web = {"kind": "starts", "root": "web", "runner": "npm", "declared_in": "web/package.json#scripts.dev",
+           "argv": ["npm", "run", "dev"], "source": "project", "mode": "dev"}
+    starts = [web, {**web, "argv": ["npm", "run", "start"], "declared_in": "web/package.json#scripts.start",
+                    "mode": "start"},
+              {**web, "argv": ["npm", "run", "serve"], "declared_in": "commands.json", "mode": "start",
+               "source": "assistant", "by": "assistant", "grade": "proposto"}]
+    assert [one["argv"] for one in dynamic.preselected(starts)] == [["npm", "run", "start"]]
+    assert dynamic.preselected(starts[2:]) == []
+
+
+def test_a_slot_is_the_folder_as_the_pre_map_names_it_and_the_runner_or_the_build_tool():
+    assert dynamic.slot({"root": "", "tool": "gradle", "argv": ["gradle"]}) == (".", "gradle")
+    assert dynamic.slot({"root": ".", "runner": "pytest"}) == dynamic.slot({"root": "./", "runner": "pytest"})
+    assert dynamic.slot({"root": "./svc/", "runner": "go test"}) == ("svc", "go test")
+    assert [dynamic.source(entry) for entry in (USER, ASSISTANT, CI, PROJECT, {"root": "", "tool": "maven"})] == [
+        "user", "assistant", "ci", "project", "convention"]
+
+
+def chooser(tmp_path: Path) -> tuple[Path, str, SimpleNamespace, list]:
+    """A project whose Go modules `.`, `lib` and `svc` each hold tests (`GO_FILES`), and an observer of its Python
+    graph that plans them as the Go observer does and runs, finished, what it is given (`ran`, per container run)."""
+    from dynamic import go
+    project, manifest = write_project(tmp_path, {"lib.py": BOX_LIB})
+    static_store(manifest)
+    ran: list = []
+    stub = fake({})
+    stub.plan = lambda record, files, read: go.plan(record, GO_FILES, read)
+
+    def observe(project, planned, out_dir, engine):
+        ran.append(sorted((run["root"], tuple(run["argv"])) for run in planned["runs"]))
+        return {"state": "ran", "sites": [], "gaps": [],
+                "runs": [{**run, "state": "ran", "exit_code": 0} for run in planned["runs"]]}
+    stub.observe = observe
+    return manifest, str(project.resolve()), stub, ran
+
+
+def test_the_step_offers_every_alternative_and_runs_only_the_chosen_slots_reusing_what_ran(tmp_path):
+    """Planned always, run only what is chosen: nothing chosen runs nothing; one slot runs it alone; a second slot
+    chosen later runs only itself, the first's finished run reused; a slot left out reuses too; a slot switched to
+    another alternative changes the plan, and its observer's picked runs run again."""
+    import commands
+    import premap
+    from dynamic import go
+    manifest, project, stub, ran = chooser(tmp_path)
+    with mock.patch.object(premap, "ensure", return_value=go_record(CI, PROJECT)), \
+            mock.patch.object(dynamic, "observers", return_value=[stub]):
+        off, seen, _asked = step(manifest, run_commands="none")
+        assert off["skipped"] and seen == [] and ran == []  # planned, with nothing said and nothing run
+        offered = {(one["root"], one["source"]): one for one in dynamic.offered_of(manifest)[stub.NAME]}
+        assert sorted(offered) == [(".", "ci"), (".", "convention"), ("lib", "convention"), ("svc", "convention"),
+                                   ("svc", "project")]
+        commands.choose(project, [])  # the button pressed, nothing ticked
+        result, seen, asked = step(manifest, run_commands="chosen")
+        assert ran == [] and asked.call_count == 0 and result["languages"]["python"]["state"] == "not-run"
+        assert not [event for event in seen if event["analyzer"] == stub.NAME
+                    and event["kind"] in ("analyzer.started", "analyzer.finished", "gap")]  # a quiet note alone
+        commands.choose(project, [offered["svc", "project"]])
+        step(manifest, run_commands="chosen")
+        assert ran == [[("svc", tuple(PROJECT["argv"]))]]
+        commands.choose(project, [offered["svc", "project"], offered[".", "ci"]])
+        step(manifest, run_commands="chosen")
+        assert ran[1:] == [[(".", tuple(CI["argv"]))]]
+        commands.choose(project, [offered["svc", "project"]])
+        _result, _seen, asked = step(manifest, run_commands="chosen")
+        assert len(ran) == 2 and asked.call_count == 0
+        commands.choose(project, [offered["svc", "convention"], offered[".", "ci"]])
+        step(manifest, run_commands="chosen")
+        assert ran[2:] == [[(".", tuple(CI["argv"])), ("svc", tuple(go.ARGV))]]
+        assert dynamic.offered_of(manifest)[stub.NAME] == list(offered.values())  # written at every run
+
+
+def test_a_chosen_command_the_project_no_longer_offers_is_a_gap_and_does_not_run(tmp_path):
+    import commands
+    import premap
+    manifest, project, stub, ran = chooser(tmp_path)
+    gone = {"kind": "tests", "root": "svc", "runner": "go test", "source": "ci", "argv": ["go", "test", "./..."],
+            "declared_in": ".github/workflows/old.yml#jobs.test.steps.1"}
+    commands.choose(project, [gone, {"kind": "tests", "root": "lib", "runner": "go test", "source": None}])
+    with mock.patch.object(premap, "ensure", return_value=go_record(CI, PROJECT)), \
+            mock.patch.object(dynamic, "observers", return_value=[stub]):
+        _result, seen, asked = step(manifest, run_commands="chosen")
+    [gap] = gaps(seen, "chosen_command_gone")
+    assert (gap["path"], gap["source"], gap["declared_in"]) == ("svc", "ci", gone["declared_in"])
+    assert "choose again in the App" in gap["detail"]
+    assert ran == [] and asked.call_count == 0
+
+
+def test_of_the_person_s_and_the_project_s_pytest_for_one_folder_only_the_picked_one_runs(tmp_path):
+    """The Python observer plans one run per `tests` entry: of the person's command and the project's for the same
+    folder and runner, the step plans the picked one alone, the person's by the preselection."""
+    import commands
+    import premap
+    project, manifest = write_project(tmp_path, {"lib.py": BOX_LIB})
+    static_store(manifest)
+    mine = {"root": ".", "runner": "pytest", "argv": ["pytest", "-k", "one"], "declared_in": "commands.json",
+            "by": "user", "grade": "confermato"}
+    theirs = {"root": ".", "runner": "pytest", "declared_in": "pyproject.toml", "args": ["tests"]}
+    given = []
+    stub = fake({})
+    stub.plan = observer.plan
+    stub.observe = lambda project, planned, out_dir, engine: given.append(planned["runs"]) or {
+        "state": "ran", "sites": [], "gaps": [], "runs": [{**run, "state": "ran"} for run in planned["runs"]]}
+    with mock.patch.object(premap, "ensure", return_value={"tests": [mine, theirs]}), \
+            mock.patch.object(dynamic, "observers", return_value=[stub]):
+        step(manifest)
+        found = next(one for one in dynamic.offered_of(manifest)[stub.NAME] if one["source"] == "project")
+        commands.choose(str(project.resolve()), [found])
+        step(manifest, run_commands="chosen")
+    assert [[(run["declared_in"], run["argv"][:4]) for run in runs] for runs in given] == [
+        [("commands.json", ["-m", "pytest", "-k", "one"])],
+        [("pyproject.toml", ["-m", "pytest", "tests", observer.KEEP_GOING])]]
 

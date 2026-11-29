@@ -11,12 +11,12 @@ import system_brief
 def test_logical_edges_keep_the_conflict_on_its_observation():
     start = 'web.ts::start'
     base = {'from': start, 'to': 'save.ts::save', 'type': 'chiama', 'origin': 'osservato',
-            'resolver': 'sampler@1', 'confidence': 'sampled'}
+            'resolver': 'recorder@1', 'confidence': 'observed'}
     edges = [{**base, 'site': 'web.ts:2', 'conflict': False}, {**base, 'site': 'web.ts:3', 'conflict': True}]
     modules = {'web.ts': 'ui', 'save.ts': 'core'}
     for order in (edges, edges[::-1]):
         flow = flows.trace({'edges': order, 'gaps': []}, start, 'from')
-        view = flows.at_level(flow, 'logico', modules)
+        view = flows.at_level(flow, 'moduli', modules)
         assert {(e['site'], e['conflict'], e['links']) for e in view['edges']} == {
             ('web.ts:2', False, 1), ('web.ts:3', True, 1)}
 
@@ -50,11 +50,11 @@ def test_brief_uses_saved_control_counts_without_assigning_a_call_to_a_control(t
     recorded = {'state': 'observed', 'ui_controls': [
         {'status': 'observed', 'documents': 2, 'observed': 3, 'pending': 1},
         {'status': 'partial', 'documents': 1, 'observed': 1, 'pending': 2}]}
-    edges = [{'origin': 'osservato', 'confidence': 'sampled', 'conflict': True},
+    edges = [{'origin': 'osservato', 'confidence': 'observed', 'conflict': True},
              {'origin': 'osservato', 'confidence': 'observed'}, {'origin': 'diretto'}]
     with patch.object(system_brief.pipeline, 'runtime', return_value=recorded) as receipt:
         assert system_brief._observations(manifest, edges) == (True, {
-            'calls': {'observed': 1, 'sampled': 1}, 'conflicts': 1,
+            'calls': {'observed': 2}, 'conflicts': 1,
             'ui_controls': {'documents': 3, 'observed': 4, 'pending': 3, 'runs': {'observed': 1, 'partial': 1}}})
         receipt.assert_called_once_with(manifest)
     journal.unlink()
@@ -114,13 +114,13 @@ def test_two_dynamic_runs_reuse_control_evidence_and_count_source_opens(tmp_path
 
 def test_unreached_symbols_include_isolated_declarations_and_count_a_shared_handler_once():
     entry, other, save = 'ui/app.py::click', 'ui/app.py::shortcut', 'core/db.py::save'
-    hidden, uncertain, conflict = ('core/db.py::' + name for name in ('isolated', 'sample', 'conflict'))
+    hidden, uncertain, conflict = ('core/db.py::' + name for name in ('isolated', 'unsure', 'conflict'))
     symbols = {'ui/app.py': {entry, other}, 'core/db.py': {save, hidden, uncertain, conflict}}
     edges = [{'type': 'chiama', 'from': root, 'to': save} for root in (entry, other)] + [
-        {'type': 'chiama', 'from': save, 'to': uncertain, 'confidence': 'sampled'},
+        {'type': 'chiama', 'from': save, 'to': uncertain, 'conflict': True},
         {'type': 'chiama', 'from': save, 'to': conflict, 'confidence': 'observed', 'conflict': True},
-        {'type': 'attiva', 'from': other, 'to': uncertain, 'handler_confidence': 'sampled'}]
-    entries = [{'symbol': entry}, {'symbol': other}, {'symbol': uncertain, 'handler_confidence': 'sampled'}]
+        {'type': 'attiva', 'from': other, 'to': uncertain, 'conflict': True}]
+    entries = [{'symbol': entry}, {'symbol': other}, {'symbol': uncertain, 'conflict': True}]
     counts = flows._symbol_coverage(symbols, entries, edges)
     assert counts == {'core': {'unreached': 3, 'total': 4}, 'ui': {'unreached': 0, 'total': 2}}
 

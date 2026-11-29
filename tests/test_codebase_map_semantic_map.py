@@ -11,6 +11,7 @@ from unittest import mock
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
 sys.path.insert(0, str(SCRIPTS))
+import file_inventory
 import semantic_map
 import semantic_store
 import snapshot
@@ -37,9 +38,9 @@ class SemanticMapTests(unittest.TestCase):
     def refresh(self):
         if self.manifest.exists():
             with open_snapshot(self.manifest) as previous:
-                snapshot.write_snapshot(self.root, self.manifest, previous=previous)
+                snapshot.read_project(self.root, self.manifest, previous=previous)
         else:
-            snapshot.write_snapshot(self.root, self.manifest)
+            snapshot.read_project(self.root, self.manifest)
 
     def seed(self, *cards):
         with open_snapshot(self.manifest) as store:
@@ -209,7 +210,8 @@ class SemanticMapTests(unittest.TestCase):
 
     def test_snapshot_excluded_oversized_file_does_not_create_false_inventory_drift(self):
         self.write("too_large.py", "#" + "x" * 1024)
-        with mock.patch.object(snapshot, "MAX_FILE_BYTES", 512):
+        with mock.patch.object(snapshot, "MAX_FILE_BYTES", 512), \
+                mock.patch.object(file_inventory, "MAX_FILE_BYTES", 512):
             self.refresh()
             report = self.render()
         self.assertNotIn("too_large.py", report["query"]["selected_files"])
@@ -282,21 +284,17 @@ class SemanticMapTests(unittest.TestCase):
         self.assertTrue(self.output.is_file())
 
     def test_verified_engine_edges_keep_provenance_without_running_inference(self):
-        from test_codebase_map_edge_view import Definition, StubEngine
-        import resolve_edges
+        from test_codebase_map_edge_view import end, write_answers
         self.write("leaf.py", "class Worker:\n    def work(self):\n        return 1\n")
         self.write("caller.py", "def call(obj):\n    return obj.work()\n")
         self.refresh()
         self.seed({"symbol_id": "caller.py::call", "purpose": "Delegate work"})
         edges = self.manifest.with_name("engine-edges.sqlite")
-        engine = StubEngine({("caller.py", 2): Definition(self.root / "leaf.py", "work", line=2, column=8)})
-        resolve_edges.resolve_edges(self.manifest, engine=engine, limit=None, stride=1, out=edges)
-        asked = list(engine.asked)
+        write_answers(self.manifest, edges, {("caller.py", 2): [end("leaf.py", "work", 2)]})
         report = self.render(engine_store=edges)
         calls = [row for row in report["graph"]["calls"] if row["caller_entity_id"] == "caller.py::call"]
         self.assertEqual(calls[0]["target_entity_id"], "leaf.py::Worker.work")
         self.assertEqual(calls[0]["resolver"], "stub@1.0")
-        self.assertEqual(engine.asked, asked)
         row = next(row for row in report["entities"] if row["entity_id"] == "caller.py::call")
         self.assertEqual(row["freshness"], "fresh")
         self.assertEqual(row["freshness_basis"], "lexical")

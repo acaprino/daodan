@@ -5,6 +5,7 @@ lifecycle beside the snapshot (`edge_state`, `ensure_edges`, `reset_pass`, `stop
 `ENGINES` is built last: an adapter imports `resolve_edges` back, which takes this module's other names."""
 from __future__ import annotations
 
+import glob
 import hashlib
 import importlib.util
 import json
@@ -15,6 +16,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 from datetime import datetime, timezone
 from functools import cache
 from importlib import metadata
@@ -25,12 +27,15 @@ import engine_tools
 from snapshot_store import logical_digest, open_snapshot
 from engine_tools import free_memory, node_environment
 from edge_store import default_edge_store, read_edge_store
-from position_stage import MEMORY_EXHAUSTED
 from tree_scope import program
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 
 
+# What a stage's log says when it ran out of memory, in lower case.
+MEMORY_EXHAUSTED = ("memoryerror", "out of memory", "outofmemoryerror", "bad_alloc", "cannot allocate memory")
+
+STEP = "link_calls"  # the pipeline step whose events the pass emits (`pipeline.LinkCalls`)
 # Files the derived pass leaves beside the edge store.
 REPORT_NAME = "engine-report.json"
 
@@ -60,17 +65,19 @@ def _statuses(connection) -> dict[str, dict[str, int]]:
     return held
 
 
+def snapshot_plan(connection) -> dict:
+    """The plan (`pipeline.plan`) of the snapshot's files, per language and parse status."""
+    from pipeline import plan as planning
+    return planning.plan(planning.coverage(connection))
+
+
 def pass_languages(connection) -> list[str]:
     """The languages the pass serves: every one the snapshot holds a file of, parsed or not (`unparsed`), and those
     of an analyzer whose graph is built from files of other languages (`SNAPSHOT_LANGUAGES`, the stylesheet graph)
-    when the snapshot holds one."""
-    import indexers
-    held = _statuses(connection)
-    present = {language for language, files in held.items() if set(files) - {"excluded"}}
-    for analyzer in indexers.analyzers():
-        if set(held) & set(getattr(analyzer, "SNAPSHOT_LANGUAGES", ())):
-            present.update(analyzer.LANGUAGES)
-    return sorted(present)
+    when the snapshot holds one: the languages of the plan's `read_code` and `link_calls` nodes."""
+    from pipeline import plan as planning
+    return sorted({language for node in snapshot_plan(connection)["nodes"] if node["step"] in (planning.READ_CODE, STEP)
+                   for language in node["on"]["languages"]})
 
 
 def unparsed(connection) -> dict[str, str]:
@@ -86,16 +93,11 @@ def unparsed(connection) -> dict[str, str]:
 
 
 def no_analyzer(connection) -> dict[str, int]:
-    """The snapshot's languages no analyzer lists, each with its files: in the snapshot, in no graph. A graph built
-    from files of other languages (`SNAPSHOT_LANGUAGES`, the stylesheet graph's) serves a language whose files the
-    snapshot reads no code of; the code of one it does read (an Astro file's script) needs an analyzer of its own."""
-    import indexers
-    from semantic_store import READ
-    styles = {language for analyzer in indexers.analyzers() for language in getattr(analyzer, "SNAPSHOT_LANGUAGES", ())}
-    counts = {language: sum(count for status, count in files.items() if status != "excluded")
-              for language, files in _statuses(connection).items()
-              if language not in ENGINE_LANGUAGES and (language not in styles or set(files) & set(READ))}
-    return {language: count for language, count in sorted(counts.items()) if count}
+    """The snapshot's languages no analyzer lists, each with its files: in the snapshot, in no graph (the plan's
+    `no-analyzer` gaps). A graph built from files of other languages (`SNAPSHOT_LANGUAGES`, the stylesheet graph's)
+    serves a language whose files the snapshot reads no code of; the code of one it does read (an Astro file's
+    script) needs an analyzer of its own."""
+    return {gap["language"]: gap["files"] for gap in snapshot_plan(connection)["gaps"] if gap["kind"] == "no-analyzer"}
 
 
 def _process_alive(pid: int) -> bool:
@@ -296,6 +298,8 @@ def adapter_fingerprint(indexer: str) -> str:
     # The adapters also ship helpers outside their own filename prefix.
     if indexer in ("java", "kotlin", "csharp"):
         files.add(adapters / "jvm.py")
+    if indexer == "kotlin":
+        files.add(adapters / "KotlinAsk.kt")
     if indexer == "csharp":
         files.update((adapters / "clang.py", adapters / "scip-dotnet.patch"))
     if indexer in ("typescript", "css"):
@@ -392,17 +396,28 @@ def cached_offline(spec: EngineSpec, manifest: Path, report_path: Path) -> bool:
         return False
 
 
-def engine_command(manifest: Path, report_path: Path) -> list[str]:
-    """The detached pass: this interpreter runs one stage per engine, one after another."""
+def engine_command(manifest: Path, report_path: Path, run_commands: str = "none") -> list[str]:
+    """The detached pass: this interpreter runs one stage per engine, one after another, and the dynamic step runs
+    `run_commands` (`dynamic.RUN_COMMANDS`), said only when it is not `none`, the pass's default."""
     return [sys.executable, "-B", "-X", "faulthandler", str(SCRIPT_DIR / "resolve_edges.py"), str(manifest),
-            "--pass", "--report-out", str(report_path)]
+            "--pass", "--report-out", str(report_path),
+            *(["--run-commands", run_commands] if run_commands != "none" else [])]
+
+
+def _unparsed_needs(connection) -> dict[str, str]:
+    """`unparsed` as the plan's `failed`: the reading's node of each language the snapshot did not parse, with why."""
+    from pipeline import plan as planning
+    return {planning.node_of({"language": language}): reason for language, reason in unparsed(connection).items()}
 
 
 def pass_plan(manifest: Path) -> tuple[list[tuple[EngineSpec, list[str]]], dict, str]:
-    """The engines whose languages the snapshot holds parsed, with the entries already fresh."""
+    """The engines that serve the languages of the plan's resolve nodes whose parser did run, each with them, and
+    the entries already fresh."""
+    from pipeline import plan as planning
     manifest = Path(manifest)
     with open_snapshot(manifest) as store:
-        present = set(pass_languages(store.connection)) - set(unparsed(store.connection))
+        nodes = [node for node in snapshot_plan(store.connection)["nodes"] if node["step"] == STEP]
+        failed = _unparsed_needs(store.connection)
         digest = logical_digest(store)
         fresh = {}
         if default_edge_store(manifest).is_file():
@@ -410,8 +425,9 @@ def pass_plan(manifest: Path) -> tuple[list[tuple[EngineSpec, list[str]]], dict,
             if reason is None:
                 fresh = {language: entry for language, entry in (binding.get("languages") or {}).items()
                          if entry.get("state") == "fresh" and from_source(language, entry)}
-    plan = [(spec, [language for language in spec.languages
-                    if language in present and ENGINE_LANGUAGES.get(language) is spec]) for spec in ENGINES]
+    specs = {spec.name: spec for spec in ENGINES}
+    plan = [(specs[node["adapter"]], [language for language in node["on"]["languages"]
+                                      if language not in planning.blocked(node, failed)]) for node in nodes]
     return [(spec, wanted) for spec, wanted in plan if wanted], fresh, digest
 
 
@@ -434,20 +450,24 @@ def run_pass(manifest: Path, report_path: Path, bus=None) -> dict:
     if pipeline_run:
         report["pipeline_complete"] = False
     outcomes = report["languages"]
+    from pipeline import plan as planning
     with open_snapshot(manifest) as store:
-        skipped = unparsed(store.connection)
-    for language, reason in sorted(skipped.items()):
-        if language in ENGINE_LANGUAGES:
-            _not_fresh(bus, ENGINE_LANGUAGES[language], [language], outcomes, "unavailable", reason, PARSER_INSTALL)
+        nodes = [node for node in snapshot_plan(store.connection)["nodes"] if node["step"] == STEP]
+        failed = _unparsed_needs(store.connection)
+    specs = {spec.name: spec for spec in ENGINES}
+    stopped = {language: (specs[node["adapter"]], *why) for node in nodes
+               for language, why in planning.blocked(node, failed).items()}
+    for language, (spec, needed, reason) in sorted(stopped.items()):  # a resolver does not start without its parser
+        _not_fresh(bus, spec, [language], outcomes, "unavailable", reason, PARSER_INSTALL, needed)
     exhausted = None
     for number, (spec, wanted) in enumerate(plan, 1):
-        bus.progress("analyze", number - 1, len(plan), analyzer=spec.name, message=f"{spec.name}: {', '.join(wanted)}")
+        bus.progress(STEP, number - 1, len(plan), analyzer=spec.name, message=f"{spec.name}: {', '.join(wanted)}")
         if all(language in fresh for language in wanted):
             outcomes.update({language: {"state": "fresh", "engine": fresh[language]["engine"]} for language in wanted})
-            bus.emit("analyzer.finished", f"{spec.name}: already fresh", step="analyze", analyzer=spec.name,
+            bus.emit("analyzer.finished", f"{spec.name}: already fresh", step=STEP, analyzer=spec.name,
                      languages=wanted, fresh=True)
             continue
-        bus.emit("analyzer.started", f"{spec.name} for {', '.join(wanted)}", step="analyze", analyzer=spec.name,
+        bus.emit("analyzer.started", f"{spec.name} for {', '.join(wanted)}", step=STEP, analyzer=spec.name,
                  languages=wanted)
         free = free_memory()
         if exhausted:
@@ -456,11 +476,14 @@ def run_pass(manifest: Path, report_path: Path, bus=None) -> dict:
             reason, state, install = (f"{free / 2**30:.1f} GB of memory free; {spec.name} starts with at least "
                                       f"{spec.min_free / 2**30:.1f} GB"), "failed", None
         else:
+            started = time.monotonic()
             state, reason, install, stage = _launch(spec, wanted, manifest)
             if stage is not None:
-                report["engines"][spec.name] = compact_report(stage)
+                # How long the stage took, its process included: the measure a time limit per analyzer needs.
+                report["engines"][spec.name] = {**compact_report(stage),
+                                                "seconds": round(time.monotonic() - started, 1)}
                 for gap in stage.get("gaps") or ():
-                    bus.emit("gap", gap.get("detail") or gap["kind"], step="analyze", analyzer=spec.name, gap=gap)
+                    bus.emit("gap", gap.get("detail") or gap["kind"], step=STEP, analyzer=spec.name, gap=gap)
                 if stage.get("memory_exhausted"):
                     exhausted = f"the {spec.name} engine ran out of memory"
             if state is None:
@@ -471,14 +494,14 @@ def run_pass(manifest: Path, report_path: Path, bus=None) -> dict:
                     outcomes[language] = {"state": entry["state"], "engine": stage.get("engine"),
                                           **({"reason": entry["reason"]} if entry.get("reason") else {})}
                 _write_report(report_path, report)
-                bus.emit("analyzer.finished", f"{stage.get('engine')}: {', '.join(wanted)}", step="analyze",
+                bus.emit("analyzer.finished", f"{stage.get('engine')}: {', '.join(wanted)}", step=STEP,
                          analyzer=spec.name, languages=wanted, engine=stage.get("engine"))
                 continue
         _not_fresh(bus, spec, wanted, outcomes, state, reason, install)
         _write_report(report_path, report)
     report["available"] = any(outcome["state"] == "fresh" for outcome in outcomes.values())
     report["finished_at"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    bus.progress("analyze", len(plan), len(plan))
+    bus.progress(STEP, len(plan), len(plan))
     _write_report(report_path, report)
     return report
 
@@ -499,34 +522,39 @@ def _launch(spec: EngineSpec, wanted: list[str], manifest: Path) -> tuple[str | 
             container.find_engine()  # acquire the run's Kiri daemon before the indexer enters its own process
         except container.Gap:
             pass  # the index stage reports its normal unavailability and remedy
-    completed = subprocess.run(command, stdin=subprocess.DEVNULL, cwd=str(SCRIPT_DIR),
-                               env={**os.environ, **node_environment(), **node_preparation.child_environment()})
+    try:
+        completed = subprocess.run(command, stdin=subprocess.DEVNULL, cwd=str(SCRIPT_DIR),
+                                   env={**os.environ, **node_environment(), **node_preparation.child_environment()})
+    except OSError as error:  # the stage's program did not start: this stage failed, the others still run
+        return "failed", f"the {spec.name} stage could not start: {type(error).__name__}: {error}", None, None
     try:
         stage = json.loads(stage_report.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         stage = None
     stage_report.unlink(missing_ok=True)
-    if stage is None:
+    if not isinstance(stage, dict):  # no report, or one that is not a report
         return "failed", (f"the {spec.name} stage exited with code {completed.returncode} without a report; "
-                          f"see {LOG_NAME}"), None, {"memory_exhausted": bool(MEMORY_EXHAUSTED.search(
-                              _log_tail(manifest)))}
+                          f"see {LOG_NAME}"), None, {"memory_exhausted": any(
+                              word in _log_tail(manifest).lower() for word in MEMORY_EXHAUSTED)}
     if stage.get("available"):
         return None, None, None, stage
     install = stage.get("install")
     return ("unavailable" if install else "failed"), stage.get("reason"), install, stage
 
 
-def _not_fresh(bus, spec: EngineSpec, wanted: list[str], outcomes: dict, state: str, reason, install) -> None:
-    """A stage that is unavailable here or failed: its event and its languages' outcomes."""
+def _not_fresh(bus, spec: EngineSpec, wanted: list[str], outcomes: dict, state: str, reason, install,
+               need: str | None = None) -> None:
+    """A stage that is unavailable here or failed: its event and its languages' outcomes. `need` is the plan's node
+    whose failure stopped it, when one did."""
     if state == "unavailable":
-        bus.emit("analyzer.unavailable", f"{spec.name} cannot run here", step="analyze", analyzer=spec.name,
-                 level="warning", cause=reason, remedy=install, languages=wanted)
+        bus.emit("analyzer.unavailable", f"{spec.name} cannot run here", step=STEP, analyzer=spec.name,
+                 level="warning", cause=reason, remedy=install, languages=wanted, **({"need": need} if need else {}))
     else:
-        bus.emit("analyzer.finished", f"{spec.name} failed", step="analyze", analyzer=spec.name, level="error",
+        bus.emit("analyzer.finished", f"{spec.name} failed", step=STEP, analyzer=spec.name, level="error",
                  cause=reason, remedy=f"see {LOG_NAME} beside the snapshot", languages=wanted)
     for language in wanted:
-        outcomes[language] = {key: value for key, value in
-                              (("state", state), ("engine", spec.name), ("reason", reason), ("install", install))
+        outcomes[language] = {key: value for key, value in (("state", state), ("engine", spec.name), ("need", need),
+                                                            ("reason", reason), ("install", install))
                               if value is not None}
 
 
@@ -534,8 +562,10 @@ def index_stage(spec: EngineSpec, manifest: Path, project_root: Path, out: Path 
     """An indexer's stage: its index of the project, the graph of each of its languages the snapshot holds,
     saved in the store beside the other languages' entries (`code_graph.write_store`).
 
-    The indexer works in a directory removed after the stage. One that `needs_container` gets its engine here:
-    without one its languages are `unavailable` and the indexer never starts. The report holds `available`,
+    The indexer works in a directory removed after the stage; what it gave is kept in `index-cache/` beside the
+    manifest, and a stage whose inputs did not change (`_inputs`) reads it there and runs no indexer. The cache is
+    of the whole language, not of a unit: every adapter runs all its units in one container and does not split its
+    contract per unit (`_keep`). One that `needs_container` gets its engine here: without one its languages are `unavailable` and the indexer never starts. The report holds `available`,
     `engine` (the resolver: the entry's name, `@`, the indexer's version), `indexer` and `languages`; without
     an index, the indexer's `reason` and, when it is `unavailable`, its `install`; `gaps`, what the indexer's
     preparation could not do (a restore, a toolchain) and each build, unit or run that gave no index
@@ -543,8 +573,21 @@ def index_stage(spec: EngineSpec, manifest: Path, project_root: Path, out: Path 
     with the commonest cause, and the store gets no entry for it: a gap too, beside a language that is fresh.
 
     An analyzer that `READS` files by suffix is handed the snapshot's (`files`); one whose outcome is a `graph` of
-    its own, no index (`indexers/css.py`), gives the store's rows itself (`rows`).
+    its own, no index (`indexers/css.py`), gives the store's rows itself (`rows`). The hosts its runs ask for are
+    the indexer's (`egress.asking`), asked under the project's name, its store's root, whatever folder the snapshot
+    targets (`egress.within`).
+
+    Before an indexer that builds in a container starts, every host the project declares (`preparation.declared`)
+    passes `egress.preflight`, whichever of them the indexer would reach: one nobody decided stops the stage with
+    `approval_required`, so a declared host blocks every container indexer until the user answers. Wanted (plan
+    `T0.C.6`): which hosts a build reaches is known only once it runs.
     """
+    import egress
+    with egress.asking(spec.name), egress.within(egress.project_of(manifest)):
+        return _index_stage(spec, manifest, project_root, out)
+
+
+def _index_stage(spec: EngineSpec, manifest: Path, project_root: Path, out: Path | None) -> dict:
     import code_graph
     import premap
     module = importlib.import_module(f"indexers.{spec.indexer}")
@@ -555,12 +598,17 @@ def index_stage(spec: EngineSpec, manifest: Path, project_root: Path, out: Path 
     # The hosts the project declares for its dependencies, which the preparation of an indexer that builds in a
     # container reaches, as a CI does.
     declared = preparation.declared(record)
+    import egress
+    egress.declare(egress.name(project_root), declared["where"])  # the requests of its runs name the files
     if spec.needs_container:
         options["declared"] = declared
-    if hasattr(module, "READS"):
-        with code_graph.Snapshot(manifest) as snap:
+    with code_graph.Snapshot(manifest) as snap:
+        if hasattr(module, "READS"):
             options["files"] = sorted(rel for rel in snap.checkout.values() if Path(rel).suffix.lower() in module.READS)
-    if spec.needs_container:
+        inputs = _inputs(spec, record, snap)
+    cache = Path(manifest).parent / INDEX_CACHE / spec.name
+    result = _cached(cache, _key(inputs))
+    if result is None and spec.needs_container:
         import container
         try:
             options["engine"] = container.find_engine()
@@ -568,9 +616,15 @@ def index_stage(spec: EngineSpec, manifest: Path, project_root: Path, out: Path 
             if options.get("roots") or options.get("units"):  # with nothing to build, the indexer says that
                 return {"available": False, "engine": spec.name,
                         "reason": f"the build runs only in a container: {gap.cause}", "install": gap.remedy}
+        if options.get("roots") or options.get("units") or options.get("docker"):  # it will build: its hosts first
+            asked, said = egress.preflight(egress.name(project_root), declared["hosts"])
+            if asked:  # a host the project declares that nobody decided: the stage does not start
+                return {"available": False, "engine": spec.name, "reason": said[0]["detail"], "gaps": said}
     work = Path(tempfile.mkdtemp(prefix=f"daodan-{spec.name}-"))
     try:
-        result = module.index(Path(project_root), work, **options)
+        if result is None:
+            result = module.index(Path(project_root), work, **options)
+            _keep(cache, inputs, result, work)
         indexer = result.get("indexer") or {}
         # The entry names the source: rust-analyzer is also an engine, and scip-java indexes Kotlin too.
         resolver = f"{spec.name}@{indexer.get('version')}"
@@ -593,8 +647,10 @@ def index_stage(spec: EngineSpec, manifest: Path, project_root: Path, out: Path 
                     static = module.static(index) if hasattr(module, "static") else None
                     # Kotlin's `missing` and `refine` also read the compile tasks its run brought back.
                     extra = (module.tasks(result.get("configs")),) if hasattr(module, "tasks") else ()
-                    refine = (lambda read, graph: module.refine(read, graph, *extra)) if hasattr(module, "refine") \
-                        else None
+                    # and its `refine` the Kotlin Analysis API's answers of the same run.
+                    asked = (module.answers(result.get("answers")),) if hasattr(module, "answers") else ()
+                    refine = (lambda read, graph: module.refine(read, graph, *extra, *asked)) \
+                        if hasattr(module, "refine") else None
                     for language in spec.languages:
                         rels = sorted(snap.checkout[rel] for rel in snap.inventory
                                       if snap.languages.get(rel) == language and rel in snap.checkout)
@@ -628,6 +684,94 @@ def index_stage(spec: EngineSpec, manifest: Path, project_root: Path, out: Path 
                 **({"gaps": noted} if noted else {})}
     finally:
         shutil.rmtree(work, ignore_errors=True)
+
+
+INDEX_CACHE = "index-cache"
+
+
+def _inputs(spec: EngineSpec, record: dict, snap) -> dict:
+    """What an indexer's contract depends on: the adapter's code and pins (its indexer's version among them), the
+    manifests and lockfiles the pre-map read for the project's units, packages and toolchains, and each file of its
+    languages, checkout-relative, with a digest over it and every file it imports (`code_graph.dependency_digests`):
+    a file's digest moves when the file or one it reaches through imports changed."""
+    import code_graph
+    hashes = {rel: header.get("raw_hash") for rel, header in snap.store.iter_file_headers_only()}
+    digests = code_graph.dependency_digests(hashes, code_graph.file_dependencies(snap.connection))
+    declared = sorted({unit["manifest"] for unit in record.get("units", ()) if unit.get("manifest")}
+                      | {item["declared_in"] for name in ("packages", "toolchains") for item in record.get(name, ())
+                         if item.get("declared_in")})
+    return {"adapter": adapter_fingerprint(spec.indexer), "declared": [[rel, hashes.get(rel)] for rel in declared],
+            "files": {snap.checkout[rel]: digests.get(rel) for rel, language in snap.languages.items()
+                      if language in spec.languages and rel in snap.checkout}}
+
+
+def _key(inputs: dict) -> str:
+    return hashlib.sha256(json.dumps(inputs, sort_keys=True).encode()).hexdigest()
+
+
+def _moved(value, old: str, new: str, found: set | None = None):
+    """`value` with every path under `old` named under `new` (`found` gets the paths), its tuples and sets as lists,
+    its paths as text."""
+    if isinstance(value, os.PathLike):
+        value = os.fspath(value)
+    if isinstance(value, str):
+        if value.startswith((old + os.sep, old + "/")):
+            if found is not None:
+                found.add(value)
+            return new + value[len(old):]
+        return value
+    if isinstance(value, dict):
+        return {key: _moved(item, old, new, found) for key, item in value.items()}
+    if isinstance(value, (list, tuple, set)):
+        return [_moved(item, old, new, found) for item in value]
+    return value
+
+
+def _cached(cache: Path, key: str) -> dict | None:
+    """The kept contract when its inputs are these (`key`), its files in the cache, else None."""
+    try:
+        inputs = json.loads((cache / "inputs.json").read_text(encoding="utf-8"))
+        kept = _moved(json.loads((cache / "result.json").read_text(encoding="utf-8")), "{cache}", str(cache / "files"))
+    except (OSError, ValueError):
+        return None
+    return kept if _key(inputs) == key else None
+
+
+def _keep(cache: Path, inputs: dict, result: dict, work: Path | None) -> None:
+    """A contract that gave an index (or a graph), kept for the next stage: its inputs, and the files it names in the
+    work directory (indexes, the compile tasks Kotlin's `refine` reads) or in the cache copied beside it. One entry
+    per analyzer, of the whole language: every adapter runs all its units in one container and gives one contract,
+    which it does not split per unit, so a changed unit runs the language again. A contract that waited on the user's
+    answer about a host (`approval_required`, `host_denied`) is not kept: the next analysis runs again with the answer
+    (`egress`). Keeping is best effort: the stage goes on without."""
+    if result.get("state") or not (result.get("indexes") or result.get("graph")) or any(
+            gap.get("kind") in ("approval_required", "host_denied") for gap in result.get("gaps") or ()):
+        return
+    files, generation = cache / "files", _key(inputs)[:12]
+    held, made, temp = set(), set(), None
+    try:
+        value = _moved(result, str(files), "{cache}", held)
+        text = json.dumps(_moved(value, str(work), f"{{cache}}/{generation}", made) if work else value)
+        cache.parent.mkdir(parents=True, exist_ok=True)
+        temp = Path(tempfile.mkdtemp(prefix=f"{cache.name}-", dir=cache.parent))
+        # A file goes with the files beside it named after it (`unanswered` reads TypeScript's `.unbound.jsonl`).
+        sources = [(base, prefix, item) for base, prefix, found in ((files, "", held), (work, generation, made))
+                   for path in found for item in (Path(path), *(Path(path).parent.glob(
+                       f"{glob.escape(Path(path).stem)}.*") if Path(path).is_file() else ()))]
+        for base, prefix, source in sources:
+            target = temp / "files" / prefix / source.relative_to(base)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            if source.is_dir():
+                shutil.copytree(source, target, dirs_exist_ok=True)
+            elif source.is_file():
+                shutil.copy2(source, target)
+        (temp / "result.json").write_text(text, encoding="utf-8")
+        (temp / "inputs.json").write_text(json.dumps(inputs, sort_keys=True), encoding="utf-8")
+        shutil.rmtree(cache, ignore_errors=True)
+        temp.rename(cache)
+    except (OSError, TypeError, ValueError):
+        if temp is not None:
+            shutil.rmtree(temp, ignore_errors=True)
 
 
 def _none_indexed(language: str, files: dict) -> str:
@@ -707,24 +851,38 @@ def _write_report(path: Path, report: dict) -> None:
     _write_json_atomic(path, report)
 
 
-def ensure_edges(manifest: Path, *, check: bool = False) -> dict:
+def checked_run_commands(value: str) -> str:
+    """`value`, one of `dynamic.RUN_COMMANDS`, refused here: the detached pass would refuse it where nobody reads it."""
+    import dynamic
+    if value not in dynamic.RUN_COMMANDS:
+        raise ValueError(f"run_commands must be one of {', '.join(dynamic.RUN_COMMANDS)}: {value!r}")
+    return value
+
+
+def ensure_edges(manifest: Path, *, check: bool = False, run_commands: str = "none") -> dict:
     """Start the pass unless `check`, when some engine language is neither fresh nor settled.
 
     The pass is a detached child (`engine_command`) that runs one stage per engine
     and leaves the store, its report and a log beside the manifest, so a run is
     usable at once and its graph gains each language's edges as its stage lands.
     `fresh`, `running`, `stopped` and `unavailable` start nothing: only a new
-    snapshot reopens them. When no stage could start, the report says so and no
+    snapshot reopens them. Asked to run commands (`run_commands` other than `none`,
+    `dynamic.RUN_COMMANDS`), a `fresh` store starts the pass too: its static steps
+    answer fresh and its dynamic step runs what is picked; one `running` is never
+    started twice. When no stage could start, the report says so and no
     process is spawned. Returns the state plus `action`: `none`, `reported` or `started`.
     """
+    checked_run_commands(run_commands)
     manifest = Path(manifest).resolve()
     before = edge_state(manifest)
     if before["state"] == "fresh" and not before["languages"]:
         # A configuration-only workspace can have model commands remaining after the fast scan.
+        import entry_points
         import premap
-        if premap.state(manifest, runner=True)["state"] == "stale":
-            before = {**before, "state": "stale", "reason": "the pre-map has model commands to retry"}
-    if before["state"] in ("fresh", "running", "stopped", "unavailable") or before.get("format") == "json":
+        if premap.state(manifest, runner=True)["state"] == "stale" or entry_points.state(manifest, runner=True)["state"] == "stale":
+            before = {**before, "state": "stale", "reason": "the pre-map or the entry points have model commands to retry"}
+    settled = ("running", "stopped", "unavailable") + (("fresh",) if run_commands == "none" else ())
+    if before["state"] in settled or before.get("format") == "json":
         return {**before, "action": "none"}
     if check:
         return {**before, "action": "reported"}
@@ -732,6 +890,9 @@ def ensure_edges(manifest: Path, *, check: bool = False) -> dict:
     running_path = running_record(manifest)
     for leftover in (report_path, running_path):
         leftover.unlink(missing_ok=True)
+    # No pass runs here (`running` returned above): a step the last one left open ended with its process.
+    _close_steps(manifest, "the analysis that started it ended without finishing it",
+                 f"a new analysis starts now; see {LOG_NAME} beside the snapshot for the one that ended")
     plan, fresh, digest = pass_plan(manifest)
     pending = [(spec, wanted) for spec, wanted in plan if not all(language in fresh for language in wanted)]
     if pending and not fresh and all(stage_command(spec, manifest, report_path) is None for spec, _ in pending):
@@ -746,7 +907,7 @@ def ensure_edges(manifest: Path, *, check: bool = False) -> dict:
     with manifest.with_name(LOG_NAME).open("ab") as log:
         try:
             running_path.parent.mkdir(parents=True, exist_ok=True)  # before the pass: one started is one recorded
-            child = _spawn_detached(engine_command(manifest, report_path), log)
+            child = _spawn_detached(engine_command(manifest, report_path, run_commands), log)
         except OSError as error:
             _write_report(report_path, {"pass": True, "manifest_digest": digest, "available": False,
                                         "languages": {language: {"state": "failed", "reason":
@@ -783,6 +944,8 @@ def reset_pass(manifest: Path) -> dict | None:
     last = pass_state(manifest)
     if last is not None and last["state"] == "running":
         _terminate_tree(last["pid"])
+        _close_steps(manifest, "a new snapshot replaced the one being analyzed",
+                     "wait for the analysis of the new snapshot")
     for record in (running_record(manifest), manifest.with_name(REPORT_NAME)):
         record.unlink(missing_ok=True)
     for pattern in (f".{default_edge_store(manifest).name}.*.partial", ".engine-stage-*.json"):
@@ -805,7 +968,18 @@ def stop_pass(manifest: Path, reason: str) -> dict:
                   {"pass": True, "available": False, "stopped": True, "reason": f"stopped: {reason}"})
     # The report is the record now; a dying process must not read as running.
     running_record(manifest).unlink(missing_ok=True)
+    _close_steps(manifest, f"the analysis was stopped: {reason}", "write the snapshot again to analyze again")
     return {"stopped": True, "state": "stopped", "pid": last["pid"]}
+
+
+def _close_steps(manifest: Path, cause: str, remedy: str) -> None:
+    """Say the end of the steps and analyzers a pass that is over left open in the journal
+    (`pipeline.events.close_open`). A journal that cannot be read changes nothing of the caller's work."""
+    from pipeline import events
+    try:
+        events.close_open(Path(manifest).with_name(events.JOURNAL), cause, remedy)
+    except OSError:
+        pass
 
 
 def compact_report(report: dict, *, report_out: Path | None = None) -> dict:
@@ -814,12 +988,7 @@ def compact_report(report: dict, *, report_out: Path | None = None) -> dict:
         key: report[key]
         for key in (
             "engine", "available", "reason", "stage", "install", "project_root", "languages",
-            "population", "population_language", "selected", "asked", "reused", "answer_cache", "stride",
-            "confirmed_edges", "candidates", "no_edges_reason", "position_unverified",
-            "excluded_classes", "coverage", "verdicts", "memory_exhausted",
-            "source_verification", "probe_init_elapsed_ms", "inference_elapsed_ms",
-            "total_elapsed_ms", "latency_mean_ms", "latency_p95_ms", "dry_run",
-            "edges_store", "coverage", "indexer", "gaps",
+            "coverage", "memory_exhausted", "edges_store", "indexer", "gaps",
         )
         if key in report
     }
@@ -829,7 +998,7 @@ def compact_report(report: dict, *, report_out: Path | None = None) -> dict:
 
 
 # The analyzers (docs/plans/2026-11-14-grafo-dall-indice.md), each from its adapter's own declaration.
-ENGINES = tuple(EngineSpec(analyzer.ENTRY, tuple(analyzer.LANGUAGES), tuple(getattr(analyzer, "REQUIREMENTS", ())),
+ENGINES = tuple(EngineSpec(analyzer.NAME, tuple(analyzer.LANGUAGES), tuple(getattr(analyzer, "REQUIREMENTS", ())),
                            getattr(analyzer, "IMPORT", "tree_sitter"), getattr(analyzer, "INSTALL", INDEXER_INSTALL),
                            analyzer.__name__.rsplit(".", 1)[-1], needs_container=analyzer.NEEDS_CONTAINER)
                 for analyzer in __import__("indexers").analyzers())

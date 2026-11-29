@@ -21,8 +21,8 @@ import lines, `sitecustomize`). The project's version is `_` in every run: it
 is part of each project symbol, so node ids stay the same from one snapshot to the next.
 
 Where scip-python cannot start (Windows: `RUNS_HERE`), it runs in a container (`container.run_in_container`,
-`IMAGE`) over the copy of the project, with no network: the copy carries Node for Linux, checked like the
-host's, scip-python and Pyright as npm installed them on the host, and the site-packages of the host's
+`IMAGE`) over the copy of the project, behind the run's proxy and with no preparation: the copy carries Node for
+Linux, checked like the host's, scip-python and Pyright as npm installed them on the host, and the site-packages of the host's
 environment, which the image's Python adds to its path. The image's Python reads the copy, the checker's pass
 after the index too: a Python the unit states that it is not is a gap. Without a container engine Python is
 `unavailable`, and nothing is downloaded.
@@ -74,6 +74,9 @@ from pathlib import Path
 import code_graph
 
 VERSION = "0.6.8"  # @sourcegraph/scip-python on npm
+# A second Pyright beside the one inside scip-python, kept on purpose: it alone gives the cause of a hole (its
+# language server's hover: `Any`, `Unknown`, `bound`, `UNBOUND_CAUSES`); scip-python embeds its Pyright and exposes
+# no hover or type of a member, only the index.
 PYRIGHT = "1.1.414"  # pyright on npm: the checker's pass (`python_unbound.py`)
 UNBOUND = Path(__file__).with_name("python_unbound.py")
 # Why the index names nothing at a member, by what the checker says of it (`python_unbound.py`).
@@ -87,8 +90,8 @@ NEWER_SYNTAX = (f"an `except A, B:` of Python 3.14 (PEP 758): scip-python {VERSI
                 "the types after the first no occurrence")
 # The analyzer this adapter is: the pass's entry, the languages it indexes, the unit kinds of the pre-map it takes
 # its structure from, and whether its build runs only in a container (`indexers.analyzers`).
-ENTRY, LANGUAGES, UNIT_KINDS, NEEDS_CONTAINER = "scip-python", ("python",), frozenset({"python-project"}), False
-MIN_FREE = 1920 * 2**20  # 1,852 MB peak on phazly, 350 MB on python-semver (benchmarks/inference-audit, 14 November 2026)
+NAME, LANGUAGES, UNIT_KINDS, NEEDS_CONTAINER = "scip-python", ("python",), frozenset({"python-project"}), False
+MIN_FREE = 1920 * 2**20  # 1,852 MB peak on a private case, 350 MB on python-semver (benchmarks/inference-audit, 14 November 2026)
 # scip-python builds `new RegExp(path.sep, 'g')` when it loads (`PythonEnvironment.ts`): with Windows' `\` it
 # stops there, before reading anything (0.6.8, 14 November 2026).
 RUNS_HERE = os.sep == "/"
@@ -776,7 +779,7 @@ def _boxed(project_dir: Path, unit: dict, number: int, work_dir: Path, environme
     if stated and numbers and observer.admits(str(stated["version"]), numbers) is False:
         gaps.append({"kind": "python_unavailable", "path": stated["declared_in"],
                      "detail": f"the project states Python {stated['version']} ({stated['declared_in']}) and the "
-                               f"container reads it on the image's {ran}: the copy runs with no network to bring "
+                               f"container reads it on the image's {ran}: the copy runs with no preparation to bring "
                                "another"})
     done = result["state"] == "done" and result.get("exit_code") == 0 and output.is_file()
     run = {"prefix": prefix, "command": command[:2] + ["BOX", *command[3:]], "returncode": result.get("exit_code"),

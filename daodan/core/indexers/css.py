@@ -34,7 +34,9 @@ the snapshot's files the stage hands it (`READS`) with the engines through `node
 (`resolve_edges.index_stage`). The engines are Daodan's pinned ones and read the project's files as data: none loads
 the project's code, but Tailwind, whose package, config and plugins are the project's: its runner is the container's
 (`tailwind_runner`), which also brings back the sheets of the packages only the restore installs
-(`restored_sheets`). Its entry is in the pass when the snapshot holds a file of `SNAPSHOT_LANGUAGES`.
+(`restored_sheets`) and runs the scripts' program on scip-typescript's TypeScript, the one the TypeScript analyzer
+installs there (no second TypeScript is pinned). Its entry is in the pass when the snapshot holds a file of
+`SNAPSHOT_LANGUAGES`.
 
 What the code loads together is an input, never discovered here: `units`, the units of code the pre-map states
 (the files and sheets each one loads together), beside the pages and bundles the graph's own imports state; and
@@ -125,8 +127,8 @@ def _sha(path: Path) -> str:
 
 # The files the graph reads, or lists as missing with the reason.
 SUFFIXES = STYLESHEETS + MARKUP + tuple(COMPONENTS) + css_typescript.SUFFIXES + tuple(UNREAD)
-MIN_FREE = 1536 * 2**20  # 1,458 MB peak of the TypeScript run on tududi (benchmarks/inference-audit, 14 November 2026)
-ENTRY, LANGUAGES, UNIT_KINDS, NEEDS_CONTAINER = "stylesheet", (LANGUAGE,), frozenset(), False
+MIN_FREE = 1536 * 2**20  # 1,458 MB peak of the TypeScript run on a real project (benchmarks/inference-audit, 14 November 2026)
+NAME, LANGUAGES, UNIT_KINDS, NEEDS_CONTAINER = "stylesheet", (LANGUAGE,), frozenset(), False
 READS = SUFFIXES  # the stage hands `index` the snapshot's files with these suffixes
 # The snapshot's languages whose files bring this entry into the pass.
 SNAPSHOT_LANGUAGES = ("css", "markup", "vue", "svelte", "astro")
@@ -143,11 +145,12 @@ def structure(record: dict) -> dict:
     from . import typescript
     stated = typescript.structure(record)
     paths, _gaps = typescript._aliases(stated.get("paths"), stated.get("members"))
-    return {key: value for key, value in (("tsconfig", stated.get("tsconfig")), ("paths", paths)) if value}
+    return {key: value for key, value in (("tsconfig", stated.get("tsconfig")), ("paths", paths),
+                                          ("refused", stated.get("refused"))) if value}
 
 
 def index(project_dir: Path, work_dir: Path, *, files: list[str], tsconfig: str | None = None,
-          paths: dict | None = None) -> dict:
+          paths: dict | None = None, refused=()) -> dict:
     """The analyzer's run: the graph over `files` outside dependency directories, its engines through
     `node_runner`, the scripts' program with `tsconfig` and `paths` (`structure`). `{"graph", "indexer"}`, the
     indexer's version a digest of every engine's (`versions`); without a graph, `state` `unavailable` with `reason`
@@ -157,12 +160,12 @@ def index(project_dir: Path, work_dir: Path, *, files: list[str], tsconfig: str 
     files = [rel for rel in files
              if not any(part in DEPENDENCY_DIRS or part.startswith(".") for part in rel.split("/"))]
     try:
-        runtime.memory(ENTRY, MIN_FREE)
-        tailwind = tailwind_runner(project_dir, Path(work_dir))
+        runtime.memory(NAME, MIN_FREE)
+        tailwind = tailwind_runner(project_dir, Path(work_dir), refused)
         built = run(project_dir, node_runner(project_dir, Path(work_dir)), files, tailwind=tailwind,
                     program={"tsconfig": tsconfig, "paths": paths})
     except runtime.Unavailable as error:
-        return runtime.refused(ENTRY, None, error)
+        return runtime.refused(NAME, None, error)
     versions, gaps = built["indexer"]["version"], list(getattr(tailwind, "gaps", ()))
     return {"graph": built, "indexer": {**built["indexer"], "versions": versions,
                                         "version": hashlib.sha256(versions.encode("utf-8")).hexdigest()[:12]},
@@ -206,37 +209,42 @@ OUT = "/daodan/out"  # where Tailwind's run writes, brought back by the containe
 PACKAGES = Path(__file__).with_name("css_packages.js")  # the restore's package sheets, read in the container
 
 
-def tailwind_runner(project_dir: Path, work_dir: Path):
+def tailwind_runner(project_dir: Path, work_dir: Path, refused=()):
     """The runner of the project's Tailwind (`css_tailwind`): its package, its config and its plugins are the
     project's code, so the script runs only in Daodan's container (`container.run_in_container`). The preparation,
     with the registries, installs Node and restores the project's packages its own way (`preparation.node_prepare`,
     as the TypeScript analyzer does, a Yarn project on Plug'n'Play laid out in node_modules, `typescript.node_modules`,
-    its `build_edited` gap in `runner.gaps`); the execution, with no network, runs `node <script> IN OUT` in the
+    its `build_edited` gap in `runner.gaps`); the execution, behind the run's proxy, runs `node <script> IN OUT` in the
     copy, for each script `runner.ask` is given after that one restore (`css_packages.js`, the sheets of the
-    packages the checkout lacks). A run that cannot happen there (no engine, a failed restore) gives no data and
-    says why: Tailwind's tokens are unknown, and the rest of the graph goes on."""
+    packages the checkout lacks). The scripts' program (`css_typescript.js`) runs here too, on the TypeScript of
+    scip-typescript, which the preparation installs as the TypeScript analyzer does (`typescript.INSTALL`). A run
+    that cannot happen there (no engine, a failed restore) gives no data and says why: Tailwind's tokens are
+    unknown, the scripts are missing with that reason, and the rest of the graph goes on."""
     import shutil
     import container
     import preparation
-    from .typescript import IMAGE, node_modules
+    from .typescript import IMAGE, INDEXER, INSTALL, node_modules
     project_dir, work_dir = Path(project_dir), Path(work_dir)
 
     def ask(calls):
         """`[(script, payload)]` -> `[(data, measured)]`: the scripts in one container run, after one restore."""
         calls = [(Path(script), payload) for script, payload in calls]
+        program = any(script.name == css_typescript.SCRIPT.name for script, _ in calls)
         work_dir.mkdir(parents=True, exist_ok=True)
-        for script, payload in calls:
+        for script, payload in calls:  # the scripts' program runs on scip-typescript's TypeScript
+            if script.name == css_typescript.SCRIPT.name:
+                payload = {**payload, "indexer": INDEXER}
             (work_dir / f"{script.stem}-in.json").write_text(json.dumps(payload), encoding="utf-8")
         files = sorted(path.relative_to(project_dir).as_posix() for path in project_dir.rglob("*")
                        if path.name in LOCKS and not any(part in DEPENDENCY_DIRS or part.startswith(".")
                                                          for part in path.relative_to(project_dir).parent.parts))
         restored = node_modules(project_dir, preparation.node_prepare(
-            files, lambda rel: (project_dir / rel).read_text(encoding="utf-8", errors="replace")),
+            files, lambda rel: (project_dir / rel).read_text(encoding="utf-8", errors="replace"), refused),
             "Daodan's Tailwind script finds the project's tailwindcss only in node_modules")
         runner.gaps[:] = [gap for gap in restored["gaps"] if gap["kind"] == "build_edited"]
         node = preparation.setup(["node"])
         prepare = "\n".join(["set -u", f"mkdir -p {preparation.T}/bin {preparation.ENV['HOME']}", *node["lines"],
-                             *restored["lines"], "exit 0"])
+                             *([INSTALL] if program else []), *restored["lines"], "exit 0"])
         # Each script runs whatever the one before it did: a failed one gives no output, and says why.
         execute = f"mkdir -p {OUT} && " + "; ".join(
             f"node {preparation.IN}/{script.name} {preparation.IN}/{script.stem}-in.json {OUT}/{script.stem}-out.json"
@@ -247,7 +255,7 @@ def tailwind_runner(project_dir: Path, work_dir: Path):
         result = container.run_in_container(
             project_dir, ["sh", "-c", execute], image=IMAGE, out_dir=box, prepare=["sh", "-c", prepare],
             outputs=[OUT], env={**preparation.ENV, "NODE_OPTIONS": NODE_OPTIONS}, timeout=TIMEOUT,
-            prepare_timeout=3600, memory=3 * 2**30,
+            prepare_timeout=3600, memory=3 * 2**30, generate="\n".join(restored["generate"]) or None,
             registries=tuple(dict.fromkeys([*preparation.NODE_REGISTRIES, *restored["hosts"], *node["hosts"]])),
             inputs=lambda: {**{f"{preparation.IN}/{script.name}": script for script, _ in calls},
                             **{f"{preparation.IN}/{script.stem}-in.json": work_dir / f"{script.stem}-in.json"
@@ -294,8 +302,8 @@ def run(project_dir: Path, runner, files: list[str] | None = None, units: list |
         remote: dict | None = None, tailwind=None, program: dict | None = None) -> dict:
     """The adapters over a project, then the graph. `runner` runs an engine script in the project's root
     (`css_sass`), and raises `runtime.Unavailable` when an engine cannot run; `tailwind`, the runner of the project's
-    Tailwind (`tailwind_runner`), else `runner`; `program`, the scripts' `tsconfig` and `paths` (`structure`);
-    `units` and `remote` as `graph` takes them."""
+    Tailwind (`tailwind_runner`), which also runs the scripts' program, else `runner`; `program`, the scripts'
+    `tsconfig` and `paths` (`structure`); `units` and `remote` as `graph` takes them."""
     project_dir = Path(project_dir).resolve()
     files = walk(project_dir) if files is None else files
     own = parse(project_dir, files)
@@ -305,8 +313,8 @@ def run(project_dir: Path, runner, files: list[str] | None = None, units: list |
     stylus = engine_sheets(runner, css_stylus, "stylus", project_dir, files)
     components = component_files(runner, project_dir, files)
     script_files = [rel for rel in files if rel.lower().endswith(css_typescript.SUFFIXES)]
-    scripts = css_typescript.index(project_dir, runner, script_files, **(program or {})) if script_files else \
-        {"indexer": None, "records": [], "missing": {}}
+    scripts = css_typescript.index(project_dir, tailwind or runner, script_files, **(program or {})) \
+        if script_files else {"indexer": None, "records": [], "missing": {}}
     records = (own["records"] + plain["records"] + sass["records"] + less["records"] + stylus["records"] +
                components["records"] + scripts["records"])
     entries = sorted({r["file"] for r in records if r["t"] == "ref" and r["kind"] == "import"

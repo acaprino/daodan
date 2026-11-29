@@ -11,10 +11,11 @@ are `unavailable`, with the gap's cause and remedy.
   the pre-map names that no other holds, and in each with a lockfile of its own, with the manager the lockfile
   names, else the one its manifest names (`packageManager`, through corepack), else npm; a Yarn project on
   Plug'n'Play is laid out in node_modules, which TypeScript's resolver reads (`_prepared`, a `build_edited` gap
-  says so). The install runs with
-  its lifecycle scripts, as a CI's does: there a framework generates what the compiler reads (SvelteKit's
-  `.svelte-kit/tsconfig.json`, Nuxt's `.nuxt`). They are project code, which may run in the preparation and
-  stays in the container (spec, section 4); an install they break is done again without them. Last, the type
+  says so). The install runs without
+  its lifecycle scripts; the manager's own `rebuild` runs them after (`preparation.rebuild`), as a
+  CI's install does: there a framework generates what the compiler reads (SvelteKit's
+  `.svelte-kit/tsconfig.json`, Nuxt's `.nuxt`). They are project code, which stays in the container (spec,
+  section 4); a script that fails, or downloads, is a `generation_failed` gap. Last, the type
   packages the project lacks (`typescript_types.py`): `@types/node` at the major of the Node the project runs on,
   and `@types/<package>` for a declared package that ships no types, each installed apart and linked where
   TypeScript looks last, Node's named in a file the generated tsconfig includes (`REFERENCES`); the indexer's
@@ -23,7 +24,7 @@ are `unavailable`, with the gap's cause and remedy.
   svelte.dev/docs/kit/cli), the project's installed command writes it (`generator`), after the restore, whatever
   its lifecycle scripts run; the record lists what it wrote with the version (`generated`). With Vue components,
   Daodan's pin of Vue's tool, which a project without its own needs (`components.PIN`).
-- Execution, with no network: scip-typescript on Daodan's Node (0.6.2 needs Node 22.23.4 or later, whatever the
+- Execution, behind the run's proxy: scip-typescript on Daodan's Node (0.6.2 needs Node 22.23.4 or later, whatever the
   project runs on), with a generated tsconfig in place of the project's: it holds every JS/TS file of the
   snapshot (`allowJs`) and extends the project's own, or without a root `tsconfig.json` the one the pre-map
   names. One program has one `paths`: the generated tsconfig carries the aliases every unit's tsconfig states
@@ -74,9 +75,9 @@ from indexers import components
 VERSION = "0.6.2"
 # The analyzer this adapter is: the pass's entry, the languages it indexes, the unit kinds of the pre-map it takes
 # its structure from, and whether its build runs only in a container (`indexers.analyzers`).
-ENTRY, LANGUAGES, UNIT_KINDS, NEEDS_CONTAINER = ("scip-typescript", ("typescript", "javascript", "vue", "svelte"),
+NAME, LANGUAGES, UNIT_KINDS, NEEDS_CONTAINER = ("scip-typescript", ("typescript", "javascript", "vue", "svelte"),
                                                  frozenset({"npm-package"}), True)
-# The container's memory: on the host the run peaked at 2,264 MB on tududi (benchmarks/inference-audit, 13 November
+# The container's memory: on the host the run peaked at 2,264 MB on a real project (benchmarks/inference-audit, 13 November
 # 2026)
 MIN_FREE = 3 * 2**30
 IMAGE = "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"  # git, for
@@ -106,15 +107,18 @@ UNBOUND_CAUSES = {"any": "a member of a value of type any: only execution knows 
 T = preparation.T
 MANAGERS = ("npm", "pnpm", "yarn")  # the Node managers of `preparation.RESTORES`
 PEAK = "trap 'echo \"DAODAN_PEAK $(cat /sys/fs/cgroup/memory.peak 2>/dev/null || echo -)\"' EXIT"
+# The indexer from npm without its install scripts, into `INDEXER`: its TypeScript is also the stylesheet graph's
+# (`css.tailwind_runner`).
+INSTALL = f'''{{ npm install -g --prefix {T}/npm --ignore-scripts --no-audit --no-fund --loglevel=error\
+ @sourcegraph/scip-typescript@{VERSION} ; }} >&2
+[ -e {T}/npm/bin/scip-typescript ] || {{ echo 'DAODAN-MISSING scip-typescript@{VERSION}' >&2; exit 70; }}'''
 # The preparation: Daodan's Node, the indexer (before a stated Node is first on the path), `{chains}`, `{restores}`,
 # the framework's `{generators}`, `{types}`, then the components' tools (`{frameworks}`).
 PREPARE = f'''set -u
 {PEAK}
 mkdir -p {T}/bin "$HOME"
 {{node}}
-{{{{ npm install -g --prefix {T}/npm --ignore-scripts --no-audit --no-fund --loglevel=error\
- @sourcegraph/scip-typescript@{VERSION} ; }}}} >&2
-[ -e {T}/npm/bin/scip-typescript ] || {{{{ echo 'DAODAN-MISSING scip-typescript@{VERSION}' >&2; exit 70; }}}}
+{{install}}
 {{chains}}
 cd {WORK} || exit 70
 {{restores}}
@@ -498,9 +502,10 @@ def structure(record: dict) -> dict:
     """What `index` takes from the pre-map: the folders it runs in (`roots`); the tsconfig a root without one
     extends (`tsconfig`: the root unit's first, else the only unit's that states one, since a program extends
     one); each unit's aliases (`paths`, with its folder, the root's first); the folder of each package
-    another reaches by name (`members`): a workspace's member, or one a unit depends on; and the Node it states
-    (`toolchains`)."""
+    another reaches by name (`members`): a workspace's member, or one a unit depends on; the Node it states
+    (`toolchains`); its local dependencies outside the copy (`refused`, `preparation.refusals`)."""
     import premap
+    import preparation
     units = sorted(record.get("units", []), key=lambda unit: (unit["root"] != ".", unit["root"]))
     stated = [unit for unit in units if (unit.get("config") or {}).get("tsconfig")]
     packages = [unit for unit in units if unit["kind"] in UNIT_KINDS and unit.get("name")]
@@ -514,19 +519,20 @@ def structure(record: dict) -> dict:
                        if (unit.get("config") or {}).get("paths")],
              "members": {unit["name"]: unit["root"] for unit in packages
                          if unit["root"] in reached or unit["name"] in named},
-             "toolchains": [item for item in record.get("toolchains", []) if item.get("tool") == "node"]}
+             "toolchains": [item for item in record.get("toolchains", []) if item.get("tool") == "node"],
+             "refused": preparation.refusals(record)}
     return {key: value for key, value in found.items() if value or key == "roots"}
 
 
-def _prepared(project_dir: Path, roots) -> dict:
+def _prepared(project_dir: Path, roots, refused=()) -> dict:
     """The restores of the package folders the pre-map names (`preparation.node_prepare`), from the manifest, the
-    lockfile and the pnpm workspace beside each."""
+    lockfile and the pnpm workspace beside each, less the folders the pre-map `refused` (`preparation.refusals`)."""
     names = ("package.json", "package-lock.json", "npm-shrinkwrap.json", "pnpm-workspace.yaml",
              *(lock for manager in MANAGERS for lock in preparation.RESTORES[manager].get("locks", ())))
     files = [posixpath.join(root, name) for root in sorted(roots) for name in names
              if (project_dir / root / name).is_file()]
     restored = preparation.node_prepare(files, lambda rel: (project_dir / rel).read_text(encoding="utf-8",
-                                                                                       errors="replace"))
+                                                                                       errors="replace"), refused)
     return node_modules(project_dir, restored, "TypeScript's resolver reads no .pnp.cjs")
 
 
@@ -541,8 +547,9 @@ def node_modules(project_dir: Path, restored: dict, why: str) -> dict:
                 (project_dir / folder / ".yarnrc.yml").read_text(encoding="utf-8", errors="replace"))]
     if not plug:
         return restored
-    return {**restored, "lines": [f"export YARN_NODE_LINKER=node-modules; {line}" if "corepack yarn" in line else line
-                                  for line in restored["lines"]],
+    linked = [f"export YARN_NODE_LINKER=node-modules; {line}" if "corepack yarn" in line else line
+              for line in (*restored["lines"], *restored["generate"])]
+    return {**restored, "lines": linked[:len(restored["lines"])], "generate": linked[len(restored["lines"]):],
             "gaps": [*restored["gaps"], *({"kind": "build_edited", "path": folder, "detail": (
                 "Yarn's Plug'n'Play (.yarnrc.yml sets no nodeLinker, or pnp): the index's restore lays the same "
                 f"lockfile out in node_modules (YARN_NODE_LINKER=node-modules) in the container's copy, as {why}")}
@@ -572,7 +579,7 @@ def _runs(out_dir: Path, cause: str | None) -> list[dict]:
 
 
 def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, tsconfig: str | None = None, *,
-          roots: set[str], paths=(), members: dict | None = None, toolchains=(), engine=None,
+          roots: set[str], paths=(), members: dict | None = None, toolchains=(), refused=(), engine=None,
           memory: int = MIN_FREE, declared: dict | None = None) -> dict:
     """The scip-typescript index of `project_dir` for `files` (default: every JS/TS file outside
     `node_modules`), `tsconfig` the configuration a root without one extends, `roots` the folders of its packages,
@@ -586,7 +593,7 @@ def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, tsc
     work_dir.mkdir(parents=True, exist_ok=True)
     runtime.clear(work_dir, "scip-typescript")
     aliases, gaps = _aliases(paths, members)
-    restored = _prepared(project_dir, roots)
+    restored = _prepared(project_dir, roots, refused)
     plan = restored["restores"]
     # A package another reaches by name (a member, a `file:` dependency) is installed by the restore that reaches it.
     reached = set((members or {}).values())
@@ -600,7 +607,8 @@ def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, tsc
     found = sorted(path.relative_to(project_dir).as_posix() for path in project_dir.rglob("*")
                    if path.suffix in (*SUFFIXES, *components.SUFFIXES)
                    and "node_modules" not in path.relative_to(project_dir).parts)
-    files = [rel for rel in found if rel.endswith(SUFFIXES)] if files is None else files
+    if files is None:
+        files = [rel for rel in found if rel.endswith(SUFFIXES)]
     parts = components.listed(project_dir, [rel for rel in found if rel.endswith(tuple(components.SUFFIXES))])
     plan_file = work_dir / "components.json"
     plan_file.write_text(json.dumps(parts), encoding="utf-8")
@@ -609,7 +617,8 @@ def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, tsc
                                               *components.include(parts)], tsconfig, aliases)
     generators = sorted({(folder, command) for _here, folder, _file, command in _extending(project_dir) if command})
     restore_lines, shared = node_preparation.options(restored, stated, (declared or {}).get("hosts", ()))
-    prepare = PREPARE.format(node="\n".join(preparation.setup(["node"])["lines"]), chains="\n".join(chains["lines"]),
+    prepare = PREPARE.format(node="\n".join(preparation.setup(["node"])["lines"]), install=INSTALL,
+                             chains="\n".join(chains["lines"]),
                              restores="\n".join(restore_lines), types=types,
                              generators="\n".join(generator(folder, command) for folder, command in generators),
                              frameworks="\n".join(components.install(parts)))

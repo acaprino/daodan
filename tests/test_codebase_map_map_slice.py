@@ -29,7 +29,7 @@ class MapSliceTests(unittest.TestCase):
         out = self.root / '.daodan/map/run-one'
         out.mkdir(parents=True)
         self.manifest = out / 'snapshot.sqlite'
-        snapshot.write_snapshot(self.root, self.manifest)
+        snapshot.read_project(self.root, self.manifest)
         self.authority = dict(root=str(self.root), read_boundary=['.'], write_boundary=['service.py'])
         self.request = dict(schema='daodan/context-request/v1', task_id='T1', intent='bug', query='',
             read_boundary=['.'], write_boundary=['service.py'],
@@ -65,12 +65,12 @@ class MapSliceTests(unittest.TestCase):
                 'caller': 'client.py::run', 'target_id': None, 'resolution': 'unresolved', 'provenance': [],
                 'observations': [
                     {'target_id': 'service.py::calculate', 'confidence': 'observed', 'resolver': 'recorder'},
-                    {'target_id': 'client.py::run', 'confidence': 'sampled', 'resolver': 'profiler'}]}]}
+                    {'target_id': 'client.py::run', 'confidence': 'observed', 'resolver': 'other-recorder'}]}]}
 
         with mock.patch.object(map_slice.edge_view, 'load_edge_view', observed):
             evidence = [edge['evidence'] for edge in self.project()['edges']]
         self.assertEqual([(item['target_id'], item['confidence'], item['provenance']) for item in evidence],
-                         [('service.py::calculate', 'observed', ['recorder']), ('client.py::run', 'sampled', ['profiler'])])
+                         [('service.py::calculate', 'observed', ['recorder']), ('client.py::run', 'observed', ['other-recorder'])])
 
     def test_public_I1_envelope_is_bound_to_its_request(self):
         result = self.project()
@@ -155,7 +155,7 @@ class MapSliceTests(unittest.TestCase):
         out = root / '.daodan/map/run'
         out.mkdir(parents=True)
         manifest = out / 'snapshot.sqlite'
-        snapshot.write_snapshot(root, manifest)
+        snapshot.read_project(root, manifest)
         authority = dict(root=str(root), read_boundary=['.'], write_boundary=[])
         request = dict(self.request, anchors=[{'entity_id': e} for e in (
             'a.py::one', 'a.py::two', 'a.py::three', 'b.py::target', 'c.py::run', 'd.py::other')],

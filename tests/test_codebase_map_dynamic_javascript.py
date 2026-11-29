@@ -77,7 +77,7 @@ def write(folder: Path, files: dict) -> Path:
 def premapped(tmp_path, files: dict) -> dict:
     project = write(tmp_path / "proj", files)
     manifest = tmp_path / "out" / "manifest.sqlite"
-    snapshot.write_snapshot(project, manifest)
+    snapshot.read_project(project, manifest)
     record = premap.write(manifest, sources=READERS)
     assert not [gap for gap in record["gaps"] if gap["kind"] == "source_failed"]
     return record
@@ -220,6 +220,17 @@ def test_a_runner_the_recorder_cannot_observe_is_a_gap_with_its_cause():
     [gap] = planned["gaps"]
     assert gap["kind"] == "runner_not_observed" and gap["path"] == "package.json#scripts.test"
     assert gap["runner"] == "bun" and "JavaScriptCore" in gap["detail"]
+
+
+def test_a_runner_a_ci_step_starts_itself_is_a_gap_and_does_not_run():
+    """`vitest run` written in a CI step (`renovate._ci_tests`) is no package script: the observer runs those."""
+    ci = {"root": "v", "runner": "vitest", "argv": ["vitest", "run"], "source": "ci",
+          "declared_in": ".github/workflows/ci.yml#jobs.t.steps.1"}
+    planned = observer.plan(record([ci, entry(".", "jest")], units=(".", "v")), [], None)
+    assert [run["root"] for run in planned["runs"]] == ["."]
+    [gap] = planned["gaps"]
+    assert (gap["kind"], gap["path"], gap["runner"]) == ("runner_not_observed", ci["declared_in"], "vitest")
+    assert "`vitest run`" in gap["detail"]
 
 
 ASPIRE_HOST = ('<Project Sdk="Aspire.AppHost.Sdk/13.6.0">\n  <PropertyGroup><OutputType>Exe</OutputType>'
@@ -533,7 +544,7 @@ def test_the_sites_of_every_process_are_one_observation(tmp_path):
      "not_observed", "ran", "2 files"),
     ("exit 1 2", {"tests-0.log": "Error: connect ECONNREFUSED 127.0.0.1:5432\n",
                   "observed-0-7-0.json": observed(site("a.js", 1, 2, "f", FIRST))},
-     "services_unreachable", "ran", "(127.0.0.1:5432 ×1): the tests run with no network and with only the services"),
+     "services_unreachable", "ran", "(127.0.0.1:5432 ×1): the tests run behind the run's proxy and with only the services"),
     ("exit 0 2", {"tests-0.log": "ok\n", "observed-0-7-0.json": observed(site("a.js", 1, 2, "f", FIRST)),
                   "observed-0-9-0.json": observed(site("a.js", 2, 0, "f", FIRST), final=False)},
      "processes_killed", "ran", "1 process of the run ended with no exit handler"),
@@ -959,7 +970,7 @@ def test_on_modal_playwright_s_web_server_is_recorded_when_playwright_kills_it(t
 def test_an_observed_site_joins_the_reference_at_the_same_name_position(tmp_path, monkeypatch):
     project = write(tmp_path / "proj", PROJECT)
     manifest = tmp_path / "out" / "manifest.sqlite"
-    snapshot.write_snapshot(project, manifest)
+    snapshot.read_project(project, manifest)
 
     def callee(end: str) -> dict:
         if end.startswith("runtime "):

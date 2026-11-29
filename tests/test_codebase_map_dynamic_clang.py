@@ -25,6 +25,7 @@ for path in (str(SCRIPTS), str(HERE)):
 
 import code_graph  # noqa: E402
 import container  # noqa: E402
+import egress  # noqa: E402
 import dynamic  # noqa: E402
 import preparation  # noqa: E402
 import snapshot  # noqa: E402
@@ -219,7 +220,7 @@ def test_a_call_through_a_function_pointer_is_a_site_at_its_field_with_the_funct
 def test_the_sites_join_the_snapshots_references(tmp_path):
     project = write_project(tmp_path / "project")
     manifest = tmp_path / "out" / "manifest.sqlite"
-    snapshot.write_snapshot(project, manifest)
+    snapshot.read_project(project, manifest)
     sites, _facts = callgrind.read(observation(tmp_path / "observed"), project)
     with code_graph.Snapshot(manifest) as snap:
         rows, facts = dynamic.join(snap, "c", sites, [], observer)
@@ -366,6 +367,7 @@ class ObserveTest(unittest.TestCase):
         return (self.state / "scripts" / f"{phase}.sh").read_text(encoding="utf-8")
 
     def test_the_preparation_reaches_the_hosts_the_project_declares(self):
+        egress.respond("conan.corp.example", str(self.project), "once")  # approved for this analysis: it opens only then
         self.play_run()
         self.observe(declared=("conan.corp.example",))
         self.assertIn("conan.corp.example", self.created()[0])
@@ -389,11 +391,11 @@ class ObserveTest(unittest.TestCase):
         with mock.patch.object(container, "copy_perimeter", lambda *given: {**copied(*given), "gaps": [left]}):
             self.assertIn(left, self.observe()["gaps"])
 
-    def test_the_build_is_a_debug_build_and_ctest_runs_under_callgrind_with_no_network(self):
+    def test_the_build_is_a_debug_build_and_ctest_runs_under_callgrind_behind_the_proxy(self):
         self.play_run()
         self.observe()
         _proxy, _prepare, execute = self.created()
-        self.assertEqual(execute[execute.index("--network") + 1], "none")
+        self.assertTrue(execute[execute.index("--network") + 1].startswith("daodan-net-"))  # behind the proxy (T1.F.3)
         prepared, executed = self.script("prepare"), self.script("execute")
         self.assertIn("cmake-3.28.3-linux-x86_64", prepared)
         self.assertIn("dpkg-deb -x", prepared)
@@ -406,6 +408,7 @@ class ObserveTest(unittest.TestCase):
 
     def test_vcpkg_restores_in_the_preparation_and_the_configure_reads_its_toolchain(self):
         (self.project / "vcpkg.json").write_text('{"dependencies": ["fmt"]}', encoding="utf-8")
+        egress.respond("github.com", str(self.project), "once")  # approved for this analysis: it opens only then
         self.play_run()
         self.observe()
         proxy, _prepare, _execute = self.created()

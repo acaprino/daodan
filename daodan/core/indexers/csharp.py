@@ -27,7 +27,7 @@ without a container the language is `unavailable`, with the gap's cause and reme
   host) and mise's hosts when it installs the SDK: the SDK, the tool built, then the project's own restore
   (`preparation.restore`) in the folder of each run. A restore that fails is a gap (`preparation.restore_gaps`)
   and the run goes on.
-- Execution, with no network: `scip-dotnet index <file> --skip-dotnet-restore` per run, each index under `OUT`,
+- Execution, behind the run's proxy: `scip-dotnet index <file> --skip-dotnet-restore` per run, each index under `OUT`,
   which comes back into `<work_dir>/container/out`. scip-dotnet exits 0 and writes an index even when the
   workspace loaded nothing: a run that says `NO_DOCUMENTS` is a build without an index, and each `Failure` the
   workspace reports is a gap (`workspace_failure`).
@@ -96,7 +96,7 @@ PATCH = Path(__file__).with_name("scip-dotnet.patch")  # a name with type argume
 BUILD = f"{VERSION}+daodan.{hashlib.sha256(PATCH.read_bytes()).hexdigest()[:12]}"  # the version the index states
 NEWEST = "net10.0"  # the newest runtime the source builds for (`TargetFrameworks`)
 IMAGE = "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"  # what the
-# SDK needs (glibc, libssl, zlib) and git for the patch: the image of `premap/container_runner.py`
+# SDK needs (glibc, libssl, zlib) and git for the patch: the image of `container_runner.py`
 HOME, OUT, WORK = f"{preparation.STATE}/scip-dotnet", "/daodan/out", "/work"
 REGISTRIES = ("api.nuget.org",)  # packages are read here and pushed to www.nuget.org, never listed
 ENV = {**preparation.ENV, "TERM": "dumb", "DOTNET_SYSTEM_GLOBALIZATION_INVARIANT": "1",
@@ -113,7 +113,7 @@ LEGACY = re.compile(r"^\s*(?:<\?xml[^>]*\?>\s*)?<VisualStudioProject\b")  # Visu
 LISTED = re.compile(r'"([^"]+\.(?:cs|vb)proj)"')  # the projects a solution lists: a .sln's entries, a .slnx's paths
 # The analyzer this adapter is: the pass's entry, the languages it indexes, the unit kinds of the pre-map it takes
 # its structure from, and whether its build runs only in a container (`indexers.analyzers`).
-ENTRY, LANGUAGES, UNIT_KINDS, NEEDS_CONTAINER = "scip-dotnet", ("csharp",), frozenset({"dotnet-project"}), True
+NAME, LANGUAGES, UNIT_KINDS, NEEDS_CONTAINER = "scip-dotnet", ("csharp",), frozenset({"dotnet-project"}), True
 
 
 # ---------------------------------------------------------------------------------------------------------

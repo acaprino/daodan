@@ -8,24 +8,6 @@
  "runs": [
   {
    "command": {
-    "tool": "daodan-enry",
-    "argv": [
-     "daodan-enry",
-     "."
-    ],
-    "cwd": ".",
-    "env": {},
-    "network": "none"
-   },
-   "result": {
-    "returncode": 0,
-    "stdout": "[{\"path\":\"packages/app/pyproject.toml\",\"language\":\"TOML\",\"vendored\":false,\"documentation\":false,\"configuration\":true,\"dot_file\":false,\"generated\":false,\"binary\":false},{\"path\":\"packages/app/src/ws_app/__init__.py\",\"language\":\"Python\",\"vendored\":false,\"documentation\":false,\"configuration\":false,\"dot_file\":false,\"generated\":false,\"binary\":false},{\"path\":\"packages/core/pyproject.toml\",\"language\":\"TOML\",\"vendored\":false,\"documentation\":false,\"configuration\":true,\"dot_file\":false,\"generated\":false,\"binary\":false},{\"path\":\"packages/core/src/ws_core/__init__.py\",\"language\":\"Python\",\"vendored\":false,\"documentation\":false,\"configuration\":false,\"dot_file\":false,\"generated\":false,\"binary\":false},{\"path\":\"pyproject.toml\",\"language\":\"TOML\",\"vendored\":false,\"documentation\":false,\"configuration\":true,\"dot_file\":false,\"generated\":false,\"binary\":false},{\"path\":\"uv.lock\",\"language\":\"TOML\",\"vendored\":false,\"documentation\":false,\"configuration\":false,\"dot_file\":false,\"generated\":true,\"binary\":false}]\n",
-    "stderr": "",
-    "root": "/work/uv_workspace"
-   }
-  },
-  {
-   "command": {
     "tool": "renovate",
     "argv": [
      "renovate",
@@ -44,7 +26,7 @@
      "RENOVATE_REQUIRE_CONFIG": "ignored",
      "RENOVATE_BASE_DIR": "/tmp/daodan-renovate"
     },
-    "network": "none"
+    "phase": "execute"
    },
    "result": {
     "returncode": 0,
@@ -71,7 +53,7 @@
      "UV_PYTHON_DOWNLOADS": "never",
      "UV_NO_PROGRESS": "1"
     },
-    "network": "none"
+    "phase": "execute"
    },
    "result": {
     "returncode": 0,
@@ -88,7 +70,8 @@
      "tree",
      "--frozen",
      "--depth",
-     "1"
+     "1",
+     "--universal"
     ],
     "cwd": ".",
     "env": {
@@ -96,12 +79,12 @@
      "UV_PYTHON_DOWNLOADS": "never",
      "UV_NO_PROGRESS": "1"
     },
-    "network": "none"
+    "phase": "execute"
    },
    "result": {
     "returncode": 0,
     "stdout": "ws-core v0.1.0\nws-app v0.1.0\n└── ws-core v0.1.0\n",
-    "stderr": "Using CPython 3.12.10 interpreter at: /usr/local/bin/python3\n",
+    "stderr": "",
     "root": "/work/uv_workspace"
    }
   }

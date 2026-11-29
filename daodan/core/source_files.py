@@ -7,11 +7,13 @@ import fnmatch
 import functools
 import hashlib
 import math
+import os
 import re
 import subprocess
-from pathlib import Path, PurePath
+from pathlib import Path, PurePath, PurePosixPath
 from typing import Iterator
 
+import file_formats
 from languages import SUPPORTED_EXTENSIONS
 from tree_scope import GIT_OPTIONS, Perimeter, git_executable, work_tree
 
@@ -29,28 +31,17 @@ MAX_FILE_BYTES = 20_000_000
 # with no symbols invented for them. `.properties`, `.config` and `.tfvars` stay
 # out on purpose: they routinely hold passwords, and the forbidden list below
 # filters by name, never by content.
-DOC_EXTENSIONS = frozenset({
-    ".bat", ".cabal", ".cfg", ".cmake", ".cmd", ".csproj", ".fsproj", ".gemspec", ".gql", ".gradle",
-    ".graphql", ".hcl", ".ini", ".json", ".json5", ".jsonc", ".md", ".mk",
-    ".plist", ".props", ".proto", ".prisma", ".ps1", ".rst", ".sh", ".sln", ".slnx",
-    ".targets", ".tf", ".toml", ".txt", ".vbproj", ".vcproj", ".vcxproj", ".wsdl", ".xml", ".xsd",
-    ".xsl", ".xslt", ".yaml", ".yml",
-})
+DOC_EXTENSIONS = file_formats.DOCUMENTS
 
 # Build manifests without an extension of their own. They declare the modules
 # of a project (modules.py reads them), or how it runs (a Dockerfile), so they
 # enter the manifest as file-level entries like any other configuration file.
-MANIFEST_FILES = frozenset({
-    "go.mod", "go.work", "Gemfile", "Package.swift", "mix.exs", "build.sbt",
-    "build.zig.zon", "dune-project", "Dockerfile",
-    "meson.build", "meson.options", "BUILD", "BUILD.bazel", "MODULE.bazel", "WORKSPACE",
-    "WORKSPACE.bazel",
-})
+MANIFEST_FILES = file_formats.MANIFESTS
 # Makefiles: the ones GNU Make reads, and the other dialects and templates, which the pre-map names as gaps
-MAKEFILES = re.compile(r"(?i)^((gnu)?makefile(\..+)?|.+\.(mak|mms)|descrip\.mms)$")
+MAKEFILES = file_formats.MAKEFILES
 
 
-BUILD_FOLDERS = frozenset({"profiles"})  # folders whose files without a suffix are build files: Conan's profiles
+BUILD_FOLDERS = file_formats.BUILD_FOLDERS  # folders whose files without a suffix are build files: Conan's profiles
 
 
 def is_build_file(name: str) -> bool:
@@ -65,24 +56,18 @@ def is_build_file(name: str) -> bool:
 # consent modal's positioning and locking users out. Stylesheets and the style
 # blocks of markup and components left it for their adapters, which record
 # every rule as a symbol.
-PRESENTATION_EXTENSIONS = frozenset({".jade", ".pug", ".styl", ".stylus"})  # `.jade`: Pug's name before 2016
+PRESENTATION_EXTENSIONS = file_formats.PRESENTATION  # `.jade`: Pug's name before 2016
 
 # File-level sources whose explicit module references are read by the stack checker.
-STACK_SOURCE_LANGUAGES = {".swift": "swift", ".ex": "elixir", ".exs": "elixir", ".php": "php"}
+STACK_SOURCE_LANGUAGES = file_formats.STACK_SOURCES
 
-
-# What the Codebase Map never reads; such a file never enters the manifest, not even as a hash.
-# The obvious credential files, by name alone.
-FORBIDDEN_GLOBS = (
-    ".env", ".env.*", "credentials.*", "secrets.*",
-    "*.pem", "*.key", "*.p12", "*.pfx", "id_rsa*", "id_ed25519*",
-    ".npmrc", ".pypirc", ".netrc",
-    "*service-account*.json", "*kubeconfig*", "*.tfstate", "*.tfstate.*", "*.keystore", "*.jks",
-)
+# What the Codebase Map never reads; such a file never enters the manifest, not even as a hash: the snapshot's header
+# names it in `excluded` by its path alone (`file_inventory.excluded`). The obvious credential files, by name alone.
+FORBIDDEN_GLOBS = file_formats.FORBIDDEN
 # Any other name that speaks of secrets is read unless its content holds a generated value: a
 # run of at least 20 characters with an entropy of at least 4.5 bits per character, or 3 when
 # hexadecimal. secretCipher.js holds the code that encrypts, not a key.
-SECRET_NAME_GLOBS = ("*secret*", "*credential*")
+SECRET_NAME_GLOBS = file_formats.SECRET_NAMES
 _RUN = re.compile(r"[A-Za-z0-9+/_.!@#$%^&*~?|-]{20,}")
 _HEX = re.compile(r"[0-9a-fA-F]+")
 _SCAN_BYTES = 2 * 1024 * 1024
@@ -130,25 +115,35 @@ def is_inventory_path(path: PurePath) -> bool:
             or not suffix and path.parent.name in BUILD_FOLDERS)
 
 
+def iter_walked(target: Path, perimeter: Perimeter | None = None,
+                forbidden: list[Path] | None = None) -> Iterator[Path]:
+    """Every file the walk of the perimeter allows, whether or not the snapshot records its kind, in a stable order. A
+    file `is_forbidden` forbids is never yielded: its path alone goes to `forbidden`, when given."""
+    perimeter = perimeter or Perimeter(target)
+    for directory, filenames in perimeter.walk():
+        for name in filenames:
+            path = directory / name
+            if target.is_file() and path != target:
+                continue
+            if is_forbidden(name, path):
+                if forbidden is not None:
+                    forbidden.append(path)
+                continue
+            yield path
+
+
 def iter_files(target: Path, perimeter: Perimeter | None = None) -> Iterator[Path]:
     """
     Every file in the target the snapshot records, in a stable order.
 
     Which directories are descended into is the perimeter's rule, in
     tree_scope.py, and not this function's: nothing Git ignores, no directory
-    whose name starts with a dot, no dependency or build output. Pass a
+    whose name starts with a dot but those the stack tool reads, no dependency or build output. Pass a
     perimeter to read back afterwards what the walk left out.
     """
-    perimeter = perimeter or Perimeter(target)
-    for directory, filenames in perimeter.walk():
-        for name in filenames:
-            path = directory / name
-            if is_forbidden(name, path):
-                continue
-            if target.is_file() and path != target:
-                continue
-            if is_inventory_path(path):
-                yield path
+    for path in iter_walked(target, perimeter):
+        if is_inventory_path(path):
+            yield path
 
 
 def read_text(path: Path) -> str:
@@ -170,6 +165,102 @@ def repo_root(target: Path) -> Path:
     """
     base = target.parent if target.is_file() else target
     return work_tree(base) or base
+
+
+def _git(git: str, at: Path, *args: str, given: bytes | None = None, seconds: int = 10,
+         answers: tuple[int, ...] = (0,)) -> bytes | None:
+    """The output of Daodan's own `git` (no fsmonitor, no hooks: `GIT_OPTIONS`) in `at`; None when it does not answer
+    (exits with a code outside `answers`, or not in `seconds`)."""
+    try:
+        proc = subprocess.run([git, *GIT_OPTIONS, "-C", str(at), *args], input=given, capture_output=True,
+                              timeout=seconds)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return proc.stdout if proc.returncode in answers else None
+
+
+NO_ATTRIBUTES = "no Git work tree holds the project: its .gitattributes are not read"
+
+
+def git_attributes(root: Path, paths: list[str], names) -> tuple[dict[str, dict[str, str]], str | None]:
+    """
+    The value of each attribute of `names` that `.gitattributes` gives each of
+    `paths` (relative to `root`), as `git check-attr` reads them: it reads the
+    attributes and runs nothing (`GIT_OPTIONS` keeps fsmonitor and hooks off).
+    `unspecified` is left out. With why Git did not say, when a `.gitattributes`
+    is among the paths and no work tree holds the root or Git did not answer.
+    """
+    git = git_executable()
+    top = work_tree(root) if git is not None else None
+    declared = any(PurePath(rel).name == ".gitattributes" for rel in paths)
+    if top is None:
+        return {}, NO_ATTRIBUTES if declared else None
+    said = _git(git, root, "check-attr", "--stdin", "-z", *names, given=b"".join(p.encode() + b"\0" for p in paths))
+    if said is None:
+        return {}, "git check-attr did not answer" if declared else None
+    found: dict[str, dict[str, str]] = {}
+    fields = said.split(b"\0")
+    for path, name, value in zip(fields[0::3], fields[1::3], fields[2::3]):
+        if value != b"unspecified":
+            found.setdefault(path.decode(), {})[name.decode()] = value.decode()
+    return found, None
+
+
+BINARY_SECONDS = 300  # `git grep` reads every file of the perimeter once
+PATHSPECS_PER_CALL = 2000  # pathspecs on one command line, well under the system's limit on its length
+
+
+def _pathspecs(root: Path, paths: list[str]) -> list[str]:
+    """What `git grep` is asked for to read the files of `paths` and no other: a folder, for its own files only
+    (`--max-depth=0`), when each regular file in it is one of `paths`, else each of its files of `paths`. A file the
+    walk left out beside them (a forbidden name, a file Git ignores) is never opened."""
+    asked: dict[str, set[str]] = {}
+    for rel in paths:
+        asked.setdefault(PurePath(rel).parent.as_posix(), set()).add(rel)
+    specs = []
+    for folder, files in sorted(asked.items()):
+        try:
+            with os.scandir(root / folder) as listing:
+                whole = all(PurePosixPath(folder, entry.name).as_posix() in files for entry in listing
+                            if entry.is_file(follow_symlinks=False))
+        except OSError:
+            whole = False
+        specs += [folder] if whole else sorted(files)
+    return specs
+
+
+def git_binary(root: Path, paths: list[str]) -> tuple[set[str], str | None]:
+    """
+    The files of `paths` (relative to `root`) that Git calls binary, and why
+    Git did not say, if it did not. `git grep -I` tells them apart as Git does
+    everywhere (a `binary` or `-diff` attribute, else a NUL byte in the first
+    8000 bytes): a non-empty file it does not list as text is binary. Linguist's
+    own test is Ruby code (`blob_helper.rb`, a MIME table and an encoding
+    detector), not data. `--no-index` reads the files where they stand, with or
+    without a work tree, and reads no index; `--no-textconv` and `GIT_OPTIONS`
+    leave every program of the checkout unrun. Git reads the files of `paths`
+    and no other (`_pathspecs`), by their literal names.
+    """
+    git = git_executable()
+    if git is None:
+        return set(), "git is not available: binary files are not told apart"
+    specs = _pathspecs(root, paths)
+    text: set[str] = set()
+    for start in range(0, len(specs), PATHSPECS_PER_CALL):
+        said = _git(git, root, "--literal-pathspecs", "grep", "--no-index", "--no-exclude-standard", "--no-textconv",
+                    "-I", "-l", "-z", "--max-depth=0", "-e", "", "--", *specs[start:start + PATHSPECS_PER_CALL],
+                    seconds=BINARY_SECONDS, answers=(0, 1))  # 1: no file of these paths is text
+        if said is None:
+            return set(), "git grep did not answer: binary files are not told apart"
+        text.update(name.decode("utf-8", errors="surrogateescape") for name in said.split(b"\0") if name)
+    binary = set()
+    for rel in paths:
+        try:
+            if rel not in text and (root / rel).stat().st_size:
+                binary.add(rel)
+        except OSError:
+            continue
+    return binary, None
 
 
 FILTERED = "the checkout declares a Git filter, which Daodan does not run on the host"
@@ -194,13 +285,7 @@ def git_info(root: Path) -> dict | None:
         return None
 
     def run(*args: str, at: Path = root, given: bytes | None = None) -> bytes | None:
-        try:
-            proc = subprocess.run(
-                [git, *GIT_OPTIONS, "-C", str(at), *args], input=given, capture_output=True, timeout=10
-            )
-        except (OSError, subprocess.SubprocessError):
-            return None
-        return proc.stdout if proc.returncode == 0 else None
+        return _git(git, at, *args, given=given)
 
     commit = (run("rev-parse", "HEAD") or b"").decode().strip()
     if not commit:

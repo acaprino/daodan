@@ -12,11 +12,13 @@ Verifica, per ogni linguaggio, il grafo che Daodan costruisce dall'indice SCIP d
 
 | Parametro | Valore |
 | --- | --- |
-| casi | phazly (archivio privato: Python, TypeScript, Rust), tududi `71da9d7b34dfd1600657e9c5ddf40420206fd263` (JavaScript, TypeScript), javapoet `b9017a9503b76e11b4ad4c1a9f050e2d29112cb0` (Java), klaxon `1173bdc568a6d339b45cf24a6a9c5c2f6847f42d` (Kotlin), semver `280ebcb6edac3aa4cdc545dbff8a26c5ac4861fe` (Rust), chi `c64ed7d6635f33a8b2feaff7dcfa55677023ac7d` (Go) |
+| casi | tududi `71da9d7b34dfd1600657e9c5ddf40420206fd263` (JavaScript, TypeScript), javapoet `b9017a9503b76e11b4ad4c1a9f050e2d29112cb0` (Java), klaxon `1173bdc568a6d339b45cf24a6a9c5c2f6847f42d` (Kotlin), semver `280ebcb6edac3aa4cdc545dbff8a26c5ac4861fe` (Rust), chi `c64ed7d6635f33a8b2feaff7dcfa55677023ac7d` (Go) |
 | passo | quello del prodotto: `snapshot.py write --no-engine --no-index`, poi `resolve_edges.py --pass` |
-| regole dei flussi | `benchmarks/phazly-flow/rules.json`, `benchmarks/tududi-flow/rules.json`; gli altri casi senza regole contano solo la vista degli archi |
+| regole dei flussi | `benchmarks/tududi-flow/rules.json`; gli altri casi senza regole contano solo la vista degli archi |
 
-Esecuzione: `modal run --detach benchmarks/inference-audit/modal_audit.py --phazly-tar PATH`; un container per caso, risultati sul volume `daodan-flow-results`.
+Esecuzione: `modal run --detach benchmarks/inference-audit/modal_audit.py`; un container per caso, risultati sul volume `daodan-flow-results`.
+
+`modal_audit.py` e la strada A di `modal_scip.py` (il passo per posizione, `engine-answers.sqlite`): risultati storici, il passo non esiste più (`T2.B.7`, 27 novembre 2026); i risultati restano.
 
 ## Risultati
 
@@ -564,7 +566,7 @@ Esecuzione: `modal deploy benchmarks/inference-audit/strong_jvm.py`, poi `python
 | Parametro | Valore |
 | --- | --- |
 | casi | javapoet `b9017a9` e klaxon `1173bdc`, ricostruiti con la build dei grafi (`adapters/java.py`, `adapters/kotlin.py`); grafi e indice di klaxon presi dal volume |
-| domande mirate | `adapters/kotlin_analysis.py` con `adapters/KotlinAsk.kt`, una copia del resolver della mappa (Analysis API di KSP 2.3.13, Kotlin 2.4.21, standalone). Un modulo sorgente per task di compilazione e un modulo libreria per jar, letti dai `kotlin-configs/` di scip-java. Ogni risposta dice callable, parametri, origine, posizione o jar. Modi: `ref` sull'occorrenza, `implicit` sulla riga, `overridden` sulla dichiarazione |
+| domande mirate | `adapters/kotlin_analysis.py` con `adapters/KotlinAsk.kt` (dal 27 novembre 2026 `daodan/core/indexers/KotlinAsk.kt`, del prodotto), una copia del resolver della mappa (Analysis API di KSP 2.3.13, Kotlin 2.4.21, standalone). Un modulo sorgente per task di compilazione e un modulo libreria per jar, letti dai `kotlin-configs/` di scip-java. Ogni risposta dice callable, parametri, origine, posizione o jar. Modi: `ref` sull'occorrenza, `implicit` sulla riga, `overridden` sulla dichiarazione |
 | grafo dal compilato | `adapters/jvm_callgraph.py` con `adapters/JvmCallGraph.java`, WALA 1.9.0 (30 ottobre 2026). Lambda e method reference passano da `LambdaMethodTargetSelector`; la riga viene dal program counter. SootUp 3.0.1 è scartato perché il suo CHA e RTA rilasciati non danno bersaglio a `invokedynamic` (`resolveCall` restituisce vuoto) |
 | algoritmi | CHA, con i soli bersagli del progetto. RTA: ogni metodo concreto del progetto è un entry point che non alloca nulla, quindi conta solo il `new` raggiungibile. RTAT: lo stesso RTA, più il test runner che crea ogni classe concreta con `@Test` (JUnit, TestNG) su di sé, su un metodo o su una superclasse. JDK dai jmods di Temurin 17, meno `EXCLUSIONS` |
 | confronto | per riga e nome del metodo. Un'implementazione dell'indice diventa una classe JVM dai descrittori se è globale, dalla posizione se è locale. Un `$default` si segue per un passo |
@@ -1026,6 +1028,20 @@ Lo snapshot passa al lettore le macro dei file con cui un file condivide un'unit
 | chiamate senza definizione | 198, verso funzioni di `zlib.h` definite in uno dei 12 file senza fatti (`inflateEnd`, `inflate`, `gz_error`, `deflate`) |
 | tinyxml2 `9148bdf719e9` | invariato: fatti per 3 file su 4 (`xmltest.cpp:336` diviso da un `#if`); nessuna chiamata risolta per include, perché le funzioni libere stanno nel namespace `tinyxml2` o nei corpi dei membri |
 | cosa resta | 9 file per un `#if` che divide un'istruzione (`gzlib.c:187`, `inflate.c:196`, `infback.c:45`, `puff.c:494`, `miniunz.c:630`, `unzip.c:1897`, `deflate.c:184`, una funzione di `trees.c` e una di `zip.c`); 3 per parole di un compilatore in un ramo spento (`ioapi.h:87`, `zutil.h:98`, `testzlib.c:20`). Per entrambi serve il ramo che il build sceglie, cioè l'indice |
+
+### 27 novembre 2026, toolchain C e C++ in archivi sull'immagine unica (T2.B.11)
+
+`clang_toolchain.py`: grafo di zlib e tinyxml2 da `debian:trixie-slim` senza apt, con gcc, g++, libc6-dev e make di noble scompattati da archivi verificati in un sysroot, contro il controllo (l'indice del 14 novembre, build-essential di apt, letto col codice di oggi). Corsa `fc-01M8EZ70HS2AXN6YCS4NB1K4BQ`, col codice del commit che porta questo risultato; risultato in `results/clang-toolchain.json`. Prima della corsa, due correzioni al banco: `adapters/clang.py` `SyntaxSnapshot.computed` (che `code_graph.build` chiede da `334ea4d96`; risponde «nessun callee calcolato», come il 14 novembre) e un container per corsa (`single_use_containers`: un container riusato trovava la toolchain già scompattata).
+
+| Parametro | Valore |
+| --- | --- |
+| toolchain | 51 pacchetti noble dello snapshot `20261114T000000Z` (43 assenti dalla base), alle versioni del 14 novembre (`versions_as_stored`); scaricati 71,1 MiB, scompattati 248,7 MiB; CMake 3.28.3 143,1 MiB; scip-clang v0.4.1 142,2 MiB; 103,6 s |
+| zlib | configure, build e indice con codice 0, nessun errore di scip-clang; 8,8 s. Contro il controllo: buchi (2.383) e file mancanti (42) uguali; nodi 3 solo nel controllo e 1 solo nel nuovo; archi 78 solo nel controllo e 94 solo nel nuovo (14.137 contro 14.153) |
+| tinyxml2 | come zlib, 6,1 s. Buchi (145) e file mancanti (1) uguali; nodi 3 e 3, archi 8 e 8 diversi |
+| le righe diverse | solo le macro delle intestazioni proprie di GCC (`stddef.h:401` e `:404`, `stdarg.h:50` e `:52`): scip-clang le nomina col percorso dell'installazione di GCC, che nel sysroot è `/daodan/tools/c/usr/bin/../lib/gcc/x86_64-linux-gnu/13/include/…` invece di `/usr/lib/gcc/…`; il simbolo cambia, e cambia il pacchetto che nomina (zlib: `stddef.h:404` con `libgcc-13-dev` in 19 archi invece di 1; tinyxml2: `stdarg.h` lo perde). Contati su tutti gli archi dei due grafi, non solo sugli esempi del risultato |
+| controllo contro il salvato | nodi, buchi e file mancanti uguali; ogni arco ha in più il campo `target`, che il codice scrive dopo il 14 novembre: deriva del codice, non della toolchain |
+
+Esito: righe non uguali. Per `T2.B.12` C e C++ restano su `buildpack-deps:noble` (`indexers/clang.py` `IMAGE`), senza codice: con la toolchain in archivi cambiano i simboli delle macro delle intestazioni proprie di GCC (zlib 3/1 nodi e 78/94 archi, tinyxml2 3/3 nodi e 8/8 archi) e il pacchetto che nominano. Il resto del grafo è uguale riga per riga.
 
 ## 14 novembre 2026, fonti del programma intero: JavaScript e TypeScript
 
@@ -1491,161 +1507,7 @@ Cosa manca a questa misura:
 - le fixture Java e Kotlin in un container vero sul PC, con `system df` prima e dopo;
 - la pre-mappa (`premap/maven.py`, `gradle.py`, `sbt.py`), C, C++, C#, TypeScript, Python e il proxy, che usano ancora le loro immagini.
 
-## 14 novembre 2026, phazly nel grafo dall'indice
-
-phazly (privato) passa per la prima volta dal grafo letto dall'indice. Archivio: `git archive 46c92b28 react-app shared functions-python`, senza `google-services.json`; i file `.env`, i keystore e `functions-python/app/core/secrets.py` non c'erano già. Restano fuori i tre sottomoduli `vendor/` (plugin Tauri). Una sola esecuzione su Modal, app `daodan-scip-audit`, caso `phazly` di `modal_scip.py` con etichetta `graph`, codice uguale al checkout per hash. Nello stesso container:
-- snapshot;
-- passo dei motori rieseguito, perché le risposte per chiamata del 13 novembre non erano state tenute; ora sono in `scip-inputs/phazly/answers.sqlite` e `answers-phazly-graph.sqlite`;
-- scip-python su `functions-python`;
-- scip-typescript su ogni file JS/TS, con `react-app/tsconfig.app.json` come base (alias `@/` e `@shared/`) e i pacchetti di `react-app` e `shared` installati a parte;
-- rust-analyzer su `react-app/src-tauri`.
-
-Risultato: `results/scip-phazly-graph.json`. Il driver ha avuto il caso `phazly` (`OPTIONS`: commit, cartella di Python, tsconfig base, dichiarazioni da elencare per intero), Python fra le lingue, i siti `read` nella prova a mano e i siti statici dell'adapter Python nel join.
-
-### Verdetto
-
-| Lingua | Il grafo è meglio del passo? | Cosa resta fuori |
-| --- | --- | --- |
-| Python | quasi: stesse destinazioni in 10.202 chiamate e 317 in più, ma 114 solo nel passo e 13 diverse | riceventi senza tipo che Jedi deduce dai chiamanti o dagli assegnamenti (56); funzioni tenute in un locale, perché l'adapter Python non ha il salto `initializer` (49); `@overload` al posto dell'implementazione (12) |
-| TypeScript | sì: tutte le 3.257 destinazioni del passo, più 329 | `t` di `useTranslation`; membri di contratto al posto delle funzioni del contesto (`startCheckout`); azioni zustand ferme alla firma |
-| JavaScript | sì: 65 uguali, nessuna persa, più gli esterni con pacchetto | riceventi senza tipo negli script |
-| Rust | non misurato (grafo 2 chiamate su 29, passo 0) | le dipendenze `path` verso `vendor/` mancano, `cargo metadata` fallisce e rust-analyzer indicizza senza dipendenze |
-| Kotlin | non misurato | nessun indice: la build Gradle chiama `cargo metadata` su `vendor/` e vuole l'SDK Android e `google-services.json` |
-
-Rust e Kotlin su phazly non sono misurati. L'archivio non ha i sottomoduli `vendor/`, da cui dipendono sia il crate Tauri sia la build Android; la build Android vuole anche l'SDK Android e `google-services.json`, un file segreto che resta fuori dall'archivio.
-
-### Grafo
-
-| Lingua | File snapshot / indicizzati | Nodi | Archi | Funzione, metodo o classe del progetto | Valore del progetto | Esterno | Vicolo cieco | Incerti |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Python | 336 / 333 | 35.662 | 147.143 | 16.877 | 83.699 | 43.718 | 2.849 | 0 |
-| TypeScript | 437 / 437 | 26.158 | 102.734 | 7.975 | 49.893 | 41.090 | 3.776 | 0 |
-| JavaScript | 11 / 11 | 889 | 2.814 | 68 | 1.020 | 1.549 | 177 | 0 |
-| Rust | 3 / 3 | 12 | 8 | 1 | 6 | 1 | 0 | 0 |
-
-- Python, i 3 file mancanti sono script fuori dalla cartella indicizzata: `react-app/scripts/generate-emoji-font.py`, `react-app/scripts/store-art/finalize.py`, `react-app/scripts/store-art/verify-gallery-png.py`.
-- Rust: i 3 file hanno un documento ma quasi nessuna occorrenza.
-- Nessun adapter di queste lingue marca archi incerti.
-- Salti sulle chiamate che arrivano al progetto: Python `builtin` 2.371, `import-binding` 259, implementazione 194, `classmethod-cls` 19; TypeScript intervallo condiviso 8.238, inizializzatore 1.994, `declared:@types/react.useCallback` 663, chiave di pattern 213.
-
-### Confronto con il passo dei motori, chiamate
-
-| Lingua | Chiamate | Passo | Grafo | Uguali | Diverse | Solo passo | Solo grafo |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Python | 32.116 | 10.329 | 10.532 | 10.202 | 13 | 114 | 317 |
-| TypeScript | 15.160 | 3.257 | 3.586 | 3.257 | 0 | 0 | 329 |
-| JavaScript | 639 | 65 | 65 | 65 | 0 | 0 | 0 |
-| Rust | 29 | 0 | 1 | 0 | 0 | 0 | 1 |
-
-- Il passo non chiede le letture. Il grafo dà una destinazione del progetto a 2.878 letture Python (1.478 senza il lessicale), 1.616 TypeScript (933) e 3 JavaScript.
-- Esterni con pacchetto e versione nelle chiamate: Python 18.260, TypeScript 7.448, JavaScript 504. Il passo ne dà 11.239, 7.359 e 131, sempre senza pacchetto.
-
-Solo passo, Python, tutte e 114 per quello che il grafo ha in quel punto:
-
-| Classe | Chiamate | Perché | Esempi |
-| --- | --- | --- | --- |
-| ricevente senza tipo: parametro senza annotazione, fixture, attributo di un risultato | 56 | scip-python non scrive l'occorrenza; Jedi deduce il tipo dai chiamanti o dagli assegnamenti | `functions-python/app/services/meal_images.py:166` `corpus.match`, `functions-python/tests/unit/test_api_keys.py:165` `fake_db.apiKeys.count_documents`, `functions-python/tests/unit/test_planner_solver.py:1205` `result.week.week_vector` |
-| funzione tenuta in un locale (35), in un parametro (13), in un attributo (1) | 49 | il grafo si ferma al valore: l'adapter Python non ha il salto `initializer` che ha TypeScript | `functions-python/tests/unit/test_planner_compose.py:182` `real`, `functions-python/tests/unit/test_planner_revision_repository.py:2138` `repo_at`, `functions-python/app/planner/mutations.py:1735` `self._food_loader` |
-| file fuori dalla cartella indicizzata | 8 | i tre script di `react-app/scripts` | `react-app/scripts/store-art/finalize.py:134` `mean_rgb`, `:164` `main`, `react-app/scripts/generate-emoji-font.py:152` `download_font` |
-| nome importato, letto come attributo di un altro modulo | 1 | il salto `import-binding` vale solo sulla riga dell'import | `functions-python/tests/unit/test_billing_regressions.py:2539` `play_billing.get_settings` |
-
-Diverse, Python, tutte e 13:
-- 12 `generate` di `functions-python/app/services/llm/gateway.py`: il grafo dà il primo `@overload` (`:123`), il passo l'implementazione (`:156`). Ha ragione il passo. Esempi: `functions-python/app/handlers/decompose_dish.py:84`, `functions-python/app/pipeline/oneshot.py:74`, `functions-python/app/services/recipe_titles.py:168`.
-- `functions-python/app/services/llm/providers/__init__.py:28` `provider.handles`: il passo dà il metodo del `Protocol` (`providers/base.py:37`). Il grafo dà una sola delle due implementazioni, `providers/vertex.py:229`; manca `providers/openai_compat.py:98`.
-
-Solo grafo, letti 20 esempi per lingua:
-- Python, 317. Il passo risponde `project-not-a-symbol` o `ambiguous-target` in 132, un esterno in 112, niente in 73. Fra i 20:
-  - metodi `@classmethod`, dove Jedi risponde con il decoratore (`functions-python/app/planner/proof.py:936` `Residual.between`, `functions-python/tests/unit/test_planner_assembly.py:783` `CorpusIndex.build`);
-  - handler decorati da `@router.post`, dove Jedi dà il valore del decoratore (`functions-python/tests/unit/test_billing_regressions.py:1138` `play_rtdn.play_rtdn`);
-  - metodi su locali tipizzati, dove Jedi tace (`functions-python/app/planner/proof.py:275` `r.as_dict`);
-  - 6 destinazioni ambigue per Jedi, una sola per il grafo (`functions-python/tests/unit/test_planner_revision_repository.py:1383` `repo.commit_active`).
-- TypeScript, 329. Il passo risponde `project-not-a-symbol` in 328. Fra i 20:
-  - 15 funzioni avvolte in `useCallback`, raggiunte con il salto dichiarato (`react-app/src/components/features/PhotoCapture/PhotoCapture.tsx:201` `showUsageLimitPaywall`);
-  - 1 funzione dentro un oggetto (`react-app/src/components/settings/SettingsSheetsHost.tsx:49`);
-  - 4 azioni di uno slice zustand (`react-app/src/components/settings/calm/profile/AppPane.tsx:42` `ui.setTheme`, `react-app/src/components/tabs/MealPlanTab.tsx:162` `setCurrentPlan`), che arrivano al membro dell'interfaccia (`react-app/src/stores/slices/uiSlice.ts:78`, `react-app/src/stores/slices/mealPlanSlice.ts:56`) e non alla funzione eseguita. È lo stesso difetto di tududi: una firma presa per funzione.
-- Rust, 1: `react-app/src-tauri/src/main.rs:5` `phazly_lib.run` → `react-app/src-tauri/src/lib.rs:2`; il passo non la chiede.
-
-### Buchi per classe (chiamate e letture)
-
-| Lingua | Classe | Riferimenti | Esempi |
-| --- | --- | --- | --- |
-| Python | nessuna occorrenza | 4.398 (2.584 chiamate) | `functions-python/app/api/deps.py:83` `doc.get`, `functions-python/app/planner/solver.py:783` `model.NewBoolVar`, `functions-python/app/handlers/admin/analytics.py:141` `(expr).to_list` |
-| Python | file senza documento | 528 | `react-app/scripts/generate-emoji-font.py:103`, `react-app/scripts/store-art/finalize.py:116`, `react-app/scripts/store-art/verify-gallery-png.py:26` |
-| Python | simbolo del progetto senza definizione | 394 | `functions-python/app/api/deps.py:51` `__name__`, `functions-python/tests/unit/test_billing_regressions.py:743` `asyncio.Event`, `functions-python/app/handlers/admin/meal_images.py:143` `httpx.AsyncClient` |
-| Python | locale senza definizione | 308 | `functions-python/app/api/deps.py:227` `task.add_done_callback`, `functions-python/tests/unit/test_billing_regressions.py:910` `entered.wait`, `functions-python/app/handlers/process_meal_images.py:767` `_worker_task.done` |
-| TypeScript | locale senza definizione | 2.293 | `react-app/src/App.tsx:81` `t`, `react-app/src/components/common/AddMealTypeSheet.tsx:76` `toast.success`, `react-app/src/components/features/AIAlternatives.tsx:386` `DialogPrimitive.Portal` |
-| TypeScript | nessuna occorrenza | 517 (7 chiamate) | `react-app/src/components/common/DesktopTabRenderer.tsx:29` `TAB_MAP.home`, `react-app/src/services/mealPlanService.ts:176` `data.proof.policyHash`, `react-app/src/utils/plannerPlanWire.ts:85` `value.inputBasis` |
-| TypeScript | chiamata senza posizione (callee dinamico) | 80 | `react-app/src/contexts/SubscriptionContext.tsx:197`, `react-app/src/components/settings/MealTypesConfig.tsx:326`, `react-app/scripts/screenshots/take-screenshots.ts:82` |
-| JavaScript | nessuna occorrenza | 208 | `react-app/scripts/android-version.mjs:41` `v.match`, `react-app/scripts/store-art/export-feature.mjs:136` `page.screenshot`, `react-app/scripts/store-art/export-gallery.mjs:86` `page.setContent` |
-| Rust | nessuna occorrenza | 29 | `react-app/src-tauri/build.rs:2` `tauri_build.build`, `react-app/src-tauri/src/lib.rs:22` `(expr).plugin`, `react-app/src-tauri/src/lib.rs:33` `app.handle` |
-
-Classi minori: Python senza posizione 6, TypeScript simbolo senza definizione 7, JavaScript senza posizione 3. Fra i locali TypeScript senza definizione, 1.923 riferimenti sono quelli che il lessicale chiama `non-callable-binding`, negli esempi tutti `t`; altri 193 hanno negli esempi `toast.*` di sonner.
-
-### Esterni con pacchetto e versione (archi)
-
-- Python: python-stdlib 3.11 37.363, pydantic 2.12.5 2.173, pytest 9.2.0 1.541, fastapi 0.136.3 781, ortools 9.12.4544 345, motor 3.7.0 272, starlette 1.10.0 232, firebase_admin 7.1.0 231, pymongo 4.18.3 225, httpx 0.28.1 168, stripe 14.3.0 92.
-- TypeScript: typescript 6.0.3 16.483, @types/react 19.3.0 13.099 (e 19.2.14 1.513, dall'installazione di `shared`), pacchetto `. .` 1.713, @phosphor-icons/react 2.1.10 1.602, framer-motion 12.43.0 1.456, motion-dom 12.43.0 1.201, @types/node 24.19.2 1.143, react-i18next 16.6.6 560, sonner 2.0.8 316, playwright-core 1.65.1 302, i18next 25.10.10 267, zustand 5.1.0 183.
-- JavaScript: typescript 6.0.3 872, @types/node 24.19.2 638, pacchetti di eslint 26.
-- Rust: `core` 1.
-
-### Controllo a mano
-
-59 siti, scelti fra file diversi e con casi difficili (decoratori, `Depends`, funzioni annidate, fixture, `useCallback`, valori del contesto, JSX a una e a due parti, callback). L'atteso è stato scritto leggendo il sorgente prima che il grafo esistesse; sta in `HAND["phazly"]` di `modal_scip.py`. Kotlin non ha siti, perché non ha grafo.
-
-| Lingua | Siti | Grafo | Passo |
-| --- | --- | --- | --- |
-| Python | 15 | 15 | 15 |
-| TypeScript | 15 | 9 | 6 |
-| JavaScript | 15 | 13 | 6 |
-| Rust | 14 | 2 | 0 |
-
-Mancati del grafo:
-- TypeScript, 6:
-  - `react-app/src/components/subscription/PaywallModal.tsx:132` `startCheckout` e `:130` `clearError`: il grafo, come il passo, dà il membro del contratto (`react-app/src/contexts/SubscriptionContext.tsx:151`, `:155`). L'atteso era la funzione in `useCallback` (`:296`, `:237`): il valore del contesto è legato al contratto solo dal tipo.
-  - `PaywallModal.tsx:239` `onOpenChange`: l'atteso era un valore, perché a runtime sono i setter dei chiamanti. Il grafo prende per funzione la firma della prop (`PaywallModal.tsx:38`).
-  - `react-app/src/components/home/SortableHomeCards.tsx:73` `Reorder.Item`: un `local` senza definizione; l'atteso era framer-motion.
-  - `react-app/src/hooks/useHomeTabController.ts:393` `addMealAddition`: è il risultato del selettore `useAppStore(...)` e il grafo si ferma alla variabile; l'atteso era `react-app/src/stores/slices/mealPlanSlice.ts:260`.
-  - `react-app/src/hooks/useHomeTabController.ts:413` `t`: un `local` senza definizione. Il passo dà un esterno senza pacchetto.
-- JavaScript, 2: `react-app/.design-sync/prebuild.mjs:21` e `:24` non sono nello snapshot, che esclude le cartelle che iniziano con un punto. L'errore è mio, nella scelta dei siti.
-- Rust, 12: nessuna occorrenza, perché senza le dipendenze non c'è nessun simbolo di tauri.
-
-Mancati del passo:
-- TypeScript: i cinque siti sopra, più due rese di `PaywallModal` e `SubscriptionContext.Provider`, che non chiede, e `showUsageLimitPaywall` (`project-not-a-symbol`).
-- JavaScript: sette esterni non chiesti o senza risposta, più i due siti fuori dallo snapshot.
-- Rust: tutti e 14.
-
-### Paywall e `startCheckout`
-
-- `<PaywallModal` è reso da 11 componenti, contati nel sorgente, tutti con un nome di una sola parte. Nel grafo arrivano tutti e 11 a `react-app/src/components/subscription/PaywallModal.tsx:68`, senza salti: 23 archi, cioè 11 letture JSX, 11 import e il re-export di `react-app/src/components/subscription/index.ts:1`.
-- Il passo non chiede le letture. Dei 3 siti di resa controllati a mano ne ha 1, grazie al lessicale (import diretto, `react-app/src/components/subscription/ExpiredBanner.tsx:66`). Gli altri due passano dal barrel `@/components/subscription` o `../subscription`.
-- In phazly a questo commit non c'è nessun `<X.Paywall />`. Le forme JSX a due parti presenti: `react-app/src/contexts/SubscriptionContext.tsx:699` `SubscriptionContext.Provider` è giusta (esterno `@types/react`), `Reorder.Item` è mancata.
-- `startCheckout` ha 3 archi, tutti verso il contratto `react-app/src/contexts/SubscriptionContext.tsx:151`: la chiamata `PaywallModal.tsx:132`, la destrutturazione `PaywallModal.tsx:71` e la proprietà dell'oggetto valore `SubscriptionContext.tsx:687`. Nessuno arriva alla funzione `:296`. Il grafo conserva il contratto. Per arrivare alla funzione bisognerebbe legare la proprietà dell'oggetto passato al Provider al membro del contratto, e l'indice questo legame non lo scrive.
-- Classe aperta: quando una funzione arriva a chi la chiama attraverso un oggetto passato al Provider di un contesto o a un creatore di store (zustand), l'indice si ferma al membro del contratto. Su phazly: `startCheckout` e `clearError` del contesto, le azioni degli slice (`setTheme`, `setCurrentPlan`, `addMealAddition`). Nessuna fonte provata finora la chiude.
-
-### Tempi, memoria, costo
-
-| Fase | Secondi | RAM di picco |
-| --- | --- | --- |
-| snapshot | 52,8 | non misurata |
-| passo dei motori (Jedi, typescript-language-server, rust-analyzer, Kotlin Analysis API) | 2.347,3 | 1.216 MB |
-| scip-python 0.6.8 (47 requisiti dichiarati, 127 pacchetti nella venv) | 72,4 | 1.850 MB |
-| scip-typescript 0.5.2 (TypeScript 6.0.3) | 40,0 | 1.834 MB |
-| rust-analyzer 2026-11-09 | 2,5 | 891 MB |
-| grafo e confronto | 30,2 | non misurata |
-| container intero | 2.556,1 | |
-
-- Copertura del passo in questa esecuzione, risolte su risolvibili: Python 10.329 su 13.383 (77,2%), TypeScript 3.257 su 5.763 (56,5%), JavaScript 65 su 329 (19,8%), Kotlin 41 su 192 (21,4%), Rust 0 su 17. Il 13 novembre il passo durava 1.594 s.
-- Costo fatturato da Modal: 0,159 USD nell'ora 12 UTC, che è solo di questa esecuzione, immagine compresa. L'ora 13 UTC, non ancora chiusa, vale 0,105 USD, ma contiene anche le esecuzioni chi e semver di un altro agente sulla stessa app: la quota di phazly, 13 minuti su 43, è circa 0,07 USD. In tutto circa 0,23 USD.
-
-Non verificato:
-- dei 56 riceventi senza tipo e delle 49 funzioni in un locale ho letto 20 esempi per classe, e nel sorgente un caso per classe; gli altri sono contati dalla classe che dà l'indice;
-- i 6 siti che Jedi dà ambigui e il grafo dà con un solo bersaglio: non so se quel bersaglio è quello giusto;
-- perché scip-python attribuisce al progetto `asyncio.Event` e `httpx.AsyncClient` (394 riferimenti), e perché la libreria standard è etichettata 3.11 con Python 3.13;
-- il pacchetto `. .` (1.713 archi TypeScript);
-- Kotlin, che non ha indice;
-- l'immagine contiene modifiche non committate di altri agenti al plugin; l'hash del codice era uguale al checkout al momento del deploy.
-
-### Le due cause Python corrette
+## 14 novembre 2026, due regole nuove dell'adapter Python
 
 Due regole nuove nell'adapter Python (`indexers/python.py`, `hops`), provate prima sulla fixture
 (`tests/fixtures/code-graph/python/fx/held.py`, `fx/over.py`, nove casi in `expected.json`, indice rigenerato su
@@ -1659,30 +1521,6 @@ Modal con `fixture_indexes.py`):
   definizione, e l'arco lo dice nella sua catena. Senza questo cambio lo stub, che è già una funzione, ferma
   ogni salto. La parte comune non sa nulla di `overload`: decide l'adapter quando emettere il salto.
   `tests/test_codebase_map_code_graph.py`: 95 test verdi, uno nuovo per `rebinding` nella parte comune.
-
-Stesso indice e stesse risposte del passo, ricongiunti su Modal (etichette `before` e `final`, hash del codice
-uguale al worktree):
-
-| Python, chiamate | prima | dopo |
-|---|---:|---:|
-| stesso bersaglio | 10.202 | 10.234 |
-| bersaglio diverso | 13 | 1 |
-| solo il passo | 114 | 94 |
-| solo il grafo | 317 | 321 |
-
-- I 12 `generate` vanno ora a `functions-python/app/services/llm/gateway.py:156`, come il passo. Resta diverso
-  `functions-python/app/services/llm/providers/__init__.py:28` `provider.handles`: il passo dà il Protocol, il
-  grafo l'implementazione.
-- `initializer` porta 24 chiamate a una funzione del progetto. Ne ho lette 9 nel sorgente, tutte giuste.
-- Restano 94 chiamate trovate solo dal passo:
-  - 56 su un valore senza tipo;
-  - 14 da uno spacchettamento di tupla (`seed`, `build`, `request`);
-  - 13 da fixture pytest iniettate come parametro (`repo_at`, `configured_billing_app`);
-  - 8 negli script di `react-app/scripts`, fuori dalla radice indicizzata;
-  - 1 da un attributo preso da un parametro del costruttore (`self._food_loader`);
-  - 1 da un nome preso da un indice (`find_user`, `functions-python/tests/unit/test_planner_revision_repository.py:2920`);
-  - 1 da una riesportazione via attributo di modulo (`play_billing.get_settings`).
-- Controllo a mano Python: 15 su 15, prima e dopo. Costo: circa 0,02 USD.
 
 ## 14 novembre 2026, gli stage degli indicizzatori nel passaggio
 
@@ -1714,21 +1552,167 @@ Risultati, con il codice del plugin verificato per hash. Costo: 0,10 USD.
 
 | Parametro | Valore |
 | --- | --- |
-| casi | python-semver `b6e83e3e40d3a7570386e8d694ae8011477a55c1`, sulla copia con i link come file normali e sullo snapshot che `lang_python.py` tiene in `graph-python/semver-plugin` (`snapshot.py write` si ferma su un file linkato); phazly `46c92b28`, dall'archivio, con snapshot e passo per posizione in `scip-inputs/phazly` |
-| unità | python-semver la radice; phazly `functions-python`, come il risultato salvato; un'esecuzione di scip-python per unità, con prefisso, nome, ambiente e configurazione di Pyright suoi |
+| casi | python-semver `b6e83e3e40d3a7570386e8d694ae8011477a55c1`, sulla copia con i link come file normali e sullo snapshot che `lang_python.py` tiene in `graph-python/semver-plugin` (`snapshot.py write` si ferma su un file linkato) |
+| unità | python-semver la radice; un'esecuzione di scip-python per unità, con prefisso, nome, ambiente e configurazione di Pyright suoi |
 | macchina | Modal, 4 CPU e 12 GB, solo il sistema di base |
-| soglia | conteggi uguali a `results/graph-python-semver-plugin-checks.json` e `results/scip-phazly-final.json`; celle del confronto con il passo uguali; store dello stage uguale riga per riga a quello del benchmark; ogni «solo passo per posizione» con una riga nello store; verifica a mano pari |
-| risultati | `results/scip-python-semver-stage.json`, `results/scip-phazly-stage.json` (phazly senza i log dell'indicizzatore) |
+| soglia | conteggi uguali a `results/graph-python-semver-plugin-checks.json`; celle del confronto con il passo uguali; store dello stage uguale riga per riga a quello del benchmark; ogni «solo passo per posizione» con una riga nello store; verifica a mano pari |
+| risultati | `results/scip-python-semver-stage.json` |
 
 Risultati, codice del plugin verificato per hash (`indexers/python.py` `3d8472aeb568`, `code_graph.py` `40bd846bcab4`):
 - python-semver: 1.289 nodi e 3.679 archi, 64 buchi, 35 file su 35, come il salvato. Il controllo a mano dei 20 siti è identico. Lo store dello stage è identico a quello del benchmark, riga per riga. Il report differisce solo nei salti `initializer` (28): il risultato salvato viene da un `indexers/python.py` precedente alle due regole del 14 novembre (`f201bd46a865`), e 11 archi passano da un valore a una funzione del progetto.
-- phazly: 35.662 nodi e 147.150 archi, 333 file su 336, come `scip-phazly-final.json`. Le celle del confronto con il passo sono identiche: stesso bersaglio 10.234, bersaglio diverso 1, solo passo 94, solo grafo 321. Verifica a mano 15 su 15. Lo store dello stage è identico a quello del benchmark, riga per riga.
-- Le 94 «solo passo» nello store dello stage: 56 buchi `no-occurrence`, 8 buchi `no-document` (gli script di `react-app/scripts`, fuori da ogni unità), 1 buco `undefined-project-symbol`, 29 archi che finiscono su un valore del progetto (`project-value`: spacchettamento di tupla, fixture pytest, attributo dal costruttore, nome preso da un indice). Nessuna resta senza riga.
-- Ambiente: 47 requisiti dichiarati, 116 pacchetti installati da Daodan (solo wheel) contro i 127 del benchmark, che installava anche da sorgenti. Mancano `aiohttp` e le sue dipendenze, `cbor2`, `grpclib`, `pip`; nessun esterno del grafo cambia.
-- Indicizzatore: python-semver 9,4 s e 347 MB; phazly 91,0 s e 1.815 MB (il 13 novembre 72,4 s e 1.850 MB). `MIN_FREE` di scip-python è 1.920 MB, dal picco di phazly. Lo stage intero: 41 s e 136 s.
+- Indicizzatore: python-semver 9,4 s e 347 MB. `MIN_FREE` di scip-python è 1.920 MB, dal picco di un caso privato. Lo stage intero: 41 s.
 
-Cosa cambia negli id: la versione del progetto è `_` in ogni esecuzione, e il nome è quello dell'unità (`phazly-functions`, `semver`). Gli id del risultato salvato di python-semver contengono il commit (`semver b6e83e3e40d3`), quelli nuovi `semver _`: un confronto fra i due va fatto dopo aver sostituito la versione, come fa `against_confirm`.
+Cosa cambia negli id: la versione del progetto è `_` in ogni esecuzione, e il nome è quello dell'unità (`semver`). Gli id del risultato salvato di python-semver contengono il commit (`semver b6e83e3e40d3`), quelli nuovi `semver _`: un confronto fra i due va fatto dopo aver sostituito la versione, come fa `against_confirm`.
 
-Una prova con una sola esecuzione dalla radice e un `executionEnvironments` di Pyright per ogni progetto non regge. Su phazly il modulo di `functions-python` ha un nome dove è definito e un altro dove è importato: `app.api.deps/__init__:` resta senza definizione, e circa 2.200 archi `unknown` passano da un valore a un vicolo cieco. Le chiamate cambiano in 222 siti, quasi tutti in `run_tests.py` e `test_bootstrap/`. Per questo ogni unità ha la sua esecuzione, come i moduli di Go.
+Una prova con una sola esecuzione dalla radice e un `executionEnvironments` di Pyright per ogni progetto non regge. Su un caso privato il modulo di un progetto Python ha un nome dove è definito e un altro dove è importato: resta senza definizione, e circa 2.200 archi `unknown` passano da un valore a un vicolo cieco. Le chiamate cambiano in 222 siti. Per questo ogni unità ha la sua esecuzione, come i moduli di Go.
 
-Costo fatturato da Modal: 0,192 USD. Nell'ora 19 UTC 0,162 (`daodan-stage-audit` 0,142, test MCP 0,015, confronto degli indici 0,006), con quattro giri di python-semver e phazly e la prova scartata; nell'ora 20 0,030 per il giro finale, con le unità date dal driver.
+Costo fatturato da Modal: 0,192 USD. Nell'ora 19 UTC 0,162 (`daodan-stage-audit` 0,142, test MCP 0,015, confronto degli indici 0,006), con quattro giri di python-semver e di un caso privato e la prova scartata; nell'ora 20 0,030 per il giro finale, con le unità date dal driver.
+
+## 27 novembre 2026, evidenza per indicizzatore (T2.A)
+
+Dai `results/` esistenti, nessuna corsa nuova: `python -B benchmarks/inference-audit/evidence_summary.py`, risultato in `results/evidence-summary.tsv`. TypeScript c'era già (scip-typescript su tududi, JavaScript e TypeScript): nessuna corsa del passo `T2.A.4`.
+
+- **Confermati e falsi archi** vengono solo dai `scip-*-full.json` (seconda fonte A contro indice B): confermato = «same project target», falso arco = solo «different project target» (entrambi i lati hanno una destinazione del progetto e differiscono). Le celle `mixed` non sono falsi archi.
+- **Incerti e buchi** dei motori senza seconda fonte vengono dai `report` dei `graph-*-checks.json` e di `graph-kotlin-klaxon.json`; lì confermati e falsi archi restano vuoti.
+- `hand_check` (quattro forme diverse) e `other_languages` (i rapporti in più di zlib) non sono letti.
+
+| Indicizzatore | Confermati | Falsi archi | Incerti | Buchi | Secondi | MB |
+| --- | --- | --- | --- | --- | --- | --- |
+| scip-go (chi) | 1.014 | 0 | n/d | 0 | 12,8 | 338 |
+| rust-analyzer (semver) | 252 | 0 | n/d | 186 | 8,9 | 1.176 |
+| scip-typescript (tududi, JS) | 12.709 | 0 | n/d | 58 | 67,4 | 2.154 |
+| scip-typescript (tududi, TS) | 7.023 | 0 | n/d | 0 | 67,4 | 2.154 |
+| scip-clang (zlib C; tinyxml2 C++) | n/d | n/d | 4; 0 | 2.383; 145 | 4,8; 2,9 | 69; 83 |
+| scip-java (javapoet) | n/d | n/d | 0 | 10 | 37,7 | 639 |
+| scip-java (klaxon, Kotlin) | n/d | n/d | 251 | 330 | 107,2 | 2.205 |
+| scip-python (semver) | n/d | n/d | 0 | 64 | 7,5 | 369 |
+
+I sei grafi dei fogli di stile (pipeline `stylesheet.py`, non un indicizzatore) sono nel TSV, non qui. Tempo e memoria di scip-typescript sono una sola esecuzione per i due linguaggi.
+
+### Verdetto
+
+Falsi archi: zero in tutti i quattro indicizzatori con seconda fonte (go, rust-analyzer, scip-typescript JS e TS). Limiti: la seconda fonte (il passo dei motori) non è una verità, e i casi in cui A dà una destinazione del progetto e B finisce su un valore (`mixed: A project-other, B parameter`, `call-result`: chi 29, tududi JavaScript 1.082, tududi TypeScript 3.952) non sono contati come falsi archi per definizione; sono la classe da guardare se si vuole una misura più severa. Le 153 chiamate «diverse» di chi del primo join erano interfaccia contro implementazione e sono scomparse con la lettura completa.
+
+Modello di evidenza: nessun campo nuovo. Ciò che l'indice non decide si dice con `uncertain.reason` nel `refine` dell'adattatore, come già fa `adapters/clang.py` («one symbol defined at several places»); i buchi restano `holes`. Un campo nuovo si apre solo se una misura futura mostra un falso arco che `reason` non esprime.
+
+## 27 novembre 2026, Soglie T2
+
+Esiti (`T2.B.19`): JVM raggiunta su javapoet e klaxon; C e C++ raggiunta a mano dopo `T2.B.20` (zlib 20/20, tinyxml2 16/20), conteggi non confrontabili uno a uno con quelli del 14 novembre (il prodotto conta anche le letture); fogli di stile raggiunta su cinque casi su sette, non su bulma (7/11) e styled-components-website (12/15), domanda al proprietario nel piano.
+
+### JVM: javapoet e klaxon (`T2.B.10`)
+
+Soglia, scritta prima della corsa: javapoet con i conteggi del grafo uguali a `results/graph-java-javapoet-checks.json` e verifica a mano 20/20; klaxon con i 251 archi incerti `*-across-tasks` resi certi dall'Analysis API del prodotto (come nelle domande mirate del 14 novembre) e gli altri conteggi invariati, verifica a mano almeno 16/20.
+
+Esecuzione, codice del prodotto al commit `3148588` (`indexers/kotlin.py` con `indexers/KotlinAsk.kt` nell'esecuzione del container dell'indice, `T2.B.9`): `modal deploy benchmarks/inference-audit/lang_java.py`, `python benchmarks/inference-audit/lang_java.py spawn` (`fc-01M8F00VYEMKS6SF1PJC384MT0`), `fetch`; `modal deploy benchmarks/inference-audit/lang_kotlin.py`, `python benchmarks/inference-audit/lang_kotlin.py spawn --stage index` (`fc-01M8F00WKRNKC5QW6SBXH00B1D`), `fetch`. Risultati: `results/graph-java-javapoet*.json`, `results/graph-kotlin-klaxon.json`.
+
+Esito: soglia raggiunta su tutti e due.
+- javapoet: report del grafo uguale campo per campo a quello del 13 novembre (19.189 archi); verifica a mano 20/20. Cambia solo il confronto con il risolutore lessicale, che non è il grafo: i 25 «lexical the class, index its constructor» sono ora 19 «same declaration» in più e 6 «different project declaration» (il costruttore privato, `AnnotationSpec.java:249` e simili). 51,0 s, picco dei processi del container 1.150 MB; scip-java 27,6 s, 592 MB.
+- klaxon: 251 archi marcati (216 `overload-across-tasks` diretti, 35 attraverso un'implementazione, 13 dei quali `override-across-tasks`), tutti resi certi; 237 vanno a un altro candidato, 14 confermano l'overload dell'indice. Sono gli stessi numeri delle domande mirate del 14 novembre (213 + 11 + 13 a un altro candidato, 3 + 11 a quello dell'indice). Nessun arco incerto resta. Verifica a mano 18/20 (era 16/20): ora giusti `JacksonParser.kt:86` `obj` e `Klaxon.kt:31` `parse`; restano sbagliati i due operatori impliciti (`JsonArray.kt:53`, `KlaxonJson.kt:30`), buchi `implicit-operator` che la sessione non tocca.
+- klaxon, altri conteggi: la sessione non aggiunge né toglie archi (`code_graph._settled` cambia solo la fine dell'arco deciso), quindi nodi (5.223), archi (16.309), file e buchi sono quelli dello stesso codice senza risposte. Rispetto al risultato del 17 novembre (`3b856ab`) gli archi sono 16.309 contro 16.191 e un buco `no-position` è diventato `computed-callee`: vengono dal codice cambiato nel frattempo, non dalla sessione; nessuna corsa senza sessione allo stesso commit li separa riga per riga.
+- Sessione Kotlin nel container: compilazione di `KotlinAsk.kt` 7,2 s, sessione 9,4 s (7,3 s di domande): 97 file, 17 nomi sovraccarichi, 405 riferimenti e 67 override chiesti, 337 risposte (270 riferimenti, 67 override). Picco del processo più grande dell'esecuzione 736 MB (heap massimo 3 GB). scip-java 98,3 s, 1.261 MB; corsa intera 155,1 s.
+- Costo: non letto dalla fattura di Modal.
+
+### C e C++: zlib e tinyxml2 (`T2.B.15`)
+
+Soglia, dal piano: conteggi del grafo uguali a `results/graph-c-zlib-checks.json` e `graph-cpp-tinyxml2-checks.json` (14 novembre, adattatore del benchmark), verifica a mano 20/20 su zlib e almeno 16/20 su tinyxml2, tempo e picco.
+
+Esecuzione, codice del prodotto di `005f20e`: `lang_clang.py spawn --stage --cases zlib,tinyxml2` (`fc-01M8FQE02WRK13XJ7WHB60KHW2`, `fc-01M8FQE071AYJD8ZT4XWYC2CS7`), poi `fetch --stage`: lo snapshot del prodotto sulla copia, lo stage scip-clang del passaggio (`indexers/clang.py`, la build nella Sandbox Modal del benchmark della pipeline, gli host dichiarati presi per approvati), i grafi presi mentre lo stage scrive lo store. Risultati: `results/clang-stage-{zlib,tinyxml2}.json`, con le chiavi del report che differiscono.
+
+| Caso | Nodi | Archi | File snapshot / indicizzati | Buchi | A mano | Stage (scip-clang) | Snapshot, picco |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| zlib (C) | 1.874 → 3.975 | 14.137 → 26.391 | 69 / 27 → 65 / 44 | 2.383 → 5.289 | 17/20 (era 20/20) | 76,7 s (34,8 s) | 133,6 s, 204 MB |
+| tinyxml2 (C++) | 2.063 → 2.069 | 7.978 → 8.141 | 4 / 3 → 4 / 3 | 145 → 193 | 16/20 (era 16/20) | 39,6 s (4,0 s) | 83,2 s, 210 MB |
+
+Esito: soglia **non** raggiunta sui conteggi (né su zlib né su tinyxml2) e sulla verifica a mano di zlib; raggiunta sulla verifica a mano di tinyxml2. Il picco di scip-clang non arriva dalla Sandbox (`peak_mb` vuoto).
+- I conteggi non sono confrontabili uno a uno: il prodotto conta anche le letture (`* read`: zlib 9.169 archi, tinyxml2 2.347), che l'adattatore del 14 novembre non dava; su zlib la build del prodotto compila 44 file invece di 27 (in più `contrib/minizip`, `contrib/puff`, `contrib/blast`, `contrib/untgz`, `test/infcover.c`: la pre-mappa trova le loro build) e lo snapshot del prodotto ne elenca 65 invece di 69. I buchi hanno le cause del lettore dall'albero (`T2.B.13`): ramo spento (zlib 818, tinyxml2 77), argomento di macro scartato (34), `extern "C"` (tinyxml2 84), conversione a un tipo di base (7), al posto di `no-occurrence`.
+- zlib a mano, i tre sbagliati: `deflate.c:1888` `_tr_tally_lit` e `trees.c:775` `send_bits`, attesi `value`, raggiungono i `typedef` dei cast nelle espansioni (`zutil.h:39`, `:41`, `zconf.h:402`), che lo snapshot del prodotto dichiara `class` e il grafo conta come chiamabili; `test/example.c:175` `deflateInit` ha anche `zlib.h:86` (il `typedef` `z_stream` del cast della macro). Stessa causa: un `typedef` C contato come classe chiamabile.
+- tinyxml2 a mano: gli stessi quattro sbagliati del 14 novembre (`~XMLNode` e `printf` senza occorrenza, `TIXML_SNPRINTF` e `TIXMLASSERT` `value`).
+
+#### Il `typedef` C non è un chiamabile (`T2.B.20`)
+
+`classify` di `indexers/clang.py` dice `value` di un tipo (il suffisso `#` del simbolo di scip-clang) definito solo in file C: il C non ha costruttori, quindi un cast, un `sizeof` o una dichiarazione non chiamano niente, anche se lo snapshot dichiara `class` un `typedef` o una struct; `code_graph.Traversal` finisce un simbolo `value` su un valore del progetto. `SymbolInformation.kind` non si presta: scip-clang v0.4.1 lo scrive 0 (indice registrato `tests/fixtures/code-graph/c/index.scip`); il tipo di cursore di clang chiederebbe un clang nell'immagine, che porta solo scip-clang. Il C++ resta com'era: una classe è il suo costruttore.
+
+Esecuzione, codice del prodotto di questo commit: `modal deploy benchmarks/inference-audit/lang_clang.py`, `lang_clang.py spawn --stage --cases zlib,tinyxml2` (`fc-01M8FYM5KVYDAY86MYA4KQ0JY4`, `fc-01M8FYM5RFNV7A5XEQTS2AMGBK`), `fetch --stage`. Risultati: `results/clang-stage-{zlib,tinyxml2}.json`.
+
+| Caso | Nodi | Archi | `project-callable` | Buchi | A mano | Stage (scip-clang) | Snapshot, picco |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| zlib (C) | 3.975 → 3.974 | 26.391 → 26.249 | 3.337 → 1.363 | 5.289 | 17/20 → **20/20** | 95,6 s (55,5 s) | 115,6 s, 210 MB |
+| tinyxml2 (C++) | 2.069 | 8.141 | 3.848 | 193 | 16/20 (uguale) | 30,2 s (3,5 s) | 75,2 s, 201 MB |
+
+- zlib: `_tr_tally_lit`, `send_bits` e `deflateInit` ora giusti; gli archi verso i tipi C (cast, `sizeof`, dichiarazioni) passano da `project-callable` a `project-value`.
+- tinyxml2: conteggi e verifica a mano uguali al giro di `T2.B.15`, gli stessi quattro sbagliati.
+
+### Fogli di stile (`T2.B.17`)
+
+`lang_css.py` sui sette casi, due corse sullo stesso codice salvo il TypeScript del programma degli script: `39dfca8` (TypeScript 5.9.3 di `css_engines/`) e `d52925a` (`T2.B.16`, il TypeScript 6.0.3 di scip-typescript 0.6.2). `modal deploy benchmarks/inference-audit/lang_css.py`, `python benchmarks/inference-audit/lang_css.py spawn --cases v3-admin-vite,tududi,bulma,bootstrap3,hn-svelte,saas-starter,sc-website`, `fetch` con gli stessi casi; risultati in `results/graph-css-<caso>-checks.json` (quelli di `d52925a`).
+
+| Caso | Nodi | Archi | Buchi | A mano | Secondi 5.9.3 → 6.0.3 |
+| --- | --- | --- | --- | --- | --- |
+| v3-admin-vite | 624 | 952 | 36 | 15/15 | 97,0 → 94,7 |
+| tududi | 2.669 | 39.626 | 351 | 20/20 | 53,6 → 73,4 |
+| bulma | 109.307 | 8.862.180 | 7.800 | 7/11 | 110,4 → 134,1 |
+| bootstrap3 | 4.218 | 147.232 | 1.643 | 15/15 | 24,8 → 19,3 |
+| hn-svelte | 81 | 73 | 15 | 16/16 | 6,6 → 8,4 |
+| saas-starter | 560 | 1.311 | 42 | 15/15 | 37,7 → 37,6 |
+| sc-website | 580 | 115 | 250 | 12/15 | 28,3 → 31,1 |
+
+- **5.9.3 → 6.0.3:** i `checks` sono uguali campo per campo (report, riepilogo, controllo a mano, componenti) salvo la versione del motore e i secondi: nessuna perdita, nessun guadagno.
+- **File:** nessuno perso senza motivo; mancano solo i due `.pug` di bootstrap3 («template language: no reader»).
+- **Soglia ≥15/15 a mano:** non raggiunta su bulma (le attese sono 11: sbagliate `.button`, che non raggiunge `App.module.css:53`; `.fas`, arco verso le regole di `docs.scss` invece del buco; `.algolia-content` con un `interpolated-selector` in più; `#js-menu-toggle` con un `no-rule` in più) e su styled-components-website, prima misura (12/15: `.error-page` dello `<style>` dentro JSX, che il grafo non legge; `--sc-color-text` e `--sc-color-surface`, attesi buchi `undeclared`, raggiungono `components/GlobalStyles.tsx:24` e `:34`). Uguale con le due versioni di TypeScript.
+- **Conteggi contro i `checks` precedenti** (codice `css.py` `49854bf56415`): le differenze vengono dal codice cambiato da allora (il fork di CSSTree, buchi `unparsed` e `remote-sheet` nuovi, bulma +9.964 archi), non da TypeScript; i nuovi `checks` sono il riferimento.
+- Gli archi senza unità di caricamento restano `sheet-not-proven-loaded` (le unità dal bundler sono di `T3.B`).
+
+## 27 novembre 2026, SCIP letto con `scip.proto` (T2.B.2)
+
+`code_graph.Index.load` legge l'indice con i binding che `protoc` (grpcio-tools 1.85.1, su Modal) genera da `scip.proto` di sourcegraph/scip v0.9.0 (`daodan/core/scip_pb2.py`, comando in testa al file; `protobuf==7.36.2`), al posto del lettore Protocol Buffers scritto a mano. Prova: `modal run benchmarks/inference-audit/scip_reader.py --before 68e90a8` (corsa `ap-EiOHUXUJHVpYjxs10OVLah`, `results/scip-reader.json`): ogni indice letto dai due lettori, in un interprete nuovo, e confrontati tutti i campi che `Index` tiene (strumenti, documenti con le occorrenze, unità di posizione, definizioni, `SymbolInformation`, implementazioni, documenti ripetuti, campi sconosciuti).
+
+| Indici | Uguali | Lettura prima | Lettura dopo |
+| --- | --- | --- | --- |
+| 9 fixture di `tests/fixtures/code-graph/` (anche `ts-changed`) | 9/9 | ≤ 0,01 s | 0,03–0,06 s (importazione di protobuf) |
+| chi, tre indici di scip-go (1,7 MB) | 3/3 | 0,27 s | 0,33 s |
+| semver, due indici di rust-analyzer (0,5 MB) | 2/2 | 0,04 s | 0,10 s |
+| tududi, scip-typescript (44,6 MB) | 1/1 | 4,85 s | 5,61 s |
+
+Stesso `Index`, quindi stesso grafo, su tutti i 15 indici. La lettura di tududi costa 0,8 s in più (i 67,1 s del join del 13 novembre sono la lettura più il grafo). Il commit `after` del risultato è il codice del passo prima che vi si aggiungessero questo paragrafo e il risultato. Differenza nota, non vista negli indici misurati: un indice fatto di più indici concatenati ha per `protobuf` un solo `metadata` (prima uno per pezzo in `Index.tools`) e legge i `SymbolInformation` esterni dopo i documenti; una stringa non UTF-8 rende l'indice illeggibile (prima diventava `�`).
+
+## 27 novembre 2026, indice incrementale su chi e tududi (T2.B.5)
+
+`modal_stage.py spawn --change` fa girare, per ogni stage di indicizzatore del caso, con l'indicizzatore nella Sandbox Modal del benchmark della pipeline (`modal_pipeline.engine_on_modal`, come `container.run_in_container`; picco = `peak_mb` dell'indicizzatore, che non è un figlio del processo) e gli host dichiarati presi per approvati: lo stage intero senza `index-cache/`, lo stesso senza cambiamenti (cache del linguaggio, `T2.B.3`), lo stage dopo la modifica a mano (file rifatti, `subset` di `T2.B.4`) e lo stage intero sulla copia cambiata senza cache, il cui store deve essere uguale riga per riga a quello incrementale. Lo snapshot si rilegge col codice del passo prima della prima corsa, e dopo la modifica (secondi annotati a parte).
+
+| Parametro | Valore |
+| --- | --- |
+| casi | chi e tududi ai commit sopra, sorgenti e snapshot di `scip-inputs/<caso>` |
+| modifica di chi | in `middleware/nocache.go`, prima di `// Unix epoch time`, una funzione nuova `NoCacheTwice(h)` che chiama `NoCache(NoCache(h))` (tre righe: le righe sotto si spostano) |
+| modifica di tududi | in `backend/utils/timezone-utils.js`, prima del commento di `dateStringToUTC`, una funzione nuova `dayStartUTC(dateString, userTimezone)` che chiama `dateStringToUTC` (cinque righe) |
+| macchina | Modal, 4 CPU e 12 GB, solo il sistema di base |
+| soglia | senza cambiamenti nessuna esecuzione dell'indicizzatore; dopo la modifica un'esecuzione col solo sottoinsieme (il file e chi lo importa); store incrementale uguale riga per riga a quello intero della copia cambiata |
+| riferimento | stage intero chi 54 s, tududi 885 s; indicizzatore 10,1 s e 59,1 s (14 novembre) |
+| risultati | `results/scip-{chi,tududi}-incremental.json` |
+
+Risultati (corse `fc-01M8FNA7V3WNVE6BXQXE9YK7WG` e `fc-01M8FNA7XDXYWTHK5K5TS23NG7`, codice del prodotto di `802d0f5`; secondi dello stage nella funzione Modal, l'indicizzatore nella Sandbox; `peak_mb` non arriva dalla Sandbox):
+
+| Caso | Stage intero | Senza cambiamenti (cache) | Dopo la modifica (sottoinsieme) | Intero sulla copia cambiata | File rifatti | Store uguale |
+| --- | --- | --- | --- | --- | --- | --- |
+| chi (scip-go) | 34,1 s (indicizzatore 8,0 s) | 3,1 s, nessuna esecuzione | 47,8 s (indicizzatore 9,0 s) | 40,4 s (8,0 s) | 1 (il pacchetto `middleware`) | **no**: 17 buchi `undefined-project-symbol` e 34 archi in meno |
+| tududi (scip-typescript) | 183,2 s (80,0 s) | 81,2 s, nessuna esecuzione | 146,3 s (60,3 s) | 198,1 s (103,8 s) | 305 (il file e chi lo importa, anche transitivamente) | **no**: 20.712 buchi in più (12.099 `no-occurrence`), 29.689 archi in meno, 7.879 in più |
+
+- La cache del linguaggio funziona e rende: chi da 34 a 3 s, tududi da 183 a 81 s; su tududi il resto è la lettura dell'indice tenuto e la costruzione del grafo, che la cache non evita.
+- Il sottoinsieme non dà il grafo intero, in nessuno dei due linguaggi. Su chi le chiamate di `middleware` ai metodi di interfaccia del pacchetto radice (`Router#Get`, `Routes#Match`, `Router#Use`) restano senza definizione: scip-go, coi pacchetti nominati, le scrive con un simbolo che l'indice tenuto non definisce. Su tududi i documenti rifatti perdono occorrenze (12.099 `no-occurrence`) e legami fra file. Il guadagno di tempo è nullo su chi e del 25% su tududi. Esito: il sottoinsieme si spegne per Go e TypeScript (`SUBSET = False`), resta la cache del linguaggio.
+- Lo snapshot riletto da capo dopo la modifica costa 3,6 s su chi e 228,7 s su tududi (`read_project` senza lo snapshot precedente: il prodotto, in `refresh_working`, riusa le letture).
+
+## 28 novembre 2026, passaggio staccato e `self.metodo()` rimisurati (T2.B.18)
+
+Fonte del difetto: solo la nota di `3b856ab` (17 novembre), un passaggio staccato su quattro chiuso dopo circa 6 minuti senza store e 154 chiamate `self.m()` senza arco. `modal_detached.py`: otto container, ognuno con il codice di Daodan (`daodan/`, senza i test), il suo snapshot (`snapshot.py write --no-engine --no-index`), poi `engine_pass.ensure_edges` (il figlio staccato del prodotto, `-X faulthandler`, log accanto allo snapshot) interrogato ogni 5 s fino alla fine o a 1.800 s; i container dei motori nella Sandbox Modal del benchmark della pipeline. Le `self.m()` sono i riferimenti `call` Python dello snapshot con parti `self` e un nome, cercati per id nello store. `modal deploy benchmarks/inference-audit/modal_detached.py`, `python benchmarks/inference-audit/modal_detached.py spawn`, `fetch`; risultato `results/detached-pass.json` (snapshot, store e log di ogni corsa sul volume, `inference-audit/detached/<n>.tar.gz`). Codice del prodotto di `005f20e`.
+
+| Misura | Valore |
+| --- | --- |
+| passaggi chiusi `fresh` | 8 su 8 (C#, JavaScript, Python, fogli di stile; Go, Java, Kotlin `unavailable`: nessuna build nella pre-mappa) |
+| chiusi senza store, oltre il limite | 0, 0 |
+| durata del passaggio | da 1.238,6 a 1.601,3 s; snapshot da 340 a 433 s a parte |
+| durata per stage (corsa 7) | scip-python 956,2 s (indicizzatore 66,7 s, 1.644 MB), scip-typescript 163,5 s, scip-dotnet 56,8 s, fogli di stile 36,5 s |
+| chiamate `self.m()` | 1.141 in ogni corsa: 1.127 con arco, 14 buchi con causa, 0 senza riga |
+
+- Il difetto non si riproduce: nessun passaggio si chiude senza store e nessuno supera il limite. I 14 buchi sono metodi della libreria standard ereditati (`send_response`, `send_header`, `end_headers` di `http.server` in `core/visual.py`, `get_starttag_text` di `html.parser` in `core/indexers/css.py`): Pyright li lega, scip-python non nomina nulla lì, e il buco lo dice. Nessuna correzione.
+- Una prima serie (5 corse su 8 `failed`) girava su container senza PyYAML: gli stage di scip-typescript e dei fogli di stile, che uv fa girare sui pacchetti dell'interprete, cadevano su `import yaml` (`preparation._node_local`). Era l'immagine del benchmark, che ora installa `daodan/core/requirements.txt`; le corse riportate sono tutte su quella immagine.
+- Lo stage Python è il più lungo: 956 s, di cui 67 dell'indicizzatore; il resto (installazioni al primo uso, cause dei buchi, grafo) non è misurato a parte.
+

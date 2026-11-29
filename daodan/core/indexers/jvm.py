@@ -25,7 +25,7 @@ language is `unavailable`, with the gap's cause and remedy.
   downloads the project's dependencies and its Gradle plugins; its scripts run there and stay in the container
   (spec, section 4). What a step could not do (`preparation.missing`, `preparation.restore_gaps`) is a gap of
   the contract, and the build goes on.
-- Execution, with no network, from the same image: what reads the build's output, and every output copied
+- Execution, behind the run's proxy, from the same image: what reads the build's output, and every output copied
   under `OUT`, which comes back into `<work_dir>/container/out`. What the preparation keeps for it lies in the
   operation's volumes (`container.STATE`): scip-java and the build tools, `HOME` with the dependency caches
   (the JVM and Gradle are pointed there too), and the index under `KEPT`, copied into `OUT` first.
@@ -40,6 +40,7 @@ import hashlib
 import re
 import shutil
 from pathlib import Path
+from typing import Callable
 
 import code_graph
 import preparation
@@ -119,6 +120,10 @@ PIDS = 4096  # threads count: Gradle, the Kotlin daemon and scip-java each start
 #   compiles, main and unit tests: the plugin puts no Android task in `scipCompileAll` (scip-java issue 177, closed
 #   as not planned), though it adds its javac plugin to every JavaCompile task of an Android project and dumps the
 #   configuration of every KotlinCompile task.
+# A Maven build writes its targetroot outside target/ (`MAVEN_TARGETROOT`, scip-java's `--targetroot`): scip-java
+# runs `mvn clean verify`, and a root pom that aggregates its modules without being their parent is built last, so
+# its `clean` deletes target/scip-targetroot, the default, after the modules wrote it (Bank of Anthos, T0.B.2:
+# scip-java exits 0 with no index). Gradle's default, build/scip-targetroot, stays.
 SCIP_GRADLE = r'''gradle.projectsEvaluated {
     gradle.rootProject.allprojects { project ->
         def all = project.tasks.findByName('scipCompileAll')
@@ -151,7 +156,8 @@ SCIP_INDEX = r'''scip_index() {
     step index "$SCIP_JAVA" index --output "$OUT/index.scip" ${DAODAN_TOOL:+--build-tool=$DAODAN_TOOL} \
       -- "$@" --init-script "$init"
   else
-    step index "$SCIP_JAVA" index --output "$OUT/index.scip" ${DAODAN_TOOL:+--build-tool=$DAODAN_TOOL}
+    step index "$SCIP_JAVA" index --output "$OUT/index.scip" ${DAODAN_TOOL:+--build-tool=$DAODAN_TOOL} \
+      --targetroot "$MAVEN_TARGETROOT"
   fi
 }
 '''.replace("@SCIP_GRADLE@", SCIP_GRADLE).replace("@ANDROID_GRADLE@", ANDROID_GRADLE)
@@ -162,6 +168,7 @@ export LANG=C.UTF-8 LC_ALL=C.UTF-8
 WORK=${DAODAN_WORK:-/work}${DAODAN_ROOT:+/$DAODAN_ROOT}
 OUT=${DAODAN_OUT:-$PHASE_OUT}
 SCIP_JAVA=/app/scip-java/bin/scip-java
+MAVEN_TARGETROOT="$WORK/.daodan-scip-targetroot"  # `SCIP_INDEX`: outside every module's target/
 mkdir -p "$OUT" /app/scip-java/bin "$HOME"
 cd "$WORK" || exit 70
 step() {
@@ -174,7 +181,7 @@ step() {
   return $code
 }
 trap 'echo "DAODAN_PEAK $(cat /sys/fs/cgroup/memory.peak 2>/dev/null || echo -)"' EXIT
-export JAVA_HOME=${JAVA_HOME:-/opt/java/openjdk}
+export JAVA_HOME=${JAVA_HOME:-/daodan/state/jdk}
 JDK=17
 for java in /daodan/state/tools/mise/installs/java/*/bin/java; do  # the JDK the preparation installed to run on
   [ -x "$java" ] && "$java" -version 2>&1 | grep -q "version \"\(1\.\)\?$DAODAN_JDK[.\"]" \
@@ -202,7 +209,7 @@ JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=80.0 -XX:+UseContainerSupport -Duser.hom
 export GRADLE_USER_HOME="$HOME/.gradle"
 # A Gradle build finds its toolchains among the image's JDK and those the preparation installed, and downloads
 # none: Gradle's `org.gradle.java.installations` properties, in its user home, which every build of a run reads.
-paths=/opt/java/openjdk
+paths=/daodan/state/jdk
 for java in /daodan/state/tools/mise/installs/java/*/bin/java; do
   [ -x "$java" ] && paths="$paths,${java%/bin/java}"
 done
@@ -240,7 +247,7 @@ export PATH
 # files are written as a compile task (`kotlin.tasks`) under `$1`; the caller aggregates the targetroot again.
 # It returns 1, and runs nothing, when no module has a Kotlin file.
 MAVEN_KOTLIN = r'''maven_kotlin() {
-  local configs=$1 targetroot="$WORK/target/scip-targetroot" tab compiled module roots name list classpath
+  local configs=$1 targetroot="$MAVEN_TARGETROOT" tab compiled module roots name list classpath
   tab=$(printf '\t')
   mkdir -p "$configs"
   printf '%s\n' "${DAODAN_MODULES:-}" | while IFS="$tab" read -r module roots; do
@@ -575,19 +582,28 @@ def fetched(url: str, target: Path, digest: str | None, *, published: str | None
             from error
 
 
+def maven_jars(folder: str, pinned) -> dict[str, Path]:
+    """The container path under `folder` and the host file of each `(coordinate, sha256)` of Maven Central,
+    downloaded once into the shared directory and verified (`fetched`)."""
+    from resolve_edges import MAVEN_CENTRAL, maven_central_dir
+    jars = {}
+    for coordinate, digest in pinned:
+        group, artifact, version = coordinate.split(":")
+        relative = f"{group.replace('.', '/')}/{artifact}/{version}/{artifact}-{version}.jar"
+        jars[f"{folder}/{artifact}-{version}.jar"] = fetched(f"{MAVEN_CENTRAL}/{relative}",
+                                                             maven_central_dir() / relative, digest)
+    return jars
+
+
 def tools(project_dir: Path) -> dict[str, Path]:
     """The container paths and host files of the JDK, scip-java's classpath and the build tools the project asks for,
     downloaded once into the shared directory; a Gap when a wrapper names another site or a file cannot be
     verified."""
     import container
-    from resolve_edges import MAVEN_CENTRAL, maven_central_dir, shared_engine_dir
+    from resolve_edges import shared_engine_dir
     jdk = preparation.JDK_IN
     inputs = {jdk: preparation.fetched(*preparation.TEMURIN, jdk.rsplit("/", 1)[1])}  # where the pre-map's is
-    for coordinate, digest in CLASSPATH:
-        group, artifact, version = coordinate.split(":")
-        relative = f"{group.replace('.', '/')}/{artifact}/{version}/{artifact}-{version}.jar"
-        inputs[f"{LIB}/{artifact}-{version}.jar"] = fetched(f"{MAVEN_CENTRAL}/{relative}",
-                                                            maven_central_dir() / relative, digest)
+    inputs.update(maven_jars(LIB, CLASSPATH))
     for tool, url, digest, where in wanted(project_dir):
         if not DISTRIBUTION[tool].fullmatch(url):
             site = GRADLE_SITE if tool == "gradle" else "Maven Central"
@@ -718,7 +734,7 @@ def failed(result: dict, runs: list[dict]) -> dict:
 
 def run(project_dir: Path, work_dir: Path, prepare: str, execute: str, *, memory: int, engine=None,
         toolchains=(), prepare_timeout: float = 1800, timeout: float = 600,
-        inputs: dict[str, Path] | None = None, jdk: dict | None = None, hosts=(),
+        inputs: dict[str, Path] | Callable[[], dict[str, Path]] | None = None, jdk: dict | None = None, hosts=(),
         checkout: Path | None = None, tried: dict | None = None) -> tuple[dict, list[dict], Path]:
     """Both phases in one container run over a copy of `checkout` (`project_dir`'s when not given: a build reads
     what lies outside its folder as it does in a checkout) and the `tools` it needs, the steps in the build's
@@ -763,7 +779,7 @@ def run(project_dir: Path, work_dir: Path, prepare: str, execute: str, *, memory
         given = tools(project_dir)
         given.update({f"{preparation.IN}/{name}": preparation.fetched(url, digest, name)
                       for url, digest, name in chains["files"] + sdk["files"]})
-        given.update(extra or {})
+        given.update((extra() if callable(extra) else extra) or {})  # a function: downloaded once an engine answers
         return given
 
     result = container.run_in_container(

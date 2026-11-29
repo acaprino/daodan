@@ -3,7 +3,7 @@
 A stylesheet decides whether a screen renders, scrolls and can be completed.
 Until codebase-map 4.1.0 the Codebase Map did not record one at all, and until 4.2.0
 it recorded one only as a hash. The
-motivating case is a Phazly incident of 2026-09-14: the rule
+motivating case is an incident of 2026-09-14 in a private project: the rule
 `.dark #root > div:first-child { position: relative; }` reached the consent
 modal, the first child of the React root, and replaced its `position: fixed`,
 so on mobile in dark theme the modal could not scroll and nobody could enter
@@ -16,7 +16,7 @@ rule that reaches the root's untargeted children and sets a layout property,
 next to the class rules it can silently override.
 
 Most cases after the first set come from two adversarial reviews, one case per
-confirmed defect. The one that mattered most: on the real Phazly tree the
+confirmed defect. The one that mattered most: on that project's real tree the
 scanner found the dark-theme rule and missed the modal, because the modal's
 `position: fixed` was written `@apply fixed`, and in that tree
 90% of the applied rules used `@apply`.
@@ -38,6 +38,7 @@ if str(SCRIPTS) not in sys.path:
     sys.path.insert(0, str(SCRIPTS))
 
 from languages import SUPPORTED_EXTENSIONS, get_adapter  # noqa: E402
+from read_manifest import read_manifest  # noqa: E402
 
 THEME_CSS = textwrap.dedent(
     """\
@@ -517,7 +518,7 @@ class StylesheetSnapshotTests(unittest.TestCase):
         import snapshot
 
         self.snapshot = snapshot
-        self.manifest = snapshot.build_manifest(self.src)
+        self.manifest = read_manifest(self.src)
 
     def key(self, suffix):
         return next(k for k in self.manifest["files"] if k.endswith(suffix))
@@ -560,7 +561,7 @@ class StylesheetSnapshotTests(unittest.TestCase):
 
     def test_a_multi_line_variable_spans_to_its_semicolon(self):
         (self.src / "styles/_variables.scss").write_text("$gap: (\n  sm: 4px,\n  md: 8px,\n);\n", encoding="utf-8")
-        self.manifest = self.snapshot.build_manifest(self.src)
+        self.manifest = read_manifest(self.src)
         entry = self.manifest["files"][self.key("styles/_variables.scss")]
         self.assertEqual((entry["symbols"]["$gap"]["start"], entry["symbols"]["$gap"]["end"]), (1, 4))
         (self.src / "styles/_variables.scss").write_text("$gap: (\n  sm: 4px,\n  md: 12px,\n);\n", encoding="utf-8")
@@ -571,7 +572,7 @@ class StylesheetSnapshotTests(unittest.TestCase):
     def test_a_minified_stylesheet_is_a_file_level_entry(self):
         rules = "".join(f".c{i}{{color:#{i:06x};margin:{i % 9}px}}" for i in range(1500))
         write(self.src, "public/app.min.css", rules)
-        manifest = self.snapshot.build_manifest(self.src)
+        manifest = read_manifest(self.src)
         entry = next(v for k, v in manifest["files"].items() if k.endswith("public/app.min.css"))
         self.assertEqual((entry["language"], entry["symbols"]), ("css", {}))
 
@@ -759,7 +760,7 @@ class CascadeScanTests(unittest.TestCase):
             for candidate in report["candidates"]
         }
 
-    def test_the_phazly_rule_is_found_with_the_modal_rule_it_overrides(self):
+    def test_the_dark_theme_rule_is_found_with_the_modal_rule_it_overrides(self):
         report = self.report({"styles/theme.css": THEME_CSS, "styles/modal.css": MODAL_CSS})
         self.assertEqual(len(report["candidates"]), 1, report["candidates"])
         found = report["candidates"][0]

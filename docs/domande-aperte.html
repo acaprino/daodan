@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Domande aperte</title>
+<style>
+:root{--bg:#fafaf9;--fg:#1c1917;--muted:#57534e;--card:#fff;--line:#e7e5e4;--accent:#b45309;--ok:#15803d}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1917;--fg:#f5f5f4;--muted:#a8a29e;--card:#292524;--line:#44403c;--accent:#f59e0b;--ok:#4ade80}}
+:root[data-theme="dark"]{--bg:#1c1917;--fg:#f5f5f4;--muted:#a8a29e;--card:#292524;--line:#44403c;--accent:#f59e0b;--ok:#4ade80}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif;padding:24px 16px}
+main{max-width:760px;margin:0 auto;counter-reset:q}
+h1{font-size:1.5rem;margin:0 0 4px}
+h2{font-size:1.05rem;margin:28px 0 8px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+p.sub{color:var(--muted);margin:0 0 16px}
+ol{list-style:none;padding:0;margin:0}
+li{counter-increment:q;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:0 0 10px}
+li::before{content:counter(q);font-weight:700;color:var(--accent);margin-right:8px}
+li b{font-weight:600}
+.r{display:block;margin-top:6px;color:var(--ok)}
+.r::before{content:"Consiglio: ";font-weight:600}
+code{font-size:.9em;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<main>
+<h1>Domande aperte</h1>
+<p class="sub">28 novembre 2026, sera. Fonte: <code>docs/plans/refactoring.md</code>, «Domande rimandate al proprietario». Nessuna blocca il lavoro: dove c'è una scelta provvisoria, è già nel codice. I consigli seguono la regola «niente overfitting». I numeri sono unici: basta rispondere «consigli ok, tranne N». Chiuse oggi: Cancello T1 (verde), scoperta cieca fuori dal cancello, preset di Renovate (scelta A, passo T0.C.10).</p>
+
+<h2>Promemoria</h2>
+<ol>
+<li><b>Scoperta cieca su Bank of Anthos.</b> Approvata (circa 1,3 USD), fuori dal cancello di T1.C. Il limite settimanale degli agenti torna il 4 dicembre.<span class="r">rilanciarla il 4 dicembre.</span></li>
+</ol>
+
+<h2>Cancello T1 e analisi</h2>
+<ol>
+<li><b>Il metro degli ingressi del Cancello T1.</b> I 27 controlli che avviano i flussi di Bank of Anthos sono pulsanti nei template e dichiarazioni di rilascio, nessuna rotta: 0 su 27 anche con tutti i candidati statici. Oggi la soglia è 0; la non regressione la prova il prima/dopo identico di T1.C.12.<span class="r">tenere così; il metro conta quando T3 misura l'osservato.</span> <b>Deciso: resta 0.</b></li>
+<li><b>Il metodo passato per nome (T1.C.15).</b> <code>requests.request(method="POST", url=url)</code> in un wrapper è una lacuna, perché il lettore legge gli argomenti solo per posizione. Il compilatore lega già ogni parola chiave al suo parametro.<span class="r">sì, aggiungere la forma per nome: vale per ogni linguaggio con argomenti con nome.</span> <b>Deciso: sì, senza misura</b>: ogni strumento va usato al massimo (T1.F.2).</li>
+<li><b>Il riferimento della pre-mappa misura con la rete aperta.</b> Il banco <code>modal_premap.py</code> ignora il «nessuna rete» dei comandi, quindi il riferimento può contare voci che il prodotto non trova.<span class="r">sì, correggere il banco: un riferimento deve girare come il prodotto.</span> <b>Deciso: sempre con la rete, dietro il firewall</b>; un host fuori dalla whitelist chiede, scelte per progetto (T1.F.3).</li>
+</ol>
+
+<h2>Mappa e progetto</h2>
+<ol>
+<li><b>Profili (T2.C).</b> Bank of Anthos si avvia in due modi, Kubernetes o monolitico. Mostrare per ogni passo in quale modo vale chiede di leggere Kubernetes e Skaffold, che sono nel backlog.<span class="r">backlog; il Cancello T2 si misura senza.</span> <b>Deciso: il grafo mostra tutti i profili</b>, letti dagli strumenti ufficiali nella pre-mappa (tranche T2.F).</li>
+<li><b>Chi tiene le modifiche a mano (T2.E.7).</b> Oggi solo il <code>.daodan</code>; i file del progetto restano ingressi, e se cambiano sotto una modifica nasce un conflitto.<span class="r">tenere così.</span> <b>Deciso: resta così</b>; una modifica al <code>.daodan</code> non tocca mai il progetto analizzato.</li>
+<li><b>Aprire e salvare un <code>.daodan</code> (T2.E.10).</b> Oggi «Apri» e «Salva una copia» chiedono di scrivere il percorso a mano. Chiedere a Imago il dialogo nativo del sistema («Apri», «Salva con nome»), che restituisce il percorso? In un browser resta il percorso scritto, perché il browser non lo dà.<span class="r">sì: lo aggiunge Imago, così vale per tutte le app della suite.</span> <b>Deciso: nativo</b>, senza il tema di Sigrid: un comando in <code>imago-shell</code> sopra <code>tauri-plugin-dialog</code> e una funzione di Imago; Sigrid non cambia (acaprino/imago#22).</li>
+<li><b>Migrazione v1 → v2 (T2.E.1, T2.E.8).</b> Resta, perché le prove di accettazione la chiedono; il vecchio ZIP va nel backlog.<span class="r">tenere così.</span> <b>Deciso: la versione resta 1</b> finché Daodan non è rilasciato; la migrazione esce (T2.E.13).</li>
+<li><b>Richieste a Sigrid (T2.D).</b> Nodi attenuati, faccia compatta del nodo, segno di ingresso e uscita sul gruppo, disposizione incrementale.<span class="r">aprire solo le prime due, che servono ai passi; le altre quando serviranno.</span> <b>Deciso: si aggiungono a Sigrid</b>, scritte da chi lavora al piano; adesso le prime due.</li>
+<li><b>La pagina della mappa (T2.D.6).</b> Escono le viste «Logica» e «Fisica», sostituite dal filtro per natura; «Entra» e «Su» aprono e chiudono sul posto.<span class="r">va bene.</span> <b>Deciso: va bene</b>, e «Apri altro export» esce: una mappa si porta con il <code>.daodan</code>.</li>
+<li><b>Rotte e schermate (T2.D.3).</b> Perdono il tipo e l'icona presi dai flussi: il ruolo lo dice il flusso.<span class="r">va bene.</span> <b>Deciso su delega</b>: per l'interfaccia hai dato carta bianca, vale il consiglio.</li>
+</ol>
+
+<h2>Interfaccia</h2>
+<ol>
+<li><b>Quanto ha scritto ogni passo (T1.E).</b> Aggiungere alle azioni il numero di unità e righe scritte, come già fa il riconoscimento dello stack?<span class="r">sì, è un dato che c'è già.</span> <b>Deciso su delega</b>: per l'interfaccia hai dato carta bianca, vale il consiglio.</li>
+<li><b>Testi del server (T1.E).</b> Cause e rimedi arrivano in inglese: mostrarli come dati, senza tradurli?<span class="r">sì.</span> <b>Deciso su delega</b>: per l'interfaccia hai dato carta bianca, vale il consiglio.</li>
+<li><b>Consensi prima della scelta del progetto (T1.E).</b> La politica di rete e container si vede solo a progetto scelto; prima girano solo passi che non eseguono nulla.<span class="r">va bene così.</span> <b>Deciso su delega</b>: per l'interfaccia hai dato carta bianca, vale il consiglio.</li>
+<li><b>Togliere un comando (T3.B.8).</b> «Togli il comando» agisce subito, senza conferma né annullamento: una proposta dell'assistente tolta non torna.<span class="r">va bene per i comandi tuoi; per una proposta basta che l'assistente possa riproporla.</span> <b>Deciso su delega</b>: per l'interfaccia hai dato carta bianca, vale il consiglio.</li>
+<li><b>Impostare sopra una proposta (T3.B.8).</b> Modificare e impostare un comando proposto lo rende tuo, senza dire che veniva dall'assistente.<span class="r">va bene: l'hai scritto tu.</span> <b>Deciso su delega</b>: per l'interfaccia hai dato carta bianca, vale il consiglio.</li>
+<li><b>La finestra dei comandi nella spec (T3.B.8).</b> La riga dei comandi dell'utente in <code>architettura.md</code> non nomina la finestra dell'App.<span class="r">sì, una riga nella spec.</span> <b>Deciso su delega</b>: per l'interfaccia hai dato carta bianca, vale il consiglio.</li>
+<li><b>Il titolo del popup della rete (T3.B.12).</b> Per l'esplorazione dice «Rete per app», con il nome interno dello strumento.<span class="r">usare il nome che l'App dà già all'azione del piano («Esplorazione dell'app»), come per gli altri passi; nessuna etichetta nuova.</span> <b>Deciso su delega</b>: per l'interfaccia hai dato carta bianca, vale il consiglio.</li>
+</ol>
+
+<h2>Esecuzione e rete (T3.B, T0.C)</h2>
+<ol>
+<li><b>Il grado <code>sampled</code>.</b> Lo scrittore è uscito, i lettori lo leggono ancora per i dati vecchi. Toglierlo ovunque?<span class="r">sì, meno codice.</span> <b>Deciso: si toglie ovunque</b> (T3.B.26).</li>
+<li><b>Precedenza dei comandi.</b> Utente, poi assistente, poi CI. Un comando proposto dall'assistente gira prima di quello della CI senza conferma?<span class="r">no: il proposto gira solo dopo «Conferma».</span> <b>Deciso</b>: finita la mappa l'App elenca tutti i comandi e scegli tu, per ogni modulo, quale gira, anche uno tuo; una proposta dell'assistente non è mai già scelta (T3.B.23).</li>
+<li><b>Comandi di JVM e .NET dalla CI (T3.B.6).</b> Gli osservatori di Java e .NET lanciano sempre il comando standard (<code>mvn test</code>, <code>gradle test</code>, <code>dotnet test</code>) e ignorano quello che la CI del progetto scrive; gli altri linguaggi lo riprendono.<span class="r">collegarli, con la stessa regola degli altri osservatori.</span> <b>Deciso: si collegano</b> (T3.B.27).</li>
+<li><b>Dove stanno i comandi.</b> Oggi in <code>commands.json</code> nella cartella condivisa: spostarli nel <code>.daodan</code>?<span class="r">sì, il progetto li porta con sé.</span> <b>Deciso: sì</b>; un comando di un altro autore non è mai già scelto finché non lo confermi (T3.B.29).</li>
+<li><b>Superfici senza regole (T3.B.9).</b> Le 12 voci nuove (<code>wails</code>, <code>winforms</code>, <code>wpf</code> e nove toolkit desktop) hanno <code>support: none</code>: nessun progetto le mostra finché il fork non ha le loro regole. Chiedere una release del fork?<span class="r">sì: le regole stanno nel fork, non in Daodan; gli id si concordano nella richiesta.</span> <b>Deciso: sì</b>, le aggiungi tu nel fork; poi Daodan prende la versione nuova.</li>
+<li><b>Altre superfici (T3.B.9).</b> Dare una <code>surface</code> anche ad Android SDK, Cordova, Jetpack Compose e UWP (che il registro non ha)?<span class="r">sì, come superfici differite: sono dati del registro; UWP entra con la release del fork.</span> <b>Deciso: sì</b> (T3.B.30). Tauri mobile resta webview, con una lacuna per il bersaglio Android o iOS dichiarato (T3.B.16).</li>
+<li><b>La superficie di un avvio non dichiarata (T3.B.10).</b> Un avvio senza <code>surface</code> vale <code>web</code>: lo script <code>dev</code> di un modulo React Native, Expo o Capacitor si esplora come pagina e la lacuna di superficie non esce. Prendere la superficie dalle tecnologie del modulo?<span class="r">sì, dal registro (vale per ogni toolkit, nessun nome nel codice); se il modulo ha anche una parte web, come Capacitor ed Expo, si esplora la pagina e l'altra superficie resta lacuna.</span> <b>Deciso: sì</b> (T3.B.31).</li>
+<li><b>Host dei download dell'esplorazione (T3.B.11).</b> Il browser di Playwright (<code>storage.googleapis.com</code>) e i download di mise da GitHub sono fuori dall'elenco canonico: ogni prima esplorazione chiede l'approvazione, anche con npm.<span class="r">non canonici: accettano upload, come GitHub in T0.C; prima si prova nel container se basta il mirror di Playwright già canonico (<code>cdn.playwright.dev</code>), altrimenti resta il popup.</span> <b>Deciso</b>: ciò che è di Daodan lo scarica Daodan una volta e lo porta dentro, quindi anche il browser (T3.B.32); ciò che chiede il progetto, come le versioni che mise prende da GitHub, lo scarica il container con il popup.</li>
+<li><b>Una fixture Yarn con uno script <code>dev</code> (T3.B.11).</b> L'avvio con Yarn non è provato su container reale.<span class="r">sì: una fixture prova un percorso comune a tutti, non è overfitting.</span> <b>Deciso: sì</b> (T3.B.33).</li>
+<li><b>Ripristino con Bun (T3.B.11).</b> <code>bun.lock</code> non è fra i lockfile dei ripristini: oggi un progetto Bun si ripristina con npm.<span class="r">sì, con il comando ufficiale (<code>bun install --frozen-lockfile</code>), una voce come pnpm e Yarn.</span> <b>Deciso: sì</b> (T3.B.34).</li>
+<li><b>Il <code>.env</code> di esempio contro la CI (T3.B.12).</b> Un <code>.env</code> di esempio vince su una variabile della CI con lo stesso nome: un <code>DATABASE_URL</code> segnaposto stacca l'app dal postgres della CI, senza lacuna.<span class="r">vince la CI: è il valore con cui i test girano davvero.</span> <b>Deciso</b>: l'App mostra tutti i valori trovati e scegli tu, anche per profilo («CI», «Esempio»); di partenza è scelto il migliore secondo Daodan, la CI dove c'è (T3.B.35).</li>
+<li><b>Corsa con un servizio non partito (T3.B.12).</b> Oggi si riusa come una corsa riuscita.<span class="r">non riusarla, come una corsa in attesa di approvazione: il guasto è dell'ambiente, non del codice. Una sola regola per osservatori e app.</span> <b>Deciso: non si riusa</b> (T3.B.36).</li>
+<li><b>Test in una sottocartella (T3.B.12).</b> I test di <code>backend/</code> (tududi) non danno variabili né passi all'app della radice, perché il legame è per cartella esatta.<span class="r">resta lacuna: è un caso di un solo progetto; il comando o i passi li può dare la persona o l'assistente.</span> <b>Deciso</b>: nessuna regola automatica; l'elenco mostra anche variabili e passi della CI di altre cartelle, non preselezionati, e li scegli tu (T3.B.35).</li>
+<li><b>Corsa finita che ha chiesto host (T3.B.12).</b> <code>dynamic/javascript.py</code> la riusa e non dà <code>approval_required</code>; l'app sì.<span class="r">è un difetto: correggerlo con un test, nel punto comune agli osservatori e non solo in JavaScript.</span> <b>Si corregge</b> nello stesso passo (T3.B.36).</li>
+<li><b>Pre-mappa con una richiesta in attesa (T0.C.10).</b> Oggi una richiesta senza risposta rende la pre-mappa da rifare: ogni analisi rifà Renovate o Gradle finché nessuno risponde, e con MCP e CLI sempre. In alternativa: rifarla solo quando cambia la risposta (lo stato degli host chiesti entra nell'impronta).<span class="r">l'alternativa: costa meno e vale per ogni strumento che chiede host.</span> <b>Deciso</b>: nell'App il processo si ferma e aspetta la tua risposta; con MCP e riga di comando il risultato resta con la lacuna e si rifà solo quando la risposta cambia (T1.F.3).</li>
+<li><b>Immagini Docker del progetto (T3.B.14).</b> Per esplorare un'app Daodan deve avviarla. Se il progetto dice come avviarla solo nel suo <code>Dockerfile</code> o <code>compose.yaml</code>, ci sono due strade. (A) Non costruire l'immagine: Daodan legge dal file la porta e il comando e avvia l'app nel suo container, con gli strumenti del linguaggio già ripristinati. È la scelta provvisoria. (B) Costruire l'immagine (<code>docker build</code>) dentro il container di Daodan e avviarla: chiede un motore di container dentro il container, che oggi gira con privilegi tolti, più tempo e le immagini di base da scaricare. I servizi della CI, come postgres, non c'entrano: sono immagini pronte, si scaricano senza costruirle.<span class="r">A, e dove non basta resta la lacuna <code>image_start_not_run</code>; si conta quante volte esce sul corpus e si valuta B solo se esce su più progetti.</span> <b>Deciso: B</b>, Daodan costruisce e avvia l'immagine, con BuildKit; tutto affiancato sullo stesso motore (BuildKit, l'app, Daodan che la pilota), niente container annidati; prima una misura (T3.B.24), poi il codice (T3.B.25).</li>
+<li><b>Il passo dinamico facoltativo.</b> Deciso: resta facoltativo, perché costa tempo, memoria e risorse. Oggi lo spegne solo una variabile d'ambiente (<code>DAODAN_DYNAMIC=off</code>); l'App non ha una scelta. Proposta: una scelta tua accanto a rete e container, per progetto. Di partenza spento o acceso?<span class="r">spento: la mappa statica arriva subito e il passo 7 dice «saltato», con il comando per accenderlo.</span> <b>Deciso: spento</b>; non si chiede prima di partire: finita la mappa l'App elenca i comandi e gira solo ciò che scegli; si cambia in ogni momento, riusando i passi statici (passo T3.B.23).</li>
+<li><b>Peso delle webview.</b> Xvfb, WebKitGTK e la build di Tauri scaricano centinaia di MB senza chiedere. Serve un consenso?<span class="r">sì, un solo consenso per il peso, come per i download grandi.</span> <b>Deciso: consenso</b>, la prima volta che si esplora un'app webview (passo T3.B.16).</li>
+</ol>
+</main>
+</body>
+</html>

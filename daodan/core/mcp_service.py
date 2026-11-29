@@ -282,7 +282,7 @@ class MapService:
                  "comment_health.md", "changes.md", "snapshot/engine-edges.sqlite", "snapshot/retrieval.sqlite",
                  "snapshot/engine-report.json", "snapshot/engine-pass.log",
                  "snapshot/modules.json", "snapshot/modules.md", "snapshot/proposals.json",
-                 "snapshot/premap.json", "snapshot/technologies.json", "snapshot/context",
+                 "snapshot/premap.json", "snapshot/entry-points.json", "snapshot/technologies.json", "snapshot/context",
                  "snapshot/flow-rules.json", "snapshot/flow-links.json", "snapshot/entry-candidates.json",
                  "snapshot/system-map.json", "snapshot/flow-cards.json", "snapshot/discovery-budget.json",
                  "snapshot/brief-runtime-yaml.json",
@@ -303,20 +303,6 @@ class MapService:
         for name in names:
             confinement.reject_link_chain(run / name)
 
-    def _pipeline_state(self, manifest_path, engine_info):
-        import premap
-        import technologies
-        m_state = module_graph.graph_state(manifest_path)["state"]
-        inspected = premap.state(manifest_path)
-        p_state = inspected["state"]
-        if inspected.get("pending_sources") and engine_info.get("state") == "running":
-            p_state = "stale"  # the background pass still has to attempt the deferred model commands
-        scan_state = "fresh" if m_state == "fresh" and p_state == "fresh" else (
-            "stale" if "stale" in (m_state, p_state) else "missing"
-        )
-        stack_state = technologies.state(manifest_path) if p_state in ("fresh", "stale") else "missing"
-        return {"scan": scan_state, "stack": stack_state, "analyze": engine_info.get("state")}
-
     def _status(self, run_id, *, engine=False):
         run, state, manifest, target = self._bound_run(run_id)
         project = self.project_root.as_posix()
@@ -331,7 +317,11 @@ class MapService:
             eng = self._engine(state, manifest.path, repair=False)
             result["engine"] = eng
             result["progress"] = self._progress(manifest.path)
-            result["pipeline"] = self._pipeline_state(manifest.path, eng)
+            from pipeline import plan as planning
+            result["plan"] = planning.current(manifest.path)  # the one plan: steps, policy, actions and gaps
+            import egress
+            # the hosts the analysis waits for the person to approve, by tool: read here, answered only in the app
+            result["egress"] = egress.groups([egress.project_of(Path(manifest.path))])
         return result
 
     def _pipeline_journal(self, manifest):
@@ -361,14 +351,15 @@ class MapService:
         return {"at": last.get("at"), "step": last.get("step"), "analyzer": last.get("analyzer"),
                 **last.get("data", {}), "message": str(last.get("message", ""))[:MAX_MESSAGE]}
 
-    def _engine(self, state, manifest, *, repair):
-        """The run's engine store, repaired when asked, unless the run declined the pass."""
+    def _engine(self, state, manifest, *, repair, run_commands="none"):
+        """The run's engine store, repaired when asked, its dynamic step running `run_commands`
+        (`dynamic.RUN_COMMANDS`), unless the run declined the pass."""
         if state.get("engine", True) is False:
             return {"state": "off", "action": "none", "reason": "the run was created with engine=false",
                     "coverage": resolve_edges.edge_state(manifest).get("coverage")}
         if not repair:
             return resolve_edges.edge_state(manifest)
-        return resolve_edges.ensure_edges(manifest)
+        return resolve_edges.ensure_edges(manifest, run_commands=run_commands)
 
     def _update_state(self, run, updates, *, remove=()):
         # Workers write state.json outside the service lock. Re-read just
@@ -437,9 +428,13 @@ class MapService:
             return dict(self._command("scope", bound), project_root=self.project_root.as_posix())
 
     def create_run(self, target, run_id, depth="full", critical=False, comments=False,
-                   docs_only=False, phase=None, stop_after=None, format="sqlite", engine=True):
+                   docs_only=False, phase=None, stop_after=None, format="sqlite", engine=True,
+                   run_commands="none"):
+        """Prepare a classic run and its snapshot and start the engine pass beside it, whose dynamic step runs
+        `run_commands` (`dynamic.RUN_COMMANDS`): nothing unless asked."""
         _evidence_run(_run_id(run_id))
         validate_format(format)
+        resolve_edges.checked_run_commands(run_commands)  # before the snapshot, not after it
         if type(engine) is not bool:
             raise ValueError("engine must be a boolean")
         flags = {"depth": depth, "critical": critical, "comments": comments,
@@ -461,7 +456,7 @@ class MapService:
             temporary = Path(name)
             temporary.unlink()
         try:
-            metadata = snapshot.write_snapshot(bound, temporary, format=format)
+            metadata = snapshot.read_project(bound, temporary, format=format)
             with self._operation(write=True):
                 if self._target(target) != bound:
                     raise ValueError("target binding changed while building the snapshot")
@@ -496,16 +491,18 @@ class MapService:
                     self._event(run, "index_failed", message=f"{index['state']}: {index['reason']}")
                 if format == "sqlite":
                     import pipeline
-                    piped = pipeline.run(run / state["snapshot"]["path"], stop="stack", fast_scan=True)
-                    if "failed" in piped.get("scan", {}):
-                        self._event(run, "modules_failed", message=str(piped["scan"]["failed"])[:MAX_MESSAGE])
+                    piped = pipeline.run(run / state["snapshot"]["path"], stop=pipeline.FindEntryPoints.NAME, fast_scan=True)
+                    scanned = piped[pipeline.FindModules.NAME]
+                    if "failed" in scanned:
+                        self._event(run, "modules_failed", message=str(scanned["failed"])[:MAX_MESSAGE])
                 else:
                     graph = module_graph.ensure_graph(run / state["snapshot"]["path"])
                     if graph["state"] != "fresh":
                         self._event(run, "modules_failed", message=f"{graph['state']}: {graph.get('reason', '')}")
                 # The call-resolution pass runs beside the run, never inside it:
                 # consumers read its store as soon as it lands.
-                self._engine_event(run, self._engine(state, run / state["snapshot"]["path"], repair=True))
+                self._engine_event(run, self._engine(state, run / state["snapshot"]["path"], repair=True,
+                                                     run_commands=run_commands))
                 return self._status(run_id, engine=True)
         finally:
             temporary.unlink(missing_ok=True)
@@ -513,6 +510,44 @@ class MapService:
     def status(self, run_id):
         with self._operation():
             return self._status(run_id, engine=True)
+
+    def set_command(self, run_id, kind, root, argv, port=None, surface=None):
+        """The assistant proposes the command of a folder of the run's project (`commands.set`, always `assistant`,
+        grade `proposto`): only the person confirms it, in the app. The run's alternatives are planned again with it
+        (`offer`), so the app lists it; it runs only in the container, when chosen, and the hosts it reaches are
+        approved only in the app."""
+        import commands
+        import egress
+        with self._operation(write=True):
+            _, _, manifest, _ = self._bound_run(run_id)
+            project = egress.project_of(Path(manifest.path))
+            given = {"kind": kind, "root": root, "argv": argv, "port": port, "surface": surface}
+            kept = commands.set(project, given, "assistant")
+            self._offer(Path(manifest.path))
+            return {"run_id": run_id, "commands": kept}
+
+    def offer(self, run_id, check=False):
+        """The alternatives of the run's commands by observer (`dynamic.offered_of`), planned again first unless
+        `check`: the dynamic step that runs nothing (`run_commands="none"`: no engine is asked, no container starts),
+        so they follow a command set since the last analysis. `planned` says whether they were planned now: a pass
+        that runs plans them itself, and a JSON snapshot has no dynamic step."""
+        import dynamic
+        if not isinstance(check, bool):
+            raise ValueError("check must be a boolean")
+        with self._operation(write=not check):
+            _, _, manifest, _ = self._bound_run(run_id)
+            planned = not check and self._offer(Path(manifest.path))
+            return {"run_id": run_id, "offered": dynamic.offered_of(Path(manifest.path)), "planned": planned}
+
+    def _offer(self, manifest):
+        """Plan the alternatives of `manifest`'s commands again (`offer`); False where a pass runs or none can."""
+        import dynamic
+        from pipeline import events
+        state = resolve_edges.edge_state(manifest)
+        if state["state"] == "running" or state.get("format") == "json":
+            return False
+        dynamic.run(manifest, events.Bus(), "none")  # a bus without a journal: the analysis's record stays as it is
+        return True
 
     def _engine_event(self, run, result):
         if result.get("action") == "started":
@@ -561,19 +596,91 @@ class MapService:
                                       verify=False)
             return {**retrieval.public_result(result), "run_id": run_id, "index_state": "fresh"}
 
-    def index(self, run_id, check=False, break_lock=False):
-        """Report or repair the run's lexical index beside its snapshot."""
+    def index(self, run_id, check=False, break_lock=False, targets=None, run_commands="none"):
+        """Report or repair the run's lexical index beside its snapshot.
+
+        `targets`, paths of the project inside the run's target, are indexed again at once unless `check`: a target
+        whose bytes differ from the snapshot is read again into it (the other files' parses reused), and the pass
+        restarts, each analyzer running again only where its inputs moved (`engine_pass._inputs`). The answer holds,
+        per target, the state of its language's edges and, once fresh, its edges and its holes by class with their
+        cause. Only the working run takes `targets`: a published run's snapshot never changes. `run_commands`
+        (`dynamic.RUN_COMMANDS`) is what the pass's dynamic step runs; asked to run something, a fresh store starts
+        the pass again, its fresh static steps reused (`engine_pass.ensure_edges`)."""
         if not isinstance(check, bool) or not isinstance(break_lock, bool):
             raise ValueError("check and break_lock must be booleans")
+        if resolve_edges.checked_run_commands(run_commands) != "none" and check:
+            raise ValueError("check starts nothing: run_commands asks to run the project's commands")
+        if targets is not None and (not isinstance(targets, list) or not 1 <= len(targets) <= MAX_LIMIT
+                                    or not all(isinstance(item, str) for item in targets)):
+            raise ValueError(f"targets must be a list of 1 to {MAX_LIMIT} project paths")
+        if targets is not None and run_id != snapshot.WORKING_RUN:
+            raise ValueError(f"targets read files again into the working run only; run {run_id!r} stays as it was "
+                             f"published: call it with run_id {snapshot.WORKING_RUN!r}")
         with self._operation(write=not check):
-            run, state, manifest, _ = self._bound_run(run_id)
+            run, state, manifest, target = self._bound_run(run_id)
+            files = None if targets is None else self._target_files(manifest, target, targets)
+            if files and not check and self._changed(manifest, files):
+                resolve_edges.reset_pass(manifest.path)
+                snapshot.read_project(target, manifest.path, format=manifest.format, previous=manifest)
+                self._event(run, "snapshot_refreshed", message=f"{len(files)} targets")
             result = retrieval.ensure_index(manifest.path, check=check, break_lock=break_lock)
             if not check and result.get("action") in ("rebuilt", "refreshed"):
                 self._event(run, "index_refreshed", message=result["action"])
-            engine = self._engine(state, manifest.path, repair=not check)
+            engine = self._engine(state, manifest.path, repair=not check, run_commands=run_commands)
             if not check:
                 self._engine_event(run, engine)
-            return {**result, "engine": engine, "run_id": run_id}
+            answer = {**result, "engine": engine, "run_id": run_id}
+            if files is not None:
+                answer["targets"] = self._target_edges(manifest.path, files, engine)
+            return answer
+
+    def _target_files(self, manifest, target, targets):
+        """Each target, a path of the project inside the run's target, with its key in the snapshot."""
+        root = Path(manifest["root"]).resolve()
+        files = {}
+        for value in targets:
+            confinement.reject_link_chain(self.project_root / _relative(value))
+            path = (self.project_root / value).resolve()
+            if path != target and not path.is_relative_to(target) or not path.is_relative_to(root):
+                raise ValueError(f"target is not a path of the run's target: {value}")
+            files[value] = path.relative_to(root).as_posix()
+        return files
+
+    def _changed(self, manifest, files):
+        """Whether a target's bytes differ from the snapshot's: changed, added or removed."""
+        headers, root = file_headers(manifest), Path(manifest["root"])
+        for key in files.values():
+            path = root / key
+            known = headers.get(key)
+            if path.is_file() != (known is not None):
+                return True
+            if known is not None and hashlib.sha256(path.read_bytes()).hexdigest() != known.get("raw_hash"):
+                return True
+        return False
+
+    def _target_edges(self, manifest, files, engine):
+        """Per target: its language, the state of that language's edges and, when fresh, the store's edges at the
+        file and its holes by class, each with one cause."""
+        import sqlite3
+        languages = (engine.get("languages") or {})
+        with open_snapshot(manifest) as store:
+            known = dict(store.connection.execute("SELECT file, language FROM sem_coverage"))
+        rows, path = [], resolve_edges.default_edge_store(manifest)
+        for value, key in files.items():
+            language = known.get(key)
+            state = (languages.get(language) or {}).get("state", "missing") if language else "not-in-snapshot"
+            row = {"path": value, "file": key, "language": language, "state": state}
+            if state == "fresh" and path.is_file():
+                connection = sqlite3.connect(f"file:{path.as_posix()}?mode=ro", uri=True)
+                try:
+                    row["edges"] = connection.execute("SELECT count(*) FROM edges WHERE file=?", (key,)).fetchone()[0]
+                    row["holes"] = [{"class": cls, "count": count, "reason": reason} for cls, count, reason in
+                                    connection.execute("SELECT class, count(*), min(reason) FROM holes WHERE file=? "
+                                                       "GROUP BY class ORDER BY class", (key,))]
+                finally:
+                    connection.close()
+            rows.append(row)
+        return rows
 
     def modules(self, run_id, query=None, refresh=False, brief=False, limit=10, proposals=None, replace_proposals=False):
         """Modules of the bound run: summary, the candidates for a name, the brief for a model, or proposals.
@@ -674,7 +781,7 @@ class MapService:
                 return gate
             return dict(source_reader.outline_manifest(manifest, path, pattern, limit), run_id=run_id)
 
-    def flows(self, run_id, rules=None, start=None, direction="from", level="fisico", limit=100, card=None,
+    def flows(self, run_id, rules=None, start=None, direction="from", level="codice", limit=100, card=None,
               brief=False, map=None, about=None, levels=None, entry_offset=None, shape_offset=None, shape_answers=None,
               trace_offset=None, trace_id=None, trace_decision=None, next_question=False, effect_offset=None):
         """Flows of the bound run from its link rules: the summary, or one flow at a level.
@@ -701,13 +808,15 @@ class MapService:
                 raise ValueError(f"{name} must be a nonnegative integer")
         if trace_id is not None and (not isinstance(trace_id, str) or not 1 <= len(trace_id) <= 200):
             raise ValueError("trace_id must be a path card id")
-        if levels is not None and (about is None or not isinstance(levels, list)
-                                   or not levels or any(lv not in system_levels.LEVELS for lv in levels)):
-            raise ValueError("levels go with about and are one or more of " + ", ".join(system_levels.LEVELS))
+        if levels is not None:
+            if about is None:
+                raise ValueError("levels go with about and are one or more of " + ", ".join(system_levels.NATURES))
+            levels = system_levels.natures_asked(levels)
         if about is not None and (not isinstance(about, str) or not about.strip() or len(about) > 200):
             raise ValueError("about must be a name of at most 200 characters")
-        if direction not in ("from", "to", "through") or level not in flow_model.LEVELS:
-            raise ValueError("direction is from, to or through; level is " + ", ".join(flow_model.LEVELS))
+        if direction not in ("from", "to", "through"):
+            raise ValueError("direction is from, to or through")
+        level = flow_model.level_name(level)
         if start is not None and (not isinstance(start, str) or not start.strip() or len(start) > 1000):
             raise ValueError("start must be a node of at most 1000 characters")
         _limit(limit)
@@ -834,7 +943,7 @@ class MapService:
                                     "fresh": not changed and not changed_evidence, "changed_files": changed[:limit],
                                     "evidence_changed": changed_evidence}
                 flow = flow_model.at_level(
-                    flow, level, flow_model.file_modules(manifest.path) if level == "logico" else {})
+                    flow, level, flow_model.file_modules(manifest.path) if level == "moduli" else {})
                 flow["edge_count"] = len(flow["edges"])
                 flow["edges"] = flow["edges"][:limit]
             return {"status": "ok", "run_id": run_id, **flow}
@@ -916,7 +1025,7 @@ class MapService:
         name = "snapshot/engine-edges.sqlite" if value is None else value
         _relative(name)
         path = run / name
-        if path.suffix != ".sqlite" or path.name in {"manifest.sqlite", "cards.sqlite", "retrieval.sqlite", "engine-answers.sqlite"}:
+        if path.suffix != ".sqlite" or path.name in {"manifest.sqlite", "cards.sqlite", "retrieval.sqlite"}:
             raise ValueError("engine_store must name an engine SQLite artifact within its run")
         confinement.reject_link_chain(path)
         if not path.resolve().is_relative_to(run.resolve()):

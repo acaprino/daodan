@@ -429,8 +429,8 @@ SOURCE = re.compile(r"\b(https?)://(?:[^@/\s]+@)?([A-Za-z0-9.-]+)\S*")
 
 def sourced(plan: dict, out_dir: Path, *, engine=None) -> dict:
     """`plan` with its base image by digest and, among its hosts (which the preparation opens), those of the
-    package sources the image itself names (`SOURCES`: apk's repositories, apt's sources, read in the image with
-    no network). apt's plain HTTP sources are `http://<host>` hosts, which the preparation's proxy opens for
+    package sources the image itself names (`SOURCES`: apk's repositories, apt's sources, read in the image,
+    behind the run's proxy). apt's plain HTTP sources are `http://<host>` hosts, which the preparation's proxy opens for
     apt's archive paths only (`container.PROXY_SCRIPT`: apt verifies the signed Release files and each package's
     hash); a step that runs apk where the image names a plain HTTP source is not reproduced, a `not_reproduced`
     gap at that RUN naming the sources. A plan with gaps, a registry that does not answer and an image that does not run leave
@@ -481,8 +481,8 @@ def run(project: Path, out_dir: Path, plan: dict, argv: list[str], *, setup=(), 
     `setup` (the analyzer's own tools, unpacked from `files`, each `(url, sha256, name)` carried into
     `preparation.IN`, and from what `carried()` maps, a container path to a host file, called once an engine
     answers), in the preparation, on the base image by its digest, with the registries and the plan's
-    hosts open; then `argv` with no network, in the build's folder (`command`), from everything the steps wrote
-    (`keep_root`). As BuildKit runs a step, HOME is root's. A base image whose registry gives no digest is a gap."""
+    hosts open; then `argv` in the execution, behind the run's proxy, in the build's folder (`command`), from
+    everything the steps wrote (`keep_root`). As BuildKit runs a step, HOME is root's. A base image whose registry gives no digest is a gap."""
     import container
     import preparation
     try:

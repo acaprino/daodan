@@ -25,13 +25,13 @@ by uv sync and uv pip, `_installs`; a line with a tox substitution or factor con
 is `test_dependencies_not_installed`), the project itself installed in it where the folder has a
 build configuration (editable, without dependencies: the tests import it as installed), and pytest at Daodan's
 pin (`PYTEST`) where the project declares it as its runner and its environment does not hold it, which is said
-(`runner_brought`). The execution, with no network: each run under the recorder, loaded through a
+(`runner_brought`). The execution, behind the run's proxy: each run under the recorder, loaded through a
 `sitecustomize.py` on PYTHONPATH so it starts before any project code and in subprocesses, stopped by an
 interrupt after `LIMIT` seconds so the recorder still writes what it saw. Back come the observation files, one
 per process, and each run's log. What did not happen is a gap with its cause: tests that did not start (the
 log's tail), that failed, that found no test, test modules pytest could not import (`tests_not_collected`, each
 with its error's first line), that outlasted the limit, that reached for a service or the
-network (the execution has no network, only the services the project's CI declares, which the step starts beside
+network (the execution has only the proxy and the services the project's CI declares, which the step starts beside
 it: `dynamic.services`), a project that could not be installed.
 """
 from __future__ import annotations
@@ -48,7 +48,7 @@ from dynamic import python_record
 from indexers.python import IMAGE  # the image the Python analyzer runs in
 
 # The observer this module is (`dynamic.observers`): its entry, its recorder's version, the languages it observes.
-ENTRY, VERSION, LANGUAGES = "dynamic-record-python", python_record.VERSION, ("python",)
+NAME, VERSION, LANGUAGES = "dynamic-record-python", python_record.VERSION, ("python",)
 RECORDER = Path(python_record.__file__).resolve()
 RUNNERS = ("pytest", "unittest")  # the runners of the pre-map's `tests` it starts, each as `python -m <runner>`
 # pytest's own option: a module that does not import (an optional dependency, a service) stops no other one.
@@ -188,12 +188,8 @@ def plan(record: dict, files: list[str], read) -> dict:
                       "conftest.py, pytest among the declared dependencies, a `python -m unittest` line in tox.ini "
                       "or a makefile): nothing is observed"}]}
     # The snapshot keeps no lockfile: the ones the checkout holds beside a manifest name the folder's manager.
-    locks = {posixpath.join(posixpath.dirname(rel), lock) for rel in files
-             if posixpath.basename(rel) in preparation.PYTHON for manager in preparation.RESTORES.values()
-             if manager.get("family") == "python" for lock in manager.get("locks", ())}
-    files = [*files, *sorted(lock for lock in locks - set(files) if read(lock))]
-    held = {folder: manager for manager, folders in preparation.restores(files).items()
-            if preparation.RESTORES[manager].get("family") == "python" for folder in folders}
+    files = [*files, *preparation.python_locks(files, read)]
+    held = preparation.python_environments(files)
     files, runs, gaps, toolchains = set(files), [], [], []
     for test in tests:
         root = test["root"]
@@ -202,12 +198,12 @@ def plan(record: dict, files: list[str], read) -> dict:
                 other is not test and other["runner"] == "pytest" and folder != root and _inside(root, folder)
                 for other in tests for folder in _given(other)):
             continue
-        above = [folder for folder in held if _inside(root, folder)]
         # Outside every Python folder: the project's only one, the manifests inside the test folders apart.
         apart = [folder for folder in held if test["runner"] != "pytest"
                  or not any(_inside(folder, given) for given in _given(test))]
-        env = max(above, key=lambda folder: (folder != ".", len(folder))) if above else (
-            apart[0] if len(apart) == 1 else None)
+        env = preparation.python_environment(held, root)
+        if env is None:
+            env = apart[0] if len(apart) == 1 else None
         stated = [item for item in record.get("toolchains", []) if item.get("tool") == "python"
                   and item.get("version") and item.get("declared_in")
                   and (_above(root, item["declared_in"]) or (env is not None and _above(env, item["declared_in"])))]
@@ -230,20 +226,24 @@ def plan(record: dict, files: list[str], read) -> dict:
         packaged = env is not None and (posixpath.normpath(f"{env}/setup.py") in files or (
             manifest in files and "[build-system]" in read(manifest)))
         runs.append({"root": root, "runner": test["runner"], "declared_in": test.get("declared_in"),
-                     "argv": ["-m", test["runner"], *test.get("args", ()), *(
+                     "argv": ["-m", test["runner"], *(dynamic.arguments(test["argv"], test["runner"])
+                                                       if test.get("argv") else test.get("args", ())), *(
                          [KEEP_GOING] if test["runner"] == "pytest" else [])],
                      "env": env, "manager": held.get(env), "install": bool(packaged),
                      **({"deps": deps} if deps else {}), **({"python_request": request} if request else {})})
-    return {"runs": runs, "gaps": gaps, "toolchains": toolchains, "vcs": preparation.python_vcs(sorted(files), read)}
+    # an environment whose restore would install a local dependency outside the copy is not made: its runs do not run
+    local = preparation.local_dependencies(sorted(files), read, "python")
+    blocked = preparation.refused({run["env"] for run in runs if run["env"] is not None}, local)
+    runs = [run for run in runs if run["env"] not in blocked]
+    return {"runs": runs, "gaps": gaps + local, "toolchains": toolchains,
+            "vcs": preparation.python_vcs(sorted(files), read)}
 
 
 def _interpreter(number: int, run: dict) -> str:
     """The shell word of a run's Python: its environment's, as the shared restore makes it."""
     if run["env"] is None:
         return f"{VENVS}/.daodan-{number}/bin/python"
-    if run["manager"] == "poetry":
-        return f'"$(cd {shlex.quote("/work/" + run["env"])} && poetry env info -e)"'
-    return shlex.quote(f"{VENVS}/{run['env']}/bin/python")
+    return preparation.python_interpreter(run["env"], run["manager"], "/work")
 
 
 def _installs(run: dict, python: str) -> list[tuple[str, str]]:
@@ -271,7 +271,9 @@ def _installs(run: dict, python: str) -> list[tuple[str, str]]:
 
 def scripts(planned: dict) -> tuple[str, str, dict]:
     """The preparation's script, the execution's, and what the preparation needs beside them (`{files, hosts,
-    gaps}`: the downloads the copy carries, the hosts beside the registries, the toolchains no installer has)."""
+    gaps, tools}`: the downloads the copy carries, the hosts beside the registries, the toolchains no installer has,
+    the recipes of `preparation.NEEDS` installed as root before the preparation, which then runs as
+    `container.NOBODY`; None where git, which apt installs into the image, keeps the preparation one, as root)."""
     runs = planned["runs"]
     chains = preparation.toolchains(planned.get("toolchains") or [])
     restores: dict[str, list[str]] = {}
@@ -282,8 +284,9 @@ def scripts(planned: dict) -> tuple[str, str, dict]:
     needs = preparation.setup({"uv", *(["git"] if vcs["names"] or vcs["hosts"] else []),
                                *(need for manager in restores
                                  for need in preparation.RESTORES[manager].get("needs", ()))})
+    apart = not vcs["names"] and not vcs["hosts"]  # no git (`preparation.IMAGE_NEEDS`)
     prepare = ["set -u", f"mkdir -p {preparation.T}/bin {preparation.ENV['HOME']} {VENVS}", *chains["lines"],
-               *needs["lines"], preparation.UV_ENV, *([preparation.without(vcs["names"])] if vcs["names"] else []),
+               *([] if apart else needs["lines"]), preparation.UV_ENV, *([preparation.without(vcs["names"])] if vcs["names"] else []),
                *(preparation.restore(manager, folders) for manager, folders in restores.items())]
     execute = ["set -u", f"mkdir -p {OUT}", f"{PYTHON3} {IN}/{RECORDER.name} site {SITE} || exit 70",
                # $1 the run, $2 its folder, $3 its Python, then the runner's arguments
@@ -315,6 +318,7 @@ def scripts(planned: dict) -> tuple[str, str, dict]:
     declared = (planned.get("declared") or {}).get("hosts", ())
     return ("\n".join([*prepare, "exit 0"]) + "\n", "\n".join([*execute, "exit 0"]) + "\n",
             {"files": [*chains["files"], *needs["files"]], "gaps": chains["gaps"],
+             "tools": {"lines": needs["lines"], "caps": needs["caps"]} if apart else None,
              "hosts": (*chains["hosts"], *needs["hosts"], *vcs["hosts"], *declared,
                        *(host for manager in restores for host in preparation.RESTORES[manager]["hosts"]))})
 
@@ -410,7 +414,7 @@ def _outcome(run: dict, marks: dict, log: str, processes: int, ended: str) -> tu
     if refused:
         gaps.append(gap("services_unreachable",
                         f"{command}: {refused} lines of its log report a refused connection or an unreachable "
-                        "network: the tests run with no network, beside only the services the project's CI "
+                        "network: the tests run behind the run's proxy, beside only the services the project's CI "
                         "declares"))
     if version and tuple(int(number) for number in version.split(".")[:2]) not in VERIFIED:
         gaps.append(gap("recorder_unverified",
@@ -439,7 +443,8 @@ def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
     result = container.run_in_container(
         project, ["sh", "-c", execute], image=IMAGE, out_dir=out_dir, prepare=["sh", "-c", prepare], outputs=[OUT],
         env={**preparation.ENV, "LANG": "C.UTF-8"}, timeout=len(runs) * (LIMIT + 120), memory=MEMORY,
-        registries=container.REGISTRIES + tuple(dict.fromkeys(needs["hosts"])), engine=engine, inputs=inputs)
+        registries=container.REGISTRIES + tuple(dict.fromkeys(needs["hosts"])), engine=engine, inputs=inputs,
+        tools=needs["tools"])
     if result["state"] == "gap":
         return {"state": "gap", "cause": result["cause"], "remedy": result["remedy"], "sites": [], "runs": [],
                 "gaps": []}

@@ -25,19 +25,22 @@ sys.path.insert(0, str(SCRIPTS))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import container  # noqa: E402
+import dynamic  # noqa: E402
 import preparation  # noqa: E402
 from dynamic import app  # noqa: E402
 from test_codebase_map_dynamic_javascript import Played, write  # noqa: E402
 
 
 def start(root: str, mode: str, script: str | None = None, runner: str = "npm", port=None, needs_build=False) -> dict:
-    return {"root": root, "mode": mode, "runner": runner, "declared_in": f"{root}/package.json#scripts.{script or mode}"
+    """A `starts` entry as `premap/npm_start.py` writes it: no surface, its module's decides it."""
+    return {"root": root, "mode": mode, "runner": runner, "argv": [runner, "run", script or mode],
+            "declared_in": f"{root}/package.json#scripts.{script or mode}"
             if root != "." else f"package.json#scripts.{script or mode}", "port": port, "needs_build": needs_build}
 
 
 def build(root: str, runner: str = "npm") -> dict:
-    return {"root": root, "runner": runner, "declared_in": f"{root}/package.json#scripts.build" if root != "."
-            else "package.json#scripts.build"}
+    return {"root": root, "runner": runner, "argv": [runner, "run", "build"],
+            "declared_in": f"{root}/package.json#scripts.build" if root != "." else "package.json#scripts.build"}
 
 
 # --- the plan --------------------------------------------------------------------------------------------------
@@ -63,10 +66,55 @@ def test_a_start_that_needs_a_build_nobody_declares_does_not_run_and_says_why():
     assert planned["apps"] == [] and [gap["kind"] for gap in planned["gaps"]] == ["build_command_missing"]
 
 
-def test_a_runner_the_driver_does_not_run_is_a_gap_with_its_name():
-    planned = app.plan({"starts": [start(".", "dev", runner="pnpm")]})
+def test_pnpm_yarn_and_node_s_own_programs_run_and_a_runner_with_no_preparation_is_a_gap_with_its_name():
+    """Node's own programs and the managers corepack runs as the restores do (`preparation.RESTORES`' `before`) have
+    their preparation; a program none prepares is `start_runner_not_supported`, naming it."""
+    assert set(app.COREPACK) == {"pnpm", "yarn"}
+    user = {**start("api", "start", runner="node"), "argv": ["node", "server.js"], "declared_in": "commands.json"}
+    planned = app.plan({"starts": [start(".", "dev", runner="pnpm"), start("web", "dev", runner="yarn"), user,
+                                   start("deno", "dev", runner="deno")]})
+    assert [(one["root"], one["argv"]) for one in planned["apps"]] == [
+        (".", ["pnpm", "run", "dev"]), ("api", ["node", "server.js"]), ("web", ["yarn", "run", "dev"])]
+    assert [(gap["kind"], gap["runner"], gap["path"]) for gap in planned["gaps"]] == [
+        ("start_runner_not_supported", "deno", "deno/package.json#scripts.dev")]
+    assert "no preparation" in planned["gaps"][0]["detail"]
+
+
+def test_bun_runs_at_the_exact_version_the_pre_map_states_and_without_one_is_a_gap():
+    """mise installs Bun at the version the project states (`preparation.toolchains`), never one it would pick."""
+    record = {"starts": [start(".", "start", runner="bun")]}
+    stated = app.plan({**record, "toolchains": [{"tool": "bun", "version": "1.2.2", "declared_in": ".bun-version"}]})
+    assert [one["argv"] for one in stated["apps"]] == [["bun", "run", "start"]] and stated["gaps"] == []
+    assert stated["toolchains"] == [{"tool": "bun", "version": "1.2.2", "declared_in": ".bun-version"}]
+    for toolchains in ([], [{"tool": "bun", "version": ">=1.1", "declared_in": "package.json#engines"}]):
+        planned = app.plan({**record, "toolchains": toolchains})
+        assert planned["apps"] == [] and [(gap["kind"], gap["runner"]) for gap in planned["gaps"]] == [
+            ("start_runner_not_supported", "bun")]
+        assert "no exact bun version" in planned["gaps"][0]["detail"]
+
+
+def test_a_build_whose_runner_has_no_preparation_keeps_its_start_from_running():
+    record = {"starts": [start(".", "start", needs_build=True)], "builds": [build(".", runner="deno")]}
+    planned = app.plan(record)
     assert planned["apps"] == []
-    assert [(gap["kind"], gap["runner"]) for gap in planned["gaps"]] == [("start_runner_not_supported", "pnpm")]
+    assert [(gap["kind"], gap["path"]) for gap in planned["gaps"]] == [
+        ("start_runner_not_supported", "package.json#scripts.build")]
+
+
+def test_the_chosen_start_of_a_folder_is_the_user_s_then_the_assistant_s_then_the_project_s_start_before_dev():
+    mine = {**start("web", "start"), "argv": ["npm", "run", "serve"], "by": "assistant", "declared_in": "commands.json"}
+    found = app.chosen({"starts": [start("web", "dev"), start("web", "start"), mine, start("api", "dev")]})
+    assert {root: entry["argv"] for root, entry in found.items()} == {
+        "web": ["npm", "run", "serve"], "api": ["npm", "run", "dev"]}
+
+
+def test_the_assistant_s_proposal_is_never_the_chosen_start_until_the_user_confirms_it():
+    proposed = {**start("web", "start"), "argv": ["npm", "run", "serve"], "by": "assistant", "grade": "proposto",
+                "declared_in": "commands.json"}
+    assert app.chosen({"starts": [start("web", "dev"), proposed]})["web"]["argv"] == ["npm", "run", "dev"]
+    assert app.chosen({"starts": [proposed]}) == {}
+    confirmed = {**proposed, "by": "user", "grade": "confermato", "proposed_by": "assistant"}
+    assert app.chosen({"starts": [start("web", "dev"), confirmed]})["web"]["argv"] == ["npm", "run", "serve"]
 
 
 def test_a_project_declaring_no_start_is_a_gap_and_nothing_runs():
@@ -74,6 +122,141 @@ def test_a_project_declaring_no_start_is_a_gap_and_nothing_runs():
                                   "source": "x"}]})
     assert planned["apps"] == []
     assert [gap["kind"] for gap in planned["gaps"]] == ["no_start_command", "no_start_command"]
+
+
+def surfaced(deferred: bool) -> tuple[str, str]:
+    """A technology whose registry entry decides a surface the exploration runs (`deferred` False) or does not run yet,
+    and that surface, its only one: read from the registry, never named here."""
+    import service_registry
+    return next((entry["id"], entry["surface"]) for entry in service_registry.load()["entries"]
+                if isinstance(entry.get("surface"), str) and (entry["surface"] not in app.ACTIVE) is deferred)
+
+
+def module(root: str, *idents: str) -> dict:
+    """A physical module of the stack record (`technologies.derive`), in `root`, declaring `idents` in its manifest."""
+    return {"id": f"m@{root}", "name": f"m-{root}", "paths": [root], "technologies": list(idents),
+            "technology_evidence": {ident: {"path": f"{root}/package.json", "line": 3} for ident in idents}}
+
+
+def test_the_active_surfaces_are_of_the_registry_and_the_others_wait():
+    import registry_build
+    assert set(app.ACTIVE) < set(registry_build.SURFACES)
+
+
+def test_a_module_on_a_surface_not_run_yet_and_with_no_start_is_a_gap_with_the_technology_and_its_file():
+    ident, surface = surfaced(deferred=True)
+    planned = app.plan({"starts": [start("web", "dev")]}, units=[module("mobile", ident)])
+    assert [one["root"] for one in planned["apps"]] == ["web"]  # the other app still starts
+    (gap,) = planned["gaps"]
+    assert {key: gap[key] for key in ("kind", "root", "module", "technology", "path", "line")} == {
+        "kind": f"ui_execution_deferred:{surface}", "root": "mobile", "module": "m@mobile", "technology": ident,
+        "path": "mobile/package.json", "line": 3}
+    assert ident in gap["detail"] and surface in gap["detail"] and gap["remedy"]
+
+
+def test_a_module_whose_folder_starts_on_an_active_surface_or_whose_surface_runs_is_no_gap():
+    deferred, _ = surfaced(deferred=True)
+    active, _ = surfaced(deferred=False)
+    planned = app.plan({"starts": [{**start("web", "dev"), "surface": "web"}]},  # stated: the module's waits
+                       units=[module("web", deferred), module("desk", active), module("lib", "no-such-technology")])
+    assert [one["root"] for one in planned["apps"]] == ["web"] and planned["gaps"] == []
+
+
+def test_a_start_that_states_no_surface_takes_its_module_s_and_where_it_decides_none_is_web():
+    """The module of its exact folder (`unit_root`): a start there runs on the active surface its technologies decide
+    (the registry's), and on `web` where they decide none or no module holds its folder."""
+    active, surface = surfaced(deferred=False)
+    planned = app.plan({"starts": [start("desk", "dev"), start("web", "dev"), start("api", "dev")]},
+                       units=[module("desk", active), module("web", "no-such-technology")])
+    assert [(one["root"], one["surface"]) for one in planned["apps"]] == [
+        ("api", "web"), ("desk", surface), ("web", "web")]
+    assert planned["gaps"] == []
+
+
+def test_a_start_that_states_no_surface_in_a_module_of_surfaces_not_run_yet_does_not_start_and_is_its_gap():
+    """Only surfaces not run yet in the module of its folder: the start does not run, and the gap is the module's,
+    with the technology and its file, once; the other folder starts."""
+    ident, surface = surfaced(deferred=True)
+    planned = app.plan({"starts": [start("mobile", "dev"), start("web", "dev")]}, units=[module("mobile", ident)])
+    assert [one["root"] for one in planned["apps"]] == ["web"]
+    assert [(gap["kind"], gap["root"], gap["technology"], gap["path"]) for gap in planned["gaps"]] == [
+        (f"ui_execution_deferred:{surface}", "mobile", ident, "mobile/package.json")]
+
+
+def test_a_start_that_states_no_surface_runs_on_the_active_one_of_its_module_and_the_other_stays_a_gap():
+    deferred, surface = surfaced(deferred=True)
+    active, on = surfaced(deferred=False)
+    planned = app.plan({"starts": [start("app", "dev")]}, units=[module("app", deferred, active)])
+    assert [(one["root"], one["surface"]) for one in planned["apps"]] == [("app", on)]
+    assert [(gap["kind"], gap["root"], gap["technology"]) for gap in planned["gaps"]] == [
+        (f"ui_execution_deferred:{surface}", "app", deferred)]
+    left_out = app.plan({"starts": [start("app", "dev")]}, units=[module("app", deferred, active)], picked=[])
+    assert left_out["apps"] == [] and left_out["gaps"] == []  # a folder left out that could start: no gap of it
+
+
+def test_a_capacitor_module_explores_its_page_and_keeps_android_a_gap_and_a_react_native_one_explores_none():
+    """The registry's surfaces (`registry-additions.json`): Capacitor targets `web` and `android` (a page wrapped),
+    React Native only `android`, React none. The `dev` script of the first serves the page; of the second, no page."""
+    planned = app.plan({"starts": [start("hybrid", "dev"), start("mobile", "dev")]},
+                       units=[module("hybrid", "capacitorjs", "react"), module("mobile", "react-native", "react")])
+    assert [(one["root"], one["surface"]) for one in planned["apps"]] == [("hybrid", "web")]
+    assert [(gap["kind"], gap["root"], gap["technology"]) for gap in planned["gaps"]] == [
+        ("ui_execution_deferred:android", "hybrid", "capacitorjs"),
+        ("ui_execution_deferred:android", "mobile", "react-native")]
+
+
+def test_a_technology_with_several_surfaces_gives_its_module_each_of_them():
+    with mock.patch.object(app, "_surfaces", return_value={"kit": ["android", "web"], "shell": ["webview"]}):
+        assert app.surfaces([module("a", "kit"), module("b", "kit", "shell"), module("c", "other")]) == {
+            "a": ["web", "android"], "b": ["web", "webview", "android"], "c": []}
+
+
+def test_a_start_on_a_surface_not_run_yet_does_not_start_whatever_its_runner():
+    _, surface = surfaced(deferred=True)
+    stated = {**start("mobile", "start", runner="flutter"), "surface": surface, "declared_in": "commands.json"}
+    planned = app.plan({"starts": [stated]})
+    assert planned["apps"] == []
+    assert [(gap["kind"], gap["root"], gap["path"]) for gap in planned["gaps"]] == [
+        (f"ui_execution_deferred:{surface}", "mobile", "commands.json")]
+
+
+def test_with_no_start_picked_nothing_starts_and_a_folder_left_out_is_no_gap():
+    """The step plans the starts picked (`dynamic.picked`): none picked starts nothing, and a folder left out gives no
+    gap for it, not its start's surface nor its module's; the project's own gaps stay."""
+    ident, surface = surfaced(deferred=True)
+    mobile = {**start("mobile", "start", runner="flutter"), "surface": surface, "declared_in": "commands.json"}
+    record = {"starts": [{**start("web", "dev"), "surface": "web"}, start("api", "start"), mobile],
+              "gaps": [{"kind": "no_start_command", "path": "t/package.json", "detail": "only tests"}]}
+    planned = app.plan(record, picked=[], units=[module("web", ident)])
+    assert planned["apps"] == [] and planned["beside"]["services"] == []
+    assert [(gap["kind"], gap.get("path")) for gap in planned["gaps"]] == [("no_start_command", "t/package.json")]
+
+
+def test_one_picked_folder_starts_alone_with_the_start_picked_there():
+    """The starts are alternatives as the tests' are (`dynamic.offered`, kind `starts`); the preselection plans what
+    `chosen` does, and a choice as the App keeps it (`commands`, no runner) starts its folder alone, `dev` too."""
+    import commands
+    record = {"starts": [start("web", "dev"), start("web", "start", port=3000), start("api", "dev")]}
+    offered = dynamic.offered(None, record)
+    assert [(one["kind"], one["root"], one["source"], one["mode"], one["surface"], one["port"]) for one in offered] == [
+        ("starts", "web", "project", "dev", None, None), ("starts", "web", "project", "start", None, 3000),
+        ("starts", "api", "project", "dev", None, None)]  # stated by none: its module's decides (`app.surface`)
+    assert offered[0]["argv"] == ["npm", "run", "dev"] and offered[0]["declared_in"] == "web/package.json#scripts.dev"
+    assert app.plan(record, picked=dynamic.picked(offered, None))["apps"] == app.plan(record)["apps"]
+    choice = commands._choice("/project", offered[0])
+    planned = app.plan(record, picked=dynamic.picked(offered, [choice]))
+    assert [(one["root"], one["mode"]) for one in planned["apps"]] == [("web", "dev")]
+
+
+def test_the_pages_nextjs_declares_under_an_apps_folder_are_its_seeds():
+    record, pages = {"starts": [start("web", "dev")]}, [
+        {"shape": "AppPageConfig", "page": True, "schema": "/about", "site": "web/app/about/page.tsx", "path": "/about"},
+        {"shape": "AppPageConfig", "page": True, "schema": "/{}", "site": "web/app/[id]/page.tsx", "path": "/[id]"},  # a pattern: no page to open
+        {"shape": "RouteHandlerConfig", "schema": "/api/x", "site": "web/app/api/x/route.ts", "path": "/api/x"},  # an endpoint, not a page
+        {"shape": "AppPageConfig", "page": True, "schema": "/other", "site": "other/app/page.tsx", "path": "/other"}]  # another app's
+    planned = app.plan(record, explore=True, pages=pages)
+    assert planned["apps"][0]["seeds"] == ["/about"]
+    assert "'[\"/about\"]'" in app.scripts(planned, [])[1] or '["/about"]' in app.scripts(planned, [])[1]
 
 
 # --- the scripts: the command is the declared one --------------------------------------------------------------
@@ -87,6 +270,22 @@ def test_the_execution_runs_the_declared_command_and_never_one_of_ours():
     assert execute.index("npm run build") < execute.index("npm run dev")
     assert "--host" not in execute and "--port" not in execute  # the declared command is not changed
     assert "5173" in execute  # the declared port is the driver's to wait on
+    assert "corepack" not in prepare and "corepack" not in execute  # npm's: nothing of corepack
+
+
+def test_pnpm_and_yarn_get_corepack_s_shims_and_their_manager_fetched_while_the_preparation_has_the_network():
+    """The declared words run as written (`pnpm run dev`, never `corepack pnpm …`): corepack's shims are on the path,
+    each folder's manager is fetched in the preparation, and the execution, with no network, does not prompt."""
+    planned = {"apps": [{**start("web", "start", runner="pnpm", needs_build=True), "build": build("web", "pnpm")},
+                        start("docs", "dev", runner="yarn"), start(".", "dev")], "gaps": [], "roots": [], "toolchains": []}
+    prepare, execute = app.scripts(planned, ["corepack pnpm install"])
+    assert preparation.COREPACK_INSTALL in prepare
+    assert f"corepack enable --install-directory {app.T}/bin pnpm yarn" in prepare
+    assert "( cd /work/web && pnpm --version )" in prepare and "( cd /work/docs && yarn --version )" in prepare
+    assert prepare.index("corepack pnpm install") < prepare.index("corepack enable")
+    assert preparation.COREPACK in execute
+    assert "pnpm run build" in execute and "'pnpm run start'" in execute and "'yarn run dev'" in execute
+    assert "corepack pnpm" not in execute
 
 
 # --- the outcome, read back ------------------------------------------------------------------------------------
@@ -151,6 +350,87 @@ def test_a_failed_build_is_a_gap_with_the_log_and_the_app_does_not_start(tmp_pat
     [gap] = seen["gaps"]
     assert gap["kind"] == "build_failed" and "TS2304" in gap["detail"] and "exited with code 2" in gap["detail"]
     assert seen["apps"][0]["state"] == "not_started"
+
+
+def test_the_preparation_reaches_the_hosts_of_the_manager_corepack_fetches(tmp_path):
+    played = Played({"app-0.json": result()}, {"execute.log": "DAODAN-APP 0 exit 0 4\n"})
+    observe(tmp_path, played, [start(".", "dev", runner="yarn")])
+    assert set(preparation.RESTORES["yarn"]["hosts"]) <= set(played.given["registries"])
+
+
+def test_a_host_the_proxy_refused_and_nobody_answered_is_the_approval_gap_of_a_run_that_went_on(tmp_path):
+    """The browser's or mise's download outside the canonical hosts asks (`egress`): the run goes on without it, and the
+    gap names the host to answer in the app, not only the browser that is missing."""
+    asked = [{"host": "storage.googleapis.com", "port": "443", "declared_in": []}]
+    played = Played({"app-0.json": result()}, {"execute.log": "DAODAN-APP 0 exit 0 4\n"},
+                    {"state": "done", "exit_code": 0, "outputs": [], "asked": asked})
+    seen = observe(tmp_path, played)
+    [gap] = [gap for gap in seen["gaps"] if gap["kind"] == "approval_required"]
+    assert gap["hosts"] == ["storage.googleapis.com"] and "storage.googleapis.com:443" in gap["detail"]
+
+
+# --- what the project's CI gives the tests of the app's folder ---------------------------------------------------
+
+POSTGRES = {"name": "postgres", "image": "postgres:16-alpine", "declared_in": "ci.yml#jobs.test.services.postgres",
+            "host": "localhost", "env": {"POSTGRES_PASSWORD": "postgres"}, "ports": ["5432:5432"],
+            "options": "--health-cmd pg_isready", "job_env": {"DATABASE_URL": "postgres://localhost:5432/shelf"}}
+CI_TESTS = [{"root": ".", "runner": "node:test", "declared_in": "package.json#scripts.test", "args": []},
+            {"root": ".", "runner": "jest", "declared_in": "jest.config.js", "args": []},  # no job of the CI runs it
+            {"root": "web", "runner": "vitest", "declared_in": "web/package.json#scripts.test", "args": []}]
+CI_STEPS = [{"declared_in": "ci.yml#jobs.test.steps.2", "tests": "package.json#scripts.test", "name": "Seed", "cwd": ".",
+             "run": "node db/seed.js"},
+            {"declared_in": "ci.yml#jobs.test.steps.3", "tests": "package.json#scripts.test", "test": True,
+             "env": {"NODE_ENV": "test", "TOKEN": "${{ secrets.TOKEN }}"}},
+            {"declared_in": "ci.yml#jobs.web.steps.1", "tests": "web/package.json#scripts.test", "cwd": "web",
+             "run": "npm run fixtures"}]
+
+
+def test_the_app_gets_the_ci_s_services_and_what_it_gives_the_tests_of_its_folder_and_nothing_more():
+    """The services the CI starts, the variables of their job and of the test step of the tests of the app's folder
+    that a job runs, and the steps before them (as `dynamic.services` and `dynamic.ci_steps` give them to an observer);
+    not those of another folder's tests, nor a value the CI computes, which is a gap. Without an app, none."""
+    record = {"starts": [start(".", "start")], "services": [POSTGRES], "tests": CI_TESTS, "ci_steps": CI_STEPS}
+    planned = app.plan(record)
+    assert planned["beside"] == {"services": dynamic.services(record)["services"],
+                                 "env": {"DATABASE_URL": "postgres://localhost:5432/shelf", "NODE_ENV": "test"},
+                                 "steps": [{"declared_in": "ci.yml#jobs.test.steps.2", "name": "Seed", "cwd": ".",
+                                            "run": "node db/seed.js"}],
+                                 "paths": {"postgres": "ci.yml#jobs.test.services.postgres"}}
+    [gap] = planned["gaps"]
+    assert gap["kind"] == "ci_step_incomplete" and "TOKEN" in gap["detail"] and "tests_not_in_ci" not in str(planned)
+    alone = app.plan({**record, "starts": []})
+    assert alone["beside"] == {"services": [], "env": {}, "steps": [], "paths": {}}
+    assert [gap["kind"] for gap in alone["gaps"]] == ["no_start_command"]
+
+
+def test_the_app_s_run_starts_within_what_the_ci_gives_and_says_a_service_and_a_step_that_did_not_run(tmp_path):
+    """The container run is `container.run_in_container` within `container.beside`, as an observer's: a service that did
+    not start and a step that failed in it are the app's gaps; a run with no container says neither."""
+    record = {"starts": [start(".", "dev")], "services": [POSTGRES], "tests": CI_TESTS, "ci_steps": CI_STEPS}
+    beside = app.plan(record)["beside"]
+    given = {}
+
+    def run(project, command, **options):
+        services, env, steps, said = container.BESIDE.get()
+        given.update(services=services, env=env, steps=steps)
+        said.services.append({"name": "postgres", "image": "postgres:16-alpine", "outcome": "failed",
+                              "cause": "pull access denied"})
+        said.ci_steps.append({"declared_in": "ci.yml#jobs.test.steps.2", "name": "Seed", "outcome": "exited",
+                              "exit_code": 1, "duration_seconds": 1, "cause": "it exited with code 1: ECONNREFUSED"})
+        write(Path(options["out_dir"]), {"execute.log": "DAODAN-APP 0 exit 0 4\n"})
+        write(Path(options["out_dir"]) / "out", {"app-0.json": result()})
+        return {"state": "done", "exit_code": 0, "outputs": []}
+    seen = observe(tmp_path / "a", run, beside=beside)
+    assert given == {key: beside[key] for key in ("services", "env", "steps")} and container.BESIDE.get() is None
+    service, step = seen["gaps"]
+    assert (service["kind"], service["path"]) == ("service_unavailable", "ci.yml#jobs.test.services.postgres")
+    assert "pull access denied" in service["detail"] and service["detail"].endswith("the app ran without it")
+    assert (step["kind"], step["path"]) == ("ci_step_failed", "ci.yml#jobs.test.steps.2")
+    assert "ECONNREFUSED" in step["detail"] and step["detail"].endswith("the app ran after it")
+    assert seen["apps"][0]["state"] == "ready"
+    unrun = observe(tmp_path / "b", lambda *args, **options: {"state": "gap", "cause": "no engine", "remedy": "start one"},
+                    beside=beside)
+    assert unrun["state"] == "gap" and unrun["gaps"] == []
 
 
 def test_a_driver_that_wrote_nothing_is_a_gap_not_a_silence(tmp_path):
@@ -306,10 +586,146 @@ def test_the_pages_the_exploration_saw_are_kept_beside_the_manifest_for_the_entr
     observe(tmp_path, played, explore=True)
     manifest = tmp_path / "manifest.sqlite"
     planned = {"apps": [start(".", "dev")]}
-    assert app.record(manifest, planned, tmp_path / "runs") == 1
+    assert app.record(manifest, planned, tmp_path / "runs", "d") == 1
     assert json.loads((tmp_path / observed_entries.FILE).read_text(encoding="utf-8"))["apps"] == [
-        {"declared_in": "package.json#scripts.dev", "pages": pages}]
-    assert app.record(tmp_path / "none" / "manifest.sqlite", planned, tmp_path / "nowhere") == 0
+        {"root": ".", "digest": "d", "declared_in": "package.json#scripts.dev", "pages": pages}]
+    assert app.record(tmp_path / "none" / "manifest.sqlite", planned, tmp_path / "nowhere", "d") == 0
+
+
+def test_a_run_that_explored_nothing_takes_away_the_pages_of_another_snapshot(tmp_path):
+    import observed_entries
+    (tmp_path / observed_entries.FILE).write_text('{"apps": [{"root": "web", "digest": "old", "pages": []}]}',
+                                                  encoding="utf-8")
+    assert app.record(tmp_path / "manifest.sqlite", {"apps": [start(".", "dev")]}, tmp_path / "nowhere", "d") == 0
+    assert not (tmp_path / observed_entries.FILE).exists()  # another snapshot's controls are not this one's
+
+
+# --- the step: plan, explore, keep, and reuse on the same snapshot ----------------------------------------------
+
+def explorer(calls: list):
+    """`app.observe` as a double: it explores one page and counts the runs."""
+    def observe(project, planned, out_dir, engine=None):
+        calls.append(planned)
+        back = Path(out_dir) / Path(app.OUT).name
+        back.mkdir(parents=True, exist_ok=True)
+        pages = [{"url": "http://localhost:5173/", "controls": [{"role": "button", "name": "Save", "state": "pressed"}]}]
+        (back / "explore-0.json").write_text(json.dumps({"pages": pages}), encoding="utf-8")
+        return {"state": "ran", "apps": [{"state": "ready"}], "gaps": [{"kind": "explore_cap", "detail": "stopped"}]}
+    return observe
+
+
+def test_the_step_explores_keeps_the_pages_and_reuses_them_while_the_snapshot_and_the_plan_stay(tmp_path):
+    import observed_entries
+    record = {"starts": [start(".", "dev")], "builds": []}
+    manifest, calls = tmp_path / "manifest.sqlite", []
+    with mock.patch.object(app, "observe", explorer(calls)):
+        first = app.explore(manifest, tmp_path, record, "digest-1", tmp_path / "runs")
+        again = app.explore(manifest, tmp_path, record, "digest-1", tmp_path / "runs")
+        later = app.explore(manifest, tmp_path, record, "digest-2", tmp_path / "runs")
+    assert (first["state"], first["kept"], first.get("reused")) == ("ran", 1, None) and len(calls) == 2
+    assert again["reused"] is True and [gap["kind"] for gap in again["gaps"]] == ["explore_cap"]  # the gaps are said again
+    assert later.get("reused") is None and (tmp_path / observed_entries.FILE).is_file()
+    assert calls[0]["explore"] is True
+
+
+def test_a_later_run_that_explores_fewer_folders_keeps_what_the_earlier_one_saw_in_the_others(tmp_path):
+    """The pages are kept per folder: a run that picks one folder replaces its pages alone, the other folder's stay
+    while the snapshot does; on another snapshot only what this run saw is kept."""
+    import observed_entries
+    record = {"starts": [start("web", "dev"), start("api", "dev")], "builds": []}
+    manifest, calls = tmp_path / "manifest.sqlite", []
+
+    def observe(project, planned, out_dir, engine=None):
+        calls.append([one["root"] for one in planned["apps"]])
+        back = Path(out_dir) / Path(app.OUT).name
+        back.mkdir(parents=True, exist_ok=True)
+        for number, one in enumerate(planned["apps"]):
+            pages = [{"url": f"http://localhost/{one['root']}/{len(calls)}", "controls": []}]
+            (back / f"explore-{number}.json").write_text(json.dumps({"pages": pages}), encoding="utf-8")
+        return {"state": "ran", "apps": [{"state": "ready"} for _ in planned["apps"]], "gaps": []}
+
+    def kept() -> dict:
+        held = json.loads((tmp_path / observed_entries.FILE).read_text(encoding="utf-8"))["apps"]
+        return {one["root"]: one["pages"][0]["url"] for one in held}
+    api = [one for one in dynamic.offered(None, record) if one["root"] == "api"]
+    with mock.patch.object(app, "observe", observe):
+        app.explore(manifest, tmp_path, record, "digest-1", tmp_path / "runs")
+        assert kept() == {"api": "http://localhost/api/1", "web": "http://localhost/web/1"}
+        fewer = app.explore(manifest, tmp_path, record, "digest-1", tmp_path / "runs", picked=api)
+        assert fewer["kept"] == 1 and calls[1:] == [["api"]]
+        assert kept() == {"api": "http://localhost/api/2", "web": "http://localhost/web/1"}
+        app.explore(manifest, tmp_path, record, "digest-2", tmp_path / "runs", picked=api)
+        assert kept() == {"api": "http://localhost/api/3"}
+
+
+def test_a_run_that_asked_for_hosts_nobody_answered_is_not_kept_so_the_next_analysis_runs_again(tmp_path):
+    """The gap's remedy is to answer in the app and analyze again: the same snapshot and plan run again, not the run
+    that went without the hosts."""
+    record = {"starts": [start(".", "dev")], "builds": []}
+    calls = []
+    asking = explorer(calls)
+
+    def observe(project, planned, out_dir, engine=None):
+        seen = asking(project, planned, out_dir, engine)
+        return {**seen, "gaps": [{"kind": "approval_required", "hosts": ["storage.googleapis.com"], "detail": "ask"}]}
+    with mock.patch.object(app, "observe", observe):
+        first = app.explore(tmp_path / "manifest.sqlite", tmp_path, record, "digest-1", tmp_path / "runs")
+        again = app.explore(tmp_path / "manifest.sqlite", tmp_path, record, "digest-1", tmp_path / "runs")
+    assert len(calls) == 2 and first.get("reused") is None and again.get("reused") is None
+
+
+@pytest.mark.parametrize("kind", ["service_unavailable", "ci_step_failed", "ci_step_not_run"])
+def test_a_run_without_a_service_or_a_step_of_the_ci_is_not_kept_so_the_next_analysis_runs_again(tmp_path, kind):
+    """The owner's decision (28 November 2026, T3.B.36): the rule of the observers' runs (`execution_cache.reusable`),
+    for a service that did not start and a step of the CI that failed or did not run in the app's run."""
+    record = {"starts": [start(".", "dev")], "builds": []}
+    calls = []
+    exploring = explorer(calls)
+
+    def observe(project, planned, out_dir, engine=None):
+        seen = exploring(project, planned, out_dir, engine)
+        return {**seen, "gaps": [{"kind": kind, "path": "ci.yml#jobs.test", "detail": "the app ran without it"}]}
+    with mock.patch.object(app, "observe", observe):
+        first = app.explore(tmp_path / "manifest.sqlite", tmp_path, record, "digest-1", tmp_path / "runs")
+        again = app.explore(tmp_path / "manifest.sqlite", tmp_path, record, "digest-1", tmp_path / "runs")
+    assert len(calls) == 2 and first.get("reused") is None and again.get("reused") is None
+
+
+def test_a_step_of_the_ci_the_plan_does_not_run_keeps_the_run_for_reuse(tmp_path):
+    """A step Daodan does not run (an action) is a gap of the plan, which `observe` says among the run's: the same
+    plan says it again, so the run is kept."""
+    record = {"starts": [start(".", "dev")], "builds": [], "tests": CI_TESTS[:1], "ci_steps": [
+        {"declared_in": "ci.yml#jobs.test.steps.1", "tests": "package.json#scripts.test", "name": "Cache",
+         "cause": "it uses actions/cache@v4: Daodan runs no action"}]}
+    calls = []
+    exploring = explorer(calls)
+
+    def observe(project, planned, out_dir, engine=None):  # as `app.observe`: the plan's gaps first
+        seen = exploring(project, planned, out_dir, engine)
+        return {**seen, "gaps": [*planned["gaps"], *seen["gaps"]]}
+    with mock.patch.object(app, "observe", observe):
+        app.explore(tmp_path / "manifest.sqlite", tmp_path, record, "digest-1", tmp_path / "runs")
+        again = app.explore(tmp_path / "manifest.sqlite", tmp_path, record, "digest-1", tmp_path / "runs")
+    assert [gap["kind"] for gap in calls[0]["gaps"]] == ["ci_step_not_run"]
+    assert len(calls) == 1 and again["reused"] is True
+
+
+def test_a_project_with_no_app_to_start_runs_nothing_and_leaves_no_pages(tmp_path):
+    with mock.patch.object(container, "run_in_container", side_effect=AssertionError("no container")):
+        seen = app.explore(tmp_path / "manifest.sqlite", tmp_path, {"starts": [], "builds": []}, "d", tmp_path / "runs")
+    assert seen["state"] == "ran" and seen["kept"] == 0 and [g["kind"] for g in seen["gaps"]] == ["no_start_command"]
+    assert not (tmp_path / "observed-controls.json").exists()
+
+
+def test_the_step_takes_the_modules_of_the_stack_record_beside_the_manifest(tmp_path):
+    import technologies
+    ident, surface = surfaced(deferred=True)
+    manifest = tmp_path / "manifest.sqlite"
+    technologies.path(manifest).write_text(json.dumps({"schema": technologies.SCHEMA, "technologies": [],
+                                                       "units": [module("mobile", ident)]}), encoding="utf-8")
+    with mock.patch.object(container, "run_in_container", side_effect=AssertionError("no container")):
+        seen = app.explore(manifest, tmp_path, {"starts": [], "builds": []}, "d", tmp_path / "runs")
+    assert [g["kind"] for g in seen["gaps"]] == ["no_start_command", f"ui_execution_deferred:{surface}"]
 
 
 # --- the example `.env` files the project publishes are the app's test values --------------------------------------

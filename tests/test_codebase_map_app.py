@@ -7,6 +7,8 @@ server of this test, and a command-line engine is a script that prints the event
 """
 from __future__ import annotations
 
+import getpass
+import hashlib
 import http.client
 import json
 import os
@@ -17,6 +19,7 @@ import sys
 import threading
 import time
 from collections import Counter
+from contextlib import closing
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import quote
@@ -35,11 +38,30 @@ if str(SCRIPTS) not in sys.path:
 import app as launcher  # noqa: E402
 import app_view  # noqa: E402
 import engines  # noqa: E402
+import project_file  # noqa: E402
+import project_rows  # noqa: E402
 import repository  # noqa: E402
 import visual  # noqa: E402
 
 CLEAN = {"GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1", "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t",
          "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@t"}
+
+
+def _modelling(plan: dict) -> bool:
+    """A source of `find_modules` still waits for the pass to run its model commands (`pending` with `model_not_run`)."""
+    return any(action["step"] == "find_modules" and action["state"] == "pending" and action.get("gap") == "model_not_run"
+               for action in plan["actions"])
+
+
+def _modelled(plan: dict) -> bool:
+    """The step `find_modules` of the plan is done, or up to date."""
+    return {step["id"]: step["state"] for step in plan["steps"]}["find_modules"] in ("done", "skipped")
+
+
+def _scanned(plan: dict) -> bool:
+    """The steps of the plan up to `find_entry_points` are done, or up to date."""
+    states = {step["id"]: step["state"] for step in plan["steps"]}
+    return all(states[step] in ("done", "skipped") for step in ("recognize_stack", "find_modules", "find_entry_points"))
 
 
 def git(folder: Path, *arguments: str) -> str:
@@ -135,9 +157,11 @@ def test_a_checkout_runs_nothing_the_user_s_configuration_or_the_repository_name
         monkeypatch.setenv(name, str(home))
     monkeypatch.delenv("GIT_CONFIG_GLOBAL", raising=False)
     work = tmp_path / "work"
-    path, commit = repository._clone(origin.as_uri(), "main", work / "r", work, transports=("file",))
+    path, commit, committed_at = repository._clone(origin.as_uri(), "main", work / "r", work, transports=("file",))
     assert not mark.exists()
     assert path.parent.name == commit == git(origin, "rev-parse", "HEAD") and path.name == repository.CHECKOUT
+    assert committed_at == git(origin, "show", "-s", "--format=%cI", "HEAD")  # the commit's date, whole
+    assert repository.project_path(path) == work / "r" / repository.PROJECT  # beside the commits, never in one
     assert (path / "a.py").read_text() == "x = 1\n"
     assert repository._clone(origin.as_uri(), "main", work / "r", work, transports=("file",))[0] == path  # reused
     assert [item.name for item in (work / "r").iterdir()] == [commit]
@@ -473,8 +497,9 @@ def test_the_pre_map_lists_the_units_with_their_declared_libraries_and_the_unit_
         ("root", None, None, None), ("pkg", "root", "pkg/pyproject.toml", "confirmed")]
     assert found["units"][1]["dependencies"] == [{"name": "pytest", "scope": "pypi", "state": "declared",
                                                   "source": "pkg/pyproject.toml:9"}]
-    assert [(item["name"], item["source"], item["state"]) for item in found["technologies"]] == [
-        ("pytest", "pkg/pyproject.toml:9", "recognized"), ("python", "pkg/pyproject.toml", "declared")]
+    # a recognized technology names the mark of its registry entry, as the envelope does; a toolchain has no entry
+    assert [(item["name"], item["source"], item["state"], item.get("mark")) for item in found["technologies"]] == [
+        ("pytest", "pkg/pyproject.toml:9", "recognized", "pytest"), ("python", "pkg/pyproject.toml", "declared", None)]
     with pytest.raises(ValueError, match="stale"):
         app_view.premap({"state": "needs_refresh", "reason": "stale"}, {}, {})
 
@@ -528,9 +553,9 @@ def test_the_graph_groups_files_by_their_smallest_module_or_else_by_their_direct
 
 
 @pytest.fixture(scope="module")
-def levels(tmp_path_factory):
-    """A run with three build units, a service the stack recognises, a framework two of them declare, a framework
-    only mentioned, a library the registry knows, a tool and a library it does not know, a deduced link between two units and a module with a
+def levels(real_stack, tmp_path_factory):
+    """A run with three build units, a service the stack recognises, declared and mentioned by a host in a URL, a
+    framework two of them declare, a service only mentioned by a host, a library the registry knows, a tool and a library it does not know, a deduced link between two units and a module with a
     directory whose files call each other, one holding a class with two methods."""
     import mcp_service
     pets = HERE.parent / "benchmarks/connection-points/fixtures/pets"
@@ -538,9 +563,10 @@ def levels(tmp_path_factory):
     shutil.copytree(pets / "app", project)
     files = {"web/package.json": json.dumps({"name": "web", "version": "1.0.0", "dependencies": {
                  "stripe": "^14.0.0", "express": "^4.19.0", "@acme/widgets": "^1.0.0", "zod": "^3.23.0",
-                 "jest": "^29.7.0"}}, indent=2),  # express: line 6, zod (a library) 8, jest (a tool) 9
-             "web/lib/pay.js": 'const stripe = require("stripe")(process.env.STRIPE_SECRET_KEY);\nmodule.exports = stripe;\n',
-             "web/lib/trace.js": "module.exports = process.env.OTEL_SERVICE_NAME;\n",
+                 "jest": "^29.7.0", "lemonsqueezy.ts": "^0.1.0"}}, indent=2),
+             # express: line 6, zod (a library) 8, jest (a tool) 9
+             "web/lib/pay.js": 'module.exports = "https://api.lemonsqueezy.com/v1/checkouts";\n',
+             "web/lib/trace.js": 'module.exports = "https://api.pushbullet.com/v2";\n',
              "admin/package.json": json.dumps({"name": "admin", "version": "1.0.0", "dependencies": {
                  "express": "^4.19.0"}}, indent=2),  # express: line 5
              "admin/index.js": "module.exports = 1;\n",
@@ -588,10 +614,10 @@ def test_the_first_level_is_the_graph_in_groups_and_reads_no_outline(levels, tmp
     top = leveled(levels, tmp_path).graph({})
     shown = ("grouping", "edges", "files", "unassigned")
     assert {key: top[key] for key in shown} == {key: whole[key] for key in shown}
-    # no node is in an open group; an external service is a node of the level infrastruttura, a group of codice
-    assert [{**node, "group": None, "level": "infrastruttura" if node["location"] == "external" else "codice"}
+    # no node is in an open group; an external service is a node of the nature fisico, a group of codice
+    assert [{**node, "group": None, "level": "fisico" if node["location"] == "external" else "codice"}
             for node in whole["nodes"]] == top["nodes"]
-    assert (top["levels"], top["grouping"], top["open"]) == (["codice", "infrastruttura"], "modules", [])
+    assert (top["levels"], top["grouping"], top["open"]) == (["codice", "fisico"], "modules", [])
     web, server = group_of(top, "web/api.ts"), group_of(top, "server/app.py")
     edges = {(edge["source"], edge["target"], edge["status"]): edge for edge in top["edges"]}
     assert edges[(web, server, "uncertain")]["counts"] == {"calls": 1}  # the deduced link, uncertain apart
@@ -633,7 +659,7 @@ def test_a_group_opens_in_place_and_its_summary_arrows_become_the_arrows_of_what
     assert two[("file:web/api.ts", "file:server/app.py", "confirmed")]["counts"] == {"calls": 2}
     assert two[("file:web/api.ts", "file:server/app.py", "uncertain")]["counts"] == {"calls": 1}
     assert two[("file:web/package.json", "external:stripe", "confirmed")]["counts"] == {"uses": 1}
-    assert two[(f"{web}#web/lib", "external:stripe", "uncertain")]["counts"] == {"uses": 1}
+    assert two[(f"{web}#web/lib", "external:lemonsqueezy", "uncertain")]["counts"] == {"uses": 1}
     # An inner directory open inside the open module, whatever the order asked.
     inner = opened(app, store, server)
     assert [(group["id"], group["parent"]) for group in inner["open"]] == [(server, None), (store, server)]
@@ -667,13 +693,13 @@ def test_a_group_opens_in_place_and_its_summary_arrows_become_the_arrows_of_what
     assert opened(app) == top
 
 
-def test_a_framework_a_module_declares_is_in_its_stack_open_or_closed_and_never_a_node_and_a_tool_or_a_mention_is_not(
+def test_a_technology_a_module_declares_is_a_node_under_technologies_and_a_tile_of_its_stack_and_a_mention_is_not(
         levels, tmp_path):
     import technologies
     from snapshot_store import resolve_run_snapshot
     run = levels.root / "runs" / "levels"
     stack = technologies.ensure(resolve_run_snapshot(run, json.loads((run / "state.json").read_text(encoding="utf-8"))))
-    assert "opentelemetry" in {item["id"] for item in stack["mentioned"]}  # a framework only mentioned
+    assert "pushbullet" in {item["id"] for item in stack["mentioned"]}  # a service only mentioned
     assert {"jest", "nodejs"} == {item["id"] for item in stack["technologies"] if item["category"] == "tool"}
     assert next(unit for unit in stack["units"] if unit["paths"] == ["web"])["frameworks"] == ["express"]  # zod is no framework
     # The first level: each module carries the frameworks and libraries it declares, each with its category, the
@@ -696,19 +722,46 @@ def test_a_framework_a_module_declares_is_in_its_stack_open_or_closed_and_never_
             for item in shown[admin]["projects"][1:]] == [("nextjs", "Next.js", "project", ["admin/next.config.js"])]
     assert (shown[server]["projects"], shown[server]["other_dependencies"]) == ([], 0)
     assert {project["id"] for node in top["nodes"] for project in node.get("projects", ())} == {"express", "nextjs", "zod"}
-    # Open, the frame of the module keeps its stack; at no detail is a framework, a tool or a mention a node or an end.
+    # Open, the frame of the module keeps its stack.
     one, two = opened(app, web), opened(app, web, admin, f"{web}#web/lib")
     assert next(item for item in one["open"] if item["id"] == web)["projects"] == shown[web]["projects"]
     assert next(item for item in two["open"] if item["id"] == admin)["projects"] == shown[admin]["projects"]
-    for found in (top, one, two):
+    # Frameworks, libraries and tools are nodes under «Tecnologie», a group beside the modules that does not choose the
+    # grouping; a mention and a service are not among them. Closed, a module's uses go to the group.
+    group = "group:technologies"
+    built = {f"technology:{item['id']}" for item in stack["technologies"]
+             if item["category"] in ("framework", "library", "tool")}
+    assert {"technology:express", "technology:zod", "technology:jest", "technology:nodejs", "technology:nextjs"} <= built
+    assert not built & {"technology:pushbullet", "technology:stripe"}
+    assert (shown[group]["name"], shown[group]["group"], sorted(shown[group]["members"])) == ("Tecnologie", None, sorted(built))
+    assert not any(node["id"].startswith("technology:") for node in top["nodes"])
+    closed = arrows(top)
+    assert closed[(web, group, "confirmed")]["counts"]["uses"] >= 3  # express, zod, jest at least
+    assert closed[(admin, group, "confirmed")]["counts"]["uses"] >= 2  # express, nextjs
+    # Open, each module uses each technology it declares, at the declaring site.
+    techs = opened(app, group)
+    assert {node["id"] for node in techs["nodes"] if node["group"] == group} == built
+    assert {node["level"] for node in techs["nodes"] if node["group"] == group} == {"codice"}
+    express_node = next(node for node in techs["nodes"] if node["id"] == "technology:express")
+    assert (express_node["location"], express_node["mark"]) == ("external", "express")
+    uses = arrows(techs)
+    assert uses[(web, "technology:express", "confirmed")]["evidence"] == [
+        {"kind": "uses", "path": "web/package.json", "line": 6}]
+    assert uses[(admin, "technology:express", "confirmed")]["evidence"] == [
+        {"kind": "uses", "path": "admin/package.json", "line": 5}]
+    assert uses[(web, "technology:jest", "confirmed")]["evidence"] == [
+        {"kind": "uses", "path": "web/package.json", "line": 9}]
+    assert (web, "technology:zod", "confirmed") in uses and (admin, "technology:nextjs", "confirmed") in uses
+    assert not any(target == group for _source, target, _status in uses)
+    for found in (top, one, two, techs):
         ends = {node["id"] for node in found["nodes"]} | {
             end for edge in found["edges"] for end in (edge["source"], edge["target"])}
         assert not ends & {"external:express", "external:zod", "external:jest", "external:nodejs",
-                           "external:opentelemetry"}
+                           "external:pushbullet", "technology:pushbullet"}
     assert opened(app) == top
-    # codice alone keeps the stack, the module's own, and drops the services
+    # codice alone keeps the stack, the module's own, and «Tecnologie», and drops the services
     code = {node["id"]: node for node in app.graph({"levels": json.dumps(["codice"])})["nodes"]}
-    assert code[web]["projects"] == shown[web]["projects"] and "external:stripe" not in code
+    assert code[web]["projects"] == shown[web]["projects"] and "external:stripe" not in code and group in code
 
 
 def test_a_symbol_holding_others_opens_into_them_and_a_closed_class_keeps_its_calls_counts_and_lines(levels, tmp_path):
@@ -755,16 +808,19 @@ def test_a_file_a_symbol_a_node_the_run_does_not_show_or_a_path_is_refused_as_a_
     for file in ("../server/app.py", "server/app.py", "symbol:server/store/db.py::save", server, "file:nowhere.py"):
         with pytest.raises(ValueError):
             app.symbols({"file": file})
-    # the graph is the system map's levels codice and infrastruttura; codice alone has no external node nor its arrows;
+    # the graph is the natures codice and fisico (the old name infrastruttura still taken); codice alone has no
+    # external node nor its arrows;
     # a level the app does not build is refused, never served as the code's
-    both = app.graph({"levels": json.dumps(["infrastruttura", "codice"])})
-    assert both == app.graph({}) and both["levels"] == ["codice", "infrastruttura"]
+    both = app.graph({"levels": json.dumps(["fisico", "codice"])})
+    assert both == app.graph({}) and both["levels"] == ["codice", "fisico"]
+    assert app.graph({"levels": json.dumps(["infrastruttura", "codice"])}) == both
     code = app.graph({"levels": json.dumps(["codice"])})
     assert code["levels"] == ["codice"] and {node["level"] for node in code["nodes"]} == {"codice"}
     assert not any(end.startswith("external:") for edge in code["edges"] for end in (edge["source"], edge["target"]))
-    assert {node["id"] for node in code["nodes"]} == {node["id"] for node in both["nodes"]} - {"external:stripe"}
-    for asked, why in ((["funzioni"], "'funzioni' is not built in the app yet"), (["Funzionale"], "no level 'Funzionale'"),
-                       (["infrastruttura"], "only beside 'codice'"), ([], "a JSON list of levels"),
+    assert {node["id"] for node in code["nodes"]} == {node["id"] for node in both["nodes"]} - {
+        "external:stripe", "external:lemonsqueezy"}
+    for asked, why in ((["logico"], "'logico' is not built in the app yet"), (["funzioni"], "'logico' is not built"),
+                       (["Funzionale"], "no level 'Funzionale'"), (["fisico"], "only beside 'codice'"), ([], "a JSON list of levels"),
                        ("codice", "a JSON list of levels")):
         with pytest.raises(ValueError, match=why):
             app.graph({"levels": json.dumps(asked) if isinstance(asked, list) else asked})
@@ -880,6 +936,86 @@ def test_the_first_level_and_an_opening_ask_the_readers_as_often_however_many_sy
     assert (asked[0]["outline_manifest"], asked[0]["query_meta_code"], asked[0]["graph_packet"]) == (0, 0, 1)
 
 
+def test_the_state_shows_the_host_requests_by_tool_and_only_its_guarded_action_answers_them(tmp_path):
+    """The requests of the selected checkout's analysis, one group a tool, with what the popup shows; the action
+    answers a group, under the server's guard, and only for hosts that wait for an answer; «Blocca» is kept in the
+    project file of the checkout, which holds no project before the first analysis."""
+    import egress
+    project = tmp_path / "work" / "repositories" / "o" / "n" / "c" / repository.CHECKOUT
+    project.mkdir(parents=True)
+    key = str(project.resolve())
+    with egress.asking("mise"):
+        egress.collect(key, [{"host": "10.0.0.1", "port": "443"}, {"host": "10.0.0.2", "port": "443"}])
+    egress.collect(key, [{"host": "10.0.0.3", "port": "8443"}], {"10.0.0.3": ["pom.xml"]})
+    app = launcher.App(tmp_path / "work", environment={})
+    server = app.serve(token="t")
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        port = server.server_address[1]
+        assert request(port, "/api/app/state")[1]["egress"] == []  # no checkout selected
+        app.context = {"path": str(project), "run_id": "app-aaaaaaaaaaaa",
+                       "project": str(repository.project_path(project))}
+        assert request(port, "/api/app/state")[1]["egress"] == [
+            {"tool": "mise", "project": key, "requests": [
+                {"host": "10.0.0.1", "port": "443", "address": "10.0.0.1", "network": True, "declared_in": []},
+                {"host": "10.0.0.2", "port": "443", "address": "10.0.0.2", "network": True, "declared_in": []}]},
+            {"tool": "", "project": key, "requests": [
+                {"host": "10.0.0.3", "port": "8443", "address": "10.0.0.3", "network": True,
+                 "declared_in": ["pom.xml"]}]}]
+        group = {"hosts": ["10.0.0.1", "10.0.0.2"], "reply": "once"}
+        assert request(port, "/api/app/egress", group, token=None)[0] == 403  # the guard: no token, no answer
+        assert request(port, "/api/app/egress", {"hosts": ["10.0.0.9"], "reply": "once"})[0] == 400  # not asked
+        assert request(port, "/api/app/egress", {"hosts": ["10.0.0.3"], "reply": "maybe"})[0] == 400
+        assert egress.pending(key) and egress.session(key) == egress.new_session()
+        status, told = request(port, "/api/app/egress", group)
+        assert status == 200 and [g["tool"] for g in told["egress"]] == [""]
+        assert egress.session(key)["allow"] == ["10.0.0.1", "10.0.0.2"]
+        status, told = request(port, "/api/app/egress", {"hosts": ["10.0.0.3"], "reply": "block"})
+        assert status == 200 and told["egress"] == [] and egress.load(key) == {"always": [], "block": ["10.0.0.3"]}
+        assert egress.project_file_of(key) == Path(app.context["project"]) and Path(app.context["project"]).exists()
+        assert request(port, "/api/app/project/history")[0] == 400  # the answers alone: no project yet
+        assert request(port, "/api/app/project/network") == (200, {"answers": []})
+    finally:
+        app.close()
+        server.shutdown()
+        server.server_close()
+
+
+def test_the_person_sets_confirms_and_removes_a_command_and_the_state_shows_them(tmp_path):
+    """`/api/app/command` keeps the person's command (`confermato`), makes the assistant's proposal theirs, removes it;
+    under the server's guard, and a command that is not well formed is refused."""
+    import commands
+    project = tmp_path / "checkout"
+    (project / "web").mkdir(parents=True)
+    key = str(project.resolve())
+    commands.set(key, {"kind": "starts", "root": "web", "argv": ["npm", "run", "serve"]}, "assistant")
+    app = launcher.App(tmp_path / "work", environment={})
+    server = app.serve(token="t")
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        port = server.server_address[1]
+        assert request(port, "/api/app/state")[1]["commands"] == []  # no checkout selected
+        app.context = {"path": str(project), "run_id": "app-aaaaaaaaaaaa"}
+        assert [row["grade"] for row in request(port, "/api/app/state")[1]["commands"]] == ["proposto"]
+        confirm = {"action": "confirm", "kind": "starts", "root": "web"}
+        assert request(port, "/api/app/command", confirm, token=None)[0] == 403
+        status, told = request(port, "/api/app/command", confirm)
+        assert status == 200 and told["commands"] == [{"kind": "starts", "root": "web", "argv": ["npm", "run", "serve"],
+                                                       "by": "user", "grade": "confermato", "proposed_by": "assistant"}]
+        tests = {"kind": "tests", "root": ".", "argv": ["pytest", "-m", "slow"]}
+        status, told = request(port, "/api/app/command", {"action": "set", "command": tests})
+        assert status == 200 and [(row["kind"], row["by"]) for row in told["commands"]] == [
+            ("starts", "user"), ("tests", "user")]
+        assert request(port, "/api/app/command", {"action": "set", "command": {**tests, "root": "../x"}})[0] == 400
+        assert request(port, "/api/app/command", {"action": "run"})[0] == 400
+        status, told = request(port, "/api/app/command", {"action": "remove", "kind": "starts", "root": "web"})
+        assert status == 200 and [row["kind"] for row in told["commands"]] == ["tests"]
+    finally:
+        app.close()
+        server.shutdown()
+        server.server_close()
+
+
 def test_the_app_goes_from_an_address_to_a_run_and_says_its_state(tmp_path, monkeypatch):
     project = tmp_path / "checkout"
     project.mkdir()
@@ -904,15 +1040,22 @@ def test_the_app_goes_from_an_address_to_a_run_and_says_its_state(tmp_path, monk
         status, state = request(port, "/api/app/select", {"url": found["url"], "branch": "main"})
         assert status == 200 and state["job"]["state"] in ("preparing", "ready")
         deadline = time.monotonic() + 120
-        # Selection prepares the run; the detached pass then attempts the scan's container commands.
+        # Selection prepares the run; the detached pass then attempts the scan's container commands, and runs the steps
+        # again: while it runs, a step up to the entry points may be under way in the plan.
         while time.monotonic() < deadline and (state["job"]["state"] == "preparing" or
-                (state["job"]["state"] == "ready" and state["run"]["pipeline"]["scan"] == "stale"
-                 and state["run"]["pass"]["state"] == "running")):
+                (state["job"]["state"] == "ready" and state["run"]["pass"]["state"] == "running"
+                 and (_modelling(state["run"]["plan"]) or not _scanned(state["run"]["plan"])))):
             time.sleep(0.2)
             state = request(port, "/api/app/state")[1]
         assert state["job"] == {"state": "ready", "step": None, "detail": ""}
-        assert state["context"]["run_id"] == "app-aaaaaaaaaaaa" and state["run"]["pipeline"]["scan"] == "fresh"
+        assert state["context"]["run_id"] == "app-aaaaaaaaaaaa" and _modelled(state["run"]["plan"])
+        # the run's one plan, as `codebase_map_status` gives it: the steps to the entry points are done
+        import pipeline
+        plan = state["run"]["plan"]
+        assert [step["id"] for step in plan["steps"]] == list(pipeline.IDS)
+        assert {step["id"]: step["state"] for step in plan["steps"]}["find_entry_points"] in ("done", "skipped")
         assert state["mcp"]["args"][-2:] == ["--project", project.parent.as_posix()]
+        assert state["mcp"]["command"] == sys.executable  # its packages are the app's: no `uv` on the PATH
         # what Daodan writes about the checkout is beside it: a container's output may not be inside the project
         assert (project.parent / ".daodan").is_dir() and not (project / ".daodan").exists()
         # The page observes: the run's events from its start and the app's state, then again from the cursors.
@@ -920,7 +1063,7 @@ def test_the_app_goes_from_an_address_to_a_run_and_says_its_state(tmp_path, monk
         first = next(data for name, data in seen if name == "snapshot")["run_events"]
         assert first["run_id"] == "app-aaaaaaaaaaaa" and first["pipeline"]["events"][0]["kind"] == "step.started"
         told = [data for name, data in seen if name == "app"][-1]
-        assert told["context"]["run_id"] == "app-aaaaaaaaaaaa" and told["run"]["pipeline"]["scan"] == "fresh"
+        assert told["context"]["run_id"] == "app-aaaaaaaaaaaa" and _modelled(told["run"]["plan"])
         last = [data for name, data in seen if name in ("snapshot", "update")][-1]
         cursors = (last["run_events"]["next_cursor"], last["run_events"]["pipeline"]["next_cursor"],
                    last["pulse"]["next_cursor"])
@@ -1275,6 +1418,9 @@ def test_when_the_pass_ends_fresh_the_links_and_then_the_map_start_by_themselves
     app = selecting(tmp_path, monkeypatch, service)
     engine = Doing(app)
     monkeypatch.setattr(engines, "configured", lambda chosen: engine)
+    recorded = []
+    monkeypatch.setattr(launcher.App, "_record", lambda self, context: recorded.append(
+        (context["project"], self.mapped["state"])))
     app._prepare("https://github.com/o/n", "main")  # the pass ends failed: nothing starts
     assert (engine.started, app.linked["state"], app.mapped["state"]) == ([], "idle", "idle")
     app.retry({})  # the pass starts again and ends fresh
@@ -1290,6 +1436,8 @@ def test_when_the_pass_ends_fresh_the_links_and_then_the_map_start_by_themselves
     app.retry({})
     app._follow()
     assert len(engine.started) == 2 and service.asked == read
+    # the graph is recorded once, at the chain's end, in the repository's file beside the commits
+    assert recorded == [(str(tmp_path / repository.PROJECT), "done")]
 
 
 def test_with_the_rules_and_a_map_recorded_for_the_snapshot_no_engine_is_asked_again(tmp_path, monkeypatch):
@@ -1302,6 +1450,96 @@ def test_with_the_rules_and_a_map_recorded_for_the_snapshot_no_engine_is_asked_a
     assert ended(app, "mapped") == {"state": "done", "cause": None, "nodes": {"accepted": 1}, "flows": {}, "left": LEFT}
     assert app.linked["state"] == "done" and engine.started == []
     assert service.asked == [None, "system_map"]  # what is recorded is read, nothing is written
+
+
+CI = {"kind": "tests", "root": ".", "runner": "pytest", "source": "ci", "declared_in": ".github/workflows/ci.yml",
+      "argv": ["pytest", "-q"]}
+CONVENTION = {"kind": "tests", "root": ".", "runner": "pytest", "source": "convention", "declared_in": None,
+              "argv": None}
+
+
+class Choosing(Passing):
+    """`Passing` that says whether each `index` started a pass and keeps what it was asked to run, with what the last
+    analysis offered (`offer`), planned again unless `check`, or failing with `broken`."""
+
+    def __init__(self, *passes):
+        super().__init__(*passes)
+        self.ran, self.planned, self.broken = [], 0, None
+
+    def index(self, run_id, run_commands="none"):
+        self.ran.append(run_commands)
+        started = bool(self.passes)
+        super().index(run_id)
+        return {"engine": {"state": self.states[0], "action": "started" if started else "none", "reason": None}}
+
+    def offer(self, run_id, check=False):
+        if self.broken:
+            raise ValueError(self.broken)
+        self.planned += not check
+        return {"run_id": run_id, "offered": {"pytest": [CONVENTION, CI]}, "planned": not check}
+
+
+def waited(condition) -> None:
+    deadline = time.monotonic() + 20
+    while not condition() and time.monotonic() < deadline:
+        time.sleep(0.02)
+    assert condition()
+
+
+def test_the_button_keeps_the_choice_starts_a_chosen_pass_and_follows_its_end_again(tmp_path, monkeypatch):
+    """`/api/app/run`: the preselection, or the person's choice, is kept (`commands.choose`) and the pass starts again
+    with `chosen`; its end is followed once more, so the graph is recorded again, and rules and a map recorded before
+    ask no engine. Refused while the analysis runs; a pass that does not start says so and the choice stays."""
+    import commands
+    service = Choosing(("fresh",), ("running", "fresh"))
+    service.rules, service.map = [RULE], PROPOSAL
+    app = selecting(tmp_path, monkeypatch, service)
+    engine = Doing(app)
+    monkeypatch.setattr(engines, "configured", lambda chosen: engine)
+    recorded = []
+    monkeypatch.setattr(launcher.App, "_record", lambda self, context: recorded.append(self.mapped["state"]))
+    app._prepare("https://github.com/o/n", "main")
+    assert recorded == ["done"] and service.ran == ["none"]
+    for wrong in ({}, {"preselected": True, "choices": []}, {"preselected": False}):
+        with pytest.raises(ValueError, match="the body"):
+            app.run(wrong)
+    app._following = app.context  # the analysis runs: nothing is kept, nothing starts
+    with pytest.raises(ValueError, match="running"):
+        app.run({"preselected": True})
+    app._following = None
+    assert commands.chosen(app._project()) is None
+    app.run({"preselected": True})
+    kept = {key: CI[key] for key in ("kind", "root", "runner", "source", "declared_in", "argv")}
+    assert commands.chosen(app._project()) == [kept]  # the CI's before the convention: the plan shows it chosen
+    assert service.ran == ["none", "chosen"]
+    waited(lambda: app._followed is app.context and app._following is None)  # the chain of that pass has ended
+    assert recorded == ["done", "done"] and engine.started == []
+    app.retry({})  # the end of that pass is followed once
+    app._follow()
+    assert len(recorded) == 2
+    with pytest.raises(ValueError, match="did not start"):
+        app.run({"choices": []})
+    assert commands.chosen(app._project()) == []
+    assert app.run({"choices": None}) and commands.chosen(app._project()) is None  # forgotten: nothing starts
+    assert service.ran == ["none", "chosen", "none", "chosen"]
+
+
+def test_a_command_the_person_sets_plans_the_alternatives_again_off_the_request(tmp_path, monkeypatch):
+    """A command set, confirmed or removed in the app plans the run's alternatives again (`MapService.offer`) in a
+    thread of its own, so the list follows it; the state's `offer` says how it went, and why it failed."""
+    service = Choosing(("fresh",))
+    app = selecting(tmp_path, monkeypatch, service)
+    monkeypatch.setattr(launcher.App, "_follow", lambda self: None)
+    app._prepare("https://github.com/o/n", "main")
+    assert app.state({})["offer"] == {"state": "idle", "cause": None} and service.planned == 0
+    tests = {"kind": "tests", "root": ".", "argv": ["pytest", "-m", "slow"]}
+    app.command({"action": "set", "command": tests})
+    waited(lambda: app.offered["state"] == "done")
+    assert service.planned == 1
+    service.broken = "the store cannot be read"
+    app.command({"action": "remove", "kind": "tests", "root": ".", "runner": "pytest"})
+    waited(lambda: app.offered["state"] == "failed")
+    assert app.state({})["offer"] == {"state": "failed", "cause": "the store cannot be read"}
 
 
 @pytest.mark.parametrize("unresolved", [False, True])
@@ -1392,18 +1630,20 @@ def test_the_mark_of_a_registry_entry_is_served_by_its_id_and_nothing_else_is(tm
     monkeypatch.setattr(service_registry, "mark_file", mark_file)
     app = launcher.App(tmp_path / "work", environment={})
     # an entry whose mark is in its owner's package: the test's own, the distributed registry ships every mark it has
-    app.registry["packaged.example"] = {"id": "packaged.example", "mark": None,
-                                        "mark_source": {"url": "https://owner.example/icons.zip"}}
+    app.marks.entries["packaged.example"] = {"id": "packaged.example", "mark": None,
+                                             "mark_source": {"url": "https://owner.example/icons.zip"}}
     server = app.serve(token="t")
     threading.Thread(target=server.serve_forever, daemon=True).start()
     try:
         port = server.server_address[1]
         stripe = (service_registry.REGISTRY.parent / "marks/stripe.svg").read_bytes()
         assert raw(port, "/api/app/mark?id=stripe&token=t") == (200, "image/svg+xml", stripe)
+        assert raw(port, "/api/mark?id=stripe&token=t") == (200, "image/svg+xml", stripe)  # the map's page, on the same server
         assert raw(port, "/api/app/mark?id=stripe")[0] == 403
         for wrong in ("nope", "marks/stripe.svg", "../data/marks/stripe.svg", ""):
             assert raw(port, f"/api/app/mark?id={wrong}&token=t")[0] == 400, wrong
         assert raw(port, "/api/app/mark?token=t")[0] == 400
+        assert raw(port, "/api/mark?id=nope&token=t")[0] == 404 and raw(port, "/api/mark?id=stripe")[0] == 403
         assert raw(port, "/api/app/mark?id=adobe.analytics&token=t")[0] == 404  # an entry without a mark: no image
         started = time.monotonic()
         assert raw(port, "/api/app/mark?id=packaged.example&token=t")[0] == 404
@@ -1435,14 +1675,16 @@ def test_a_busy_project_is_no_failure_the_stream_skips_a_turn_and_a_read_answers
             Service.asked += 1
             if Service.asked == 1:
                 raise busy()
-            return {"pipeline": {"scan": "fresh"}, "progress": None, "engine": {"state": "fresh", "reason": None}}
+            return {"plan": {"steps": [{"id": "find_modules", "state": "done"}]}, "progress": None,
+                    "engine": {"state": "fresh", "reason": None}}
 
     monkeypatch.setattr(launcher, "TURN", 0.01)
     app = launcher.App(tmp_path / "work", environment={})
     app.service, app.context = Service(), {"run_id": "r", "path": str(tmp_path / "checkout")}
     frames = list(app.stream(quiet)({"run": "r", "max_seconds": "1"}, lambda: False))
     assert [name for name, _ in frames] == ["app", "snapshot"] and Service.asked == 2
-    assert frames[0][1]["run"]["pipeline"] == {"scan": "fresh"}
+    assert frames[0][1]["run"]["plan"] == {"steps": [{"id": "find_modules", "state": "done"}]}
+    assert "pipeline" not in frames[0][1]["run"]
 
     def refused(query):
         raise busy()
@@ -1669,3 +1911,286 @@ def test_graph_keeps_a_conflicting_call_at_the_twenty_first_site():
     assert certain["counts"]["calls"] == len(certain["evidence"]) == 20
     assert disputed["status"] == "observed" and disputed["counts"]["calls"] == 1
     assert disputed["conflict"] and disputed["evidence"][0]["line"] == 21
+
+
+def payments(linked: bool) -> dict:
+    """The spec's case («Seguire un flusso attraverso i gruppi»): the frontend calls A, B writes the ledger; A and B
+    are «Pagamenti»; with `linked`, A calls B."""
+    def entity(ref, kind, **fields):
+        return {"ref": ref, "type": kind, "name": ref.split(":", 1)[1], **fields}
+
+    def step(source, target, kind, site):
+        return {"source": source, "target": target, "type": kind, "origin": "statico", "site": site}
+
+    submit, charge, record = "symbol:web/app.ts::submit", "symbol:pay/a.py::charge", "symbol:pay/b.py::record"
+    first = [step(submit, charge, "chiama", "web/app.ts:3")]
+    writes = [step(record, "store:ledger", "scrive", "pay/b.py:5")]
+    flows = [{"ref": "flow:submit", "entry": submit, "complete": True, "gaps": [],
+              "steps": first + ([step(charge, record, "chiama", "pay/a.py:2")] + writes if linked else [])},
+             {"ref": "flow:record", "entry": record, "complete": True, "gaps": [], "steps": writes}]
+    return {"entities": [entity("build:web", "build"), {**entity("build:pay", "build"), "name": "Pagamenti"},
+                         *[entity(f"file:{path}", "file", path=path) for path in ("web/app.ts", "pay/a.py", "pay/b.py")],
+                         entity(submit, "symbol"), entity(charge, "symbol"), entity(record, "symbol"),
+                         entity("store:ledger", "store")],
+            "relations": [{"ref": "calls:file:web/app.ts->file:pay/a.py", "kind": "calls", "source": "file:web/app.ts",
+                           "target": "file:pay/a.py", "status": "confirmed", "counts": {"calls": 1},
+                           "evidence": [{"path": "web/app.ts", "line": 3}]},
+                          *([{"ref": "calls:file:pay/a.py->file:pay/b.py", "kind": "calls", "source": "file:pay/a.py",
+                              "target": "file:pay/b.py", "status": "confirmed", "counts": {"calls": 1},
+                              "evidence": [{"path": "pay/a.py", "line": 2}]}] if linked else [])],
+            "memberships": [{"member": "file:web/app.ts", "group": "build:web", "view": "physical"},
+                            {"member": "file:pay/a.py", "group": "build:pay", "view": "physical"},
+                            {"member": "file:pay/b.py", "group": "build:pay", "view": "physical"}],
+            "gaps": [], "meta": {}, "technologies": [], "flows": flows}
+
+
+def test_a_flow_through_a_closed_group_shows_its_two_dependencies_and_the_path_left_to_prove():
+    envelope = payments(linked=False)
+    arrow, = app_view.view(envelope)["edges"]
+    assert (arrow["id"], arrow["relations"]) == ("build:web->build:pay", ["calls:file:web/app.ts->file:pay/a.py"])
+    found = app_view.flow(envelope, "flow:submit")
+    step, = found["steps"]
+    assert (step["n"], step["parent"], step["source"], step["target"]) == (1, None, "build:web", "build:pay")
+    assert step["relation"]["target"] == "symbol:pay/a.py::charge" and step["proof"] == [{"path": "web/app.ts", "line": 3}]
+    assert "condition" not in step and "profile" not in step  # no source gives them
+    web = {"id": "build:web", "name": "web", "entries": [], "exits": [{"step": 1, "end": "symbol:web/app.ts::submit"}]}
+    assert found["groups"] == [{"id": "build:pay", "name": "Pagamenti",
+                                "entries": [{"step": 1, "end": "symbol:pay/a.py::charge"}], "exits": []}, web]
+    # «Pagamenti» closed: in from the frontend, out to the ledger, and nothing inside joins A to B
+    path, = found["to_prove"]
+    assert (path["group"], path["from"], path["to"], path["enters"], path["leaves"]) == (
+        "build:pay", "build:web", "store:ledger", ["symbol:pay/a.py::charge"], ["symbol:pay/b.py::record"])
+    # open, each step shows its files, and no closed group is left to cross
+    opened = app_view.flow(envelope, "flow:submit", ("build:pay",))
+    assert [(item["source"], item["target"]) for item in opened["steps"]] == [("build:web", "file:pay/a.py")]
+    assert opened["to_prove"] == []
+    with pytest.raises(ValueError, match="flow:nothing"):
+        app_view.flow(envelope, "flow:nothing")
+
+
+def test_with_the_arc_inside_the_group_the_flow_through_it_is_proved_step_by_step():
+    found = app_view.flow(payments(linked=True), "flow:submit")
+    assert [(item["n"], item["parent"], item["source"], item["target"]) for item in found["steps"]] == [
+        (1, None, "build:web", "build:pay"), (2, 1, "build:pay", "build:pay"), (3, 2, "build:pay", "store:ledger")]
+    assert found["groups"] == [{"id": "build:pay", "name": "Pagamenti",
+                                "entries": [{"step": 1, "end": "symbol:pay/a.py::charge"}],
+                                "exits": [{"step": 3, "end": "symbol:pay/b.py::record"}]},
+                               {"id": "build:web", "name": "web", "entries": [],
+                                "exits": [{"step": 1, "end": "symbol:web/app.ts::submit"}]}]
+    assert found["to_prove"] == []
+    opened = app_view.view(payments(linked=True), ("build:pay",))
+    inside, = [edge for edge in opened["edges"] if edge["source"] == "file:pay/a.py"]
+    assert inside["relations"] == ["calls:file:pay/a.py->file:pay/b.py"]
+
+
+def natured() -> dict:
+    """Two modules, a gateway that calls one, the service it uses, and «Tecnologie» holding what the other uses."""
+    def entity(ref, kind, **fields):
+        return {"ref": ref, "type": kind, "name": ref.split(":", 1)[1], **fields}
+
+    def relation(kind, source, target, line):
+        return {"ref": f"{kind}:{source}->{target}", "kind": kind, "source": source, "target": target,
+                "status": "confirmed", "counts": {kind: 1}, "evidence": [{"path": "api/main.py", "line": line}]}
+
+    return {"entities": [entity("build:api", "build"), entity("build:web", "build"),
+                         *[entity(f"file:{path}", "file", path=path) for path in ("api/main.py", "web/app.ts")],
+                         entity("external:gateway", "external", location="external", node_type="gateway"),
+                         entity("external:stripe", "external", location="external", node_type="servizio o API"),
+                         entity("technology:react", "technology", location="external"),
+                         {**entity("group:technologies", "group"), "name": "Tecnologie"}],
+            "relations": [relation("calls", "external:gateway", "build:api", 1),
+                          relation("uses", "file:api/main.py", "external:stripe", 2),
+                          relation("imports", "file:web/app.ts", "file:api/main.py", 3),
+                          relation("uses", "build:web", "technology:react", 4)],
+            "memberships": [{"member": "file:api/main.py", "group": "build:api", "view": "physical"},
+                            {"member": "file:web/app.ts", "group": "build:web", "view": "physical"},
+                            {"member": "technology:react", "group": "group:technologies", "view": "logical"}],
+            "gaps": [], "meta": {}, "technologies": []}
+
+
+def test_opening_closing_and_filtering_in_any_order_give_the_same_view():
+    envelope = natured()
+    for mode in app_view.MODES:
+        first = app_view.view(envelope, ("build:api", "group:technologies"), natures=["fisico", "codice"], mode=mode)
+        second = app_view.view(envelope, ("group:technologies", "build:api", "build:api"), natures=["codice", "fisico"],
+                               mode=mode)
+        assert first == second and first["natures"] == ["codice", "fisico"]
+        # closing a group is the view without it, whatever was opened or filtered before
+        assert app_view.view(envelope, ("build:api",), natures=["codice"], mode=mode) == app_view.view(
+            envelope, ("build:api",), natures=["codice"], mode=mode)
+    with pytest.raises(ValueError, match="mode"):
+        app_view.view(envelope, mode="fade")
+
+
+def test_hiding_keeps_the_nodes_of_the_natures_and_an_arrow_through_a_hidden_one_keeps_its_steps():
+    envelope = natured()
+    found = app_view.view(envelope, natures=["logico"], mode="hide")
+    assert [node["id"] for node in found["nodes"]] == ["external:gateway", "external:stripe"]
+    arrow, = found["edges"]
+    assert (arrow["id"], arrow["source"], arrow["target"], arrow["status"], arrow["through"]) == (
+        "external:gateway->external:stripe via", "external:gateway", "external:stripe", "confirmed", ["build:api"])
+    assert [step["id"] for step in arrow["steps"]] == ["external:gateway->build:api", "build:api->external:stripe"]
+    assert arrow["relations"] == ["calls:external:gateway->build:api", "uses:file:api/main.py->external:stripe"]
+    assert [site["line"] for site in arrow["evidence"]] == [1, 2] and arrow["counts"] == {"calls": 1, "uses": 1}
+    # the filter never opens a group, and an open one shows only the children it admits
+    opened = app_view.view(envelope, ("build:api",), natures=["logico"], mode="hide")
+    assert [group["id"] for group in opened["open"]] == ["build:api"]
+    assert [node["id"] for node in opened["nodes"]] == ["external:gateway", "external:stripe"]
+    code = app_view.view(envelope, ("build:api",), natures=["codice"], mode="hide")
+    assert {node["id"] for node in code["nodes"]} == {"build:web", "file:api/main.py", "group:technologies"}
+    assert app_view.view(envelope, natures=["persone", "logico"], mode="hide")["absent"] == ["persone"]
+
+
+def test_highlighting_dims_the_others_and_lights_a_closed_group_with_how_many_it_holds():
+    envelope = natured()
+    whole = app_view.view(envelope)
+    found = app_view.view(envelope, natures=["logico"])
+    assert [node["id"] for node in found["nodes"]] == [node["id"] for node in whole["nodes"]]
+    assert found["edges"] == whole["edges"] and found["absent"] == []
+    assert {node["id"] for node in found["nodes"] if node.get("dim")} == {"build:api", "build:web", "group:technologies"}
+    code = {node["id"]: node for node in app_view.view(envelope, natures=["codice"])["nodes"]}
+    assert {ref: node.get("lit") for ref, node in code.items() if node.get("lit")} == {
+        "build:api": 1, "build:web": 1, "group:technologies": 1}
+    assert {ref for ref, node in code.items() if node.get("dim")} == {"external:gateway", "external:stripe"}
+
+
+def test_a_large_group_opens_in_blocks_with_a_node_for_the_others_and_loses_no_child():
+    paths = [f"big/f{index:03}.py" for index in range(700)]
+    envelope = {"entities": [{"ref": "build:big", "type": "build", "name": "big"},
+                             {"ref": "build:small", "type": "build", "name": "small"},
+                             *({"ref": f"file:{path}", "type": "file", "name": path.split("/")[-1], "path": path}
+                               for path in [*paths, "small/s.py"])],
+                "relations": [{"ref": "imports:file:small/s.py->file:big/f650.py", "kind": "imports",
+                               "source": "file:small/s.py", "target": "file:big/f650.py", "status": "confirmed",
+                               "evidence": []}],
+                "memberships": [*({"member": f"file:{path}", "group": "build:big", "view": "physical"} for path in paths),
+                                {"member": "file:small/s.py", "group": "build:small", "view": "physical"}],
+                "gaps": [], "meta": {}, "technologies": []}
+    blocks = ("build:big", "more:build:big#1", "more:build:big#2")
+    for opened, count, left, target in ((1, 300, 400, "more:build:big#1"), (2, 600, 100, "more:build:big#2"),
+                                        (3, 700, 0, "file:big/f650.py")):
+        found = app_view.view(envelope, blocks[:opened])
+        shown = [node for node in found["nodes"] if node["kind"] == "file"]
+        assert [node["name"] for node in shown] == [path.split("/")[-1] for path in paths[:count]]
+        assert {node["group"] for node in shown} == {"build:big"} and [item["id"] for item in found["open"]] == ["build:big"]
+        more = [node for node in found["nodes"] if node["kind"] == "more"]
+        assert [(node["name"], len(node["files"])) for node in more] == ([(f"altri {left}", left)] if left else [])
+        assert len(shown) + sum(len(node["files"]) for node in more) == 700
+        assert [edge["target"] for edge in found["edges"]] == [target]
+    # the filter and the blocks together: the node for the others holds files of the code, and no physical node
+    lit = {node["id"]: node for node in app_view.view(envelope, ("build:big",), natures=["codice"])["nodes"]}
+    assert lit["more:build:big#1"]["lit"] == 400 and "dim" not in lit["more:build:big#1"]
+    hidden = app_view.view(envelope, ("build:big",), natures=["fisico"], mode="hide")
+    assert (hidden["nodes"], hidden["absent"]) == ([], ["fisico"])
+    with pytest.raises(ValueError, match="more:build:big#2"):
+        app_view.view(envelope, ("build:big", "more:build:big#2"))
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# The project file: the graph recorded at each analysis, a choice made by hand on the graph, the history, copies
+
+
+def recording(levels, tmp_path):
+    """An app on the run of `levels` whose checkout is the commit of a repository o/n, with no project file yet."""
+    app = leveled(levels, tmp_path)
+    root = Path(levels.project_root)
+    app.context.update(project=str(app.work / "repositories" / "o" / "n" / repository.PROJECT),
+                       commit=git(root, "rev-parse", "HEAD"), committed_at=git(root, "show", "-s", "--format=%cI", "HEAD"),
+                       repository={"host": "github.com", "owner": "o", "name": "n", "url": "https://github.com/o/n"})
+    return app
+
+
+def test_the_graph_is_recorded_at_each_analysis_and_a_choice_made_by_hand_shows_in_the_graph_and_the_history(
+        levels, tmp_path):
+    import tomllib
+    app = recording(levels, tmp_path)
+    app._record(app.context)
+    assert app.recorded == {"state": "done", "rev": 1, "cause": None}
+    path, root = Path(app.context["project"]), Path(levels.project_root)
+    with closing(project_file.open_project(path)) as db:
+        assert project_file.head(db) == 1 and db.execute("SELECT name FROM project").fetchone() == ("o/n",)
+        version, config = db.execute("SELECT daodan_version, config_json FROM analyses").fetchone()
+        source = project_file.source_of(db)
+    pyproject = tomllib.loads((HERE.parent / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
+    assert version == pyproject and json.loads(config)["run_id"] == "levels"
+    # the sources: the commit whole with its date, and the perimeter's digest of the bytes the inventory read
+    assert (source["repository_uri"], source["git_commit"], source["git_committed_at"]) == \
+        ("https://github.com/o/n", app.context["commit"], app.context["committed_at"])
+    import snapshot_store
+    run_dir = levels.root / "runs" / "levels"
+    manifest = snapshot_store.resolve_run_snapshot(run_dir, json.loads((run_dir / "state.json").read_text(encoding="utf-8")))
+    hashes = project_rows.inventory(manifest)
+    assert hashes and all(hashlib.sha256((root / item).read_bytes()).hexdigest() == digest for item, digest in hashes.items())
+    assert source["tree_sha256"] == project_rows.tree_sha256(hashes)
+    assert json.loads(source["inventory_policy"])["policy"] == "daodan/inventory@1"
+    server = app.serve(token="t")
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        port = server.server_address[1]
+        group = group_of(request(port, "/api/app/graph")[1], "server/app.py")
+        assert request(port, "/api/app/project/edit", {"ref": group, "field": "name", "value": 3})[0] == 400
+        assert request(port, "/api/app/project/edit", {"ref": group, "field": "name", "value": "Il server"}) == \
+            (200, {"rev": 2})
+        shown = next(node for node in request(port, "/api/app/graph")[1]["nodes"] if node["id"] == group)
+        assert shown["name"] == "Il server" and shown["manual"] is True and "conflict" not in shown
+        told = request(port, "/api/app/project/history")[1]
+        assert told["head"] == 2 and [item["kind"] for item in told["revisions"]] == ["analysis", "manual"]
+        (made,) = told["revisions"][1]["edits"]
+        assert told["revisions"][1]["author"] == getpass.getuser()
+        assert (made["key"], made["field_path"], made["base_rev"], made["value"]) == \
+            (group, "/name", 1, {"present": True, "value": "Il server"})
+        # a second analysis of the same commit adds a revision and keeps the name chosen by hand
+        app._record(app.context)
+        assert app.recorded == {"state": "done", "rev": 3, "cause": None}
+        assert next(node for node in request(port, "/api/app/graph")[1]["nodes"] if node["id"] == group)["name"] == "Il server"
+        assert request(port, "/api/app/project/conflicts")[1] == {"head": 3, "conflicts": [], "proposals": []}
+        # a copy where the person chooses is a project file Daodan recognises
+        saved = tmp_path / "elsewhere" / "copia.daodan"
+        assert request(port, "/api/app/project/save", {"path": str(saved)})[0] == 200
+        with closing(project_file.open_project(saved, write=True)) as db:
+            assert project_file.head(db) == 3
+            project_file.edit(db, object_id=project_file.find(db, group), field_path="/name", value="Il backend",
+                              author="bob", base_rev=3)
+        # a file received from someone takes the place of the repository's it names; its history comes with it
+        assert request(port, "/api/app/project/open", {"path": str(saved)})[0] == 200
+        assert [item["author"] for item in request(port, "/api/app/project/history")[1]["revisions"]][-1] == "bob"
+        assert next(node for node in request(port, "/api/app/graph")[1]["nodes"] if node["id"] == group)["name"] == "Il backend"
+        assert request(port, "/api/app/project/open", {"path": str(tmp_path / "none.daodan")})[0] == 400
+    finally:
+        app.close()
+        server.shutdown()
+        server.server_close()
+
+
+def test_the_network_answers_of_a_received_file_wait_until_the_person_confirms_them(levels, tmp_path):
+    """`/api/app/project/network` lists the answers of the project file that are someone else's (`egress` applies none
+    of them) and confirms some: those become the person's, the others go and ask again."""
+    import egress
+    app = recording(levels, tmp_path)
+    server = app.serve(token="t")
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        port = server.server_address[1]
+        assert request(port, "/api/app/project/network") == (200, {"answers": []})  # no file yet
+        app._record(app.context)
+        path = Path(app.context["project"])
+        with closing(project_file.open_project(path, write=True)) as db:
+            project_file.keep_answer(db, "a.example.com", "always", f"not-{egress.person()}")
+            project_file.keep_answer(db, "b.example.com", "block", f"not-{egress.person()}")
+            project_file.keep_answer(db, "c.example.com", "always", egress.person())
+        status, told = request(port, "/api/app/project/network")
+        assert status == 200 and [(row["host"], row["answer"], row["author"]) for row in told["answers"]] == [
+            ("a.example.com", "always", f"not-{egress.person()}"), ("b.example.com", "block", f"not-{egress.person()}")]
+        assert all(row["answered_at"].endswith("+00:00") for row in told["answers"])
+        assert request(port, "/api/app/project/network", {"hosts": ["a.example.com"]}, token=None)[0] == 403
+        assert request(port, "/api/app/project/network", {"hosts": "a.example.com"})[0] == 400
+        assert request(port, "/api/app/project/network", {"hosts": ["c.example.com"]})[0] == 400  # already the person's
+        assert request(port, "/api/app/project/network", {"hosts": ["a.example.com"]}) == (200, {"answers": []})
+        with closing(project_file.open_project(path)) as db:
+            own, others = project_file.answers(db, egress.person())
+        assert others == [] and [(row["host"], row["answer"]) for row in own] == [
+            ("a.example.com", "always"), ("c.example.com", "always")]
+    finally:
+        app.close()
+        server.shutdown()
+        server.server_close()

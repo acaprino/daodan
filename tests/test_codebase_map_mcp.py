@@ -9,6 +9,8 @@ import subprocess
 import sys
 import tempfile
 import unittest
+
+import pytest
 from unittest import mock
 
 
@@ -54,6 +56,7 @@ class MapServiceTests(unittest.TestCase):
             for answer in (candidate, rule_prompt):
                 self.assertLessEqual(len(json.dumps(answer)), system_brief.LIMIT)
 
+    @pytest.mark.usefixtures("real_stack")
     def test_the_links_the_service_answers_hold_the_services_of_the_stack_whether_its_record_is_missing_or_stale(self):
         (self.source / "requirements.txt").write_text("stripe==14.3.0\n", encoding="utf-8")
         self.create()
@@ -106,6 +109,27 @@ class MapServiceTests(unittest.TestCase):
         events = [item["event"] for item in self.service.events("example")["events"]]
         self.assertIn("engine_unavailable", events)
         self.assertEqual(self.service.index("example", check=True)["engine"]["state"], "unavailable")
+
+    def test_run_commands_reach_the_engine_pass_and_none_runs_by_default(self):
+        """What the dynamic step runs is an argument of `create_run` and `index`, `none` unless asked; a value that
+        is not one of `dynamic.RUN_COMMANDS` is refused before any snapshot, and `check` never runs anything."""
+        import resolve_edges
+        with mock.patch.object(resolve_edges, "ensure_edges",
+                               return_value={"state": "running", "action": "started", "pid": 1}) as ensure:
+            self.create(engine=True)
+            self.service.index("example", run_commands="preselected")
+            self.service.index("example")
+        self.assertEqual([call.kwargs["run_commands"] for call in ensure.call_args_list],
+                         ["none", "preselected", "none"])
+        self.assertEqual({Path(call.args[0]).resolve() for call in ensure.call_args_list},
+                         {(self.run_dir / "snapshot/manifest.sqlite").resolve()})
+        with self.assertRaisesRegex(ValueError, "run_commands"):
+            self.service.index("example", run_commands="all")
+        with self.assertRaisesRegex(ValueError, "check starts nothing"):
+            self.service.index("example", check=True, run_commands="preselected")
+        with self.assertRaisesRegex(ValueError, "run_commands"):
+            self.service.create_run("src", "other", engine=False, run_commands="all")
+        self.assertFalse((self.project / ".daodan/map/runs/other").exists())
 
     def context_request(self):
         from snapshot_store import open_snapshot
@@ -416,15 +440,15 @@ class MapServiceTests(unittest.TestCase):
         from pipeline import events as pipeline_events
         self.create()
         journal = self.service.root / "runs/example/snapshot" / pipeline_events.JOURNAL
-        # The run's creation runs the scan without the container, and the stack (pipeline spec of 15 November 2026, section 6).
+        # The run's creation runs the stack, the scan and the entry points without the container (pipeline spec, section 6).
         progress = self.service.status("example")["progress"]
-        self.assertEqual((progress["step"], progress["done"]), ("scan", progress["total"]))
+        self.assertEqual((progress["step"], progress["done"]), ("find_entry_points", progress["total"]))
         start = len(pipeline_events.read(journal)[0])
         bus = pipeline_events.Bus(journal)
-        bus.emit("step.started", "scan", step="scan")
-        bus.progress("analyze", 1, 3, analyzer="python", phase="index")
-        bus.progress("analyze", 2, 3, analyzer="python", phase="graph")
-        bus.emit("log", "x" * (mcp_service.MAX_MESSAGE + 5), step="analyze", analyzer="python", level="debug")
+        bus.emit("step.started", "find_modules", step="find_modules")
+        bus.progress("link_calls", 1, 3, analyzer="python", phase="index")
+        bus.progress("link_calls", 2, 3, analyzer="python", phase="graph")
+        bus.emit("log", "x" * (mcp_service.MAX_MESSAGE + 5), step="link_calls", analyzer="python", level="debug")
         service_events = self.service.events("example")["events"]
         first = self.service.events("example", limit=2, pipeline_after=start)
         self.assertEqual(first["events"], service_events[:2])
@@ -437,7 +461,7 @@ class MapServiceTests(unittest.TestCase):
         self.assertFalse(self.service.events("example", pipeline_after=start + 4)["pipeline"]["events"])
         progress = self.service.status("example")["progress"]
         self.assertEqual({key: progress[key] for key in ("step", "analyzer", "done", "total", "phase")},
-                         {"step": "analyze", "analyzer": "python", "done": 2, "total": 3, "phase": "graph"})
+                         {"step": "link_calls", "analyzer": "python", "done": 2, "total": 3, "phase": "graph"})
         for values in ({"pipeline_after": -1}, {"pipeline_after": True}, {"pipeline_after": start + 5}):
             with self.subTest(values=values), self.assertRaises(ValueError):
                 self.service.events("example", **values)
@@ -637,6 +661,50 @@ class MapServiceTests(unittest.TestCase):
         self.assertEqual(packet["bytes"], len(body))
         self.assertEqual(len(packet["content"]), mcp_service.MAX_ARTIFACT_BYTES)
         self.assertEqual(packet["sha256"], __import__("hashlib").sha256(body.encode()).hexdigest())
+
+    def test_index_with_targets_reads_a_changed_target_again_and_restarts_the_pass(self):
+        """In the working run, a target changed since the snapshot is read again into it and the pass restarts
+        (which analyzer runs again, only where its inputs moved, is the stage's: `IndexerStageTests` of the
+        resolve-edges tests); an unchanged one rewrites nothing; a path outside the run's target, or a symbol, is
+        refused. A published run takes no targets: its snapshot stays as it was published."""
+        import engine_pass
+        from snapshot_store import file_headers, open_snapshot
+        child = mock.Mock(pid=4242)
+        root = self.project / ".daodan/map"
+        with mock.patch.object(engine_pass, "engine_command", return_value=["engine"]), \
+                mock.patch.object(engine_pass, "_spawn_detached", return_value=child) as spawn, \
+                mock.patch.object(engine_pass, "_process_alive", return_value=True), \
+                mock.patch.object(engine_pass, "_terminate_tree"):
+            self.create(engine=True)
+            state = json.loads((self.run_dir / "state.json").read_text(encoding="utf-8"))
+            (self.run_dir / "state.json").write_text(json.dumps({**state, "status": "complete"}), encoding="utf-8")
+            (root / "runs.json").write_text(json.dumps({"schema": 2, "active": [], "latest_completed": "example"}),
+                                            encoding="utf-8")
+            published = (self.run_dir / "snapshot/manifest.sqlite").read_bytes()
+            self.assertEqual(snapshot.refresh_working(root)["status"], "fresh")
+            with self.assertRaisesRegex(ValueError, "working"):
+                self.service.index("example", targets=["src/module.py"])
+            manifest = root / "runs/working/snapshot/manifest.sqlite"
+            written = manifest.stat().st_mtime_ns
+            unchanged = self.service.index("working", targets=["src/module.py"])
+            self.assertEqual(manifest.stat().st_mtime_ns, written)
+            self.assertEqual(unchanged["targets"], [{"path": "src/module.py", "file": "module.py",
+                                                     "language": "python", "state": unchanged["targets"][0]["state"]}])
+            started = spawn.call_count
+            self.module.write_text("LIMIT = 8\n\ndef selected():\n    return LIMIT\n", encoding="utf-8")
+            changed = self.service.index("working", targets=["src/module.py"])
+            self.assertGreater(spawn.call_count, started)
+        with open_snapshot(manifest) as store:
+            self.assertEqual(file_headers(store)["module.py"]["raw_hash"],
+                             __import__("hashlib").sha256(self.module.read_bytes()).hexdigest())
+        self.assertEqual((self.run_dir / "snapshot/manifest.sqlite").read_bytes(), published)
+        self.assertEqual(changed["engine"]["action"], "started")
+        self.assertEqual((changed["targets"][0]["file"], changed["targets"][0]["state"]), ("module.py", "running"))
+        self.assertIn("snapshot_refreshed", [e["event"] for e in self.service.events("working")["events"]])
+        (self.project / "other.py").write_text("x = 1\n", encoding="utf-8")
+        for bad in (["other.py"], ["../outside.py"], ["src/module.py::selected"], "src/module.py", []):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                self.service.index("working", targets=bad)
 
     def test_create_run_builds_the_lexical_index_beside_the_snapshot(self):
         self.create()
@@ -1128,3 +1196,93 @@ class SystemMapServiceTests(unittest.TestCase):
         self.assertEqual(retained["flows"][0]["status"], "accepted")
         self.assertEqual(retained["refused_proposals"][0]["arrows"], failed_update["arrows"])
         self.assertEqual(self.service.flows("system", about=area)["refused_proposals"], retained["refused_proposals"])
+
+
+def test_no_mcp_tool_answers_a_host_request_and_the_status_lists_them_by_tool(tmp_path, monkeypatch):
+    """Only the app approves a host (`docs/specs/architettura.md`, «Uscita di rete con approvazione»): a client of MCP
+    may be an agent that reads the analysed project. The status lists the requests; no tool takes an answer."""
+    import asyncio
+    import importlib.util
+    import inspect
+    import egress
+    from test_codebase_map_reactive_server import _load_mcp_server  # the server, over a stub of `mcp` without it
+
+    server = _load_mcp_server().create_server(tmp_path)
+    if importlib.util.find_spec("mcp") is not None:
+        from mcp import Client
+
+        async def catalog():
+            async with Client(server) as client:
+                return [(tool.name, list(tool.inputSchema.get("properties", {})))
+                        for tool in (await client.list_tools()).tools]
+        tools = asyncio.run(catalog())
+    else:
+        tools = [(name, list(inspect.signature(tool).parameters)) for name, tool in server._tools.items()]
+    assert "codebase_map_status" in dict(tools)
+    for name, parameters in tools:
+        words = " ".join([name, *parameters]).lower()
+        assert not any(word in words for word in ("egress", "approv", "respond", "reply", "host")), name
+    project = tmp_path / "project"
+    (project / "src").mkdir(parents=True)
+    (project / "src" / "a.py").write_text("A = 1\n", encoding="utf-8")
+    service = mcp_service.MapService(project)
+    service.create_run("src", "r1", engine=False)
+    key = str(project.resolve())
+    monkeypatch.setattr(egress, "project_of", lambda manifest: key)
+    with egress.asking("gradle"):
+        egress.collect(key, [{"host": "10.0.0.4", "port": "443"}], {"10.0.0.4": ["build.gradle"]})
+    assert service.status("r1")["egress"] == [{"tool": "gradle", "project": key, "requests": [
+        {"host": "10.0.0.4", "port": "443", "address": "10.0.0.4", "network": True, "declared_in": ["build.gradle"]}]}]
+    # the status carries the one plan, the same `plan.current` gives, in place of the older `pipeline`
+    from pipeline import plan as planning
+    status = service.status("r1")
+    assert status["plan"] == planning.current(service.root / "runs/r1/snapshot/manifest.sqlite")
+    assert "pipeline" not in status
+
+
+def test_the_assistant_s_command_from_mcp_is_proposto_and_no_tool_confirms_it(tmp_path, monkeypatch):
+    """`codebase_map_set_command` keeps the assistant's command (`commands`, `proposto`): no parameter says who sets
+    it, no tool confirms or removes it, and it never takes the place of the person's."""
+    import asyncio
+    import importlib.util
+    import inspect
+    import commands
+    import egress
+    from test_codebase_map_reactive_server import _load_mcp_server
+
+    server = _load_mcp_server().create_server(tmp_path)
+    if importlib.util.find_spec("mcp") is not None:
+        from mcp import Client
+
+        async def catalog():
+            async with Client(server) as client:
+                return {tool.name: sorted(tool.inputSchema.get("properties", {}))
+                        for tool in (await client.list_tools()).tools}
+        tools = asyncio.run(catalog())
+    else:
+        tools = {name: sorted(set(inspect.signature(tool).parameters) - {"ctx"})
+                 for name, tool in server._tools.items()}
+    assert tools["codebase_map_set_command"] == ["argv", "kind", "port", "root", "run_id", "surface"]
+    assert not any("confirm" in name or "remove" in name for name in tools)
+    project = tmp_path / "project"
+    (project / "src").mkdir(parents=True)
+    (project / "src" / "a.py").write_text("A = 1\n", encoding="utf-8")
+    service = mcp_service.MapService(project)
+    service.create_run("src", "r1", engine=False)
+    key = str(project.resolve())
+    monkeypatch.setattr(egress, "project_of", lambda manifest: key)
+    told = service.set_command("r1", "tests", "src", ["pytest", "-m", "integration"])
+    assert told["commands"] == [{"kind": "tests", "root": "src", "argv": ["pytest", "-m", "integration"],
+                                 "by": "assistant", "grade": "proposto", "runner": "pytest"}]
+    import dynamic
+    offered = service.root / "runs/r1/snapshot" / dynamic.RUNS / dynamic.OFFERED
+    assert offered.is_file()  # the alternatives planned again with it, so the app lists it; nothing ran
+    offered.unlink()
+    assert service.offer("r1", check=True) == {"run_id": "r1", "offered": {}, "planned": False}
+    assert service.offer("r1")["planned"] and offered.is_file()
+    with pytest.raises(ValueError, match="outside the project"):
+        service.set_command("r1", "tests", "../other", ["pytest"])
+    commands.set(key, {"kind": "tests", "root": "src", "argv": ["pytest"]}, "user")
+    with pytest.raises(ValueError, match="does not replace"):
+        service.set_command("r1", "tests", "src", ["pytest", "-x"])
+    assert [row["by"] for row in commands.listed(key)] == ["user"]

@@ -36,23 +36,26 @@ import confinement  # noqa: E402
 from build_units import normalize_pypi_name  # noqa: E402
 import module_derive  # noqa: E402
 import modules  # noqa: E402
-from snapshot_store import logical_digest, open_snapshot  # noqa: E402
+import preparation  # noqa: E402
+from snapshot_store import inventory_digest, open_snapshot  # noqa: E402
 
-from premap import (autotools, bazel, cargo, cmake, compose, dockerfile, dotnet, enry, gitmodules, go, gradle,  # noqa: E402
-                    jvm_files, make, maven, meson, module_graph, nextjs, noir, npm, npm_lock, npm_start, npm_tests, project_files,
+from premap import (autotools, bazel, cargo, cmake, compose, dockerfile, dotnet, gitmodules, go, gradle,  # noqa: E402
+                    jvm_files, make, maven, meson, module_graph, npm, npm_lock, npm_start, npm_tests, project_files,
                     python_build, python_tests, renovate, requirements, sbt, suffix_table, tsc, uv)
 
 SCHEMA = "daodan/premap/v1"
 FILE = "premap.json"
 RULE = "premap@" + SCHEMA  # the source of what the pre-map derives itself: `run` and the coverage gaps
 RANKS = ("model", "reader", "scanner")
+LISTED = "list_files"  # the source of the files the snapshot's header leaves out (`file_inventory.excluded`)
 SOURCES = (module_graph, python_build, requirements, python_tests, npm_lock, npm_tests, npm_start, jvm_files, project_files,
-           gitmodules, autotools, enry, renovate, compose, dockerfile, go, cargo, uv, tsc, npm, cmake, meson, bazel, make,
-           gradle, maven, sbt, dotnet, noir, nextjs)
+           gitmodules, autotools, renovate, compose, dockerfile, go, cargo, uv, tsc, npm, cmake, meson, bazel, make,
+           gradle, maven, sbt, dotnet)
+# Each build tool the stack names (a registry id of `category` `tool`) -> the `NAME`s of the sources that model it
+# (`daodan/data/build-tools.json`); its coherence with the registry and `SOURCES` is a test of the pre-map. A source it
+# names runs only for a tool the stack found (`_chosen`); the others run on every project.
+BUILD_TOOLS = json.loads((SCRIPT_DIR.parent / "data" / "build-tools.json").read_text(encoding="utf-8"))
 IDENTITY = {  # the fields that make two entries one fact, from the strictest to the loosest
-    "noir_entries": (),  # individual observations from a single scanner
-    "framework_entries": (),  # individual observations of a framework's own tool (`next`)
-    "languages": (("language",),),
     "excluded": (("path",),),
     "units": (("root", "kind", "name", "manifest"), ("root", "kind", "name"), ("root", "kind")),
     "workspace": (("root", "tool"),),  # two build systems in one folder are two workspaces
@@ -143,14 +146,74 @@ def _set(entry: dict, facet: str, field: str, key: str | None, value, source: st
         entry["_from"][where] = source
     elif (facet, where) == ("units", "registries"):  # each source states where some dependencies come from
         holder[name] = sorted({*holder[name], *value})
+    elif (facet, where) == ("packages", "used_in"):  # each source states some of the files that use the package
+        holder[name] = _places([*holder[name], *value])
+    elif (facet, where) == ("packages", "declared_in") and _same(facet, field, holder[name], value) and (
+            "#" in str(value) and "#" not in str(holder[name])):  # the same file, and its line
+        holder[name] = value
     elif not _same(facet, field, holder[name], value):
         entry.setdefault("conflicts", []).append({"field": where, "value": value, "source": source,
                                                   "kept_from": entry["_from"][where]})
 
 
-def _add(facet: str, entries: list[dict], item: dict, source: str) -> None:
+def _file(place) -> str:
+    return str(place or "").split("#", 1)[0]
+
+
+def _places(places: list[str]) -> list[str]:
+    """One place per file, the one with its line where a source gives it."""
+    out: dict[str, str] = {}
+    for place in places:
+        if "#" in place or _file(place) not in out:
+            out[_file(place)] = place
+    return sorted(out.values())
+
+
+def _used(packages: list[dict]) -> list[dict]:
+    """A package whose version a central file writes (`used_in`: the files of the units that name it, as the source
+    that resolves the version states them) is one entry: the entries of other sources at that central file join it,
+    and an entry at a file of its `used_in` is that unit's use of it, its line the use's line."""
+    def key(entry: dict, place) -> tuple:
+        return entry["ecosystem"], str(entry["name"]).casefold(), _file(place)
+
+    def fold(target: dict, entry: dict, places: list[str]) -> None:
+        target["used_in"] = _places([*target["used_in"], *places])
+        target["sources"] += [s for s in entry["sources"] if s not in target["sources"]]
+        if entry.get("role") and "role" not in target:  # Gradle's model: a platform() of a catalog's entry
+            target["role"] = entry["role"]
+
+    central: dict[tuple, dict] = {}
+    for entry in packages:
+        if entry.get("used_in"):
+            central.setdefault(key(entry, entry["declared_in"]), entry)
+    if not central:
+        return packages
+    kept = []
+    for entry in packages:
+        target = central.get(key(entry, entry.get("declared_in")))
+        if target is None or target is entry:
+            kept.append(entry)
+            continue
+        target["declared_in"] = _places([target["declared_in"], entry["declared_in"]])[0]
+        if "version" not in target and entry.get("version"):
+            target["version"] = entry["version"]
+        if entry.get("conflicts"):
+            target.setdefault("conflicts", []).extend(entry["conflicts"])
+        fold(target, entry, entry.get("used_in") or [])
+    uses = {key(entry, place): entry for entry in kept for place in entry.get("used_in") or ()}
+    out = []
+    for entry in kept:
+        target = None if entry.get("used_in") else uses.get(key(entry, entry.get("declared_in")))
+        if target is None:
+            out.append(entry)
+        else:
+            fold(target, entry, [entry["declared_in"]])
+    return out
+
+
+def _add(facet: str, entries: list[dict], item: dict, source: str, identity: dict) -> None:
     match = None
-    for level in IDENTITY[facet]:
+    for level in identity[facet]:
         if any(item.get(field) is None for field in level):
             continue
         found = [e for e in entries if source not in e["sources"]
@@ -172,22 +235,24 @@ def _add(facet: str, entries: list[dict], item: dict, source: str) -> None:
             _set(match, facet, field, None, value, source)
 
 
-def join(parts: list[dict]) -> dict:
-    """The facts of `parts` (`{"source", "rank", "facts", "covers"}`) as one entry per fact; see the module's
-    docstring. `covers` (`{kind: [folders]}`) is where a source answers for every unit of a kind: a unit of that kind
+def join(parts: list[dict], identity: dict = IDENTITY) -> dict:
+    """The facts of `parts` (`{"source", "rank", "facts", "covers"}`) as one entry per fact, each facet one of `identity`
+    (the pre-map's, or that of another record made with this machinery: `entry_points`); see the module's docstring. `covers` (`{kind: [folders]}`) is where a source answers for every unit of a kind: a unit of that kind
     and folder no such source states goes to `superseded`, a gap each."""
     order = sorted(range(len(parts)), key=lambda i: (RANKS.index(parts[i]["rank"]), i))
     out: dict[str, list[dict]] = {}
     for i in order:
         for facet, items in (parts[i].get("facts") or {}).items():
-            if facet not in IDENTITY:
-                raise ValueError(f"{parts[i]['source']}: no facet {facet} in the pre-map")
+            if facet not in identity:
+                raise ValueError(f"{parts[i]['source']}: no facet {facet} in the record")
             entries = out.setdefault(facet, [])
             for item in items:
-                _add(facet, entries, item, parts[i]["source"])
+                _add(facet, entries, item, parts[i]["source"], identity)
     for entries in out.values():
         for entry in entries:
             entry.pop("_from")
+    if out.get("packages"):
+        out["packages"] = _used(out["packages"])
     covers = {(kind, root): part["source"] for part in parts for kind, roots in (part.get("covers") or {}).items()
               for root in roots}
     kept, superseded = [], []
@@ -246,17 +311,21 @@ def indexed_by() -> dict[str, frozenset]:
             for analyzer in _analyzers() if analyzer.UNIT_KINDS for language in analyzer.LANGUAGES}
 
 
-def _unlisted(record: dict) -> list[dict]:
-    """Each programming language go-enry counts that no analyzer lists: its code is in no graph. A language whose
-    type the answer does not give is no gap: the type is go-enry's, never guessed. Nor is one whose every file is a
-    build definition (`build`, `enry.build_definition`): what it declares is the pre-map's own facts."""
+def _unlisted(unread: dict) -> list[dict]:
+    """Each programming language among the files the snapshot does not read, counted by Linguist's name and type
+    (`unread`, from the names alone), that no analyzer lists: its code is in no graph. A suffix several languages list
+    (`candidates`) is a gap when all are programming and none is listed, as the files may be any of them."""
     listed = {name for analyzer in _analyzers() for language in analyzer.LANGUAGES
               for name in (suffix_table.NAMES.get(language, language), *ALSO.get(language, ()))}
+    counted = []
+    for name, item in sorted(unread.items()):
+        names = item.get("candidates") or [name]
+        if item["type"] == "programming" and not listed & set(names):
+            counted.append({"language": " / ".join(names), "files": item["files"]})
     return [{"kind": "no_analyzer", "language": item["language"], "files": item["files"], "source": RULE,
              "detail": f"{item['files']} {item['language']} files and no analyzer lists the language: their code is "
                        "in no graph"}
-            for item in record.get("languages", [])
-            if item.get("type") == "programming" and not item.get("build") and item["language"] not in listed]
+            for item in counted]
 
 
 def _coverage(record: dict, context: Context) -> list[dict]:
@@ -355,17 +424,25 @@ def binding_matches(manifest: Path, binding: dict) -> bool:
     if stamp == binding.get("snapshot_stamp") and all(s is None or s[-1] for s in stamp):
         return True
     with open_snapshot(manifest) as store:
-        return logical_digest(store) == binding["logical_digest"] and store["root"] == binding["root"]
+        return inventory_digest(store) == binding.get("inventory_digest") and store["root"] == binding["root"] \
+            and (store.get("unread") or {}) == binding.get("unread") \
+            and (store.get("excluded") or []) == binding.get("excluded")
 
 
 def _inputs(digest, root, sources) -> str:
-    value = [digest, root, [label(s) for s in sources], SCHEMA]
+    value = [digest, root, [label(s) for s in sources], SCHEMA, "package-used-in-v1"]
     if cargo in sources:
         value.append("cargo-package-graph-v1")
     if renovate in sources:
         value.append("workflow-triggers-v1")
-    if noir in sources:
-        value.append("noir-entry-paths-v3")
+        value.append("package-roles-v1")
+        value.append("package-tables-v1")
+        value.append("renovate-ended-v1")
+        value.append("renovate-preset-hosts-v1")
+    if maven in sources:
+        value.append("maven-managed-versions-v1")
+    if gradle in sources:
+        value.append("gradle-platforms-v1")
     return hashlib.sha256(json.dumps(value, sort_keys=True).encode("utf-8")).hexdigest()
 
 
@@ -378,19 +455,23 @@ def _failed(status: dict, error: Exception) -> dict:
     return {"kind": "source_failed", "source": status["source"], "detail": status["reason"]}
 
 
-def _takes_toolchains(runner) -> bool:
+def _takes(runner, name: str) -> bool:
     try:
-        return "toolchains" in inspect.signature(runner).parameters
+        return name in inspect.signature(runner).parameters
     except (TypeError, ValueError):
         return False
 
 
-def _run(source, context: Context, runner, toolchains=()) -> tuple[dict, dict | None, list[dict]]:
+def _run(source, context: Context, runner, toolchains=(), refused=(),
+         identity: dict = IDENTITY) -> tuple[dict, dict | None, list[dict]]:
     started = time.monotonic()
     status = {"source": label(source), "rank": source.RANK}
     try:
         if hasattr(source, "commands"):
             commands = source.commands(context)
+            if commands:  # the tools that run them (the one `egress.asking` names) and the phases they run in, for the plan
+                status.update(tools=sorted({command["tool"] for command in commands}),
+                              phases=sorted({command["phase"] for command in commands if "phase" in command}))
             if not commands:
                 result = None
             elif runner is None:
@@ -400,7 +481,9 @@ def _run(source, context: Context, runner, toolchains=()) -> tuple[dict, dict | 
                                                  "Daodan's container, and their facts are missing until then"}]
             else:
                 try:
-                    results = runner(commands, toolchains=toolchains) if _takes_toolchains(runner) else runner(commands)
+                    given = {name: value for name, value in (("toolchains", toolchains), ("refused", refused))
+                             if _takes(runner, name)}
+                    results = runner(commands, **given)
                 except Exception as error:  # no container here (`container.Gap`): not run, retried when one answers
                     if not (hasattr(error, "cause") and hasattr(error, "remedy")):
                         raise
@@ -408,7 +491,8 @@ def _run(source, context: Context, runner, toolchains=()) -> tuple[dict, dict | 
                                   seconds=round(time.monotonic() - started, 3))
                     return status, None, [{"kind": "model_not_run", "source": status["source"], "cause": error.cause,
                                            "detail": f"{len(commands)} model commands not run: {error.cause}",
-                                           "remedy": error.remedy}]
+                                           "remedy": error.remedy},
+                                          *({**gap, "source": status["source"]} for gap in getattr(error, "gaps", ()))]
                 if len(results) != len(commands):
                     raise ValueError(f"the runner answered {len(results)} of {len(commands)} commands")
                 prepared = [g for r in results for g in r.get("gaps") or ()]
@@ -417,9 +501,9 @@ def _run(source, context: Context, runner, toolchains=()) -> tuple[dict, dict | 
                     result = {**(result or {"facts": {}}), "gaps": [*prepared, *((result or {}).get("gaps") or ())]}
         else:
             result = source.run(context)
-        stated = set((result or {}).get("facts") or {}) - set(IDENTITY)
+        stated = set((result or {}).get("facts") or {}) - set(identity)
         if stated:  # structure only: a library a unit uses is resolved by its analyzer's build tool
-            raise ValueError(f"no facet {', '.join(sorted(stated))} in the pre-map")
+            raise ValueError(f"no facet {', '.join(sorted(stated))} in the record")
     except Exception as error:  # an adapter's every failure is the source's gap, never the pre-map's end
         gap = _failed(status, error)
         status["seconds"] = round(time.monotonic() - started, 3)
@@ -435,18 +519,38 @@ def _run(source, context: Context, runner, toolchains=()) -> tuple[dict, dict | 
             [{**gap, "source": name} for gap in result.get("gaps") or []])
 
 
-def derive(manifest: Path, store, sources=None, runner=None, report=None) -> dict:
+def _chosen(sources, tools) -> tuple:
+    """`sources` without those `BUILD_TOOLS` names for no tool of `tools` (the registry ids the stack found): they run no
+    command and state no gap. With `tools` None (no stack record of this inventory, or the tool did not run) all run."""
+    sources = tuple(SOURCES if sources is None else sources)
+    if tools is None:
+        return sources
+    named = {name for names in BUILD_TOOLS.values() for name in names}
+    wanted = {name for tool in tools for name in BUILD_TOOLS.get(tool, ())}
+    return tuple(source for source in sources if source.NAME not in named or source.NAME in wanted)
+
+
+def _tools(manifest: Path, digest: str):
+    """The build tools the stack step found for the inventory of `digest` (`stack_recognition.named`)."""
+    import stack_recognition
+    return stack_recognition.named(manifest, digest)
+
+
+def derive(manifest: Path, store, sources=None, runner=None, report=None, tools=None) -> dict:
     """The pre-map of the snapshot in `store`; `runner(commands) -> results` runs the model commands, each
     `{tool, argv, cwd, env}` under the project's root, each result `{returncode, stdout, stderr, root}` with
-    `root` the project's absolute path where it ran."""
-    sources = tuple(SOURCES if sources is None else sources)
+    `root` the project's absolute path where it ran; `tools`, the build tools the stack found, chooses the sources
+    (`_chosen`)."""
+    sources = _chosen(sources, tools)
     context = Context(manifest, store)
     ran: dict[int, tuple] = {}
     readers = [i for i, s in enumerate(sources) if not hasattr(s, "commands")]
     for i in readers + [i for i in range(len(sources)) if i not in readers]:
         context.stated = {} if i in readers else join([part for _, part, _ in ran.values() if part])
         toolchains = context.stated.get("toolchains", ())
-        ran[i] = _run(sources[i], context, runner, toolchains)
+        # the `yarn.lock` entries outside the copy the sources before it refused: a restore its runner makes skips them
+        refused = preparation.refusals({"gaps": [gap for _, _, found in ran.values() for gap in found]})
+        ran[i] = _run(sources[i], context, runner, toolchains, refused)
         if report is not None:  # `report(status, done, total)`: each source as it ends
             report(ran[i][0], len(ran), len(sources))
     statuses, parts, gaps = [], [], []
@@ -456,21 +560,28 @@ def derive(manifest: Path, store, sources=None, runner=None, report=None) -> dic
         if part:
             parts.append(part)
         gaps.extend(found)
-    digest = logical_digest(store)
+    listed = store.get("excluded") or []
+    if listed:  # the files the snapshot leaves out are the pre-map's, joined with the submodules (`gitmodules`)
+        parts.append({"source": LISTED, "rank": "reader", "facts": {"excluded": listed}})
+    if store.get("excluded_unknown"):
+        gaps.append({"kind": "attributes_unread", "path": ".", "detail": store["excluded_unknown"], "source": LISTED})
+    digest = inventory_digest(store)
     record = {"schema": SCHEMA,
-              "binding": {"manifest": str(Path(manifest).resolve()), "logical_digest": digest,
-                          "root": store["root"]},
+              "binding": {"manifest": str(Path(manifest).resolve()), "inventory_digest": digest,
+                          "root": store["root"], "unread": store.get("unread") or {}, "excluded": listed},
               "inputs_digest": _inputs(digest, store["root"], sources), "sources": statuses, **join(parts)}
-    if any(p["ecosystem"] == "pypi" for p in record.get("packages", ())):
-        record["packages"] = module_graph.external_packages(context.graph, record["packages"])
+    if record.get("packages"):  # the units' own packages leave; PyPI's also by the module graph
+        python = any(p["ecosystem"] == "pypi" for p in record["packages"])
+        record["packages"] = module_graph.external_packages(context.graph if python else {"modules": [], "edges": []},
+                                                            record["packages"], record.get("units", ()))
+
     gaps.extend(record.pop("superseded", []))
     record.setdefault("units", [])
     for unit in record["units"]:
         unit.setdefault("depends_on", [])
     record["units"].sort(key=lambda u: (u["root"], u["kind"], u.get("name") or ""))
-    from premap.flow_entries import declarations
-    record["declared_entries"] = declarations(record["units"], store)
-    record["gaps"] = gaps + _run_facts(record, context) + _coverage(record, context) + _unlisted(record)
+    record["gaps"] = (gaps + _run_facts(record, context) + _coverage(record, context)
+                      + _unlisted(store.get("unread") or {}))
     return record
 
 
@@ -481,10 +592,11 @@ def write(manifest: Path, sources=None, runner=None, report=None) -> dict:
     confinement.reject_link_chain(target)
     with open_snapshot(manifest) as store:
         stamp = _snapshot_stamp(manifest)
-        record = derive(manifest, store, sources, runner, report)
-        if logical_digest(store) != record["binding"]["logical_digest"] or _snapshot_stamp(manifest) != stamp:
+        record = derive(manifest, store, sources, runner, report, _tools(manifest, inventory_digest(store)))
+        if inventory_digest(store) != record["binding"]["inventory_digest"] or _snapshot_stamp(manifest) != stamp:
             raise ValueError("snapshot changed during the pre-map; retry")
         record["binding"]["snapshot_stamp"] = stamp
+    record["egress"] = egress_state(record)  # stale for a request only when its answer changes (`_asked`)
     descriptor, name = tempfile.mkstemp(prefix=".premap-", dir=target.parent)
     with os.fdopen(descriptor, "wb") as stream:
         stream.write(json.dumps(record, indent=1, ensure_ascii=False, sort_keys=True).encode("utf-8"))
@@ -507,10 +619,64 @@ def state(manifest: Path, sources=None, runner=None) -> dict:
     except (OSError, ValueError) as error:
         return {**report, "state": "corrupt", "reason": str(error)}
     binding = record.get("binding") or {}
-    sources = tuple(SOURCES if sources is None else sources)
-    current = _inputs(binding.get("logical_digest"), binding.get("root"), sources)
-    if record.get("inputs_digest") != current or not binding_matches(manifest, binding):
+    sources = _chosen(sources, _tools(manifest, binding.get("inventory_digest")))
+    inputs = _inputs(binding.get("inventory_digest"), binding.get("root"), sources)
+    if record.get("inputs_digest") != inputs or not binding_matches(manifest, binding):
         return {**report, "state": "stale", "reason": "snapshot or sources changed since the pre-map"}
+    return {**report, **freshness(record, runner)}
+
+
+def _told(record: dict) -> list[dict]:
+    return [gap for gap in record.get("gaps", ()) if gap.get("kind") in ("approval_required", "host_denied")]
+
+
+def egress_state(record: dict) -> dict:
+    """What `egress.decide` says now of each host the record's sources asked about (the hosts its `approval_required`
+    and `host_denied` gaps name): "ask", "allow" or "deny". The record keeps it when written (`egress`, its fingerprint
+    of the answers)."""
+    hosts = sorted({host for gap in _told(record) for host in (gap.get("hosts") or [gap.get("host")]) if host})
+    root = (record.get("binding") or {}).get("root")
+    if not hosts or not root:
+        return {}
+    import egress
+    project = str(Path(root).resolve())  # `egress.project_of`: the store's root
+    state, said = egress.load(project), egress.session(project)
+    return {host: egress.decide(host, project, state, said) for host in hosts}
+
+
+def _asked(record: dict) -> bool:
+    """Whether the answer about a host a source of the record asked for changed since it was written (`egress_state`
+    against the record's `egress`; the owner's decision of 28 November 2026, `T0.C.10`): a request still waiting keeps it as it
+    is, the user's answer makes it run again with it; a "no" lasts one analysis, so the next asks again; a host the
+    proxy opens at 443 only and was asked at another port stays refused, its answer unchanged. As
+    `engine_pass._keep` keeps no contract that waited."""
+    return (record.get("egress") or {}) != egress_state(record)
+
+
+def ask_again(record: dict) -> None:
+    """The requests of a record kept as it is that still wait for an answer, pending again under the tool of the source
+    that asked (`egress.begin` emptied them when the analysis began): the app shows them, and MCP and the command line
+    read them, until the user answers."""
+    root = (record.get("binding") or {}).get("root")
+    if not root:
+        return
+    import egress
+    project = str(Path(root).resolve())
+    tools = {status.get("source"): status.get("tools") or [""] for status in record.get("sources", ())}
+    state, said = egress.load(project), egress.session(project)
+    for gap in _told(record):
+        hosts = [host for host in gap.get("hosts") or () if egress.decide(host, project, state, said) == "ask"]
+        if hosts:  # an `approval_required` gap's (a `host_denied` one names its `host` alone)
+            with egress.asking((tools.get(gap.get("source")) or [""])[0]):
+                egress.collect(project, [{"host": host, "port": "443"} for host in hosts])
+
+
+def freshness(record: dict, runner) -> dict:
+    """The state of a record already bound to the present snapshot and sources (the pre-map, or another record `_run` made):
+    with a runner, stale while model commands are left `not_run`, unless an explicitly disabled container is their recorded
+    cause, and once the answer about a host a source asked for changed (`_asked`)."""
+    if runner is not None and _asked(record):
+        return {"state": "stale", "reason": "the answer about a host a run asked for changed: it runs again with it"}
     unrun = [s for s in record.get("sources", []) if s.get("state") == "not_run"]
     if runner is not None and unrun:
         from container import OFF_CAUSE
@@ -522,16 +688,20 @@ def state(manifest: Path, sources=None, runner=None) -> dict:
                     gap.get("detail") == f"{source['commands']} model commands not run: {OFF_CAUSE}")
         if (getattr(runner, "uses_default_container", False) is not True or os.environ.get("DAODAN_CONTAINER") != "off"
                 or not all(disabled(s) for s in unrun)):
-            return {**report, "state": "stale", "reason": "model commands not run yet"}
+            return {"state": "stale", "reason": "model commands not run yet"}
     # A reader-only scan defers commands. When an actual attempt finds no container,
     # its gap records the cause and remedy, and the resulting scan is current with gaps.
     pending = sum(g.get("kind") == "model_not_run" and "remedy" not in g for g in record.get("gaps", ()))
-    return {**report, "state": "fresh", **({"pending_sources": pending} if pending else {})}
+    return {"state": "fresh", **({"pending_sources": pending} if pending else {})}
 
 
 def ensure(manifest: Path, sources=None, runner=None, report=None) -> dict:
     """The pre-map of `manifest`, derived again when it is not fresh; with a runner, also when model commands were
-    left `not_run` (the whole pre-map again: the join needs every source's part)."""
+    left `not_run` (the whole pre-map again: the join needs every source's part). One kept with a runner asks again what
+    still waits for an answer (`ask_again`)."""
     if state(manifest, sources, runner)["state"] == "fresh":
-        return json.loads(path(manifest).read_text(encoding="utf-8"))
+        record = json.loads(path(manifest).read_text(encoding="utf-8"))
+        if runner is not None:
+            ask_again(record)
+        return record
     return write(manifest, sources, runner, report)

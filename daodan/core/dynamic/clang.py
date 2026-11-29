@@ -26,13 +26,13 @@ adds below it. A unit another build makes is a `runner_not_observed` gap.
 (`indexers.clang.CMAKE`, or with mise the minimum the pre-map states above it), Valgrind unpacked, and each
 root's dependencies restored as the C and C++ analyzer restores them (`indexers.clang.restores`: vcpkg or Conan,
 the pre-map's choice). The
-execution, with no network: per root a Debug build (`-g -O0`, so calls stay calls and have lines) outside the
+execution, behind the run's proxy: per root a Debug build (`-g -O0`, so calls stay calls and have lines) outside the
 copy, then CTest under Callgrind, which traces each test it starts (`--trace-children`), stopped after `LIMIT`
 seconds; then the traces are read in the container (`callgrind.symbolize`).
 
 Not observed, beside what `callgrind.py` says: a test CTest runs through a shell or an interpreter (Valgrind
 skips the system's programs and what they start); a test CTest stops at its own `TIMEOUT` (killed, it writes no
-trace); a dependency CMake fetches at configure (no network then: the configure fails, a gap).
+trace); a dependency CMake fetches at configure from a host the proxy refuses (the configure fails, a gap).
 """
 from __future__ import annotations
 
@@ -41,14 +41,15 @@ import re
 import shlex
 from pathlib import Path
 
+import dynamic
 import preparation
 from dynamic import callgrind
 from indexers import clang as index
 from premap import cmake as premap_cmake
-from premap.container_runner import IMAGE  # Ubuntu 24.04: gcc, g++, make, dpkg, python3
+from container_runner import IMAGE  # Ubuntu 24.04: gcc, g++, make, dpkg, python3
 
 # The observer this module is (`dynamic.observers`): its entry, its recorder's version, the languages it observes.
-ENTRY, VERSION, LANGUAGES = "dynamic-callgrind-clang", f"{callgrind.VALGRIND_VERSION}+1", ("c", "cpp")
+NAME, VERSION, LANGUAGES = "dynamic-callgrind-clang", f"{callgrind.VALGRIND_VERSION}+1", ("c", "cpp")
 RUNNER, ARGV = "ctest", ["ctest", "--output-on-failure", "--timeout", "1800"]  # a test's own TIMEOUT stays its own
 TESTS = re.compile(r"(?im)^[ \t]*(?:add_test|gtest_discover_tests|gtest_add_tests|catch_discover_tests"
                    r"|doctest_discover_tests)[ \t]*\(")
@@ -74,7 +75,8 @@ def _inside(rel: str, folder: str) -> bool:
 
 def plan(record: dict, files: list[str], read) -> dict:
     """`{runs, gaps, toolchains}` from the pre-map `record`, the snapshot's `files` and `read(rel)` their text: a
-    run is `{root, runner, argv}`, a root that declares no test a `no_tests` gap."""
+    run is `{root, runner, argv}`, the command a `tests` entry declares for the root (`dynamic.declared`, with its
+    `declared_in`) else `ARGV`; a root that declares no test a `no_tests` gap."""
     units, states = index.configure_roots(record.get("units"), record.get("workspace"))
     gaps = [{"kind": "runner_not_observed", "path": state["root"],
              "detail": f"{state['root']}: {state['cause']}; its tests are not observed"} for state in states]
@@ -93,7 +95,9 @@ def plan(record: dict, files: list[str], read) -> dict:
             gaps.append({"kind": "no_tests", "path": root, "detail": f"no CMake file of {root} declares a test "
                          "(add_test, with enable_testing or include(CTest)): no ctest to run"})
             continue
-        runs.append({"root": root, "runner": RUNNER, "argv": ARGV})
+        chosen = dynamic.declared(record, RUNNER, root)
+        runs.append({"root": root, "runner": RUNNER, "argv": chosen["argv"], "declared_in": chosen["declared_in"]}
+                    if chosen else {"root": root, "runner": RUNNER, "argv": ARGV})
     wanted = index.wanted_cmake([item for item in record.get("toolchains") or [] if item.get("tool") == "cmake"])
     return {"runs": runs, "gaps": gaps, "toolchains": [wanted] if wanted and runs else []}
 

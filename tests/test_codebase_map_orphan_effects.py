@@ -8,7 +8,7 @@ def test_write_coverage_distinguishes_writers_and_reopens_pages_on_the_same_snap
     links = {"entries": [{"symbol": root, "site": "ui.py:1", "kind": "azione"}], "gaps": [], "edges": [
         edge(root, "job.py::save"), edge("job.py::save", "store:db/orders", "scrive", 2),
         edge("job.py::other", "store:db/orders", "scrive", 4),  # same key, no call
-        edge(root, "job.py::sample", confidence="sampled"), edge("job.py::sample", "job.py::flush"),
+        edge(root, "job.py::unsure", conflict=True), edge("job.py::unsure", "job.py::flush"),
         edge("job.py::flush", "store:db/orders", "scrive", 5),
         edge(root, "job.py::diverged", conflict=True), edge("job.py::diverged", "store:db/status", "scrive", 6),
         edge("job.py::save", "store:db/orders", "scrive", 2),  # duplicate evidence at one site
@@ -26,7 +26,7 @@ def test_write_coverage_distinguishes_writers_and_reopens_pages_on_the_same_snap
     rows = {r["writer"]: r for r in page["effects"] + rest["effects"]}
     assert set(rows) == {"job.py::other", "job.py::flush", "job.py::diverged"}
     assert rows["job.py::other"]["site"] == "a.py:4" and rows["job.py::other"]["effect"] == "store:db/orders"
-    assert "sampled" in rows["job.py::flush"]["reason"] and "conflict" in rows["job.py::diverged"]["reason"]
+    assert all("conflict" in rows[writer]["reason"] for writer in ("job.py::flush", "job.py::diverged"))
     links["edges"].append(edge(root, "job.py::other"))
     with patch.object(traces.flows, "cached_links", return_value=("snap2", links)):
         assert traces.orphan_effects(manifest, [])["reached"] == 3

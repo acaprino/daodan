@@ -5,11 +5,10 @@ running an engine at query time. Each reference has one source: the edge store's
 rows for it when it has any (a hole is no answer), else the lexical resolver. Two
 answers never merge: where the store names another declaration it wins, and the
 difference is counted in `coverage.lexical_disagreements`; a definition outside the
-project removes the edge. An end seen in a run (`edge_store.SEEN`) answers only a
+project removes the edge. An end seen in a run (`edge_store.OBSERVED`) answers only a
 reference that neither the store's proven rows nor the lexical resolver answer, with
-confidence `observed`, or `sampled` where no exact end answers: it proves the call can
-arrive there, never that a proven edge is wrong. A sampled edge between two declarations
-answers no reference. A lexical target the caller overrides stays, and its
+confidence `observed`: it proves the call can arrive there, never that a proven edge
+is wrong. A lexical target the caller overrides stays, and its
 divergence from the store is surfaced in `conflicts`. Candidate answers stay outside
 confirmed edges. The store's rows with no reference (`occurrences`) are the index's answers at sites the
 snapshot lists none for, an attribute or a type's member among them: they are handed over whole, by no merge.
@@ -28,7 +27,7 @@ if str(SCRIPT_DIR) not in sys.path:
 
 import resolution  # noqa: E402
 import resolve_edges  # noqa: E402
-from edge_store import SEEN  # noqa: E402
+from edge_store import OBSERVED  # noqa: E402
 import semantic_store  # noqa: E402
 from snapshot_store import SnapshotStore, _unpack, logical_digest, open_snapshot  # noqa: E402
 
@@ -54,12 +53,22 @@ def call_ends(ref: dict):
         yield {**end, **flag}
 
 
+# The package of the page's `invoke` of Tauri, as an engine names a call it resolved into a package (`external`).
+TAURI_SDK = ("npm", "@tauri-apps/api")
+
+
+def into_command_sdk(ref: dict) -> bool:
+    """Whether an engine resolved the call `ref` into the package of the page's `invoke` (`TAURI_SDK`): the SDK dispatches
+    the command, so the registered native function is its destination. Kept here, by the reader of the engine's answers,
+    so that the links name no tool."""
+    sdk = ref.get("external") or {}
+    return (sdk.get("manager"), sdk.get("package")) == TAURI_SDK
+
+
 def uncertainty(evidence: dict) -> str | None:
     """Why a call, a binding, or an effect derived from it cannot establish a path."""
     if evidence.get("conflict"):
         return "conflicting destinations at the same call site"
-    if evidence.get("confidence") == "sampled" or evidence.get("handler_confidence") == "sampled":
-        return "sampled stack; the direct call was not observed"
     return None
 
 _PROTOCOL_BASES = frozenset({"Protocol", "typing.Protocol", "typing_extensions.Protocol"})
@@ -182,8 +191,9 @@ def _store_answer(rows, target_kinds: dict) -> dict | None:
 
     A direct callable end is the target; a contract with one project implementation and no
     external end points to the implementation; several callable ends, or an uncertain one, are a
-    candidate; with only external ends the reference is external; with only values it stays
-    unresolved, `project-value`. A dead end, or a target outside the declarations, answers nothing.
+    candidate; with only external ends the reference is external, and `external_symbols` lists the symbol of each
+    (`external` keeps the first end's package); with only values it stays unresolved, `project-value`, and the one
+    kind the ends share is `detail`. A dead end, or a target outside the declarations, answers nothing.
     """
     rows = [row for row in rows if row["verdict"] != "dead-end" and not (
         row["verdict"] == "project-callable" and row["confidence"] != "uncertain"
@@ -213,10 +223,20 @@ def _store_answer(rows, target_kinds: dict) -> dict | None:
         return {"target": None, "row": reached[0], "candidate": "several-targets",
                 "target_ids": sorted(set(direct + implemented))}
     if external:
-        return {"target": None, "row": external[0], "external": external[0].get("external"),
-                "reason": external[0]["payload"].get("reason") or "external"}
-    values = any(row["verdict"] == "project-value" for row in sure)
-    return {"target": None, "row": sure[0], "reason": "project-value" if values else sure[0]["verdict"]}
+        answer = {"target": None, "row": external[0], "external": external[0].get("external"),
+                  "reason": external[0]["payload"].get("reason") or "external"}
+        if len(external) == len(sure):  # no end of another class beside them: the symbols name the whole answer
+            answer["external_symbols"] = sorted({row["symbol"] for row in external if row.get("symbol")})
+        return answer
+    values = [row for row in sure if row["verdict"] == "project-value"]
+    answer = {"target": None, "row": sure[0], "reason": "project-value" if values else sure[0]["verdict"]}
+    named = {(row.get("payload") or {}).get("binding_id") for row in values}  # the value's declaration, when one
+    if len(named) == 1 and None not in named:
+        answer["binding_id"] = named.pop()
+    kinds = {(row.get("payload") or {}).get("detail") for row in values}  # what the value is: a parameter, a variable
+    if len(values) == len(sure) and len(kinds) == 1 and None not in kinds:
+        answer["detail"] = next(iter(kinds))
+    return answer
 
 
 def load_edge_view(
@@ -353,23 +373,21 @@ def load_edge_view(
             if kind == "call":
                 ends = {}
                 for row in found_rows:
-                    if row["confidence"] in SEEN and row["verdict"] == "project-callable" and row.get("target_id") in target_kinds:
+                    if row["confidence"] == OBSERVED and row["verdict"] == "project-callable" and row.get("target_id") in target_kinds:
                         end = {key: row[key] for key in ("target_id", "confidence", "resolver")}
                         if (row.get("payload") or {}).get("conflict"):
                             end["conflict"] = True
                         ends[(row["target_id"], row["confidence"], row["resolver"])] = end
                 if ends:
                     record["observations"] = [ends[key] for key in sorted(ends)]
-            answer = _store_answer([row for row in found_rows if row["confidence"] not in SEEN], target_kinds)
+            answer = _store_answer([row for row in found_rows if row["confidence"] != OBSERVED], target_kinds)
             if answer is None:
                 # No proven answer from the store: the lexical one stands, and a hole says why the store has
-                # none; where the lexical resolver has none either, an end seen in a run answers, the exact first.
+                # none; where the lexical resolver has none either, an end seen in a run answers.
                 if ref_id in holes:
                     record["hole"] = holes[ref_id]
-                for seen in SEEN:
-                    if answer is not None or res_state == "resolved":
-                        break
-                    answer = _store_answer([row for row in found_rows if row["confidence"] == seen], target_kinds)
+                if res_state != "resolved":
+                    answer = _store_answer([row for row in found_rows if row["confidence"] == OBSERVED], target_kinds)
             if answer is not None:
                 found, row = answer["target"], answer["row"]
                 eng_resolver = row.get("resolver")
@@ -398,7 +416,7 @@ def load_edge_view(
                         target_id=found,
                         resolution="resolved",
                         resolver=eng_resolver,
-                        confidence=row["confidence"] if row["confidence"] in SEEN else "confirmed",
+                        confidence=row["confidence"] if row["confidence"] == OBSERVED else "confirmed",
                         provenance=[eng_resolver],
                         reason=eng_reason or f"engine-{row.get('verdict')}",
                         target_kind=target_kinds.get(found, "concrete"),
@@ -424,8 +442,14 @@ def load_edge_view(
                 else:
                     record.update(target_id=None, resolution="unresolved", resolver=eng_resolver,
                                   confidence=None, provenance=[], target_kind=None, reason=answer["reason"])
+                    if answer.get("binding_id"):
+                        record["binding_id"] = answer["binding_id"]
                     if answer.get("external"):
                         record["external"] = answer["external"]
+                    if answer.get("external_symbols"):
+                        record["external_symbols"] = answer["external_symbols"]
+                    if kind == "read" and "detail" in answer:
+                        record["detail"] = answer["detail"]
 
             if kind == "read":
                 reads.append(record)

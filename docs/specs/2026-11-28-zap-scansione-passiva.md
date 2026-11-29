@@ -1,12 +1,12 @@
 # ZAP come proxy passivo dell'esplorazione
 
-**Stato:** proposta, 28 novembre 2026. Nulla è applicato e nulla è stato provato nel container. Si innesta sull'esplorazione dell'app avviata ([interfacce del progetto](2026-11-19-interfacce-del-progetto.md), 7.4) e sul [registro dell'esecuzione](2026-11-19-esecuzione-del-programma.md), sezione 5, e ne usa le parole (scambio, ingresso, lacuna).
+**Stato:** proposta, 28 novembre 2026, allineata il 29 novembre a `develop`. Nulla è applicato e nulla è stato provato nel container. È fuori dal piano attivo ([`docs/plans/refactoring.md`](../plans/refactoring.md)) e non è un requisito dell'[architettura](architettura.md): la voce che la tiene è nel [backlog](../backlog.md). Si innesta sull'esplorazione dell'app avviata, parte dello step `run_and_observe`, e usa le parole (scambio, ingresso, lacuna) di due spec rimosse il 25 novembre, leggibili nella storia di git: `git show 614c940:docs/specs/2026-11-19-interfacce-del-progetto.md` (7.4) e `git show 614c940:docs/specs/2026-11-19-esecuzione-del-programma.md` (sezione 5).
 
 Daodan deve dare ai ruoli di sicurezza la risposta effettiva del programma: intestazioni, cookie e ciò che arriva al client in caso di errore. Oggi `browser-security-auditor` e `secret-exposure-auditor` la dichiarano lacuna, perché dal codice non si legge.
 
 ## Comportamento attuale
 
-- `dynamic/explore.cjs` avvia Chromium senza proxy (`chromium.launch`, riga 135) e di ogni richiesta `fetch` o `xhr` tiene metodo e URL. Non tiene intestazioni né cookie della risposta.
+- `dynamic/explore.cjs` avvia Chromium senza proxy (`chromium.launch`) e di ogni richiesta `fetch` o `xhr` tiene metodo e URL. Non tiene intestazioni né cookie della risposta.
 - Nessun controllo sulle intestazioni esiste in Daodan, né a mano né con uno strumento.
 - `reviewer-common.md` ha già la classe di evidenza `tool-reported`: ciò che uno strumento del pacchetto di evidenze ha riportato.
 
@@ -16,7 +16,7 @@ Daodan deve dare ai ruoli di sicurezza la risposta effettiva del programma: inte
 
 Motivo 1.
 
-- L'immagine ufficiale `ghcr.io/zaproxy/zaproxy`, fissata per digest, parte come servizio del pod dell'esplorazione (`container.beside`), con `zap.sh -daemon -silent -host 127.0.0.1 -port <porta>`. `-silent` impedisce a ZAP ogni richiesta non chiesta, controllo degli aggiornamenti compreso; il pod è già senza rete verso l'esterno.
+- L'immagine ufficiale `ghcr.io/zaproxy/zaproxy`, fissata per digest, parte come servizio del pod dell'esplorazione (`container.beside`), con `zap.sh -daemon -silent -host 127.0.0.1 -port <porta>`. `-silent` impedisce a ZAP ogni richiesta non chiesta, controllo degli aggiornamenti compreso; dal pod si esce comunque solo attraverso il proxy di `egress`, che chiede l'approvazione per ogni host fuori dalla whitelist.
 - La porta la sceglie Daodan fuori da quelle che l'app dichiara. L'API di ZAP ascolta solo nel pod: nessuna porta è pubblicata sull'host.
 - ZAP non esegue codice del progetto: riceve gli scambi del browser. Gira comunque nel container, mai sull'host.
 
@@ -60,12 +60,13 @@ Parametri e soglie nel README del benchmark, scritti prima di ogni misura. Giran
    - Il nome delle chiavi di un avviso nella risposta JSON dell'API.
    - L'avvio di ZAP senza rete con `-silent`, e se l'API chiede una chiave quando chi chiama sta nello stesso pod.
    - Dimensione dell'immagine `stable` e dell'immagine `bare`, e se la `bare` basta.
+   - Da dove arriva l'immagine: `ghcr.io` non è fra gli host canonici di `egress`, quindi il primo scaricamento chiede l'approvazione dell'utente (`approval_required` senza risposta).
    - La licenza di ZAP e delle sue regole, dalla sua distribuzione.
 1. **Fedeltà:** un'app di prova scritta per questo, con semi (nessuna CSP, cookie di sessione senza `HttpOnly`, traccia dell'errore nella risposta) ed esche (la stessa pagina con l'intestazione corretta). Ogni seme ha il suo avviso e nessuna esca ne ha uno.
 2. **L'esplorazione non cambia:** stessi controlli premuti e stesse funzioni osservate con e senza il proxy.
 3. **Costo:** secondi di avvio di ZAP, RAM di picco del pod, durata dell'esplorazione con e senza.
 4. **Rumore:** sugli stessi progetti di `benchmarks/project-model` che l'esplorazione già apre, avvisi per regola; quelli senza senso su `http://localhost` si contano prima di decidere se toglierli.
-5. **Isolamento:** nessuna richiesta di ZAP esce dal pod; sull'host non compare nessun file e nessuna porta.
+5. **Isolamento:** nessuna richiesta di ZAP arriva al proxy di `egress`; sull'host non compare nessun file e nessuna porta.
 6. **Review:** su una review con la lacuna «politica effettiva della risposta» dichiarata, lacune che gli avvisi chiudono e finding confermati o smentiti.
 
 ## Motivi delle scelte
@@ -80,7 +81,7 @@ Nessuna è misurata.
 ## Da decidere
 
 - **La scansione attiva.** Fuori da questa spec: attacca davvero l'app. Nel pod senza rete e su dati di prova agisce solo lì, ma chiede una decisione esplicita del proprietario e una spec sua.
-- **L'import OpenAPI di ZAP** per gli ingressi con parametri o corpo, che il registro dell'esecuzione propone come lacuna `entry_not_exercised` («Da decidere»): si valuta dopo la prova 1.
+- **L'import OpenAPI di ZAP** per gli ingressi con parametri o corpo, che la spec rimossa dell'esecuzione del programma proponeva come lacuna `entry_not_exercised`: si valuta dopo la prova 1.
 - **Quando gira:** a ogni esplorazione, o solo quando la review ha un ruolo di sicurezza nel roster.
 - **API o Automation Framework** per leggere gli avvisi (motivo 3).
 

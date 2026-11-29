@@ -94,19 +94,24 @@ def analysis():
 
 
 def options(restored: dict, toolchains=(), hosts=()) -> tuple[list[str], dict]:
-    """The standalone restore, or the instructions to build it once in the current analysis."""
+    """The standalone restore, its packages' lifecycle scripts as `run_in_container`'s `generate` (behind the
+    run's proxy, `preparation.rebuild`), or the instructions to build both once in the current analysis."""
+    alone = {"generate": "\n".join(restored["generate"])} if restored.get("generate") else {}
     if not restored["lines"] or _session() is None:
-        return restored["lines"], {}
+        return restored["lines"], alone
     import container
     beside = container.BESIDE.get()
     if beside and (beside[1] or (beside[0] and beside[2])):
         # A lifecycle hook may require the CI's environment or a service already running beside the CI steps.
-        return restored["lines"], {}
+        return restored["lines"], alone
     chains = preparation.toolchains([t for t in toolchains if t.get("tool") == "node"
                                     and preparation.EXACT.match(str(t.get("version") or ""))])
-    script = "\n".join([f"mkdir -p {preparation.T}/bin \"$HOME\"", *preparation.setup(["node"])["lines"],
-                        *chains["lines"], "cd /work || exit 70", *restored["lines"]])
-    return [], {"node_restore": {"script": script, "inputs": [f"{preparation.IN}/{name}" for _, _, name in
+    node = preparation.setup(["node"])  # as root, before the restore (`container.tool_phase`)
+    script = "\n".join([f"mkdir -p {preparation.T}/bin \"$HOME\"", *chains["lines"], "cd /work || exit 70",
+                        *restored["lines"]])
+    return [], {"node_restore": {"tools": {"lines": node["lines"], "caps": node["caps"]}, "script": script,
+                                 "generate": "\n".join(["cd /work || exit 70", *restored.get("generate", ())]),
+                                 "inputs": [f"{preparation.IN}/{name}" for _, _, name in
                                                               (preparation.NODE, *chains["files"])],
                                  "hosts": sorted({*preparation.NODE_REGISTRIES, *restored["hosts"], *chains["hosts"],
                                                   *hosts})}}
@@ -137,6 +142,7 @@ def clone(engine, image, project, copy, request, visibility, mounts, limits, tim
     """Restore into separate engine-managed volumes, then copy them read-only into this consumer's volumes, with
     its helper files: the copy its own preparation still has to take in, none."""
     import container
+    import egress
     folder = _session()
     shared, extra = copy.with_name("node.tar"), copy.with_name("inputs.tar")
     _split(copy, shared, extra, request["inputs"])
@@ -148,7 +154,8 @@ def clone(engine, image, project, copy, request, visibility, mounts, limits, tim
     lock.mkdir(exist_ok=True)
     owner = int((folder / "owner").read_text(encoding="ascii"))
     with confinement.project_lock(lock, timeout=timeout):
-        names, gaps = _seed(engine, image, request, visibility, limits, timeout, out_dir, hide, shared, lock, owner)
+        names, gaps = _seed(engine, image, request, visibility, limits, timeout, out_dir, hide, shared, lock, owner,
+                            egress.name(project))
     # Copy work and package caches. Each consumer bootstraps its own adapter and tools at their pinned versions.
     # Its helper files go in with this phase: an engine fills a volume from what is copied in before the start
     # only while the volume is empty, so after the clone they would stay under the mount, unseen.
@@ -165,8 +172,9 @@ def clone(engine, image, project, copy, request, visibility, mounts, limits, tim
     return None, gaps  # nothing is left for the consumer's preparation to copy in
 
 
-def _seed(engine, image, request, visibility, limits, timeout, out_dir, hide, shared, lock, owner):
+def _seed(engine, image, request, visibility, limits, timeout, out_dir, hide, shared, lock, owner, project):
     import container
+    import egress
     ready = lock / "ready"
     gaps = []
     if ready.exists():
@@ -180,29 +188,65 @@ def _seed(engine, image, request, visibility, limits, timeout, out_dir, hide, sh
     network, proxy = f"daodan-net-{token}", f"daodan-proxy-{token}"
     lease.touch()
     container.record_volumes(entry, engine.name, owner, names)
+    logged = []  # the proxy whose refusals are still to read
+
+    def refusals():
+        return egress.refused(container.cli(engine, "logs", logged.pop()).stdout.decode("utf-8", "replace"))
+
     try:
         for name in names:
             container.checked(container.cli(engine, "volume", "create", name), "Node seed volume create")
-        container.checked(container.cli(engine, "network", "create", "--internal", network), "Node restore network")
-        container.start_proxy(engine, proxy, network, tuple(request["hosts"]))
+        opened = container.internal_network(engine, network)  # a note of an engine older than Docker 28
+        container.start_proxy(engine, proxy, network, tuple(request["hosts"]), project)
+        logged.append(proxy)
         script = (container.named() if visibility == "blind" else "") + request["script"]
+        env = {**preparation.ENV, **container.proxy_environment(f"http://proxy:{container.PROXY_PORT}")}
+        mounts = [f"{names[0]}:{container.WORKDIR}", f"{names[1]}:{container.STATE}"]
+        (out_dir / "node-restore.log").unlink(missing_ok=True)  # the tools, then the restore, write it
+        # the copy given to `NOBODY`, Node installed as root without /work, the restore as `NOBODY` (`T3.A.6b`)
+        for step in (lambda: container.own(engine, image, shared, mounts, limits, timeout, out_dir, False),
+                     lambda: container.tool_phase(engine, image, request["tools"], network, env, mounts[1], limits,
+                                                  timeout, out_dir, log="node-restore")):
+            made = step()
+            container.mask_file(made.get("log"), hide)
+            container.append_record(out_dir / container.RECORD_NAME,
+                                    {**container.mask_row(made, hide), "preparation": lock.name})
+            if made.get("outcome") != "exited" or made.get("exit_code") != 0:
+                raise container.Gap(made.get("cause") or f"the {made['phase']} phase of the Node restore failed",
+                                    f"see {Path(made['log']).name}", opened)
         row = container.phase(engine, "node-restore", image=image, network=network, command=["sh", "-ec", script],
-                              env={**preparation.ENV, **container.proxy_environment(f"http://proxy:{container.PROXY_PORT}")},
-                              limits=limits, timeout=timeout, copy=shared, outputs=[], out_dir=out_dir,
-                              volumes=[f"{names[0]}:{container.WORKDIR}", f"{names[1]}:{container.STATE}"])
+                              env=env, limits=limits, timeout=timeout, copy=None, outputs=[], out_dir=out_dir,
+                              volumes=mounts, flags=container.RESTORE, log="node-restore")
         container.mask_file(row.get("log"), hide)
         container.append_record(out_dir / container.RECORD_NAME,
                                 {**container.mask_row(row, hide), "preparation": lock.name})
-        if row.get("outcome") != "exited" or row.get("exit_code") != 0:
-            raise container.Gap(row.get("cause") or "Node dependency preparation failed", "see node-restore.log")
-        log = Path(row["log"]).read_text(encoding="utf-8", errors="replace")
-        gaps = [*preparation.missing(log), *preparation.restore_gaps(log), *preparation.generation_gaps(log)]
+        began = row.get("log")
+        if row.get("outcome") == "exited" and row.get("exit_code") == 0 and request.get("generate"):
+            # the packages' lifecycle scripts, behind the same proxy (`preparation.rebuild`, `T3.A.6d`)
+            row = container.phase(engine, "node-generate", image=image, network=network,
+                                  command=["sh", "-c", request["generate"]], env=env, limits=limits,
+                                  timeout=timeout, copy=None, outputs=[], out_dir=out_dir, volumes=mounts,
+                                  flags=container.RESTORE, log="node-restore")
+            container.mask_file(row.get("log"), hide)
+            container.append_record(out_dir / container.RECORD_NAME,
+                                    {**container.mask_row(row, hide), "preparation": lock.name})
+        asked, denied = egress.collect(project, refusals())  # before the proxy goes
+        if row.get("outcome") != "exited" or row.get("exit_code") != 0:  # the run says the gaps of its proxy
+            raise container.Gap(row.get("cause") or "Node dependency preparation failed", "see node-restore.log",
+                                [*opened, *denied, *egress.approval_gap(asked)])
+        log = Path(began).read_text(encoding="utf-8", errors="replace")  # the restore's, then the scripts'
+        gaps = [*preparation.missing(log), *preparation.restore_gaps(log), *preparation.generation_gaps(log), *denied]
         if not gaps:  # a partial install remains usable by this consumer alone
             ready.write_text(token, encoding="ascii")
     except BaseException:
         container.remove_volumes(engine, entry, owner, names)
         raise
     finally:
+        if logged:  # the restore stopped before they were read: its requests still wait for an answer
+            try:
+                egress.collect(project, refusals())
+            except (OSError, subprocess.TimeoutExpired):
+                pass
         container.cli(engine, "rm", "-f", proxy)
         container.cli(engine, "network", "rm", network)
     return names, gaps

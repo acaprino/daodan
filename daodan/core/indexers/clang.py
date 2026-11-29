@@ -2,15 +2,16 @@
 
 `index` takes the pre-map's units and workspaces as they are and discovers no unit itself: each `cmake-target`
 is configured from the root of the CMake workspace holding it, or from its own. A configure runs the project's
-CMake code, so it runs only in a container (`container.run_in_container`), in one phase with no network, over a
-copy of the project: `clang_run.py` there configures each root (a fetched dependency is never downloaded: a unit
-that needs one to configure is not indexed, `unavailable` with what CMake recorded and its own output, as is one
-whose configure reads a submodule the pre-map finds not checked out) and runs scip-clang over the compilation
-database. CMake, scip-clang and that script are what the copy carries under
-`TOOLS`, CMake and scip-clang downloaded once by Daodan into the shared directory and checked by sha256. A CMake
-minimum the pre-map states above `CMAKE` (`toolchains`) is installed at that version by mise in a preparation
-before it, the only phase with a network, which reaches mise's hosts only (`preparation.toolchains`); what it
-could not install is a gap and the configure runs with `CMAKE`. A root that declares vcpkg or Conan is restored
+CMake code, so it runs only in a container (`container.run_in_container`), in one phase behind the run's proxy, over a
+copy of the project: `clang_run.py` there configures each root (a fetched dependency is never downloaded there: a
+unit that needs one to configure is not indexed, `unavailable` with what CMake recorded and its own output, as is
+one whose configure reads a submodule the pre-map finds not checked out) and runs scip-clang over the compilation
+database. The hosts of what CMake recorded ask as every host does (`egress`, `approved`); a root whose hosts the
+user allows is configured again in a second run's preparation, FetchContent downloading through the proxy. CMake,
+scip-clang and that script are what the copy carries under `TOOLS`, CMake and scip-clang downloaded once by Daodan
+into the shared directory and checked by sha256. A CMake minimum the pre-map states above `CMAKE` (`toolchains`) is
+installed at that version by mise in a preparation before it, which reaches mise's
+hosts only (`preparation.toolchains`); what it could not install is a gap and the configure runs with `CMAKE`. A root that declares vcpkg or Conan is restored
 in that preparation, with the registries and the manager's hosts open and a CMake on the path, as the pre-map's
 configure of it is (`restores`): the configure reads the initial cache the restore writes, which names the
 manager's toolchain file; a restore that fails is a `restore_failed` gap. The image
@@ -21,7 +22,7 @@ The other builds give the database from their own run (`builds`), the ways scip-
 setup, whose Ninja backend writes it; the project's make under Bear, with the targets the pre-map states; a Go
 module's cgo packages built by the go command under Bear; Bazel's compile actions, from `bazel aquery` (what
 hedron's extractor reads), run in the preparation with Bazel's hosts open since it fetches what the analysis reads.
-Meson, make and the go build run the project's code: in the execution, with no network; the preparation downloads
+Meson, make and the go build run the project's code: in the execution, behind the run's proxy; the preparation downloads
 the modules a cgo build requires. Bear is Ubuntu's package (`BEAR`); a Bazel the project states and a Go minimum
 above the pin are installed by mise in the preparation (`wanted`). Each unit states the build that gave its
 commands; a build that writes no database is a gap with the tool's own output; MSBuild gives none (`unbuilt`).
@@ -51,6 +52,7 @@ when its symbol has bodies at several places, each place a candidate. `unanswere
 """
 from __future__ import annotations
 
+import bisect
 import collections
 import json
 import posixpath
@@ -189,39 +191,60 @@ def enclose(index) -> int:
     return done
 
 
-MACRO = re.compile(r"`[^`]*:\d+:\d+`!$")  # a macro's symbol: scip-clang names it by where it is defined
-IDENTIFIER = re.compile(rb"[A-Za-z_]\w*")
-LITERAL = re.compile(rb'"(?:\\.|[^"\\])*"' rb"|'(?:\\.|[^'\\])*'|//.*|/\*.*?\*/")  # blanked: no names there
+# A macro's symbol: scip-clang names it by where it is defined. A SCIP symbol is no source: no grammar reads it.
+MACRO = re.compile(r"`([^`]*):(\d+):\d+`!$")
+# The leaves of the C and C++ grammars that write a name (a keyword that names a type is `primitive_type`).
+NAMES = frozenset({"identifier", "field_identifier", "type_identifier", "namespace_identifier",
+                   "statement_identifier", "primitive_type"})
 
 
-def _arguments(lines: list[bytes], line: int, end: int) -> list[tuple[int, int, bytes]]:
-    """`(line, byte column, name)` of each identifier in the arguments of a macro invoked at `line`, its name ending
-    at byte `end`: the parenthesized list after it, across lines; none without one."""
-    row, column = line - 1, end
-    while row < len(lines) and not lines[row][column:].strip():
-        row, column = row + 1, 0
-    if row >= len(lines):
-        return []
-    column += len(lines[row][column:]) - len(lines[row][column:].lstrip())
-    if lines[row][column:column + 1] != b"(":
+def _tokens(index, rel: str) -> list[tuple[int, int, str, bytes]]:
+    """`(line, byte column, type, text)` of each leaf of the file's tree, in order, as tree-sitter reads the bytes
+    as they are (`_tree` reads them prepared, which blanks some directives and macros), without the leaves the
+    parser supplies as missing; none without a grammar. Comments and literals are leaves of their own (or hold
+    no name), so a name in them is no token here."""
+    key = (rel, "tokens")
+    if key not in index._trees:
+        from languages._treesitter import get_parser
+        loaded = get_parser(_language(index, rel))
+        try:
+            source = (index.root / rel).read_bytes()
+        except OSError:
+            source = None
+        out = []
+        cursor = loaded[0].parse(source).walk() if loaded and source is not None else None
+        while cursor is not None:
+            node = cursor.node
+            if node.child_count == 0 and not node.is_missing:
+                out.append((node.start_point[0] + 1, node.start_point[1], node.type, node.text))
+            if cursor.goto_first_child() or cursor.goto_next_sibling():
+                continue
+            while cursor.goto_parent():
+                if cursor.goto_next_sibling():
+                    break
+            else:
+                cursor = None
+        index._trees[key] = out
+    return index._trees[key]
+
+
+def _arguments(index, rel: str, line: int, end: int) -> list[tuple[int, int, bytes]]:
+    """`(line, byte column, name)` of each name in the arguments of a macro invoked at `line`, its name ending at
+    byte `end`: the parenthesized list of tokens right after it, across lines; none without one."""
+    tokens = _tokens(index, rel)
+    at = bisect.bisect_left(tokens, (line, end))
+    if at == len(tokens) or tokens[at][2] != "(":
         return []
     depth, out = 0, []
-    for row in range(row, min(len(lines), row + 200)):
-        text = LITERAL.sub(lambda found: b" " * len(found.group()), lines[row])
-        while column < len(text):
-            byte = text[column:column + 1]
-            word = IDENTIFIER.match(text, column) if depth and (column == 0 or not (
-                text[column - 1:column].isalnum() or text[column - 1:column] == b"_")) else None
-            if word:
-                out.append((row + 1, column, word.group()))
-                column = word.end()
-                continue
-            depth += byte == b"("
-            depth -= byte == b")"
-            if depth == 0:
-                return out
-            column += 1
-        column = 0
+    for row, column, kind, text in tokens[at:]:
+        if row >= tokens[at][0] + 200:
+            return []
+        depth += kind == "("
+        depth -= kind == ")"
+        if depth == 0:
+            return out
+        if kind in NAMES:
+            out.append((row, column, text))
     return []
 
 
@@ -248,16 +271,6 @@ def macro_arguments(index) -> int:
     arguments name sits at the macro's name. Each identifier of the arguments takes the symbol of its name written
     there, when one symbol has that name, and the macro's name keeps what no argument took: its body's own;
     returns how many occurrences it placed."""
-    sources: dict[str, list[bytes]] = {}
-
-    def lines(rel: str) -> list[bytes]:
-        if rel not in sources:
-            try:
-                sources[rel] = (index.root / rel).read_bytes().split(b"\n")
-            except OSError:
-                sources[rel] = []
-        return sources[rel]
-
     added = 0
     for rel, occurrences in index.documents.items():
         groups, moved = collections.defaultdict(list), set()
@@ -272,7 +285,7 @@ def macro_arguments(index) -> int:
                 for name in () if MACRO.search(item.key) else _written(index, item.key):
                     named[name].add(item.key)
             taken = set()
-            for row, column, word in _arguments(lines(rel), line, end):
+            for row, column, word in _arguments(index, rel, line, end):
                 keys = named.get(word.decode("utf-8", errors="replace"), ())
                 if len(keys) == 1 and not index.at.get((rel, row, column)):
                     occurrences.append(code_graph.Occurrence(row, column, row, column + len(word), next(iter(keys)),
@@ -342,35 +355,57 @@ EXTERN_C = ("`{}`, declared for C++ only in an `extern \"C\"` block (the C libra
             "released)")
 DEPENDENT = ("a member, in a template, of a value whose type may depend on the template's parameters: clang "
              "resolves it only where the template is instantiated, and the index names it nowhere")
-DIRECTIVE = re.compile(rb"\s*#\s*(?:if|ifdef|ifndef|elif|elifdef|elifndef)\b")
 BRANCHES = ("preproc_if", "preproc_ifdef", "preproc_elif", "preproc_elifdef", "preproc_else")
 # The types C and C++ build in, the callee of a conversion like `unsigned(1)` (the reader's grammar reads the
 # keyword as a function's name).
 TYPES = frozenset({"bool", "char", "char8_t", "char16_t", "char32_t", "double", "float", "int", "long", "short",
                    "signed", "unsigned", "void", "wchar_t"})
-OPENS, ENDS = re.compile(rb"\s*#\s*if"), re.compile(rb"\s*#\s*endif\b")
-TURNS = re.compile(rb"\s*#\s*(?:elif|else)\b")
+# The tokens of the conditional directives, as the C and C++ grammars name them.
+OPENS = frozenset({"#if", "#ifdef", "#ifndef"})
+TURNS = frozenset({"#elif", "#elifdef", "#elifndef", "#else"})
+ENDS = "#endif"
+CONDITIONS = OPENS | TURNS - {"#else"}  # the directives that test a name
 
 
-def _branch(source: list[bytes], line: int) -> tuple[int, int, int] | None:
+def _directives(index, rel: str) -> dict[int, str]:
+    """The conditional directive each line of the file opens with, by the token it starts with (`_tokens`). Inside
+    an expression the grammar still reads the directive's token, in an ERROR node; where no `#if` it knows is open
+    it reads `#elif`, `#else` and `#endif` as a `preproc_directive`, whose text names it."""
+    out, last = {}, 0
+    for row, _column, kind, text in _tokens(index, rel):
+        if row == last:
+            continue
+        last = row
+        if kind == "preproc_directive":
+            kind = "#" + text[1:].strip().decode("utf-8", errors="replace")
+        if kind in OPENS or kind in TURNS or kind == ENDS:
+            out[row] = kind
+    return out
+
+
+def _branch(directives: dict[int, str], line: int) -> tuple[int, int, int] | None:
     """The innermost branch of a conditional directive holding `line`, by the directives' lines alone (where the
     reader's tree has none: a directive inside an expression): its directive's line, the `#if`'s, and the line of
     the directive that ends it, 1-based."""
     groups = []  # per open `#if`: its line and its current branch's
-    for number, text in enumerate(source[:line - 1], 1):
-        if OPENS.match(text):
+    for number in sorted(directives):
+        kind = directives[number]
+        if number >= line:
+            break
+        if kind in OPENS:
             groups.append([number, number])
-        elif TURNS.match(text) and groups:
+        elif kind in TURNS and groups:
             groups[-1][1] = number
-        elif ENDS.match(text) and groups:
+        elif kind == ENDS and groups:
             groups.pop()
     if not groups:
         return None
     depth = 0
-    for number, text in enumerate(source[line:], line + 1):
-        if depth == 0 and (TURNS.match(text) or ENDS.match(text)):
+    for number in sorted(number for number in directives if number > line):
+        kind = directives[number]
+        if depth == 0 and kind not in OPENS:
             return groups[-1][1], groups[-1][0], number
-        depth += bool(OPENS.match(text)) - bool(ENDS.match(text))
+        depth += (kind in OPENS) - (kind == ENDS)
     return None
 
 
@@ -392,10 +427,10 @@ def _dropped(index, rel: str) -> dict[tuple[int, int], str]:
         for item in items:
             for name in () if MACRO.search(item.key) else _written(index, item.key):
                 held[name].add(item.key)
-        defined = re.search(r"`([^`]*):(\d+):\d+`!$", macro)
+        defined = MACRO.search(macro)
         name = source[line - 1][start:end].decode("utf-8", errors="replace")
         where = f"{posixpath.basename(defined.group(1))}:{defined.group(2)}"
-        for row, column, word in _arguments(source, line, end):
+        for row, column, word in _arguments(index, rel, line, end):
             word = word.decode("utf-8", errors="replace")
             keys = held.get(word, ())
             if not keys:
@@ -422,23 +457,28 @@ def unanswered(index):
             lines[rel] = {item.line for item in index.documents[rel]}
         return not any(first < row < last for row in lines[rel])
 
-    def extern_c(rel: str, source: list[bytes], line: int, column: int) -> str | None:
+    def extern_c(rel: str, node, line: int, column: int) -> str | None:
         """In a C++ file, an unqualified name (or `std::`'s) the index defines nowhere, or in C files only: the C
-        library's, or the project's own C, which C++ reaches only through an `extern "C"` declaration."""
-        if _language(index, rel) != "cpp":
+        library's, or the project's own C, which C++ reaches only through an `extern "C"` declaration. `node` is
+        the reader's leaf at the site: no member (`field_identifier`), and qualified only by `std`."""
+        if _language(index, rel) != "cpp" or node is None or node.child_count or node.type not in NAMES \
+                or node.type == "field_identifier" or tuple(node.start_point) != (line - 1, column):
             return None
-        text = source[line - 1]
-        found = IDENTIFIER.match(text, column)
-        before = text[:column].rstrip()
-        if not found or before.endswith((b".", b"->")) or (before.endswith(b"::") and not re.search(
-                rb"(?<![\w:])std\s*::$", before)):
-            return None
+        named = node  # `std::max<int>`: the name of a template's instance is the instance
+        while _names(named.parent, ("template_function", "template_type"), named):
+            named = named.parent
+        if _names(named.parent, ("qualified_identifier",), named):
+            holder = named.parent
+            scope = holder.child_by_field_name("scope")
+            if scope is None or scope.type != "namespace_identifier" or scope.text != b"std" \
+                    or _names(holder.parent, ("qualified_identifier",), holder):  # `::x`, `a::x`, `a::std::x`
+                return None
         if not defined:
             for key, places in index.defs.items():
                 if "#local " not in key:
                     for name in _written(index, key):
                         defined.setdefault(name, set()).update(_language(index, place) for place, _item in places)
-        name = found.group().decode("utf-8", errors="replace")
+        name = node.text.decode("utf-8", errors="replace")
         return EXTERN_C.format(name) if defined.get(name, set()) <= {"c"} else None
 
     def cause(position: tuple) -> str | None:
@@ -450,11 +490,13 @@ def unanswered(index):
         if (line, column) in dropped[rel]:
             return dropped[rel][(line, column)]
         source = (index.root / rel).read_bytes().split(b"\n")
-        if DIRECTIVE.match(source[line - 1]):
+        directives = _directives(index, rel)
+        if directives.get(line) in CONDITIONS:
             return UNDEFINED
         tree = _tree(index, rel)
         node = tree.root_node.descendant_for_point_range((line - 1, column), (line - 1, column + 1)) \
             if tree is not None else None
+        site = node
         callee = node.parent.child_by_field_name("function") if node is not None and node.parent is not None \
             and node.parent.type == "call_expression" else None
         if callee is not None and callee.id == node.id and node.text.decode("utf-8", "replace") in TYPES:
@@ -482,15 +524,21 @@ def unanswered(index):
             last = closing.start_point[0] + 1 if closing is not None else node.end_point[0] + 2
             if silent(rel, node.start_point[0] + 1, last):
                 return said(*(at.start_point[0] + 1 for at in (node, holder) if at is not None))
-        branch = _branch(source, line)  # where the tree has no branch here, or one it misplaces
+        branch = _branch(directives, line)  # where the tree has no branch here, or one it misplaces
         if branch and silent(rel, branch[0], branch[2]):
             return said(branch[0], branch[1])
-        return extern_c(rel, source, line, column)
+        return extern_c(rel, site, line, column)
     return cause
 
 
 # ---------------------------------------------------------------------------------------------------------
 # Hops
+
+
+def _names(parent, types: tuple, child) -> bool:
+    """Whether `child` is the `name` of `parent`, a node of one of `types`."""
+    found = parent.child_by_field_name("name") if parent is not None and parent.type in types else None
+    return found is not None and found.id == child.id
 
 
 def _language(index, rel: str) -> str:
@@ -597,7 +645,12 @@ def same_range(index) -> dict[tuple[str, str], bool]:
 
 def classify(index):
     """`project` for a package the index defines symbols of, `namespace` for a namespace, the stated package of
-    any other symbol (`(none)` for the package scip-clang writes `.`)."""
+    any other symbol (`(none)` for the package scip-clang writes `.`). A type defined only in C files is a `value`:
+    C has no constructor, so a reference to a type (a cast, `sizeof`, a declaration) calls nothing, though the
+    snapshot declares a struct or a `typedef` as a class. The type is what scip-clang states, the symbol's
+    descriptor suffix `#`; its SymbolInformation.kind is 0 (scip-clang v0.4.1 writes none, see the recorded
+    `tests/fixtures/code-graph/c/index.scip`), and clang's cursor kind would need a clang in the image, which
+    carries scip-clang alone."""
     own = set()
     for key in index.defs:
         parts = code_graph.split_symbol(code_graph._global(key))
@@ -613,7 +666,10 @@ def classify(index):
             return "namespace"
         package, version = parts[2], parts[3].rstrip("$")
         if (package, version) in own:
-            return "project"
+            places = index.defs.get(key, ())
+            c_type = items and items[-1][1] == "type" and places and all(
+                _language(index, rel) == "c" for rel, _occurrence in places)
+            return "value" if c_type else "project"
         return {"manager": parts[1], "package": package, "version": version} if package != "." else \
             {"manager": parts[1], "package": "(none)", "version": "-"}
     return stated
@@ -766,7 +822,7 @@ def _folder(path: str | None) -> str:
 NATIVE = frozenset({CMAKE_UNIT, *OTHER_BUILDS, *BUILDS})  # the units that build C and C++ (a go-module through cgo)
 # The analyzer this adapter is: the pass's entry, the languages it indexes, the unit kinds of the pre-map it takes
 # its structure from, and whether its build runs only in a container (`indexers.analyzers`).
-ENTRY, LANGUAGES, UNIT_KINDS, NEEDS_CONTAINER = "scip-clang", ("c", "cpp"), NATIVE, True
+NAME, LANGUAGES, UNIT_KINDS, NEEDS_CONTAINER = "scip-clang", ("c", "cpp"), NATIVE, True
 
 
 
@@ -915,9 +971,13 @@ def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, *, 
     allowed registries or an absent submodule, is `unavailable`; one whose build fails otherwise, `failed`; either
     keeps its static facts from the snapshot. Without a unit indexed, or without a container, the result's state
     is `unavailable` (no unit failed) or `failed`. `gaps` says what the preparation could not install: a CMake of
-    `toolchains`, a root's dependencies (`restores`). A CMake root not indexed here is built in the stage of the
-    Dockerfile (`docker`, the pre-map's) that copies in its CMakeLists.txt (`_docker`)."""
+    `toolchains`, a root's dependencies (`restores`). A CMake root whose configure needs what FetchContent
+    downloads asks for its hosts as every run does (`approved`): once the user allows them all, a second run
+    configures it in its preparation, FetchContent downloading through the proxy (`clang_run.py`, `fetch`). A CMake
+    root not indexed here is built in the stage of the Dockerfile (`docker`, the pre-map's) that copies in its
+    CMakeLists.txt (`_docker`)."""
     import container
+    import egress
     project_dir, work_dir = Path(project_dir).resolve(), Path(work_dir).resolve()
     work_dir.mkdir(parents=True, exist_ok=True)
     roots, _observed = configure_roots(units, workspace)  # its states are the dynamic step's: these builds run here
@@ -931,29 +991,56 @@ def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, *, 
     restored = restores(project_dir, roots)
     chosen = [*({"root": root, **({"init": restored[root]["init"]} if root in restored else {}),
                  **({"absent": list(absent)} if absent else {})} for root in roots), *others]
+    given = {"toolchains": toolchains, "declared": declared, "engine": engine, "memory": memory, "cpus": cpus,
+             "timeout": timeout}
+    contract, gaps = _run(project_dir, work_dir, chosen, restored, states=states, **given)
+    again, said = approved(contract.get("units") or (), egress.name(project_dir))
+    gaps += said
+    if again:  # the roots whose downloads the user allows: configured again, through the proxy
+        fetched, more = _run(project_dir, work_dir / "fetch", [{**item, "fetch": True} for item in chosen
+                                                               if "build" not in item and item["root"] in again],
+                             {root: restored[root] for root in again if root in restored}, states=[],
+                             hosts=tuple(sorted({host for hosts in again.values() for host in hosts})), **given)
+        contract, gaps = _again(contract, fetched, set(again)), gaps + more
+    if docker:
+        contract, staged = _docker(project_dir, work_dir, roots, contract, docker, memory=memory, cpus=cpus,
+                                   engine=engine, timeout=timeout)
+        gaps += staged
+    return {**contract, **({"gaps": gaps} if gaps else {})}
+
+
+def _run(project_dir: Path, work_dir: Path, chosen: list[dict], restored: dict, *, toolchains, declared, engine,
+         memory: int, cpus: int, timeout: float, states: list[dict], hosts: tuple[str, ...] = ()) -> tuple[dict, list]:
+    """One container run of the units `chosen` (`clang_run.py`): a preparation, through the proxy, when a toolchain,
+    a restore, a download or a `fetch` configure (open to `hosts`) needs one, then the execution, behind the same
+    proxy. The contract after the `states` of the units it does not run (`_contract`), and the gaps: what the preparation
+    could not install, what the copy left out, the proxy's refusals (`egress`)."""
+    import container
+    import egress
+    work_dir.mkdir(parents=True, exist_ok=True)
     plan = work_dir / "units.json"
     plan.write_text(json.dumps(chosen, indent=1) + "\n", encoding="utf-8")
     out_dir = work_dir / "container"
     back = out_dir / Path(OUT).name
     shutil.rmtree(back, ignore_errors=True)
-    kinds = {item["build"] for item in others}
-    fetches = "bazel" in kinds or any(item.get("download") for item in others)  # Bazel's aquery, Go's modules
+    kinds = {item["build"] for item in chosen if "build" in item}
+    fetches = "bazel" in kinds or any(item.get("download") for item in chosen)  # Bazel's aquery, Go's modules
     cmake = wanted_cmake([item for item in toolchains or () if item.get("tool") == "cmake"])
     chains = preparation.toolchains(wanted(toolchains, kinds))
     needs = preparation.setup(sorted({item["manager"] for item in restored.values()}))
+    mise = [f"{preparation.T}/bin/cmake"] if cmake else []  # mise's, linked there; the pin when it is not
     lines = [*chains["lines"], *needs["lines"], *([CMAKE_ON_PATH] if restored else []),
              *(item["line"] for item in restored.values()),
-             *([f"python3 {TOOLS}/clang_run.py prepare {TOOLS}/units.json || true"] if fetches else [])]
-    from premap.container_runner import TOOLS as RUNNERS
-    command = ["python3", f"{TOOLS}/clang_run.py", f"{TOOLS}/units.json", OUT, str(cpus)]
+             *([shlex.join(["python3", f"{TOOLS}/clang_run.py", "prepare", f"{TOOLS}/units.json", *mise]) + " || true"]
+               if fetches or any(item.get("fetch") for item in chosen) else [])]
+    from container_runner import TOOLS as RUNNERS
+    command = ["python3", f"{TOOLS}/clang_run.py", f"{TOOLS}/units.json", OUT, str(cpus), *mise]
     options = {"prepare": ["sh", "-c", "\n".join([f"mkdir -p {preparation.T}/bin {preparation.ENV['HOME']}", *lines])],
                "registries": tuple(dict.fromkeys([*(container.REGISTRIES if needs["registries"] or fetches else ()),
                                                   *chains["hosts"], *needs["hosts"],
                                                   *(RUNNERS["bazel"]["hosts"] if "bazel" in kinds else ()),
-                                                  *(declared or {}).get("hosts", ())])),
+                                                  *(declared or {}).get("hosts", ()), *hosts])),
                "env": {**preparation.ENV, "TERM": "dumb"}} if lines else {"env": {"TERM": "dumb"}}
-    if cmake:
-        command.append(f"{preparation.T}/bin/cmake")  # mise's, linked there; the pin when it is not
     if "bazel" in kinds:  # the memory Bazel's server needs, as the pre-map's runner gives it
         memory = max(memory, int(RUNNERS["bazel"]["memory"] * 2**30))
     (out_dir / "prepare.log").unlink(missing_ok=True)
@@ -967,12 +1054,54 @@ def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, *, 
     prepared = log.read_text(encoding="utf-8", errors="replace") if log.is_file() else ""
     gaps = chains["gaps"] + preparation.missing(prepared) + preparation.restore_gaps(prepared) + list(
         result.get("gaps") or ())  # and what the copy left out (`container.copy_perimeter`)
-    contract = _contract(result, back, work_dir, states)
-    if docker:
-        contract, staged = _docker(project_dir, work_dir, roots, contract, docker, memory=memory, cpus=cpus,
-                                   engine=engine, timeout=timeout)
-        gaps += staged
-    return {**contract, **({"gaps": gaps} if gaps else {})}
+    if result.get("asked") and not any(gap.get("kind") == "approval_required" for gap in gaps):
+        gaps += egress.approval_gap(result["asked"], "ran")  # a preparation that went on past a refusal
+    return _contract(result, back, work_dir, states), gaps
+
+
+def approved(states, project: str) -> tuple[dict[str, list[str]], list[dict]]:
+    """The roots whose configure needs what FetchContent downloads (`clang_run.OUTSIDE`) with every host of it
+    allowed (`egress.decide`: canonical, or approved by the user), each with those hosts: their configure runs again
+    through the proxy. The others' gaps: `approval_required` for the hosts nobody decided, now pending
+    (`egress.preflight`), `host_denied` for those the user refused. A unit with a URL the proxy cannot open
+    (`clang_run.hosts`: git's scp form among them) is not run again, the URL in its cause."""
+    import egress
+    from indexers import clang_run
+    state, answers = egress.load(project), egress.session(project)
+    again, ask, deny = {}, [], []
+    for unit in states:
+        if unit.get("kind") != clang_run.OUTSIDE:
+            continue
+        hosts, closed = clang_run.hosts(unit["fetched"])
+        if closed:
+            unit["cause"] = (f"{unit['cause']}; the proxy opens none of {', '.join(closed)}: it opens https URLs at "
+                             "port 443 only, and git's scp form (user@host:path) names no URL")
+            continue
+        decided = {host: egress.decide(host, project, state, answers) for host in hosts}
+        if set(decided.values()) == {"allow"}:
+            again[unit["root"]] = hosts
+        ask += [host for host, said in decided.items() if said == "ask"]
+        deny += [host for host, said in decided.items() if said == "deny"]
+    asked, _before = egress.preflight(project, tuple(dict.fromkeys(ask)))
+    _none, denied = egress.requests([{"host": host, "port": "443"} for host in dict.fromkeys(deny)], project, state,
+                                    answers)
+    return again, [*egress.approval_gap(asked, "ran"), *denied]
+
+
+def _again(contract: dict, again: dict, roots: set[str]) -> dict:
+    """The contract with the units of `roots` that needed FetchContent's downloads as the run that configured them
+    again with them gave them (`again`, its contract), their indexes, runs and compiled files beside the first
+    run's. A run that gave no state of a unit leaves it as it was, with that run's cause."""
+    from indexers.clang_run import OUTSIDE
+    given = {unit["root"]: unit for unit in again.get("units") or ()}
+    units = [given.get(unit["root"]) or {**unit, "cause": f"{unit['cause']}; the configure with its downloads gave "
+                                                          f"no state: {again.get('reason')}"}
+             if unit.get("kind") == OUTSIDE and unit["root"] in roots else unit
+             for unit in contract.get("units") or ()]
+    compiled = collections.Counter((contract.get("configs") or {}).get("compiled") or {})
+    compiled.update((again.get("configs") or {}).get("compiled") or {})
+    return _assembled([*(contract.get("indexes") or ()), *(again.get("indexes") or ())],
+                      [*(contract.get("runs") or ()), *(again.get("runs") or ())], compiled, units)
 
 
 CMAKE_BUILD = r"\bcmake\b"  # the RUN of a Dockerfile's stage that configures and builds its CMake project

@@ -38,6 +38,7 @@ for path in (str(SCRIPTS), str(HERE)):
 
 import code_graph  # noqa: E402
 import container  # noqa: E402
+import egress  # noqa: E402
 import preparation  # noqa: E402
 import resolve_edges  # noqa: E402
 import engine_tools  # noqa: E402
@@ -119,7 +120,7 @@ def pre_map(project: Path, folder: Path) -> dict:
     import premap
     import snapshot
     manifest = folder / "manifest.sqlite"
-    snapshot.write_snapshot(project, manifest)
+    snapshot.read_project(project, manifest)
     return premap.ensure(manifest)
 
 
@@ -147,6 +148,10 @@ class FakeEngineTest(unittest.TestCase):
         cache = self.scratch / "cache"
         for patcher in (mock.patch.dict(os.environ, {"LOCALAPPDATA": str(cache), "XDG_CACHE_HOME": str(cache)}),
                         mock.patch.object(jvm, "CLASSPATH", (("fx.test:tool:1.0", digest(JAR)),)),
+                        # the Analysis API's session: one small jar stands for its compiler's and its own
+                        mock.patch.object(kotlin, "KOTLIN_ANALYSIS", ("fx.test:tool:1.0", digest(JAR))),
+                        mock.patch.object(kotlin, "KOTLIN_RUNTIME", ()),
+                        mock.patch.object(kotlin, "KOTLIN_COMPILER", (("fx.test:tool:1.0", digest(JAR)),)),
                         mock.patch.object(jvm, "MAVEN", ("0.test", digest(MAVEN_ZIP))),
                         mock.patch.object(jvm, "GRADLE", ("0.test", digest(GRADLE_ZIP))),
                         mock.patch.object(preparation, "TEMURIN", (JDK_URL, digest(JDK_TAR))),
@@ -602,6 +607,7 @@ class PreparationTests:
     def test_a_build_whose_error_names_a_vendor_runs_again_on_that_vendor_s_jdk_and_says_which(self):
         self.serve_mise()
         self.asking(self.ASKS_JETBRAINS)
+        egress.respond("cache-redirector.jetbrains.com", str(self.project), "once")  # approved for this analysis: it opens only then
         runs = self.then(self.play_success)
         result = self.index()
         self.assertTrue(result["indexes"])
@@ -768,6 +774,7 @@ class PreparationTests:
         self.assertIn("platforms;android-35: Warning: Failed to find package", result["gaps"][0]["detail"])
 
     def test_the_hosts_the_project_declares_are_reached_by_the_preparation(self):
+        egress.respond("jitpack.io", str(self.project), "once")  # approved for this analysis: it opens only then
         self.play_success()
         self.index(declared={"hosts": ("jitpack.io",), "where": {"jitpack.io": ["pom.xml"]}})
         self.assertIn("jitpack.io", self.created()[0])
@@ -819,7 +826,9 @@ class JavaContainerTests(PreparationTests, EachBuildTests, FakeEngineTest):
         self.play_success()
         self.index()
         proxy, prepare, execute = self.created()
-        self.assertEqual(proxy[proxy.index(str(container.PROXY_PORT)) + 1:], list(jvm.registries(self.project)))
+        # jcenter.bintray.com is no registry of `package-managers.json`: the proxy opens it once the user approved it
+        self.assertEqual(proxy[proxy.index(str(container.PROXY_PORT)) + 1:],
+                         [host for host in jvm.registries(self.project) if host != "jcenter.bintray.com"])
         for host in ("repo1.maven.org", "repo.maven.apache.org"):
             self.assertIn(host, proxy)
         portal = ("plugins.gradle.org", "plugins-artifacts.gradle.org")
@@ -836,8 +845,8 @@ class JavaContainerTests(PreparationTests, EachBuildTests, FakeEngineTest):
         self.assertTrue(prepare[prepare.index("--network") + 1].startswith("daodan-net-"))
         self.assertIn(jvm.IMAGE, prepare)
         self.assertIn("HTTPS_PROXY=http://proxy:3128", prepare)
-        self.assertEqual(execute[execute.index("--network") + 1], "none")
-        self.assertIn("HTTPS_PROXY=", execute)
+        self.assertEqual(execute[execute.index("--network") + 1], prepare[prepare.index("--network") + 1])  # T1.F.3
+        self.assertIn("HTTPS_PROXY=http://proxy:3128", execute)
         self.assertIn(jvm.IMAGE, execute)
         self.assertEqual([call for call in self.calls() if call[0] in ("commit", "rmi")], [])
 
@@ -941,7 +950,7 @@ class JavaContainerTests(PreparationTests, EachBuildTests, FakeEngineTest):
         self.assertEqual(len(self.asked), 3)
 
     def test_the_image_is_the_common_base_and_the_jdk_comes_as_an_input(self):
-        self.assertRegex(jvm.IMAGE, r"^debian:trixie-slim@sha256:[0-9a-f]{64}$")
+        self.assertRegex(jvm.IMAGE, r"^buildpack-deps:noble@sha256:[0-9a-f]{64}$")
         self.assertEqual(jvm.IMAGE, preparation.IMAGE)
         self.play_success()
         self.index()
@@ -950,7 +959,8 @@ class JavaContainerTests(PreparationTests, EachBuildTests, FakeEngineTest):
         self.assertEqual(self.asked.count(JDK_URL), 1)
         for phase in ("prepare", "execute"):
             script = (self.state / f"scripts/{phase}.sh").read_text(encoding="utf-8")
-            self.assertIn(f"ln -sfn {preparation.JDK_HOME} /opt/java/openjdk", script)
+            self.assertIn(preparation.UNPACK_JDK, script)
+            self.assertNotIn("/opt/java", script)  # the preparation, not root, writes the state volume alone
 
     def test_a_jdk_archive_with_another_checksum_is_refused_before_any_container(self):
         self.served[JDK_URL] = b"a changed jdk"
@@ -1102,6 +1112,35 @@ class JavaContainerTests(PreparationTests, EachBuildTests, FakeEngineTest):
 
 class KotlinContainerTests(PreparationTests, EachBuildTests, FakeEngineTest):
     language = "kotlin"
+
+    def test_the_analysis_api_session_runs_after_the_index_in_the_same_container(self):
+        """KotlinAsk.kt and the pinned jars come as inputs; the execution, without network, compiles it there and
+        runs one batch over the compile tasks, after their copy; its answers come back in the contract."""
+        out = jvm.OUT.lstrip("/")
+        self.play_success()  # the index and the compile tasks; the session's answers and steps beside them
+        self.play("execute", files={f"{out}/kotlin-answers.jsonl": "{}\n"},
+                  text=log(("configs", 0, ""), ("ask-compile", 0, ""), ("ask", 0, "kotlin-ask: 2 files"), peak=2**28))
+        result = self.index()
+        ask = self.arrived() / kotlin.ASK.lstrip("/")
+        self.assertEqual((ask / "KotlinAsk.kt").read_bytes(), kotlin.SOURCE.read_bytes())
+        self.assertEqual((ask / "runtime/tool-1.0.jar").read_bytes(), JAR)
+        self.assertEqual((ask / "compiler/tool-1.0.jar").read_bytes(), JAR)
+        execute = (self.state / "scripts/execute.sh").read_text(encoding="utf-8")
+        self.assertLess(execute.index("step configs"), execute.index("K2JVMCompiler"))
+        self.assertLess(execute.index("K2JVMCompiler"), execute.index("daodan.KotlinAskKt"))
+        self.assertIn('--across "$OUT/kotlin-answers.jsonl"', execute)
+        (answers, build), = result["answers"]
+        self.assertEqual((Path(answers).read_text(encoding="utf-8"), build), ("{}\n", ""))
+        self.assertEqual([run["step"] for run in result["runs"]][-2:], ["ask-compile", "ask"])
+
+    def test_a_failed_session_is_a_gap_and_the_index_stays(self):
+        self.play_success()
+        self.play("execute", text=log(("configs", 0, ""), ("ask-compile", 0, ""), ("ask", 1, "OutOfMemoryError")))
+        result = self.index()
+        self.assertTrue(result["indexes"])
+        self.assertEqual(result["answers"], [])
+        [gap] = [gap for gap in result["gaps"] if gap["kind"] == "analysis_failed"]
+        self.assertIn("OutOfMemoryError", gap["detail"])
 
     def test_gradle_runs_on_the_jdk_its_daemon_file_names_and_the_script_toolchains_are_installed_beside_it(self):
         """The daemon runs on the JDK `gradle-daemon-jvm.properties` names and compiles with the toolchains the scripts
@@ -1266,6 +1305,33 @@ class RealContainerSmokeTest(unittest.TestCase):
         Run as written it would fail; the build passes only if the container calls the Maven Daodan brought."""
         self.index_fixture("java", wrapper=True)
 
+    def test_java_under_a_root_pom_that_aggregates_without_being_the_parent(self):
+        """Bank of Anthos (T0.B.2): the root pom lists the modules and is no module's parent, so Maven builds it
+        last and its `clean` deletes target/scip-targetroot after the modules wrote it. The index is written all
+        the same, with the module's documents: the targetroot is outside target/ (`jvm.SCIP_INDEX`)."""
+        engine = self.engine()
+        scratch = Path(tempfile.mkdtemp(prefix="daodan-jvm-smoke-"))
+        self.addCleanup(shutil.rmtree, scratch, ignore_errors=True)
+        project = scratch / "project" / "aggregator"
+        shutil.copytree(FIXTURES / "java", project / "app", ignore=lambda folder, names: [
+            name for name in names if name in OWN])
+        (project / "pom.xml").write_text(
+            '<project xmlns="http://maven.apache.org/POM/4.0.0">\n  <modelVersion>4.0.0</modelVersion>\n'
+            "  <groupId>fx</groupId>\n  <artifactId>aggregator</artifactId>\n  <version>1.0</version>\n"
+            "  <packaging>pom</packaging>\n  <modules>\n    <module>app</module>\n  </modules>\n</project>\n",
+            encoding="utf-8")
+        given = java.structure(pre_map(project, scratch / "snapshot"))
+        self.assertEqual(given["roots"], {""})
+        result = java.index(project, scratch / "work", engine=engine, memory=MEMORY["java"], **given)
+        print(json.dumps({"state": result.get("state"), "reason": result.get("reason"),
+                          "runs": [{key: run.get(key) for key in ("phase", "step", "returncode")}
+                                   for run in result["runs"]]}, indent=1))
+        self.assertTrue(result["indexes"], result.get("reason"))
+        index = code_graph.Index(project)
+        for path, prefix in result["indexes"]:
+            index.load(Path(path), prefix)
+        self.assertIn("app/src/main/java/fx/Use.java", index.documents)
+
     def test_kotlin_fixture_in_one_container(self):
         """No wrapper: the Gradle Daodan pins, downloaded and checked on the host, builds the fixture."""
         self.index_fixture("kotlin")
@@ -1368,8 +1434,8 @@ class RealContainerSmokeTest(unittest.TestCase):
         self.assertEqual(tree_digest(project), before_project)
         self.assertEqual(after, before)
         self.assertEqual(engine_after, held)  # no image, layer, volume or container left by the run
-        self.assertEqual([(record["phase"], record["network"] == "none") for record in records],
-                         [("prepare", False), ("execute", True)])
+        self.assertEqual([(record["phase"], record["network"].startswith("daodan-net-")) for record in records],
+                         [("prepare", True), ("execute", True)])  # both behind the proxy (T1.F.3)
         self.assertNotRegex(prepared, r"Downloading https://services\.gradle\.org|apache-maven/[\d.]+/apache-maven")
         if wrapper:
             self.assertNotIn("the project wrapper ran", prepared)
@@ -1415,13 +1481,18 @@ def _phase(tmp_path: Path, body: str, tool: str, index_code: int, files=("pom.xm
                     encoding="utf-8")
     scip.chmod(0o755)
     head = (f"DAODAN_TOOL={tool}\nOUT={out}\nWORK={work}\nTMPDIR={temporary}\nSCIP_JAVA={scip}\n"
+            f"MAVEN_TARGETROOT={work}/.daodan-scip-targetroot\n"
             f"step() {{ shift; \"$@\"; }}\n{jvm.SCIP_INDEX}"
             f"java() {{ echo java >> {calls}; return 1; }}\nmaven_kotlin() {{ echo maven_kotlin >> {calls}; }}\n")
     code = subprocess.run([BASH, "-c", head + body], cwd=work).returncode
     said = calls.read_text(encoding="utf-8") if calls.is_file() else ""
-    return code, said.replace(str(out), "$OUT").replace(str(temporary), "$TMPDIR").splitlines()
+    return code, said.replace(str(out), "$OUT").replace(str(temporary), "$TMPDIR").replace(str(work), "$WORK") \
+        .splitlines()
 
 
+# What a Maven build hands scip-java: a targetroot outside target/, which the root pom's `clean` deletes when it
+# aggregates the modules without being their parent (`jvm.SCIP_INDEX`).
+MAVEN_INDEX = "scip-java index --output $OUT/index.scip --build-tool=maven --targetroot $WORK/.daodan-scip-targetroot"
 # What a Gradle build hands scip-java: its own tasks, with Daodan's init script.
 GRADLE_INDEX = ("scip-java index --output $OUT/index.scip --build-tool=gradle -- clean scipPrintDependencies "
                 "scipCompileAll{} --init-script $TMPDIR/daodan-scip.gradle")
@@ -1433,7 +1504,7 @@ def test_each_build_tool_of_a_folder_runs_only_its_own_steps(tmp_path):
     root pom's compiler plugin when it gives no index, and only Maven's indexes the modules' Kotlin itself."""
     assert _phase(tmp_path / "1", java.PREPARE, "gradle", 1) == (1, [GRADLE_INDEX.format("")])
     assert _phase(tmp_path / "2", java.PREPARE, "maven", 1) == (
-        1, ["scip-java index --output $OUT/index.scip --build-tool=maven", "java"])
+        1, [MAVEN_INDEX, "java"])
     assert _phase(tmp_path / "3", java.PREPARE, "gradle", 0)[1] == [GRADLE_INDEX.format("")]
     assert "maven_kotlin" in _phase(tmp_path / "4", java.PREPARE, "maven", 0)[1]
     assert _phase(tmp_path / "5", kotlin.PREPARE, "gradle", 0)[1] == [GRADLE_INDEX.format("")]
@@ -1459,8 +1530,7 @@ def test_an_android_gradle_build_also_compiles_its_debug_variants(tmp_path):
 
 @unittest.skipUnless(BASH, "the phase scripts are bash, run in the Linux container")
 def test_a_maven_build_hands_scip_java_no_gradle_init_script(tmp_path):
-    assert _phase(tmp_path, java.PREPARE, "maven", 0, files=("pom.xml",))[1][0] == (
-        "scip-java index --output $OUT/index.scip --build-tool=maven")
+    assert _phase(tmp_path, java.PREPARE, "maven", 0, files=("pom.xml",))[1][0] == MAVEN_INDEX
     assert not (tmp_path / "tmp/daodan-scip.gradle").exists()
 
 
@@ -1534,7 +1604,7 @@ def test_the_locale_is_the_one_the_base_s_libc_carries():
 
 
 @unittest.skipUnless(BASH, "the phase scripts are bash, run in the Linux container")
-def test_the_jdk_archive_is_unpacked_once_into_the_state_volume_and_linked_where_the_scripts_look(tmp_path):
+def test_the_jdk_archive_is_unpacked_once_into_the_state_volume_where_the_scripts_look(tmp_path):
     state, opt = tmp_path / "state", tmp_path / "opt"
     archive = tmp_path / "jdk.tar.gz"
     with tarfile.open(archive, "w:gz") as bundle:
@@ -1544,13 +1614,13 @@ def test_the_jdk_archive_is_unpacked_once_into_the_state_volume_and_linked_where
         bundle.addfile(entry, io.BytesIO(data))
     (state / "in").mkdir(parents=True)
     shutil.copyfile(archive, state / "in" / Path(preparation.JDK_IN).name)
-    snippet = preparation.UNPACK_JDK.replace(preparation.STATE, str(state)).replace("/opt/java", str(opt))
+    snippet = preparation.UNPACK_JDK.replace(preparation.STATE, str(state))
     for _ in range(2):  # the execution finds it unpacked
         ran = subprocess.run([BASH, "-c", snippet], capture_output=True, text=True)
         assert ran.returncode == 0, ran.stderr
-    java = opt / "openjdk" / "bin" / "java"
+    java = state / "jdk" / "bin" / "java"
     assert java.is_file() and os.access(java, os.X_OK)
-    assert (opt / "openjdk").resolve() == (state / "jdk").resolve()
+    assert not opt.exists()  # nothing out of the state volume
     assert not (state / "in" / Path(preparation.JDK_IN).name).exists()
 
 
@@ -1601,7 +1671,7 @@ def test_the_head_runs_on_the_jdk_it_was_given_and_hands_gradle_every_jdk_there(
     assert ran.stdout.split()[-2:] == [str(installs / "21.0.9+10"), "21"], ran.stdout + ran.stderr
     written = jvm.properties(home / ".gradle/gradle.properties")
     assert written["org.gradle.java.installations.paths"].split(",") == [
-        "/opt/java/openjdk", *(str(installs / name) for name in ("11.0.29+7", "21.0.9+10", "8.0.512+9"))]
+        "/daodan/state/jdk", *(str(installs / name) for name in ("11.0.29+7", "21.0.9+10", "8.0.512+9"))]
     assert written["org.gradle.java.installations.auto-download"] == "false"
 
 
@@ -1644,9 +1714,12 @@ def test_under_maven_the_kotlin_files_are_those_in_the_source_folders_the_pre_ma
 
 
 def test_java_execution_reads_the_targetroot_and_the_classes_of_the_build_that_ran():
-    """Maven writes under `target/`, Gradle under `build/`: the forward aggregation and `javap` read whichever
-    the build made, in every module."""
-    assert "target/scip-targetroot" in java.EXECUTE and "build/scip-targetroot" in java.EXECUTE
+    """Maven writes its targetroot where Daodan tells scip-java, Gradle under `build/`: the forward aggregation
+    reads whichever the build made, and `javap` the classes of every module."""
+    assert "MAVEN_TARGETROOT=" in jvm.HEAD and '--targetroot "$MAVEN_TARGETROOT"' in jvm.SCIP_INDEX
+    assert "$MAVEN_TARGETROOT" in java.EXECUTE and "build/scip-targetroot" in java.EXECUTE
+    assert '"$MAVEN_TARGETROOT"' in java.PREPARE and '"$MAVEN_TARGETROOT"' in kotlin.PREPARE
+    assert 'targetroot="$MAVEN_TARGETROOT"' in jvm.MAVEN_KOTLIN
     assert "*/target/*classes/*" in java.EXECUTE and "*/build/classes/*" in java.EXECUTE
 
 
@@ -1742,3 +1815,57 @@ def test_a_kotlin_index_from_a_build_that_ended_in_error_says_so(tmp_path):
     part = kotlin.finish(work, {"state": "done"}, runs, out)
     [gap] = part["gaps"]
     assert gap["kind"] == "build_failed" and "Build failed" in gap["detail"]
+
+
+# The Kotlin Analysis API's answers in `refine`: an index and answers written by hand, two compile tasks.
+API, APP = "lib/src/main/kotlin/fx/Api.kt", "app/src/main/kotlin/fx/App.kt"
+PARSE, PARSE_1 = "maven . . fx/Api#parse().", "maven . . fx/Api#parse(+1)."
+
+
+def _occurrence(line: int, start: int, key: str, definition: bool = False):
+    return code_graph.Occurrence(line, start, line, start + 5, key, definition, None)
+
+
+class _Index:
+    """What `kotlin.refine` reads of an index: definitions, documents, and no tree (no implicit call to find)."""
+    defs = {PARSE: [(API, _occurrence(3, 8, PARSE, True))], PARSE_1: [(API, _occurrence(5, 8, PARSE_1, True))]}
+    documents = {API: [_occurrence(3, 8, PARSE, True), _occurrence(5, 8, PARSE_1, True)],
+                 APP: [_occurrence(7, 4, PARSE), _occurrence(9, 8, PARSE)]}
+
+    @staticmethod
+    def tree(rel, language):
+        return None
+
+
+def test_an_answer_among_the_candidates_settles_the_edge_and_no_answer_leaves_it_uncertain(tmp_path):
+    """The index names `parse()` at two sites of another compile task: the session answered the first with
+    `parse(+1)`, the second not at all."""
+    asked = tmp_path / "kotlin-answers.jsonl"
+    asked.write_text(json.dumps({"kind": "ref", "file": APP, "line": 7, "column": 4,
+                                 "targets": [{"file": API, "line": 5}]}) + "\n", encoding="utf-8")
+    edges = [{"site": f"{APP}:{line}", "symbol": PARSE, "to": PARSE, "chain": []} for line in (7, 9)]
+    graph = {"edges": edges, "holes": []}
+    kotlin.refine(_Index(), graph, {API: "lib/compileKotlin", APP: "app/compileKotlin"},
+                  kotlin.answers([[asked, ""]]))
+    settled, left = graph["edges"]
+    assert settled["uncertain"]["reason"] == "overload-across-tasks" and settled["settled"] == PARSE_1
+    assert left["uncertain"] == {"reason": "overload-across-tasks", "candidates": [PARSE, PARSE_1]}
+    assert "settled" not in left
+
+
+def test_a_settled_edge_ends_at_its_candidate_with_the_references_of_its_site():
+    """`code_graph.build` after `refine`: the edge and the snapshot reference at its site end at the settled
+    candidate, certain; the index's key stays as `settled_from`."""
+    import types
+    old = code_graph.End("project-callable", PARSE, "parse-a", "")
+    new = code_graph.End("project-callable", PARSE_1, "parse-b", "")
+    traversal = types.SimpleNamespace(ends=lambda key: [new] if key == PARSE_1 else [old])
+    edge = {"site": f"{APP}:7", "symbol": PARSE, "to": PARSE, "chain": [], "end": "project-callable",
+            "target": "parse-a", "uncertain": {"reason": "overload-across-tasks", "candidates": [PARSE, PARSE_1]},
+            "settled": PARSE_1}
+    graph = {"edges": [edge], "nodes": [{"id": PARSE}, {"id": PARSE_1}]}
+    references = {1: {"site": f"{APP}:7", "ends": [old]}, 2: {"site": f"{APP}:9", "ends": [old]}}
+    code_graph._settled(_Index(), graph, references, types.SimpleNamespace(checkout={}), traversal)
+    assert edge == {"site": f"{APP}:7", "symbol": PARSE, "to": PARSE_1, "chain": [], "end": "project-callable",
+                    "target": "parse-b", "settled_from": PARSE}
+    assert references[1]["ends"] == [new] and references[2]["ends"] == [old]

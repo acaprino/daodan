@@ -32,7 +32,7 @@ from indexers import jvm
 
 # The analyzer this adapter is: the pass's entry, the languages it indexes, the unit kinds of the pre-map it takes
 # its structure from, and whether its build runs only in a container (`indexers.analyzers`).
-ENTRY, LANGUAGES, UNIT_KINDS, NEEDS_CONTAINER = "scip-java", ("java",), jvm.BUILD_KINDS, True
+NAME, LANGUAGES, UNIT_KINDS, NEEDS_CONTAINER = "scip-java", ("java",), jvm.BUILD_KINDS, True
 MIN_FREE = 2 * 2**30  # the container's memory: 1,360 MB for all its processes on javapoet (13 November 2026)
 OLDEST_JDK = 17  # the oldest javac scip-java's compiler plugin runs on (0.12.4 still ran on 8 and 11)
 
@@ -76,7 +76,7 @@ def same_range(index) -> dict[tuple[str, str], bool]:
 PREPARE = r'''maven() { [ -f pom.xml ] && [ "${DAODAN_TOOL:-maven}" = maven ]; }
 kotlin_too() {
   maven && maven_kotlin "$(mktemp -d)" \
-    && step aggregate-kotlin "$SCIP_JAVA" aggregate --output "$OUT/index.scip" "$WORK/target/scip-targetroot"
+    && step aggregate-kotlin "$SCIP_JAVA" aggregate --output "$OUT/index.scip" "$MAVEN_TARGETROOT"
   [ -s "$OUT/index.scip" ]
 }
 if scip_index && [ -s "$OUT/index.scip" ]; then kotlin_too; exit; fi
@@ -167,8 +167,8 @@ fi
 rm -f "$OUT/index.scip"
 scip_index && [ -s "$OUT/index.scip" ] && kotlin_too
 '''
-# Maven writes under `target/`, Gradle under `build/`: the build that ran made one of them, in every module.
-EXECUTE = r'''TARGETROOT=target/scip-targetroot
+# Maven writes to `$MAVEN_TARGETROOT` (`jvm.HEAD`), Gradle under `build/`: the build that ran made one of them.
+EXECUTE = r'''TARGETROOT=$MAVEN_TARGETROOT
 [ -d "$TARGETROOT" ] || TARGETROOT=build/scip-targetroot
 step aggregate "$SCIP_JAVA" aggregate --no-emit-inverse-relationships --output "$OUT/index-forward.scip" \
   "$TARGETROOT"

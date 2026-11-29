@@ -17,7 +17,7 @@
     ],
     "cwd": ".",
     "env": {},
-    "network": "none"
+    "phase": "execute"
    },
    "result": {
     "returncode": 0,

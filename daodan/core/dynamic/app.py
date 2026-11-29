@@ -1,25 +1,44 @@
 """Starting the app the project declares, in the container (plan task 11.2; spec of the project's interfaces, 7.1-7.3).
 
-`plan` reads the pre-map's `starts` and `builds` (`premap/npm_start.py`): per module the `start` script, else the
-`dev` one; the module's `build` first where the start reads compiled output (`needs_build`). The command is the
-declared one, `npm run <script>`, never changed; its environment is the container's, plus the variables of the example
-`.env` files the project publishes and Git tracks in the app's folder (`_examples`): the test values the app asks for. Where the project declares none, or a start needs a build nobody
-declares, or its runner is not npm (pnpm, Yarn and Bun are not yet run: `start_runner_not_supported`), nothing runs
-and the gap says why.
+`plan` reads the pre-map's `starts` and `builds` (`premap/npm_start.py`, and the commands of the user and the
+assistant, `commands`): per module the `start` script, else the `dev` one, or the start the step picked for its folder
+(`dynamic.picked`), a folder not picked starting nothing; the module's `build` first where the start
+reads compiled output (`needs_build`). The command is the declared one, its words (`argv`, `<runner> run <script>` for
+a script), never changed; its environment is the container's, plus the variables of the example `.env` files the
+project publishes and Git tracks in the app's folder (`_examples`): the test values the app asks for. Beside it run
+what the project's CI gives the tests of the app's folder, as every observer's tests get it (`_beside`,
+`container.beside`): the services the CI starts, the variables its jobs and test steps give, the steps its jobs run
+before those tests (migrations, test data); no other data or credential. Its runner, the
+command's program, has its preparation (`_unprepared`): Node's own programs come with Daodan's Node, pnpm and Yarn
+with corepack as the restores run them (`preparation.RESTORES`' `before`), its shims on the path and the manager the
+folder names fetched in the preparation, and Bun with mise at the version the pre-map states
+(`preparation.toolchains`), never one mise would pick. Where the project declares none, or a start needs a build
+nobody declares, or a runner has no preparation (`start_runner_not_supported`), nothing runs and the gap says why.
+
+A start runs on its surface (`registry_build.SURFACES`, `surface`): the one it states (a command of the user or the
+assistant, `commands`), else the one the technologies of the module of its folder decide (the `surface` of their
+registry entries, read when the plan is made), an active one first, else `web`, the address it opens, where they
+decide none. Only the `ACTIVE` ones run (spec «Superfici attive»): a start on another does not start, and a module
+whose technologies have another is not explored where no start of its folder states an active one. Both are the gap
+`ui_execution_deferred:<surface>`, the module's with the technology and the file that declares it
+(`technology_evidence`); the modules are the physical ones of the stack record (`technologies.derive`).
 
 `observe` is one container run, as the JavaScript observer's (`dynamic/javascript.py`): the preparation with the
-registries (Daodan's Node, the project's restore), then the execution with no network: each build, then the driver
-(`app.cjs`) which starts the app in its own process group, waits for the declared port or, with none, for the local
+registries (Daodan's Node, the project's restore), then the execution, behind the run's proxy: each build, then the
+driver (`app.cjs`) which starts the app in its own process group, waits for the declared port or, with none, for the local
 address the app prints (never a scan), and stops it (SIGTERM, then SIGKILL after 10 s). What did not happen is a gap
 with its cause and the last lines of the log: `build_failed`, `app_not_started` (it exited first), `not_ready` (its
 port or printed address never answered within `READY` s), `port_not_declared` (no port, nothing printed),
-`app_not_stopped` (a process of its group, or its port, outlived the stop).
+`app_not_stopped` (a process of its group, or its port, outlived the stop); and, as for an observer, a service that did
+not start (`service_unavailable`) and a step of the CI that failed or did not run (`ci_step_failed`,
+`ci_step_not_run`).
 
 With `explore` the driver is `explore.cjs` (plan task 11.3): headless Chromium from Playwright, installed in the
 preparation as `playwright-core` with its browser (`PLAYWRIGHT`, kept for the run: `keep_root`), opens the app,
 reads each page's controls from Playwright's accessibility tree, presses each once and keeps the functions of the
 project that ran (`explore-<n>.json`, one file per app, beside `app-<n>.json`). Back come its counts (`explored`) and
-its gaps; a run that wrote no file is `explore_failed` with the driver's reason.
+its gaps; a run that wrote no file is `explore_failed` with the driver's reason. The pages seen are kept per folder
+(`record`): a run that explores fewer folders keeps what an earlier run of the same snapshot saw in the others.
 """
 from __future__ import annotations
 
@@ -41,50 +60,202 @@ READY = 90  # the seconds an app has to answer on its port
 BUILD = 900  # the seconds a build may take
 EXPLORE = 900  # the seconds the exploration may take, beside its own cap (`explore.cjs`)
 MEMORY = 4 * 2**30
+ACTIVE = ("web", "webview")  # the surfaces the exploration runs (spec «Superfici attive»); the others wait
+WEB = "web"  # the surface of a start that states none: the HTTP address it opens
+DEFERRED = "ui_execution_deferred"  # the gap of a surface not run yet: `<DEFERRED>:<surface>`
+REMEDY = ("where the project also starts the folder on web or webview, set that command for the folder in the app: it "
+          "runs instead")
+TOOLCHAINS = ("node", "bun")  # the stated toolchains the preparation installs (`preparation.toolchains`, mise)
+NODE_PROGRAMS = ("node", "npm", "npx")  # the programs of Daodan's Node (`preparation.NODE`, its `bin`)
+COREPACK = tuple(manager for manager, spec in preparation.RESTORES.items()  # pnpm and Yarn, as their restores
+                 if spec.get("before") == preparation.COREPACK)
+MISE = ("bun",)  # the runners mise installs at the version the pre-map states: none of Daodan's own
 
 
-def plan(record: dict, explore: bool = False, seeds: tuple[str, ...] = ()) -> dict:
-    """`{apps, gaps, roots, toolchains, explore, seeds}` from the pre-map `record`: see the module's docstring. An app
-    is the `starts` entry chosen for a module, with its `build` entry where it needs one; `seeds` are routes (paths)
-    the exploration opens besides the app's root."""
+def chosen(record: dict) -> dict[str, dict]:
+    """The start the exploration runs in each folder of the `starts` of `record`: the user's command
+    (`commands.merged`), then the project's (`dynamic.rank`); `start` before `dev`. The assistant's proposal
+    (`proposto`) never runs until the user confirms it."""
+    from commands import GRADES
+    from dynamic import rank
+    found: dict[str, dict] = {}
+    for entry in sorted((entry for entry in record.get("starts", []) if entry.get("grade") != GRADES["assistant"]),
+                        key=lambda entry: (rank(entry), entry["mode"] != "start")):
+        found.setdefault(entry["root"], entry)
+    return found
+
+
+def _unprepared(entry: dict, toolchains: list[dict]) -> str | None:
+    """Why the runner of a start or a build (its program) has no preparation here (see the module's docstring), None
+    where it has one; `toolchains` the stated ones the preparation installs."""
+    runner = entry["runner"]
+    if runner in NODE_PROGRAMS or runner in COREPACK:
+        return None
+    if runner in MISE:
+        if any(item.get("tool") == runner and preparation.EXACT.match(str(item.get("version") or ""))
+               for item in toolchains):
+            return None
+        return (f"mise installs {runner} at the version the project states, and the pre-map states no exact {runner} "
+                "version (a version file, `packageManager` or `engines`, as Renovate reads them)")
+    return "the exploration has no preparation for it"
+
+
+def _picked(record: dict, picked: list[dict]) -> dict[str, dict]:
+    """The `starts` entry of each folder whose alternative (`dynamic.offered`) is among `picked`."""
+    from dynamic import _same, slot, source
+    found: dict[str, dict] = {}
+    for entry in record.get("starts", []):
+        named = {"kind": "starts", "root": slot(entry)[0], "source": source(entry),
+                 "declared_in": entry.get("declared_in")}
+        if any(_same(one, named) for one in picked):
+            found.setdefault(entry["root"], entry)
+    return found
+
+
+def plan(record: dict, explore: bool = False, seeds: tuple[str, ...] = (), pages: list[dict] = (),
+         units: list[dict] = (), picked: list[dict] | None = None) -> dict:
+    """`{apps, gaps, roots, toolchains, explore, seeds, beside}` from the pre-map `record`: see the module's docstring. An
+    app is the `starts` entry picked for a folder (`picked`, the step's `dynamic.picked`; None: the one `chosen`), with
+    its `build` entry where it needs one; a folder not picked starts nothing and gives no gap for it. `beside`, what
+    the CI gives the tests of the apps' folders (`_beside`), its gaps among the plan's; `seeds` are routes
+    (paths) the exploration opens besides the app's root; `pages`, the framework rows of the entry points
+    (`entry_points`), give each app the pages it opens too; `units`, the physical modules of the stack record
+    (`technologies.derive`), the technologies that decide the surface of a start stating none (`surface`) and whose
+    surface may not be run yet. An app carries the surface it runs on."""
     import premap
-    builds = {entry["root"]: entry for entry in record.get("builds", [])}
-    chosen: dict[str, dict] = {}
-    for entry in sorted(record.get("starts", []), key=lambda entry: entry["mode"] != "start"):  # start before dev
-        chosen.setdefault(entry["root"], entry)
+    from dynamic import rank  # the user's command, then the assistant's (`commands.merged`), then the project's
+    builds: dict[str, dict] = {}
+    for entry in sorted(record.get("builds", []), key=rank):
+        builds.setdefault(entry["root"], entry)
+    preselected = chosen(record)
+    starts = preselected if picked is None else _picked(record, picked)
+    toolchains = [item for item in record.get("toolchains", []) if item.get("tool") in TOOLCHAINS]
+    held = surfaces(units)
     apps, gaps = [], []
-    for root, entry in sorted(chosen.items()):
-        if entry["runner"] != "npm":
-            gaps.append({"kind": "start_runner_not_supported", "path": entry["declared_in"], "runner": entry["runner"],
-                         "detail": f"{entry['declared_in']} is started with {entry['runner']}, which the exploration "
-                                   "does not run yet: the app is not started"})
-        elif entry["needs_build"] and root not in builds:
+    for root, entry in sorted(starts.items()):
+        on = surface(entry, held)
+        build = builds.get(root) if entry["needs_build"] else None
+        unprepared = [(one, why) for one in (entry, build) if one for why in [_unprepared(one, toolchains)] if why]
+        if on not in ACTIVE:
+            if entry.get("surface"):  # one its module decides is the module's gap (`_deferred`)
+                gaps.append({"kind": f"{DEFERRED}:{on}", "root": root, "path": entry["declared_in"],
+                             "detail": f"{entry['declared_in']} starts {root} on the {on} surface, which the "
+                                       "exploration does not run yet: the app is not started", "remedy": REMEDY})
+        elif unprepared:
+            gaps += [{"kind": "start_runner_not_supported", "path": one["declared_in"], "runner": one["runner"],
+                      "detail": f"{one['declared_in']} runs with {one['runner']}: {why}: the app is not started"}
+                     for one, why in unprepared]
+        elif entry["needs_build"] and build is None:
             gaps.extend({key: value for key, value in gap.items() if key != "source"}
                         for gap in record.get("gaps", [])
                         if gap.get("kind") == "build_command_missing" and gap.get("path") == _manifest(entry))
         else:
-            apps.append({**entry, **({"build": builds[root]} if entry["needs_build"] else {})})
+            apps.append({**entry, "surface": on, **({"build": build} if build else {}), "seeds": _pages(pages, root)})
     if not record.get("starts"):
         gaps.append({"kind": "no_start_command", "detail": "no package.json of the project declares a start or dev "
                                                            "script that starts an app: nothing is explored"})
     gaps += [{key: value for key, value in gap.items() if key != "source"} for gap in record.get("gaps", [])
              if gap.get("kind") == "no_start_command"]
-    return {"apps": apps, "gaps": gaps,
+    # no gap of its modules where a start planned there states an active surface, nor for a folder left out that could
+    # start on one; a start on the active surface its module decides leaves the module's other surfaces their gaps
+    quiet = {posixpath.normpath(root or ".") for root, entry in starts.items() if entry.get("surface") in ACTIVE} | {
+        posixpath.normpath(root or ".") for root, entry in preselected.items()
+        if root not in starts and surface(entry, held) in ACTIVE}
+    gaps += _deferred(units, quiet)
+    beside = _beside(record, apps)
+    return {"apps": apps, "gaps": [*gaps, *beside.pop("gaps")],
             "roots": sorted(premap.roots(record, typescript.UNIT_KINDS, typescript.WORKSPACES)),
-            "toolchains": [item for item in record.get("toolchains", []) if item.get("tool") in ("node", "bun")],
-            "explore": explore, "seeds": list(seeds)}
+            "toolchains": toolchains, "explore": explore, "seeds": list(seeds), "beside": beside}
+
+
+def _beside(record: dict, apps: list[dict]) -> dict:
+    """What the project's CI gives the tests of the folder of an app of `apps`, which the app's run gets too, as an
+    observer's (`container.beside`): `services` (`dynamic.services`), `env`, the variables of the jobs that declare
+    them and of the test steps of those tests, and `steps`, those the jobs run before them (`dynamic.ci_steps`, for
+    the pre-map's `tests` of the app's folder that a job of the CI runs: a `ci_steps` fact names them); `paths`, where
+    each service is declared; `gaps`, what of it does not run as declared. Nothing without an app."""
+    from dynamic import _service_paths, ci_steps, services
+    if not apps:
+        return {"services": [], "env": {}, "steps": [], "paths": {}, "gaps": []}
+    folders = {posixpath.normpath(one["root"] or ".") for one in apps}
+    ran = {item.get("tests") for item in record.get("ci_steps") or ()}
+    declared = services(record)
+    stepped = ci_steps(record, [test for test in record.get("tests") or () if test.get("declared_in") in ran
+                                and posixpath.normpath(test.get("root") or ".") in folders])
+    return {"services": declared["services"], "env": {**declared["env"], **stepped["env"]}, "steps": stepped["steps"],
+            "paths": _service_paths(record), "gaps": [*declared["gaps"], *stepped["gaps"]]}
+
+
+def _surfaces() -> dict[str, list[str]]:
+    """The surfaces of each technology whose registry entry decides some (`registry_build.SURFACES`: one, or the list of
+    those it targets), read from the registry."""
+    import service_registry
+    return {entry["id"]: [entry["surface"]] if isinstance(entry["surface"], str) else list(entry["surface"])
+            for entry in service_registry.load()["entries"] if entry.get("surface")}
+
+
+def surfaces(units: list[dict]) -> dict[str, list[str]]:
+    """The surfaces the technologies of each module of `units` decide (`_surfaces`), by the module's folder
+    (`unit_root`): the active ones first, in `ACTIVE`'s order."""
+    known = _surfaces() if units else {}
+    held: dict[str, list[str]] = {}
+    for unit in units:
+        found = {one for ident in unit.get("technologies") or () for one in known.get(ident, ())}
+        held.setdefault(unit_root(unit), sorted(found, key=lambda one: ((*ACTIVE, one).index(one), one)))
+    return held
+
+
+def surface(entry: dict, held: dict[str, list[str]]) -> str:
+    """The surface a start runs on: the one it states, else the first its module decides (`surfaces`, `held`: the
+    module of its exact folder), else `web`."""
+    found = held.get(posixpath.normpath(entry.get("root") or "."))
+    return entry.get("surface") or (found[0] if found else WEB)
+
+
+def unit_root(unit: dict) -> str:
+    """The folder of a module of the stack record (`technologies.derive`), `.` the project's root: a physical module is
+    one folder (`module_derive`). A start or a test belongs to the module of its exact folder (`plan._alternatives`)."""
+    return posixpath.normpath((unit.get("paths") or ["."])[0])
+
+
+def _deferred(units: list[dict], started: set[str]) -> list[dict]:
+    """The gap of each technology of a module of `units` whose surface is not `ACTIVE`, but in the folders `started`
+    (`plan`): with the module, the technology and the file that declares it."""
+    known = _surfaces() if units else {}
+    gaps = []
+    for unit in units:
+        root = unit_root(unit)
+        if root in started:
+            continue
+        for ident in unit.get("technologies") or ():
+            for surface in known.get(ident, ()):
+                if surface in ACTIVE:
+                    continue
+                site = (unit.get("technology_evidence") or {}).get(ident) or {}
+                where = f"in {site['path']}" if site.get("path") else "in its files"
+                gaps.append({"kind": f"{DEFERRED}:{surface}", "root": root, "module": unit.get("id"),
+                             "technology": ident, **{key: site[key] for key in ("path", "line") if site.get(key)},
+                             "detail": f"the module {unit.get('name') or root} declares {ident} {where}, whose "
+                                       f"{surface} surface the exploration does not run yet: its {surface} interface "
+                                       "is not explored", "remedy": REMEDY})
+    return gaps
+
+
+def _pages(rows: list[dict], root: str) -> list[str]:
+    """The pages the sources declare (the rows marked `page`) in the app's folder, as the paths the exploration opens besides `/`;
+    a pattern (a `schema` with a `{}`) or a route with no single schema is not a page to open, and an endpoint is not a page."""
+    return sorted({row["path"] for row in rows if row.get("page")
+                   and isinstance(row.get("schema"), str) and "{}" not in row["schema"]
+                   and (root == "." or row["site"].startswith(f"{root}/"))})
 
 
 def _manifest(entry: dict) -> str:
     return entry["declared_in"].partition("#")[0]
 
 
-def _script(entry: dict) -> str:
-    return entry["declared_in"].rpartition("#scripts.")[2]
-
-
 def _command(entry: dict) -> str:
-    return f"npm run {shlex.quote(_script(entry))}"
+    """The command's words (`argv`) as one shell line: joined, never split."""
+    return shlex.join(entry["argv"])
 
 
 def _chains(planned: dict) -> dict:
@@ -92,10 +263,28 @@ def _chains(planned: dict) -> dict:
                                    if preparation.EXACT.match(str(item.get("version") or ""))])
 
 
+def _folder(root: str) -> str:
+    return shlex.quote(posixpath.normpath(posixpath.join("/work", root)))
+
+
+def _managers(planned: dict) -> list[tuple[str, str]]:
+    """`(root, manager)` for each start and build of the planned apps that corepack runs (`COREPACK`), in order."""
+    return list(dict.fromkeys((one["root"], run["runner"]) for one in planned["apps"]
+                              for run in (one, one.get("build")) if run and run["runner"] in COREPACK))
+
+
 def scripts(planned: dict, restores: list[str]) -> tuple[str, str]:
     """The preparation's script and the execution's: `restores` are the lines of the project's own restore."""
     chains = _chains(planned)
     explore = bool(planned.get("explore"))
+    managers = _managers(planned)
+    # pnpm and Yarn as the restores run them (`preparation.COREPACK_INSTALL`), with corepack's own shims on the path
+    # (`corepack enable`) so the declared words run as written, and each folder's manager (its `packageManager`, else
+    # corepack's default) fetched in the preparation: the execution fetches none
+    corepack = [f"{{ {preparation.COREPACK_INSTALL}; {preparation.COREPACK};"
+                f" corepack enable --install-directory {T}/bin {' '.join(sorted({m for _, m in managers}))} ; }} >&2",
+                *(f"( cd {_folder(root)} && {manager} --version ) >&2" for root, manager in managers)] \
+        if managers else []
     # the browser, as the observer prepares Playwright's (`javascript.scripts`): apt over HTTPS, the headless shell
     browser = [f"{{ npm install -g --prefix {T}/npm --ignore-scripts --no-audit --no-fund --loglevel=error"
                f" playwright-core@{PLAYWRIGHT} ; }} >&2",
@@ -103,17 +292,18 @@ def scripts(planned: dict, restores: list[str]) -> tuple[str, str]:
                '  if [ -f "$f" ]; then sed -i "s|http://|https://|g" "$f"; fi', 'done',
                f"node {T}/npm/lib/node_modules/playwright-core/cli.js install --with-deps --only-shell chromium >&2"]
     prepare = ["set -u", f'mkdir -p {T}/bin "$HOME"', *preparation.setup(["node"])["lines"], *chains["lines"],
-               *(browser if explore else []), "cd /work || exit 70", *restores]
-    execute = ["set -u", f"mkdir -p {OUT}",
+               *(browser if explore else []), "cd /work || exit 70", *restores, *corepack]
+    execute = ["set -u", f"mkdir -p {OUT}", *([preparation.COREPACK] if managers else []),
                *([f"export DAODAN_PLAYWRIGHT={T}/npm/lib/node_modules/playwright-core"] if explore else [])]
     for number, one in enumerate(planned["apps"]):
-        folder = shlex.quote(posixpath.normpath(posixpath.join("/work", one["root"])))
+        folder = _folder(one["root"])
         execute.append("s=$(date +%s); c=0")
         if one.get("build"):
             execute += [f"( cd {folder} && timeout -k 30 {BUILD} {_command(one['build'])} ) > {OUT}/build-{number}.log "
                         "2>&1; c=$?", f'echo "DAODAN-APP {number} build $c $(( $(date +%s) - s ))"']
         port = one["port"] or "-"
-        driver, more = (EXPLORER, f" {shlex.quote(json.dumps(planned.get('seeds') or []))}") if explore else (DRIVER, "")
+        seeds = sorted({*(planned.get("seeds") or ()), *one.get("seeds", ())})
+        driver, more = (EXPLORER, f" {shlex.quote(json.dumps(seeds))}") if explore else (DRIVER, "")
         execute += ['if [ "$c" = 0 ]; then',
                     f"  timeout -k 30 {(EXPLORE if explore else 0) + READY + 60} node {IN}/{driver.name} {OUT} {number} "
                     f"{folder} {port} {READY} {shlex.quote(_command(one))}{more} > {OUT}/driver-{number}.log 2>&1",
@@ -208,10 +398,13 @@ def _examples(project: Path, apps: list[dict]) -> list[tuple[str, str]]:
 def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
     """The planned apps in one container run over a copy of `project`, read back from `out_dir`:
     `{state, apps, gaps}`, `state` `ran`, `gap` (no container: `cause`, `remedy`) or `failed` (the preparation or the
-    engine failed: `cause`, `remedy`)."""
+    engine failed: `cause`, `remedy`). The run starts within `container.beside` with the plan's `beside`; a host the
+    proxy refused that the user has yet to answer (the browser's, mise's downloads: `egress`) is the
+    `approval_required` gap, whatever the run's end."""
     import container
     import node_preparation
     import shutil
+    from dynamic import APP, _service_gaps, _step_gaps
     project, out_dir = Path(project).resolve(), Path(out_dir)
     shutil.rmtree(out_dir / Path(OUT).name, ignore_errors=True)  # a former run's outputs are not this one's
     for phase in ("prepare", "execute"):
@@ -231,21 +424,32 @@ def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
                 **{f"{IN}/{name}": preparation.fetched(url, digest, name)
                    for url, digest, name in (preparation.NODE, *chains["files"])}}
 
-    result = container.run_in_container(
-        project, ["sh", "-c", execute], image=typescript.IMAGE, out_dir=out_dir, prepare=["sh", "-c", prepare],
-        outputs=[OUT], env={**preparation.ENV, "TERM": "dumb", "CI": "true"},
-        timeout=len(planned["apps"]) * (BUILD + READY + (EXPLORE if explore else 0) + 300), prepare_timeout=3600,
-        memory=MEMORY, engine=engine, inputs=inputs, keep_root=explore, dotenv_env=dotenv_env, **shared,
-        registries=tuple(dict.fromkeys([*preparation.NODE_REGISTRIES, *(javascript.BROWSER_HOSTS if explore else ()),
-                                        *restored["hosts"], *chains["hosts"]])))
+    beside = planned.get("beside") or {}
+    with container.beside(beside.get("services") or [], beside.get("env") or {}, beside.get("steps") or []) as said:
+        result = container.run_in_container(
+            project, ["sh", "-c", execute], image=typescript.IMAGE, out_dir=out_dir, prepare=["sh", "-c", prepare],
+            outputs=[OUT], env={**preparation.ENV, "TERM": "dumb", "CI": "true"},
+            timeout=len(planned["apps"]) * (BUILD + READY + (EXPLORE if explore else 0) + 300), prepare_timeout=3600,
+            memory=MEMORY, engine=engine, inputs=inputs, keep_root=explore, dotenv_env=dotenv_env, **shared,
+            registries=tuple(dict.fromkeys([*preparation.NODE_REGISTRIES,
+                                            *(javascript.BROWSER_HOSTS if explore else ()),
+                                            *restored["hosts"], *chains["hosts"],
+                                            *(host for _, manager in _managers(planned)
+                                              for host in preparation.RESTORES[manager]["hosts"])])))
     if result["state"] == "gap":
         return {"state": "gap", "cause": result["cause"], "remedy": result["remedy"], "apps": [], "gaps": unrun}
     prepared = _text(out_dir / "prepare.log")
     gaps = [*unrun, *chains["gaps"], *preparation.missing(prepared), *preparation.restore_gaps(prepared),
             *(result.get("gaps") or ())]
+    if result.get("asked") and not any(gap.get("kind") == "approval_required" for gap in gaps):
+        import egress  # a preparation that went on past a refusal: the hosts the user has yet to answer are the cause
+        gaps += egress.approval_gap(result["asked"], "ran")
     if result["state"] == "failed":
         return {"state": "failed", "cause": result.get("cause") or "the container run failed",
                 "remedy": f"see prepare.log and execute.log in {out_dir}", "apps": [], "gaps": gaps}
+    if beside.get("services"):  # what the run said of the CI's services and steps, as an observer's run does
+        gaps += _service_gaps(said.services, beside["services"], beside.get("paths") or {}, APP, "the app")
+    gaps += _step_gaps(said.ci_steps, "the app")
     marks = _marks(_text(out_dir / "execute.log"))
     back, apps = out_dir / Path(OUT).name, []
     for number, one in enumerate(planned["apps"]):
@@ -256,17 +460,68 @@ def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
     return {"state": "ran", "apps": apps, "gaps": gaps}
 
 
-def record(manifest: Path, planned: dict, out_dir: Path) -> int:
-    """Keep the pages the exploration saw beside `manifest` (`observed_entries.write`), for the entries that read them:
-    the number of apps kept; none, and no file, where no app was explored."""
+def record(manifest: Path, planned: dict, out_dir: Path, digest: str) -> int:
+    """Keep the pages the exploration saw beside `manifest` (`observed_entries.write`), for the entries that read them,
+    one app per folder (`root`) with the snapshot it saw (`digest`, the store's): the number of `planned` apps kept. A
+    folder this run did not start keeps what an earlier run of the same snapshot saw there; one of another snapshot is
+    taken away, and so is the file where no app is left. A file that does not change is not written again."""
     import observed_entries
-    apps = []
+    file = Path(manifest).with_name(observed_entries.FILE)
+    try:
+        held = json.loads(file.read_text(encoding="utf-8"))["apps"]
+    except (OSError, ValueError, KeyError, TypeError):
+        held = []
+    roots = {posixpath.normpath(one["root"] or ".") for one in planned["apps"]}
+    apps = [one for one in held if isinstance(one, dict) and one.get("digest") == digest
+            and one.get("root") not in roots]  # what an earlier run of this snapshot saw in a folder not started now
+    kept = 0
     for number, one in enumerate(planned["apps"]):
         try:
             explored = json.loads((Path(out_dir) / Path(OUT).name / f"explore-{number}.json").read_text(encoding="utf-8"))
         except (OSError, ValueError):
             continue
-        apps.append({"declared_in": one["declared_in"], "pages": explored["pages"]})
+        apps.append({"root": posixpath.normpath(one["root"] or "."), "digest": digest,
+                     "declared_in": one["declared_in"], "pages": explored["pages"]})
+        kept += 1
+    apps.sort(key=lambda one: one["root"])
+    if apps == held:
+        return kept
     if apps:
         observed_entries.write(manifest, apps)
-    return len(apps)
+    else:
+        file.unlink(missing_ok=True)
+    return kept
+
+
+def explore(manifest: Path, project: Path, record_: dict, digest: str, folder: Path, engine=None, pages: list[dict] = (),
+            picked: list[dict] | None = None) -> dict:
+    """The exploration as the step runs it: plan from the pre-map `record_`, the starts `picked` (`plan`) and the framework rows `pages`, explore in the container, keep the pages
+    beside `manifest` (`record`). `{state, apps, gaps, kept}` as `observe` has them (`cause` and `remedy` where it did not run), and
+    `reused` where the run of the same snapshot (`digest`, the store's), plan (with what the CI gives it, `beside`) and
+    driver is in `folder`: its gaps come
+    back, nothing runs. Only a run that ended `ran` is kept for reuse, and not one whose run said a gap of the
+    environment (`execution_cache.reusable`, as an observer's: a host the user has yet to answer, a service or a step
+    of the CI): the next analysis runs again."""
+    import hashlib
+    import technologies
+    from dynamic import execution_cache
+    planned = plan(record_, explore=True, pages=pages, units=technologies.recorded(manifest).get("units") or (),
+                   picked=picked)
+    cache = Path(folder) / "explore.json"
+    drivers = hashlib.sha256()
+    for path in (Path(__file__), DRIVER, EXPLORER):
+        drivers.update(hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).digest())
+    key = hashlib.sha256(json.dumps([digest, planned, drivers.hexdigest()], sort_keys=True).encode()).hexdigest()
+    try:
+        kept = json.loads(cache.read_text(encoding="utf-8"))
+        if kept["key"] == key and planned["apps"]:
+            return {**kept["result"], "reused": True}
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    cache.unlink(missing_ok=True)
+    seen = observe(project, planned, folder, engine)
+    seen["kept"] = record(manifest, planned, folder, digest)
+    if seen["state"] == "ran" and planned["apps"] and execution_cache.reusable(seen["gaps"], planned["gaps"]):
+        Path(folder).mkdir(parents=True, exist_ok=True)
+        cache.write_text(json.dumps({"key": key, "result": seen}), encoding="utf-8")
+    return seen

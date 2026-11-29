@@ -12,6 +12,7 @@ the index defines it. An adapter may add, each passed by its driver to `Traversa
     missing(index, rels) -> {rel: reason}       snapshot files the index holds no document for
     same_range(index) -> {(definition key, other key): bool}   at a shared range: True alias, False never
     classify(key) -> "project" | "namespace" | {"manager", "package", "version"} | None (the default rule)
+                     | "value", a project symbol no reference calls, whatever the snapshot declares where it is
                      | the cause of a dead end, for a key the index defines nowhere
     static(index) -> {(rel, line, byte column)}  member references dispatched statically
     refine(index, graph) -> None                 holes added, edges marked `uncertain` or `removed`
@@ -45,10 +46,12 @@ dynamic step answers by position: a declared type gives a signature, never which
 from __future__ import annotations
 
 import collections
+import hashlib
+import json
 import subprocess
 import sys
 import time
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import NamedTuple
 
 UNITS = {1: "utf-8", 2: "utf-16", 3: "utf-32"}
@@ -72,7 +75,10 @@ SUFFIXES = {"/": "namespace", "#": "type", ".": "term", ":": "meta", "!": "macro
 CALLABLE = ("project-callable",)
 
 
-# Protocol Buffers, the few wire types SCIP uses.
+# Protocol Buffers' raw fields, for the adapters that rewrite an index field by field and keep what they do not
+# know as it is (`indexers/go.py` `_keep`, `indexers/kotlin.py`,
+# `indexers/components.py`, `docker_build.rewritten`). `Index.load` reads
+# with SCIP's own schema (`scip_pb2`, generated from `scip.proto`).
 
 def _varint(data: bytes, at: int) -> tuple[int, int]:
     value = shift = 0
@@ -104,6 +110,7 @@ def _fields(data: bytes):
 
 
 def _ints(value, wire: int) -> list[int]:
+    """A repeated int32 field's numbers, packed or one by one."""
     if wire == 0:
         return [value]
     out, at = [], 0
@@ -113,7 +120,7 @@ def _ints(value, wire: int) -> list[int]:
     return out
 
 
-def _range(values: list[int]) -> tuple | None:
+def _range(values) -> tuple | None:
     """`(line, start, end line, end)`, lines 1-based, from SCIP's three or four 0-based numbers."""
     if len(values) == 3:
         return values[0] + 1, values[1], values[0] + 1, values[2]
@@ -122,11 +129,125 @@ def _range(values: list[int]) -> tuple | None:
     return None
 
 
-def _typed(value: bytes, multi: bool) -> tuple | None:
-    fields = {number: item for number, wire, item in _fields(value) if wire == 0}
-    if multi:
-        return _range([fields.get(1, 0), fields.get(2, 0), fields.get(3, 0), fields.get(4, 0)])
-    return _range([fields.get(1, 0), fields.get(2, 0), fields.get(3, 0)])
+def _typed(message, oneof: str, single: str, multi: str, deprecated) -> tuple | None:
+    """An occurrence's range: the typed one when the indexer writes it, else the deprecated repeated one."""
+    which = message.WhichOneof(oneof)
+    if which == single:
+        value = getattr(message, single)
+        return _range([value.line, value.start_character, value.end_character])
+    if which == multi:
+        value = getattr(message, multi)
+        return _range([value.start_line, value.start_character, value.end_line, value.end_character])
+    return _range(deprecated)
+
+
+def _unknown(counter, where: str, message) -> None:
+    """Fields the schema does not know (an indexer newer than `scip.proto`), counted by number."""
+    from google.protobuf import unknown_fields
+    for field in unknown_fields.UnknownFieldSet(message):
+        counter[f"{where} field {field.field_number}"] += 1
+
+
+# Files and what they import: a stage's inputs (`engine_pass`'s index cache).
+
+def file_dependencies(connection) -> dict[str, set[str]]:
+    """The inventoried files each file imports: placed imports and modules reached through `sys.path`."""
+    dependencies: dict[str, set[str]] = {}
+    for source, target in connection.execute("SELECT source, target FROM sem_edges"):
+        dependencies.setdefault(source, set()).add(target)
+    for item in runtime_imports(connection).values():
+        for importer in item["importers"]:
+            dependencies.setdefault(importer, set()).update(item["files"])
+    return dependencies
+
+
+def runtime_imports(connection) -> dict[str, dict]:
+    """Imports the snapshot could not place that reach a project module through `sys.path`.
+
+    A bare `import snapshot` the snapshot could not place is how a test or a
+    script reaches a tool after inserting the tool's directory into sys.path.
+    When exactly one directory holds an inventoried Python module of that name,
+    that directory is such a root. Standard-library names never make one. Returns,
+    per module name, the directory relative to the snapshot root, the module's
+    files and the files that import it.
+    """
+    from snapshot_store import _unpack
+    placed = {(row[0], row[1]) for row in connection.execute("SELECT file, module FROM sem_modules")}
+    importers: dict[str, set[str]] = {}
+    for file, blob in connection.execute("SELECT file, payload FROM sem_bindings WHERE kind='import'"):
+        module = (_unpack(blob) or {}).get("module") or ""
+        head = module.split(".")[0]
+        if head and not module.startswith(".") and (file, module) not in placed \
+                and head not in sys.stdlib_module_names:
+            importers.setdefault(head, set()).add(file)
+    found: dict[str, dict[str, set[str]]] = {}
+    for (rel,) in connection.execute("SELECT file FROM sem_coverage WHERE language='python'"):
+        path = PurePosixPath(rel)
+        package = path.name == "__init__.py"
+        name = path.parent.name if package else path.stem
+        if name in importers:
+            directory = (path.parent.parent if package else path.parent).as_posix()
+            found.setdefault(name, {}).setdefault(directory, set()).add(rel)
+    return {name: {"directory": directory, "files": sorted(files), "importers": sorted(importers[name])}
+            for name, places in sorted(found.items()) if len(places) == 1
+            for directory, files in places.items()}
+
+
+def dependency_digests(hashes: dict[str, str], dependencies: dict[str, set[str]]) -> dict[str, str]:
+    """A digest per file over its own bytes and every file it reaches through imports.
+
+    Two snapshots give a file the same digest only when neither it nor anything it
+    imports, directly or transitively, changed: the condition under which a kept
+    index of it can be reused (`engine_pass._inputs`). The files of an import cycle share
+    one digest. Tarjan's algorithm, iterative, closes a component only after every
+    component it reaches, so each digest is computed once.
+    """
+    def reach(node):
+        return sorted(item for item in dependencies.get(node, ()) if item in hashes and item != node)
+
+    index: dict[str, int] = {}
+    low: dict[str, int] = {}
+    stack: list[str] = []
+    on_stack: set[str] = set()
+    digests: dict[str, str] = {}
+    for root in sorted(hashes):
+        if root in index:
+            continue
+        index[root] = low[root] = len(index)
+        stack.append(root)
+        on_stack.add(root)
+        work = [(root, iter(reach(root)))]
+        while work:
+            node, children = work[-1]
+            for child in children:
+                if child not in index:
+                    index[child] = low[child] = len(index)
+                    stack.append(child)
+                    on_stack.add(child)
+                    work.append((child, iter(reach(child))))
+                    break
+                if child in on_stack:
+                    low[node] = min(low[node], index[child])
+            else:
+                work.pop()
+                if work:
+                    low[work[-1][0]] = min(low[work[-1][0]], low[node])
+                if low[node] == index[node]:
+                    members = []
+                    while True:
+                        item = stack.pop()
+                        on_stack.discard(item)
+                        members.append(item)
+                        if item == node:
+                            break
+                    members.sort()
+                    inside = set(members)
+                    beyond = sorted({digests[item] for member in members for item in reach(member)
+                                     if item not in inside})
+                    digest = hashlib.sha256(json.dumps(
+                        [[[member, hashes[member]] for member in members], beyond]).encode("utf-8")).hexdigest()
+                    digests.update(dict.fromkeys(members, digest))
+    return digests
 
 
 # Symbols.
@@ -264,44 +385,31 @@ class Index:
         return f"{rel}#{symbol}" if rel is not None and symbol.startswith("local ") else symbol
 
     def load(self, path: Path, prefix: str = "") -> None:
+        """The documents, occurrences and SymbolInformation of one SCIP file."""
+        import scip_pb2  # protobuf: only reading an index needs it
         self.sources.append((Path(path), prefix))
-        for number, wire, value in _fields(Path(path).read_bytes()):
-            if number == 1 and wire == 2:
-                tool = ["", ""]
-                for field, kind, item in _fields(value):
-                    if field == 2 and kind == 2:
-                        for part, part_kind, text in _fields(item):
-                            if part in (1, 2) and part_kind == 2:
-                                tool[part - 1] = text.decode("utf-8", errors="replace")
-                self.tools.append((tool[0], tool[1]))
-            elif number == 2 and wire == 2:
-                self._document(value, prefix)
-            elif number == 3 and wire == 2:
-                self._information(value, None)
-            else:
-                self.unknown[f"index field {number}"] += 1
+        index = scip_pb2.Index()
+        index.ParseFromString(Path(path).read_bytes())
+        _unknown(self.unknown, "index", index)
+        if index.HasField("metadata"):
+            self.tools.append((index.metadata.tool_info.name, index.metadata.tool_info.version))
+        for document in index.documents:
+            self._document(document, prefix)
+        for information in index.external_symbols:
+            self._information(information, None)
 
-    def _document(self, data: bytes, prefix: str) -> None:
-        rel, unit, raw, informations = "", 0, [], []
-        for number, wire, value in _fields(data):
-            if number == 1 and wire == 2:
-                rel = value.decode("utf-8", errors="replace").replace("\\", "/")
-            elif number == 6 and wire == 0:
-                unit = int(value)
-            elif number == 2 and wire == 2:
-                raw.append(value)
-            elif number == 3 and wire == 2:
-                informations.append(value)
-            elif number not in (4, 5):
-                self.unknown[f"document field {number}"] += 1
+    def _document(self, document, prefix: str) -> None:
+        _unknown(self.unknown, "document", document)
+        rel = document.relative_path.replace("\\", "/")
         if not rel:
             return
         # A run in a module directory may name its documents from that directory or from the checkout.
         if prefix and not (self.root / rel).is_file():
             rel = f"{prefix}/{rel}"
         self.repeated[rel] += 1
-        self.units[rel] = UNITS.get(unit, "utf-16")
-        parsed = [occurrence for occurrence in map(lambda item: self._occurrence(item, rel), raw) if occurrence]
+        self.units[rel] = UNITS.get(document.position_encoding, "utf-16")
+        parsed = [occurrence for occurrence in map(lambda item: self._occurrence(item, rel), document.occurrences)
+                  if occurrence]
         locals_ = self._locals(rel, parsed) if self.repeated[rel] > 1 else {}
         occurrences = self.documents.setdefault(rel, [])
         for occurrence in parsed:
@@ -311,7 +419,7 @@ class Index:
             self.at[(rel, occurrence.line, occurrence.start)].append(occurrence)
             if occurrence.definition:
                 self.defs[occurrence.key].append((rel, occurrence))
-        for item in informations:
+        for item in document.symbols:
             self._information(item, rel, locals_)
 
     def _locals(self, rel: str, parsed: list[Occurrence]) -> dict[str, str]:
@@ -332,56 +440,26 @@ class Index:
                                  if item.key in defined else item.key)
         return {key: value for key, value in out.items() if key != value}
 
-    def _occurrence(self, data: bytes, rel: str) -> Occurrence | None:
-        place = enclosing = None
-        symbol, roles = "", 0
-        for number, wire, value in _fields(data):
-            if number == 1:
-                place = place or _range(_ints(value, wire))
-            elif number == 2 and wire == 2:
-                symbol = value.decode("utf-8", errors="replace")
-            elif number == 3 and wire == 0:
-                roles = int(value)
-            elif number in (8, 9) and wire == 2:
-                place = _typed(value, number == 9)  # the typed range wins over the deprecated one
-            elif number == 7:
-                enclosing = enclosing or _range(_ints(value, wire))
-            elif number in (10, 11) and wire == 2:
-                enclosing = _typed(value, number == 11)
-            elif number not in (4, 5, 6):
-                self.unknown[f"occurrence field {number}"] += 1
-        if place is None or not symbol:
+    def _occurrence(self, occurrence, rel: str) -> Occurrence | None:
+        _unknown(self.unknown, "occurrence", occurrence)
+        place = _typed(occurrence, "typed_range", "single_line_range", "multi_line_range", occurrence.range)
+        if place is None or not occurrence.symbol:
             return None
-        return Occurrence(*place, self.key(symbol, rel), bool(roles & 1), enclosing)
+        enclosing = _typed(occurrence, "typed_enclosing_range", "single_line_enclosing_range",
+                           "multi_line_enclosing_range", occurrence.enclosing_range)
+        return Occurrence(*place, self.key(occurrence.symbol, rel), bool(occurrence.symbol_roles & 1), enclosing)
 
-    def _information(self, data: bytes, rel: str | None, locals_: dict | None = None) -> None:
-        entry = {"kind": 0, "display": "", "enclosing": "", "documentation": "", "signature": ""}
+    def _information(self, information, rel: str | None, locals_: dict | None = None) -> None:
+        symbol = information.symbol
+        entry = {"kind": information.kind, "display": information.display_name,
+                 "enclosing": information.enclosing_symbol,
+                 "documentation": next((text for text in information.documentation if text), "")[:200],
+                 "signature": information.signature_documentation.text}
         locals_ = locals_ or {}
-        symbol = ""
-        for number, wire, value in _fields(data):
-            if number == 1 and wire == 2:
-                symbol = value.decode("utf-8", errors="replace")
-            elif number == 5 and wire == 0:
-                entry["kind"] = int(value)
-            elif number == 6 and wire == 2:
-                entry["display"] = value.decode("utf-8", errors="replace")
-            elif number == 8 and wire == 2:
-                entry["enclosing"] = value.decode("utf-8", errors="replace")
-            elif number == 3 and wire == 2 and not entry["documentation"]:
-                entry["documentation"] = value.decode("utf-8", errors="replace")[:200]
-            elif number == 7 and wire == 2:  # signature_documentation, a Document whose text is the signature
-                entry["signature"] = next((text.decode("utf-8", errors="replace") for field, kind, text in
-                                           _fields(value) if field == 5 and kind == 2), "")
-            elif number == 4 and wire == 2:
-                target, implementation = "", False
-                for field, kind, item in _fields(value):
-                    if field == 1 and kind == 2:
-                        target = item.decode("utf-8", errors="replace")
-                    elif field == 3 and kind == 0:
-                        implementation = bool(item)
-                if implementation and target:
-                    found = self.key(target, rel)
-                    entry.setdefault("implements", []).append(locals_.get(found, found))
+        for relationship in information.relationships:
+            if relationship.is_implementation and relationship.symbol:
+                found = self.key(relationship.symbol, rel)
+                entry.setdefault("implements", []).append(locals_.get(found, found))
         if not symbol:
             return
         key = self.key(symbol, rel)
@@ -571,7 +649,8 @@ class Snapshot:
         return "computed-callee", None
 
     def grade(self, rel: str, line: int, column: int | None) -> tuple[str, str | None]:
-        """`callable` with the declaration the snapshot names there, `outside` the snapshot, or `value`."""
+        """`callable` with the declaration the snapshot names there, `binding` with the binding's declaration,
+        `outside` the snapshot, or `value`."""
         if column is None or rel not in self.paths:
             return "outside", None
         if rel not in self.inventory:  # a project file the snapshot reads lexically: no declaration to name
@@ -580,6 +659,8 @@ class Snapshot:
         verdict, target = self._rx.grade(location, self.inventory, self._tables, self.store_root, self._table)
         if verdict.startswith("edge-") and target:
             return "callable", self.constructs.get(target["id"], target["id"])
+        if verdict == "binding":
+            return "binding", target["id"]
         return ("outside", None) if verdict == "external-definition" else ("value", verdict)
 
     def _table(self, rel: str):
@@ -595,6 +676,7 @@ class End(NamedTuple):
     target: str | None  # the snapshot's declaration, for a project-callable end
     detail: str  # a value's kind, an external's package, a dead end's reason
     chain: tuple = ()  # hop kinds, in order
+    binding: str | None = None  # a project value: the snapshot's binding declaration, when the index names it once
 
 
 class Traversal:
@@ -613,6 +695,8 @@ class Traversal:
         self.memo: dict[str, list[End]] = {}
         self.active: set = set()
         self._stated: dict = {}
+        self._occurrences: dict | None = None  # key -> its occurrences, built at the first value end (`_read_sites`)
+        self._readers: dict = {}
 
     def stated(self, key: str):
         """The adapter's classification of a key, None without one."""
@@ -631,7 +715,7 @@ class Traversal:
             return [End("dead-end", key, None, "cycle")]
         self.active.add(key)
         index, found, aliased, stated = self.index, [], False, self.stated(key)
-        places = index.defs.get(key, ()) if stated in (None, "project") else ()
+        places = index.defs.get(key, ()) if stated in (None, "project", "value") else ()
         rebound = [target for target, tag in self.hops.get(key, ()) if tag == "rebinding"]
         if rebound:  # where the symbol is bound at run time, in place of where the index defines it
             places, aliased = (), True
@@ -642,7 +726,7 @@ class Traversal:
         for rel, occurrence in places:
             verdict, target = self.snapshot.grade(
                 self.snapshot.rel.get(rel, rel), occurrence.line, index.to_bytes(rel, occurrence.line, occurrence.start))
-            if verdict == "callable":
+            if verdict == "callable" and stated != "value":
                 found.append(End("project-callable", key, target, ""))
                 aliased = True
                 continue
@@ -655,7 +739,7 @@ class Traversal:
             defined = {item.key for item in here if item.definition}
             same = sorted({item.key for item in here if self.same_range.get((key, item.key), item.key not in defined)})
             for other in same:
-                found += [end._replace(chain=("same-range",) + end.chain) for end in self.ends(other)]
+                found += [end._replace(chain=("same-range",) + end.chain, binding=None) for end in self.ends(other)]
             aliased = aliased or bool(same)
         if not any(end.cls in CALLABLE and end.chain in ((), ("rebinding",)) for end in found):
             for target, tag in self.hops.get(key, ()):
@@ -663,7 +747,7 @@ class Traversal:
                     continue
                 aliased = True
                 if isinstance(target, str):
-                    found += [end._replace(chain=(tag,) + end.chain) for end in self.ends(target)]
+                    found += [end._replace(chain=(tag,) + end.chain, binding=None) for end in self.ends(target)]
                 else:
                     rel, line, column = target
                     identity = self.snapshot.function_at(self.snapshot.rel.get(rel, rel), line, column)
@@ -672,28 +756,171 @@ class Traversal:
         if not places and not aliased:
             found.append(self._undefined(key, stated))
         elif not aliased:
-            found.append(End("project-value", key, None, node_kind(key, index.info.get(key))))
+            found.append(End("project-value", key, None, node_kind(key, index.info.get(key)),
+                             binding=self._binding(key, places)))
         # A member's implementations are where a call through it can run; a type's subtypes (SCIP's type
         # suffix `#`) are never the target of a reference to the type itself.
         if not key.endswith("#"):
             for other in sorted(index.implementers.get(key, ())):
-                found += [end._replace(chain=("implementation",) + end.chain) for end in self.ends(other)
+                found += [end._replace(chain=("implementation",) + end.chain, binding=None) for end in self.ends(other)
                           if end.cls in CALLABLE]
         self.active.discard(key)
         self.memo[key] = found = list(dict.fromkeys(found))
         return found
+
+    def _binding(self, key: str, places) -> str | None:
+        """The snapshot's binding declaration of a symbol the index defines once, at a binding, that nothing writes
+        again: a value that can be another at run time names no binding (a gap is better than a false key).
+
+        Roles cannot tell a write: scip-python 0.6.8 gives a redefinition the read role (8), see `def convert` at
+        tests/fixtures/code-graph/python/fx/over.py:12/15 in the recorded index. A write is told from the snapshot's
+        own facts instead: an occurrence that is neither the definition nor inside a read, a call or an import the
+        snapshot records. That holds only where the language's reader never records an assignment's target as a
+        read, in every document holding an occurrence, and where every file of the language has a document. A class
+        member also needs, for its owner and every class that implements it, what `resolution.instance_method`
+        needs of a receiver's member, and that the member found first in the MRO is the owner's.
+        A limit: the writes neither the engine nor the snapshot sees (`vars(self)[...]`, `__dict__`,
+        `object.__setattr__`, `setattr` on a class or a module object)."""
+        if len(places) != 1:
+            return None
+        rel, defined = places[0]
+        verdict, target = self.snapshot.grade(
+            self.snapshot.rel.get(rel, rel), defined.line, self.index.to_bytes(rel, defined.line, defined.start))
+        if verdict != "binding" or not self._declares_writes(self.snapshot.languages.get(self.snapshot.rel.get(rel, rel))) \
+                or not self._member_stands(key, target):
+            return None
+        if self._occurrences is None:
+            self._read_sites()
+        if key in self._foreign:
+            return None
+        here = (rel, defined.line, defined.start)
+        for at in self._occurrences[key]:
+            if self.snapshot.languages.get(self.snapshot.rel.get(at[0], at[0])) in self._unindexed:
+                return None
+            if at != here and not self._inside(*at):
+                return None
+        return target
+
+    def _declares_writes(self, language: str | None) -> bool:
+        """Whether the language's reader declares it never records an assignment's target as a read."""
+        if language not in self._readers:
+            try:
+                import languages
+                reader = languages.get_adapter(language)
+            except (ImportError, ValueError, TypeError, AttributeError):
+                reader = None
+            self._readers[language] = getattr(reader, "assignment_targets_are_reads", True) is False
+        return self._readers[language]
+
+    def _read_sites(self) -> None:
+        """Built once, over the files the index has documents for: the occurrences by key (of the documents whose
+        language declares its writes; a key met in another is `_foreign`), the spans of the snapshot's reads and
+        calls by line, the import positions, and the languages with a file lacking a document."""
+        index, snapshot = self.index, self.snapshot
+        self._occurrences, self._foreign = collections.defaultdict(list), set()
+        for document, occurrences in index.documents.items():
+            declares = self._declares_writes(snapshot.languages.get(snapshot.rel.get(document, document)))
+            for occurrence in occurrences:
+                if declares:
+                    self._occurrences[occurrence.key].append((document, occurrence.line, occurrence.start))
+                else:
+                    self._foreign.add(occurrence.key)
+        self._spans, self._imports = collections.defaultdict(lambda: collections.defaultdict(list)), set()
+        for file, l0, c0, l1, c1 in snapshot.connection.execute(
+                "SELECT file, l0, c0, l1, c1 FROM sem_references WHERE kind IN ('call','read')"):
+            checkout = snapshot.checkout.get(file, file)
+            if checkout in index.documents:
+                for line in range(l0, min(l1, l0 + 64) + 1):
+                    self._spans[checkout][line].append((l0, c0, l1, c1))
+        for file, blob in snapshot.connection.execute("SELECT file, payload FROM sem_bindings WHERE kind='import'"):
+            span = (snapshot._unpack(blob) or {}).get("span")  # an import names the symbol where written: no write
+            checkout = snapshot.checkout.get(file, file)
+            if span and checkout in index.documents:
+                self._imports.add((checkout, span[0], span[1]))
+        self._unindexed = {snapshot.languages.get(file) for file in snapshot.inventory
+                           if snapshot.checkout.get(file, file) not in index.documents}
+
+    def _inside(self, rel: str, line: int, start: int) -> bool:
+        """Whether an occurrence is an import's name or lies inside a read or call the snapshot records."""
+        column = self.index.to_bytes(rel, line, start)
+        if column is None:
+            return False
+        return (rel, line, column) in self._imports or any(
+            (l0, c0) <= (line, column) < (l1, c1) for l0, c0, l1, c1 in self._spans[rel].get(line, ()))
+
+    def _member_stands(self, key: str, binding: str) -> bool:
+        """Only a `binding` of a module or a class can be named (never a parameter, a local or a property). A module
+        whose scope is unresolved (`import *`, `exec`) names none. A class member stands when, for its owner and every
+        class the index names below it, the gate `resolution.instance_method` applies passes and the first class of
+        the MRO that binds the name is the owner (a subclass or a mixin that binds it again takes it)."""
+        import resolution
+        import semantic_store
+        lookup = semantic_store._Resolver(self.snapshot.connection)
+        declaration = lookup.declaration(binding) or {}
+        scope = lookup.scope_record(declaration.get("file"), declaration.get("scope")) or {}
+        if declaration.get("kind") != "binding" or scope.get("kind") not in ("module", "class"):
+            return False
+        if scope["kind"] == "module":
+            return not scope.get("unresolved")
+        owner_key = self._owner(key)
+        if owner_key is None:
+            return False
+        owner = f"{declaration['file']}::{scope.get('declaration')}"
+        classes, pending = {owner_key: owner}, list(self.index.implementers.get(owner_key, ()))
+        while pending:
+            subclass = pending.pop()
+            if subclass in classes:
+                continue
+            found = self.index.defs.get(subclass, ())
+            if len(found) != 1:
+                return False
+            place, occurrence = found[0]
+            verdict, identity = self.snapshot.grade(
+                self.snapshot.rel.get(place, place), occurrence.line,
+                self.index.to_bytes(place, occurrence.line, occurrence.start))
+            if verdict != "callable":
+                return False
+            classes[subclass] = identity
+            pending += self.index.implementers.get(subclass, ())
+        for identity in classes.values():
+            mro = resolution._project_mro(lookup, identity)
+            if mro is None or resolution.members_unknown(lookup, mro, declaration["name"]):
+                return False
+            for holder in mro:
+                bound = lookup.bindings_named(holder.split("::", 1)[0], lookup.declaration(holder)["body"],
+                                              declaration["name"])
+                if bound:
+                    if bound != [("declaration", binding)]:
+                        return False
+                    break
+        return True
+
+    @staticmethod
+    def _owner(key: str) -> str | None:
+        """The owner class's symbol of a member's: the cut is proposed at a type's `#` and accepted when the
+        descriptors before it are those of the symbol, less its last."""
+        parts = split_symbol(_global(key))
+        if parts is None:
+            return None
+        named = descriptors(parts[4])
+        for cut in range(len(key) - 1, 0, -1):
+            if key[cut - 1] == "#":
+                head = split_symbol(_global(key[:cut]))
+                if head is not None and head[:4] == parts[:4] and descriptors(head[4]) == named[:-1]:
+                    return key[:cut]
+        return None
 
     def _undefined(self, key: str, stated=None) -> End:
         if stated == "namespace":
             return End("namespace", key, None, "")
         if isinstance(stated, dict):
             return End("external", key, None, package_name(stated))
-        if isinstance(stated, str) and stated != "project":  # the adapter's cause of a dead end
+        if isinstance(stated, str) and stated not in ("project", "value"):  # the adapter's cause of a dead end
             return End("dead-end", key, None, stated)
         parts = split_symbol(_global(key))
         if parts is None:
             return End("dead-end", key, None, "dangling-local")
-        if stated == "project" or tuple(parts[1:4]) in self.own:
+        if stated in ("project", "value") or tuple(parts[1:4]) in self.own:
             return End("dead-end", key, None, "undefined-project-symbol")
         return End("external", key, None, package_name(key))
 
@@ -792,7 +1019,9 @@ def build(index: Index, snapshot: Snapshot, language: str, hops: dict, indexer: 
     when there are any, the `unread` ones (`unread`): what the snapshot could not measure.
     `refine(index, graph)` runs last: an edge it gives `uncertain` (`{reason, candidates}`) stays, one it gives
     `removed` (a reason) moves to `graph["removed"]`, a hole or edge it adds carries `"by": "refine"`; it
-    drops nothing otherwise.
+    drops nothing otherwise. An uncertain edge it gives `settled` (one of its candidates, which a second source
+    decided) ends there, certain, with `settled_from` the key the index named, and so do the snapshot references
+    at its site (`_settled`).
     """
     traversal = traversal or Traversal(index, snapshot, hops)
     static = {(rel, line, index.from_bytes(rel, line, column)) for rel, line, column in static or ()}
@@ -851,10 +1080,12 @@ def build(index: Index, snapshot: Snapshot, language: str, hops: dict, indexer: 
             kinds = by_position.get(position, ())
             kind = kinds[0] if len(set(kinds)) == 1 else "unknown"
             source = holder.get(i, rel)
+            # where no reference of the snapshot is: the byte column too, the only key to the node (a keyword argument)
+            column = {"column": index.to_bytes(rel, occurrence.line, occurrence.start)} if kind == "unknown" else {}
             for end in ends(position, [occurrence.key]):
                 edges.append({"from": source, "to": end.key, "symbol": occurrence.key,
                               "site": f"{rel}:{occurrence.line}", "kind": kind, "chain": list(end.chain),
-                              "end": end.cls, "target": end.target})
+                              "end": end.cls, "target": end.target, **column})
     for rel in documents:
         nodes.setdefault(rel, {"id": rel, "kind": "module", "file": rel, "line": 1, "external": None})
     for edge in edges:
@@ -888,7 +1119,34 @@ def build(index: Index, snapshot: Snapshot, language: str, hops: dict, indexer: 
              "nodes": list(nodes.values()), "edges": edges, "holes": holes, "removed": []}
     if refine is not None:
         _refined(index, graph, refine)
+        _settled(index, graph, references, snapshot, traversal)
     return graph, references
+
+
+def _settled(index: Index, graph: dict, references: dict, snapshot: Snapshot, traversal: Traversal) -> None:
+    """Each edge `refine` settled on a candidate (see `build`): its end becomes the candidate's direct end, at the
+    edge and at the snapshot references of its site, and its doubt goes."""
+    moved = {}
+    for edge in graph["edges"]:
+        key = edge.pop("settled", None)
+        end = next((found for found in traversal.ends(key) if not found.chain), None) if key else None
+        if end is None:
+            continue
+        chain = tuple(edge["chain"])
+        moved[(edge["site"], edge["to"], chain)] = end._replace(chain=chain)
+        edge.update(settled_from=edge["to"], to=key, end=end.cls, target=end.target)
+        edge.pop("uncertain", None)
+    if not moved:
+        return
+    known = {node["id"] for node in graph["nodes"]}
+    for key in {end.key for end in moved.values()} - known:
+        rel, occurrence = index.defs[key][0]
+        graph["nodes"].append({"id": key, "kind": node_kind(key, index.info.get(key)), "file": rel,
+                               "line": occurrence.line, "external": None})
+    for reference in references.values():
+        rel, line = reference["site"].rsplit(":", 1)
+        site = f"{snapshot.checkout.get(rel, rel)}:{line}"
+        reference["ends"] = list(dict.fromkeys(moved.get((site, end.key, end.chain), end) for end in reference["ends"]))
 
 
 def _refined(index: Index, graph: dict, refine) -> None:
@@ -916,7 +1174,8 @@ def write_store(snapshot: Snapshot, out: Path, built: dict, resolver: str, rows:
     A snapshot reference's ends are its rows, `uncertain` where `refine` marked the edge of that end at its
     site; an end `refine` removed is counted in `edges_removed` and not saved. A reference the index answers
     nothing at, or only with removed ends, is a hole, like an implicit call an adapter adds. An occurrence the
-    snapshot lists no reference for is a row of kind `unknown`, which no consumer reads. `symbol` is the key
+    snapshot lists no reference for is a row of kind `unknown` at its line and byte column (the edge view's
+    `occurrences`: a keyword argument's parameter, an attribute's member). `symbol` is the key
     the end is at; an external end's package goes to `externals`. Each language's entry holds its coverage
     (`resolve_edges.language_coverage`) over every call and read the snapshot lists for it: a store that would
     hold nothing for one of them is not written, and the ValueError lists those sites by kind.
@@ -955,12 +1214,13 @@ def write_store(snapshot: Snapshot, out: Path, built: dict, resolver: str, rows:
                 holes.append({**place, "language": language, "class": hole, "reason": reason, "resolver": resolver})
                 continue
             edges += [row(place, end.cls, end.key, end.target, end.chain, end.detail,
-                          doubts.get((site, end.key, end.chain))) for end in ends]
+                          doubts.get((site, end.key, end.chain)),
+                          **({"binding_id": end.binding} if end.binding else {})) for end in ends]
         for edge in graph["edges"]:
             if edge["kind"] == "unknown":
                 rel, line = edge["site"].rsplit(":", 1)
                 place = {"reference_id": None, "file": snapshot.rel.get(rel, rel), "kind": "unknown", "caller": None,
-                         "l0": int(line), "c0": None}
+                         "l0": int(line), "c0": edge.get("column")}
                 edges.append(row(place, edge["end"], edge["to"], edge.get("target"), edge["chain"], "",
                                  edge.get("uncertain"), **{"from": edge["from"]}))
         for hole in graph["holes"]:
@@ -1003,19 +1263,18 @@ def _sites(snapshot: Snapshot, language: str) -> list[dict]:
 
 
 def write_observed(snapshot: Snapshot, out: Path, language: str, rows: list[dict], facts: dict) -> dict:
-    """Save a run's rows (`dynamic.join`, `dynamic.join_sampled`) in the store's entry of `language`, in place of
-    the ones of a run it held, and return the entry's coverage, counted again over the same sites: the static
-    rows and the holes stay as the analyzer wrote them, the ends of the run are counted apart by provenance
+    """Save a run's rows (`dynamic.join`) in the store's entry of `language`, in place of the ones of a run it
+    held, and return the entry's coverage, counted again over the same sites: the static rows and the holes stay
+    as the analyzer wrote them, the ends of the run are counted apart by provenance
     (`resolve_edges.language_coverage`), and `facts`, what the run says of itself (its resolver, its tests, what
-    it did not join or execute, its conflicts with proven edges), join the coverage's `observed`; its `sampled`,
-    what the sampled join says, the coverage's `sampled`. The store must hold the language: an observed edge
-    answers a reference of a graph that is there."""
+    it did not join or execute, its conflicts with proven edges), join the coverage's `observed`. The store must
+    hold the language: an observed edge answers a reference of a graph that is there."""
     import resolve_edges as rx
-    from edge_store import OBSERVED, SAMPLED, SEEN
+    from edge_store import OBSERVED
     edges, binding, reason = rx.read_edge_store(out, snapshot.store)
     if reason is not None or language not in binding["languages"]:
         raise ValueError(reason or f"the edge store holds no {language} graph")
-    edges = [edge for edge in edges if edge.get("language") != language or edge["confidence"] not in SEEN] + rows
+    edges = [edge for edge in edges if edge.get("language") != language or edge["confidence"] != OBSERVED] + rows
     holes = rx.read_edge_holes(out)
     entry = binding["languages"][language]
     coverage = rx.language_coverage(_sites(snapshot, language),
@@ -1023,11 +1282,7 @@ def write_observed(snapshot: Snapshot, out: Path, language: str, rows: list[dict
                                     [hole for hole in holes if hole["language"] == language],
                                     (entry.get("coverage") or {}).get("files"))
     none = {"sites": 0, "edges": 0, "closed": {}}
-    facts = dict(facts)
-    sampled = facts.pop(SAMPLED, None)
     coverage[OBSERVED] = {**facts, **coverage.get(OBSERVED, none)}
-    if sampled is not None:
-        coverage[SAMPLED] = {**sampled, **coverage.get(SAMPLED, none)}
     entries = {**binding["languages"], language: {**entry, "coverage": coverage}}
     fresh = rx.store_binding(snapshot.store, snapshot.manifest, binding["parser_fingerprint"], entries,
                              binding.get("engine_reports") or {})

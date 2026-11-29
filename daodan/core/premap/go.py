@@ -38,8 +38,8 @@ def _stream(text: str) -> list:
     return out
 
 
-def _command(argv: list[str], cwd: str, env: dict, network: str) -> dict:
-    return {"tool": "go", "argv": argv, "cwd": cwd, "env": env, "network": network}
+def _command(argv: list[str], cwd: str, env: dict, phase: str) -> dict:
+    return {"tool": "go", "argv": argv, "cwd": cwd, "env": env, "phase": phase}
 
 
 def commands(context):
@@ -48,13 +48,13 @@ def commands(context):
     mods = [_parent(rel) for rel in files if PurePosixPath(rel).name == "go.mod"]
     if not mods:
         return None
-    out = [_command(["go", "env", "-json", "GOPROXY"], ".", ENV, "none")]
-    out += [_command(["go", "work", "edit", "-json"], work, ENV, "none") for work in works]
+    out = [_command(["go", "env", "-json", "GOPROXY"], ".", ENV, "execute")]
+    out += [_command(["go", "work", "edit", "-json"], work, ENV, "execute") for work in works]
     for mod in mods:
-        out.append(_command(["go", "mod", "edit", "-json"], mod, OFF, "none"))
+        out.append(_command(["go", "mod", "edit", "-json"], mod, OFF, "execute"))
         for env in [OFF] + ([ENV] if any(_inside(mod, work) for work in works) else []):
-            out += [_command(["go", "list", "-m", "-json"], mod, env, "none"),
-                    _command(["go", "list", "-e", "-json", "./..."], mod, env, "registries")]
+            out += [_command(["go", "list", "-m", "-json"], mod, env, "execute"),
+                    _command(["go", "list", "-e", "-json", "./..."], mod, env, "prepare")]
     return out
 
 

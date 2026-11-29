@@ -5,14 +5,27 @@ project's root with the report written to stdout and the log silenced: every man
 understands, and looks nothing up. `read` keeps, per package file, the toolchains only: the version-file
 managers, the engine fields of manifests, the `go` and `requires-python` directives, the runtime a Dockerfile,
 compose file or devcontainer starts from (the version its tag holds, `_image_version`), the constraints a file
-writes (Poetry's `python`, Composer's `php`, pub's `dart`), and the packages that are the language or its build
+writes (Poetry's `python`, Composer's `php`, pub's `dart`; a pub SDK, `flutter: {sdk: flutter}`, is the module graph's
+toolchain and no package), and the packages that are the language or its build
 tool (`PACKAGE_TOOLS`: TypeScript in a manifest, Scala and sbt in an sbt build, the Kotlin Gradle plugins, the Bun
 a workflow sets up). A
 constraint is kept only when the file writes its value (Renovate derives `npm` from a lockfile's format and repeats
 a root's `packageManager` on each member), a package only with a version (a pnpm `catalog:` reference has none: the
 catalog states it). A wrapper's entry for itself is not a toolchain: the Maven wrapper gives Maven's version, not
 its own. Each other package a file declares is a `packages` fact, with `version` the `currentValue` the file writes
-at it (`WRITTEN_ELSEWHERE`), never resolved: each analyzer's build tool resolves it.
+at it (`WRITTEN_ELSEWHERE`), never resolved: each analyzer's build tool resolves it. A package whose version a
+shared table writes (a pnpm or Yarn catalog, Cargo's `[workspace.dependencies]`) is one fact at the table's file, with
+`used_in` the files whose dependency takes it (`catalog:`, `{ workspace = true }`; `_central`, `_uses`).
+
+The local platform reads the project's own Renovate config whatever `requireConfig` says (its `initPlatform` answers
+`optional`, over `ENV`'s `ignored`: lib/modules/platform/local/index.ts, lib/modules/platform/index.ts), and resolves
+the presets it extends. One on a host the run does not reach (`github>…`, with the network blocked) ends the repository
+before any file is read, and Renovate still exits 0 with an empty extraction: in `--dry-run=extract` only Renovate's
+error handling gives the report's repository a `status` (`processResult`, lib/workers/repository/index.ts), so a
+repository with one is a `model_failed` gap with its `problems` (`_ended`), never an empty answer
+(measured: `benchmarks/project-model/results/renovate-network.json`). The hosts of the URLs those problems asked for
+(`asked`) are the user's requests (`egress`); once one is approved, the runner runs the extraction again behind the
+proxy that opens it (`container_runner.reach`).
 
 Of a service container a GitHub Actions job declares, Renovate's github-actions manager keeps the image alone
 (`lib/modules/manager/github-actions/schema.ts`). When a regular YAML workflow exists in `.github/workflows`,
@@ -33,6 +46,20 @@ once as the runner expands it, `computed` naming those that reference a variable
 `entrypoint` and `command` as written; `wait` `ports`, the runner's wait for the ports its image exposes. A file
 the pipeline includes is not read: an `include_not_read` gap names it; a job that runs Docker Compose, on the Docker
 the job starts, is a `compose_not_read` one.
+
+A step of a workflow or a line of GitLab's pipeline whose command starts, as its program, a test runner an observer of
+the dynamic step declares (`dynamic.observers()`: their `RUNNERS` and `RUNNER`; a package manager runs a package's
+scripts, which `npm_tests` reads) and that runs no `tests` entry already stated is a `tests` entry of its own,
+`{root, runner, argv, declared_in, source: "ci"}`: the step's folder, the runner, the command's words, the step
+(`<workflow>#jobs.<id>.steps.<n>`, `<pipeline>#<job>.<key>.<n>`); one per folder and runner, the first. Its steps
+before it and its variables are `ci_steps` like those of any entry.
+
+Where the copy holds a `yarn.lock` beside a manifest, one more command reads each one with Yarn's own parser
+(`@yarnpkg/parsers`' `parseSyml`, v1 and Berry, the version Renovate pins, beside the Renovate on the path) and prints
+the descriptors whose range names a folder (`file:`, `link:`, `portal:`): a local dependency a package of the registry
+brings is written there only, in no manifest of the copy. One at an absolute path or outside the copy is a
+`local_dependency_refused` gap (`preparation.refusal`), which keeps the restore of its folder from running
+(`preparation.refusals`).
 """
 from __future__ import annotations
 
@@ -40,9 +67,9 @@ import json
 from pathlib import PurePosixPath
 import posixpath
 import re
-import shlex
+import shlex  # only to write an argv back as a line (`shlex.join`)
 
-from premap import compose, npm_tests
+from premap import compose, npm_tests, shell
 from premap.module_graph import declared_image
 
 NAME, VERSION, RANK = "renovate", "44.239.1", "reader"  # it reads declared files and runs no project code
@@ -54,6 +81,17 @@ VERSION_MANAGERS = {"asdf", "mise", "proto", "nvm", "nodenv", "pyenv", "rust-too
                     "maven-wrapper", "bazelisk", "ruby-version", "bun-version", "terraform-version"}
 TOOL_DEPTYPES = {"engines", "packageManager", "volta", "golang", "toolchain", "requires-python", "required_version"}
 WRAPPER_SELF = {"maven-wrapper", "gradle-wrapper"}  # a wrapper manager's entry for the wrapper itself, not the tool
+# A package that a build downloads to manage or inherit others, not to compile with: its `role`, by the depType Renovate's
+# maven manager gives it (`import`, a BOM in `dependencyManagement`; `parent`, `parent-root`, the POM parent). One field
+# keeps it a dependency, as decided, apart from the others. Gradle's `platform()` has no depType of its own in
+# Renovate's answer: Gradle's model states it (`premap.gradle`, the dependency's `org.gradle.category` attribute).
+ROLES = {("maven", "import"): "bom", ("maven", "parent"): "parent", ("maven", "parent-root"): "parent"}
+# Composer's platform packages (php, hhvm, ext-*, lib-*, composer, composer-plugin-api, composer-runtime-api): what the
+# PHP running the project has, never downloaded, so no package; `php` is a toolchain where the file states it. Composer's
+# own definition, `PlatformRepository::PLATFORM_PACKAGE_REGEX` (src/Composer/Repository/PlatformRepository.php), on a
+# package name: an identifier, no grammar.
+COMPOSER_PLATFORM = re.compile(r"^(?:php(?:-64bit|-ipv6|-zts|-debug)?|hhvm|(?:ext|lib)-[a-z0-9](?:[_.-]?[a-z0-9]+)*"
+                               r"|composer(?:-(?:plugin|runtime)-api)?)$", re.IGNORECASE)
 # A dependency's `currentValue` the file does not write at it: a variable's (a property, a catalog's version), one
 # read out of other text (a Git reference, an alias: `currentRawValue` holds it), one Renovate skips (a path, a URL)
 WRITTEN_ELSEWHERE = ("sharedVariableName", "currentRawValue", "skipReason")
@@ -74,8 +112,12 @@ GITLAB = ".gitlab-ci.yml"  # where GitLab reads a project's pipeline, unless the
 SERVICES = re.compile(r"""["']?\bservices["']?\s*:""")  # a workflow that may declare a service container
 INCLUDE = re.compile(r"""(?m)^["']?include["']?\s*:""")  # a pipeline that includes files, which may declare one
 SCRIPT = re.compile(r"""(?m)^\s*["']?(?:before_)?script["']?\s*:""")  # a GitLab job's lines
-# Renovate's YAML library, beside the Renovate on the path: yaml 2.9.1, the version Renovate 44.239.1 pins
-YAML = '"$(dirname "$(readlink -f "$(command -v renovate)")")/../node_modules/yaml/bin.mjs"'
+# Renovate's YAML library, beside the Renovate on the path: yaml 2.9.1, the version Renovate 44.239.1 pins.
+# GitHub's own parser, @actions/workflow-parser 0.3.61, was measured against it (benchmarks/ci-workflows, T3.B.4):
+# it reads every valid workflow and gives the schema's errors, but its converted model drops each step's
+# `working-directory` and `shell` and the `defaults` they come from, and rewrites a line with `${{ }}` as
+# `format(...)`: what this reader takes of a step. So the workflows stay on this library, with the rules here.
+YAML ='"$(dirname "$(readlink -f "$(command -v renovate)")")/../node_modules/yaml/bin.mjs"'
 # The library's visitor (its CLI's `--visit`) that prints GitLab's `!reference [path]`, a tag the library does
 # not know and would print as the path itself, as `{"!reference": [path]}`, which the reader resolves.
 REFERENCE = ('export default { Seq(_, node) { if (node.tag !== "!reference") return;'
@@ -88,6 +130,23 @@ EACH = (f"cat > {VISITOR} <<'EOF'\n{REFERENCE}\nEOF\n"
         f'case "$f" in {WORKFLOWS}/*) [ ! -L .github ] && [ ! -L {WORKFLOWS} ] || continue;; esac; echo "$f"; '
         f'node {YAML} --json --single --strict --merge --visit {VISITOR} < "$f" 2> /tmp/daodan-yaml.err'
         ' || { echo null; sed "s|^|$f: |" /tmp/daodan-yaml.err >&2; }; done')
+# Yarn's lockfile parser beside the Renovate on the path, the version Renovate 44.239.1 pins: each `yarn.lock` given, as
+# JSON `{lock: [descriptor]}`, the descriptors (an entry's key lists them, joined by ", ") whose range, after the
+# name's `@`, names a folder protocol. A descriptor is an identifier, no grammar: Yarn's structUtils is not in the image.
+YARN_PARSERS = "3.1.0"
+YARN_SCRIPT = "/tmp/daodan-yarn-locks.cjs"
+YARN_READ = ("const [dir, ...locks] = process.argv.slice(2); const fs = require('fs');\n"
+             "const version = require(dir + '/package.json').version;\n"
+             f"if (version !== '{YARN_PARSERS}') {{ console.error(`@yarnpkg/parsers ${{version}}, not {YARN_PARSERS}`);"
+             " process.exit(2); }\n"
+             "const { parseSyml } = require(dir); const out = {};\n"
+             "for (const lock of locks) out[lock] = Object.keys(parseSyml(fs.readFileSync(lock, 'utf8')))"
+             ".flatMap(key => key.split(', ')).filter(d => /^(file|link|portal):/.test(d.slice(d.indexOf('@', 1) + 1)));\n"
+             "process.stdout.write(JSON.stringify(out));")
+YARN_LOCKS = (f"cat > {YARN_SCRIPT} <<'EOF'\n{YARN_READ}\nEOF\n"
+              f'node {YARN_SCRIPT} "$(dirname "$(readlink -f "$(command -v renovate)")")/../node_modules/@yarnpkg/parsers"'
+              ' "$@"')
+YARN_NAME = "daodan-yarn-locks"  # the `$0` of the command: what `read` tells its answer by
 NESTING = 10  # the references GitLab resolves within one another
 CHECKOUT = "actions/checkout"  # the checkout of a job: Daodan's copy of the project
 SETUP = re.compile(r"(?:^|[-_])setup(?:$|[-_])")  # a toolchain's setup action (`setup-node`, `action-setup`)
@@ -158,11 +217,50 @@ def commands(context):
     named = named or pipeline.is_file() and not pipeline.is_symlink() and any(
         pattern.search(pipeline.read_text(encoding="utf-8", errors="replace")) for pattern in (
             SERVICES, INCLUDE, SCRIPT))
-    workflows = [{"tool": "renovate", "argv": ["sh", "-c", EACH], "cwd": ".", "env": {}, "network": "none"}] \
+    workflows = [{"tool": "renovate", "argv": ["sh", "-c", EACH], "cwd": ".", "env": {}, "phase": "execute"}] \
         if named else []
+    locks = _yarn_locks(context)
+    yarn = [{"tool": "renovate", "argv": ["sh", "-c", YARN_LOCKS, YARN_NAME, *locks], "cwd": ".", "env": {},
+             "phase": "execute"}] if locks else []
     return [{"tool": "renovate", "argv": ["renovate", "--platform=local", "--dry-run=extract", "--report-type=file",
-                                          "--report-path=/dev/stdout"], "cwd": ".", "env": ENV, "network": "none"},
-            *workflows]
+                                          "--report-path=/dev/stdout"], "cwd": ".", "env": ENV, "phase": "execute"},
+            *workflows, *yarn]
+
+
+def _yarn_locks(context) -> list[str]:
+    """The `yarn.lock` beside each manifest of the snapshot, a file the snapshot does not hold: in the copy, no link."""
+    locks = []
+    for rel in sorted(context.inventory.files):
+        if PurePosixPath(rel).name != "package.json":
+            continue
+        folder = posixpath.dirname(rel) or "."
+        lock = posixpath.join(folder, "yarn.lock") if folder != "." else "yarn.lock"
+        path = context.root / lock
+        if folder in context.inventory.directories and path.is_file() and not path.is_symlink():
+            locks.append(lock)
+    return locks
+
+
+def _yarn_refused(result: dict) -> list[dict]:
+    """The `local_dependency_refused` gaps of the descriptors the Yarn command prints (`YARN_LOCKS`): the path of
+    `name@protocol:path`, less Berry's `::` parameters, from the lock's folder or from the workspace its `locator`
+    parameter names (a query string, Yarn's `structUtils.makeRange`); a failed read is a `model_failed` gap."""
+    from urllib.parse import parse_qs
+    import preparation
+    if result["returncode"] != 0:
+        return [{"kind": "model_failed", "path": ".",
+                 "detail": f"yarn.lock: {(result['stderr'] or result['stdout']).strip()[-400:]}"}]
+    gaps = []
+    for lock, descriptors in json.loads(result["stdout"]).items():
+        folder = posixpath.dirname(lock) or "."
+        for descriptor in descriptors:
+            path, _, params = descriptor[descriptor.index("@", 1) + 1:].partition(":")[2].partition("::")
+            locator = (parse_qs(params).get("locator") or [""])[0]
+            base = posixpath.normpath(posixpath.join(folder, locator.partition("@workspace:")[2] or "."))
+            gap = preparation.refusal(lock, descriptor, base, path)
+            if gap:
+                gaps.append(gap)
+    return gaps
 
 
 def _services(rel: str, doc) -> list[dict]:
@@ -268,7 +366,8 @@ def _composed_tests(script: str, tests: list[dict], read) -> list[tuple[dict, st
             rel, _, name = str(entry.get("declared_in") or "").partition("#scripts.")
             try:
                 text = (json.loads(read(rel) or "{}").get("scripts") or {}).get(name) if name else None
-                own = shlex.split(text) if isinstance(text, str) else []
+                said = shell.commands(text) if isinstance(text, str) else None
+                own = said[0][1] if said and len(said) == 1 else []
             except (ValueError, AttributeError):
                 own = []
             if (own and words[:len(own)] == own) or (entry.get("runner") not in (None, *PACKAGE_MANAGERS) and
@@ -305,11 +404,62 @@ def _tests_of(script: str, cwd: str, tests: list[dict], read) -> list[tuple[dict
         elif entry.get("runner") not in (None, *PACKAGE_MANAGERS) and (
                 _inside(cwd, entry.get("root") or ".") or _inside(entry.get("root") or ".", cwd)):
             running = [sets for sets, command in commands
-                       if entry["runner"] in {word.rsplit("/", 1)[-1] for word in command}]
+                       if entry["runner"] in {word.rsplit("/", 1)[-1] for word in command}
+                       or _starts(command, entry["runner"])]
         else:
             running = []
         if running:
             found.append((entry, {key: value for sets in running for key, value in sets.items()}))
+    return found
+
+
+def _starts(command: list[str], runner: str) -> bool:
+    """Whether a command's words start `runner` (`go test`, `pytest`) as its program, the program's folder aside."""
+    parts = runner.split()
+    return bool(command) and [command[0].rsplit("/", 1)[-1], *command[1:len(parts)]] == parts
+
+
+def _runners() -> list[str]:
+    """The test runners the dynamic step's observers declare (`RUNNERS`, `RUNNER`), the longest first; a package
+    manager is none: it runs a package's scripts."""
+    import dynamic
+    names = {name for module in dynamic.observers()
+             for name in (*getattr(module, "RUNNERS", ()), getattr(module, "RUNNER", None)) if isinstance(name, str)}
+    return sorted((name for name in names if name.split()[0] not in PACKAGE_MANAGERS),
+                  key=lambda name: (-len(name.split()), name))
+
+
+def _declared(here: str, script: str, cwd: str, tests: list[dict], read, runners: list[str]) -> dict | None:
+    """The `tests` entry a CI step's shell `script` run from `cwd` declares (the module's docstring), None where it
+    runs an entry of `tests` (`_tests_of`), starts no runner of `runners` or one `tests` holds for `cwd`."""
+    if _tests_of(script, cwd, tests, read):
+        return None
+    held = {(posixpath.normpath(entry.get("root") or "."), entry.get("runner")) for entry in tests}
+    for _, command in compose.assigned(script):
+        runner = None if _composed(command) else next((name for name in runners if _starts(command, name)), None)
+        if runner is not None:
+            return None if (cwd, runner) in held else {"root": cwd, "runner": runner, "argv": command,
+                                                       "declared_in": here, "source": "ci"}
+    return None
+
+
+def _ci_tests(rel: str, doc, tests: list[dict], read, runners: list[str]) -> list[dict]:
+    """The `tests` entries the steps of the workflow `doc` declare (`_declared`), in the folder GitHub runs each
+    step in; none for a computed folder or one outside the checkout."""
+    if not isinstance(doc, dict) or not isinstance(doc.get("jobs"), dict):
+        return []
+    found, where = [], _directory(doc)
+    for job_id, job in doc["jobs"].items():
+        if not isinstance(job, dict) or not isinstance(job.get("steps"), list):
+            continue
+        folder = _directory(job) or where
+        for index, step in enumerate(job["steps"]):
+            script = step.get("run") if isinstance(step, dict) else None
+            cwd = posixpath.normpath(str(step.get("working-directory") or folder or ".")) if script else ""
+            if not isinstance(script, str) or "${{" in cwd or cwd.startswith(("/", "..")):
+                continue
+            entry = _declared(f"{rel}#jobs.{job_id}.steps.{index}", script, cwd, [*tests, *found], read, runners)
+            found += [entry] if entry else []
     return found
 
 
@@ -544,6 +694,36 @@ def _flat(item) -> list[str]:
         if isinstance(item, list) else []
 
 
+def _gitlab_jobs(rel: str, doc):
+    """Each job of GitLab's pipeline `doc` with a script, its templates applied (`_extended`), and its lines in the
+    order its shell runs them: `(job_id, job, [(declared_in, line)])`."""
+    default = doc["default"] if isinstance(doc.get("default"), dict) else {}
+    for job_id, job in doc.items():
+        if job_id in GITLAB_KEYWORDS or str(job_id).startswith(".") or not isinstance(job, dict):
+            continue
+        job = _extended(doc, job)
+        if "script" not in job or _unresolved(job):  # `_gitlab` says the reference
+            continue
+        before = job["before_script"] if "before_script" in job else default.get("before_script") if _inherits(
+            job, "default", "before_script") else None
+        yield job_id, job, [(f"{rel}#{job_id}.{key}.{index}", line) for key, value in (("before_script", before),
+                                                                                         ("script", job["script"]))
+                            for index, item in enumerate(_lines(value)) for line in item]
+
+
+def _gitlab_tests(rel: str, doc, tests: list[dict], read, runners: list[str]) -> list[dict]:
+    """The `tests` entries the lines of GitLab's pipeline `doc` declare (`_declared`), each in the project's
+    folder, where GitLab runs them."""
+    if not isinstance(doc, dict):
+        return []
+    found = []
+    for _job_id, _job, lines in _gitlab_jobs(rel, doc):
+        for here, line in lines:
+            entry = _declared(here, line, ".", [*tests, *found], read, runners) if isinstance(line, str) else None
+            found += [entry] if entry else []
+    return found
+
+
 def _gitlab_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> list[dict]:
     """The lines a job of GitLab's pipeline `doc` runs before its tests, as the `ci_steps` facet states them.
     GitLab runs a job's `before_script` (its own, or `default:`'s when it inherits it) and `script` lines in one
@@ -554,20 +734,9 @@ def _gitlab_steps(rel: str, doc, tests: list[dict], read, claimed: set) -> list[
     Compose, which runs on the Docker the job starts: Daodan runs no line of that job."""
     if not tests or not isinstance(doc, dict):
         return []
-    default = doc["default"] if isinstance(doc.get("default"), dict) else {}
     top = doc["variables"] if isinstance(doc.get("variables"), dict) else {}
     facts = []
-    for job_id, job in doc.items():
-        if job_id in GITLAB_KEYWORDS or str(job_id).startswith(".") or not isinstance(job, dict):
-            continue
-        job = _extended(doc, job)
-        if "script" not in job or _unresolved(job):  # `_gitlab` says the reference
-            continue
-        before = job["before_script"] if "before_script" in job else default.get("before_script") if _inherits(
-            job, "default", "before_script") else None
-        lines = [(f"{rel}#{job_id}.{key}.{index}", line) for key, value in (("before_script", before),
-                                                                             ("script", job["script"]))
-                 for index, item in enumerate(_lines(value)) for line in item]
+    for job_id, job, lines in _gitlab_jobs(rel, doc):
         variables, computed, _ = _variables(top, job)
         for number, (here, line) in enumerate(lines):
             for entry, sets in _tests_of(line, ".", tests, read):
@@ -646,7 +815,8 @@ def _workflows(answer: dict, read, tests: list[dict] = ()) -> tuple[dict, list[d
     if answer["returncode"] != 0:
         return {}, [{"kind": "model_failed", "path": WORKFLOWS, "detail": f"yaml: {answer['stderr'].strip()[-400:]}"}]
     lines, errors = answer["stdout"].splitlines(), answer["stderr"].splitlines()
-    services, steps, triggers, gaps, before, claimed = [], [], [], [], [], set()
+    services, steps, triggers, gaps, before, claimed, declared = [], [], [], [], [], set(), []
+    runners = _runners()
     for rel, text in zip(lines[::2], lines[1::2]):
         doc = json.loads(text)
         if doc is None:  # the library's message is the line that names the error, above Node's stack
@@ -658,31 +828,58 @@ def _workflows(answer: dict, read, tests: list[dict] = ()) -> tuple[dict, list[d
             doc = _referenced(doc)
             found, said = _gitlab(rel, doc)
             services, gaps = services + found, gaps + said
-            before += _gitlab_steps(rel, doc, list(tests), read, claimed)
+            declared += _gitlab_tests(rel, doc, [*tests, *declared], read, runners)
+            before += _gitlab_steps(rel, doc, [*tests, *declared], read, claimed)
         else:
-            from premap.flow_entries import workflow_triggers
             triggers.extend(workflow_triggers(rel, doc))
             found, said = _steps(rel, doc, read)
             services, steps, gaps = services + _services(rel, doc), steps + found, gaps + said
-            before += _ci_steps(rel, doc, list(tests), read, claimed)
+            declared += _ci_tests(rel, doc, [*tests, *declared], read, runners)
+            before += _ci_steps(rel, doc, [*tests, *declared], read, claimed)
     return {name: facts for name, facts in (("services", services), ("workflow_triggers", triggers),
-                                            ("compose", steps), ("ci_steps", before))
+                                            ("compose", steps), ("ci_steps", before), ("tests", declared))
             if facts}, gaps
 
 
+def workflow_triggers(file, document):
+    """The YAML document Renovate already read. The path after # names the exact workflow property."""
+    on = document.get("on") if isinstance(document, dict) else None
+    if isinstance(on, str):
+        events = [(on, f"{file}#on", None)]
+    elif isinstance(on, list):
+        events = [(name, f"{file}#on.{i}", None) for i, name in enumerate(on) if isinstance(name, str)]
+    elif isinstance(on, dict):
+        events = [(name, f"{file}#on.{name}", value) for name, value in on.items()]
+    else:
+        return []
+    found = []
+    for name, site, value in events:
+        if name == "schedule" and isinstance(value, list):
+            for i, record in enumerate(value):
+                if isinstance(record, dict) and isinstance(record.get("cron"), str):
+                    found.append({"event": name, "label": record["cron"], "declared_in": f"{site}.{i}.cron"})
+        else:
+            found.append({"event": name, "label": name, "declared_in": site})
+    return found
+
+
 def read(context, commands, results):
-    result, *rest = results
+    result = results[0]
+    workflows = next((r for c, r in zip(commands, results) if c.get("argv") == ["sh", "-c", EACH]), None)
+    yarn = next((r for c, r in zip(commands, results) if (c.get("argv") or [])[2:4] == [YARN_LOCKS, YARN_NAME]), None)
     tests = (getattr(context, "stated", None) or {}).get("tests") or []
-    declared, gaps = _workflows(rest[0], compose.reader(context), tests) if rest else ({}, [])
+    declared, gaps = _workflows(workflows, compose.reader(context), tests) if workflows else ({}, [])
     started, unread = compose.scripts(context)  # and the test scripts that start Docker Compose
     declared = {**declared, "compose": [*declared.get("compose", ()), *started]} if started else declared
-    gaps += unread
+    gaps += [*unread, *(_yarn_refused(yarn) if yarn else ())]
     if result["returncode"] != 0:
         return {"facts": declared, "gaps": [*gaps, {
             "kind": "model_failed", "path": ".",
             "detail": f"renovate: {(result['stderr'] or result['stdout']).strip()[-400:]}"}]}
     report = json.loads(result["stdout"])
     repository = (report.get("repositories") or {}).get("local") or {}
+    if _closed(report):  # ended by Renovate's error handling, nothing read
+        return {"facts": declared, "gaps": [*gaps, _ended(repository)]}
 
     def text(rel: str) -> str:
         try:
@@ -690,7 +887,10 @@ def read(context, commands, results):
         except (KeyError, OSError, ValueError):
             return ""
 
-    toolchains, packages, seen_pkgs = [], [], set()
+    toolchains, packages, seen_pkgs, central, uses = [], [], set(), {}, []
+    graph = getattr(context, "graph", None) or {}  # pub's SDKs, as the module graph read them (`build_units`)
+    sdks = {(rel, sdk) for module in graph.get("modules", ()) for rel, names in (module.get("sdks") or {}).items()
+            for sdk in names}
     manager_ecosystems = {
         "maven": "maven", "gradle": "maven", "gradle-lite": "maven", "sbt": "maven",
         "nuget": "nuget", "pub": "pub", "mix": "hex", "hex": "hex", "swift": "swiftpm",
@@ -712,13 +912,24 @@ def read(context, commands, results):
                     continue
                 # a constraint the file states (Poetry's `python`, global.json's `dotnet-sdk`) is a toolchain
                 if eco and manager not in VERSION_MANAGERS and dep.get("depType") not in TOOL_DEPTYPES and (
-                        name not in (package_file.get("extractedConstraints") or {})):
+                        name not in (package_file.get("extractedConstraints") or {})) and not (
+                        manager == "composer" and COMPOSER_PLATFORM.match(name)) and not (
+                        manager == "pub" and (path, name) in sdks):  # the SDK itself: a toolchain (`module_graph`)
                     pkg_name = declared_image(name) if eco == "docker" else name
                     written = isinstance(current, str) and current and not any(map(dep.get, WRITTEN_ELSEWHERE))
-                    if pkg_name and (eco, pkg_name.casefold(), path) not in seen_pkgs:
+                    role = ROLES.get((manager, dep.get("depType")))
+                    table, use = _central(manager, dep)
+                    if use and pkg_name:  # a use of a shared table's entry: that entry's `used_in` (`_uses`)
+                        uses.append((eco, table, pkg_name, path))
+                    elif pkg_name and (eco, pkg_name.casefold(), path) not in seen_pkgs:
                         seen_pkgs.add((eco, pkg_name.casefold(), path))
                         packages.append({"ecosystem": eco, "name": pkg_name, "declared_in": path,
-                                         **({"version": current} if written else {})})
+                                         **({"version": current} if written else {}), **({"role": role} if role else {})})
+                    if table and not use and pkg_name:
+                        central.setdefault((eco, table, pkg_name.casefold(), path), next(
+                            p for p in packages if (p["ecosystem"], p["name"].casefold(), p["declared_in"]) == (
+                                eco, pkg_name.casefold(), path)))
+
                 tool = _tool(name) if manager in VERSION_MANAGERS or dep.get("depType") in TOOL_DEPTYPES else (
                     DOCKER_RUNTIMES.get(declared_image(name), DEV_CONTAINERS.get(name)) if manager in IMAGE_MANAGERS
                     else _package_tool(manager, name, dep))
@@ -734,5 +945,93 @@ def read(context, commands, results):
                 if not key.startswith("%") and (_tool(key), path) not in known and isinstance(value, str) and (
                         value in written):  # a value no file writes is Renovate's deduction
                     toolchains.append({"tool": _tool(key), "version": value, "declared_in": path})
+    packages += _uses(central, uses, seen_pkgs)
     facts = {"toolchains": toolchains, **({"packages": packages} if packages else {}), **declared}
     return {"facts": facts, **({"gaps": gaps} if gaps else {})}
+
+
+def _closed(report) -> dict | None:
+    """The report's repository when Renovate's error handling ended it before it read a file (the module's docstring),
+    else None."""
+    repositories = report.get("repositories") if isinstance(report, dict) else None
+    repository = (repositories.get("local") if isinstance(repositories, dict) else None) or {}
+    return repository if isinstance(repository, dict) and "status" in repository and not repository.get(
+        "packageFiles") else None
+
+
+def _problem(problem: dict) -> tuple:
+    """A problem of the report: its message, the error's and the URL the error asked for (`err.options.url`)."""
+    err = problem.get("err") if isinstance(problem.get("err"), dict) else {}
+    options = err.get("options") if isinstance(err.get("options"), dict) else {}
+    return problem.get("msg"), err.get("message"), options.get("url")
+
+
+def asked(answer: dict) -> list[str]:
+    """The hosts of the URLs Renovate asked for in the repository it ended (`_problem`): a preset on a host the run did
+    not reach, which the runner asks the user about (`egress`), as `gradle.retry` names a build's repositories. Only
+    an `https` URL at port 443 names one: the proxy opens a host there alone. None for an answer that is no such
+    report (the workflows' and the lockfiles' commands)."""
+    from urllib.parse import urlsplit
+    try:
+        repository = _closed(json.loads(answer.get("stdout") or ""))
+    except ValueError:
+        return []
+    found = set()
+    for problem in (repository or {}).get("problems") or ():
+        url = _problem(problem)[2] if isinstance(problem, dict) else None
+        try:
+            parts = urlsplit(url) if isinstance(url, str) else None
+            if parts and parts.scheme == "https" and parts.port in (None, 443) and parts.hostname:
+                found.add(parts.hostname)
+        except ValueError:  # a port that is no number
+            continue
+    return sorted(found)
+
+
+def _ended(repository: dict) -> dict:
+    """The gap of a repository Renovate's error handling ended (the module's docstring): its `status` and its
+    `problems`, each the message, the error's and the URL it asked for."""
+    said = [": ".join(str(part) for part in _problem(problem) if part) for problem in repository.get("problems") or ()
+            if isinstance(problem, dict)]
+    return {"kind": "model_failed", "path": ".",
+            "detail": f"renovate ended the repository ({repository['status']}) before reading its files: "
+                      f"{'; '.join(said) or 'no problem said'}"[:600]}
+
+
+def _central(manager: str, dep: dict) -> tuple[str | None, bool]:
+    """(table, False) for an entry of a table of shared versions, as Renovate's depType names it: a pnpm or Yarn
+    catalog (`pnpm.catalog.<name>`, `yarn.catalog.<name>`), Cargo's `[workspace.dependencies]`; (table, True) for a
+    dependency that takes its version from such a table: the `catalog:<name>` protocol (no name: `default`), Cargo's
+    `{ workspace = true }` (Renovate's `inherited-dependency`); (None, False) for any other."""
+    dep_type, value = str(dep.get("depType") or ""), str(dep.get("currentValue") or "")
+    if manager == "npm":
+        catalog = next((dep_type.removeprefix(p) for p in ("pnpm.catalog.", "yarn.catalog.") if dep_type.startswith(p)),
+                       None)
+        if catalog is not None:
+            return f"catalog:{catalog}", False
+        if value.startswith("catalog:"):
+            return f"catalog:{value.removeprefix('catalog:') or 'default'}", True
+    if manager == "cargo" and dep_type == "workspace.dependencies":
+        return "workspace", False
+    if manager == "cargo" and dep.get("skipReason") == "inherited-dependency":
+        return "workspace", True
+    return None, False
+
+
+def _uses(central: dict, uses: list, seen: set) -> list[dict]:
+    """Each use joins the entry of its table in the nearest file at or above it that holds that table (pnpm's
+    workspace file, Yarn's `.yarnrc.yml`, Cargo's workspace root: the file each tool looks for upwards); a use whose
+    table names no such entry stays a package of its own file, without version."""
+    kept = []
+    for eco, table, name, path in uses:
+        folder = PurePosixPath(path).parent
+        files = {held for e, t, _, held in central if e == eco and t == table}
+        nearest = max((held for held in files if PurePosixPath(held).parent in (folder, *folder.parents)),
+                      key=lambda held: len(PurePosixPath(held).parts), default=None)
+        entry = central.get((eco, table, name.casefold(), nearest))
+        if entry is not None:
+            entry["used_in"] = sorted({*entry.get("used_in", ()), path})
+        elif (eco, name.casefold(), path) not in seen:
+            seen.add((eco, name.casefold(), path))
+            kept.append({"ecosystem": eco, "name": name, "declared_in": path})
+    return kept

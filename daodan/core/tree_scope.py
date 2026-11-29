@@ -6,7 +6,8 @@ One rule, owned here, for every script that walks a tree:
 
 - what Git ignores, when the target is inside a work tree that does not
   ignore it and git answers;
-- every directory whose name starts with a dot;
+- every directory whose name starts with a dot, but those whose files the
+  stack tool reads (`file_formats.READ_DOT_DIRECTORIES`: `.github`, `.maestro`);
 - dependency and build directories, by name;
 - every link, to a file or to a directory, whether or not its target exists.
 
@@ -30,7 +31,7 @@ could not have its snapshot written.
 A script may read less than the perimeter. None reads more: a usage found in a
 file the snapshot never recorded is a citation no phase file can carry.
 
-Standard library only.
+Standard library only, and Daodan's register of file formats (`file_formats.py`).
 """
 
 from __future__ import annotations
@@ -42,7 +43,9 @@ import subprocess
 from pathlib import Path
 from typing import Iterator
 
-__all__ = ["DEPENDENCY_DIRS", "GIT_OPTIONS", "Perimeter", "git_executable", "work_tree", "workspace_glob"]
+import file_formats
+
+__all__ = ["DEPENDENCY_DIRS", "GIT_OPTIONS", "Perimeter", "READ_DOT_DIRECTORIES", "git_executable", "work_tree", "workspace_glob"]
 
 # First on every command line of Git on the host: a work tree's own configuration, and what it includes, can name
 # programs Git runs, and the analyzed project's code runs only in Daodan's container: core.fsmonitor wherever Git
@@ -83,9 +86,10 @@ def program(name: str) -> str | None:
 
 # Dependency and build output. Git usually ignores these too. They are named
 # here because a project with no repository has no ignore rule to consult.
-DEPENDENCY_DIRS = frozenset({
-    "__pycache__", "build", "dist", "node_modules", "target", "vendor", "venv",
-})
+DEPENDENCY_DIRS = file_formats.DEPENDENCY_DIRECTORIES
+# The dot directories that are the project's own configuration, read by the stack tool: a CI workflow once never
+# reached the stack, and with it 31 of 88 technologies of the corpus.
+READ_DOT_DIRECTORIES = file_formats.READ_DOT_DIRECTORIES
 
 # Dot directories a reader does not need named back: the repository's own
 # store, and the Codebase Map's own output.
@@ -156,8 +160,8 @@ class Perimeter:
     The part of one target a script may read.
 
     `walk` yields it; `covers` answers for a path found some other way, by a
-    glob or by a search tool. `dot_directories`, `links` and `git_ignored` say
-    what a walk left out, so that a run can declare it: an exclusion nobody
+    glob or by a search tool. `dot_directories`, `dependency_directories`,
+    `links` and `git_ignored` say what a walk left out, so that a run can declare it: an exclusion nobody
     reported is how a stylesheet once went missing from every inventory.
     """
 
@@ -171,6 +175,7 @@ class Perimeter:
         self._resolved_base = self.base.resolve()
         self._ignored_files, self._ignored_dirs, self.git_ignore = self._ask_git()
         self._dot: set[Path] = set()
+        self._dependency: set[Path] = set()
         self._links: set[Path] = set()
         self._ignored_seen: set[Path] = set()
 
@@ -208,11 +213,13 @@ class Perimeter:
 
     def _skips_directory(self, path: Path, relative: str, record: bool) -> bool:
         name = path.name
-        if name.startswith("."):
+        if name.startswith(".") and name not in READ_DOT_DIRECTORIES:
             if record and name not in _UNREPORTED:
                 self._dot.add(path)
             return True
         if name in DEPENDENCY_DIRS:
+            if record and _key(relative) not in self._ignored_dirs:
+                self._dependency.add(path)
             return True
         if _key(relative) in self._ignored_dirs:
             if record:
@@ -285,6 +292,12 @@ class Perimeter:
     def dot_directories(self) -> list[Path]:
         """The dot directories the walk pruned, outermost only, in a stable order."""
         return sorted(self._dot)
+
+    @property
+    def dependency_directories(self) -> list[Path]:
+        """The dependency and build directories the walk pruned by name and Git does not ignore, in a stable order:
+        what the project keeps of other people's code or of its builds (`vendor/`, a committed `dist/`)."""
+        return sorted(self._dependency)
 
     @property
     def links(self) -> list[Path]:

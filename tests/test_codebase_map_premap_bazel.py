@@ -34,7 +34,7 @@ def build(tmp_path, name, change=None):
     project = tmp_path / "proj"
     shutil.copytree(CORPUS / name, project, ignore=shutil.ignore_patterns("expected.json"))
     manifest = tmp_path / "out" / "manifest.sqlite"
-    snapshot.write_snapshot(project, manifest)
+    snapshot.read_project(project, manifest)
     return premap.write(manifest, sources=(bazel,), runner=replay(name, change))
 
 
@@ -85,4 +85,4 @@ def test_commands_run_where_the_workspace_is_declared():
 
     commands = bazel.commands(Context())
     assert {c["cwd"] for c in commands} == {"."} and {c["tool"] for c in commands} == {"bazel"}
-    assert {c["network"] for c in commands} == {"registries"}  # Bazel fetches the module graph and the rules
+    assert {c["phase"] for c in commands} == {"prepare"}  # Bazel fetches the module graph and the rules

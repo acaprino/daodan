@@ -19,14 +19,18 @@ import json
 from pathlib import Path
 import posixpath
 import re
+import shlex
 
-from tree_scope import workspace_glob
+from tree_scope import Perimeter, workspace_glob
 
 STATE = "/daodan/state"
 IN, T = f"{STATE}/in", f"{STATE}/tools"
-# The base every container run starts from (Debian's slim image, glibc 2.41): what a language needs beside it,
-# its toolchain and its tools, comes into the run as an input.
-IMAGE = "debian:trixie-slim@sha256:a72b4433de1cf7d6bae0c4cee74d0547f58601a643b3375f070c51600d63b6b2"
+# The base every container run starts from: what a language needs beside it, its toolchain and its tools, comes
+# into the run as an input. The image the other languages already run on (`container_runner.IMAGE`, Ubuntu
+# 24.04, glibc 2.39), pinned by digest: it has what the recipes and restores need, the CA certificates https clients
+# read (`go mod download`, cargo, git, mise) and `xz` (`tar -xJf`). Debian's slim image, the base before, has
+# neither (`benchmarks/egress/README.md`, `modal_image.py`); installing them in each run would ask the archive anew.
+IMAGE = "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"
 # Temurin's JDK 17 (17.0.21+9), the release asset and the sha256 Adoptium publishes for it: the JDK of scip-java
 # and of the pre-map's JVM build tools.
 TEMURIN = ("https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.21%2B9/"
@@ -37,7 +41,7 @@ GITHUB = ("github.com", "codeload.github.com", "objects.githubusercontent.com", 
 UV = ("https://github.com/astral-sh/uv/releases/download/0.11.28/uv-x86_64-unknown-linux-gnu.tar.gz",
       "e490a6464492183c5d4534a5527fb4440f7f2bb2f228162ad7e4afe076dc0224", "uv.tar.gz")
 PATH = ":".join([f"{T}/bin", f"{T}/node/bin", f"{T}/npm/bin", f"{T}/go/bin", f"{T}/rust/bin", f"{T}/cmake/bin",
-                 "/opt/java/openjdk/bin",  # Temurin's java and jar, linked there (`UNPACK_JDK`)
+                 f"{STATE}/jdk/bin",  # Temurin's java and jar (`UNPACK_JDK`)
                  "/usr/local/sbin", "/usr/local/bin", "/usr/sbin", "/usr/bin", "/sbin", "/bin"])
 ENV = {"PATH": PATH, "HOME": f"{STATE}/home", "GOPATH": f"{STATE}/go", "GOCACHE": f"{STATE}/go-build",
        "GOTELEMETRY": "off", "CARGO_HOME": f"{STATE}/cargo", "UV_CACHE_DIR": f"{STATE}/uv",
@@ -55,26 +59,30 @@ RUST = [("https://static.rust-lang.org/dist/2026-10-15/rustc-1.99.1-x86_64-unkno
 UNPACK_UV = f"mkdir -p {T}/uvc {T}/bin && tar -xzf {IN}/uv.tar.gz -C {T}/uvc && ln -sf {T}/uvc/*/uv {T}/bin/uv"
 
 
-def unpacked(archive: str, home: str, program: str, link: str) -> str:
+def unpacked(archive: str, home: str, program: str) -> str:
     """Shell lines that unpack `archive`, a .tar.gz with one top folder, into `home` in the state volume once and
-    remove it, then link `home` at `link`: the volume carries `home` from the preparation to the execution, the
-    container's own root, where `link` is, does not."""
+    remove it: the volume carries `home` from the preparation to the execution, and `PATH` and the scripts look
+    there. Nothing goes to the container's own root, which the preparation (`NOBODY`) cannot write."""
     return (f"if [ ! -x {home}/{program} ] && [ -f {archive} ]; then\n"
             f"  mkdir -p {home} && tar -xzf {archive} -C {home} --strip-components=1 && rm -f {archive}\n"
-            f"fi\nmkdir -p {posixpath.dirname(link)} && ln -sfn {home} {link}\n")
+            f"fi\n")
 
 
-UNPACK_JDK = unpacked(JDK_IN, JDK_HOME, "bin/java", "/opt/java/openjdk")  # where `PATH` and the scripts look
+UNPACK_JDK = unpacked(JDK_IN, JDK_HOME, "bin/java")
+# What a recipe of `NEEDS` needs as root beside `CHOWN` (`container.tool_phase`), measured by
+# `benchmarks/egress/modal_hardening.py` (T3.A.5): `tar` from root sets the archive's owners and modes; the others none.
+TAR = ("CHOWN", "FOWNER")
+IMAGE_NEEDS = ("git",)  # the recipes that install into the image: in the preparation, which then runs as root
 ANDROID_HOME = f"{T}/android"  # the Android SDK: sdkmanager where Google's layout puts it, the packages it installs
 SDKMANAGER = f"{ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"  # it reads HTTPS_PROXY itself
 NEEDS = {
     "node": {"files": [NODE], "setup": [f"tar -xzf {IN}/node.tar.gz -C {T} && mv {T}/node-v24.22.3-linux-x64 {T}/node"],
-             "version": "24.22.3"},
+             "version": "24.22.3", "caps": TAR},
     "go": {"files": [GO], "setup": [f"tar -xzf {IN}/go.tar.gz -C {T}"], "version": "1.27.3"},
     "dotnet": {"files": [("https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.404/dotnet-sdk-10.0.404-linux-x64.tar.gz",
                           "c0610757a818fde4b960d27a0ac421f273068a05dc5ec7abafc01dbf84e9cb4d", "dotnet.tar.gz")],
                "setup": [f"mkdir -p {T}/dotnet && tar -xzf {IN}/dotnet.tar.gz -C {T}/dotnet"
-                         f" && ln -sf {T}/dotnet/dotnet {T}/bin/dotnet"], "version": "10.0.404"},
+                         f" && ln -sf {T}/dotnet/dotnet {T}/bin/dotnet"], "version": "10.0.404", "caps": TAR},
     "rust": {"files": RUST, "setup": [f"for c in rustc cargo; do mkdir -p {T}/x && tar -xJf {IN}/$c.tar.xz -C {T}/x"
                                       f" && cp -R {T}/x/$c-*/$c/. {T}/rust/ && rm -rf {T}/x; done"],
              "version": "1.99.1"},
@@ -85,25 +93,31 @@ NEEDS = {
                   f" && cp {IN}/vcpkg {T}/vcpkg/vcpkg && chmod 755 {T}/vcpkg/vcpkg && touch {T}/vcpkg/.vcpkg-root"
                   f" && ln -sf {T}/vcpkg/vcpkg {T}/bin/vcpkg"],
         "registries": True, "hosts": GITHUB, "version": "2026-10-29"},  # ports: sources where portfiles say
-    "uv": {"files": [UV], "setup": [UNPACK_UV], "version": "0.11.28"},
-    "git": {"files": [], "setup": [  # the Debian image's own, from its archive over https: VCS requirements need it
-        "sed -i 's|http://|https://|' /etc/apt/sources.list.d/debian.sources && export DEBIAN_FRONTEND=noninteractive"
-        ' && apt-get -qq -o Acquire::https::Proxy="$HTTPS_PROXY" -o Acquire::Languages=none update && apt-get -qq'
-        ' -o Acquire::https::Proxy="$HTTPS_PROXY" install -y --no-install-recommends git'],
-        "hosts": ("deb.debian.org",), "version": "debian"},
+    "uv": {"files": [UV], "setup": [UNPACK_UV], "version": "0.11.28", "caps": TAR},
+    # The image's own git (VCS requirements need it; Python's Debian image has none), from its archive by the plain
+    # HTTP its sources name: apt checks the signed Release files and each package's hash, and the proxy opens only a
+    # GET or HEAD of `dists/` and `pool/` of a canonical archive (`http://deb.debian.org`, the Ubuntu ones). Not
+    # https: a slim image without ca-certificates cannot verify it, and getting them would need this HTTP first.
+    # apt installs into the image, not the state volume: it runs in the preparation, root (`IMAGE_NEEDS`).
+    "git": {"files": [], "setup": [
+        'export DEBIAN_FRONTEND=noninteractive && apt-get -qq -o Acquire::http::Proxy="$HTTP_PROXY"'
+        ' -o Acquire::Languages=none update && apt-get -qq -o Acquire::http::Proxy="$HTTP_PROXY"'
+        ' install -y --no-install-recommends git'],
+        "hosts": ("http://deb.debian.org",), "version": "debian"},
     "conan": {"files": [UV], "setup": [  # the image's Python has no pip: uv makes the environment
         f"{UNPACK_UV} && uv venv -q --python python3 {T}/conan && uv pip install -q --python {T}/conan conan==2.34.0"
         f" && ln -sf {T}/conan/bin/conan {T}/bin/conan"],
-              "registries": True, "hosts": ("center2.conan.io",), "version": "2.34.0"},
+              "registries": True, "hosts": ("center2.conan.io",), "version": "2.34.0", "caps": TAR},
     "poetry": {"files": [UV], "setup": [
         f"{UNPACK_UV} && uv venv -q --python python3 {T}/poetry && uv pip install -q --python {T}/poetry"
-        f" poetry==2.1.3 && ln -sf {T}/poetry/bin/poetry {T}/bin/poetry"], "registries": True, "version": "2.1.3"},
+        f" poetry==2.1.3 && ln -sf {T}/poetry/bin/poetry {T}/bin/poetry"], "registries": True, "version": "2.1.3",
+        "caps": TAR},
     "arm-none-eabi": {
         "files": [("https://developer.arm.com/-/media/Files/downloads/gnu/15.2.rel1/binrel/"
                    "arm-gnu-toolchain-15.2.rel1-x86_64-arm-none-eabi.tar.xz",
                    "597893282ac8c6ab1a4073977f2362990184599643b4c5ee34870a8215783a16", "arm-none-eabi.tar.xz")],
         "setup": [f"tar -xJf {IN}/arm-none-eabi.tar.xz -C {T} && ln -sf {T}/arm-gnu-toolchain-*/bin/* {T}/bin/"],
-        "version": "15.2.rel1"},
+        "version": "15.2.rel1", "caps": TAR},
     "cmdline-tools": {  # Google's Android SDK command-line tools, under the Android Software Development Kit License
         # Agreement (developer.android.com/studio/terms), unpacked by the JDK image's `jar`; the SDK's licences
         # are accepted as a CI accepts them, then sdkmanager installs what a build declares (`android`)
@@ -187,13 +201,15 @@ def mise_version(item: dict) -> str:
 
 
 def setup(names) -> dict:
-    """`{files, lines, registries, hosts}` for the needs `names`, in `NEEDS` order."""
+    """`{files, lines, registries, hosts, caps}` for the needs `names`, in `NEEDS` order: `caps`, what their recipes
+    need as root (`container.tool_phase`)."""
     chosen = [NEEDS[name] for name in NEEDS if name in set(names)]
     return {"files": [f for spec in chosen for f in spec["files"]],
             "lines": [f"{{ {line} ; }} >&2 || echo 'DAODAN-MISSING {name}@{NEEDS[name]['version']}' >&2"
                       for name in NEEDS if name in set(names) for line in NEEDS[name]["setup"]],
             "registries": any(spec.get("registries") for spec in chosen),
-            "hosts": tuple(dict.fromkeys(h for spec in chosen for h in spec.get("hosts", ())))}
+            "hosts": tuple(dict.fromkeys(h for spec in chosen for h in spec.get("hosts", ()))),
+            "caps": sorted({cap for spec in chosen for cap in spec.get("caps", ())})}
 
 
 # The files whose version their tool's documentation makes a minimum: a go.mod or go.work's go line is the least Go
@@ -354,18 +370,28 @@ RESTORES = {  # manager -> the files that mark where its build starts, its own r
     "maven": {"marks": ("pom.xml",), "error": r"^\[ERROR\]", "before": JAVA_PROXY, "hosts": (),
               "line": "mvn -B -q org.apache.maven.plugins:maven-dependency-plugin:3.8.1:go-offline"},
     # Node: one family, `package.json` marks the folders, the lockfile names the manager (none: npm, the `default`);
-    # scripts off (`restore` with `scripts` runs the install with them first)
+    # scripts off; then the manager's own `rebuild` runs them (`rebuild`)
     "npm": {"marks": ("package.json",), "family": "node", "locks": NPM_LOCKS, "default": True,
-            "error": "^npm (error|ERR!)", "hosts": (),
+            "error": "^npm (error|ERR!)", "hosts": (), "rebuild": "npm rebuild",
             "line": f"if {' || '.join(f'[ -f {lock} ]' for lock in NPM_LOCKS)};"
                     " then npm ci --ignore-scripts --no-audit --no-fund;"
                     " else npm install --ignore-scripts --no-audit --no-fund; fi"},
-    # `unlocked`: the restore of a folder that names the manager (`packageManager`) and has no lockfile yet
+    # Lerna before 7 links and installs the packages `lerna.json` names with its own `bootstrap`, after the root's install
+    # put it in `node_modules` (`node_prepare`); its `--ignore-scripts` keeps the packages' lifecycle scripts off. Lerna 7
+    # removed `bootstrap`: the root's package manager installs the workspaces it names (`lerna_major`)
+    "lerna": {"marks": ("lerna.json",), "family": "lerna", "error": "lerna (ERR!|error)", "hosts": (),
+              "line": "node_modules/.bin/lerna bootstrap --ignore-scripts"},
+    # `unlocked`: the restore of a folder that names the manager (`packageManager`) and has no lockfile yet. pnpm's
+    # `strictDepBuilds` (pnpm.io/settings/build, on from pnpm 11) ends with ERR_PNPM_IGNORED_BUILDS an install that left
+    # a dependency's build script unrun, its packages installed: here the scripts are off on purpose, so it is off too
     "pnpm": {"marks": ("package.json",), "family": "node", "locks": ("pnpm-lock.yaml",), "error": "ERR_PNPM|ERROR",
-             "before": COREPACK, "hosts": (), "line": "corepack pnpm install --frozen-lockfile --ignore-scripts",
-             "unlocked": "corepack pnpm install --no-frozen-lockfile --ignore-scripts"},
+             "before": COREPACK, "hosts": (), "rebuild": "corepack pnpm rebuild --config.strict-dep-builds=false",
+             "line": "corepack pnpm install --frozen-lockfile --ignore-scripts --config.strict-dep-builds=false",
+             "unlocked": "corepack pnpm install --no-frozen-lockfile --ignore-scripts --config.strict-dep-builds=false"},
     "yarn": {"marks": ("package.json",), "family": "node", "locks": ("yarn.lock",), "before": COREPACK,
              "error": "^error|YN0[0-9]+: .*Error", "hosts": ("repo.yarnpkg.com",),  # corepack: Yarn 2 and later
+             # Yarn 1 has no `rebuild` command: npm's walks the node_modules Yarn 1 lays out (Arborist's actual tree)
+             "rebuild": "if [ -f .yarnrc.yml ]; then corepack yarn rebuild; else npm rebuild; fi",
              "line": "if [ -f .yarnrc.yml ]; then corepack yarn install --immutable --mode=skip-build;"
                      " else corepack yarn install --frozen-lockfile --ignore-scripts; fi",
              "unlocked": "if [ -f .yarnrc.yml ]; then corepack yarn install --mode=skip-build;"
@@ -382,7 +408,9 @@ RESTORES = {  # manager -> the files that mark where its build starts, its own r
     "poetry": {"marks": PYTHON, "family": "python", "locks": ("poetry.lock",), "needs": ["poetry"],
                "error": "poetry.lock|Error|error", "hosts": (),
                "line": "poetry install --no-root --no-interaction"},
-    "pip": {"marks": PYTHON, "family": "python", "needs": ["uv"], "before": UV_ENV,
+    # `alone`: a folder whose only mark is a requirements file is a project of its own at any depth: pip installs it
+    # where it is (`pip install -r`), and no workspace names one (uv's and Poetry's members are pyproject projects)
+    "pip": {"marks": PYTHON, "family": "python", "alone": ("requirements.txt",), "needs": ["uv"], "before": UV_ENV,
             "error": f"^error|No solution|not found|{UV_CAUSES}", "hosts": (),
             "line": f'r=requirements.txt; [ -f $r ] || r=pyproject.toml; uv venv -q --python python3 "{VENVS}/$f"'
                     f' && uv pip install -q --python "{VENVS}/$f" -r "$r"',
@@ -398,7 +426,11 @@ RESTORES = {  # manager -> the files that mark where its build starts, its own r
                "line": "{ s=$(ls *.slnx *.sln 2>/dev/null | head -n 1); dotnet restore $s || { [ -n \"$s\" ] &&"
                        " dotnet sln \"$s\" list | tail -n +3 | tr '\\\\' / | while read -r p; do dotnet restore"
                        " \"$p\"; done; false; }; }"},
-    "cargo": {"marks": ("Cargo.toml",), "needs": ["rust"], "error": "^error|^Caused by|^  ", "hosts": (),
+    # A `Cargo.lock` is written at the root of a Cargo workspace: a crate below another with its own is a workspace of
+    # its own, restored where it sits; one without is a member the root restores.
+    "cargo": {"marks": ("Cargo.toml",), "locks": ("Cargo.lock",), "default": True, "needs": ["rust"],
+              "error": "^error|^Caused by|^  ", "hosts": (),
+
               "line": "if [ -f Cargo.lock ]; then cargo fetch --locked; else cargo fetch; fi"},
 }
 LOG = "/tmp/daodan-restore.log"
@@ -415,8 +447,8 @@ def _inside(rel: str, folder: str) -> bool:
 def restores(files) -> dict[str, list[str]]:
     """Per manager, the folders where its restore runs: each folder with a mark of its family that no other such
     folder holds (a Gradle build, a Maven reactor, a Node workspace restore their projects from their root), every
-    marked folder of a manager that is `nested` (each Go module is its own), and each folder with a lockfile of its
-    own (npm's too: `NPM_LOCKS`); within a family, the folder's lockfile names the manager, and the `default` one, else
+    marked folder of a manager that is `nested` (each Go module is its own) or marked only by its `alone` files (a
+    `requirements.txt`), and each folder with a lockfile of its own (npm's too: `NPM_LOCKS`); within a family, the folder's lockfile names the manager, and the `default` one, else
     the one without `locks`, is the manager of a folder without."""
     files = list(files)
     families: dict[str, list[str]] = {}
@@ -431,37 +463,82 @@ def restores(files) -> dict[str, list[str]]:
         locked = {_folder(rel): name for name in managers for rel in files
                   if posixpath.basename(rel) in RESTORES[name].get("locks", ())}
         default = next(name for name in managers if RESTORES[name].get("default") or not RESTORES[name].get("locks"))
+        alone, held = {m for name in managers for m in RESTORES[name].get("alone", ())}, {}
+        for rel in files if alone else ():
+            if posixpath.basename(rel) in marks:
+                held.setdefault(_folder(rel), set()).add(posixpath.basename(rel))
         for folder in marked:
             nested = any(RESTORES[name].get("nested") for name in managers)
-            if nested or folder in locked or not any(o != folder and _inside(folder, o) for o in marked):
+            own = bool(held.get(folder)) and held[folder] <= alone
+            if nested or own or folder in locked or not any(o != folder and _inside(folder, o) for o in marked):
                 out.setdefault(locked.get(folder, default), []).append(folder)
     return out
 
 
-OFF = (" --ignore-scripts", " --mode=skip-build")  # what turns a Node manager's lifecycle scripts off in its line
-LIMIT = 600  # the seconds a folder's install with its lifecycle scripts may take
+def perimeter_files(project) -> list[str]:
+    """The files of a project's perimeter, relative and sorted: the ones a container is given a copy of (git-ignored untracked files are left
+    out) and every restore reads. What a command decides from the files of the project, the manager of a folder by its lockfile first, it
+    decides from this set, so that it and the restore pick the same."""
+    return sorted((directory / name).relative_to(project).as_posix() for directory, names in Perimeter(project).walk() for name in names)
 
 
-def restore(manager: str, folders: list[str], unlocked: bool = False, scripts: bool = False) -> str:
+def python_locks(files, exists) -> list[str]:
+    """The lockfiles of the Python managers that the checkout holds beside a Python manifest of `files` (the snapshot keeps none):
+    `exists(rel)` says whether one is there."""
+    locks = {posixpath.join(posixpath.dirname(rel), lock) for rel in files if posixpath.basename(rel) in PYTHON
+             for manager in RESTORES.values() if manager.get("family") == "python" for lock in manager.get("locks", ())}
+    return sorted(lock for lock in locks - set(files) if exists(lock))
+
+
+def python_environments(files, exists=None) -> dict[str, str]:
+    """`{folder: manager}` of the Python environments the restore makes (`restores`) from `files`, and from the lockfiles `exists` says
+    the checkout holds beside them where the files are the snapshot's, which keeps none: the root, a folder with a lockfile of its own, and
+    a marked folder no other marked folder holds. A uv workspace is one environment, at its root, with its members' dependencies."""
+    files = [*files, *(python_locks(files, exists) if exists else ())]
+    return {folder: manager for manager, folders in restores(files).items()
+            if RESTORES[manager].get("family") == "python" for folder in folders}
+
+
+def python_environment(held, folder) -> str | None:
+    """The folder whose environment a command in `folder` runs in: the nearest one of `held` at or above it, the root when none is
+    nearer; None where none is above."""
+    above = [env for env in held if env == "." or folder == env or folder.startswith(env + "/")]
+    return max(above, key=lambda env: (env != ".", len(env))) if above else None
+
+
+def python_interpreter(env, manager, workdir) -> str:
+    """The shell word of the Python of the environment restored for the folder `env`: `<VENVS>/<env>/bin/python`, and for Poetry, whose
+    environment lives in its own cache, what `poetry env info -e` says in that folder (`workdir` is where the project is)."""
+    if manager == "poetry":
+        return f'"$(cd {shlex.quote(posixpath.join(workdir, env))} && poetry env info -e)"'
+    return shlex.quote(f"{VENVS}/{env}/bin/python")
+
+
+LIMIT = 600  # the seconds a folder's lifecycle scripts may take (`rebuild`)
+
+
+def _report(manager: str, mark: str, log: str | None = None) -> str:
+    """The shell that prints `DAODAN-<mark>-FAILED manager folder` (`$f`), the error lines of `log` (`LOG`, or its
+    last ones), `DAODAN-<mark>-END` on stderr."""
+    log = log or LOG
+    return (f"{{ printf 'DAODAN-{mark}-FAILED {manager} %s\\n' \"$f\"; {{ grep -E '{RESTORES[manager]['error']}'"
+            f" {log} || tail -n 30 {log}; }} | head -n 30; echo DAODAN-{mark}-END; }} >&2")
+
+
+def restore(manager: str, folders: list[str], unlocked: bool = False) -> str:
     """The shell line restoring `manager`'s dependencies in each of `folders` (`unlocked`: none has a lockfile, the
     manager resolves): a folder that fails prints `DAODAN-RESTORE-FAILED manager folder`, its error lines,
-    `DAODAN-RESTORE-END` on stderr; the line goes on. With `scripts`, project code and so for a container only,
-    a folder's install runs first with the manager's lifecycle scripts, where a framework generates what its
-    compiler reads (a dependency's `postinstall`, the package's `postinstall` and `prepare`): one that fails or
-    outlasts `LIMIT` prints `DAODAN-GENERATE-FAILED manager folder`, its error lines, `DAODAN-GENERATE-END`, and
-    the folder is restored without them. A Python folder whose install fails, in a project that declares VCS
+    `DAODAN-RESTORE-END` on stderr; the line goes on. A Node restore runs no lifecycle script: `rebuild` runs them
+    after. A Python folder whose install fails, in a project that declares VCS
     requirements (`WITHOUT`, written by `without`), is installed again without them: one that then succeeds prints
     `DAODAN-VCS-FAILED manager folder`, the first install's error lines, `DAODAN-VCS-END`; one that fails again
     prints the restore's mark with the error lines of both."""
     spec = RESTORES[manager]
-    line = full = spec["unlocked" if unlocked else "line"]
-    for flag in OFF:
-        full = full.replace(flag, "")
+    line = spec["unlocked" if unlocked else "line"]
     failed = f" && ! grep -Eq '{spec['failed']}' {LOG}" if spec.get("failed") else ""
 
-    def report(mark: str, log: str = LOG) -> str:
-        return (f"{{ printf 'DAODAN-{mark}-FAILED {manager} %s\\n' \"$f\"; {{ grep -E '{spec['error']}' {log}"
-                f" || tail -n 30 {log}; }} | head -n 30; echo DAODAN-{mark}-END; }} >&2")
+    def report(mark: str, log: str | None = None) -> str:
+        return _report(manager, mark, log)
 
     attempt = f"( cd \"$f\" && {line} ) > {LOG} 2>&1{failed} || {report('RESTORE')}"
     if spec.get("without"):
@@ -469,12 +546,23 @@ def restore(manager: str, folders: list[str], unlocked: bool = False, scripts: b
         attempt = (f"( cd \"$f\" && {line} ) > {LOG} 2>&1 || if [ -s {WITHOUT} ]; then mv {LOG} {first};"
                    f" ( cd \"$f\" && {spec['without']} ) > {LOG} 2>&1 && {report('VCS', first)}"
                    f" || {{ cat {LOG} >> {first}; {report('RESTORE', first)}; }}; else {report('RESTORE')}; fi")
-    if scripts and full != line:
-        attempt = (f"( cd \"$f\" && timeout {LIMIT} sh -c '{full}' ) > {LOG} 2>&1"
-                   f" || {{ {report('GENERATE')}; {attempt}; }}")
     names = " ".join(f"'{f}'" for f in folders)
     before = f"{spec['before']}; " if spec.get("before") else ""
     return f"{before}for f in {names}; do {attempt}; done; true"
+
+
+def rebuild(manager: str, folders: list[str]) -> str:
+    """The shell line that runs, in each of `folders` a Node restore installed without them, the lifecycle scripts
+    of its packages with the manager's own command (`npm rebuild`, `pnpm rebuild`, `yarn rebuild`): the
+    dependencies' `preinstall`, `install`, `postinstall` and, for npm, the package's own, where a framework generates
+    what its compiler reads. Project code, for a container behind the run's proxy (`container.run_in_container`'s
+    `generate`): a folder whose scripts fail or outlast `LIMIT`, one that downloads among them, prints
+    `DAODAN-GENERATE-FAILED manager folder`, its error lines, `DAODAN-GENERATE-END`; the line goes on."""
+    spec = RESTORES[manager]
+    names = " ".join(f"'{f}'" for f in folders)
+    before = f"{COREPACK_INSTALL}; {COREPACK}; " if spec.get("before") == COREPACK else ""
+    return (f"{before}for f in {names}; do ( cd \"$f\" && timeout {LIMIT} sh -c '{spec['rebuild']}' ) > {LOG} 2>&1"
+            f" || {_report(manager, 'GENERATE')}; done; true")
 
 
 NODE_REGISTRIES = ("registry.npmjs.org", "registry.yarnpkg.com")  # npm's, under its two names
@@ -512,6 +600,39 @@ def _workspaces(manifest: dict, yaml: str, manager: str) -> list[str]:
     return re.findall(r"-\s*['\"]?([^'\"#\n]+?)['\"]?\s*(?:#.*)?$", block.group(1), re.MULTILINE) if block else []
 
 
+LERNA_PACKAGES = ["packages/*"]  # what Lerna reads when `lerna.json` names no `packages` (lerna.js.org, configuration)
+
+
+def _lerna(text: str) -> list[str]:
+    """The package patterns of a `lerna.json`: its `packages`, Lerna's default without them; none for a file JSON does
+    not read."""
+    try:
+        data = json.loads(text)
+    except ValueError:
+        return []
+    patterns = data.get("packages", LERNA_PACKAGES) if isinstance(data, dict) else []
+    return [str(p) for p in patterns if isinstance(p, str)] if isinstance(patterns, list) else []
+
+
+def lerna_major(manifest: dict, lock: str) -> int | None:
+    """The major of the Lerna a Node root installs: the version its npm lockfile (`lock`, the text) holds, else the one
+    the range its manifest declares fixes (`^6.6.2`, `~6`, `6.x`, `6.6.2`); None when neither says (no Lerna, a range
+    open upward such as `>=6` or `*`). Hand-written on the range's first comparator: npm's `semver` is the official
+    reader, a Node program, and node-semver for Python is no dependency of the core (its pins are the snapshot's)."""
+    try:
+        data = json.loads(lock) if lock else {}
+    except ValueError:
+        data = {}
+    locked = ((data.get("packages") or {}).get("node_modules/lerna") or (data.get("dependencies") or {}).get("lerna")
+              or {}) if isinstance(data, dict) else {}
+    declared = next((str(manifest[field]["lerna"]) for field in DECLARED
+                     if isinstance(manifest.get(field), dict) and "lerna" in manifest[field]), "")
+    version = str(locked.get("version") or "") if isinstance(locked, dict) else ""
+    head = (version or declared).split("||")[0].strip().split(" ")[0].lstrip("^~=v")
+    digits = "".join(takewhile(str.isdigit, head))
+    return int(digits) if digits else None
+
+
 def _names(patterns: list[str], rel: str) -> bool:
     """Whether workspace `patterns` name the folder `rel`, relative to their root: `*` within a folder name,
     `**` across folders, a `!` pattern excludes."""
@@ -521,14 +642,18 @@ def _names(patterns: list[str], rel: str) -> bool:
         match(p[1:]) for p in patterns if p.startswith("!"))
 
 
-def node_prepare(files, read) -> dict:
-    """`{restores, lines, hosts, gaps}` for the Node packages among `files`, `read(rel)` a file's text: per
-    manager the folders its restore runs in (`node_restores`; a manifest's `packageManager`, the field corepack
-    reads, names the manager), the shell lines that restore them with their lifecycle scripts (`restore`), each
+def node_prepare(files, read, stated=()) -> dict:
+    """`{restores, lines, generate, hosts, gaps}` for the Node packages among `files`, `read(rel)` a file's text:
+    per manager the folders its restore runs in (`node_restores`; a manifest's `packageManager`, the field corepack
+    reads, names the manager), the shell lines that restore them without their lifecycle scripts (`restore`), on
+    the proxy's network, and those that then run the scripts (`generate`, `rebuild`), each
     whole on its own (pnpm's and Yarn's install the corepack they run, `COREPACK_INSTALL`), the hosts they reach
     beside npm's registry, and a `restore_failed` gap for each package
     folder that declares dependencies no restore installs: one inside a restore's folder whose workspaces do not
-    name it. Project code: for a container's preparation only."""
+    name it, unless the `lerna.json` of such a folder names it and its Lerna is older than 7 (`lerna_major`): then
+    Lerna's `bootstrap` installs it there, after the root's restore (`RESTORES["lerna"]`). A folder holding a local
+    dependency outside the copy (`local_dependencies`, and the pre-map's `stated` gaps, `refusals`: the `yarn.lock`
+    entries Yarn's parser reads in the container) does not restore. Project code: for a container's preparation only."""
     files, named, manifests = list(files), {}, {}
     for rel in files:
         if posixpath.basename(rel) == "package.json":
@@ -561,23 +686,47 @@ def node_prepare(files, read) -> dict:
             roots[folder] = manager
     found = [(manager, [f for f in folders if f in roots], unlocked) for manager, folders, unlocked in found]
     found = [row for row in found if row[1]]
+    # A restore that would install a local dependency outside the copy, or at an absolute path, does not run.
+    local = local_dependencies(files, read, "node")
+    blocked = refused({folder for _manager, folders, _unlocked in found for folder in folders}, [*local, *stated])
+    found = [(manager, kept, unlocked) for manager, folders, unlocked in found
+             for kept in [[f for f in folders if f not in blocked]] if kept]
     plan: dict[str, list[str]] = {}
     for manager, folders, _unlocked in found:
         plan[manager] = sorted(plan.get(manager, []) + folders)
     lines = [(f"{COREPACK_INSTALL}; " if RESTORES[manager].get("before") == COREPACK else "")
-             + (f"{YARN_PROXY}; " if manager == "yarn" else "") + restore(manager, folders, unlocked, scripts=True)
+             + (f"{YARN_PROXY}; " if manager == "yarn" else "") + restore(manager, folders, unlocked)
              for manager, folders, unlocked in found]
+    generate = [rebuild(manager, folders) for manager, folders, _unlocked in found]
     owner = {folder: manager for manager, folders in plan.items() for folder in folders}
-    gaps = []
+    lerna = {_folder(rel): _lerna(read(rel)) for rel in files if posixpath.basename(rel) == "lerna.json"}
+    gaps, bootstrap = list(local), set()
     for folder, manifest in sorted(manifests.items()):
-        if folder in owner or not any(manifest.get(field) for field in DECLARED):
+        if folder in owner or not any(manifest.get(field) for field in DECLARED) or any(
+                _inside(folder, b) for b in blocked):
             continue
         if covered(folder, owner):
             continue
+        root = next((root for root in sorted(lerna, key=len, reverse=True) if root in owner and root != folder
+                     and _inside(folder, root) and _names(lerna[root], folder if root == "." else folder[len(root) + 1:])),
+                    None)
+        lock = next((posixpath.normpath(f"{root}/{name}") for name in NPM_LOCKS
+                     if root is not None and posixpath.normpath(f"{root}/{name}") in files), None)
+        major = lerna_major(manifests.get(root, {}), read(lock) if lock else "") if root is not None else None
+        if root is not None and (major is None or major < 7):  # a Lerna root a restore installs: its bootstrap
+            bootstrap.add(root)
+            continue
+        detail = "no workspace above names this folder"
+        if root is not None:
+            detail = (f"Lerna {major} at {root} has no bootstrap (removed in Lerna 7), and the workspaces of its"
+                      " package manager do not name this folder")
         root = max((o for o in owner if _inside(folder, o)), key=len, default=None)
         gaps.append({"kind": "restore_failed", "manager": owner.get(root), "path": folder,
-                     "detail": "its packages are not installed: no workspace above names this folder"})
-    return {"restores": plan, "lines": lines, "gaps": gaps,
+                     "detail": f"its packages are not installed: {detail}"})
+    if bootstrap:
+        plan["lerna"] = sorted(bootstrap)
+        lines.append(restore("lerna", sorted(bootstrap)))
+    return {"restores": plan, "lines": lines, "generate": generate, "gaps": gaps,
             "hosts": tuple(dict.fromkeys(host for manager in plan for host in RESTORES[manager]["hosts"]))}
 
 
@@ -601,29 +750,168 @@ def restore_gaps(stderr: str) -> list[dict]:
               for manager, folder, lines in VCS_FAILED.findall(stderr or ""))]
 
 
-# A VCS requirement: `name @ git+https://...` (PEP 508) or pip's `git+https://...#egg=name`, and the `{ git = "..." }`
-# source of uv and Poetry.
-VCS_URL = re.compile(r"(?:([A-Za-z0-9][\w.-]*)\s*(?:\[[^\]]*\])?\s*@\s*)?\b((?:git|hg|svn|bzr)\+[a-z]+://[^\s\"',;]+)")
-VCS_SOURCE = re.compile(r"^\s*\"?([A-Za-z0-9][\w.-]*)\"?\s*=\s*\{[^}\n]*\bgit\s*=\s*\"([^\"]+)\"", re.M)
-
-
 def python_vcs(files, read) -> dict:
     """The VCS requirements the Python manifests among `files` declare (`read(rel)`, a file's text): `{names,
     hosts}`, their names and the hosts their URLs name, the only hosts a preparation reaches for them beside
-    the registries, as a CI fetches them."""
+    the registries, as a CI fetches them. Each manifest is read by its own format's reader
+    (`premap.requirements.vcs_requirements`: pip's parser, `packaging`, `tomllib`, `configparser`, `ast`)."""
     from urllib.parse import urlsplit
+    from premap.requirements import vcs_requirements
     names, hosts = set(), set()
     for rel in files:
         base = posixpath.basename(rel)
         if base not in ("pyproject.toml", "setup.cfg", "setup.py") and not (
                 base.endswith((".txt", ".in")) and "requirements" in rel):
             continue
-        text = read(rel) or ""
-        for name, url in [(name or "".join(re.findall(r"#egg=([\w.-]+)", url)[:1]), url.split("+", 1)[1])
-                          for name, url in VCS_URL.findall(text)] + VCS_SOURCE.findall(text):
+        for name, url in vcs_requirements(rel, read(rel) or ""):
             names.add(name)
-            hosts.add(urlsplit(url).hostname or "")
+            try:
+                hosts.add(urlsplit(url).hostname or "")
+            except ValueError:
+                continue
     return {"names": sorted(names - {""}), "hosts": sorted(hosts - {""})}
+
+
+NODE_LOCAL = ("file:", "link:", "portal:")  # npm's, pnpm's and Yarn's protocols for a folder (npm-package-arg, Yarn)
+# The paths a dependency spec names a folder or a tarball with (npm-package-arg: `./`, `../`, `/`, `~/`, or `.`
+# and `..` alone); `~1.2.3` is a semver range, not the home folder
+NODE_PATHS = ("./", "../", "/", "~/")
+PYTHON_LOCAL = ("pyproject.toml", "uv.lock", "poetry.lock")
+
+
+def _escapes(folder: str, target: str) -> str | None:
+    """Why the path `target`, written in a file of `folder`, is refused: absolute, or outside the copy of the
+    project once joined to `folder`; None for a path inside the copy (a workspace, a member: legitimate)."""
+    if target.startswith(("/", "~", "\\")) or target[1:3] in (":/", ":\\"):  # POSIX, home, Windows
+        return "an absolute path"
+    joined = posixpath.normpath(posixpath.join(folder, target))
+    return "outside the copy of the project" if joined == ".." or joined.startswith("../") else None
+
+
+def _node_local(rel: str, text: str) -> list[tuple[str, str, str]]:
+    """`(entry, folder the path is from, path)` of each local dependency a Node file states: a manifest's
+    dependency with a folder protocol or a path (JSON); `package-lock.json`'s linked packages (`link`, `resolved`,
+    npm's documented format, JSON); `pnpm-lock.yaml`'s importers whose version is `link:` or `file:` and its
+    packages resolved from a `directory` (YAML). Yarn's lockfile repeats the manifests' specs: they are read there."""
+    import yaml
+    name, folder = posixpath.basename(rel), _folder(rel)
+    found = []
+    try:
+        data = yaml.safe_load(text) if name == "pnpm-lock.yaml" else json.loads(text)
+    except (ValueError, yaml.YAMLError):
+        return []
+    data = data if isinstance(data, dict) else {}
+    if name == "package.json":
+        for field in DECLARED:
+            for key, spec in (data.get(field) or {}).items() if isinstance(data.get(field), dict) else ():
+                if isinstance(spec, str) and (spec.startswith((*NODE_LOCAL, *NODE_PATHS)) or spec in (".", "..")):
+                    path = spec.split(":", 1)[1] if spec.startswith(NODE_LOCAL) else spec
+                    found.append((f"{field}.{key}: {spec}", folder, path.removeprefix("//")))
+    elif name == "package-lock.json":
+        for key, entry in (data.get("packages") or {}).items() if isinstance(data.get("packages"), dict) else ():
+            resolved = entry.get("resolved") if isinstance(entry, dict) else None
+            if isinstance(resolved, str) and (entry.get("link") or resolved.startswith("file:")):  # a folder, a tarball
+                found.append((f"packages.{key}: {resolved}", folder, resolved.removeprefix("file:")))
+    elif name == "pnpm-lock.yaml":
+        importers = data.get("importers") if isinstance(data.get("importers"), dict) else {".": data}
+        for importer, deps in importers.items():
+            for field in DECLARED:
+                table = deps.get(field) if isinstance(deps, dict) else None
+                for key, value in table.items() if isinstance(table, dict) else ():
+                    version = value.get("version") if isinstance(value, dict) else value
+                    if isinstance(version, str) and version.startswith(("link:", "file:")):
+                        found.append((f"importers.{importer}.{field}.{key}: {version}",
+                                      posixpath.normpath(posixpath.join(folder, str(importer))),
+                                      version.split(":", 1)[1]))
+        for key, entry in (data.get("packages") or {}).items() if isinstance(data.get("packages"), dict) else ():
+            resolution = entry.get("resolution") if isinstance(entry, dict) else None
+            if isinstance(resolution, dict) and isinstance(resolution.get("directory"), str):
+                found.append((f"packages.{key}", folder, resolution["directory"]))
+    return found
+
+
+def _python_local(rel: str, text: str) -> list[tuple[str, str, str]]:
+    """`(entry, folder the path is from, path)` of each local dependency a Python file states: requirements files
+    and `pyproject.toml` by `premap.requirements.local_requirements`; `uv.lock`'s `directory`, `editable` and `path`
+    sources and `poetry.lock`'s `directory` and `file` ones (`tomllib`, the formats uv and Poetry document)."""
+    import tomllib
+    from premap.requirements import local_requirements
+    name, folder = posixpath.basename(rel), _folder(rel)
+    if name not in ("uv.lock", "poetry.lock"):
+        return [(entry, folder, path) for entry, path in local_requirements(rel, text)]
+    try:
+        data = tomllib.loads(text)
+    except tomllib.TOMLDecodeError:
+        return []
+    found = []
+    for package in data.get("package") or [] if isinstance(data.get("package"), list) else []:
+        source = package.get("source") if isinstance(package, dict) else None
+        if not isinstance(source, dict):
+            continue
+        if name == "uv.lock":
+            found += [(f"{package.get('name')}: {key} = {source[key]}", folder, source[key])
+                      for key in ("directory", "editable", "path") if isinstance(source.get(key), str)]
+        elif source.get("type") in ("directory", "file") and isinstance(source.get("url"), str):
+            found.append((f"{package.get('name')}: {source['type']} = {source['url']}", folder, source["url"]))
+    return found
+
+
+def local_dependencies(files, read, family: str) -> list[dict]:
+    """A `local_dependency_refused` gap for each local dependency of the `family` (`node` or `python`) that a file
+    among `files` (`read(rel)`, its text) states with an absolute path or one outside the copy of the project
+    (decision of the owner for T3.A): its folder's restore does not run (`refused`). A path inside the copy, a
+    workspace or a member, is legitimate; a `git+` or URL address is no local dependency (its host is approved,
+    T0.C)."""
+    gaps = []
+    for rel in files:
+        base = posixpath.basename(rel)
+        if family == "node" and base in ("package.json", "package-lock.json", "pnpm-lock.yaml"):
+            reader = _node_local
+        elif family == "python" and (base in PYTHON_LOCAL or (base.endswith((".txt", ".in")) and "requirements" in rel)):
+            reader = _python_local
+        else:
+            continue
+        try:
+            text = read(rel)
+        except OSError:
+            continue
+        gaps += [gap for entry, folder, path in reader(rel, text or "") for gap in [refusal(rel, entry, folder, path)]
+                 if gap]
+    return gaps
+
+
+def refusal(rel: str, entry: str, folder: str, path: str) -> dict | None:
+    """The `local_dependency_refused` gap of the local dependency `entry` the file `rel` states at `path`, written
+    from `folder`, when the path is absolute or outside the copy (`_escapes`); None for one inside the copy."""
+    why = _escapes(folder, path)
+    return {"kind": "local_dependency_refused", "path": _folder(rel), "file": rel, "entry": entry,
+            "detail": f"{rel}: {entry} is a local dependency at {why}: the restore of "
+                      f"{_folder(rel)} does not run (only paths inside the copy are restored)"} if why else None
+
+
+def refusals(record: dict) -> list[dict]:
+    """The `local_dependency_refused` gaps of the pre-map `record` that `node_prepare` takes as `stated`: those of a
+    `yarn.lock` (`premap/renovate.py`, read with Yarn's parser); the Python ones are `python_restores`' own."""
+    return [gap for gap in record.get("gaps") or () if gap.get("kind") == "local_dependency_refused"
+            and posixpath.basename(gap.get("file") or "") == "yarn.lock"]
+
+
+def refused(folders, gaps: list[dict]) -> set[str]:
+    """The restore folders among `folders` whose restore does not run: one holding the folder of a
+    `local_dependency_refused` gap (`local_dependencies`), whose restore would install it."""
+    held = [gap["path"] for gap in gaps if gap["kind"] == "local_dependency_refused"]
+    return {folder for folder in folders if any(_inside(path, folder) for path in held)}
+
+
+def python_restores(files, read) -> dict:
+    """`{restores, gaps}`: per Python manager the folders its restore runs in (`restores`), less those `refused`
+    for a local dependency outside the copy, with their `local_dependency_refused` gaps."""
+    gaps = local_dependencies(files, read, "python")
+    plan = {manager: folders for manager, folders in restores(files).items() if RESTORES[manager].get("family") == "python"}
+    blocked = refused({f for folders in plan.values() for f in folders}, gaps)
+    plan = {manager: kept for manager, folders in plan.items() for kept in [[f for f in folders if f not in blocked]]
+            if kept}
+    return {"restores": plan, "gaps": gaps}
 
 
 def without(names: list[str]) -> str:
@@ -674,9 +962,9 @@ GENERATE = re.compile(r"DAODAN-GENERATE-FAILED (\S+) (.+)\n((?:.*\n)*?)DAODAN-GE
 
 
 def generation_gaps(stderr: str) -> list[dict]:
-    """The `generation_failed` gaps a restore with lifecycle scripts printed: the manager, the folder, the error
-    lines of the install whose scripts failed; the folder was then restored without them. A folder whose restore
-    failed without them too has that gap only (`restore_gaps`): its scripts were not the cause."""
+    """The `generation_failed` gaps the lifecycle scripts of a restore printed (`rebuild`): the
+    manager, the folder, the error lines of the scripts that failed; the folder stays restored without them. A
+    folder whose restore failed has that gap only (`restore_gaps`): its scripts were not the cause."""
     failed = {(manager, folder) for manager, folder, _lines in RESTORE.findall(stderr or "")}
     return [{"kind": "generation_failed", "manager": manager, "path": folder,
              "detail": " | ".join(line.strip() for line in lines.splitlines() if line.strip())[:600]}

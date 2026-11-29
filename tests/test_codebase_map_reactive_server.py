@@ -81,6 +81,17 @@ def _load_mcp_server():
         return mcp_server
 
 
+def _modelling(plan: dict) -> bool:
+    """A source of `find_modules` still waits for the pass to run its model commands (`pending` with `model_not_run`)."""
+    return any(action["step"] == "find_modules" and action["state"] == "pending" and action.get("gap") == "model_not_run"
+               for action in plan["actions"])
+
+
+def _modelled(plan: dict) -> bool:
+    """The step `find_modules` of the plan is done, or up to date."""
+    return {step["id"]: step["state"] for step in plan["steps"]}["find_modules"] in ("done", "skipped")
+
+
 def _make_project(root: Path) -> Path:
     files = {
         "api/pom.xml": (
@@ -130,7 +141,7 @@ def test_manifest_only_run_drives_model_scan_and_keeps_the_cause_without_a_conta
     with patch("engine_tools.shared_cache_dir", return_value=tmp_path / "cache"), \
             patch.object(engine_pass, "_spawn_detached", return_value=child) as spawn:
         created = service.create_run(".", "config", engine=True)
-        assert created["engine"]["state"] == "running" and created["pipeline"]["scan"] == "stale"
+        assert created["engine"]["state"] == "running" and _modelling(created["plan"])
         spawn.assert_called_once()
         manifest = project / ".daodan/map/runs/config/snapshot/manifest.sqlite"
         engine_pass.running_record(manifest).unlink()
@@ -138,20 +149,22 @@ def test_manifest_only_run_drives_model_scan_and_keeps_the_cause_without_a_conta
             assert resolve_edges.main([str(manifest), "--pass"]) == 0
         assert any(gap.get("kind") == "model_not_run" and "engine offline" in gap["detail"]
                    for gap in premap.ensure(manifest)["gaps"])
-        assert service.status("config")["pipeline"]["scan"] == "fresh"  # current with the recorded container gaps
+        status = service.status("config")
+        assert _modelled(status["plan"]) and not _modelling(status["plan"])  # current with the recorded container gaps
         assert pipeline.runtime(manifest)["state"] == "none"
         assert service.index("config")["engine"]["action"] == "started"
         assert spawn.call_count == 2
 
 
-def test_create_run_and_hook_refresh_never_probe_containers_under_lock_and_expose_stack(tmp_path):
+def test_create_run_and_hook_refresh_never_probe_containers_under_lock_and_expose_stack(real_stack, tmp_path):
     project = _make_project(tmp_path / "proj")
     with mock.patch.dict(os.environ, {"XDG_CACHE_HOME": str(tmp_path / ".shared"),
                                       "LOCALAPPDATA": str(tmp_path / ".shared")}):
         service = mcp_service.MapService(project)
         with mock.patch.object(container, "find_engine", side_effect=AssertionError("must not probe container under lock")):
             created = service.create_run(".", "r1", engine=False)
-        assert created["pipeline"]["scan"] == "fresh" and created["pipeline"]["stack"] == "fresh"
+        states = {step["id"]: step["state"] for step in created["plan"]["steps"]}
+        assert _modelled(created["plan"]) and states["recognize_stack"] in ("done", "skipped")
 
         mods = service.modules("r1")
         by_id = {m["id"]: m for m in mods["modules"]}
@@ -242,7 +255,7 @@ def test_mcp_redacts_errors_and_nested_results(monkeypatch):
     _run_mcp_check(check())
 
 
-def test_ui_http_routes_pipeline_events_stack_envelope_and_sse_stream_with_clean_shutdown(tmp_path):
+def test_ui_http_routes_pipeline_events_stack_envelope_and_sse_stream_with_clean_shutdown(real_stack, tmp_path):
     project = _make_project(tmp_path / "proj")
     with mock.patch.dict(os.environ, {"XDG_CACHE_HOME": str(tmp_path / ".shared"),
                                       "LOCALAPPDATA": str(tmp_path / ".shared")}):
@@ -250,8 +263,8 @@ def test_ui_http_routes_pipeline_events_stack_envelope_and_sse_stream_with_clean
         service.create_run(".", "r1", engine=False)
         manifest = project / ".daodan/map/runs/r1/snapshot/manifest.sqlite"
         bus = pipeline.events.Bus(manifest.with_name(pipeline.events.JOURNAL))
-        bus.emit("log", "first-line", step="scan")
-        bus.emit("log", "second-line", step="stack")
+        bus.emit("log", "first-line", step="find_modules")
+        bus.emit("log", "second-line", step="recognize_stack")
 
         assets = tmp_path / "assets"
         assets.mkdir()
@@ -290,9 +303,9 @@ def test_ui_http_routes_pipeline_events_stack_envelope_and_sse_stream_with_clean
             v_code, _, v_raw = get("/data/visual.json?run=r1")
             env = json.loads(v_raw)
             api_entity = next(e for e in env["entities"] if e["ref"] == "build:api")
-            assert api_entity["nature"] == "concrete"
+            assert (api_entity["species"], api_entity["concrete"]) == ("modulo", True)
             assert "spring-boot" in api_entity["frameworks"]
-            assert any(e["nature"] == "virtual" for e in env["entities"] if e.get("nature"))
+            assert all("species" in e and "nature" not in e for e in env["entities"])
 
             # SSE /api/stream refuses missing token and streams live events with token
             unauth, _, _ = get("/api/stream?run=r1&once=1", token=None)

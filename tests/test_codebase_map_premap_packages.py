@@ -13,8 +13,9 @@ if str(SCRIPTS) not in sys.path:
 
 import premap  # noqa: E402
 import modules  # noqa: E402
-from pipeline import Context, Scan, Stack, events  # noqa: E402
+from pipeline import Context, FindModules, RecognizeStack, events  # noqa: E402
 from premap import dotnet, gradle, jvm_files, maven, module_graph, project_files, renovate, requirements  # noqa: E402
+import service_registry  # noqa: E402
 import snapshot  # noqa: E402
 import technologies  # noqa: E402
 from snapshot_store import open_snapshot  # noqa: E402
@@ -44,10 +45,11 @@ def test_scan_and_stack_resolve_a_dependency_at_its_declaring_package(tmp_path):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8")
     manifest = tmp_path / "out" / "manifest.sqlite"
-    snapshot.write_snapshot(project, manifest)
+    snapshot.read_project(project, manifest)
     context = Context(manifest, events.Bus(), fast_scan=True)
-    graph = modules.load_graph(Path(Scan.run(context)["graph"]))
-    record = json.loads(Path(Stack.run(context)["path"]).read_text(encoding="utf-8"))
+    RecognizeStack.run(context)  # the stack first: its build tools choose the pre-map's sources
+    graph = modules.load_graph(Path(FindModules.run(context)["graph"]))
+    record = json.loads(technologies.path(manifest).read_text(encoding="utf-8"))
     edges = [(e["kind"], e["source"], e["target"]) for e in graph["edges"]]
     assert {(src, dst) for kind, src, dst in edges if kind == "declares"} == {
         ("worker@a", "left"), ("worker@b", "right")}
@@ -66,7 +68,7 @@ def _versions(tmp_path, files, source) -> dict:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8")
     manifest = tmp_path / "out" / "manifest.sqlite"
-    snapshot.write_snapshot(project, manifest)
+    snapshot.read_project(project, manifest)
     with open_snapshot(manifest) as store:
         result = source.run(premap.Context(manifest, store)) or {}
     return {(p["ecosystem"], p["name"], p["declared_in"].split("#", 1)[0]): p.get("version")
@@ -74,7 +76,7 @@ def _versions(tmp_path, files, source) -> dict:
 
 
 @pytest.mark.parametrize("source", ['workspace = true', 'path = "../sdk"'])
-def test_local_python_distribution_is_internal_only_for_its_declaring_consumer(tmp_path, source):
+def test_local_python_distribution_is_internal_only_for_its_declaring_consumer(real_stack, tmp_path, source):
     project = tmp_path / "project"
     local_manifest = "packages/app/pyproject.toml"
     external_manifest = "remote/requirements.txt"
@@ -93,7 +95,7 @@ def test_local_python_distribution_is_internal_only_for_its_declaring_consumer(t
         path.parent.mkdir(exist_ok=True, parents=True)
         path.write_text(body, encoding="utf-8")
     manifest = tmp_path / "out" / "manifest.sqlite"
-    snapshot.write_snapshot(project, manifest)
+    snapshot.read_project(project, manifest)
     report = {"repositories": {"local": {"packageFiles": {"pep621": [
         {"packageFile": local_manifest, "deps": [{"depName": "sentry-sdk", "currentValue": "*"}]}]}}}}
     facts = premap.write(manifest, sources=(module_graph, requirements, renovate),
@@ -251,9 +253,94 @@ def test_jvm_files_carry_pom_and_gradle_versions_and_the_catalog_s(tmp_path):
         ("maven", "org.junit.jupiter:junit-jupiter", kts): "5.11.0",
         ("maven", "com.squareup.okhttp3:okhttp", kts): None,
         ("maven", "io.x:y", kts): None,
-        ("maven", "io.ktor:ktor-server-core", kts): "3.0.0",
         ("maven", "org.flywaydb.flyway", "h/build.gradle"): "10.0.0",
     }
+
+
+def test_a_package_of_the_version_catalog_is_one_entry_used_by_each_build_script(tmp_path):
+    """The catalog writes the version: one package, declared at the catalog's line, used at each script's `libs.*`."""
+    project = tmp_path / "proj"
+    files = {
+        "settings.gradle.kts": 'rootProject.name = "inventory"\ninclude(":domain", ":api")\n',
+        "gradle/libs.versions.toml": (
+            '[versions]\njackson = "2.18.1"\n\n[libraries]\n'
+            'jackson-databind = { module = "com.fasterxml.jackson.core:jackson-databind", version.ref = "jackson" }\n'),
+        "domain/build.gradle.kts": "dependencies {\n    implementation(libs.jackson.databind)\n}\n",
+        "api/build.gradle.kts": "dependencies {\n    implementation(libs.jackson.databind)\n}\n",
+    }
+    for rel, text in files.items():
+        path = project / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+    manifest = tmp_path / "out" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    record = premap.write(manifest)
+    assert [(p["declared_in"], p["version"], p["used_in"]) for p in record["packages"]
+            if p["name"] == "com.fasterxml.jackson.core:jackson-databind"] == [
+        ("gradle/libs.versions.toml#L5", "2.18.1", ["api/build.gradle.kts#L2", "domain/build.gradle.kts#L2"])]
+
+
+def test_the_join_folds_a_unit_s_entry_into_the_central_package_it_uses():
+    """Another source's entry at a file of `used_in` is that use (its line kept); its entry at the central file joins."""
+    model = {"ecosystem": "nuget", "name": "Serilog", "declared_in": "Directory.Packages.props", "version": "4.1.0",
+             "used_in": ["a/A.csproj", "b/B.csproj"]}
+    readers = [{"ecosystem": "nuget", "name": "Serilog", "declared_in": "Directory.Packages.props#L6", "version": "4.1.0"},
+               {"ecosystem": "nuget", "name": "serilog", "declared_in": "a/A.csproj#L7", "version": "4.1.0"},
+               {"ecosystem": "nuget", "name": "Serilog", "declared_in": "c/C.csproj#L3", "version": "3.0.0"}]
+    renovate_csproj = [{"ecosystem": "nuget", "name": "Serilog", "declared_in": "b/B.csproj"}]
+    joined = premap.join([{"source": "dotnet@1", "rank": "model", "facts": {"packages": [model]}},
+                          {"source": "project-files@1", "rank": "reader", "facts": {"packages": readers}},
+                          {"source": "renovate@1", "rank": "reader", "facts": {"packages": renovate_csproj}}])["packages"]
+    assert [(p["declared_in"], p.get("used_in"), p["sources"]) for p in joined] == [
+        ("Directory.Packages.props#L6", ["a/A.csproj#L7", "b/B.csproj"], ["dotnet@1", "project-files@1", "renovate@1"]),
+        ("c/C.csproj#L3", None, ["project-files@1"])]
+    assert service_registry.step1_packages(Path("unused"), {"packages": joined}) == [
+        ("nuget", "Serilog", "Directory.Packages.props", 6, "4.1.0"), ("nuget", "Serilog", "a/A.csproj", 7, "4.1.0"),
+        ("nuget", "Serilog", "b/B.csproj", None, "4.1.0"), ("nuget", "Serilog", "c/C.csproj", 3, "3.0.0")]
+
+
+def test_a_catalog_or_workspace_entry_is_one_package_used_by_each_member(tmp_path):
+    """Renovate's answer: a pnpm catalog's entry (`pnpm.catalog.<name>`) and Cargo's `[workspace.dependencies]` are the
+    package, at their file; `catalog:`/`catalog:<name>` and `{ workspace = true }` (`inherited-dependency`) are its uses,
+    in the nearest table file above them. A use no table holds stays a package of its own file."""
+    class Ctx:
+        root, stated = tmp_path, {}
+        inventory = type("Inv", (), {"files": [], "directories": {"."}, "text": lambda self, _rel: ""})()
+
+    report = json.dumps({"repositories": {"local": {"packageFiles": {
+        "npm": [{"packageFile": "pnpm-workspace.yaml", "deps": [
+                    {"depName": "react", "currentValue": "^18.3.1", "depType": "pnpm.catalog.default"},
+                    {"depName": "react", "currentValue": "^17.0.2", "depType": "pnpm.catalog.legacy"}]},
+                {"packageFile": "apps/web/package.json", "deps": [
+                    {"depName": "react", "currentValue": "catalog:", "skipReason": "unspecified-version"},
+                    {"depName": "zod", "currentValue": "catalog:", "skipReason": "unspecified-version"}]},
+                {"packageFile": "apps/old/package.json", "deps": [
+                    {"depName": "react", "currentValue": "catalog:legacy", "skipReason": "unspecified-version"}]},
+                {"packageFile": "tools/pnpm-workspace.yaml", "deps": [
+                    {"depName": "react", "currentValue": "^19.0.0", "depType": "pnpm.catalog.default"}]},
+                {"packageFile": "tools/cli/package.json", "deps": [
+                    {"depName": "react", "currentValue": "catalog:", "skipReason": "unspecified-version"}]}],
+        "cargo": [{"packageFile": "Cargo.toml", "deps": [
+                      {"depName": "serde", "currentValue": "1.0.210", "depType": "workspace.dependencies"}]},
+                  {"packageFile": "crates/core/Cargo.toml", "deps": [
+                      {"depName": "serde", "depType": "dependencies", "skipReason": "inherited-dependency"}]}],
+    }}}})
+    got = renovate.read(Ctx(), [{"tool": "renovate"}], [{"returncode": 0, "stdout": report, "stderr": ""}])
+    assert sorted((p["name"], p["declared_in"], p.get("version"), p.get("used_in")) for p in got["facts"]["packages"]) == [
+        ("react", "pnpm-workspace.yaml", "^18.3.1", ["apps/old/package.json", "apps/web/package.json"]),
+        ("react", "tools/pnpm-workspace.yaml", "^19.0.0", ["tools/cli/package.json"]),
+        ("serde", "Cargo.toml", "1.0.210", ["crates/core/Cargo.toml"]),
+        ("zod", "apps/web/package.json", None, None)]
+    # one fact per package and file (the pre-map's identity): the legacy catalog's use joins the first catalog's entry
+    reader = [{"ecosystem": "npm", "name": "react", "declared_in": "apps/web/package.json#L3"},
+              {"ecosystem": "crates", "name": "serde", "declared_in": "crates/core/Cargo.toml#L7"},
+              {"ecosystem": "crates", "name": "serde", "declared_in": "Cargo.toml#L4", "version": "1.0.210"}]
+    joined = premap.join([{"source": "renovate@1", "rank": "reader", "facts": {"packages": got["facts"]["packages"]}},
+                          {"source": "modules.py@1", "rank": "reader", "facts": {"packages": reader}}])["packages"]
+    assert [(p["name"], p["declared_in"], p.get("used_in")) for p in joined if p["name"] != "zod"] == [
+        ("react", "pnpm-workspace.yaml", ["apps/old/package.json", "apps/web/package.json#L3"]),
+        ("react", "tools/pnpm-workspace.yaml", ["tools/cli/package.json"]),
+        ("serde", "Cargo.toml#L4", ["crates/core/Cargo.toml#L7"])]
 
 
 def test_project_files_carry_the_project_s_version_or_the_central_one(tmp_path):
@@ -330,7 +417,7 @@ def test_readers_collect_declared_packages_across_jvm_dotnet_flutter_pip_and_doc
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8")
     manifest = tmp_path / "out" / "manifest.sqlite"
-    snapshot.write_snapshot(project, manifest)
+    snapshot.read_project(project, manifest)
     record = premap.write(manifest)
     got = {(p["ecosystem"], p["name"], p["declared_in"].split("#", 1)[0]) for p in record.get("packages") or []}
     assert ("maven", "org.springframework.boot:spring-boot-starter-parent", "pom.xml") in got
@@ -341,9 +428,11 @@ def test_readers_collect_declared_packages_across_jvm_dotnet_flutter_pip_and_doc
     assert ("nuget", "Microsoft.AspNetCore.App", "dotnet-app/App.csproj") in got
     assert ("nuget", "Microsoft.EntityFrameworkCore", "dotnet-app/App.csproj") in got
     assert ("nuget", "xunit", "dotnet-app/Directory.Packages.props") in got
-    assert ("pub", "flutter", "mobile/pubspec.yaml") in got
-    assert ("pub", "flutter_test", "mobile_test/pubspec.yaml") in got
+    assert ("pub", "flutter", "mobile/pubspec.yaml") not in got  # the SDK itself: a toolchain
+    assert ("pub", "flutter_test", "mobile_test/pubspec.yaml") in got  # a package the SDK ships
     assert ("pub", "flutter", "mobile_test/pubspec.yaml") not in got
+    assert {(t["tool"], t["declared_in"]) for t in record["toolchains"] if t["tool"] == "flutter"} == {
+        ("flutter", "mobile/pubspec.yaml"), ("flutter", "mobile_test/pubspec.yaml")}
     assert ("pub", "dio", "mobile/pubspec.yaml") in got
     assert ("pypi", "fastapi", "py/requirements.txt") in got
     assert ("pypi", "sqlmodel", "py/extra.txt") in got
@@ -352,7 +441,7 @@ def test_readers_collect_declared_packages_across_jvm_dotnet_flutter_pip_and_doc
     assert ("docker", "build", "Dockerfile") not in got
     assert ("docker", "redis", "docker-compose.yml") in got
     assert {(p["ecosystem"], p["name"]) for p in module_graph.package_facts(manifest)} >= {
-        ("pub", "flutter"), ("pypi", "fastapi"), ("docker", "redis")
+        ("pub", "dio"), ("pypi", "fastapi"), ("docker", "redis")
     }
 
 
@@ -367,7 +456,7 @@ def test_model_sources_emit_packages_without_changing_recorded_commands(tmp_path
         inventory = Inv()
         stated = {}
 
-    assert dotnet.ITEMS == ("ProjectReference", "Compile")
+    assert dotnet.ITEMS == ("ProjectReference", "Compile", "PackageReference", "PackageVersion")
     assert [c["argv"][0] for c in maven.commands(Ctx())] == ["sh"]
     assert [c["tool"] for c in gradle.commands(Ctx())] == ["gradle"]
     assert renovate.commands(Ctx())[0]["tool"] == "renovate"
@@ -437,3 +526,53 @@ def test_renovate_carries_the_value_the_file_writes_and_maven_s_effective_pom_no
     joined = premap.join([{"source": "maven@3.10.0", "rank": "model", "facts": model["facts"]},
                           {"source": "jvm_files@1", "rank": "reader", "facts": {"packages": [reader]}}])["packages"]
     assert [(p["version"], p.get("conflicts")) for p in joined] == [("2.17.0", None)]
+
+
+def test_a_package_a_unit_depends_on_as_a_unit_of_the_project_is_not_external():
+    """The edges the model sources state (Go's `replace`, Cargo's path dependencies, npm's links, the Maven reactor) say
+    which declared package is the project's own unit: its sign at the declaring unit's manifest leaves, the others stay."""
+    units = [{"root": "api", "kind": "go-module", "name": "example.com/api", "manifest": "api/go.mod",
+              "depends_on": ["example.com/lib"]},
+             {"root": "lib", "kind": "go-module", "name": "example.com/lib", "manifest": "lib/go.mod", "depends_on": []},
+             {"root": "web", "kind": "npm-package", "name": "@acme/web", "manifest": "web/package.json",
+              "depends_on": ["@Acme/UI", "react"]},
+             {"root": "ui", "kind": "npm-package", "name": "@acme/ui", "manifest": "ui/package.json", "depends_on": []}]
+    packages = [{"ecosystem": "go", "name": "example.com/lib", "declared_in": "api/go.mod#L5"},
+                {"ecosystem": "go", "name": "example.com/lib", "declared_in": "tools/go.mod#L3"},  # not that unit's edge
+                {"ecosystem": "go", "name": "github.com/x/y", "declared_in": "api/go.mod#L6"},
+                {"ecosystem": "npm", "name": "@acme/ui", "declared_in": "web/package.json#L4"},
+                {"ecosystem": "npm", "name": "react", "declared_in": "web/package.json#L5"},  # no unit of the project
+                {"ecosystem": "docker", "name": "example.com/lib", "declared_in": "api/go.mod"}]
+    kept = module_graph.external_packages({"modules": [], "edges": []}, packages, units)
+    assert [(p["name"], p["declared_in"]) for p in kept] == [
+        ("example.com/lib", "tools/go.mod#L3"), ("github.com/x/y", "api/go.mod#L6"), ("react", "web/package.json#L5"),
+        ("example.com/lib", "api/go.mod")]
+    assert module_graph.external_packages({"modules": [], "edges": []}, packages) == packages  # no unit, nothing leaves
+
+
+def test_a_catalog_library_the_registry_knows_is_used_by_each_build_script_that_names_it(real_stack, tmp_path):
+    """Jackson, a library of the registry whose version the Gradle catalog writes, is used by each build script at its
+    `libs.*` line: one entry, two modules, two uses with the entry's id."""
+    project = tmp_path / "proj"
+    files = {
+        "settings.gradle.kts": 'rootProject.name = "inventory"\ninclude(":domain", ":api")\n',
+        "gradle/libs.versions.toml": (
+            '[versions]\njackson = "2.18.1"\n\n[libraries]\n'
+            'jackson-databind = { module = "com.fasterxml.jackson.core:jackson-databind", version.ref = "jackson" }\n'),
+        "domain/build.gradle.kts": "dependencies {\n    implementation(libs.jackson.databind)\n}\n",
+        "api/build.gradle.kts": "dependencies {\n    implementation(libs.jackson.databind)\n}\n",
+    }
+    for rel, text in files.items():
+        path = project / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+    manifest = tmp_path / "out" / "manifest.sqlite"
+    snapshot.read_project(project, manifest)
+    stack = technologies.ensure(manifest, facts=premap.write(manifest))
+    assert "jackson" in {item["id"] for item in stack["technologies"]}
+    uses = sorted((lib["path"], lib["line"], lib.get("id")) for unit in stack["modules"] for lib in unit["libraries"]
+                  if lib["name"] == "com.fasterxml.jackson.core:jackson-databind")
+    assert uses == [("api/build.gradle.kts", 2, "jackson"), ("domain/build.gradle.kts", 2, "jackson")]
+    arrows = sorted(unit["technology_evidence"]["jackson"]["path"] for unit in stack["modules"]
+                    if "jackson" in unit["technology_evidence"])
+    assert arrows == ["api/build.gradle.kts", "domain/build.gradle.kts"]

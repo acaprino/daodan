@@ -1,0 +1,269 @@
+"""The register of file formats and the catalogue of Linguist's names for them agree, and the catalogue is what
+Linguist's own `languages.yml` says of the formats Daodan accepts."""
+import hashlib
+import io
+import json
+import sys
+import tarfile
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "daodan/core"))
+import file_formats
+import format_catalog
+import parser_identity
+
+LANGUAGES = """
+C: {type: programming, extensions: [".c", ".h"]}
+C++: {type: programming, extensions: [".cpp", ".H"]}
+Markdown: {type: prose, extensions: [".MD"], filenames: [README]}
+Dockerfile: {type: programming, filenames: [Dockerfile]}
+Starlark: {type: programming, extensions: [".bzl"], filenames: [BUILD, Tiltfile]}
+Zig: {type: programming, extensions: [".zig"]}
+"""
+
+
+PATHS = {"vendor": "- (^|/)vendor/\n- ^deps/\n", "documentation": "- ^[Dd]ocs?/\n"}
+
+
+def _gem(folder: Path) -> Path:
+    """A gem as RubyGems packs one: a tar holding `data.tar.gz`, which holds the files."""
+    data = io.BytesIO()
+    with tarfile.open(fileobj=data, mode="w:gz") as inner:
+        for name, text in ((format_catalog.MEMBER, LANGUAGES),
+                           *((format_catalog.PATHS[table], text) for table, text in PATHS.items())):
+            body = text.encode()
+            member = tarfile.TarInfo(name)
+            member.size = len(body)
+            inner.addfile(member, io.BytesIO(body))
+    gem = folder / "linguist.gem"
+    with tarfile.open(gem, "w") as outer:
+        member = tarfile.TarInfo("data.tar.gz")
+        member.size = len(data.getvalue())
+        outer.addfile(member, io.BytesIO(data.getvalue()))
+    return gem
+
+
+def test_register_and_catalogue_hold():
+    assert format_catalog.check() == []
+
+
+def test_catalogue_is_linguists_names_for_the_accepted_formats_only(tmp_path, monkeypatch):
+    gem = _gem(tmp_path)
+    with pytest.raises(ValueError, match="sha256"):
+        format_catalog.linguist_data(gem)  # not the pinned gem
+    monkeypatch.setattr(format_catalog, "SHA256", hashlib.sha256(gem.read_bytes()).hexdigest())
+    written = format_catalog.catalog(*format_catalog.linguist_data(gem))
+    assert written["vendor"] == ["(^|/)vendor/", "^deps/"] and written["documentation"] == ["^[Dd]ocs?/"]
+    assert written["extensions"][".h"] == ["C", "C++"]  # `.H` is compared in lower case, as the snapshot reads it
+    assert written["extensions"][".py"] == []  # accepted, and unknown to this Linguist
+    assert ".zig" not in written["extensions"] and ".bzl" not in written["extensions"]  # not accepted: not listed
+    assert written["unread_extensions"] == {".bzl": ["Starlark"], ".zig": ["Zig"]}  # the rest, in lower case
+    assert written["unread_filenames"] == {"README": ["Markdown"], "Tiltfile": ["Starlark"]}
+    assert written["filenames"]["Dockerfile"] == ["Dockerfile"]  # a manifest Daodan accepts
+    assert written["types"] == {"C": "programming", "C++": "programming", "Dockerfile": "programming",
+                                "Markdown": "prose", "Starlark": "programming", "Zig": "programming"}
+    assert written["filenames"]["BUILD"] == ["Starlark"] and "Tiltfile" not in written["filenames"]
+    assert json.loads(format_catalog.text(written)) == written
+
+
+def test_check_names_a_name_without_a_type_and_a_key_in_both_tables():
+    catalogue = json.loads(format_catalog.PATH.read_text(encoding="utf-8"))
+    catalogue["unread_extensions"][".rb"] = ["Nothing"]
+    catalogue["unread_extensions"][".py"] = ["Python"]
+    problems = format_catalog.check(catalogue)
+    assert "unread_extensions: .rb names Nothing, which has no type in `types`" in problems
+    assert "unread_extensions: .py is also in extensions" in problems
+
+
+def test_check_names_an_expression_of_linguist_that_re_does_not_compile():
+    catalogue = json.loads(format_catalog.PATH.read_text(encoding="utf-8"))
+    catalogue["vendor"].append("(?<name>a)\\h")
+    catalogue["documentation"] = []
+    problems = format_catalog.check(catalogue)
+    assert any(line.startswith("vendor: '(?<name>a)\\\\h' does not compile with `re`") for line in problems)
+    assert "documentation: no expressions; run `format_catalog.py build`" in problems
+
+
+def _checkout(folder: Path, files: dict[str, str]) -> None:
+    for rel, text in files.items():
+        (folder / rel).parent.mkdir(parents=True, exist_ok=True)
+        (folder / rel).write_text(text, encoding="utf-8", newline="\n")
+
+
+PNG = b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR"  # a NUL in its first bytes: binary to Git
+
+
+def test_list_files_leaves_out_what_linguist_and_gitattributes_say_and_runs_nothing_of_the_checkout(tmp_path):
+    """The rule above all others (`AGENTS.md`): reading `.gitattributes` and telling binary files apart run nothing of
+    the project. The checkout's Git configuration names its own programs (an fsmonitor hook, a filter and a diff
+    textconv on every file, a hooks folder), each of which, run, leaves a mark: `git check-attr` reads the attributes,
+    `git grep` the files, and no mark is left."""
+    import subprocess
+    import file_inventory
+    project, marks = tmp_path / "proj", tmp_path / "marks"
+    marks.mkdir()
+    mark = f"#!/bin/sh\ntouch {marks}/\"$(basename \"$0\")\"\ncat\n"
+    _checkout(project, {"app.py": "x = 1\n", "README.md": "# r\n", "third_party/lib.js": "var a;\n",
+                        "gen/api_pb2.py": "y = 2\n", "docs/guide.md": "kept\n", "tools/mark.sh": mark,
+                        "vendor/lib/x.js": "var x;\n", "node_modules/a/index.js": "var a;\n", "build/out.js": "o;\n",
+                        "src/node_modules/b/index.js": "var b;\n", "src/main.py": "m = 1\n", "empty.txt": "",
+                        **{f"tools/hooks/{hook}": mark for hook in ("pre-commit", "post-checkout", "post-index-change",
+                                                                    "reference-transaction")},
+                        ".gitignore": "node_modules/\n",
+                        ".gitattributes": "* filter=evil diff=evil\ngen/** linguist-generated\n"
+                                          "docs/** -linguist-documentation\nnotes.dat binary\n"})
+    (project / "assets").mkdir()
+    (project / "assets/logo.png").write_bytes(PNG)
+    (project / "notes.dat").write_text("text a Git attribute calls binary\n", encoding="utf-8")
+    for script in (project / "tools").rglob("*"):
+        script.chmod(0o755)
+    subprocess.run(["git", "init", "-q", str(project)], check=True)
+    for key, value in (("core.fsmonitor", str(project / "tools/mark.sh")), ("core.hooksPath", str(project / "tools/hooks")),
+                       ("filter.evil.clean", str(project / "tools/mark.sh")),
+                       ("filter.evil.smudge", str(project / "tools/mark.sh")),
+                       ("filter.evil.process", str(project / "tools/mark.sh")), ("filter.evil.required", "true"),
+                       ("diff.evil.textconv", str(project / "tools/mark.sh")),
+                       ("diff.evil.command", str(project / "tools/mark.sh"))):
+        subprocess.run(["git", "-C", str(project), "config", key, value], check=True)
+    header = file_inventory.write(project, tmp_path / "inventory.sqlite")
+    assert {(entry["path"], entry["why"]) for entry in header["excluded"]} == {
+        (".gitattributes", "vendored"), (".gitignore", "vendored"), ("third_party/", "vendored"),
+        ("README.md", "documentation"), ("gen/", "generated"), ("assets/", "binary"), ("notes.dat", "binary"),
+        ("vendor/", "vendored")}  # node_modules/ is ignored by Git; build/ has no reason; an empty file is not binary
+    assert "excluded_unknown" not in header  # docs/ is unset by the attributes, gen/ set: Git answered
+    assert list(marks.iterdir()) == []
+
+
+def test_a_forbidden_file_is_named_in_excluded_by_its_path_and_nothing_opens_it(tmp_path, monkeypatch):
+    """The owner's decision (28 November 2026): a file whose name `file-formats.json` forbids (`*.p12`, as jhipster's
+    `keystore.p12`) is in `excluded` by its path, `forbidden`, and nothing opens it: not Daodan, and not `git grep`,
+    which is asked for the other files of its folder one by one, never for the folder."""
+    import builtins
+    import os
+    import subprocess
+    import file_inventory
+    project = tmp_path / "proj"
+    _checkout(project, {"app.py": "x = 1\n", "config/app.yml": "a: 1\n", "config/keystore.p12": "never read\n",
+                        "tls/server.pem": "never read\n"})
+    subprocess.run(["git", "init", "-q", str(project)], check=True)
+    secrets = {str((project / rel).absolute()) for rel in ("config/keystore.p12", "tls/server.pem")}
+
+    def refused(path):
+        if isinstance(path, (str, bytes, os.PathLike)) and str(Path(os.fsdecode(path)).absolute()) in secrets:
+            raise AssertionError(f"opened {path}")
+
+    for owner, name in ((builtins, "open"), (os, "open"), (Path, "open"), (Path, "read_bytes"), (Path, "read_text")):
+        real = getattr(owner, name)
+        monkeypatch.setattr(owner, name, lambda path, *a, _real=real, **k: refused(path) or _real(path, *a, **k))
+    run, asked = subprocess.run, []
+    monkeypatch.setattr(subprocess, "run", lambda args, *a, **k: asked.append(args) or run(args, *a, **k))
+    header = file_inventory.write(project, tmp_path / "inventory.sqlite")
+    assert header["excluded"] == [{"path": "config/keystore.p12", "why": "forbidden"},
+                                  {"path": "tls/", "why": "forbidden"}]  # a folder of forbidden files only: one entry
+    [grep] = [args[args.index("--") + 1:] for args in asked if "grep" in args]
+    assert grep == [".", "config/app.yml"]  # `config/` holds a forbidden file: its other files are asked one by one
+
+
+def test_without_a_work_tree_the_attributes_are_not_read_and_the_header_says_so(tmp_path):
+    import file_inventory
+    import source_files
+    _checkout(tmp_path / "proj", {"gen/api_pb2.py": "y = 2\n", "docs/a.md": "d\n", "node_modules/a/index.js": "a\n",
+                                  ".gitattributes": "gen/** linguist-generated\n"})
+    (tmp_path / "proj/logo.png").write_bytes(PNG)
+    header = file_inventory.write(tmp_path / "proj", tmp_path / "inventory.sqlite")
+    assert {(entry["path"], entry["why"]) for entry in header["excluded"]} == {
+        (".gitattributes", "vendored"), ("docs/", "documentation"), ("logo.png", "binary"),
+        ("node_modules/", "vendored")}  # Git tells binary files apart without a work tree
+    assert header["excluded_unknown"] == source_files.NO_ATTRIBUTES
+
+
+def test_without_git_binary_files_are_not_told_apart_and_the_header_says_so(tmp_path, monkeypatch):
+    import file_inventory
+    import source_files
+    _checkout(tmp_path / "proj", {"app.py": "x = 1\n"})
+    (tmp_path / "proj/logo.png").write_bytes(PNG)
+    monkeypatch.setattr(source_files, "git_executable", lambda: None)
+    header = file_inventory.write(tmp_path / "proj", tmp_path / "inventory.sqlite")
+    assert header["excluded"] == []
+    assert header["excluded_unknown"] == "git is not available: binary files are not told apart"
+
+
+def test_check_names_a_language_linguist_does_not_give_the_extension():
+    catalogue = json.loads(format_catalog.PATH.read_text(encoding="utf-8"))
+    catalogue["extensions"][".py"] = ["Ruby"]
+    del catalogue["extensions"][".md"]
+    problems = format_catalog.check(catalogue)
+    assert any(line.startswith(".py: read as python") and "Ruby" in line for line in problems)
+    assert any(line.startswith("extensions: .md is in the register only") for line in problems)
+
+
+def test_register_is_part_of_the_parser_fingerprint(tmp_path, monkeypatch):
+    before = parser_identity.parser_fingerprint()
+    changed = tmp_path / "file-formats.json"
+    changed.write_text(file_formats.PATH.read_text(encoding="utf-8") + "\n", encoding="utf-8")
+    monkeypatch.setattr(file_formats, "PATH", changed)
+    assert parser_identity.parser_fingerprint() != before
+
+
+# ---------------------------------------------------------------- the rules of the content
+
+import languages  # noqa: E402
+from languages import detect as detection  # noqa: E402  (the package: `languages` does not rebind the name)
+
+CARD = {"id": "ts.sample", "extensions": [".ts"], "language": "XML", "test": "starts-with", "texts": ["<?xml"],
+        "why": "a sample", "source": "this test", "yes": ["<?xml?>"], "no": ["let a = 1;"]}
+
+
+def test_every_rule_holds_on_its_own_samples():
+    assert detection.problems() == []
+    assert {rule.id for group in detection.RULES.values() for rule in group} >= {
+        "ts.xml-document", "sql.oracle-words", "sql.anchored-type", "h.syntax-tree"}
+
+
+def test_a_shared_extension_is_decided_by_the_rule_that_answers_and_else_by_the_extension():
+    xml = detection.detect(Path("app_it.ts"), '<?xml version="1.0"?>\n<!DOCTYPE TS>\n<TS/>\n')
+    assert xml == detection.Detection(None, "ts.xml-document")  # XML: a name the register joins to no language
+    assert detection.detect(Path("a.ts"), "const a = 1;\n") == detection.Detection("typescript", "extension")
+    assert detection.detect(Path("a.DDL"), "x emp.sal%TYPE;") == detection.Detection("plsql", "sql.anchored-type")
+    assert detection.detect(Path("a.sql"), "PRAGMA AUTONOMOUS_TRANSACTION;").decided_by == "sql.oracle-words"
+    assert detection.detect(Path("a.sql")) == detection.Detection("sql", "extension")  # no text: no rule is asked
+    assert detection.detect(Path("a.tsx"), "<?xml?>").language == "typescript"  # the rule is `.ts`'s only
+    assert detection.detect(Path("a.zig"), "const a = 1;") == detection.Detection(None, "extension")
+    assert languages.detect_language(Path("a.sql"), "begin dbms_output.put_line(1); end;") == "plsql"
+
+
+@pytest.mark.parametrize("change,field", [
+    ({"pattern": "x"}, "pattern"), ({"test": "matches"}, "test"), ({"texts": []}, "texts"), ({"no": [1]}, "no"),
+    ({"ignore-case": "yes"}, "ignore-case"), ({"extensions": [".zig"]}, "extensions"), ({"language": None}, "language")])
+def test_a_rule_outside_the_schema_does_not_load_and_the_error_names_the_field(change, field):
+    with pytest.raises(ValueError, match=f"ts.sample: .*`{field}`"):
+        detection.load([{**CARD, **change}], classes=())
+
+
+def test_two_rules_with_one_id_do_not_load():
+    with pytest.raises(ValueError, match="two rules"):
+        detection.load([CARD, CARD], classes=())
+
+
+def test_rules_that_contradict_each_other_or_the_catalogue_are_named():
+    first = {**CARD, "id": "ts.first", "language": "TypeScript", "texts": ["<?"]}
+    rules = detection.load([first, CARD], classes=())
+    assert any(line.startswith("ts.sample: on .ts a `yes` sample is decided by ts.first")
+               for line in detection.problems(rules))
+    rules = detection.load([{**CARD, "no": ["<?xml too"]}], classes=())
+    assert any(line.startswith("ts.sample: answers a `no` sample") for line in detection.problems(rules))
+    rules = detection.load([{**CARD, "language": "Ruby"}], classes=())
+    assert detection.problems(rules, {".ts": ["TypeScript", "XML"]}) == [
+        "ts.sample: Linguist does not list Ruby for .ts (TypeScript, XML)"]
+
+
+def test_linguist_name_is_read_from_the_catalogue_alone():
+    from pathlib import Path
+    from languages.detect import linguist_name
+    assert linguist_name(Path("src/Dockerfile")) == ["Dockerfile"]  # a file name
+    assert linguist_name(Path("lib/a.rb")) == ["Ruby"]  # a suffix Daodan does not read
+    assert linguist_name(Path("a.PY")) == ["Python"]  # a suffix it reads, in lower case
+    assert linguist_name(Path("a.m")) == ["Limbo", "M", "MATLAB", "MUF", "Mercury", "Objective-C", "Wolfram Language"]
+    assert linguist_name(Path("a.nothing-of-linguist")) == [] and linguist_name(Path("noname")) == []

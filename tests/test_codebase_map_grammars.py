@@ -27,6 +27,7 @@ if str(SCRIPTS) not in sys.path:
 import snapshot  # noqa: E402
 from languages import _treesitter  # noqa: E402
 from snapshot_store import open_snapshot  # noqa: E402
+from read_manifest import read_manifest  # noqa: E402
 
 PLATFORMS = {"linux-aarch64", "linux-x86_64", "macos-arm64", "macos-x86_64", "windows-aarch64", "windows-x86_64"}
 
@@ -262,6 +263,22 @@ def test_the_grammars_are_placed_once_per_process(fresh_loader):
     assert len(calls) == 1
 
 
+def test_a_test_that_clears_the_loader_leaves_the_next_one_its_grammars(request, tmp_path, monkeypatch):
+    """`cache_clear` forgets the placement: the first parse after it places again, under the shared folder and the
+    network of the test it runs in. An egress test moves the folder and cuts the network (the 28 November group 14 of
+    `--shards 32`: every test after it in the process read `download failed`); the suite places again before each
+    test (`conftest.pytest_runtest_setup`), and that test reads."""
+    import conftest
+
+    def offline(url, target, *, sha256=None):
+        raise OSError("no network in this test")
+    _treesitter.get_parser.cache_clear()  # a test that clears the loader
+    conftest.pytest_runtest_setup(request.node)  # the next test's setup
+    monkeypatch.setenv("DAODAN_SHARED_DIR", str(tmp_path / "shared"))
+    monkeypatch.setattr(_treesitter, "_fetch", offline)
+    assert _treesitter.get_parser("go") is not None and _treesitter.load_failure("go") is None
+
+
 # ---------------------------------------------------------------------------------------------------------------
 # The snapshot
 
@@ -283,9 +300,9 @@ def no_grammars(fresh_loader):
 def test_a_missing_grammar_is_a_declared_gap_in_the_snapshot(tmp_path, no_grammars):
     (tmp_path / "billing.go").write_text(GO, encoding="utf-8", newline="")
     (tmp_path / "pay.py").write_text(PY, encoding="utf-8", newline="")
-    manifest = snapshot.build_manifest(tmp_path)
+    manifest = read_manifest(tmp_path)
     assert manifest["metrics"]["grammars_unavailable"] == {"go": "download failed: no network"}
-    written = snapshot.write_snapshot(tmp_path, tmp_path / "out" / "manifest.sqlite")
+    written = snapshot.read_project(tmp_path, tmp_path / "out" / "manifest.sqlite")
     with open_snapshot(tmp_path / "out" / "manifest.sqlite") as stored:
         assert stored.metadata["metrics"]["grammars_unavailable"] == {"go": "download failed: no network"}
         assert stored.get_file("billing.go")["status"] == "parse-skipped"
@@ -303,7 +320,7 @@ def test_a_missing_grammar_is_a_declared_gap_in_the_snapshot(tmp_path, no_gramma
 def test_with_its_grammar_a_file_is_read_as_before(tmp_path, fresh_loader):
     """No gap, no reason in the profile, no list in the metrics: the snapshot of a machine with the grammars."""
     (tmp_path / "billing.go").write_text(GO, encoding="utf-8", newline="")
-    manifest = snapshot.build_manifest(tmp_path)
+    manifest = read_manifest(tmp_path)
     entry = manifest["files"]["billing.go"]
     assert entry["status"] == "parsed" and "Pay" in entry["symbols"]
     assert entry["parser_profile"]["backend"] == "tree-sitter" and "reason" not in entry["parser_profile"]
@@ -316,10 +333,10 @@ def test_the_file_is_read_again_once_its_grammar_is_there(tmp_path, fresh_loader
     with mock.patch.object(_treesitter, "place_grammars", lambda *args: "download failed: no network"), \
             mock.patch.object(_treesitter, "_GRAMMAR_MODULES", {}):
         _treesitter.get_parser.cache_clear()
-        snapshot.write_snapshot(tmp_path, tmp_path / "first.sqlite")
+        snapshot.read_project(tmp_path, tmp_path / "first.sqlite")
     _treesitter.get_parser.cache_clear()
     with open_snapshot(tmp_path / "first.sqlite") as previous:
-        second = snapshot.write_snapshot(tmp_path, tmp_path / "second.sqlite", previous=previous)
+        second = snapshot.read_project(tmp_path, tmp_path / "second.sqlite", previous=previous)
     assert second["metrics"]["cache_hits"] == 1
     with open_snapshot(tmp_path / "second.sqlite") as current:
         entry = current.get_file("billing.go")

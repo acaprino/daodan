@@ -14,7 +14,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "daodan/core"))
 
 import premap  # noqa: E402
-from premap import container_runner, dockerfile  # noqa: E402
+import container_runner  # noqa: E402
+from premap import dockerfile  # noqa: E402
 
 FIXTURES = ROOT / "tests/fixtures/premap/dockerfile"
 
@@ -25,7 +26,7 @@ def context(*files):
 
 def command(rel, args="{}"):
     return {"tool": "daodan-dockerfile", "argv": ["daodan-dockerfile", rel, args], "cwd": ".", "env": {},
-            "network": "none"}
+            "phase": "execute"}
 
 
 def test_each_dockerfile_is_read_with_its_folder_as_the_build_context():

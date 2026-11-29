@@ -30,6 +30,7 @@ for path in (str(SCRIPTS), str(HERE)):
         sys.path.insert(0, path)
 
 import container  # noqa: E402
+import egress  # noqa: E402
 import dynamic  # noqa: E402
 import engine_tools  # noqa: E402
 import preparation  # noqa: E402
@@ -136,7 +137,7 @@ def project(line: int, column: int | None, name: str, kind: str, rel: str = PRIC
 
 def test_the_observer_declares_itself_for_csharp_with_its_recorder_pinned():
     assert dotnet in dynamic.observers()
-    assert (dotnet.ENTRY, dotnet.VERSION, dotnet.LANGUAGES) == ("dynamic-record-dotnet", "1", ("csharp",))
+    assert (dotnet.NAME, dotnet.VERSION, dotnet.LANGUAGES) == ("dynamic-record-dotnet", "1", ("csharp",))
     url, sha256, name = dotnet.CECIL
     assert url.endswith("/mono.cecil/0.11.6/mono.cecil.0.11.6.nupkg") and len(sha256) == 64
     assert sorted(path.relative_to(dotnet.RECORD).as_posix() for path in dotnet.RECORD.rglob("*") if path.is_file()) \
@@ -416,6 +417,7 @@ class ObserveTest(unittest.TestCase):
         return [call for call in calls if call[0] == "create"]
 
     def test_the_tests_run_recorded_in_the_container_and_a_project_that_does_not_build_is_said(self):
+        egress.respond("nuget.corp.example", str(self.project), "once")  # approved for this analysis: it opens only then
         result = self.observe()
         self.assertIsNone(dynamic.malformed(result))
         self.assertEqual(result["state"], "ran")
@@ -432,7 +434,7 @@ class ObserveTest(unittest.TestCase):
         self.assertTrue((agent / "rewrite/Rewrite.cs").is_file() and (agent / "nuget.config").is_file())
         self.assertIn("nuget.corp.example", self.created()[0])  # the proxy reaches the feeds the project declares
         execution = self.created()[2]
-        self.assertEqual(execution[execution.index("--network") + 1], "none")
+        self.assertTrue(execution[execution.index("--network") + 1].startswith("daodan-net-"))  # behind the proxy
 
     def test_a_rewriter_that_stops_is_a_gap_and_what_was_recorded_is_kept(self):
         result = self.observe(rewrite=1)

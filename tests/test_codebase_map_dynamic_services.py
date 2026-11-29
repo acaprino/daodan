@@ -35,10 +35,11 @@ import container  # noqa: E402
 import dynamic  # noqa: E402
 import premap  # noqa: E402
 import snapshot  # noqa: E402
-from premap import compose, container_runner, renovate  # noqa: E402
+import container_runner  # noqa: E402
+from premap import compose, renovate  # noqa: E402
 from snapshot_store import open_snapshot  # noqa: E402
 from test_codebase_map_container import FAKE_CLI  # noqa: E402
-from test_codebase_map_dynamic import SAMPLED_LIB, gaps, static_store, step, write_project  # noqa: E402
+from test_codebase_map_dynamic import BOX_LIB, gaps, static_store, step, write_project  # noqa: E402
 
 # chrisvel/tududi at 71da9d7b34dfd1600657e9c5ddf40420206fd263, .github/workflows/ci.yml as Renovate's YAML library
 # prints it: the job that runs the backend's tests and the PostgreSQL its tests reach at localhost
@@ -90,7 +91,7 @@ def context_of(tmp_path, files: dict):
         (project / rel).parent.mkdir(parents=True, exist_ok=True)
         (project / rel).write_text(text, encoding="utf-8", newline="\n")
     manifest = tmp_path / "out" / "manifest.sqlite"
-    snapshot.write_snapshot(project, manifest)
+    snapshot.read_project(project, manifest)
     with open_snapshot(manifest) as store:
         yield premap.Context(manifest, store)
 
@@ -102,7 +103,7 @@ def test_renovate_reads_declared_workflow_files_with_its_existing_yaml_library(t
     """The workflow path selects the container's YAML reader even for reusable workflows without shell steps."""
     with context_of(tmp_path / "a", {"package.json": "{}\n", ".github/workflows/ci.yml": WORKFLOW}) as context:
         extract, workflows = renovate.commands(context)
-    assert extract["argv"][0] == "renovate" and workflows["network"] == "none" and workflows["cwd"] == "."
+    assert extract["argv"][0] == "renovate" and workflows["phase"] == "execute" and workflows["cwd"] == "."
     assert workflows["tool"] == "renovate" and renovate.YAML in workflows["argv"][-1]
     assert "command -v renovate" in renovate.YAML and renovate.YAML.endswith('/node_modules/yaml/bin.mjs"')
     with context_of(tmp_path / "b", {"package.json": "{}\n", ".github/workflows/ci.txt": "on: push\n"}) as context:
@@ -466,9 +467,9 @@ def test_compose_reads_each_step_s_files_with_its_own_config_where_the_step_runs
            "argv": ["CI=1", "docker", "compose", "-f", "stack.yml", "up", "-d", "api"], "env": {"MODE": "ci"}}
     assert compose.commands(SimpleNamespace(stated={"compose": [UP, e2e]})) == [
         {"tool": "compose", "argv": ["docker-compose", "config", "--format", "json", "db", "mailpit"], "cwd": ".",
-         "env": {}, "network": "none"},
+         "env": {}, "phase": "execute"},
         {"tool": "compose", "argv": ["docker-compose", "-f", "stack.yml", "config", "--format", "json", "api"],
-         "cwd": "deploy", "env": {"MODE": "ci", "CI": "1"}, "network": "none"}]
+         "cwd": "deploy", "env": {"MODE": "ci", "CI": "1"}, "phase": "execute"}]
     assert compose.commands(SimpleNamespace(stated={})) is None
     assert "compose" in container_runner.TOOLS and compose.DOWNLOAD[0].endswith("/v5.6.1/docker-compose-linux-x86_64")
 
@@ -627,6 +628,32 @@ def test_a_step_before_the_tests_that_daodan_does_not_run_is_a_fact_with_its_cau
                          ("4", "${{ secrets.NPM_TOKEN }}"), ("5", "pwsh"), ("6", "docker compose exec")):
         assert said in facts[number]["cause"] and "run" not in facts[number], (number, facts[number])
     assert facts["3"]["name"] == "Seed"
+
+
+def test_a_ci_step_that_starts_a_runner_an_observer_declares_is_a_tests_entry_with_its_steps(tmp_path):
+    """`go test -tags e2e ./...` in a step, `cargo test --workspace` in a GitLab line: a runner an observer
+    declares (`go.RUNNER`, `rust.RUNNER`) that runs no stated entry is a `tests` entry of the CI, in the step's
+    folder, with its words; the steps before it are its `ci_steps`, the step itself its test step. The same runner
+    again in that folder is the first one only; a step that runs a stated entry (pytest) declares none."""
+    workflow = {"jobs": {"e2e": {"defaults": {"run": {"working-directory": "svc"}}, "steps": [
+        {"uses": "actions/checkout@v4"}, {"name": "Migrate", "run": "make migrate"},
+        {"run": "go test -tags e2e ./...", "env": {"DB": "x"}}, {"run": "go test ./..."}]},
+        "unit": {"steps": [{"run": "pytest -m integration"}]}}}
+    tests = [{"root": ".", "runner": "pytest", "declared_in": "pyproject.toml#tool.pytest.ini_options"}]
+    out = read_steps(tmp_path, {"svc/go.mod": "module svc\n"}, tests, {
+        ".github/workflows/e2e.yml": workflow, ".gitlab-ci.yml": {"test": {"script": ["cargo test --workspace"]}}})
+    path = ".github/workflows/e2e.yml#jobs.e2e.steps."
+    assert out["facts"]["tests"] == [
+        {"root": "svc", "runner": "go test", "argv": ["go", "test", "-tags", "e2e", "./..."], "declared_in": path + "2",
+         "source": "ci"},
+        {"root": ".", "runner": "cargo test", "argv": ["cargo", "test", "--workspace"],
+         "declared_in": ".gitlab-ci.yml#test.script.0", "source": "ci"}]
+    steps = [item for item in out["facts"]["ci_steps"] if item["tests"] != tests[0]["declared_in"]]
+    assert steps == [
+        {"declared_in": path + "1", "tests": path + "2", "name": "Migrate", "cwd": "svc", "run": "make migrate"},
+        {"declared_in": path + "2", "tests": path + "2", "test": True, "env": {"DB": "x"}},
+        {"declared_in": ".gitlab-ci.yml#test.script.0", "tests": ".gitlab-ci.yml#test.script.0", "name": "test",
+         "test": True}]
 
 
 def test_an_observer_s_runs_get_the_steps_before_their_tests_and_a_gap_for_each_that_does_not_run():
@@ -799,7 +826,7 @@ def test_in_the_pre_map_s_container_each_value_of_a_tracked_env_file_is_its_name
         f"b={placed('.env', 'b')}\n\nPORT ={placed('.env', 'PORT')}\n")
     assert (work / "deploy" / ".env.ci").read_text(encoding="utf-8") == f"TOKEN={placed('deploy/.env.ci', 'TOKEN')}\n"
     with mock.patch.object(container, "run_in_container", return_value={"state": "done"}) as ran:
-        container.run_commands(tmp_path / "p", [{"tool": "t", "argv": ["true"], "network": "registries"},
+        container.run_commands(tmp_path / "p", [{"tool": "t", "argv": ["true"], "phase": "prepare"},
                                                 {"tool": "t", "argv": ["true"]}], image="i", out_dir=tmp_path / "out",
                                values=True)  # the values beside the copy: Daodan's helper alone (D-311)
     assert ran.call_args.args[1][2].startswith(container.named(values=container.DOTENV_VALUES)) and ran.call_args.kwargs["prepare"][2].startswith(
@@ -927,17 +954,17 @@ def test_an_output_keeps_no_value_masked_as_text_or_as_json_or_is_withheld(tmp_p
 
 
 def test_a_value_the_project_s_other_files_hold_is_public_and_text_is_masked_never_withheld(tmp_path):
-    """phazly-app, 18 November 2026 (D-311): go-enry's answer, which lists the paths, was withheld for
-    `VERTEX_LOCATION=global` beside `globalButtonHaptic.ts`, and the language scan failed. The reader of the tracked
+    """A private project, 18 November 2026 (D-311): go-enry's answer, which lists the paths, was withheld for
+    `VERTEX_LOCATION=global` beside `globalTheme.ts`, and the language scan failed. The reader of the tracked
     `.env` files (`RESOLVE` with `DAODAN_PUBLIC`, its seconds) says which values the other files hold, in a path or
     in their content, the `.env*` files aside, reading each file by pieces: those are public (`secret`). Text is
     masked and kept, a JSON output string by string and number by number; only another output that holds a
     secret value is withheld."""
-    files = {".env.dev": "VERTEX_LOCATION=global\nMONGODB_FOOD_DATABASE=phazly\nAPI_KEY=sk-live-9f31\n"
+    files = {".env.dev": "VERTEX_LOCATION=global\nMONGODB_DATABASE=acme\nAPI_KEY=sk-live-9f31\n"
                          "BUILD_NUMBER=98317713\n",
-             ".env.prod": "PHAZLY_ENV=prod\nREGION=europe-west8\n", ".env.example": "OTHER=sk-live-9f31\n",
-             "react-app/src/lib/globalButtonHaptic.ts": "export {}\n", "assets/producthunt.svg": "<svg/>\n",
-             "package.json": '{"name": "phazly-app"}\n'}
+             ".env.prod": "ACME_ENV=prod\nREGION=europe-west8\n", ".env.example": "OTHER=sk-live-9f31\n",
+             "react-app/src/lib/globalTheme.ts": "export {}\n", "assets/product.svg": "<svg/>\n",
+             "package.json": '{"name": "acme-app"}\n'}
     for rel, text in files.items():
         (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
         (tmp_path / rel).write_text(text, encoding="utf-8", newline="\n")
@@ -950,15 +977,15 @@ def test_a_value_the_project_s_other_files_hold_is_public_and_text_is_masked_nev
         return container.dotenv_answer(said.stdout, said.returncode), container.published(said.stdout)
 
     values, public = read(str(container.PUBLIC_SECONDS))
-    assert public == {"global", "phazly", "prod", "europe-west8"}  # the key stands only in .env files
+    assert public == {"global", "acme", "prod", "europe-west8"}  # the key stands only in .env files
     assert container.secret(values, public) == {".env.dev": {"API_KEY": "sk-live-9f31", "BUILD_NUMBER": "98317713"}}
     assert read("0")[1] == set() and read(None)[1] == set()  # nothing read in time, or not asked: all stays secret
     assert container.secret(values) == {path: found for path, found in values.items() if path != ".env.example"}
     kept = container.secret(values, public)
     out = tmp_path / "out"
     (out / "results/1").mkdir(parents=True)
-    answer = json.dumps([{"path": "react-app/src/lib/globalButtonHaptic.ts", "language": "TypeScript"},
-                         {"path": "assets/producthunt.svg", "language": "SVG"}]).encode()
+    answer = json.dumps([{"path": "react-app/src/lib/globalTheme.ts", "language": "TypeScript"},
+                         {"path": "assets/product.svg", "language": "SVG"}]).encode()
     written = {"stdout": answer, "stderr": b"warning: sk-live-9f31\n", "count.json": b'{"build": 98317713}',
                "public.scip": b"\x08global\x00prod\x00", "index.scip": b"\x08sk-live-9f31\x00"}
     for name, data in written.items():
@@ -972,10 +999,10 @@ def test_a_value_the_project_s_other_files_hold_is_public_and_text_is_masked_nev
     assert (out / "results/1/stderr").read_text(encoding="utf-8") == "warning: [.env.dev:API_KEY]\n"
     assert json.loads((out / "results/1/count.json").read_text(encoding="utf-8")) == {
         "build": "[.env.dev:BUILD_NUMBER]"}
-    project = git_project(tmp_path / "project", {".env.dev": "A=b\n", "src/phazly.md": "x\n", "notes.txt": "y\n"},
-                          [".env.dev", "src/phazly.md"])
+    project = git_project(tmp_path / "project", {".env.dev": "A=b\n", "src/acme.md": "x\n", "notes.txt": "y\n"},
+                          [".env.dev", "src/acme.md"])
     digest = container.copy_perimeter(project, tmp_path / "copy.tar")
-    assert digest["dotenv"] == [".env.dev"] and digest["published"] == ["src/phazly.md"]  # what Git tracks alone
+    assert digest["dotenv"] == [".env.dev"] and digest["published"] == ["src/acme.md"]  # what Git tracks alone
 
 
 def test_a_pre_map_command_never_sees_a_value_and_only_daodan_s_helper_gets_them(tmp_path):
@@ -983,7 +1010,7 @@ def test_a_pre_map_command_never_sees_a_value_and_only_daodan_s_helper_gets_them
     wrote is kept as written (`blind`); the true values are written beside the copy (`DOTENV_VALUES`) only in the
     container of Daodan's helper that reads them (`daodan-dockerfile`, which runs no code of the project), whose
     run keeps the check. Gradle, Maven, npm or CMake, which run the project's code, never find them."""
-    commands = [{"tool": "t", "argv": ["true"], "network": "registries"}, {"tool": "t", "argv": ["true"]}]
+    commands = [{"tool": "t", "argv": ["true"], "phase": "prepare"}, {"tool": "t", "argv": ["true"]}]
     with mock.patch.object(container, "run_in_container", return_value={"state": "done"}) as ran:
         container.run_commands(tmp_path / "p", commands, image="i", out_dir=tmp_path / "out")
         container.run_commands(tmp_path / "p", commands, image="i", out_dir=tmp_path / "out", values=True)
@@ -998,7 +1025,7 @@ def test_a_pre_map_command_never_sees_a_value_and_only_daodan_s_helper_gets_them
     project.mkdir()
     (project / "Dockerfile").write_text("FROM scratch\n", encoding="utf-8")
     manifest = tmp_path / "snap" / "manifest.sqlite"
-    snapshot.write_snapshot(project, manifest)
+    snapshot.read_project(project, manifest)
     given = []
 
     def recorded(project, commands, **options):
@@ -1048,7 +1075,7 @@ def test_on_the_host_the_readers_start_no_program_and_run_nothing_of_the_project
                                                       "root": "/work"}] * len(described))["facts"]["services"]
         planned = dynamic.services({"services": services}), dynamic.ci_steps(out["facts"], context.stated["tests"])
     assert {item["declared_in"] for item in out["facts"]["compose"]} == {"scripts/ci.sh"}
-    assert all(item["network"] == "none" for item in [*commands, *described])  # what the container runs
+    assert all(item["phase"] == "execute" for item in [*commands, *described])  # what the container runs
     assert planned[0]["services"][0]["args"][:2] == ["--health-cmd", leave]  # the engine runs it, in the service
     assert [step["run"] for step in planned[1]["steps"]] == ["bash scripts/ci.sh"]
     assert not mark.exists() and refused.call_count == 0
@@ -1058,7 +1085,7 @@ def test_a_command_source_reads_what_the_sources_before_it_state(tmp_path):
     seen = {}
     first = SimpleNamespace(NAME="steps", VERSION="1", RANK="reader",
                             commands=lambda context: [{"tool": "t", "argv": ["true"], "cwd": ".", "env": {},
-                                                       "network": "none"}],
+                                                       "phase": "execute"}],
                             read=lambda context, commands, results: {"facts": {"compose": [UP]}})
     later = SimpleNamespace(NAME="later", VERSION="1", RANK="model",
                             commands=lambda context: seen.update(context.stated) or None)
@@ -1328,24 +1355,29 @@ class PodTest(unittest.TestCase):
         return [row for row in map(json.loads, lines) if row["phase"] == "service"]
 
     def test_each_service_runs_in_the_pod_s_network_by_its_pinned_image_and_the_tests_join_it(self):
-        """The shape of a Kubernetes pod: one network namespace with no way out, the service listening in it as on
-        GitHub's runner, the execution at its localhost. The image is pulled before the preparation, with the
-        engine's network, and runs by the digest the registry gave."""
+        """The shape of a Kubernetes pod: one network namespace whose only way out is the run's proxy, the service
+        listening in it as on GitHub's runner, the execution at its localhost. The image is pulled before the
+        preparation, with the engine's network, and runs by the digest the registry gave."""
         self.states(PINNED, "running starting", "running starting", "running healthy")
         result = self.run_operation([SPEC], prepare=["exit", "0"])
         self.assertEqual(result["state"], "done", result)
         calls = self.calls()
         pulled = calls.index(["pull", "docker.io/library/postgres:16-alpine"])
-        [prepare] = [c for c in self.created("daodan-") if "--network" in c
-                     and c[c.index("--network") + 1].startswith("daodan-net-")]
+        [prepare, _execute] = self.phases()
+        network = prepare[prepare.index("--network") + 1]
+        self.assertTrue(network.startswith("daodan-net-"))
         self.assertLess(pulled, calls.index(prepare))
         [pod] = self.created("daodan-pod-")
         name = pod[pod.index("--name") + 1]
-        self.assertEqual(pod[pod.index("--network") + 1], "none")
+        self.assertEqual(pod[pod.index("--network") + 1], network)  # the run's network: out through the proxy only
         self.assertIn(container.PROXY_IMAGE, pod)
         [service] = self.created("daodan-svc-")
         self.assertEqual(service[service.index("--network") + 1], f"container:{name}")
         self.assertEqual(service[-1], PINNED)  # no command: the image's own
+        # as its image says, root, with only what an entrypoint that drops to its user needs (T3.A.6c)
+        self.assertEqual(service[3:15], ["--cap-drop", "ALL", "--cap-add", "CHOWN", "--cap-add", "DAC_OVERRIDE",
+                                         "--cap-add", "FOWNER", "--cap-add", "SETGID", "--cap-add", "SETUID"])
+        self.assertNotIn("--user", service)
         for item in ("POSTGRES_USER=tududi", "POSTGRES_PASSWORD=tududi", "POSTGRES_DB=tududi_test",
                      "pg_isready -U tududi", "--health-retries"):
             self.assertIn(item, service)
@@ -1415,6 +1447,7 @@ class PodTest(unittest.TestCase):
         [pod] = self.created("daodan-pod-")
         self.assertEqual(checks[0][checks[0].index("--network") + 1], f"container:{pod[pod.index('--name') + 1]}")
         self.assertIn(container.PROXY_IMAGE, checks[0])
+        self.assertEqual(checks[0][2:8], list(container.UNPRIVILEGED))  # no capability, not root (T3.A.6a)
         self.assertEqual(checks[0][-1], "5432")  # TCP only
         with mock.patch.object(container, "SERVICE_WAIT", 0):
             shutil.rmtree(self.out)
@@ -1525,11 +1558,11 @@ class PodTest(unittest.TestCase):
         lines = (self.out / container.RECORD_NAME).read_text(encoding="utf-8").splitlines()
         return [row for row in map(json.loads, lines) if row["phase"] == "ci_step"]
 
-    def test_the_ci_s_steps_run_after_the_preparation_beside_the_services_and_the_pod_leaves_its_network(self):
+    def test_the_ci_s_steps_run_after_the_preparation_beside_the_services_and_the_tests_in_the_same_pod(self):
         """As GitHub's runner runs a job: each step before the tests in order, in its folder, with its job's and its
         own variables and CI=true, the services beside it, the registries through the proxy. A step that fails is
-        said and the next one runs. Then the proxy goes and the pod leaves the preparation's network: the tests
-        reach the same services, and only them."""
+        said and the next one runs. The tests then run in the same pod, on the same network, behind the same proxy
+        (`T1.F.3`): no container leaves a network."""
         (self.project / "backend").mkdir()
         (self.project / "backend" / "app.js").write_text("module.exports = 2;\n", encoding="utf-8")
         self.states(PINNED, "running healthy")
@@ -1540,18 +1573,18 @@ class PodTest(unittest.TestCase):
         [network] = [c[-1] for c in calls if c[:3] == ["network", "create", "--internal"]]
         [pod] = self.created("daodan-pod-")
         name = pod[pod.index("--name") + 1]
-        self.assertEqual(pod[pod.index("--network") + 1], network)  # the registries' network, while it prepares
-        [probe] = [c for c in self.created("daodan-probe-")]
-        self.assertIn(["network", "disconnect", network, probe[probe.index("--name") + 1]], calls)
+        self.assertEqual(pod[pod.index("--network") + 1], network)  # the run's network, for the steps and the tests
+        self.assertEqual(pod[3:9], list(container.UNPRIVILEGED))  # Daodan's own container: no capability, not root
+        self.assertEqual(self.created("daodan-probe-"), [])
+        self.assertFalse([c for c in calls if c[:2] == ["network", "disconnect"]])
         [service] = self.created("daodan-svc-")
         [prepare, execute] = self.phases()
         self.assertEqual(prepare[prepare.index("--network") + 1], f"container:{name}")
         self.assertEqual(execute[execute.index("--network") + 1], f"container:{name}")
+        self.assertIn("HTTPS_PROXY=http://proxy:3128", execute)
         self.assertLess(calls.index(["start", service[service.index("--name") + 1]]), calls.index(prepare))
         [proxy] = [c[-1] for c in calls if c[:2] == ["network", "connect"]]
-        left = calls.index(["network", "disconnect", network, name])
-        self.assertLess(calls.index(["rm", "-f", proxy]), left)
-        self.assertLess(left, calls.index(execute))
+        self.assertLess(calls.index(execute), calls.index(["rm", "-f", proxy]))  # the proxy outlives the tests
         log = (self.out / "prepare.log").read_text(encoding="utf-8")
         self.assertIn(f"migrated production {DATABASE_URL} CI=true in backend", log)
         rows = self.stepped()
@@ -1593,21 +1626,22 @@ class PodTest(unittest.TestCase):
         [prepare, _execute] = self.phases()
         self.assertTrue(prepare[prepare.index("--network") + 1].startswith("daodan-net-"))
 
-    def test_an_engine_that_cannot_take_the_pod_off_its_network_runs_no_step_beside_the_services(self):
+    def test_an_engine_that_cannot_take_a_container_off_its_network_runs_the_steps_beside_the_services(self):
         """Kiri 0.2.0 refuses to disconnect a container from its first network (crates/kiri/src/daemon/
-        engine.rs:2357) and to connect one on `none`: the pod cannot leave the preparation's network, so no step runs
-        beside the services, each said with the engine's answer; the services start for the tests as without steps."""
+        engine.rs:2357). The pod no longer leaves the run's network (`T1.F.3`): the steps run beside the services there
+        too, and the tests after them."""
         (self.state / "no-disconnect").write_text("", encoding="utf-8")
         self.states(PINNED, "running healthy")
         result = self.run_operation([SPEC], None, self.STEPS[2:], prepare=["true"])
         self.assertEqual(result["state"], "done", result)
         [step] = result["ci_steps"]
-        self.assertEqual(step["outcome"], "not_run")
-        self.assertIn("Kiri cannot disconnect a container from its first network", step["cause"])
+        self.assertEqual(step["outcome"], "exited")
         [pod] = self.created("daodan-pod-")
-        self.assertEqual(pod[pod.index("--network") + 1], "none")
-        [prepare, _execute] = self.phases()
-        self.assertTrue(prepare[prepare.index("--network") + 1].startswith("daodan-net-"))
+        self.assertTrue(pod[pod.index("--network") + 1].startswith("daodan-net-"))
+        [prepare, execute] = self.phases()
+        name = pod[pod.index("--name") + 1]
+        self.assertEqual([prepare[prepare.index("--network") + 1], execute[execute.index("--network") + 1]],
+                         [f"container:{name}"] * 2)
         self.assertEqual([s["outcome"] for s in result["services"]], ["ready"])
 
     def dotenv_project(self) -> Path:
@@ -1622,12 +1656,17 @@ class PodTest(unittest.TestCase):
         spec = {**SPEC, "env": {"POSTGRES_PASSWORD": "${POSTGRES_PASSWORD}"}, "dotenv": {"POSTGRES_PASSWORD": ".env"}}
         script = ("mkdir -p ../daodan/out && echo key $(sed -n 's/^SECRET_KEY=//p' .env) > ../daodan/out/tests-0.log"
                   " && cat .env")
+        project = self.dotenv_project()
+        (project / ".env").chmod(0o600)  # the user's own: the reader, not root, still reads it (T3.A.6a)
         with container.beside([spec], {}) as said:
-            result = container.run_in_container(self.dotenv_project(), ["sh", "-c", script], image="fake/runtime:1",
+            result = container.run_in_container(project, ["sh", "-c", script], image="fake/runtime:1",
                                                 out_dir=self.out, engine=self.engine, outputs=["/daodan/out"])
         reader = [call for call in self.created("daodan-dotenv-")]
+        with tarfile.open(self.state / "containers" / reader[0][2] / "copy.tar") as given:
+            assert {m.mode & 0o444 for m in given.getmembers() if m.isfile()} == {0o444}
         assert len(reader) == 1 and container.PROXY_IMAGE in reader[0] and reader[0][-2:] == [container.RESOLVE, ".env"]
         assert "none" == reader[0][reader[0].index("--network") + 1]
+        assert reader[0][3:9] == list(container.UNPRIVILEGED)  # no capability, not root (T3.A.6a)
         [service] = self.created("daodan-svc-")
         assert "POSTGRES_PASSWORD=changethis" in service
         kept = "\n".join(path.read_text(encoding="utf-8") for path in self.out.rglob("*") if path.is_file())
@@ -1712,30 +1751,30 @@ class PodTest(unittest.TestCase):
         assert [(gap["kind"], gap["variables"]) for gap in result["gaps"] if gap["kind"] == "mask_partial"] == [
             ("mask_partial", [".env:DB", ".env:DEBUG"])]
 
-    def phazly_project(self) -> Path:
-        """acaprino/phazly-app's words (D-311): its `.env.dev` and `.env.prod` hold values its files' names hold;
+    def acme_project(self) -> Path:
+        """A private project's words (D-311): its `.env.dev` and `.env.prod` hold values its files' names hold;
         the API key stands in a note Git does not track, which publishes nothing."""
-        return git_project(self.scratch / "phazly", {
-            ".env.dev": "VERTEX_LOCATION=global\nMONGODB_FOOD_DATABASE=phazly\nAPI_KEY=sk-live-9f31\n",
-            ".env.prod": "PHAZLY_ENV=prod\n", "react-app/src/lib/globalButtonHaptic.ts": "export {}\n",
-            "references/phazly.md": "# notes\n", "producthunt.svg": "<svg/>\n", "notes.txt": "sk-live-9f31\n"},
-            [".env.dev", ".env.prod", "react-app/src/lib/globalButtonHaptic.ts", "references/phazly.md",
-             "producthunt.svg"])
+        return git_project(self.scratch / "acme", {
+            ".env.dev": "VERTEX_LOCATION=global\nMONGODB_DATABASE=acme\nAPI_KEY=sk-live-9f31\n",
+            ".env.prod": "ACME_ENV=prod\n", "react-app/src/lib/globalTheme.ts": "export {}\n",
+            "references/acme.md": "# notes\n", "product.svg": "<svg/>\n", "notes.txt": "sk-live-9f31\n"},
+            [".env.dev", ".env.prod", "react-app/src/lib/globalTheme.ts", "references/acme.md",
+             "product.svg"])
 
     def test_a_value_the_project_publishes_is_no_secret_and_an_answer_listing_the_paths_is_kept(self):
-        """phazly-app, 18 November 2026: go-enry's answer listed `globalButtonHaptic.ts` and was withheld for
+        """A private project, 18 November 2026: go-enry's answer listed `globalTheme.ts` and was withheld for
         `VERTEX_LOCATION=global`. A value the project's tracked files hold, by name or by content, is its public
         text: the answer, an index and the log keep it as written, and no gap names it."""
-        answer = ('[{"path": "react-app/src/lib/globalButtonHaptic.ts"}, {"path": "references/phazly.md"}, '
-                  '{"path": "producthunt.svg"}]')
+        answer = ('[{"path": "react-app/src/lib/globalTheme.ts"}, {"path": "references/acme.md"}, '
+                  '{"path": "product.svg"}]')
         script = (f"mkdir -p ../daodan/out && printf '%s' '{answer}' > ../daodan/out/stdout"
-                  " && printf 'scip\\000global prod phazly\\001' > ../daodan/out/index.scip && echo region global env prod")
-        result = container.run_in_container(self.phazly_project(), ["sh", "-c", script], image="fake/runtime:1",
+                  " && printf 'scip\\000global prod acme\\001' > ../daodan/out/index.scip && echo region global env prod")
+        result = container.run_in_container(self.acme_project(), ["sh", "-c", script], image="fake/runtime:1",
                                             out_dir=self.out, engine=self.engine, outputs=["/daodan/out"])
         assert result["state"] == "done", result
         assert sorted(Path(path).name for path in result["outputs"]) == ["index.scip", "stdout"]
         assert (self.out / "out" / "stdout").read_text(encoding="utf-8") == answer
-        assert (self.out / "out" / "index.scip").read_bytes() == b"scip\x00global prod phazly\x01"
+        assert (self.out / "out" / "index.scip").read_bytes() == b"scip\x00global prod acme\x01"
         assert not [gap for gap in result.get("gaps") or () if gap["kind"] in ("output_withheld", "mask_partial")]
         assert "region global env prod" in (self.out / "execute.log").read_text(encoding="utf-8")
         [reader] = self.created("daodan-dotenv-")
@@ -1747,7 +1786,7 @@ class PodTest(unittest.TestCase):
         script = ("mkdir -p ../daodan/out && key=$(sed -n 's/^API_KEY=//p' .env.dev) && echo \"key $key\""
                   " && printf '{\"key\": \"%s\"}' \"$key\" > ../daodan/out/answer.json"
                   " && printf 'scip\\000%s\\001' \"$key\" > ../daodan/out/index.scip")
-        result = container.run_in_container(self.phazly_project(), ["sh", "-c", script], image="fake/runtime:1",
+        result = container.run_in_container(self.acme_project(), ["sh", "-c", script], image="fake/runtime:1",
                                             out_dir=self.out, engine=self.engine, outputs=["/daodan/out"])
         assert result["state"] == "done", result
         assert [Path(path).name for path in result["outputs"]] == ["answer.json"]
@@ -1789,7 +1828,7 @@ class PodTest(unittest.TestCase):
         self.assertEqual(self.created("daodan-pod-") + self.created("daodan-svc-"), [])
         self.assertEqual([c for c in self.calls() if c[0] == "pull"], [])
         execute = self.created("daodan-")[-1]
-        self.assertEqual(execute[execute.index("--network") + 1], "none")
+        self.assertTrue(execute[execute.index("--network") + 1].startswith("daodan-net-"))  # behind the proxy
 
     def test_an_image_name_gets_the_registry_docker_reads_into_it(self):
         self.assertEqual([container.qualified(name) for name in (
@@ -1816,7 +1855,7 @@ def observer_of(seen: dict, runs: list[list[dict]], state: str = "ran", stepped:
         return {"state": state, "sites": [], "gaps": [dict(gap) for gap in found],
                 "runs": [{"root": ".", "runner": "pytest", "state": "ran"}]} \
             if state == "ran" else {"state": state, "cause": "no engine", "remedy": "start one"}
-    return SimpleNamespace(ENTRY="dynamic-fake-python", VERSION="1", LANGUAGES=("python",),
+    return SimpleNamespace(NAME="dynamic-fake-python", VERSION="1", LANGUAGES=("python",),
                            external=lambda callee: {"manager": "python", "package": "x", "version": None},
                            plan=lambda record, files, read: {"runs": [{"root": ".", "runner": "pytest",
                                                                        "declared_in": "pyproject.toml"}], "gaps": []},
@@ -1825,7 +1864,7 @@ def observer_of(seen: dict, runs: list[list[dict]], state: str = "ran", stepped:
 
 def run_step(tmp_path, entries: list[dict], runs: list[list[dict]], state: str = "ran", ci_steps=(), stepped=(),
              found=()):
-    _project, manifest = write_project(tmp_path, {"lib.py": SAMPLED_LIB})
+    _project, manifest = write_project(tmp_path, {"lib.py": BOX_LIB})
     static_store(manifest)
     seen: dict = {}
     record = {"services": entries, "tests": [], "ci_steps": list(ci_steps)}
@@ -1861,6 +1900,36 @@ def test_an_observer_that_starts_no_service_is_said_and_one_without_a_container_
     assert gaps(events, "service_unavailable") == []
 
 
+def test_the_app_s_run_gets_the_services_says_its_own_gaps_and_not_again_those_the_observers_said(tmp_path):
+    """The exploration's container run in the step starts the CI's services with the variables their job gives, as the
+    observers' runs do (`dynamic.app.plan`'s `beside`); a service that did not start in it is the app's own gap, and
+    what the CI's declaration leaves out, which the step said with the observers, is not said again."""
+    _project, manifest = write_project(tmp_path, {"lib.py": BOX_LIB})
+    static_store(manifest)
+    broken = {**TUDUDI, "name": "cache", "image": "redis:7", "declared_in": "ci.yml#jobs.test.services.cache",
+              "ports": ["6380:6379"], "options": "", "env": {}}
+    started = [{"name": "postgres", "image": "postgres:16-alpine", "outcome": "ready"},
+               {"name": "cache", "image": "redis:7", "outcome": "failed", "cause": "pull access denied"}]
+    record = {"services": [TUDUDI, broken], "tests": [], "ci_steps": [], "starts": [
+        {"root": ".", "mode": "start", "runner": "npm", "argv": ["npm", "run", "start"], "surface": "web",
+         "declared_in": "package.json#scripts.start", "port": 3000, "needs_build": False}]}
+    seen, given = {}, {}
+
+    def box(project, command, **options):  # the app's run, as `container.run_in_container` within `container.beside`
+        services, env, _steps, said = container.BESIDE.get()
+        given.update(services=services, env=env)
+        said.services.extend(started)
+        return {"state": "done", "exit_code": 0, "outputs": []}
+    with mock.patch.object(premap, "ensure", return_value=record), \
+            mock.patch.object(dynamic, "observers", return_value=[observer_of(seen, [started])]):
+        _result, events, _asked = step(manifest, box)
+    assert given == {"services": seen["services"], "env": {"DATABASE_URL": DATABASE_URL}}
+    assert [gap["detail"].rpartition("; ")[2] for gap in gaps(events, "service_unavailable")] == [
+        "the tests ran without it", "the app ran without it"]
+    [partial] = gaps(events, "service_incomplete")  # the declaration's, said once for the step
+    assert partial["name"] == "cache"
+
+
 def test_the_step_runs_the_ci_s_steps_before_each_observer_s_tests_and_says_those_that_did_not(tmp_path):
     """The steps before the tests the observer runs reach its container runs; one that failed in its runs is a
     `ci_step_failed` gap once, one that cannot run a `ci_step_not_run` gap."""
@@ -1887,6 +1956,54 @@ def test_the_step_runs_the_ci_s_steps_before_each_observer_s_tests_and_says_thos
     [skipped] = gaps(events, "ci_step_not_run")
     assert skipped["path"] == "ci.yml#jobs.test.steps.3"
     assert container.BESIDE.get() is None
+
+
+def runs_of_two_steps(tmp_path, entries: list[dict], runs=(), ci_steps=(), stepped=()) -> int:
+    """How many times `observer_of`'s observer runs in two analyses of the same snapshot."""
+    _project, manifest = write_project(tmp_path, {"lib.py": BOX_LIB})
+    static_store(manifest)
+    calls = []
+    module = observer_of({}, list(runs), stepped=list(stepped))
+    observe = module.observe
+    module.observe = lambda *given: calls.append(given) or observe(*given)
+    record = {"services": entries, "tests": [], "ci_steps": list(ci_steps)}
+    with mock.patch.object(premap, "ensure", return_value=record), \
+            mock.patch.object(dynamic, "observers", return_value=[module]):
+        step(manifest)
+        step(manifest)
+    return len(calls)
+
+
+MIGRATE = {"declared_in": "ci.yml#jobs.test.steps.2", "tests": "pyproject.toml", "name": "Migrate", "cwd": ".",
+           "run": "alembic upgrade head"}
+
+
+def test_a_run_where_a_service_did_not_start_runs_again_at_the_next_analysis(tmp_path):
+    """The owner's decision (28 November 2026, T3.B.36): a finished run without a service of the CI is not reused; one
+    where every service started is."""
+    ready = [{"name": "postgres", "image": "postgres:16-alpine", "outcome": "ready"}]
+    failed = [{**ready[0], "outcome": "failed", "cause": "pull of docker.io/library/postgres:16-alpine failed"}]
+    assert runs_of_two_steps(tmp_path / "failed", [TUDUDI], [failed]) == 2
+    assert runs_of_two_steps(tmp_path / "ready", [TUDUDI], [ready]) == 1
+
+
+@pytest.mark.parametrize("outcome", [
+    {"outcome": "exited", "exit_code": 1, "cause": "it exited with code 1: FATAL: no such table"},  # ci_step_failed
+    {"outcome": "not_run", "exit_code": None,  # ci_step_not_run
+     "cause": "the run has no preparation, at whose end Daodan runs the CI's steps"}])
+def test_a_run_where_a_step_of_the_ci_failed_or_did_not_run_runs_again_at_the_next_analysis(tmp_path, outcome):
+    row = {"declared_in": MIGRATE["declared_in"], "name": "Migrate", "duration_seconds": 1, **outcome}
+    assert runs_of_two_steps(tmp_path / "said", [], ci_steps=[MIGRATE], stepped=[[row]]) == 2
+    ran = {**row, "outcome": "exited", "exit_code": 0, "cause": None}
+    assert runs_of_two_steps(tmp_path / "ran", [], ci_steps=[MIGRATE], stepped=[[ran]]) == 1
+
+
+def test_a_step_of_the_ci_the_plan_does_not_run_does_not_stop_the_reuse(tmp_path):
+    """A step Daodan does not run (an action) is a gap of the plan: the same plan says it again, so the run that
+    finished is reused."""
+    cache = {"declared_in": "ci.yml#jobs.test.steps.3", "tests": "pyproject.toml", "name": "Cache",
+             "cause": "it uses actions/cache@v4: Daodan runs no action"}
+    assert runs_of_two_steps(tmp_path, [], ci_steps=[cache]) == 1
 
 
 REFUSED = {"kind": "services_unreachable", "path": ".",
@@ -2009,7 +2126,7 @@ def the_driver():
     import modal_pipeline
     volume, sent = modal_pipeline.volume, set()
     own = f"{modal_pipeline.SCRATCH}/test-{uuid.uuid4().hex[:12]}"
-    bundle = f"project-model/{Path(modal_pipeline.DOCKER[0]).name}"
+    bundle = f"{modal_pipeline.BUNDLES.lstrip('/')}/{Path(modal_pipeline.DOCKER[0]).name}"
 
     def commit():
         root = Path("/results")
@@ -2045,9 +2162,10 @@ def test_on_modal_the_postgres_tududi_s_ci_declares_answers_the_tests_at_localho
                                             out_dir=tmp_path / "out", prepare=["true"], outputs=["/daodan/out"],
                                             env={"PATH": "/usr/local/bin:/usr/bin:/bin"}, timeout=600,
                                             prepare_timeout=900)
+    assert result["state"] != "failed", result.get("cause")  # before the record, which a run that failed early has not
     rows = [json.loads(line) for line in (tmp_path / "out" / container.RECORD_NAME).read_text().splitlines()]
     print(json.dumps(rows, indent=1), flush=True)
-    assert result["state"] == "done" and result["exit_code"] == 0, result
+    assert result["state"] == "done" and result["exit_code"] == 0, result.get("cause") or result
     [service] = [row for row in rows if row["phase"] == "service"]
     assert service["outcome"] == "ready" and "postgres@sha256:" in service["pinned"], service
     said = json.loads((tmp_path / "out" / "out" / "probe.json").read_text())
@@ -2076,9 +2194,10 @@ def test_on_modal_the_ci_s_steps_run_beside_the_services_and_the_tests_find_what
                                             out_dir=tmp_path / "out", prepare=["true"], outputs=["/daodan/out"],
                                             env={"PATH": "/usr/local/bin:/usr/bin:/bin"}, timeout=600,
                                             prepare_timeout=900)
+    assert result["state"] != "failed", result.get("cause")  # before the record, which a run that failed early has not
     rows = [json.loads(line) for line in (tmp_path / "out" / container.RECORD_NAME).read_text().splitlines()]
     print(json.dumps(rows, indent=1), flush=True)
-    assert result["state"] == "done" and result["exit_code"] == 0, result
+    assert result["state"] == "done" and result["exit_code"] == 0, result.get("cause") or result
     [step] = result["ci_steps"]
     assert (step["outcome"], step["exit_code"]) == ("exited", 0) and said.ci_steps == result["ci_steps"]
     assert [row["outcome"] for row in rows if row["phase"] == "service"] == ["ready", "ready"]  # beside each phase
@@ -2109,7 +2228,7 @@ def test_on_modal_a_tracked_env_file_s_value_reaches_the_service_and_nothing_the
                                             env={"PATH": "/usr/local/bin:/usr/bin:/bin"}, timeout=600)
     kept = {path.name: path.read_text(encoding="utf-8") for path in (tmp_path / "out").rglob("*") if path.is_file()}
     print(json.dumps(kept, indent=1), flush=True)
-    assert result["state"] == "done" and result["exit_code"] == 0, result
+    assert result["state"] == "done" and result["exit_code"] == 0, result.get("cause") or result
     assert [item["outcome"] for item in said.services] == ["ready"]
     assert json.loads(kept["sql.txt"])["rows"] == [["[.env:DB_NAME]"]]  # the database the value names, masked
     assert secret not in json.dumps([kept, result, said])
@@ -2139,7 +2258,7 @@ def test_on_modal_a_minus_d_build_keeps_its_database_masked_and_withholds_the_ob
                                             env={"PATH": "/usr/local/bin:/usr/bin:/bin"})
     kept = {path.name: path.read_bytes() for path in (tmp_path / "out").rglob("*") if path.is_file()}
     print(json.dumps({"result": result, "kept": sorted(kept)}, indent=1, default=str), flush=True)
-    assert result["state"] == "done" and result["exit_code"] == 0, result
+    assert result["state"] == "done" and result["exit_code"] == 0, result.get("cause") or result
     [database] = json.loads(kept["compile_commands.json"])
     assert database["command"] == 'g++ -DVERSION="\\"[.env:VERSION]\\"" -c main.cpp'
     assert "main.o" not in kept and [Path(path).name for path in result["outputs"]] == ["compile_commands.json"]
@@ -2165,7 +2284,7 @@ def test_on_modal_a_stage_s_arg_from_the_tracked_env_reaches_both_sandboxes_and_
                                             env={"PATH": "/usr/local/bin:/usr/bin:/bin"},
                                             dotenv_env=[("VERSION", ".env")])
     kept = {path.name: path.read_text(encoding="utf-8") for path in (tmp_path / "out").rglob("*") if path.is_file()}
-    assert result["state"] == "done" and result["exit_code"] == 0, result
+    assert result["state"] == "done" and result["exit_code"] == 0, result.get("cause") or result
     assert kept["arg.txt"] == "prep=[.env:VERSION] arg=[.env:VERSION]\n"
     assert secret not in json.dumps([kept, result])
 
@@ -2218,7 +2337,10 @@ def test_on_a_real_docker_the_pod_gives_the_tests_the_service_at_localhost_and_b
              "gitlab": ([planned], DATABASE_URL.replace("@localhost:", "@db:")),
              "compose": (composed, "postgres://postgres:changethis@localhost:5432/app")}
     image = (modal.Image.debian_slim(python_version="3.13").apt_install("git")
-             .add_local_dir(SCRIPTS, "/daodan/scripts", ignore=["**/__pycache__"]))
+             .pip_install("jsonpointer==3.0.0")  # `project_file`, which `egress.load` reads the project's lists from
+             .add_local_dir(SCRIPTS, "/daodan/scripts", ignore=["**/__pycache__"])
+             # `container` and its imports read data registers at import, from `data` beside its folder's parent
+             .add_local_dir(SCRIPTS.parent / "data", "/daodan/data", ignore=["marks/**"]))
     with the_driver() as modal_pipeline:
         bundle = modal_pipeline._bundle()
         box = modal.Sandbox.create(image=image, app=modal.App.lookup("daodan-pipeline-sandboxes",
@@ -2240,7 +2362,7 @@ def test_on_a_real_docker_the_pod_gives_the_tests_the_service_at_localhost_and_b
     print(json.dumps(said, indent=1), flush=True)
     for label, (specs, url) in cases.items():
         result, probe, rows = said[label]["result"], said[label]["probe"], said[label]["rows"]
-        assert result["state"] == "done" and result["exit_code"] == 0, result
+        assert result["state"] == "done" and result["exit_code"] == 0, result.get("cause") or result
         assert [s["outcome"] for s in result["services"]] == ["ready"] * len(specs), result
         *services, execute = rows
         for service in services:

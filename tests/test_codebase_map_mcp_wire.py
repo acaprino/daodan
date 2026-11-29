@@ -156,6 +156,12 @@ class CodebaseMapWireTests(unittest.TestCase):
             if status == 200:
                 self.assertIn("runs", json.loads(response.read()))
             connection.close()
+        for query, status in (("", 403), (f"&token={token}", 200)):  # an image sends no header
+            connection = http.client.HTTPConnection(address.hostname, address.port, timeout=10)
+            connection.request("GET", "/api/mark?id=stripe" + query)
+            response = connection.getresponse()
+            self.assertEqual(response.status, status)
+            connection.close()
 
     def test_real_tool_catalog_exposes_typed_tools_without_context(self):
         catalog = self.request("tools/list", {})["result"]["tools"]
@@ -177,6 +183,10 @@ class CodebaseMapWireTests(unittest.TestCase):
         format = by_name["codebase_map_create_run"]["inputSchema"]["properties"]["format"]
         self.assertEqual(format["default"], "sqlite")
         self.assertEqual(set(format["enum"]), {"sqlite", "json"})
+        for name in ("codebase_map_create_run", "codebase_map_index"):  # the person's choice, `chosen`, is the app's
+            run_commands = by_name[name]["inputSchema"]["properties"]["run_commands"]
+            self.assertEqual((run_commands["default"], set(run_commands["enum"])), ("none", {"none", "preselected"}))
+            self.assertIn("ask the person", by_name[name]["description"])
         context = by_name['codebase_map_context']
         self.assertFalse(context['annotations']['readOnlyHint'])
         self.assertTrue({'run_id', 'request', 'recipient'} <= set(context['inputSchema']['required']))
@@ -372,6 +382,12 @@ class CodebaseMapWireTests(unittest.TestCase):
         self.assertEqual(replay["events"], [])
         state = self.data(self.call("codebase_map_status", {"run_id": "wire-run"}))
         self.assertFalse(state["check"]["complete"])
+        # the one plan crosses the transport, in place of the older `pipeline` summary
+        self.assertEqual(set(state["plan"]), {"steps", "policy", "actions", "gaps"})
+        self.assertEqual([step["id"] for step in state["plan"]["steps"]], [
+            "list_files", "read_code", "recognize_stack", "find_modules", "find_entry_points", "link_calls",
+            "run_and_observe", "assemble_graph"])
+        self.assertNotIn("pipeline", state)
 
     def test_invalid_arguments_and_incomplete_publication_are_tool_errors(self):
         escaped = self.call("codebase_map_scope", {"target": "../"})

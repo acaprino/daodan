@@ -35,7 +35,7 @@ def build(tmp_path, name):
     own = ANSWERS / name
     shutil.copytree(own if own.is_dir() else CORPUS / name, project, ignore=shutil.ignore_patterns("expected.json"))
     manifest = tmp_path / "out" / "manifest.sqlite"
-    snapshot.write_snapshot(project, manifest)
+    snapshot.read_project(project, manifest)
     return premap.write(manifest, sources=(make,), runner=replay(name))
 
 
@@ -110,7 +110,7 @@ def test_commands_run_a_dry_run_in_each_folder_with_a_makefile():
         inventory = Inventory()
 
     commands = make.commands(Context())
-    assert [c["cwd"] for c in commands] == [".", "lib"] and {c["network"] for c in commands} == {"none"}
+    assert [c["cwd"] for c in commands] == [".", "lib"] and {c["phase"] for c in commands} == {"execute"}
     assert commands[0]["argv"][:2] == ["make", "-pnk"]
 
 

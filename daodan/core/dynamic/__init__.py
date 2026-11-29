@@ -1,16 +1,20 @@
 """The dynamic step: the project's tests run in a container under a recorder, and what they call enters the graph.
 
-An observer is one module of this package per technology. It declares `ENTRY`, `VERSION` (its recorder's: the
-observed rows' resolver is `ENTRY@VERSION`) and `LANGUAGES`, and gives:
+An observer is one module of this package per technology. It declares `NAME`, `VERSION` (its recorder's: the
+observed rows' resolver is `NAME@VERSION`) and `LANGUAGES`, and gives:
 
     plan(record, files, read) -> {"runs": [...], "gaps": [...]}   what to run, from the pre-map alone
-    observe(project, planned, out_dir, engine) -> {"state", "sites", "sampled", "runs", "gaps"}   in the container
+    observe(project, planned, out_dir, engine) -> {"state", "sites", "runs", "gaps"}   in the container
     external(callee) -> {"manager", "package", "version"}          the package of a callee outside the project
 
-`plan` takes the command that runs the tests from what the project declares (the pre-map's `tests`), never from a
-convention; with nothing to run it says why, and no container starts. `observe` runs project code, so only through
-`container.run_in_container`: the dependencies restored the project's own way in the preparation, with the
-registries, the tests in the execution, with no network. `state` is `ran`, `gap` with `cause` and `remedy`
+`plan` takes the command that runs the tests from what the project declares (the pre-map's `tests`); for a folder and
+a runner, an entry with an `argv` (`declared`: the user's and the assistant's from `commands.merged`, the CI's, in
+`PRECEDENCE`) comes before
+the tool's convention (`go test ./...`); with nothing to run it says why, and no container starts. `offered` lists
+every run `plan` could make per slot (`slot`: folder and runner) and source (`SOURCES`), `preselected` the one each
+slot arrives with, never the assistant's proposal. `observe` runs
+project code, so only through `container.run_in_container`: the dependencies restored the project's own way in the preparation, with the
+registries, the tests in the execution, behind the run's proxy. `state` is `ran`, `gap` with `cause` and `remedy`
 when no container could run, or `failed` with `cause` and `remedy` when the preparation or the engine failed.
 `runs` has one entry per planned run, `{root, runner, state, ...}`: the folder from the project's root, what
 ran (`pytest`, `npm test`, `go test`, `gradle`), and how its tests ended, one of `TESTS` (`ran` to their end,
@@ -21,33 +25,46 @@ callee's name; a callee is `{kind: "project", file, line, column, name, type}` (
 and byte column, as the snapshot has it; with no column, the one function of that name on that line) or one
 outside the project, and may carry `wraps` (the callee it stands for) or `mock`.
 
-`sites` are an exact recorder's: every call, with its caller and callee, at its site. A sampling profiler of
-the toolchain is a second source, declared apart: its pairs are `sampled`, each `{caller, callee, line}` of one
-stack, `caller` a project function as a callee is written, `callee` a callee, `line` the line from 0 of the call
-in the caller's file, or None when the profiler gives none. An observer gives what it has; with no exact site,
-the run says nothing of the files it did not execute.
+`sites` are an exact recorder's: every call, with its caller and callee, at its site. No observer has a second
+source: a sampling profiler's stacks name no call site (each observer says why it is not one).
 
-`run` is the step (`pipeline.Dynamic`); `join` places the sites on the snapshot's references, by position,
-`join_sampled` the pairs, by line and name, and `code_graph.write_observed` saves the rows. An observed end
-holds for the run that produced it: it proves that a call can arrive there, not that it arrives only there, and
-a call no test executed stays as the static steps left it. A sampled one says the same with resolver
-`ENTRY@VERSION:sampled` and confidence `sampled`; it is never set against a proven edge and says nothing of the
-calls and files no sample named. A language with no observer, a project with no declared test command, a run
+`run` is the step (`pipeline.RunAndObserve`); `join` places the sites on the snapshot's references, by position,
+and `code_graph.write_observed` saves the rows. An observed end holds for the run that produced it: it proves that
+a call can arrive there, not that it arrives only there, and a call no test executed stays as the static steps
+left it. A language with no observer, a project with no declared test command, a run
 with no container engine are gaps, never silence; so are a result that breaks this contract (`observer-malformed`,
 `failed`), a run where no test ran (`not-run`) and one that placed no row of a language (`not-observed`).
 Completed test commands can be reused even when they placed no row. Interrupted commands are retried on the next
-analysis, together with the evidence they already produced. `DAODAN_DYNAMIC=off` skips the step.
+analysis, together with the evidence they already produced, and so are those whose run failed for the environment, as
+the app's run is (`execution_cache.RETRIED`: a service that did not start, a step of the CI, a host nobody answered).
+The step always plans, which runs nothing, and writes every observer's alternatives (`OFFERED`, `offered_of`); it
+runs only what it is asked (`RUN_COMMANDS`, `picked`): each slot's preselection, or what the person chose
+(`commands.chosen`), a choice the project no longer offers being a `chosen_command_gone` gap. With `none`, or
+`chosen` and nothing the person chose, it runs nothing and says why (`skipped`).
 
 Every plan also gets `declared` (`preparation.declared`): the hosts the project declares for its dependencies,
 which the observer's preparation reaches beside the registries, as a CI does; a failed restore whose words name one
 it could not reach is a `host_unreachable` gap naming the host and the files that declare it (`preparation.unreached`).
+A declared host nobody decided (`egress`) stops the run before it starts, as an `approval_required` gap naming the files
+(`egress.preflight`, `egress.declare`).
 
 The services the project's CI starts beside its tests (the pre-map's `services`) start beside every container run
 of an observer, with the variables its jobs give the tests (`services()`, `container.beside`), so no observer has
 code of its own for them; a service that did not start, or a run that started none of them, is a gap naming the
 service and its image (`service_unavailable`). The steps a CI job runs before the tests an observer runs (the
 pre-map's `ci_steps`, `ci_steps()`) run at the end of each of its preparations, the services beside them; one that
-fails is a `ci_step_failed` gap, one that cannot run a `ci_step_not_run` one.
+fails is a `ci_step_failed` gap, one that cannot run a `ci_step_not_run` one. The exploration's run gets the same for
+the tests of its apps' folders (`app.plan`'s `beside`).
+
+After the observers the step starts the app the pre-map declares (`starts`) in the container and explores it in a headless
+browser (`app.explore`, plan task 11): the controls it pressed are kept in `observed-controls.json` beside the manifest, for
+the entry candidates (`observed_entries`) and the links (`flows._observed_entries`). Its starts are alternatives too
+(`OFFERED` under `APP`), and only the folders picked start: with starts and none picked nothing starts and no gap says
+so. It has its own record in `RUNS/app` and
+is reused on the same snapshot; the step's result says it as `app`: `{state, apps, kept}`. Its run asks for hosts under
+the name `APP` (`egress.asking`), as an observer's under its own. A project that declares no app,
+no container engine, an app that did not start and an exploration that failed are gaps (`no_start_command`,
+`explore_failed`, `build_failed`, `app_not_started`, ...), never silence.
 
 See docs/specs/2026-11-12-passo-dinamico.md, sections 5 and 7.
 """
@@ -55,17 +72,19 @@ from __future__ import annotations
 
 import collections
 import json
-import os
 import posixpath
 import re
 import shlex
 from datetime import datetime, timezone
 from pathlib import Path
 
-STEP = "dynamic"
+STEP = "run_and_observe"
+APP = "app"  # the exploration of the started app, apart from the observers: its record is `RUNS/APP`
 RUNS = "dynamic-runs"  # beside the manifest: each observer's container record, logs and observation files
+OFFERED = "offered.json"  # in RUNS: every observer's alternatives and the app's (`offered`), at every run of the step
 EXAMPLES = 20
 TESTS = ("ran", "timeout", "killed", "not_started", "no_tests")  # how a run's tests ended; the first three ran
+RUN_COMMANDS = ("none", "preselected", "chosen")  # what `run` runs: nothing, each slot's preselection, the person's
 
 
 def stopped(exit_code: int | None, seconds: int | None, limit: int) -> str | None:
@@ -82,7 +101,7 @@ EXPRESSION = re.compile(r"\$\{\{.*?\}\}", re.S)  # GitHub's expressions, which D
 LOCAL = {"localhost", "127.0.0.1", "::1", "[::1]", "0.0.0.0"}  # the tests' own host, the pod's shared one
 PORT = re.compile(r"\$\{\{\s*job\.services\.[\w-]+\.ports\[\s*['\"]?(\d+)['\"]?\s*\]\s*\}\}")  # but this one
 KEYS = {"runs": {"root", "runner", "state"}, "sites": {"file", "line", "column", "name", "role", "callees"},
-        "sampled": {"caller", "callee", "line"}, "gaps": {"kind", "detail"}}  # what each item of a result holds
+        "gaps": {"kind", "detail"}}  # what each item of a result holds
 
 
 def malformed(result) -> str | None:
@@ -92,7 +111,7 @@ def malformed(result) -> str | None:
     if result["state"] != "ran":
         return None if result.get("cause") and result.get("remedy") else f"a {result['state']} without cause and remedy"
     for key, need in KEYS.items():
-        items = result.get(key, [] if key == "sampled" else None)
+        items = result.get(key)
         if not isinstance(items, list) or not all(isinstance(item, dict) for item in items):
             return f"its {key} is not a list of entries"
         short = sorted({name for item in items for name in need - item.keys()})
@@ -102,6 +121,135 @@ def malformed(result) -> str | None:
     return f"a run's state is {', '.join(states)}, none of {', '.join(TESTS)}" if states else None
 
 
+PRECEDENCE = ("user", "assistant", "ci")  # who states a command (its `by`, else its `source`), the first wins
+SOURCES = (*PRECEDENCE, "project", "convention")  # where a command comes from (`source`)
+
+
+def rank(entry: dict) -> int:
+    """Where a command stands in `PRECEDENCE`: one that names no one in it (a file of the project) comes after."""
+    who = entry.get("by") or entry.get("source")
+    return PRECEDENCE.index(who) if who in PRECEDENCE else len(PRECEDENCE)
+
+
+def source(entry: dict) -> str:
+    """Where a `tests` or `starts` entry, or a planned run, comes from, one of `SOURCES`: who stated it (`by`, from
+    `commands.merged`), the CI (`source`), a file of the project (`declared_in`), else the tool's convention."""
+    who = entry.get("by") or entry.get("source")
+    return who if who in PRECEDENCE else "project" if entry.get("declared_in") else "convention"
+
+
+def slot(entry: dict) -> tuple[str, str | None]:
+    """The place a run or a `tests` entry fills: its folder, `.` the project's root (the pre-map names it `.` or the
+    empty path), and its runner, or the build tool that runs the tests."""
+    return posixpath.normpath(entry.get("root") or "."), entry.get("runner") or entry.get("tool")
+
+
+def declared(record: dict, runner: str, root: str) -> dict | None:
+    """The pre-map's `tests` entry that runs `runner` in `root` with its own words (`argv`), the first by
+    `PRECEDENCE`; None where there is none, and the observer's convention runs."""
+    found = [test for test in record.get("tests") or () if isinstance(test.get("argv"), list)
+             and slot(test) == (posixpath.normpath(root or "."), runner)]
+    return min(found, key=rank, default=None)
+
+
+def offered(module, record: dict, files: list[str] = (), read=None) -> list[dict]:
+    """Every run the observer `module` could make, per slot and source: one `plan` per source of the record's `tests`,
+    on that source's entries alone, and one on none for the tool's convention. An alternative is `{kind: "tests",
+    root, runner, source, declared_in, argv}` (`argv` None where the run has none), with the `by`, `grade` and
+    `proposed_by` of the entry it runs; the same run planned twice is one. With `module` None, the app's (`APP`):
+    each of the record's `starts`, `{kind: "starts", root, source, declared_in, argv, mode, surface, port}` with the
+    same three where stated, its slot its folder."""
+    if module is None:  # a start is its own alternative: nothing to plan
+        starts = {}
+        for entry in record.get("starts") or ():
+            one = {"kind": "starts", "root": slot(entry)[0], "source": source(entry),
+                   "declared_in": entry.get("declared_in"),
+                   "argv": list(entry["argv"]) if entry.get("argv") is not None else None, "mode": entry.get("mode"),
+                   "surface": entry.get("surface"), "port": entry.get("port"),  # None: its module's (`app.surface`)
+                   **{key: entry[key] for key in ("by", "grade", "proposed_by") if key in entry}}
+            starts.setdefault((one["root"], one["source"], one["declared_in"]), one)
+        return list(starts.values())
+    groups = collections.defaultdict(list)
+    for test in record.get("tests") or ():
+        groups[source(test)].append(test)
+    found = {}
+    for name in SOURCES:
+        tests = [] if name == "convention" else groups.get(name)
+        if tests is None:
+            continue
+        for run in module.plan({**record, "tests": tests}, files, read)["runs"]:
+            entry = next((test for test in tests if test.get("declared_in")
+                          and test["declared_in"] == run.get("declared_in") and slot(test) == slot(run)), {})
+            root, runner = slot(run)
+            argv = list(run["argv"]) if run.get("argv") is not None else None
+            one = {"kind": "tests", "root": root, "runner": runner, "source": source({**run, **entry}),
+                   "declared_in": run.get("declared_in"), "argv": argv,
+                   **{key: entry[key] for key in ("by", "grade", "proposed_by") if key in entry}}
+            key = (root, runner, one["source"], one["declared_in"], None if argv is None else tuple(argv))
+            found.setdefault(key, one)
+    return list(found.values())
+
+
+def preselected(alternatives: list[dict]) -> list[dict]:
+    """The alternative each slot arrives with: the first by `user`, `ci`, `project`, `convention` (`SOURCES`), for a
+    start `start` before `dev`; never the assistant's proposal (`proposto`). A start's slot is its folder."""
+    from commands import GRADES
+    first = {}
+    for one in sorted((one for one in alternatives if one.get("grade") != GRADES["assistant"]),
+                      key=lambda one: (SOURCES.index(one["source"]), one.get("mode") not in (None, "start"))):
+        root, runner = slot(one)
+        first.setdefault((one["kind"], root, runner if one["kind"] == "tests" else None), one)
+    return list(first.values())
+
+
+def _same(choice: dict, alternative: dict) -> bool:
+    """Whether a choice (`commands.chosen`) names the alternative: its kind, slot, source and file; a start's slot
+    is its folder, with no runner."""
+    keys = ("kind", "root", "source", "declared_in", *(("runner",) if alternative.get("kind") == "tests" else ()))
+    return all(choice.get(key) == alternative.get(key) for key in keys)
+
+
+def picked(alternatives: list[dict], choices: list[dict] | None) -> list[dict]:
+    """The alternatives that run, one per slot at most: each slot's preselection where `choices` is None, else the
+    ones the person chose; a slot they left out, or chose none for (`source` None), runs nothing."""
+    if choices is None:
+        return preselected(alternatives)
+    found = {}
+    for one in alternatives:
+        if any(_same(choice, one) for choice in choices):
+            found.setdefault(slot(one), one)
+    return list(found.values())
+
+
+def _planned(record: dict, alternatives: list[dict], picks: list[dict]) -> dict:
+    """`record` with, in each slot, the `tests` entry of one alternative alone: the one picked, else the preselected
+    one, so the plan, and the key of its cache (`execution_cache.key`), stays the same when a slot is picked or left.
+    An entry that is no alternative's stays, with the gaps it gives."""
+    kept = {slot(one): one for one in preselected(alternatives)} | {slot(one): one for one in picks}
+
+    def other(test: dict) -> bool:  # the entry of an alternative that is not the one kept in its slot
+        return any(slot(test) == slot(one) and source(test) == one["source"]
+                   and test.get("declared_in") == one["declared_in"] and one != kept.get(slot(one))
+                   for one in alternatives)
+    return {**record, "tests": [test for test in record.get("tests") or () if not other(test)]}
+
+
+def offered_of(manifest: Path) -> dict[str, list[dict]]:
+    """The alternatives of each observer the last step offered, and the app's starts under `APP` (`OFFERED`,
+    `{observer: [alternative]}`); empty where
+    it wrote none or the file cannot be read."""
+    try:
+        held = json.loads((Path(manifest).parent / RUNS / OFFERED).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return held if isinstance(held, dict) else {}
+
+
+def arguments(argv: list[str], runner: str) -> list[str]:
+    """The words of a command after the runner it starts (`pytest -m integration`: `-m integration`)."""
+    return list(argv[len(runner.split()):])
+
+
 def observers() -> list:
     """Every module of this package that declares itself an observer, by its entry's name."""
     import importlib
@@ -109,20 +257,19 @@ def observers() -> list:
     found = []
     for item in pkgutil.iter_modules(__path__):
         module = importlib.import_module(f"{__name__}.{item.name}")
-        if hasattr(module, "ENTRY"):
+        if hasattr(module, "NAME"):
             found.append(module)
-    return sorted(found, key=lambda module: module.ENTRY)
+    return sorted(found, key=lambda module: module.NAME)
 
 
-def resolver(observer, sampled: bool = False) -> str:
-    """The resolver of an observer's rows, named as an analyzer's: the recorder and its version; of its sampled
-    rows, the same with `:sampled`."""
-    return f"{observer.ENTRY}@{observer.VERSION}" + (":sampled" if sampled else "")
+def resolver(observer) -> str:
+    """The resolver of an observer's rows, named as an analyzer's: the recorder and its version."""
+    return f"{observer.NAME}@{observer.VERSION}"
 
 
 def _declared(snapshot, rel: str, line: int, column: int | None, name: str) -> str | None:
-    """The snapshot's declaration at a function's line from 1 and byte column; with no column (a profiler's
-    frame), the only one of that name on that line."""
+    """The snapshot's declaration at a function's line from 1 and byte column; with no column (a callee a
+    recorder gives without one), the only one of that name on that line."""
     if column is not None:
         return snapshot.function_at(rel, line, column)
     found = snapshot.connection.execute(
@@ -235,55 +382,6 @@ def join(snapshot, language: str, sites: list[dict], edges: list[dict], observer
              "files": {"executed": len(executed),
                        "not_executed": sorted(snapshot.checkout.get(rel, rel) for rel in called - executed)}}
     return rows, facts
-
-
-def join_sampled(snapshot, language: str, pairs: list[dict], observer) -> tuple[list[dict], dict]:
-    """The sampled rows of `language` and what the join says of itself.
-
-    A pair whose caller is a function of the language's files answers the reference of that caller whose span
-    holds the pair's line and whose last name is the callee's, when there is one only. Any other is a row with no
-    reference: an edge between the caller's declaration (`caller`, None at a module's top) and the callee's end
-    (`_end`), with the line when the profiler gave it, that answers no reference and closes no hole; its
-    `payload.unplaced` says why: `no-line`, `not-found` (no call of that name there), `ambiguous`. No pair is
-    set against a proven row: what a sample did not see is no fact.
-
-    The facts: the `pairs` of the language's files, `placed` on a reference, `unplaced` by cause.
-    """
-    from edge_store import SAMPLED
-    name = resolver(observer, sampled=True)
-    callers = dict(snapshot.connection.execute("SELECT id, caller FROM sem_references"))
-    named = collections.defaultdict(list)
-    for identity, rel, kind, _resolution, _target, span, parts, _reason in snapshot.references(language):
-        if parts:
-            named[(rel, parts[-1])].append((identity, kind, span))
-    rows, counts, unplaced = {}, collections.Counter(), collections.Counter()
-    for pair in pairs:
-        caller, callee, line = pair["caller"], pair["callee"], pair.get("line")
-        rel = snapshot.rel.get(caller["file"])
-        if rel is None or snapshot.languages.get(rel) != language:
-            continue
-        counts["pairs"] += 1
-        source = _declared(snapshot, rel, caller["line"] + 1, caller.get("column"), caller["name"])
-        found = [(identity, kind, span) for identity, kind, span in named[(rel, callee["name"])]
-                 if line is not None and span[0] <= line + 1 <= span[2] and callers[identity] == source]
-        end = _end(snapshot, callee, observer.external)
-        payload = {"chain": end["chain"], "detail": end["detail"]}
-        if len(found) == 1:
-            [(identity, kind, span)] = found
-            counts["placed"] += 1
-            place = {"reference_id": identity, "kind": kind, "caller": source, "l0": span[0], "c0": span[1]}
-        else:
-            cause = "no-line" if line is None else "ambiguous" if found else "not-found"
-            unplaced[cause] += 1
-            place = {"reference_id": None, "kind": "call", "caller": source, "l0": None if line is None else line + 1,
-                     "c0": None}
-            payload["unplaced"] = cause
-        row = {**place, "file": rel, "language": language, "verdict": end["verdict"], "target_id": end["target_id"],
-               "symbol": end["symbol"], "external": end["external"], "resolver": name, "confidence": SAMPLED,
-               "payload": payload}
-        rows.setdefault((row["reference_id"], source, row["l0"], end["verdict"], end["symbol"]), row)
-    return list(rows.values()), {"pairs": counts["pairs"], "placed": counts["placed"],
-                                 "unplaced": dict(sorted(unplaced.items()))}
 
 
 def _given(value) -> str | None:
@@ -438,12 +536,22 @@ def _unanswered(gap: dict, facts: list[dict]) -> dict:
                              f"{', '.join(unanswered)} ({said})"}
 
 
-def _service_gaps(started: list[dict], planned: list[dict], paths: dict, entry: str) -> list[dict]:
-    """The gaps of the services of an observer that ran: one that did not start in one of its container runs
-    (`started`, `container.Said.services`), once per cause; every one when its runs started none."""
+def _service_paths(record: dict) -> dict[str, str]:
+    """Where the project's CI declares each service of the pre-map's `services` first, by its name."""
+    paths: dict[str, str] = {}
+    for item in sorted(record.get("services") or [], key=lambda item: item["declared_in"]):
+        paths.setdefault(item["name"], item["declared_in"])
+    return paths
+
+
+def _service_gaps(started: list[dict], planned: list[dict], paths: dict, entry: str, ran: str = "the tests") \
+        -> list[dict]:
+    """The gaps of the services of an observer that ran (or of the exploration, `ran` the app): one that did not start
+    in one of its container runs (`started`, `container.Said.services`), once per cause; every one when its runs
+    started none."""
     def gap(name: str, image: str, said: str) -> dict:
         return {"kind": "service_unavailable", "name": name, "image": image, "path": paths.get(name),
-                "detail": f"{name} ({image}), {paths.get(name)}: {said}; the tests ran without it"}
+                "detail": f"{name} ({image}), {paths.get(name)}: {said}; {ran} ran without it"}
 
     if not started:
         return [gap(service["name"], service["image"], f"{entry} starts no service") for service in planned]
@@ -500,9 +608,10 @@ def ci_steps(record: dict, runs: list[dict]) -> dict:
     return {"steps": steps, "gaps": gaps, "env": env}
 
 
-def _step_gaps(stepped: list[dict]) -> list[dict]:
-    """The gaps of the CI's steps an observer's container runs ran (`container.Said.ci_steps`), once per cause:
-    `ci_step_failed` for one that did not end with code 0, `ci_step_not_run` for one that started in none of them."""
+def _step_gaps(stepped: list[dict], ran: str = "the tests") -> list[dict]:
+    """The gaps of the CI's steps an observer's container runs ran (`container.Said.ci_steps`; or the exploration's,
+    `ran` the app), once per cause: `ci_step_failed` for one that did not end with code 0, `ci_step_not_run` for one
+    that started in none of them."""
     found: dict = {}
     started = {row["declared_in"] for row in stepped if row.get("outcome") != "not_run"}
     for row in stepped:
@@ -514,9 +623,19 @@ def _step_gaps(stepped: list[dict]) -> list[dict]:
         found.setdefault((kind, row["declared_in"], row.get("cause")), {
             "kind": kind, "path": row["declared_in"],
             **({"exit_code": row["exit_code"]} if row.get("exit_code") is not None else {}),
-            "detail": f"{row['declared_in']}{name}: {row.get('cause')}; the tests ran "
+            "detail": f"{row['declared_in']}{name}: {row.get('cause')}; {ran} ran "
                       + ("without it" if kind == "ci_step_not_run" else "after it")})
     return list(found.values())
+
+
+def _unapproved(said, gaps: list[dict]) -> list[dict]:
+    """The `approval_required` gap of the hosts an observer's container runs asked and the user has yet to answer
+    (`container.Said.asked`), where its gaps hold none: `container.run_in_container` gives it to a run that failed,
+    and a run that went on past a refusal is one too, so it is not reused (`execution_cache.RETRIED`)."""
+    if not said.asked or any(gap.get("kind") == "approval_required" for gap in gaps):
+        return []
+    import egress
+    return egress.approval_gap(list({(row["host"], row["port"]): row for row in said.asked}.values()), "ran")
 
 
 def _control_counts(tests: list[dict]) -> list[dict]:
@@ -524,20 +643,27 @@ def _control_counts(tests: list[dict]) -> list[dict]:
             for test in tests if test.get("runner") == "playwright" and "controls" in test]
 
 
-def run(manifest: Path, bus) -> dict:
+def run(manifest: Path, bus, run_commands: str = "none") -> dict:
     """The step on the snapshot `manifest`, said on `bus` (`pipeline.events`): `{"languages": {language: outcome}}`.
+    It runs only when asked (`run_commands`, one of `RUN_COMMANDS`): with `none`, or `chosen` where the person chose
+    nothing yet, it only plans the alternatives, no engine is asked and no container starts, and the result is
+    `{"languages": {}, "skipped": cause, "remedy": ...}`.
 
-    Each observer whose languages have a static graph in the store plans its runs from the pre-map, runs them in
-    the container (the engine is asked once, when the first observer has something to run) and saves what the
-    join places. An outcome's `state` is `observed` (with the `sites`, `edges` and `closed` holes of the store's
-    coverage, and `sampled` apart), or why nothing was: `no-observer`, `no-static-graph`, `not-run` (nothing to
-    run, the plan's gaps, or no test ran, the run's), `unavailable` (no container), `failed` (the run, or a result
+    Each observer whose languages have a static graph in the store plans its runs from the pre-map, each slot with
+    the alternative picked there, else its preselection (`_planned`), runs the picked ones in the container (the
+    engine is asked once, when the first observer has something to run) and saves what the join places; one with
+    nothing picked starts nothing. An outcome's `state` is `observed` (with the `sites`, `edges` and `closed` holes of
+    the store's coverage), or why nothing was: `no-observer`, `no-static-graph`, `not-run` (nothing to run, the plan's
+    gaps, nothing picked, or no test ran, the run's), `unavailable` (no container), `failed` (the run, or a result
     that breaks the contract), `not-observed` (the tests ran and placed no row of the language); those carry the
-    `reason`. Completed commands are reused on the same snapshot, static analyzers, recorder and plan.
+    `reason`. Completed commands are reused on the same snapshot, static analyzers, recorder and plan, but not those
+    of a run that said a gap of the environment (`execution_cache.reusable`).
     """
     import code_graph
+    import commands
     import container
     import premap
+    import egress
     import preparation
     import resolve_edges as rx
     from . import execution_cache
@@ -551,15 +677,25 @@ def run(manifest: Path, bus) -> dict:
     def left(languages, state: str, reason: str) -> None:
         outcomes.update({language: {"state": state, "reason": reason} for language in languages})
 
-    if os.environ.get("DAODAN_DYNAMIC") == "off":
-        detail = "the dynamic step is off (DAODAN_DYNAMIC=off): no test runs, the graph stays static"
-        say(detail, {"kind": "dynamic-off", "detail": detail})
-        return {"languages": outcomes}
-    found = observers()
-    served = {language for module in found for language in module.LANGUAGES}
+    if run_commands not in RUN_COMMANDS:
+        raise ValueError(f"run_commands must be one of {', '.join(RUN_COMMANDS)}: {run_commands!r}")
+    from types import SimpleNamespace
+    from pipeline import events
+    from pipeline import plan as planning
+    from run_store import _write_json_atomic
     asked: dict = {}
     declared, paths = None, {}  # the services of the project's CI (`services`), and where each is declared
+    found: dict = {}  # each observer's alternatives (`offered`), written for the plan and the App (`OFFERED`)
+    record = None  # the pre-map with the project's commands, read when the first observer plans
     with code_graph.Snapshot(manifest) as snapshot:
+        project = str(Path(snapshot.store["root"]).resolve())  # the name `egress` asks under (`egress.project_of`)
+        choices = commands.chosen(project) if run_commands == "chosen" else None
+        skipped = None
+        if run_commands == "none" or (run_commands == "chosen" and choices is None):
+            skipped = ("the dynamic step is off (run_commands=none)" if run_commands == "none" else
+                       "no command was chosen to run for this project (run_commands=chosen)")
+            bus = events.Bus()  # the alternatives are planned, which runs nothing, and nothing is said
+        files = sorted(snapshot.checkout.values())
         store = rx.default_edge_store(manifest)
         edges, binding, reason = rx.read_edge_store(store, snapshot.store)
         import engine_pass
@@ -567,21 +703,28 @@ def run(manifest: Path, bus) -> dict:
         obsolete = engine_pass.superseded_languages(entries)
         graphs = {language: entry for language, entry in entries.items()
                   if reason is None and language not in obsolete and entry.get("state") == "fresh"}
-        for language in sorted(set(graphs) - served):
-            detail = f"{language}: no observer runs its tests, so its graph holds no observed edge"
-            say(detail, {"kind": "no-observer", "language": language, "detail": detail}, language=language)
-            left([language], "no-observer", "no observer runs this language's tests")
-        present = set(snapshot.languages.values())
-        waiting = [module for module in found if present & set(module.LANGUAGES)]
-        for number, module in enumerate(waiting):
-            name, entry = resolver(module), module.ENTRY
-            wanted = sorted(present & set(module.LANGUAGES))
-            for language in (language for language in wanted if language not in graphs):
-                detail = (f"{language}: the store holds no static graph of it ({reason or 'its analyzer left none'}): "
-                          "an observed edge answers a reference of a graph that is there")
-                say(detail, {"kind": "no-static-graph", "language": language, "detail": detail}, entry, language)
-                left([language], "no-static-graph", detail)
-            wanted = [language for language in wanted if language in graphs]
+        layout = planning.plan(planning.stored(snapshot.store))
+        for gap in layout["gaps"]:  # the observers the plan holds are the ones that start
+            if gap["kind"] == "no-observer" and gap["language"] in graphs:
+                say(gap["detail"], {key: gap[key] for key in ("kind", "language", "detail")}, language=gap["language"])
+                left([gap["language"]], "no-observer", "no observer runs this language's tests")
+        by_entry = {module.NAME: module for module in observers()}
+        waiting = [node for node in layout["nodes"] if node["step"] == STEP]
+        for number, node in enumerate(waiting):
+            module = by_entry[node["adapter"]]
+            name, entry = resolver(module), module.NAME
+            failed: dict = {}  # the resolver node of each language whose graph the store does not hold
+            for language in node["on"]["languages"]:
+                if language not in graphs:
+                    detail = (f"{language}: the store holds no static graph of it "
+                              f"({reason or 'its analyzer left none'}): an observed edge answers a reference of a "
+                              "graph that is there")
+                    failed.setdefault(planning.need(node, language), {})[language] = detail
+            for language, (needed, detail) in sorted(planning.blocked(node, failed).items()):
+                say(detail, {"kind": "no-static-graph", "language": language, "need": needed, "detail": detail},
+                    entry, language)
+                outcomes[language] = {"state": "no-static-graph", "need": needed, "reason": detail}
+            wanted = [language for language in node["on"]["languages"] if language in graphs]
             if not wanted:
                 continue
             bus.progress(STEP, number, len(waiting), analyzer=entry, phase="plan", message=f"{entry}: the plan")
@@ -592,21 +735,41 @@ def run(manifest: Path, bus) -> dict:
                 except OSError:
                     return ""
 
-            record = premap.ensure(manifest)
-            planned = module.plan(record, sorted(snapshot.checkout.values()), read)
+            if record is None:
+                record = commands.merged(premap.ensure(manifest), project)  # the user's and the assistant's first
+            plans: dict = {}  # one plan per `tests` list: the alternatives' and the run's share it
+
+            def plan(given: dict, files: list[str], read) -> dict:
+                key = json.dumps(given.get("tests") or [], sort_keys=True, default=str)
+                return plans[key] if key in plans else plans.setdefault(key, module.plan(given, files, read))
+
+            alternatives = found[entry] = offered(SimpleNamespace(plan=plan), record, files, read)
+            if skipped:
+                continue
+            picks = picked(alternatives, choices)
+            planned = dict(plan(_planned(record, alternatives, picks), files, read))
             planned["declared"] = preparation.declared(record)  # the hosts its preparation reaches, as a CI does
+            egress.declare(project, planned["declared"]["where"])  # the requests name the files
             folder = manifest.parent / RUNS / entry
             cache_file = folder / "execution.json"
+            # the key covers the whole plan, the slots not picked too: picking or leaving one keeps the runs done
             expected = execution_cache.key(binding, graphs, wanted, module, planned)
             cached = execution_cache.read(cache_file, expected, seen, len(planned["runs"]))
             tests = cached.get("tests", [None] * len(planned["runs"]))
-            retry = [i for i, test in enumerate(tests) if not execution_cache.finished(test)]
+            chosen = {(slot(one), one["declared_in"]) for one in picks}
+            retry = [i for i, test in enumerate(tests) if not execution_cache.finished(test)
+                     and (slot(planned["runs"][i]), planned["runs"][i].get("declared_in")) in chosen]
             if cached and not retry:
                 outcomes.update(cached["outcomes"])
-                ui_controls.extend(_control_counts(tests))
+                ui_controls.extend(_control_counts([test for test in tests if test]))  # None: a run never picked
                 ui_gaps.extend(cached.get("ui_gaps", []))
                 bus.emit("analyzer.finished", f"{entry}: test execution reused", step=STEP, analyzer=entry,
                          languages=wanted, fresh=True)
+                continue
+            if planned["runs"] and not retry:  # nothing of it was asked: no gap, nothing starts
+                left(wanted, "not-run", "none of its commands was chosen to run")
+                bus.emit("log", f"{entry}: none of its commands was chosen to run", step=STEP, analyzer=entry,
+                         level="debug", languages=wanted)
                 continue
             bus.emit("analyzer.started", f"{entry} for {', '.join(wanted)}", step=STEP, analyzer=entry,
                      languages=wanted)
@@ -621,12 +784,11 @@ def run(manifest: Path, bus) -> dict:
                 declared = services(record)
                 for gap in declared["gaps"]:
                     say(gap["detail"], gap)
-                for item in sorted(record.get("services") or [], key=lambda item: item["declared_in"]):
-                    paths.setdefault(item["name"], item["declared_in"])
+                paths = _service_paths(record)
             stepped = ci_steps(record, planned["runs"])  # the CI's steps before the tests it runs
             for gap in stepped["gaps"]:
                 say(gap["detail"], gap, entry)
-            said = container.Said([], [])  # what its container runs say of the services and the steps
+            said = container.Said([], [], [])  # what its container runs say of the services, the steps, the hosts
             if not asked:  # the engine found goes to the first run, which ends it; the next ones find their own
                 asked["once"] = True
                 try:
@@ -635,11 +797,17 @@ def run(manifest: Path, bus) -> dict:
                     asked["gap"] = gap
             result = {"state": "gap", "cause": asked["gap"].cause, "remedy": asked["gap"].remedy} \
                 if "gap" in asked else None
+            if result is None:  # a host the project declares that nobody decided: the runs do not start
+                with egress.asking(entry):  # the observer's hosts are asked about together
+                    pending, said_hosts = egress.preflight(project, planned["declared"]["hosts"])
+                if pending:
+                    result = {"state": "failed", "cause": said_hosts[0]["detail"],
+                              "remedy": "answer in the app, then analyze again", "gaps": said_hosts}
             if result is None:
                 bus.progress(STEP, number, len(waiting), analyzer=entry, phase="tests",
                              message=f"{entry}: {len(planned['runs'])} runs of the tests in the container")
                 with container.beside(declared["services"], {**declared["env"], **stepped["env"]},
-                                      stepped["steps"]) as said:
+                                      stepped["steps"]) as said, egress.asking(entry), egress.within(project):
                     # Preserve the first attempt's raw per-process files and logs for audit.
                     output = folder / f"retry-{cached['attempt'] + 1}" if cached else folder
                     result = module.observe(snapshot.root, planned, output,
@@ -663,6 +831,7 @@ def run(manifest: Path, bus) -> dict:
                               *preparation.unreached(result.get("gaps") or (), planned["declared"])]
             result["gaps"] = [_unanswered(gap, record.get("services") or [])
                               if gap.get("kind") == "services_unreachable" else gap for gap in result["gaps"]]
+            result["gaps"] += _unapproved(said, result["gaps"])  # whichever observer ran
             if result["state"] != "ran":
                 cause = result["cause"] if result["state"] == "failed" else \
                     f"the tests run only in a container: {result['cause']}"
@@ -691,12 +860,9 @@ def run(manifest: Path, bus) -> dict:
                                 or gap["kind"] == "browser_unavailable")
             control_gaps = list({(gap["kind"], gap.get("path"), gap["detail"]): gap for gap in control_gaps}.values())
             ui_gaps.extend(control_gaps)
-            if declared["services"]:
-                for gap in _service_gaps(said.services, declared["services"], paths, entry):
-                    say(gap["detail"], gap, entry)
-            for gap in _step_gaps(said.ci_steps):
-                say(gap["detail"], gap, entry)
-            for gap in result["gaps"]:
+            ran_gaps = [*(_service_gaps(said.services, declared["services"], paths, entry)
+                          if declared["services"] else ()), *_step_gaps(said.ci_steps), *result["gaps"]]
+            for gap in ran_gaps:
                 say(gap["detail"], gap, entry)
             why = "; ".join(gap["detail"] for gap in result["gaps"])
             if not any(test["state"] in TESTS[:3] for test in result["runs"]):
@@ -709,19 +875,12 @@ def run(manifest: Path, bus) -> dict:
                          remedy="see the gaps of the run", languages=wanted)
                 continue
             sites = execution_cache.merge_sites(cached.get("sites", []), result.get("sites") or [])
-            pairs = result.get("sampled") or []
-            if cached.get("sampled"):
-                pairs = list({json.dumps(pair, sort_keys=True): pair for pair in [*cached["sampled"], *pairs]}.values())
             bus.progress(STEP, number, len(waiting), analyzer=entry, phase="join",
-                         message=f"{entry}: {len(sites)} observed sites and {len(pairs)} sampled pairs to place")
+                         message=f"{entry}: {len(sites)} observed sites to place")
             at = datetime.now(timezone.utc).isoformat(timespec="microseconds").replace("+00:00", "Z")
             for language in wanted:
-                # With no exact site, nothing is said of what the run did not execute: a sample misses calls.
-                rows, facts = join(snapshot, language, sites, edges, module) if sites or not pairs else ([], {})
+                rows, facts = join(snapshot, language, sites, edges, module)
                 facts = {"resolver": name, "at": at, "tests": combined_tests or attempt_tests, **facts}
-                if pairs:
-                    more, said = join_sampled(snapshot, language, pairs, module)
-                    rows, facts["sampled"] = rows + more, {"resolver": resolver(module, sampled=True), **said}
                 if not rows:
                     if seen[language].get("observed"):
                         code_graph.write_observed(snapshot, store, language, [], facts)
@@ -729,13 +888,80 @@ def run(manifest: Path, bus) -> dict:
                     outcomes[language] = {"state": "not-observed", "reason": placed + (f"; {why}" if why else "")}
                     continue
                 outcomes[language] = _outcome(code_graph.write_observed(snapshot, store, language, rows, facts))
+            execution_cache.retried(tests, retry, ran_gaps)  # one failed for the environment runs again
             execution_cache.save(cache_file, expected, tests, {language: outcomes[language] for language in wanted},
-                                 at, sites, pairs, cached.get("attempt", 0) + 1, control_gaps)
+                                 at, sites, cached.get("attempt", 0) + 1, control_gaps)
             told = ", ".join(f"{language}: {_told(outcomes[language])}" for language in wanted)
             bus.emit("analyzer.finished", f"{entry}: {told}", step=STEP, analyzer=entry, languages=wanted)
+        if record is None:  # no observer planned: the app's starts are offered all the same
+            record = commands.merged(premap.ensure(manifest), project)
+        found[APP] = offered(None, record)
+        (manifest.parent / RUNS).mkdir(parents=True, exist_ok=True)
+        _write_json_atomic(manifest.parent / RUNS / OFFERED, found)
+        if skipped:
+            return {"languages": {}, "skipped": f"{skipped}: no command of the project runs, the graph stays static",
+                    "remedy": "choose the commands to run in the App, or analyze with run_commands=preselected"}
+        every = [one for alternatives in found.values() for one in alternatives]
+        for choice in choices or ():  # one the person chose that this analysis no longer offers runs nothing
+            if choice["kind"] in ("tests", "starts") and choice["source"] is not None and not any(
+                    _same(choice, one) for one in every):
+                detail = (f"{choice['root']} ({choice['runner'] or 'its start'}): the command chosen to run "
+                          f"({choice['source']}, {choice['declared_in'] or 'the convention'}) is no longer offered: the "
+                          "project changed, or its observer did not plan here; it does not run, choose again in the App")
+                say(detail, {"kind": "chosen_command_gone", "path": choice["root"], "runner": choice["runner"],
+                             "source": choice["source"], "declared_in": choice["declared_in"], "detail": detail})
         bus.progress(STEP, len(waiting), len(waiting))
-    return {"languages": outcomes, **({"ui_controls": ui_controls} if ui_controls else {}),
+        explored = _app(manifest, snapshot, bus, say, record, picked(found[APP], choices),
+                        declared["gaps"] if declared else ())
+    return {"languages": outcomes, "app": explored, **({"ui_controls": ui_controls} if ui_controls else {}),
             **({"ui_gaps": ui_gaps} if ui_gaps else {})}
+
+
+def _app(manifest: Path, snapshot, bus, say, record: dict, picks: list[dict], told=()) -> dict:
+    """The app the project declares in `record` (the pre-map with the project's commands), in the folders of `picks`
+    (the starts picked, `picked`), started and explored in the container (`app.explore`), with what the CI gives the
+    tests of its folder (`app.plan`'s `beside`): the controls it showed are kept beside the manifest for the entries.
+    What did not run is a gap with its cause, never silence, but the gaps of the CI's services the observers' runs
+    already said (`told`) are not said again; a failure of the exploration stops no other part of the step. Starts
+    with none picked explore nothing and say no gap; what an earlier run of the snapshot saw stays (`app.record`).
+    `{state, apps, kept}`, with `cause` and `remedy` where it did not run, and `reused` where the run of the same
+    snapshot was kept."""
+    import egress
+    import entry_points
+    from snapshot_store import logical_digest
+    from . import app
+    project = str(Path(snapshot.store["root"]).resolve())  # the name `egress` asks under (`egress.project_of`)
+    digest = logical_digest(snapshot.store)
+    if record.get("starts") and not picks:  # nothing of it was asked: nothing starts, no gap
+        app.record(manifest, {"apps": []}, manifest.parent / RUNS / APP, digest)
+        bus.emit("log", f"{APP}: none of its starts was chosen to run", step=STEP, analyzer=APP, level="debug")
+        return {"state": "ran", "apps": 0, "kept": 0}
+    try:  # the pages the frameworks declare, which the exploration opens too: none without the record of the entry points
+        pages = entry_points.read_record(manifest).get("framework_entries", [])
+    except (OSError, KeyError, TypeError, ValueError):
+        pages = []
+    if record.get("starts"):
+        bus.emit("analyzer.started", f"{APP}: the app started and explored", step=STEP, analyzer=APP)
+    try:
+        with egress.asking(APP), egress.within(project):  # its hosts are asked about together, as an observer's
+            seen = app.explore(manifest, snapshot.root, record, digest, manifest.parent / RUNS / APP, pages=pages,
+                               picked=picks)
+    except Exception as error:  # noqa: BLE001 - the exploration is one part of the step: the others stay
+        cause = f"{type(error).__name__}: {error}"
+        seen = {"state": "failed", "cause": cause, "remedy": "explore again", "apps": [], "kept": 0,
+                "gaps": [{"kind": "explore_failed", "detail": f"the app could not be explored: {cause}"}]}
+    for gap in seen["gaps"]:
+        if gap not in told:
+            say(gap["detail"], gap, APP)
+    if seen["state"] != "ran":
+        bus.emit(*(("analyzer.finished", f"{APP} failed") if seen["state"] == "failed" else
+                   ("analyzer.unavailable", f"{APP} cannot run here")), step=STEP, analyzer=APP,
+                 level="error" if seen["state"] == "failed" else "warning", cause=seen["cause"], remedy=seen["remedy"])
+    elif seen["apps"]:
+        bus.emit("analyzer.finished", f"{APP}: {len(seen['apps'])} apps started, {seen['kept']} explored", step=STEP,
+                 analyzer=APP, fresh=bool(seen.get("reused")))
+    return {key: seen[key] for key in ("state", "cause", "remedy", "reused") if key in seen} | {
+        "apps": len(seen["apps"]), "kept": seen["kept"]}
 
 
 def _unplaced(snapshot, language: str, sites: list[dict], facts: dict) -> str:
@@ -745,8 +971,6 @@ def _unplaced(snapshot, language: str, sites: list[dict], facts: dict) -> str:
         roles = ", ".join(f"{role} {count}" for role, count in facts["unjoined"].items())
         return (f"the tests ran and the recorder saw {facts['recorded']} call sites in {language} files, none at a "
                 f"reference of the static graph ({roles})")
-    if not sites and "sampled" in facts:
-        return f"the tests ran and no sampled pair has its caller in a {language} file of the snapshot"
     said = f"the tests ran and made no call from a {language} file of the project"
     outside = sorted({site["file"] for site in sites if site["file"] not in snapshot.rel})
     if outside:
@@ -758,18 +982,13 @@ def _unplaced(snapshot, language: str, sites: list[dict], facts: dict) -> str:
 
 def _outcome(coverage: dict) -> dict:
     """A language's outcome from its coverage: the sites with an exact observed end, the rows, the holes they
-    close, and the same of the sampled ones apart, when there are."""
-    def counted(item: dict) -> dict:
-        return {"sites": item.get("sites", 0), "edges": item.get("edges", 0),
-                "closed": sum((item.get("closed") or {}).values())}
-    sampled = coverage.get("sampled")
-    return {"state": "observed", **counted(coverage.get("observed") or {}),
-            **({"sampled": counted(sampled)} if sampled else {})}
+    close."""
+    seen = coverage.get("observed") or {}
+    return {"state": "observed", "sites": seen.get("sites", 0), "edges": seen.get("edges", 0),
+            "closed": sum((seen.get("closed") or {}).values())}
 
 
 def _told(outcome: dict) -> str:
     if outcome["state"] != "observed":
         return outcome["reason"]
-    sampled = outcome.get("sampled")
-    return (f"{outcome['sites']} sites observed" + (f", {sampled['sites']} sampled" if sampled else "")
-            + f", {outcome['closed'] + (sampled or {}).get('closed', 0)} holes closed")
+    return f"{outcome['sites']} sites observed, {outcome['closed']} holes closed"

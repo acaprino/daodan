@@ -36,8 +36,7 @@ def write_project(root: Path) -> None:
 
 class EngineImpactTests(unittest.TestCase):
     def setUp(self):
-        from test_codebase_map_edge_view import Definition, StubEngine
-        import resolve_edges
+        from test_codebase_map_edge_view import end, write_answers
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name).resolve()
@@ -49,17 +48,13 @@ class EngineImpactTests(unittest.TestCase):
             (self.root / name).write_text(body, encoding="utf-8")
         self.manifest = self.root / ".daodan/map/manifest.sqlite"
         self.edges = self.manifest.with_name("engine-edges.sqlite")
-        snapshot.write_snapshot(self.root, self.manifest)
+        snapshot.read_project(self.root, self.manifest)
         self.before = artifact_digest(self.manifest)
-        self.engine = StubEngine({
-            ("bridge.py", 2): Definition(self.root / "leaf.py", "run", line=2, column=8),
-            ("entry.py", 2): Definition(self.root / "bridge.py", "middle", line=1, column=4),
-        })
-        resolve_edges.resolve_edges(self.manifest, engine=self.engine, limit=None, stride=1, out=self.edges)
+        write_answers(self.manifest, self.edges, {("bridge.py", 2): [end("leaf.py", "run", 2)],
+                                                  ("entry.py", 2): [end("bridge.py", "middle", 1)]})
 
     def test_engine_edges_reach_graph_and_both_impact_hops_without_inference(self):
         from store_graph import query_graph
-        asked = list(self.engine.asked)
         with open_snapshot(self.manifest) as store:
             graph = query_graph(store, ["leaf.py"], hops=2, engine_store=self.edges)
             packet = semantic_store.build_edit_impact(
@@ -73,7 +68,6 @@ class EngineImpactTests(unittest.TestCase):
         self.assertEqual(caller["edges"][0]["sites"][0]["resolver"], "stub@1.0")
         self.assertEqual(caller["edges"][0]["sites"][0]["start_line"], 2)
         self.assertIn("entry.py::top", {r["symbol_id"] for r in target["second_hop"]["listed"]})
-        self.assertEqual(self.engine.asked, asked)
         self.assertEqual(artifact_digest(self.manifest), self.before)
 
     def test_file_consumer_counts_engine_calls_and_card_freshness_stays_lexical(self):
@@ -111,7 +105,7 @@ class EditImpactTests(unittest.TestCase):
         write_project(self.root)
         self.out = self.root / ".daodan/map" / "manifest.sqlite"
         self.cards = self.root / ".daodan/map" / "cards.sqlite"
-        snapshot.write_snapshot(self.root, self.out)
+        snapshot.read_project(self.root, self.out)
 
     def impact(self, targets, **options):
         with open_snapshot(self.out) as store:
@@ -123,7 +117,7 @@ class EditImpactTests(unittest.TestCase):
 
     def refresh(self):
         with open_snapshot(self.out) as previous:
-            snapshot.write_snapshot(self.root, self.out, previous=previous)
+            snapshot.read_project(self.root, self.out, previous=previous)
 
     def test_target_reports_digests_card_callers_and_verified_source(self):
         self.write_cards([{
@@ -306,7 +300,7 @@ class EditImpactTests(unittest.TestCase):
             with self.subTest(options=options), self.assertRaises(ValueError):
                 self.impact(["pkg/b.py::helper"], **options)
         legacy = self.root / ".daodan/map" / "manifest.json"
-        snapshot.write_snapshot(self.root, legacy, format="json")
+        snapshot.read_project(self.root, legacy, format="json")
         with open_snapshot(legacy) as store, self.assertRaisesRegex(ValueError, "SQLite"):
             semantic_store.build_edit_impact(store, ["pkg/b.py::helper"])
 
@@ -321,7 +315,7 @@ class EditImpactEntryPointTests(unittest.TestCase):
 
     def test_command_line_prints_the_packet_and_fails_on_a_bad_request(self):
         out = self.project / "manifest.sqlite"
-        snapshot.write_snapshot(self.project / "src", out)
+        snapshot.read_project(self.project / "src", out)
 
         done = subprocess.run(
             [sys.executable, "-B", str(SCRIPTS / "snapshot.py"), "edit-impact", str(out),
@@ -348,7 +342,7 @@ class EditImpactEntryPointTests(unittest.TestCase):
         self.assertIn("neighbor_source", packet)
         self.assertEqual(packet["targets"][0]["slice"]["status"], "available")
         out = self.project / "manifest.sqlite"
-        snapshot.write_snapshot(self.project / "src", out)
+        snapshot.read_project(self.project / "src", out)
         done = subprocess.run(
             [sys.executable, "-B", str(SCRIPTS / "snapshot.py"), "edit-impact", str(out),
              "--target", "pkg/b.py::helper", "--hops", "2", "--neighbor-source",

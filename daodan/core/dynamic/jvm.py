@@ -13,8 +13,7 @@ Gradle's Test task and Surefire fork, on Kotlin's bytecode too. Compared from th
   every class, and the declared callee only.
 - ByteBuddy (Apache-2.0) is a library to write an agent with; the agents built on it (OpenTelemetry's, Elastic's,
   Glowroot) record chosen library methods as spans, not every call.
-- JFR: `jdk.ExecutionSample` samples, so it loses short calls (a declared second source at most, provenance
-  `sampled`); `jdk.MethodTrace` (JDK 25, JEP 520) records each call of the methods its filter names, by method
+- JFR: `jdk.ExecutionSample` samples, so it loses short calls, and gives no call site; `jdk.MethodTrace` (JDK 25, JEP 520) records each call of the methods its filter names, by method
   or class, with the stack, but only in a test JVM of JDK 25 or later, and the JEP sets no overhead bound for it.
 
 So the recorder is Daodan's own, `jvm_record/`: `Agent.java` rewrites every class loaded from the project's copy
@@ -46,7 +45,7 @@ Test tasks to run: their runtime-only dependencies (a JUnit engine, a JDBC drive
 classpath, and offline Gradle downloads nothing. Under Maven, `test-compile` resolves the test scope, and
 Surefire resolves its test provider, which it does only when it starts the tests (`dependency:go-offline` does
 not fetch it): it is given a `java` that exits at once (`NO_JVM`), so no test runs there unless the build sets
-`forkCount` 0. A build that does not compile is `failed`, with its output tail. The execution, with no network:
+`forkCount` 0. A build that does not compile is `failed`, with its output tail. The execution, behind the run's proxy:
 the tests, offline, under the agent, stopped after `LIMIT` seconds; each fact is on disk as soon as it is seen.
 Back come the recorder's files (one per JVM), the build's log and its JUnit XML reports' counts.
 
@@ -76,12 +75,12 @@ import preparation
 from indexers import jvm
 
 # The observer this module is (`dynamic.observers`): its entry, its recorder's version, the languages it observes.
-ENTRY, VERSION, LANGUAGES = "dynamic-record-jvm", "1", ("java", "kotlin")
+NAME, VERSION, LANGUAGES = "dynamic-record-jvm", "1", ("java", "kotlin")
 ASM = ("org.ow2.asm:asm:9.11.1", "ae4e6e10d59d0a1500317764b21881ad883f8550e33c66e6142f7032c6fb566c")
 RECORD = Path(__file__).resolve().parent / "jvm_record"
 AGENT = f"{preparation.IN}/dynamic-jvm"  # the agent's sources and ASM, and the jars built from them, in the container
 RELEASE = 8  # the agent's class files, for test JVMs from 8 on; its JDK 9 and 10 parts are of their JDK
-IMAGE_JDK = "/opt/java/openjdk/bin/"  # the image's JDK, which builds the agent whichever JDK runs the build
+IMAGE_JDK = f"{preparation.JDK_HOME}/bin/"  # Temurin's JDK (`UNPACK_JDK`), which builds the agent whatever JDK runs the build
 SYNTHETIC, BRIDGE = 0x1000, 0x40
 GRADLE_TEST = ["gradle", "--no-daemon", "--offline", "--continue", "--console=plain"]  # + the preparation's tasks
 MAVEN_TEST = ["mvn", "-B", "-o", "-fae", "-Dmaven.test.failure.ignore=true", "test"]

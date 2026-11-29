@@ -30,6 +30,7 @@ for path in (str(SCRIPTS), str(HERE)):
 
 import code_graph  # noqa: E402
 import container  # noqa: E402
+import egress  # noqa: E402
 import dynamic  # noqa: E402
 import preparation  # noqa: E402
 import resolve_edges  # noqa: E402
@@ -401,7 +402,7 @@ class JoinTest(unittest.TestCase):
             (cls.project / rel).parent.mkdir(parents=True, exist_ok=True)
             (cls.project / rel).write_text(text, encoding="utf-8", newline="\n")
         cls.manifest = cls.folder / "out" / "manifest.sqlite"
-        snapshot.write_snapshot(cls.project, cls.manifest)
+        snapshot.read_project(cls.project, cls.manifest)
         project_calls(cls.folder / "calls")
         sources = [rel for rel in PROJECT if rel.endswith((".java", ".kt"))]
         cls.sites, cls.facts = jvm.place(jvm.read(cls.folder / "calls"), "", sources,
@@ -554,7 +555,7 @@ class PlanTest(unittest.TestCase):
     def test_the_observer_declares_itself_for_java_and_kotlin(self):
         self.assertIn(jvm, dynamic.observers())
         self.assertEqual(jvm.LANGUAGES, ("java", "kotlin"))
-        self.assertEqual(dynamic.resolver(jvm), f"{jvm.ENTRY}@{jvm.VERSION}")
+        self.assertEqual(dynamic.resolver(jvm), f"{jvm.NAME}@{jvm.VERSION}")
 
 
 ASM_JAR = b"the asm jar"
@@ -600,7 +601,7 @@ class ObserveTest(FakeEngineTest):
     def gaps(self, result: dict) -> list[str]:
         return [gap["kind"] for gap in result["gaps"]]
 
-    def test_the_tests_run_only_in_the_container_with_the_agent_and_no_network(self):
+    def test_the_tests_run_only_in_the_container_with_the_agent_behind_the_proxy(self):
         before = tree_digest(self.project)
         result = self.observe(suites=self.suite(2))
         self.assertEqual(result["state"], "ran")
@@ -627,7 +628,7 @@ class ObserveTest(FakeEngineTest):
                          ["Agent.java", "MANIFEST.MF", "Modular.java", "Recorder.java", "Walker.java", "asm.jar",
                           "tests.gradle"])
         execution = self.created()[2]
-        self.assertEqual(execution[execution.index("--network") + 1], "none")
+        self.assertTrue(execution[execution.index("--network") + 1].startswith("daodan-net-"))  # behind the proxy (T1.F.3)
 
     def test_what_the_copy_of_the_project_left_out_is_a_gap_of_the_run(self):
         """A link Git tracks to outside the project stays out of the copy (`container.copy_perimeter`)."""
@@ -807,6 +808,7 @@ class ObserveTest(FakeEngineTest):
         self.assertIn("api.adoptium.net", self.created()[0])  # mise's downloads, through the preparation's proxy
 
     def test_the_hosts_the_project_declares_are_reached_by_the_preparation(self):
+        egress.respond("jitpack.io", str(self.project), "once")  # approved for this analysis: it opens only then
         self.planned["declared"] = {"hosts": ("jitpack.io",), "where": {"jitpack.io": ["pom.xml"]}}
         self.observe(suites=self.suite(1))
         self.assertIn("jitpack.io", self.created()[0])

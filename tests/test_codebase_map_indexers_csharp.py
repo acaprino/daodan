@@ -34,6 +34,7 @@ for path in (str(SCRIPTS), str(HERE)):
 
 import code_graph  # noqa: E402
 import container  # noqa: E402
+import egress  # noqa: E402
 import engine_tools  # noqa: E402
 import preparation  # noqa: E402
 import resolve_edges  # noqa: E402
@@ -54,7 +55,7 @@ def test_the_analyzer_declares_itself_and_its_units_index_the_language():
     import indexers
     import premap
     assert csharp in indexers.analyzers()
-    assert (csharp.ENTRY, csharp.LANGUAGES, csharp.UNIT_KINDS, csharp.NEEDS_CONTAINER) == (
+    assert (csharp.NAME, csharp.LANGUAGES, csharp.UNIT_KINDS, csharp.NEEDS_CONTAINER) == (
         "scip-dotnet", ("csharp",), frozenset({"dotnet-project"}), True)
     assert csharp.MIN_FREE > 0
     assert premap.indexed_by()["C#"] == frozenset({"dotnet-project"})
@@ -240,6 +241,7 @@ class RunTest(unittest.TestCase):
         return self.state / "containers" / call[call.index("--name") + 1] / "fs"
 
     def test_the_preparation_reaches_the_feeds_the_project_declares(self):
+        egress.respond("nuget.corp.example", str(self.project), "once")  # approved for this analysis: it opens only then
         self.play_success()
         self.index(declared={"hosts": ("nuget.corp.example",), "where": {}})
         self.assertIn("nuget.corp.example", self.created()[0])
@@ -276,13 +278,13 @@ class RunTest(unittest.TestCase):
         self.assertEqual((carried / "scip-dotnet.patch").read_bytes(), csharp.PATCH.read_bytes())
         self.assertEqual((carried / "dotnet.tar.gz").read_bytes(), SDK)
 
-    def test_preparation_reaches_only_nuget_and_execution_no_network(self):
+    def test_preparation_and_execution_reach_only_nuget_through_the_proxy(self):
         self.play_success()
         self.index()
         proxy, prepare, execute = self.created()
         self.assertEqual(proxy[proxy.index(str(container.PROXY_PORT)) + 1:], ["api.nuget.org"])
         self.assertTrue(prepare[prepare.index("--network") + 1].startswith("daodan-net-"))
-        self.assertEqual(execute[execute.index("--network") + 1], "none")
+        self.assertEqual(execute[execute.index("--network") + 1], prepare[prepare.index("--network") + 1])  # T1.F.3
         for call in (prepare, execute):
             self.assertIn(csharp.IMAGE, call)
             self.assertIn("EnableWindowsTargeting=true", call)  # as scip-dotnet's own restore passes it

@@ -14,9 +14,10 @@ sections 2-4). Its guarantees:
    (`dotenv_values`) and masked in what the run keeps (`masker`); any other file the snapshot
    never reads stays out, a `file_withheld` gap. The project is never mounted or written;
    declared outputs come back through `cp <container>:<path> -` into a folder outside it.
-3. Execution runs with `--network none`; an optional preparation runs before it on an
-   internal network whose only way out is a proxy that opens CONNECT to package registries
-   on port 443. The preparation hands execution only two named volumes, the copy at `/work`
+3. Every phase that runs the project's code (the preparation, the lifecycle scripts, the
+   execution) is on the run's internal network, whose only way out is a proxy that opens
+   CONNECT on port 443 to the hosts `egress` allows (`PROXY_SCRIPT`, `start_proxy`); an
+   optional preparation runs before the execution. The preparation hands execution only two named volumes, the copy at `/work`
    and the state at `/daodan/state` (`HOME` is there unless the caller gives one), made for
    the run and removed by name; execution starts from the same image, so anything else the
    preparation wrote is gone, and the engine keeps no image or layer of the run. Each volume
@@ -30,13 +31,12 @@ sections 2-4). Its guarantees:
    remedy, and never falls back to the host.
 
 The services a run's tests reach (`beside`: the dynamic step's, for every observer) run beside
-the execution in the shape of a Kubernetes pod: a pod container with `--network none` holds one network namespace, each
-service and the execution join it (`--network container:<pod>`), so the tests reach a
-service at localhost, or at the name the pod's hosts give it, and nothing outside. Each
+the execution in the shape of a Kubernetes pod: a pod container on the run's internal network holds one network
+namespace, each service and the execution join it (`--network container:<pod>`), so the tests reach a
+service at localhost, or at the name the pod's hosts give it, and outside only through the proxy. Each
 image is pulled by the engine before the preparation and runs by the digest its registry
 gave; the execution starts once every service is ready (`start_services`). The steps a CI job
-runs before its tests run at the end of the preparation; with services, the pod is on the
-preparation's network while they run, and leaves it, the proxy gone, before the execution.
+runs before its tests run at the end of the preparation, beside the services in the same pod.
 
 The engine is reached only through a Docker-compatible command line (`create`, `cp`,
 `start`, `rm`, `network`, `volume`), so it can be replaced. On Windows it is always Daodan's
@@ -70,6 +70,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import threading
 import time
 import uuid
 from datetime import datetime, timezone
@@ -80,6 +81,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
+import egress  # noqa: E402
 from embedding_worker import shared_cache_dir  # noqa: E402
 from resolve_edges import _platform, _process_alive, download, free_memory, shared_engine_dir  # noqa: E402
 from snapshot import is_forbidden  # noqa: E402
@@ -94,25 +96,48 @@ HOME = STATE + "/home"
 VOLUME_NAME = re.compile(r"daodan-(?:work|state)-[0-9a-f]{12}")  # the only names a run removes
 IMAGE_NAME = re.compile(r"daodan-prepared-[0-9a-f]{12}")  # a preparation kept for its execution (`keep_root`)
 RESULTS = "/daodan/out/results"  # each command's code and streams, brought back by `run_commands`
-NETWORKS = ("none", "registries")
+PHASES = ("execute", "prepare")  # a command's phase (`run_commands`): the execution, the preparation
 OUTPUT_CAP = 2**30  # what the declared outputs of a run may hold together
-RUN_FILES = (RECORD_NAME, "prepare.log", "execute.log", "node-restore.log", "clone-node.log")
+RUN_FILES = (RECORD_NAME, "prepare.log", "execute.log", "node-restore.log", "clone-node.log", "own.log")
 STREAM_SLACK = 2**26  # what tar headers and padding may add to the files' bytes, and far more
 HEADER_CAP = 2**13  # a pax or GNU long-name header: a 4096-byte path and the times fit
 # A member name no system may receive as written: a Windows device, a character Windows refuses or a control.
 UNSAFE_PART = re.compile(r'(?is)(con|prn|aux|nul|com[0-9]|lpt[0-9])(\..*)?|.*[\x00-\x1f\\:*?"<>|].*|.*[. ]')
-# The registries a preparation may reach, by host; everything else is refused by the proxy.
-REGISTRIES = (
-    "registry.npmjs.org", "registry.yarnpkg.com", "pypi.org", "files.pythonhosted.org",
-    "repo1.maven.org", "repo.maven.apache.org", "plugins.gradle.org", "proxy.golang.org",
-    "sum.golang.org", "index.crates.io", "static.crates.io", "api.nuget.org", "rubygems.org",
-    "plugins-artifacts.gradle.org",
-)
+# The registries a preparation may reach without asking, by host (`egress.decide`: any other host asks or is refused).
+# They are the hosts of `package-managers.json`: `managers`, the ones Wikipedia's list names (the revision in `source`)
+# that a Linux container restores from, with Go's, and `toolchains`, the downloads of the language toolchains that
+# Daodan's tools fetch (the owner's decision of 27 November 2026). The hosts were written from memory, not from each
+# manager's documentation; `benchmarks/registry-hosts/` reaches each one. Hosts that take uploads beyond a package
+# publish (GitHub and its API, container registries) and generic hosts stay out: a preparation runs project code, so
+# they ask the user. An `http://<host>` entry is an apt archive (`PROXY_SCRIPT`).
+_HOSTS = json.loads((Path(__file__).resolve().parents[1] / "data/package-managers.json").read_text(encoding="utf-8"))
+REGISTRIES = tuple(dict.fromkeys(host for part in ("managers", "toolchains") for hosts in _HOSTS[part].values()
+                                 for host in hosts))
 # Set on every container, empty when closed: the CLI adds its configured proxies only to unset names.
 PROXY_VARIABLES = ("HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY", "FTP_PROXY", "ALL_PROXY",
                    "http_proxy", "https_proxy", "no_proxy", "ftp_proxy", "all_proxy")
 PROXY_IMAGE = "python:3.13-alpine@sha256:9ef1a599f863231c3d91e941389bfdc4a2d6070557243d54df1a4e57015b960e"
 PROXY_PORT = 3128
+NOBODY = "65532:65532"  # the user and group a container of Daodan's own code runs as: no account of any image
+UNPRIVILEGED = ("--cap-drop", "ALL", "--user", NOBODY, "--security-opt", "no-new-privileges")  # Daodan's containers
+# A preparation in three containers (`T3.A.6b`, capabilities measured by `benchmarks/egress/modal_hardening.py`): the
+# copy put in the volumes and given to `NOBODY` (`OWN`: Daodan's `chown` alone, no network); the tools of
+# `preparation.NEEDS` installed into the state volume as root, without /work, with only the capabilities their
+# recipes need (`tools`); the restore and the rest of the preparation as `NOBODY` with no capability (`RESTORE`).
+OWN = ("--cap-drop", "ALL", "--cap-add", "CHOWN")
+RESTORE = ("--cap-drop", "ALL", "--user", NOBODY)
+# A project's service runs as its image says, with no capability but those an entrypoint that makes its data folder
+# and drops to the service's user needs, measured by `modal_hardening.py` (`T3.A.6c`): `gosu` and the folder's mode
+# (DAC_OVERRIDE, SETGID, SETUID: postgres 17, mysql), its owner where the image does not make it (CHOWN, FOWNER:
+# postgres 18). One that needs another fails, a service gap with its cause.
+SERVICE = ("--cap-drop", "ALL", *(word for cap in ("CHOWN", "DAC_OVERRIDE", "FOWNER", "SETGID", "SETUID")
+                                  for word in ("--cap-add", cap)))
+# The run's network: no way out (`--internal`), no IPv6, and, where the engine has the option (Docker Engine
+# 28.0, API 1.48), no address of the host on its bridge, so the network's gateway is no way to the host's listeners
+# (`benchmarks/egress`). An older engine gets the network without it, and the run says so (`GATEWAY_OPEN`).
+INTERNAL_NETWORK = ("--internal", "--ipv6=false")
+NO_HOST_ON_BRIDGE = ("--opt", "com.docker.network.bridge.inhibit_ipv4=true")
+INTERNAL_API = (1, 48)
 SERVICE_WAIT = 600  # the seconds a service may stay `starting`: GitHub's runner waits as long as its health check
 SERVICE_STATE = "{{.State.Status}} {{if .State.Health}}{{.State.Health.Status}}{{end}}"
 BESIDE = contextvars.ContextVar("beside", default=None)  # `beside`'s services, variables, steps and `Said`
@@ -211,9 +236,20 @@ if os.environ.get("DAODAN_PUBLIC"):
 # Runs in its own container; argv: port, then the allowed hosts, CONNECT to their port 443; a host given as
 # `http://<host>` (the apt sources a base image names over plain HTTP) is reached by plain HTTP at its port 80, only
 # for a GET or HEAD of apt's archive (`dists/`, `pool/`: apt checks the signed Release files and each package's
-# hash), one request a connection. Prints "ready <port>".
+# hash), one request a connection. Prints "ready <port>", and for each refusal a line `@@daodan-refused {"host","port"}`
+# that `run_in_container` reads from its log (`egress.refused`). With DAODAN_ASK, the folder the host copies each
+# answer into (`ANSWER_DIR`, `Asked`: a person answers), a CONNECT at 443 to a host it does not open is held, with no time
+# limit, until a file named by the sha256 of the host says "allow" (the connection goes on as an allowed one) or "deny"
+# (refused); it says `@@daodan-asked` once a connection, unless the answer is there, and `@@daodan-gone` when the client
+# leaves first. Without it, it refuses at once. It resolves no refused host: a container the project
+# runs in must not open a DNS channel through it. Proxies evaluated for `T3.A`: Smokescreen v1.0.1 (an attested image;
+# measured by `benchmarks/egress/modal_probe.py --proxy smokescreen`, it opens other ports of an allowed host and its
+# plain HTTP at any path: out), squid (ACLs and logs, but no apt exception by path), mitmproxy (it intercepts TLS: not
+# needed). This script stays, with the address an allowed host resolves to checked (`is_global`) and connected to.
 PROXY_SCRIPT = r'''
-import re, select, socket, sys, threading
+import hashlib, ipaddress, json, os, re, select, socket, sys, threading, time
+from urllib.parse import urlsplit
+ASK = os.environ.get("DAODAN_ASK", "")
 allowed = {host.lower() for host in sys.argv[2:] if not host.startswith("http://")}
 archives = {host[len("http://"):].lower() for host in sys.argv[2:] if host.startswith("http://")}
 ARCHIVE = re.compile(r"(?:/[^/?#\s]+)*/(?:dists|pool)/[^?#\s]*")
@@ -255,6 +291,49 @@ def relay(a, b):
         pass
     finally:
         a.close(); b.close()
+def public(text):
+    """Whether an address is on the Internet (`is_global`), an IPv4 one inside an IPv6 one judged as itself."""
+    address = ipaddress.ip_address(text.split("%", 1)[0])
+    return (getattr(address, "ipv4_mapped", None) or address).is_global
+def refuse(client, words):
+    """The refusal, said on one line for the host that reads the log, and a 403."""
+    target = words[1].decode("latin-1") if len(words) > 1 else ""
+    if words[:1] == [b"CONNECT"]:
+        host, _, port = target.rpartition(":")
+    else:
+        try:
+            parts = urlsplit(target)
+            host, port = parts.hostname or "", str(parts.port or 80)
+        except ValueError:
+            host, port = target, ""
+    print("@@daodan-refused " + json.dumps({"host": host[:255], "port": port[:5]}), flush=True)
+    client.sendall(b"HTTP/1.1 403 Forbidden\r\n\r\n"); client.close()
+def answer(host):
+    """What the host copied in for `host`: "allow", "deny", or anything else while there is no answer."""
+    try:
+        with open(os.path.join(ASK, hashlib.sha256(host.encode("utf-8")).hexdigest()), encoding="ascii") as said:
+            return said.read().strip()
+    except (OSError, ValueError):
+        return ""
+def held(client, host):
+    """A connection to a host nobody answered for yet, held until the answer: True to open it, False to refuse it, None
+    when the client left first."""
+    said = answer(host)
+    if said not in ("allow", "deny"):
+        print("@@daodan-asked " + json.dumps({"host": host[:255], "port": "443"}), flush=True)
+    while said not in ("allow", "deny"):
+        ready, _, _ = select.select([client], [], [], 0.25)
+        if ready:
+            try:
+                left = not client.recv(1, socket.MSG_PEEK)
+            except OSError:
+                left = True
+            if left:
+                print("@@daodan-gone " + json.dumps({"host": host[:255], "port": "443"}), flush=True)
+                client.close(); return None
+            time.sleep(0.25)  # a client that spoke before its tunnel: what it sent waits with it
+        said = answer(host)
+    return said == "allow"
 def serve(client):
     head = b""
     while b"\r\n\r\n" not in head and len(head) < 8192:
@@ -270,10 +349,19 @@ def serve(client):
             return fetch(client, words[0], place.lower(), path, head)
     host, _, port = words[1].decode("latin-1").rpartition(":") if len(words) == 3 and words[0] == b"CONNECT" else ("", "", "")
     if host.lower() not in allowed or port != "443":
-        print("refused", words[:2], flush=True)
-        client.sendall(b"HTTP/1.1 403 Forbidden\r\n\r\n"); client.close(); return
-    try:
-        upstream = socket.create_connection((host, 443), timeout=30)
+        if not ASK or not host or port != "443":
+            return refuse(client, words)
+        opened = held(client, host.lower())
+        if opened is None:
+            return
+        if not opened:
+            return refuse(client, words)
+    try:  # the address it is opened at, checked: an approved name that resolves into the user's network is refused
+        address = next((found[4][:2] for found in socket.getaddrinfo(host, 443, type=socket.SOCK_STREAM)
+                        if public(found[4][0])), None)
+        if address is None:
+            return refuse(client, words)
+        upstream = socket.create_connection(address, timeout=30)
     except OSError:
         client.sendall(b"HTTP/1.1 502 Bad Gateway\r\n\r\n"); client.close(); return
     client.sendall(b"HTTP/1.1 200 Connection established\r\n\r\n")
@@ -282,8 +370,12 @@ server = socket.create_server(("0.0.0.0", int(sys.argv[1])))
 print("ready", server.getsockname()[1], flush=True)
 while True:
     connection, _ = server.accept()
-    threading.Thread(target=serve, args=(connection,), daemon=True).start()
+    try:
+        threading.Thread(target=serve, args=(connection,), daemon=True).start()
+    except RuntimeError:  # no thread left under its pids limit (held connections count): this one is closed
+        connection.close()
 '''
+ANSWER_DIR = "/tmp/daodan-answers"  # in the proxy's container: where `Asked` copies each answer (`PROXY_SCRIPT`)
 
 KIRI_VERSION = "0.2.0"
 # The full package of the release, for the docker CLI that `kiri-lite` leaves out: (asset, sha256 of SHA256SUMS).
@@ -329,9 +421,9 @@ WSL_ENABLE = "enable WSL 2 once, as administrator: wsl --install --no-distributi
 class Gap(Exception):
     """No engine can run here: what is missing and what makes it possible."""
 
-    def __init__(self, cause: str, remedy: str):
+    def __init__(self, cause: str, remedy: str, gaps: list[dict] = ()):
         super().__init__(cause)
-        self.cause, self.remedy = cause, remedy
+        self.cause, self.remedy, self.gaps = cause, remedy, list(gaps)  # `gaps`: the declared gaps that say it
 
 
 class Engine(NamedTuple):
@@ -414,7 +506,7 @@ def registered_distros() -> tuple[str | None, dict[str, str]]:
 
 
 def same_folder(one: str | Path, other: str | Path) -> bool:
-    """Two Windows folders in one form: WSL's `BasePath` and Daodan's own (from LOCALAPPDATA) may each carry the
+    """Two Windows folders in one form: WSL's `BasePath` and Daodan's own (in the shared folder) may each carry the
     `\\\\?\\` prefix of long paths or not."""
     def form(path: str | Path) -> str:
         return os.path.normcase(os.path.abspath(str(path).removeprefix("\\\\?\\")))
@@ -502,7 +594,8 @@ def rpm_extract(package: Path, wanted: dict[str, Path]) -> None:
 
 def ensure_distro(home: Path) -> tuple[bool, str]:
     """Daodan's distribution imported from Alpine plus Kiri, with pasta installed by apk: whether it must go after
-    use, and the version of pasta."""
+    use, and the version of pasta. One registered in another folder (the shared folder moved since, `DAODAN_SHARED_DIR`)
+    is unregistered and imported again in `home`; nothing is moved."""
     arch = architecture()
     default, folders = registered_distros()
     # Named by what decides the result: one an older Daodan made another way is imported again.
@@ -715,7 +808,7 @@ def secret(values: dict[str, dict[str, str]], public=()) -> dict[str, dict[str, 
     """The values of the tracked `.env` files (`dotenv_values`) that are secret: what the masks hide and an output
     must not hold. Those of an `example` file are aside (D-291), and so is a value in `public`, which the project's
     other tracked files hold (`RESOLVE`): the project publishes it (`VERTEX_LOCATION=global` beside
-    `globalButtonHaptic.ts`, D-311). A value an example shares with a true file stays, by the true file's
+    a tracked file whose name holds `global`, D-311). A value an example shares with a true file stays, by the true file's
     variable."""
     kept = {path: {name: value for name, value in found.items() if value not in public}
             for path, found in values.items() if not example(posixpath.basename(path))}
@@ -860,10 +953,10 @@ def dotenv_values(run: Callable, copy: Path, files: list[str], token: str,
     answer."""
     box = f"daodan-dotenv-{token}"
     try:
-        checked(run("create", "--name", box, "--network", "none", "--memory", str(64 * 2**20), "--pids-limit", "16",
-                    "--security-opt", "no-new-privileges", "-e", f"DAODAN_PUBLIC={PUBLIC_SECONDS}", "-w", WORKDIR,
+        checked(run("create", "--name", box, *UNPRIVILEGED, "--network", "none", "--memory", str(64 * 2**20),
+                    "--pids-limit", "16", "-e", f"DAODAN_PUBLIC={PUBLIC_SECONDS}", "-w", WORKDIR,
                     PROXY_IMAGE, "python3", "-c", RESOLVE, *files), "create of the reader of the .env files")
-        with bound(copy, [[rel, f"{WORKDIR}/{rel}"] for rel in (*files, *tracked)]) as handle:
+        with bound(copy, [[rel, f"{WORKDIR}/{rel}"] for rel in (*files, *tracked)], readable=True) as handle:
             checked(run("cp", "-", f"{box}:/", stdin=handle), "cp of the .env files")
         said = run("start", "-a", box, timeout=PUBLIC_SECONDS + 120)
     finally:
@@ -1042,8 +1135,11 @@ def filled(service: dict, values: dict[str, dict[str, str]]) -> dict:
             "command": [put(word) for word in service.get("command") or ()]}
 
 
-def proxy_environment(address: str) -> dict[str, str]:
-    return {name: ("" if name.lower() == "no_proxy" or not address else address) for name in PROXY_VARIABLES}
+def proxy_environment(address: str, local: tuple[str, ...] = ()) -> dict[str, str]:
+    """The proxy variables, all set: to `address`, and NO_PROXY to the `local` names (the container itself and the
+    services of its pod, which a client reaches with no proxy); all empty without an address."""
+    return {name: ("" if not address else ",".join(local) if name.lower() == "no_proxy" else address)
+            for name in PROXY_VARIABLES}
 
 
 def append_record(record: Path, row: dict) -> None:
@@ -1100,12 +1196,15 @@ def sweep(engine: Engine) -> None:
 
 def phase(engine: Engine, name: str, *, image: str, command: list[str], network: str, env: dict[str, str],
           limits: dict, timeout: float, copy: Path | None, outputs: list[str], out_dir: Path,
-          volumes: list[str] = (), commit: str | None = None) -> dict:
-    """One container from create to rm, with the `name:path` volumes mounted: its record, with the outputs
-    brought back; with `commit`, a container that exited with 0 is first committed as that image (`committed`
-    in the record, or `commit_failed` with the engine's answer)."""
+          volumes: list[str] = (), commit: str | None = None, flags: tuple[str, ...] = (),
+          log: str | None = None, paused: Callable[[], bool] | None = None) -> dict:
+    """One container from create to rm, with the `name:path` volumes mounted and `flags` (its user and
+    capabilities) after its name: its record, with the outputs brought back; with `commit`, a container that exited
+    with 0 is first committed as that image (`committed` in the record, or `commit_failed` with the engine's
+    answer). Its log is `<name>.log`, or with `log` the end of `<log>.log`, which an earlier phase began. `paused`:
+    while it holds, the time does not count against `timeout` (`attached`)."""
     box = f"daodan-{uuid.uuid4().hex[:12]}"
-    args = ["create", "--name", box, "--network", network, "--memory", str(limits["memory"]),
+    args = ["create", "--name", box, *flags, "--network", network, "--memory", str(limits["memory"]),
             "--memory-swap", str(limits["memory"]), "--pids-limit", str(limits["pids"]),
             "--security-opt", "no-new-privileges", "-w", WORKDIR]
     if limits.get("cpus"):
@@ -1116,6 +1215,7 @@ def phase(engine: Engine, name: str, *, image: str, command: list[str], network:
         args += ["-v", mount]
     row = {"phase": name, "engine": engine.name, "image": image, "command": list(command), "network": network,
            "limits": {**limits, "seconds": timeout}, "volumes": list(volumes),
+           **({"flags": list(flags)} if flags else {}),
            "started_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "outputs": []}
     started = time.monotonic()
     try:
@@ -1123,12 +1223,11 @@ def phase(engine: Engine, name: str, *, image: str, command: list[str], network:
         if copy is not None:
             with copy.open("rb") as handle:
                 checked(cli(engine, "cp", "-", f"{box}:/", stdin=handle), "cp of the copy")
-        log = out_dir / f"{name}.log"
-        row["log"] = str(log)
-        with log.open("wb") as handle:
+        path = out_dir / f"{log or name}.log"
+        row["log"] = str(path)
+        with path.open("ab" if log else "wb") as handle:
             try:
-                row["exit_code"] = cli(engine, "start", "-a", box, stdout=handle, stderr=subprocess.STDOUT,
-                                       timeout=timeout).returncode
+                row["exit_code"] = attached(engine, box, handle, timeout, paused)
                 row["outcome"] = "exited"
             except subprocess.TimeoutExpired:
                 cli(engine, "kill", box)
@@ -1150,6 +1249,27 @@ def phase(engine: Engine, name: str, *, image: str, command: list[str], network:
         cli(engine, "rm", "-f", box)
         row["duration_seconds"] = round(time.monotonic() - started, 3)
     return row
+
+
+def attached(engine: Engine, box: str, handle, timeout: float, paused: Callable[[], bool] | None = None) -> int:
+    """`start -a` of the created `box`, what it prints into `handle`, within `timeout` seconds: with `paused`, the
+    seconds while it holds (a connection waits for the user's answer, `Asked.waiting`) do not count, so the person's
+    time is never the command's. Its exit code; TimeoutExpired once the time is spent, the CLI's process ended."""
+    if paused is None:
+        return cli(engine, "start", "-a", box, stdout=handle, stderr=subprocess.STDOUT, timeout=timeout).returncode
+    argv = [*engine.argv, "start", "-a", box]
+    process = subprocess.Popen(argv, stdin=subprocess.DEVNULL, stdout=handle, stderr=subprocess.STDOUT)
+    spent, last = 0.0, time.monotonic()
+    while True:
+        try:
+            return process.wait(timeout=egress.POLL)
+        except subprocess.TimeoutExpired:
+            now = time.monotonic()
+            spent, last = spent + (0.0 if paused() else now - last), now
+            if spent >= timeout:
+                process.kill()
+                process.wait()
+                raise subprocess.TimeoutExpired(argv, timeout) from None
 
 
 class Header(tarfile.TarInfo):
@@ -1248,9 +1368,42 @@ def fetch(engine: Engine, box: str, path: str, out_dir: Path, budget: int) -> tu
     return [str(out_dir / member.name) for member in members if member.isfile()], total
 
 
-def start_proxy(engine: Engine, box: str, network: str, registries: tuple[str, ...]) -> None:
+def internal_network(engine: Engine, network: str) -> list[dict]:
+    """The run's `network` (`INTERNAL_NETWORK`): containers on it reach each other and the proxy by name, the
+    engine's resolver, and the host only where the engine takes its address off the bridge (`NO_HOST_ON_BRIDGE`, from
+    Docker's 28.0). An engine whose API is older (Podman's, Kiri 0.2.0's, an older Docker's) would ignore or refuse
+    the option: the network is made without it and the preparation goes on, with a `gateway_open` gap that says the
+    host's listeners on every address are within the project's reach. The gaps to report: none, or that one."""
+    said = cli(engine, "version", "--format", "{{.Server.APIVersion}}", timeout=30).stdout.decode("utf-8", "replace")
+    # The engine's API version is two whole numbers (`1.48`): no grammar, nothing a version library would add.
+    parts = said.strip().split(".")
+    api = tuple(map(int, parts)) if len(parts) == 2 and all(p.isascii() and p.isdigit() for p in parts) else ()
+    isolated = api >= INTERNAL_API
+    checked(cli(engine, "network", "create", *INTERNAL_NETWORK, *(NO_HOST_ON_BRIDGE if isolated else ()), network),
+            "network create")
+    return [] if isolated else [{
+        "kind": "gateway_open", "engine": engine.name, "api": said.strip() or "unknown",
+        "detail": f"{engine.name} (API {said.strip() or 'unknown'}) does not take the host's address off the "
+                  "run's network: the services of the host that listen on every address are reachable from "
+                  "the container through its gateway",
+        "remedy": "run the preparation with Docker Engine 28.0 or later, or with a Kiri that supports the option"}]
+
+
+def start_proxy(engine: Engine, box: str, network: str, registries: tuple[str, ...], project: str,
+                ask: bool = False) -> None:
+    """The proxy of a run, open to the `registries` that `egress.decide` allows the project (`egress.name`):
+    any other host is refused, and what it was asked is in the proxy's log (`PROXY_SCRIPT`), where the host reads it
+    as a request or a `host_denied` gap. The hosts the user approved for the project, always or for this analysis,
+    are open too: the run that asked for one, run again after the answer, reaches it. Every host the proxy gets is one
+    `egress.decide` allows: a blocked host is never open, whatever list holds it. With `ask` (a person answers,
+    `egress.answerable`), a host it does not open is held for the answer `Asked` copies in, not refused."""
+    state, answers = egress.load(project), egress.session(project)
+    registries = tuple(host for host in dict.fromkeys([*registries, *state["always"],
+                                                       *answers["allow"]])
+                       if egress.decide(host, project, state, answers) == "allow")
     source = base64.b64encode(PROXY_SCRIPT.encode("utf-8")).decode("ascii")
-    checked(cli(engine, "create", "--name", box, "--memory", str(128 * 2**20), "--pids-limit", "64",
+    checked(cli(engine, "create", "--name", box, *UNPRIVILEGED, "--memory", str(128 * 2**20), "--pids-limit", "64",
+                *(("-e", f"DAODAN_ASK={ANSWER_DIR}") if ask else ()),
                 PROXY_IMAGE, "python", "-c", f"import base64;exec(base64.b64decode('{source}'))",
                 str(PROXY_PORT), *registries), "create of the proxy")
     checked(cli(engine, "network", "connect", "--alias", "proxy", network, box), "network connect of the proxy")
@@ -1262,10 +1415,106 @@ def start_proxy(engine: Engine, box: str, network: str, registries: tuple[str, .
     raise RuntimeError("the registry proxy did not start")
 
 
+class Asked:
+    """The connections a run's proxy holds for the user's answer (`start_proxy` with `ask`), answered while the run
+    goes, as a PC's firewall answers: a thread reads the proxy's log every `egress.POLL` seconds; a host it holds
+    (`egress.ASKED`) is a request of the project's at once (`egress.collect`, `held`: the popup in the app), and once
+    `egress.decide` no longer says "ask" for it (the user answered, `egress.reply`) the answer is copied into the proxy's
+    container (`ANSWER_DIR`, with `cp`, the one way into a container every engine has), where the proxy reads it. The
+    channel is the engine's own CLI: `logs` out, `cp` in. `waiting` holds while a client still waits (the phase's time
+    limit is paused, `attached`); `settle`, once the run ended, waits for the answers its tool left behind when it gave
+    up (`egress.GONE`) and says whether one of those was allowed: the run then goes once more (`run_in_container`)."""
+
+    def __init__(self, engine: Engine, box: str, project: str):
+        self.engine, self.box, self.project = engine, box, project
+        self.rows: dict[str, dict] = {}  # host -> its request, as the proxy asked it
+        self.said: dict[str, str] = {}  # host -> "allow" or "deny", copied into the proxy
+        self.gone: set[str] = set()  # the hosts a client stopped waiting for
+        self.lock, self.stop = threading.Lock(), threading.Event()
+        # the context of the run: the tool its requests are asked under (`egress.asking`)
+        self.thread = threading.Thread(target=contextvars.copy_context().run, args=(self.loop,), daemon=True)
+
+    def loop(self) -> None:
+        while not self.stop.wait(egress.POLL):
+            try:
+                self.turn()
+            except (OSError, ValueError):  # a shared file that cannot be read now: the next turn reads it again
+                pass
+
+    def turn(self) -> None:
+        """One read of the proxy's log and of the user's answers."""
+        try:
+            log = cli(self.engine, "logs", self.box, timeout=60).stdout.decode("utf-8", "replace")
+        except (OSError, subprocess.TimeoutExpired):
+            return
+        with self.lock:
+            fresh = [row for row in egress.refused(log, egress.ASKED) if row["host"] not in self.rows]
+            self.rows.update((row["host"], row) for row in fresh)
+            self.gone |= {row["host"] for row in egress.refused(log, egress.GONE)}
+        if fresh:  # the requests, at once: the app shows them while the connection waits
+            egress.collect(self.project, fresh, waits=True)
+        state, answers = egress.load(self.project), egress.session(self.project)
+        for host in [host for host in list(self.rows) if host not in self.said]:
+            now = egress.decide(host, self.project, state, answers)
+            if now != "ask":
+                self.answer(host, now)
+
+    def answer(self, host: str, now: str) -> None:
+        """`now` ("allow" or "deny") for `host`, into the proxy's container: a tar with the one file, through `cp -`;
+        said once the engine took it (a copy that fails is tried again at the next turn)."""
+        with tempfile.TemporaryFile() as handle:
+            with tarfile.open(fileobj=handle, mode="w") as bundle:
+                folder = tarfile.TarInfo(ANSWER_DIR.lstrip("/"))
+                folder.type, folder.mode = tarfile.DIRTYPE, 0o755
+                bundle.addfile(folder)
+                data = now.encode("ascii")
+                entry = tarfile.TarInfo(f"{folder.name}/{hashlib.sha256(host.encode('utf-8')).hexdigest()}")
+                entry.size, entry.mode = len(data), 0o644
+                bundle.addfile(entry, io.BytesIO(data))
+            handle.seek(0)
+            try:
+                copied = cli(self.engine, "cp", "-", f"{self.box}:/", stdin=handle, timeout=60).returncode == 0
+            except (OSError, subprocess.TimeoutExpired):
+                copied = False
+        if copied:
+            with self.lock:
+                self.said[host] = now
+
+    def waiting(self) -> bool:
+        with self.lock:
+            return any(host not in self.said and host not in self.gone for host in self.rows)
+
+    def start(self) -> None:
+        self.thread.start()
+
+    def end(self) -> None:
+        """The thread ends, after one last read while the proxy is there."""
+        self.stop.set()
+        self.thread.join()
+        try:
+            self.turn()
+        except (OSError, ValueError):
+            pass
+
+    def settle(self) -> tuple[list[dict], bool]:
+        """Once the run ended: the answers it had not got, waited for (`egress.wait`, no time limit); then the hosts
+        whose client did not get its answer (it gave up, or its run ended first) that the user refused, which the proxy
+        never said it refused, and whether one of them was allowed."""
+        left = [host for host in self.rows if host not in self.said]
+        egress.wait(self.project, left)
+        state, answers = egress.load(self.project), egress.session(self.project)
+        unanswered = [host for host in self.rows if host in self.gone or host in left]
+        final = {host: self.said.get(host) or egress.decide(host, self.project, state, answers) for host in unanswered}
+        return ([self.rows[host] for host in unanswered if final[host] == "deny"],
+                any(now == "allow" for now in final.values()))
+
+
 class Said(NamedTuple):
-    """What the runs within `beside` say: each run's `services` and `ci_steps`, wherever its record lies."""
+    """What the runs within `beside` say: each run's `services` and `ci_steps`, wherever its record lies, and the hosts
+    it `asked` that the user has yet to answer (its result's, `run_in_container`)."""
     services: list
     ci_steps: list
+    asked: list
 
 
 @contextlib.contextmanager
@@ -1277,9 +1526,9 @@ def beside(services: list[dict], env: dict[str, str], steps: list[dict] = ()):
     `create`, `command` the image's command replaced when not empty), with `aliases`, `wait`, `after` and `files`
     where it has them (`start_services`); the pod's hosts name 127.0.0.1 for a `host` or an alias other than
     localhost (the module's docstring). Each step is `{declared_in, cwd, run}`, with `name`, `env` and `shell`
-    where it has them (`steps_script`). It yields a `Said` each run within extends with its result's `services`
-    and `ci_steps`."""
-    said = Said([], [])
+    where it has them (`steps_script`). It yields a `Said` each run within extends with its result's `services`,
+    `ci_steps` and `asked`."""
+    said = Said([], [], [])
     token = BESIDE.set((list(services), dict(env), list(steps), said))
     try:
         yield said
@@ -1349,21 +1598,6 @@ def stepped(text: str, steps: list[dict], token: str, limit: float) -> list[dict
     return rows
 
 
-def leaves(run: Callable, network: str, token: str) -> str | None:
-    """None when the engine takes a container off its first network, as the pod leaves the preparation's before
-    the tests; otherwise the engine's answer (Kiri 0.2.0 refuses: crates/kiri/src/daemon/engine.rs:2357)."""
-    box = f"daodan-probe-{token}"
-    try:
-        checked(run("create", "--name", box, "--network", network, PROXY_IMAGE, "true"), "create of the probe")
-        answer = run("network", "disconnect", network, box)
-        said = (answer.stderr or answer.stdout or b"").decode("utf-8", "replace").strip()
-        return None if answer.returncode == 0 else said[-300:] or f"code {answer.returncode}"
-    except (OSError, RuntimeError, subprocess.TimeoutExpired) as error:
-        return str(error)
-    finally:
-        run("rm", "-f", box)
-
-
 def qualified(image: str) -> str:
     """`image` with the registry Docker reads into a short name (Docker Hub, `library/` for an official image):
     Podman resolves a short name only through its own configuration, and never without a terminal."""
@@ -1406,17 +1640,18 @@ def reached(run: Callable, network: str, ports: list[str]) -> bool:
     """Whether each of `ports` accepts a connection at the localhost of `network`, asked from a container of the
     pod's own image in it, as GitLab's runner asks from a container beside the service."""
     try:
-        return run("run", "--rm", "--network", network, "--memory", str(64 * 2**20), "--pids-limit", "16",
-                   "--security-opt", "no-new-privileges", PROXY_IMAGE, "python3", "-c", REACH, *ports,
+        return run("run", "--rm", *UNPRIVILEGED, "--network", network, "--memory", str(64 * 2**20), "--pids-limit",
+                   "16", PROXY_IMAGE, "python3", "-c", REACH, *ports,
                    timeout=60).returncode == 0
     except subprocess.TimeoutExpired:
         return False
 
 
-def bound(copy: Path, files: list[list[str]]):
+def bound(copy: Path, files: list[list[str]], readable: bool = False):
     """A tar of the project's files a service's bind mounts name (`files`, each `[source in the project, target]`),
     from the copy's `work/` (`copy_perimeter`), each at its target: an empty folder for a source the copy does not
-    hold, as the engine makes one for a bind mount's missing source."""
+    hold, as the engine makes one for a bind mount's missing source. `readable`: each readable by any user, for a
+    container of Daodan's (`NOBODY`), where the engine's `cp` makes them root's."""
     out = tempfile.TemporaryFile()
     with tarfile.open(copy) as source, tarfile.open(fileobj=out, mode="w") as target:
         members = source.getmembers()
@@ -1427,7 +1662,8 @@ def bound(copy: Path, files: list[list[str]]):
             held = [one] if one is not None and not one.isdir() else [
                 member for member in members if member.name == prefix or member.name.startswith(prefix + "/")]
             for member in held:
-                target.addfile(member.replace(name=root + member.name[len(prefix):], deep=False),
+                mode = member.mode | (0o555 if member.isdir() else 0o444) if readable else member.mode
+                target.addfile(member.replace(name=root + member.name[len(prefix):], mode=mode, deep=False),
                                source.extractfile(member) if member.isfile() else None)
             if not held:
                 folder = tarfile.TarInfo(root)
@@ -1549,9 +1785,9 @@ def start_services(run: Callable, services: list[dict], network: str, limits: di
             args = [*args[:at], "disable", *args[at + 1:]] if at else [*args, "--health-interval", "disable"]
         try:
             if not created:
-                checked(run("create", "--name", box, "--network", network, "--memory", str(limits["memory"]),
-                            "--memory-swap", str(limits["memory"]), "--pids-limit", str(limits["pids"]),
-                            "--security-opt", "no-new-privileges", *env, *args, service["pinned"],
+                checked(run("create", "--name", box, *SERVICE, "--network", network, "--memory",
+                            str(limits["memory"]), "--memory-swap", str(limits["memory"]), "--pids-limit",
+                            str(limits["pids"]), "--security-opt", "no-new-privileges", *env, *args, service["pinned"],
                             *service.get("command", ())), "create")
             if service.get("files") and not created:
                 if copy is None:
@@ -1568,20 +1804,53 @@ def start_services(run: Callable, services: list[dict], network: str, limits: di
 
 def start_pod(engine: Engine, services: list[dict], network: str, token: str, seconds: float,
               cleanup: list) -> tuple[str | None, str | None]:
-    """The pod of `services`: a container that holds their network namespace on `network` (`none` for the tests
-    alone, the preparation's internal one while the CI's steps run beside them), with a host per name they are
-    reached by, started; its removal and theirs put first in `cleanup`. `(pod, None)`, or `(None, cause)`."""
+    """The pod of `services`: a container that holds their network namespace on `network` (the run's internal one,
+    whose way out is its proxy), with a host per name they are reached by, started; its removal and theirs put first
+    in `cleanup`. `(pod, None)`, or `(None, cause)`."""
     pod = f"daodan-pod-{token}"
     cleanup[:0] = [*(("rm", "-f", f"daodan-svc-{token}-{n}") for n in range(len(services))), ("rm", "-f", pod)]
     hosts = sorted({f"--add-host={name}:127.0.0.1" for s in services
                     for name in (s.get("host"), *s.get("aliases", ())) if name not in (None, "localhost")})
     try:
-        checked(cli(engine, "create", "--name", pod, "--network", network, *hosts, "--memory", str(64 * 2**20),
-                    "--pids-limit", "16", PROXY_IMAGE, "sleep", str(int(seconds) + 600)), "create of the pod")
+        checked(cli(engine, "create", "--name", pod, *UNPRIVILEGED, "--network", network, *hosts, "--memory",
+                    str(64 * 2**20), "--pids-limit", "16", PROXY_IMAGE, "sleep", str(int(seconds) + 600)),
+                "create of the pod")
         checked(cli(engine, "start", pod), "start of the pod")
         return pod, None
     except (OSError, RuntimeError, subprocess.TimeoutExpired) as error:
         return None, str(error)
+
+
+def own(engine: Engine, image: str, copy: Path | None, mounts: list[str], limits: dict, timeout: float,
+        out_dir: Path, state: bool = True) -> dict:
+    """The phase that puts the `copy` in the volumes of `mounts` and gives /work to `NOBODY`, and the state volume
+    with `state`: Daodan's `chown` alone, as root with no capability but `CHOWN`, with no network. Without `state`
+    the tools write it next (`tool_phase`), as root without DAC_OVERRIDE, which writes no folder of another user;
+    they give it to `NOBODY` themselves. Its record row."""
+    return phase(engine, "own", image=image, command=["chown", "-R", NOBODY, WORKDIR, *([STATE] if state else [])],
+                 network="none",
+                 env={}, limits=limits, timeout=timeout, copy=copy, outputs=[], out_dir=out_dir, volumes=mounts,
+                 flags=OWN)
+
+
+def tool_script(tools: dict) -> str:
+    """The script of `tool_phase`: the recipes (`tools`' `lines`) into the state volume, then the volume given to
+    `NOBODY`. Another engine runs it as the first part of its preparation (`benchmarks/project-model/modal_pipeline.py`)."""
+    return "\n".join(["set -u", f'mkdir -p "$HOME" {STATE}/tools/bin', *tools["lines"], f"chown -R {NOBODY} {STATE}"])
+
+
+def tool_phase(engine: Engine, image: str, tools: dict, network: str, env: dict[str, str], state: str,
+               limits: dict, timeout: float, out_dir: Path, log: str = "prepare",
+               paused: Callable[[], bool] | None = None) -> dict:
+    """The recipes of `preparation.NEEDS` (`tools`' `lines`) as root, with the state volume (`state`, `name:path`)
+    and without /work, with no capability but those their recipes need (`tools`' `caps`) and `CHOWN`, which then
+    gives the state volume back to `NOBODY`; on `network`, the proxy's (`paused`: `phase`'s). Its log begins
+    `<log>.log`; its row."""
+    caps = sorted({"CHOWN", *tools.get("caps", ())})
+    return phase(engine, "tools", image=image, command=["sh", "-c", tool_script(tools)], network=network, env=env,
+                 limits=limits, timeout=timeout, copy=None, outputs=[], out_dir=out_dir, volumes=[state],
+                 flags=("--cap-drop", "ALL", *(word for cap in caps for word in ("--cap-add", cap))), log=log,
+                 paused=paused)
 
 
 def declared(record: Path, image: str, command: list[str], gap: Gap) -> dict:
@@ -1593,15 +1862,42 @@ def declared(record: Path, image: str, command: list[str], gap: Gap) -> dict:
             "record": str(record)}
 
 
-def run_in_container(project: Path, command: list[str], *, image: str, out_dir: Path, prepare: list[str] | None = None,
-                     outputs: list[str] = (), env: dict[str, str] | None = None, timeout: float = 600,
-                     prepare_timeout: float = 1800, memory: int = 2 * 2**30, pids: int = 1024,
-                     cpus: float | None = None, registries: tuple[str, ...] = REGISTRIES,
-                     engine: Engine | str | None = None,
-                     inputs: dict[str, Path] | Callable[[], dict[str, Path]] | None = None,
-                     keep_root: bool = False, dotenv_env: list[tuple[str, str]] = (), blind: bool = False,
-                     node_restore: dict | None = None) -> dict:
-    """Run `command` in a container over a copy of `project`; `prepare` first, with the registries open.
+def run_in_container(project: Path, command: list[str], **options) -> dict:
+    """`run_once` (its arguments and its result), and once more when its tool gave up waiting for a host that the user
+    then allowed (`Asked.settle`, the owner's decision of 28 November 2026): the second run opens it from the start,
+    and its result is the one; the outputs of the first are removed first, as `fetch` never writes over a file.
+    Within `beside`, the hosts the one result asked go to its `Said` (`asked`)."""
+    result = run_once(project, command, **options)
+    if result.pop("again", False):
+        out_dir = Path(options["out_dir"]).resolve()
+        for path in options.get("outputs") or ():
+            target = out_dir / posixpath.basename(path.rstrip("/"))
+            if target.name in RUN_FILES or target == out_dir:  # never an output (`fetch`): the run's own
+                continue
+            if target.is_dir() and not target.is_symlink():
+                shutil.rmtree(target)
+            else:
+                target.unlink(missing_ok=True)
+        result = run_once(project, command, **options)
+        result.pop("again", None)
+    if (beside := BESIDE.get()) and result.get("asked"):
+        beside[3].asked.extend(result["asked"])
+    return result
+
+
+def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, prepare: list[str] | None = None,
+             outputs: list[str] = (), env: dict[str, str] | None = None, timeout: float = 600,
+             prepare_timeout: float = 1800, memory: int = 2 * 2**30, pids: int = 1024,
+             cpus: float | None = None, registries: tuple[str, ...] = REGISTRIES,
+             engine: Engine | str | None = None,
+             inputs: dict[str, Path] | Callable[[], dict[str, Path]] | None = None,
+             keep_root: bool = False, dotenv_env: list[tuple[str, str]] = (), blind: bool = False,
+             node_restore: dict | None = None, tools: dict | None = None,
+             generate: str | None = None) -> dict:
+    """Run `command` in a container over a copy of `project`; `prepare` first. Both, and every phase between them that
+    runs the project's code, reach out only through the run's proxy, which opens the hosts `egress` allows. Where a
+    person answers (`egress.answerable`), a connection to a host that asks waits for the answer (`Asked`), and that
+    time does not count against `timeout` or `prepare_timeout`; elsewhere the proxy refuses it at once.
 
     `inputs` maps a container path to a host file the copy carries there, or is a function returning that map,
     called once an engine answers, which may raise Gap. With `prepare`, inputs lie under /work or /daodan/state
@@ -1609,11 +1905,12 @@ def run_in_container(project: Path, command: list[str], *, image: str, out_dir: 
     Engine, "daodan" for Daodan's own, or None to find one. Within `beside`, its services start in the pod the
     execution joins and its variables reach both phases under `env`. The result's `state` is
     `done` (the command exited, `exit_code` says how), `timeout`, `failed` (with `cause`) or `gap`
-    (with `cause` and `remedy`); `outputs` lists the files brought back into `out_dir`; `services`, with
+    (with `cause` and `remedy`); `refused`, when the run's proxy refused a host, lists each `{host, port}`
+    asked of it, and `asked` those the user has yet to answer (`egress.collect`), with their `gaps`:
+    `host_denied`, and `approval_required` when the run failed (for `run_commands`, a command did); `outputs` lists the files brought back into `out_dir`; `services`, with
     services, each `{name, image, pinned, outcome}`, `outcome` `ready` or `failed` with `cause`: the execution
     runs without a service that failed. Within `beside` with steps, they run at the end of the preparation
-    (`steps_script`), with the services beside them where the engine takes the pod off the preparation's network
-    before the execution (`leaves`); `ci_steps` gives each one's `{declared_in, name, outcome, exit_code,
+    (`steps_script`), with the services beside them; `ci_steps` gives each one's `{declared_in, name, outcome, exit_code,
     duration_seconds, cause}` (`stepped`). `dotenv_env`, `(name, file)` of tracked .env files, reach both phases
     with their values (`dotenv_values`), never on record and masked in what the run keeps: a Dockerfile stage's
     ARG, in the environment of every RUN after it, as BuildKit gives it. With `keep_root`, execution starts from
@@ -1625,6 +1922,13 @@ def run_in_container(project: Path, command: list[str], *, image: str, out_dir: 
     read, and what the run keeps is neither masked nor withheld.
     With `node_restore`, the analysis prepares the checkout in separate volumes and clones them read-only into
     this run's private work and state volumes before its own preparation. Each run still installs its adapter.
+    With `tools` (`preparation.setup`'s `{lines, caps}`: the recipes of `preparation.NEEDS`) the preparation is a
+    restore (`T3.A.6b`): the copy goes into the volumes, given to `NOBODY` (`own`); `tools` install as root into the
+    state volume alone (`tool_phase`); the preparation runs as `NOBODY` with no capability (`RESTORE`), unless the
+    CI's steps run in it. Without, one preparation as root, as a CI's job runs.
+    With `generate` (`preparation.rebuild`'s lines: the lifecycle scripts of the packages the preparation restored
+    without them), a phase behind the proxy runs it after the preparation, as its user, its output in `prepare.log`;
+    the CI's steps then run in a phase of their own after it (`T3.A.6d`).
     """
     project, out_dir = Path(project).resolve(), Path(out_dir).resolve()
     if out_dir == project or project in out_dir.parents:
@@ -1635,7 +1939,7 @@ def run_in_container(project: Path, command: list[str], *, image: str, out_dir: 
     out_dir.mkdir(parents=True, exist_ok=True)
     record = out_dir / RECORD_NAME
     limits = {"memory": int(memory), "pids": int(pids), "cpus": cpus}
-    services, variables, steps, said = BESIDE.get() or ((), {}, (), Said([], []))
+    services, variables, steps, said = BESIDE.get() or ((), {}, (), Said([], [], []))
     env = {**variables, **(env or {})}
     try:
         free = free_memory()
@@ -1647,10 +1951,20 @@ def run_in_container(project: Path, command: list[str], *, image: str, out_dir: 
         return declared(record, image, command, gap)
     token = uuid.uuid4().hex[:12]
     cleanup: list[tuple[str, ...]] = []
+    walled: list[str] = []  # the run's network, once `firewall` made it with its proxy
+    asking: list[Asked] = []  # where a person answers, what answers its proxy's held connections
+    interrupted = False  # an interruption does not wait for the person (`Asked.settle`)
     held: tuple[Path, list[str]] | None = None
     kept_image: str | None = None  # `keep_root`'s image, on record with the volumes
     hide: Callable[[str], str] | None = None  # the masks of the tracked .env files' values (`masker`)
     result = {"state": "failed", "exit_code": None, "outputs": [], "record": str(record), "engine": found.name}
+    logged: list[str] = []  # the proxy whose refusals are still to read, in `finally`
+
+    def read_refusals() -> None:
+        while logged:
+            if turned := egress.refused(cli(found, "logs", logged.pop()).stdout.decode("utf-8", "replace")):
+                result["refused"] = turned
+
     try:
         sweep(found)
 
@@ -1682,6 +1996,28 @@ def run_in_container(project: Path, command: list[str], *, image: str, out_dir: 
             exported_values = exported(dotenv_env, values)
             run_copy, mounts, env = copy, [], {"HOME": HOME, **(env or {})} if prepare else dict(env or {})
             joined, said_steps, steps = None, [], list(steps)
+            network, proxy = f"daodan-net-{token}", f"daodan-proxy-{token}"
+            local = ("localhost", "127.0.0.1", "::1", *sorted({name for s in pinned for name in (
+                s.get("host"), *s.get("aliases", ())) if name and name != "localhost"}))
+            proxied = {**env, **exported_values, **proxy_environment(f"http://proxy:{PROXY_PORT}", local)}
+
+            def firewall() -> None:
+                """The run's internal network and its proxy, its only way out, made once: every phase that runs the
+                project's code is on it, and the proxy stays until the run ends."""
+                if walled:
+                    return
+                walled.append(network)
+                if opened := internal_network(found, network):  # a note, not a stop: the run goes on
+                    result["gaps"] = [*(result.get("gaps") or ()), *opened]
+                cleanup.extend([("rm", "-f", proxy), ("network", "rm", network)])
+                start_proxy(found, proxy, network, tuple(registries), egress.name(project), egress.answerable())
+                logged.append(proxy)
+                if egress.answerable():  # a person answers: each connection waits for the answer (`Asked`)
+                    asking.append(Asked(found, proxy, egress.name(project)))
+                    asking[0].start()
+
+            def paused() -> Callable[[], bool] | None:
+                return asking[0].waiting if asking else None
 
             def hidden(row: dict) -> dict:  # what the run printed, masked in its log, its outputs and its row
                 mask_file(row.get("log"), hide)
@@ -1727,6 +2063,8 @@ def run_in_container(project: Path, command: list[str], *, image: str, out_dir: 
                     checked(cli(found, "volume", "create", name), "volume create")
                 mounts = [f"{names[0]}:{WORKDIR}", f"{names[1]}:{STATE}"]
                 prepare_copy = copy
+                (out_dir / "prepare.log").unlink(missing_ok=True)  # the phases of this preparation write it in turn
+                split = tools is not None
                 if node_restore:
                     import node_preparation
                     visibility = ("blind" if blind else "values") if digest.get("dotenv") else "plain"
@@ -1734,15 +2072,25 @@ def run_in_container(project: Path, command: list[str], *, image: str, out_dir: 
                         found, image, project, copy, node_restore, visibility, mounts, limits, prepare_timeout, out_dir, hide)
                     if restore_gaps:
                         result["gaps"] = [*(result.get("gaps") or ()), *restore_gaps]
-                network, proxy = f"daodan-net-{token}", f"daodan-proxy-{token}"
-                checked(cli(found, "network", "create", "--internal", network), "network create")
-                cleanup += [("rm", "-f", proxy), ("network", "rm", network)]
-                start_proxy(found, proxy, network, tuple(registries))
-                refused = leaves(engine_cli, network, token) if steps and pinned else None
-                if refused:  # the pod could not leave the network: no step runs beside the services
-                    said_steps, steps = unrun(f"{found.name} cannot take the pod of the services off the preparation's "
-                                              f"network before the tests, so no step runs beside them: {refused}"), []
-                elif steps and pinned:  # the services first, in a pod on the preparation's network
+                if split:
+                    owned = own(found, image, prepare_copy, mounts, limits, prepare_timeout, out_dir,
+                                not tools.get("lines"))
+                    append_record(record, hidden(owned))
+                    if owned["outcome"] != "exited" or owned["exit_code"] != 0:
+                        result["cause"] = owned.get("cause") or f"the copy was not given to {NOBODY}; see own.log"
+                        report()
+                        return result
+                    prepare_copy = None
+                firewall()
+                if split and tools.get("lines"):
+                    made = tool_phase(found, image, tools, network, proxied, mounts[1], limits, prepare_timeout,
+                                      out_dir, paused=paused())
+                    append_record(record, hidden(made))
+                    if made["outcome"] != "exited" or made["exit_code"] != 0:
+                        result["cause"] = made.get("cause") or f"the tools did not install; see {made['log']}"
+                        report()
+                        return result
+                if steps and pinned:  # the services first, in a pod on the run's network, for the steps and the tests
                     pod, failure = start_pod(found, pinned, network, token, prepare_timeout + 2 * timeout, cleanup)
                     if pod:
                         joined = f"container:{pod}"
@@ -1750,12 +2098,30 @@ def run_in_container(project: Path, command: list[str], *, image: str, out_dir: 
                                                  copy)
                     else:
                         served, pinned = served + unstarted(failure), []
+                user = RESTORE if split and not (steps or kept_image) else ()
+                inside = steps and not generate  # with `generate`, the steps run after it, in a phase of their own
                 row = phase(found, "prepare", image=image, network=joined or network,
-                            command=["sh", "-c", steps_script(steps, timeout, token), "sh", *prepare] if steps
-                            else prepare, env={**env, **exported_values, **proxy_environment(f"http://proxy:{PROXY_PORT}")},
-                            limits=limits, timeout=prepare_timeout + (timeout if steps else 0), copy=prepare_copy, outputs=[],
-                            out_dir=out_dir, volumes=mounts, commit=kept_image)
+                            command=["sh", "-c", steps_script(steps, timeout, token), "sh", *prepare] if inside
+                            else prepare, env=proxied, limits=limits,
+                            timeout=prepare_timeout + (timeout if inside else 0), copy=prepare_copy, outputs=[],
+                            out_dir=out_dir, volumes=mounts, commit=kept_image, flags=user, log="prepare",
+                            paused=paused())
                 append_record(record, {**hidden(row), "copy": digest})
+                last = row  # the row of the container committed as `kept_image`
+                if generate and row["outcome"] == "exited" and row["exit_code"] == 0 and (
+                        not kept_image or "committed" in row):
+                    for name, net, argv, seconds, given in (
+                            ("generate", network, ["sh", "-c", generate], prepare_timeout, proxied),
+                            *((("steps", joined or network, ["sh", "-c", steps_script(steps, timeout, token), "sh",
+                                                             "true"], timeout, proxied),) if steps else ())):
+                        row = phase(found, name, image=kept_image or image, network=net, command=argv, env=given,
+                                    limits=limits, timeout=seconds, copy=None, outputs=[], out_dir=out_dir,
+                                    volumes=mounts, commit=kept_image if name == "steps" else None, flags=user,
+                                    log="prepare", paused=paused())
+                        append_record(record, hidden(row))
+                        last = row if name == "steps" else last
+                        if row["outcome"] != "exited" or row["exit_code"] != 0:
+                            break
                 if steps:
                     log = Path(row["log"]).read_bytes().decode("utf-8", "replace") if row.get("log") else ""
                     said_steps = stepped(log, steps, token, timeout)
@@ -1765,26 +2131,22 @@ def run_in_container(project: Path, command: list[str], *, image: str, out_dir: 
                         f" with code {row['exit_code']}" if row["exit_code"] is not None else "") + f"; see {row['log']}")
                     report()
                     return result
-                if kept_image and "committed" not in row:
-                    raise Gap(f"{found.name} did not commit the preparation's container: {row.get('commit_failed')}",
+                if kept_image and "committed" not in last:
+                    raise Gap(f"{found.name} did not commit the preparation's container: {last.get('commit_failed')}",
                               "run Daodan with an engine that commits a container (Docker, Podman)")
                 run_copy, based, image = None, image, kept_image or image
-                if joined:  # the proxy goes and the pod leaves the network: the tests reach the services, and only them
-                    checked(cli(found, "rm", "-f", proxy), "rm of the proxy")
-                    checked(cli(found, "network", "disconnect", network, joined.partition(":")[2]),
-                            "network disconnect of the pod")
+            firewall()  # a run without a preparation is behind the proxy all the same
             if pinned and joined is None:
-                pod, failure = start_pod(found, pinned, "none", token, timeout, cleanup)
+                pod, failure = start_pod(found, pinned, network, token, timeout, cleanup)
                 if pod:
                     joined = f"container:{pod}"
                     served += start_services(engine_cli, pinned, joined, limits, token, found.name != "podman", copy)
                 else:
                     served += unstarted(failure)
-            joined = joined or "none"
             report()
-            row = phase(found, "execute", image=image, command=command, network=joined,
-                        env={**env, **exported_values, **proxy_environment("")}, limits=limits, timeout=timeout,
-                        copy=run_copy, outputs=list(outputs), out_dir=out_dir, volumes=mounts)
+            row = phase(found, "execute", image=image, command=command, network=joined or network, env=proxied,
+                        limits=limits, timeout=timeout, copy=run_copy, outputs=list(outputs), out_dir=out_dir,
+                        volumes=mounts, paused=paused())
             append_record(record, {**hidden(row), "copy": digest, **({"from": based} if kept_image else {})})
             result.update(exit_code=row.get("exit_code"), outputs=row["outputs"],
                           state={"exited": "done", "timeout": "timeout"}.get(row["outcome"], "failed"))
@@ -1792,13 +2154,22 @@ def run_in_container(project: Path, command: list[str], *, image: str, out_dir: 
                 result["cause"] = row["cause"]
             return result
     except Gap as gap:
-        return {**declared(record, image, command, gap), "engine": found.name}
+        gaps = [*(result.get("gaps") or ()), *gap.gaps]  # what the copy left out, and the gaps that say the gap
+        result.update(declared(record, image, command, gap), **({"gaps": gaps} if gaps else {}))
+        return result
     except (OSError, RuntimeError, subprocess.TimeoutExpired) as error:
         result["cause"] = str(error)
         return result
+    except BaseException:  # an interruption, or an error no caller foresees: no wait for the person
+        interrupted = True
+        raise
     finally:
-        if hide and isinstance(result.get("cause"), str):
-            result["cause"] = hide(result["cause"])
+        if asking:  # its last read while the proxy is there
+            asking[0].end()
+        try:  # a run stopped during its preparation still says what its proxy refused
+            read_refusals()
+        except (OSError, subprocess.TimeoutExpired):
+            pass
         for args in cleanup:
             try:
                 cli(found, *args)
@@ -1810,6 +2181,17 @@ def run_in_container(project: Path, command: list[str], *, image: str, out_dir: 
             except (OSError, subprocess.TimeoutExpired):
                 pass
         found.stop()
+        if asking and not interrupted:  # the run stops here for the answers its tool did not wait for
+            denied_late, result["again"] = asking[0].settle()
+            said_refused = result.get("refused") or []
+            if late := [row for row in denied_late if row not in said_refused]:
+                result["refused"] = [*said_refused, *late]
+        if result.get("refused"):  # the requests to answer and the denials, in the gaps of every caller
+            result["asked"], denied = egress.collect(egress.name(project), result["refused"])
+            result["gaps"] = [*(result.get("gaps") or ()), *denied,
+                              *(egress.approval_gap(result["asked"]) if result["state"] != "done" else ())]
+        if hide and isinstance(result.get("cause"), str):
+            result["cause"] = hide(result["cause"])
 
 
 def command_lines(commands: list[tuple[int, dict]], into: str) -> str:
@@ -1826,9 +2208,9 @@ def command_lines(commands: list[tuple[int, dict]], into: str) -> str:
 
 def run_commands(project: Path, commands: list[dict], *, image: str, out_dir: Path, values: bool = False,
                  **options) -> dict:
-    """Commands as data, each `{tool, argv, cwd, env, network}`, in one container run over a copy of `project`:
-    those whose `network` is "registries" in the preparation, the others ("none", the default) in execution.
-    `cwd` is relative to the copy. The result of `run_in_container` (`options` are its own), with `root`, the
+    """Commands as data, each `{tool, argv, cwd, env, phase}`, in one container run over a copy of `project`:
+    those whose `phase` is "prepare" in the preparation, the others ("execute", the default) in execution; both
+    phases reach out through the run's proxy alone (`run_in_container`). `cwd` is relative to the copy. The result of `run_in_container` (`options` are its own), with `root`, the
     copy's folder, and `results`: each command's `returncode` (None when it did not run), `stdout` and `stderr`,
     in the given order. The commands describe the project and see no value of its tracked `.env` files: those
     hold each value's name before they run (`named`), so what they print is kept as printed (`blind`). With
@@ -1838,10 +2220,10 @@ def run_commands(project: Path, commands: list[dict], *, image: str, out_dir: Pa
         target = posixpath.normpath(posixpath.join(WORKDIR, item.get("cwd") or "."))
         inside = target == WORKDIR or target.startswith(WORKDIR + "/")
         if not item.get("argv") or posixpath.isabs(item.get("cwd") or ".") or not inside or (
-                item.get("network", "none") not in NETWORKS):
-            raise ValueError(f"a command needs an argv, a folder inside the copy and a network in {NETWORKS}: {item}")
-    early = [(n, item) for n, item in enumerate(commands) if item.get("network") == "registries"]
-    late = [(n, item) for n, item in enumerate(commands) if item.get("network", "none") == "none"]
+                item.get("phase", "execute") not in PHASES):
+            raise ValueError(f"a command needs an argv, a folder inside the copy and a phase in {PHASES}: {item}")
+    early = [(n, item) for n, item in enumerate(commands) if item.get("phase") == "prepare"]
+    late = [(n, item) for n, item in enumerate(commands) if item.get("phase", "execute") == "execute"]
     kept_results = f"{STATE}/results"
     placed = named(values=DOTENV_VALUES if values else None)
     carry = placed + f"mkdir -p {RESULTS}\n" + (f"cp -R {kept_results}/. {RESULTS}/ 2>/dev/null\n" if early else "")
@@ -1856,4 +2238,8 @@ def run_commands(project: Path, commands: list[dict], *, image: str, out_dir: Pa
                 if (folder / str(number) / name).is_file() else "" for name in ("code", *STREAMS)}
         code = read.pop("code").strip()
         results.append({"returncode": int(code) if code.lstrip("-").isdigit() else None, **read})
-    return {**result, "root": WORKDIR, "results": results}
+    gaps = result.get("gaps") or []
+    if result.get("asked") and any(item["returncode"] != 0 for item in results) and not any(
+            gap["kind"] == "approval_required" for gap in gaps):  # a command failed where the run asked for a host
+        gaps = [*gaps, *egress.approval_gap(result["asked"])]
+    return {**result, "root": WORKDIR, "results": results, **({"gaps": gaps} if gaps else {})}

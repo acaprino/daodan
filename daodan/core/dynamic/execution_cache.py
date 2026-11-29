@@ -38,7 +38,7 @@ def recorder_fingerprint(module: str) -> str:
 
 def key(binding: dict, graphs: dict, languages: list[str], observer, plan: dict) -> str:
     inputs = [binding["manifest_digest"], binding["parser_fingerprint"], binding["resolver_version"],
-              observer.ENTRY, observer.VERSION, recorder_fingerprint(getattr(observer, "__name__", "")),
+              observer.NAME, observer.VERSION, recorder_fingerprint(getattr(observer, "__name__", "")),
               [(language, graphs[language]["engine"], graphs[language].get("version"),
                 graphs[language].get("adapter_digest")) for language in languages],
               plan]
@@ -62,9 +62,30 @@ def read(path: Path, expected: str, coverage: dict, runs: int) -> dict:
         return {}
 
 
+# The gaps of a run whose outcome comes from the environment, not the code: a service that did not start, a step of the
+# CI that failed or did not run, a host request nobody answered (the owner, 28 November 2026, plan step T3.B.36).
+RETRIED = ("service_unavailable", "ci_step_failed", "ci_step_not_run", "approval_required")
+
+
+def reusable(gaps, planned=()) -> bool:
+    """Whether a finished run that said `gaps` is reused on the same snapshot, by an observer and by the app: not when
+    one is `RETRIED`, which the next analysis tries again. The plan's own (`planned`: a service whose image the CI
+    computes, a step Daodan does not run) are in the key, and the same plan says them again."""
+    return not any(gap.get("kind") in RETRIED and gap not in planned for gap in gaps)
+
+
 def finished(test: dict | None) -> bool:
-    return bool(test and (test.get("equivalent_completed") or
-                          test.get("state") == "ran" and test.get("exit_code") in (None, 0)))
+    return bool(test and not test.get("retried") and (
+        test.get("equivalent_completed") or test.get("state") == "ran" and test.get("exit_code") in (None, 0)))
+
+
+def retried(tests: list, retry: list[int], gaps) -> None:
+    """Mark the runs of this attempt (`retry`) not finished where its run said a gap of `RETRIED` (`reusable`): the
+    next analysis runs them again, and a run that replaces one drops the mark (`update_tests`)."""
+    if not reusable(gaps):
+        for index in retry:
+            if tests[index]:  # one with no receipt runs again all the same
+                tests[index] = {**tests[index], "retried": True}
 
 
 def update_tests(tests: list, retry: list[int], planned: list[dict], result: dict) -> None:
@@ -110,12 +131,12 @@ def merge_sites(old: list[dict], new: list[dict]) -> list[dict]:
     return [{**site, "callees": list(callees.values())} for site, callees in sites.values()]
 
 
-def save(path: Path, expected: str, tests: list, outcomes: dict, at: str, sites: list, pairs: list, attempt: int,
+def save(path: Path, expected: str, tests: list, outcomes: dict, at: str, sites: list, attempt: int,
          ui_gaps: list) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     cache = {"key": expected, "tests": tests, "outcomes": outcomes, "at": at, "attempt": attempt, "ui_gaps": ui_gaps}
     # Completed commands only need their summary. Keep raw observations across an incomplete batch until the
     # retry can join the union on the original static graph, including evidence from a timed-out process.
     if not all(finished(test) for test in tests):
-        cache.update(sites=sites, sampled=pairs)
+        cache.update(sites=sites)
     _write_json_atomic(path, cache)

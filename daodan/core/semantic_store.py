@@ -333,8 +333,8 @@ class _Resolver:
             cursor = self.db.execute("SELECT payload FROM sem_exports WHERE file=? AND name=? ORDER BY rowid", (rel, exported))
             matches = cursor.fetchmany(2)
             cursor.close()
-            if len(matches) != 1:
-                return None, "export-missing-or-ambiguous"
+            if len(matches) != 1:  # none: the file does not export it; several: it does, in more records than one (an overload, a value and a type)
+                return None, "export-ambiguous" if matches else "export-missing"
             export = _unpack(matches[0][0])
             if export.get("type_only"):
                 return None, "type-only-export"
@@ -1960,14 +1960,7 @@ def _engine_comparison(before, after):
         return "incomparable", "only one snapshot has a verified engine pass"
     if before["profile"]["engine"] != after["profile"]["engine"]:
         return "incomparable", "engine versions differ"
-    # The calls a pass's limit or stride left out, per language (`not-selected` holes of its coverage).
-    left_out = [{language: (entry.get("holes") or {}).get("not-selected", {}).get("count", 0)
-                 for language, entry in (view["coverage"].get("languages") or {}).items()} for view in (before, after)]
-    if not any(any(counts.values()) for counts in left_out):
-        return "complete", None
-    if left_out[0] != left_out[1]:
-        return "incomparable", "sampled coverage differs"
-    return "partial", "only positively resolved witnesses are comparable; absence is not evidence"
+    return "complete", None
 
 
 def build_stale_callers(base, candidate, *, limit=100,

@@ -30,6 +30,7 @@ for path in (str(SCRIPTS), str(HERE)):
 
 import code_graph  # noqa: E402
 import container  # noqa: E402
+import egress  # noqa: E402
 import dynamic  # noqa: E402
 import engine_tools  # noqa: E402
 import preparation  # noqa: E402
@@ -186,7 +187,7 @@ def test_without_the_recorders_files_nothing_is_read(tmp_path):
 def test_the_sites_join_the_snapshots_references_and_close_what_only_a_run_shows(tmp_path):
     project = write_project(tmp_path / "project")
     manifest = tmp_path / "out" / "manifest.sqlite"
-    snapshot.write_snapshot(project, manifest)
+    snapshot.read_project(project, manifest)
     sites, _facts = observer.read(observation(tmp_path / "observed"))
     with code_graph.Snapshot(manifest) as snap:
         rows, facts = dynamic.join(snap, "go", sites, [], observer)
@@ -238,6 +239,21 @@ def test_the_root_module_the_pre_map_names_by_the_empty_path_is_planned_once():
         planned = observer.plan({"units": given}, files, None)
         assert [(run["root"], run["runner"]) for run in planned["runs"]] == [(".", "go test")]
         assert planned["gaps"] == []
+
+
+def test_the_command_a_ci_step_declares_for_a_module_comes_before_the_convention():
+    """`go test -tags e2e ./...` of a CI step (`renovate._ci_tests`) runs in its module in place of `ARGV`, with
+    the step as `declared_in` (its steps before it are the module's `ci_steps`); a user's command comes first."""
+    files = ["go.mod", "a.go", "a_test.go", "tools/go.mod", "tools/t.go", "tools/t_test.go"]
+    ci = {"root": ".", "runner": "go test", "argv": ["go", "test", "-tags", "e2e", "./..."], "source": "ci",
+          "declared_in": ".github/workflows/ci.yml#jobs.test.steps.2"}
+    user = {**ci, "argv": ["go", "test", "-run", "TestOne", "./..."], "by": "user", "declared_in": None}
+    planned = observer.plan({**record(".", "tools"), "tests": [ci]}, files, None)
+    assert planned["runs"] == [
+        {"root": ".", "runner": "go test", "argv": ci["argv"], "declared_in": ci["declared_in"]},
+        {"root": "tools", "runner": "go test", "argv": observer.ARGV}]
+    assert dynamic.declared({"tests": [ci, user]}, "go test", "") is user
+    assert dynamic.declared({"tests": [ci]}, "cargo test", ".") is None
 
 
 def test_without_a_go_module_the_plan_says_so():
@@ -374,18 +390,19 @@ class ObserveTest(unittest.TestCase):
             self.assertIn(left, self.observe()["gaps"])
 
     def test_the_preparation_reaches_the_hosts_the_project_declares(self):
+        egress.respond("mirror.corp.example", str(self.project), "once")  # approved for this analysis: it opens only then
         self.play_run()
         self.observe(declared=("mirror.corp.example",))
-        self.assertIn("mirror.corp.example", self.created()[0])
+        self.assertIn("mirror.corp.example", self.created()[1])  # after `own`: the proxy
 
-    def test_the_dependencies_arrive_in_the_preparation_and_the_tests_run_with_no_network(self):
+    def test_the_dependencies_arrive_in_the_preparation_and_the_tests_run_behind_the_same_proxy(self):
         self.play_run()
         self.observe()
-        proxy, prepare, execute = self.created()
+        _owned, proxy, _tools, prepare, execute = self.created()  # `T3.A`: the copy given to 65532, the recipes as root
         for host in ("proxy.golang.org", "sum.golang.org"):
             self.assertIn(host, proxy)
         self.assertTrue(prepare[prepare.index("--network") + 1].startswith("daodan-net-"))
-        self.assertEqual(execute[execute.index("--network") + 1], "none")
+        self.assertEqual(execute[execute.index("--network") + 1], prepare[prepare.index("--network") + 1])  # T1.F.3
         prepared, executed = self.script("prepare"), self.script("execute")
         self.assertIn("export GOPROXY=off", executed)  # nothing asks the network that is not there
         self.assertNotIn("GOPROXY=off", " ".join(prepare))
@@ -402,7 +419,7 @@ class ObserveTest(unittest.TestCase):
         self.play_run()
         self.observe()
         self.assertEqual(tree_digest(self.project), before)
-        prepare = self.created()[1]
+        prepare = self.created()[0]  # `own`: the copy goes in there, given to 65532
         carried = self.state / "containers" / prepare[prepare.index("--name") + 1] / "fs"
         self.assertEqual((carried / preparation.IN.lstrip("/") / "go_record.go").read_bytes(),
                          observer.RECORDER.read_bytes())
@@ -414,7 +431,7 @@ class ObserveTest(unittest.TestCase):
                                              {"tool": "node", "version": "20.1.0", "declared_in": ".nvmrc"}]))
         self.assertIn("install go@1.22.4", self.script("prepare"))
         self.assertNotIn("node@", self.script("prepare"))
-        self.assertIn("go.dev", self.created()[0])
+        self.assertIn("go.dev", self.created()[1])  # after `own`: the proxy
 
     def test_each_module_runs_in_its_folder_and_one_recorder_run_rewrites_them_all(self):
         write_project(self.project / "tools", {"go.mod": "module example.com/tools\n", "t.go": "package tools\n",

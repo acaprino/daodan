@@ -7,8 +7,12 @@ registry has.
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
+import shutil
 import sys
+
+import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "daodan/core"))
@@ -198,9 +202,8 @@ def test_the_jdk_a_build_names_with_a_vendor_is_asked_for_with_that_vendor_throu
 
 def test_a_nested_package_no_workspace_names_and_no_lockfile_of_its_own_stays_a_gap_not_an_install():
     """The owner's rule is every project at any depth, but a folder with no lockfile that no workspace names is not
-    restored on its own: it may be a member of a layout Daodan does not read (js-lerna: `lerna.json` names
-    `packages/*`, and `packages/b` depends on its sibling `@lrn/a` by a version range, which a restore of its own
-    would take from the registry), a publish manifest (js-angular's `projects/ui-kit`) or a test fixture."""
+    restored on its own: it may be a publish manifest (js-angular's `projects/ui-kit`) or a test fixture; a Lerna
+    package is its root's `lerna bootstrap`'s (below)."""
     manifests = {"package.json": {"name": "root"}, "package-lock.json": {},
                  "landing/package.json": {"name": "landing", "dependencies": {"ms": "2.1.3"}}}
     plan = preparation.node_prepare(list(manifests), lambda rel: json.dumps(manifests[rel]))
@@ -224,6 +227,89 @@ def test_pnpm_installs_from_its_lockfile_and_one_out_of_date_is_a_gap():
     gaps = preparation.restore_gaps(recorded("pnpm")["stderr"])
     assert [(g["kind"], g["manager"], g["path"]) for g in gaps] == [("restore_failed", "pnpm", "bad")]
     assert "OUTDATED_LOCKFILE" in gaps[0]["detail"]
+
+
+@pytest.mark.skipif(not os.environ.get("MODAL_TASK_ID"), reason="a real pnpm, on Modal (tests/modal_pytest.py)")
+@pytest.mark.parametrize("pnpm", [None, "9.15.9", "10.34.9", "11.29.0", "12.23.0"])
+def test_pnpm_s_restore_of_a_dependency_with_a_build_script_left_unrun_is_no_gap(tmp_path, monkeypatch, pnpm):
+    """hono-open-api-starter: pnpm 11 and later end an install that leaves a dependency's build script unapproved,
+    so unrun, with ERR_PNPM_IGNORED_BUILDS (`strictDepBuilds`, pnpm.io/settings/build), the packages installed; the
+    `rebuild` that runs the scripts after the install without them says it from pnpm 12. The preparation's restore
+    and rebuild (as `node_prepare`'s) turn that setting off, approving no build: each pnpm installs, no gap; without
+    the setting, pnpm 12 and later leave a gap (`None`: the pnpm corepack takes when the project names none)."""
+    import subprocess
+    monkeypatch.setattr(preparation, "LOG", str(tmp_path / "restore.log"))
+    node = Path(shutil.which("node")).resolve().parent  # corepack ships beside Node
+    env = {**os.environ, "PATH": f"{node}:{os.environ['PATH']}", "COREPACK_ENABLE_DOWNLOAD_PROMPT": "0",
+           "COREPACK_HOME": str(tmp_path / "corepack")}
+    manifest = {"name": "app", "version": "1.0.0", "dependencies": {"esbuild": "0.25.12"}}  # its postinstall script
+    if pnpm:
+        manifest["packageManager"] = f"pnpm@{pnpm}"
+
+    def run(line, folder):
+        (tmp_path / folder).mkdir()
+        (tmp_path / folder / "package.json").write_text(json.dumps(manifest), encoding="utf-8")
+        locked = subprocess.run(["sh", "-c", f"cd {folder} && corepack pnpm install --lockfile-only --ignore-scripts"],
+                                cwd=tmp_path, env=env, capture_output=True, text=True, timeout=300)
+        assert locked.returncode == 0, locked.stdout + locked.stderr
+        return subprocess.run(["sh", "-c", line], cwd=tmp_path, env=env, capture_output=True, text=True,
+                              timeout=900).stderr
+
+    line = "; ".join([preparation.restore("pnpm", ["app"]),
+                      preparation.rebuild("pnpm", ["app"]).replace(f"{preparation.COREPACK_INSTALL}; ", "")])
+    said = run(line, "app")
+    version = subprocess.run(["sh", "-c", "cd app && corepack pnpm --version"], cwd=tmp_path, env=env,
+                             capture_output=True, text=True, timeout=300).stdout.strip()
+    assert (preparation.restore_gaps(said), preparation.generation_gaps(said)) == ([], []), (version, said)
+    assert (tmp_path / "app" / "node_modules" / "esbuild" / "package.json").is_file()
+    if int(version.split(".")[0]) >= 12:  # measured: pnpm 12's rebuild says it without the setting, 11's does not
+        said = run(line.replace(" --config.strict-dep-builds=false", "").replace("'app'", "'before'"), "before")
+        [gap] = preparation.generation_gaps(said)
+        assert gap["path"] == "before" and "ERR_PNPM_IGNORED_BUILDS" in gap["detail"], (version, said)
+
+
+def _package(folder: Path, name: str, scripts: dict) -> str:
+    """A package's tarball, as npm packs it (`package/` inside), in `folder`: its file name."""
+    import io
+    import tarfile
+    data = json.dumps({"name": name, "version": "1.0.0", "scripts": scripts}).encode("utf-8")
+    with tarfile.open(folder / f"{name}-1.0.0.tgz", "w:gz") as archive:
+        info = tarfile.TarInfo("package/package.json")
+        info.size = len(data)
+        archive.addfile(info, io.BytesIO(data))
+    return f"{name}-1.0.0.tgz"
+
+
+@pytest.mark.skipif(not os.environ.get("MODAL_TASK_ID"), reason="a real npm, on Modal (tests/modal_pytest.py)")
+def test_the_lifecycle_scripts_run_with_no_network_and_one_that_downloads_is_a_generation_gap(tmp_path, monkeypatch):
+    """`T3.A.6d`: the restore installs without the lifecycle scripts; `npm rebuild` runs them after with no network
+    (`unshare -rn`, as `run_in_container`'s `generate` phase runs with `--network none`). A dependency whose build
+    script writes a file builds; one whose `postinstall` downloads fails, a `generation_failed` gap with its cause
+    (the owner's decision c: Prisma's engines, Playwright's browsers), and its folder stays restored."""
+    import subprocess
+    monkeypatch.setattr(preparation, "LOG", str(tmp_path / "restore.log"))
+    pkgs = tmp_path / "pkgs"
+    pkgs.mkdir()
+    built = _package(pkgs, "built", {"install": "node -e \"require('fs').writeFileSync('built.txt', 'ok')\""})
+    fetches = _package(pkgs, "fetches", {"postinstall": (
+        "node -e \"require('https').get('https://registry.npmjs.org/', () => process.exit(0))"
+        ".on('error', e => { console.error('npm error download failed: ' + e.code); process.exit(1) })\"")})
+    for folder, dependency in (("app", built), ("fetch", fetches)):
+        (tmp_path / folder).mkdir()
+        (tmp_path / folder / "package.json").write_text(json.dumps(
+            {"name": folder, "version": "1.0.0", "dependencies": {dependency.split("-")[0]: f"file:../pkgs/{dependency}"}}),
+            encoding="utf-8")
+    restored = subprocess.run(["sh", "-c", preparation.restore("npm", ["app", "fetch"])], cwd=tmp_path,
+                              capture_output=True, text=True, timeout=300)
+    assert preparation.restore_gaps(restored.stderr) == [], restored.stderr
+    assert not (tmp_path / "app/node_modules/built/built.txt").exists()  # no script ran in the restore
+    offline = subprocess.run(["unshare", "-rn", "sh", "-c", preparation.rebuild("npm", ["app", "fetch"])],
+                             cwd=tmp_path, capture_output=True, text=True, timeout=300)
+    assert (tmp_path / "app/node_modules/built/built.txt").read_text(encoding="utf-8") == "ok", offline.stderr
+    [gap] = preparation.generation_gaps(offline.stderr)
+    assert (gap["kind"], gap["manager"], gap["path"]) == ("generation_failed", "npm", "fetch"), gap
+    assert "download failed" in gap["detail"], gap
+    assert (tmp_path / "fetch/node_modules/fetches/package.json").is_file()
 
 
 def test_yarn_installs_from_its_lockfile_and_one_out_of_date_is_a_gap():
@@ -263,7 +349,8 @@ def test_pnpm_and_yarn_run_a_corepack_with_npms_current_key_and_none_installed_i
         ran = calls.read_text(encoding="utf-8").splitlines()
         assert ran[0] == (f"npm install -g --prefix {tools}/corepack --engine-strict --no-audit --no-fund"
                           " --loglevel=error corepack@>=0.31.0 <=0.36.0")
-        assert ran[1:] == [f"{'bundled' if refuse else 'installed'} corepack pnpm install --frozen-lockfile"]
+        assert ran[1:] == [f"{'bundled' if refuse else 'installed'} corepack pnpm install --frozen-lockfile --ignore-scripts"
+                          " --config.strict-dep-builds=false"]
         assert preparation.missing(done.stderr) == ([{
             "kind": "toolchain_unavailable", "tool": "corepack", "version": ">=0.31.0",
             "detail": "corepack >=0.31.0: the preparation could not install it (its output is in the run's log)"}]
@@ -365,6 +452,34 @@ def test_a_python_folder_whose_install_fails_is_installed_again_without_its_vcs_
     assert gap["kind"] == "vcs_not_installed" and gap["manager"] == "uv" and "mylib @" in gap["detail"]
 
 
+def test_vcs_requirements_are_read_by_each_manifest_s_own_reader():
+    """T3.A.8a: pip's parser for requirements files and setup.py's strings, `packaging` for PEP 508 lists, `tomllib`
+    for uv's and Poetry's `git` sources, `configparser` for setup.cfg: a URL in a comment or a string that is no
+    requirement names nothing, an editable path with extras is no VCS requirement."""
+    texts = {
+        "requirements.txt": "# old @ git+https://comment.example.com/old\n-e ./libs/a[extra]\n"
+                            "tool @ git+ssh://git@gitlab.com/acme/tool.git ; python_version >= '3.9'\n"
+                            "git+https://hg.example.org/pkg.git#egg=pkg\n",
+        "pyproject.toml": '[project]\ndependencies = ["a @ git+https://pep621.example.com/a"]\n'
+                          '[project.optional-dependencies]\nx = ["b @ git+https://extra.example.com/b"]\n'
+                          '[dependency-groups]\ndev = ["c @ git+https://group.example.com/c", {include-group = "x"}]\n'
+                          '[tool.uv.sources]\nd = [{ git = "https://uv.example.com/d", marker = "sys_platform == \'linux\'" }]\n'
+                          '[tool.poetry.dependencies]\ne = { git = "https://poetry.example.com/e.git", branch = "main" }\n'
+                          '[tool.poetry.group.test.dependencies]\nf = { git = "https://group.poetry.example.com/f" }\n'
+                          'description = "not @ git+https://nowhere.example.com/x"\n',
+        "svc/setup.cfg": "[options]\ninstall_requires =\n    g @ git+https://cfg.example.com/g\n    requests>=2\n"
+                         "[options.extras_require]\nh = h @ git+https://cfg-extra.example.com/h\n",
+        "lib/setup.py": 'from setuptools import setup\n# i @ git+https://comment.example.com/i\n'
+                        'setup(name="lib", install_requires=["i @ git+https://setup.example.com/i", "Programming :: x"])\n',
+        "lib/broken/setup.py": "setup(\n",
+    }
+    assert preparation.python_vcs(sorted(texts), texts.get) == {
+        "names": ["a", "b", "c", "d", "e", "f", "g", "h", "i", "pkg", "tool"],
+        "hosts": ["cfg-extra.example.com", "cfg.example.com", "extra.example.com", "gitlab.com", "group.example.com",
+                  "group.poetry.example.com", "hg.example.org", "pep621.example.com", "poetry.example.com",
+                  "setup.example.com", "uv.example.com"]}
+
+
 def test_the_preparation_reaches_the_hosts_the_project_declares_and_names_one_that_does_not_answer():
     """As a CI, the preparation reaches the hosts a project declares for its dependencies (the pre-map's
     `registries`: an index, a repository, a feed, a VCS host) and no other; github.com brings the hosts GitHub serves
@@ -394,8 +509,18 @@ def test_the_preparation_reaches_the_hosts_the_project_declares_and_names_one_th
 def test_one_python_folder_has_one_manager_its_lockfile_names():
     files = ["pyproject.toml", "uv.lock", "packages/a/pyproject.toml", "svc/pyproject.toml", "svc/poetry.lock",
              "tools/requirements.txt"]
-    assert preparation.restores(files) == {"uv": ["."], "poetry": ["svc"]}
+    assert preparation.restores(files) == {"uv": ["."], "poetry": ["svc"], "pip": ["tools"]}  # a requirements file: its own (T1.B.9d)
     assert preparation.restores(["tools/requirements.txt", "api/pyproject.toml"]) == {"pip": ["api", "tools"]}
+
+
+def test_the_tools_say_what_their_recipes_need_as_root_and_the_jdk_stays_in_the_state_volume():
+    """`T3.A.6b`, the capabilities measured by `benchmarks/egress/modal_hardening.py`: `tar` from root needs CHOWN
+    and FOWNER, Go's, Rust's and vcpkg's recipes none; apt's git installs into the image. Temurin's JDK is used
+    where it is unpacked, in the state volume: the preparation, 65532, writes nothing at the container's root."""
+    assert preparation.setup(["node", "go"])["caps"] == ["CHOWN", "FOWNER"]
+    assert preparation.setup(["go", "rust", "vcpkg"])["caps"] == []
+    assert preparation.IMAGE_NEEDS == ("git",)
+    assert "/opt" not in preparation.UNPACK_JDK and f"{preparation.JDK_HOME}/bin" in preparation.PATH.split(":")
 
 
 def test_a_restore_names_what_it_needs_from_the_preparation():
@@ -446,12 +571,15 @@ esac
 """
 
 
-def test_a_dotnet_solution_that_does_not_restore_restores_each_of_its_projects_and_stays_a_gap(tmp_path):
+def test_a_dotnet_solution_that_does_not_restore_restores_each_of_its_projects_and_stays_a_gap(tmp_path, monkeypatch):
     """eShop: one project of the solution needs a workload the container lacks (NETSDK1147), and the solution's
     restore restores nothing; each project the solution lists is then restored on its own, and the failure stays
     a gap with the error lines of both."""
     import os
     import subprocess
+    # A log of its own: `preparation.LOG` is one file of the host's /tmp, which pytest's workers share. Another
+    # test's line truncating it while this one writes left NUL bytes in it, and grep said only "binary file matches".
+    monkeypatch.setattr(preparation, "LOG", str(tmp_path / "restore.log"))
     tools, work, calls = tmp_path / "bin", tmp_path / "work", tmp_path / "calls.txt"
     for folder in (tools, work):
         folder.mkdir()
@@ -523,3 +651,61 @@ def test_android_installs_exactly_the_packages_the_build_states_and_one_it_canno
         "detail": "android-sdk 99: platforms;android-99: Warning: Failed to find package 'platforms;android-99'"}]
     assert not (tmp_path / "x").exists()
     assert preparation.android(stated[-1:]) == {"files": [], "lines": [], "hosts": (), "gaps": []}
+
+
+def test_a_nested_cargo_crate_with_its_own_lockfile_restores_on_its_own():
+    """Cargo writes `Cargo.lock` at a workspace's root: a crate below the root with one is a workspace of its own, one
+    without is a member."""
+    files = ["Cargo.toml", "Cargo.lock", "crates/a/Cargo.toml", "tools/gen/Cargo.toml", "tools/gen/Cargo.lock"]
+    assert preparation.restores(files) == {"cargo": [".", "tools/gen"]}
+    assert preparation.restores(["shell/Cargo.toml", "shell/Cargo.lock"]) == {"cargo": ["shell"]}
+
+
+def test_a_package_lerna_json_names_is_installed_by_lerna_s_bootstrap_after_the_root_s_restore():
+    """js-lerna: `lerna.json` names `packages/*` (none: Lerna's default, the same), the root declares no workspaces and
+    `packages/b` depends on its sibling `@lrn/a`: Lerna's own `bootstrap` links and installs them, at the root, after
+    the root's install; a package Lerna does not name stays a gap."""
+    for lerna in ({"version": "1.0.0", "packages": ["packages/*"]}, {"version": "1.0.0"}):
+        manifests = {"package.json": {"name": "root", "devDependencies": {"lerna": "^6.6.2"}}, "lerna.json": lerna,
+                     "packages/a/package.json": {"name": "@lrn/a", "dependencies": {"ms": "2.1.3"}},
+                     "packages/b/package.json": {"name": "@lrn/b", "dependencies": {"@lrn/a": "^1.0.0"}},
+                     "landing/package.json": {"name": "landing", "dependencies": {"ms": "2.1.3"}}}
+        plan = prepared(manifests)
+        assert plan["restores"] == {"npm": ["."], "lerna": ["."]}
+        assert [(g["kind"], g["path"]) for g in plan["gaps"]] == [("restore_failed", "landing")]
+        assert plan["lines"][-1] == preparation.restore("lerna", ["."])
+        assert "node_modules/.bin/lerna bootstrap --ignore-scripts" in plan["lines"][-1]
+
+
+def test_lerna_7_and_later_have_no_bootstrap_line_and_the_package_no_workspace_names_stays_a_gap():
+    """Lerna 7 removed `bootstrap`: the root's package manager installs the workspaces it names. A root that declares
+    Lerna 7 or later, or locks it, gets no `lerna` line; a package only `lerna.json` names stays a gap naming why. The
+    lockfile's version wins over the declared range; a range open upward says no major, and the bootstrap stays."""
+    def plan(declared: str, locked: str | None = None) -> dict:
+        manifests = {"package.json": {"name": "root", "devDependencies": {"lerna": declared}},
+                     "lerna.json": {"version": "1.0.0"},
+                     "packages/a/package.json": {"name": "@lrn/a", "dependencies": {"ms": "2.1.3"}}}
+        if locked:
+            manifests["package-lock.json"] = {"lockfileVersion": 3, "packages": {
+                "": {"name": "root"}, "node_modules/lerna": {"version": locked}}}
+        return prepared(manifests)
+
+    for declared, locked in (("^8.1.9", None), ("7.0.0", None), ("^6.6.2", "7.4.2")):
+        newer = plan(declared, locked)
+        assert "lerna" not in newer["restores"] and not any("bootstrap" in line for line in newer["lines"])
+        [gap] = newer["gaps"]
+        assert (gap["kind"], gap["path"]) == ("restore_failed", "packages/a") and "no bootstrap" in gap["detail"]
+    for declared, locked in (("^6.6.2", None), ("^8.0.0", "6.6.2"), (">=6", None)):
+        assert plan(declared, locked)["restores"]["lerna"] == ["."], (declared, locked)
+    assert [preparation.lerna_major({"devDependencies": {"lerna": r}}, "") for r in
+            ("^6.6.2", "~7", "8.x", "v9.0.0", "6 || 7", "*", ">=6", "latest")] == [6, 7, 8, 9, 6, None, None, None]
+
+
+def test_a_nested_requirements_file_is_an_environment_of_its_own():
+    """pip installs a requirements file where it is, and no workspace names one: `docs/requirements.txt` under a uv
+    project is restored on its own; a pyproject member below the root stays the root's."""
+    files = ["pyproject.toml", "uv.lock", "libs/core/pyproject.toml", "docs/requirements.txt", "tools/x/requirements.txt"]
+    assert preparation.restores(files) == {"uv": ["."], "pip": ["docs", "tools/x"]}
+    assert preparation.python_environments(files) == {".": "uv", "docs": "pip", "tools/x": "pip"}
+    both = ["requirements.txt", "svc/pyproject.toml", "svc/requirements.txt"]  # a pyproject beside it: the root's
+    assert preparation.restores(both) == {"pip": ["."]}

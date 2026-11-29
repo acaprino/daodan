@@ -5,7 +5,7 @@ imports "C", the Go a `toolchain` line asks for. So the go command and scip-go r
 (`NEEDS_CONTAINER`), never on the host: one run over a copy of the project (`_boxed`). The preparation, with the
 registries and the hosts the project declares open, builds scip-go with Daodan's Go (`go install` at `VERSION`,
 checked by Go's checksum database) and runs `go mod download` in each module that holds a Go file. The
-execution, with no network, runs scip-go in each of them under the indexer's own build (`OWN`), with Go's
+execution, behind the run's proxy, runs scip-go in each of them under the indexer's own build (`OWN`), with Go's
 ignored directories (`_x`, `.x`, `testdata`) named as explicit packages.
 
 A file the indexer's build leaves out (its `//go:build` line or its name rules out the build's GOOS, GOARCH,
@@ -36,12 +36,12 @@ from pathlib import Path, PurePosixPath
 
 import code_graph
 import preparation
-from premap.container_runner import IMAGE  # gcc for cgo, git, timeout
+from container_runner import IMAGE  # gcc for cgo, git, timeout
 
 VERSION = "v0.2.9"  # github.com/scip-code/scip-go
 # The analyzer this adapter is: the pass's entry, the languages it indexes, the unit kinds of the pre-map it takes
 # its structure from, and whether its build runs only in a container (`indexers.analyzers`).
-ENTRY, LANGUAGES, UNIT_KINDS, NEEDS_CONTAINER = "scip-go", ("go",), frozenset({"go-module"}), True
+NAME, LANGUAGES, UNIT_KINDS, NEEDS_CONTAINER = "scip-go", ("go",), frozenset({"go-module"}), True
 # The container's memory, not measured yet: scip-go's build, then its runs (335 MB peak on chi on the host,
 # benchmarks/inference-audit, 13 November 2026).
 MIN_FREE = MEMORY = 4 * 2**30
@@ -467,8 +467,9 @@ def _planned(project: Path, files: list[str], roots: set[str]) -> tuple[dict, di
 
 def scripts(runs: list[tuple], further: list[tuple]) -> tuple[str, str, dict]:
     """The preparation's script, the execution's, and what the preparation needs beside them (`{files, hosts}`).
-    The preparation: Daodan's Go, scip-go built with it by at most `go_jobs` compilers at once, then `go mod
-    download` in the folder of each of `runs` (`(folder, patterns)`). The execution, with no network and under
+    The preparation: Daodan's Go (`tools`, installed as root before it, `container.tool_phase`; the preparation
+    runs as `container.NOBODY`), scip-go built with it by at most `go_jobs` compilers at once, then `go mod
+    download` in the folder of each of `runs` (`(folder, patterns)`). The execution, behind the run's proxy and under
     `OWN`: scip-go on each run's patterns, run `n` leaving `index-n.scip`, its log, its exit code and its seconds;
     then each of `further` (`(folder, variables, patterns, files)`), numbered after them: `go list` there under
     `variables`, its files as paths from the folder in `list-n.txt`, and scip-go when one of `files` is among
@@ -480,7 +481,7 @@ def scripts(runs: list[tuple], further: list[tuple]) -> tuple[str, str, dict]:
              f" GOFLAGS= GOTOOLCHAIN=local {preparation.T}/go/bin/go install -p {engine_tools.go_jobs()}"
              f" github.com/scip-code/scip-go/cmd/scip-go@{VERSION}")  # no build of the project: Daodan's Go alone
     prepare = ["# scip-go prepare", "set -u", f"mkdir -p {preparation.T}/bin {preparation.ENV['HOME']}",
-               *needs["lines"], f"{{ {build} ; }} >&2 || echo 'DAODAN-MISSING scip-go@{VERSION}' >&2",
+               f"{{ {build} ; }} >&2 || echo 'DAODAN-MISSING scip-go@{VERSION}' >&2",
                "export GOFLAGS=-mod=readonly GOTOOLCHAIN=local",  # as the execution: a `toolchain` line brings no Go
                preparation.restore("go", [folder for folder, _patterns in runs])]
 
@@ -511,7 +512,7 @@ def scripts(runs: list[tuple], further: list[tuple]) -> tuple[str, str, dict]:
             f" run {number} {at(folder)} {under} {indexed(number, patterns)}; fi",
             "fi"]
     return ("\n".join([*prepare, "exit 0"]) + "\n", "\n".join([*execute, "exit 0"]) + "\n",
-            {"files": needs["files"], "hosts": needs["hosts"]})
+            {"files": needs["files"], "hosts": needs["hosts"], "tools": {"lines": needs["lines"], "caps": needs["caps"]}})
 
 
 def _said(path: Path) -> str:
@@ -549,7 +550,7 @@ def _boxed(project_dir: Path, work_dir: Path, files: list[str], roots: set[str],
             held[home].add(posixpath.dirname(rel)[len(home) + 1 if home else 0:])
     # `./...` leaves out the directories Go ignores (`_x`, `.x`, `testdata`): each is named as a package.
     runs = [(root or ".", ["./...", *(f"./{folder}" for folder in sorted(held[root]) if any(
-        part.startswith(("_", ".")) or part == "testdata" for part in folder.split("/")))])
+                part.startswith(("_", ".")) or part == "testdata" for part in folder.split("/")))])
             for root in sorted(roots) if held[root]]
     if not runs:
         return {"runs": [], "constraints": {}, "gaps": []}
@@ -566,7 +567,7 @@ def _boxed(project_dir: Path, work_dir: Path, files: list[str], roots: set[str],
     result = container.run_in_container(
         project_dir, ["sh", "-c", execute], image=IMAGE, out_dir=out, prepare=["sh", "-c", prepare], outputs=[OUT],
         env=preparation.ENV, timeout=600 + (len(runs) + min(len(further), PASSES)) * (LIMIT + 60),
-        prepare_timeout=3600, memory=MEMORY, engine=engine, inputs=inputs,
+        prepare_timeout=3600, memory=MEMORY, engine=engine, inputs=inputs, tools=needs["tools"],
         registries=container.REGISTRIES + tuple(dict.fromkeys([*needs["hosts"], *declared.get("hosts", ())])))
     if result["state"] == "gap":
         return {"state": "unavailable", "reason": f"scip-go runs only in Daodan's container: {result['cause']}",

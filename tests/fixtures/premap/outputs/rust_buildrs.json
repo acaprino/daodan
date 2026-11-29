@@ -8,24 +8,6 @@
  "runs": [
   {
    "command": {
-    "tool": "daodan-enry",
-    "argv": [
-     "daodan-enry",
-     "."
-    ],
-    "cwd": ".",
-    "env": {},
-    "network": "none"
-   },
-   "result": {
-    "returncode": 0,
-    "stdout": "[{\"path\":\"Cargo.lock\",\"language\":\"TOML\",\"vendored\":false,\"documentation\":false,\"configuration\":false,\"dot_file\":false,\"generated\":true,\"binary\":false},{\"path\":\"Cargo.toml\",\"language\":\"TOML\",\"vendored\":false,\"documentation\":false,\"configuration\":true,\"dot_file\":false,\"generated\":false,\"binary\":false},{\"path\":\"flags/Cargo.toml\",\"language\":\"TOML\",\"vendored\":false,\"documentation\":false,\"configuration\":true,\"dot_file\":false,\"generated\":false,\"binary\":false},{\"path\":\"flags/build.rs\",\"language\":\"Rust\",\"vendored\":false,\"documentation\":false,\"configuration\":false,\"dot_file\":false,\"generated\":false,\"binary\":false},{\"path\":\"flags/src/lib.rs\",\"language\":\"Rust\",\"vendored\":false,\"documentation\":false,\"configuration\":false,\"dot_file\":false,\"generated\":false,\"binary\":false},{\"path\":\"gen/Cargo.toml\",\"language\":\"TOML\",\"vendored\":false,\"documentation\":false,\"configuration\":true,\"dot_file\":false,\"generated\":false,\"binary\":false},{\"path\":\"gen/build.rs\",\"language\":\"Rust\",\"vendored\":false,\"documentation\":false,\"configuration\":false,\"dot_file\":false,\"generated\":false,\"binary\":false},{\"path\":\"gen/src/lib.rs\",\"language\":\"Rust\",\"vendored\":false,\"documentation\":false,\"configuration\":false,\"dot_file\":false,\"generated\":false,\"binary\":false}]\n",
-    "stderr": "",
-    "root": "/work/rust_buildrs"
-   }
-  },
-  {
-   "command": {
     "tool": "renovate",
     "argv": [
      "renovate",
@@ -44,7 +26,7 @@
      "RENOVATE_REQUIRE_CONFIG": "ignored",
      "RENOVATE_BASE_DIR": "/tmp/daodan-renovate"
     },
-    "network": "none"
+    "phase": "execute"
    },
    "result": {
     "returncode": 0,
@@ -69,7 +51,7 @@
      "RUSTUP_TOOLCHAIN": "1.99.1",
      "RUSTUP_AUTO_INSTALL": "0"
     },
-    "network": "registries"
+    "phase": "prepare"
    },
    "result": {
     "returncode": 0,
@@ -94,7 +76,7 @@
      "RUSTUP_TOOLCHAIN": "1.99.1",
      "RUSTUP_AUTO_INSTALL": "0"
     },
-    "network": "none"
+    "phase": "execute"
    },
    "result": {
     "returncode": 0,
@@ -119,7 +101,7 @@
      "RUSTUP_TOOLCHAIN": "1.99.1",
      "RUSTUP_AUTO_INSTALL": "0"
     },
-    "network": "registries"
+    "phase": "prepare"
    },
    "result": {
     "returncode": 0,
@@ -144,7 +126,7 @@
      "RUSTUP_TOOLCHAIN": "1.99.1",
      "RUSTUP_AUTO_INSTALL": "0"
     },
-    "network": "none"
+    "phase": "execute"
    },
    "result": {
     "returncode": 0,
@@ -169,7 +151,7 @@
      "RUSTUP_TOOLCHAIN": "1.99.1",
      "RUSTUP_AUTO_INSTALL": "0"
     },
-    "network": "registries"
+    "phase": "prepare"
    },
    "result": {
     "returncode": 0,
@@ -194,7 +176,7 @@
      "RUSTUP_TOOLCHAIN": "1.99.1",
      "RUSTUP_AUTO_INSTALL": "0"
     },
-    "network": "none"
+    "phase": "execute"
    },
    "result": {
     "returncode": 0,

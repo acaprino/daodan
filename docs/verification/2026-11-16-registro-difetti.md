@@ -40,13 +40,13 @@ Convenzioni:
   - strumento: gli strumenti che il difetto coinvolge, `—` se nessuno.
   - come sono fatte: una regola le ha proposte dalle parole della scheda (il nome, «Descrizione», «Spiegazione» e «Progetto e caso»); il 16 novembre ogni riga è stata letta contro la sua scheda e corretta a mano dove la regola sbagliava, 108 righe su 251. Una scheda nuova ha la sua riga scritta a mano.
 - Le sezioni «Indice dei tag», «Indice», le tabelle di «Buchi trovati» e di «Progetti di prova» si scrivono dalle schede, dai rapporti dei giri e dalle fixture; il resto si scrive a mano.
-- Il commit `b6f276fee` e il benchmark `f63ed542d` sono di senior-review e restano fuori. Dal 28 novembre 2026, su richiesta del proprietario, le schede dei ruoli di senior-review stanno in «Benchmark e documenti», da D-314. I commit feat che non correggono nulla sono elencati in fondo.
+- Il commit `b6f276fee` e il benchmark `f63ed542d` sono di senior-review e restano fuori. Dal 28 novembre 2026, su richiesta del proprietario, le schede dei ruoli di senior-review stanno in «Benchmark e documenti», da D-315. I commit feat che non correggono nulla sono elencati in fondo.
 
 ## Indice dei tag
 
 ### Lingua
 
-- `tutti` (97): D-001, D-004, D-005, D-018, D-019, D-022, D-023, D-024, D-031, D-032, D-033, D-034, D-035, D-036, D-037, D-038, D-039, D-062, D-065, D-066, D-067, D-068, D-069, D-070, D-071, D-081, D-082, D-115, D-149, D-167, D-168, D-172, D-182, D-196, D-201, D-202, D-203, D-204, D-205, D-206, D-207, D-211, D-212, D-213, D-214, D-215, D-216, D-217, D-218, D-219, D-222, D-228, D-233, D-234, D-235, D-243, D-244, D-245, D-250, D-251, D-260, D-261, D-262, D-263, D-264, D-269, D-274, D-275, D-279, D-280, D-281, D-282, D-283, D-285, D-286, D-287, D-295, D-296, D-297, D-298, D-299, D-300, D-303, D-304, D-305, D-306, D-308, D-309, D-310, D-311, D-312, D-313, D-314, D-315, D-316, D-317, D-318
+- `tutti` (98): D-001, D-004, D-005, D-018, D-019, D-022, D-023, D-024, D-031, D-032, D-033, D-034, D-035, D-036, D-037, D-038, D-039, D-062, D-065, D-066, D-067, D-068, D-069, D-070, D-071, D-081, D-082, D-115, D-149, D-167, D-168, D-172, D-182, D-196, D-201, D-202, D-203, D-204, D-205, D-206, D-207, D-211, D-212, D-213, D-214, D-215, D-216, D-217, D-218, D-219, D-222, D-228, D-233, D-234, D-235, D-243, D-244, D-245, D-250, D-251, D-260, D-261, D-262, D-263, D-264, D-269, D-274, D-275, D-279, D-280, D-281, D-282, D-283, D-285, D-286, D-287, D-295, D-296, D-297, D-298, D-299, D-300, D-303, D-304, D-305, D-306, D-308, D-309, D-310, D-311, D-312, D-313, D-314, D-315, D-316, D-317, D-318, D-319
 - `java` (48): D-003, D-016, D-025, D-026, D-027, D-044, D-049, D-050, D-054, D-055, D-057, D-058, D-063, D-064, D-083, D-090, D-091, D-092, D-093, D-094, D-095, D-096, D-099, D-100, D-101, D-102, D-103, D-104, D-105, D-106, D-108, D-109, D-111, D-112, D-178, D-179, D-181, D-208, D-220, D-221, D-223, D-224, D-226, D-229, D-265, D-284, D-293, D-294
 - `c` (37): D-029, D-043, D-060, D-061, D-076, D-077, D-121, D-122, D-123, D-124, D-125, D-126, D-127, D-128, D-130, D-131, D-132, D-133, D-134, D-136, D-137, D-142, D-177, D-209, D-210, D-227, D-229, D-230, D-236, D-255, D-259, D-265, D-266, D-267, D-268, D-271, D-277
 - `cpp` (37): D-029, D-043, D-060, D-061, D-076, D-077, D-121, D-122, D-123, D-124, D-125, D-126, D-127, D-128, D-130, D-131, D-132, D-133, D-135, D-137, D-177, D-209, D-210, D-227, D-229, D-230, D-236, D-240, D-255, D-259, D-265, D-266, D-268, D-271, D-272, D-277, D-278
@@ -69,7 +69,7 @@ Convenzioni:
 
 ### Area
 
-- `analizzatore` (138): D-065, D-066, D-067, D-068, D-069, D-070, D-071, D-072, D-073, D-074, D-075, D-076, D-077, D-078, D-079, D-080, D-081, D-082, D-083, D-084, D-085, D-086, D-087, D-088, D-089, D-090, D-091, D-092, D-093, D-094, D-095, D-096, D-097, D-098, D-099, D-100, D-101, D-102, D-103, D-104, D-105, D-106, D-107, D-108, D-109, D-110, D-111, D-112, D-113, D-114, D-115, D-116, D-117, D-118, D-119, D-120, D-121, D-122, D-123, D-124, D-125, D-126, D-127, D-128, D-129, D-130, D-131, D-132, D-133, D-134, D-135, D-136, D-137, D-138, D-139, D-140, D-141, D-142, D-143, D-144, D-145, D-146, D-147, D-148, D-149, D-150, D-151, D-152, D-153, D-154, D-155, D-156, D-157, D-158, D-159, D-160, D-161, D-162, D-163, D-164, D-236, D-237, D-238, D-239, D-242, D-246, D-247, D-248, D-249, D-253, D-255, D-257, D-258, D-259, D-266, D-267, D-268, D-271, D-272, D-273, D-277, D-278, D-288, D-289, D-290, D-294, D-295, D-296, D-297, D-298, D-299, D-300, D-301, D-303, D-304, D-308, D-310, D-313
+- `analizzatore` (139): D-065, D-066, D-067, D-068, D-069, D-070, D-071, D-072, D-073, D-074, D-075, D-076, D-077, D-078, D-079, D-080, D-081, D-082, D-083, D-084, D-085, D-086, D-087, D-088, D-089, D-090, D-091, D-092, D-093, D-094, D-095, D-096, D-097, D-098, D-099, D-100, D-101, D-102, D-103, D-104, D-105, D-106, D-107, D-108, D-109, D-110, D-111, D-112, D-113, D-114, D-115, D-116, D-117, D-118, D-119, D-120, D-121, D-122, D-123, D-124, D-125, D-126, D-127, D-128, D-129, D-130, D-131, D-132, D-133, D-134, D-135, D-136, D-137, D-138, D-139, D-140, D-141, D-142, D-143, D-144, D-145, D-146, D-147, D-148, D-149, D-150, D-151, D-152, D-153, D-154, D-155, D-156, D-157, D-158, D-159, D-160, D-161, D-162, D-163, D-164, D-236, D-237, D-238, D-239, D-242, D-246, D-247, D-248, D-249, D-253, D-255, D-257, D-258, D-259, D-266, D-267, D-268, D-271, D-272, D-273, D-277, D-278, D-288, D-289, D-290, D-294, D-295, D-296, D-297, D-298, D-299, D-300, D-301, D-303, D-304, D-308, D-310, D-313, D-314
 - `pre-mappa` (40): D-001, D-002, D-003, D-004, D-005, D-006, D-007, D-008, D-009, D-010, D-011, D-012, D-013, D-014, D-015, D-016, D-017, D-018, D-019, D-020, D-021, D-022, D-023, D-024, D-025, D-026, D-027, D-028, D-029, D-030, D-043, D-046, D-055, D-056, D-057, D-058, D-060, D-061, D-062, D-284
 - `passo dinamico` (37): D-167, D-168, D-169, D-170, D-171, D-172, D-173, D-174, D-175, D-176, D-177, D-178, D-179, D-180, D-181, D-183, D-184, D-185, D-186, D-187, D-188, D-189, D-190, D-191, D-192, D-193, D-194, D-195, D-196, D-197, D-198, D-199, D-200, D-241, D-270, D-274, D-292
 - `host` (16): D-036, D-038, D-039, D-040, D-041, D-042, D-254, D-256, D-263, D-264, D-269, D-276, D-281, D-282, D-285, D-286
@@ -78,7 +78,7 @@ Convenzioni:
 - `benchmark` (13): D-220, D-221, D-223, D-224, D-225, D-226, D-228, D-233, D-234, D-235, D-243, D-251, D-287
 - `preparazione` (11): D-044, D-045, D-047, D-048, D-049, D-050, D-051, D-052, D-053, D-054, D-063
 - `snapshot` (11): D-031, D-032, D-033, D-034, D-035, D-059, D-245, D-250, D-252, D-265, D-302
-- `documenti` (11): D-222, D-227, D-229, D-230, D-231, D-232, D-314, D-315, D-316, D-317, D-318
+- `documenti` (11): D-222, D-227, D-229, D-230, D-231, D-232, D-315, D-316, D-317, D-318, D-319
 - `parser` (4): D-037, D-165, D-166, D-307
 - `driver Modal` (1): D-209
 - `explorer` (5): D-211, D-305, D-306, D-309, D-312
@@ -86,19 +86,19 @@ Convenzioni:
 
 ### Tipo
 
-- `completezza` (169): D-006, D-007, D-008, D-009, D-010, D-011, D-012, D-013, D-014, D-017, D-021, D-029, D-033, D-035, D-043, D-044, D-046, D-047, D-048, D-049, D-050, D-052, D-053, D-054, D-055, D-059, D-061, D-062, D-066, D-068, D-069, D-072, D-073, D-074, D-075, D-076, D-078, D-082, D-085, D-088, D-089, D-091, D-092, D-093, D-094, D-096, D-098, D-099, D-100, D-102, D-103, D-104, D-107, D-108, D-109, D-111, D-112, D-114, D-116, D-117, D-118, D-119, D-125, D-126, D-127, D-130, D-131, D-132, D-133, D-134, D-135, D-136, D-137, D-138, D-139, D-140, D-141, D-142, D-143, D-144, D-147, D-148, D-149, D-150, D-151, D-152, D-155, D-156, D-157, D-158, D-159, D-160, D-162, D-164, D-165, D-166, D-169, D-170, D-171, D-172, D-173, D-176, D-180, D-181, D-182, D-185, D-186, D-190, D-191, D-193, D-194, D-195, D-196, D-197, D-198, D-199, D-200, D-201, D-202, D-207, D-208, D-209, D-210, D-212, D-213, D-214, D-216, D-218, D-236, D-237, D-240, D-241, D-247, D-249, D-252, D-260, D-261, D-262, D-265, D-267, D-270, D-271, D-272, D-273, D-274, D-275, D-277, D-278, D-279, D-284, D-289, D-290, D-291, D-292, D-293, D-294, D-295, D-296, D-297, D-298, D-299, D-300, D-301, D-304, D-306, D-307, D-308, D-311, D-316
-- `correttezza` (96): D-001, D-002, D-003, D-004, D-005, D-015, D-016, D-018, D-019, D-020, D-022, D-023, D-024, D-025, D-026, D-027, D-028, D-030, D-031, D-036, D-037, D-038, D-039, D-045, D-051, D-056, D-057, D-058, D-060, D-065, D-067, D-070, D-071, D-077, D-079, D-080, D-081, D-083, D-084, D-086, D-087, D-090, D-095, D-097, D-101, D-105, D-106, D-110, D-113, D-115, D-120, D-121, D-122, D-124, D-128, D-129, D-145, D-146, D-153, D-154, D-163, D-167, D-168, D-174, D-175, D-177, D-178, D-179, D-183, D-184, D-188, D-192, D-206, D-211, D-215, D-217, D-219, D-238, D-242, D-244, D-246, D-254, D-255, D-259, D-266, D-268, D-269, D-280, D-288, D-303, D-305, D-309, D-310, D-313, D-314, D-315
+- `completezza` (169): D-006, D-007, D-008, D-009, D-010, D-011, D-012, D-013, D-014, D-017, D-021, D-029, D-033, D-035, D-043, D-044, D-046, D-047, D-048, D-049, D-050, D-052, D-053, D-054, D-055, D-059, D-061, D-062, D-066, D-068, D-069, D-072, D-073, D-074, D-075, D-076, D-078, D-082, D-085, D-088, D-089, D-091, D-092, D-093, D-094, D-096, D-098, D-099, D-100, D-102, D-103, D-104, D-107, D-108, D-109, D-111, D-112, D-114, D-116, D-117, D-118, D-119, D-125, D-126, D-127, D-130, D-131, D-132, D-133, D-134, D-135, D-136, D-137, D-138, D-139, D-140, D-141, D-142, D-143, D-144, D-147, D-148, D-149, D-150, D-151, D-152, D-155, D-156, D-157, D-158, D-159, D-160, D-162, D-164, D-165, D-166, D-169, D-170, D-171, D-172, D-173, D-176, D-180, D-181, D-182, D-185, D-186, D-190, D-191, D-193, D-194, D-195, D-196, D-197, D-198, D-199, D-200, D-201, D-202, D-207, D-208, D-209, D-210, D-212, D-213, D-214, D-216, D-218, D-236, D-237, D-240, D-241, D-247, D-249, D-252, D-260, D-261, D-262, D-265, D-267, D-270, D-271, D-272, D-273, D-274, D-275, D-277, D-278, D-279, D-284, D-289, D-290, D-291, D-292, D-293, D-294, D-295, D-296, D-297, D-298, D-299, D-300, D-301, D-304, D-306, D-307, D-308, D-311, D-317
+- `correttezza` (97): D-001, D-002, D-003, D-004, D-005, D-015, D-016, D-018, D-019, D-020, D-022, D-023, D-024, D-025, D-026, D-027, D-028, D-030, D-031, D-036, D-037, D-038, D-039, D-045, D-051, D-056, D-057, D-058, D-060, D-065, D-067, D-070, D-071, D-077, D-079, D-080, D-081, D-083, D-084, D-086, D-087, D-090, D-095, D-097, D-101, D-105, D-106, D-110, D-113, D-115, D-120, D-121, D-122, D-124, D-128, D-129, D-145, D-146, D-153, D-154, D-163, D-167, D-168, D-174, D-175, D-177, D-178, D-179, D-183, D-184, D-188, D-192, D-206, D-211, D-215, D-217, D-219, D-238, D-242, D-244, D-246, D-254, D-255, D-259, D-266, D-268, D-269, D-280, D-288, D-303, D-305, D-309, D-310, D-313, D-314, D-315, D-316
 - `sicurezza` (30): D-032, D-034, D-040, D-041, D-042, D-063, D-064, D-161, D-203, D-204, D-205, D-229, D-239, D-240, D-245, D-248, D-250, D-253, D-256, D-257, D-258, D-263, D-264, D-276, D-281, D-282, D-283, D-285, D-286, D-311
 - `benchmark` (13): D-220, D-221, D-223, D-224, D-225, D-226, D-228, D-233, D-234, D-235, D-243, D-251, D-287
-- `documentazione` (8): D-222, D-227, D-229, D-230, D-231, D-232, D-317, D-318
+- `documentazione` (8): D-222, D-227, D-229, D-230, D-231, D-232, D-318, D-319
 - `prestazioni` (5): D-123, D-187, D-189, D-302, D-312
 
 ### Origine
 
-- `commit` (127): D-032, D-033, D-034, D-035, D-037, D-044, D-045, D-046, D-047, D-048, D-049, D-050, D-051, D-052, D-053, D-054, D-055, D-060, D-061, D-062, D-063, D-090, D-091, D-092, D-093, D-094, D-095, D-096, D-100, D-101, D-121, D-122, D-123, D-124, D-125, D-127, D-128, D-129, D-130, D-131, D-134, D-138, D-139, D-145, D-146, D-147, D-148, D-149, D-150, D-151, D-152, D-153, D-154, D-155, D-157, D-161, D-165, D-166, D-167, D-168, D-170, D-171, D-172, D-173, D-174, D-175, D-177, D-180, D-184, D-185, D-186, D-189, D-190, D-191, D-192, D-193, D-194, D-195, D-201, D-202, D-204, D-207, D-208, D-210, D-213, D-214, D-215, D-220, D-221, D-223, D-224, D-225, D-227, D-228, D-231, D-232, D-233, D-234, D-238, D-242, D-243, D-246, D-247, D-248, D-252, D-253, D-259, D-260, D-261, D-262, D-266, D-267, D-268, D-269, D-270, D-273, D-274, D-275, D-277, D-278, D-279, D-280, D-283, D-284, D-285, D-287, D-293
+- `commit` (128): D-032, D-033, D-034, D-035, D-037, D-044, D-045, D-046, D-047, D-048, D-049, D-050, D-051, D-052, D-053, D-054, D-055, D-060, D-061, D-062, D-063, D-090, D-091, D-092, D-093, D-094, D-095, D-096, D-100, D-101, D-121, D-122, D-123, D-124, D-125, D-127, D-128, D-129, D-130, D-131, D-134, D-138, D-139, D-145, D-146, D-147, D-148, D-149, D-150, D-151, D-152, D-153, D-154, D-155, D-157, D-161, D-165, D-166, D-167, D-168, D-170, D-171, D-172, D-173, D-174, D-175, D-177, D-180, D-184, D-185, D-186, D-189, D-190, D-191, D-192, D-193, D-194, D-195, D-201, D-202, D-204, D-207, D-208, D-210, D-213, D-214, D-215, D-220, D-221, D-223, D-224, D-225, D-227, D-228, D-231, D-232, D-233, D-234, D-238, D-242, D-243, D-246, D-247, D-248, D-252, D-253, D-259, D-260, D-261, D-262, D-266, D-267, D-268, D-269, D-270, D-273, D-274, D-275, D-277, D-278, D-279, D-280, D-283, D-284, D-285, D-287, D-293, D-314
 - `finale` (32): D-056, D-059, D-088, D-097, D-098, D-105, D-106, D-108, D-111, D-112, D-114, D-126, D-132, D-133, D-135, D-137, D-140, D-141, D-142, D-143, D-144, D-156, D-159, D-160, D-162, D-164, D-183, D-188, D-197, D-198, D-241, D-265
 - `corpus della pre-mappa` (31): D-001, D-002, D-003, D-004, D-005, D-006, D-007, D-008, D-009, D-010, D-011, D-012, D-013, D-014, D-015, D-016, D-017, D-018, D-019, D-020, D-021, D-022, D-023, D-024, D-025, D-026, D-027, D-028, D-029, D-030, D-235
-- `review` (36): D-064, D-065, D-066, D-067, D-068, D-069, D-070, D-071, D-072, D-073, D-074, D-075, D-076, D-077, D-078, D-079, D-080, D-081, D-082, D-203, D-205, D-217, D-218, D-251, D-254, D-256, D-257, D-258, D-263, D-264, D-286, D-314, D-315, D-316, D-317, D-318
+- `review` (36): D-064, D-065, D-066, D-067, D-068, D-069, D-070, D-071, D-072, D-073, D-074, D-075, D-076, D-077, D-078, D-079, D-080, D-081, D-082, D-203, D-205, D-217, D-218, D-251, D-254, D-256, D-257, D-258, D-263, D-264, D-286, D-315, D-316, D-317, D-318, D-319
 - `prova su Modal` (23): D-089, D-102, D-103, D-104, D-115, D-116, D-117, D-118, D-119, D-120, D-169, D-179, D-236, D-237, D-239, D-249, D-255, D-271, D-272, D-276, D-281, D-282, D-292
 - `prova sull'host` (10): D-036, D-038, D-039, D-040, D-041, D-042, D-084, D-086, D-245, D-250
 - `spec` (7): D-199, D-200, D-212, D-216, D-219, D-229, D-230
@@ -126,7 +126,7 @@ Convenzioni:
 - `Docker` (8): D-046, D-107, D-135, D-140, D-141, D-240, D-277, D-279
 - `git` (8): D-048, D-126, D-197, D-204, D-245, D-250, D-257, D-280
 - `GitHub Actions` (8): D-056, D-182, D-201, D-213, D-260, D-261, D-274, D-275
-- `scip-python` (7): D-084, D-086, D-088, D-246, D-247, D-248, D-269
+- `scip-python` (8): D-084, D-086, D-088, D-246, D-247, D-248, D-269, D-314
 - `scip-typescript` (9): D-146, D-147, D-148, D-152, D-156, D-157, D-160, D-290, D-291
 - `Cargo` (7): D-014, D-021, D-030, D-041, D-175, D-239, D-311
 - `Compose` (6): D-201, D-212, D-214, D-215, D-240, D-261
@@ -213,7 +213,7 @@ Convenzioni:
 
 ## Indice
 
-318 schede: 255 risolte, 20 aperte, 43 buchi dichiarati.
+319 schede: 256 risolte, 20 aperte, 43 buchi dichiarati.
 
 ### Pre-mappa, snapshot e preparazione
 
@@ -301,7 +301,7 @@ Convenzioni:
 
 ### Analizzatori
 
-143 schede: 100 risolto, 16 aperto, 27 buco dichiarato.
+144 schede: 101 risolto, 16 aperto, 27 buco dichiarato.
 
 | Id | Nome | Progetto o caso | Stato | Commit | Tag |
 | --- | --- | --- | --- | --- | --- |
@@ -327,7 +327,7 @@ Convenzioni:
 | D-084 | scip-python: «Cannot find module» | PC di sviluppo | risolto | `faf7a3b22` | python · analizzatore · correttezza · prova sull'host · scip-python, npm |
 | D-085 | 80 file Python su 211 senza documento | il codice di Daodan | risolto | `118689f69` | python · analizzatore · completezza · corsa su un progetto |
 | D-086 | scip-python 0.6.8 non parte su Windows | host Windows | risolto | `626ebb3a2` | python · analizzatore · correttezza · prova sull'host · scip-python |
-| D-087 | phazly: bersagli Python diversi da quelli del passaggio per posizione | phazly | risolto | `09537b2b9` | python · analizzatore · correttezza · corsa su un progetto |
+| D-087 | Bersagli Python diversi da quelli del passaggio per posizione | un progetto privato | risolto | `09537b2b9` | python · analizzatore · correttezza · corsa su un progetto |
 | D-088 | Buchi Python senza causa | corpus Python | risolto | `a6156b7a2`, `3cef87b5c` | python · analizzatore · completezza · finale · scip-python, Pyright |
 | D-089 | Kotlin sotto Maven: 0 file su 2 indicizzati | il pilota su 5 casi del driver Modal | risolto | `ea1e2b7d6` | kotlin · analizzatore · completezza · prova su Modal · scip-java, Gradle, Maven |
 | D-090 | Java sotto Gradle: aggregazione in avanti e javap sulla cartella sbagliata | build JVM | risolto | `7b1a77e8d` | java · analizzatore · correttezza · commit · Gradle, Maven |
@@ -447,7 +447,8 @@ Convenzioni:
 | D-307 | Il codice di un file `.astro` non entrava nel grafo, e nessuna lacuna lo diceva | pets-workshop | risolto | `b39e2e51b` | typescript · parser · completezza · corsa su un progetto |
 | D-308 | Una richiesta non si univa alla sua rotta, e un legame trovato non era una relazione fra moduli | pets-workshop | risolto | `b6f877bad` | tutti · analizzatore · completezza · corsa su un progetto |
 | D-310 | Un passaggio finito senza rapporto non diceva come era finito, e su POSIX restava «in corso» | pets-workshop | risolto | `aeba9de21` | tutti · analizzatore · correttezza · corsa su un progetto |
-| D-313 | Su Windows il passaggio apriva una finestra della console, e chiuderla lo terminava senza una riga | phazly-app | risolto | `fb8e162cf` | tutti · analizzatore · correttezza · corsa su un progetto |
+| D-313 | Su Windows il passaggio apriva una finestra della console, e chiuderla lo terminava senza una riga | un progetto privato | risolto | `fb8e162cf` | tutti · analizzatore · correttezza · corsa su un progetto |
+| D-314 | Un passaggio staccato chiuso senza store dopo circa 6 minuti, e 154 `self.m()` senza arco | il codice di Daodan | risolto | — | tutti · analizzatore · correttezza · commit · scip-python |
 
 ### Passo dinamico e osservatori
 
@@ -533,8 +534,8 @@ Convenzioni:
 | D-305 | Nell'app un passaggio del grafo non riuscito non si poteva riprovare | pets-workshop | risolto | `eccfb7d8a` | tutti · explorer · correttezza · corsa su un progetto |
 | D-306 | Il grafo dell'app mostrava un nodo solo e nessuna relazione | pets-workshop | risolto | `eccfb7d8a` | tutti · explorer · completezza · corsa su un progetto |
 | D-309 | L'app diceva «Server non raggiungibile» quando il progetto era solo occupato | pets-workshop | risolto | `57ca5e6ef` | tutti · explorer · correttezza · corsa su un progetto |
-| D-311 | Il controllo dei valori del `.env` buttava le risposte della pre-mappa per una coincidenza | phazly-app | risolto | `065ceea64` | tutti · container · completezza, sicurezza · corsa su un progetto · go-enry, Renovate, BuildKit, Cargo |
-| D-312 | Il grafo dell'app rifaceva tutta la busta a ogni richiesta: 245 secondi su 2.408 file | phazly-app | risolto | `9bf4a7936` | tutti · explorer · prestazioni · corsa su un progetto |
+| D-311 | Il controllo dei valori del `.env` buttava le risposte della pre-mappa per una coincidenza | un progetto privato | risolto | `065ceea64` | tutti · container · completezza, sicurezza · corsa su un progetto · go-enry, Renovate, BuildKit, Cargo |
+| D-312 | Il grafo dell'app rifaceva tutta la busta a ogni richiesta: 245 secondi su 2.408 file | un progetto privato | risolto | `9bf4a7936` | tutti · explorer · prestazioni · corsa su un progetto |
 
 ### Benchmark e documenti
 
@@ -562,11 +563,11 @@ Convenzioni:
 | D-251 | I risultati di un giro non registravano il codice di Daodan su cui era girato | giro `ci-steps` | risolto per i giri dopo `cbc219663` | `cbc219663` | tutti · benchmark · benchmark · review · Modal |
 | D-280 | Una seconda sessione sullo stesso checkout ha committato ogni modifica in corso insieme | il checkout di Daodan | risolto | — | tutti · processo · correttezza · commit · git |
 | D-287 | Il driver della pipeline non caricava i dati che gli script leggono accanto alla loro cartella | benchmark project-model | risolto | `c1244f610` | tutti · benchmark · benchmark · commit · Modal |
-| D-314 | I ruoli di sicurezza nuovi ripetevano controlli che un ruolo aveva già | i ruoli di senior-review | risolto | `7d78572bf` | tutti · documenti · correttezza · review |
-| D-315 | Fra i ruoli di sicurezza, controlli con due proprietari e ruoli vicini che non si nominavano | i ruoli di senior-review | risolto | `b93545072` | tutti · documenti · correttezza · review |
-| D-316 | Tre problemi di sicurezza senza un ruolo proprietario | i ruoli di senior-review | risolto | `f57be778e` | tutti · documenti · completezza · review |
-| D-317 | La tassonomia di sicurezza numera due volte tre sezioni e descrive SSRF due volte | i ruoli di senior-review | aperto | — | tutti · documenti · documentazione · review |
-| D-318 | `capacity-quota-auditor` è membro di `security-auditor` con la forma dei ruoli di prestazione | i ruoli di senior-review | aperto | — | tutti · documenti · documentazione · review |
+| D-315 | I ruoli di sicurezza nuovi ripetevano controlli che un ruolo aveva già | i ruoli di senior-review | risolto | `7d78572bf` | tutti · documenti · correttezza · review |
+| D-316 | Fra i ruoli di sicurezza, controlli con due proprietari e ruoli vicini che non si nominavano | i ruoli di senior-review | risolto | `b93545072` | tutti · documenti · correttezza · review |
+| D-317 | Tre problemi di sicurezza senza un ruolo proprietario | i ruoli di senior-review | risolto | `f57be778e` | tutti · documenti · completezza · review |
+| D-318 | La tassonomia di sicurezza numera due volte tre sezioni e descrive SSRF due volte | i ruoli di senior-review | aperto | — | tutti · documenti · documentazione · review |
+| D-319 | `capacity-quota-auditor` è membro di `security-auditor` con la forma dei ruoli di prestazione | i ruoli di senior-review | aperto | — | tutti · documenti · documentazione · review |
 
 ## Buchi trovati
 
@@ -1154,7 +1155,7 @@ Le nominano tutte insieme (`jvm-ver-*`): rivelate D-102, D-103, D-104, D-179, D-
 I progetti fuori dal corpus che i commit descrivono:
 
 - il codice di Daodan: la pipeline con il passo dinamico, su Modal, osserva 1.361 punti e chiude 82 buchi (`d94f92470`). Schede D-085, D-169;
-- phazly: il grafo dall'indice contro il passaggio per posizione (`09537b2b9`). Scheda D-087;
+- un progetto privato: il grafo dall'indice contro il passaggio per posizione (`09537b2b9`). Scheda D-087;
 - il postgres di tududi su un Docker vero, in un sandbox a macchina virtuale di Modal (`b85aa1b9f`): raggiunto a localhost e per nome, con 1.1.1.1 irraggiungibile dal pod. Scheda D-182;
 - una migrazione che scrive una tabella accanto a postgres, con test che la leggono, su un Docker vero in un sandbox a macchina virtuale (`f024ba3a3`). Scheda D-213;
 - un postgres di GitLab senza controllo di salute, che risponde in 1,8 secondi, con test che aprono una sessione a db:5432 (`23de469c4`). Scheda D-202;
@@ -2297,11 +2298,11 @@ Le schede della pre-mappa, degli analizzatori e del passo dinamico, salvo quelle
 - **Stato:** risolto.
 - **Note:** —
 
-#### D-087 phazly: bersagli Python diversi da quelli del passaggio per posizione
+#### D-087 Bersagli Python diversi da quelli del passaggio per posizione
 - **Tag:** lingua python · area analizzatore · tipo correttezza · origine corsa su un progetto · strumento —
-- **Descrizione:** su phazly il grafo dall'indice e il passaggio per posizione davano 13 bersagli Python diversi, e 114 riferimenti li aveva solo il passaggio per posizione.
+- **Descrizione:** su un progetto privato il grafo dall'indice e il passaggio per posizione davano 13 bersagli Python diversi, e 114 riferimenti li aveva solo il passaggio per posizione.
 - **Spiegazione:** «le due cause corrette», che il commit non nomina: da verificare.
-- **Progetto e caso:** phazly — 14 novembre 2026.
+- **Progetto e caso:** un progetto privato — 14 novembre 2026.
 - **Rimedio:** `09537b2b9` (14 novembre).
 - **Verifica:** bersagli diversi da 13 a 1, riferimenti del solo passaggio per posizione da 114 a 94.
 - **Stato:** risolto.
@@ -3746,17 +3747,27 @@ Casi che il giro aggiunge alle schede esistenti (da accodare alla loro «Descriz
 
 #### D-313 Su Windows il passaggio apriva una finestra della console, e chiuderla lo terminava senza una riga
 - **Tag:** lingua tutti · area analizzatore · tipo correttezza · origine corsa su un progetto · strumento —
-- **Descrizione:** app standalone, phazly-app: il 18 e il 19 novembre il passaggio finisce pochi secondi dopo l'avvio con «the engine pass ended without a report (exit code 3221225786); see engine-pass.log», e il log è vuoto. Il 19 novembre il gestore del Ctrl+Break di `6cecfd73c` era attivo e non ha scritto la sua riga.
+- **Descrizione:** app standalone, un progetto privato: il 18 e il 19 novembre il passaggio finisce pochi secondi dopo l'avvio con «the engine pass ended without a report (exit code 3221225786); see engine-pass.log», e il log è vuoto. Il 19 novembre il gestore del Ctrl+Break di `6cecfd73c` era attivo e non ha scritto la sua riga.
 - **Spiegazione:**
   - `engine_pass._spawn_detached` avviava il passaggio con `DETACHED_PROCESS`, cioè senza console;
   - l'interprete di un ambiente virtuale è un lanciatore che avvia l'interprete vero: senza una console da dargli, Windows gliene crea una nuova, con una finestra sullo schermo intitolata al percorso di `python.exe`;
   - chiudere quella finestra manda `CTRL_CLOSE_EVENT`: il passaggio esce subito con `0xC000013A` e non scrive nulla, perché il modulo `signal` di Python non riceve quell'evento;
   - la causa scritta in `6cecfd73c`, un Ctrl+Break, era sbagliata. Che la finestra sia stata chiusa è dedotto dal codice e dal log vuoto: nessuno l'ha visto.
-- **Progetto e caso:** phazly-app (`8968226d8f5c`) — corsa nell'app, 19 novembre 2026.
+- **Progetto e caso:** un progetto privato — corsa nell'app, 19 novembre 2026.
 - **Rimedio:** `fb8e162cf`, `daodan/core/engine_pass.py`, `daodan/core/resolve_edges.py`: il passaggio parte con `CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP`, una console sua senza finestra, che i programmi che avvia ereditano; `deaf_to_console_break` è tolto.
 - **Verifica:** da `fb8e162cf`, `tests/test_codebase_map_resolve_edges.py` (`test_on_windows_the_pass_has_a_console_of_its_own_and_no_window`): rosso prima, su Modal. Prova le opzioni date a Windows, non Windows: la finestra con le opzioni vecchie, nessuna con le nuove e `0xC000013A` alla sua chiusura sono stati visti sull'host con un processo che dorme, e quella prova non sta nel repository, perché la suite gira su Modal, senza Windows.
 - **Stato:** risolto. Un passaggio intero su Windows con le opzioni nuove non è stato visto: quello del 19 novembre è stato fermato a mano dopo 35 secondi, senza finestre.
 - **Note:** D-310.
+
+#### D-314 Un passaggio staccato chiuso senza store dopo circa 6 minuti, e 154 `self.m()` senza arco
+- **Tag:** lingua tutti · area analizzatore · tipo correttezza · origine commit · strumento scip-python
+- **Descrizione:** la nota di `3b856ab` (17 novembre): un passaggio staccato su quattro sul codice di Daodan si chiudeva dopo circa 6 minuti senza store, e 154 chiamate Python `self.m()` restavano senza arco. Il riferimento della nota (`doc_review.py:427`) oggi punta ad altro codice.
+- **Spiegazione:** non trovata: sul codice di oggi il difetto non si riproduce. Le chiamate Python vengono da scip-python, non più dalla regola lessicale del 17 novembre; un passaggio che finisce senza rapporto dice il codice di uscita (D-310) e il log ha la pila di `faulthandler`.
+- **Progetto e caso:** il codice di Daodan (`daodan/`, senza i test) — `benchmarks/inference-audit/modal_detached.py`, 28 novembre 2026, codice del prodotto di `005f20e`.
+- **Rimedio:** nessuno.
+- **Verifica:** `results/detached-pass.json` (README di `benchmarks/inference-audit`, «passaggio staccato e `self.metodo()` rimisurati»): 8 passaggi staccati su 8 `fresh` con lo store, nessuno oltre i 1.800 s (da 1.238,6 a 1.601,3 s); 1.141 `self.m()`, 1.127 con arco e 14 buchi con causa (metodi di `http.server` e `html.parser` che Pyright lega e scip-python non nomina), nessuna senza riga.
+- **Stato:** risolto: non si riproduce; la causa del 17 novembre non è stata trovata.
+- **Note:** D-310, D-313.
 
 ### Passo dinamico e osservatori
 
@@ -4606,26 +4617,26 @@ Casi che il giro aggiunge alle schede esistenti (da accodare alla loro «Descriz
 
 #### D-311 Il controllo dei valori del `.env` buttava le risposte della pre-mappa per una coincidenza
 - **Tag:** lingua tutti · area container · tipo completezza, sicurezza · origine corsa su un progetto · strumento go-enry, Renovate, BuildKit, Cargo
-- **Descrizione:** acaprino/phazly-app, 18 novembre: i comandi della pre-mappa (go-enry, Renovate, BuildKit, Cargo) escono con 0 nel container, ma `container.scrubbed` toglie il loro `stdout` perché i suoi byte contengono valori dei `.env` tracciati: `VERTEX_LOCATION=global` e `MONGODB_FOOD_DATABASE=phazly` di `.env.dev`, `PHAZLY_ENV=prod` di `.env.prod`, parole che stanno nei nomi dei file (`react-app/src/lib/globalButtonHaptic.ts`, `references/phazly.md`, `producthunt.svg`). Quattro fonti falliscono con `JSONDecodeError`. Il proprietario: «è un controllo fatto idiota, cieco e dannoso».
+- **Descrizione:** un progetto privato, 18 novembre: i comandi della pre-mappa (go-enry, Renovate, BuildKit, Cargo) escono con 0 nel container, ma `container.scrubbed` toglie il loro `stdout` perché i suoi byte contengono valori dei `.env` tracciati: `VERTEX_LOCATION=global` e il nome del progetto in `.env.dev`, `prod` in `.env.prod`, parole che stanno nei nomi di file tracciati. Quattro fonti falliscono con `JSONDecodeError`. Il proprietario: «è un controllo fatto idiota, cieco e dannoso».
 - **Spiegazione:**
   - il controllo di D-283 guardava anche ciò che scrive un comando che non ha mai visto un valore: prima dei comandi della pre-mappa `named` mette i segnaposto nei `.env` della copia;
   - era segreto ogni valore di un `.env` vero, anche una parola che il progetto pubblica nei suoi file;
   - si toglieva anche un output JSON in cui il valore restava dopo la maschera (un numero);
   - `named(values=DOTENV_VALUES)` scriveva i valori veri in `/daodan/state/dotenv-values.json` in ogni container della pre-mappa, anche dove Gradle, Maven, sbt, npm, CMake o Bazel eseguono codice del progetto, che poteva leggerli; li legge solo l'aiutante `daodan-dockerfile`.
-- **Progetto e caso:** acaprino/phazly-app — corsa nell'app, 18 novembre 2026.
+- **Progetto e caso:** un progetto privato — corsa nell'app, 18 novembre 2026.
 - **Rimedio:** `scripts/container.py`, `scripts/premap/container_runner.py`, `benchmarks/project-model/modal_pipeline.py`, tre regole:
   - si controlla solo dove una fuga è possibile: `run_commands` scrive i valori veri accanto alla copia solo con `values`, che `container_runner.TOOLS` dà al solo `daodan-dockerfile` (compila il Go di Daodan, legge con il parser di BuildKit e con `docker-compose config`, non esegue codice del progetto), e il suo container tiene il controllo; gli altri comandi girano `blind` (`run_in_container`, `sandbox_run`): nessun lettore dei valori, nessuna maschera, nessun output trattenuto;
   - è segreto solo ciò che il progetto non pubblica già: il lettore dei `.env` (`RESOLVE` con `DAODAN_PUBLIC`, in `dotenv_values`) riceve anche gli altri file che Git traccia (`published` di `copy_perimeter`) e dice quali valori stanno nel loro percorso o nel loro contenuto, i `.env*` a parte; `secret(values, public)` li toglie. Una passata, a pezzi di 1 MiB, entro `PUBLIC_SECONDS` (60 secondi): ciò che non legge in tempo resta segreto. `example()` (D-291) resta, perché un file d'esempio è un `.env*` e la regola nuova non lo guarda;
   - un risultato non si distrugge per una coincidenza: `scrubbed` maschera e tiene il testo (`.log`, `.txt`, `stdout`, `stderr`) e il JSON, stringhe e numeri (`_mask_json`); si trattiene solo un output che non è testo e contiene un valore segreto, con il buco `output_withheld` che nomina la variabile.
-- **Verifica:** da `065ceea64`, su Modal: `tests/test_codebase_map_dynamic_services.py` (`test_a_value_the_project_s_other_files_hold_is_public_and_text_is_masked_never_withheld`, `test_a_pre_map_command_never_sees_a_value_and_only_daodan_s_helper_gets_them`, `PodTest.test_a_value_the_project_publishes_is_no_secret_and_an_answer_listing_the_paths_is_kept`, `PodTest.test_a_value_only_the_env_files_hold_is_masked_in_text_and_withholds_an_output_that_is_not`, `PodTest.test_a_command_that_never_saw_a_value_keeps_what_it_wrote_untouched`); i file dei test del container, dei servizi e della pre-mappa interi: 193 passati, 5 saltati. Non verificati: una pre-mappa vera su phazly-app, il costo della passata sui suoi 5.258 file, `sandbox_run` su Modal.
+- **Verifica:** da `065ceea64`, su Modal: `tests/test_codebase_map_dynamic_services.py` (`test_a_value_the_project_s_other_files_hold_is_public_and_text_is_masked_never_withheld`, `test_a_pre_map_command_never_sees_a_value_and_only_daodan_s_helper_gets_them`, `PodTest.test_a_value_the_project_publishes_is_no_secret_and_an_answer_listing_the_paths_is_kept`, `PodTest.test_a_value_only_the_env_files_hold_is_masked_in_text_and_withholds_an_output_that_is_not`, `PodTest.test_a_command_that_never_saw_a_value_keeps_what_it_wrote_untouched`); i file dei test del container, dei servizi e della pre-mappa interi: 193 passati, 5 saltati. Non verificati: una pre-mappa vera su quel progetto, il costo della passata sui suoi 5.258 file, `sandbox_run` su Modal.
 - **Stato:** risolto.
 - **Note:** D-283, D-291.
 
 #### D-312 Il grafo dell'app rifaceva tutta la busta a ogni richiesta: 245 secondi su 2.408 file
 - **Tag:** lingua tutti · area explorer · tipo prestazioni · origine corsa su un progetto · strumento —
-- **Descrizione:** app standalone, 18 novembre: `GET /api/app/graph` di phazly-app (2.408 file; 20 nodi e 26 relazioni al livello dei moduli) risponde in 245 secondi, e la pagina lo richiede a ogni scrittura dell'analisi. Su un progetto di 78 file risponde in meno di un secondo.
+- **Descrizione:** app standalone, 18 novembre: `GET /api/app/graph` di un progetto privato (2.408 file; 20 nodi e 26 relazioni al livello dei moduli) risponde in 245 secondi, e la pagina lo richiede a ogni scrittura dell'analisi. Su un progetto di 78 file risponde in meno di un secondo.
 - **Spiegazione:** `App.graph` chiamava `visual.build_envelope` per intero a ogni richiesta: l'outline di ogni file per i suoi simboli (una chiamata per file, ognuna con l'elenco di tutti i percorsi), la freschezza delle schede e le chiamate risolte, anche per mostrare i soli moduli.
-- **Progetto e caso:** phazly-app (`0b61be6b7eea`) — corsa nell'app, 18 novembre 2026.
+- **Progetto e caso:** un progetto privato — corsa nell'app, 18 novembre 2026.
 - **Rimedio:** `9bf4a7936`, `scripts/app.py`, `scripts/app_view.py`, `scripts/visual.py`, `assets/app/app.js`:
   - il grafo si chiede per livelli e per gruppi aperti (`levels`, `open`); il primo livello non legge i simboli di nessun file;
   - i simboli di un file si leggono quando si apre o si ispeziona quel file (`visual.file_symbols`);
@@ -4880,7 +4891,7 @@ Casi che il giro aggiunge alle schede esistenti (da accodare alla loro «Descriz
 - **Stato:** risolto nel driver; il giro `2026-11-17-vue-svelte` conserva lo step `stack` fallito.
 - **Note:** fra gli altri driver di Modal nessuno esegue lo step `stack` o il comando `snapshot.py technologies`, gli unici che leggono quella cartella; `modal_premap.py` carica solo gli script. D-251, il codice registrato da un giro.
 
-#### D-314 I ruoli di sicurezza nuovi ripetevano controlli che un ruolo aveva già
+#### D-315 I ruoli di sicurezza nuovi ripetevano controlli che un ruolo aveva già
 - **Tag:** lingua tutti · area documenti · tipo correttezza · origine review · strumento —
 - **Descrizione:** `5a1238b3d` aggiunge otto ruoli di sicurezza dalle classi d'attacco di `cloudflare/security-audit-skill`. Più loro controlli avevano già un ruolo proprietario: uso dopo il rilascio e doppio rilascio (`resource-lifecycle`), corse e TOCTOU sui file (`local-concurrency`), concessioni IAM più larghe dell'operazione (`authorization`), identità mTLS attraverso proxy e URL firmati (`session-delegation`), eventi firmati del provider (`callback-authenticity`), segreti in artefatti, layer e log (`secret-exposure`), riferimenti mutabili dei pacchetti (`dependency-provenance`).
 - **Spiegazione:** la mappa fra classi e ruoli veniva da una ricerca per parole nei ruoli e dalla lettura dei soli dieci ruoli di `security-auditor`. Un controllo scritto con altre parole in un ruolo fuori da quel gruppo non risultava. Lo ha chiesto il proprietario («sicuro che non c'erano classi di reviewer per gli stessi problemi?»).
@@ -4888,35 +4899,35 @@ Casi che il giro aggiunge alle schede esistenti (da accodare alla loro «Descriz
 - **Rimedio:** `7d78572bf`: riletti i 58 ruoli e la tassonomia dei difetti; i controlli doppi escono dai ruoli nuovi, che nominano il proprietario in «Boundaries»; i controlli aggiunti ad `authorization` e `capacity-quota` si riducono a ciò che nessuno aveva.
 - **Verifica:** da verificare. La rilettura è a mano; nessun benchmark con semi ed esche misura se due ruoli danno lo stesso finding. `tests/test_senior_review_composition.py` prova solo che il catalogo elenca i ruoli e che i file esistono.
 - **Stato:** risolto.
-- **Note:** tabella dei controlli tolti in `docs/research/2026-11-28-security-audit-skill.md`, «Sovrapposizioni». D-315.
+- **Note:** tabella dei controlli tolti in `docs/research/2026-11-28-security-audit-skill.md`, «Sovrapposizioni». D-316. I messaggi dei commit `518f7aafb` e precedenti chiamano queste cinque schede D-314…D-318: `develop` aveva già preso D-314.
 
-#### D-315 Fra i ruoli di sicurezza, controlli con due proprietari e ruoli vicini che non si nominavano
+#### D-316 Fra i ruoli di sicurezza, controlli con due proprietari e ruoli vicini che non si nominavano
 - **Tag:** lingua tutti · area documenti · tipo correttezza · origine review · strumento —
 - **Descrizione:** review di coerenza dei diciotto ruoli di sicurezza, i dieci di `security-auditor` e gli otto nuovi:
   - l'origine dell'upgrade WebSocket con cookie ambientali stava in `client-context`, mentre è un controllo lato server come la CSRF di `browser-security`;
   - il legame di stato, sessione e account di una callback stava in `identity-transition` e in `local-ipc`;
   - `deployment-boundary` scattava su «IAM», già nel trigger di `authorization`;
   - `http-framing` e `deployment-boundary`, `identity-transition` e `capacity-quota`, `message-authority` e `session-delegation` non si nominavano in «Boundaries»;
-  - `deployment-boundary` e `local-ipc` tenevano controprove di controlli tolti con D-314;
+  - `deployment-boundary` e `local-ipc` tenevano controprove di controlli tolti con D-315;
   - due ruoli nuovi scrivevano «hardening note», che `reviewer-common.md` non definisce: lì la parola è «lead».
 - **Spiegazione:** i ruoli nuovi erano stati scritti uno alla volta contro i ruoli esistenti, non l'uno contro l'altro.
 - **Progetto e caso:** i ruoli di senior-review, 28 novembre 2026.
 - **Rimedio:** `b93545072`: un proprietario per controllo, rimandi reciproci, controprove e parola corrette; il titolo di `ai-boundary-auditor` diventa «AI Boundary Auditor».
-- **Verifica:** da verificare, come D-314.
+- **Verifica:** da verificare, come D-315.
 - **Stato:** risolto.
-- **Note:** D-314, D-316, D-317, D-318.
+- **Note:** D-315, D-317, D-318, D-319.
 
-#### D-316 Tre problemi di sicurezza senza un ruolo proprietario
+#### D-317 Tre problemi di sicurezza senza un ruolo proprietario
 - **Tag:** lingua tutti · area documenti · tipo completezza · origine review · strumento —
 - **Descrizione:** nessun ruolo nominava il reindirizzamento lato server verso una destinazione scelta dal chiamante, l'enumerazione degli account dalle risposte di accesso e recupero, la prototype pollution lato server.
 - **Spiegazione:** i ruoli vicini li sfioravano senza possederli: `untrusted-resource` segue i reindirizzamenti delle richieste in uscita, `client-context` la navigazione e le chiavi lato browser, `identity-transition` aveva l'esistenza dell'account solo fra le controprove.
 - **Progetto e caso:** i ruoli di senior-review, 28 novembre 2026.
 - **Rimedio:** `f57be778e`: una frase in `untrusted-resource` (il reindirizzamento), una in `identity-transition` (l'enumerazione), un controllo in `input-validation` (le chiavi `__proto__` e `constructor`); `client-context` rimanda ai primi due.
-- **Verifica:** da verificare, come D-314.
+- **Verifica:** da verificare, come D-315.
 - **Stato:** risolto.
-- **Note:** `input-validation` è membro diretto di `code-auditor`: il controllo in più entra in ogni job. D-315.
+- **Note:** `input-validation` è membro diretto di `code-auditor`: il controllo in più entra in ogni job. D-316.
 
-#### D-317 La tassonomia di sicurezza numera due volte tre sezioni e descrive SSRF due volte
+#### D-318 La tassonomia di sicurezza numera due volte tre sezioni e descrive SSRF due volte
 - **Tag:** lingua tutti · area documenti · tipo documentazione · origine review · strumento —
 - **Descrizione:** `plugins/senior-review/skills/defect-taxonomy/references/security.md` ha due sezioni 6.11 (Timing Attacks, ReDoS), due 6.12 (Secrets in Source Code, SSRF) e due 6.13 (CORS, Monetary Precision); SSRF è descritta in 6.10 e di nuovo in 6.12. Non ha sezioni per le classi degli otto ruoli nuovi, che per questo non la caricano.
 - **Spiegazione:** non accertata: la storia del file non è stata letta.
@@ -4924,9 +4935,9 @@ Casi che il giro aggiunge alle schede esistenti (da accodare alla loro «Descriz
 - **Rimedio:** nessuno ancora.
 - **Verifica:** —
 - **Stato:** aperto.
-- **Note:** i ruoli la caricano per sezione applicabile, non per numero: nessun ruolo cita 6.11, 6.12 o 6.13. D-315.
+- **Note:** i ruoli la caricano per sezione applicabile, non per numero: nessun ruolo cita 6.11, 6.12 o 6.13. D-316.
 
-#### D-318 `capacity-quota-auditor` è membro di `security-auditor` con la forma dei ruoli di prestazione
+#### D-319 `capacity-quota-auditor` è membro di `security-auditor` con la forma dei ruoli di prestazione
 - **Tag:** lingua tutti · area documenti · tipo documentazione · origine review · strumento —
 - **Descrizione:** unico fra i dieci membri di `security-auditor`, ha le sezioni «Mandate and activation» e «Required input» al posto di «Mandate and input», il colore `orange`, la descrizione che comincia con «Reviews» e nessun rimando a `security.md`.
 - **Spiegazione:** è membro anche di `performance-auditor` e ne ha la forma.
@@ -4934,7 +4945,7 @@ Casi che il giro aggiunge alle schede esistenti (da accodare alla loro «Descriz
 - **Rimedio:** nessuno ancora: va deciso quale delle due forme tiene.
 - **Verifica:** —
 - **Stato:** aperto.
-- **Note:** D-315.
+- **Note:** D-316.
 
 ## Commit feat senza difetto
 
@@ -4942,7 +4953,7 @@ Commit feat dal 13 novembre che aggiungono una funzione e non correggono nulla. 
 
 | Commit | Data | Cosa aggiunge | Resta da fare, dal messaggio |
 | --- | --- | --- | --- |
-| `5a1238b3d` | 28/11 | otto ruoli di sicurezza scelti dai mandati e un controllo in più in `authorization`, `ai-boundary` e `capacity-quota`, dalle classi di `cloudflare/security-audit-skill` | il benchmark con semi ed esche; la scelta se entrano in `security-auditor` (D-314, D-315, D-316) |
+| `5a1238b3d` | 28/11 | otto ruoli di sicurezza scelti dai mandati e un controllo in più in `authorization`, `ai-boundary` e `capacity-quota`, dalle classi di `cloudflare/security-audit-skill` | il benchmark con semi ed esche; la scelta se entrano in `security-auditor` (D-315, D-316, D-317) |
 | `adb40ece9` | 15/11 | .NET sull'SDK di global.json; standard C/C++ ed edizione Rust nella pre-mappa | — (prova vera su Kiri: 15 tool su 15 nel container) |
 | `4af3f2ccf` | 15/11 | Meson configura ogni file cross del progetto | — |
 | `623e1e8d3` | 15/11 | gli analyzer nel container usano la preparazione della pre-mappa | le prove vere su Kiri (JVM, clang) |

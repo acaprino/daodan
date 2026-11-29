@@ -16,7 +16,7 @@
     ],
     "cwd": ".",
     "env": {},
-    "network": "registries",
+    "phase": "prepare",
     "needs": [
      "conan"
     ]
@@ -41,7 +41,7 @@
     ],
     "cwd": ".",
     "env": {},
-    "network": "none"
+    "phase": "execute"
    },
    "result": {
     "returncode": 0,

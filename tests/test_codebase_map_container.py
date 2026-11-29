@@ -29,6 +29,9 @@ if str(SCRIPTS) not in sys.path:
     sys.path.insert(0, str(SCRIPTS))
 
 import container  # noqa: E402
+import egress  # noqa: E402
+
+RESOLVE = egress.resolve  # the real lookup: the tests replace it with none
 
 FAKE_CLI = r'''
 import io, json, shutil, sys, tarfile, time
@@ -39,12 +42,12 @@ args = sys.argv[2:]
 with (state / "calls.jsonl").open("a", encoding="utf-8") as log:
     log.write(json.dumps(args) + "\n")
 VALUED = {"--name", "--network", "--memory", "--memory-swap", "--pids-limit", "--cpus", "--security-opt", "-w", "-e",
-          "-v"}
+          "-v", "--cap-drop", "--cap-add", "--user"}
 box = lambda name: state / "containers" / name
 volume = lambda name: state / "volumes" / name
 verb = args[0] if args else ""
 if verb == "version" or verb == "info":
-    print("linux")
+    print("1.51" if "{{.Server.APIVersion}}" in args else "linux")  # Docker 29
 elif verb == "create":
     rest, mounts = args[1:], []
     while rest[0] in VALUED:
@@ -132,6 +135,8 @@ elif verb == "image" and args[1] == "rm":
     shutil.rmtree(state / "images" / args[-1].replace(":", "_"), ignore_errors=True)
 elif verb == "logs":
     print("ready 3128")
+    if (state / "refused.log").is_file():  # what the proxy said of the hosts it refused
+        sys.stdout.write((state / "refused.log").read_text())
 '''
 
 
@@ -178,6 +183,17 @@ class FakeEngineTest(unittest.TestCase):
         patcher = mock.patch.object(container, "volume_registry", return_value=self.registry)
         patcher.start()
         self.addCleanup(patcher.stop)
+        env = mock.patch.dict(os.environ, {"DAODAN_SHARED_DIR": str(self.scratch / "shared")})  # the analysis's answers
+        env.start()
+        self.addCleanup(env.stop)
+        lists = mock.patch.object(egress, "project_file_of", return_value=self.scratch / "project.daodan")
+        lists.start()  # the project's lists, as in the project file of an app's checkout
+        self.addCleanup(lists.stop)
+        egress.PENDING.clear()
+        lookup = mock.patch.object(egress, "resolve", side_effect=lambda rows, *_: [  # no lookup in a test
+            {**row, "address": None, "network": False} for row in rows])
+        lookup.start()
+        self.addCleanup(lookup.stop)
         self.project = self.scratch / "project"
         self.out = self.scratch / "out"
         files = {
@@ -206,6 +222,10 @@ class FakeEngineTest(unittest.TestCase):
 
     def created(self) -> list[list[str]]:
         return [call for call in self.calls() if call[0] == "create"]
+
+    def ran(self) -> list[list[str]]:
+        """The containers of the run's own phases: not Daodan's proxy, nor its reader of the .env files."""
+        return [call for call in self.created() if container.PROXY_IMAGE not in call]
 
     def volumes(self) -> list[str]:
         """The volumes the runs created, in order."""
@@ -370,7 +390,7 @@ class FakeEngineTest(unittest.TestCase):
         if not self.git:
             self.skipTest("git is needed to ask what Git ignores")
         self.run_operation(["exit", "0"])
-        name = self.created()[0][self.created()[0].index("--name") + 1]
+        name = self.ran()[0][self.ran()[0].index("--name") + 1]
         with tarfile.open(self.state / "containers" / name / "copy.tar") as bundle:
             names = sorted(member.name for member in bundle.getmembers() if member.isfile())
         self.assertEqual(names, ["work/.gitignore", "work/data/fixture.csv", "work/package.json", "work/src/app.js"])
@@ -384,7 +404,7 @@ class FakeEngineTest(unittest.TestCase):
             git = [self.git, "-C", str(self.project)]
             subprocess.run([*git, "add", "-f", *written], check=True, capture_output=True)
         self.run_operation(["exit", "0"])
-        name = self.created()[0][self.created()[0].index("--name") + 1]
+        name = self.ran()[0][self.ran()[0].index("--name") + 1]
         with tarfile.open(self.state / "containers" / name / "copy.tar") as bundle:
             names = [member.name for member in bundle.getmembers()]
         for secret in written:
@@ -442,7 +462,7 @@ class FakeEngineTest(unittest.TestCase):
             subprocess.run([*git, "update-index", "--add", "--cacheinfo", f"120000,{blob},{name}"], check=True)
         subprocess.run([*git, "add", "docs/advanced/coerce.py"], check=True)
         result = self.run_operation(["exit", "0"])
-        name = self.created()[0][self.created()[0].index("--name") + 1]
+        name = self.ran()[0][self.ran()[0].index("--name") + 1]
         with tarfile.open(self.state / "containers" / name / "copy.tar") as bundle:
             members = {member.name: member for member in bundle.getmembers()}
         copied = {name: member.linkname for name, member in members.items() if member.issym()}
@@ -491,7 +511,7 @@ class FakeEngineTest(unittest.TestCase):
         tool.write_bytes(b"the distribution")
         result = self.run_operation(["exit", "0"], inputs={"/daodan/tools/tool.zip": tool})
         self.assertEqual(result["state"], "done", result)
-        name = self.created()[0][self.created()[0].index("--name") + 1]
+        name = self.ran()[0][self.ran()[0].index("--name") + 1]
         self.assertEqual((self.state / "containers" / name / "fs" / "daodan/tools/tool.zip").read_bytes(),
                          b"the distribution")
 
@@ -513,26 +533,90 @@ class FakeEngineTest(unittest.TestCase):
         rows = (self.out / container.RECORD_NAME).read_text(encoding="utf-8").splitlines()
         self.assertEqual(json.loads(rows[-1])["outcome"], "gap")
 
-    # Guarantee 3: network closed during execution, open only to registries during preparation.
-    def test_execution_has_no_network_and_preparation_reaches_only_the_proxy(self):
+    def test_an_engine_older_than_docker_28_prepares_on_the_network_without_the_option_and_says_the_gateway_is_open(
+            self):
+        """Podman's API (1.41), Kiri 0.2.0's (1.47), Docker 27's: none takes the host's address off the bridge. The
+        preparation runs on the internal network without the option, and a `gateway_open` gap says the host's
+        listeners are within reach; from API 1.48 (Docker 28) the option is there and no such gap."""
+        option = ["--opt", "com.docker.network.bridge.inhibit_ipv4=true"]
+        for said, isolated in (("1.47", False), ("1.41", False), ("linux", False), ("", False), ("1.48", True),
+                               ("1.51", True)):
+            with self.subTest(said=said):
+                (self.state / "calls.jsonl").unlink(missing_ok=True)
+                fake = self.scratch / "fake_old.py"
+                fake.write_text(FAKE_CLI.replace('"1.51" if', f'"{said}" if'), encoding="utf-8")
+                old = container.Engine("old", (sys.executable, str(fake), str(self.state)))
+                with mock.patch.object(container, "free_memory", return_value=64 * 2**30):
+                    result = container.run_in_container(self.project, ["exit", "0"], prepare=["exit", "0"],
+                                                        image="fake/runtime:1", out_dir=self.out, engine=old)
+                self.assertEqual(result["state"], "done", result)
+                [created] = [call for call in self.calls() if call[:2] == ["network", "create"]]
+                network = created[-1]
+                self.assertEqual(created, ["network", "create", "--internal", "--ipv6=false",
+                                           *(option if isolated else ()), network])
+                gaps = [gap for gap in result.get("gaps") or () if gap["kind"] == "gateway_open"]
+                if isolated:
+                    self.assertEqual(gaps, [])
+                    continue
+                [gap] = gaps
+                self.assertEqual((gap["engine"], gap["api"]), ("old", said or "unknown"))
+                self.assertIn("listen on every address are reachable", gap["detail"])
+                self.assertIn("Docker Engine 28.0", gap["remedy"])
+                proxy, prepare, _execute = self.created()[-3:]
+                self.assertEqual(prepare[prepare.index("--network") + 1], network)
+                # Kiri's API (1.47) and Podman's take the flags too: Daodan's proxy has no capability and is not root
+                self.assertEqual(proxy[3:9], list(container.UNPRIVILEGED))
+
+    # Guarantee 3: the preparation and the execution reach out only through the proxy (`T1.F.3`).
+    def test_the_preparation_and_the_execution_reach_only_the_proxy(self):
         result = self.run_operation(["exit", "0"], prepare=["exit", "0"], registries=("registry.npmjs.org",))
         self.assertEqual(result["state"], "done", result)
         calls = self.calls()
-        internal = [call for call in calls if call[:3] == ["network", "create", "--internal"]]
+        internal = [call for call in calls if call[:2] == ["network", "create"]]
         self.assertEqual(len(internal), 1)
-        network = internal[0][3]
+        network = internal[0][-1]
+        # No way out, no IPv6, and no address of the host on the bridge: the gateway is no way to the host.
+        self.assertEqual(internal[0], ["network", "create", "--internal", "--ipv6=false", "--opt",
+                                       "com.docker.network.bridge.inhibit_ipv4=true", network])
+        self.assertIn(["version", "--format", "{{.Server.APIVersion}}"], calls)
         proxy, prepare, execute = self.created()
         self.assertNotIn("--network", proxy)
+        self.assertEqual(proxy[3:9], ["--cap-drop", "ALL", "--user", "65532:65532", "--security-opt",
+                                      "no-new-privileges"])  # Daodan's own code: no capability, not root
         self.assertIn("registry.npmjs.org", proxy)
         self.assertIn(["network", "connect", "--alias", "proxy", network, proxy[proxy.index("--name") + 1]], calls)
         self.assertEqual(prepare[prepare.index("--network") + 1], network)
         self.assertIn("HTTPS_PROXY=http://proxy:3128", prepare)
-        self.assertEqual(execute[execute.index("--network") + 1], "none")
-        self.assertIn("HTTPS_PROXY=", execute)
+        self.assertEqual(execute[execute.index("--network") + 1], network)  # the same network, the same proxy
+        self.assertIn("HTTPS_PROXY=http://proxy:3128", execute)
+        self.assertIn("NO_PROXY=localhost,127.0.0.1,::1", execute)  # the container itself, with no proxy
+        self.assertNotIn(["network", "disconnect"], [call[:2] for call in calls])
+        self.assertLess(calls.index(["rm", "-f", execute[execute.index("--name") + 1]]),
+                        calls.index(["rm", "-f", proxy[proxy.index("--name") + 1]]))  # the proxy outlives the run
         self.assertIn("fake/runtime:1", prepare)
         self.assertIn("fake/runtime:1", execute)
         self.assertEqual([call for call in calls if call[0] in ("commit", "rmi", "image")], [])
         self.assertEqual([call[:2] for call in calls if call[0] == "cp" and call[1] == "-"], [["cp", "-"]])
+        self.assertIn(["network", "rm", network], calls)
+
+    def test_a_run_without_a_preparation_is_behind_the_proxy_and_its_refusals_are_requests(self):
+        """The owner's decision of 28 November 2026: every run has network, behind Daodan's firewall. A run with no
+        preparation (an analyzer's, an observer's) makes the internal network and its proxy before its execution, and a
+        host the proxy refused there is a request as in a preparation."""
+        (self.state / "refused.log").write_text('@@daodan-refused {"host": "git.example.com", "port": "443"}\n',
+                                                encoding="utf-8")
+        result = self.run_operation(["exit", "0"])
+        self.assertEqual(result["state"], "done", result)
+        calls = self.calls()
+        [internal] = [call for call in calls if call[:2] == ["network", "create"]]
+        network = internal[-1]
+        proxy, execute = self.created()
+        self.assertIn(container.PROXY_IMAGE, proxy)
+        self.assertEqual(execute[execute.index("--network") + 1], network)
+        self.assertIn("HTTPS_PROXY=http://proxy:3128", execute)
+        self.assertLess(calls.index(proxy), calls.index(execute))
+        self.assertEqual([row["host"] for row in result["asked"]], ["git.example.com"])
+        self.assertEqual([row["host"] for row in egress.pending(str(self.project))], ["git.example.com"])
         self.assertIn(["network", "rm", network], calls)
 
     def test_the_preparation_hands_its_state_to_execution_in_two_named_volumes(self):
@@ -563,6 +647,72 @@ class FakeEngineTest(unittest.TestCase):
         self.assertEqual([calls[index][2] for index in removed], [work, state])
         self.assertGreater(removed[0], calls.index(["rm", "-f", execute[execute.index("--name") + 1]]))
         self.assertEqual(list(self.registry.glob("*")), [])
+
+    def test_a_restore_runs_as_nobody_after_its_tools_install_as_root_without_the_work_volume(self):
+        """`T3.A.6b`: the copy goes into the volumes, given to 65532 by Daodan's `chown` alone (root, CHOWN only, no
+        network); the recipes of `NEEDS` run as root on the state volume alone, with their capabilities and CHOWN; the
+        restore runs as 65532 with no capability. The flags are the same on every API: Kiri's (1.47) too."""
+        tools = {"lines": ["emit-tools"], "caps": ["CHOWN", "FOWNER"]}
+        for said in ("1.51", "1.47"):
+            with self.subTest(api=said):
+                (self.state / "calls.jsonl").unlink(missing_ok=True)
+                fake = self.scratch / "fake_api.py"
+                fake.write_text(FAKE_CLI.replace('"1.51" if', f'"{said}" if'), encoding="utf-8")
+                engine = container.Engine("api", (sys.executable, str(fake), str(self.state)))
+                with mock.patch.object(container, "free_memory", return_value=64 * 2**30):
+                    result = container.run_in_container(
+                        self.project, ["exit", "0"], prepare=["emit", "/daodan/state/restored", "yes"],
+                        image="fake/runtime:1", out_dir=self.out, engine=engine, tools=tools,
+                        inputs={"/daodan/state/in/tool.tgz": self.project / "package.json"})
+                self.assertEqual(result["state"], "done", result)
+                owned, _proxy, made, prepare, execute = self.created()
+                work, state = self.mounts(prepare)
+                self.assertEqual(owned[3:7], ["--cap-drop", "ALL", "--cap-add", "CHOWN"])
+                self.assertEqual(owned[owned.index("--network") + 1], "none")
+                self.assertEqual(json.loads((self.state / "containers" / owned[2] / "command.json").read_text()),
+                                 ["chown", "-R", "65532:65532", "/work"])  # the state: the tools' to give
+                self.assertEqual(self.mounts(owned), [work, state])
+                self.assertEqual(made[3:9], ["--cap-drop", "ALL", "--cap-add", "CHOWN", "--cap-add", "FOWNER"])
+                self.assertEqual(self.mounts(made), [state])  # no /work: no file of the project
+                script = json.loads((self.state / "containers" / made[2] / "command.json").read_text())[-1]
+                self.assertEqual(script.splitlines()[2:], ["emit-tools", "chown -R 65532:65532 /daodan/state"])
+                self.assertEqual(made[made.index("--network") + 1], prepare[prepare.index("--network") + 1])
+                self.assertEqual(prepare[3:7], ["--cap-drop", "ALL", "--user", "65532:65532"])
+                self.assertNotIn("--user", execute)
+                copied = [call[2].split(":")[0] for call in self.calls() if call[:2] == ["cp", "-"]]
+                self.assertEqual(copied, [owned[2]])  # the copy goes in once, given to 65532
+                self.assertIn("started " + made[2], (self.out / "prepare.log").read_text())
+                self.assertIn("started " + prepare[2], (self.out / "prepare.log").read_text())
+
+    def test_a_restore_whose_tools_fail_stops_before_it_runs(self):
+        with mock.patch.object(container, "free_memory", return_value=64 * 2**30), \
+                mock.patch.object(container, "tool_phase", return_value={
+                    "phase": "tools", "outcome": "exited", "exit_code": 1, "log": str(self.out / "prepare.log")}):
+            result = self.run_operation(["exit", "0"], prepare=["exit", "0"], tools={"lines": ["x"], "caps": []})
+        self.assertEqual(result["state"], "failed")
+        self.assertIn("the tools did not install", result["cause"])
+        self.assertEqual(len(self.created()), 2)  # the proxy and `own`: no restore, no execution
+
+    def test_the_lifecycle_scripts_run_after_the_preparation_behind_its_proxy_as_its_user(self):
+        """`T3.A.6d`: `generate` (`preparation.rebuild`) runs in a phase of its own after the preparation, behind the
+        same proxy (`T1.F.3`), with its volumes and its user, its output in `prepare.log`; a preparation that fails has
+        none."""
+        result = self.run_operation(["exit", "0"], prepare=["exit", "0"], generate="npm rebuild")
+        self.assertEqual(result["state"], "done", result)
+        _proxy, prepare, made, execute = self.created()
+        self.assertTrue(prepare[prepare.index("--network") + 1].startswith("daodan-net-"))
+        self.assertEqual(made[made.index("--network") + 1], prepare[prepare.index("--network") + 1])
+        self.assertIn("HTTPS_PROXY=http://proxy:3128", made)
+        self.assertEqual(self.mounts(made), self.mounts(prepare))
+        self.assertEqual(made[3:made.index("--network")], prepare[3:prepare.index("--network")])
+        self.assertEqual(json.loads((self.state / "containers" / made[2] / "command.json").read_text()),
+                         ["sh", "-c", "npm rebuild"])
+        self.assertIn("started " + made[2], (self.out / "prepare.log").read_text())
+        self.assertIn("started " + execute[2], (self.out / "execute.log").read_text())
+        (self.state / "calls.jsonl").unlink()
+        result = self.run_operation(["exit", "0"], prepare=["exit", "3"], generate="npm rebuild")
+        self.assertEqual(result["state"], "failed")
+        self.assertEqual(len(self.created()), 2)  # the proxy and the preparation
 
     def test_the_volumes_are_removed_by_name_after_a_failed_preparation_or_a_timeout(self):
         for prepare, command, timeout in ((["exit", "3"], ["exit", "0"], 600), (["exit", "0"], ["sleep", "30"], 2)):
@@ -634,7 +784,7 @@ class FakeEngineTest(unittest.TestCase):
     def test_a_kept_root_hands_execution_everything_the_preparation_wrote_and_goes_by_name(self):
         """A Dockerfile's build stage installs into the image's own folders (`apk add` into /usr): with
         `keep_root`, execution starts from the preparation's container committed as `daodan-prepared-<token>`,
-        on record before it exists, with no network, and the image is removed by name at the end."""
+        on record before it exists, behind the same proxy, and the image is removed by name at the end."""
         seen, real = [], container.cli
 
         def spy(engine, *args, **options):
@@ -655,7 +805,7 @@ class FakeEngineTest(unittest.TestCase):
         _proxy, prepare, execute = self.created()
         self.assertEqual(commit[1], prepare[prepare.index("--name") + 1])
         self.assertIn(image, execute)
-        self.assertEqual(execute[execute.index("--network") + 1], "none")
+        self.assertEqual(execute[execute.index("--network") + 1], prepare[prepare.index("--network") + 1])
         self.assertLess(calls.index(commit), calls.index(["rm", "-f", commit[1]]))
         self.assertIn(["image", "rm", "-f", image], calls)
         self.assertFalse((self.state / "images" / image).exists())
@@ -686,6 +836,129 @@ class FakeEngineTest(unittest.TestCase):
         self.assertFalse(any("project/app:1" in call for call in calls))
         self.assertEqual(list(self.registry.glob("*")), [])
 
+    def test_the_proxy_opens_only_the_hosts_egress_allows_and_the_rest_asks(self):
+        """A canonical host and one the user approved for this project pass; any other host, GitHub's and a host the
+        project declares among them, is left to the proxy to refuse: it is a request to answer."""
+        hosts = ("registry.npmjs.org", "git.example.com", "github.com", "http://deb.example.com", "blocked.example.com",
+                 "http://archive.ubuntu.com")
+        for host, reply in (("git.example.com", "always"), ("deb.example.com", "always"),
+                            ("blocked.example.com", "block")):
+            egress.respond(host, str(self.project), reply)
+        self.assertEqual(self.run_operation(["exit", "0"], prepare=["exit", "0"], registries=hosts)["state"], "done")
+        [proxy, *_] = self.created()
+        self.assertEqual(proxy[proxy.index("3128") + 1:], ["registry.npmjs.org", "git.example.com",
+                                                          "http://deb.example.com", "http://archive.ubuntu.com",
+                                                          "deb.example.com"])  # approved: open at 443 too
+        egress.respond("github.com", str(self.project), "always")
+        self.assertEqual(self.run_operation(["exit", "0"], prepare=["exit", "0"], registries=hosts)["state"], "done")
+        self.assertIn("github.com", self.created()[3])  # the second run's proxy
+
+    def test_a_host_approved_and_then_blocked_never_reaches_the_proxy(self):
+        """"Block" wins over every list: an approval for always or for this analysis no longer opens the host."""
+        project = str(self.project)
+        egress.respond("git.example.com", project, "always")
+        egress.respond("git.example.com", project, "once")
+        egress.respond("git.example.com", project, "block")
+        self.assertEqual(self.run_operation(["exit", "0"], prepare=["exit", "0"],
+                                            registries=("registry.npmjs.org", "git.example.com"))["state"], "done")
+        [proxy] = [call for call in self.created() if "3128" in call]
+        self.assertEqual(proxy[proxy.index("3128") + 1:], ["registry.npmjs.org"])
+
+    def test_a_refused_host_is_a_request_and_a_step_that_fails_with_one_needs_approval(self):
+        (self.state / "refused.log").write_text(
+            '@@daodan-refused {"host": "git.example.com", "port": "443"}\n'
+            '@@daodan-refused {"host": "blocked.example.com", "port": "443"}\n', encoding="utf-8")
+        egress.respond("blocked.example.com", str(self.project), "block")
+        done = self.run_operation(["exit", "0"], prepare=["exit", "0"])
+        self.assertEqual(done["state"], "done")  # a step that succeeds keeps its result, the request stays visible
+        self.assertEqual([row["host"] for row in done["asked"]], ["git.example.com"])
+        self.assertEqual([gap["kind"] for gap in done["gaps"] if gap["kind"] != "file_withheld"], ["host_denied"])
+        self.assertEqual([row["host"] for row in egress.pending(str(self.project))], ["git.example.com"])
+        failed = self.run_operation(["exit", "0"], prepare=["exit", "3"])
+        gaps = [gap for gap in failed["gaps"] if gap["kind"] != "file_withheld"]
+        self.assertEqual([gap["kind"] for gap in gaps], ["host_denied", "approval_required"])
+        self.assertEqual(gaps[1]["hosts"], ["git.example.com"])
+        self.assertEqual(len(egress.pending(str(self.project))), 1)  # once, however many runs asked
+
+    def test_run_commands_says_approval_required_when_a_command_failed_where_a_host_was_asked(self):
+        asked = [{"host": "git.example.com", "port": "443", "address": None, "network": False, "declared_in": []}]
+        for code, kinds in (("1", ["approval_required"]), ("0", [])):
+            out = self.scratch / f"commands-{code}"
+
+            def ran(*_, **__):  # the container's answer: the command's code, in the folder the run brings back
+                (out / "results" / "0").mkdir(parents=True)
+                (out / "results" / "0" / "code").write_text(code + "\n", encoding="utf-8")
+                return {"state": "done", "asked": asked}
+            with mock.patch.object(container, "run_in_container", ran):
+                result = container.run_commands(self.project, [{"tool": "t", "argv": ["x"]}], image="fake/runtime:1",
+                                                out_dir=out)
+            self.assertEqual([gap["kind"] for gap in result.get("gaps", [])], kinds)
+
+    def test_the_hosts_the_proxy_refused_come_back_in_the_result_even_when_the_preparation_fails(self):
+        (self.state / "refused.log").write_text(
+            '@@daodan-refused {"host": "git.example.com", "port": "443"}\nnoise\n'
+            '@@daodan-refused {"host": "git.example.com", "port": "443"}\n'
+            '@@daodan-refused {"host": "10.0.0.5", "port": "8080"}\n', encoding="utf-8")
+        wanted = [{"host": "git.example.com", "port": "443"}, {"host": "10.0.0.5", "port": "8080"}]
+        done = self.run_operation(["exit", "0"], prepare=["exit", "0"])
+        self.assertEqual((done["state"], done["refused"]), ("done", wanted))
+        failed = self.run_operation(["exit", "0"], prepare=["exit", "3"])
+        self.assertEqual((failed["state"], failed["refused"]), ("failed", wanted))
+        (self.state / "refused.log").unlink()
+        self.assertNotIn("refused", self.run_operation(["exit", "0"], prepare=["exit", "0"]))
+        self.assertNotIn("refused", self.run_operation(["exit", "0"]))  # no preparation: its proxy refused nothing
+
+    def test_a_host_that_is_no_valid_name_is_a_request_and_the_proxy_and_its_network_still_go(self):
+        """A label of 64 characters and an empty one make the real lookup raise ValueError, not OSError: the run
+        keeps its result, the requests have no address, and the proxy, its network and the volumes are removed."""
+        long, empty = "a" * 64 + ".x", "a..b"
+        (self.state / "refused.log").write_text(
+            f'@@daodan-refused {{"host": "{long}", "port": "443"}}\n'
+            f'@@daodan-refused {{"host": "{empty}", "port": "443"}}\n', encoding="utf-8")
+        with mock.patch.object(egress, "resolve", RESOLVE):  # the real lookup, which raises before any DNS query
+            done = self.run_operation(["exit", "0"], prepare=["exit", "0"])
+        self.assertEqual(done["state"], "done")
+        self.assertEqual([(row["host"], row["address"]) for row in done["asked"]], [(long, None), (empty, None)])
+        [proxy] = [call[call.index("--name") + 1] for call in self.created() if "3128" in call]
+        calls = self.calls()
+        self.assertIn(["rm", "-f", proxy], calls)
+        self.assertIn(["network", "rm", proxy.replace("daodan-proxy-", "daodan-net-")], calls)
+        self.assertEqual(list((self.state / "volumes").iterdir()), [])
+
+    def test_the_refusals_of_a_preparation_that_raised_are_still_read_before_the_proxy_goes(self):
+        (self.state / "refused.log").write_text('@@daodan-refused {"host": "git.example.com", "port": "443"}\n',
+                                                encoding="utf-8")
+        real = container.phase
+
+        def phase(engine, name, **options):
+            if name == "prepare":
+                raise subprocess.TimeoutExpired(["prepare"], 1)
+            return real(engine, name, **options)
+
+        with mock.patch.object(container, "phase", side_effect=phase):
+            failed = self.run_operation(["exit", "0"], prepare=["exit", "0"])
+        self.assertEqual(failed["state"], "failed")
+        self.assertEqual(failed["refused"], [{"host": "git.example.com", "port": "443"}])
+        self.assertEqual([gap["kind"] for gap in failed["gaps"] if gap["kind"] != "file_withheld"],
+                         ["approval_required"])
+        self.assertEqual([row["host"] for row in egress.pending(str(self.project))], ["git.example.com"])
+        calls = self.calls()
+        logs = max(index for index, call in enumerate(calls) if call[0] == "logs")
+        self.assertLess(logs, next(index for index, call in enumerate(calls) if call[:2] == ["rm", "-f"]
+                                   and call[2].startswith("daodan-proxy-")))
+
+    def test_an_approved_host_is_open_and_refused_at_another_port_is_a_host_denied_gap(self):
+        egress.respond("git.example.com", str(self.project), "always")
+        (self.state / "refused.log").write_text('@@daodan-refused {"host": "git.example.com", "port": "8443"}\n',
+                                                encoding="utf-8")
+        done = self.run_operation(["exit", "0"], prepare=["exit", "0"], registries=("registry.npmjs.org",))
+        [proxy] = [call for call in self.created() if "3128" in call]
+        self.assertEqual(proxy[proxy.index("3128") + 1:], ["registry.npmjs.org", "git.example.com"])
+        self.assertEqual(done.get("asked"), [])
+        [gap] = [gap for gap in done["gaps"] if gap["kind"] != "file_withheld"]
+        self.assertEqual((gap["kind"], gap["host"], gap["port"]), ("host_denied", "git.example.com", "8443"))
+        self.assertIn("port 443 only", gap["detail"])
+
     def test_failed_preparation_stops_before_execution(self):
         result = self.run_operation(["exit", "0"], prepare=["exit", "3"])
         self.assertEqual(result["state"], "failed")
@@ -693,9 +966,26 @@ class FakeEngineTest(unittest.TestCase):
         self.assertEqual(len(self.created()), 2)
         self.assertEqual(len([call for call in self.calls() if call[:2] == ["volume", "rm"]]), 2)
 
+    def test_the_registries_are_the_hosts_of_the_package_managers_file(self):
+        data = json.loads((Path(container.__file__).resolve().parents[1] / "data/package-managers.json")
+                          .read_text(encoding="utf-8"))
+        hosts = [host for part in ("managers", "toolchains") for names in data[part].values() for host in names]
+        self.assertIn("oldid=", data["source"])  # the revision of Wikipedia's list the names were read from
+        self.assertEqual(sorted(container.REGISTRIES), sorted(set(hosts)))
+        self.assertEqual(len(hosts), len(set(hosts)))  # a host under one manager only
+        for host in hosts:  # names only (`http://` for an apt archive): a port, a path or a wildcard would widen
+            self.assertRegex(host, r"\A(http://)?[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+\Z")
+        self.assertLessEqual({"registry.npmjs.org", "pypi.org", "http://archive.ubuntu.com", "nodejs.org",
+                              "repo.yarnpkg.com", "download.visualstudio.microsoft.com"}, set(hosts))
+        for host in hosts:  # hosts that take more than a package publish: a preparation runs project code
+            self.assertFalse(host == "ghcr.io" or "github" in host or "docker" in host, host)
+        for host in ("storage.googleapis.com", "aka.ms", "cache-redirector.jetbrains.com", "scala.jfrog.io",
+                     "d2xrhe97vsfxuc.cloudfront.net", "dotnetcli.azureedge.net", "playwright.azureedge.net"):
+            self.assertNotIn(host, hosts)  # generic hosts and the azureedge ones ask (owner, 27 November 2026)
+
     def test_proxy_refuses_every_host_outside_the_registries(self):
-        server = subprocess.Popen([sys.executable, "-I", "-c", container.PROXY_SCRIPT, "0", "registry.npmjs.org"],
-                                  stdout=subprocess.PIPE, text=True)
+        server = subprocess.Popen([sys.executable, "-I", "-c", container.PROXY_SCRIPT, "0", "registry.npmjs.org",
+                                   "localhost"], stdout=subprocess.PIPE, text=True)
         self.addCleanup(server.wait)
         self.addCleanup(server.kill)
         port = int(server.stdout.readline().split()[1])
@@ -705,9 +995,170 @@ class FakeEngineTest(unittest.TestCase):
                 client.sendall(request)
                 return client.recv(1024)
 
+        # an approved name that resolves to the loopback is refused before any connection (`T3.A`, row a): a
+        # listener at its port 443 would take it, and gets nothing
+        try:
+            listener = socket.create_server(("127.0.0.1", 443))
+        except OSError:
+            listener = None
+        if listener:
+            self.addCleanup(listener.close)
+            listener.settimeout(0.5)
+        self.assertTrue(ask(b"CONNECT localhost:443 HTTP/1.1\r\n\r\n").startswith(b"HTTP/1.1 403"))
+        self.assertEqual(json.loads(server.stdout.readline().split(" ", 1)[1]), {"host": "localhost", "port": "443"})
+        if listener:
+            with self.assertRaises(socket.timeout):
+                listener.accept()
+
         self.assertTrue(ask(b"CONNECT example.com:443 HTTP/1.1\r\n\r\n").startswith(b"HTTP/1.1 403"))
         self.assertTrue(ask(b"CONNECT registry.npmjs.org:80 HTTP/1.1\r\n\r\n").startswith(b"HTTP/1.1 403"))
         self.assertTrue(ask(b"GET http://registry.npmjs.org/ HTTP/1.1\r\n\r\n").startswith(b"HTTP/1.1 403"))
+        self.assertTrue(ask(b"CONNECT 169.254.169.254:443 HTTP/1.1\r\n\r\n").startswith(b"HTTP/1.1 403"))
+        self.assertTrue(ask(b"GET http://10.0.0.1:8080/x HTTP/1.1\r\n\r\n").startswith(b"HTTP/1.1 403"))
+        self.assertTrue(ask(b"CONNECT [::1]:443 HTTP/1.1\r\n\r\n").startswith(b"HTTP/1.1 403"))
+        self.assertTrue(ask(b"GET http://[::1:80/x HTTP/1.1\r\n\r\n").startswith(b"HTTP/1.1 403"))  # not a URL
+        self.assertTrue(ask(b"BREW\r\n\r\n").startswith(b"HTTP/1.1 403"))
+        # each refusal is one line of the log, the host and port as asked and none resolved by the proxy
+        lines = [json.loads(server.stdout.readline().split(" ", 1)[1]) for _ in range(8)]
+        self.assertEqual(lines, [
+            {"host": "example.com", "port": "443"}, {"host": "registry.npmjs.org", "port": "80"},
+            {"host": "registry.npmjs.org", "port": "80"}, {"host": "169.254.169.254", "port": "443"},
+            {"host": "10.0.0.1", "port": "8080"}, {"host": "[::1]", "port": "443"},
+            {"host": "http://[::1:80/x", "port": ""}, {"host": "", "port": "80"}])
+
+    def test_with_an_answer_folder_the_proxy_holds_a_host_to_ask_until_the_answer(self):
+        """`T1.F.3`, as a PC's firewall: with DAODAN_ASK (a person answers) a CONNECT at 443 to a host the proxy does
+        not open is held, said once (`@@daodan-asked`), until the file named by the sha256 of the host says "deny"
+        (refused) or "allow" (it goes on as an allowed host: here a private address, refused at its check); a client
+        that leaves first is said (`@@daodan-gone`); another port is refused at once, as without the folder."""
+        folder = self.scratch / "answers"
+        folder.mkdir()
+        named = lambda host: folder / hashlib.sha256(host.encode("utf-8")).hexdigest()  # noqa: E731
+        server = subprocess.Popen([sys.executable, "-I", "-c", container.PROXY_SCRIPT, "0", "registry.npmjs.org"],
+                                  stdout=subprocess.PIPE, text=True, env={**os.environ, "DAODAN_ASK": str(folder)})
+        self.addCleanup(server.wait)
+        self.addCleanup(server.kill)
+        port = int(server.stdout.readline().split()[1])
+        line = lambda: (server.stdout.readline().split(" ", 1) + [""])[:2]  # noqa: E731
+
+        held = socket.create_connection(("127.0.0.1", port), timeout=5)
+        self.addCleanup(held.close)
+        held.sendall(b"CONNECT held.example:443 HTTP/1.1\r\n\r\n")
+        mark, row = line()
+        self.assertEqual((mark, json.loads(row)), ("@@daodan-asked", {"host": "held.example", "port": "443"}))
+        held.settimeout(1.5)
+        with self.assertRaises(socket.timeout):  # no answer yet: it waits
+            held.recv(1024)
+        named("held.example").write_text("deny", encoding="ascii")
+        held.settimeout(5)
+        self.assertTrue(held.recv(1024).startswith(b"HTTP/1.1 403"))
+        mark, row = line()
+        self.assertEqual((mark, json.loads(row)), ("@@daodan-refused", {"host": "held.example", "port": "443"}))
+
+        with socket.create_connection(("127.0.0.1", port), timeout=5) as gone:
+            gone.sendall(b"CONNECT gone.example:443 HTTP/1.1\r\n\r\n")
+            self.assertEqual(line()[0], "@@daodan-asked")
+        mark, row = line()
+        self.assertEqual((mark, json.loads(row)), ("@@daodan-gone", {"host": "gone.example", "port": "443"}))
+
+        named("10.255.255.1").write_text("allow", encoding="ascii")  # answered before: no line, no wait
+        with socket.create_connection(("127.0.0.1", port), timeout=5) as opened:
+            opened.sendall(b"CONNECT 10.255.255.1:443 HTTP/1.1\r\n\r\n")
+            self.assertTrue(opened.recv(1024).startswith(b"HTTP/1.1 403"))  # allowed, then refused at its address
+        mark, row = line()
+        self.assertEqual((mark, json.loads(row)), ("@@daodan-refused", {"host": "10.255.255.1", "port": "443"}))
+        with socket.create_connection(("127.0.0.1", port), timeout=5) as other:
+            other.sendall(b"CONNECT held.example:8443 HTTP/1.1\r\n\r\n")
+            self.assertTrue(other.recv(1024).startswith(b"HTTP/1.1 403"))  # at once
+        mark, row = line()
+        self.assertEqual((mark, json.loads(row)), ("@@daodan-refused", {"host": "held.example", "port": "8443"}))
+
+    def test_the_time_a_connection_waits_for_the_person_does_not_count_against_the_limit(self):
+        """`attached`: with `paused`, the seconds while it holds are not the command's; without, its limit stops it."""
+        for paused, ends in ((lambda: time.monotonic() < until, "exited"), (lambda: False, "timeout"),
+                             (None, "timeout")):
+            with self.subTest(paused=paused):
+                box = f"daodan-{os.urandom(6).hex()}"
+                container.checked(container.cli(self.engine, "create", "--name", box, "fake/runtime:1", "sleep", "2"),
+                                  "create")
+                until = time.monotonic() + 3  # a connection waits for the first 3 s, longer than the command
+                with (self.scratch / f"{box}.log").open("wb") as handle:
+                    try:
+                        code, said = container.attached(self.engine, box, handle, 1, paused), "exited"
+                    except subprocess.TimeoutExpired:
+                        code, said = None, "timeout"
+                self.assertEqual(said, ends)
+                if said == "exited":
+                    self.assertEqual(code, 0)
+
+    def answering(self, reply: str, held: list | None = None) -> threading.Thread:
+        """The person in the app: once a request of the project waits, `reply` to it (`egress.reply`)."""
+        project = str(self.project.resolve())
+
+        def person():
+            deadline = time.monotonic() + 30
+            while not egress.pending(project) and time.monotonic() < deadline:
+                time.sleep(0.05)
+            if held is not None:
+                held.extend((row["host"], row.get("held")) for row in egress.pending(project))
+            egress.reply(project, [row["host"] for row in egress.pending(project)], reply)
+        thread = threading.Thread(target=person, daemon=True)
+        thread.start()
+        return thread
+
+    def test_in_the_app_a_held_connection_is_a_request_at_once_and_its_answer_goes_into_the_proxy(self):
+        """`T1.F.3`: where a person answers (`DAODAN_ANSWERS=app`) the proxy holds the host (`DAODAN_ASK`), the request
+        is pending while the run goes, marked `held` (the plan's `awaiting_approval`), and the user's answer is copied
+        into the proxy's container, through the engine's `cp`, where the proxy reads it; the run goes on, once. Without
+        a person (MCP, the command line) the proxy has no folder: it refuses at once."""
+        (self.state / "refused.log").write_text('@@daodan-asked {"host": "git.example.com", "port": "443"}\n',
+                                                encoding="utf-8")
+        self.assertEqual(self.run_operation(["exit", "0"])["state"], "done")
+        self.assertFalse(any(f"DAODAN_ASK={container.ANSWER_DIR}" in call for call in self.created()))
+        (self.state / "calls.jsonl").unlink()
+        held = []
+        with mock.patch.dict(os.environ, {egress.ANSWERS: "app"}), mock.patch.object(egress, "POLL", 0.1):
+            person = self.answering("once", held)
+            result = self.run_operation(["sleep", "3"])
+            person.join(30)
+        self.assertEqual(result["state"], "done", result)
+        self.assertNotIn("again", result)
+        self.assertEqual(held, [("git.example.com", True)])
+        proxy, execute = self.created()
+        self.assertIn(f"DAODAN_ASK={container.ANSWER_DIR}", proxy)
+        said = (self.state / "containers" / proxy[proxy.index("--name") + 1] / "fs" / container.ANSWER_DIR.lstrip("/")
+                / hashlib.sha256(b"git.example.com").hexdigest())
+        self.assertEqual(said.read_text(encoding="ascii"), "allow")
+        self.assertEqual(egress.pending(str(self.project)), [])
+        self.assertEqual(len(self.ran()), 1)  # answered while it waited: no second run
+
+    def test_in_the_app_a_tool_that_gave_up_waiting_runs_once_more_after_the_yes_and_after_a_no_is_denied(self):
+        """A tool whose own timeout gave up the held connection (`@@daodan-gone`): the run waits, once ended, for the
+        answer; after "once" it runs once more, with the host open from the start (`run_in_container`), its outputs
+        of the first go removed; after "no" it does not, and the host is a `host_denied` gap."""
+        (self.state / "refused.log").write_text('@@daodan-asked {"host": "git.example.com", "port": "443"}\n'
+                                                '@@daodan-gone {"host": "git.example.com", "port": "443"}\n',
+                                                encoding="utf-8")
+        with mock.patch.dict(os.environ, {egress.ANSWERS: "app"}), mock.patch.object(egress, "POLL", 0.1):
+            person = self.answering("once")
+            result = self.run_operation(["emit", "/out/result.txt", "hello"], outputs=["/out/result.txt"])
+            person.join(30)
+        self.assertEqual(result["state"], "done", result)
+        self.assertNotIn("again", result)
+        self.assertEqual(len(self.ran()), 2)  # once more, and only once
+        second = [call for call in self.created() if container.PROXY_IMAGE in call][-1]
+        self.assertIn("git.example.com", second[second.index("3128") + 1:])  # open from the start
+        self.assertEqual((self.out / "result.txt").read_text(), "hello")
+        shutil.rmtree(self.out)
+        (self.state / "calls.jsonl").unlink()
+        egress.end(str(self.project))  # a new analysis: "once" is forgotten
+        with mock.patch.dict(os.environ, {egress.ANSWERS: "app"}), mock.patch.object(egress, "POLL", 0.1):
+            person = self.answering("no")
+            result = self.run_operation(["exit", "0"])
+            person.join(30)
+        self.assertEqual(len(self.ran()), 1)
+        self.assertEqual([(gap["kind"], gap["host"]) for gap in result["gaps"] if gap["kind"] == "host_denied"],
+                         [("host_denied", "git.example.com")])
 
     def test_proxy_forwards_plain_http_to_an_apt_host_only_for_its_archive(self):
         """A base image's apt sources name their archive over plain HTTP, and apt checks the signed Release files and
@@ -763,12 +1214,18 @@ class FakeEngineTest(unittest.TestCase):
             self.assertTrue(ask(refused + b"\r\n\r\n").startswith(b"HTTP/1.1 403"), refused)
         self.assertEqual(seen, [("GET", "/debian/dists/trixie/InRelease", "close"),  # the next request goes nowhere
                                 ("HEAD", "/debian/pool/main/c/cmake/cmake_3.31.deb", "close")])
+        # only the refusals are said, each as asked; what the proxy forwarded says nothing
+        said = [json.loads(server.stdout.readline().split(" ", 1)[1]) for _ in range(7)]
+        self.assertEqual(said, [{"host": "127.0.0.1", "port": "80"}, {"host": "127.0.0.1", "port": "80"},
+                                {"host": "127.0.0.1", "port": "8080"}, {"host": "127.0.0.1", "port": "80"},
+                                {"host": "127.0.0.1", "port": "80"}, {"host": "registry.npmjs.org", "port": "80"},
+                                {"host": "127.0.0.1", "port": "443"}])
 
     # Guarantee 3: limits.
     def test_limits_are_passed_and_a_timed_out_container_is_removed(self):
         result = self.run_operation(["sleep", "30"], timeout=2, memory=512 * 2**20, pids=64, cpus=1.5)
         self.assertEqual(result["state"], "timeout")
-        execute = self.created()[0]
+        [execute] = self.ran()
         name = execute[execute.index("--name") + 1]
         self.assertEqual(execute[execute.index("--memory") + 1], str(512 * 2**20))
         self.assertEqual(execute[execute.index("--memory-swap") + 1], str(512 * 2**20))
@@ -805,9 +1262,9 @@ class FakeEngineTest(unittest.TestCase):
             (seeded / str(number)).mkdir(parents=True)
             for name, value in (("code", code + "\n"), ("stdout", out), ("stderr", err)):
                 (seeded / str(number) / name).write_text(value, encoding="utf-8")
-        commands = [{"tool": "go", "argv": ["go", "list", "-m", "all"], "cwd": ".", "network": "registries"},
+        commands = [{"tool": "go", "argv": ["go", "list", "-m", "all"], "cwd": ".", "phase": "prepare"},
                     {"tool": "cargo", "argv": ["cargo", "metadata", "--offline"], "cwd": "sub dir",
-                     "env": {"CARGO_HOME": "/daodan/state/home/a b"}, "network": "none"}]
+                     "env": {"CARGO_HOME": "/daodan/state/home/a b"}, "phase": "execute"}]
         with mock.patch.object(container, "free_memory", return_value=64 * 2**30):
             result = container.run_commands(self.project, commands, image="fake/runtime:1", out_dir=self.out,
                                             engine=self.engine)
@@ -824,19 +1281,19 @@ class FakeEngineTest(unittest.TestCase):
         self.assertNotIn("go list", late)
         self.assertIn(f"{container.STATE}/results/0/stdout", early)  # kept for execution, which brings it out
         self.assertIn(f"cp -R {container.STATE}/results/. /daodan/out/results/", late)
-        self.assertEqual(execute[execute.index("--network") + 1], "none")
+        self.assertEqual(execute[execute.index("--network") + 1], prepare[prepare.index("--network") + 1])
 
     def test_without_a_registry_command_there_is_one_phase(self):
         with mock.patch.object(container, "free_memory", return_value=64 * 2**30):
             result = container.run_commands(self.project, [{"tool": "uv", "argv": ["uv", "tree", "--offline"]}],
                                             image="fake/runtime:1", out_dir=self.out, engine=self.engine)
-        self.assertEqual(len(self.created()), 1)
+        self.assertEqual(len(self.ran()), 1)  # beside the proxy, which every run has
         self.assertEqual(self.volumes(), [])
         self.assertEqual(result["results"], [{"returncode": None, "stdout": "", "stderr": ""}])
 
-    def test_a_command_outside_the_copy_or_with_an_unknown_network_is_refused(self):
+    def test_a_command_outside_the_copy_or_with_an_unknown_phase_is_refused(self):
         for command in ({"argv": ["ls"], "cwd": "../elsewhere"}, {"argv": ["ls"], "cwd": "/etc"},
-                        {"argv": ["ls"], "network": "internet"}, {"argv": []}):
+                        {"argv": ["ls"], "phase": "internet"}, {"argv": []}):
             with self.subTest(command=command), self.assertRaises(ValueError):
                 container.run_commands(self.project, [command], image="fake/runtime:1", out_dir=self.out,
                                        engine=self.engine)
@@ -1113,6 +1570,37 @@ class FakeEngineTest(unittest.TestCase):
                 self.assertEqual(container.ensure_distro(given), (True, "2026.05.26-r0"))
         self.assertEqual(world.asked, [])
 
+    def test_a_distribution_registered_in_the_old_shared_folder_is_made_again_in_the_new_one(self):
+        """`DAODAN_SHARED_DIR` decides where the distribution's folder is (`engine_home`). Named again, with the
+        distribution still registered in the old place, it is not reused (WSL's `BasePath` is not the new folder):
+        unregistered, which WSL ends with its own disk, and imported again in the new folder, the Alpine base
+        downloaded there. Daodan moves nothing and removes no folder of the old place."""
+        world = self.distro_fakes()
+        old, new = self.scratch / "old", self.scratch / "new"
+        default = {"LOCALAPPDATA": str(self.scratch / "default"), "XDG_CACHE_HOME": str(self.scratch / "default")}
+        with mock.patch.dict(os.environ, {**default, "DAODAN_SHARED_DIR": str(old)}):
+            old_home = container.engine_home()
+            old_home.mkdir(parents=True, exist_ok=True)
+            with mock.patch.object(container, "registered_distros", return_value=(None, {})):
+                container.ensure_distro(old_home)
+            registered = world.asked[0][2]
+            self.assertEqual(Path(registered).parent, old / "engines" / "kiri" / container.KIRI_VERSION)
+            world.asked.clear()
+            with mock.patch.object(container, "registered_distros",
+                                   return_value=(None, {container.DISTRO: registered})):
+                container.ensure_distro(container.engine_home())  # the setting unchanged: used as it is
+            self.assertEqual(world.asked, [])
+        with mock.patch.dict(os.environ, {**default, "DAODAN_SHARED_DIR": str(new)}):
+            new_home = container.engine_home()
+            new_home.mkdir(parents=True, exist_ok=True)
+            with mock.patch.object(container, "registered_distros",
+                                   return_value=(None, {container.DISTRO: registered})):
+                container.ensure_distro(new_home)
+        self.assertEqual([args[0] for args in world.asked], ["--unregister", "--import", "-d"])
+        self.assertEqual(Path(world.asked[1][2]).parent, new / "engines" / "kiri" / container.KIRI_VERSION)
+        self.assertEqual(len(world.fetched), 2)  # the base once in each place
+        self.assertTrue(Path(registered).is_dir())  # nothing of the old place is removed by Daodan
+
     # Section 3: elsewhere, where Daodan brings no engine, the one the user already has is used as it is.
     @unittest.skipIf(os.name == "nt", "on Windows the engine is always Daodan's own")
     def test_the_user_engine_is_used_and_not_modified(self):
@@ -1144,6 +1632,26 @@ class FakeEngineTest(unittest.TestCase):
 
 
 @unittest.skipUnless(os.environ.get("MODAL_TASK_ID"), "a real proof on Modal (tests/modal_pytest.py)")
+def test_on_modal_the_proxy_opens_an_allowed_host_at_the_global_address_it_resolves_to():
+    """`T3.A`: the proxy resolves an allowed host, checks the address and connects to it: a TLS handshake through
+    the tunnel reaches the registry under its own name."""
+    import ssl
+    server = subprocess.Popen([sys.executable, "-I", "-c", container.PROXY_SCRIPT, "0", "registry.npmjs.org"],
+                              stdout=subprocess.PIPE, text=True)
+    try:
+        port = int(server.stdout.readline().split()[1])
+        with socket.create_connection(("127.0.0.1", port), timeout=30) as client:
+            client.sendall(b"CONNECT registry.npmjs.org:443 HTTP/1.1\r\n\r\n")
+            assert client.recv(1024).startswith(b"HTTP/1.1 200")
+            with ssl.create_default_context().wrap_socket(client, server_hostname="registry.npmjs.org") as tls:
+                tls.sendall(b"HEAD / HTTP/1.1\r\nHost: registry.npmjs.org\r\nConnection: close\r\n\r\n")
+                assert tls.recv(1024).startswith(b"HTTP/1.1 ")
+    finally:
+        server.kill()
+        server.wait()
+
+
+@unittest.skipUnless(os.environ.get("MODAL_TASK_ID"), "a real proof on Modal (tests/modal_pytest.py)")
 def test_on_modal_apt_updates_and_downloads_from_debian_s_plain_http_archive_through_the_proxy(tmp_path):
     """Debian's own apt, its sources plain HTTP as the image names them, through the proxy with deb.debian.org given
     as `http://deb.debian.org`: the signed indexes and a package come, and the proxy refuses nothing apt asks."""
@@ -1165,6 +1673,29 @@ def test_on_modal_apt_updates_and_downloads_from_debian_s_plain_http_archive_thr
     finally:
         server.kill()
         refused = [line for line in server.stdout.read().splitlines() if line.startswith("refused")]
+        server.wait()
+    assert refused == []
+
+
+@unittest.skipUnless(os.environ.get("MODAL_TASK_ID"), "a real proof on Modal (tests/modal_pytest.py)")
+def test_on_modal_the_git_recipe_installs_from_debian_s_archive_through_a_proxy_open_only_to_its_hosts():
+    """`preparation.NEEDS["git"]`'s own line, with the proxy open only to the recipe's hosts (canonical ones): apt
+    reaches the archive by plain HTTP and asks nothing else, no https tunnel the image could not verify."""
+    import preparation
+    hosts = preparation.NEEDS["git"]["hosts"]
+    assert all(egress.decide(host, "/work/p", egress.load("/work/p")) == "allow" for host in hosts)
+    server = subprocess.Popen([sys.executable, "-I", "-c", container.PROXY_SCRIPT, "0", *hosts],
+                              stdout=subprocess.PIPE, text=True)
+    try:
+        port = int(server.stdout.readline().split()[1])
+        done = subprocess.run(["sh", "-c", " && ".join(preparation.NEEDS["git"]["setup"]) + " && git --version"],
+                              env={**os.environ, **container.proxy_environment(f"http://127.0.0.1:{port}")},
+                              capture_output=True, text=True, timeout=600)
+        print(done.stdout[-2000:], done.stderr[-2000:], flush=True)
+        assert done.returncode == 0 and "git version" in done.stdout
+    finally:
+        server.kill()
+        refused = [line for line in server.stdout.read().splitlines() if "refused" in line]
         server.wait()
     assert refused == []
 
@@ -1238,10 +1769,10 @@ class RealEngineSmokeTest(unittest.TestCase):
         (scratch / "project" / "src").mkdir(parents=True)
         (scratch / "project" / "src" / "a.py").write_text("x = 1\n")
         reach = "import urllib.request; urllib.request.urlopen('https://pypi.org/simple/', timeout=20); print('reached')"
-        commands = [{"tool": "sh", "argv": ["sh", "-c", "echo out; echo err >&2; exit 3"], "network": "none"},
-                    {"tool": "pwd", "argv": ["pwd"], "cwd": "src", "network": "none"},
-                    {"tool": "python", "argv": ["python", "-c", reach], "network": "registries"},
-                    {"tool": "python", "argv": ["python", "-c", reach], "network": "none"}]
+        commands = [{"tool": "sh", "argv": ["sh", "-c", "echo out; echo err >&2; exit 3"], "phase": "execute"},
+                    {"tool": "pwd", "argv": ["pwd"], "cwd": "src", "phase": "execute"},
+                    {"tool": "python", "argv": ["python", "-c", reach], "phase": "prepare"},
+                    {"tool": "python", "argv": ["python", "-c", reach], "phase": "execute"}]
         held = container.cli(engine, "system", "df").stdout
         result = container.run_commands(scratch / "project", commands, image=container.PROXY_IMAGE,
                                         out_dir=scratch / "out", engine=engine, memory=256 * 2**20, pids=64,
@@ -1252,7 +1783,7 @@ class RealEngineSmokeTest(unittest.TestCase):
         self.assertEqual((first["returncode"], first["stdout"], first["stderr"]), (3, "out\n", "err\n"))
         self.assertEqual(folder["stdout"].strip(), "/work/src")
         self.assertEqual((early["returncode"], early["stdout"].strip()), (0, "reached"))
-        self.assertNotEqual(late["returncode"], 0)
+        self.assertEqual((late["returncode"], late["stdout"].strip()), (0, "reached"))  # behind the same proxy
         self.assertEqual(container.cli(engine, "system", "df").stdout, held)
 
     @unittest.skipUnless(os.name == "nt", "Daodan brings its own engine only on Windows")
@@ -1303,8 +1834,8 @@ class RealEngineSmokeTest(unittest.TestCase):
             reach = ("import urllib.request; urllib.request.urlopen('https://pypi.org/simple/', timeout=20); "
                      "print('reached')")
             result = container.run_commands(scratch / "project", [
-                {"tool": "python", "argv": ["python", "-c", reach], "network": "registries"},
-                {"tool": "python", "argv": ["python", "-c", reach], "network": "none"}],
+                {"tool": "python", "argv": ["python", "-c", reach], "phase": "prepare"},
+                {"tool": "python", "argv": ["python", "-c", reach], "phase": "execute"}],
                 image=container.PROXY_IMAGE, out_dir=scratch / "out", engine=engine, memory=256 * 2**20, pids=64,
                 timeout=120, prepare_timeout=300)  # it stops the engine at its end
         finally:
@@ -1323,7 +1854,7 @@ class RealEngineSmokeTest(unittest.TestCase):
         self.assertEqual(result["state"], "done", result)
         early, late = result["results"]
         self.assertEqual((early["returncode"], early["stdout"].strip()), (0, "reached"))
-        self.assertNotEqual(late["returncode"], 0)
+        self.assertEqual((late["returncode"], late["stdout"].strip()), (0, "reached"))  # behind the same proxy
         self.assertEqual(user_settings(), before_settings)
 
     @unittest.skipUnless(os.name == "nt", "Daodan brings its own engine only on Windows")

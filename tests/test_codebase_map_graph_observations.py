@@ -19,13 +19,13 @@ import system_brief
 import visual
 
 
-def test_polymorphic_call_keeps_observed_and_sampled_ends_in_both_directions(tmp_path):
+def test_polymorphic_call_keeps_its_observed_ends_in_both_directions(tmp_path):
     root = tmp_path / "src"
     root.mkdir()
     (root / "dispatch.py").write_text("def dispatch(fn): return fn()\n", encoding="utf-8")
     (root / "handlers.py").write_text("def first(): pass\ndef second(): pass\n", encoding="utf-8")
     manifest = tmp_path / "run" / "manifest.sqlite"
-    snapshot.write_snapshot(root, manifest)
+    snapshot.read_project(root, manifest)
     resolver = "test-recorder@1"
     with code_graph.Snapshot(manifest) as snap:
         (ident, file, caller, line, col), = snap.connection.execute(
@@ -39,7 +39,7 @@ def test_polymorphic_call_keeps_observed_and_sampled_ends_in_both_directions(tmp
                                            {"python": {"engine": "scip-python", "state": "fresh", "coverage": base}}, {})
         edge_store.write_edge_store(out, [], binding, [hole])
         targets = dict(snap.connection.execute("SELECT name,id FROM sem_declarations WHERE file='handlers.py'"))
-        counts = [("first", "observed"), ("second", "observed"), ("second", "sampled")]
+        counts = [("first", "observed"), ("second", "observed")]
         rows = [{**place, "caller": caller, "verdict": "project-callable", "symbol": targets[name],
                  "target_id": targets[name], "resolver": resolver, "confidence": confidence, "payload": {}}
                 for name, confidence in counts]
@@ -54,13 +54,13 @@ def test_polymorphic_call_keeps_observed_and_sampled_ends_in_both_directions(tmp
     physical = flows.trace(links, "dispatch.py::dispatch", "from")
     assert {(edge["to"], edge["origin"], edge["confidence"], edge["resolver"]) for edge in physical["edges"]} == {
         (f"handlers.py::{name}", "osservato", confidence, resolver) for name, confidence in counts}
-    logical = flows.at_level(physical, "logico", {"dispatch.py": "sender", "handlers.py": "handlers"})
-    assert {(edge["confidence"], edge["links"]) for edge in logical["edges"]} == {("observed", 2), ("sampled", 1)}
+    logical = flows.at_level(physical, "moduli", {"dispatch.py": "sender", "handlers.py": "handlers"})
+    assert {(edge["confidence"], edge["links"]) for edge in logical["edges"]} == {("observed", 2)}
     relations = {}
     for end in edge_view.call_ends(call):
         visual._call(relations, "file:dispatch.py", "file:handlers.py", {**call, **end})
     app_edges = app_view._edges(list(relations.values()), {"file:dispatch.py", "file:handlers.py"}, {})
-    assert {(edge["status"], edge["counts"]["calls"]) for edge in app_edges} == {("observed", 2), ("sampled", 1)}
+    assert {(edge["status"], edge["counts"]["calls"]) for edge in app_edges} == {("observed", 2)}
     assert all(site["resolver"] == resolver for edge in app_edges for site in edge["evidence"])
 
 
@@ -72,7 +72,7 @@ def test_unread_intervals_and_missing_language_lower_coverage(tmp_path):
     (root / "ui.ts").write_text("export const answer = 42;\n", encoding="utf-8")
     (root / "logic.py").write_text("answer = 42\n", encoding="utf-8")
     manifest = tmp_path / "run" / "manifest.sqlite"
-    snapshot.write_snapshot(root, manifest)
+    snapshot.read_project(root, manifest)
     with code_graph.Snapshot(manifest) as snap:
         binding = edge_store.store_binding(snap.store, manifest, snap.store.metadata["parser_fingerprint"],
             {"python": {"engine": "scip-python", "state": "fresh", "coverage": {"state": "complete"}}}, {})
@@ -87,7 +87,7 @@ def test_links_reject_old_cache_and_follow_the_engine_wal_and_module_inputs(tmp_
     root.mkdir()
     (root / "app.py").write_text("answer = 42\n", encoding="utf-8")
     manifest = tmp_path / "run" / "manifest.sqlite"
-    snapshot.write_snapshot(root, manifest)
+    snapshot.read_project(root, manifest)
     with code_graph.Snapshot(manifest) as snap:
         binding = edge_store.store_binding(snap.store, manifest, snap.store.metadata["parser_fingerprint"], {}, {})
         edges = edge_store.default_edge_store(manifest)

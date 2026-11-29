@@ -23,7 +23,7 @@ and of each crate outside one, whose crates hold a test (a `#[test]`-like attrib
 Rust a `rust-toolchain` file names, else Daodan's (`rust-version` is a minimum, never installed). `observe` is
 one container run (`IMAGE`). The preparation, with the registries: Rust (preparation's rustc and cargo, and the
 standard library they compile against, `RUST_STD`), Valgrind unpacked, `cargo fetch` in each root. The
-execution, with no network: Cargo runs each test executable under Callgrind (its runner,
+execution, behind the run's proxy: Cargo runs each test executable under Callgrind (its runner,
 `CARGO_TARGET_<triple>_RUNNER`, which `cargo test` applies to the executables it runs, never to build scripts),
 with line tables in every build (`ENV`), each root stopped after `LIMIT` seconds; Valgrind writes its trace
 when the process ends, a stopped one included. Then the traces are read in the container (`callgrind.symbolize`).
@@ -41,12 +41,13 @@ import re
 import shlex
 from pathlib import Path
 
+import dynamic
 import preparation
 from dynamic import callgrind
-from premap.container_runner import IMAGE  # Ubuntu 24.04: gcc for linking, dpkg, python3
+from container_runner import IMAGE  # Ubuntu 24.04: gcc for linking, dpkg, python3
 
 # The observer this module is (`dynamic.observers`): its entry, its recorder's version, the languages it observes.
-ENTRY, VERSION, LANGUAGES = "dynamic-callgrind-rust", f"{callgrind.VALGRIND_VERSION}+1", ("rust",)
+NAME, VERSION, LANGUAGES = "dynamic-callgrind-rust", f"{callgrind.VALGRIND_VERSION}+1", ("rust",)
 UNIT_KINDS = frozenset({"cargo-crate"})
 RUNNER, ARGV = "cargo test", ["cargo", "test", "--workspace", "--no-fail-fast"]
 ENV = {"CARGO_NET_OFFLINE": "true", "CARGO_TERM_COLOR": "never", "CARGO_PROFILE_DEV_DEBUG": "line-tables-only",
@@ -89,7 +90,8 @@ def _folder(root: str | None) -> str:
 
 def plan(record: dict, files: list[str], read) -> dict:
     """`{runs, gaps, toolchains}` from the pre-map `record`, the snapshot's `files` and `read(rel)` their text: a
-    run is `{root, runner, argv}`, a root whose crates hold no test a `no_tests` gap."""
+    run is `{root, runner, argv}`, the command a `tests` entry declares for the root (`dynamic.declared`, with its
+    `declared_in`) else `ARGV`; a root whose crates hold no test a `no_tests` gap."""
     crates = sorted({_folder(unit["root"]) for unit in record.get("units", []) if unit["kind"] in UNIT_KINDS})
     if not crates:
         return {"runs": [], "toolchains": [], "gaps": [{
@@ -110,7 +112,9 @@ def plan(record: dict, files: list[str], read) -> dict:
     runs, gaps, chains = [], [], []
     for root, members in sorted(roots.items()):
         if any(tested(crate) for crate in members):
-            runs.append({"root": root, "runner": RUNNER, "argv": ARGV})
+            chosen = dynamic.declared(record, RUNNER, root)
+            runs.append({"root": root, "runner": RUNNER, "argv": chosen["argv"], "declared_in": chosen["declared_in"]}
+                        if chosen else {"root": root, "runner": RUNNER, "argv": ARGV})
             chains += [item for item in _toolchain(record.get("toolchains") or [], root) if item not in chains]
         else:
             gaps.append({"kind": "no_tests", "path": root, "detail": f"the crates of {root} hold no test (no "
@@ -120,12 +124,13 @@ def plan(record: dict, files: list[str], read) -> dict:
 
 def scripts(planned: dict) -> tuple[str, str, dict]:
     """The preparation's script, the execution's, and what the preparation needs beside them (`{files, hosts,
-    gaps}`: the downloads the copy carries, the hosts beside the registries, the toolchains no installer has)."""
+    gaps, tools}`: the downloads the copy carries, the hosts beside the registries, the toolchains no installer has,
+    Daodan's Rust, installed as root before the preparation, which runs as `container.NOBODY`)."""
     roots = [run["root"] for run in planned["runs"]]
     chains = preparation.toolchains(planned.get("toolchains") or [])
     needs = preparation.setup(["rust"])  # Daodan's Rust runs the tests where no rustup file names one
     prepare = ["# dynamic-rust prepare", "set -u", f"mkdir -p {preparation.T}/bin {preparation.ENV['HOME']}",
-               *needs["lines"], STD_SETUP, callgrind.SETUP, *chains["lines"], preparation.restore("cargo", roots)]
+               STD_SETUP, callgrind.SETUP, *chains["lines"], preparation.restore("cargo", roots)]
     runner = " ".join([callgrind.VALGRIND_BIN, *callgrind.OPTIONS])
     execute = ["# dynamic-rust execute", "set -u", *(f"export {key}={value}" for key, value in ENV.items()),
                f"export {RUNNER_VARIABLE}={shlex.quote(runner)}", f"OUT={OUT}", "mkdir -p $OUT",
@@ -136,7 +141,7 @@ def scripts(planned: dict) -> tuple[str, str, dict]:
     execute += [f"  {line}" for line in callgrind.symbolize("$OUT")]
     return ("\n".join([*prepare, "exit 0"]) + "\n", "\n".join([*execute, "fi", "exit 0"]) + "\n",
             {"files": [*needs["files"], RUST_STD, *chains["files"]], "hosts": (*needs["hosts"], *chains["hosts"]),
-             "gaps": chains["gaps"]})
+             "gaps": chains["gaps"], "tools": {"lines": needs["lines"], "caps": needs["caps"]}})
 
 
 def _text(path: Path) -> str:
@@ -201,7 +206,7 @@ def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
     result = container.run_in_container(
         project, ["sh", "-c", execute], image=IMAGE, out_dir=out_dir, prepare=["sh", "-c", prepare], outputs=[OUT],
         env=preparation.ENV, timeout=BUILD + callgrind.SYMBOLIZE + len(runs) * (LIMIT + 60), memory=MEMORY,
-        engine=engine, inputs=inputs,
+        engine=engine, inputs=inputs, tools=needs["tools"],
         registries=container.REGISTRIES + tuple(dict.fromkeys(  # with the hosts the project declares (`dynamic.run`)
             [*needs["hosts"], *(planned.get("declared") or {}).get("hosts", ())])))
     if result["state"] == "gap":

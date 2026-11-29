@@ -32,5 +32,5 @@ Fork jobs without secrets, pinned digests, caches scoped per trust level, protec
 
 ## Boundaries and output
 
-Package origin, lockfiles, mutable package references and advisories belong to dependency-provenance; secrets in source, artifacts or image layers to secret-exposure; Tauri updater configuration to tauri-hardening; rollout compatibility to release-compatibility.
+Package origin, lockfiles, mutable package references and advisories belong to dependency-provenance; secrets in source, artifacts or image layers to secret-exposure; Tauri updater configuration to tauri-hardening; rollout compatibility to release-compatibility; what the optimizer strips from the shipped build to build-pruning.
 Add trigger or input, lower-trust actor, the step that trusts it, the authority or output reached and the missing binding. Never trigger a workflow, publish or sign to verify.
