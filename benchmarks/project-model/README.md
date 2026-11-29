@@ -706,6 +706,11 @@ risultato sono gli ingressi che l'esplorazione dà al grafo (`observed_entries`)
 - Un profilo nuovo scarica il dizionario dell'ortografia (`en-us-10-2.bdic`, visto nel registro di rete di Chromium) da un host
   `gvt1.com` di nome sempre diverso, anche con il correttore spento e l'elenco dei dizionari vuoto: una domanda nuova a ogni corsa.
   I flag di Electron `--proxy-server` e `--proxy-bypass-list=*.gvt1.com` lo tengono fuori dal proxy, quindi dalla rete.
+- **Consenso per il peso (`T3.B.16.2`), `ap-IS1zVjddLbTqKu36OCO22e`, `engine-electron-consent.json`.** Quattro corse, come la
+  persona risponde nell'App: senza consenso nulla parte e apt non scarica nulla (`approval_required`); dopo il sì si chiedono i due
+  host del binario; alla fine l'ingresso «Greet» con `renderer.js:5`, nessuna lacuna, 283 secondi in tutto. Il peso, dalle righe di apt: 14,7 MB
+  per la finestra (79,0 MB su disco), oltre ai 79,6 MB del browser che ogni esplorazione scarica; con i 124 MB del binario di
+  Electron (`benchmarks/webview`) fa i circa 140 MB di `app.DOWNLOADS`.
 - Non misurati: un'app con più finestre o una finestra iniziale che sparisce (si esplora la prima), un'app che parte solo con un
   server di sviluppo acceso, un protocollo suo (`app://`: gli script non si leggono, le funzioni restano senza file), un dialogo
   nativo (la finestra si chiude dopo 5 secondi). Il processo principale non ha copertura: del grafo entra il lato della pagina.

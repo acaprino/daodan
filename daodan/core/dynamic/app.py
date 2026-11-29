@@ -114,7 +114,7 @@ FAMILIES = ("node", "cargo", "go", "dotnet", "python", "gradle", "maven")
 # What the app a pilot launches needs beyond the browser, and about how many MB of it are downloaded: its weight waits for
 # the person's consent (`consented`). shortcut: a measure of one version of each (`benchmarks/project-model/README.md`,
 # «Electron nella sua finestra»), since apt says its own only once the run started; measure again with another SCREEN.
-DOWNLOADS = {"electron": {"items": ("Xvfb", "GTK 3", "NSS", "GBM", "ALSA", "Electron"), "megabytes": 220}}
+DOWNLOADS = {"electron": {"items": ("Xvfb", "GTK 3", "NSS", "GBM", "ALSA", "Electron"), "megabytes": 140}}
 SCREEN = {"packages": ("xvfb", "libgtk-3-0t64", "libnss3", "libgbm1", "libasound2t64"), "display": ":99"}
 COMPILE = {"gradle": "gradle --no-daemon --console=plain classes", "maven": jvm_tests.COMPILE["maven"]}
 OWN = ("cargo", "go", "dotnet")  # those whose manager is the start's own runner, restored in the app's folder
@@ -369,8 +369,8 @@ def _windowed(planned: dict) -> list[str]:
     hosts it asks (GitHub's) are the person's to answer, as any other."""
     if not _piloted(planned):
         return []
-    apt = 'apt-get -qq -o Acquire::http::Proxy="$HTTP_PROXY" -o Acquire::Languages=none'
-    lines = [f"{{ export DEBIAN_FRONTEND=noninteractive && {apt} update && {apt} install -y --no-install-recommends"
+    apt = 'apt-get -o Acquire::http::Proxy="$HTTP_PROXY" -o Acquire::Languages=none'  # the install says what it weighs
+    lines = [f"{{ export DEBIAN_FRONTEND=noninteractive && {apt} -qq update && {apt} -q install -y --no-install-recommends"
              f" {' '.join(SCREEN['packages'])} ; }} >&2"
              " || echo 'DAODAN-MISSING xvfb@ubuntu the X server or its libraries did not install (prepare.log)' >&2"]
     find = "node -p \"require.resolve('electron/install.js', { paths: [process.cwd()] })\""
