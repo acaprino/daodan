@@ -55,13 +55,14 @@ project that ran (`explore-<n>.json`, one file per app, beside `app-<n>.json`), 
 (`login_wall.cjs`: the gap `login_not_passed`; no credential is given). Back come its counts (`explored`) and
 its gaps; a run that wrote no file is `explore_failed` with the driver's reason. A start with a `pilot` (Electron's,
 `premap/npm_start.py`) is launched, not started and waited for at a port: the pilot opens, in a window of an X server
-(`SCREEN`), the program its words name on the folder they name, and one that opens no window is `app_not_started`. The pages seen are kept per folder
+(`SCREEN`), the program its words name on the folder they name, and one that opens no window is `app_not_started`. Tauri's runs
+its words, the development command, which compiles the app and opens its window, and drives that window through WebKit's own
+inspector (`webkit.cjs`). The pages seen are kept per folder
 (`record`): a run that explores fewer folders keeps what an earlier run of the same snapshot saw in the others.
 """
 from __future__ import annotations
 
 import json
-import os
 import posixpath
 import shlex
 from pathlib import Path
@@ -76,6 +77,8 @@ from indexers import typescript  # the image and the restores of the analyzer of
 DRIVER = Path(__file__).with_name("app.cjs").resolve()
 EXPLORER = Path(__file__).with_name("explore.cjs").resolve()
 LOGIN_WALL = Path(__file__).with_name("login_wall.cjs").resolve()  # the explorer requires it beside itself
+WEBKIT = Path(__file__).with_name("webkit.cjs").resolve()  # and this one, for a window of WebKitGTK
+DRIVERS = (DRIVER, EXPLORER, LOGIN_WALL, WEBKIT)
 PLAYWRIGHT = "1.64.1"  # playwright-core on npm: the pin of the observer's own proof
 IN, T = preparation.IN, preparation.T
 # The browser of the exploration is Daodan's own, at `PLAYWRIGHT`'s pin: downloaded once on this machine with its sha256
@@ -111,11 +114,10 @@ FAMILIES = ("node", "cargo", "go", "dotnet", "python", "gradle", "maven")
 # What compiles a JVM build in the preparation: a start compiles what it runs, and has `READY` seconds to answer.
 # What a desktop app needs to show a window in a container: an X server with no screen and the libraries of GTK, from the
 # image's archive beside those Playwright's `install-deps` brings (`benchmarks/webview`).
-# What the app a pilot launches needs beyond the browser, and about how many MB of it are downloaded: its weight waits for
-# the person's consent (`consented`). shortcut: a measure of one version of each (`benchmarks/project-model/README.md`,
-# «Electron nella sua finestra»), since apt says its own only once the run started; measure again with another SCREEN.
-DOWNLOADS = {"electron": {"items": ("Xvfb", "GTK 3", "NSS", "GBM", "ALSA", "Electron"), "megabytes": 140}}
-SCREEN = {"packages": ("xvfb", "libgtk-3-0t64", "libnss3", "libgbm1", "libasound2t64"), "display": ":99"}
+# Tauri's are the ones its documentation names for Debian (v2.tauri.app/start/prerequisites).
+SCREEN = {"packages": {"electron": ("libgtk-3-0t64", "libnss3", "libgbm1", "libasound2t64"),
+                       "tauri": ("libwebkit2gtk-4.1-dev", "build-essential", "curl", "wget", "file", "libxdo-dev", "libssl-dev",
+                                 "libayatana-appindicator3-dev", "librsvg2-dev")}, "display": ":99"}
 COMPILE = {"gradle": "gradle --no-daemon --console=plain classes", "maven": jvm_tests.COMPILE["maven"]}
 OWN = ("cargo", "go", "dotnet")  # those whose manager is the start's own runner, restored in the app's folder
 
@@ -258,12 +260,12 @@ def _stated(record: dict, one: dict) -> list[dict]:
     """The toolchains the pre-map states for the family of the app `one` whose manager is its runner (`OWN`), which run
     it in place of Daodan's: the rustup file of its folder (`rust._toolchain`, as the Rust observer), else every one of
     the tool its restore needs (Go's, the .NET SDK, as their observers)."""
+    stated = record.get("toolchains") or []
+    if (crates := _crates(one)) is not None:
+        from dynamic import rust
+        return rust._toolchain(stated, crates)
     if one["family"] not in OWN:
         return []
-    stated = record.get("toolchains") or []
-    if one["family"] == "cargo":
-        from dynamic import rust
-        return rust._toolchain(stated, posixpath.normpath(one["root"] or "."))
     tool = preparation.RESTORES[one["family"]]["needs"][0]
     return [item for item in stated if item.get("tool") == tool]
 
@@ -363,35 +365,28 @@ def _piloted(planned: dict) -> list[dict]:
     return [one for one in planned["apps"] if one.get("pilot")]
 
 
+def _crates(one: dict) -> str | None:
+    """The folder of the Cargo package of an app: a Cargo start's own, a Tauri app's `src-tauri`; None for another."""
+    root = posixpath.normpath(one["root"] or ".")
+    if one.get("pilot") == "tauri":
+        return posixpath.normpath(posixpath.join(root, "src-tauri"))
+    return root if one.get("family") == "cargo" else None
+
+
 def _windowed(planned: dict) -> list[str]:
-    """The preparation's lines of the apps a pilot launches: the X server and GTK (`SCREEN`), then each Electron package's
+    """The preparation's lines of the apps a pilot launches: the X server and its libraries (`SCREEN`), then each Electron package's
     own installer of its binary (`electron/install.js`, its `install-electron` command), which the restore leaves out; the
     hosts it asks (GitHub's) are the person's to answer, as any other."""
     if not _piloted(planned):
         return []
     apt = 'apt-get -o Acquire::http::Proxy="$HTTP_PROXY" -o Acquire::Languages=none'  # the install says what it weighs
     lines = [f"{{ export DEBIAN_FRONTEND=noninteractive && {apt} -qq update && {apt} -q install -y --no-install-recommends"
-             f" {' '.join(SCREEN['packages'])} ; }} >&2"
+             f" {' '.join(dict.fromkeys(['xvfb', *(name for one in _piloted(planned) for name in SCREEN['packages'][one['pilot']])]))} ; }} >&2"
              " || echo 'DAODAN-MISSING xvfb@ubuntu the X server or its libraries did not install (prepare.log)' >&2"]
     find = "node -p \"require.resolve('electron/install.js', { paths: [process.cwd()] })\""
     return lines + [f"( cd {_folder(one['root'])} && node \"$({find})\" ) >&2"
                     " || echo 'DAODAN-MISSING electron@project its binary did not install (prepare.log)' >&2"
                     for one in _piloted(planned) if one["pilot"] == "electron"]
-
-
-def consented(project: Path, planned: dict) -> tuple[dict, list[dict]]:
-    """The plan without the apps whose pilot's download (`DOWNLOADS`) the person has not agreed to, and the gap of each
-    one, asked before anything is downloaded (`egress.consent`: in the app it waits for the answer)."""
-    import egress
-    if os.environ.get("DAODAN_CONTAINER") == "off":  # nothing will run: the run says its own gap
-        return planned, []
-    pilots = {pilot: [one["declared_in"] for one in _piloted(planned) if one["pilot"] == pilot]
-              for pilot in sorted({one["pilot"] for one in _piloted(planned)})}
-    gaps = egress.consent(egress.name(project), [
-        {"download": pilot, "items": list(DOWNLOADS[pilot]["items"]), "megabytes": DOWNLOADS[pilot]["megabytes"],
-         "declared_in": declared} for pilot, declared in pilots.items()])
-    without = {name for gap in gaps for name in gap["downloads"]}
-    return {**planned, "apps": [one for one in planned["apps"] if one.get("pilot") not in without]} if without else planned, gaps
 
 
 def _chains(planned: dict) -> dict:
@@ -434,6 +429,8 @@ def _restored(project: Path, planned: dict) -> dict:
     chains = [jvm.jdks(build["jdk"], build["toolchains"]) for build in builds.values()]
     for one in planned["apps"]:
         kind, root = one.get("family", "node"), posixpath.normpath(one["root"] or ".")
+        if one.get("pilot") == "tauri":  # its Node restore is the plan's (`roots`); its crates are Cargo's
+            kind, root = "cargo", _crates(one)
         if kind in OWN:
             restores.setdefault(kind, [])
             if root not in restores[kind]:
@@ -541,8 +538,10 @@ def scripts(planned: dict, restores: list[str], own: dict | None = None) -> tupl
         driver, more = (EXPLORER, f" {shlex.quote(json.dumps(seeds))}") if explore else (DRIVER, "")
         more += f" {one['pilot']}" if one.get("pilot") and explore else ""
         path = f'PATH={own["paths"][one["root"]]}:"$PATH" ' if one["root"] in own["paths"] else ""  # its environment's
-        line = (f"{path}timeout -k 30 {(EXPLORE if explore else 0) + READY + 60} node {IN}/{driver.name} {OUT} {number} "
-                f"{folder} {port} {READY} {shlex.quote(_command(one))}{more} > {OUT}/driver-{number}.log 2>&1")
+        ready = READY + (BUILD if one.get("pilot") == "tauri" else 0)  # its development command compiles first
+        # the driver is Daodan's, under Daodan's Node: the project's own, which may be older, is the app's alone (PATH)
+        line = (f"{path}timeout -k 30 {(EXPLORE if explore else 0) + ready + 60} {T}/node/bin/node {IN}/{driver.name} {OUT} {number} "
+                f"{folder} {port} {ready} {shlex.quote(_command(one))}{more} > {OUT}/driver-{number}.log 2>&1")
         execute += ['if [ "$c" = 0 ]; then', f"  {_jvm_started(one['jvm'], line) if 'jvm' in one else line}",
                     f'  echo "DAODAN-APP {number} exit $? $(( $(date +%s) - s ))"', "fi"]
     return "\n".join([*prepare, "exit 0"]) + "\n", "\n".join([*execute, "exit 0"]) + "\n"
@@ -661,7 +660,7 @@ def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
 
     def inputs() -> dict:
         return {f"{IN}/{DRIVER.name}": DRIVER,
-                **({f"{IN}/{EXPLORER.name}": EXPLORER, f"{IN}/{LOGIN_WALL.name}": LOGIN_WALL, f"{IN}/{BROWSER[2]}": preparation.fetched(*BROWSER)}
+                **({**{f"{IN}/{path.name}": path for path in DRIVERS}, f"{IN}/{BROWSER[2]}": preparation.fetched(*BROWSER)}
                    if explore else {}),
                 **{path: file for root, tool in others["builds"]
                    for path, file in jvm.builders(project / root, tool).items()},
@@ -760,7 +759,7 @@ def explore(manifest: Path, project: Path, record_: dict, digest: str, folder: P
                    picked=picked)
     cache = Path(folder) / "explore.json"
     drivers = hashlib.sha256()
-    for path in (Path(__file__), DRIVER, EXPLORER, LOGIN_WALL):
+    for path in (Path(__file__), *DRIVERS):
         drivers.update(hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).digest())
     key = hashlib.sha256(json.dumps([digest, planned, drivers.hexdigest()], sort_keys=True).encode()).hexdigest()
     try:
@@ -770,9 +769,7 @@ def explore(manifest: Path, project: Path, record_: dict, digest: str, folder: P
     except (OSError, ValueError, KeyError, TypeError):
         pass
     cache.unlink(missing_ok=True)
-    planned, waiting = consented(project, planned)
     seen = observe(project, planned, folder, engine)
-    seen["gaps"] = [*waiting, *seen["gaps"]]
     seen["kept"] = record(manifest, planned, folder, digest)
     if seen["state"] == "ran" and planned["apps"] and execution_cache.reusable(seen["gaps"], planned["gaps"]):
         Path(folder).mkdir(parents=True, exist_ok=True)

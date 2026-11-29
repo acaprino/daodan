@@ -15,10 +15,14 @@
 // Each press starts from a first visit: a browser context of its own, with no storage or cookie of the others (an
 // onboarding or a cookie notice that an app remembers would change what the next control meets).
 // With a pilot (`electron`) the app is not started and waited for: Playwright launches it (`_electron.launch`, the project's own
-// binary on its folder), each visit an instance with a profile of its own, and its window's page is explored the same way.
+// binary on its folder), each visit an instance with a profile of its own, and its window's page is explored the same way. With
+// `tauri` the app's development command runs for the whole exploration (its first window, its dev server), and each visit is the
+// app's program again, in a window driven through WebKit's inspector (`webkit.cjs`).
 const fs = require('node:fs');
+const net = require('node:net');
 const os = require('node:os');
 const path = require('node:path');
+const { spawn } = require('node:child_process');
 const { fileURLToPath } = require('node:url');
 const { SourceMap } = require('node:module');
 const { chromium, _electron, request: apiRequest } = require(process.env.DAODAN_PLAYWRIGHT || 'playwright-core');
@@ -246,6 +250,56 @@ async function electronPilot(dir, seconds) {
     left: () => launched.filter(child => child.exitCode === null && child.signalCode === null).map(child => `electron ${child.pid}`) };
 }
 
+// Tauri's: the app's development command, run as declared, compiles the app and opens its first window; a visit is that program
+// again, as `/proc` says it runs (its file, its folder, its environment), with a profile of its own. WebKitGTK gives each an
+// inspector on a port of its own. A development window loads the project's dev server, so its scripts carry their source maps; the
+// debug information of the Rust code, which nothing here reads, is left out of the compile, and its progress out of the log (Cargo's
+// own variables).
+async function tauriPilot(dir, seconds, command) {
+  const { windowOf, listed } = require('./webkit.cjs');
+  const launched = [], until = Date.now() + seconds * 1000;
+  const free = () => new Promise(resolve => { const server = net.createServer(); server.listen(0, '127.0.0.1', () => { const { port } = server.address(); server.close(() => resolve(port)); }); });
+  const inspector = port => ({ WEBKIT_INSPECTOR_HTTP_SERVER: `127.0.0.1:${port}` });
+  const port = await free(), served = app.startApp(dir, command, { ...inspector(port), CARGO_PROFILE_DEV_DEBUG: '0', CARGO_INCREMENTAL: '0',
+    CARGO_TERM_PROGRESS_WHEN: 'never' });
+  const stop = async () => { if (!served.stopped) served.stopped = await app.stopApp(served, null); };
+  try {
+    while (!await listed(port)) {
+      if (served.ended) throw new Error('it ended before a window opened');
+      if (Date.now() > until) throw new Error(`no window in ${seconds} s`);
+      await sleep(200);
+    }
+    const opened = await windowOf(port, 60), first = opened.page.url();
+    opened.close();
+    // the app is the parent of WebKit's own process for its page
+    const [parent] = app.members(served.child.pid, (entry, stat) => (stat.includes('(WebKitWebProces') ? stat.slice(stat.lastIndexOf(')') + 2).split(' ')[1] : null)).filter(Boolean);
+    if (!parent) throw new Error('no process of the app shows the window');
+    const at = name => fs.readlinkSync(`/proc/${parent}/${name}`), binary = at('exe'), cwd = at('cwd');
+    const given = Object.fromEntries(fs.readFileSync(`/proc/${parent}/environ`, 'utf8').split('\0').filter(Boolean).map(line => [line.slice(0, line.indexOf('=')), line.slice(line.indexOf('=') + 1)]));
+    const visit = async () => {
+      const own = await free(), profile = fs.mkdtempSync(path.join(os.tmpdir(), 'daodan-tauri-'));
+      const child = spawn(binary, [], { cwd, detached: true, stdio: ['ignore', 'pipe', 'pipe'],
+        env: { ...given, ...inspector(own), XDG_DATA_HOME: `${profile}/data`, XDG_CONFIG_HOME: `${profile}/config`, XDG_CACHE_HOME: `${profile}/cache` } });
+      let said = '';
+      for (const stream of [child.stdout, child.stderr]) stream.on('data', chunk => { said = (said + chunk).slice(-4000); });
+      child.on('error', error => { said += error.message; });
+      launched.push(child);
+      const end = async () => {
+        try { process.kill(-child.pid, 'SIGKILL'); } catch (error) { /* it is gone */ }
+        fs.rmSync(profile, { recursive: true, force: true, maxRetries: 3 });
+      };
+      try {
+        const { page, context, close } = await windowOf(own, 30);
+        return { page, context, close: async () => { close(); await end(); } };
+      } catch (error) { await end(); throw new Error(`${error.message} ${app.tail(said)}`); }
+    };
+    return { first, visit, close: stop,
+      left: () => [...launched.filter(child => child.exitCode === null && child.signalCode === null).map(child => `${path.basename(binary)} ${child.pid}`),
+        ...(served.stopped ? served.stopped.left : [])] };
+  } catch (error) { await stop(); throw new Error(`${app.tail(served.text)}
+${error.message}`); }
+}
+
 async function explore(ready, out, name, seeds, pilot) {
   const started = Date.now(), origin = originOf(ready.address), hit = new Set(), cut = [];
   pilot = pilot || await browserPilot();
@@ -461,17 +515,18 @@ async function explore(ready, out, name, seeds, pilot) {
 }
 
 // The whole run of an app a pilot launches: the same record `app.run` writes, `not_launched` where no window opened.
-const PILOTS = { electron: electronPilot };
-async function launched([out, name, cwd, , limit], seeds, kind) {
+const PILOTS = { electron: electronPilot, tauri: tauriPilot };
+async function launched([out, name, cwd, , limit, command], seeds, kind) {
   fs.mkdirSync(out, { recursive: true });
   const started = Date.now(), record = { state: 'not_launched', address: null, port: null };
   let pilot = null, text = '';
   try {
-    pilot = await PILOTS[kind](cwd, Number(limit));
+    pilot = await PILOTS[kind](cwd, Number(limit), command);
     Object.assign(record, { state: 'ready', address: pilot.first });
     try { await explore({ address: pilot.first }, out, name, seeds, pilot); }
     catch (error) { record.between_error = String(error && error.stack || error).slice(0, 800); }
   } catch (error) { text = String(error && error.message || error); }
+  if (pilot) await pilot.close().catch(() => {}); // an exploration that threw did not
   Object.assign(record, { seconds: Math.round((Date.now() - started) / 1000), stopped: 'exited', left: pilot ? pilot.left() : [],
     tail: app.tail(text) });
   fs.writeFileSync(`${out}/app-${name}.log`, text);

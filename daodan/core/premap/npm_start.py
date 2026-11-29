@@ -3,7 +3,11 @@
 `starts` entries `{root, mode, runner, argv, declared_in, port, needs_build}` for the `dev` and `start` scripts, and one
 for an Electron app, a package with a `main` and the `electron` dependency: Electron's own command, `electron .` in its
 folder, through the package's manager (`npm exec`, `bun x`), on the `webview` surface with its `pilot`, which the
-exploration launches (`dynamic/explore.cjs`); a `main` the snapshot does not hold is built first. `builds` entries `{root, runner, argv, declared_in}` for `build`; `argv` is the command, `<runner> run <script>`, the
+exploration launches (`dynamic/explore.cjs`); a `main` the snapshot does not hold is built first. A Tauri app, a package
+whose `tauri` script is Tauri's own CLI (its templates' one) beside a `src-tauri` with a `Cargo.toml` and one of the
+configurations the CLI reads (`TAURI`), starts with the CLI's development command, on `webview` with its pilot; a folder
+that serves a page (`dev`, `start`) starts with that one, and the window is the other choice. The configuration is not read:
+the CLI does (`benchmarks/project-model/README.md`, «Tauri: la configurazione e la pagina»). `builds` entries `{root, runner, argv, declared_in}` for `build`; `argv` is the command, `<runner> run <script>`, the
 one the package declares (spec of the project's interfaces, section 5). A script states no surface: the technologies
 of its module decide it (`dynamic.app.surface`). The runner is the one of the nearest lockfile, the folder's or above it
 (`pnpm-lock.yaml`, `yarn.lock`, `bun.lock`, `bun.lockb`), else the one the nearest `packageManager` names (the field
@@ -29,7 +33,7 @@ from pathlib import Path, PurePosixPath
 
 from premap import shell
 
-NAME, VERSION, RANK = "npm-start", "daodan/premap/v4", "reader"
+NAME, VERSION, RANK = "npm-start", "daodan/premap/v5", "reader"
 MODES = ("dev", "start")
 LOCKFILES = (("pnpm-lock.yaml", "pnpm"), ("yarn.lock", "yarn"), ("bun.lock", "bun"), ("bun.lockb", "bun"),
              ("package-lock.json", "npm"), ("npm-shrinkwrap.json", "npm"))
@@ -38,6 +42,7 @@ NOT_STARTS = {"jest", "vitest", "mocha", "ava", "tap", "cypress",  # test runner
               "tsc", "vue-tsc", "svelte-check", "eslint", "stylelint", "prettier"}  # checkers
 NEEDS_SUBCOMMAND = {"tauri", "wails"}
 EXEC = {"bun": ["bun", "x"]}  # how a manager runs a program of the package's dependencies; the others, `exec`
+TAURI = ("tauri.conf.json", "tauri.conf.json5", "Tauri.toml")  # the configurations Tauri's CLI looks for
 MAIN = ("", ".js", ".cjs", ".mjs", "/index.js")  # what Node finds a `main` by (its CommonJS resolution), in that order
 
 
@@ -78,6 +83,21 @@ def _electron(root: str, rel: str, manifest: dict, runner: str, context) -> dict
     return {"root": root, "mode": "start", "runner": runner, "argv": [*EXEC.get(runner, [runner, "exec"]), "electron", "."],
             "declared_in": f"{rel}#main", "port": None, "surface": "webview", "pilot": "electron",
             "needs_build": not any(path + end in context.inventory.headers for end in MAIN)}
+
+
+def _tauri(root: str, rel: str, scripts: dict, runner: str, context) -> dict | None:
+    """The start of a Tauri app (see the module's docstring); None for a package that is none. npm alone takes the words of
+    a script after `--`."""
+    held = {path.rpartition("/")[2] for path in context.inventory.headers
+            if path.rpartition("/")[0] == posixpath.normpath(posixpath.join(root, "src-tauri"))}
+    script = scripts.get("tauri")
+    if not isinstance(script, str) or "Cargo.toml" not in held or not held & set(TAURI):
+        return None
+    if [(name, words) for _, name, words in _commands(script) or ()] != [("tauri", [])]:
+        return None
+    return {"root": root, "mode": "dev", "runner": runner,
+            "argv": [runner, "run", "tauri", *(["--"] if runner == "npm" else []), "dev", "--no-watch"],
+            "declared_in": f"{rel}#scripts.tauri", "port": None, "surface": "webview", "pilot": "tauri", "needs_build": False}
 
 
 def _port(commands) -> int | None:
@@ -138,6 +158,8 @@ def run(context):
         scripts = manifest.get("scripts")
         if not isinstance(scripts, dict):
             continue
+        tauri = _tauri(root, rel, scripts, runner, context)
+        starts += [tauri] if tauri else []
         if isinstance(scripts.get("build"), str):
             builds.append({"root": root, "runner": runner, "argv": [runner, "run", "build"],
                            "declared_in": f"{rel}#scripts.build"})

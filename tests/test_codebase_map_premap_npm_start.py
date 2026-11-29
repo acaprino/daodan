@@ -200,6 +200,34 @@ def test_an_electron_package_is_a_webview_start_of_its_main(tmp_path):
     assert [gap["path"] for gap in record["gaps"] if gap["kind"] == "build_command_missing"] == ["unbuilt/package.json"]
 
 
+def test_a_tauri_package_starts_its_development_window_by_the_script_of_its_cli(tmp_path):
+    """`T3.B.16.4`: Tauri's template declares a `tauri` script that is its CLI, and a configuration in `src-tauri` beside a
+    `Cargo.toml`: its development command, through the package's manager (npm alone wants `--` before the words), on
+    `webview` with its pilot. A script that is another command, or no configuration, is none."""
+    tauri = {"scripts": {"tauri": "tauri", "dev": "vite"}}
+    core = lambda root, name="tauri.conf.json": {f"{root}/src-tauri/Cargo.toml": "[package]\nname = 'x'\n", f"{root}/src-tauri/{name}": "{}\n"}  # noqa: E731
+    files = {"app/package.json": json.dumps(tauri), "app/pnpm-lock.yaml": "", **core("app"),
+             "npm/package.json": json.dumps(tauri), **core("npm", "Tauri.toml"),
+             "bare/package.json": json.dumps(tauri), "bare/src-tauri/Cargo.toml": "[package]\nname = 'x'\n",
+             "other/package.json": json.dumps({"scripts": {"tauri": "tauri build"}}), **core("other"),
+             "none/package.json": json.dumps({"scripts": {"dev": "vite"}}), **core("none")}
+    record = premapped(tmp_path, files)
+    found = {item["root"]: item for item in record["starts"] if item.get("pilot")}
+    assert {root: (item["argv"], item["surface"], item["pilot"], item["mode"], item["needs_build"], item["declared_in"])
+            for root, item in found.items()} == {
+        "app": (["pnpm", "run", "tauri", "dev", "--no-watch"], "webview", "tauri", "dev", False, "app/package.json#scripts.tauri"),
+        "npm": (["npm", "run", "tauri", "--", "dev", "--no-watch"], "webview", "tauri", "dev", False, "npm/package.json#scripts.tauri")}
+
+
+def test_a_tauri_window_comes_after_the_page_its_folder_serves_and_alone_where_it_serves_none(tmp_path):
+    from dynamic import app
+    core = {"src-tauri/Cargo.toml": "[package]\nname = 'x'\n", "src-tauri/tauri.conf.json": "{}\n"}
+    both = premapped(tmp_path / "both", {"package.json": json.dumps({"scripts": {"tauri": "tauri", "dev": "vite"}}), **core})
+    alone = premapped(tmp_path / "alone", {"package.json": json.dumps({"scripts": {"tauri": "tauri"}}), **core})
+    assert app.chosen(both)["."]["declared_in"] == "package.json#scripts.dev"
+    assert app.chosen(alone)["."]["pilot"] == "tauri"
+
+
 def test_electron_s_start_comes_before_a_script_of_its_folder(tmp_path):
     """The folder's scripts stay alternatives; the app itself is what the folder arrives with."""
     import dynamic

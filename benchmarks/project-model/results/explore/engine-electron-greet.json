@@ -59,12 +59,12 @@
   {
    "asked": [
     {
-     "address": "140.82.112.4",
+     "address": null,
      "declared_in": [],
      "host": "github.com",
      "network": false,
      "port": "443",
-     "tool": ""
+     "tool": "app"
     }
    ],
    "apps": [
@@ -95,17 +95,26 @@
      "detail": "npm exec electron . in . opened no window: Electron failed to install correctly. Please delete `node_modules/electron` and run \"npx install-electron --no\" manually."
     }
    ],
-   "said": []
+   "said": [],
+   "installed": {
+    "apt": [
+     "Need to get 79.6 MB of archives.",
+     "After this operation, 303 MB of additional disk space will be used.",
+     "Need to get 14.7 MB of archives.",
+     "After this operation, 79.0 MB of additional disk space will be used."
+    ],
+    "xvfb": true
+   }
   },
   {
    "asked": [
     {
-     "address": "185.199.110.133",
+     "address": null,
      "declared_in": [],
      "host": "release-assets.githubusercontent.com",
      "network": false,
      "port": "443",
-     "tool": ""
+     "tool": "app"
     }
    ],
    "apps": [
@@ -136,7 +145,16 @@
      "detail": "npm exec electron . in . opened no window: Electron failed to install correctly. Please delete `node_modules/electron` and run \"npx install-electron --no\" manually."
     }
    ],
-   "said": []
+   "said": [],
+   "installed": {
+    "apt": [
+     "Need to get 79.6 MB of archives.",
+     "After this operation, 303 MB of additional disk space will be used.",
+     "Need to get 14.7 MB of archives.",
+     "After this operation, 79.0 MB of additional disk space will be used."
+    ],
+    "xvfb": true
+   }
   }
  ],
  "asked": [],
@@ -196,9 +214,21 @@
    }
   }
  ],
+ "installed": {
+  "apt": [
+   "Need to get 79.6 MB of archives.",
+   "After this operation, 303 MB of additional disk space will be used.",
+   "Need to get 14.7 MB of archives.",
+   "After this operation, 79.0 MB of additional disk space will be used."
+  ],
+  "xvfb": true
+ },
  "logs": {
   "prepare.log": "update-icon-cache (3.24.41-4ubuntu1.3) ...\nSetting up systemd-sysv (255.4-1ubuntu8.19) ...\nSetting up libxcursor1:amd64 (1:1.2.1-1build1) ...\nSetting up libcolord2:amd64 (1.4.7-1build2) ...\nSetting up libdconf1:amd64 (0.40.0-4ubuntu0.1) ...\nSetting up libepoxy0:amd64 (1.5.10-1build1) ...\nSetting up libxinerama1:amd64 (2:1.1.4-3build1) ...\nSetting up dbus-session-bus-common (1.14.10-4ubuntu4.1) ...\nSetting up libwayland-egl1:amd64 (1.22.0-2.1build1) ...\nSetting up dbus-system-bus-common (1.14.10-4ubuntu4.1) ...\nSetting up dbus-bin (1.14.10-4ubuntu4.1) ...\nSetting up libwayland-client0:amd64 (1.22.0-2.1build1) ...\nSetting up dbus-daemon (1.14.10-4ubuntu4.1) ...\nSetting up dbus (1.14.10-4ubuntu4.1) ...\nSetting up libwayland-cursor0:amd64 (1.22.0-2.1build1) ...\nSetting up libpam-systemd:amd64 (255.4-1ubuntu8.19) ...\nSetting up dbus-user-session (1.14.10-4ubuntu4.1) ...\nSetting up dconf-service (0.40.0-4ubuntu0.1) ...\nSetting up dconf-gsettings-backend:amd64 (0.40.0-4ubuntu0.1) ...\nSetting up libgtk-3-common (3.24.41-4ubuntu1.3) ...\nSetting up adwaita-icon-theme (46.0-1) ...\nupdate-alternatives: using /usr/share/icons/Adwaita/cursor.theme to provide /usr/share/icons/default/index.theme (x-cursor-theme) in auto mode\nSetting up humanity-icon-theme (0.6.16) ...\nSetting up ubuntu-mono (24.04-0ubuntu1) ...\nProcessing triggers for libglib2.0-0t64:amd64 (2.80.0-6ubuntu3.10) ...\nSetting up libgtk-3-0t64:amd64 (3.24.41-4ubuntu1.3) ...\nProcessing triggers for libc-bin (2.39-0ubuntu8.9) ...\n",
-  "execute.log": "DAODAN-APP 0 exit 0 5\n"
+  "execute.log": "DAODAN-APP 0 exit 0 5\n",
+  "app-0.log": "",
+  "driver-0.log": "",
+  "xvfb.log": "solve keysym XF86RadarOverlay\n> Warning:          Could not resolve keysym XF86TraditionalSonar\n> Warning:          Could not resolve keysym XF86ClearvuSonar\n> Warning:          Could not resolve keysym XF86SidevuSonar\n> Warning:          Could not resolve keysym XF86NavInfo\nErrors from xkbcomp are not fatal to the X server\nThe XKEYBOARD keymap compiler (xkbcomp) reports:\n> Warning:          Could not resolve keysym XF86CameraAccessEnable\n> Warning:          Could not resolve keysym XF86CameraAccessDisable\n> Warning:          Could not resolve keysym XF86CameraAccessToggle\n> Warning:          Could not resolve keysym XF86NextElement\n> Warning:          Could not resolve keysym XF86PreviousElement\n> Warning:          Could not resolve keysym XF86AutopilotEngageToggle\n> Warning:          Could not resolve keysym XF86MarkWaypoint\n> Warning:          Could not resolve keysym XF86Sos\n> Warning:          Could not resolve keysym XF86NavChart\n> Warning:          Could not resolve keysym XF86FishingChart\n> Warning:          Could not resolve keysym XF86SingleRangeRadar\n> Warning:          Could not resolve keysym XF86DualRangeRadar\n> Warning:          Could not resolve keysym XF86RadarOverlay\n> Warning:          Could not resolve keysym XF86TraditionalSonar\n> Warning:          Could not resolve keysym XF86ClearvuSonar\n> Warning:          Could not resolve keysym XF86SidevuSonar\n> Warning:          Could not resolve keysym XF86NavInfo\nErrors from xkbcomp are not fatal to the X server\n"
  },
- "seconds": 232.9
+ "seconds": 246.6
 }

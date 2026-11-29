@@ -3,8 +3,7 @@ own `container.run_in_container` (not the Modal substitute), as `container.find_
 pre-map is its readers', Renovate's and the build models' that give starts (Cargo, Go, MSBuild, Gradle, Maven), run in
 the container as `find_modules` runs it (`container_runner.runner`): the toolchains the exploration's preparation installs are their facts. A run whose preparation the proxy
 refused a host is the app's question (`egress`): the driver answers "once" for the hosts asked, as the person does in
-the app, and runs again, at most `ROUNDS` times; `rounds` keeps each run's gaps with the hosts it asked, and the downloads
-whose weight it asked the consent for (`app.consented`), answered "once" too. What the
+the app, and runs again, at most `ROUNDS` times; `rounds` keeps each run's gaps with the hosts it asked. What the
 project's CI gives the tests of the app's folder (the plan's `beside`: services, variables, steps) is printed with the
 pre-map's facts it comes from, the variables by name only, and `said` keeps the rows of the container record that say
 how each service and step of the last run went. argv[1] is `{"runner", "pilot",
@@ -99,10 +98,8 @@ def installed() -> dict:
 def observed() -> tuple[dict, list[dict]]:
     """One run of the exploration, and the services' and the steps' rows its container record gained (`said`)."""
     before = len(runs.read_text(encoding="utf-8").splitlines()) if runs.is_file() else 0
-    with egress.asking(APP):  # as `app.explore`: the weight first, then the run
-        ready, waiting = app.consented(project, planned)
-        result = app.observe(project, ready, out)  # engine=None: `container.find_engine()`, the real one
-    result["gaps"] = [*waiting, *result["gaps"]]
+    with egress.asking(APP):
+        result = app.observe(project, planned, out)  # engine=None: `container.find_engine()`, the real one
     rows = [json.loads(line) for line in runs.read_text(encoding="utf-8").splitlines()[before:]] if runs.is_file() else []
     return result, [{key: row.get(key) for key in ("phase", "name", "image", "declared_in", "outcome", "exit_code", "cause")}
                     for row in rows if row.get("phase") in ("service", "ci_step")]
@@ -110,17 +107,11 @@ def observed() -> tuple[dict, list[dict]]:
 
 seen, said = observed()
 rounds = []  # each run that asked for hosts nobody approved: the app's question, answered "once" as the user does there
-while len(rounds) < ROUNDS:
-    asked, weights = egress.pending(egress.name(project)), egress.downloads(egress.name(project))
-    if not asked and not weights:
-        break
-    rounds.append({"asked": asked, "downloads": weights, "apps": seen["apps"], "gaps": seen["gaps"], "said": said,
+while (asked := egress.pending(egress.name(project))) and len(rounds) < ROUNDS:
+    rounds.append({"asked": asked, "apps": seen["apps"], "gaps": seen["gaps"], "said": said,
                    "installed": installed()})
-    print("ASKED", json.dumps([row["host"] for row in asked]), json.dumps([row["download"] for row in weights]), flush=True)
-    if asked:
-        egress.reply(egress.name(project), [row["host"] for row in asked], "once")
-    if weights:
-        egress.agree(egress.name(project), [row["download"] for row in weights], "once")
+    print("ASKED", json.dumps([row["host"] for row in asked]), flush=True)
+    egress.reply(egress.name(project), [row["host"] for row in asked], "once")
     seen, said = observed()  # analyze again, as the gap's remedy says
 explored = {}
 for path in sorted((out / "out").glob("explore-*.json")):
@@ -139,5 +130,7 @@ print("RESULT", json.dumps({"engine": engine.name, "plan": told, "state": seen["
                             "totals": [data["totals"] for data in explored.values()], "controls": controls,
                             "entries": entries, "installed": installed(),
                             "logs": {name: (out / name).read_text(encoding="utf-8", errors="replace")[-1500:]
-                                     for name in ("prepare.log", "execute.log") if (out / name).is_file()},
+                                     for name in ("prepare.log", "execute.log") if (out / name).is_file()}
+                                    | {path.name: path.read_text(encoding="utf-8", errors="replace")[-1500:]
+                                       for path in sorted((out / "out").glob("*.log"))},
                             "seconds": round(time.monotonic() - started, 1)}, default=str), flush=True)

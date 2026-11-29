@@ -9,7 +9,7 @@ import { DescriptionList, ItemList, ItemRow, Note, SettingRow } from '@acaprino/
 import { List } from '../src/listed.tsx';
 import { plural } from '../src/words.ts';
 import { KeptCommand } from './command-form.tsx';
-import { askedTitle, askedWords, downloadFacts, groupKey, reachesNetwork, REPLIES, requestFacts } from './egress.ts';
+import { ASKED_WORDS, askedTitle, groupKey, reachesNetwork, REPLIES, requestFacts } from './egress.ts';
 import { answerRow } from './project.ts';
 import { ConflictNote } from './project-screen.tsx';
 import { requestKeys, requestsOf } from './requests.ts';
@@ -34,17 +34,7 @@ function HostsCard({ group }: { group: HostGroup }) {
         ]} />
       </Column>;
     })}
-    {(group.downloads ?? []).map(item => {
-      const facts = downloadFacts(item);
-      return <Column key={item.download} gap="xs">
-        <Text mono>{item.download}</Text>
-        <DescriptionList aria-label={item.download} items={[
-          { name: 'Peso', value: facts.weight }, { name: 'Pacchetti', value: facts.items },
-          { name: 'Dichiarato in', value: facts.declared, code: item.declared_in.length > 0 },
-        ]} />
-      </Column>;
-    })}
-    <Text as="p" variant="note">{askedWords(group)}</Text>
+    <Text as="p" variant="note">{ASKED_WORDS}</Text>
     <Column>{REPLIES.map(({ reply, label }) => <Button key={reply} variant={reply === 'block' ? 'ghost' : 'outline'}
       loading={replying?.key === key && replying.reply === reply} disabled={replying !== null && !(replying.key === key && replying.reply === reply)}
       onClick={() => { model.replyHosts(group, reply); }}>{label}</Button>)}</Column>

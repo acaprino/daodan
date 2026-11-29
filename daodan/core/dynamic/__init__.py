@@ -1000,14 +1000,10 @@ def _app(manifest: Path, snapshot, bus, say, record: dict, picks: list[dict], to
     for gap in seen["gaps"]:
         if gap not in told:
             say(gap["detail"], gap, APP)
-    withheld = [gap for gap in seen["gaps"] if gap.get("downloads")] if not seen["apps"] else []
     if seen["state"] != "ran":
         bus.emit(*(("analyzer.finished", f"{APP} failed") if seen["state"] == "failed" else
                    ("analyzer.unavailable", f"{APP} cannot run here")), step=STEP, analyzer=APP,
                  level="error" if seen["state"] == "failed" else "warning", cause=seen["cause"], remedy=seen["remedy"])
-    elif withheld:  # every app picked waits for the consent to its download, or was refused it: none started
-        bus.emit("analyzer.unavailable", f"{APP} did not start", step=STEP, analyzer=APP, level="warning",
-                 cause="; ".join(gap["detail"] for gap in withheld), remedy="answer in the app, then analyze again")
     elif seen["apps"]:
         bus.emit("analyzer.finished", f"{APP}: {len(seen['apps'])} apps started, {seen['kept']} explored", step=STEP,
                  analyzer=APP, fresh=bool(seen.get("reused")))

@@ -1,5 +1,5 @@
-// What waits for the person's answer, all in one place: the hosts a tool asked to reach and the heavy downloads it starts with, the
-// commands someone else proposes, the conflicts of the project file and the network answers of one received. It draws nothing.
+// What waits for the person's answer, all in one place: the hosts a tool asked to reach, the commands someone else proposes,
+// the conflicts of the project file and the network answers of one received. It draws nothing.
 import { groupKey, waits } from './egress.ts';
 import { answersKey, openConflicts } from './project.ts';
 import type { Conflict, NetworkAnswer } from './project.ts';

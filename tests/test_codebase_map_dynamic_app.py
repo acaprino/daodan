@@ -262,13 +262,42 @@ def test_an_electron_app_is_launched_by_its_pilot_on_a_screen_of_its_own_and_the
     assert [(one["root"], one["surface"], one.get("pilot"), one["family"]) for one in planned["apps"]] == [
         ("desk", "webview", "electron", "node"), ("web", "web", None, "node")]
     prepare, execute = app.scripts(planned, ["RESTORE"])
-    assert "electron/install.js" in prepare and "cd /work/desk" in prepare and app.SCREEN["packages"][0] in prepare
+    assert "electron/install.js" in prepare and "cd /work/desk" in prepare and "xvfb" in prepare and "libwebkit2gtk" not in prepare
     assert prepare.index("RESTORE") < prepare.index("electron/install.js")
     assert "Xvfb :99" in execute and "export DISPLAY=:99" in execute
     [desk, web] = [line for line in execute.splitlines() if "explore.cjs" in line]
     assert " electron >" in desk and " electron >" not in web
     alone = app.scripts(app.plan({"starts": [start("web", "start", port=3000)]}, explore=True), [])
     assert not any("Xvfb" in script or "electron" in script for script in alone)
+
+
+TAURI = {"root": "desk", "mode": "dev", "runner": "npm", "argv": ["npm", "run", "tauri", "--", "dev", "--no-watch"], "port": None,
+         "needs_build": False, "declared_in": "desk/package.json#scripts.tauri", "surface": "webview", "pilot": "tauri"}
+
+
+def test_a_tauri_app_gets_webkitgtk_its_crates_and_the_time_to_compile(tmp_path):
+    """`T3.B.16.4`: the packages Tauri asks for on Debian beside the X server; Cargo's restore in `src-tauri` with the Rust
+    the pre-map states there, else Daodan's; the pilot waits for a compile, the others do not."""
+    planned = app.plan({"starts": [TAURI, start("web", "start", port=3000)], "toolchains": [
+        {"tool": "rust", "version": "1.90.0", "declared_in": "desk/src-tauri/rust-toolchain.toml"}]}, explore=True)
+    assert [(one["root"], one.get("pilot"), one["family"]) for one in planned["apps"]] == [("desk", "tauri", "node"), ("web", None, "node")]
+    assert [item["tool"] for item in planned["toolchains"]] == ["rust"]
+    project = write(tmp_path / "proj", {"desk/package.json": "{}", "desk/src-tauri/Cargo.toml": "[package]\n"})
+    own = app._restored(project, planned)
+    assert any("cargo fetch" in line and "desk/src-tauri" in line for line in own["lines"])
+    prepare, execute = app.scripts(planned, ["RESTORE"], own)
+    assert "libwebkit2gtk-4.1-dev" in prepare and "xvfb" in prepare and "electron/install.js" not in prepare
+    [desk, web] = [line for line in execute.splitlines() if "explore.cjs" in line]
+    assert f" {app.T}/node/bin/node " in desk  # Daodan's Node, whatever the project states
+    assert f" {app.READY + app.BUILD} " in desk and desk.split(" > ")[0].endswith(" tauri") and f" {app.READY} " in web
+    planned = app.plan({"starts": [TAURI]}, explore=True)
+    assert app._restored(project, planned)["setup"] and not planned["toolchains"]  # Daodan's Rust
+
+
+def test_the_drivers_of_the_exploration_are_all_carried_into_the_container_and_key_its_reuse(tmp_path):
+    """Each module the explorer requires beside itself is an input of the run and part of its reuse key."""
+    required = [line.split("'")[1] for line in app.EXPLORER.read_text(encoding="utf-8").splitlines() if "require('./" in line for line in [line[line.index("require('./"):]]]
+    assert {Path(name).name for name in required} <= {path.name for path in app.DRIVERS}
 
 
 def test_an_electron_app_that_opens_no_window_is_not_started_with_what_it_said(tmp_path):
@@ -919,54 +948,6 @@ def test_a_run_that_asked_for_hosts_nobody_answered_is_not_kept_so_the_next_anal
         first = app.explore(tmp_path / "manifest.sqlite", tmp_path, record, "digest-1", tmp_path / "runs")
         again = app.explore(tmp_path / "manifest.sqlite", tmp_path, record, "digest-1", tmp_path / "runs")
     assert len(calls) == 2 and first.get("reused") is None and again.get("reused") is None
-
-
-def test_an_app_in_a_window_waits_for_the_consent_to_its_download_and_the_others_run(tmp_path, monkeypatch):
-    """`T3.B.16.2`: an app a pilot launches needs an X server, GTK and its own binary, hundreds of MB from canonical
-    hosts: without the person's consent it alone does not start (`approval_required`), the web app of the same run does,
-    and the next analysis tries again; after a no the gap says so. With it, both run."""
-    import egress
-    monkeypatch.delenv("DAODAN_CONTAINER", raising=False)
-    monkeypatch.setenv("DAODAN_SHARED_DIR", str(tmp_path / "shared"))
-    record = {"starts": [ELECTRON, start("web", "dev")], "builds": []}
-    calls = []
-
-    def explored():
-        with mock.patch.object(app, "observe", explorer(calls)), egress.asking(dynamic.APP):
-            return app.explore(tmp_path / "manifest.sqlite", tmp_path, record, "digest-1", tmp_path / "runs")
-    seen = explored()
-    assert [[one["root"] for one in planned["apps"]] for planned in calls] == [["web"]]
-    [gap] = [gap for gap in seen["gaps"] if gap["kind"] == "approval_required"]
-    weight = app.DOWNLOADS["electron"]
-    assert gap["downloads"] == ["electron"] and f"{weight['megabytes']} MB" in gap["detail"]
-    project = egress.name(tmp_path)
-    [group] = egress.groups([project])
-    assert group["tool"] == dynamic.APP and group["downloads"] == [
-        {"download": "electron", "items": list(weight["items"]), "megabytes": weight["megabytes"],
-         "declared_in": [ELECTRON["declared_in"]]}]
-    egress.agree(project, ["electron"], "no")
-    assert "download_denied" in [gap["kind"] for gap in explored()["gaps"]]
-    assert [one["root"] for one in calls[-1]["apps"]] == ["web"] and len(calls) == 2  # neither run was kept for reuse
-    egress.end(project)
-    explored()
-    egress.agree(project, ["electron"], "once")
-    seen = explored()
-    assert [one["root"] for one in calls[-1]["apps"]] == ["desk", "web"]
-    assert not [gap for gap in seen["gaps"] if gap["kind"] in ("approval_required", "download_denied")]
-    egress.end(project)
-    assert explored()["reused"] is True  # what was seen stays: nothing is downloaded, nothing is asked
-    assert egress.groups([project]) == []
-
-
-def test_nothing_is_asked_for_a_window_where_no_container_runs_nor_for_a_web_app(tmp_path, monkeypatch):
-    import egress
-    monkeypatch.setenv("DAODAN_SHARED_DIR", str(tmp_path / "shared"))
-    planned = app.plan({"starts": [ELECTRON]}, explore=True)
-    monkeypatch.setenv("DAODAN_CONTAINER", "off")
-    assert app.consented(tmp_path, planned) == (planned, [])  # the run says its own gap
-    monkeypatch.delenv("DAODAN_CONTAINER")
-    web = app.plan({"starts": [start("web", "start", port=3000)]}, explore=True)
-    assert app.consented(tmp_path, web) == (web, []) and egress.groups([egress.name(tmp_path)]) == []
 
 
 @pytest.mark.parametrize("kind", ["service_unavailable", "ci_step_failed", "ci_step_not_run"])
