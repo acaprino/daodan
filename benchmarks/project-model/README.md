@@ -679,8 +679,9 @@ sono `start_runner_not_supported` (`ap-97x97vVK9Yf31f92EKnnr9`, `ap-zuFVrpOU8AI8
   il log dice che Spring era già partito).
 - Il tempo alla porta sta dentro i 60-70 secondi, sotto i 90 di `READY`, con la build compilata nella preparazione; senza non
   è misurato. Il picco sta sotto i 4 GB (`app.MEMORY`).
-- Gradle dà `restore_failed` in tre corse su tre su Petclinic (alcune configurazioni di `gradle dependencies` non si risolvono),
-  e l'app parte lo stesso. La riga è quella comune dei ripristini; la causa, e se i test la danno, non sono misurate.
+- Gradle dava `restore_failed` in tre corse su tre su Petclinic, e l'app partiva lo stesso: il proxy di Daodan chiudeva le
+  connessioni oltre 64 (`benchmarks/gradle-restore/README.md`). Con il limite a 256 la lacuna non c'è più e l'esito è lo stesso
+  (`ap-QmKe1ZKrw5WWZvz0plDFdJ`: 8 pagine, 61 controlli, 54 premuti, 71 secondi); i risultati qui sopra sono di prima.
 - `jvm-spring-boot-managed` vuole Postgres e Docker Compose (`spring-boot-docker-compose`), che il container non ha: è la causa
   probabile, la coda del log ha solo le parole di Gradle.
 - Non misurati: un JDK diverso da quello dell'immagine, un build Gradle composto, due build con versioni diverse dello stesso
