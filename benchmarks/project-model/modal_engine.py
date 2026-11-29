@@ -41,8 +41,8 @@ app = modal.App("daodan-engine-explore", image=image)
 @app.local_entrypoint()
 def main(out: str = "", fixture: str = ""):
     folder = (REPO / fixture).resolve() if fixture else FIXTURE
-    if not (folder / "package.json").is_file() or not folder.is_relative_to(REPO):
-        raise SystemExit(f"{folder}: no project of the repository with a package.json")
+    if not folder.is_dir() or not folder.is_relative_to(REPO):  # any family: Node, Cargo, Go, .NET, Python
+        raise SystemExit(f"{folder}: no project folder of the repository")
     print("FIXTURE", folder.relative_to(REPO).as_posix(), flush=True)
     project = image.add_local_dir(folder, "/work/project", copy=True, ignore=["**/node_modules/**", "expected.json"])
     boxes = modal.App.lookup("daodan-engine-explore-boxes", create_if_missing=True)

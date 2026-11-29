@@ -373,7 +373,7 @@ def _found(manifest, steps: dict, begun: dict, recorded: list[dict], asked, proj
                            for status in record.get("sources", ()) if status.get("state") != "not_needed"
                            and (kind == "entries" or status.get("tools") or status.get("rank") == "model")]
             if kind == "model":
-                record = commands.merged(record, project) if project else record
+                record = app.declared(manifest, commands.merged(record, project) if project else record)
                 starts = record.get("starts", ())
                 chosen = app.chosen(record)  # the start the exploration runs in each folder: its words and surface
                 waiting = {}  # the roots on a surface not run yet: never run, whatever the app's events say

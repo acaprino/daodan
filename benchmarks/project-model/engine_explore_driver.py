@@ -1,7 +1,7 @@
 """Runs INSIDE the VM Sandbox of `modal_engine.py`, where a real Docker daemon answers: the exploration through Daodan's
 own `container.run_in_container` (not the Modal substitute), as `container.find_engine` finds the engine on Linux. The
-pre-map is its readers' and Renovate's, run in the container as `find_modules` runs it (`container_runner.runner`): the
-toolchains the exploration's preparation installs (Node, Bun) are Renovate's facts. A run whose preparation the proxy
+pre-map is its readers', Renovate's and the build models' that give starts (Cargo, Go, MSBuild), run in the container as
+`find_modules` runs it (`container_runner.runner`): the toolchains the exploration's preparation installs are their facts. A run whose preparation the proxy
 refused a host is the app's question (`egress`): the driver answers "once" for the hosts asked, as the person does in
 the app, and runs again, at most `ROUNDS` times; `rounds` keeps each run's gaps with the hosts it asked. What the
 project's CI gives the tests of the app's folder (the plan's `beside`: services, variables, steps) is printed with the
@@ -22,7 +22,7 @@ import container  # noqa: E402
 import container_runner  # noqa: E402
 import egress  # noqa: E402
 import premap  # noqa: E402
-from premap import renovate  # noqa: E402
+from premap import cargo, dotnet, go, renovate  # noqa: E402
 import snapshot  # noqa: E402
 from dynamic import app  # noqa: E402
 
@@ -35,7 +35,8 @@ for command in (["git", "init", "-q"], ["git", "add", "-A"],
 engine = container.find_engine()
 print("ENGINE", engine.name, engine.argv, flush=True)
 snapshot.read_project(project, manifest)
-record = premap.write(manifest, sources=[item for item in premap.SOURCES if not hasattr(item, "commands") or item is renovate],
+record = premap.write(manifest, sources=[item for item in premap.SOURCES  # the build models give the starts of their families
+                                         if not hasattr(item, "commands") or item in (renovate, cargo, go, dotnet)],
                       runner=container_runner.runner(manifest, engine=engine))
 planned = app.plan(record, explore=True)
 beside = planned["beside"]

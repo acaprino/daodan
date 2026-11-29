@@ -101,6 +101,95 @@ def test_a_build_whose_runner_has_no_preparation_keeps_its_start_from_running():
         ("start_runner_not_supported", "package.json#scripts.build")]
 
 
+# --- the other families: Cargo, Go, .NET and Python --------------------------------------------------------------
+
+CARGO = {"root": "cli", "mode": "run", "runner": "cargo", "argv": ["cargo", "run", "--bin", "cli"],
+         "declared_in": "cli/src/main.rs", "port": None, "needs_build": True}  # as `premap/cargo.py` writes them
+CARGO_BUILD = {"root": "cli", "runner": "cargo", "argv": ["cargo", "build"], "declared_in": "cli/Cargo.toml"}
+GO = {"root": ".", "mode": "run", "runner": "go", "argv": ["go", "run", "./cmd/api"],
+      "declared_in": "go.mod#example.com/app/cmd/api", "port": None, "needs_build": False}
+DOTNET = {"root": "src/Api", "mode": "run", "runner": "dotnet", "argv": ["dotnet", "run", "--project", "Api.csproj"],
+          "declared_in": "src/Api/Api.csproj", "port": None, "needs_build": False}
+FASTAPI = {"root": "py", "mode": "run", "runner": "fastapi", "argv": ["fastapi", "run", "--host", "127.0.0.1"],
+           "declared_in": None, "port": None, "needs_build": False}  # the CLI's convention (`entry_points/fastapi_app.py`)
+PYTHON = {"root": "py", "kind": "python-project", "manifest": "py/pyproject.toml"}
+
+
+def test_each_family_of_the_restores_is_prepared_and_a_runner_of_none_is_a_gap_with_its_name():
+    """The runner's manager names the family (`preparation.RESTORES`); a program of a Python folder's environment is Python's; a
+    program of no family is `start_runner_not_supported`, as before."""
+    odd = {**FASTAPI, "root": "elsewhere", "runner": "uvicorn", "argv": ["uvicorn", "main:app"], "declared_in": "Procfile"}
+    planned = app.plan({"starts": [CARGO, GO, DOTNET, FASTAPI, odd], "builds": [CARGO_BUILD], "units": [PYTHON]})
+    assert {one["root"]: (one["family"], one["argv"]) for one in planned["apps"]} == {
+        "cli": ("cargo", CARGO["argv"]), ".": ("go", GO["argv"]), "src/Api": ("dotnet", DOTNET["argv"]),
+        "py": ("python", FASTAPI["argv"])}
+    assert [one["build"]["argv"] for one in planned["apps"] if one.get("build")] == [["cargo", "build"]]  # before `cargo run`
+    assert [(gap["kind"], gap["runner"]) for gap in planned["gaps"]] == [("start_runner_not_supported", "uvicorn")]
+    assert planned["roots"] == []  # no Node start: the project's Node restore does not run, Node is only the driver's
+
+
+def test_a_family_runs_on_the_toolchain_the_pre_map_states_for_its_folder_else_on_daodan_s():
+    """As the observers: the rustup file of the crate's folder (a `rust-version` is a minimum, never installed), Go's go.mod, the
+    .NET SDK of global.json."""
+    stated = [{"tool": "rust", "version": "1.80", "declared_in": "cli/Cargo.toml"},
+              {"tool": "rust", "version": "1.85.0", "declared_in": "cli/rust-toolchain"},
+              {"tool": "go", "version": "1.24.0", "declared_in": "go.mod"},
+              {"tool": "dotnet", "version": "8.0.404", "declared_in": "global.json"}]
+    planned = app.plan({"starts": [CARGO, GO, DOTNET], "builds": [CARGO_BUILD], "toolchains": stated})
+    assert planned["toolchains"] == [stated[2], stated[1], stated[3]]  # by the apps' folders: `.`, `cli`, `src/Api`
+    assert app.plan({"starts": [GO], "toolchains": stated})["toolchains"] == [stated[2]]
+
+
+def test_the_entry_points_starts_join_the_record_after_its_own_and_one_it_holds_is_not_twice():
+    import entry_points
+    own = start(".", "dev")
+    found = {"starts": [{**FASTAPI, "sources": ["fastapi@daodan/premap/v1"]}, {**own, "sources": ["x@1"]}]}
+    with mock.patch.object(entry_points, "read_record", return_value=found):
+        joined = app.declared(Path("manifest.sqlite"), {"starts": [own]})
+    assert [entry["root"] for entry in joined["starts"]] == [".", "py"]
+    offered = dynamic.offered(None, joined)  # the list of the commands shows it, with its source
+    assert [(one["root"], one["source"], one["declared_in"], one["argv"]) for one in offered] == [
+        (".", "project", "package.json#scripts.dev", ["npm", "run", "dev"]),
+        ("py", "convention", None, FASTAPI["argv"])]
+    with mock.patch.object(entry_points, "read_record", side_effect=FileNotFoundError("no record")):
+        assert app.declared(Path("manifest.sqlite"), {"starts": [own]}) == {"starts": [own]}
+
+
+def test_each_family_s_toolchain_and_restore_run_in_the_preparation_and_the_declared_words_in_the_execution():
+    planned = app.plan({"starts": [CARGO, GO, DOTNET], "builds": [CARGO_BUILD]})
+    own = app._restored(Path("/nowhere"), planned)
+    prepare, execute = app.scripts(planned, [], own)
+    assert all(line in prepare for line in preparation.setup(["rust", "go", "dotnet"])["lines"])
+    assert preparation.restore("cargo", ["cli"]) in prepare and preparation.restore("go", ["."]) in prepare
+    assert preparation.restore("dotnet", ["src/Api"]) in prepare
+    assert prepare.index(preparation.setup(["node"])["lines"][0]) < prepare.index("cd /work")  # Node: the driver's
+    assert "( cd /work/cli && timeout -k 30 900 cargo build )" in execute
+    assert "'cargo run --bin cli'" in execute and "'go run ./cmd/api'" in execute
+    assert "'dotnet run --project Api.csproj'" in execute
+    stated = app.plan({"starts": [DOTNET], "toolchains": [{"tool": "dotnet", "version": "8.0.404", "declared_in": "global.json"}]})
+    assert app._restored(Path("/nowhere"), stated)["setup"] == []  # the stated SDK, installed by mise, in place of Daodan's
+
+
+def test_a_python_app_runs_in_the_environment_of_its_folder_with_the_project_installed_and_its_programs_first(tmp_path):
+    played = Played({"app-0.json": result()}, {"execute.log": "DAODAN-APP 0 exit 0 4\n"})
+    project = write(tmp_path / "proj", {"py/pyproject.toml": '[build-system]\nrequires = ["setuptools"]\n[project]\nname = "p"\n'
+                                                            'version = "1"\ndependencies = ["fastapi[standard]"]\n',
+                                        "py/uv.lock": "version = 1\n", "py/main.py": ""})
+    planned = app.plan({"starts": [FASTAPI], "units": [PYTHON]})
+    with mock.patch.object(container, "run_in_container", played), \
+            mock.patch.object(container, "free_memory", return_value=64 * 2**30), \
+            mock.patch.object(preparation, "fetched", lambda url, digest, name: Path(name)):
+        app.observe(project, planned, tmp_path / "runs")
+        inputs = played.given["inputs"]()
+    prepare, execute = played.given["prepare"][2], played.given["command"][2]
+    venv = f"{preparation.VENVS}/py/bin/python"
+    assert preparation.restore("uv", ["py"]) in prepare and f"uv pip install -q --python {venv} --no-deps -e /work/py" in prepare
+    assert f'PATH="$(dirname {venv})":"$PATH" timeout' in execute and "'fastapi run --host 127.0.0.1'" in execute
+    assert f"{app.IN}/uv.tar.gz" in inputs and f"{app.IN}/node.tar.gz" in inputs  # uv for the restore, Node for the driver
+    assert set(container.REGISTRIES) <= set(played.given["registries"])
+    assert "npm ci" not in prepare and "npm install --ignore-scripts" not in prepare  # no Node restore of the project
+
+
 def test_the_chosen_start_of_a_folder_is_the_user_s_then_the_assistant_s_then_the_project_s_start_before_dev():
     mine = {**start("web", "start"), "argv": ["npm", "run", "serve"], "by": "assistant", "declared_in": "commands.json"}
     found = app.chosen({"starts": [start("web", "dev"), start("web", "start"), mine, start("api", "dev")]})

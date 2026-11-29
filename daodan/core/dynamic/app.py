@@ -1,7 +1,7 @@
 """Starting the app the project declares, in the container (plan task 11.2; spec of the project's interfaces, 7.1-7.3).
 
-`plan` reads the pre-map's `starts` and `builds` (`premap/npm_start.py`, and the commands of the user and the
-assistant, `commands`): per module the `start` script, else the `dev` one, or the start the step picked for its folder
+`plan` reads the pre-map's `starts` and `builds` (`premap/npm_start.py` and the others below, the entry points' starts
+joined by `declared`, and the commands of the user and the assistant, `commands`): per module the `start` script, else the `dev` one, or the start the step picked for its folder
 (`dynamic.picked`), a folder not picked starting nothing; the module's `build` first where the start
 reads compiled output (`needs_build`). The command is the declared one, its words (`argv`, `<runner> run <script>` for
 a script), never changed; its environment is the container's, plus the variables of the example `.env` files the
@@ -12,8 +12,19 @@ before those tests (migrations, test data); no other data or credential. Its run
 command's program, has its preparation (`_unprepared`): Node's own programs come with Daodan's Node, pnpm and Yarn
 with corepack as the restores run them (`preparation.RESTORES`' `before`), its shims on the path and the manager the
 folder names fetched in the preparation, and Bun with mise at the version the pre-map states
-(`preparation.toolchains`), never one mise would pick. Where the project declares none, or a start needs a build
-nobody declares, or a runner has no preparation (`start_runner_not_supported`), nothing runs and the gap says why.
+(`preparation.toolchains`), never one mise would pick. The starts of the other families of the restores
+(`preparation.RESTORES`: the runner's, Python's for a program of the environment of a Python folder at or above the
+start's, `family`) are those Cargo, Go and MSBuild give (`premap/{cargo,go,dotnet}.py`), the scripts of a
+`pyproject.toml` (`premap/python_build.py`) and the app a framework's own loader found (`entry_points/{fastapi_app,
+flask_app,django_app}.py`, in `entry-points.json`, joined to the record by `declared`); they get what their observers
+get: the toolchain the pre-map states for the tool (the rustup file of the folder, Go's, the .NET SDK), else Daodan's
+(`preparation.NEEDS`), and the manager's own restore in the app's folder, for Python the environment of the folder that
+holds it with the project installed in it, without its dependencies, where it has a build configuration, its programs
+first on the start's path (`_restored`). Node comes only for the driver and the browser, and the project's Node restore
+only for a Node start. One run has one image: the one the Node, Rust, Go and .NET observers share (`typescript.IMAGE`),
+where the browser's preparation is proven; Python's environment is restored there on the image's python3, not on the
+Python observer's image. Where the project declares none, or a start needs a build nobody declares, or a runner has no
+preparation (`start_runner_not_supported`), nothing runs and the gap says why.
 
 A start runs on its surface (`registry_build.SURFACES`, `surface`): the one it states (a command of the user or the
 assistant, `commands`), else the one the technologies of the module of its folder decide (the `surface` of their
@@ -83,6 +94,38 @@ NODE_PROGRAMS = ("node", "npm", "npx")  # the programs of Daodan's Node (`prepar
 COREPACK = tuple(manager for manager, spec in preparation.RESTORES.items()  # pnpm and Yarn, as their restores
                  if spec.get("before") == preparation.COREPACK)
 MISE = ("bun",)  # the runners mise installs at the version the pre-map states: none of Daodan's own
+FAMILIES = ("node", "cargo", "go", "dotnet", "python")  # the families of `preparation.RESTORES` a start is prepared for
+OWN = ("cargo", "go", "dotnet")  # those whose manager is the start's own runner, restored in the app's folder
+
+
+def declared(manifest: Path, record: dict) -> dict:
+    """`record` (the pre-map, with the project's commands) with, after its own, the starts the sources of the entry points
+    write (`entry-points.json`: the app a framework's own loader found, by the framework's command) that it does not hold;
+    `record` itself where the record of the entry points cannot be read."""
+    import entry_points
+    try:
+        found = entry_points.read_record(manifest).get("starts") or []
+    except (OSError, KeyError, TypeError, ValueError):
+        return record
+    held = {(entry["root"], entry.get("declared_in")) for entry in record.get("starts") or ()}
+    more = [entry for entry in found if (entry["root"], entry.get("declared_in")) not in held]
+    return {**record, "starts": [*(record.get("starts") or ()), *more]} if more else record
+
+
+def family(entry: dict, record: dict) -> str | None:
+    """The family of the restores (`preparation.RESTORES`) a start or a build runs in: Node's for its own programs and
+    Bun, the family of the manager its runner is, else Python's where a Python folder of the pre-map (`python-project`)
+    holds its folder (a program of that folder's environment: `python`, a framework's command, a script); None for
+    another runner."""
+    runner = entry["runner"]
+    if runner in NODE_PROGRAMS or runner in MISE:
+        return "node"
+    if runner in preparation.RESTORES:
+        return preparation.RESTORES[runner].get("family", runner)
+    import premap
+    folder = posixpath.normpath(entry.get("root") or ".")
+    held = {posixpath.normpath(root or ".") for root in premap.roots(record, ("python-project",))}
+    return "python" if any(root == "." or folder == root or folder.startswith(root + "/") for root in held) else None
 
 
 def chosen(record: dict) -> dict[str, dict]:
@@ -98,19 +141,19 @@ def chosen(record: dict) -> dict[str, dict]:
     return found
 
 
-def _unprepared(entry: dict, toolchains: list[dict]) -> str | None:
+def _unprepared(entry: dict, toolchains: list[dict], kind: str | None) -> str | None:
     """Why the runner of a start or a build (its program) has no preparation here (see the module's docstring), None
-    where it has one; `toolchains` the stated ones the preparation installs."""
+    where it has one; `toolchains` the stated ones the preparation installs, `kind` its `family`."""
     runner = entry["runner"]
-    if runner in NODE_PROGRAMS or runner in COREPACK:
-        return None
+    if kind not in FAMILIES:
+        return "the exploration has no preparation for it"
     if runner in MISE:
         if any(item.get("tool") == runner and preparation.EXACT.match(str(item.get("version") or ""))
                for item in toolchains):
             return None
         return (f"mise installs {runner} at the version the project states, and the pre-map states no exact {runner} "
                 "version (a version file, `packageManager` or `engines`, as Renovate reads them)")
-    return "the exploration has no preparation for it"
+    return None
 
 
 def _picked(record: dict, picked: list[dict]) -> dict[str, dict]:
@@ -148,7 +191,8 @@ def plan(record: dict, explore: bool = False, seeds: tuple[str, ...] = (), pages
     for root, entry in sorted(starts.items()):
         on = surface(entry, held)
         build = builds.get(root) if entry["needs_build"] else None
-        unprepared = [(one, why) for one in (entry, build) if one for why in [_unprepared(one, toolchains)] if why]
+        unprepared = [(one, why) for one in (entry, build) if one
+                      for why in [_unprepared(one, toolchains, family(one, record))] if why]
         if on not in ACTIVE:
             if entry.get("surface"):  # one its module decides is the module's gap (`_deferred`)
                 gaps.append({"kind": f"{DEFERRED}:{on}", "root": root, "path": entry["declared_in"],
@@ -163,10 +207,13 @@ def plan(record: dict, explore: bool = False, seeds: tuple[str, ...] = (), pages
                         for gap in record.get("gaps", [])
                         if gap.get("kind") == "build_command_missing" and gap.get("path") == _manifest(entry))
         else:
-            apps.append({**entry, "surface": on, **({"build": build} if build else {}), "seeds": _pages(pages, root)})
+            apps.append({**entry, "surface": on, "family": family(entry, record), **({"build": build} if build else {}),
+                         "seeds": _pages(pages, root)})
+            toolchains += [item for item in _stated(record, apps[-1]) if item not in toolchains]
     if not record.get("starts"):
-        gaps.append({"kind": "no_start_command", "detail": "no package.json of the project declares a start or dev "
-                                                           "script that starts an app: nothing is explored"})
+        gaps.append({"kind": "no_start_command", "detail": "no file of the project declares a start (a start or dev "
+                                                           "script, a binary, a main package, an executable project, a "
+                                                           "Python script or application): nothing is explored"})
     gaps += [{key: value for key, value in gap.items() if key != "source"} for gap in record.get("gaps", [])
              if gap.get("kind") == "no_start_command"]
     # no gap of its modules where a start planned there states an active surface, nor for a folder left out that could
@@ -176,9 +223,24 @@ def plan(record: dict, explore: bool = False, seeds: tuple[str, ...] = (), pages
         if root not in starts and surface(entry, held) in ACTIVE}
     gaps += _deferred(units, quiet)
     beside = _beside(record, apps)
+    node = any(one["family"] == "node" for one in apps)  # the project's Node restore, only for a Node start
     return {"apps": apps, "gaps": [*gaps, *beside.pop("gaps")],
-            "roots": sorted(premap.roots(record, typescript.UNIT_KINDS, typescript.WORKSPACES)),
+            "roots": sorted(premap.roots(record, typescript.UNIT_KINDS, typescript.WORKSPACES)) if node else [],
             "toolchains": toolchains, "explore": explore, "seeds": list(seeds), "beside": beside}
+
+
+def _stated(record: dict, one: dict) -> list[dict]:
+    """The toolchains the pre-map states for the family of the app `one` whose manager is its runner (`OWN`), which run
+    it in place of Daodan's: the rustup file of its folder (`rust._toolchain`, as the Rust observer), else every one of
+    the tool its restore needs (Go's, the .NET SDK, as their observers)."""
+    if one["family"] not in OWN:
+        return []
+    stated = record.get("toolchains") or []
+    if one["family"] == "cargo":
+        from dynamic import rust
+        return rust._toolchain(stated, posixpath.normpath(one["root"] or "."))
+    tool = preparation.RESTORES[one["family"]]["needs"][0]
+    return [item for item in stated if item.get("tool") == tool]
 
 
 def _beside(record: dict, apps: list[dict]) -> dict:
@@ -286,8 +348,62 @@ def _managers(planned: dict) -> list[tuple[str, str]]:
                               for run in (one, one.get("build")) if run and run["runner"] in COREPACK))
 
 
-def scripts(planned: dict, restores: list[str]) -> tuple[str, str]:
-    """The preparation's script and the execution's: `restores` are the lines of the project's own restore."""
+def _packaged(project: Path, folder: str) -> bool:
+    """Whether the Python folder has a build configuration its install runs: a `setup.py`, or a `pyproject.toml` with a
+    `[build-system]` table (PEP 518, read with `tomllib`)."""
+    import tomllib
+    if (project / folder / "setup.py").is_file():
+        return True
+    try:
+        return "build-system" in tomllib.loads((project / folder / "pyproject.toml").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
+
+
+def _restored(project: Path, planned: dict) -> dict:
+    """What the preparation adds for the apps of the families other than Node's (see the module's docstring), as their
+    observers prepare their tests: `{setup, lines, files, hosts, paths}`, `setup` the lines of Daodan's toolchains the
+    pre-map states no exact version of (`preparation.NEEDS`, by the managers' `needs`), `lines` the restores and the
+    installs, `paths` the shell word of the folder of each Python app's programs, by its root."""
+    stated = {item.get("tool") for item in planned.get("toolchains") or ()
+              if preparation.EXACT.match(str(item.get("version") or ""))}
+    restores: dict[str, list[str]] = {}
+    installs, paths, held = [], {}, None
+    for one in planned["apps"]:
+        kind, root = one.get("family", "node"), posixpath.normpath(one["root"] or ".")
+        if kind in OWN:
+            restores.setdefault(kind, [])
+            if root not in restores[kind]:
+                restores[kind].append(root)
+        elif kind == "python":
+            if held is None:  # the files the restore reads, its lockfiles too (`preparation.perimeter_files`)
+                held = preparation.python_environments(preparation.perimeter_files(project))
+            env = preparation.python_environment(held, root)
+            if env is None:
+                continue  # no environment above it: the start runs on the image's own, and its log says what is missing
+            python = preparation.python_interpreter(env, held[env], "/work")
+            paths[one["root"]] = f'"$(dirname {python})"'
+            folders = restores.setdefault(held[env], [])
+            if env not in folders:
+                folders.append(env)
+                if _packaged(project, env):  # project code (its build backend): the preparation's, with the registries
+                    installs.append(f"uv pip install -q --python {python} --no-deps -e {_folder(env)}"
+                                    f" > {preparation.LOG} 2>&1 || {{ printf 'DAODAN-RESTORE-FAILED uv %s\\n'"
+                                    f" {shlex.quote(env)}; tail -n 30 {preparation.LOG}; echo DAODAN-RESTORE-END; }} >&2")
+    needs = sorted({need for manager in restores for need in preparation.RESTORES[manager].get("needs", ())} - stated)
+    tools = preparation.setup(needs)
+    venvs = any(preparation.RESTORES[manager].get("family") == "python" for manager in restores)
+    return {"setup": tools["lines"], "files": tools["files"],
+            "lines": [*([f"mkdir -p {preparation.VENVS}"] if venvs else []),
+                      *(preparation.restore(manager, folders) for manager, folders in restores.items()), *installs],
+            "hosts": (*tools["hosts"], *(host for manager in restores for host in preparation.RESTORES[manager]["hosts"])),
+            "paths": paths}
+
+
+def scripts(planned: dict, restores: list[str], own: dict | None = None) -> tuple[str, str]:
+    """The preparation's script and the execution's: `restores` are the lines of the project's own Node restore, `own`
+    what the other families add (`_restored`)."""
+    own = own or {"setup": [], "lines": [], "paths": {}}
     chains = _chains(planned)
     explore = bool(planned.get("explore"))
     managers = _managers(planned)
@@ -308,8 +424,9 @@ def scripts(planned: dict, restores: list[str]) -> tuple[str, str]:
                f" && node {T}/npm/lib/node_modules/playwright-core/cli.js install-deps chromium ; }} >&2"
                f" || echo 'DAODAN-MISSING chromium-headless-shell@{CHROME} the browser or its system libraries did"
                " not install (prepare.log)' >&2"]
-    prepare = ["set -u", f'mkdir -p {T}/bin "$HOME"', *preparation.setup(["node"])["lines"], *chains["lines"],
-               *(browser if explore else []), "cd /work || exit 70", *restores, *corepack]
+    # Node for the driver and the browser, whatever the apps' families; then the other families' toolchains and restores
+    prepare = ["set -u", f'mkdir -p {T}/bin "$HOME"', *preparation.setup(["node"])["lines"], *own["setup"],
+               *chains["lines"], *(browser if explore else []), "cd /work || exit 70", *restores, *corepack, *own["lines"]]
     execute = ["set -u", f"mkdir -p {OUT}", *([preparation.COREPACK] if managers else []),
                *([f"export DAODAN_PLAYWRIGHT={T}/npm/lib/node_modules/playwright-core"] if explore else [])]
     for number, one in enumerate(planned["apps"]):
@@ -321,8 +438,9 @@ def scripts(planned: dict, restores: list[str]) -> tuple[str, str]:
         port = one["port"] or "-"
         seeds = sorted({*(planned.get("seeds") or ()), *one.get("seeds", ())})
         driver, more = (EXPLORER, f" {shlex.quote(json.dumps(seeds))}") if explore else (DRIVER, "")
+        path = f'PATH={own["paths"][one["root"]]}:"$PATH" ' if one["root"] in own["paths"] else ""  # its environment's
         execute += ['if [ "$c" = 0 ]; then',
-                    f"  timeout -k 30 {(EXPLORE if explore else 0) + READY + 60} node {IN}/{driver.name} {OUT} {number} "
+                    f"  {path}timeout -k 30 {(EXPLORE if explore else 0) + READY + 60} node {IN}/{driver.name} {OUT} {number} "
                     f"{folder} {port} {READY} {shlex.quote(_command(one))}{more} > {OUT}/driver-{number}.log 2>&1",
                     f'  echo "DAODAN-APP {number} exit $? $(( $(date +%s) - s ))"', "fi"]
     return "\n".join([*prepare, "exit 0"]) + "\n", "\n".join([*execute, "exit 0"]) + "\n"
@@ -432,7 +550,8 @@ def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
     dotenv_env = _examples(project, planned["apps"])
     restored = typescript._prepared(project, planned.get("roots") or ())
     restore_lines, shared = node_preparation.options(restored, planned.get("toolchains") or (), ())
-    prepare, execute = scripts(planned, restore_lines)
+    others = _restored(project, planned)  # the other families (`_restored`)
+    prepare, execute = scripts(planned, restore_lines, others)
     chains = _chains(planned)
     explore = bool(planned.get("explore"))
 
@@ -441,7 +560,7 @@ def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
                 **({f"{IN}/{EXPLORER.name}": EXPLORER, f"{IN}/{BROWSER[2]}": preparation.fetched(*BROWSER)}
                    if explore else {}),
                 **{f"{IN}/{name}": preparation.fetched(url, digest, name)
-                   for url, digest, name in (preparation.NODE, *chains["files"])}}
+                   for url, digest, name in dict.fromkeys((preparation.NODE, *chains["files"], *others["files"]))}}
 
     beside = planned.get("beside") or {}
     with container.beside(beside.get("services") or [], beside.get("env") or {}, beside.get("steps") or []) as said:
@@ -454,6 +573,8 @@ def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
             registries=tuple(dict.fromkeys([*preparation.NODE_REGISTRIES,
                                             *(javascript.ARCHIVES if explore else ()),
                                             *restored["hosts"], *chains["hosts"],
+                                            # the other families' registries, as their observers reach them
+                                            *(container.REGISTRIES if others["lines"] else ()), *others["hosts"],
                                             *(host for _, manager in _managers(planned)
                                               for host in preparation.RESTORES[manager]["hosts"])])))
     if result["state"] == "gap":
