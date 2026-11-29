@@ -1,9 +1,11 @@
-// The drawer of what waits for the person: the firewall, a card for each tool with its hosts and the four answers; and the other
-// requests. It is the inspector's other content: it opens by itself when something new asks (`main.tsx`), never takes the focus, and
-// what is answered goes.
+// The drawer of what waits for the person: the firewall, a card for each tool with its hosts and the four answers; the other
+// requests; and what was said, which the shell keeps. It is the inspector's other content: it opens by itself when something new asks
+// (`main.tsx`), never takes the focus, and what is answered goes.
+import { useEffect } from 'react';
 import type { ReactNode } from 'react';
-import { Badge, Button, Card, Cluster, Column, Icon, Section, Text } from '@acaprino/sigrid/primitives';
-import { DescriptionList, Note } from '@acaprino/sigrid/components';
+import { useNotices, useWindow } from '@acaprino/imago';
+import { Badge, Button, Card, Cluster, Column, Icon, Section, Switch, Text } from '@acaprino/sigrid/primitives';
+import { DescriptionList, ItemList, ItemRow, Note, SettingRow } from '@acaprino/sigrid/components';
 import { List } from '../src/listed.tsx';
 import { plural } from '../src/words.ts';
 import { KeptCommand } from './command-form.tsx';
@@ -56,6 +58,20 @@ function Part({ title, icon, count, none, children }: { title: string; icon: 'ke
   </Section>;
 }
 
+const clock = new Intl.DateTimeFormat('it-IT', { hour: '2-digit', minute: '2-digit' });
+// What was said, the newest first: read once the drawer is closed. A browser has no notices on the desktop.
+function Said() {
+  const { items, read, clear } = useNotices(), { own } = useWindow(), { desktopNotices } = useModel().kept;
+  useEffect(() => read, [read]);
+  return <Section title="Notifiche" level={3} icon={<Icon name="notifications" />} gap="md" end={items.length > 0 && <Button variant="ghost" size="sm" onClick={clear}>Svuota</Button>}>
+    {items.length > 0
+      ? <ItemList aria-label="Notifiche">{items.map(item => <ItemRow key={item.id} plain title={item.text} wrapTitle unread={item.unread} meta={clock.format(item.at)} />)}</ItemList>
+      : <Text as="p" variant="muted">Nessuna notifica.</Text>}
+    {own && <SettingRow label="Notifiche di Windows" description="Quando arriva una richiesta e Daodan non è in primo piano."
+      control={<Switch aria-label="Notifiche di Windows" checked={desktopNotices} onCheckedChange={on => model.keep({ desktopNotices: on })} />} />}
+  </Section>;
+}
+
 export function RequestsDrawer() {
   const s = useModel();
   const { groups, commands, conflicts, answers } = requestsOf(s), busy = s.projectBusy;
@@ -87,5 +103,6 @@ export function RequestsDrawer() {
         </Cluster>
       </Card>}
     </Part>
+    <Said />
   </Column>;
 }

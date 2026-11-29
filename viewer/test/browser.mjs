@@ -597,7 +597,8 @@ try {
     await button(commands, 'Imposta il comando').click();
     await commands.waitFor({ state: 'hidden' });
     assert.deepEqual(commandRequests, [{ action: 'set', command: { kind: 'starts', root: 'web', argv: ['npm', 'run', 'dev'], port: 5173 } }]);
-    await closeNotice('Comando impostato: Avvio dell’app in web. Entra nell’elenco dei comandi da eseguire: gira quando lo avvii, nel container.');
+    await page.getByRole('status').filter({ hasText: 'Comando impostato: Avvio dell’app in web. Entra nell’elenco dei comandi da eseguire: gira quando lo avvii, nel container.' }).waitFor({ state: 'attached' });
+    assert.equal(await notices.getByText(/^Comando impostato/).count(), 0);  // it does not float over the page
     await stage('Chiamate').click();
     await run.waitFor();
     // The graph of the last step: the canvas lays it out; a thing chosen is in the details, and goes to the graph.
@@ -818,7 +819,7 @@ try {
     const bell = name => page.getByRole('toolbar', { name: 'Daodan', exact: true }).getByRole('button', { name });
     const button = (where, name) => where.getByRole('button', { name, exact: true });
     const card = tool => drawer.getByRole('article', { name: new RegExp(`^${tool} vuole accedere`) });
-    const closeNotice = text => page.getByRole('button', { name: `Chiudi l'avviso: ${text}`, exact: true }).click();
+    const said = text => drawer.getByRole('list', { name: 'Notifiche', exact: true }).getByRole('listitem').filter({ hasText: text });
     const asks = (tool, host, more) => ({ tool, project: '/p', requests: [{ host, port: 443, address: '93.184.216.34', network: false, declared_in: [], ...more }] });
     const gradle = asks('gradle', 'repo.example.com', { declared_in: ['build.gradle'] }), npm = asks('npm', 'nexus.local', { address: '192.168.1.20', network: true });
     await stage('Moduli').click();
@@ -842,7 +843,7 @@ try {
     await card('npm').waitFor({ state: 'detached' });
     await card('gradle').waitFor();
     assert.deepEqual(hostRequests, [{ hosts: ['nexus.local'], reply: 'no' }]);
-    await closeNotice('Host rifiutati per questa analisi: nexus.local.');
+    await said('Host rifiutati per questa analisi: nexus.local.').waitFor();
     // What is chosen takes its place, and the button brings it back; on the repository the wait is said too.
     await main.getByRole('treeitem', { name: 'web', exact: true }).click();
     await page.getByRole('complementary', { name: 'Modulo', exact: true }).waitFor();
@@ -863,7 +864,7 @@ try {
     await button(heavy, 'Consenti per questa analisi').click();
     await heavy.waitFor({ state: 'detached' });
     assert.deepEqual(hostRequests.at(-1), { downloads: ['electron'], reply: 'once' });
-    await closeNotice('Download approvati per questa analisi: electron.');
+    await said('Download approvati per questa analisi: electron.').waitFor();
     // A command someone proposes waits there too. With nothing left the drawer says so, and the palette opens and closes it.
     await serve({ egress: [], commands: [{ kind: 'tests', root: '.', argv: ['pytest', '-q'], by: 'assistant', grade: 'proposto', author: 'ada', stated_at: '' }] });
     await drawer.getByText('Nessuna richiesta di rete.', { exact: true }).waitFor();
@@ -871,10 +872,18 @@ try {
     await drawer.getByRole('button', { name: /^Conferma il comando/ }).click();
     await drawer.getByText('Nessuna richiesta.', { exact: true }).waitFor();
     assert.equal(commandRequests.at(-1).action, 'confirm');
-    await closeNotice('Comando confermato: Esecuzione dei test nella radice del progetto.');
+    await said('Comando confermato: Esecuzione dei test nella radice del progetto.').waitFor();
+    assert.match(await said('Comando confermato').innerText(), /\d\d:\d\d/);
+    await bell(/^Richieste\. \d notifiche da leggere$/).waitFor();
+    // Read once the drawer is closed; emptied, it says so.
     await choose('Richieste');
     await drawer.waitFor({ state: 'hidden' });
-    await bell('Richieste').waitFor();
+    await page.getByRole('button', { name: 'Richieste', exact: true }).click();
+    await button(drawer, 'Svuota').click();
+    await drawer.getByText('Nessuna notifica.', { exact: true }).waitFor();
+    assert.equal(await drawer.getByRole('switch').count(), 0);  // a browser has no notices on the desktop
+    await choose('Richieste');
+    await drawer.waitFor({ state: 'hidden' });
     // On a phone it would cover the page: it is said, and the button says how many.
     await page.setViewportSize({ width: 390, height: 820 });
     await serve({ egress: [npm] });
@@ -1199,6 +1208,7 @@ try {
       await forget.click();
       await sure.waitFor();
       await focusOn('Annulla');
+      await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));  // a dialog hears Escape from the frame after it opens
       assert.match(await sure.innerText(), /deposito delle credenziali[\s\S]*non si può recuperare/);
       await cancel();
       await sure.waitFor({ state: 'detached' });
@@ -2136,6 +2146,24 @@ try {
   {
     quiet();
     const win = await opened(browser, { width: 1280, own: true });
+    // What asks is said on the desktop too, until the person turns it off.
+    {
+      const asks = host => win.evaluate(one => window.setServerState({ egress: [{ tool: 'gradle', project: '/p', requests: [{ host: one, port: 443, address: null, network: false, declared_in: [] }] }] }), host);
+      const onDesktop = () => win.evaluate(() => window.calls.filter(([command]) => command === 'plugin:imago-shell|notice').map(([, args]) => args));
+      const drawer = win.getByRole('complementary', { name: 'Richieste', exact: true });
+      await asks('repo.example.com');
+      await drawer.waitFor();
+      assert.deepEqual(await onDesktop(), [{ key: '1', title: '1 richiesta aspetta la tua risposta.', text: 'Apri Daodan per rispondere.' }]);
+      await drawer.getByRole('switch', { name: 'Notifiche di Windows', exact: true }).click();
+      await asks('other.example.com');
+      await drawer.getByText('other.example.com:443', { exact: true }).waitFor();
+      await win.waitForTimeout(200);
+      assert.equal((await onDesktop()).length, 1);
+      await win.evaluate(() => window.setServerState({}));
+      await drawer.getByText('Nessuna richiesta di rete.', { exact: true }).waitFor();
+      await win.keyboard.press('Escape');
+      await drawer.waitFor({ state: 'hidden' });
+    }
     const told = () => win.evaluate(() => window.calls.filter(([command]) => command === 'plugin:imago-shell|chrome').map(([, args]) => args.title));
     const until = async (holds, what) => { for (const end = Date.now() + 8000; !await holds(); await win.waitForTimeout(50)) assert.ok(Date.now() < end, what); };
     const buttons = () => win.locator('[data-slot="window-controls"]').getByRole('button').evaluateAll(all => all.map(el => el.getAttribute('aria-label')));

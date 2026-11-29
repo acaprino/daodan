@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { ComponentType, ReactNode } from 'react';
 import { flushSync } from 'react-dom';
-import { AppWindow, focusContent, ScreenBoundary, startApp, useFocusKept, useNotify, useWindow } from '@acaprino/imago';
+import { AppWindow, focusContent, ScreenBoundary, startApp, useFocusKept, useNotices, useNotify, useWindow } from '@acaprino/imago';
 import type { AppView } from '@acaprino/imago';
 import { useMedia } from '@acaprino/sigrid';
 import { Badge, Cluster, Column, Heading, Icon, Progress, Spacer, Text } from '@acaprino/sigrid/primitives';
@@ -95,7 +95,7 @@ function App() {
   const s = useModel();
   const { frame, leave } = useShared();
   const { field, reveal, detail, close, asking, ask, hush } = frame;
-  const notify = useNotify(), window_ = useWindow();
+  const notify = useNotify(), { unread } = useNotices(), window_ = useWindow();
   const narrow = useMedia('(width < 620px)'), tight = useMedia('(width < 1000px)');  // the status row is one line
   const place = PLACES.find(item => item.id === s.kept.screen)!;
   useFocusKept(s.kept.analysisStage);
@@ -113,12 +113,13 @@ function App() {
     at.focus();
   };
   // The drawer of the requests opens by itself when something new asks, and moves no focus; closed by the person, it waits for something
-  // else. Where it is not beside the page but over it, what asks is said, and the button opens it.
+  // else. Where it is not beside the page but over it, what asks is said, and the button opens it. With Daodan not in front Windows says it.
   const requests = requestKeys(requestsOf(s)), waiting = WAITING(requests.length);
   useEffect(() => {
     if (!asksNow(requests, s.kept.requestsClosed)) return;
-    if (tight) notify(waiting, { id: 'daodan.requests' });
+    if (tight) notify(waiting, { id: 'daodan.requests', actions: [{ label: 'Richieste', items: [{ id: 'open', label: 'Apri', onClick: ask }] }] });
     else ask();
+    if (s.kept.desktopNotices) void window_.tell(waiting, 'Apri Daodan per rispondere.', ask);
   }, [requests.join('\n')]);
   const closeRequests = () => {
     hush();
@@ -151,8 +152,8 @@ function App() {
   </>;
   return <FrameContext value={frame}>
     <AppWindow views={PLACES} view={place.id} onView={screen => { leave(); model.navigate(screen); }} search={field && (() => find(field))}
-      tools={<ToolbarButton label={requests.length ? `Richieste. ${waiting}` : 'Richieste'} variant="quiet" keepWord={requests.length > 0} pressed={asking} onClick={toggleRequests}
-        icon={<Icon name={requests.length ? 'alert' : 'notifications'} />}>{requests.length ? plural(requests.length, 'richiesta', 'richieste') : 'Richieste'}</ToolbarButton>}
+      tools={<ToolbarButton label={['Richieste', requests.length > 0 && waiting, unread > 0 && `${plural(unread, 'notifica', 'notifiche')} da leggere`].filter(Boolean).join('. ')} variant="quiet" keepWord={requests.length > 0} pressed={asking} onClick={toggleRequests}
+        icon={<Icon name={requests.length ? 'alert' : 'notifications'} />}>{requests.length ? plural(requests.length, 'richiesta', 'richieste') : unread ? plural(unread, 'notifica', 'notifiche') : 'Richieste'}</ToolbarButton>}
       status={whole ? undefined : status} actions={!whole && s.server && place.actions(s, narrow)}
       footer={graphShown(s) && groups > 0 ? <Key /> : <Text>{[serviceLine(s), groups > 0 && `${plural(groups, 'gruppo', 'gruppi')} nel grafo`].filter(Boolean).join(' · ')}</Text>}
       inspector={<Inspector title={asking ? 'Richieste' : detail?.title ?? 'Dettaglio'} open={asking || detail !== null}
@@ -173,4 +174,5 @@ function App() {
   </FrameContext>;
 }
 
-startApp(DAODAN, document.getElementById('app')!, <App />);
+// The drawer of the requests draws what is said: the other pages have no place for it, and there it floats.
+startApp({ ...DAODAN, keepNotices: true }, document.getElementById('app')!, <App />);

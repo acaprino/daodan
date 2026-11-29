@@ -13,6 +13,7 @@ export type Kept = {
   graphList: boolean;  // the relations of the graph as a list, in place of the drawing
   graphWhole: boolean;  // the graph has the whole window: no path, no status, no foot
   requestsClosed: string[];  // what asked as the person closed the drawer of the requests (`requestKeys`)
+  desktopNotices: boolean;  // what asks is said by Windows too, with Daodan not in front
   graphSearch: string; graphRoot: string; graphOpen: string[];
   graphDirection: 'out' | 'in' | 'both'; graphDepth: '1' | '2' | 'all'; graphKind: 'all' | 'calls' | 'imports' | 'uses';
 };
@@ -20,7 +21,7 @@ export type Kept = {
 const PLACES: readonly string[] = ['analysis', 'graph', 'engine'];
 export const DEFAULTS: Kept = {
   screen: 'analysis', analysisStage: 'repository', repositoryUrl: '', runId: '',
-  treeSelected: '', treeOpen: {}, chosen: {}, technologyLayout: 'grid', graphList: false, graphWhole: false, requestsClosed: [],
+  treeSelected: '', treeOpen: {}, chosen: {}, technologyLayout: 'grid', graphList: false, graphWhole: false, requestsClosed: [], desktopNotices: true,
   graphSearch: '', graphRoot: '', graphOpen: [], graphDirection: 'both', graphDepth: 'all', graphKind: 'all',
 };
 
@@ -40,5 +41,6 @@ export function readKept(storage: Host['storage']): { kept: Kept; available: boo
   if (!Array.isArray(kept.graphOpen) || kept.graphOpen.some(id => typeof id !== 'string')) kept.graphOpen = [];
   if (!isChosen(kept.chosen)) kept.chosen = {};
   if (!Array.isArray(kept.requestsClosed) || kept.requestsClosed.some(key => typeof key !== 'string')) kept.requestsClosed = [];
+  if (typeof kept.desktopNotices !== 'boolean') kept.desktopNotices = true;
   return { kept, available };
 }
