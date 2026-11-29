@@ -80,7 +80,8 @@ def test_premap_beside_the_manifest_every_fact_with_its_source(tmp_path):
         "renovate": "not_run", "compose": "not_needed", "buildkit": "not_needed",
         "go": "not_needed", "cargo": "not_needed",
         "uv": "not_needed",
-        "tsc": "not_needed", "npm": "not_run", "cmake": "not_needed", "meson": "not_needed", "bazel": "not_needed",
+        "tsc": "not_needed", "angular-workspace": "not_needed", "npm": "not_run", "cmake": "not_needed",
+        "meson": "not_needed", "bazel": "not_needed",
         "make": "not_needed", "project-files": "not_needed", "gradle": "not_needed", "maven": "not_needed",
         "sbt": "not_needed", "dotnet": "not_needed"}
     assert all(u["run"] == {"executes_project_code": False, "reason": ""} for u in record["units"])
@@ -1219,6 +1220,37 @@ def test_python_code_outside_every_project_makes_the_checkout_one_run():
     assert [run["root"] for run in premap.python_runs(record)] == ["pkg"]
 
 
+def test_a_gradle_project_that_applies_spring_boot_or_application_starts_by_the_plugin_s_task_from_its_folder():
+    """The init script's `applies` (`pluginManager.hasPlugin` of the ids `gradle.STARTS` names): the first one applied
+    gives the task, run by the project's path in its own build (an included build's too) from the project's folder; a
+    configure that failed states none. Written from the records the script prints, as the platform tests write them:
+    `tests/fixtures/premap/versions/gradle/record.py` records them on Modal."""
+    from premap import gradle
+    assert all(f"'{plugin}'" in gradle.INIT for plugin, _ in gradle.STARTS)
+
+    def project(path, folder, applies, build=None):
+        return {"kind": "project", "build": build, "path": path, "buildFile": f"/w{folder}/build.gradle.kts", "uses": [],
+                "facts": {}, "applies": applies}
+    shop = {"kind": "build", "root": "/w", "name": "shop", "nested": False, "gradle": "9.9.1", "projects": [
+        {"path": path, "dir": f"/w{folder}", "buildFile": f"/w{folder}/build.gradle.kts", "buildFileExists": True}
+        for path, folder in ((":", ""), (":api", "/api"), (":cli", "/cli"), (":lib", "/lib"))]}
+    tools = {"kind": "build", "root": "/w/tools", "name": "tools", "nested": True, "gradle": "9.9.1", "projects": [
+        {"path": ":", "dir": "/w/tools", "buildFile": "/w/tools/build.gradle.kts", "buildFileExists": True}]}
+    records = [shop, tools, project(":", "", []), project(":api", "/api", ["org.springframework.boot", "application"]),
+               project(":cli", "/cli", ["application"]), project(":lib", "/lib", []),
+               project(":", "/tools", ["application"], "tools")]
+    stdout = "".join(gradle.SEPARATOR + json.dumps(record) + "\n" for record in records)
+    read = gradle.read(None, [{"cwd": "."}], [{"root": "/w", "returncode": 0, "stdout": stdout, "stderr": ""}])
+    start = {"mode": "start", "runner": "gradle", "port": None, "needs_build": False}
+    assert read["facts"]["starts"] == [
+        {**start, "root": "api", "argv": ["gradle", ":api:bootRun"],
+         "declared_in": "api/build.gradle.kts#plugins.org.springframework.boot"},
+        {**start, "root": "cli", "argv": ["gradle", ":cli:run"], "declared_in": "cli/build.gradle.kts#plugins.application"},
+        {**start, "root": "tools", "argv": ["gradle", ":run"], "declared_in": "tools/build.gradle.kts#plugins.application"}]
+    failed = gradle.read(None, [{"cwd": "."}], [{"root": "/w", "returncode": 1, "stdout": stdout, "stderr": "x"}])
+    assert "starts" not in failed["facts"]
+
+
 # The sources with model commands that no build tool of the registry names, each with why.
 NOT_A_BUILD_TOOL = {
     "renovate": "the declared files of every manager, not one build tool's model",
@@ -1230,6 +1262,7 @@ NOT_A_BUILD_TOOL = {
     "make": "the registry has no entry for it until the fork's .6 (T1.B.4)",
     "sbt": "the registry has no entry for it until the fork's .6 (T1.B.4)",
     "dotnet": "the registry has no entry for it until the fork's .6 (T1.B.4)",
+    "angular-workspace": "the workspace of a framework (Angular, a `framework` of the registry), read where angular.json is",
 }
 
 

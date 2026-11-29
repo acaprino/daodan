@@ -16,6 +16,14 @@ property), not the text the pom writes, which `jvm_files` states. A dependency w
 reactor writes (a parent's `dependencyManagement`), as the help plugin's `verbose` comments locate it, is one package
 at that pom and the line of its version, `used_in` each module's pom and the line of its dependency's artifactId. A pom.xml no reactor holds states
 nothing: Maven does not build it.
+
+A module whose effective pom's `build/plugins` holds a plugin of `STARTS` (the first one; a goal that needs a parameter,
+`exec:java` its `mainClass`, only with it in the plugin's configuration) is a `starts` entry `{root, mode, runner, argv,
+declared_in, port, needs_build}` in its folder: `mvn -pl <groupId:artifactId> <goals>` on the reactor the command read
+(`-f` its folder, relative, when that is not the module's), `declared_in` the module's pom and the plugin
+(`pom.xml#build.plugins.spring-boot-maven-plugin`: the effective pom says the plugin applies, not which pom writes it).
+The goals compile what they run (`spring-boot:run` forks the lifecycle to `test-compile`; `exec:java` forks none, so
+`compile` comes before it, as the plugin's documentation runs it): no build first, and no port.
 """
 from __future__ import annotations
 
@@ -38,6 +46,10 @@ PLUGIN_SOURCES = (("sourceDirs", "sourceDir"), ("sources", "source"))
 REPOSITORIES = (("repositories", "repository"), ("pluginRepositories", "pluginRepository"))
 # What maven-compiler-plugin leaves out of the folder it compiles, its patterns relative to that folder.
 EXCLUDES = (("excludes", "exclude", "sourceDirectory"), ("testExcludes", "testExclude", "testSourceDirectory"))
+# The plugins whose goal starts a module, with the goals the command runs and the parameter of the plugin's configuration
+# the goal needs (None: none); the first one a module's build holds wins.
+STARTS = (("spring-boot-maven-plugin", ("spring-boot:run",), None),
+          ("exec-maven-plugin", ("compile", "exec:java"), "mainClass"))
 
 
 def _folder(rel: str) -> str:
@@ -78,7 +90,7 @@ def _location(node, tag: str) -> tuple[str | None, int | None]:
 
 
 def read(context, commands, results):
-    units, workspaces, packages, gaps, seen_pkgs, central = [], [], [], [], set(), {}
+    units, workspaces, packages, gaps, seen_pkgs, central, starts = [], [], [], [], set(), {}, []
     for command, result in zip(commands, results):
         root = result.get("root") or "/"
         text = result["stdout"] or ""
@@ -138,6 +150,18 @@ def read(context, commands, results):
                 elif (coord.casefold(), manifest) not in seen_pkgs:
                     seen_pkgs.add((coord.casefold(), manifest))
                     packages.append({"ecosystem": "maven", "name": coord, "declared_in": manifest})
+            plugins = {_text(plugin, f"{NS}artifactId"): plugin
+                       for plugin in project.findall(f"{NS}build/{NS}plugins/{NS}plugin")}
+            for artifact, goals, needs in STARTS:
+                plugin = plugins.get(artifact)
+                if plugin is None or (needs and not _text(plugin, f"{NS}configuration/{NS}{needs}")):
+                    continue
+                reactor = posixpath.normpath(command["cwd"])
+                starts.append({"root": folder, "mode": "start", "runner": "mvn",
+                               "argv": ["mvn", *(["-f", posixpath.relpath(reactor, folder)] if reactor != folder else []),
+                                        "-pl", key, *goals],
+                               "declared_in": f"{manifest}#build.plugins.{artifact}", "port": None, "needs_build": False})
+                break
             units.append({"name": key, "kind": "maven-module", "root": folder,
                           "manifest": manifest,
                           "source_roots": sorted({s for s in sources if s and s in context.inventory.directories}),
@@ -152,5 +176,5 @@ def read(context, commands, results):
                                "members": sorted(f for _, f in found.values() if f != first)})
     packages += [{**fact, "used_in": sorted(fact["used_in"])} for fact in central.values()]
     facts = {key: value for key, value in (("units", units), ("workspace", workspaces),
-                                           ("packages", packages)) if value}
+                                           ("packages", packages), ("starts", starts)) if value}
     return {"facts": facts, "gaps": gaps}

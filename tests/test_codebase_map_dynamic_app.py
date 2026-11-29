@@ -248,6 +248,31 @@ def test_one_picked_folder_starts_alone_with_the_start_picked_there():
     assert [(one["root"], one["mode"]) for one in planned["apps"]] == [("web", "dev")]
 
 
+def test_the_starts_of_gradle_maven_and_angular_are_alternatives_with_their_file_and_angular_s_runs_on_node_s_npx():
+    """The `starts` entries as `premap/gradle.py`, `premap/maven.py` and `premap/angular_workspace.py` write them: each is
+    the alternative of its folder, from the project's file that declares it, and each folder arrives with it preselected.
+    The Angular CLI runs through Node's own `npx` (`app.NODE_PROGRAMS`), so a choice of it plans its folder alone."""
+    import commands
+    fixed = {"mode": "start", "port": None, "needs_build": False}
+    record = {"starts": [
+        {**fixed, "root": "api", "runner": "gradle", "argv": ["gradle", ":api:bootRun"],
+         "declared_in": "api/build.gradle.kts#plugins.org.springframework.boot"},
+        {**fixed, "root": "billing", "runner": "mvn", "argv": ["mvn", "-f", "..", "-pl", "com.acme:billing", "spring-boot:run"],
+         "declared_in": "billing/pom.xml#build.plugins.spring-boot-maven-plugin"},
+        {**fixed, "root": "projects/shop", "mode": "dev", "runner": "npx", "port": 4300,
+         "argv": ["npx", "--no", "ng", "serve", "--project", "shop"], "declared_in": "angular.json#projects.shop.targets.serve"}]}
+    offered = dynamic.offered(None, record)
+    assert [(one["kind"], one["root"], one["source"], one["declared_in"], one["argv"][0], one["mode"], one["port"])
+            for one in offered] == [
+        ("starts", "api", "project", "api/build.gradle.kts#plugins.org.springframework.boot", "gradle", "start", None),
+        ("starts", "billing", "project", "billing/pom.xml#build.plugins.spring-boot-maven-plugin", "mvn", "start", None),
+        ("starts", "projects/shop", "project", "angular.json#projects.shop.targets.serve", "npx", "dev", 4300)]
+    assert [one["root"] for one in dynamic.preselected(offered)] == ["api", "billing", "projects/shop"]
+    planned = app.plan(record, picked=dynamic.picked(offered, [commands._choice("/project", offered[2])]))
+    assert [(one["root"], one["argv"], one["port"]) for one in planned["apps"]] == [
+        ("projects/shop", ["npx", "--no", "ng", "serve", "--project", "shop"], 4300)]
+
+
 def test_the_pages_nextjs_declares_under_an_apps_folder_are_its_seeds():
     record, pages = {"starts": [start("web", "dev")]}, [
         {"shape": "AppPageConfig", "page": True, "schema": "/about", "site": "web/app/about/page.tsx", "path": "/about"},

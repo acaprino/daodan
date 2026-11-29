@@ -60,7 +60,7 @@ Nel giro senza analizzatore: plsql (1 caso, 1 file), sql (7 casi, 51 file).
 
 ## Build tool e toolchain
 
-La pre-mappa ha 27 fonti (`scripts/premap/`, `SOURCES`), i punti d'ingresso 7 (`scripts/entry_points/`, `SOURCES`); il grafo dei moduli legge 42 manifest di 30 ecosistemi (`scripts/build_units.py`); un modulo riceve 52 toolchain dal suo ecosistema o linguaggio (`scripts/module_derive.py`); la preparazione porta 11 toolchain nel container (`scripts/preparation.py`, `NEEDS`).
+La pre-mappa ha 28 fonti (`scripts/premap/`, `SOURCES`), i punti d'ingresso 7 (`scripts/entry_points/`, `SOURCES`); il grafo dei moduli legge 42 manifest di 30 ecosistemi (`scripts/build_units.py`); un modulo riceve 52 toolchain dal suo ecosistema o linguaggio (`scripts/module_derive.py`); la preparazione porta 11 toolchain nel container (`scripts/preparation.py`, `NEEDS`).
 
 ### Fonti della pre-mappa e dei punti d'ingresso
 
@@ -86,6 +86,7 @@ Stati di ogni fonte nei casi del giro del 16 novembre 2026 (`benchmarks/project-
 | `cargo` | 1.99.1 | modello: il comando del build tool, nel container | `premap/cargo.py` | not_needed 109, ran 13 |
 | `uv` | 0.11.28 | modello: il comando del build tool, nel container | `premap/uv.py` | not_needed 118, ran 4 |
 | `tsc` | 6.0.3 | modello: il comando del build tool, nel container | `premap/tsc.py` | not_needed 105, ran 17 |
+| `angular-workspace` | daodan/premap/v1 | modello: il comando del build tool, nel container | `premap/angular_workspace.py` | non misurato: non era nel giro |
 | `npm` | bundled with Node | modello: il comando del build tool, nel container | `premap/npm.py` | not_needed 86, ran 36 |
 | `cmake` | 4.4.5 | modello: il comando del build tool, nel container | `premap/cmake.py` | not_needed 113, ran 9 |
 | `meson` | 1.12.1 | modello: il comando del build tool, nel container | `premap/meson.py` | not_needed 120, ran 2 |

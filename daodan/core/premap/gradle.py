@@ -27,7 +27,15 @@ model that it is a platform. A project's registries are the origins of the
 repositories it and its buildscript resolve from and of those its build's settings declare (plugin management,
 dependency resolution management). A build whose
 settings did not evaluate is a `model_failed` gap; one that failed while configuring keeps its projects and is
-`model_partial`: their edges and targets are unknown.
+`model_partial`: their edges, targets and starts are unknown.
+
+A project the model says applies Spring Boot's plugin or `application` (`STARTS`, the first it applies) is a `starts`
+entry `{root, mode, runner, argv, declared_in, port, needs_build}` in its folder: `gradle <path>:bootRun` or
+`gradle <path>:run`, the task the plugin adds, by the project's path in its own build (Gradle finds that build's
+settings from the project's folder up), `declared_in` the build file and the plugin
+(`build.gradle.kts#plugins.application`: the model says the plugin applies, not which script applies it). The task
+compiles what it runs, so no build comes first; no port (Spring Boot's `server.port` is the app's configuration, which
+Gradle's model does not hold).
 """
 from __future__ import annotations
 
@@ -52,6 +60,9 @@ ANDROID = {"android.compileSdk": ("android-sdk", "platforms;android-"),
            "android.buildToolsVersion": ("android-build-tools", "build-tools;")}
 INIT = Path(__file__).with_name("gradle_model.gradle").read_text(encoding="utf-8")
 SCRIPT = 'i=$(mktemp) && printf %s "$1" > "$i" && exec gradle --no-daemon --console=plain -q --init-script "$i" help'
+# The plugins that give a project the task that starts it, with the task; the first one applied wins. The init script
+# asks the model for these ids (`applies`).
+STARTS = (("org.springframework.boot", "bootRun"), ("application", "run"))
 
 
 def _folder(rel: str) -> str:
@@ -101,6 +112,7 @@ def _name(build: str | None, path: str) -> str:
 
 def read(context, commands, results):
     units, workspaces, toolchains, packages, gaps, seen, version, registries = {}, [], [], [], [], set(), None, {}
+    starts = []
     for command, result in zip(commands, results):
         root = result.get("root") or "/"
 
@@ -140,6 +152,13 @@ def read(context, commands, results):
                 unit["depends_on"] = [_name(project["build"], path) for path in project["uses"]]
             if unit is not None:
                 registries[unit["name"]] |= {origin(url) for url in project.get("repositories") or ()}
+            plugin, task = next(((plugin, task) for plugin, task in STARTS if plugin in project.get("applies", ())),
+                                (None, None))
+            if plugin and unit is not None and build_file and result["returncode"] == 0:
+                path = project["path"]
+                starts.append({"root": unit["root"], "mode": "start", "runner": "gradle",
+                               "argv": ["gradle", f"{'' if path == ':' else path}:{task}"],
+                               "declared_in": f"{build_file}#plugins.{plugin}", "port": None, "needs_build": False})
             for name in project.get("platforms") or () if build_file and result["returncode"] == 0 else ():
                 item = {"ecosystem": "maven", "name": name, "declared_in": build_file, "role": "bom"}
                 if item not in packages:
@@ -160,5 +179,6 @@ def read(context, commands, results):
         if found - {None}:
             units[name]["registries"] = sorted(found - {None})
     facts = {key: value for key, value in (("units", list(units.values())), ("workspace", workspaces),
-                                           ("toolchains", toolchains), ("packages", packages)) if value}
+                                           ("toolchains", toolchains), ("packages", packages),
+                                           ("starts", starts)) if value}
     return {"facts": facts, "gaps": gaps, **({"version": version} if version else {})}

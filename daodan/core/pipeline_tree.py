@@ -149,6 +149,7 @@ def tree(decl: dict) -> dict:
          ("npm-start", "npm_start.py", "lettore", "host", "package.json", "Come parte e come si costruisce un pacchetto.", ["npm"]),
          ("npm", "npm.py", "comando", "container", "npm: npm query \":root, .workspace\"", "I pacchetti e i membri del workspace come li vede npm.", ["npm"]),
          ("tsc", "tsc.py", "comando", "container", "TypeScript: tsc --showConfig", "Ogni tsconfig come lo risolve il compilatore.", ["npm"]),
+         ("angular-workspace", "angular_workspace.py", "comando", "container", "@angular-devkit/core del progetto: workspaces.readWorkspace", "Come parte e come si costruisce ogni progetto di un workspace Angular.", ["npm"]),
          ("jvm-files", "jvm_files.py", "lettore", "host", "File di Gradle e Maven", "Gli strumenti e le versioni che la build chiede.", ["jvm"]),
          ("gradle", "gradle.py", "comando", "container", "Gradle, con un init script mentre configura la build", "Il modello dei progetti Gradle.", ["jvm"]),
          ("maven", "maven.py", "comando", "container", "Maven: help:effective-pom", "Il reactor e i moduli.", ["jvm"]),
@@ -260,7 +261,7 @@ def tree(decl: dict) -> dict:
             "lettori dei manifest": "per ogni manifest nell'elenco dei file", "python-build": "se c'è una configurazione di build Python",
             "requirements": "se c'è un file requirements", "python-tests": "se c'è pyproject.toml, tox.ini, setup.cfg o un Makefile", "uv": "se c'è uv.lock",
             "npm-files": "se c'è package.json", "npm-tests": "se c'è package.json", "npm-start": "se c'è package.json", "npm": "se c'è package.json",
-            "tsc": "se c'è un tsconfig", "jvm-files": "se c'è una build Gradle o un pom.xml", "gradle": "se c'è settings.gradle o build.gradle",
+            "tsc": "se c'è un tsconfig", "angular-workspace": "se c'è angular.json", "jvm-files": "se c'è una build Gradle o un pom.xml", "gradle": "se c'è settings.gradle o build.gradle",
             "maven": "se c'è pom.xml", "sbt": "se c'è build.sbt", "go": "se c'è go.mod", "cargo": "se c'è Cargo.toml", "dotnet": "se c'è un progetto .NET",
             "project-files": "se c'è Package.swift, .csproj o Directory.Build.props", "cmake": "se c'è CMakeLists.txt", "meson": "se c'è meson.build",
             "bazel": "se è dichiarato un workspace Bazel", "make": "se c'è un makefile che GNU Make legge", "autotools": "se c'è configure.ac o Makefile.am",
@@ -284,7 +285,7 @@ def tree(decl: dict) -> dict:
             "JDK": "se c'è una build JVM", "SDK Android": "se una build dichiara Android", "dipendenze native": "se una radice CMake dichiara vcpkg o Conan",
             "lanciatore dei comandi": "per ogni comando di una sorgente"}
     FOUND = {"python-build": "Python", "requirements": "Python", "python-tests": "Python", "uv": "uv", "npm-files": "Node.js", "npm-tests": "Node.js",
-             "npm-start": "Node.js", "npm": "Node.js", "tsc": "TypeScript", "jvm-files": "Gradle o Maven", "gradle": "Gradle", "maven": "Maven", "sbt": "sbt",
+             "npm-start": "Node.js", "npm": "Node.js", "tsc": "TypeScript", "angular-workspace": "Angular", "jvm-files": "Gradle o Maven", "gradle": "Gradle", "maven": "Maven", "sbt": "sbt",
              "go": "Go", "cargo": "Cargo", "dotnet": ".NET", "project-files": ".NET o Swift", "cmake": "CMake", "meson": "Meson", "bazel": "Bazel",
              "make": "Make", "autotools": "Autotools", "compose": "Docker Compose", "buildkit": "Docker", "next": "Next.js", "react-router": "React Router o Remix",
              "nuxt": "Nuxt", "sveltekit": "SvelteKit", "angular": "Angular", "astro": "Astro", "lettori dei manifest": "uno strumento di build, senza container"}
