@@ -57,6 +57,7 @@ LOCK_SECONDS = 5  # past it the file is read and written without the lock: a stu
 PENDING: dict[str, dict] = {}  # project -> its requests still to answer, by (host, port): the analysis's register
 WHERE: dict[str, dict] = {}  # project -> {host: [files that declare it]}, from `declare`
 MARK = "@@daodan-refused "  # the line `container.PROXY_SCRIPT` prints for each refusal
+FULL = "@@daodan-full"  # the line it prints for a connection it has no thread for (`full`)
 ASKED = "@@daodan-asked "  # ... for a connection it holds until the answer (`answerable`)
 GONE = "@@daodan-gone "  # ... for a held connection whose client gave up before the answer
 ANSWERS = "DAODAN_ANSWERS"  # "app" in the processes the app starts, where a person answers (`answerable`)
@@ -342,6 +343,15 @@ def refused(log: str, mark: str = MARK) -> list[dict]:
             if entry not in found:
                 found.append(entry)
     return found
+
+
+def full(log: str, most: int) -> list[dict]:
+    """The gap of the connections a proxy closed because it held `most` already, its threads (`container.PROXY_PIDS`);
+    none when it closed none."""
+    closed = sum(line == FULL for line in log.splitlines())
+    return [{"kind": "proxy_connections_full", "connections": closed,
+             "detail": f"the run's proxy holds {most} connections at once and closed {closed} more: the tool that opened "
+                       "them saw its connection reset, and what it fetched may be incomplete"}] if closed else []
 
 
 def private(address: str) -> bool:

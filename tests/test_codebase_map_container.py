@@ -1026,6 +1026,41 @@ class FakeEngineTest(unittest.TestCase):
             {"host": "10.0.0.1", "port": "8080"}, {"host": "[::1]", "port": "443"},
             {"host": "http://[::1:80/x", "port": ""}, {"host": "", "port": "80"}])
 
+    def test_a_connection_the_proxy_has_no_thread_for_is_said(self):
+        """Closed as before, and said: a build that opens more connections than the proxy holds sees them reset
+        (Gradle then leaves the repository out for the whole build: `benchmarks/gradle-restore`)."""
+        none = "import threading\ndef start(self):\n    raise RuntimeError\nthreading.Thread.start = start\n"
+        server = subprocess.Popen([sys.executable, "-I", "-c", none + container.PROXY_SCRIPT, "0"],
+                                  stdout=subprocess.PIPE, text=True)
+        self.addCleanup(server.wait)
+        self.addCleanup(server.kill)
+        port = int(server.stdout.readline().split()[1])
+        with socket.create_connection(("127.0.0.1", port), timeout=5) as client:
+            self.assertEqual(client.recv(1), b"")
+        server.kill()  # read to its end: a proxy that said nothing fails here, and does not hang
+        self.assertEqual(server.stdout.read(), "@@daodan-full\n")
+
+    def test_the_proxy_holds_the_connections_of_a_parallel_build_within_what_select_reads(self):
+        """Gradle's `dependencies` of spring-petclinic opened up to 82 at once (`benchmarks/gradle-restore`); a tunnel is two
+        descriptors, and `select` reads none above 1023."""
+        self.run_operation(["exit", "0"])
+        [proxy] = [call for call in self.created() if "3128" in call]
+        self.assertEqual(proxy[proxy.index("--pids-limit") + 1], str(container.PROXY_PIDS))
+        self.assertGreater(container.PROXY_PIDS, 82)
+        self.assertLess(2 * container.PROXY_PIDS, 1023)
+
+    def test_the_connections_the_proxy_closed_are_one_gap_with_their_count(self):
+        (self.state / "refused.log").write_text("@@daodan-full\nnoise\n@@daodan-full\n", encoding="utf-8")
+        for prepare in (["exit", "0"], ["exit", "3"]):
+            result = self.run_operation(["exit", "0"], prepare=prepare)
+            [gap] = [gap for gap in result["gaps"] if gap["kind"] == "proxy_connections_full"]
+            self.assertEqual(gap["connections"], 2)
+            self.assertIn(str(container.PROXY_PIDS), gap["detail"])
+            self.assertNotIn("refused", result)
+        (self.state / "refused.log").unlink()
+        self.assertFalse([gap for gap in self.run_operation(["exit", "0"]).get("gaps") or ()
+                          if gap["kind"] == "proxy_connections_full"])
+
     def test_with_an_answer_folder_the_proxy_holds_a_host_to_ask_until_the_answer(self):
         """`T1.F.3`, as a PC's firewall: with DAODAN_ASK (a person answers) a CONNECT at 443 to a host the proxy does
         not open is held, said once (`@@daodan-asked`), until the file named by the sha256 of the host says "deny"
