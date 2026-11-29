@@ -21,9 +21,9 @@ from pathlib import Path
 
 from container import Gap
 
-VERSION = "1.27.6-daodan.6"
-URL = f"https://github.com/acaprino/stack-analyser-daodan/releases/download/v{VERSION}/stack-analyser-daodan-{VERSION}.tgz"
-SHA256 = "d9f9b2f0200b5f4ed2479fa1583a9ff308d96ca7bf5accde9df5827ed772a209"  # of the `.tgz` above
+VERSION = "1.27.6-daodan.8"
+URL = f"https://github.com/acaprino/stack-analyzer-daodan/releases/download/v{VERSION}/stack-analyzer-daodan-{VERSION}.tgz"
+SHA256 = "f0927489703752b6a5310e1b00043e0b315b59a413360856aae027012042e286"  # of the `.tgz` above
 PROGRAM = "package/dist/cli.mjs"  # in the archive
 TIMEOUT = 300  # seconds for one project, start included; the real run time is not measured yet
 UNSET = "NODE_"  # what Node reads as its own options or module paths

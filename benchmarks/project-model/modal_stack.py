@@ -82,9 +82,9 @@ NODE = ("https://nodejs.org/dist/v22.23.4/node-v22.23.4-linux-x64.tar.gz",
         "b8492284c76a54baf58d61668dd0e41ee0fc98adabf9503d30f05d08f55b4406")
 FETCH_NODE = ("python -c \"import hashlib, urllib.request; data = urllib.request.urlopen('%s').read(); "
               "assert hashlib.sha256(data).hexdigest() == '%s'; open('/tmp/node.tar.gz', 'wb').write(data)\"" % NODE)
-STACK_ANALYSER = ("https://github.com/acaprino/stack-analyser-daodan/releases/download/v1.27.6-daodan.6/"
-                  "stack-analyser-daodan-1.27.6-daodan.6.tgz",
-                  "d9f9b2f0200b5f4ed2479fa1583a9ff308d96ca7bf5accde9df5827ed772a209", "/opt/stack-analyser")
+STACK_ANALYSER = ("https://github.com/acaprino/stack-analyzer-daodan/releases/download/v1.27.6-daodan.8/"
+                  "stack-analyzer-daodan-1.27.6-daodan.8.tgz",
+                  "f0927489703752b6a5310e1b00043e0b315b59a413360856aae027012042e286", "/opt/stack-analyser")
 FETCH_STACK_ANALYSER = ("python -c \"import hashlib, urllib.request; data = urllib.request.urlopen('%s').read(); "
                         "assert hashlib.sha256(data).hexdigest() == '%s'; open('%s/release.tgz', 'wb').write(data)\""
                         % STACK_ANALYSER)
@@ -92,7 +92,8 @@ NODE_BIN = "/opt/node-v22.23.4-linux-x64/bin/node"  # where the tarball above un
 CLI = "/opt/stack-analyser/package/dist/cli.mjs"  # `stack_analyser.PROGRAM` of the unpacked release
 
 image = (modal.Image.debian_slim(python_version="3.12").apt_install("git", "ca-certificates")
-         .pip_install("tree-sitter==0.26.0", "tree-sitter-language-pack==1.13.5", "sqlglot>=30", "PyYAML>=6")
+         .pip_install("tree-sitter==0.26.0", "tree-sitter-language-pack==1.13.5", "sqlglot>=30", "PyYAML>=6",
+                      "jsonpointer==3.0.0")  # `project_file`, which the pre-map reads a project's lists through
          .run_commands(FETCH_NODE, "tar -xzf /tmp/node.tar.gz -C /opt && rm /tmp/node.tar.gz",
                        f"mkdir -p {STACK_ANALYSER[2]}", FETCH_STACK_ANALYSER,
                        f"tar -xzf {STACK_ANALYSER[2]}/release.tgz -C {STACK_ANALYSER[2]}"))

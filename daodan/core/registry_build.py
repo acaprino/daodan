@@ -10,11 +10,15 @@ leaves the recognizing to the release; the marks of Simple Icons (CC0), joined b
 per entry in `data/marks/ID.svg` (the entry's `mark`), and the official marks of the services Simple Icons lacks
 (`add-mark`: the owner's file, its URL, the day and its terms, or with `--own` a drawing of Daodan's, kept in the
 additions and in REGISTRY-NOTICES.md);
-the entries of the CNCF Landscape (CC BY 4.0) with name, category and site; and
+the entries of the CNCF Landscape (CC BY 4.0) with name, category and site;
+the brands of Rune Icons Brands, joined by name like Simple Icons: the site an entry lacks, and the mark it still lacks
+after the two above (each mark under the licence the package lists for it; the owner's decision of 29 November 2026:
+taken as they are, to be drawn again by Daodan); and
 `registry-additions.json`, what the catalogs lack: a name, a site, a category, the surface of a framework or toolkit that
 decides it (`surface`, one of `SURFACES`, or a list of them for one that targets several), a mark, the name of the
-CNCF item that is the entry when the two write it otherwise (`cncf`). An entry has no signs: what a
-project shows is the release's, and the additions may not hold any.
+CNCF item that is the entry when the two write it otherwise (`cncf`), the Rune brand that is the entry when the names
+differ (`rune`, its slug, or false for none). Every new mark is drawn in Daodan's tile (`tile`). An entry has no signs:
+what a project shows is the release's, and the additions may not hold any.
 
     python registry_build.py build --out FILE [--cache DIR]
     python registry_build.py check FILE        # also the marks beside FILE: each file named, clean, none left over
@@ -27,13 +31,16 @@ from __future__ import annotations
 import argparse
 import io
 import json
+import mimetypes
 import os
 import re
 import sys
 import tarfile
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
+import xml.etree.ElementTree as ET
 from datetime import date
 from pathlib import Path
 
@@ -44,12 +51,13 @@ if str(SCRIPT_DIR) not in sys.path:
 import flows  # noqa: E402
 import stack_analyser  # noqa: E402
 from container import Gap  # noqa: E402
-from mark_svg import clean_svg, safe_member  # noqa: E402
+from languages._treesitter import get_parser, load_failure, node_text, query_captures  # noqa: E402
+from mark_svg import SVG, clean_svg, safe_member  # noqa: E402
 
 SCHEMA = "daodan/service-registry/v1"
 ADDITIONS_SCHEMA = "daodan/registry-additions/v1"
 DATA = SCRIPT_DIR.parent / "data"
-SOURCES = ("stack-analyser", "simple-icons", "cncf-landscape", "additions")
+SOURCES = ("stack-analyser", "simple-icons", "cncf-landscape", "rune-brands", "additions")
 KINDS = ("service", "project")
 CATEGORIES = ("framework", "library", "tool", "service")
 # What `run_and_observe` runs an app on (`docs/specs/architettura.md`, «Superfici attive»): an entry's `surface`, from
@@ -69,6 +77,8 @@ MIN_ENTRIES = 1000
 MARKS = "marks"  # the folder of the marks, beside the registry: one SVG per entry, named by the entry's id
 MARK_PATH = re.compile(rf"{MARKS}/[a-z0-9][a-z0-9._-]*\.svg")
 SIMPLE_ICONS = ("simple-icons", "16.37.0")
+RUNE_BRANDS = ("runeicons-brands", "0.1.0")
+_MARK_VERSIONS = {"simple-icons": SIMPLE_ICONS[1], "rune-brands": RUNE_BRANDS[1]}
 CNCF_COMMIT = "75b47639d132b3a7afa31ecc84a90f61b8072dd6"
 AGENT = "daodan-registry-build"
 # stack-analyser dependency types, as ecosystems (`stack_recognition` reads them the other way round).
@@ -149,6 +159,9 @@ def check(value: object, data: Path | None = None, additions: list[dict] | None 
             problems.append(f"{ident}: mark_source is {', '.join(PACKAGE_KEYS)}: https URLs, the sha256 and a safe member")
     problems += [f"additions: {record.get('id')} has {field}, the rules are the fork's"
                  for record in additions or () for field in ("signs", "wrong_signs") if field in record]
+    problems += [f"additions: {record.get('id')}: rune is the slug of a brand, or false for none"
+                 for record in additions or () if "rune" in record
+                 and not (record["rune"] is False or isinstance(record["rune"], str) and record["rune"])]
     if data is not None:
         named = {e.get("mark") for e in value["entries"]}
         problems += [f"{MARKS}/{f.name}: no entry names this file" for f in sorted((data / MARKS).glob("*"))
@@ -214,23 +227,61 @@ def simple_icon(entry: dict, index: dict[str, dict]) -> dict | None:
     return index.get("".join(words)) or index.get(_norm(entry["name"])) or index.get(_norm(entry["id"]))
 
 
-_TILE_ACCENT = 'stroke="#ba2379"'
+_ACCENT = "#ba2379"  # Daodan's magenta
+_TILE_GROUND = {False: {"fill": "#fff", "stroke": "#e1e1e1"}, True: {"fill": "#242426", "stroke": "#57575b"}}
+_TILE_BOX = (2.875, 2.125, 18.25)  # the square the mark is centred in, above the accent: left, top, side
+_TILE_CLIP = "daodan-tile-clip"
 
 
-def _is_tile(path: Path) -> bool:
-    """Whether `path` already holds a clean Daodan framed tile (`REGISTRY-NOTICES.md`, Daodan's tiles)."""
-    if not path.is_file():
-        return False
+def tile(svg: str, dark: bool = False, clip: bool = True) -> str:
+    """A clean mark (`clean_svg`) in Daodan's tile (REGISTRY-NOTICES.md, «Daodan's tiles»): the rounded panel, white or,
+    with `dark`, the dark one a light mark needs, its border and the magenta accent; the mark whole, centred in the
+    square above the accent, with its root's drawing attributes on a group and without its title. With `clip` the
+    drawing stays inside the mark's viewBox, as its own `svg` element kept it: a file of Rune or of an owner may draw
+    beyond it (Rune's crossplane does). Simple Icons draws inside its 24 units, and its tiles have no clip: the ones
+    shipped before this function were made outside the code by this rule (`tests`: it remakes them)."""
+    root = ET.fromstring(svg)
     try:
-        text = path.read_text(encoding="utf-8")
-    except (OSError, UnicodeDecodeError):
-        return False
-    if _TILE_ACCENT not in text:
-        return False
-    try:
-        return clean_svg(text.encode("utf-8")) == text
+        left, top, width, height = (float(value) for value in root.get("viewBox", "").replace(",", " ").split())
     except ValueError:
+        raise ValueError("the viewBox is not four numbers") from None
+    if width <= 0 or height <= 0:
+        raise ValueError("the viewBox is empty")
+    x, y, side = _TILE_BOX
+    scale = side / max(width, height)
+    shift = (x + (side - width * scale) / 2 - left * scale, y + (side - height * scale) / 2 - top * scale)
+    frame = ET.Element(f"{{{SVG}}}svg", {"viewBox": "0 0 24 24"})
+    ET.SubElement(frame, f"{{{SVG}}}rect", {"x": ".5", "y": ".5", "width": "23", "height": "23", "rx": "5", **_TILE_GROUND[dark]})
+    ET.SubElement(frame, f"{{{SVG}}}path", {"d": "M9.5 22h5", "fill": "none", "stroke": _ACCENT, "stroke-width": ".75",
+                                             "stroke-linecap": "round"})
+    place = ET.SubElement(frame, f"{{{SVG}}}g", {"transform": f"translate({shift[0]:.8g} {shift[1]:.8g}) scale({scale:.9g})"})
+    if clip:
+        box = ET.SubElement(ET.SubElement(place, f"{{{SVG}}}defs"), f"{{{SVG}}}clipPath", {"id": _TILE_CLIP})
+        ET.SubElement(box, f"{{{SVG}}}rect", {"x": f"{left:g}", "y": f"{top:g}", "width": f"{width:g}", "height": f"{height:g}"})
+        place = ET.SubElement(place, f"{{{SVG}}}g", {"clip-path": f"url(#{_TILE_CLIP})"})
+    mark = ET.SubElement(place, f"{{{SVG}}}g", {k: v for k, v in root.attrib.items() if k != "viewBox"})
+    mark.extend(child for child in root if child.tag != f"{{{SVG}}}title")
+    if len(mark) == 0:
+        raise ValueError("nothing is drawn")
+    return clean_svg(ET.tostring(frame))
+
+
+def _is_tile(svg: str) -> bool:
+    """Whether a clean SVG is one of Daodan's tiles, read from its tree: the panel and the magenta accent come first."""
+    try:
+        shapes = list(ET.fromstring(svg))
+    except ET.ParseError:
         return False
+    return (len(shapes) >= 3 and shapes[0].tag == f"{{{SVG}}}rect" and shapes[1].tag == f"{{{SVG}}}path"
+            and shapes[0].get("fill") in {ground["fill"] for ground in _TILE_GROUND.values()} and shapes[1].get("stroke") == _ACCENT)
+
+
+def _low_contrast(colour: str) -> bool:
+    """Whether a brand colour (`RRGGBB`) is under 3:1 against white, the WCAG ratio for graphics: such a mark gets
+    the dark tile. The relative luminance is WCAG 2's formula; the standard library has no function for it."""
+    channels = [int(colour[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+    r, g, b = (c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in channels)
+    return 1.05 / (0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05) < 3
 
 
 def _mark_records(records: list[dict]) -> dict[str, dict]:
@@ -244,8 +295,8 @@ def _mark_records(records: list[dict]) -> dict[str, dict]:
 
 
 def apply_marks(entries: dict[str, dict], icons: list[dict], read_svg, data: Path, official: dict[str, dict]) -> list[str]:
-    """Give each entry its mark: the Simple Icons one, written clean into `data/marks` (preserving an existing
-    clean Daodan framed tile), else its official one (`official`: id to a record with `mark`, a file kept as it is,
+    """Give each entry its mark: the Simple Icons one, written clean into `data/marks` in Daodan's tile (dark under 3:1
+    on white), else its official one (`official`: id to a record with `mark`, a file kept as it is,
     `mark_source`, a package it is downloaded from, or `simple_icon`, an explicit Simple Icons slug when the curated
     name differs). Files nobody names are removed. Returns what it refused, one line each."""
     index, by_slug, refused, keep = mark_index(icons), {icon["slug"]: icon for icon in icons}, [], set()
@@ -260,19 +311,14 @@ def apply_marks(entries: dict[str, dict], icons: list[dict], read_svg, data: Pat
             refused.append(f"{ident}: unknown simple_icon slug {slug}")
         if icon:
             target_rel = f"{MARKS}/{ident.lower()}.svg"
-            target = data / target_rel
-            if _is_tile(target):
-                mark, package = target_rel, None
-                sources.add("simple-icons")
+            try:
+                svg = tile(clean_svg(read_svg(icon["slug"]), "#" + icon["hex"]), _low_contrast(icon["hex"]), clip=False)
+            except (ValueError, OSError) as error:
+                refused.append(f"{ident}: {icon['slug']}: {error}")
             else:
-                try:
-                    svg = clean_svg(read_svg(icon["slug"]), "#" + icon["hex"])
-                except (ValueError, OSError) as error:
-                    refused.append(f"{ident}: {icon['slug']}: {error}")
-                else:
-                    mark, package = target_rel, None
-                    target.write_text(svg, encoding="utf-8", newline="\n")
-                    sources.add("simple-icons")
+                mark, package = target_rel, None
+                (data / target_rel).write_text(svg, encoding="utf-8", newline="\n")
+                sources.add("simple-icons")
         entry["mark"], entry["from"] = mark, sorted(sources)
         entry.pop("mark_source", None)
         if package and not mark:
@@ -283,6 +329,61 @@ def apply_marks(entries: dict[str, dict], icons: list[dict], read_svg, data: Pat
         if stale.name not in keep:
             stale.unlink()
     return refused
+
+
+def _homepage(site: str | None) -> str | None:
+    """Rune's site of a brand when it is a page: on 0.1.0, 15 brands give instead the URL of their logo's source (a
+    GitHub blob, a Wikimedia file), which is no site of the technology. The URL is split by `urllib.parse` and the
+    type of what its path names guessed by `mimetypes`; an image is refused."""
+    parts = urllib.parse.urlsplit(site or "")
+    if parts.scheme not in ("http", "https") or not parts.hostname:
+        return None
+    kind = mimetypes.guess_type(urllib.parse.unquote(parts.path))[0] or ""
+    return None if kind.startswith("image/") else site
+
+
+def apply_rune(entries: dict[str, dict], brands: list[dict], read_svg, data: Path, chosen: dict[str, str | bool]) -> list[str]:
+    """Give each entry what its Rune brand has and the entry lacks: the site, when it is a page (`_homepage`), and,
+    after `apply_marks`, the mark, clean, in Daodan's tile (the dark one for a brand whose `tone` says it is drawn for
+    a dark ground). The brand is the one of the entry's name (`simple_icon`), or the one `chosen` names (a record's
+    `rune`; false: none). `from` has `rune-brands` when Rune gave the entry its site or its mark. On a registry that
+    an earlier run filled (`set_marks`), a site that run took from Rune stays only while the brand still gives it.
+    Returns what it refused, one line each."""
+    index, by_slug, refused = mark_index([{"title": b["name"], "slug": b["slug"]} for b in brands]), {b["slug"]: b for b in brands}, []
+    for ident, entry in entries.items():
+        earlier = "rune-brands" in entry["from"]
+        entry["from"] = sorted(set(entry["from"]) - {"rune-brands"})
+        named = by_slug.get((simple_icon(entry, index) or {}).get("slug"))
+        pick = chosen.get(ident)
+        brand = named if pick is None else by_slug.get(pick) if pick else None
+        if pick and brand is None:
+            refused.append(f"{ident}: unknown rune slug {pick}")
+        site, used = _homepage(brand.get("site")) if brand else None, False
+        if site and not entry.get("site"):
+            entry["site"], used = site, True
+        elif earlier and entry.get("site") and entry["site"] == site:
+            used = True  # the site an earlier run took from the brand
+        elif earlier and entry.get("site") in {b.get("site") for b in (named, brand) if b}:
+            entry["site"] = None  # an earlier run's site that the brand no longer gives the entry
+        if brand is None:
+            continue
+        if not entry.get("mark") and not entry.get("mark_source"):
+            mark = f"{MARKS}/{ident.lower()}.svg"
+            try:
+                svg = tile(clean_svg(read_svg(brand["slug"])), brand.get("tone") == "dark")
+            except (ValueError, OSError) as error:
+                refused.append(f"{ident}: rune {brand['slug']}: {error}")
+            else:
+                (data / mark).write_text(svg, encoding="utf-8", newline="\n")
+                entry["mark"], used = mark, True
+        if used:
+            entry["from"] = sorted(set(entry["from"]) | {"rune-brands"})
+    return refused
+
+
+def _rune_choices(records: list[dict]) -> dict[str, str | bool]:
+    """The Rune brand each record names for its entry (`rune`): a slug, or false for none."""
+    return {record["id"]: record["rune"] for record in records if "rune" in record}
 
 
 # ---------------------------------------------------------------- network
@@ -325,6 +426,41 @@ def _tarball(name: str, version: str, cache: Path) -> Path:
 def simple_icons(cache: Path) -> list[dict]:
     root = _tarball(*SIMPLE_ICONS, cache)
     return json.loads((root / "data" / "simple-icons.json").read_text(encoding="utf-8"))
+
+
+def rune_brands(cache: Path) -> list[dict]:
+    """The brands of the pinned Rune Icons Brands, beside the folder of its SVGs (`svg/SLUG.svg`)."""
+    return read_brands((_tarball(*RUNE_BRANDS, cache) / "dist" / "brands.generated.js").read_bytes())
+
+
+_BRANDS = "(export_statement (lexical_declaration (variable_declarator name: (identifier) @name value: (array) @list)))"
+
+
+def read_brands(source: bytes) -> list[dict]:
+    """The records of the `BRANDS` array of Rune's data module, read from its syntax tree (tree-sitter, JavaScript) and
+    never run: the package ships no JSON of them. Each record is an object of string keys and string or null values;
+    a string is a JSON one, decoded by `json`. Anything else is a RuntimeError: the pinned module changed shape."""
+    loaded = get_parser("javascript")
+    if loaded is None:
+        raise RuntimeError(f"no JavaScript grammar to read Rune's brands: {load_failure('javascript') or 'tree-sitter is missing'}")
+    found = query_captures("javascript", _BRANDS, loaded[0].parse(source).root_node)
+    lists = [node for name, node in zip(found.get("name", []), found.get("list", [])) if node_text(name, source) == "BRANDS"]
+    if len(lists) != 1:
+        raise RuntimeError("Rune's data module has no single `export const BRANDS = [...]`")
+    brands = []
+    for item in lists[0].named_children:
+        pairs = [(pair.child_by_field_name("key"), pair.child_by_field_name("value")) for pair in item.named_children]
+        if item.type != "object" or any(key is None or key.type != "string" or value is None
+                                        or value.type not in ("string", "null") for key, value in pairs):
+            raise RuntimeError(f"Rune's brand at byte {item.start_byte} is not an object of strings")
+        try:
+            brands.append({json.loads(node_text(key, source)): None if value.type == "null" else json.loads(node_text(value, source))
+                           for key, value in pairs})
+        except ValueError as error:
+            raise RuntimeError(f"Rune's brand at byte {item.start_byte}: {error}") from None
+    if not all(isinstance(b.get("slug"), str) and isinstance(b.get("name"), str) for b in brands):
+        raise RuntimeError("a Rune brand has no slug or no name")
+    return brands
 
 
 def cncf_items(cache: Path) -> list[dict]:
@@ -431,16 +567,24 @@ def build(cache: Path, additions: Path, data: Path) -> dict:
                           "site": item.get("homepage_url"), "mark": None, "from": ["cncf-landscape"]}
         by_name[_norm(item["name"])] = ident
     apply_additions(entries, records)
-    root = _tarball(*SIMPLE_ICONS, cache)
-    refused = apply_marks(entries, simple_icons(cache), lambda slug: (root / "icons" / f"{slug}.svg").read_bytes(), data,
-                          _mark_records(records))
+    refused = _marks(entries, records, cache, data)
     if refused:
         print("\n".join(refused), file=sys.stderr)
     for entry in entries.values():
         entry["support"] = support(entry)
-    return {"schema": SCHEMA, "versions": {"stack-analyser": stack_analyser.VERSION, "simple-icons": SIMPLE_ICONS[1],
+    return {"schema": SCHEMA, "versions": {"stack-analyser": stack_analyser.VERSION, **_MARK_VERSIONS,
                                            "cncf-landscape": CNCF_COMMIT},
             "entries": [entries[i] for i in sorted(entries)]}
+
+
+def _marks(entries: dict[str, dict], records: list[dict], cache: Path, data: Path) -> list[str]:
+    """The marks of Simple Icons and the official ones (`apply_marks`), then Rune's sites and marks (`apply_rune`)."""
+    icons, rune = _tarball(*SIMPLE_ICONS, cache), _tarball(*RUNE_BRANDS, cache)
+    found, brands = simple_icons(cache), rune_brands(cache)  # both read before a file of `marks/` is touched
+    refused = apply_marks(entries, found, lambda slug: (icons / "icons" / f"{slug}.svg").read_bytes(), data,
+                          _mark_records(records))
+    return refused + apply_rune(entries, brands, lambda slug: (rune / "svg" / f"{slug}.svg").read_bytes(), data,
+                                _rune_choices(records))
 
 
 def _write(path: Path, value: object) -> None:
@@ -481,6 +625,7 @@ def add_mark(ident: str, source: Path, url: str | None, terms: str | None, regis
         return 1
     try:
         svg = clean_svg(source.read_bytes())
+        svg = svg if _is_tile(svg) else tile(svg)  # a drawing of Daodan's is a tile already
     except ValueError as error:
         print(f"{ident}: {source.name}: {error}", file=sys.stderr)
         return 1
@@ -514,17 +659,17 @@ def add_package_mark(ident: str, url: str, archive: Path, member: str, terms: st
 
 
 def set_marks(registry: Path, additions: Path, cache: Path) -> int:
-    """Give every entry of the registry its mark (see `apply_marks`) and write the registry and the files."""
+    """Give every entry of the registry its mark and Rune's site where it has none (`apply_marks`, `apply_rune`), and
+    write the registry and the files."""
     cache.mkdir(parents=True, exist_ok=True)
     reg_doc = json.loads(registry.read_text(encoding="utf-8"))
     entries = {e["id"]: {("mark" if k == "icon" else k): (None if k == "icon" else v) for k, v in e.items()}
                for e in reg_doc["entries"]}
     records = json.loads(additions.read_text(encoding="utf-8"))["entries"] if additions.is_file() else []
-    root = _tarball(*SIMPLE_ICONS, cache)
-    refused = apply_marks(entries, simple_icons(cache), lambda slug: (root / "icons" / f"{slug}.svg").read_bytes(),
-                          registry.parent, _mark_records(records))
+    refused = _marks(entries, records, cache, registry.parent)
     reg_doc["entries"] = [entries[k] for k in sorted(entries)]
-    problems = check(reg_doc, registry.parent)
+    reg_doc["versions"] = {**reg_doc.get("versions", {}), **_MARK_VERSIONS}
+    problems = check(reg_doc, registry.parent, records)
     print("\n".join(refused + problems), file=sys.stderr)
     if problems:
         return 1

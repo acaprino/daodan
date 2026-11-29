@@ -40,7 +40,13 @@ The files in `marks/` named by an entry whose `from` has `simple-icons` are the 
 
 ## Daodan's tiles
 
-Since 18 November 2026 each file in `marks/` is a tile: Daodan's own frame (a white rounded panel, a grey border, a magenta accent) around the mark, which keeps the shape of its source (Simple Icons, or the owner's SVG for an official mark) and the brand colour Simple Icons records. The frame is Daodan's; the mark inside remains the property of its owner, under the terms of its source above and below.
+Since 18 November 2026 each file in `marks/` is a tile: Daodan's own frame (a white rounded panel, a grey border, a magenta accent) around the mark, which keeps the shape of its source (Simple Icons, Rune Icons Brands, or the owner's SVG for an official mark) and the brand colour its source records. A mark too light for white (under 3:1, or a Rune brand whose `tone` is `dark`) has the dark panel. Since 29 November 2026 `registry_build.py` makes the tile (`tile`). The frame is Daodan's; the mark inside remains the property of its owner, under the terms of its source above and below.
+
+## Rune Icons Brands 0.1.0
+
+Sites and marks of the entries whose `from` has `rune-brands` come from [Rune Icons Brands](https://www.runeicons.com/brands) (npm `runeicons-brands` 0.1.0, <https://github.com/Runeicons/runeicons/tree/main/packages/runeicons-brands>): the brand's `site` where the entry has none and the site is a page (a site that names an image, the source of the logo, is left out), and its SVG, reduced to drawing by `clean_svg` and put in Daodan's tile, clipped to the mark's own box, where neither Simple Icons nor an official mark gives one. The mark of such an entry is Rune's when Simple Icons is not in its `from` and `registry-additions.json` gives it none.
+
+The package's notice: the Apache License 2.0 of Rune Icons covers only the package's code, not the logos. "Every logo is a trademark of its owner, included only so developers can identify the brand. Rune Icons is not affiliated with, sponsored by, or endorsed by any of them. Each logo keeps the license it was published under", which the package writes in the `license` field of the brand, with the owner's `guidelines` where it has them; the license of each file is the one the pinned package lists for its slug. The marks remain the property of their owners. The owner's decision of 29 November 2026: they are taken as they are, to be drawn again by Daodan, as the pictograms of the cloud services below were.
 
 ## Official marks
 
