@@ -1,0 +1,1 @@
+{"name": "bun-dev", "private": true, "scripts": {"dev": "bun server.js"}}

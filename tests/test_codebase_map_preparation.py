@@ -368,6 +368,58 @@ def test_one_node_folder_has_one_manager_its_lockfile_names():
     assert preparation.restores(files) == {"npm": ["."], "pnpm": ["web"], "yarn": ["site"]}
 
 
+def test_bun_restores_from_its_lockfile_with_the_bun_the_project_states_else_the_one_daodan_pins(tmp_path, monkeypatch):
+    """`T3.B.34`: `bun.lock` names Bun, whose restore is its own `bun install --frozen-lockfile`. The Bun of the
+    project's toolchain (mise, first on the path) runs it; without one, the line installs the release Daodan pins
+    from Bun's npm package, and one npm does not install is a gap, as is the restore it leaves without Bun."""
+    import subprocess
+    monkeypatch.setattr(preparation, "LOG", str(tmp_path / "restore.log"))
+    files = ["package.json", "bun.lock", "web/package.json", "web/package-lock.json"]
+    assert preparation.restores(files) == {"bun": ["."], "npm": ["web"]}
+    plan = preparation.node_prepare(files[:2], lambda rel: "{}")
+    assert plan["restores"] == {"bun": ["."]} and plan["hosts"] == ()
+    npm = f"npm install -g --prefix {{}}/bun --no-audit --no-fund --loglevel=error bun@{preparation.BUN}"
+    for case, expected in (("stated", ["stated bun install --frozen-lockfile"]),
+                           ("pinned", [npm, "installed bun install --frozen-lockfile"]), ("refused", [npm])):
+        programs, tools, calls = (tmp_path / case / name for name in ("programs", "tools", "calls"))
+        programs.mkdir(parents=True)
+        fakes = {"npm": FAKE_NPM.replace("corepack", "bun"),
+                 **({"bun": '#!/bin/sh\necho "stated bun $*" >> "$CALLS"\n'} if case == "stated" else {})}
+        for name, text in fakes.items():
+            (programs / name).write_text(text, encoding="utf-8", newline="\n")
+            (programs / name).chmod(0o755)
+        done = subprocess.run(["sh", "-c", plan["lines"][0].replace(preparation.T, str(tools))], cwd=tmp_path,
+                              env={"PATH": f"{programs}:/usr/bin:/bin", "CALLS": str(calls),
+                                   "REFUSE": "1" if case == "refused" else ""},
+                              capture_output=True, text=True, timeout=60)
+        assert calls.read_text(encoding="utf-8").splitlines() == [line.format(tools) for line in expected], done.stderr
+        refused = case == "refused"
+        assert [(g["tool"], g["version"]) for g in preparation.missing(done.stderr)] == (
+            [("bun", preparation.BUN)] if refused else [])
+        assert [(g["manager"], g["path"]) for g in preparation.restore_gaps(done.stderr)] == (
+            [("bun", ".")] if refused else [])
+
+
+@pytest.mark.skipif(not os.environ.get("MODAL_TASK_ID"), reason="a real Bun, on Modal (tests/modal_pytest.py)")
+def test_the_pinned_bun_restores_the_explore_fixture_s_lockfile_and_one_out_of_date_is_a_gap(tmp_path, monkeypatch):
+    """The Bun Daodan pins, installed by the restore's own line, restores `explore-fixtures/bun-dev` (no dependency, its
+    `bun.lock` written in Bun's text format) and refuses the same lockfile once the manifest declares a dependency."""
+    import subprocess
+    monkeypatch.setattr(preparation, "LOG", str(tmp_path / "restore.log"))
+    shutil.copytree(ROOT / "benchmarks/project-model/explore-fixtures/bun-dev", tmp_path / "good")
+    shutil.copytree(tmp_path / "good", tmp_path / "bad")
+    manifest = json.loads((tmp_path / "bad/package.json").read_text(encoding="utf-8"))
+    (tmp_path / "bad/package.json").write_text(json.dumps({**manifest, "dependencies": {"ms": "2.1.3"}}),
+                                               encoding="utf-8")
+    files = ["good/package.json", "good/bun.lock", "bad/package.json", "bad/bun.lock"]
+    [line] = preparation.node_prepare(files, lambda rel: (tmp_path / rel).read_text(encoding="utf-8"))["lines"]
+    done = subprocess.run(["sh", "-c", line.replace(preparation.T, str(tmp_path / "tools"))], cwd=tmp_path,
+                          capture_output=True, text=True, timeout=600)
+    assert preparation.missing(done.stderr) == [], done.stderr
+    [gap] = preparation.restore_gaps(done.stderr)
+    assert (gap["manager"], gap["path"]) == ("bun", "bad") and "frozen" in gap["detail"], done.stderr
+
+
 def test_uv_syncs_its_lockfile_and_one_out_of_date_is_a_gap():
     gaps = preparation.restore_gaps(recorded("uv")["stderr"])
     assert [(g["kind"], g["manager"], g["path"]) for g in gaps] == [("restore_failed", "uv", "bad")]

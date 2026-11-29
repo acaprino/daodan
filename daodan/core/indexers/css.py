@@ -204,7 +204,7 @@ def node_runner(project_dir: Path, work_dir: Path):
 
 
 LOCKS = ("package.json", "package-lock.json", "npm-shrinkwrap.json", "pnpm-lock.yaml", "pnpm-workspace.yaml",
-         "yarn.lock", ".yarnrc.yml")  # what `preparation.node_prepare` reads of a Node package
+         "yarn.lock", ".yarnrc.yml", "bun.lock")  # what `preparation.node_prepare` reads of a Node package
 OUT = "/daodan/out"  # where Tailwind's run writes, brought back by the container
 PACKAGES = Path(__file__).with_name("css_packages.js")  # the restore's package sheets, read in the container
 
