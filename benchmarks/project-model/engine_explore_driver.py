@@ -139,5 +139,7 @@ print("RESULT", json.dumps({"engine": engine.name, "plan": told, "state": seen["
                             "totals": [data["totals"] for data in explored.values()], "controls": controls,
                             "entries": entries, "installed": installed(),
                             "logs": {name: (out / name).read_text(encoding="utf-8", errors="replace")[-1500:]
-                                     for name in ("prepare.log", "execute.log") if (out / name).is_file()},
+                                     for name in ("prepare.log", "execute.log") if (out / name).is_file()}
+                                    | {path.name: path.read_text(encoding="utf-8", errors="replace")[-1500:]
+                                       for path in sorted((out / "out").glob("*.log"))},
                             "seconds": round(time.monotonic() - started, 1)}, default=str), flush=True)

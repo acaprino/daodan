@@ -560,7 +560,8 @@ def scripts(planned: dict, restores: list[str], own: dict | None = None) -> tupl
         more += f" {one['pilot']}" if one.get("pilot") and explore else ""
         path = f'PATH={own["paths"][one["root"]]}:"$PATH" ' if one["root"] in own["paths"] else ""  # its environment's
         ready = READY + (BUILD if one.get("pilot") == "tauri" else 0)  # its development command compiles first
-        line = (f"{path}timeout -k 30 {(EXPLORE if explore else 0) + ready + 60} node {IN}/{driver.name} {OUT} {number} "
+        # the driver is Daodan's, under Daodan's Node: the project's own, which may be older, is the app's alone (PATH)
+        line = (f"{path}timeout -k 30 {(EXPLORE if explore else 0) + ready + 60} {T}/node/bin/node {IN}/{driver.name} {OUT} {number} "
                 f"{folder} {port} {ready} {shlex.quote(_command(one))}{more} > {OUT}/driver-{number}.log 2>&1")
         execute += ['if [ "$c" = 0 ]; then', f"  {_jvm_started(one['jvm'], line) if 'jvm' in one else line}",
                     f'  echo "DAODAN-APP {number} exit $? $(( $(date +%s) - s ))"', "fi"]

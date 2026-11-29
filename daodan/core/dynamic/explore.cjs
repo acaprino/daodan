@@ -253,13 +253,15 @@ async function electronPilot(dir, seconds) {
 // Tauri's: the app's development command, run as declared, compiles the app and opens its first window; a visit is that program
 // again, as `/proc` says it runs (its file, its folder, its environment), with a profile of its own. WebKitGTK gives each an
 // inspector on a port of its own. A development window loads the project's dev server, so its scripts carry their source maps; the
-// debug information of the Rust code, which nothing here reads, is left out of the compile (Cargo's own variables).
+// debug information of the Rust code, which nothing here reads, is left out of the compile, and its progress out of the log (Cargo's
+// own variables).
 async function tauriPilot(dir, seconds, command) {
   const { windowOf, listed } = require('./webkit.cjs');
   const launched = [], until = Date.now() + seconds * 1000;
   const free = () => new Promise(resolve => { const server = net.createServer(); server.listen(0, '127.0.0.1', () => { const { port } = server.address(); server.close(() => resolve(port)); }); });
   const inspector = port => ({ WEBKIT_INSPECTOR_HTTP_SERVER: `127.0.0.1:${port}` });
-  const port = await free(), served = app.startApp(dir, command, { ...inspector(port), CARGO_PROFILE_DEV_DEBUG: '0', CARGO_INCREMENTAL: '0' });
+  const port = await free(), served = app.startApp(dir, command, { ...inspector(port), CARGO_PROFILE_DEV_DEBUG: '0', CARGO_INCREMENTAL: '0',
+    CARGO_TERM_PROGRESS_WHEN: 'never' });
   const stop = async () => { if (!served.stopped) served.stopped = await app.stopApp(served, null); };
   try {
     while (!await listed(port)) {
@@ -294,7 +296,8 @@ async function tauriPilot(dir, seconds, command) {
     return { first, visit, close: stop,
       left: () => [...launched.filter(child => child.exitCode === null && child.signalCode === null).map(child => `${path.basename(binary)} ${child.pid}`),
         ...(served.stopped ? served.stopped.left : [])] };
-  } catch (error) { await stop(); throw new Error(`${error.message}: ${app.tail(served.text)}`); }
+  } catch (error) { await stop(); throw new Error(`${app.tail(served.text)}
+${error.message}`); }
 }
 
 async function explore(ready, out, name, seeds, pilot) {
