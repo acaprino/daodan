@@ -1142,6 +1142,8 @@ class Flows:
     system brief, and a map proposal recorded and reported; a rule without its link and a proposal without nodes are
     refused with the service's reason."""
 
+    root = Path("no-run-on-the-disk")
+
     def __init__(self):
         self.rules, self.map, self.asked = None, None, []
         self.model_requests = []
@@ -1660,6 +1662,35 @@ def test_the_mark_of_a_registry_entry_is_served_by_its_id_and_nothing_else_is(tm
         server.server_close()
 
 
+def test_the_stream_reads_the_run_again_only_when_one_of_its_journals_changes(tmp_path, monkeypatch):
+    """A read checks every file of the run, seconds on a large project: an idle page must not ask it at every turn."""
+    class Service:
+        root = tmp_path / "map"
+
+        def status(self, run_id):
+            return {"engine": {"state": "fresh", "reason": None}}
+
+    journal = Service.root / "runs" / "r" / "snapshot" / "pipeline-events.jsonl"
+    journal.parent.mkdir(parents=True)
+    reads, turns = [], []
+
+    def explorer(query, should_stop):
+        reads.append(len(turns))
+        return quiet(query, should_stop)
+
+    def stop():
+        turns.append(len(turns))
+        if len(turns) == 6:
+            journal.write_text("an event", encoding="utf-8")
+        return len(turns) > 12
+
+    monkeypatch.setattr(launcher, "TURN", 0)
+    app = launcher.App(tmp_path / "work", environment={})
+    app.service, app.context = Service(), {"run_id": "r", "path": str(tmp_path / "checkout")}
+    assert [name for name, _ in app.stream(explorer)({"run": "r", "max_seconds": "30"}, stop)] == ["app", "snapshot"]
+    assert reads == [1, 6]
+
+
 def test_a_busy_project_is_no_failure_the_stream_skips_a_turn_and_a_read_answers_busy(tmp_path, monkeypatch):
     """Another helper holding the project's lock is busy now: the stream reads again at its next turn and a route
     answers 503, which the page reads as «Daodan è occupato»."""
@@ -1669,7 +1700,7 @@ def test_a_busy_project_is_no_failure_the_stream_skips_a_turn_and_a_read_answers
         return confinement.ProjectBusy("project lock is held by another helper; retry after that invocation finishes")
 
     class Service:
-        asked = 0
+        asked, root = 0, tmp_path / "map"
 
         def status(self, run_id):
             Service.asked += 1

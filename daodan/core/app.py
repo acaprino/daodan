@@ -62,8 +62,10 @@ import project_file  # noqa: E402
 import project_rows  # noqa: E402
 import repository  # noqa: E402
 import service_registry  # noqa: E402
+import snapshot  # noqa: E402
 import visual  # noqa: E402
-from mcp_service import MapService  # noqa: E402
+from mcp_service import EVENT_FILE, MapService  # noqa: E402
+from pipeline import events as pipeline_events  # noqa: E402
 
 PACKAGE = SCRIPT_DIR.parent
 VIEWER, PAGE = PACKAGE / "assets" / "viewer", PACKAGE / "assets" / "app"
@@ -387,11 +389,25 @@ class App:
                 "run": {"plan": status.get("plan"), "progress": status.get("progress"),
                         "pass": {key: engine.get(key) for key in ("state", "reason")}} if status else None}
 
+    @staticmethod
+    def _journals(root: Path, run: str) -> list:
+        """What a frame of `run` is read from, as it is now: its state, its events, its pipeline's and the live pulse."""
+        stamps = []
+        for path in (root / snapshot.LIVE_PULSE, *(root / "runs" / run / name for name in (
+                "state.json", EVENT_FILE, f"snapshot/{pipeline_events.JOURNAL}"))):
+            try:
+                status = path.stat()
+                stamps.append((status.st_mtime_ns, status.st_size))
+            except OSError:
+                stamps.append(None)
+        return stamps
+
     def stream(self, explorer):
         """`/api/stream` of the app, for a page that observes: the explorer's frames on the active run (`explorer`
         is `visual.live_stream`'s, read once a turn from the cursors so far), and an `app` frame with the app's state
         first and whenever it changes. Before a selection the state alone; after one, the new run from its start.
-        The run's states are read again after its events, and every RECHECK seconds while its pass runs. A failure
+        The run's states are read again after its events, and every RECHECK seconds while its pass runs. An idle run is
+        not read again until one of its journals changes (`_journals`): a read checks every file of the run. A failure
         ends the stream with a `failure` frame; a project another helper holds is busy, not failed: that turn gives
         nothing and the next reads again. The stream ends after `max_seconds` (15, at most 60), and the page opens it
         again from its cursors."""
@@ -399,18 +415,21 @@ class App:
             deadline = time.monotonic() + min(float(query.get("max_seconds", 15)), 60.0)
             run, kind = query.get("run"), "snapshot"
             cursors = {key: int(query.get(key, 0)) for key in ("after", "pipeline_after", "pulse_after")}
-            held = shown = None
-            checked = 0.0
+            held = shown = seen = None
+            checked, news = 0.0, False
             while not should_stop():
                 try:
-                    found, context, moved = None, self.context, cursors
-                    if context is not None and self.service is not None:
+                    found, service, context, moved = None, self.service, self.context, cursors
+                    if context is not None and service is not None:
                         if context["run_id"] != run:
                             run, kind, cursors = context["run_id"], "snapshot", dict.fromkeys(cursors, 0)
-                        [(_, found)] = explorer({"run": run, "once": "1", **cursors}, should_stop)
-                        events, pulse = found["run_events"], found["pulse"]
-                        moved = {"after": events["next_cursor"], "pipeline_after": events["pipeline"]["next_cursor"],
-                                 "pulse_after": pulse["next_cursor"]}
+                        journals = self._journals(service.root, run)  # before the read: what comes meanwhile is the next turn's
+                        if kind == "snapshot" or news or journals != seen:
+                            [(_, found)] = explorer({"run": run, "once": "1", **cursors}, should_stop)
+                            seen = journals
+                            events, pulse = found["run_events"], found["pulse"]
+                            moved = {"after": events["next_cursor"], "pipeline_after": events["pipeline"]["next_cursor"],
+                                     "pulse_after": pulse["next_cursor"]}
                     news = bool(found) and bool(events["events"] or events["pipeline"]["events"] or pulse["events"])
                     now = self._held()
                     running = not shown or not shown["run"] or shown["run"]["pass"]["state"] not in FINAL
