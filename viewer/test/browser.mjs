@@ -301,7 +301,7 @@ try {
     assert.match(await details('Dipendenza').innerText(), /Versione installata\s*2\.0\.1\s*Letta in\s*package-lock\.json\s*Relazione\s*Transitiva/);
     const chosen = name => tree.getByRole('treeitem', { name, exact: true, selected: true });
     for (const name of ['web', 'api']) await treeRow(name).waitFor();  // the first level is open
-    assert.equal(await tree.getByRole('treeitem', { selected: true }).count(), 0);
+    await chosen('Tutti i moduli').waitFor();
     await treeRow('api').press('Enter');
     await details('Modulo').getByRole('heading', { name: 'api', exact: true }).waitFor();
     assert.match(await details('Modulo').innerText(), /Tipo\s*npm[\s\S]*Stato\s*Dedotto[\s\S]*Cartella\s*server[\s\S]*Dipendenze\s*0/);
@@ -315,7 +315,7 @@ try {
     assert.equal(await details('Modulo').count(), 0);
     await treeRow('web').click();
     await counted('2 dipendenze di web').waitFor();
-    await treeRow('web').click();  // the same again: no filter
+    await treeRow('Tutti i moduli').click();
     await counted('2 dipendenze').waitFor();
     await details('Modulo').waitFor({ state: 'hidden' });
     // Where it comes from; Escape closes it, and the focus stays on its button.
@@ -502,7 +502,7 @@ try {
     assert.equal(await doing.getAttribute('aria-valuetext'), '25%');
     await run.getByText('Chiamate: go', { exact: true }).first().waitFor();
     assert.match(await actions.innerText(), /Chiamate: python[\s\S]*no container engine answers · Rimedio: start Docker or Podman[\s\S]*Non possibile/);
-    await says(run, /1 azione non riuscita: il risultato è parziale\.$/);  // what the step cannot do, a fact of it: a note's title follows its tone's word
+    await says(run, /1 azione non conclusa: il risultato è parziale\.$/);  // what the step cannot do, a fact of it: a note's title follows its tone's word
     await forward('Continua').and(page.locator(':enabled')).waitFor();  // a step goes on to the next one, under way or not
     const log = activity.getByRole('list', { name: 'Ultimi eventi', exact: true }).getByRole('listitem');
     assert.equal(await log.count(), 1);  // the events of the step alone: the journal is its chronicle, the plan says how it is
@@ -527,7 +527,7 @@ try {
     // The run is over with a step that failed; a pass that could not go says why, and one that failed is tried again.
     await send([{ kind: 'step.finished', step: 'link_calls', message: '', at }]);
     await serve({ run: { pass: { state: 'unavailable', reason: 'nessun container' } } });
-    await alertIn(run, 'Lacuna: il passaggio che rifinisce il grafo delle chiamate non è disponibile.').filter({ hasText: 'nessun container' }).waitFor();
+    await alertIn(run, 'Il passaggio che rifinisce il grafo delle chiamate non è disponibile.').filter({ hasText: 'nessun container' }).waitFor();
     assert.equal(await run.count(), 1);  // the end does not take the step away
     await serve({ run: { pass: { state: 'failed', reason: 'memoria' }, plan: failing('link_calls') } });
     await alertIn(run, 'Il passo non è riuscito.').filter({ hasText: 'Non riuscita · memoria' }).waitFor();
@@ -689,7 +689,7 @@ try {
     await button(paths, 'Passaggi successivi').click();
     await says(paths, 'Destinazione non provata');
     assert.ok(await focused(paths));
-    assert.match(await paths.innerText(), /Passaggio 2[\s\S]*Lacuna[\s\S]*destinazioni in conflitto/);
+    assert.match(await paths.innerText(), /Passaggio 2[\s\S]*Informazione mancante[\s\S]*destinazioni in conflitto/);
     await button(paths, 'Passaggi precedenti').click();
     await says(paths, 'store:ordini');
     await button(paths, 'Torna agli ingressi').click();
@@ -728,7 +728,7 @@ try {
     await says(synthesis, /Mappa del sistema registrata/);
     assert.equal(await page.getByText('Mappa del sistema parziale').count(), 0);
     await button(synthesis, 'Provenienza').click();
-    const provenance = detail('Provenienza e lacune del grafo');
+    const provenance = detail('Provenienza del grafo');
     await provenance.waitFor();
     assert.match(await provenance.innerText(), /Repository\s+demo\/shop[\s\S]*Directory \/ relazioni\s+2 \/ 4[\s\S]*Passaggio del grafo\s+completato[\s\S]*Limiti dichiarati/);
     await page.keyboard.press('Escape');
@@ -880,8 +880,8 @@ try {
     await button(group, 'Chiudi').click();
     await group.waitFor({ state: 'hidden' });
     await canvas.locator('[aria-current]').waitFor({ state: 'detached' });
-    await button(panel, 'Provenienza e lacune').click();
-    const provenance = detail('Provenienza e lacune del grafo');
+    await button(panel, 'Provenienza').click();
+    const provenance = detail('Provenienza del grafo');
     await provenance.waitFor();
     await page.keyboard.press('Escape');
     await provenance.waitFor({ state: 'hidden' });

@@ -78,7 +78,7 @@ function Filters({ ready }: { ready: boolean }) {
 // The details the whole graph has. Under 620 px the header has no room for both beside the title: they go in one menu (Sigrid's
 // `mobile.md`, «More than that goes in one menu»), whose button takes the focus back when the details close.
 const WHOLE: readonly { detail: Detail; icon: 'history' | 'file'; label: string }[] = [
-  { detail: PROJECT_HISTORY, icon: 'history', label: 'Cronologia' }, { detail: PROVENANCE, icon: 'file', label: 'Provenienza e lacune' },
+  { detail: PROJECT_HISTORY, icon: 'history', label: 'Cronologia' }, { detail: PROVENANCE, icon: 'file', label: 'Provenienza' },
 ];
 function GraphActions({ ready }: { ready: boolean }) {
   const { show } = useFrame();

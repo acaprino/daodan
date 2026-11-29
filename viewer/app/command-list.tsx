@@ -56,7 +56,7 @@ export function CommandsResult() {
             </Cluster>
           </Split>
           {off && <Text id={WHY} variant="note">{off}</Text>}
-          <Grid min="md" gap="lg">{groups.map(group => <Card key={group.key} as="section" aria-label={group.title}>
+          <Grid min="md" gap="lg">{groups.map(group => <Card key={group.key}>
             <Section title={group.title} level={4} icon={<Icon name="package" />} gap="lg">{group.slots.map(slot => <SlotPick key={slot.key} slot={slot} />)}</Section>
           </Card>)}</Grid>
         </>}

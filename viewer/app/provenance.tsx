@@ -13,8 +13,8 @@ import { useModel } from './use-model.ts';
 // What the run says it does not know: facts of the run, so they are not announced.
 function Gaps() {
   const gaps = planGaps(useModel());
-  if (!gaps.length) return <Text as="p" variant="muted">Nessuna lacuna registrata dal run.</Text>;
-  return <Column data-selectable=""><Note tone="warning" announce={false} title={plural(gaps.length, 'lacuna', 'lacune')} items={gaps} /></Column>;
+  if (!gaps.length) return <Text as="p" variant="muted">Nessuna informazione mancante.</Text>;
+  return <Column data-selectable=""><Note tone="warning" announce={false} title={plural(gaps.length, 'informazione mancante', 'informazioni mancanti')} items={gaps} /></Column>;
 }
 
 function Provenance() {
@@ -44,4 +44,4 @@ export function RunName() {
   return slug(ctx(useModel())) || '—';
 }
 
-export const PROVENANCE: Detail = { id: 'provenance', title: 'Provenienza e lacune del grafo', icon: 'info', name: <RunName />, content: <Provenance /> };
+export const PROVENANCE: Detail = { id: 'provenance', title: 'Provenienza del grafo', icon: 'info', name: <RunName />, content: <Provenance /> };

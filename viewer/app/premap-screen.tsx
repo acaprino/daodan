@@ -169,16 +169,16 @@ function Modules({ premap }: Shown) {
   const tight = useTight(), unit = unitOf(premap, s.kept.treeSelected);
   const [chosen, choose] = useChosen('find_modules', DEPENDENCIES);
   const { treeOpen, treeSelected } = s.kept;
-  const nodes = useMemo(() => unitTree(premap.units), [premap]);
+  const nodes = useMemo(() => [{ id: ALL, name: 'Tutti i moduli', icon: 'layers' as const }, ...unitTree(premap.units)], [premap]);
   const expanded = useMemo(() => openBranches(nodes, treeOpen), [nodes, treeOpen]);
   const all = useMemo(() => dependencyRows(premap.units), [premap]), scopes = useMemo(() => scopeFacet(all), [all]);
   const rows = dependenciesIn(all, chosen, unit), { tone, title, text } = modulesVerdict(all, premap.units.length);
   const clear = () => { choose(DEPENDENCIES); model.keep({ treeSelected: '' }); field?.focus(); };
-  // The module pressed filters the dependencies, and is in the details: closing them leaves the filter, pressing it again takes it away.
+  // The module pressed filters the dependencies, and is in the details: closing them leaves the filter.
   const press = (id: string) => {
-    const next = id === treeSelected ? '' : id, chosenUnit = unitOf(premap, next);
-    model.keep({ treeSelected: next });
-    if (chosenUnit) show(unitDetail(chosenUnit));
+    const pressed = unitOf(premap, id);
+    model.keep({ treeSelected: pressed ? id : '' });
+    if (pressed) show(unitDetail(pressed));
     else close();
   };
   const from = <Button variant="ghost" size="sm" onClick={() => show(PROVENANCE)}><Icon name="info" />Da dove vengono</Button>;
@@ -186,7 +186,7 @@ function Modules({ premap }: Shown) {
     <Verdict tone={tone} title={title} action={from}>{text}</Verdict>
     <Board name="modules" first startLabel="Moduli" endLabel="Dipendenze" size={260} start={<>
       <Section title="Moduli" level={3} icon={<Icon name="structure" />}>
-        {nodes.length ? <Tree aria-label="Moduli" nodes={nodes} selected={unit ? treeSelected : null} expanded={expanded}
+        {premap.units.length ? <Tree aria-label="Moduli" nodes={nodes} selected={unit ? treeSelected : ALL} expanded={expanded}
           onSelect={press} onExpandedChange={open => model.keep({ treeOpen: keptBranches(nodes, treeOpen, open) })} />
           : <Text as="p" variant="muted">Nessun modulo trovato.</Text>}
       </Section>

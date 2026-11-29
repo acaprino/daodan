@@ -66,7 +66,7 @@ function Going({ row }: { row: StepRow }) {
     {waiting.length > 0 && <Note tone="warning" announce={false} title="Il passo aspetta la tua risposta."
       actions={<Button variant="outline" size="sm" onClick={model.showHosts}>Rispondi</Button>}>
       <Text data-selectable="">{waiting.flatMap(action => action.hosts).join(', ')}</Text></Note>}
-    {undone.length > 0 && <Note tone="warning" announce={false} title={`${plural(undone.length, 'azione non riuscita', 'azioni non riuscite')}: il risultato è parziale.`}
+    {undone.length > 0 && <Note tone="warning" announce={false} title={`${plural(undone.length, 'azione non conclusa', 'azioni non concluse')}: il risultato è parziale.`}
       items={undone.slice(0, 3).map(action => `${action.title}: ${action.note}`)}
       actions={!shown && undone.length > 3 && <Button variant="outline" size="sm" onClick={() => toggle()}>Vedi tutte</Button>} />}
   </>;

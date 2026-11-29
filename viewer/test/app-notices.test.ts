@@ -92,7 +92,7 @@ test('the log says each event in words, with the titles of the steps, and leaves
   ] }));
   assert.deepEqual(items.map(item => [item.title, item.detail, item.type]), [
     ['Passaggio del grafo interrotto', 'caduto', 'error'], ['Fase completata', 'm', ''], ['altro', 'm', ''], ['Moduli · completato', 'Scritti: modules.json', ''],
-    ['Grafo finale · avviato', 'Legge: a, b', ''], ['Punti di ingresso · lacuna', 'manifest assente Rimedio: aggiungilo', 'gap'],
+    ['Grafo finale · avviato', 'Legge: a, b', ''], ['Punti di ingresso · informazione mancante', 'manifest assente Rimedio: aggiungilo', 'gap'],
     ['Chiamate · strumento non disponibile · pyright', 'manca', ''], ['Pipeline · nota', 'rotto', 'error'],
   ]);
 });
