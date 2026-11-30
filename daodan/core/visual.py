@@ -61,7 +61,7 @@ from daodan.core.snapshot_store import logical_digest, open_snapshot, resolve_ru
 
 SCHEMA = "daodan/visual@1"
 LIMIT = 1000  # the readers' maximum per list: larger inputs are split, never cut in silence
-TECHNOLOGY_CATEGORIES = ("framework", "library", "tool")  # the registry's categories that are nodes under TECHNOLOGIES
+TECHNOLOGY_CATEGORIES = ("framework", "tool")  # the registry's categories that are nodes under TECHNOLOGIES; libraries stay in module stacks
 TECHNOLOGIES = "group:technologies"
 _SECRET_WORDS = ("password=", "passwd=", "secret=", "token=", "apikey=", "api_key=")
 
@@ -280,9 +280,9 @@ def build_envelope(run_dir: Path, *, symbols: bool = True) -> dict:
                 used["counts"]["uses"] += 1
                 used["evidence"] = [*used["evidence"], {"path": sign["path"], "line": sign["line"]}][:20]
 
-    # Frameworks, libraries and tools the stack recognises (a mention is none): a node each, with its entry's type and
+    # Frameworks and tools the stack recognises (a mention or a library is none): a node each, with its entry's type and
     # mark, under the abstract group «Tecnologie»; each module uses those it declares, at the declaring site (a
-    # library with a central version at the site of the module's use of it: its `libraries` row).
+    # framework or tool with a central version at the site of the module's use of it: its `libraries` row).
     built = {item["id"]: item for item in stack["technologies"] if item["category"] in TECHNOLOGY_CATEGORIES}
     for ident, item in built.items():
         ref = f"technology:{ident}"

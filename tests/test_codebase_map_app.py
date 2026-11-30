@@ -797,19 +797,20 @@ def test_a_technology_a_module_declares_is_a_node_under_technologies_and_a_tile_
     one, two = opened(app, web), opened(app, web, admin, f"{web}#web/lib")
     assert next(item for item in one["open"] if item["id"] == web)["projects"] == shown[web]["projects"]
     assert next(item for item in two["open"] if item["id"] == admin)["projects"] == shown[admin]["projects"]
-    # Frameworks, libraries and tools are nodes under «Tecnologie», a group beside the modules that does not choose the
-    # grouping; a mention and a service are not among them. Closed, a module's uses go to the group.
+    # Frameworks and tools are nodes under «Tecnologie», a group beside the modules that does not choose the
+    # grouping; libraries stay in each module's stack (`projects`), and mentions/services are not under «Tecnologie».
     group = "group:technologies"
     built = {f"technology:{item['id']}" for item in stack["technologies"]
-             if item["category"] in ("framework", "library", "tool")}
-    assert {"technology:express", "technology:zod", "technology:jest", "technology:nodejs", "technology:nextjs"} <= built
+             if item["category"] in ("framework", "tool")}
+    assert {"technology:express", "technology:jest", "technology:nodejs", "technology:nextjs"} <= built
+    assert "technology:zod" not in built
     assert not built & {"technology:pushbullet", "technology:stripe"}
     assert (shown[group]["name"], shown[group]["group"], sorted(shown[group]["members"])) == ("Tecnologie", None, sorted(built))
     assert not any(node["id"].startswith("technology:") for node in top["nodes"])
     closed = arrows(top)
-    assert closed[(web, group, "confirmed")]["counts"]["uses"] >= 3  # express, zod, jest at least
+    assert closed[(web, group, "confirmed")]["counts"]["uses"] >= 2  # express, jest at least
     assert closed[(admin, group, "confirmed")]["counts"]["uses"] >= 2  # express, nextjs
-    # Open, each module uses each technology it declares, at the declaring site.
+    # Open, each module uses each framework or tool it declares, at the declaring site.
     techs = opened(app, group)
     assert {node["id"] for node in techs["nodes"] if node["group"] == group} == built
     assert {node["level"] for node in techs["nodes"] if node["group"] == group} == {"codice"}
@@ -822,7 +823,7 @@ def test_a_technology_a_module_declares_is_a_node_under_technologies_and_a_tile_
         {"kind": "uses", "path": "admin/package.json", "line": 5}]
     assert uses[(web, "technology:jest", "confirmed")]["evidence"] == [
         {"kind": "uses", "path": "web/package.json", "line": 9}]
-    assert (web, "technology:zod", "confirmed") in uses and (admin, "technology:nextjs", "confirmed") in uses
+    assert (web, "technology:zod", "confirmed") not in uses and (admin, "technology:nextjs", "confirmed") in uses
     assert not any(target == group for _source, target, _status in uses)
     for found in (top, one, two, techs):
         ends = {node["id"] for node in found["nodes"]} | {
@@ -2349,14 +2350,23 @@ def _upload(port: int, path: str, data: bytes, token: str | None = "t", origin: 
 
 def _sample_project_file(path: Path, *, repo_uri: str | None = "https://github.com/demo/shop") -> Path:
     rows = project_rows.assign([
-        {"key": "module:api", "kind": "node", "provenance": "analysis", "evidence": [],
+        {"key": "module:api", "kind": "node", "provenance": "analysis", "evidence": [{"kind": "source", "locator": "api/pyproject.toml"}],
          "fields": {"parent_id": None, "name": "api", "species": "modulo", "position": "interno",
                     "status": "confermato", "abstraction": "concreto", "catalog_id": None,
-                    "attributes": {"identity": {"producer": "test", "key": "module:api"}, "description": "API server"}}},
+                    "attributes": {"identity": {"producer": "test", "key": "module:api"}, "description": "API server",
+                                   "technologies": ["flask", "zod"], "libraries": ["tiny-helper"]}}},
         {"key": "module:web", "kind": "node", "provenance": "analysis", "evidence": [],
          "fields": {"parent_id": None, "name": "web", "species": "modulo", "position": "interno",
                     "status": "confermato", "abstraction": "concreto", "catalog_id": None,
                     "attributes": {"identity": {"producer": "test", "key": "module:web"}}}},
+        {"key": "node:Home", "kind": "node", "provenance": "analysis", "evidence": [],
+         "fields": {"parent_id": None, "name": "Home", "species": "schermata", "position": "interno",
+                    "status": "confermato", "abstraction": "concreto", "catalog_id": None,
+                    "attributes": {"identity": {"producer": "test", "key": "node:Home"}}}},
+        {"key": "node:Customer", "kind": "node", "provenance": "analysis", "evidence": [],
+         "fields": {"parent_id": None, "name": "Customer", "species": "attore", "position": "esterno",
+                    "status": "confermato", "abstraction": "astratto", "catalog_id": None,
+                    "attributes": {"identity": {"producer": "test", "key": "node:Customer"}}}},
         {"key": "directory:api", "kind": "node", "provenance": "analysis", "evidence": [],
          "fields": {"parent_id": None, "name": "api", "species": "cartella", "position": "interno",
                     "status": "confermato", "abstraction": "concreto", "catalog_id": None,
@@ -2422,6 +2432,9 @@ def test_opening_a_daodan_file_shows_its_graph_and_history_without_analysis(tmp_
         assert g_status == 200 and graph["grouping"] == "modules"
         by_id = {node["id"]: node for node in graph["nodes"]}
         assert {"module:api", "module:web", "external:postgres"} <= set(by_id)
+        assert "node:Home" not in by_id and "node:Customer" not in by_id  # system-map nodes stay out of the code modules view
+        assert {item["id"] for item in by_id["module:api"]["projects"]} == {"flask", "zod"}
+        assert by_id["module:api"]["other_dependencies"] == 1
         assert by_id["module:api"]["files"] == ["api/main.py"]
         assert {(edge["source"], edge["target"]) for edge in graph["edges"]} == {
             ("module:web", "module:api"), ("module:api", "external:postgres"),
@@ -2472,3 +2485,38 @@ def test_opening_a_daodan_file_shows_its_graph_and_history_without_analysis(tmp_
         app.close()
         server.shutdown()
         server.server_close()
+
+
+def test_single_module_directory_grouping_keeps_technologies_connected_and_stack_populated():
+    """When a single-module project groups by directories, the sole module's `uses` edges to «Tecnologie» and its
+    stack (`projects` and `other_dependencies`) attach to its directory even without a manifest file."""
+    envelope = {
+        "entities": [
+            {"ref": "module:.", "type": "component", "name": ".", "location": "internal", "status": "confirmed",
+             "technologies": ["flask", "zod"], "libraries": ["tiny-helper"], "evidence": []},
+            {"ref": "file:app/main.py", "type": "file", "name": "main.py", "path": "app/main.py", "location": "internal"},
+            {"ref": "technology:flask", "type": "technology", "name": "Flask", "location": "external", "mark": "flask"},
+            {"ref": "group:technologies", "type": "group", "name": "Tecnologie", "location": "internal"},
+        ],
+        "relations": [
+            {"ref": "uses:module:.->technology:flask", "kind": "uses", "source": "module:.", "target": "technology:flask",
+             "status": "confirmed", "counts": {"uses": 1}, "evidence": []},
+        ],
+        "memberships": [
+            {"member": "technology:flask", "group": "group:technologies", "view": "logical"},
+        ],
+        "gaps": [], "meta": {},
+        "technologies": [
+            {"id": "flask", "name": "Flask", "type": "servizio o API", "category": "framework", "mark": "flask",
+             "paths": [], "evidence": []},
+            {"id": "zod", "name": "Zod", "type": "altro", "category": "library", "paths": [], "evidence": []},
+        ],
+    }
+    closed = app_view.view(envelope)
+    assert closed["grouping"] == "directories"
+    by_id = {node["id"]: node for node in closed["nodes"]}
+    assert ("directory:app", "group:technologies") in {(e["source"], e["target"]) for e in closed["edges"]}
+    assert {p["id"] for p in by_id["directory:app"]["projects"]} == {"flask", "zod"}
+    assert by_id["directory:app"]["other_dependencies"] == 1
+    opened = app_view.view(envelope, ("group:technologies",))
+    assert ("directory:app", "technology:flask") in {(e["source"], e["target"]) for e in opened["edges"]}

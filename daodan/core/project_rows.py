@@ -24,7 +24,7 @@ STATUS_BACK = {"confermato": "confirmed", "dedotto": "inferred", "incompleto": "
 POSITION = {None: "interno", "internal": "interno", "external": "esterno"}
 POSITION_BACK = {"interno": "internal", "esterno": "external", "non visto": "external"}
 GRADE_BACK = {"confermato": "confirmed", "dedotto": "inferred", "incerto": "uncertain", "osservato": "observed", "dichiarato": "confirmed"}
-DESCRIPTIVE = ("description", "languages", "technologies")
+DESCRIPTIVE = ("description", "languages", "technologies", "libraries")
 FLOW_FIELDS = ("entry_kind", "site", "column", "event", "shape", "complete")
 STEP_FIELDS = ("site", "route", "origin", "resolver", "conflict")
 
@@ -406,6 +406,8 @@ def to_envelope(db) -> dict:
     entities: list[dict] = []
     known: set[str] = set()
     dir_files: dict[str, list[str]] = {}
+    catalog_by_ref: dict[str, str] = {}
+    marked: set[str] | None = None
     for oid, row in rows.items():
         if row["kind"] != "node":
             continue
@@ -433,12 +435,17 @@ def to_envelope(db) -> dict:
         if node_type is not None:
             entity["node_type"] = node_type
         if f.get("catalog_id"):
-            entity["mark"] = f["catalog_id"]
+            catalog_by_ref[ref] = f["catalog_id"]
+            if marked is None:
+                from daodan.core import service_registry
+                marked = service_registry.marked()
+            if f["catalog_id"] in marked:
+                entity["mark"] = f["catalog_id"]
         if kind == "file":
             entity["path"] = identity.get("path") or ref.removeprefix("file:")
         elif kind == "directory":
             entity["path"] = ref.removeprefix("directory:")
-        for extra in ("languages", "technologies"):
+        for extra in ("languages", "technologies", "libraries"):
             if attrs.get(extra):
                 entity[extra] = attrs[extra]
         if row["provenance"] == "manual":
@@ -621,5 +628,68 @@ def to_envelope(db) -> dict:
         "memberships": memberships,
         "flows": flows,
         "gaps": gaps,
-        "technologies": [],
+        "technologies": _technologies(entities, relations, catalog_by_ref),
     }
+
+
+def _technologies(entities: list[dict], relations: list[dict], catalog_by_ref: dict[str, str]) -> list[dict]:
+    """Reconstruct the envelope's `technologies` stack list from technology/external nodes and module attributes."""
+    sites_by_id: dict[str, list[dict]] = {}
+    has_direct_site: set[tuple[str, str]] = set()
+    for rel in relations:
+        if rel["kind"] == "uses":
+            if rel["target"].startswith("technology:"):
+                ident = catalog_by_ref.get(rel["target"]) or rel["target"].removeprefix("technology:")
+                sites_by_id.setdefault(ident, []).extend(rel.get("evidence") or ())
+                if rel.get("evidence"):
+                    has_direct_site.add((rel["source"], ident))
+            elif rel["target"].startswith("external:"):
+                ident = catalog_by_ref.get(rel["target"]) or rel["target"].removeprefix("external:")
+                sites_by_id.setdefault(ident, []).extend(rel.get("evidence") or ())
+                if rel.get("evidence"):
+                    has_direct_site.add((rel["source"], ident))
+    for entity in entities:
+        ref = entity["ref"]
+        if entity["type"] == "technology":
+            ident = catalog_by_ref.get(ref) or ref.removeprefix("technology:")
+            sites_by_id.setdefault(ident, []).extend(entity.get("evidence") or ())
+        elif entity["type"] == "external" and ref in catalog_by_ref:
+            sites_by_id.setdefault(catalog_by_ref[ref], []).extend(entity.get("evidence") or ())
+        for lib in entity.get("libraries") or ():
+            if isinstance(lib, dict) and lib.get("id") and lib.get("path"):
+                site = {"path": lib["path"], **({"line": lib["line"]} if isinstance(lib.get("line"), int) else {})}
+                sites_by_id.setdefault(lib["id"], []).append(site)
+                has_direct_site.add((ref, lib["id"]))
+        for ident in entity.get("technologies") or ():
+            if isinstance(ident, str) and ident:
+                bucket = sites_by_id.setdefault(ident, [])
+                if (ref, ident) not in has_direct_site:
+                    bucket.extend(entity.get("evidence") or ())
+    if not sites_by_id:
+        return []
+    from daodan.core import service_registry
+    registry = {entry["id"]: entry for entry in service_registry.load()["entries"]}
+    marked = service_registry.marked()
+    out: list[dict] = []
+    for ident in sorted(sites_by_id):
+        entry = registry.get(ident)
+        if entry is None:
+            continue
+        category = entry.get("category") or ("service" if entry.get("kind") == "service" else "tool")
+        seen: dict[tuple[str, int | None], dict] = {}
+        for site in sites_by_id[ident]:
+            path = site.get("path") if isinstance(site, dict) else None
+            if path:
+                line = site.get("line") if isinstance(site.get("line"), int) else None
+                seen[(path, line)] = {"path": path, **({"line": line} if line else {})}
+        evidence = list(seen.values())
+        out.append({
+            "id": ident,
+            "name": entry["name"],
+            "type": entry.get("type") or "altro",
+            "category": category,
+            **({"mark": ident} if ident in marked else {}),
+            "paths": sorted({item["path"] for item in evidence}),
+            "evidence": evidence,
+        })
+    return out
