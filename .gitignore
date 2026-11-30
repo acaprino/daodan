@@ -2,7 +2,13 @@
 .venv/
 __pycache__/
 *.py[cod]
-.jcode/local/
+.pytest_cache/
+.ruff_cache/
+.claude/
+.jcode/
+.marionette/
+.playwright-mcp/
+.superpowers/
 .daodan/
 effectiveness-metrics.json*
 
