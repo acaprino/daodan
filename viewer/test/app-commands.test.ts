@@ -2,11 +2,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  argvOf, commandFacts, commandList, confirmBody, confirmedWords, draftErrors, draftOf, gradeOf, hasPreselection, isReady, KINDS,
-  lineOf, NONE, offerNote, pickedCount, PRESELECTED, removeBody, removedWords, runBody, runOff, runWords, setBody, setWords, sourceOf, titleOf,
-  workOf,
+  argvOf, commandFacts, commandList, confirmBody, confirmedWords, draftErrors, draftOf, ENV_NONE, ENV_USER, envNameError,
+  envOptionLabel, gradeOf, hasPreselection, isReady, KINDS, lineOf, NONE, offerNote, pickedCount, PRESELECTED, removeBody,
+  removedWords, resolveSlotEnv, runBody, runOff, runWords, setBody, setWords, sourceOf, titleOf, workOf,
 } from '../app/commands.ts';
-import type { AppState, Command, Plan } from '../app/server.ts';
+import type { AppState, Command, Plan, SlotVariables } from '../app/server.ts';
 
 // The plan as the server gives it, with the alternatives of its `observe` and `explore` actions (`plan._alternatives`).
 const PLAN: Plan = JSON.parse(readFileSync(new URL('./plan.json', import.meta.url), 'utf8'));
@@ -159,4 +159,76 @@ test('the buttons wait for the analysis and for a list that follows a command', 
   assert.deepEqual(offerNote(state({ offer: { state: 'failed', cause: 'disco pieno' } })),
     { tone: 'warning', title: 'L’elenco non ha seguito il comando impostato.', text: 'disco pieno' });
   assert.equal(offerNote(state({ offer: { state: 'skipped', cause: 'a JSON snapshot plans none' } }))?.tone, 'info');
+});
+
+test('command variables show every found source, hide tracked .env values, switch whole profiles and keep custom values out of choices', () => {
+  const bundle: SlotVariables = {
+    kind: 'starts', root: '.', runner: null, profiles: ['ci', 'example'], default_profile: 'ci', profile: 'ci',
+    items: [
+      {
+        name: 'DATABASE_URL', preselected: 'ci:ci.yml#jobs.test', chosen: 'ci:ci.yml#jobs.test',
+        options: [
+          { id: 'ci:ci.yml#jobs.test', kind: 'ci', source: 'ci.yml#jobs.test', value: 'postgres://localhost:5432/app', hidden: false, other_folder: false },
+          { id: 'example:.env.example', kind: 'example', source: '.env.example', value: 'postgres://placeholder/db', hidden: false, other_folder: false },
+          { id: 'ci:ci.yml#jobs.backend.steps.3', kind: 'ci', source: 'ci.yml#jobs.backend.steps.3', value: 'postgres://localhost:5432/be', hidden: false, other_folder: true, folder: 'backend', step_name: 'Backend tests' },
+        ],
+      },
+      {
+        name: 'API_SECRET', preselected: null, chosen: null,
+        options: [
+          { id: 'dotenv:.env', kind: 'dotenv', source: '.env', value: null, hidden: true, other_folder: false },
+        ],
+      },
+    ],
+    ci_steps: [
+      { declared_in: 'ci.yml#jobs.backend.steps.2', name: 'Seed backend', cwd: 'backend', folder: 'backend', other_folder: true, preselected: false, chosen: false },
+    ],
+  };
+  assert.match(envOptionLabel(bundle.items[0].options[0]), /^CI \(ci\.yml#jobs\.test\): postgres:\/\/localhost:5432\/app$/);
+  assert.match(envOptionLabel(bundle.items[0].options[2]), /^CI \(backend\) \(Backend tests · ci\.yml#jobs\.backend\.steps\.3\):/);
+  assert.equal(envOptionLabel(bundle.items[1].options[0]), 'File .env: valore nascosto');
+
+  // Default arrives on CI; switching profile to `example` moves DATABASE_URL to `.env.example` at once.
+  const onCi = resolveSlotEnv(bundle, undefined)!;
+  assert.equal(onCi.items.find(i => i.name === 'DATABASE_URL')?.pick, 'ci:ci.yml#jobs.test');
+  assert.equal(onCi.items.find(i => i.name === 'API_SECRET')?.pick, ENV_NONE);
+  assert.equal(onCi.ciSteps[0].active, false);
+
+  const onExample = resolveSlotEnv(bundle, { profile: 'example', vars: {} })!;
+  assert.equal(onExample.profile, 'example');
+  assert.equal(onExample.items.find(i => i.name === 'DATABASE_URL')?.pick, 'example:.env.example');
+
+  // Per-variable override, user custom secret and toggling an other-folder CI pre-step.
+  const groups = commandList(PLAN, {}, {
+    [commandList(PLAN)[2].slots[0].key]: {
+      profile: 'example',
+      vars: { DATABASE_URL: ENV_USER },
+      customValues: { DATABASE_URL: 'super-secret-dsn' },
+      added: ['EXTRA_TOKEN'],
+      ciSteps: {},
+    },
+  });
+  const webSlot = groups[2].slots[0];
+  assert.equal(webSlot.variables?.items.find(i => i.name === 'DATABASE_URL')?.pick, ENV_USER);
+  assert.equal(webSlot.variables?.items.find(i => i.name === 'EXTRA_TOKEN')?.pick, ENV_USER);
+  const body = runBody(groups, {
+    [webSlot.key]: {
+      profile: 'example',
+      vars: { DATABASE_URL: ENV_USER, EXTRA_TOKEN: ENV_USER },
+      customValues: { DATABASE_URL: 'super-secret-dsn', EXTRA_TOKEN: 'tok-999' },
+      added: ['EXTRA_TOKEN'],
+    },
+  });
+  const webChoice = body.choices.find(c => c.root === 'web') as Record<string, unknown>;
+  // Choices (stored in .daodan) carry ONLY source ids (`user`), NEVER secret strings.
+  assert.deepEqual(webChoice.env, { DATABASE_URL: ENV_USER, EXTRA_TOKEN: ENV_USER });
+  assert.equal(webChoice.env_profile, 'example');
+  assert.ok(!JSON.stringify(body.choices).includes('super-secret-dsn'));
+  assert.ok(!JSON.stringify(body.choices).includes('tok-999'));
+  assert.deepEqual(body.env_values, [
+    { kind: 'starts', root: 'web', runner: null, values: { DATABASE_URL: 'super-secret-dsn', EXTRA_TOKEN: 'tok-999' } },
+  ]);
+  assert.equal(envNameError(''), 'Scrivi il nome della variabile.');
+  assert.equal(envNameError('1BAD'), 'Usa lettere, cifre e underscore, iniziando con una lettera o underscore.');
+  assert.equal(envNameError('MY_VAR_1'), '');
 });

@@ -546,7 +546,8 @@ def test_the_plan_of_the_viewer_s_tests_has_the_server_s_ids_states_kinds_and_ke
                                                                      "started_at", "ended_at"} for step in fixture["steps"])
     base = set(planning._action("x", "x", "read", {}, False, False, {"state": "pending"}))
     assert all(base <= set(action) <= base | {"tools", "phases", "hosts", "gap", "cause", "remedy", "by", "grade",
-                                              "alternatives", "none_chosen", "memory"} for action in fixture["actions"])
+                                              "alternatives", "none_chosen", "variables", "memory"}
+               for action in fixture["actions"])
     assert {action["state"] for action in fixture["actions"]} <= set(planning.ACTION_STATES)
     assert {action["kind"] for action in fixture["actions"]} <= set(planning.ACTIONS)
     assert all(action["step"] == planning.KINDS[action["kind"]][0] for action in fixture["actions"])
@@ -834,3 +835,73 @@ def test_tauri_mobile_targets_keep_an_active_desktop_action_runnable_and_defer_a
     actions = {action["target"]["root"]: action for action in planning._found(manifest, {}, {}, [], lambda *_: None)["explore"]}
     assert actions["desk"]["state"] != "not_possible" and actions["desk"]["target"]["surface"] == "webview"
     assert (actions["mob"]["state"], actions["mob"]["gap"]) == ("not_possible", "ui_execution_deferred:android")
+
+
+def test_plan_lists_command_variables_with_all_sources_hides_secrets_and_never_preselects_other_folders(tmp_path, shared, monkeypatch):
+    """`T3.B.35`: `plan._found` attaches per-slot `variables` showing CI, `.env.example`, hidden tracked `.env`
+    (`container.named`, value None) and user custom values (`has_value: True`, value None — never leaked in the plan);
+    CI variables and pre-steps from another folder appear with `other_folder: True` and are never preselected."""
+    import json
+    import subprocess
+    from daodan.core import commands
+    from daodan.core import entry_points
+    from daodan.core import premap
+    from daodan.core import stack_recognition
+    from daodan.core import technologies
+    planning = _planning()
+    project = tmp_path / "proj"
+    project.mkdir()
+    (project / "package.json").write_text('{"scripts":{"dev":"node server.js"}}\n', encoding="utf-8")
+    (project / ".env.example").write_text("DATABASE_URL=postgres://placeholder.invalid/db\nAPP_NAME=demo\n", encoding="utf-8")
+    (project / ".env").write_text("SECRET_TOKEN=super-secret-value\n", encoding="utf-8")
+    for cmd in (["init", "-q"], ["add", "-A"], ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "x"]):
+        subprocess.run(["git", *cmd], cwd=project, check=True)
+    key = str(project.resolve())
+    commands.set_env_values(key, [{"kind": "starts", "root": ".", "runner": None, "values": {"USER_SECRET": "top-secret-42"}}])
+    manifest = tmp_path / "manifest.sqlite"
+    record = tmp_path / "premap.json"
+    record.write_text(json.dumps({
+        "sources": [],
+        "starts": [{"root": ".", "mode": "dev", "runner": "npm", "argv": ["npm", "run", "dev"], "surface": "web",
+                    "declared_in": "package.json#scripts.dev", "port": 3000, "needs_build": False}],
+        "tests": [{"root": "backend", "runner": "pytest", "declared_in": "backend/pyproject.toml#pytest"}],
+        "services": [
+            {"name": "db", "image": "postgres:16", "declared_in": "ci.yml#jobs.backend.services.db", "host": "localhost",
+             "job_env": {"DATABASE_URL": "postgres://localhost:5432/backend"}, "dotenv": {"SECRET_TOKEN": ".env"}},
+        ],
+        "ci_steps": [
+            {"declared_in": "ci.yml#jobs.backend.steps.1", "tests": "backend/pyproject.toml#pytest",
+             "name": "Seed backend", "cwd": "backend", "run": "python seed.py"},
+            {"declared_in": "ci.yml#jobs.backend.steps.2", "tests": "backend/pyproject.toml#pytest",
+             "test": True, "env": {"BACKEND_FLAG": "1"}},
+        ],
+    }), encoding="utf-8")
+    technologies.path(manifest).write_text(json.dumps({"schema": technologies.SCHEMA, "technologies": [], "units": []}), encoding="utf-8")
+    monkeypatch.setattr(premap, "state", lambda m: {"state": "fresh"})
+    monkeypatch.setattr(premap, "path", lambda m: record)
+    monkeypatch.setattr(entry_points, "state", lambda m: {"state": "stale"})
+    monkeypatch.setattr(stack_recognition, "state", lambda m: "stale")
+
+    found = planning._found(manifest, {}, {}, [], lambda *_: None, key)
+    [explore_action] = found["explore"]
+    [bundle] = explore_action["variables"]
+    # Exact-folder CI has no values (backend/ is another folder), so default profile is `example`.
+    assert bundle["default_profile"] == "example" and bundle["profile"] == "example"
+    by_name = {item["name"]: item for item in bundle["items"]}
+    # DATABASE_URL has both exact-folder `.env.example` (preselected) and other-folder CI (never preselected).
+    assert by_name["DATABASE_URL"]["preselected"] == "example:.env.example"
+    ci_opt = next(o for o in by_name["DATABASE_URL"]["options"] if o["kind"] == "ci")
+    assert ci_opt["other_folder"] is True and ci_opt["folder"] == "backend"
+    # Other-folder CI test step variable and pre-step appear with other_folder=True and are never preselected.
+    assert by_name["BACKEND_FLAG"]["preselected"] is None
+    assert by_name["BACKEND_FLAG"]["options"][0]["other_folder"] is True
+    assert bundle["ci_steps"] == [{"declared_in": "ci.yml#jobs.backend.steps.1", "name": "Seed backend",
+                                   "cwd": "backend", "folder": "backend", "other_folder": True,
+                                   "preselected": False, "chosen": False}]
+    # Tracked `.env` secret and user-written secret NEVER expose their values in the plan.
+    assert by_name["SECRET_TOKEN"]["options"] == [{"id": "dotenv:.env", "kind": "dotenv", "source": ".env",
+                                                   "value": None, "hidden": True, "other_folder": False}]
+    assert by_name["USER_SECRET"]["options"] == [{"id": "user", "kind": "user", "source": "persona",
+                                                  "value": None, "hidden": True, "has_value": True, "other_folder": False}]
+    dumped = json.dumps(found)
+    assert "super-secret-value" not in dumped and "top-secret-42" not in dumped

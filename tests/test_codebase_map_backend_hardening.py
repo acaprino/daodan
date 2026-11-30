@@ -712,6 +712,7 @@ def test_node_sha256_pins_and_host_runner_isolation(tmp_path, monkeypatch):
 
 
 def test_project_file_find_and_applied_avoid_full_state_scan(tmp_path, monkeypatch):
+    from contextlib import closing
     from daodan.core import project_file, project_rows
 
     db_path = tmp_path / "demo.daodan"
@@ -723,7 +724,7 @@ def test_project_file_find_and_applied_avoid_full_state_scan(tmp_path, monkeypat
         {"key": "flow:checkout", "kind": "flow", "provenance": "analysis", "evidence": [],
          "fields": {"name": "Checkout", "feature_id": None,
                     "attributes": {"identity": {"producer": "test", "key": "flow:checkout"}}}},
-    ])
+    ], {})
     project_file.create(
         db_path, name="demo", author="tester",
         source={"repository_uri": None, "git_commit": "a" * 40, "git_committed_at": None,
@@ -731,7 +732,7 @@ def test_project_file_find_and_applied_avoid_full_state_scan(tmp_path, monkeypat
         analysis={"daodan_version": "test", "config": {}, "started_at": "2026-11-30T00:00:00Z"},
         rows=rows,
     )
-    with project_file.open_project(db_path, write=True) as db:
+    with closing(project_file.open_project(db_path, write=True)) as db:
         api_id = project_file.find(db, "module:api")
         flow_id = project_file.find(db, "flow:checkout")
         project_file.edit(db, object_id=api_id, field_path="/name", value="API Renamed",
@@ -739,7 +740,7 @@ def test_project_file_find_and_applied_avoid_full_state_scan(tmp_path, monkeypat
         project_file.edit(db, object_id=api_id, field_path="/attributes/description", value="Custom desc",
                           author="tester", base_rev=project_file.head(db), summary="desc")
 
-    with project_file.open_project(db_path) as db:
+    with closing(project_file.open_project(db_path)) as db:
         monkeypatch.setattr(
             project_file, "state",
             lambda *a, **kw: (_ for _ in ()).throw(AssertionError("find()/applied() must not call state()")),
@@ -772,6 +773,8 @@ def test_manifest_binding_caches_directory_stamps_and_invalidates_on_change(tmp_
     subprocess.run(["git", "init", "-q", str(project)], check=True)
     service = mcp_service.MapService(project)
     service.create_run(".", "r1", engine=False)
+    # create_run() ends with _status(), which warms _binding_cache before the spy is installed.
+    service._binding_cache.clear()
 
     calls = []
     real_headers = mcp_service.file_headers
@@ -789,7 +792,7 @@ def test_manifest_binding_caches_directory_stamps_and_invalidates_on_change(tmp_
 
     # Mutating a directory invalidates the cached stamp and triggers a fresh check.
     cached_key = next(iter(service._binding_cache))
-    service._binding_cache[cached_key][project / "src"] = (0, 0, 0)
+    service._binding_cache[cached_key][service.project_root / "src"] = (0, 0, 0)
     service.status("r1")
     assert len(calls) > first_count
 

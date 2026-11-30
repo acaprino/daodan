@@ -367,25 +367,37 @@ class App:
             self.offered = result
 
     def run(self, body: dict) -> dict:
-        """The button: keep what runs and start it. `{"choices": [{kind, root, runner, source, declared_in, argv}]}`
-        keeps the person's choice (`commands.choose`, `source` null for none in that slot), `{"preselected": true}`
-        each slot's preselection of what the last analysis offered (`dynamic.preselected`), and `{"choices": null}`
-        forgets the choice and starts nothing. Then the pass starts again, its fresh static steps reused, and its
-        dynamic step runs what is kept (`MapService.index`, `run_commands="chosen"`); its end is followed again
-        (`_follow`), so the links, the map and the project file follow what it observed. Refused while the analysis
-        or the engine's work on it runs."""
+        """The button: keep what runs and start it. `{"choices": [{kind, root, runner, source, declared_in, argv,
+        env_profile?, env?, ci_steps?}], "env_values"?: [{kind, root, runner?, values: {name: value | null}}]}`
+        keeps the person's choice (`commands.choose`, `source` null for none in that slot; only variable source ids
+        enter `.daodan`, while user-written custom `env_values` stay in the local per-user cache via
+        `commands.set_env_values`, never in `.daodan`), `{"preselected": true}` each slot's preselection of what the
+        last analysis offered (`dynamic.preselected`), and `{"choices": null}` forgets the choice and starts nothing.
+        Then the pass starts again, its fresh static steps reused, and its dynamic step runs what is kept
+        (`MapService.index`, `run_commands="chosen"`); its end is followed again (`_follow`), so the links, the map
+        and the project file follow what it observed. Refused while the analysis or the engine's work on it runs."""
         service, run_id = self._active()
         project, preselect = self._project(), body.get("preselected")
         if preselect not in (None, True) or (preselect is True) == ("choices" in body):
             raise ValueError('the body is {"choices": [choice, ...] | null} or {"preselected": true}')
+        if preselect is True and "env_values" in body:
+            raise ValueError('env_values cannot be sent with {"preselected": true}')
         self._idle("run the commands when it ends")
         choices = body.get("choices")
+        env_values = body.get("env_values")
         if preselect:
             from daodan.core import dynamic
             offered = service.offer(run_id, check=True)["offered"]
             choices = [one for alternatives in offered.values() for one in dynamic.preselected(alternatives)]
             if not choices:
                 raise ValueError("the last analysis offered no command to run")
+        if env_values is not None:
+            if choices is not None:
+                if not isinstance(choices, list):
+                    raise ValueError("the choices are a list, or null")
+                for one in choices:
+                    commands._choice(project, one)
+            commands.set_env_values(project, env_values)
         commands.choose(project, choices)
         if choices is None:
             return self.state({})

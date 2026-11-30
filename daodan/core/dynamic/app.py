@@ -183,7 +183,8 @@ def _picked(record: dict, picked: list[dict]) -> dict[str, dict]:
 
 
 def plan(record: dict, explore: bool = False, seeds: tuple[str, ...] = (), pages: list[dict] = (),
-         units: list[dict] = (), picked: list[dict] | None = None) -> dict:
+         units: list[dict] = (), picked: list[dict] | None = None,
+         project: Path | str | None = None, choices: list[dict] | None = None) -> dict:
     """`{apps, gaps, roots, toolchains, explore, seeds, beside}` from the pre-map `record`: see the module's docstring. An
     app is the `starts` entry picked for a folder (`picked`, the step's `dynamic.picked`; None: the one `chosen`), with
     its `build` entry where it needs one; a folder not picked starts nothing and gives no gap for it. `beside`, what
@@ -241,7 +242,7 @@ def plan(record: dict, explore: bool = False, seeds: tuple[str, ...] = (), pages
                 if root not in starts and surface(entry, held) in ACTIVE}
     quiet = {posixpath.normpath(root or ".") for root, entry in starts.items() if entry.get("surface") in ACTIVE} | left_out
     gaps += _deferred(units, quiet) + _declared_deferred(record, units, left_out)
-    beside = _beside(record, apps)
+    beside = _beside(record, apps, project=project, choices=choices)
     node = any(one["family"] == "node" for one in apps)  # the project's Node restore, only for a Node start
     return {"apps": apps, "gaps": [*gaps, *beside.pop("gaps")],
             "roots": sorted(premap.roots(record, typescript.UNIT_KINDS, typescript.WORKSPACES)) if node else [],
@@ -273,12 +274,18 @@ def _stated(record: dict, one: dict) -> list[dict]:
     return [item for item in stated if item.get("tool") == tool]
 
 
-def _beside(record: dict, apps: list[dict]) -> dict:
+def _beside(record: dict, apps: list[dict], project: Path | str | None = None,
+            choices: list[dict] | None = None) -> dict:
     """What the project's CI gives the tests of the folder of an app of `apps`, which the app's run gets too, as an
     observer's (`container.beside`): `services` (`dynamic.services`), `env`, the variables of the jobs that declare
     them and of the test steps of those tests, and `steps`, those the jobs run before them (`dynamic.ci_steps`, for
     the pre-map's `tests` of the app's folder that a job of the CI runs: a `ci_steps` fact names them); `paths`, where
-    each service is declared; `gaps`, what of it does not run as declared. Nothing without an app."""
+    each service is declared; `gaps`, what of it does not run as declared. When `project` or `choices` is given
+    (`T3.B.35`), variables and CI pre-steps are resolved through `dynamic.variables_of` and `dynamic.resolve_env`:
+    exact-folder CI wins over `.env.example`, choices override profile or single variables, `dotenv_env` names only
+    selected `.env` entries, and `user_vars` names (never values) of locally kept user-written variables. Nothing
+    without an app."""
+    from daodan.core import commands, container, dynamic
     from daodan.core.dynamic import _service_paths, ci_steps, services
     if not apps:
         return {"services": [], "env": {}, "steps": [], "paths": {}, "gaps": []}
@@ -287,8 +294,45 @@ def _beside(record: dict, apps: list[dict]) -> dict:
     declared = services(record)
     stepped = ci_steps(record, [test for test in record.get("tests") or () if test.get("declared_in") in ran
                                 and posixpath.normpath(test.get("root") or ".") in folders])
-    return {"services": declared["services"], "env": {**declared["env"], **stepped["env"]}, "steps": stepped["steps"],
-            "paths": _service_paths(record), "gaps": [*declared["gaps"], *stepped["gaps"]]}
+    if project is None and choices is None:
+        return {"services": declared["services"], "env": {**declared["env"], **stepped["env"]}, "steps": stepped["steps"],
+                "paths": _service_paths(record), "gaps": [*declared["gaps"], *stepped["gaps"]]}
+    try:
+        tracked = container.tracked(Path(project)) if project is not None else {}
+    except (container.Gap, OSError):
+        tracked = {}
+    all_user = commands.env_values(str(Path(project).resolve())) if project is not None else {}
+    env: dict[str, str] = {}
+    dotenv_env: list[tuple[str, str]] = []
+    user_vars: list[tuple[str, str]] = []
+    chosen_steps: list[dict] = []
+    explicit_steps = False
+    for one in apps:
+        root = posixpath.normpath(one["root"] or ".")
+        c = dynamic._slot_choice(choices, "starts", root)
+        uvals = all_user.get(commands.env_slot_key("starts", root)) or {}
+        ex_files = dynamic._example_files(project, root, tracked=tracked)
+        bundle = dynamic.variables_of(record, project, "starts", root, choice=c, user_values=uvals, tracked=tracked)
+        resolved = dynamic.resolve_env(bundle, record, uvals, ex_files)
+        env.update(resolved["env"])
+        for pair in resolved["dotenv_env"]:
+            if pair not in dotenv_env:
+                dotenv_env.append(pair)
+        for var_name in sorted(resolved["secret_env"]):
+            if (root, var_name) not in user_vars:
+                user_vars.append((root, var_name))
+        if c and "ci_steps" in c:
+            explicit_steps = True
+        for st in resolved["steps"]:
+            if st not in chosen_steps:
+                chosen_steps.append(st)
+    out = {"services": declared["services"], "env": env,
+           "steps": chosen_steps if explicit_steps else (chosen_steps or stepped["steps"]),
+           "paths": _service_paths(record), "gaps": [*declared["gaps"], *stepped["gaps"]],
+           "dotenv_env": dotenv_env}
+    if user_vars:
+        out["user_vars"] = user_vars
+    return out
 
 
 def _surfaces() -> dict[str, list[str]]:
@@ -706,7 +750,23 @@ def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
     unrun = list(planned.get("gaps") or ())
     if not planned["apps"]:
         return {"state": "ran", "apps": [], "gaps": unrun}
-    dotenv_env = _examples(project, planned["apps"])
+    beside = planned.get("beside") or {}
+    if "dotenv_env" in beside:
+        dotenv_env = [tuple(pair) for pair in beside["dotenv_env"]]
+    elif beside.get("env"):
+        # Direct observe() without plan(..., project=...): default profile is CI when CI gives values, so `.env.example`
+        # placeholders never silently override CI (`T3.B.35`).
+        dotenv_env = []
+    else:
+        dotenv_env = _examples(project, planned["apps"])
+    secret_env: dict[str, str] = {}
+    if beside.get("user_vars"):
+        from daodan.core import commands
+        all_user = commands.env_values(str(project))
+        for root, var_name in beside["user_vars"]:
+            val = (all_user.get(commands.env_slot_key("starts", root)) or {}).get(var_name)
+            if val is not None:
+                secret_env[var_name] = val
     restored = typescript._prepared(project, planned.get("roots") or ())
     restore_lines, shared = node_preparation.options(restored, planned.get("toolchains") or (), ())
     others = _restored(project, planned)  # the other families (`_restored`)
@@ -727,7 +787,6 @@ def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
                    for url, digest, name in dict.fromkeys((preparation.NODE, *chains["files"], *others["files"],
                                                            *others["jvm_files"]))}}
 
-    beside = planned.get("beside") or {}
     with container.beside(beside.get("services") or [], beside.get("env") or {}, beside.get("steps") or []) as said:
         result = container.run_in_container(
             project, ["sh", "-c", execute], image=typescript.IMAGE, out_dir=out_dir, prepare=["sh", "-c", prepare],
@@ -736,7 +795,8 @@ def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
                                 # Electron's downloader reads the proxy's variables only where this one is set
                                 **({"ELECTRON_GET_USE_PROXY": "1"} if _piloted(planned) else {})},
             timeout=len(planned["apps"]) * (BUILD + READY + (EXPLORE if explore else 0) + 300), prepare_timeout=3600,
-            memory=MEMORY, engine=engine, inputs=inputs, keep_root=explore, dotenv_env=dotenv_env, **shared,
+            memory=MEMORY, engine=engine, inputs=inputs, keep_root=explore, dotenv_env=dotenv_env,
+            **({"secret_env": secret_env} if secret_env else {}), **shared,
             **({"pids": jvm.PIDS} if others["jvm"] else {}),
             registries=tuple(dict.fromkeys([*preparation.NODE_REGISTRIES,
                                             *(javascript.ARCHIVES if explore else ()),
@@ -897,7 +957,7 @@ def record(manifest: Path, planned: dict, out_dir: Path, digest: str) -> int:
 
 
 def explore(manifest: Path, project: Path, record_: dict, digest: str, folder: Path, engine=None, pages: list[dict] = (),
-            picked: list[dict] | None = None) -> dict:
+            picked: list[dict] | None = None, choices: list[dict] | None = None) -> dict:
     """The exploration as the step runs it: plan from the pre-map `record_`, the starts `picked` (`plan`) and the framework rows `pages`, explore in the container, keep the pages
     beside `manifest` (`record`). `{state, apps, gaps, kept}` as `observe` has them (`cause` and `remedy` where it did not run), and
     `reused` where the run of the same snapshot (`digest`, the store's), plan (with what the CI gives it, `beside`) and
@@ -906,15 +966,23 @@ def explore(manifest: Path, project: Path, record_: dict, digest: str, folder: P
     environment (`execution_cache.reusable`, as an observer's: a host the user has yet to answer, a service or a step
     of the CI): the next analysis runs again."""
     import hashlib
-    from daodan.core import technologies
+    from daodan.core import commands, technologies
     from daodan.core.dynamic import execution_cache
     planned = plan(record_, explore=True, pages=pages, units=technologies.recorded(manifest).get("units") or (),
-                   picked=picked)
+                   picked=picked, project=project, choices=choices)
     cache = Path(folder) / "explore.json"
     drivers = hashlib.sha256()
     for path in (Path(__file__), *DRIVERS, javascript.RECORDER, python_tests.RECORDER):
         drivers.update(hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).digest())
-    key = hashlib.sha256(json.dumps([digest, planned, drivers.hexdigest()], sort_keys=True).encode()).hexdigest()
+    secret_hashes = {}
+    if planned["beside"].get("user_vars"):
+        all_user = commands.env_values(str(Path(project).resolve()))
+        for root, var_name in planned["beside"]["user_vars"]:
+            val = (all_user.get(commands.env_slot_key("starts", root)) or {}).get(var_name)
+            if val is not None:
+                secret_hashes[f"{root}:{var_name}"] = hashlib.sha256(val.encode("utf-8")).hexdigest()
+    key = hashlib.sha256(json.dumps([digest, planned, drivers.hexdigest(), secret_hashes],
+                                    sort_keys=True).encode()).hexdigest()
     try:
         kept = json.loads(cache.read_text(encoding="utf-8"))
         if kept["key"] == key and planned["apps"]:

@@ -586,6 +586,11 @@ try {
       .getByRole('radio', { name: /^start\s*File del progetto: web\/package\.json#scripts\.start · porta 3000$/, checked: true }).waitFor();
     await found.getByRole('radiogroup', { name: 'Esecuzione dei test in api: pytest', exact: true })
       .getByRole('radio', { name: /^pytest -x\s*Proposto dall’assistente$/, checked: false }).waitFor();
+    // Command variables (`T3.B.35`): profile switch and per-variable dropdown inside the web start card.
+    const webCard = found.getByRole('region', { name: 'web', exact: true });
+    await webCard.getByRole('group', { name: 'Profilo variabili: Avvio dell’app in web', exact: true })
+      .getByRole('button', { name: 'CI', exact: true, pressed: true }).waitFor();
+    await webCard.getByRole('combobox', { name: 'Variabile DATABASE_URL: Avvio dell’app in web', exact: true }).waitFor();
     await button(found, 'Esegui i selezionati (3)').waitFor();
     await tasks.click();
     await button(activity, 'Comando: Esplorazione dell’app in web').click();
