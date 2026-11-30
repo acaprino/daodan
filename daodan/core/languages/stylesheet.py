@@ -65,9 +65,12 @@ _LANGUAGE_NAME = "css"
 # At-rules whose body is a definition, not styles applied where they stand.
 _DEFINITION_AT_RULES = frozenset({"mixin", "function"})
 _BLOCK_NODE_TYPES = frozenset({"block", "keyframe_block_list"})
-_COMMENT_NODE_TYPES = frozenset({"comment", "single_line_comment"})
 _WRAPPER_CLAUSE_TYPES = frozenset({"else_clause", "else_if_clause"})
 _HEX_DIGITS = frozenset("0123456789abcdefABCDEF")
+
+
+def _is_comment_node(node_type: str) -> bool:
+    return "comment" in node_type.lower()
 
 
 def _is_word_char(ch: str) -> bool:
@@ -1245,7 +1248,7 @@ def _extract_ts_span(
     walk = list(reversed(nodes))
     while walk:
         cur = walk.pop()
-        if cur.type in _COMMENT_NODE_TYPES:
+        if _is_comment_node(cur.type):
             _record_ts_comment(cur, raw, sheet)
             comments.append(cur)
             continue
@@ -1314,7 +1317,7 @@ def _parse_with_tree_sitter(
 
         ts_node = tag[1]
         ntype = ts_node.type
-        if ntype in _COMMENT_NODE_TYPES:
+        if _is_comment_node(ntype):
             _record_ts_comment(ts_node, raw, sheet)
             continue
         if ntype in (";", "{", "}"):

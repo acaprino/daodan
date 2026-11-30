@@ -555,12 +555,15 @@ def test_stylesheet_uses_tree_sitter_and_on_statement_callback(monkeypatch):
     monkeypatch.setattr(_treesitter, "get_parser", spy)
     observed = []
     sheet = lang_stylesheet.parse_sheet(
-        "/* header */\n.card {\n  color: red !important;\n  &:hover { opacity: 0.8; }\n}\n",
+        "/* header */\n.card {\n  color: red !important;\n  &:hover { opacity: 0.8; }\n} // trailing\n",
         "scss",
         on_statement=lambda text, start, end, parent: observed.append((text, start, parent.kind if parent else None)),
     )
     assert "scss" in seen_grammars
-    assert len(sheet.comments) == 1 and sheet.comments[0].text == "header"
+    assert [(c.text, c.is_block, c.is_inline) for c in sheet.comments] == [
+        ("header", True, False),
+        ("trailing", False, True),
+    ]
     assert any("color: red !important" in text and kind == "rule" for text, _, kind in observed)
     assert any("opacity: 0.8" in text and kind == "rule" for text, _, kind in observed)
     assert lang_stylesheet.strip_important("red ! important ") == ("red", True)
