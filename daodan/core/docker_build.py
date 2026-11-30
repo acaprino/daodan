@@ -406,36 +406,26 @@ def origin(plan: dict, path: str) -> str | None:
     return plan["copies"].get(posixpath.normpath(path))
 
 
-def _field(number: int, wire: int, value) -> bytes:
-    """One protobuf field, of the two wire types a SCIP document holds (varint, length-delimited)."""
-    out, item = bytearray(), number << 3 | wire
-    for item in (item, *([value] if wire == 0 else [len(value)])):
-        while True:
-            byte, item = item & 0x7F, item >> 7
-            out.append(byte | 0x80 if item else byte)
-            if not item:
-                break
-    return bytes(out) + (b"" if wire == 0 else value)
-
-
 def rewritten(index: Path, plan: dict, out: Path) -> int:
     """The SCIP index at `index`, of documents relative to the build's folder, written to `out` with each
     document named as the checkout's file a COPY brought there (`origin`) and those the steps wrote left out;
     every other field as it was. The number of documents kept."""
-    import code_graph
-    data, kept = bytearray(), 0
-    for number, wire, value in code_graph._fields(Path(index).read_bytes()):
-        if number == 2 and wire == 2:
-            fields = list(code_graph._fields(value))
-            rel = next((part.decode("utf-8", "replace") for n, w, part in fields if n == 1 and w == 2), "")
-            checkout = origin(plan, posixpath.join(plan["workdir"], rel))
-            if checkout is None:
-                continue
-            value = b"".join(_field(n, w, checkout.encode() if n == 1 and w == 2 else part) for n, w, part in fields)
-            kept += 1
-        data += _field(number, wire, value)
-    Path(out).write_bytes(bytes(data))
-    return kept
+    import scip_pb2
+    parsed = scip_pb2.Index.FromString(Path(index).read_bytes())
+    kept = []
+    for document in parsed.documents:
+        checkout = origin(plan, posixpath.join(plan["workdir"], document.relative_path))
+        if checkout is None:
+            continue
+        copy = scip_pb2.Document()
+        copy.CopyFrom(document)
+        copy.relative_path = checkout
+        kept.append(copy)
+    del parsed.documents[:]
+    for copy in kept:
+        parsed.documents.add().CopyFrom(copy)
+    Path(out).write_bytes(parsed.SerializeToString())
+    return len(kept)
 
 
 def provenance(plan: dict) -> dict:

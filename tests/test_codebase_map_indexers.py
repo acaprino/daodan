@@ -515,26 +515,11 @@ def test_node_and_npm_keep_their_caches_in_the_shared_directory(sandbox):
 
 
 def _rooted(index: Path, root: str) -> bytes:
-    """`index` with `root` as its metadata's project root (SCIP: `Index.metadata` 1, `Metadata.project_root` 3)."""
-    def varint(number: int) -> bytes:
-        out = bytearray()
-        while True:
-            byte, number = number & 0x7F, number >> 7
-            out.append(byte | (0x80 if number else 0))
-            if not number:
-                return bytes(out)
-
-    def field(number: int, payload: bytes) -> bytes:
-        return varint(number << 3 | 2) + varint(len(payload)) + payload
-
-    out = b""
-    for number, wire, value in code_graph._fields(index.read_bytes()):
-        assert wire == 2  # the metadata, a document, an external symbol
-        if number == 1:
-            value = b"".join(field(part, item) if kind == 2 else varint(part << 3) + varint(item)
-                             for part, kind, item in code_graph._fields(value) if part != 3) + field(3, root.encode())
-        out += field(number, value)
-    return out
+    """`index` with `root` as its metadata's project root."""
+    import scip_pb2
+    parsed = scip_pb2.Index.FromString(index.read_bytes())
+    parsed.metadata.project_root = root
+    return parsed.SerializeToString()
 
 
 @pytest.mark.parametrize("which", ["go", "rust"])
