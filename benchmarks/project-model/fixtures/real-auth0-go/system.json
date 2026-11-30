@@ -1,1028 +1,278 @@
-{
- "case": "auth0-go",
- "root": "auth0-golang-web-app",
- "scope": "sistema",
- "made": "2026-11-25",
- "commit": "c497850bb91f05f452572aac022945ba9d5ab857",
+{"case": "auth0-go", "root": "auth0-go-c497850b", "scope": "sistema", "commit": "c497850bb91f05f452572aac022945ba9d5ab857", "made": "2026-11-29",
  "nodes": [
-  {
-   "name": "Auth0 Golang Web App",
-   "type": "altro",
-   "what": "L'esempio di Auth0 per un'app web in Go, scritto due volte: su Gin e sulla sola libreria standard.",
-   "members": [
-    "."
-   ],
-   "proof": [
-    {
-     "at": "01-Login/main.go:23",
-     "has": "router.New(auth)"
-    },
-    {
-     "at": "01-Login-Quickstart/main.go:26",
-     "has": "http.NewServeMux()"
-    }
-   ]
-  },
-  {
-   "name": "Utente",
-   "type": "attore",
-   "position": "external",
-   "what": "Chi visita il sito ed entra con il proprio account Auth0.",
-   "evidence": [
-    "01-Login/web/template/home.html",
-    "01-Login-Quickstart/templates/home.html"
-   ],
-   "proof": [
-    {
-     "at": "01-Login/web/template/home.html:20",
-     "has": "qsLoginBtn"
-    }
-   ]
-  },
-  {
-   "name": "Browser",
-   "type": "dispositivo",
-   "position": "external",
-   "what": "Il browser che mostra le pagine e tiene il cookie della sessione.",
-   "evidence": [
-    "01-Login/web/template/home.html",
-    "01-Login-Quickstart/templates/home.html"
-   ],
-   "proof": [
-    {
-     "at": "01-Login/web/static/js/user.js:3",
-     "has": "Cookies.remove"
-    }
-   ]
-  },
-  {
-   "name": "Auth0",
-   "type": "autenticazione",
-   "position": "external",
-   "what": "Il servizio che autentica l'utente e ne dà il profilo.",
-   "evidence": [
-    "01-Login/platform/authenticator/auth.go",
-    "01-Login/web/app/logout/logout.go",
-    "01-Login-Quickstart/auth.go",
-    "01-Login-Quickstart/handlers.go",
-    "01-Login/.env.example",
-    "01-Login-Quickstart/.env.example"
-   ],
-   "registry": "auth0",
-   "family": "provider",
-   "role": "accesso degli utenti: pagina di login, scambio dei token, profilo, uscita",
-   "mode": "OIDC e OAuth2 con go-oidc e x/oauth2 in 01-Login, SDK go-auth0 nel Quickstart; redirect del browser",
-   "proof": [
-    {
-     "at": "01-Login/platform/authenticator/auth.go:22",
-     "has": "AUTH0_DOMAIN"
-    },
-    {
-     "at": "01-Login-Quickstart/auth.go:27",
-     "has": "authentication.New("
-    }
-   ]
-  },
-  {
-   "name": "Github Actions",
-   "type": "servizio o API",
-   "position": "external",
-   "what": "Esegue a ogni push la costruzione dei due esempi e il test del login.",
-   "evidence": [
-    ".github/workflows/ci.yml"
-   ],
-   "registry": "github.actions",
-   "family": "provider",
-   "role": "costruzione, avvio e test del login dei due esempi",
-   "mode": "workflow letto dal servizio a ogni push e pull request",
-   "proof": [
-    {
-     "at": ".github/workflows/ci.yml:42",
-     "has": "docker build -t"
-    }
-   ]
-  },
-  {
-   "name": "01-Login",
-   "type": "applicazione",
-   "inside": "Auth0 Golang Web App",
-   "what": "L'esempio su Gin: un server che offre le pagine e le rotte di accesso sulla porta 3000.",
-   "members": [
-    "01-Login"
-   ],
-   "proof": [
-    {
-     "at": "01-Login/main.go:26",
-     "has": "0.0.0.0:3000"
-    }
-   ]
-  },
-  {
-   "name": "Auth0 Example",
-   "type": "schermata",
-   "inside": "01-Login",
-   "what": "La pagina iniziale, con il pulsante SignIn.",
-   "members": [
-    "01-Login/web/template/home.html",
-    "01-Login/web/app/home/home.go"
-   ],
-   "on": [
-    "Browser"
-   ],
-   "routes": [
-    "GET /"
-   ],
-   "proof": [
-    {
-     "at": "01-Login/web/app/home/home.go:11",
-     "has": "home.html"
-    }
-   ]
-  },
-  {
-   "name": "Welcome",
-   "type": "schermata",
-   "inside": "01-Login",
-   "what": "La pagina dell'utente entrato: avatar, nickname e pulsante Logout.",
-   "members": [
-    "01-Login/web/template/user.html",
-    "01-Login/web/app/user/user.go",
-    "01-Login/web/static/js/user.js"
-   ],
-   "on": [
-    "Browser"
-   ],
-   "routes": [
-    "GET /user"
-   ],
-   "proof": [
-    {
-     "at": "01-Login/web/app/user/user.go:15",
-     "has": "user.html"
-    }
-   ]
-  },
-  {
-   "name": "Rotte di accesso",
-   "type": "servizio o API",
-   "inside": "01-Login",
-   "what": "Le rotte /login, /callback e /logout e il client OIDC verso Auth0.",
-   "members": [
-    "01-Login/web/app/login/login.go",
-    "01-Login/web/app/callback/callback.go",
-    "01-Login/web/app/logout/logout.go",
-    "01-Login/platform/authenticator/auth.go"
-   ],
-   "routes": [
-    "GET /login",
-    "GET /callback",
-    "GET /logout"
-   ],
-   "proof": [
-    {
-     "at": "01-Login/platform/router/router.go:34",
-     "has": "router.GET(\"/login\""
-    }
-   ]
-  },
-  {
-   "name": "Controllo dell'accesso",
-   "type": "funzionalità",
-   "inside": "01-Login",
-   "what": "Il middleware che lascia passare a /user solo chi ha un profilo in sessione.",
-   "members": [
-    "01-Login/platform/middleware/isAuthenticated.go"
-   ],
-   "proof": [
-    {
-     "at": "01-Login/platform/middleware/isAuthenticated.go:13",
-     "has": "Get(\"profile\")"
-    }
-   ]
-  },
-  {
-   "name": "Sessione",
-   "type": "entità",
-   "inside": "01-Login",
-   "what": "Stato, profilo e token d'accesso dell'utente, in un cookie firmato.",
-   "members": [
-    "store:01-Login auth-session/state",
-    "store:01-Login auth-session/profile",
-    "store:01-Login auth-session/access_token"
-   ],
-   "on": [
-    "Browser"
-   ],
-   "proof": [
-    {
-     "at": "01-Login/platform/router/router.go:28",
-     "has": "auth-session"
-    }
-   ]
-  },
-  {
-   "name": "01-Login-Quickstart",
-   "type": "applicazione",
-   "inside": "Auth0 Golang Web App",
-   "what": "Lo stesso esempio su net/http con l'SDK go-auth0, in un solo pacchetto.",
-   "members": [
-    "01-Login-Quickstart"
-   ],
-   "proof": [
-    {
-     "at": "01-Login-Quickstart/main.go:34",
-     "has": "0.0.0.0:3000"
-    }
-   ]
-  },
-  {
-   "name": "Go + Auth0",
-   "type": "schermata",
-   "inside": "01-Login-Quickstart",
-   "what": "La pagina iniziale del Quickstart, con il pulsante Sign In.",
-   "members": [
-    "01-Login-Quickstart/templates/home.html",
-    "01-Login-Quickstart/handlers.go::HomeHandler"
-   ],
-   "on": [
-    "Browser"
-   ],
-   "routes": [
-    "/"
-   ],
-   "proof": [
-    {
-     "at": "01-Login-Quickstart/handlers.go:39",
-     "has": "home.html"
-    }
-   ]
-  },
-  {
-   "name": "Profile",
-   "type": "schermata",
-   "inside": "01-Login-Quickstart",
-   "what": "La pagina dell'utente entrato nel Quickstart: nome, nickname, email e pulsante Sign Out.",
-   "members": [
-    "01-Login-Quickstart/templates/user.html",
-    "01-Login-Quickstart/handlers.go::UserHandler"
-   ],
-   "on": [
-    "Browser"
-   ],
-   "routes": [
-    "/user"
-   ],
-   "proof": [
-    {
-     "at": "01-Login-Quickstart/handlers.go:117",
-     "has": "user.html"
-    }
-   ]
-  },
-  {
-   "name": "Rotte di accesso del Quickstart",
-   "type": "servizio o API",
-   "inside": "01-Login-Quickstart",
-   "what": "Le rotte /login, /callback e /logout del Quickstart e il client go-auth0.",
-   "members": [
-    "01-Login-Quickstart/handlers.go::LoginHandler",
-    "01-Login-Quickstart/handlers.go::CallbackHandler",
-    "01-Login-Quickstart/handlers.go::LogoutHandler",
-    "01-Login-Quickstart/auth.go"
-   ],
-   "routes": [
-    "/login",
-    "/callback",
-    "/logout"
-   ],
-   "proof": [
-    {
-     "at": "01-Login-Quickstart/main.go:28",
-     "has": "mux.HandleFunc(\"/login\""
-    }
-   ]
-  },
-  {
-   "name": "Sessione del Quickstart",
-   "type": "entità",
-   "inside": "01-Login-Quickstart",
-   "what": "Stato, profilo e token d'accesso dell'utente del Quickstart, in un cookie firmato con SESSION_SECRET.",
-   "members": [
-    "store:01-Login-Quickstart auth-session/state",
-    "store:01-Login-Quickstart auth-session/profile",
-    "store:01-Login-Quickstart auth-session/access_token"
-   ],
-   "on": [
-    "Browser"
-   ],
-   "proof": [
-    {
-     "at": "01-Login-Quickstart/handlers.go:22",
-     "has": "SESSION_SECRET"
-    }
-   ]
-  },
-  {
-   "name": "Test del login nel browser",
-   "type": "altro",
-   "inside": "Auth0 Golang Web App",
-   "what": "Il test Playwright che entra con Universal Login in un'app in ascolto sulla porta 3000.",
-   "members": [
-    "tests"
-   ],
-   "proof": [
-    {
-     "at": "tests/login.spec.js:3",
-     "has": "Log in using Universal Login"
-    }
-   ]
-  }
+  {"name": "Auth0 - Go Web App", "type": "altro", "members": ["01-Login", "01-Login-Quickstart", "tests", ".github"], "what": "Two independent Go web applications that show sign-in with Auth0, with one browser test run against each of them in CI.", "proof": [{"at": "README.md:1", "has": "Go Web App"}]},
+
+  {"name": "Login sample", "type": "applicazione", "inside": "Auth0 - Go Web App", "members": ["01-Login"], "on": ["Browser"], "what": "The Gin application that signs a person in with Auth0 through OpenID Connect and shows the profile; pages are rendered on the server.", "proof": [{"at": "01-Login/go.mod:1", "has": "module 01-Login"}, {"at": "01-Login/main.go:26", "has": "0.0.0.0:3000"}]},
+  {"name": "Login Quickstart", "type": "applicazione", "inside": "Auth0 - Go Web App", "members": ["01-Login-Quickstart"], "on": ["Browser"], "what": "The same sign-in sample on the standard library net/http and the go-auth0 SDK, with nothing shared with the Login sample.", "proof": [{"at": "01-Login-Quickstart/go.mod:1", "has": "module myapp"}, {"at": "01-Login-Quickstart/main.go:34", "has": "0.0.0.0:3000"}]},
+  {"name": "Browser tests", "type": "altro", "inside": "Auth0 - Go Web App", "members": ["tests"], "what": "The Playwright test that signs in through Universal Login, on Chromium and on Firefox, against whichever sample answers on port 3000.", "proof": [{"at": "tests/login.spec.js:3", "has": "Log in using Universal Login"}, {"at": "tests/playwright.config.js:8", "has": "baseURL"}]},
+  {"name": "Repository automation", "type": "altro", "inside": "Auth0 - Go Web App", "members": [".github"], "what": "The CI and scan workflows and the settings of the bots that work on the repository.", "proof": [{"at": ".github/workflows/ci.yml:1", "has": "name: CI"}]},
+
+  {"name": "Auth0 Example", "type": "schermata", "inside": "Login sample", "members": ["01-Login/web/template/home.html", "01-Login/web/app/home/home.go"], "on": ["Browser"], "routes": ["GET /"], "what": "The home page of the Login sample, with the SignIn button.", "proof": [{"at": "01-Login/web/template/home.html:18", "has": "Auth0 Example"}, {"at": "01-Login/platform/router/router.go:33", "has": "home.Handler"}]},
+  {"name": "Welcome", "type": "schermata", "inside": "Login sample", "members": ["01-Login/web/template/user.html", "01-Login/web/app/user/user.go", "01-Login/web/static/js/user.js"], "on": ["Browser"], "routes": ["GET /user"], "what": "The page of the signed-in user of the Login sample: picture, nickname and the Logout button.", "proof": [{"at": "01-Login/web/template/user.html:20", "has": "Welcome"}, {"at": "01-Login/platform/router/router.go:36", "has": "user.Handler"}]},
+  {"name": "Login sample: sign-in routes", "type": "servizio o API", "inside": "Login sample", "members": ["01-Login/web/app/login/login.go", "01-Login/web/app/callback/callback.go"], "routes": ["GET /login", "GET /callback"], "what": "The route that sends the browser to Auth0 and the one Auth0 sends it back to.", "proof": [{"at": "01-Login/platform/router/router.go:34", "has": "\"/login\""}, {"at": "01-Login/platform/router/router.go:35", "has": "\"/callback\""}]},
+  {"name": "Login sample: sign-out route", "type": "servizio o API", "inside": "Login sample", "members": ["01-Login/web/app/logout/logout.go"], "routes": ["GET /logout"], "what": "The route that sends the browser to the logout address of Auth0.", "proof": [{"at": "01-Login/platform/router/router.go:37", "has": "\"/logout\""}]},
+  {"name": "Login sample: OpenID Connect client", "type": "autenticazione", "inside": "Login sample", "members": ["01-Login/platform/authenticator"], "what": "The wrapper of the go-oidc provider and the oauth2 configuration: authorization address, code exchange and check of the ID token.", "proof": [{"at": "01-Login/platform/authenticator/auth.go:13", "has": "type Authenticator struct"}]},
+  {"name": "Login sample: access guard", "type": "funzionalità", "inside": "Login sample", "members": ["01-Login/platform/middleware"], "what": "The middleware of /user that redirects to the home page when the session has no profile.", "proof": [{"at": "01-Login/platform/middleware/isAuthenticated.go:12", "has": "func IsAuthenticated"}]},
+  {"name": "Login sample: server", "type": "servizio o API", "inside": "Login sample", "members": ["01-Login/main.go", "01-Login/platform/router"], "what": "The program entry and the Gin router: loads the environment, builds the client, registers the routes and listens on port 3000.", "proof": [{"at": "01-Login/main.go:13", "has": "func main()"}, {"at": "01-Login/platform/router/router.go:20", "has": "func New("}]},
+  {"name": "Login sample: session", "type": "entità", "inside": "Login sample", "members": ["store:01-Login auth-session/state", "store:01-Login auth-session/access_token", "store:01-Login auth-session/profile"], "on": ["Browser"], "what": "The signed cookie auth-session: the OAuth state, the access token and the profile of the user.", "proof": [{"at": "01-Login/platform/router/router.go:28", "has": "auth-session"}]},
+  {"name": "Login sample: static files", "type": "filesystem", "inside": "Login sample", "members": ["01-Login/web/static"], "routes": ["GET /public/*filepath", "HEAD /public/*filepath"], "what": "The folder of style sheet, scripts and logo, read from disk and served under /public.", "proof": [{"at": "01-Login/platform/router/router.go:30", "has": "router.Static(\"/public\""}]},
+  {"name": "Login sample: .env file", "type": "filesystem", "inside": "Login sample", "members": ["01-Login/.env.example"], "what": "The file of the Auth0 settings, read at start; the program stops without it. Only its template is in the repository.", "proof": [{"at": "01-Login/main.go:14", "has": "godotenv.Load()"}, {"at": "01-Login/.gitignore:1", "has": ".env"}]},
+  {"name": "Login sample: container image", "type": "altro", "inside": "Login sample", "members": ["01-Login/Dockerfile", "01-Login/.dockerignore", "01-Login/exec.sh", "01-Login/exec.ps1"], "what": "The image of the Login sample and the two scripts that build and run it.", "proof": [{"at": "01-Login/Dockerfile:1", "has": "FROM golang"}]},
+
+  {"name": "Go + Auth0", "type": "schermata", "inside": "Login Quickstart", "members": ["01-Login-Quickstart/templates/home.html", "01-Login-Quickstart/handlers.go::HomeHandler"], "on": ["Browser"], "routes": ["* /"], "what": "The home page of the Login Quickstart, with the Sign In button; it answers every path no other route takes.", "proof": [{"at": "01-Login-Quickstart/templates/home.html:73", "has": "Go + Auth0"}, {"at": "01-Login-Quickstart/main.go:27", "has": "HomeHandler"}]},
+  {"name": "Profile", "type": "schermata", "inside": "Login Quickstart", "members": ["01-Login-Quickstart/templates/user.html", "01-Login-Quickstart/handlers.go::UserHandler"], "on": ["Browser"], "routes": ["* /user"], "what": "The page of the signed-in user of the Login Quickstart: picture, name, nickname, e-mail and the Sign Out button.", "proof": [{"at": "01-Login-Quickstart/templates/user.html:6", "has": "Profile"}, {"at": "01-Login-Quickstart/main.go:30", "has": "UserHandler"}]},
+  {"name": "Login Quickstart: sign-in routes", "type": "servizio o API", "inside": "Login Quickstart", "members": ["01-Login-Quickstart/handlers.go::LoginHandler", "01-Login-Quickstart/handlers.go::CallbackHandler", "01-Login-Quickstart/handlers.go::generateRandomState"], "routes": ["* /login", "* /callback"], "what": "The route that sends the browser to Auth0 and the one Auth0 sends it back to.", "proof": [{"at": "01-Login-Quickstart/main.go:28", "has": "\"/login\""}, {"at": "01-Login-Quickstart/main.go:29", "has": "\"/callback\""}]},
+  {"name": "Login Quickstart: sign-out route", "type": "servizio o API", "inside": "Login Quickstart", "members": ["01-Login-Quickstart/handlers.go::LogoutHandler"], "routes": ["* /logout"], "what": "The route that expires the session and sends the browser to the logout address of Auth0.", "proof": [{"at": "01-Login-Quickstart/main.go:31", "has": "\"/logout\""}]},
+  {"name": "Login Quickstart: Auth0 client", "type": "autenticazione", "inside": "Login Quickstart", "members": ["01-Login-Quickstart/auth.go"], "what": "The wrapper of the go-auth0 authentication client and the builder of the authorization address.", "proof": [{"at": "01-Login-Quickstart/auth.go:13", "has": "type Authenticator struct"}]},
+  {"name": "Login Quickstart: server", "type": "servizio o API", "inside": "Login Quickstart", "members": ["01-Login-Quickstart/main.go"], "what": "The program entry: loads the environment, sets up the session store and the client, parses the templates, registers the routes and listens on port 3000.", "proof": [{"at": "01-Login-Quickstart/main.go:13", "has": "func main()"}]},
+  {"name": "Login Quickstart: session", "type": "entità", "inside": "Login Quickstart", "members": ["01-Login-Quickstart/handlers.go::initSessionStore", "store:01-Login-Quickstart auth-session/state", "store:01-Login-Quickstart auth-session/access_token", "store:01-Login-Quickstart auth-session/profile"], "on": ["Browser"], "what": "The signed cookie auth-session, valid for one day and hidden from scripts: the OAuth state, the access token and four fields of the profile.", "proof": [{"at": "01-Login-Quickstart/handlers.go:25", "has": "MaxAge:   86400"}, {"at": "01-Login-Quickstart/handlers.go:34", "has": "auth-session"}]},
+  {"name": "Login Quickstart: .env file", "type": "filesystem", "inside": "Login Quickstart", "members": ["01-Login-Quickstart/.env.example"], "what": "The optional file of the Auth0 settings and of the session key, read at start. Only its template is in the repository.", "proof": [{"at": "01-Login-Quickstart/main.go:15", "has": "godotenv.Load()"}, {"at": "01-Login-Quickstart/.gitignore:1", "has": ".env"}]},
+  {"name": "Login Quickstart: container image", "type": "altro", "inside": "Login Quickstart", "members": ["01-Login-Quickstart/Dockerfile", "01-Login-Quickstart/.dockerignore", "01-Login-Quickstart/exec.sh", "01-Login-Quickstart/exec.ps1"], "what": "The image of the Login Quickstart and the two scripts that build and run it.", "proof": [{"at": "01-Login-Quickstart/Dockerfile:1", "has": "FROM golang"}]},
+
+  {"name": "CI workflow", "type": "altro", "inside": "Repository automation", "members": [".github/workflows/ci.yml"], "on": ["Github Actions"], "what": "For each sample: writes its .env, builds its image, starts it and runs the browser test against it.", "proof": [{"at": ".github/workflows/ci.yml:39", "has": "Build and start app"}]},
+  {"name": "Semgrep scan", "type": "lavoro a orario", "inside": "Repository automation", "members": [".github/workflows/semgrep.yml"], "on": ["Github Actions"], "what": "The static scan of the code on pull requests, on pushes to master or main and on the 1st and 15th of each month.", "proof": [{"at": ".github/workflows/semgrep.yml:10", "has": "cron"}, {"at": ".github/workflows/semgrep.yml:23", "has": "semgrep ci"}]},
+  {"name": "Dependency update settings", "type": "altro", "inside": "Repository automation", "members": [".github/dependabot.yml"], "what": "What Dependabot checks every day: the Go modules of the two samples, minor versions only.", "proof": [{"at": ".github/dependabot.yml:3", "has": "gomod"}]},
+  {"name": "Stale issue settings", "type": "altro", "inside": "Repository automation", "members": [".github/stale.yml"], "what": "When an issue or a pull request without activity is marked stale (90 days) and closed (7 more).", "proof": [{"at": ".github/stale.yml:4", "has": "daysUntilStale"}]},
+
+  {"name": "User", "type": "attore", "position": "external", "evidence": ["01-Login/web/template/home.html:20", "01-Login-Quickstart/templates/home.html:75"], "what": "The person who signs in to a sample.", "proof": [{"at": "01-Login/web/template/home.html:20", "has": "qsLoginBtn"}]},
+  {"name": "Developer", "type": "attore", "position": "external", "evidence": ["01-Login/exec.sh:2", "01-Login-Quickstart/README.md:24"], "what": "The person who builds and runs a sample, or pushes a change of it.", "proof": [{"at": "01-Login-Quickstart/README.md:24", "has": "go run ."}]},
+  {"name": "Browser", "type": "dispositivo", "position": "external", "evidence": ["01-Login/web/template/home.html:5", "01-Login-Quickstart/templates/home.html:5", "tests/playwright.config.js:14"], "what": "The web browser that shows the pages and keeps the session cookie.", "proof": [{"at": "01-Login/web/template/home.html:5", "has": "width=device-width"}, {"at": "tests/playwright.config.js:14", "has": "chromium"}]},
+  {"name": "Auth0", "type": "autenticazione", "position": "external", "registry": "auth0", "family": "provider", "role": "identity provider", "mode": "browser redirects and API calls", "evidence": ["01-Login/platform/authenticator/auth.go:20", "01-Login/web/app/logout/logout.go:13", "01-Login-Quickstart/auth.go:27", "01-Login-Quickstart/auth.go:48", "01-Login-Quickstart/handlers.go:129"], "what": "The tenant whose Universal Login signs the person in and that gives the tokens and the profile.", "proof": [{"at": "01-Login/platform/authenticator/auth.go:20", "has": "oidc.NewProvider"}, {"at": "01-Login-Quickstart/auth.go:27", "has": "authentication.New("}]},
+  {"name": "jQuery CDN", "type": "servizio o API", "position": "external", "family": "provider", "role": "source of the jQuery script", "mode": "script loaded by the page", "evidence": ["01-Login/web/template/home.html:3", "01-Login/web/template/user.html:4"], "what": "code.jquery.com, which serves jQuery 3.1.0 to the pages of the Login sample.", "proof": [{"at": "01-Login/web/template/user.html:4", "has": "code.jquery.com"}]},
+  {"name": "BootstrapCDN", "type": "servizio o API", "position": "external", "family": "provider", "role": "source of the Bootstrap and Font Awesome style sheets", "mode": "style sheets loaded by the page", "evidence": ["01-Login/web/template/home.html:8", "01-Login/web/template/user.html:7"], "what": "maxcdn.bootstrapcdn.com, which serves Bootstrap 3.3.7 and Font Awesome 4.7.0 to the pages of the Login sample.", "proof": [{"at": "01-Login/web/template/home.html:8", "has": "maxcdn.bootstrapcdn.com"}]},
+  {"name": "Cloudup", "type": "servizio o API", "position": "external", "family": "provider", "role": "host of the logo of the home page", "mode": "image loaded by the page", "evidence": ["01-Login/web/template/home.html:17"], "what": "i.cloudup.com, which serves one image to the home page of the Login sample.", "proof": [{"at": "01-Login/web/template/home.html:17", "has": "i.cloudup.com"}]},
+  {"name": "Github Actions", "type": "servizio o API", "position": "external", "registry": "github.actions", "family": "provider", "role": "runner of the workflows", "mode": "workflow files read on repository events and on a schedule", "evidence": [".github/workflows/ci.yml", ".github/workflows/semgrep.yml"], "what": "Runs the CI workflow and the Semgrep scan and holds their secrets.", "proof": [{"at": ".github/workflows/ci.yml:16", "has": "runs-on: ubuntu-latest"}]},
+  {"name": "Docker Hub", "type": "altro", "position": "external", "registry": "docker-hub", "family": "provider", "role": "source of the base images", "mode": "image pull at build time", "evidence": ["01-Login/Dockerfile:1", "01-Login-Quickstart/Dockerfile:1", ".github/workflows/semgrep.yml:17"], "what": "The default registry of the golang base images and of the Semgrep image: no image name carries another host.", "proof": [{"at": "01-Login-Quickstart/Dockerfile:1", "has": "golang:1.25-alpine"}]},
+  {"name": "Semgrep", "type": "servizio o API", "position": "external", "family": "provider", "role": "static code scan", "mode": "command line in a workflow, with a token of the Semgrep account", "evidence": [".github/workflows/semgrep.yml:23"], "what": "The scan service whose account the workflow's token names.", "proof": [{"at": ".github/workflows/semgrep.yml:23", "has": "semgrep ci"}]},
+  {"name": "Dependabot", "type": "servizio o API", "position": "external", "registry": "dependabot", "family": "provider", "role": "dependency updates", "mode": "settings file read by the bot", "evidence": [".github/dependabot.yml"], "what": "The bot of GitHub that proposes updates of the Go modules.", "proof": [{"at": ".github/dependabot.yml:2", "has": "updates:"}]},
+  {"name": "Probot Stale", "type": "servizio o API", "position": "external", "family": "provider", "role": "closing of inactive issues", "mode": "settings file read by the bot", "evidence": [".github/stale.yml:1"], "what": "The bot that marks and closes issues and pull requests without activity.", "proof": [{"at": ".github/stale.yml:1", "has": "probot-stale"}]}
  ],
  "flows": [
-  {
-   "name": "Accesso con Auth0",
-   "area": "accesso e identità",
-   "types": [
-    "funzionale"
-   ],
-   "intent": "un visitatore entra con la pagina di login di Auth0",
-   "outcome": "il profilo del token è nel cookie della sessione e la pagina Welcome lo mostra",
-   "nodes": [
-    "Utente",
-    "Auth0 Example",
-    "Rotte di accesso",
-    "Sessione",
-    "Auth0",
-    "Controllo dell'accesso",
-    "Welcome"
-   ],
-   "entries": [
-    {
-     "node": "Utente",
-     "kind": "controllo dell'interfaccia",
-     "what": "preme il pulsante"
-    }
-   ],
-   "effects": [
-    {
-     "node": "Sessione",
-     "what": "il profilo e il token sono scritti o tolti"
-    },
-    {
-     "node": "Welcome",
-     "what": "la pagina è mostrata"
-    }
-   ],
+  {"name": "Sign-in in the Login sample", "area": "accesso e identità", "types": ["funzionale"],
+   "nodes": ["User", "Auth0 Example", "Login sample: sign-in routes", "Login sample: session", "Login sample: OpenID Connect client", "Auth0", "Login sample: access guard", "Welcome"],
    "arrows": [
-    {
-     "from": "Utente",
-     "to": "Auth0 Example",
-     "data": "clic su SignIn",
-     "kind": "attiva",
-     "cite": "01-Login/web/template/home.html:20",
-     "has": "href=\"/login\""
-    },
-    {
-     "from": "Auth0 Example",
-     "to": "Rotte di accesso",
-     "data": "richiesta GET /login",
-     "kind": "chiama",
-     "cite": "01-Login/web/template/home.html:20",
-     "has": "href=\"/login\""
-    },
-    {
-     "from": "Rotte di accesso",
-     "to": "Sessione",
-     "data": "lo stato casuale",
-     "kind": "scrive",
-     "cite": "01-Login/web/app/login/login.go:25",
-     "has": "session.Set(\"state\", state)"
-    },
-    {
-     "from": "Rotte di accesso",
-     "to": "Auth0",
-     "data": "redirect alla pagina di login con client id, URL di ritorno e stato",
-     "kind": "trasferisce",
-     "cite": "01-Login/web/app/login/login.go:31",
-     "has": "auth.AuthCodeURL(state)"
-    },
-    {
-     "from": "Auth0",
-     "to": "Rotte di accesso",
-     "data": "richiesta GET /callback con codice e stato",
-     "kind": "chiama",
-     "cite": "01-Login/platform/router/router.go:35",
-     "has": "router.GET(\"/callback\""
-    },
-    {
-     "from": "Sessione",
-     "to": "Rotte di accesso",
-     "data": "lo stato da confrontare",
-     "kind": "legge",
-     "cite": "01-Login/web/app/callback/callback.go:16",
-     "has": "session.Get(\"state\")"
-    },
-    {
-     "from": "Rotte di accesso",
-     "to": "Auth0",
-     "data": "codice di autorizzazione in cambio dei token; verifica del token ID con le chiavi del servizio",
-     "kind": "chiama",
-     "cite": "01-Login/web/app/callback/callback.go:22",
-     "has": "auth.Exchange("
-    },
-    {
-     "from": "Rotte di accesso",
-     "to": "Sessione",
-     "data": "token d'accesso e profilo",
-     "kind": "scrive",
-     "cite": "01-Login/web/app/callback/callback.go:41",
-     "has": "session.Set(\"profile\", profile)"
-    },
-    {
-     "from": "Rotte di accesso",
-     "to": "Controllo dell'accesso",
-     "data": "redirect a /user",
-     "kind": "chiama",
-     "cite": "01-Login/web/app/callback/callback.go:48",
-     "has": "\"/user\""
-    },
-    {
-     "from": "Sessione",
-     "to": "Controllo dell'accesso",
-     "data": "il profilo, presente o no",
-     "kind": "legge",
-     "cite": "01-Login/platform/middleware/isAuthenticated.go:13",
-     "has": "Get(\"profile\") == nil"
-    },
-    {
-     "from": "Controllo dell'accesso",
-     "to": "Welcome",
-     "data": "la richiesta, quando in sessione c'è un profilo",
-     "kind": "chiama",
-     "cite": "01-Login/platform/middleware/isAuthenticated.go:16",
-     "has": "ctx.Next()"
-    },
-    {
-     "from": "Sessione",
-     "to": "Welcome",
-     "data": "nickname e immagine",
-     "kind": "legge",
-     "cite": "01-Login/web/app/user/user.go:13",
-     "has": "session.Get(\"profile\")"
-    }
-   ]
-  },
-  {
-   "name": "Rifiuto della pagina del profilo senza accesso",
-   "area": "accesso e identità",
-   "types": [
-    "funzionale",
-    "tecnico"
+    {"from": "User", "to": "Auth0 Example", "data": "click on SignIn", "kind": "attiva", "cite": "01-Login/web/template/home.html:20", "has": "SignIn"},
+    {"from": "Auth0 Example", "to": "Login sample: sign-in routes", "data": "sign-in request", "kind": "chiama", "cite": "01-Login/web/template/home.html:20", "has": "href=\"/login\""},
+    {"from": "Login sample: sign-in routes", "to": "Login sample: session", "data": "random state", "kind": "scrive", "cite": "01-Login/web/app/login/login.go:25", "has": "session.Set(\"state\""},
+    {"from": "Login sample: sign-in routes", "to": "Login sample: OpenID Connect client", "data": "random state, for the authorization address", "kind": "chiama", "cite": "01-Login/web/app/login/login.go:31", "has": "auth.AuthCodeURL(state)"},
+    {"from": "Login sample: sign-in routes", "to": "Auth0", "data": "authorization request, by redirect of the browser", "kind": "chiama", "cite": "01-Login/web/app/login/login.go:31", "has": "ctx.Redirect"},
+    {"from": "Auth0", "to": "Login sample: sign-in routes", "data": "authorization code and state, by redirect of the browser", "kind": "chiama", "cite": "01-Login/platform/router/router.go:35", "has": "\"/callback\""},
+    {"from": "Login sample: session", "to": "Login sample: sign-in routes", "data": "saved state, compared with the received one", "kind": "legge", "cite": "01-Login/web/app/callback/callback.go:16", "has": "session.Get(\"state\")"},
+    {"from": "Login sample: sign-in routes", "to": "Login sample: OpenID Connect client", "data": "authorization code", "kind": "chiama", "cite": "01-Login/web/app/callback/callback.go:22", "has": "auth.Exchange("},
+    {"from": "Login sample: OpenID Connect client", "to": "Auth0", "data": "authorization code, exchanged for tokens at the token endpoint", "kind": "chiama", "cite": "01-Login/platform/authenticator/auth.go:32", "has": "provider.Endpoint()"},
+    {"from": "Login sample: sign-in routes", "to": "Login sample: OpenID Connect client", "data": "token holding the ID token to check", "kind": "chiama", "cite": "01-Login/web/app/callback/callback.go:28", "has": "auth.VerifyIDToken("},
+    {"from": "Login sample: OpenID Connect client", "to": "Auth0", "data": "request of the signing keys, for the check of the ID token", "kind": "chiama", "cite": "01-Login/platform/authenticator/auth.go:53", "has": "Verify(ctx, rawIDToken)"},
+    {"from": "Login sample: sign-in routes", "to": "Login sample: session", "data": "access token and profile", "kind": "scrive", "cite": "01-Login/web/app/callback/callback.go:41", "has": "session.Set(\"profile\""},
+    {"from": "Login sample: sign-in routes", "to": "Login sample: access guard", "data": "redirect to the user page", "kind": "chiama", "cite": "01-Login/web/app/callback/callback.go:48", "has": "\"/user\""},
+    {"from": "Login sample: session", "to": "Login sample: access guard", "data": "presence of the profile", "kind": "legge", "cite": "01-Login/platform/middleware/isAuthenticated.go:13", "has": "Get(\"profile\")"},
+    {"from": "Login sample: access guard", "to": "Welcome", "data": "request of the user page", "kind": "chiama", "cite": "01-Login/platform/middleware/isAuthenticated.go:16", "has": "ctx.Next()"},
+    {"from": "Login sample: session", "to": "Welcome", "data": "profile", "kind": "legge", "cite": "01-Login/web/app/user/user.go:13", "has": "session.Get(\"profile\")"},
+    {"from": "Welcome", "to": "User", "data": "picture and nickname", "kind": "trasferisce", "cite": "01-Login/web/template/user.html:20", "has": ".nickname"}
    ],
-   "intent": "un visitatore apre /user senza sessione",
-   "outcome": "il visitatore torna alla pagina iniziale",
-   "nodes": [
-    "Utente",
-    "Controllo dell'accesso",
-    "Sessione",
-    "Auth0 Example"
-   ],
-   "entries": [
-    {
-     "node": "Utente",
-     "kind": "rotta",
-     "what": "apre /user"
-    },
-    {
-     "node": "Sessione",
-     "kind": "cambio di un dato",
-     "what": "la sessione non ha un profilo"
-    }
-   ],
-   "effects": [
-    {
-     "node": "Auth0 Example",
-     "what": "la pagina è mostrata"
-    }
-   ],
+   "entries": [{"node": "Auth0 Example", "kind": "controllo dell'interfaccia", "what": "SignIn button"}, {"node": "Login sample: sign-in routes", "kind": "rotta", "what": "GET /callback, called by Auth0 through the browser"}],
+   "effects": [{"node": "Login sample: session", "kind": "state change", "what": "session with access token and profile"}, {"node": "Welcome", "kind": "shown value", "what": "page of the signed-in user"}, {"node": "Login sample: sign-in routes", "kind": "returned value", "what": "400 on a wrong state, 401 on a failed exchange, 500 on a failed check of the ID token"}]},
+
+  {"name": "Sign-out from the Login sample", "area": "accesso e identità", "types": ["funzionale"],
+   "nodes": ["User", "Welcome", "Login sample: session", "Login sample: sign-out route", "Auth0", "Auth0 Example"],
    "arrows": [
-    {
-     "from": "Utente",
-     "to": "Controllo dell'accesso",
-     "data": "richiesta GET /user",
-     "kind": "chiama",
-     "cite": "01-Login/platform/router/router.go:36",
-     "has": "router.GET(\"/user\""
-    },
-    {
-     "from": "Sessione",
-     "to": "Controllo dell'accesso",
-     "data": "nessun profilo",
-     "kind": "legge",
-     "cite": "01-Login/platform/middleware/isAuthenticated.go:13",
-     "has": "Get(\"profile\") == nil"
-    },
-    {
-     "from": "Controllo dell'accesso",
-     "to": "Auth0 Example",
-     "data": "redirect a /",
-     "kind": "chiama",
-     "cite": "01-Login/platform/middleware/isAuthenticated.go:14",
-     "has": "ctx.Redirect(http.StatusSeeOther, \"/\")"
-    }
-   ]
-  },
-  {
-   "name": "Uscita",
-   "area": "accesso e identità",
-   "types": [
-    "funzionale"
+    {"from": "User", "to": "Welcome", "data": "click on Logout", "kind": "attiva", "cite": "01-Login/web/template/user.html:21", "has": "qsLogoutBtn"},
+    {"from": "Welcome", "to": "Login sample: session", "data": "removal of the cookie in the browser", "kind": "scrive", "cite": "01-Login/web/static/js/user.js:3", "has": "Cookies.remove('auth-session')"},
+    {"from": "Welcome", "to": "Login sample: sign-out route", "data": "sign-out request", "kind": "chiama", "cite": "01-Login/web/template/user.html:21", "has": "href=\"/logout\""},
+    {"from": "Login sample: sign-out route", "to": "Auth0", "data": "logout request with client id and return address, by redirect of the browser", "kind": "chiama", "cite": "01-Login/web/app/logout/logout.go:35", "has": "ctx.Redirect"},
+    {"from": "Auth0", "to": "Auth0 Example", "data": "return of the browser to the host of the sample", "kind": "chiama", "cite": "01-Login/web/app/logout/logout.go:31", "has": "returnTo"}
    ],
-   "intent": "un utente entrato esce",
-   "outcome": "il cookie della sessione è tolto nel browser, la sessione di Auth0 è chiusa e il browser torna alla pagina iniziale",
-   "nodes": [
-    "Utente",
-    "Welcome",
-    "Sessione",
-    "Rotte di accesso",
-    "Auth0",
-    "Auth0 Example"
-   ],
-   "entries": [
-    {
-     "node": "Utente",
-     "kind": "controllo dell'interfaccia",
-     "what": "preme il pulsante"
-    }
-   ],
-   "effects": [
-    {
-     "node": "Sessione",
-     "what": "il profilo e il token sono scritti o tolti"
-    },
-    {
-     "node": "Auth0",
-     "what": "la sessione del servizio è aperta o chiusa"
-    },
-    {
-     "node": "Auth0 Example",
-     "what": "la pagina è mostrata"
-    }
-   ],
+   "entries": [{"node": "Welcome", "kind": "controllo dell'interfaccia", "what": "Logout button"}],
+   "effects": [{"node": "Login sample: session", "kind": "state change", "what": "cookie removed by the script of the page; the server route does not touch it"}, {"node": "Auth0", "kind": "state change", "what": "logout address of Auth0 called"}, {"node": "Auth0 Example", "kind": "shown value", "what": "home page"}]},
+
+  {"name": "Access check of the Welcome page", "area": "accesso e identità", "types": ["funzionale"],
+   "nodes": ["User", "Welcome", "Login sample: access guard", "Login sample: session", "Auth0 Example"],
    "arrows": [
-    {
-     "from": "Utente",
-     "to": "Welcome",
-     "data": "clic su Logout",
-     "kind": "attiva",
-     "cite": "01-Login/web/template/user.html:21",
-     "has": "href=\"/logout\""
-    },
-    {
-     "from": "Welcome",
-     "to": "Sessione",
-     "data": "cancellazione del cookie auth-session, nel browser",
-     "kind": "scrive",
-     "cite": "01-Login/web/static/js/user.js:3",
-     "has": "Cookies.remove('auth-session')"
-    },
-    {
-     "from": "Welcome",
-     "to": "Rotte di accesso",
-     "data": "richiesta GET /logout",
-     "kind": "chiama",
-     "cite": "01-Login/web/template/user.html:21",
-     "has": "href=\"/logout\""
-    },
-    {
-     "from": "Rotte di accesso",
-     "to": "Auth0",
-     "data": "redirect a /v2/logout con client id e indirizzo di ritorno",
-     "kind": "trasferisce",
-     "cite": "01-Login/web/app/logout/logout.go:35",
-     "has": "logoutUrl.String()"
-    },
-    {
-     "from": "Auth0",
-     "to": "Auth0 Example",
-     "data": "redirect all'indirizzo di ritorno, la radice del sito",
-     "kind": "chiama",
-     "cite": "01-Login/web/app/logout/logout.go:24",
-     "has": "returnTo, err := url.Parse("
-    }
-   ]
-  },
-  {
-   "name": "Accesso con Auth0 nel Quickstart",
-   "area": "accesso e identità",
-   "types": [
-    "funzionale"
+    {"from": "User", "to": "Login sample: access guard", "data": "request of /user", "kind": "attiva", "cite": "01-Login/platform/router/router.go:36", "has": "middleware.IsAuthenticated"},
+    {"from": "Login sample: session", "to": "Login sample: access guard", "data": "presence of the profile", "kind": "legge", "cite": "01-Login/platform/middleware/isAuthenticated.go:13", "has": "Get(\"profile\")"},
+    {"from": "Login sample: access guard", "to": "Auth0 Example", "data": "redirect when there is no profile", "kind": "chiama", "cite": "01-Login/platform/middleware/isAuthenticated.go:14", "has": "ctx.Redirect"},
+    {"from": "Login sample: access guard", "to": "Welcome", "data": "passage when there is a profile", "kind": "chiama", "cite": "01-Login/platform/middleware/isAuthenticated.go:16", "has": "ctx.Next()"}
    ],
-   "intent": "un visitatore entra con la pagina di login di Auth0",
-   "outcome": "nickname, nome, immagine ed email sono nel cookie della sessione e la pagina Profile li mostra",
-   "nodes": [
-    "Utente",
-    "Go + Auth0",
-    "Rotte di accesso del Quickstart",
-    "Sessione del Quickstart",
-    "Auth0",
-    "Profile"
-   ],
-   "entries": [
-    {
-     "node": "Utente",
-     "kind": "controllo dell'interfaccia",
-     "what": "preme il pulsante"
-    }
-   ],
-   "effects": [
-    {
-     "node": "Sessione del Quickstart",
-     "what": "il profilo e il token sono scritti o tolti"
-    },
-    {
-     "node": "Profile",
-     "what": "la pagina è mostrata"
-    }
-   ],
+   "entries": [{"node": "Login sample: access guard", "kind": "rotta", "what": "GET /user"}],
+   "effects": [{"node": "Auth0 Example", "kind": "returned value", "what": "303 to / without a profile"}, {"node": "Welcome", "kind": "shown value", "what": "page of the user with a profile"}]},
+
+  {"name": "Page loading in the Login sample", "area": "integrazioni esterne", "types": ["tecnico"],
+   "nodes": ["User", "Auth0 Example", "Welcome", "Login sample: static files", "jQuery CDN", "BootstrapCDN", "Cloudup"],
    "arrows": [
-    {
-     "from": "Utente",
-     "to": "Go + Auth0",
-     "data": "clic su Sign In",
-     "kind": "attiva",
-     "cite": "01-Login-Quickstart/templates/home.html:75",
-     "has": "href=\"/login\""
-    },
-    {
-     "from": "Go + Auth0",
-     "to": "Rotte di accesso del Quickstart",
-     "data": "richiesta GET /login",
-     "kind": "chiama",
-     "cite": "01-Login-Quickstart/templates/home.html:75",
-     "has": "href=\"/login\""
-    },
-    {
-     "from": "Rotte di accesso del Quickstart",
-     "to": "Sessione del Quickstart",
-     "data": "lo stato casuale",
-     "kind": "scrive",
-     "cite": "01-Login-Quickstart/handlers.go:54",
-     "has": "session.Values[\"state\"] = state"
-    },
-    {
-     "from": "Rotte di accesso del Quickstart",
-     "to": "Auth0",
-     "data": "redirect a /authorize con client id, URL di ritorno, scope e stato",
-     "kind": "trasferisce",
-     "cite": "01-Login-Quickstart/handlers.go:60",
-     "has": "auth.AuthorizationURL(state)"
-    },
-    {
-     "from": "Auth0",
-     "to": "Rotte di accesso del Quickstart",
-     "data": "richiesta GET /callback con codice e stato",
-     "kind": "chiama",
-     "cite": "01-Login-Quickstart/main.go:29",
-     "has": "mux.HandleFunc(\"/callback\""
-    },
-    {
-     "from": "Sessione del Quickstart",
-     "to": "Rotte di accesso del Quickstart",
-     "data": "lo stato da confrontare",
-     "kind": "legge",
-     "cite": "01-Login-Quickstart/handlers.go:70",
-     "has": "session.Values[\"state\"]"
-    },
-    {
-     "from": "Rotte di accesso del Quickstart",
-     "to": "Auth0",
-     "data": "codice di autorizzazione in cambio dei token, poi token d'accesso in cambio del profilo",
-     "kind": "chiama",
-     "cite": "01-Login-Quickstart/handlers.go:76",
-     "has": "auth.OAuth.LoginWithAuthCode("
-    },
-    {
-     "from": "Rotte di accesso del Quickstart",
-     "to": "Sessione del Quickstart",
-     "data": "token d'accesso e profilo",
-     "kind": "scrive",
-     "cite": "01-Login-Quickstart/handlers.go:93",
-     "has": "session.Values[\"profile\"]"
-    },
-    {
-     "from": "Rotte di accesso del Quickstart",
-     "to": "Profile",
-     "data": "redirect a /user",
-     "kind": "chiama",
-     "cite": "01-Login-Quickstart/handlers.go:104",
-     "has": "http.Redirect(w, r, \"/user\""
-    },
-    {
-     "from": "Sessione del Quickstart",
-     "to": "Profile",
-     "data": "nickname, nome, immagine ed email",
-     "kind": "legge",
-     "cite": "01-Login-Quickstart/handlers.go:111",
-     "has": "session.Values[\"profile\"]"
-    }
-   ]
-  },
-  {
-   "name": "Rifiuto della pagina del profilo senza accesso nel Quickstart",
-   "area": "accesso e identità",
-   "types": [
-    "funzionale",
-    "tecnico"
+    {"from": "User", "to": "Auth0 Example", "data": "opening of the home page", "kind": "attiva", "cite": "01-Login/platform/router/router.go:33", "has": "router.GET(\"/\""},
+    {"from": "Auth0 Example", "to": "jQuery CDN", "data": "jQuery script", "kind": "usa", "cite": "01-Login/web/template/home.html:3", "has": "code.jquery.com"},
+    {"from": "Auth0 Example", "to": "BootstrapCDN", "data": "Bootstrap and Font Awesome style sheets", "kind": "usa", "cite": "01-Login/web/template/home.html:8", "has": "maxcdn.bootstrapcdn.com"},
+    {"from": "Auth0 Example", "to": "Cloudup", "data": "logo image", "kind": "usa", "cite": "01-Login/web/template/home.html:17", "has": "i.cloudup.com"},
+    {"from": "Auth0 Example", "to": "Login sample: static files", "data": "style sheet", "kind": "chiama", "cite": "01-Login/web/template/home.html:11", "has": "/public/css/app.css"},
+    {"from": "User", "to": "Welcome", "data": "opening of the user page", "kind": "attiva", "cite": "01-Login/platform/router/router.go:36", "has": "router.GET(\"/user\""},
+    {"from": "Welcome", "to": "jQuery CDN", "data": "jQuery script", "kind": "usa", "cite": "01-Login/web/template/user.html:4", "has": "code.jquery.com"},
+    {"from": "Welcome", "to": "BootstrapCDN", "data": "Bootstrap and Font Awesome style sheets", "kind": "usa", "cite": "01-Login/web/template/user.html:7", "has": "maxcdn.bootstrapcdn.com"},
+    {"from": "Welcome", "to": "Login sample: static files", "data": "style sheet, cookie scripts and logo", "kind": "chiama", "cite": "01-Login/web/template/user.html:11", "has": "/public/js/user.js"}
    ],
-   "intent": "un visitatore apre /user senza sessione",
-   "outcome": "il visitatore torna alla pagina iniziale",
-   "nodes": [
-    "Utente",
-    "Profile",
-    "Sessione del Quickstart",
-    "Go + Auth0"
-   ],
-   "entries": [
-    {
-     "node": "Utente",
-     "kind": "rotta",
-     "what": "apre /user"
-    },
-    {
-     "node": "Sessione del Quickstart",
-     "kind": "cambio di un dato",
-     "what": "la sessione non ha un profilo"
-    }
-   ],
-   "effects": [
-    {
-     "node": "Go + Auth0",
-     "what": "la pagina è mostrata"
-    }
-   ],
+   "entries": [{"node": "Auth0 Example", "kind": "rotta", "what": "GET /"}, {"node": "Welcome", "kind": "rotta", "what": "GET /user"}],
+   "effects": [{"node": "Auth0 Example", "kind": "shown value", "what": "styled home page"}, {"node": "Welcome", "kind": "shown value", "what": "styled user page, with the script of the Logout button"}]},
+
+  {"name": "Start of the Login sample", "area": "esercizio", "types": ["tecnico"],
+   "nodes": ["Developer", "Login sample: server", "Login sample: .env file", "Login sample: OpenID Connect client", "Auth0"],
    "arrows": [
-    {
-     "from": "Utente",
-     "to": "Profile",
-     "data": "richiesta GET /user",
-     "kind": "chiama",
-     "cite": "01-Login-Quickstart/main.go:30",
-     "has": "mux.HandleFunc(\"/user\""
-    },
-    {
-     "from": "Sessione del Quickstart",
-     "to": "Profile",
-     "data": "nessun profilo",
-     "kind": "legge",
-     "cite": "01-Login-Quickstart/handlers.go:111",
-     "has": "session.Values[\"profile\"]"
-    },
-    {
-     "from": "Profile",
-     "to": "Go + Auth0",
-     "data": "redirect a /",
-     "kind": "chiama",
-     "cite": "01-Login-Quickstart/handlers.go:113",
-     "has": "http.Redirect(w, r, \"/\""
-    }
-   ]
-  },
-  {
-   "name": "Uscita dal Quickstart",
-   "area": "accesso e identità",
-   "types": [
-    "funzionale"
+    {"from": "Developer", "to": "Login sample: server", "data": "start command", "kind": "attiva", "cite": "01-Login/README.md:24", "has": "go run main.go"},
+    {"from": "Login sample: .env file", "to": "Login sample: server", "data": "Auth0 settings", "kind": "legge", "cite": "01-Login/main.go:14", "has": "godotenv.Load()"},
+    {"from": "Login sample: server", "to": "Login sample: OpenID Connect client", "data": "construction of the client", "kind": "chiama", "cite": "01-Login/main.go:18", "has": "authenticator.New()"},
+    {"from": "Login sample: OpenID Connect client", "to": "Auth0", "data": "discovery of the OpenID Connect configuration of the domain", "kind": "chiama", "cite": "01-Login/platform/authenticator/auth.go:20", "has": "oidc.NewProvider"}
    ],
-   "intent": "un utente entrato esce",
-   "outcome": "il cookie della sessione scade, la sessione di Auth0 è chiusa e il browser torna alla pagina iniziale",
-   "nodes": [
-    "Utente",
-    "Profile",
-    "Rotte di accesso del Quickstart",
-    "Sessione del Quickstart",
-    "Auth0",
-    "Go + Auth0"
-   ],
-   "entries": [
-    {
-     "node": "Utente",
-     "kind": "controllo dell'interfaccia",
-     "what": "preme il pulsante"
-    }
-   ],
-   "effects": [
-    {
-     "node": "Sessione del Quickstart",
-     "what": "il profilo e il token sono scritti o tolti"
-    },
-    {
-     "node": "Auth0",
-     "what": "la sessione del servizio è aperta o chiusa"
-    },
-    {
-     "node": "Go + Auth0",
-     "what": "la pagina è mostrata"
-    }
-   ],
+   "entries": [{"node": "Login sample: server", "kind": "avvio di un processo", "what": "main, by go run main.go or by the container"}],
+   "effects": [{"node": "Login sample: server", "kind": "state change", "what": "server listening on 0.0.0.0:3000; the process ends when .env is missing or the discovery fails"}]},
+
+  {"name": "Profile copy in the Login sample", "area": "dati dell'utente", "types": ["dati"],
+   "nodes": ["Auth0", "Login sample: session"],
+   "arrows": [{"from": "Auth0", "to": "Login sample: session", "data": "claims of the ID token, all kept as the profile", "kind": "stessa informazione", "cite": "01-Login/web/app/callback/callback.go:35", "has": "idToken.Claims(&profile)"}],
+   "entries": [{"node": "Login sample: session", "kind": "rotta", "what": "GET /callback"}],
+   "effects": [{"node": "Login sample: session", "kind": "state change", "what": "copy of the profile as it was at sign-in"}]},
+
+  {"name": "Image build and run of the Login sample", "area": "esercizio", "types": ["devops"],
+   "nodes": ["Developer", "Login sample: container image", "Docker Hub", "Login sample: server"],
    "arrows": [
-    {
-     "from": "Utente",
-     "to": "Profile",
-     "data": "clic su Sign Out",
-     "kind": "attiva",
-     "cite": "01-Login-Quickstart/templates/user.html:130",
-     "has": "href=\"/logout\""
-    },
-    {
-     "from": "Profile",
-     "to": "Rotte di accesso del Quickstart",
-     "data": "richiesta GET /logout",
-     "kind": "chiama",
-     "cite": "01-Login-Quickstart/templates/user.html:130",
-     "has": "href=\"/logout\""
-    },
-    {
-     "from": "Rotte di accesso del Quickstart",
-     "to": "Sessione del Quickstart",
-     "data": "scadenza del cookie",
-     "kind": "scrive",
-     "cite": "01-Login-Quickstart/handlers.go:126",
-     "has": "session.Options.MaxAge = -1"
-    },
-    {
-     "from": "Rotte di accesso del Quickstart",
-     "to": "Auth0",
-     "data": "redirect a /v2/logout con client id e indirizzo di ritorno",
-     "kind": "trasferisce",
-     "cite": "01-Login-Quickstart/handlers.go:141",
-     "has": "logoutURL.String()"
-    },
-    {
-     "from": "Auth0",
-     "to": "Go + Auth0",
-     "data": "redirect all'indirizzo di ritorno, la radice del sito",
-     "kind": "chiama",
-     "cite": "01-Login-Quickstart/handlers.go:135",
-     "has": "returnTo, _ := url.Parse("
-    }
-   ]
-  },
-  {
-   "name": "Verifica del login a ogni push",
-   "area": "esercizio",
-   "types": [
-    "devops"
+    {"from": "Developer", "to": "Login sample: container image", "data": "build command", "kind": "attiva", "cite": "01-Login/exec.sh:2", "has": "docker build"},
+    {"from": "Login sample: container image", "to": "Docker Hub", "data": "Go base image", "kind": "usa", "cite": "01-Login/Dockerfile:1", "has": "golang:1.19.3-alpine3.17"},
+    {"from": "Login sample: container image", "to": "Login sample: server", "data": "compiled program, started on port 3000", "kind": "attiva", "cite": "01-Login/Dockerfile:20", "has": "/01-Login/out/auth0-go-web-app"}
    ],
-   "intent": "un push o una pull request",
-   "outcome": "ogni esempio è costruito come immagine, avviato con credenziali di prova e provato da un browser vero",
-   "nodes": [
-    "Github Actions",
-    "01-Login",
-    "01-Login-Quickstart",
-    "Test del login nel browser",
-    "Auth0"
-   ],
-   "entries": [
-    {
-     "node": "Github Actions",
-     "kind": "evento del repository",
-     "what": "un push o una pull request"
-    }
-   ],
-   "effects": [
-    {
-     "node": "Auth0",
-     "what": "la sessione del servizio è aperta o chiusa"
-    }
-   ],
+   "entries": [{"node": "Login sample: container image", "kind": "comando", "what": "exec.sh or exec.ps1"}],
+   "effects": [{"node": "Login sample: server", "kind": "state change", "what": "container with port 3000 published"}]},
+
+  {"name": "Sign-in in the Login Quickstart", "area": "accesso e identità", "types": ["funzionale"],
+   "nodes": ["User", "Go + Auth0", "Login Quickstart: sign-in routes", "Login Quickstart: session", "Login Quickstart: Auth0 client", "Auth0", "Profile"],
    "arrows": [
-    {
-     "from": "Github Actions",
-     "to": "01-Login",
-     "data": "costruzione e avvio dell'immagine con le credenziali di prova",
-     "kind": "attiva",
-     "cite": ".github/workflows/ci.yml:42",
-     "has": "docker build -t"
-    },
-    {
-     "from": "Github Actions",
-     "to": "01-Login-Quickstart",
-     "data": "costruzione e avvio dell'immagine con le credenziali di prova",
-     "kind": "attiva",
-     "cite": ".github/workflows/ci.yml:42",
-     "has": "docker build -t"
-    },
-    {
-     "from": "Github Actions",
-     "to": "Test del login nel browser",
-     "data": "avvio dei test",
-     "kind": "attiva",
-     "cite": ".github/workflows/ci.yml:61",
-     "has": "run: npm test"
-    },
-    {
-     "from": "Test del login nel browser",
-     "to": "01-Login",
-     "data": "pagina / e clic su #qsLoginBtn, sulla porta 3000",
-     "kind": "chiama",
-     "cite": "tests/login.spec.js:6",
-     "has": "#qsLoginBtn"
-    },
-    {
-     "from": "Test del login nel browser",
-     "to": "01-Login-Quickstart",
-     "data": "pagina / e clic su #qsLoginBtn, sulla porta 3000",
-     "kind": "chiama",
-     "cite": "tests/login.spec.js:6",
-     "has": "#qsLoginBtn"
-    },
-    {
-     "from": "01-Login",
-     "to": "Auth0",
-     "data": "l'accesso dell'utente di prova",
-     "kind": "chiama",
-     "cite": "01-Login/web/app/login/login.go:31",
-     "has": "auth.AuthCodeURL(state)"
-    },
-    {
-     "from": "01-Login-Quickstart",
-     "to": "Auth0",
-     "data": "l'accesso dell'utente di prova",
-     "kind": "chiama",
-     "cite": "01-Login-Quickstart/handlers.go:60",
-     "has": "auth.AuthorizationURL(state)"
-    }
-   ]
-  }
+    {"from": "User", "to": "Go + Auth0", "data": "click on Sign In", "kind": "attiva", "cite": "01-Login-Quickstart/templates/home.html:75", "has": "Sign In"},
+    {"from": "Go + Auth0", "to": "Login Quickstart: sign-in routes", "data": "sign-in request", "kind": "chiama", "cite": "01-Login-Quickstart/templates/home.html:75", "has": "href=\"/login\""},
+    {"from": "Login Quickstart: sign-in routes", "to": "Login Quickstart: session", "data": "random state", "kind": "scrive", "cite": "01-Login-Quickstart/handlers.go:54", "has": "session.Values[\"state\"] = state"},
+    {"from": "Login Quickstart: sign-in routes", "to": "Login Quickstart: Auth0 client", "data": "random state, for the authorization address", "kind": "chiama", "cite": "01-Login-Quickstart/handlers.go:60", "has": "auth.AuthorizationURL(state)"},
+    {"from": "Login Quickstart: sign-in routes", "to": "Auth0", "data": "authorization request, by redirect of the browser", "kind": "chiama", "cite": "01-Login-Quickstart/handlers.go:60", "has": "http.Redirect"},
+    {"from": "Auth0", "to": "Login Quickstart: sign-in routes", "data": "authorization code and state, by redirect of the browser", "kind": "chiama", "cite": "01-Login-Quickstart/main.go:29", "has": "\"/callback\""},
+    {"from": "Login Quickstart: session", "to": "Login Quickstart: sign-in routes", "data": "saved state, compared with the received one", "kind": "legge", "cite": "01-Login-Quickstart/handlers.go:70", "has": "session.Values[\"state\"]"},
+    {"from": "Login Quickstart: sign-in routes", "to": "Login Quickstart: Auth0 client", "data": "authorization code", "kind": "chiama", "cite": "01-Login-Quickstart/handlers.go:76", "has": "auth.OAuth.LoginWithAuthCode"},
+    {"from": "Login Quickstart: Auth0 client", "to": "Auth0", "data": "authorization code, exchanged for tokens", "kind": "chiama", "cite": "01-Login-Quickstart/handlers.go:76", "has": "LoginWithAuthCode(r.Context()"},
+    {"from": "Login Quickstart: sign-in routes", "to": "Login Quickstart: Auth0 client", "data": "access token", "kind": "chiama", "cite": "01-Login-Quickstart/handlers.go:86", "has": "auth.UserInfo("},
+    {"from": "Login Quickstart: Auth0 client", "to": "Auth0", "data": "access token, for the profile of the user", "kind": "chiama", "cite": "01-Login-Quickstart/handlers.go:86", "has": "UserInfo(r.Context()"},
+    {"from": "Login Quickstart: sign-in routes", "to": "Login Quickstart: session", "data": "access token, nickname, name, picture and e-mail", "kind": "scrive", "cite": "01-Login-Quickstart/handlers.go:93", "has": "session.Values[\"profile\"]"},
+    {"from": "Login Quickstart: sign-in routes", "to": "Profile", "data": "redirect to the user page", "kind": "chiama", "cite": "01-Login-Quickstart/handlers.go:104", "has": "\"/user\""},
+    {"from": "Login Quickstart: session", "to": "Profile", "data": "profile", "kind": "legge", "cite": "01-Login-Quickstart/handlers.go:111", "has": "session.Values[\"profile\"]"},
+    {"from": "Profile", "to": "User", "data": "picture, name, nickname and e-mail", "kind": "trasferisce", "cite": "01-Login-Quickstart/templates/user.html:114", "has": ".nickname"}
+   ],
+   "entries": [{"node": "Go + Auth0", "kind": "controllo dell'interfaccia", "what": "Sign In button"}, {"node": "Login Quickstart: sign-in routes", "kind": "rotta", "what": "/callback, called by Auth0 through the browser"}],
+   "effects": [{"node": "Login Quickstart: session", "kind": "state change", "what": "session with access token and profile"}, {"node": "Profile", "kind": "shown value", "what": "page of the signed-in user"}, {"node": "Login Quickstart: sign-in routes", "kind": "returned value", "what": "400 on a wrong state, 401 on a failed exchange, 500 on a failed request of the profile"}]},
+
+  {"name": "Sign-out from the Login Quickstart", "area": "accesso e identità", "types": ["funzionale"],
+   "nodes": ["User", "Profile", "Login Quickstart: sign-out route", "Login Quickstart: session", "Auth0", "Go + Auth0"],
+   "arrows": [
+    {"from": "User", "to": "Profile", "data": "click on Sign Out", "kind": "attiva", "cite": "01-Login-Quickstart/templates/user.html:130", "has": "Sign Out"},
+    {"from": "Profile", "to": "Login Quickstart: sign-out route", "data": "sign-out request", "kind": "chiama", "cite": "01-Login-Quickstart/templates/user.html:130", "has": "href=\"/logout\""},
+    {"from": "Login Quickstart: sign-out route", "to": "Login Quickstart: session", "data": "expiry of the cookie", "kind": "scrive", "cite": "01-Login-Quickstart/handlers.go:126", "has": "MaxAge = -1"},
+    {"from": "Login Quickstart: sign-out route", "to": "Auth0", "data": "logout request with client id and return address, by redirect of the browser", "kind": "chiama", "cite": "01-Login-Quickstart/handlers.go:141", "has": "http.Redirect"},
+    {"from": "Auth0", "to": "Go + Auth0", "data": "return of the browser to the host of the sample", "kind": "chiama", "cite": "01-Login-Quickstart/handlers.go:137", "has": "returnTo"}
+   ],
+   "entries": [{"node": "Profile", "kind": "controllo dell'interfaccia", "what": "Sign Out button"}],
+   "effects": [{"node": "Login Quickstart: session", "kind": "state change", "what": "expired cookie"}, {"node": "Auth0", "kind": "state change", "what": "logout address of Auth0 called"}, {"node": "Go + Auth0", "kind": "shown value", "what": "home page"}]},
+
+  {"name": "Access check of the Profile page", "area": "accesso e identità", "types": ["funzionale"],
+   "nodes": ["User", "Profile", "Login Quickstart: session", "Go + Auth0"],
+   "arrows": [
+    {"from": "User", "to": "Profile", "data": "request of /user", "kind": "attiva", "cite": "01-Login-Quickstart/main.go:30", "has": "\"/user\""},
+    {"from": "Login Quickstart: session", "to": "Profile", "data": "presence of the profile", "kind": "legge", "cite": "01-Login-Quickstart/handlers.go:111", "has": "session.Values[\"profile\"]"},
+    {"from": "Profile", "to": "Go + Auth0", "data": "redirect when there is no profile", "kind": "chiama", "cite": "01-Login-Quickstart/handlers.go:113", "has": "http.Redirect"}
+   ],
+   "entries": [{"node": "Profile", "kind": "rotta", "what": "/user"}],
+   "effects": [{"node": "Go + Auth0", "kind": "returned value", "what": "303 to / without a profile"}, {"node": "Profile", "kind": "shown value", "what": "page of the user with a profile"}]},
+
+  {"name": "Redirect of a signed-in user from the home page", "area": "accesso e identità", "types": ["funzionale"],
+   "nodes": ["User", "Go + Auth0", "Login Quickstart: session", "Profile"],
+   "arrows": [
+    {"from": "User", "to": "Go + Auth0", "data": "opening of the home page", "kind": "attiva", "cite": "01-Login-Quickstart/main.go:27", "has": "HomeHandler"},
+    {"from": "Login Quickstart: session", "to": "Go + Auth0", "data": "presence of the profile", "kind": "legge", "cite": "01-Login-Quickstart/handlers.go:35", "has": "session.Values[\"profile\"]"},
+    {"from": "Go + Auth0", "to": "Profile", "data": "redirect when there is a profile", "kind": "chiama", "cite": "01-Login-Quickstart/handlers.go:36", "has": "\"/user\""}
+   ],
+   "entries": [{"node": "Go + Auth0", "kind": "rotta", "what": "/"}],
+   "effects": [{"node": "Profile", "kind": "returned value", "what": "303 to /user with a profile"}, {"node": "Go + Auth0", "kind": "shown value", "what": "home page without a profile"}]},
+
+  {"name": "Start of the Login Quickstart", "area": "esercizio", "types": ["tecnico"],
+   "nodes": ["Developer", "Login Quickstart: server", "Login Quickstart: .env file", "Login Quickstart: session", "Login Quickstart: Auth0 client"],
+   "arrows": [
+    {"from": "Developer", "to": "Login Quickstart: server", "data": "start command", "kind": "attiva", "cite": "01-Login-Quickstart/README.md:24", "has": "go run ."},
+    {"from": "Login Quickstart: .env file", "to": "Login Quickstart: server", "data": "Auth0 settings and session key, when the file is there", "kind": "legge", "cite": "01-Login-Quickstart/main.go:15", "has": "godotenv.Load()"},
+    {"from": "Login Quickstart: server", "to": "Login Quickstart: session", "data": "set-up of the cookie store", "kind": "chiama", "cite": "01-Login-Quickstart/main.go:17", "has": "initSessionStore()"},
+    {"from": "Login Quickstart: server", "to": "Login Quickstart: Auth0 client", "data": "construction of the client", "kind": "chiama", "cite": "01-Login-Quickstart/main.go:19", "has": "NewAuthenticator()"}
+   ],
+   "entries": [{"node": "Login Quickstart: server", "kind": "avvio di un processo", "what": "main, by go run . or by the container"}],
+   "effects": [{"node": "Login Quickstart: server", "kind": "state change", "what": "server listening on 0.0.0.0:3000; the process ends when the client cannot be built"}]},
+
+  {"name": "Profile copy in the Login Quickstart", "area": "dati dell'utente", "types": ["dati"],
+   "nodes": ["Auth0", "Login Quickstart: session"],
+   "arrows": [{"from": "Auth0", "to": "Login Quickstart: session", "data": "nickname, name, picture and e-mail of the user", "kind": "stessa informazione", "cite": "01-Login-Quickstart/handlers.go:94", "has": "userInfo.Nickname"}],
+   "entries": [{"node": "Login Quickstart: session", "kind": "rotta", "what": "/callback"}],
+   "effects": [{"node": "Login Quickstart: session", "kind": "state change", "what": "copy of the profile as it was at sign-in"}]},
+
+  {"name": "Image build and run of the Login Quickstart", "area": "esercizio", "types": ["devops"],
+   "nodes": ["Developer", "Login Quickstart: container image", "Docker Hub", "Login Quickstart: server"],
+   "arrows": [
+    {"from": "Developer", "to": "Login Quickstart: container image", "data": "build command", "kind": "attiva", "cite": "01-Login-Quickstart/exec.sh:2", "has": "docker build"},
+    {"from": "Login Quickstart: container image", "to": "Docker Hub", "data": "Go base image", "kind": "usa", "cite": "01-Login-Quickstart/Dockerfile:1", "has": "golang:1.25-alpine"},
+    {"from": "Login Quickstart: container image", "to": "Login Quickstart: server", "data": "compiled program, started on port 3000", "kind": "attiva", "cite": "01-Login-Quickstart/Dockerfile:15", "has": "/app/out/auth0-go-web-app"}
+   ],
+   "entries": [{"node": "Login Quickstart: container image", "kind": "comando", "what": "exec.sh or exec.ps1"}],
+   "effects": [{"node": "Login Quickstart: server", "kind": "state change", "what": "container with port 3000 published"}]},
+
+  {"name": "Sign-in test in CI", "area": "esercizio", "types": ["devops"],
+   "nodes": ["Developer", "Github Actions", "CI workflow", "Login sample: .env file", "Login Quickstart: .env file", "Login sample: container image", "Login Quickstart: container image", "Browser tests", "Auth0 Example", "Go + Auth0", "Auth0", "Welcome", "Profile"],
+   "arrows": [
+    {"from": "Developer", "to": "Github Actions", "data": "pull request, or push to master", "kind": "attiva", "cite": ".github/workflows/ci.yml:4", "has": "pull_request:"},
+    {"from": "Github Actions", "to": "CI workflow", "data": "one job for each sample", "kind": "attiva", "cite": ".github/workflows/ci.yml:15", "has": "matrix.sample"},
+    {"from": "CI workflow", "to": "Login sample: .env file", "data": "test settings of Auth0", "kind": "scrive", "cite": ".github/workflows/ci.yml:23", "has": "01-Login/.env"},
+    {"from": "CI workflow", "to": "Login Quickstart: .env file", "data": "test settings of Auth0 and a random session key", "kind": "scrive", "cite": ".github/workflows/ci.yml:25", "has": "01-Login-Quickstart/.env"},
+    {"from": "CI workflow", "to": "Login sample: container image", "data": "build and start commands", "kind": "attiva", "cite": ".github/workflows/ci.yml:42", "has": "docker build"},
+    {"from": "CI workflow", "to": "Login Quickstart: container image", "data": "build and start commands", "kind": "attiva", "cite": ".github/workflows/ci.yml:42", "has": "docker build"},
+    {"from": "CI workflow", "to": "Browser tests", "data": "test command", "kind": "attiva", "cite": ".github/workflows/ci.yml:61", "has": "npm test"},
+    {"from": "Browser tests", "to": "Auth0 Example", "data": "opening of the home page and click on the sign-in button, in the job of the Login sample", "kind": "attiva", "cite": "tests/login.spec.js:6", "has": "#qsLoginBtn"},
+    {"from": "Browser tests", "to": "Go + Auth0", "data": "opening of the home page and click on the sign-in button, in the job of the Login Quickstart", "kind": "attiva", "cite": "tests/login.spec.js:6", "has": "#qsLoginBtn"},
+    {"from": "Browser tests", "to": "Auth0", "data": "user name and password of the test account, in the Universal Login form", "kind": "trasferisce", "cite": "tests/login.spec.js:9", "has": "input[name=\"username\"]"},
+    {"from": "Welcome", "to": "Browser tests", "data": "presence of the sign-out button, in the job of the Login sample", "kind": "legge", "cite": "tests/login.spec.js:13", "has": "#qsLogoutBtn"},
+    {"from": "Profile", "to": "Browser tests", "data": "presence of the sign-out button, in the job of the Login Quickstart", "kind": "legge", "cite": "tests/login.spec.js:13", "has": "#qsLogoutBtn"}
+   ],
+   "entries": [{"node": "CI workflow", "kind": "evento del repository", "what": "pull request, or push to master, not by Dependabot"}],
+   "effects": [{"node": "CI workflow", "kind": "returned value", "what": "pass or fail of the job of each sample"}]},
+
+  {"name": "Static scan of the code", "area": "esercizio", "types": ["devops", "operativo"],
+   "nodes": ["Github Actions", "Semgrep scan", "Docker Hub", "Semgrep"],
+   "arrows": [
+    {"from": "Github Actions", "to": "Semgrep scan", "data": "schedule, pull request, or push to master or main", "kind": "attiva", "cite": ".github/workflows/semgrep.yml:10", "has": "30 0 1,15 * *"},
+    {"from": "Semgrep scan", "to": "Docker Hub", "data": "Semgrep image", "kind": "usa", "cite": ".github/workflows/semgrep.yml:17", "has": "returntocorp/semgrep"},
+    {"from": "Semgrep scan", "to": "Semgrep", "data": "scan of the checked-out code", "kind": "usa", "cite": ".github/workflows/semgrep.yml:23", "has": "semgrep ci"}
+   ],
+   "entries": [{"node": "Semgrep scan", "kind": "orario", "what": "00:30 UTC on the 1st and the 15th of the month"}, {"node": "Semgrep scan", "kind": "evento del repository", "what": "pull request, or push to master or main, not by Dependabot"}],
+   "effects": [{"node": "Semgrep scan", "kind": "returned value", "what": "result of the scan"}]},
+
+  {"name": "Update of the Go dependencies", "area": "esercizio", "types": ["devops", "operativo"],
+   "nodes": ["Dependabot", "Dependency update settings", "Login sample", "Login Quickstart"],
+   "arrows": [
+    {"from": "Dependency update settings", "to": "Dependabot", "data": "folders, interval and ignored versions", "kind": "legge", "cite": ".github/dependabot.yml:3", "has": "package-ecosystem"},
+    {"from": "Login sample", "to": "Dependabot", "data": "required Go modules", "kind": "legge", "cite": ".github/dependabot.yml:4", "has": "/01-Login"},
+    {"from": "Login Quickstart", "to": "Dependabot", "data": "required Go modules", "kind": "legge", "cite": ".github/dependabot.yml:11", "has": "/01-Login-Quickstart"}
+   ],
+   "entries": [{"node": "Dependabot", "kind": "orario", "what": "daily"}],
+   "effects": [{"node": "Dependabot", "kind": "emitted event", "what": "pull request with a minor update"}]},
+
+  {"name": "Closing of stale issues", "area": "esercizio", "types": ["operativo"],
+   "nodes": ["Probot Stale", "Stale issue settings"],
+   "arrows": [{"from": "Stale issue settings", "to": "Probot Stale", "data": "days, label and comment", "kind": "legge", "cite": ".github/stale.yml:4", "has": "daysUntilStale: 90"}],
+   "entries": [{"node": "Probot Stale", "kind": "orario", "what": "the schedule of the bot, not declared in the repository"}],
+   "effects": [{"node": "Probot Stale", "kind": "state change", "what": "issue or pull request labelled closed:stale after 90 days, closed after 7 more"}]}
  ],
- "areas": [
-  {
-   "name": "accesso e identità",
-   "present": true
-  },
-  {
-   "name": "funzioni principali",
-   "present": false
-  },
-  {
-   "name": "pagamenti e abbonamenti",
-   "present": false
-  },
-  {
-   "name": "dati dell'utente",
-   "present": false
-  },
-  {
-   "name": "integrazioni esterne",
-   "present": false
-  },
-  {
-   "name": "comunicazioni",
-   "present": false
-  },
-  {
-   "name": "amministrazione",
-   "present": false
-  },
-  {
-   "name": "esercizio",
-   "present": true
-  }
- ],
- "packages": [
-  {
-   "path": "01-Login",
-   "manifest": "01-Login/go.mod",
-   "kind": "go-module"
-  },
-  {
-   "path": "01-Login-Quickstart",
-   "manifest": "01-Login-Quickstart/go.mod",
-   "kind": "go-module"
-  },
-  {
-   "path": "tests",
-   "manifest": "tests/package.json",
-   "kind": "npm-package"
-  }
- ],
+ "areas": [{"name": "accesso e identità", "present": true}, {"name": "funzioni principali", "present": false}, {"name": "pagamenti e abbonamenti", "present": false}, {"name": "dati dell'utente", "present": true}, {"name": "integrazioni esterne", "present": true}, {"name": "comunicazioni", "present": false}, {"name": "amministrazione", "present": false}, {"name": "esercizio", "present": true}],
+ "packages": [{"path": "01-Login", "manifest": "01-Login/go.mod", "kind": "go-module"}, {"path": "01-Login-Quickstart", "manifest": "01-Login-Quickstart/go.mod", "kind": "go-module"}, {"path": "tests", "manifest": "tests/package.json", "kind": "npm-package"}],
  "gaps": [
-  {
-   "what": "chi chiama /callback",
-   "why": "è Auth0, da fuori, all'indirizzo di AUTH0_CALLBACK_URL: nessun file del progetto tiene quella chiamata, la freccia cita la dichiarazione della rotta"
-  },
-  {
-   "what": "un legame fra 01-Login e 01-Login-Quickstart",
-   "why": "sono lo stesso esempio scritto due volte, con le stesse rotte, lo stesso nome di cookie e la stessa porta: niente li unisce"
-  },
-  {
-   "what": ".github, tranne ci.yml",
-   "why": "strumenti del repository: Dependabot, Semgrep, modelli delle issue"
-  },
-  {
-   "what": "l'accesso completo in esecuzione",
-   "why": "serve un tenant Auth0 vero con un utente di prova, che hanno solo i segreti della CI del progetto"
-  }
- ]
-}
+  {"what": "The host of the user's picture on the Welcome and Profile pages is not a node.", "why": "The address is the picture field of the profile, which Auth0 gives at run time."},
+  {"what": "Which addresses the Auth0 tenant allows for the callback and for the return after logout.", "why": "They are settings of the tenant, outside the repository; the sources only hold the callback address of the templates (.env.example)."},
+  {"what": "The paths of the authorization and token endpoints and of the signing keys in the Login sample, and whether go-auth0 makes a request to Auth0 when the client of the Login Quickstart is built or fetches keys in the callback.", "why": "The first come from the discovery document at run time; the second is inside the library, which is not in the checkout."},
+  {"what": "The sources of the Go modules and of the npm packages are not nodes.", "why": "go mod download and npm install use the defaults of their tools; no file of the project names them."},
+  {"what": "No arrow joins the Login sample and the Login Quickstart.", "why": "They are the same sample written twice, with the same paths, cookie name and port; no code, call or file is shared."},
+  {"what": "The call to /callback and the return after logout are not seen in the project.", "why": "Auth0 makes them through the browser; the arrows cite the route and the return address the project sends."},
+  {"what": "CircleCI is not a node.", "why": "README.md:3 shows a CircleCI badge, but no configuration of it is in the repository: CI is on Github Actions."},
+  {"what": "LICENSE, the READMEs and .gitignore at the root, CODEOWNERS and the issue forms have no node of their own.", "why": "Documentation and repository settings; those under .github belong to Repository automation."}
+ ]}

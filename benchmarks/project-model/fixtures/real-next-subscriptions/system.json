@@ -1,3263 +1,474 @@
-{
- "case": "next-subscriptions",
- "root": "nextjs-subscription-payments",
- "scope": "sistema",
- "made": "2026-11-25",
- "commit": "bdd0813206e47e6b218d42f15a7976c8a0d3c3eb",
+{"case": "next-subscriptions", "root": "next-subscriptions-bdd08132", "scope": "sistema", "commit": "bdd0813206e47e6b218d42f15a7976c8a0d3c3eb", "made": "2026-11-29",
  "nodes": [
-  {
-   "name": "Next.js Subscription Starter",
-   "type": "altro",
-   "members": [
-    "."
-   ],
-   "what": "Il modello di sito ad abbonamenti: piani e prezzi presi da Stripe, accesso con Supabase, pagamento con Stripe Checkout.",
-   "proof": [
-    {
-     "at": "app/layout.tsx:9",
-     "has": "Next.js Subscription Starter"
-    },
-    {
-     "at": "utils/stripe/config.ts:13",
-     "has": "Next.js Subscription Starter"
-    }
-   ]
-  },
-  {
-   "name": "Utente",
-   "type": "attore",
-   "position": "external",
-   "what": "Chi visita il sito, si registra, entra e sottoscrive un piano.",
-   "evidence": [
-    "components/ui/Pricing/Pricing.tsx",
-    "app/signin/[id]/page.tsx",
-    "app/account/page.tsx"
-   ],
-   "proof": [
-    {
-     "at": "components/ui/Pricing/Pricing.tsx:192",
-     "has": "Subscribe"
-    },
-    {
-     "at": "components/ui/AuthForms/PasswordSignIn.tsx:65",
-     "has": "Sign in"
-    }
-   ]
-  },
-  {
-   "name": "Sviluppatore",
-   "type": "attore",
-   "position": "external",
-   "what": "Chi prepara il progetto: schema del database, prodotti di prova in Stripe, inoltro dei webhook, pubblicazione.",
-   "evidence": [
-    "package.json",
-    "README.md"
-   ],
-   "proof": [
-    {
-     "at": "package.json:11",
-     "has": "stripe:fixtures"
-    },
-    {
-     "at": "package.json:12",
-     "has": "supabase:start"
-    }
-   ]
-  },
-  {
-   "name": "Browser",
-   "type": "dispositivo",
-   "position": "external",
-   "what": "Il browser che mostra le pagine, tiene i cookie della sessione e viene mandato alle pagine di Stripe e del fornitore OAuth.",
-   "evidence": [
-    "app/layout.tsx",
-    "utils/supabase/client.ts"
-   ],
-   "proof": [
-    {
-     "at": "utils/supabase/client.ts:6",
-     "has": "createBrowserClient"
-    },
-    {
-     "at": "app/layout.tsx:24",
-     "has": "<html"
-    }
-   ]
-  },
-  {
-   "name": "Stripe",
-   "type": "gateway",
-   "position": "external",
-   "registry": "stripe",
-   "family": "provider",
-   "what": "Il servizio che tiene prodotti, prezzi, clienti e abbonamenti, incassa nella sua pagina di Checkout e offre il portale del cliente.",
-   "role": "processore dei pagamenti e origine di prodotti, prezzi e abbonamenti",
-   "mode": "chiamate API con l'SDK stripe dal server, redirect del browser a Checkout e al portale con Stripe.js, avvisi di ritorno firmati su POST /api/webhooks",
-   "evidence": [
-    "utils/stripe/config.ts",
-    "utils/stripe/client.ts",
-    "utils/stripe/server.ts",
-    "utils/supabase/admin.ts",
-    "app/api/webhooks/route.ts",
-    "fixtures/stripe-fixtures.json",
-    "package.json",
-    ".env.local.example"
-   ],
-   "proof": [
-    {
-     "at": "utils/stripe/config.ts:3",
-     "has": "new Stripe("
-    },
-    {
-     "at": "utils/stripe/client.ts:7",
-     "has": "loadStripe("
-    },
-    {
-     "at": "app/api/webhooks/route.ts:33",
-     "has": "stripe.webhooks.constructEvent"
-    }
-   ]
-  },
-  {
-   "name": "Supabase Auth",
-   "type": "autenticazione",
-   "position": "external",
-   "registry": "supabase.auth",
-   "family": "provider",
-   "what": "Il servizio che registra e autentica gli utenti, spedisce le email con i link e tiene gli utenti in auth.users.",
-   "role": "registrazione, accesso, sessione e email di conferma degli utenti",
-   "mode": "chiamate API con @supabase/ssr e supabase-js (auth.*), sessione nei cookie, redirect del browser verso /auth/callback e /auth/reset_password",
-   "evidence": [
-    "utils/auth-helpers/server.ts",
-    "utils/auth-helpers/client.ts",
-    "utils/supabase/server.ts",
-    "utils/supabase/client.ts",
-    "utils/supabase/middleware.ts",
-    "utils/supabase/queries.ts",
-    "app/auth/callback/route.ts",
-    "app/auth/reset_password/route.ts",
-    "supabase/config.toml",
-    ".env.local.example"
-   ],
-   "proof": [
-    {
-     "at": "utils/auth-helpers/server.ts:141",
-     "has": "supabase.auth.signInWithPassword"
-    },
-    {
-     "at": "app/auth/callback/route.ts:15",
-     "has": "exchangeCodeForSession"
-    },
-    {
-     "at": "supabase/config.toml:68",
-     "has": "[auth]"
-    }
-   ]
-  },
-  {
-   "name": "GitHub OAuth",
-   "type": "autenticazione",
-   "position": "external",
-   "registry": "github.oauth",
-   "family": "provider",
-   "what": "L'accesso con l'account GitHub, l'unico fornitore OAuth elencato; lo raggiunge Supabase Auth, non il codice del progetto.",
-   "role": "fornitore OAuth per l'accesso con un account di terzi",
-   "mode": "redirect del browser gestito da Supabase Auth, con l'app OAuth configurata nel progetto Supabase",
-   "evidence": [
-    "components/ui/AuthForms/OauthSignIn.tsx",
-    "supabase/config.toml",
-    ".env.example"
-   ],
-   "proof": [
-    {
-     "at": "components/ui/AuthForms/OauthSignIn.tsx:18",
-     "has": "name: 'github'"
-    },
-    {
-     "at": "supabase/config.toml:130",
-     "has": "[auth.external.github]"
-    }
-   ]
-  },
-  {
-   "name": "Supabase Postgres",
-   "type": "database",
-   "position": "external",
-   "registry": "supabase.postgres",
-   "family": "provider",
-   "what": "Il Postgres del progetto Supabase che ospita le tabelle pubbliche, con le regole di sicurezza per riga.",
-   "role": "database ospitato dell'applicazione",
-   "mode": "API REST di Supabase con supabase-js (.from): chiave anonima e sessione dell'utente nelle pagine, chiave di servizio nel webhook e nelle azioni di pagamento; schema applicato con la CLI di Supabase",
-   "evidence": [
-    "utils/supabase/admin.ts",
-    "utils/supabase/queries.ts",
-    "supabase/config.toml",
-    "supabase/migrations/20230530034630_init.sql",
-    ".env.local.example"
-   ],
-   "proof": [
-    {
-     "at": "utils/supabase/admin.ts:15",
-     "has": "createClient<Database>("
-    },
-    {
-     "at": "utils/supabase/admin.ts:17",
-     "has": "SUPABASE_SERVICE_ROLE_KEY"
-    },
-    {
-     "at": "supabase/config.toml:18",
-     "has": "[db]"
-    }
-   ]
-  },
-  {
-   "name": "Vercel",
-   "type": "servizio o API",
-   "position": "external",
-   "registry": "vercel",
-   "family": "provider",
-   "what": "La piattaforma su cui il README fa pubblicare l'applicazione e che le dà l'indirizzo pubblico.",
-   "role": "hosting dell'applicazione Next.js",
-   "mode": "pubblicazione dal repository con il pulsante Deploy; variabile NEXT_PUBLIC_VERCEL_URL letta dal codice",
-   "evidence": [
-    "README.md",
-    "utils/helpers.ts"
-   ],
-   "proof": [
-    {
-     "at": "utils/helpers.ts:12",
-     "has": "NEXT_PUBLIC_VERCEL_URL"
-    },
-    {
-     "at": "README.md:32",
-     "has": "vercel.com/new/clone"
-    }
-   ]
-  },
-  {
-   "name": "Applicazione web",
-   "type": "applicazione",
-   "inside": "Next.js Subscription Starter",
-   "on": [
-    "Vercel"
-   ],
-   "what": "L'applicazione Next.js (App Router): pagine, azioni lato server, rotte e middleware.",
-   "members": [
-    "app",
-    "components",
-    "utils",
-    "middleware.ts",
-    "styles",
-    "public"
-   ],
-   "proof": [
-    {
-     "at": "package.json:33",
-     "has": "\"next\": \"14.2.3\""
-    },
-    {
-     "at": "app/layout.tsx:22",
-     "has": "RootLayout"
-    }
-   ]
-  },
-  {
-   "name": "Pricing Plans",
-   "type": "schermata",
-   "inside": "Applicazione web",
-   "on": [
-    "Browser"
-   ],
-   "routes": [
-    "GET /"
-   ],
-   "what": "La pagina iniziale: i piani con il prezzo mensile o annuale e il pulsante Subscribe o Manage.",
-   "members": [
-    "app/page.tsx",
-    "components/ui/Pricing",
-    "components/ui/LogoCloud",
-    "utils/stripe/client.ts"
-   ],
-   "proof": [
-    {
-     "at": "app/page.tsx:9",
-     "has": "PricingPage"
-    },
-    {
-     "at": "components/ui/Pricing/Pricing.tsx:111",
-     "has": "Pricing Plans"
-    }
-   ]
-  },
-  {
-   "name": "Account",
-   "type": "schermata",
-   "inside": "Applicazione web",
-   "on": [
-    "Browser"
-   ],
-   "routes": [
-    "GET /account"
-   ],
-   "what": "La pagina dell'utente entrato: il piano attivo con l'apertura del portale di Stripe, il nome e l'email.",
-   "members": [
-    "app/account",
-    "components/ui/AccountForms"
-   ],
-   "proof": [
-    {
-     "at": "app/account/page.tsx:12",
-     "has": "Account"
-    },
-    {
-     "at": "app/account/page.tsx:29",
-     "has": "Account"
-    }
-   ]
-  },
-  {
-   "name": "Sign In",
-   "type": "schermata",
-   "inside": "Applicazione web",
-   "on": [
-    "Browser"
-   ],
-   "routes": [
-    "GET /signin",
-    "GET /signin/[id]"
-   ],
-   "what": "La pagina di accesso nelle due viste con email e password e con link magico, e la scelta della vista da mostrare.",
-   "members": [
-    "app/signin",
-    "components/ui/AuthForms/PasswordSignIn.tsx",
-    "components/ui/AuthForms/EmailSignIn.tsx",
-    "components/ui/AuthForms/Separator.tsx",
-    "utils/auth-helpers/settings.ts"
-   ],
-   "proof": [
-    {
-     "at": "app/signin/[id]/page.tsx:71",
-     "has": "'Sign In'"
-    },
-    {
-     "at": "app/signin/[id]/page.tsx:75",
-     "has": "<PasswordSignIn"
-    },
-    {
-     "at": "app/signin/[id]/page.tsx:81",
-     "has": "<EmailSignIn"
-    }
-   ]
-  },
-  {
-   "name": "Sign Up",
-   "type": "schermata",
-   "inside": "Applicazione web",
-   "on": [
-    "Browser"
-   ],
-   "routes": [
-    "GET /signin/signup"
-   ],
-   "what": "La vista di registrazione con email e password.",
-   "members": [
-    "components/ui/AuthForms/Signup.tsx"
-   ],
-   "proof": [
-    {
-     "at": "app/signin/[id]/page.tsx:70",
-     "has": "'Sign Up'"
-    },
-    {
-     "at": "app/signin/[id]/page.tsx:98",
-     "has": "<SignUp"
-    }
-   ]
-  },
-  {
-   "name": "Reset Password",
-   "type": "schermata",
-   "inside": "Applicazione web",
-   "on": [
-    "Browser"
-   ],
-   "routes": [
-    "GET /signin/forgot_password"
-   ],
-   "what": "La vista che chiede l'email a cui mandare il link per reimpostare la password.",
-   "members": [
-    "components/ui/AuthForms/ForgotPassword.tsx"
-   ],
-   "proof": [
-    {
-     "at": "app/signin/[id]/page.tsx:66",
-     "has": "'Reset Password'"
-    },
-    {
-     "at": "app/signin/[id]/page.tsx:88",
-     "has": "<ForgotPassword"
-    }
-   ]
-  },
-  {
-   "name": "Update Password",
-   "type": "schermata",
-   "inside": "Applicazione web",
-   "on": [
-    "Browser"
-   ],
-   "routes": [
-    "GET /signin/update_password"
-   ],
-   "what": "La vista che chiede la nuova password, aperta solo a chi ha una sessione.",
-   "members": [
-    "components/ui/AuthForms/UpdatePassword.tsx"
-   ],
-   "proof": [
-    {
-     "at": "app/signin/[id]/page.tsx:68",
-     "has": "'Update Password'"
-    },
-    {
-     "at": "app/signin/[id]/page.tsx:95",
-     "has": "<UpdatePassword"
-    }
-   ]
-  },
-  {
-   "name": "Third-party sign-in",
-   "type": "funzionalità",
-   "inside": "Applicazione web",
-   "on": [
-    "Browser"
-   ],
-   "what": "Il pulsante GitHub sotto le viste di accesso, che dal browser avvia l'accesso OAuth con Supabase Auth.",
-   "members": [
-    "components/ui/AuthForms/OauthSignIn.tsx",
-    "utils/auth-helpers/client.ts::signInWithOAuth"
-   ],
-   "proof": [
-    {
-     "at": "app/signin/[id]/page.tsx:104",
-     "has": "Third-party sign-in"
-    },
-    {
-     "at": "utils/auth-helpers/client.ts:29",
-     "has": "signInWithOAuth"
-    }
-   ]
-  },
-  {
-   "name": "Barra di navigazione",
-   "type": "schermata",
-   "inside": "Applicazione web",
-   "on": [
-    "Browser"
-   ],
-   "what": "La barra in cima a ogni pagina: Pricing, Account, Sign In oppure Sign out.",
-   "members": [
-    "components/ui/Navbar"
-   ],
-   "proof": [
-    {
-     "at": "app/layout.tsx:26",
-     "has": "<Navbar />"
-    },
-    {
-     "at": "components/ui/Navbar/Navlinks.tsx:40",
-     "has": "Sign out"
-    }
-   ]
-  },
-  {
-   "name": "Avviso a comparsa",
-   "type": "schermata",
-   "inside": "Applicazione web",
-   "on": [
-    "Browser"
-   ],
-   "what": "Il riquadro che mostra l'esito o l'errore dell'ultima azione, letto dai parametri dell'indirizzo.",
-   "members": [
-    "components/ui/Toasts"
-   ],
-   "proof": [
-    {
-     "at": "app/layout.tsx:35",
-     "has": "<Toaster />"
-    },
-    {
-     "at": "components/ui/Toasts/toaster.tsx:15",
-     "has": "Toaster"
-    }
-   ]
-  },
-  {
-   "name": "Azioni di accesso",
-   "type": "servizio o API",
-   "inside": "Applicazione web",
-   "what": "Le azioni lato server di registrazione, accesso, uscita, password, nome ed email: chiamano Supabase Auth e rendono il percorso a cui andare.",
-   "members": [
-    "utils/auth-helpers/server.ts"
-   ],
-   "proof": [
-    {
-     "at": "utils/auth-helpers/server.ts:1",
-     "has": "'use server'"
-    },
-    {
-     "at": "utils/auth-helpers/server.ts:134",
-     "has": "signInWithPassword"
-    }
-   ]
-  },
-  {
-   "name": "Rotte di accesso",
-   "type": "servizio o API",
-   "inside": "Applicazione web",
-   "routes": [
-    "GET /auth/callback",
-    "GET /auth/reset_password"
-   ],
-   "what": "Le due rotte a cui Supabase Auth rimanda il browser con un codice da scambiare per la sessione.",
-   "members": [
-    "app/auth"
-   ],
-   "proof": [
-    {
-     "at": "app/auth/callback/route.ts:6",
-     "has": "export async function GET"
-    },
-    {
-     "at": "app/auth/reset_password/route.ts:6",
-     "has": "export async function GET"
-    }
-   ]
-  },
-  {
-   "name": "Aggiornamento della sessione",
-   "type": "funzionalità",
-   "inside": "Applicazione web",
-   "what": "Il middleware che a ogni richiesta rinnova la sessione scaduta e riscrive i cookie.",
-   "members": [
-    "middleware.ts",
-    "utils/supabase/middleware.ts"
-   ],
-   "proof": [
-    {
-     "at": "middleware.ts:4",
-     "has": "export async function middleware"
-    },
-    {
-     "at": "utils/supabase/middleware.ts:63",
-     "has": "updateSession"
-    }
-   ]
-  },
-  {
-   "name": "Letture dal database",
-   "type": "funzionalità",
-   "inside": "Applicazione web",
-   "what": "Le quattro letture delle pagine: utente, profilo, abbonamento attivo, prodotti con i prezzi.",
-   "members": [
-    "utils/supabase/queries.ts"
-   ],
-   "proof": [
-    {
-     "at": "utils/supabase/queries.ts:21",
-     "has": "getProducts"
-    },
-    {
-     "at": "utils/supabase/queries.ts:11",
-     "has": "getSubscription"
-    }
-   ]
-  },
-  {
-   "name": "Azioni di pagamento",
-   "type": "servizio o API",
-   "inside": "Applicazione web",
-   "what": "Le due azioni lato server che creano in Stripe la sessione di Checkout e la sessione del portale del cliente.",
-   "members": [
-    "utils/stripe/server.ts",
-    "utils/stripe/config.ts"
-   ],
-   "proof": [
-    {
-     "at": "utils/stripe/server.ts:21",
-     "has": "checkoutWithStripe"
-    },
-    {
-     "at": "utils/stripe/server.ts:122",
-     "has": "createStripePortal"
-    }
-   ]
-  },
-  {
-   "name": "Rotta dei webhook",
-   "type": "servizio o API",
-   "inside": "Applicazione web",
-   "routes": [
-    "POST /api/webhooks"
-   ],
-   "what": "La rotta che riceve gli eventi firmati di Stripe e li smista per tipo.",
-   "members": [
-    "app/api/webhooks"
-   ],
-   "proof": [
-    {
-     "at": "app/api/webhooks/route.ts:24",
-     "has": "export async function POST"
-    },
-    {
-     "at": "app/api/webhooks/route.ts:26",
-     "has": "stripe-signature"
-    }
-   ]
-  },
-  {
-   "name": "Sincronizzazione con Stripe",
-   "type": "funzionalità",
-   "inside": "Applicazione web",
-   "what": "Le scritture con la chiave di servizio: copia di prodotti, prezzi e abbonamenti da Stripe e legame fra utente e cliente Stripe.",
-   "members": [
-    "utils/supabase/admin.ts"
-   ],
-   "proof": [
-    {
-     "at": "utils/supabase/admin.ts:211",
-     "has": "manageSubscriptionStatusChange"
-    },
-    {
-     "at": "utils/supabase/admin.ts:114",
-     "has": "createOrRetrieveCustomer"
-    }
-   ]
-  },
-  {
-   "name": "Sessione",
-   "type": "entità",
-   "inside": "Applicazione web",
-   "on": [
-    "Browser"
-   ],
-   "what": "La sessione di Supabase Auth dell'utente, tenuta nei cookie che il client Supabase legge e scrive.",
-   "members": [
-    "store:cookie/supabase-session",
-    "utils/supabase/server.ts",
-    "utils/supabase/client.ts"
-   ],
-   "proof": [
-    {
-     "at": "utils/supabase/server.ts:25",
-     "has": "cookieStore.set({ name, value, ...options })"
-    },
-    {
-     "at": "utils/supabase/server.ts:20",
-     "has": "cookieStore.get(name)"
-    }
-   ]
-  },
-  {
-   "name": "Vista di accesso preferita",
-   "type": "entità",
-   "inside": "Applicazione web",
-   "on": [
-    "Browser"
-   ],
-   "what": "Il cookie preferredSignInView: l'ultimo modo di accesso riuscito, che decide la vista aperta su /signin.",
-   "members": [
-    "store:cookie/preferredSignInView"
-   ],
-   "proof": [
-    {
-     "at": "utils/auth-helpers/server.ts:153",
-     "has": "cookieStore.set('preferredSignInView', 'password_signin'"
-    },
-    {
-     "at": "app/signin/page.tsx:7",
-     "has": "cookies().get('preferredSignInView')"
-    }
-   ]
-  },
-  {
-   "name": "Esito nell'indirizzo",
-   "type": "entità",
-   "inside": "Applicazione web",
-   "on": [
-    "Browser"
-   ],
-   "what": "L'esito di un'azione scritto nei parametri status, error, le loro descrizioni e disable_button del percorso a cui si viene mandati.",
-   "members": [
-    "store:url/status",
-    "store:url/status_description",
-    "store:url/error",
-    "store:url/error_description",
-    "store:url/disable_button",
-    "utils/helpers.ts::getToastRedirect"
-   ],
-   "proof": [
-    {
-     "at": "utils/helpers.ts:72",
-     "has": "status: ['status', 'status_description']"
-    },
-    {
-     "at": "utils/helpers.ts:93",
-     "has": "disable_button=true"
-    }
-   ]
-  },
-  {
-   "name": "Database",
-   "type": "database",
-   "inside": "Next.js Subscription Starter",
-   "on": [
-    "Supabase Postgres"
-   ],
-   "what": "Lo schema pubblico: cinque tabelle con le regole per riga, il trigger che crea il profilo e la pubblicazione realtime.",
-   "members": [
-    "supabase",
-    "schema.sql"
-   ],
-   "proof": [
-    {
-     "at": "supabase/migrations/20230530034630_init.sql:5",
-     "has": "create table users"
-    },
-    {
-     "at": "supabase/migrations/20230530034630_init.sql:30",
-     "has": "create trigger on_auth_user_created"
-    }
-   ]
-  },
-  {
-   "name": "Profilo utente",
-   "type": "entità",
-   "inside": "Database",
-   "on": [
-    "Database"
-   ],
-   "what": "La riga dell'utente: nome, avatar, indirizzo di fatturazione e metodo di pagamento.",
-   "members": [
-    "store:supabase/users"
-   ],
-   "proof": [
-    {
-     "at": "supabase/migrations/20230530034630_init.sql:5",
-     "has": "create table users"
-    },
-    {
-     "at": "utils/supabase/admin.ts:202",
-     "has": ".from('users')"
-    }
-   ]
-  },
-  {
-   "name": "Cliente",
-   "type": "entità",
-   "inside": "Database",
-   "on": [
-    "Database"
-   ],
-   "what": "Il legame privato fra l'utente e il suo cliente in Stripe.",
-   "members": [
-    "store:supabase/customers"
-   ],
-   "proof": [
-    {
-     "at": "supabase/migrations/20230530034630_init.sql:38",
-     "has": "create table customers"
-    },
-    {
-     "at": "utils/supabase/admin.ts:97",
-     "has": ".from('customers')"
-    }
-   ]
-  },
-  {
-   "name": "Prodotto",
-   "type": "entità",
-   "inside": "Database",
-   "on": [
-    "Database"
-   ],
-   "what": "Il piano in vendita, copiato da Stripe.",
-   "members": [
-    "store:supabase/products"
-   ],
-   "proof": [
-    {
-     "at": "supabase/migrations/20230530034630_init.sql:51",
-     "has": "create table products"
-    },
-    {
-     "at": "utils/supabase/admin.ts:31",
-     "has": ".from('products')"
-    }
-   ]
-  },
-  {
-   "name": "Prezzo",
-   "type": "entità",
-   "inside": "Database",
-   "on": [
-    "Database"
-   ],
-   "what": "Il prezzo di un piano con importo, valuta e intervallo, copiato da Stripe.",
-   "members": [
-    "store:supabase/prices"
-   ],
-   "proof": [
-    {
-     "at": "supabase/migrations/20230530034630_init.sql:74",
-     "has": "create table prices"
-    },
-    {
-     "at": "utils/supabase/admin.ts:56",
-     "has": ".from('prices')"
-    }
-   ]
-  },
-  {
-   "name": "Abbonamento",
-   "type": "entità",
-   "inside": "Database",
-   "on": [
-    "Database"
-   ],
-   "what": "L'abbonamento dell'utente con il suo stato e i suoi periodi, copiato da Stripe.",
-   "members": [
-    "store:supabase/subscriptions"
-   ],
-   "proof": [
-    {
-     "at": "supabase/migrations/20230530034630_init.sql:106",
-     "has": "create table subscriptions"
-    },
-    {
-     "at": "utils/supabase/admin.ts:267",
-     "has": ".from('subscriptions')"
-    }
-   ]
-  },
-  {
-   "name": "Script di sviluppo",
-   "type": "altro",
-   "inside": "Next.js Subscription Starter",
-   "what": "I comandi di package.json che lanciano la CLI di Supabase e la CLI di Stripe.",
-   "members": [
-    "package.json"
-   ],
-   "proof": [
-    {
-     "at": "package.json:10",
-     "has": "stripe listen --forward-to=localhost:3000/api/webhooks"
-    },
-    {
-     "at": "package.json:21",
-     "has": "supabase db push"
-    }
-   ]
-  },
-  {
-   "name": "Fixture di Stripe",
-   "type": "altro",
-   "inside": "Next.js Subscription Starter",
-   "what": "Le richieste che creano in Stripe i prodotti di prova Hobby e Freelancer con i prezzi mensili e annuali.",
-   "members": [
-    "fixtures"
-   ],
-   "proof": [
-    {
-     "at": "fixtures/stripe-fixtures.json:8",
-     "has": "\"path\": \"/v1/products\""
-    },
-    {
-     "at": "fixtures/stripe-fixtures.json:11",
-     "has": "\"name\": \"Hobby\""
-    }
-   ]
-  },
-  {
-   "name": "Tipi del database",
-   "type": "altro",
-   "inside": "Next.js Subscription Starter",
-   "what": "I tipi TypeScript delle tabelle, generati dalla CLI di Supabase.",
-   "members": [
-    "types_db.ts"
-   ],
-   "proof": [
-    {
-     "at": "package.json:18",
-     "has": "> types_db.ts"
-    },
-    {
-     "at": "utils/supabase/admin.ts:5",
-     "has": "from 'types_db'"
-    }
-   ]
-  }
+  {"name": "Next.js Subscription Starter", "type": "altro", "members": ["package.json", "app", "components", "utils", "middleware.ts", "schema.sql", "supabase", "fixtures"], "what": "The whole system: a site that sells subscriptions, with sign-in and data on Supabase and payments on Stripe.", "proof": [{"at": "app/layout.tsx:9", "has": "Next.js Subscription Starter"}]},
+
+  {"name": "Web app", "type": "applicazione", "inside": "Next.js Subscription Starter", "members": ["app", "components", "utils", "middleware.ts", "styles", "public"], "on": ["Browser", "Vercel"], "what": "The Next.js site a person opens: its pages, its server actions and its API routes.", "proof": [{"at": "package.json:33", "has": "\"next\""}, {"at": "app/layout.tsx:22", "has": "RootLayout"}]},
+  {"name": "Page layout", "type": "schermata", "inside": "Web app", "members": ["app/layout.tsx", "components/ui/Footer", "components/icons", "styles/main.css"], "on": ["Browser"], "what": "The frame of every page: navigation bar, content, footer and notifications.", "proof": [{"at": "app/layout.tsx:26", "has": "<Navbar />"}, {"at": "app/layout.tsx:33", "has": "<Footer />"}]},
+  {"name": "Navigation bar", "type": "schermata", "inside": "Page layout", "members": ["components/ui/Navbar"], "on": ["Browser"], "what": "The links to Pricing and Account, and Sign In or Sign out, after the state of the session.", "proof": [{"at": "components/ui/Navbar/Navbar.tsx:10", "has": "supabase.auth.getUser()"}, {"at": "components/ui/Navbar/Navlinks.tsx:37", "has": "SignOut"}]},
+  {"name": "Notifications", "type": "schermata", "inside": "Page layout", "members": ["components/ui/Toasts"], "on": ["Browser"], "what": "The toast that shows the outcome of an action, read from the address of the page.", "proof": [{"at": "components/ui/Toasts/toaster.tsx:22", "has": "searchParams.get('status')"}]},
+
+  {"name": "Pricing Plans", "type": "schermata", "inside": "Web app", "members": ["app/page.tsx", "components/ui/Pricing", "components/ui/LogoCloud", "utils/stripe/client.ts"], "on": ["Browser"], "routes": ["GET /"], "what": "The home page: the plans with their monthly and yearly prices, each with its Subscribe button.", "proof": [{"at": "app/page.tsx:9", "has": "PricingPage"}, {"at": "components/ui/Pricing/Pricing.tsx:111", "has": "Pricing Plans"}]},
+
+  {"name": "Account", "type": "schermata", "inside": "Web app", "members": ["app/account/page.tsx", "components/ui/AccountForms"], "on": ["Browser"], "routes": ["GET /account"], "what": "The page of a signed-in user: plan, name and e-mail.", "proof": [{"at": "app/account/page.tsx:12", "has": "Account()"}, {"at": "app/account/page.tsx:29", "has": "Account"}]},
+  {"name": "Your Plan", "type": "schermata", "inside": "Account", "members": ["components/ui/AccountForms/CustomerPortalForm.tsx"], "on": ["Browser"], "what": "The card with the current plan and its price, and the button that opens the customer portal.", "proof": [{"at": "components/ui/AccountForms/CustomerPortalForm.tsx:49", "has": "Your Plan"}]},
+  {"name": "Your Name", "type": "schermata", "inside": "Account", "members": ["components/ui/AccountForms/NameForm.tsx"], "on": ["Browser"], "what": "The card that shows and changes the name.", "proof": [{"at": "components/ui/AccountForms/NameForm.tsx:28", "has": "Your Name"}]},
+  {"name": "Your Email", "type": "schermata", "inside": "Account", "members": ["components/ui/AccountForms/EmailForm.tsx"], "on": ["Browser"], "what": "The card that shows and changes the e-mail address.", "proof": [{"at": "components/ui/AccountForms/EmailForm.tsx:32", "has": "Your Email"}]},
+
+  {"name": "Sign-in pages", "type": "schermata", "inside": "Web app", "members": ["app/signin", "components/ui/AuthForms", "utils/auth-helpers/settings.ts", "utils/auth-helpers/client.ts"], "on": ["Browser"], "routes": ["GET /signin", "GET /signin/[id]"], "what": "The five access pages, one address each; /signin opens the preferred one and a signed-in user is sent to the home page.", "proof": [{"at": "app/signin/[id]/page.tsx:35", "has": "viewTypes.includes(params.id)"}, {"at": "app/signin/page.tsx:10", "has": "redirect("}]},
+  {"name": "Sign In (password)", "type": "schermata", "inside": "Sign-in pages", "members": ["components/ui/AuthForms/PasswordSignIn.tsx"], "on": ["Browser"], "what": "The page /signin/password_signin, titled Sign In: e-mail and password.", "proof": [{"at": "app/signin/[id]/page.tsx:74", "has": "password_signin"}]},
+  {"name": "Sign In (magic link)", "type": "schermata", "inside": "Sign-in pages", "members": ["components/ui/AuthForms/EmailSignIn.tsx"], "on": ["Browser"], "what": "The page /signin/email_signin, titled Sign In: the e-mail a one-time link is sent to.", "proof": [{"at": "app/signin/[id]/page.tsx:80", "has": "email_signin"}]},
+  {"name": "Sign Up", "type": "schermata", "inside": "Sign-in pages", "members": ["components/ui/AuthForms/Signup.tsx"], "on": ["Browser"], "what": "The page /signin/signup: registration with e-mail and password.", "proof": [{"at": "app/signin/[id]/page.tsx:97", "has": "signup"}]},
+  {"name": "Reset Password", "type": "schermata", "inside": "Sign-in pages", "members": ["components/ui/AuthForms/ForgotPassword.tsx"], "on": ["Browser"], "what": "The page /signin/forgot_password: the e-mail a password reset link is sent to.", "proof": [{"at": "app/signin/[id]/page.tsx:87", "has": "forgot_password"}]},
+  {"name": "Update Password", "type": "schermata", "inside": "Sign-in pages", "members": ["components/ui/AuthForms/UpdatePassword.tsx"], "on": ["Browser"], "what": "The page /signin/update_password, for a signed-in user: the new password, twice.", "proof": [{"at": "app/signin/[id]/page.tsx:94", "has": "update_password"}]},
+  {"name": "Third-party sign-in", "type": "schermata", "inside": "Sign-in pages", "members": ["components/ui/AuthForms/OauthSignIn.tsx", "components/ui/AuthForms/Separator.tsx", "utils/auth-helpers/client.ts::signInWithOAuth"], "on": ["Browser"], "what": "The block with the GitHub button, under the sign-in and the reset forms.", "proof": [{"at": "app/signin/[id]/page.tsx:104", "has": "Third-party sign-in"}]},
+
+  {"name": "Account actions", "type": "servizio o API", "inside": "Web app", "members": ["utils/auth-helpers/server.ts", "utils/supabase/server.ts"], "what": "The server actions of sign-in, registration, sign-out, password, name and e-mail; each answers with the address to go to.", "proof": [{"at": "utils/auth-helpers/server.ts:1", "has": "use server"}, {"at": "utils/auth-helpers/server.ts:166", "has": "signUp"}]},
+  {"name": "Auth callback routes", "type": "servizio o API", "inside": "Web app", "members": ["app/auth"], "routes": ["GET /auth/callback", "GET /auth/reset_password"], "what": "Where a link of an e-mail or a third-party sign-in comes back: the code is exchanged for a session.", "proof": [{"at": "app/auth/callback/route.ts:6", "has": "GET"}, {"at": "app/auth/reset_password/route.ts:6", "has": "GET"}]},
+  {"name": "Session middleware", "type": "autenticazione", "inside": "Web app", "members": ["middleware.ts", "utils/supabase/middleware.ts"], "what": "Runs before every request that is not a static file and refreshes the session.", "proof": [{"at": "middleware.ts:4", "has": "middleware("}, {"at": "utils/supabase/middleware.ts:63", "has": "updateSession"}]},
+  {"name": "Data queries", "type": "funzionalità", "inside": "Web app", "members": ["utils/supabase/queries.ts"], "what": "The reads of the pages, made with the session of the user and cached for one request.", "proof": [{"at": "utils/supabase/queries.ts:21", "has": "getProducts"}]},
+  {"name": "Billing actions", "type": "servizio o API", "inside": "Web app", "members": ["utils/stripe/server.ts", "utils/stripe/config.ts"], "what": "The server actions that open a Stripe checkout and the Stripe customer portal.", "proof": [{"at": "utils/stripe/server.ts:21", "has": "checkoutWithStripe"}, {"at": "utils/stripe/server.ts:122", "has": "createStripePortal"}]},
+  {"name": "Stripe webhook", "type": "servizio o API", "inside": "Web app", "members": ["app/api/webhooks/route.ts"], "routes": ["POST /api/webhooks"], "what": "Receives the signed events of Stripe and passes on the ten kinds it knows.", "proof": [{"at": "app/api/webhooks/route.ts:24", "has": "POST"}, {"at": "app/api/webhooks/route.ts:11", "has": "relevantEvents"}]},
+  {"name": "Billing records", "type": "funzionalità", "inside": "Web app", "members": ["utils/supabase/admin.ts"], "what": "Writes customers, products, prices, subscriptions and billing details with the service role, past the row policies.", "proof": [{"at": "utils/supabase/admin.ts:15", "has": "supabaseAdmin"}]},
+  {"name": "Session cookie", "type": "entità", "inside": "Web app", "members": ["store:cookies/session"], "on": ["Browser"], "what": "The Supabase session of a person, kept in the cookies of the browser.", "proof": [{"at": "utils/supabase/server.ts:25", "has": "cookieStore.set"}, {"at": "utils/supabase/middleware.ts:32", "has": "response.cookies.set"}]},
+  {"name": "Preferred sign-in view", "type": "entità", "inside": "Web app", "members": ["store:cookies/preferredSignInView"], "on": ["Browser"], "what": "The cookie with the last way of sign-in, password or magic link.", "proof": [{"at": "app/signin/page.tsx:7", "has": "preferredSignInView"}]},
+  {"name": "Generated database types", "type": "altro", "inside": "Web app", "members": ["types_db.ts"], "what": "The TypeScript types of the tables, generated from the local database.", "proof": [{"at": "package.json:18", "has": "types_db.ts"}, {"at": "utils/supabase/server.ts:3", "has": "@/types_db"}]},
+
+  {"name": "Database", "type": "database", "inside": "Next.js Subscription Starter", "members": ["schema.sql", "supabase/migrations"], "on": ["Supabase Postgres", "Local Supabase services"], "what": "The Postgres database of the site, with row policies: a person reads only its own profile and subscriptions, everyone reads the catalogue.", "proof": [{"at": "schema.sql:5", "has": "create table users"}, {"at": "supabase/config.toml:25", "has": "major_version = 15"}]},
+  {"name": "User account", "type": "entità", "inside": "Database", "members": ["store:supabase/auth.users"], "on": ["Database"], "what": "A person of the site as Supabase Auth keeps it: e-mail, password and metadata such as the name.", "proof": [{"at": "schema.sql:7", "has": "references auth.users"}]},
+  {"name": "User profile", "type": "entità", "inside": "Database", "members": ["store:supabase/users", "schema.sql::users"], "on": ["Database"], "what": "Name, picture, billing address and payment method of a user.", "proof": [{"at": "schema.sql:5", "has": "create table users"}]},
+  {"name": "Customer", "type": "entità", "inside": "Database", "members": ["store:supabase/customers", "schema.sql::customers"], "on": ["Database"], "what": "The pair of a user and its Stripe customer; no policy lets a person read it.", "proof": [{"at": "schema.sql:38", "has": "create table customers"}]},
+  {"name": "Product", "type": "entità", "inside": "Database", "members": ["store:supabase/products", "schema.sql::products"], "on": ["Database"], "what": "A plan on sale, copied from Stripe.", "proof": [{"at": "schema.sql:51", "has": "create table products"}]},
+  {"name": "Price", "type": "entità", "inside": "Database", "members": ["store:supabase/prices", "schema.sql::prices"], "on": ["Database"], "what": "A price of a product, with its billing interval and trial days, copied from Stripe.", "proof": [{"at": "schema.sql:74", "has": "create table prices"}]},
+  {"name": "Subscription", "type": "entità", "inside": "Database", "members": ["store:supabase/subscriptions", "schema.sql::subscriptions"], "on": ["Database"], "what": "The subscription of a user to a price, with its status and dates, copied from Stripe.", "proof": [{"at": "schema.sql:106", "has": "create table subscriptions"}]},
+  {"name": "New user trigger", "type": "funzionalità", "inside": "Database", "members": ["schema.sql::handle_new_user", "schema.sql::on_auth_user_created"], "on": ["Database"], "what": "The trigger and the function that create the profile of every new account.", "proof": [{"at": "schema.sql:30", "has": "on_auth_user_created"}]},
+  {"name": "Schema migrations", "type": "altro", "inside": "Database", "members": ["supabase/migrations"], "what": "The SQL files that build the schema, applied in order.", "proof": [{"at": "package.json:19", "has": "supabase migration new"}]},
+  {"name": "Seed file", "type": "altro", "inside": "Database", "members": ["supabase/seed.sql"], "what": "The data a reset of the local database loads; empty in the repository.", "proof": [{"at": "package.json:20", "has": "supabase/seed.sql"}]},
+
+  {"name": "Local Supabase services", "type": "altro", "inside": "Next.js Subscription Starter", "members": ["supabase/config.toml"], "what": "The Supabase a developer runs on the own machine: API, Auth, Postgres, Studio and an e-mail catcher.", "proof": [{"at": "supabase/config.toml:3", "has": "project_id"}, {"at": "package.json:12", "has": "supabase start"}]},
+  {"name": "Test catalogue", "type": "altro", "inside": "Next.js Subscription Starter", "members": ["fixtures"], "what": "Two products and four prices to create in a Stripe test account.", "proof": [{"at": "fixtures/stripe-fixtures.json:7", "has": "prod_hobby"}, {"at": "package.json:11", "has": "stripe fixtures"}]},
+
+  {"name": "Visitor", "type": "attore", "position": "external", "evidence": ["components/ui/Pricing/Pricing.tsx:52", "components/ui/Navbar/Navlinks.tsx:44"], "what": "A person who has not signed in.", "proof": [{"at": "components/ui/Pricing/Pricing.tsx:52", "has": "!user"}]},
+  {"name": "Signed-in user", "type": "attore", "position": "external", "evidence": ["app/account/page.tsx:20", "components/ui/Navbar/Navlinks.tsx:28"], "what": "A person with a session, subscribed or not.", "proof": [{"at": "app/account/page.tsx:20", "has": "!user"}]},
+  {"name": "Product owner", "type": "attore", "position": "external", "evidence": ["components/ui/Pricing/Pricing.tsx:90"], "what": "Who creates products and prices in the Stripe dashboard.", "proof": [{"at": "components/ui/Pricing/Pricing.tsx:93", "has": "dashboard.stripe.com/products"}]},
+  {"name": "Developer", "type": "attore", "position": "external", "evidence": ["package.json:3"], "what": "Who runs the scripts of the project.", "proof": [{"at": "package.json:4", "has": "next dev"}]},
+
+  {"name": "Browser", "type": "dispositivo", "position": "external", "evidence": ["tsconfig.json:4", "utils/supabase/client.ts:6"], "what": "The browser that opens the site and keeps its cookies.", "proof": [{"at": "utils/supabase/client.ts:6", "has": "createBrowserClient"}]},
+
+  {"name": "Supabase Postgres", "type": "database", "position": "external", "registry": "supabase.postgres","family": "provider", "role": "hosted Postgres database and its data API", "mode": "API calls with supabase-js, with the key of the user session or the service role", "evidence": ["utils/supabase/server.ts:12", "utils/supabase/admin.ts:16"], "what": "Hosts the database and answers the reads and the writes of the tables.", "proof": [{"at": "utils/supabase/server.ts:12", "has": "NEXT_PUBLIC_SUPABASE_URL"}]},
+  {"name": "Supabase Auth", "type": "autenticazione", "position": "external", "registry": "supabase.auth", "family": "provider", "role": "accounts, sessions and the e-mails of sign-in", "mode": "API calls from server and browser, and redirects to the callback routes", "evidence": ["utils/auth-helpers/server.ts:141", "utils/auth-helpers/client.ts:38", "supabase/config.toml:68"], "what": "Registers people, checks passwords, sends links and gives sessions.", "proof": [{"at": "utils/auth-helpers/server.ts:141", "has": "auth.signInWithPassword"}]},
+  {"name": "GitHub OAuth", "type": "autenticazione", "position": "external", "registry": "github.oauth","family": "provider", "role": "third-party identity of a person", "mode": "OAuth through Supabase Auth", "evidence": ["components/ui/AuthForms/OauthSignIn.tsx:18", "supabase/config.toml:130"], "what": "Signs a person in with a GitHub account.", "proof": [{"at": "components/ui/AuthForms/OauthSignIn.tsx:18", "has": "github"}]},
+  {"name": "Stripe", "type": "gateway", "position": "external", "registry": "stripe", "family": "provider", "role": "payment processor: catalogue, checkout, customer portal and subscriptions", "mode": "API calls, redirects to hosted pages and webhooks", "evidence": ["utils/stripe/config.ts:3", "utils/stripe/client.ts:7", "app/api/webhooks/route.ts:33"], "what": "Sells the subscriptions and keeps their truth.", "proof": [{"at": "utils/stripe/config.ts:3", "has": "new Stripe("}]},
+  {"name": "Vercel", "type": "servizio o API", "position": "external", "registry": "vercel", "family": "provider", "role": "hosting of the site and its variables", "mode": "deployment of the repository", "evidence": ["utils/helpers.ts:11", "README.md:34"], "what": "Builds and serves the site.", "proof": [{"at": "utils/helpers.ts:12", "has": "NEXT_PUBLIC_VERCEL_URL"}]}
  ],
  "flows": [
-  {
-   "name": "Registrazione con email e password",
-   "area": "accesso e identità",
-   "types": [
-    "funzionale"
-   ],
-   "intent": "un visitatore crea un account con email e password",
-   "outcome": "l'utente esiste in Supabase Auth e ha la riga del profilo; con la sessione resa subito torna alla pagina dei piani, altrimenti entra dal link di conferma",
-   "nodes": [
-    "Utente",
-    "Sign Up",
-    "Azioni di accesso",
-    "Supabase Auth",
-    "Database",
-    "Profilo utente",
-    "Sessione",
-    "Pricing Plans",
-    "Rotte di accesso",
-    "Account"
-   ],
-   "entries": [
-    {
-     "node": "Utente",
-     "kind": "controllo dell'interfaccia",
-     "what": "invia il modulo Sign up"
-    }
-   ],
-   "effects": [
-    {
-     "node": "Sessione",
-     "what": "i cookie della sessione sono scritti"
-    },
-    {
-     "node": "Profilo utente",
-     "what": "la riga del profilo è creata dal trigger"
-    },
-    {
-     "node": "Pricing Plans",
-     "what": "la pagina è mostrata con l'esito"
-    },
-    {
-     "node": "Account",
-     "what": "la pagina è mostrata dopo il link di conferma"
-    }
-   ],
+  {"name": "Sign-in page choice", "area": "accesso e identità", "types": ["funzionale"], "nodes": ["Visitor", "Navigation bar", "Sign-in pages", "Preferred sign-in view", "Sign In (password)", "Sign In (magic link)"],
    "arrows": [
-    {
-     "from": "Utente",
-     "to": "Sign Up",
-     "data": "invio del modulo con email e password",
-     "kind": "attiva",
-     "cite": "components/ui/AuthForms/Signup.tsx:32",
-     "has": "onSubmit={(e) => handleSubmit(e)}"
-    },
-    {
-     "from": "Sign Up",
-     "to": "Azioni di accesso",
-     "data": "i dati del modulo all'azione signUp",
-     "kind": "chiama",
-     "cite": "components/ui/AuthForms/Signup.tsx:23",
-     "has": "handleRequest(e, signUp, router)"
-    },
-    {
-     "from": "Azioni di accesso",
-     "to": "Supabase Auth",
-     "data": "email, password e indirizzo di ritorno /auth/callback",
-     "kind": "chiama",
-     "cite": "utils/auth-helpers/server.ts:182",
-     "has": "supabase.auth.signUp({"
-    },
-    {
-     "from": "Supabase Auth",
-     "to": "Database",
-     "data": "inserimento del nuovo utente in auth.users",
-     "kind": "attiva",
-     "cite": "supabase/migrations/20230530034630_init.sql:31",
-     "has": "after insert on auth.users"
-    },
-    {
-     "from": "Database",
-     "to": "Profilo utente",
-     "data": "id, nome e avatar dai metadati dell'utente",
-     "kind": "scrive",
-     "cite": "supabase/migrations/20230530034630_init.sql:25",
-     "has": "insert into public.users (id, full_name, avatar_url)"
-    },
-    {
-     "from": "Azioni di accesso",
-     "to": "Sessione",
-     "data": "i cookie della sessione, quando Supabase Auth la rende subito",
-     "kind": "scrive",
-     "cite": "utils/supabase/server.ts:25",
-     "has": "cookieStore.set({ name, value, ...options })"
-    },
-    {
-     "from": "Azioni di accesso",
-     "to": "Pricing Plans",
-     "data": "percorso / con l'esito «You are now signed in.» o l'invito a controllare l'email",
-     "kind": "chiama",
-     "cite": "utils/auth-helpers/server.ts:197",
-     "has": "getStatusRedirect('/', 'Success!', 'You are now signed in.')"
-    },
-    {
-     "from": "Supabase Auth",
-     "to": "Rotte di accesso",
-     "data": "richiesta GET /auth/callback con il codice, dal link dell'email o dal ritorno OAuth",
-     "kind": "chiama",
-     "cite": "app/auth/callback/route.ts:10",
-     "has": "searchParams.get('code')"
-    },
-    {
-     "from": "Rotte di accesso",
-     "to": "Supabase Auth",
-     "data": "il codice in cambio della sessione",
-     "kind": "chiama",
-     "cite": "app/auth/callback/route.ts:15",
-     "has": "supabase.auth.exchangeCodeForSession(code)"
-    },
-    {
-     "from": "Rotte di accesso",
-     "to": "Sessione",
-     "data": "i cookie della sessione",
-     "kind": "scrive",
-     "cite": "utils/supabase/server.ts:25",
-     "has": "cookieStore.set({ name, value, ...options })"
-    },
-    {
-     "from": "Rotte di accesso",
-     "to": "Account",
-     "data": "redirect a /account con l'esito «You are now signed in.»",
-     "kind": "chiama",
-     "cite": "app/auth/callback/route.ts:31",
-     "has": "/account"
-    }
-   ]
-  },
-  {
-   "name": "Accesso con email e password",
-   "area": "accesso e identità",
-   "types": [
-    "funzionale"
+    {"from": "Visitor", "to": "Navigation bar", "data": "click on Sign In", "kind": "attiva", "cite": "components/ui/Navbar/Navlinks.tsx:44", "has": "/signin"},
+    {"from": "Navigation bar", "to": "Sign-in pages", "data": "request of /signin", "kind": "chiama", "cite": "components/ui/Navbar/Navlinks.tsx:44", "has": "/signin"},
+    {"from": "Preferred sign-in view", "to": "Sign-in pages", "data": "last way of sign-in", "kind": "legge", "cite": "app/signin/page.tsx:7", "has": "preferredSignInView"},
+    {"from": "Sign-in pages", "to": "Sign In (password)", "data": "redirect to the default view", "kind": "attiva", "cite": "utils/auth-helpers/settings.ts:39", "has": "password_signin"},
+    {"from": "Sign-in pages", "to": "Sign In (magic link)", "data": "redirect to the preferred view", "kind": "attiva", "cite": "app/signin/page.tsx:10", "has": "redirect("}
    ],
-   "intent": "un utente registrato entra con email e password",
-   "outcome": "la sessione è nei cookie, la vista preferita è password_signin e la pagina dei piani mostra l'esito",
-   "nodes": [
-    "Utente",
-    "Sign In",
-    "Azioni di accesso",
-    "Supabase Auth",
-    "Sessione",
-    "Vista di accesso preferita",
-    "Pricing Plans"
-   ],
-   "entries": [
-    {
-     "node": "Utente",
-     "kind": "controllo dell'interfaccia",
-     "what": "invia il modulo Sign in"
-    }
-   ],
-   "effects": [
-    {
-     "node": "Sessione",
-     "what": "i cookie della sessione sono scritti"
-    },
-    {
-     "node": "Vista di accesso preferita",
-     "what": "il cookie vale password_signin"
-    },
-    {
-     "node": "Pricing Plans",
-     "what": "la pagina è mostrata con l'esito"
-    },
-    {
-     "node": "Supabase Auth",
-     "what": "la sessione dell'utente è aperta"
-    }
-   ],
+   "entries": [{"node": "Navigation bar", "kind": "controllo dell'interfaccia", "what": "Sign In"}], "effects": [{"node": "Sign-in pages", "what": "the sign-in page last used is open"}]},
+
+  {"name": "Sign-up with e-mail and password", "area": "accesso e identità", "types": ["funzionale"], "nodes": ["Visitor", "Sign Up", "Account actions", "Supabase Auth", "User account", "Auth callback routes", "Session cookie"],
    "arrows": [
-    {
-     "from": "Utente",
-     "to": "Sign In",
-     "data": "invio del modulo con email e password",
-     "kind": "attiva",
-     "cite": "components/ui/AuthForms/PasswordSignIn.tsx:34",
-     "has": "onSubmit={(e) => handleSubmit(e)}"
-    },
-    {
-     "from": "Sign In",
-     "to": "Azioni di accesso",
-     "data": "i dati del modulo all'azione signInWithPassword",
-     "kind": "chiama",
-     "cite": "components/ui/AuthForms/PasswordSignIn.tsx:25",
-     "has": "handleRequest(e, signInWithPassword, router)"
-    },
-    {
-     "from": "Azioni di accesso",
-     "to": "Supabase Auth",
-     "data": "email e password",
-     "kind": "chiama",
-     "cite": "utils/auth-helpers/server.ts:141",
-     "has": "supabase.auth.signInWithPassword({"
-    },
-    {
-     "from": "Azioni di accesso",
-     "to": "Sessione",
-     "data": "i cookie della sessione",
-     "kind": "scrive",
-     "cite": "utils/supabase/server.ts:25",
-     "has": "cookieStore.set({ name, value, ...options })"
-    },
-    {
-     "from": "Azioni di accesso",
-     "to": "Vista di accesso preferita",
-     "data": "il valore password_signin",
-     "kind": "scrive",
-     "cite": "utils/auth-helpers/server.ts:153",
-     "has": "cookieStore.set('preferredSignInView', 'password_signin'"
-    },
-    {
-     "from": "Azioni di accesso",
-     "to": "Pricing Plans",
-     "data": "percorso / con l'esito «You are now signed in.»",
-     "kind": "chiama",
-     "cite": "utils/auth-helpers/server.ts:154",
-     "has": "getStatusRedirect('/', 'Success!', 'You are now signed in.')"
-    }
-   ]
-  },
-  {
-   "name": "Accesso con link magico",
-   "area": "accesso e identità",
-   "types": [
-    "funzionale"
+    {"from": "Visitor", "to": "Sign Up", "data": "e-mail and password", "kind": "attiva", "cite": "components/ui/AuthForms/Signup.tsx:32", "has": "handleSubmit(e)"},
+    {"from": "Sign Up", "to": "Account actions", "data": "registration form", "kind": "chiama", "cite": "components/ui/AuthForms/Signup.tsx:23", "has": "signUp"},
+    {"from": "Account actions", "to": "Supabase Auth", "data": "e-mail, password and return address", "kind": "chiama", "cite": "utils/auth-helpers/server.ts:182", "has": "auth.signUp"},
+    {"from": "Supabase Auth", "to": "User account", "data": "new account", "kind": "scrive", "cite": "schema.sql:20", "has": "new user signs up via Supabase Auth"},
+    {"from": "Account actions", "to": "Session cookie", "data": "session, when no confirmation is asked", "kind": "scrive", "cite": "utils/supabase/server.ts:25", "has": "cookieStore.set"},
+    {"from": "Supabase Auth", "to": "Visitor", "data": "confirmation link by e-mail, when confirmation is asked", "kind": "trasferisce", "cite": "utils/auth-helpers/server.ts:212", "has": "confirmation link"},
+    {"from": "Supabase Auth", "to": "Auth callback routes", "data": "code of the opened link", "kind": "chiama", "cite": "utils/auth-helpers/server.ts:186", "has": "emailRedirectTo"},
+    {"from": "Auth callback routes", "to": "Supabase Auth", "data": "code to exchange for a session", "kind": "chiama", "cite": "app/auth/callback/route.ts:15", "has": "exchangeCodeForSession"},
+    {"from": "Auth callback routes", "to": "Session cookie", "data": "session", "kind": "scrive", "cite": "utils/supabase/server.ts:25", "has": "cookieStore.set"}
    ],
-   "intent": "un utente chiede di entrare con un link mandato per email",
-   "outcome": "Supabase Auth spedisce il link; chi lo apre arriva su /auth/callback, ha la sessione nei cookie e vede la pagina Account",
-   "nodes": [
-    "Utente",
-    "Sign In",
-    "Azioni di accesso",
-    "Supabase Auth",
-    "Vista di accesso preferita",
-    "Rotte di accesso",
-    "Sessione",
-    "Account"
-   ],
-   "entries": [
-    {
-     "node": "Utente",
-     "kind": "controllo dell'interfaccia",
-     "what": "invia il modulo Sign in della vista con link magico"
-    }
-   ],
-   "effects": [
-    {
-     "node": "Vista di accesso preferita",
-     "what": "il cookie vale email_signin"
-    },
-    {
-     "node": "Sign In",
-     "what": "la vista è mostrata con l'esito e il pulsante spento"
-    },
-    {
-     "node": "Sessione",
-     "what": "i cookie della sessione sono scritti"
-    },
-    {
-     "node": "Account",
-     "what": "la pagina è mostrata"
-    }
-   ],
+   "entries": [{"node": "Sign Up", "kind": "controllo dell'interfaccia", "what": "Sign up"}, {"node": "Auth callback routes", "kind": "rotta", "what": "GET /auth/callback from the confirmation link"}], "effects": [{"node": "User account", "what": "the account exists"}, {"node": "Session cookie", "what": "the person is signed in"}]},
+
+  {"name": "Profile creation", "area": "dati dell'utente", "types": ["operativo"], "nodes": ["User account", "New user trigger", "User profile"],
    "arrows": [
-    {
-     "from": "Utente",
-     "to": "Sign In",
-     "data": "invio del modulo con l'email",
-     "kind": "attiva",
-     "cite": "components/ui/AuthForms/EmailSignIn.tsx:36",
-     "has": "onSubmit={(e) => handleSubmit(e)}"
-    },
-    {
-     "from": "Sign In",
-     "to": "Azioni di accesso",
-     "data": "i dati del modulo all'azione signInWithEmail",
-     "kind": "chiama",
-     "cite": "components/ui/AuthForms/EmailSignIn.tsx:27",
-     "has": "handleRequest(e, signInWithEmail, router)"
-    },
-    {
-     "from": "Azioni di accesso",
-     "to": "Supabase Auth",
-     "data": "email e indirizzo di ritorno /auth/callback, per l'invio del link",
-     "kind": "chiama",
-     "cite": "utils/auth-helpers/server.ts:59",
-     "has": "supabase.auth.signInWithOtp({"
-    },
-    {
-     "from": "Azioni di accesso",
-     "to": "Vista di accesso preferita",
-     "data": "il valore email_signin",
-     "kind": "scrive",
-     "cite": "utils/auth-helpers/server.ts:71",
-     "has": "cookieStore.set('preferredSignInView', 'email_signin'"
-    },
-    {
-     "from": "Azioni di accesso",
-     "to": "Sign In",
-     "data": "percorso /signin/email_signin con l'esito e il pulsante spento",
-     "kind": "chiama",
-     "cite": "utils/auth-helpers/server.ts:73",
-     "has": "'/signin/email_signin'"
-    },
-    {
-     "from": "Supabase Auth",
-     "to": "Rotte di accesso",
-     "data": "richiesta GET /auth/callback con il codice, dal link dell'email o dal ritorno OAuth",
-     "kind": "chiama",
-     "cite": "app/auth/callback/route.ts:10",
-     "has": "searchParams.get('code')"
-    },
-    {
-     "from": "Rotte di accesso",
-     "to": "Supabase Auth",
-     "data": "il codice in cambio della sessione",
-     "kind": "chiama",
-     "cite": "app/auth/callback/route.ts:15",
-     "has": "supabase.auth.exchangeCodeForSession(code)"
-    },
-    {
-     "from": "Rotte di accesso",
-     "to": "Sessione",
-     "data": "i cookie della sessione",
-     "kind": "scrive",
-     "cite": "utils/supabase/server.ts:25",
-     "has": "cookieStore.set({ name, value, ...options })"
-    },
-    {
-     "from": "Rotte di accesso",
-     "to": "Account",
-     "data": "redirect a /account con l'esito «You are now signed in.»",
-     "kind": "chiama",
-     "cite": "app/auth/callback/route.ts:31",
-     "has": "/account"
-    }
-   ]
-  },
-  {
-   "name": "Accesso con GitHub",
-   "area": "accesso e identità",
-   "types": [
-    "funzionale"
+    {"from": "User account", "to": "New user trigger", "data": "inserted account", "kind": "attiva", "cite": "schema.sql:31", "has": "after insert on auth.users"},
+    {"from": "User account", "to": "New user trigger", "data": "id, full name and picture", "kind": "legge", "cite": "schema.sql:26", "has": "new.raw_user_meta_data"},
+    {"from": "New user trigger", "to": "User profile", "data": "new profile", "kind": "scrive", "cite": "schema.sql:25", "has": "insert into public.users"}
    ],
-   "intent": "un visitatore entra con il proprio account GitHub",
-   "outcome": "dopo il consenso su GitHub Supabase Auth rimanda a /auth/callback: la sessione è nei cookie, al primo accesso nasce il profilo e si apre la pagina Account",
-   "nodes": [
-    "Utente",
-    "Third-party sign-in",
-    "Supabase Auth",
-    "GitHub OAuth",
-    "Database",
-    "Profilo utente",
-    "Rotte di accesso",
-    "Sessione",
-    "Account"
-   ],
-   "entries": [
-    {
-     "node": "Utente",
-     "kind": "controllo dell'interfaccia",
-     "what": "preme il pulsante GitHub"
-    }
-   ],
-   "effects": [
-    {
-     "node": "Sessione",
-     "what": "i cookie della sessione sono scritti"
-    },
-    {
-     "node": "Profilo utente",
-     "what": "al primo accesso la riga del profilo è creata dal trigger"
-    },
-    {
-     "node": "Account",
-     "what": "la pagina è mostrata"
-    }
-   ],
+   "entries": [{"node": "New user trigger", "kind": "cambio di un dato", "what": "a row inserted in auth.users"}], "effects": [{"node": "User profile", "what": "the profile exists"}]},
+
+  {"name": "Sign-in with password", "area": "accesso e identità", "types": ["funzionale"], "nodes": ["Visitor", "Sign In (password)", "Account actions", "Supabase Auth", "Session cookie", "Preferred sign-in view", "Pricing Plans"],
    "arrows": [
-    {
-     "from": "Utente",
-     "to": "Third-party sign-in",
-     "data": "clic sul pulsante GitHub",
-     "kind": "attiva",
-     "cite": "components/ui/AuthForms/OauthSignIn.tsx:38",
-     "has": "onSubmit={(e) => handleSubmit(e)}"
-    },
-    {
-     "from": "Third-party sign-in",
-     "to": "Supabase Auth",
-     "data": "il fornitore github e l'indirizzo di ritorno /auth/callback; il browser è mandato a Supabase Auth",
-     "kind": "trasferisce",
-     "cite": "utils/auth-helpers/client.ts:38",
-     "has": "supabase.auth.signInWithOAuth({"
-    },
-    {
-     "from": "Supabase Auth",
-     "to": "GitHub OAuth",
-     "data": "redirect alla pagina di consenso con l'id dell'app OAuth",
-     "kind": "trasferisce",
-     "cite": "supabase/config.toml:132",
-     "has": "SUPABASE_AUTH_EXTERNAL_GITHUB_CLIENT_ID"
-    },
-    {
-     "from": "GitHub OAuth",
-     "to": "Supabase Auth",
-     "data": "ritorno all'indirizzo di callback di Supabase Auth con il codice",
-     "kind": "chiama",
-     "cite": "supabase/config.toml:136",
-     "has": "SUPABASE_AUTH_EXTERNAL_GITHUB_REDIRECT_URI"
-    },
-    {
-     "from": "Supabase Auth",
-     "to": "Database",
-     "data": "inserimento del nuovo utente in auth.users, al primo accesso",
-     "kind": "attiva",
-     "cite": "supabase/migrations/20230530034630_init.sql:31",
-     "has": "after insert on auth.users"
-    },
-    {
-     "from": "Database",
-     "to": "Profilo utente",
-     "data": "id, nome e avatar dai metadati dell'utente",
-     "kind": "scrive",
-     "cite": "supabase/migrations/20230530034630_init.sql:26",
-     "has": "new.raw_user_meta_data->>'full_name'"
-    },
-    {
-     "from": "Supabase Auth",
-     "to": "Rotte di accesso",
-     "data": "richiesta GET /auth/callback con il codice, dal link dell'email o dal ritorno OAuth",
-     "kind": "chiama",
-     "cite": "app/auth/callback/route.ts:10",
-     "has": "searchParams.get('code')"
-    },
-    {
-     "from": "Rotte di accesso",
-     "to": "Supabase Auth",
-     "data": "il codice in cambio della sessione",
-     "kind": "chiama",
-     "cite": "app/auth/callback/route.ts:15",
-     "has": "supabase.auth.exchangeCodeForSession(code)"
-    },
-    {
-     "from": "Rotte di accesso",
-     "to": "Sessione",
-     "data": "i cookie della sessione",
-     "kind": "scrive",
-     "cite": "utils/supabase/server.ts:25",
-     "has": "cookieStore.set({ name, value, ...options })"
-    },
-    {
-     "from": "Rotte di accesso",
-     "to": "Account",
-     "data": "redirect a /account con l'esito «You are now signed in.»",
-     "kind": "chiama",
-     "cite": "app/auth/callback/route.ts:31",
-     "has": "/account"
-    }
-   ]
-  },
-  {
-   "name": "Reimpostazione della password via email",
-   "area": "accesso e identità",
-   "types": [
-    "funzionale"
+    {"from": "Visitor", "to": "Sign In (password)", "data": "e-mail and password", "kind": "attiva", "cite": "components/ui/AuthForms/PasswordSignIn.tsx:34", "has": "handleSubmit(e)"},
+    {"from": "Sign In (password)", "to": "Account actions", "data": "sign-in form", "kind": "chiama", "cite": "components/ui/AuthForms/PasswordSignIn.tsx:25", "has": "signInWithPassword"},
+    {"from": "Account actions", "to": "Supabase Auth", "data": "e-mail and password", "kind": "chiama", "cite": "utils/auth-helpers/server.ts:141", "has": "auth.signInWithPassword"},
+    {"from": "Account actions", "to": "Session cookie", "data": "session", "kind": "scrive", "cite": "utils/supabase/server.ts:25", "has": "cookieStore.set"},
+    {"from": "Account actions", "to": "Preferred sign-in view", "data": "password_signin", "kind": "scrive", "cite": "utils/auth-helpers/server.ts:153", "has": "preferredSignInView"},
+    {"from": "Sign In (password)", "to": "Pricing Plans", "data": "redirect to the address the action answered", "kind": "attiva", "cite": "utils/auth-helpers/client.ts:22", "has": "router.push(redirectUrl)"}
    ],
-   "intent": "un utente ha dimenticato la password e ne vuole una nuova",
-   "outcome": "il link dell'email apre /auth/reset_password, che dà la sessione e manda alla vista Update Password; la nuova password è salvata in Supabase Auth",
-   "nodes": [
-    "Utente",
-    "Reset Password",
-    "Azioni di accesso",
-    "Supabase Auth",
-    "Rotte di accesso",
-    "Sessione",
-    "Update Password",
-    "Pricing Plans"
-   ],
-   "entries": [
-    {
-     "node": "Utente",
-     "kind": "controllo dell'interfaccia",
-     "what": "invia il modulo Send Email, poi il modulo Update Password"
-    }
-   ],
-   "effects": [
-    {
-     "node": "Sessione",
-     "what": "i cookie della sessione sono scritti"
-    },
-    {
-     "node": "Supabase Auth",
-     "what": "la nuova password è salvata"
-    },
-    {
-     "node": "Pricing Plans",
-     "what": "la pagina è mostrata con l'esito"
-    }
-   ],
+   "entries": [{"node": "Sign In (password)", "kind": "controllo dell'interfaccia", "what": "Sign in"}], "effects": [{"node": "Session cookie", "what": "the person is signed in"}, {"node": "Pricing Plans", "what": "the home page is open"}]},
+
+  {"name": "Sign-in with magic link", "area": "accesso e identità", "types": ["funzionale"], "nodes": ["Visitor", "Sign In (magic link)", "Account actions", "Supabase Auth", "Preferred sign-in view", "Auth callback routes", "Session cookie", "Account"],
    "arrows": [
-    {
-     "from": "Utente",
-     "to": "Reset Password",
-     "data": "invio del modulo con l'email",
-     "kind": "attiva",
-     "cite": "components/ui/AuthForms/ForgotPassword.tsx:36",
-     "has": "onSubmit={(e) => handleSubmit(e)}"
-    },
-    {
-     "from": "Reset Password",
-     "to": "Azioni di accesso",
-     "data": "i dati del modulo all'azione requestPasswordUpdate",
-     "kind": "chiama",
-     "cite": "components/ui/AuthForms/ForgotPassword.tsx:27",
-     "has": "handleRequest(e, requestPasswordUpdate, router)"
-    },
-    {
-     "from": "Azioni di accesso",
-     "to": "Supabase Auth",
-     "data": "email e indirizzo di ritorno /auth/reset_password, per l'invio del link",
-     "kind": "chiama",
-     "cite": "utils/auth-helpers/server.ts:106",
-     "has": "supabase.auth.resetPasswordForEmail(email, {"
-    },
-    {
-     "from": "Azioni di accesso",
-     "to": "Reset Password",
-     "data": "percorso /signin/forgot_password con l'esito e il pulsante spento",
-     "kind": "chiama",
-     "cite": "utils/auth-helpers/server.ts:118",
-     "has": "'/signin/forgot_password'"
-    },
-    {
-     "from": "Supabase Auth",
-     "to": "Rotte di accesso",
-     "data": "richiesta GET /auth/reset_password con il codice, dal link dell'email",
-     "kind": "chiama",
-     "cite": "app/auth/reset_password/route.ts:10",
-     "has": "searchParams.get('code')"
-    },
-    {
-     "from": "Rotte di accesso",
-     "to": "Supabase Auth",
-     "data": "il codice in cambio della sessione",
-     "kind": "chiama",
-     "cite": "app/auth/reset_password/route.ts:15",
-     "has": "supabase.auth.exchangeCodeForSession(code)"
-    },
-    {
-     "from": "Rotte di accesso",
-     "to": "Sessione",
-     "data": "i cookie della sessione",
-     "kind": "scrive",
-     "cite": "utils/supabase/server.ts:25",
-     "has": "cookieStore.set({ name, value, ...options })"
-    },
-    {
-     "from": "Rotte di accesso",
-     "to": "Update Password",
-     "data": "redirect a /signin/update_password con l'invito a scegliere la nuova password",
-     "kind": "chiama",
-     "cite": "app/auth/reset_password/route.ts:31",
-     "has": "/signin/update_password"
-    },
-    {
-     "from": "Utente",
-     "to": "Update Password",
-     "data": "invio del modulo con la nuova password e la conferma",
-     "kind": "attiva",
-     "cite": "components/ui/AuthForms/UpdatePassword.tsx:30",
-     "has": "onSubmit={(e) => handleSubmit(e)}"
-    },
-    {
-     "from": "Update Password",
-     "to": "Azioni di accesso",
-     "data": "i dati del modulo all'azione updatePassword",
-     "kind": "chiama",
-     "cite": "components/ui/AuthForms/UpdatePassword.tsx:21",
-     "has": "handleRequest(e, updatePassword, router)"
-    },
-    {
-     "from": "Azioni di accesso",
-     "to": "Supabase Auth",
-     "data": "la nuova password dell'utente in sessione",
-     "kind": "chiama",
-     "cite": "utils/auth-helpers/server.ts:240",
-     "has": "supabase.auth.updateUser({"
-    },
-    {
-     "from": "Azioni di accesso",
-     "to": "Pricing Plans",
-     "data": "percorso / con l'esito «Your password has been updated.»",
-     "kind": "chiama",
-     "cite": "utils/auth-helpers/server.ts:254",
-     "has": "Your password has been updated."
-    }
-   ]
-  },
-  {
-   "name": "Uscita",
-   "area": "accesso e identità",
-   "types": [
-    "funzionale"
+    {"from": "Visitor", "to": "Sign In (magic link)", "data": "e-mail", "kind": "attiva", "cite": "components/ui/AuthForms/EmailSignIn.tsx:36", "has": "handleSubmit(e)"},
+    {"from": "Sign In (magic link)", "to": "Account actions", "data": "e-mail", "kind": "chiama", "cite": "components/ui/AuthForms/EmailSignIn.tsx:27", "has": "signInWithEmail"},
+    {"from": "Account actions", "to": "Supabase Auth", "data": "e-mail and return address, without creating accounts", "kind": "chiama", "cite": "utils/auth-helpers/server.ts:59", "has": "auth.signInWithOtp"},
+    {"from": "Account actions", "to": "Preferred sign-in view", "data": "email_signin", "kind": "scrive", "cite": "utils/auth-helpers/server.ts:71", "has": "preferredSignInView"},
+    {"from": "Supabase Auth", "to": "Visitor", "data": "magic link by e-mail", "kind": "trasferisce", "cite": "utils/auth-helpers/server.ts:75", "has": "magic link"},
+    {"from": "Supabase Auth", "to": "Auth callback routes", "data": "code of the opened link", "kind": "chiama", "cite": "utils/auth-helpers/server.ts:52", "has": "emailRedirectTo"},
+    {"from": "Auth callback routes", "to": "Supabase Auth", "data": "code to exchange for a session", "kind": "chiama", "cite": "app/auth/callback/route.ts:15", "has": "exchangeCodeForSession"},
+    {"from": "Auth callback routes", "to": "Session cookie", "data": "session", "kind": "scrive", "cite": "utils/supabase/server.ts:25", "has": "cookieStore.set"},
+    {"from": "Auth callback routes", "to": "Account", "data": "redirect with the outcome", "kind": "attiva", "cite": "app/auth/callback/route.ts:31", "has": "/account"}
    ],
-   "intent": "un utente entrato esce",
-   "outcome": "la sessione è chiusa in Supabase Auth, i cookie sono svuotati e si apre la pagina di accesso",
-   "nodes": [
-    "Utente",
-    "Barra di navigazione",
-    "Azioni di accesso",
-    "Supabase Auth",
-    "Sessione",
-    "Sign In"
-   ],
-   "entries": [
-    {
-     "node": "Utente",
-     "kind": "controllo dell'interfaccia",
-     "what": "preme Sign out"
-    }
-   ],
-   "effects": [
-    {
-     "node": "Sessione",
-     "what": "i cookie della sessione sono svuotati"
-    },
-    {
-     "node": "Sign In",
-     "what": "la pagina è mostrata"
-    },
-    {
-     "node": "Supabase Auth",
-     "what": "la sessione dell'utente è chiusa"
-    }
-   ],
+   "entries": [{"node": "Sign In (magic link)", "kind": "controllo dell'interfaccia", "what": "Sign in"}, {"node": "Auth callback routes", "kind": "rotta", "what": "GET /auth/callback from the magic link"}], "effects": [{"node": "Session cookie", "what": "the person is signed in"}, {"node": "Account", "what": "the account page is open"}]},
+
+  {"name": "Sign-in with GitHub", "area": "accesso e identità", "types": ["funzionale"], "nodes": ["Visitor", "Third-party sign-in", "Supabase Auth", "GitHub OAuth", "Auth callback routes", "Session cookie", "Account"],
    "arrows": [
-    {
-     "from": "Utente",
-     "to": "Barra di navigazione",
-     "data": "clic su Sign out",
-     "kind": "attiva",
-     "cite": "components/ui/Navbar/Navlinks.tsx:39",
-     "has": "<button type=\"submit\""
-    },
-    {
-     "from": "Barra di navigazione",
-     "to": "Azioni di accesso",
-     "data": "il percorso corrente all'azione SignOut",
-     "kind": "chiama",
-     "cite": "components/ui/Navbar/Navlinks.tsx:37",
-     "has": "handleRequest(e, SignOut, router)"
-    },
-    {
-     "from": "Azioni di accesso",
-     "to": "Supabase Auth",
-     "data": "chiusura della sessione",
-     "kind": "chiama",
-     "cite": "utils/auth-helpers/server.ts:22",
-     "has": "supabase.auth.signOut()"
-    },
-    {
-     "from": "Azioni di accesso",
-     "to": "Sessione",
-     "data": "i cookie della sessione svuotati",
-     "kind": "scrive",
-     "cite": "utils/supabase/server.ts:34",
-     "has": "cookieStore.set({ name, value: '', ...options })"
-    },
-    {
-     "from": "Azioni di accesso",
-     "to": "Sign In",
-     "data": "percorso /signin",
-     "kind": "chiama",
-     "cite": "utils/auth-helpers/server.ts:32",
-     "has": "return '/signin'"
-    }
-   ]
-  },
-  {
-   "name": "Rinnovo della sessione a ogni richiesta",
-   "area": "accesso e identità",
-   "types": [
-    "tecnico"
+    {"from": "Visitor", "to": "Third-party sign-in", "data": "click on GitHub", "kind": "attiva", "cite": "components/ui/AuthForms/OauthSignIn.tsx:38", "has": "handleSubmit(e)"},
+    {"from": "Third-party sign-in", "to": "Supabase Auth", "data": "provider and return address", "kind": "chiama", "cite": "utils/auth-helpers/client.ts:38", "has": "auth.signInWithOAuth"},
+    {"from": "Supabase Auth", "to": "GitHub OAuth", "data": "request of authorization", "kind": "chiama", "cite": "supabase/config.toml:130", "has": "auth.external.github"},
+    {"from": "GitHub OAuth", "to": "Supabase Auth", "data": "identity of the person", "kind": "trasferisce", "cite": "supabase/config.toml:136", "has": "GITHUB_REDIRECT_URI"},
+    {"from": "Supabase Auth", "to": "Auth callback routes", "data": "sign-in code", "kind": "chiama", "cite": "utils/auth-helpers/client.ts:41", "has": "redirectTo"},
+    {"from": "Auth callback routes", "to": "Supabase Auth", "data": "code to exchange for a session", "kind": "chiama", "cite": "app/auth/callback/route.ts:15", "has": "exchangeCodeForSession"},
+    {"from": "Auth callback routes", "to": "Session cookie", "data": "session", "kind": "scrive", "cite": "utils/supabase/server.ts:25", "has": "cookieStore.set"},
+    {"from": "Auth callback routes", "to": "Account", "data": "redirect with the outcome", "kind": "attiva", "cite": "app/auth/callback/route.ts:31", "has": "/account"}
    ],
-   "intent": "il browser chiede una pagina o una rotta qualsiasi",
-   "outcome": "la sessione scaduta è rinnovata presso Supabase Auth e i cookie nuovi partono con la risposta",
-   "nodes": [
-    "Browser",
-    "Aggiornamento della sessione",
-    "Sessione",
-    "Supabase Auth"
-   ],
-   "entries": [
-    {
-     "node": "Browser",
-     "kind": "rotta",
-     "what": "ogni richiesta che il matcher del middleware accetta"
-    }
-   ],
-   "effects": [
-    {
-     "node": "Sessione",
-     "what": "i cookie della sessione sono riscritti quando cambiano"
-    },
-    {
-     "node": "Supabase Auth",
-     "what": "la sessione scaduta è rinnovata"
-    }
-   ],
+   "entries": [{"node": "Third-party sign-in", "kind": "controllo dell'interfaccia", "what": "GitHub"}, {"node": "Auth callback routes", "kind": "rotta", "what": "GET /auth/callback after GitHub"}], "effects": [{"node": "Session cookie", "what": "the person is signed in"}, {"node": "Account", "what": "the account page is open"}]},
+
+  {"name": "Password reset request", "area": "accesso e identità", "types": ["funzionale"], "nodes": ["Visitor", "Reset Password", "Account actions", "Supabase Auth", "Auth callback routes", "Session cookie", "Update Password"],
    "arrows": [
-    {
-     "from": "Browser",
-     "to": "Aggiornamento della sessione",
-     "data": "ogni richiesta, tranne file statici e immagini",
-     "kind": "chiama",
-     "cite": "middleware.ts:5",
-     "has": "updateSession(request)"
-    },
-    {
-     "from": "Sessione",
-     "to": "Aggiornamento della sessione",
-     "data": "i cookie della sessione arrivati con la richiesta",
-     "kind": "legge",
-     "cite": "utils/supabase/middleware.ts:18",
-     "has": "request.cookies.get(name)"
-    },
-    {
-     "from": "Aggiornamento della sessione",
-     "to": "Supabase Auth",
-     "data": "verifica dell'utente e rinnovo della sessione scaduta",
-     "kind": "chiama",
-     "cite": "utils/supabase/middleware.ts:71",
-     "has": "supabase.auth.getUser()"
-    },
-    {
-     "from": "Aggiornamento della sessione",
-     "to": "Sessione",
-     "data": "i cookie rinnovati sulla risposta",
-     "kind": "scrive",
-     "cite": "utils/supabase/middleware.ts:32",
-     "has": "response.cookies.set({"
-    }
-   ]
-  },
-  {
-   "name": "Scelta della vista di accesso",
-   "area": "accesso e identità",
-   "types": [
-    "funzionale",
-    "tecnico"
+    {"from": "Visitor", "to": "Reset Password", "data": "e-mail", "kind": "attiva", "cite": "components/ui/AuthForms/ForgotPassword.tsx:36", "has": "handleSubmit(e)"},
+    {"from": "Reset Password", "to": "Account actions", "data": "e-mail", "kind": "chiama", "cite": "components/ui/AuthForms/ForgotPassword.tsx:27", "has": "requestPasswordUpdate"},
+    {"from": "Account actions", "to": "Supabase Auth", "data": "e-mail and return address", "kind": "chiama", "cite": "utils/auth-helpers/server.ts:106", "has": "resetPasswordForEmail"},
+    {"from": "Supabase Auth", "to": "Visitor", "data": "reset link by e-mail", "kind": "trasferisce", "cite": "utils/auth-helpers/server.ts:120", "has": "password reset link"},
+    {"from": "Supabase Auth", "to": "Auth callback routes", "data": "code of the opened link", "kind": "chiama", "cite": "utils/auth-helpers/server.ts:107", "has": "redirectTo"},
+    {"from": "Auth callback routes", "to": "Supabase Auth", "data": "code to exchange for a session", "kind": "chiama", "cite": "app/auth/reset_password/route.ts:15", "has": "exchangeCodeForSession"},
+    {"from": "Auth callback routes", "to": "Session cookie", "data": "session", "kind": "scrive", "cite": "utils/supabase/server.ts:25", "has": "cookieStore.set"},
+    {"from": "Auth callback routes", "to": "Update Password", "data": "redirect with the outcome", "kind": "attiva", "cite": "app/auth/reset_password/route.ts:31", "has": "/signin/update_password"}
    ],
-   "intent": "qualcuno apre /signin o una vista che non esiste",
-   "outcome": "si apre la vista scritta nel cookie o quella con password; chi è già entrato è mandato alla pagina dei piani",
-   "nodes": [
-    "Utente",
-    "Sign In",
-    "Vista di accesso preferita",
-    "Supabase Auth",
-    "Pricing Plans"
-   ],
-   "entries": [
-    {
-     "node": "Utente",
-     "kind": "rotta",
-     "what": "GET /signin"
-    }
-   ],
-   "effects": [
-    {
-     "node": "Sign In",
-     "what": "la vista scelta è mostrata"
-    },
-    {
-     "node": "Pricing Plans",
-     "what": "la pagina è mostrata a chi è già entrato"
-    },
-    {
-     "node": "Supabase Auth",
-     "what": "l'utente della sessione è verificato e reso"
-    }
-   ],
+   "entries": [{"node": "Reset Password", "kind": "controllo dell'interfaccia", "what": "Send Email"}, {"node": "Auth callback routes", "kind": "rotta", "what": "GET /auth/reset_password from the reset link"}], "effects": [{"node": "Update Password", "what": "the page for the new password is open, with a session"}]},
+
+  {"name": "Password update", "area": "accesso e identità", "types": ["funzionale"], "nodes": ["Signed-in user", "Update Password", "Account actions", "Supabase Auth", "User account", "Pricing Plans"],
    "arrows": [
-    {
-     "from": "Utente",
-     "to": "Sign In",
-     "data": "richiesta GET /signin",
-     "kind": "chiama",
-     "cite": "app/signin/page.tsx:5",
-     "has": "export default function SignIn()"
-    },
-    {
-     "from": "Vista di accesso preferita",
-     "to": "Sign In",
-     "data": "l'ultima vista usata, se c'è",
-     "kind": "legge",
-     "cite": "app/signin/page.tsx:7",
-     "has": "cookies().get('preferredSignInView')"
-    },
-    {
-     "from": "Sign In",
-     "to": "Supabase Auth",
-     "data": "richiesta dell'utente della sessione",
-     "kind": "chiama",
-     "cite": "app/signin/[id]/page.tsx:49",
-     "has": "supabase.auth.getUser()"
-    },
-    {
-     "from": "Sign In",
-     "to": "Pricing Plans",
-     "data": "redirect a / per chi ha già una sessione",
-     "kind": "chiama",
-     "cite": "app/signin/[id]/page.tsx:52",
-     "has": "redirect('/')"
-    }
-   ]
-  },
-  {
-   "name": "Rifiuto della pagina Account senza sessione",
-   "area": "accesso e identità",
-   "types": [
-    "funzionale",
-    "tecnico"
+    {"from": "Signed-in user", "to": "Update Password", "data": "new password, twice", "kind": "attiva", "cite": "components/ui/AuthForms/UpdatePassword.tsx:30", "has": "handleSubmit(e)"},
+    {"from": "Update Password", "to": "Account actions", "data": "new password", "kind": "chiama", "cite": "components/ui/AuthForms/UpdatePassword.tsx:21", "has": "updatePassword"},
+    {"from": "Account actions", "to": "Supabase Auth", "data": "new password", "kind": "chiama", "cite": "utils/auth-helpers/server.ts:240", "has": "auth.updateUser"},
+    {"from": "Supabase Auth", "to": "User account", "data": "new password", "kind": "scrive", "cite": "utils/auth-helpers/server.ts:240", "has": "auth.updateUser"},
+    {"from": "Update Password", "to": "Pricing Plans", "data": "redirect to the address the action answered", "kind": "attiva", "cite": "utils/auth-helpers/client.ts:22", "has": "router.push(redirectUrl)"}
    ],
-   "intent": "un visitatore apre /account senza essere entrato",
-   "outcome": "il visitatore è mandato alla pagina di accesso",
-   "nodes": [
-    "Utente",
-    "Account",
-    "Letture dal database",
-    "Supabase Auth",
-    "Sign In"
-   ],
-   "entries": [
-    {
-     "node": "Utente",
-     "kind": "rotta",
-     "what": "GET /account"
-    }
-   ],
-   "effects": [
-    {
-     "node": "Sign In",
-     "what": "la pagina di accesso è mostrata"
-    },
-    {
-     "node": "Supabase Auth",
-     "what": "l'utente della sessione è verificato e reso"
-    }
-   ],
+   "entries": [{"node": "Update Password", "kind": "controllo dell'interfaccia", "what": "Update Password"}], "effects": [{"node": "User account", "what": "the password is changed"}]},
+
+  {"name": "Sign-out", "area": "accesso e identità", "types": ["funzionale"], "nodes": ["Signed-in user", "Navigation bar", "Account actions", "Supabase Auth", "Session cookie", "Sign-in pages"],
    "arrows": [
-    {
-     "from": "Utente",
-     "to": "Account",
-     "data": "richiesta GET /account",
-     "kind": "chiama",
-     "cite": "app/account/page.tsx:12",
-     "has": "export default async function Account()"
-    },
-    {
-     "from": "Account",
-     "to": "Letture dal database",
-     "data": "richiesta dell'utente della sessione",
-     "kind": "chiama",
-     "cite": "app/account/page.tsx:15",
-     "has": "getUser(supabase)"
-    },
-    {
-     "from": "Letture dal database",
-     "to": "Supabase Auth",
-     "data": "richiesta dell'utente della sessione",
-     "kind": "chiama",
-     "cite": "utils/supabase/queries.ts:7",
-     "has": "supabase.auth.getUser()"
-    },
-    {
-     "from": "Letture dal database",
-     "to": "Account",
-     "data": "nessun utente",
-     "kind": "trasferisce",
-     "cite": "app/account/page.tsx:20",
-     "has": "if (!user)"
-    },
-    {
-     "from": "Account",
-     "to": "Sign In",
-     "data": "redirect a /signin",
-     "kind": "chiama",
-     "cite": "app/account/page.tsx:21",
-     "has": "redirect('/signin')"
-    }
-   ]
-  },
-  {
-   "name": "Riepilogo dell'account",
-   "area": "dati dell'utente",
-   "types": [
-    "funzionale"
+    {"from": "Signed-in user", "to": "Navigation bar", "data": "click on Sign out", "kind": "attiva", "cite": "components/ui/Navbar/Navlinks.tsx:39", "has": "submit"},
+    {"from": "Navigation bar", "to": "Account actions", "data": "current path", "kind": "chiama", "cite": "components/ui/Navbar/Navlinks.tsx:37", "has": "SignOut"},
+    {"from": "Account actions", "to": "Supabase Auth", "data": "end of the session", "kind": "chiama", "cite": "utils/auth-helpers/server.ts:22", "has": "auth.signOut"},
+    {"from": "Account actions", "to": "Session cookie", "data": "empty value", "kind": "scrive", "cite": "utils/supabase/server.ts:34", "has": "value: ''"},
+    {"from": "Navigation bar", "to": "Sign-in pages", "data": "redirect to the address the action answered", "kind": "attiva", "cite": "utils/auth-helpers/client.ts:22", "has": "router.push(redirectUrl)"}
    ],
-   "intent": "un utente entrato apre la pagina Account",
-   "outcome": "la pagina mostra il piano attivo con prezzo e intervallo, il nome del profilo e l'email",
-   "nodes": [
-    "Utente",
-    "Account",
-    "Letture dal database",
-    "Supabase Auth",
-    "Profilo utente",
-    "Abbonamento",
-    "Prezzo",
-    "Prodotto"
-   ],
-   "entries": [
-    {
-     "node": "Utente",
-     "kind": "rotta",
-     "what": "GET /account"
-    }
-   ],
-   "effects": [
-    {
-     "node": "Account",
-     "what": "la pagina è mostrata con piano, nome ed email"
-    },
-    {
-     "node": "Supabase Auth",
-     "what": "l'utente della sessione è verificato e reso"
-    }
-   ],
+   "entries": [{"node": "Navigation bar", "kind": "controllo dell'interfaccia", "what": "Sign out"}], "effects": [{"node": "Session cookie", "what": "the session is gone"}]},
+
+  {"name": "Session refresh", "area": "accesso e identità", "types": ["tecnico"], "nodes": ["Browser", "Session middleware", "Session cookie", "Supabase Auth"],
    "arrows": [
-    {
-     "from": "Utente",
-     "to": "Account",
-     "data": "richiesta GET /account",
-     "kind": "chiama",
-     "cite": "app/account/page.tsx:12",
-     "has": "export default async function Account()"
-    },
-    {
-     "from": "Account",
-     "to": "Letture dal database",
-     "data": "richiesta di utente, profilo e abbonamento",
-     "kind": "chiama",
-     "cite": "app/account/page.tsx:14",
-     "has": "await Promise.all(["
-    },
-    {
-     "from": "Letture dal database",
-     "to": "Supabase Auth",
-     "data": "richiesta dell'utente della sessione, con la sua email",
-     "kind": "chiama",
-     "cite": "utils/supabase/queries.ts:7",
-     "has": "supabase.auth.getUser()"
-    },
-    {
-     "from": "Profilo utente",
-     "to": "Letture dal database",
-     "data": "la riga del profilo dell'utente",
-     "kind": "legge",
-     "cite": "utils/supabase/queries.ts:35",
-     "has": ".from('users')"
-    },
-    {
-     "from": "Abbonamento",
-     "to": "Letture dal database",
-     "data": "l'abbonamento attivo o in prova",
-     "kind": "legge",
-     "cite": "utils/supabase/queries.ts:13",
-     "has": ".from('subscriptions')"
-    },
-    {
-     "from": "Prezzo",
-     "to": "Letture dal database",
-     "data": "il prezzo dell'abbonamento",
-     "kind": "legge",
-     "cite": "utils/supabase/queries.ts:14",
-     "has": "prices(*, products(*))"
-    },
-    {
-     "from": "Prodotto",
-     "to": "Letture dal database",
-     "data": "il prodotto del prezzo",
-     "kind": "legge",
-     "cite": "utils/supabase/queries.ts:14",
-     "has": "prices(*, products(*))"
-    },
-    {
-     "from": "Letture dal database",
-     "to": "Account",
-     "data": "utente, profilo e abbonamento con prezzo e prodotto",
-     "kind": "trasferisce",
-     "cite": "app/account/page.tsx:37",
-     "has": "<CustomerPortalForm subscription={subscription} />"
-    }
-   ]
-  },
-  {
-   "name": "Cambio del nome",
-   "area": "dati dell'utente",
-   "types": [
-    "funzionale"
+    {"from": "Browser", "to": "Session middleware", "data": "request of a page or a route", "kind": "attiva", "cite": "middleware.ts:18", "has": "_next/static"},
+    {"from": "Session cookie", "to": "Session middleware", "data": "session", "kind": "legge", "cite": "utils/supabase/middleware.ts:18", "has": "request.cookies.get"},
+    {"from": "Session middleware", "to": "Supabase Auth", "data": "session to check", "kind": "chiama", "cite": "utils/supabase/middleware.ts:71", "has": "supabase.auth.getUser()"},
+    {"from": "Session middleware", "to": "Session cookie", "data": "refreshed session", "kind": "scrive", "cite": "utils/supabase/middleware.ts:32", "has": "response.cookies.set"}
    ],
-   "intent": "un utente cambia il proprio nome",
-   "outcome": "il nome è scritto nei metadati dell'utente in Supabase Auth e la pagina Account mostra l'esito",
-   "nodes": [
-    "Utente",
-    "Account",
-    "Azioni di accesso",
-    "Supabase Auth"
-   ],
-   "entries": [
-    {
-     "node": "Utente",
-     "kind": "controllo dell'interfaccia",
-     "what": "invia il modulo Update Name"
-    }
-   ],
-   "effects": [
-    {
-     "node": "Supabase Auth",
-     "what": "il nome è nei metadati dell'utente"
-    },
-    {
-     "node": "Account",
-     "what": "la pagina è mostrata con l'esito"
-    }
-   ],
+   "entries": [{"node": "Session middleware", "kind": "rotta", "what": "every path but the static files and the images"}], "effects": [{"node": "Session cookie", "what": "the session is fresh, or removed"}]},
+
+  {"name": "Plan catalogue display", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Visitor", "Signed-in user", "Pricing Plans", "Data queries", "Supabase Auth", "Product", "Price", "Subscription"],
    "arrows": [
-    {
-     "from": "Utente",
-     "to": "Account",
-     "data": "invio del modulo con il nuovo nome",
-     "kind": "attiva",
-     "cite": "components/ui/AccountForms/NameForm.tsx:45",
-     "has": "onSubmit={(e) => handleSubmit(e)}"
-    },
-    {
-     "from": "Account",
-     "to": "Azioni di accesso",
-     "data": "i dati del modulo all'azione updateName",
-     "kind": "chiama",
-     "cite": "components/ui/AccountForms/NameForm.tsx:22",
-     "has": "handleRequest(e, updateName, router)"
-    },
-    {
-     "from": "Azioni di accesso",
-     "to": "Supabase Auth",
-     "data": "il nome completo nei metadati dell'utente",
-     "kind": "chiama",
-     "cite": "utils/auth-helpers/server.ts:314",
-     "has": "data: { full_name: fullName }"
-    },
-    {
-     "from": "Azioni di accesso",
-     "to": "Account",
-     "data": "percorso /account con l'esito «Your name has been updated.»",
-     "kind": "chiama",
-     "cite": "utils/auth-helpers/server.ts:327",
-     "has": "Your name has been updated."
-    }
-   ]
-  },
-  {
-   "name": "Cambio dell'email",
-   "area": "dati dell'utente",
-   "types": [
-    "funzionale"
+    {"from": "Visitor", "to": "Pricing Plans", "data": "opening of the home page", "kind": "attiva", "cite": "app/page.tsx:9", "has": "PricingPage"},
+    {"from": "Signed-in user", "to": "Pricing Plans", "data": "opening of the home page", "kind": "attiva", "cite": "app/page.tsx:9", "has": "PricingPage"},
+    {"from": "Pricing Plans", "to": "Data queries", "data": "request of user, plans and subscription", "kind": "chiama", "cite": "app/page.tsx:13", "has": "getProducts(supabase)"},
+    {"from": "Data queries", "to": "Supabase Auth", "data": "session to check", "kind": "chiama", "cite": "utils/supabase/queries.ts:7", "has": "supabase.auth.getUser()"},
+    {"from": "Product", "to": "Data queries", "data": "active products", "kind": "legge", "cite": "utils/supabase/queries.ts:23", "has": "products"},
+    {"from": "Price", "to": "Data queries", "data": "active prices of the products", "kind": "legge", "cite": "utils/supabase/queries.ts:24", "has": "prices(*)"},
+    {"from": "Subscription", "to": "Data queries", "data": "active or trial subscription of the user", "kind": "legge", "cite": "utils/supabase/queries.ts:13", "has": "subscriptions"}
    ],
-   "intent": "un utente cambia l'email con cui entra",
-   "outcome": "Supabase Auth manda i link di conferma al vecchio e al nuovo indirizzo; il link riporta alla pagina Account con l'esito",
-   "nodes": [
-    "Utente",
-    "Account",
-    "Azioni di accesso",
-    "Supabase Auth"
-   ],
-   "entries": [
-    {
-     "node": "Utente",
-     "kind": "controllo dell'interfaccia",
-     "what": "invia il modulo Update Email"
-    }
-   ],
-   "effects": [
-    {
-     "node": "Supabase Auth",
-     "what": "il cambio di email è in attesa di conferma"
-    },
-    {
-     "node": "Account",
-     "what": "la pagina è mostrata con l'esito"
-    }
-   ],
+   "entries": [{"node": "Pricing Plans", "kind": "rotta", "what": "GET /"}], "effects": [{"node": "Pricing Plans", "what": "the plans are shown, the current one marked"}]},
+
+  {"name": "Billing interval choice", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Visitor", "Signed-in user", "Pricing Plans"],
    "arrows": [
-    {
-     "from": "Utente",
-     "to": "Account",
-     "data": "invio del modulo con la nuova email",
-     "kind": "attiva",
-     "cite": "components/ui/AccountForms/EmailForm.tsx:51",
-     "has": "onSubmit={(e) => handleSubmit(e)}"
-    },
-    {
-     "from": "Account",
-     "to": "Azioni di accesso",
-     "data": "i dati del modulo all'azione updateEmail",
-     "kind": "chiama",
-     "cite": "components/ui/AccountForms/EmailForm.tsx:26",
-     "has": "handleRequest(e, updateEmail, router)"
-    },
-    {
-     "from": "Azioni di accesso",
-     "to": "Supabase Auth",
-     "data": "la nuova email e l'indirizzo di ritorno su /account",
-     "kind": "chiama",
-     "cite": "utils/auth-helpers/server.ts:287",
-     "has": "{ email: newEmail }"
-    },
-    {
-     "from": "Azioni di accesso",
-     "to": "Account",
-     "data": "percorso /account con l'esito «Confirmation emails sent.»",
-     "kind": "chiama",
-     "cite": "utils/auth-helpers/server.ts:302",
-     "has": "Confirmation emails sent."
-    },
-    {
-     "from": "Supabase Auth",
-     "to": "Account",
-     "data": "ritorno dal link di conferma su /account con l'esito «Your email has been updated.»",
-     "kind": "chiama",
-     "cite": "utils/auth-helpers/server.ts:283",
-     "has": "getStatusRedirect('/account', 'Success!', `Your email has been updated.`)"
-    }
-   ]
-  },
-  {
-   "name": "Presentazione dei piani e dei prezzi",
-   "area": "pagamenti e abbonamenti",
-   "types": [
-    "funzionale"
+    {"from": "Visitor", "to": "Pricing Plans", "data": "monthly or yearly", "kind": "attiva", "cite": "components/ui/Pricing/Pricing.tsx:133", "has": "setBillingInterval('year')"},
+    {"from": "Signed-in user", "to": "Pricing Plans", "data": "monthly or yearly", "kind": "attiva", "cite": "components/ui/Pricing/Pricing.tsx:120", "has": "setBillingInterval('month')"}
    ],
-   "intent": "qualcuno apre la pagina iniziale",
-   "outcome": "la pagina mostra i prodotti attivi con il prezzo dell'intervallo scelto e, a chi è abbonato, il piano in corso",
-   "nodes": [
-    "Utente",
-    "Pricing Plans",
-    "Letture dal database",
-    "Supabase Auth",
-    "Prodotto",
-    "Prezzo",
-    "Abbonamento"
-   ],
-   "entries": [
-    {
-     "node": "Utente",
-     "kind": "rotta",
-     "what": "GET /"
-    }
-   ],
-   "effects": [
-    {
-     "node": "Pricing Plans",
-     "what": "la pagina è mostrata con i piani"
-    },
-    {
-     "node": "Supabase Auth",
-     "what": "l'utente della sessione è verificato e reso"
-    }
-   ],
+   "entries": [{"node": "Pricing Plans", "kind": "controllo dell'interfaccia", "what": "Monthly billing, Yearly billing"}], "effects": [{"node": "Pricing Plans", "what": "each plan shows its price for the interval"}]},
+
+  {"name": "Subscription start without an account", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Visitor", "Pricing Plans", "Sign Up"],
    "arrows": [
-    {
-     "from": "Utente",
-     "to": "Pricing Plans",
-     "data": "richiesta GET /",
-     "kind": "chiama",
-     "cite": "app/page.tsx:9",
-     "has": "export default async function PricingPage()"
-    },
-    {
-     "from": "Pricing Plans",
-     "to": "Letture dal database",
-     "data": "richiesta di utente, prodotti e abbonamento",
-     "kind": "chiama",
-     "cite": "app/page.tsx:11",
-     "has": "await Promise.all(["
-    },
-    {
-     "from": "Letture dal database",
-     "to": "Supabase Auth",
-     "data": "richiesta dell'utente della sessione",
-     "kind": "chiama",
-     "cite": "utils/supabase/queries.ts:7",
-     "has": "supabase.auth.getUser()"
-    },
-    {
-     "from": "Prodotto",
-     "to": "Letture dal database",
-     "data": "i prodotti attivi, nell'ordine dei metadati",
-     "kind": "legge",
-     "cite": "utils/supabase/queries.ts:23",
-     "has": ".from('products')"
-    },
-    {
-     "from": "Prezzo",
-     "to": "Letture dal database",
-     "data": "i prezzi attivi di ogni prodotto",
-     "kind": "legge",
-     "cite": "utils/supabase/queries.ts:24",
-     "has": ".select('*, prices(*)')"
-    },
-    {
-     "from": "Abbonamento",
-     "to": "Letture dal database",
-     "data": "l'abbonamento attivo o in prova dell'utente",
-     "kind": "legge",
-     "cite": "utils/supabase/queries.ts:13",
-     "has": ".from('subscriptions')"
-    },
-    {
-     "from": "Letture dal database",
-     "to": "Pricing Plans",
-     "data": "utente, prodotti con i prezzi e abbonamento",
-     "kind": "trasferisce",
-     "cite": "app/page.tsx:20",
-     "has": "products={products ?? []}"
-    }
-   ]
-  },
-  {
-   "name": "Sottoscrizione di un piano con Stripe Checkout",
-   "area": "pagamenti e abbonamenti",
-   "types": [
-    "funzionale"
+    {"from": "Visitor", "to": "Pricing Plans", "data": "click on Subscribe", "kind": "attiva", "cite": "components/ui/Pricing/Pricing.tsx:189", "has": "handleStripeCheckout(price)"},
+    {"from": "Pricing Plans", "to": "Sign Up", "data": "redirect to registration", "kind": "attiva", "cite": "components/ui/Pricing/Pricing.tsx:54", "has": "/signin/signup"}
    ],
-   "intent": "un utente entrato sceglie un piano",
-   "outcome": "l'utente ha un cliente in Stripe, paga nella pagina di Checkout e torna alla pagina da cui è partito; l'abbonamento arriva poi dal webhook. Chi non è entrato è mandato alla registrazione",
-   "nodes": [
-    "Utente",
-    "Pricing Plans",
-    "Sign Up",
-    "Azioni di pagamento",
-    "Supabase Auth",
-    "Sincronizzazione con Stripe",
-    "Cliente",
-    "Stripe"
-   ],
-   "entries": [
-    {
-     "node": "Utente",
-     "kind": "controllo dell'interfaccia",
-     "what": "preme Subscribe o Manage su un piano"
-    }
-   ],
-   "effects": [
-    {
-     "node": "Cliente",
-     "what": "il legame fra utente e cliente Stripe è scritto"
-    },
-    {
-     "node": "Stripe",
-     "what": "la sessione di Checkout è creata e il pagamento avviene sulla pagina di Stripe"
-    },
-    {
-     "node": "Pricing Plans",
-     "what": "la pagina è mostrata al ritorno da Checkout"
-    },
-    {
-     "node": "Sign Up",
-     "what": "la registrazione è mostrata a chi non è entrato"
-    },
-    {
-     "node": "Supabase Auth",
-     "what": "l'utente della sessione è verificato e reso"
-    }
-   ],
+   "entries": [{"node": "Pricing Plans", "kind": "controllo dell'interfaccia", "what": "Subscribe"}], "effects": [{"node": "Sign Up", "what": "the registration page is open"}]},
+
+  {"name": "Subscription checkout", "area": "pagamenti e abbonamenti", "types": ["funzionale"], "nodes": ["Signed-in user", "Pricing Plans", "Billing actions", "Supabase Auth", "Billing records", "Customer", "Stripe"],
    "arrows": [
-    {
-     "from": "Utente",
-     "to": "Pricing Plans",
-     "data": "clic su Subscribe del piano scelto",
-     "kind": "attiva",
-     "cite": "components/ui/Pricing/Pricing.tsx:189",
-     "has": "onClick={() => handleStripeCheckout(price)}"
-    },
-    {
-     "from": "Pricing Plans",
-     "to": "Sign Up",
-     "data": "passaggio a /signin/signup per chi non è entrato",
-     "kind": "chiama",
-     "cite": "components/ui/Pricing/Pricing.tsx:54",
-     "has": "router.push('/signin/signup')"
-    },
-    {
-     "from": "Pricing Plans",
-     "to": "Azioni di pagamento",
-     "data": "il prezzo scelto e il percorso corrente all'azione checkoutWithStripe",
-     "kind": "chiama",
-     "cite": "components/ui/Pricing/Pricing.tsx:57",
-     "has": "await checkoutWithStripe("
-    },
-    {
-     "from": "Azioni di pagamento",
-     "to": "Supabase Auth",
-     "data": "richiesta dell'utente della sessione",
-     "kind": "chiama",
-     "cite": "utils/stripe/server.ts:31",
-     "has": "supabase.auth.getUser()"
-    },
-    {
-     "from": "Azioni di pagamento",
-     "to": "Sincronizzazione con Stripe",
-     "data": "id ed email dell'utente, per avere il suo cliente Stripe",
-     "kind": "chiama",
-     "cite": "utils/stripe/server.ts:41",
-     "has": "createOrRetrieveCustomer({"
-    },
-    {
-     "from": "Cliente",
-     "to": "Sincronizzazione con Stripe",
-     "data": "il cliente Stripe già legato all'utente",
-     "kind": "legge",
-     "cite": "utils/supabase/admin.ts:124",
-     "has": ".from('customers')"
-    },
-    {
-     "from": "Sincronizzazione con Stripe",
-     "to": "Stripe",
-     "data": "ricerca del cliente per id o per email, creazione se manca",
-     "kind": "chiama",
-     "cite": "utils/supabase/admin.ts:136",
-     "has": "stripe.customers.retrieve("
-    },
-    {
-     "from": "Sincronizzazione con Stripe",
-     "to": "Cliente",
-     "data": "id dell'utente e id del cliente Stripe",
-     "kind": "scrive",
-     "cite": "utils/supabase/admin.ts:98",
-     "has": ".upsert([{ id: uuid, stripe_customer_id: customerId }])"
-    },
-    {
-     "from": "Azioni di pagamento",
-     "to": "Stripe",
-     "data": "creazione della sessione di Checkout: cliente, prezzo, modalità, prova, indirizzi di ritorno",
-     "kind": "chiama",
-     "cite": "utils/stripe/server.ts:89",
-     "has": "stripe.checkout.sessions.create(params)"
-    },
-    {
-     "from": "Azioni di pagamento",
-     "to": "Pricing Plans",
-     "data": "l'id della sessione di Checkout",
-     "kind": "trasferisce",
-     "cite": "utils/stripe/server.ts:97",
-     "has": "return { sessionId: session.id }"
-    },
-    {
-     "from": "Pricing Plans",
-     "to": "Stripe",
-     "data": "redirect del browser alla pagina di Checkout con l'id della sessione",
-     "kind": "trasferisce",
-     "cite": "components/ui/Pricing/Pricing.tsx:79",
-     "has": "stripe?.redirectToCheckout({ sessionId })"
-    },
-    {
-     "from": "Stripe",
-     "to": "Pricing Plans",
-     "data": "ritorno del browser all'indirizzo di successo, il percorso di partenza",
-     "kind": "chiama",
-     "cite": "utils/stripe/server.ts:64",
-     "has": "success_url: getURL(redirectPath)"
-    }
-   ]
-  },
-  {
-   "name": "Apertura del portale del cliente di Stripe",
-   "area": "pagamenti e abbonamenti",
-   "types": [
-    "funzionale"
+    {"from": "Signed-in user", "to": "Pricing Plans", "data": "click on Subscribe, or on Manage when subscribed", "kind": "attiva", "cite": "components/ui/Pricing/Pricing.tsx:189", "has": "handleStripeCheckout(price)"},
+    {"from": "Pricing Plans", "to": "Billing actions", "data": "price and current path", "kind": "chiama", "cite": "components/ui/Pricing/Pricing.tsx:57", "has": "checkoutWithStripe"},
+    {"from": "Billing actions", "to": "Supabase Auth", "data": "session to check", "kind": "chiama", "cite": "utils/stripe/server.ts:31", "has": "supabase.auth.getUser()"},
+    {"from": "Billing actions", "to": "Billing records", "data": "id and e-mail of the user", "kind": "chiama", "cite": "utils/stripe/server.ts:41", "has": "createOrRetrieveCustomer"},
+    {"from": "Customer", "to": "Billing records", "data": "Stripe customer of the user", "kind": "legge", "cite": "utils/supabase/admin.ts:124", "has": "customers"},
+    {"from": "Billing records", "to": "Stripe", "data": "customer to find, by id or by e-mail", "kind": "chiama", "cite": "utils/supabase/admin.ts:142", "has": "stripe.customers.list"},
+    {"from": "Billing records", "to": "Stripe", "data": "new customer with the e-mail and the user id", "kind": "chiama", "cite": "utils/supabase/admin.ts:108", "has": "stripe.customers.create"},
+    {"from": "Billing records", "to": "Customer", "data": "Stripe customer of the user", "kind": "scrive", "cite": "utils/supabase/admin.ts:98", "has": "upsert"},
+    {"from": "Billing actions", "to": "Stripe", "data": "customer, price, trial end and return addresses", "kind": "chiama", "cite": "utils/stripe/server.ts:89", "has": "checkout.sessions.create"},
+    {"from": "Pricing Plans", "to": "Stripe", "data": "redirect to the checkout session", "kind": "chiama", "cite": "components/ui/Pricing/Pricing.tsx:79", "has": "redirectToCheckout"},
+    {"from": "Stripe", "to": "Pricing Plans", "data": "return after payment or cancellation", "kind": "attiva", "cite": "utils/stripe/server.ts:64", "has": "success_url"}
    ],
-   "intent": "un utente vuole cambiare o disdire l'abbonamento",
-   "outcome": "il browser è sul portale del cliente di Stripe e da lì torna alla pagina Account",
-   "nodes": [
-    "Utente",
-    "Account",
-    "Azioni di pagamento",
-    "Supabase Auth",
-    "Sincronizzazione con Stripe",
-    "Cliente",
-    "Stripe"
-   ],
-   "entries": [
-    {
-     "node": "Utente",
-     "kind": "controllo dell'interfaccia",
-     "what": "preme Open customer portal"
-    }
-   ],
-   "effects": [
-    {
-     "node": "Stripe",
-     "what": "la sessione del portale è creata e il portale è aperto"
-    },
-    {
-     "node": "Cliente",
-     "what": "il legame fra utente e cliente Stripe è scritto se mancava"
-    },
-    {
-     "node": "Account",
-     "what": "la pagina è mostrata al ritorno dal portale"
-    },
-    {
-     "node": "Supabase Auth",
-     "what": "l'utente della sessione è verificato e reso"
-    }
-   ],
+   "entries": [{"node": "Pricing Plans", "kind": "controllo dell'interfaccia", "what": "Subscribe, Manage"}], "effects": [{"node": "Stripe", "what": "the checkout page of the price is open"}, {"node": "Customer", "what": "the user has a Stripe customer"}]},
+
+  {"name": "Subscription synchronisation", "area": "pagamenti e abbonamenti", "types": ["operativo"], "nodes": ["Stripe", "Stripe webhook", "Billing records", "Customer", "Subscription"],
    "arrows": [
-    {
-     "from": "Utente",
-     "to": "Account",
-     "data": "clic su Open customer portal",
-     "kind": "attiva",
-     "cite": "components/ui/AccountForms/CustomerPortalForm.tsx:60",
-     "has": "onClick={handleStripePortalRequest}"
-    },
-    {
-     "from": "Account",
-     "to": "Azioni di pagamento",
-     "data": "il percorso corrente all'azione createStripePortal",
-     "kind": "chiama",
-     "cite": "components/ui/AccountForms/CustomerPortalForm.tsx:42",
-     "has": "await createStripePortal(currentPath)"
-    },
-    {
-     "from": "Azioni di pagamento",
-     "to": "Supabase Auth",
-     "data": "richiesta dell'utente della sessione",
-     "kind": "chiama",
-     "cite": "utils/stripe/server.ts:128",
-     "has": "supabase.auth.getUser()"
-    },
-    {
-     "from": "Azioni di pagamento",
-     "to": "Sincronizzazione con Stripe",
-     "data": "id ed email dell'utente, per avere il suo cliente Stripe",
-     "kind": "chiama",
-     "cite": "utils/stripe/server.ts:139",
-     "has": "createOrRetrieveCustomer({"
-    },
-    {
-     "from": "Cliente",
-     "to": "Sincronizzazione con Stripe",
-     "data": "il cliente Stripe già legato all'utente",
-     "kind": "legge",
-     "cite": "utils/supabase/admin.ts:124",
-     "has": ".from('customers')"
-    },
-    {
-     "from": "Sincronizzazione con Stripe",
-     "to": "Stripe",
-     "data": "ricerca del cliente per id o per email, creazione se manca",
-     "kind": "chiama",
-     "cite": "utils/supabase/admin.ts:136",
-     "has": "stripe.customers.retrieve("
-    },
-    {
-     "from": "Sincronizzazione con Stripe",
-     "to": "Cliente",
-     "data": "id dell'utente e id del cliente Stripe",
-     "kind": "scrive",
-     "cite": "utils/supabase/admin.ts:98",
-     "has": ".upsert([{ id: uuid, stripe_customer_id: customerId }])"
-    },
-    {
-     "from": "Azioni di pagamento",
-     "to": "Stripe",
-     "data": "creazione della sessione del portale per il cliente, con ritorno su /account",
-     "kind": "chiama",
-     "cite": "utils/stripe/server.ts:153",
-     "has": "stripe.billingPortal.sessions.create({"
-    },
-    {
-     "from": "Azioni di pagamento",
-     "to": "Account",
-     "data": "l'indirizzo del portale",
-     "kind": "trasferisce",
-     "cite": "utils/stripe/server.ts:160",
-     "has": "return url"
-    },
-    {
-     "from": "Account",
-     "to": "Stripe",
-     "data": "passaggio del browser all'indirizzo del portale",
-     "kind": "trasferisce",
-     "cite": "components/ui/AccountForms/CustomerPortalForm.tsx:44",
-     "has": "router.push(redirectUrl)"
-    },
-    {
-     "from": "Stripe",
-     "to": "Account",
-     "data": "ritorno del browser su /account",
-     "kind": "chiama",
-     "cite": "utils/stripe/server.ts:155",
-     "has": "return_url: getURL('/account')"
-    }
-   ]
-  },
-  {
-   "name": "Cliente Stripe di un utente",
-   "area": "pagamenti e abbonamenti",
-   "types": [
-    "tecnico",
-    "dati"
+    {"from": "Stripe", "to": "Stripe webhook", "data": "completed checkout, or subscription created, updated or deleted", "kind": "chiama", "cite": "app/api/webhooks/route.ts:24", "has": "POST"},
+    {"from": "Stripe webhook", "to": "Billing records", "data": "subscription and customer", "kind": "chiama", "cite": "app/api/webhooks/route.ts:61", "has": "manageSubscriptionStatusChange"},
+    {"from": "Customer", "to": "Billing records", "data": "user of the Stripe customer", "kind": "legge", "cite": "utils/supabase/admin.ts:218", "has": "customers"},
+    {"from": "Billing records", "to": "Stripe", "data": "subscription to read", "kind": "chiama", "cite": "utils/supabase/admin.ts:228", "has": "stripe.subscriptions.retrieve"},
+    {"from": "Billing records", "to": "Subscription", "data": "status, price and dates", "kind": "scrive", "cite": "utils/supabase/admin.ts:267", "has": "subscriptions"}
    ],
-   "intent": "un'azione di pagamento ha bisogno del cliente Stripe dell'utente",
-   "outcome": "l'utente ha un solo cliente in Stripe, trovato per id o per email oppure creato, e la tabella dei clienti lo riporta",
-   "nodes": [
-    "Azioni di pagamento",
-    "Sincronizzazione con Stripe",
-    "Cliente",
-    "Stripe"
-   ],
-   "entries": [
-    {
-     "node": "Azioni di pagamento",
-     "kind": "rotta",
-     "what": "le azioni lato server checkoutWithStripe e createStripePortal"
-    }
-   ],
-   "effects": [
-    {
-     "node": "Stripe",
-     "what": "il cliente è creato se mancava"
-    },
-    {
-     "node": "Cliente",
-     "what": "la riga è scritta o corretta"
-    }
-   ],
+   "entries": [{"node": "Stripe webhook", "kind": "rotta", "what": "POST /api/webhooks, checkout.session.completed and customer.subscription.*"}], "effects": [{"node": "Subscription", "what": "the subscription is as on Stripe"}]},
+
+  {"name": "Billing details copy", "area": "pagamenti e abbonamenti", "types": ["operativo"], "nodes": ["Stripe", "Stripe webhook", "Billing records", "Customer", "User profile"],
    "arrows": [
-    {
-     "from": "Azioni di pagamento",
-     "to": "Sincronizzazione con Stripe",
-     "data": "id ed email dell'utente",
-     "kind": "chiama",
-     "cite": "utils/stripe/server.ts:41",
-     "has": "createOrRetrieveCustomer({"
-    },
-    {
-     "from": "Cliente",
-     "to": "Sincronizzazione con Stripe",
-     "data": "la riga dell'utente con l'id del cliente Stripe",
-     "kind": "legge",
-     "cite": "utils/supabase/admin.ts:124",
-     "has": ".from('customers')"
-    },
-    {
-     "from": "Sincronizzazione con Stripe",
-     "to": "Stripe",
-     "data": "lettura del cliente con l'id salvato",
-     "kind": "chiama",
-     "cite": "utils/supabase/admin.ts:136",
-     "has": "stripe.customers.retrieve("
-    },
-    {
-     "from": "Sincronizzazione con Stripe",
-     "to": "Stripe",
-     "data": "ricerca del cliente per email, quando l'id manca",
-     "kind": "chiama",
-     "cite": "utils/supabase/admin.ts:142",
-     "has": "stripe.customers.list({ email: email })"
-    },
-    {
-     "from": "Sincronizzazione con Stripe",
-     "to": "Stripe",
-     "data": "creazione del cliente con email e id dell'utente nei metadati",
-     "kind": "chiama",
-     "cite": "utils/supabase/admin.ts:108",
-     "has": "stripe.customers.create(customerData)"
-    },
-    {
-     "from": "Sincronizzazione con Stripe",
-     "to": "Cliente",
-     "data": "l'id del cliente Stripe corretto, quando non coincide",
-     "kind": "scrive",
-     "cite": "utils/supabase/admin.ts:158",
-     "has": ".update({ stripe_customer_id: stripeCustomerId })"
-    },
-    {
-     "from": "Sincronizzazione con Stripe",
-     "to": "Cliente",
-     "data": "la nuova riga con id dell'utente e id del cliente Stripe",
-     "kind": "scrive",
-     "cite": "utils/supabase/admin.ts:98",
-     "has": ".upsert([{ id: uuid, stripe_customer_id: customerId }])"
-    }
-   ]
-  },
-  {
-   "name": "Copia di prodotti e prezzi da Stripe",
-   "area": "pagamenti e abbonamenti",
-   "types": [
-    "operativo",
-    "dati"
+    {"from": "Stripe", "to": "Stripe webhook", "data": "new subscription or completed checkout", "kind": "chiama", "cite": "app/api/webhooks/route.ts:24", "has": "POST"},
+    {"from": "Stripe webhook", "to": "Billing records", "data": "subscription, marked as new", "kind": "chiama", "cite": "app/api/webhooks/route.ts:71", "has": "manageSubscriptionStatusChange"},
+    {"from": "Customer", "to": "Billing records", "data": "user of the Stripe customer", "kind": "legge", "cite": "utils/supabase/admin.ts:218", "has": "customers"},
+    {"from": "Billing records", "to": "Stripe", "data": "subscription with its default payment method to read", "kind": "chiama", "cite": "utils/supabase/admin.ts:228", "has": "stripe.subscriptions.retrieve"},
+    {"from": "Billing records", "to": "Stripe", "data": "name, phone and address of the payment method", "kind": "chiama", "cite": "utils/supabase/admin.ts:200", "has": "stripe.customers.update"},
+    {"from": "Billing records", "to": "User profile", "data": "billing address and payment method", "kind": "scrive", "cite": "utils/supabase/admin.ts:202", "has": "users"}
    ],
-   "intent": "in Stripe un prodotto o un prezzo è creato, cambiato o cancellato",
-   "outcome": "le tabelle dei prodotti e dei prezzi riportano lo stato di Stripe",
-   "nodes": [
-    "Stripe",
-    "Rotta dei webhook",
-    "Sincronizzazione con Stripe",
-    "Prodotto",
-    "Prezzo"
-   ],
-   "entries": [
-    {
-     "node": "Stripe",
-     "kind": "rotta",
-     "what": "POST /api/webhooks con un evento product.* o price.*"
-    }
-   ],
-   "effects": [
-    {
-     "node": "Prodotto",
-     "what": "la riga è scritta o cancellata"
-    },
-    {
-     "node": "Prezzo",
-     "what": "la riga è scritta o cancellata"
-    }
-   ],
+   "entries": [{"node": "Stripe webhook", "kind": "rotta", "what": "POST /api/webhooks, checkout.session.completed and customer.subscription.created"}], "effects": [{"node": "User profile", "what": "billing address and payment method are saved"}]},
+
+  {"name": "Product synchronisation", "area": "integrazioni esterne", "types": ["operativo"], "nodes": ["Product owner", "Stripe", "Stripe webhook", "Billing records", "Product"],
    "arrows": [
-    {
-     "from": "Stripe",
-     "to": "Rotta dei webhook",
-     "data": "richiesta POST /api/webhooks con l'evento e la firma",
-     "kind": "chiama",
-     "cite": "app/api/webhooks/route.ts:24",
-     "has": "export async function POST(req: Request)"
-    },
-    {
-     "from": "Rotta dei webhook",
-     "to": "Sincronizzazione con Stripe",
-     "data": "il prodotto creato o cambiato",
-     "kind": "chiama",
-     "cite": "app/api/webhooks/route.ts:45",
-     "has": "upsertProductRecord(event.data.object as Stripe.Product)"
-    },
-    {
-     "from": "Rotta dei webhook",
-     "to": "Sincronizzazione con Stripe",
-     "data": "il prezzo creato o cambiato",
-     "kind": "chiama",
-     "cite": "app/api/webhooks/route.ts:49",
-     "has": "upsertPriceRecord(event.data.object as Stripe.Price)"
-    },
-    {
-     "from": "Rotta dei webhook",
-     "to": "Sincronizzazione con Stripe",
-     "data": "il prezzo cancellato",
-     "kind": "chiama",
-     "cite": "app/api/webhooks/route.ts:52",
-     "has": "deletePriceRecord(event.data.object as Stripe.Price)"
-    },
-    {
-     "from": "Rotta dei webhook",
-     "to": "Sincronizzazione con Stripe",
-     "data": "il prodotto cancellato",
-     "kind": "chiama",
-     "cite": "app/api/webhooks/route.ts:55",
-     "has": "deleteProductRecord(event.data.object as Stripe.Product)"
-    },
-    {
-     "from": "Sincronizzazione con Stripe",
-     "to": "Prodotto",
-     "data": "id, stato, nome, descrizione, immagine e metadati del prodotto",
-     "kind": "scrive",
-     "cite": "utils/supabase/admin.ts:32",
-     "has": ".upsert([productData])"
-    },
-    {
-     "from": "Sincronizzazione con Stripe",
-     "to": "Prodotto",
-     "data": "cancellazione della riga del prodotto",
-     "kind": "scrive",
-     "cite": "utils/supabase/admin.ts:78",
-     "has": ".from('products')"
-    },
-    {
-     "from": "Sincronizzazione con Stripe",
-     "to": "Prezzo",
-     "data": "id, prodotto, stato, valuta, tipo, importo, intervallo e giorni di prova del prezzo",
-     "kind": "scrive",
-     "cite": "utils/supabase/admin.ts:57",
-     "has": ".upsert([priceData])"
-    },
-    {
-     "from": "Sincronizzazione con Stripe",
-     "to": "Prezzo",
-     "data": "cancellazione della riga del prezzo",
-     "kind": "scrive",
-     "cite": "utils/supabase/admin.ts:88",
-     "has": ".from('prices')"
-    }
-   ]
-  },
-  {
-   "name": "Copia dello stato dell'abbonamento da Stripe",
-   "area": "pagamenti e abbonamenti",
-   "types": [
-    "operativo",
-    "dati"
+    {"from": "Product owner", "to": "Stripe", "data": "new, changed or deleted product", "kind": "attiva", "cite": "components/ui/Pricing/Pricing.tsx:93", "has": "dashboard.stripe.com/products"},
+    {"from": "Stripe", "to": "Stripe webhook", "data": "product created, updated or deleted", "kind": "chiama", "cite": "app/api/webhooks/route.ts:24", "has": "POST"},
+    {"from": "Stripe webhook", "to": "Billing records", "data": "product", "kind": "chiama", "cite": "app/api/webhooks/route.ts:45", "has": "upsertProductRecord"},
+    {"from": "Stripe webhook", "to": "Billing records", "data": "deleted product", "kind": "chiama", "cite": "app/api/webhooks/route.ts:55", "has": "deleteProductRecord"},
+    {"from": "Billing records", "to": "Product", "data": "saved or deleted product", "kind": "scrive", "cite": "utils/supabase/admin.ts:31", "has": "products"}
    ],
-   "intent": "in Stripe un Checkout in abbonamento è completato o un abbonamento è creato, cambiato o cancellato",
-   "outcome": "la tabella degli abbonamenti riporta lo stato di Stripe; alla creazione i dati di fatturazione vanno al cliente Stripe e al profilo",
-   "nodes": [
-    "Stripe",
-    "Rotta dei webhook",
-    "Sincronizzazione con Stripe",
-    "Cliente",
-    "Abbonamento",
-    "Profilo utente"
-   ],
-   "entries": [
-    {
-     "node": "Stripe",
-     "kind": "rotta",
-     "what": "POST /api/webhooks con un evento customer.subscription.* o checkout.session.completed"
-    }
-   ],
-   "effects": [
-    {
-     "node": "Abbonamento",
-     "what": "la riga è scritta con lo stato corrente"
-    },
-    {
-     "node": "Profilo utente",
-     "what": "indirizzo di fatturazione e metodo di pagamento sono scritti"
-    },
-    {
-     "node": "Stripe",
-     "what": "nome, telefono e indirizzo sono copiati sul cliente"
-    }
-   ],
+   "entries": [{"node": "Stripe webhook", "kind": "rotta", "what": "POST /api/webhooks, product.*"}], "effects": [{"node": "Product", "what": "the product is as on Stripe"}]},
+
+  {"name": "Price synchronisation", "area": "integrazioni esterne", "types": ["operativo"], "nodes": ["Product owner", "Stripe", "Stripe webhook", "Billing records", "Price"],
    "arrows": [
-    {
-     "from": "Stripe",
-     "to": "Rotta dei webhook",
-     "data": "richiesta POST /api/webhooks con l'evento e la firma",
-     "kind": "chiama",
-     "cite": "app/api/webhooks/route.ts:24",
-     "has": "export async function POST(req: Request)"
-    },
-    {
-     "from": "Rotta dei webhook",
-     "to": "Sincronizzazione con Stripe",
-     "data": "id dell'abbonamento e del cliente, da un evento dell'abbonamento",
-     "kind": "chiama",
-     "cite": "app/api/webhooks/route.ts:61",
-     "has": "await manageSubscriptionStatusChange("
-    },
-    {
-     "from": "Rotta dei webhook",
-     "to": "Sincronizzazione con Stripe",
-     "data": "id dell'abbonamento e del cliente, da un Checkout completato",
-     "kind": "chiama",
-     "cite": "app/api/webhooks/route.ts:71",
-     "has": "await manageSubscriptionStatusChange("
-    },
-    {
-     "from": "Cliente",
-     "to": "Sincronizzazione con Stripe",
-     "data": "l'id dell'utente del cliente Stripe",
-     "kind": "legge",
-     "cite": "utils/supabase/admin.ts:220",
-     "has": ".eq('stripe_customer_id', customerId)"
-    },
-    {
-     "from": "Sincronizzazione con Stripe",
-     "to": "Stripe",
-     "data": "lettura dell'abbonamento con il metodo di pagamento",
-     "kind": "chiama",
-     "cite": "utils/supabase/admin.ts:228",
-     "has": "stripe.subscriptions.retrieve(subscriptionId, {"
-    },
-    {
-     "from": "Sincronizzazione con Stripe",
-     "to": "Abbonamento",
-     "data": "stato, prezzo, quantità, periodi e date dell'abbonamento",
-     "kind": "scrive",
-     "cite": "utils/supabase/admin.ts:268",
-     "has": ".upsert([subscriptionData])"
-    },
-    {
-     "from": "Sincronizzazione con Stripe",
-     "to": "Stripe",
-     "data": "nome, telefono e indirizzo del metodo di pagamento sul cliente",
-     "kind": "chiama",
-     "cite": "utils/supabase/admin.ts:200",
-     "has": "stripe.customers.update(customer, { name, phone, address })"
-    },
-    {
-     "from": "Sincronizzazione con Stripe",
-     "to": "Profilo utente",
-     "data": "indirizzo di fatturazione e metodo di pagamento",
-     "kind": "scrive",
-     "cite": "utils/supabase/admin.ts:202",
-     "has": ".from('users')"
-    }
-   ]
-  },
-  {
-   "name": "Avviso dell'esito di un'azione",
-   "area": "comunicazioni",
-   "types": [
-    "tecnico"
+    {"from": "Product owner", "to": "Stripe", "data": "new, changed or deleted price", "kind": "attiva", "cite": "components/ui/Pricing/Pricing.tsx:93", "has": "dashboard.stripe.com/products"},
+    {"from": "Stripe", "to": "Stripe webhook", "data": "price created, updated or deleted", "kind": "chiama", "cite": "app/api/webhooks/route.ts:24", "has": "POST"},
+    {"from": "Stripe webhook", "to": "Billing records", "data": "price", "kind": "chiama", "cite": "app/api/webhooks/route.ts:49", "has": "upsertPriceRecord"},
+    {"from": "Stripe webhook", "to": "Billing records", "data": "deleted price", "kind": "chiama", "cite": "app/api/webhooks/route.ts:52", "has": "deletePriceRecord"},
+    {"from": "Billing records", "to": "Price", "data": "saved or deleted price, tried again while its product is missing", "kind": "scrive", "cite": "utils/supabase/admin.ts:56", "has": "prices"}
    ],
-   "intent": "un'azione o una rotta manda il browser a un percorso che porta l'esito nei parametri",
-   "outcome": "l'avviso mostra titolo e descrizione dell'esito o dell'errore e i parametri sono tolti dall'indirizzo",
-   "nodes": [
-    "Azioni di accesso",
-    "Esito nell'indirizzo",
-    "Azioni di pagamento",
-    "Rotte di accesso",
-    "Avviso a comparsa"
-   ],
-   "entries": [
-    {
-     "node": "Azioni di accesso",
-     "kind": "rotta",
-     "what": "un'azione lato server rende un percorso con l'esito"
-    },
-    {
-     "node": "Azioni di pagamento",
-     "kind": "rotta",
-     "what": "un'azione di pagamento rende un percorso con l'errore"
-    },
-    {
-     "node": "Rotte di accesso",
-     "kind": "rotta",
-     "what": "una rotta di accesso rimanda con l'esito"
-    }
-   ],
-   "effects": [
-    {
-     "node": "Avviso a comparsa",
-     "what": "l'avviso è mostrato"
-    },
-    {
-     "node": "Esito nell'indirizzo",
-     "what": "i parametri sono tolti dall'indirizzo"
-    }
-   ],
+   "entries": [{"node": "Stripe webhook", "kind": "rotta", "what": "POST /api/webhooks, price.*"}], "effects": [{"node": "Price", "what": "the price is as on Stripe"}]},
+
+  {"name": "Account page display", "area": "dati dell'utente", "types": ["funzionale"], "nodes": ["Signed-in user", "Account", "Data queries", "Supabase Auth", "User profile", "Subscription", "Price", "Product"],
    "arrows": [
-    {
-     "from": "Azioni di accesso",
-     "to": "Esito nell'indirizzo",
-     "data": "status o error e la descrizione, nei parametri del percorso",
-     "kind": "scrive",
-     "cite": "utils/helpers.ts:86",
-     "has": "${nameKey}=${encodeURIComponent(toastName)}"
-    },
-    {
-     "from": "Azioni di pagamento",
-     "to": "Esito nell'indirizzo",
-     "data": "error e la descrizione, nei parametri del percorso",
-     "kind": "scrive",
-     "cite": "utils/stripe/server.ts:104",
-     "has": "errorRedirect: getErrorRedirect("
-    },
-    {
-     "from": "Rotte di accesso",
-     "to": "Esito nell'indirizzo",
-     "data": "status o error e la descrizione, nei parametri del redirect",
-     "kind": "scrive",
-     "cite": "app/auth/callback/route.ts:30",
-     "has": "getStatusRedirect("
-    },
-    {
-     "from": "Esito nell'indirizzo",
-     "to": "Avviso a comparsa",
-     "data": "status, error e le loro descrizioni",
-     "kind": "legge",
-     "cite": "components/ui/Toasts/toaster.tsx:22",
-     "has": "searchParams.get('status')"
-    },
-    {
-     "from": "Avviso a comparsa",
-     "to": "Esito nell'indirizzo",
-     "data": "l'indirizzo senza i parametri dell'esito",
-     "kind": "scrive",
-     "cite": "components/ui/Toasts/toaster.tsx:46",
-     "has": "router.replace(redirectPath, { scroll: false })"
-    }
-   ]
-  },
-  {
-   "name": "Preparazione dello schema del database",
-   "area": "esercizio",
-   "types": [
-    "devops"
+    {"from": "Signed-in user", "to": "Account", "data": "opening of the page", "kind": "attiva", "cite": "components/ui/Navbar/Navlinks.tsx:29", "has": "/account"},
+    {"from": "Account", "to": "Data queries", "data": "request of user, profile and subscription", "kind": "chiama", "cite": "app/account/page.tsx:16", "has": "getUserDetails(supabase)"},
+    {"from": "Data queries", "to": "Supabase Auth", "data": "session to check", "kind": "chiama", "cite": "utils/supabase/queries.ts:7", "has": "supabase.auth.getUser()"},
+    {"from": "User profile", "to": "Data queries", "data": "name of the user", "kind": "legge", "cite": "utils/supabase/queries.ts:35", "has": "users"},
+    {"from": "Subscription", "to": "Data queries", "data": "active or trial subscription", "kind": "legge", "cite": "utils/supabase/queries.ts:13", "has": "subscriptions"},
+    {"from": "Price", "to": "Data queries", "data": "price of the subscription", "kind": "legge", "cite": "utils/supabase/queries.ts:14", "has": "prices(*, products(*))"},
+    {"from": "Product", "to": "Data queries", "data": "plan of the subscription", "kind": "legge", "cite": "utils/supabase/queries.ts:14", "has": "products(*)"}
    ],
-   "intent": "lo sviluppatore prepara il database locale o quello del progetto Supabase",
-   "outcome": "tabelle, regole per riga, trigger del profilo e pubblicazione realtime sono nel Postgres di Supabase",
-   "nodes": [
-    "Sviluppatore",
-    "Script di sviluppo",
-    "Database",
-    "Supabase Postgres"
-   ],
-   "entries": [
-    {
-     "node": "Sviluppatore",
-     "kind": "comando",
-     "what": "pnpm supabase:start, supabase:reset o supabase:push"
-    }
-   ],
-   "effects": [
-    {
-     "node": "Supabase Postgres",
-     "what": "lo schema è applicato"
-    }
-   ],
+   "entries": [{"node": "Account", "kind": "rotta", "what": "GET /account"}], "effects": [{"node": "Account", "what": "plan, name and e-mail are shown"}]},
+
+  {"name": "Account page refusal without a session", "area": "accesso e identità", "types": ["funzionale"], "nodes": ["Visitor", "Account", "Data queries", "Supabase Auth", "Sign-in pages"],
    "arrows": [
-    {
-     "from": "Sviluppatore",
-     "to": "Script di sviluppo",
-     "data": "comando pnpm supabase:start, per il database locale",
-     "kind": "attiva",
-     "cite": "package.json:12",
-     "has": "\"supabase:start\": \"npx supabase start\""
-    },
-    {
-     "from": "Sviluppatore",
-     "to": "Script di sviluppo",
-     "data": "comando pnpm supabase:push, per il progetto collegato",
-     "kind": "attiva",
-     "cite": "package.json:21",
-     "has": "\"supabase:push\": \"npx supabase db push\""
-    },
-    {
-     "from": "Script di sviluppo",
-     "to": "Database",
-     "data": "le migrazioni della cartella supabase, lette dalla CLI di Supabase",
-     "kind": "usa",
-     "cite": "package.json:21",
-     "has": "supabase db push"
-    },
-    {
-     "from": "Database",
-     "to": "Supabase Postgres",
-     "data": "tabelle, regole per riga, trigger e pubblicazione",
-     "kind": "scrive",
-     "cite": "supabase/migrations/20230530034630_init.sql:5",
-     "has": "create table users"
-    }
-   ]
-  },
-  {
-   "name": "Generazione dei tipi del database",
-   "area": "esercizio",
-   "types": [
-    "devops"
+    {"from": "Visitor", "to": "Account", "data": "opening of the page without a session", "kind": "attiva", "cite": "app/account/page.tsx:20", "has": "!user"},
+    {"from": "Account", "to": "Data queries", "data": "request of the user", "kind": "chiama", "cite": "app/account/page.tsx:15", "has": "getUser(supabase)"},
+    {"from": "Data queries", "to": "Supabase Auth", "data": "session to check", "kind": "chiama", "cite": "utils/supabase/queries.ts:7", "has": "supabase.auth.getUser()"},
+    {"from": "Account", "to": "Sign-in pages", "data": "redirect to /signin", "kind": "attiva", "cite": "app/account/page.tsx:21", "has": "redirect('/signin')"}
    ],
-   "intent": "lo sviluppatore ha cambiato lo schema locale",
-   "outcome": "types_db.ts riporta i tipi delle tabelle dello schema pubblico",
-   "nodes": [
-    "Sviluppatore",
-    "Script di sviluppo",
-    "Supabase Postgres",
-    "Tipi del database"
-   ],
-   "entries": [
-    {
-     "node": "Sviluppatore",
-     "kind": "comando",
-     "what": "pnpm supabase:generate-types"
-    }
-   ],
-   "effects": [
-    {
-     "node": "Tipi del database",
-     "what": "il file dei tipi è riscritto"
-    }
-   ],
+   "entries": [{"node": "Account", "kind": "rotta", "what": "GET /account"}], "effects": [{"node": "Sign-in pages", "what": "the sign-in page is open"}]},
+
+  {"name": "Sign-in page refusal with a session", "area": "accesso e identità", "types": ["funzionale"], "nodes": ["Signed-in user", "Sign-in pages", "Supabase Auth", "Pricing Plans"],
    "arrows": [
-    {
-     "from": "Sviluppatore",
-     "to": "Script di sviluppo",
-     "data": "comando pnpm supabase:generate-types",
-     "kind": "attiva",
-     "cite": "package.json:18",
-     "has": "\"supabase:generate-types\""
-    },
-    {
-     "from": "Supabase Postgres",
-     "to": "Script di sviluppo",
-     "data": "lo schema pubblico del database locale",
-     "kind": "legge",
-     "cite": "package.json:18",
-     "has": "supabase gen types typescript --local --schema public"
-    },
-    {
-     "from": "Script di sviluppo",
-     "to": "Tipi del database",
-     "data": "i tipi TypeScript delle tabelle",
-     "kind": "scrive",
-     "cite": "package.json:18",
-     "has": "> types_db.ts"
-    }
-   ]
-  },
-  {
-   "name": "Prodotti e prezzi di prova con le fixture di Stripe",
-   "area": "esercizio",
-   "types": [
-    "devops"
+    {"from": "Signed-in user", "to": "Sign-in pages", "data": "opening of a sign-in page other than Update Password", "kind": "attiva", "cite": "app/signin/[id]/page.tsx:51", "has": "user && viewProp !== 'update_password'"},
+    {"from": "Sign-in pages", "to": "Supabase Auth", "data": "session to check", "kind": "chiama", "cite": "app/signin/[id]/page.tsx:49", "has": "supabase.auth.getUser()"},
+    {"from": "Sign-in pages", "to": "Pricing Plans", "data": "redirect to /", "kind": "attiva", "cite": "app/signin/[id]/page.tsx:52", "has": "redirect('/')"}
    ],
-   "intent": "lo sviluppatore vuole dei piani di prova senza crearli a mano",
-   "outcome": "Stripe ha i prodotti Hobby e Freelancer con prezzo mensile e annuale, e il webhook li copia nel database",
-   "nodes": [
-    "Sviluppatore",
-    "Script di sviluppo",
-    "Fixture di Stripe",
-    "Stripe",
-    "Rotta dei webhook",
-    "Sincronizzazione con Stripe",
-    "Prodotto",
-    "Prezzo"
-   ],
-   "entries": [
-    {
-     "node": "Sviluppatore",
-     "kind": "comando",
-     "what": "pnpm stripe:fixtures"
-    }
-   ],
-   "effects": [
-    {
-     "node": "Stripe",
-     "what": "prodotti e prezzi di prova sono creati"
-    },
-    {
-     "node": "Prodotto",
-     "what": "le righe dei prodotti sono scritte"
-    },
-    {
-     "node": "Prezzo",
-     "what": "le righe dei prezzi sono scritte"
-    }
-   ],
+   "entries": [{"node": "Sign-in pages", "kind": "rotta", "what": "GET /signin/[id]"}], "effects": [{"node": "Pricing Plans", "what": "the home page is open"}]},
+
+  {"name": "Name update", "area": "dati dell'utente", "types": ["funzionale"], "nodes": ["Signed-in user", "Your Name", "Account actions", "Supabase Auth", "User account", "Account"],
    "arrows": [
-    {
-     "from": "Sviluppatore",
-     "to": "Script di sviluppo",
-     "data": "comando pnpm stripe:fixtures",
-     "kind": "attiva",
-     "cite": "package.json:11",
-     "has": "\"stripe:fixtures\""
-    },
-    {
-     "from": "Script di sviluppo",
-     "to": "Fixture di Stripe",
-     "data": "il file delle fixture, letto dalla CLI di Stripe",
-     "kind": "usa",
-     "cite": "package.json:11",
-     "has": "stripe fixtures fixtures/stripe-fixtures.json"
-    },
-    {
-     "from": "Fixture di Stripe",
-     "to": "Stripe",
-     "data": "creazione dei prodotti Hobby e Freelancer",
-     "kind": "chiama",
-     "cite": "fixtures/stripe-fixtures.json:8",
-     "has": "\"path\": \"/v1/products\""
-    },
-    {
-     "from": "Fixture di Stripe",
-     "to": "Stripe",
-     "data": "creazione dei prezzi mensili e annuali",
-     "kind": "chiama",
-     "cite": "fixtures/stripe-fixtures.json:20",
-     "has": "\"path\": \"/v1/prices\""
-    },
-    {
-     "from": "Stripe",
-     "to": "Rotta dei webhook",
-     "data": "eventi product.created e price.created",
-     "kind": "chiama",
-     "cite": "app/api/webhooks/route.ts:12",
-     "has": "'product.created'"
-    },
-    {
-     "from": "Rotta dei webhook",
-     "to": "Sincronizzazione con Stripe",
-     "data": "il prodotto creato",
-     "kind": "chiama",
-     "cite": "app/api/webhooks/route.ts:45",
-     "has": "upsertProductRecord("
-    },
-    {
-     "from": "Rotta dei webhook",
-     "to": "Sincronizzazione con Stripe",
-     "data": "il prezzo creato",
-     "kind": "chiama",
-     "cite": "app/api/webhooks/route.ts:49",
-     "has": "upsertPriceRecord("
-    },
-    {
-     "from": "Sincronizzazione con Stripe",
-     "to": "Prodotto",
-     "data": "la riga del prodotto",
-     "kind": "scrive",
-     "cite": "utils/supabase/admin.ts:32",
-     "has": ".upsert([productData])"
-    },
-    {
-     "from": "Sincronizzazione con Stripe",
-     "to": "Prezzo",
-     "data": "la riga del prezzo",
-     "kind": "scrive",
-     "cite": "utils/supabase/admin.ts:57",
-     "has": ".upsert([priceData])"
-    }
-   ]
-  },
-  {
-   "name": "Inoltro locale dei webhook di Stripe",
-   "area": "esercizio",
-   "types": [
-    "devops"
+    {"from": "Signed-in user", "to": "Your Name", "data": "new name", "kind": "attiva", "cite": "components/ui/AccountForms/NameForm.tsx:45", "has": "handleSubmit(e)"},
+    {"from": "Your Name", "to": "Account actions", "data": "new name", "kind": "chiama", "cite": "components/ui/AccountForms/NameForm.tsx:22", "has": "updateName"},
+    {"from": "Account actions", "to": "Supabase Auth", "data": "full name", "kind": "chiama", "cite": "utils/auth-helpers/server.ts:313", "has": "auth.updateUser"},
+    {"from": "Supabase Auth", "to": "User account", "data": "full name in the metadata of the account", "kind": "scrive", "cite": "utils/auth-helpers/server.ts:314", "has": "full_name"},
+    {"from": "Your Name", "to": "Account", "data": "redirect to the address the action answered", "kind": "attiva", "cite": "utils/auth-helpers/client.ts:22", "has": "router.push(redirectUrl)"}
    ],
-   "intent": "lo sviluppatore prova i webhook sulla propria macchina",
-   "outcome": "gli eventi dell'account Stripe arrivano alla rotta dei webhook dell'applicazione locale",
-   "nodes": [
-    "Sviluppatore",
-    "Script di sviluppo",
-    "Stripe",
-    "Rotta dei webhook"
-   ],
-   "entries": [
-    {
-     "node": "Sviluppatore",
-     "kind": "comando",
-     "what": "pnpm stripe:listen"
-    }
-   ],
-   "effects": [
-    {
-     "node": "Rotta dei webhook",
-     "what": "riceve gli eventi inoltrati"
-    }
-   ],
+   "entries": [{"node": "Your Name", "kind": "controllo dell'interfaccia", "what": "Update Name"}], "effects": [{"node": "User account", "what": "the name of the account is changed; the profile keeps the old one"}]},
+
+  {"name": "E-mail change", "area": "dati dell'utente", "types": ["funzionale"], "nodes": ["Signed-in user", "Your Email", "Account actions", "Supabase Auth", "User account", "Account"],
    "arrows": [
-    {
-     "from": "Sviluppatore",
-     "to": "Script di sviluppo",
-     "data": "comando pnpm stripe:listen",
-     "kind": "attiva",
-     "cite": "package.json:10",
-     "has": "\"stripe:listen\""
-    },
-    {
-     "from": "Script di sviluppo",
-     "to": "Stripe",
-     "data": "apertura dell'inoltro degli eventi con la CLI di Stripe",
-     "kind": "chiama",
-     "cite": "package.json:10",
-     "has": "stripe listen"
-    },
-    {
-     "from": "Stripe",
-     "to": "Rotta dei webhook",
-     "data": "gli eventi inoltrati a localhost:3000/api/webhooks",
-     "kind": "chiama",
-     "cite": "package.json:10",
-     "has": "--forward-to=localhost:3000/api/webhooks"
-    }
-   ]
-  },
-  {
-   "name": "Pubblicazione su Vercel",
-   "area": "esercizio",
-   "types": [
-    "devops"
+    {"from": "Signed-in user", "to": "Your Email", "data": "new e-mail", "kind": "attiva", "cite": "components/ui/AccountForms/EmailForm.tsx:51", "has": "handleSubmit(e)"},
+    {"from": "Your Email", "to": "Account actions", "data": "new e-mail", "kind": "chiama", "cite": "components/ui/AccountForms/EmailForm.tsx:26", "has": "updateEmail"},
+    {"from": "Account actions", "to": "Supabase Auth", "data": "new e-mail and return address", "kind": "chiama", "cite": "utils/auth-helpers/server.ts:286", "has": "auth.updateUser"},
+    {"from": "Supabase Auth", "to": "Signed-in user", "data": "confirmation links to the old and the new address", "kind": "trasferisce", "cite": "utils/auth-helpers/server.ts:303", "has": "both the old and new email addresses"},
+    {"from": "Supabase Auth", "to": "User account", "data": "new e-mail, once confirmed", "kind": "scrive", "cite": "supabase/config.toml:92", "has": "double_confirm_changes"},
+    {"from": "Supabase Auth", "to": "Account", "data": "return from the link", "kind": "attiva", "cite": "utils/auth-helpers/server.ts:289", "has": "emailRedirectTo"}
    ],
-   "intent": "lo sviluppatore pubblica il sito",
-   "outcome": "Vercel costruisce l'applicazione dal repository e le dà l'indirizzo che il codice usa quando NEXT_PUBLIC_SITE_URL manca",
-   "nodes": [
-    "Sviluppatore",
-    "Vercel",
-    "Applicazione web"
-   ],
-   "entries": [
-    {
-     "node": "Sviluppatore",
-     "kind": "comando",
-     "what": "pulsante Deploy with Vercel del README"
-    }
-   ],
-   "effects": [
-    {
-     "node": "Applicazione web",
-     "what": "l'applicazione è costruita e in linea"
-    }
-   ],
+   "entries": [{"node": "Your Email", "kind": "controllo dell'interfaccia", "what": "Update Email"}], "effects": [{"node": "User account", "what": "the e-mail is changed after both confirmations"}]},
+
+  {"name": "Customer portal opening", "area": "pagamenti e abbonamenti", "types": ["funzionale"], "nodes": ["Signed-in user", "Your Plan", "Billing actions", "Supabase Auth", "Billing records", "Customer", "Stripe", "Account"],
    "arrows": [
-    {
-     "from": "Sviluppatore",
-     "to": "Vercel",
-     "data": "clone del repository e chiavi di Stripe, dal pulsante Deploy",
-     "kind": "attiva",
-     "cite": "README.md:32",
-     "has": "vercel.com/new/clone"
-    },
-    {
-     "from": "Vercel",
-     "to": "Applicazione web",
-     "data": "costruzione con next build",
-     "kind": "attiva",
-     "cite": "package.json:5",
-     "has": "\"build\": \"next build\""
-    },
-    {
-     "from": "Vercel",
-     "to": "Applicazione web",
-     "data": "l'indirizzo pubblico in NEXT_PUBLIC_VERCEL_URL",
-     "kind": "trasferisce",
-     "cite": "utils/helpers.ts:12",
-     "has": "NEXT_PUBLIC_VERCEL_URL"
-    }
-   ]
-  }
+    {"from": "Signed-in user", "to": "Your Plan", "data": "click on Open customer portal", "kind": "attiva", "cite": "components/ui/AccountForms/CustomerPortalForm.tsx:60", "has": "handleStripePortalRequest"},
+    {"from": "Your Plan", "to": "Billing actions", "data": "current path", "kind": "chiama", "cite": "components/ui/AccountForms/CustomerPortalForm.tsx:42", "has": "createStripePortal"},
+    {"from": "Billing actions", "to": "Supabase Auth", "data": "session to check", "kind": "chiama", "cite": "utils/stripe/server.ts:128", "has": "supabase.auth.getUser()"},
+    {"from": "Billing actions", "to": "Billing records", "data": "id and e-mail of the user", "kind": "chiama", "cite": "utils/stripe/server.ts:139", "has": "createOrRetrieveCustomer"},
+    {"from": "Customer", "to": "Billing records", "data": "Stripe customer of the user", "kind": "legge", "cite": "utils/supabase/admin.ts:124", "has": "customers"},
+    {"from": "Billing records", "to": "Stripe", "data": "customer to check", "kind": "chiama", "cite": "utils/supabase/admin.ts:136", "has": "stripe.customers.retrieve"},
+    {"from": "Billing records", "to": "Customer", "data": "Stripe customer, when it was missing", "kind": "scrive", "cite": "utils/supabase/admin.ts:98", "has": "upsert"},
+    {"from": "Billing actions", "to": "Stripe", "data": "customer and return address", "kind": "chiama", "cite": "utils/stripe/server.ts:153", "has": "billingPortal.sessions.create"},
+    {"from": "Your Plan", "to": "Stripe", "data": "redirect to the portal", "kind": "chiama", "cite": "components/ui/AccountForms/CustomerPortalForm.tsx:44", "has": "router.push(redirectUrl)"},
+    {"from": "Stripe", "to": "Account", "data": "return from the portal", "kind": "attiva", "cite": "utils/stripe/server.ts:155", "has": "return_url"}
+   ],
+   "entries": [{"node": "Your Plan", "kind": "controllo dell'interfaccia", "what": "Open customer portal"}], "effects": [{"node": "Stripe", "what": "the customer portal is open"}]},
+
+  {"name": "Outcome notification", "area": "comunicazioni", "types": ["tecnico"], "nodes": ["Account actions", "Billing actions", "Auth callback routes", "Notifications", "Browser"],
+   "arrows": [
+    {"from": "Account actions", "to": "Notifications", "data": "status or error, in the address to go to", "kind": "trasferisce", "cite": "utils/auth-helpers/server.ts:154", "has": "getStatusRedirect"},
+    {"from": "Billing actions", "to": "Notifications", "data": "error, in the address to go to", "kind": "trasferisce", "cite": "utils/stripe/server.ts:104", "has": "getErrorRedirect"},
+    {"from": "Auth callback routes", "to": "Notifications", "data": "status or error, in the address of the redirect", "kind": "trasferisce", "cite": "app/auth/callback/route.ts:30", "has": "getStatusRedirect"},
+    {"from": "Browser", "to": "Notifications", "data": "parameters of the address", "kind": "legge", "cite": "components/ui/Toasts/toaster.tsx:22", "has": "searchParams.get('status')"},
+    {"from": "Notifications", "to": "Browser", "data": "address without those parameters", "kind": "scrive", "cite": "components/ui/Toasts/toaster.tsx:46", "has": "router.replace"}
+   ],
+   "entries": [{"node": "Account actions", "kind": "controllo dell'interfaccia", "what": "a form sent"}, {"node": "Billing actions", "kind": "controllo dell'interfaccia", "what": "Subscribe or Open customer portal error"}, {"node": "Auth callback routes", "kind": "rotta", "what": "GET /auth/callback and GET /auth/reset_password"}], "effects": [{"node": "Notifications", "what": "a toast with the outcome is shown"}]},
+
+  {"name": "Catalogue copies", "area": "integrazioni esterne", "types": ["dati"], "nodes": ["Stripe", "Product", "Price"],
+   "arrows": [
+    {"from": "Stripe", "to": "Product", "data": "product", "kind": "stessa informazione", "cite": "schema.sql:49", "has": "synced to our DB via Stripe webhooks"},
+    {"from": "Stripe", "to": "Price", "data": "price", "kind": "stessa informazione", "cite": "schema.sql:70", "has": "synced to our DB via Stripe webhooks"}
+   ],
+   "entries": [{"node": "Stripe", "kind": "cambio di un dato", "what": "a product or a price changed on Stripe"}], "effects": [{"node": "Product", "what": "copy of the product"}, {"node": "Price", "what": "copy of the price"}]},
+
+  {"name": "Subscription copies", "area": "pagamenti e abbonamenti", "types": ["dati"], "nodes": ["Stripe", "Subscription"],
+   "arrows": [
+    {"from": "Stripe", "to": "Subscription", "data": "subscription", "kind": "stessa informazione", "cite": "schema.sql:103", "has": "synced to our DB via Stripe webhooks"}
+   ],
+   "entries": [{"node": "Stripe", "kind": "cambio di un dato", "what": "a subscription changed on Stripe"}], "effects": [{"node": "Subscription", "what": "copy of the subscription"}]},
+
+  {"name": "Customer identity copies", "area": "pagamenti e abbonamenti", "types": ["dati"], "nodes": ["User account", "Customer", "Stripe"],
+   "arrows": [
+    {"from": "User account", "to": "Customer", "data": "id of the user", "kind": "stessa informazione", "cite": "schema.sql:40", "has": "references auth.users"},
+    {"from": "User account", "to": "Stripe", "data": "id and e-mail of the user, in the customer of Stripe", "kind": "stessa informazione", "cite": "utils/supabase/admin.ts:107", "has": "supabaseUUID"},
+    {"from": "Stripe", "to": "Customer", "data": "id of the Stripe customer", "kind": "stessa informazione", "cite": "utils/supabase/admin.ts:98", "has": "stripe_customer_id"}
+   ],
+   "entries": [{"node": "User account", "kind": "cambio di un dato", "what": "a user gets a Stripe customer"}], "effects": [{"node": "Customer", "what": "the user and the Stripe customer are tied"}]},
+
+  {"name": "Full name copies", "area": "dati dell'utente", "types": ["dati"], "nodes": ["User account", "User profile"],
+   "arrows": [
+    {"from": "User account", "to": "User profile", "data": "full name and picture, copied once at registration", "kind": "stessa informazione", "cite": "schema.sql:26", "has": "full_name"}
+   ],
+   "entries": [{"node": "User account", "kind": "cambio di un dato", "what": "a new account"}], "effects": [{"node": "User profile", "what": "copy of the name"}]},
+
+  {"name": "Database schema copies", "area": "esercizio", "types": ["dati"], "nodes": ["Database", "Schema migrations", "Generated database types"],
+   "arrows": [
+    {"from": "Database", "to": "Schema migrations", "data": "tables, policies and trigger", "kind": "stessa informazione", "cite": "supabase/migrations/20230530034630_init.sql:5", "has": "create table users"},
+    {"from": "Database", "to": "Generated database types", "data": "tables and enumerations", "kind": "stessa informazione", "cite": "package.json:18", "has": "gen types typescript"}
+   ],
+   "entries": [{"node": "Database", "kind": "cambio di un dato", "what": "a change of the schema"}], "effects": [{"node": "Generated database types", "what": "copy of the schema as types"}]},
+
+  {"name": "Local Supabase start", "area": "esercizio", "types": ["devops"], "nodes": ["Developer", "Local Supabase services", "Schema migrations", "Database"],
+   "arrows": [
+    {"from": "Developer", "to": "Local Supabase services", "data": "supabase start", "kind": "attiva", "cite": "package.json:12", "has": "npx supabase start"},
+    {"from": "Schema migrations", "to": "Local Supabase services", "data": "migrations to run", "kind": "legge", "cite": "README.md:156", "has": "run the migrations"},
+    {"from": "Local Supabase services", "to": "Database", "data": "schema", "kind": "scrive", "cite": "README.md:156", "has": "set up the database schema"}
+   ],
+   "entries": [{"node": "Local Supabase services", "kind": "comando", "what": "npx supabase start"}], "effects": [{"node": "Database", "what": "the local database answers"}]},
+
+  {"name": "Local database reset", "area": "esercizio", "types": ["devops"], "nodes": ["Developer", "Local Supabase services", "Schema migrations", "Seed file", "Database"],
+   "arrows": [
+    {"from": "Developer", "to": "Local Supabase services", "data": "supabase db reset", "kind": "attiva", "cite": "package.json:16", "has": "npx supabase db reset"},
+    {"from": "Schema migrations", "to": "Local Supabase services", "data": "migrations to run", "kind": "legge", "cite": "package.json:16", "has": "npx supabase db reset"},
+    {"from": "Seed file", "to": "Local Supabase services", "data": "data to load", "kind": "legge", "cite": "README.md:188", "has": "seed your local database"},
+    {"from": "Local Supabase services", "to": "Database", "data": "schema and data", "kind": "scrive", "cite": "package.json:16", "has": "npx supabase db reset"}
+   ],
+   "entries": [{"node": "Local Supabase services", "kind": "comando", "what": "npx supabase db reset"}], "effects": [{"node": "Database", "what": "the local database is new"}]},
+
+  {"name": "Seed export", "area": "esercizio", "types": ["devops"], "nodes": ["Developer", "Supabase Postgres", "Seed file"],
+   "arrows": [
+    {"from": "Developer", "to": "Supabase Postgres", "data": "supabase db dump", "kind": "attiva", "cite": "package.json:20", "has": "supabase db dump"},
+    {"from": "Supabase Postgres", "to": "Seed file", "data": "data of the linked project", "kind": "scrive", "cite": "package.json:20", "has": "supabase/seed.sql"}
+   ],
+   "entries": [{"node": "Supabase Postgres", "kind": "comando", "what": "npx supabase db dump"}], "effects": [{"node": "Seed file", "what": "the data is in the seed file"}]},
+
+  {"name": "Database types generation", "area": "esercizio", "types": ["devops"], "nodes": ["Developer", "Local Supabase services", "Generated database types"],
+   "arrows": [
+    {"from": "Developer", "to": "Local Supabase services", "data": "supabase gen types", "kind": "attiva", "cite": "package.json:18", "has": "npx supabase gen types"},
+    {"from": "Local Supabase services", "to": "Generated database types", "data": "types of the public schema", "kind": "scrive", "cite": "package.json:18", "has": "> types_db.ts"}
+   ],
+   "entries": [{"node": "Local Supabase services", "kind": "comando", "what": "npx supabase gen types"}], "effects": [{"node": "Generated database types", "what": "the types follow the schema"}]},
+
+  {"name": "Migration generation", "area": "esercizio", "types": ["devops"], "nodes": ["Developer", "Local Supabase services", "Schema migrations"],
+   "arrows": [
+    {"from": "Developer", "to": "Local Supabase services", "data": "supabase db diff", "kind": "attiva", "cite": "package.json:19", "has": "npx supabase db diff"},
+    {"from": "Local Supabase services", "to": "Schema migrations", "data": "new migration", "kind": "scrive", "cite": "package.json:19", "has": "supabase migration new"}
+   ],
+   "entries": [{"node": "Local Supabase services", "kind": "comando", "what": "npx supabase db diff"}], "effects": [{"node": "Schema migrations", "what": "a migration holds the change"}]},
+
+  {"name": "Schema push to Supabase", "area": "esercizio", "types": ["devops"], "nodes": ["Developer", "Schema migrations", "Supabase Postgres"],
+   "arrows": [
+    {"from": "Developer", "to": "Schema migrations", "data": "supabase db push", "kind": "attiva", "cite": "package.json:21", "has": "npx supabase db push"},
+    {"from": "Schema migrations", "to": "Supabase Postgres", "data": "migrations", "kind": "trasferisce", "cite": "README.md:209", "has": "push those changes to your remote database"}
+   ],
+   "entries": [{"node": "Schema migrations", "kind": "comando", "what": "npx supabase db push"}], "effects": [{"node": "Supabase Postgres", "what": "the hosted database has the schema"}]},
+
+  {"name": "Schema pull from Supabase", "area": "esercizio", "types": ["devops"], "nodes": ["Developer", "Supabase Postgres", "Schema migrations"],
+   "arrows": [
+    {"from": "Developer", "to": "Supabase Postgres", "data": "supabase db pull", "kind": "attiva", "cite": "package.json:22", "has": "npx supabase db pull"},
+    {"from": "Supabase Postgres", "to": "Schema migrations", "data": "changes of the remote schema", "kind": "trasferisce", "cite": "README.md:182", "has": "pull down any schema changes"}
+   ],
+   "entries": [{"node": "Supabase Postgres", "kind": "comando", "what": "npx supabase db pull"}], "effects": [{"node": "Schema migrations", "what": "the local migrations hold the remote changes"}]},
+
+  {"name": "Test catalogue creation", "area": "esercizio", "types": ["devops"], "nodes": ["Developer", "Test catalogue", "Stripe"],
+   "arrows": [
+    {"from": "Developer", "to": "Test catalogue", "data": "stripe fixtures", "kind": "attiva", "cite": "package.json:11", "has": "stripe fixtures"},
+    {"from": "Test catalogue", "to": "Stripe", "data": "test products and prices", "kind": "trasferisce", "cite": "fixtures/stripe-fixtures.json:8", "has": "/v1/products"}
+   ],
+   "entries": [{"node": "Test catalogue", "kind": "comando", "what": "stripe fixtures fixtures/stripe-fixtures.json"}], "effects": [{"node": "Stripe", "what": "the test account has products and prices"}]},
+
+  {"name": "Local webhook forwarding", "area": "esercizio", "types": ["devops"], "nodes": ["Developer", "Stripe", "Stripe webhook"],
+   "arrows": [
+    {"from": "Developer", "to": "Stripe", "data": "stripe listen", "kind": "attiva", "cite": "package.json:10", "has": "stripe listen"},
+    {"from": "Stripe", "to": "Stripe webhook", "data": "events of the account", "kind": "trasferisce", "cite": "package.json:10", "has": "--forward-to=localhost:3000/api/webhooks"}
+   ],
+   "entries": [{"node": "Stripe", "kind": "comando", "what": "stripe listen"}], "effects": [{"node": "Stripe webhook", "what": "the local server receives the events"}]},
+
+  {"name": "Site build", "area": "esercizio", "types": ["devops"], "nodes": ["Developer", "Web app"],
+   "arrows": [
+    {"from": "Developer", "to": "Web app", "data": "next build", "kind": "attiva", "cite": "package.json:5", "has": "next build"}
+   ],
+   "entries": [{"node": "Web app", "kind": "comando", "what": "next build"}], "effects": [{"node": "Web app", "what": "the production build is ready"}]},
+
+  {"name": "Deployment on Vercel", "area": "esercizio", "types": ["devops"], "nodes": ["Developer", "Vercel", "Web app"],
+   "arrows": [
+    {"from": "Developer", "to": "Vercel", "data": "deployment, or a new one after a change of variables", "kind": "attiva", "cite": "README.md:83", "has": "Redeploy"},
+    {"from": "Vercel", "to": "Web app", "data": "address of the deployment", "kind": "trasferisce", "cite": "utils/helpers.ts:11", "has": "automatically set by Vercel"}
+   ],
+   "entries": [{"node": "Vercel", "kind": "comando", "what": "deployment from the Vercel dashboard"}], "effects": [{"node": "Web app", "what": "the site is online"}]}
  ],
  "areas": [
-  {
-   "name": "accesso e identità",
-   "present": true
-  },
-  {
-   "name": "funzioni principali",
-   "present": false
-  },
-  {
-   "name": "pagamenti e abbonamenti",
-   "present": true
-  },
-  {
-   "name": "dati dell'utente",
-   "present": true
-  },
-  {
-   "name": "integrazioni esterne",
-   "present": false
-  },
-  {
-   "name": "comunicazioni",
-   "present": true
-  },
-  {
-   "name": "amministrazione",
-   "present": false
-  },
-  {
-   "name": "esercizio",
-   "present": true
-  }
+  {"name": "accesso e identità", "present": true},
+  {"name": "funzioni principali", "present": true},
+  {"name": "pagamenti e abbonamenti", "present": true},
+  {"name": "dati dell'utente", "present": true},
+  {"name": "integrazioni esterne", "present": true},
+  {"name": "comunicazioni", "present": true},
+  {"name": "amministrazione", "present": false},
+  {"name": "esercizio", "present": true}
  ],
- "packages": [
-  {
-   "path": ".",
-   "manifest": "package.json",
-   "kind": "npm-package"
-  }
- ],
+ "packages": [{"path": ".", "manifest": "package.json", "kind": "npm-package"}],
  "gaps": [
-  {
-   "what": "chi chiama POST /api/webhooks",
-   "why": "è Stripe, da fuori: l'indirizzo si scrive nella dashboard di Stripe (README) o lo dà `stripe listen`; nessun file del progetto tiene quella chiamata, la freccia cita la rotta"
-  },
-  {
-   "what": "chi chiama /auth/callback e /auth/reset_password",
-   "why": "è il browser rimandato da Supabase Auth, all'indirizzo che il codice gli passa con getURL e che dipende da NEXT_PUBLIC_SITE_URL: le frecce citano la rotta che legge il codice"
-  },
-  {
-   "what": "lo scambio fra Supabase Auth e GitHub",
-   "why": "avviene fra due servizi esterni: il progetto tiene solo il nome del fornitore (OauthSignIn.tsx) e la sua configurazione (supabase/config.toml, .env.example); le due frecce citano la configurazione, nessuna riga chiama GitHub"
-  },
-  {
-   "what": "le email di conferma, del link magico e di reimpostazione",
-   "why": "le spedisce Supabase Auth con i suoi modelli: nel progetto non c'è né il testo né l'invio; in locale le raccoglie Inbucket (supabase/config.toml, [inbucket]), che nessun codice chiama"
-  },
-  {
-   "what": "il nome mostrato nella pagina Account dopo un cambio del nome",
-   "why": "updateName scrive i metadati dell'utente in Supabase Auth, la pagina legge users.full_name, che solo il trigger handle_new_user scrive alla creazione: nessuna riga del progetto porta il nuovo nome nella tabella, quindi nessuna freccia da Azioni di accesso a Profilo utente"
-  },
-  {
-   "what": "il legame fra un modulo e la sua azione lato server",
-   "why": "ogni modulo passa l'azione come argomento a handleRequest (utils/auth-helpers/client.ts:18), che la chiama e poi naviga al percorso reso (riga 22): la freccia cita la riga del modulo che nomina l'azione, e la pagina di arrivo si sa solo seguendo le stringhe rese"
-  },
-  {
-   "what": "redirectToPath, il redirect lato server",
-   "why": "si usa solo quando allowServerRedirect è vero, ed è una costante falsa (utils/auth-helpers/settings.ts:8): il ramo esiste nel codice e non gira"
-  },
-  {
-   "what": "il nome dei cookie della sessione",
-   "why": "lo decide @supabase/ssr dal progetto Supabase: il codice passa solo get, set e remove; la chiave store:cookie/supabase-session è un nome dato qui"
-  },
-  {
-   "what": "ciò che un utente legge davvero dalle tabelle",
-   "why": "lo decidono le regole per riga dello schema (prodotti e prezzi a tutti, profilo e abbonamento solo i propri, clienti a nessuno) e la chiave usata: si vede solo con un database vero"
-  },
-  {
-   "what": "la pubblicazione realtime di prodotti e prezzi",
-   "why": "lo schema la crea (ultima riga della migrazione) ma nessun codice si iscrive: nessun flusso"
-  },
-  {
-   "what": "utils/helpers.ts::postData e components/ui/Input",
-   "why": "codice senza chiamanti: postData fa una POST a un indirizzo variabile e nessuno lo usa, Input non è importato"
-  },
-  {
-   "what": "schema.sql",
-   "why": "è una copia identica della migrazione supabase/migrations/20230530034630_init.sql, da incollare a mano nell'editor SQL (README): è membro del Database, non un secondo schema"
-  },
-  {
-   "what": "types_db.ts",
-   "why": "file generato da `supabase gen types`, salvato in UTF-16: non si cita nessuna sua riga"
-  },
-  {
-   "what": "la pubblicazione su Vercel e l'integrazione con Supabase",
-   "why": "sono descritte solo nel README: il repository non ha vercel.json né workflow; le frecce del flusso citano il README, lo script di build e la variabile letta dal codice"
-  },
-  {
-   "what": "file di configurazione alla radice (tailwind.config.js, postcss.config.js, tsconfig.json, components.json, .prettierrc.json, next-env.d.ts, pnpm-lock.yaml, .env.example, .env.local.example)",
-   "why": "strumenti e modelli di configurazione: non sono di nessun nodo oltre a quello dell'intero sistema"
-  },
-  {
-   "what": "README.md, LICENSE",
-   "why": "documentazione"
-  },
-  {
-   "what": "supabase/seed.sql",
-   "why": "vuoto"
-  },
-  {
-   "what": "Twilio e S3 in supabase/config.toml",
-   "why": "solo nominati nella configurazione locale, spenti o sperimentali: non sono nodi"
-  },
-  {
-   "what": "l'esecuzione completa di accesso, Checkout e webhook",
-   "why": "servono un progetto Supabase (o lo stack locale), le chiavi di Stripe, il segreto del webhook e un'app OAuth di GitHub, che il repository non ha"
-  }
+  {"what": "No arrow from Name update to User profile, which the account page shows.", "why": "updateName writes only the metadata of the Supabase account; the trigger copies the name to the users table only when the account is created, and no code updates users.full_name."},
+  {"what": "Nobody listens to the realtime publication of products and prices.", "why": "schema.sql creates it for the two tables, and no code opens a realtime channel."},
+  {"what": "The one-time payment of checkoutWithStripe is reached from no button.", "why": "The Pricing Plans page shows only prices whose interval is month or year; a one-time price has none."},
+  {"what": "The Manage button of a subscribed user opens a new checkout, not the customer portal.", "why": "Both labels of the button call handleStripeCheckout; the portal is opened only from Your Plan."},
+  {"what": "Where the writes of Supabase Auth, its e-mails and its exchange with GitHub happen.", "why": "They are inside Supabase: the arrows cite the call, the message or the configuration of the project that asks for them."},
+  {"what": "The name of the session cookie.", "why": "It is chosen by @supabase/ssr; the project passes it on as a parameter."},
+  {"what": "The provider that sends the e-mails of Supabase Auth.", "why": "The project declares none: hosted Supabase decides, and the local services catch them in Inbucket."},
+  {"what": "redirectToPath, the redirect from the server, is in no flow.", "why": "It runs only when the form has no router, and allowServerRedirect is the constant false."},
+  {"what": "The text messages of Twilio are not in the map.", "why": "supabase/config.toml holds the provider with enabled = false and no code signs in by phone."},
+  {"what": "How Vercel builds and deploys the site.", "why": "No vercel.json and no CI workflow: the deploy button of the README and the settings of the Vercel project decide."},
+  {"what": "The realtime, storage and analytics services of the local Supabase are in no flow.", "why": "supabase/config.toml enables realtime and storage and turns analytics off, and no code uses them."},
+  {"what": "components/ui/Input and postData of utils/helpers.ts are in no flow.", "why": "Nothing imports them."},
+  {"what": "The configuration files and templates of the root (tsconfig.json, next-env.d.ts, tailwind.config.js, postcss.config.js, components.json, .prettierrc.json, .prettierignore, .gitignore, pnpm-lock.yaml, .env.example, .env.local.example) and the documents (README.md, LICENSE) are members of no node.", "why": "Tooling, environment templates and documentation."},
+  {"what": "The proof of the generated types is the script that writes them.", "why": "types_db.ts is UTF-16, so a text of one of its lines cannot be cited."}
  ]
 }

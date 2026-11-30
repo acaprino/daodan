@@ -1,0 +1,825 @@
+{
+ "case": "stack-umami",
+ "root": "stack-umami-b18d5144",
+ "scope": "sistema",
+ "commit": "b18d5144dfe7342edeeca6f61d13ba3baabed9ad",
+ "made": "2026-11-29",
+ "nodes": [
+  {"name": "Umami", "type": "altro", "members": ["."], "what": "An open-source web and product analytics platform: a tracker for websites, a collection server, dashboards and shared reports.", "proof": [{"at": "package.json:4", "has": "web and product analytics platform"}]},
+  {"name": "Account user", "type": "attore", "position": "external", "what": "A person with an Umami account who looks at websites, links, pixels and boards.", "evidence": ["src/app/login/LoginForm.tsx:22", "src/app/(main)/App.tsx:55"], "proof": [{"at": "src/app/login/LoginForm.tsx:22", "has": "useUpdateQuery('/auth/login')"}]},
+  {"name": "Administrator", "type": "attore", "position": "external", "what": "The person with the admin role, who manages users, teams, websites and the security policy.", "evidence": ["src/app/(main)/admin/AdminNav.tsx:19", "src/lib/auth.ts:163"], "proof": [{"at": "src/lib/auth.ts:163", "has": "user.isAdmin = user.role === ROLES.admin"}]},
+  {"name": "Website visitor", "type": "attore", "position": "external", "what": "A person who visits a website that carries the tracker, follows a tracked link or loads a tracking pixel.", "evidence": ["src/tracker/index.ts:476", "src/app/(collect)/q/[slug]/route.ts:11"], "proof": [{"at": "src/tracker/index.ts:476", "has": "fetch(endpoint"}]},
+  {"name": "Share viewer", "type": "attore", "position": "external", "what": "A person without an account who opens a share link.", "evidence": ["src/app/share/ShareProvider.tsx:58", "src/app/share/[slug]/layout.tsx:12", "src/app/api/share/[slug]/route.ts:119"], "proof": [{"at": "src/app/api/share/[slug]/route.ts:122", "has": "getShareByCode(slug)"}]},
+  {"name": "Operator", "type": "attore", "position": "external", "what": "The person who installs, builds and runs an Umami server.", "evidence": ["README.md:26", "docker-compose.yml:4"], "proof": [{"at": "README.md:26", "has": "Installing from Source"}]},
+  {"name": "Maintainer", "type": "attore", "position": "external", "what": "A person who works on the repository and releases it.", "evidence": ["CONTRIBUTING.md:25", ".github/workflows/cd.yml:3"], "proof": [{"at": ".github/workflows/cd.yml:7", "has": "workflow_dispatch"}]},
+  {"name": "API developer", "type": "attore", "position": "external", "what": "A programmer who calls the Umami API with the published client.", "evidence": ["packages/api-client/README.md:8"], "proof": [{"at": "packages/api-client/README.md:8", "has": "pnpm add @umami/api-client"}]},
+  {"name": "Browser", "type": "dispositivo", "position": "external", "what": "The browser that shows the web app and the share pages and runs the tracker and the recorder.", "evidence": ["src/app/layout.tsx:3", "rollup.tracker.config.js:10"], "proof": [{"at": "rollup.tracker.config.js:10", "has": "format: 'iife'"}]},
+  {"name": "Postgres", "type": "database", "position": "external", "registry": "postgresql", "family": "provider", "role": "main database server", "mode": "SQL connection through Prisma", "what": "The PostgreSQL server named by DATABASE_URL, required by every installation.", "evidence": ["prisma/schema.prisma:8", "docker-compose.yml:24", "app.json:7"], "proof": [{"at": "docker-compose.yml:24", "has": "postgres:15-alpine"}]},
+  {"name": "ClickHouse", "type": "database", "position": "external", "registry": "clickhouse", "family": "provider", "role": "optional analytics database server", "mode": "HTTP client connection", "what": "The ClickHouse server that stores and serves the analytics data where CLICKHOUSE_URL is set.", "evidence": ["src/lib/clickhouse.ts:38", "docker-compose.test.yml:70"], "proof": [{"at": "docker-compose.test.yml:70", "has": "clickhouse/clickhouse-server"}]},
+  {"name": "Redis", "type": "database", "position": "external", "registry": "redis", "family": "provider", "role": "optional cache and session store", "mode": "Redis client connection", "what": "The Redis server that keeps sign-in sessions and cached records where REDIS_URL is set.", "evidence": ["src/lib/redis.ts:106"], "proof": [{"at": "src/lib/redis.ts:106", "has": "process.env.REDIS_URL"}]},
+  {"name": "Apache Kafka", "type": "coda", "position": "external", "registry": "apache_kafka", "family": "provider", "role": "optional queue of collected analytics data", "mode": "producer connection", "what": "The Kafka brokers that receive the collected data where KAFKA_URL and KAFKA_BROKER are set.", "evidence": ["src/lib/kafka.ts:15"], "proof": [{"at": "src/lib/kafka.ts:15", "has": "process.env.KAFKA_BROKER"}]},
+  {"name": "MaxMind", "type": "servizio o API", "position": "external", "registry": "maxmind", "family": "provider", "role": "source of the GeoLite2 city database", "mode": "one download during the build", "what": "The service the geolocation database is downloaded from with a licence key.", "evidence": ["scripts/build-geo.js:28"], "proof": [{"at": "scripts/build-geo.js:28", "has": "download.maxmind.com"}]},
+  {"name": "GitHub", "type": "servizio o API", "position": "external", "registry": "github", "family": "provider", "role": "repository host and mirror of the geolocation and language data", "mode": "repository events and raw file downloads", "what": "Hosts the repository, the redistributed GeoLite2 database and the country and language name lists.", "evidence": ["scripts/build-geo.js:31", "scripts/download-language-names.js:13", "scripts/download-country-names.js:13"], "proof": [{"at": "scripts/build-geo.js:31", "has": "raw.githubusercontent.com"}]},
+  {"name": "Github Actions", "type": "servizio o API", "position": "external", "registry": "github.actions", "family": "provider", "role": "continuous integration and release runner", "mode": "workflows started by repository events and a schedule", "what": "Runs the repository's workflows.", "evidence": [".github/workflows/ci.yml:3"], "proof": [{"at": ".github/workflows/ci.yml:3", "has": "on: [push, pull_request]"}]},
+  {"name": "Docker Hub", "type": "servizio o API", "position": "external", "registry": "docker-hub", "family": "provider", "role": "registry of the released container images", "mode": "image push from the release workflows", "what": "The registry that receives umamisoftware/umami images.", "evidence": [".github/workflows/cd.yml:118", ".github/workflows/cd-cloud.yml:24"], "proof": [{"at": ".github/workflows/cd.yml:118", "has": "Build and push to Docker Hub"}]},
+  {"name": "GitHub Container Registry", "type": "servizio o API", "position": "external", "family": "provider", "role": "registry of the released container images", "mode": "image push from the release workflow, pull by compose", "what": "The ghcr.io registry of the Umami image.", "evidence": [".github/workflows/cd.yml:39", "docker-compose.yml:4"], "proof": [{"at": ".github/workflows/cd.yml:39", "has": "registry: ghcr.io"}]},
+  {"name": "DuckDuckGo Icons", "type": "servizio o API", "position": "external", "registry": "duckduckgo-icons", "family": "provider", "role": "source of the icons of domains", "mode": "images loaded by the browser", "what": "Gives the icon of a referrer's or website's domain, unless FAVICON_URL names another service.", "evidence": ["src/lib/constants.ts:25", "src/components/common/Favicon.tsx:16"], "proof": [{"at": "src/lib/constants.ts:25", "has": "icons.duckduckgo.com"}]},
+  {"name": "Google Fonts", "type": "servizio o API", "position": "external", "family": "provider", "role": "source of the Inter typeface", "mode": "font download by next/font during the build", "what": "The font service next/font/google takes the interface's typeface from.", "evidence": ["src/app/layout.tsx:3"], "proof": [{"at": "src/app/layout.tsx:3", "has": "next/font/google"}]},
+  {"name": "Umami Cloud", "type": "servizio o API", "position": "external", "family": "piattaforma di integrazione", "role": "hosted account, billing and Google integrations, and the default API of the client", "mode": "redirects and API calls", "what": "The vendor's hosted service at CLOUD_URL: account sign-in, billing, the Google Ads and Search Console queries, the hosted tracker script and the public API.", "evidence": ["src/components/hooks/queries/useGoogleAdsQuery.ts:45", "src/components/hooks/queries/useSearchConsoleQuery.ts:31", "next.config.ts:204", "src/app/(main)/App.tsx:54"], "proof": [{"at": "src/components/hooks/queries/useGoogleAdsQuery.ts:45", "has": "/api/integrations/google-ads/query"}]},
+  {"name": "Umami update service", "type": "servizio o API", "position": "external", "family": "provider", "role": "newest released version", "mode": "API call from the browser", "what": "Answers the newest version of Umami to an administrator's browser.", "evidence": ["src/lib/constants.ts:23"], "proof": [{"at": "src/lib/constants.ts:23", "has": "api.umami.is/v1/updates"}]},
+  {"name": "Umami telemetry", "type": "servizio o API", "position": "external", "family": "provider", "role": "anonymous usage statistics of installations", "mode": "one API call after a build and a pixel in the browser", "what": "The vendor's telemetry: a call after the build and an image loaded by the web app.", "evidence": ["scripts/telemetry.js:9", "src/lib/constants.ts:24"], "proof": [{"at": "scripts/telemetry.js:9", "has": "api.umami.is/v1/telemetry"}]},
+  {"name": "MCP client", "type": "servizio o API", "position": "external", "family": "piattaforma di integrazione", "role": "assistant that asks questions about the analytics", "mode": "Model Context Protocol over HTTP or standard input", "what": "An assistant such as a desktop agent that calls the MCP tools.", "evidence": ["packages/mcp/README.md:81", "packages/mcp/src/stdio.ts:55", "src/lib/mcp/auth.ts:10"], "proof": [{"at": "packages/mcp/src/stdio.ts:55", "has": "local agents"}]},
+  {"name": "Vercel", "type": "servizio o API", "position": "external", "registry": "vercel", "family": "provider", "role": "deployment target and flags explorer", "mode": "deployment configuration and a flags discovery request", "what": "A hosting target, whose Flags Explorer asks the server for its feature flags.", "evidence": ["vercel.json:2", "src/app/.well-known/vercel/flags/route.ts:6"], "proof": [{"at": "vercel.json:2", "has": "openapi.vercel.sh"}]},
+  {"name": "Netlify", "type": "servizio o API", "position": "external", "registry": "netlify", "family": "provider", "role": "deployment target", "mode": "deployment configuration", "what": "A hosting target, configured with the Next.js plugin.", "evidence": ["netlify.toml:5"], "proof": [{"at": "netlify.toml:5", "has": "@netlify/plugin-nextjs"}]},
+  {"name": "Heroku", "type": "servizio o API", "position": "external", "registry": "heroku", "family": "provider", "role": "deployment target with a PostgreSQL add-on", "mode": "deployment configuration", "what": "A hosting target, described by the app manifest.", "evidence": ["app.json:7"], "proof": [{"at": "app.json:7", "has": "heroku-postgresql"}]},
+  {"name": "Geolocation database", "type": "filesystem", "position": "external", "what": "The GeoLite2-City file that the build downloads into geo/ and the server opens to place an address.", "evidence": ["scripts/build-geo.js:35", "src/lib/detect.ts:116"], "proof": [{"at": "src/lib/detect.ts:117", "has": "GeoLite2-City.mmdb"}]},
+  {"name": "Tracker script file", "type": "filesystem", "position": "external", "what": "public/script.js, built from the tracker and rewritten at the container's start with the custom collection endpoint.", "evidence": ["rollup.tracker.config.js:9", "scripts/update-tracker.js:9"], "proof": [{"at": "scripts/update-tracker.js:13", "has": "fs.writeFileSync"}]},
+  {"name": "Recorder script file", "type": "filesystem", "position": "external", "what": "public/recorder.js, the built recorder that websites load.", "evidence": ["rollup.recorder.config.js:10"], "proof": [{"at": "rollup.recorder.config.js:10", "has": "public/recorder.js"}]},
+  {"name": "OpenAPI document", "type": "filesystem", "position": "external", "what": "public/openapi.json, the generated description of the API that the server also serves.", "evidence": ["scripts/generate-openapi.ts:8"], "proof": [{"at": "scripts/generate-openapi.ts:8", "has": "openapi.json"}]},
+  {"name": "Web app", "type": "applicazione", "inside": "Umami", "members": ["src/app/(main)", "src/app/login", "src/app/logout", "src/app/sso", "src/app/page.tsx", "src/app/layout.tsx", "src/app/Providers.tsx", "src/app/global.css", "src/app/not-found.tsx", "src/components", "src/store", "src/assets", "src/declaration.d.ts", "src/types", "postcss.config.js"], "on": ["Browser", "Server"], "what": "The signed-in interface: websites, reports, links, pixels, boards, settings and administration.", "proof": [{"at": "src/app/(main)/App.tsx:112", "has": "<SideNav />"}]},
+  {"name": "Sign-in token", "type": "entità", "inside": "Web app", "members": ["src/lib/client.ts", "store:localStorage/umami.auth"], "on": ["Browser"], "what": "The token of the signed-in user, kept in the browser's local storage.", "proof": [{"at": "src/lib/constants.ts:2", "has": "AUTH_TOKEN"}]},
+  {"name": "Login", "type": "schermata", "inside": "Web app", "members": ["src/app/login"], "on": ["Browser"], "what": "The form with user name and password, and the two-factor step after it.", "proof": [{"at": "src/app/login/page.tsx:15", "has": "Login"}]},
+  {"name": "Two-factor authentication", "type": "schermata", "inside": "Login", "members": ["src/app/login/two-factor"], "on": ["Browser"], "what": "The second step of the sign-in: a one-time or backup code.", "proof": [{"at": "src/app/login/two-factor/page.tsx:18", "has": "Two-factor authentication"}]},
+  {"name": "Single sign-on", "type": "schermata", "inside": "Web app", "members": ["src/app/sso"], "on": ["Browser"], "what": "The page that takes a token from its address, keeps it and goes on to a path of the app.", "proof": [{"at": "src/app/sso/SSOPage.tsx:26", "has": "setClientAuthToken(token)"}]},
+  {"name": "Logout", "type": "schermata", "inside": "Web app", "members": ["src/app/logout"], "on": ["Browser"], "what": "The page that ends the session and goes back to the login.", "proof": [{"at": "src/app/logout/page.tsx:15", "has": "Logout"}]},
+  {"name": "Dashboard", "type": "schermata", "inside": "Web app", "members": ["src/app/(main)/dashboard"], "on": ["Browser"], "what": "The user's own board, with its editor.", "proof": [{"at": "src/app/(main)/dashboard/page.tsx:9", "has": "Dashboard"}]},
+  {"name": "Boards", "type": "schermata", "inside": "Web app", "members": ["src/app/(main)/boards"], "on": ["Browser"], "what": "The list of boards, a board's view, its editor and its design page.", "proof": [{"at": "src/app/(main)/boards/page.tsx:9", "has": "Boards"}]},
+  {"name": "Websites", "type": "schermata", "inside": "Web app", "members": ["src/app/(main)/websites/page.tsx", "src/app/(main)/websites/WebsitesPage.tsx", "src/app/(main)/websites/WebsitesDataTable.tsx", "src/app/(main)/websites/WebsitesTable.tsx", "src/app/(main)/websites/WebsiteAddForm.tsx"], "on": ["Browser"], "what": "The list of websites with their charts, and the form that adds one.", "proof": [{"at": "src/app/(main)/websites/page.tsx:9", "has": "Websites"}]},
+  {"name": "Website", "type": "schermata", "inside": "Web app", "members": ["src/app/(main)/websites/[websiteId]"], "on": ["Browser"], "what": "The group of pages of one website, with its own side navigation.", "proof": [{"at": "src/components/hooks/useWebsiteNavItems.tsx:45", "has": "overview"}]},
+  {"name": "Overview", "type": "schermata", "inside": "Website", "members": ["src/app/(main)/websites/[websiteId]/page.tsx", "src/app/(main)/websites/[websiteId]/WebsiteChart.tsx", "src/app/(main)/websites/[websiteId]/WebsiteMetricsBar.tsx", "src/app/(main)/websites/[websiteId]/annotations"], "on": ["Browser"], "what": "Totals, chart and rankings of a website, with its annotations.", "proof": [{"at": "src/components/hooks/useWebsiteNavItems.tsx:46", "has": "labels.overview"}]},
+  {"name": "Events", "type": "schermata", "inside": "Website", "members": ["src/app/(main)/websites/[websiteId]/events", "src/app/(main)/websites/[websiteId]/event-data"], "on": ["Browser"], "what": "The custom events of a website, their chart and their properties.", "proof": [{"at": "src/app/(main)/websites/[websiteId]/events/page.tsx:11", "has": "Events"}]},
+  {"name": "Sessions", "type": "schermata", "inside": "Website", "members": ["src/app/(main)/websites/[websiteId]/sessions", "src/app/(main)/websites/[websiteId]/session-data", "src/app/(main)/websites/[websiteId]/@modal/(.)sessions"], "on": ["Browser"], "what": "The visitors' sessions, the profile and activity of one of them and their properties.", "proof": [{"at": "src/app/(main)/websites/[websiteId]/sessions/page.tsx:11", "has": "Sessions"}]},
+  {"name": "Compare", "type": "schermata", "inside": "Website", "members": ["src/app/(main)/websites/[websiteId]/compare"], "on": ["Browser"], "what": "A website's numbers beside those of another period.", "proof": [{"at": "src/app/(main)/websites/[websiteId]/compare/page.tsx:11", "has": "Compare"}]},
+  {"name": "Breakdown", "type": "schermata", "inside": "Website", "members": ["src/app/(main)/websites/[websiteId]/(reports)/breakdown"], "on": ["Browser"], "what": "The report that crosses several fields (titled Insights in the page's metadata).", "proof": [{"at": "src/components/hooks/useWebsiteNavItems.tsx:70", "has": "labels.breakdown"}]},
+  {"name": "Goals", "type": "schermata", "inside": "Website", "members": ["src/app/(main)/websites/[websiteId]/(reports)/goals"], "on": ["Browser"], "what": "The saved goals of a website with their results.", "proof": [{"at": "src/app/(main)/websites/[websiteId]/(reports)/goals/page.tsx:11", "has": "Goals"}]},
+  {"name": "Funnels", "type": "schermata", "inside": "Website", "members": ["src/app/(main)/websites/[websiteId]/(reports)/funnels"], "on": ["Browser"], "what": "The saved funnels of a website with their results.", "proof": [{"at": "src/app/(main)/websites/[websiteId]/(reports)/funnels/page.tsx:11", "has": "Funnels"}]},
+  {"name": "Journeys", "type": "schermata", "inside": "Website", "members": ["src/app/(main)/websites/[websiteId]/(reports)/journeys"], "on": ["Browser"], "what": "The paths visitors take through a website.", "proof": [{"at": "src/app/(main)/websites/[websiteId]/(reports)/journeys/page.tsx:11", "has": "Journeys"}]},
+  {"name": "Retention", "type": "schermata", "inside": "Website", "members": ["src/app/(main)/websites/[websiteId]/(reports)/retention"], "on": ["Browser"], "what": "How many visitors come back.", "proof": [{"at": "src/app/(main)/websites/[websiteId]/(reports)/retention/page.tsx:11", "has": "Retention"}]},
+  {"name": "Replays", "type": "schermata", "inside": "Website", "members": ["src/app/(main)/websites/[websiteId]/replays", "src/app/(main)/websites/[websiteId]/@modal/(.)replays"], "on": ["Browser"], "what": "The recorded and the saved session replays, and their player.", "proof": [{"at": "src/app/(main)/websites/[websiteId]/replays/page.tsx:11", "has": "Replays"}]},
+  {"name": "Heatmaps", "type": "schermata", "inside": "Website", "members": ["src/app/(main)/websites/[websiteId]/(reports)/heatmaps"], "on": ["Browser"], "what": "Clicks and scrolls drawn over a page.", "proof": [{"at": "src/app/(main)/websites/[websiteId]/(reports)/heatmaps/page.tsx:11", "has": "Heatmaps"}]},
+  {"name": "Segments", "type": "schermata", "inside": "Website", "members": ["src/app/(main)/websites/[websiteId]/segments"], "on": ["Browser"], "what": "Saved filters of a website.", "proof": [{"at": "src/app/(main)/websites/[websiteId]/segments/page.tsx:11", "has": "Segments"}]},
+  {"name": "Cohorts", "type": "schermata", "inside": "Website", "members": ["src/app/(main)/websites/[websiteId]/cohorts"], "on": ["Browser"], "what": "Saved groups of visitors who did an action in a period.", "proof": [{"at": "src/app/(main)/websites/[websiteId]/cohorts/page.tsx:11", "has": "Cohorts"}]},
+  {"name": "UTM Parameters", "type": "schermata", "inside": "Website", "members": ["src/app/(main)/websites/[websiteId]/(reports)/utm"], "on": ["Browser"], "what": "The campaign parameters visitors came with.", "proof": [{"at": "src/app/(main)/websites/[websiteId]/(reports)/utm/page.tsx:11", "has": "UTM Parameters"}]},
+  {"name": "Revenue", "type": "schermata", "inside": "Website", "members": ["src/app/(main)/websites/[websiteId]/(reports)/revenue"], "on": ["Browser"], "what": "The revenue that events carried, by currency.", "proof": [{"at": "src/app/(main)/websites/[websiteId]/(reports)/revenue/page.tsx:11", "has": "Revenue"}]},
+  {"name": "Attribution", "type": "schermata", "inside": "Website", "members": ["src/app/(main)/websites/[websiteId]/(reports)/attribution"], "on": ["Browser"], "what": "Which sources a conversion is credited to.", "proof": [{"at": "src/app/(main)/websites/[websiteId]/(reports)/attribution/page.tsx:11", "has": "Attribution"}]},
+  {"name": "Real-time", "type": "schermata", "inside": "Website", "members": ["src/app/(main)/websites/[websiteId]/realtime"], "on": ["Browser"], "what": "What happens on a website now.", "proof": [{"at": "src/app/(main)/websites/[websiteId]/realtime/page.tsx:11", "has": "Real-time"}]},
+  {"name": "Performance", "type": "schermata", "inside": "Website", "members": ["src/app/(main)/websites/[websiteId]/(reports)/performance"], "on": ["Browser"], "what": "The Web Vitals of a website.", "proof": [{"at": "src/app/(main)/websites/[websiteId]/(reports)/performance/page.tsx:11", "has": "Performance"}]},
+  {"name": "Errors", "type": "schermata", "inside": "Website", "members": ["src/app/(main)/websites/[websiteId]/errors"], "on": ["Browser"], "what": "The browser errors of a website, grouped in issues.", "proof": [{"at": "src/app/(main)/websites/[websiteId]/errors/page.tsx:8", "has": "Errors"}]},
+  {"name": "Searches", "type": "schermata", "inside": "Website", "members": ["src/app/(main)/websites/[websiteId]/search-console"], "on": ["Browser"], "what": "The Search Console queries of a website, only in cloud mode.", "proof": [{"at": "src/app/(main)/websites/[websiteId]/search-console/page.tsx:17", "has": "Searches"}]},
+  {"name": "Ads", "type": "schermata", "inside": "Website", "members": ["src/app/(main)/websites/[websiteId]/google-ads"], "on": ["Browser"], "what": "The Google Ads numbers of a website, only in cloud mode.", "proof": [{"at": "src/app/(main)/websites/[websiteId]/google-ads/page.tsx:17", "has": "Ads"}]},
+  {"name": "Website settings", "type": "schermata", "inside": "Website", "members": ["src/app/(main)/websites/[websiteId]/settings", "src/app/(main)/settings/websites"], "on": ["Browser"], "what": "A website's details, tracking code, shares, recording, transfer, reset and deletion.", "proof": [{"at": "src/app/(main)/websites/[websiteId]/settings/page.tsx:11", "has": "Settings"}]},
+  {"name": "Links", "type": "schermata", "inside": "Web app", "members": ["src/app/(main)/links"], "on": ["Browser"], "what": "The tracked links, with the numbers and the editor of one.", "proof": [{"at": "src/app/(main)/links/page.tsx:9", "has": "Links"}]},
+  {"name": "Pixels", "type": "schermata", "inside": "Web app", "members": ["src/app/(main)/pixels"], "on": ["Browser"], "what": "The tracking pixels, with the numbers and the editor of one.", "proof": [{"at": "src/app/(main)/pixels/page.tsx:9", "has": "Pixels"}]},
+  {"name": "Teams", "type": "schermata", "inside": "Web app", "members": ["src/app/(main)/teams", "src/app/(main)/settings/teams"], "on": ["Browser"], "what": "The teams of a user: creating, joining and leaving one, its members and websites.", "proof": [{"at": "src/app/(main)/teams/page.tsx:9", "has": "Teams"}]},
+  {"name": "Settings", "type": "schermata", "inside": "Web app", "members": ["src/app/(main)/settings"], "on": ["Browser"], "what": "The user's own settings.", "proof": [{"at": "src/app/(main)/settings/SettingsNav.tsx:19", "has": "labels.settings"}]},
+  {"name": "Preferences", "type": "schermata", "inside": "Settings", "members": ["src/app/(main)/settings/preferences"], "on": ["Browser"], "what": "Language, time zone, date range, theme and time format, kept in the browser.", "proof": [{"at": "src/app/(main)/settings/preferences/page.tsx:9", "has": "Preferences"}]},
+  {"name": "Profile", "type": "schermata", "inside": "Settings", "members": ["src/app/(main)/settings/profile"], "on": ["Browser"], "what": "The user's name and role.", "proof": [{"at": "src/app/(main)/settings/profile/page.tsx:9", "has": "Profile"}]},
+  {"name": "Security", "type": "schermata", "inside": "Settings", "members": ["src/app/(main)/settings/security", "src/components/modals"], "on": ["Browser"], "what": "The password and the two-factor authentication of the user.", "proof": [{"at": "src/app/(main)/settings/security/page.tsx:9", "has": "Security"}]},
+  {"name": "API keys", "type": "schermata", "inside": "Settings", "members": ["src/app/(main)/settings/api-keys"], "on": ["Browser"], "what": "The user's API keys.", "proof": [{"at": "src/app/(main)/settings/api-keys/page.tsx:9", "has": "API keys"}]},
+  {"name": "Administration", "type": "schermata", "inside": "Web app", "members": ["src/app/(main)/admin"], "on": ["Browser"], "what": "The pages of the administrator: users, websites, teams and the two-factor policy.", "proof": [{"at": "src/app/(main)/admin/AdminNav.tsx:14", "has": "labels.manage"}]},
+  {"name": "Administered users", "type": "schermata", "inside": "Administration", "members": ["src/app/(main)/admin/users"], "on": ["Browser"], "what": "All the users, with the form that adds, edits or deletes one.", "proof": [{"at": "src/app/(main)/admin/users/page.tsx:8", "has": "Users"}]},
+  {"name": "Administered websites", "type": "schermata", "inside": "Administration", "members": ["src/app/(main)/admin/websites"], "on": ["Browser"], "what": "All the websites of the installation.", "proof": [{"at": "src/app/(main)/admin/websites/page.tsx:8", "has": "Websites"}]},
+  {"name": "Administered teams", "type": "schermata", "inside": "Administration", "members": ["src/app/(main)/admin/teams"], "on": ["Browser"], "what": "All the teams of the installation.", "proof": [{"at": "src/app/(main)/admin/teams/page.tsx:8", "has": "Teams"}]},
+  {"name": "Security policy", "type": "schermata", "inside": "Administration", "members": ["src/app/(main)/admin/security"], "on": ["Browser"], "what": "The switch that requires two-factor authentication of everyone.", "proof": [{"at": "src/app/(main)/admin/security/page.tsx:9", "has": "Security"}]},
+  {"name": "Test Console", "type": "schermata", "inside": "Web app", "members": ["src/app/(main)/console"], "on": ["Browser"], "what": "A page that sends test events of a website, only where ENABLE_TEST_CONSOLE is set.", "proof": [{"at": "src/app/(main)/console/[websiteId]/page.tsx:21", "has": "Test Console"}]},
+  {"name": "Share pages", "type": "applicazione", "inside": "Umami", "members": ["src/app/share", "src/components/share"], "on": ["Browser", "Server"], "what": "The public pages of a shared website, board, link or pixel, opened without an account.", "proof": [{"at": "src/app/share/ShareProvider.tsx:45", "has": "getSharePath"}]},
+  {"name": "Shared report", "type": "schermata", "inside": "Share pages", "members": ["src/app/share/[slug]"], "on": ["Browser"], "what": "The page behind a share link, with only the sections the share allows.", "proof": [{"at": "src/app/share/[slug]/layout.tsx:12", "has": "ShareProvider slug={slug}"}]},
+  {"name": "Tracker", "type": "funzionalità", "inside": "Umami", "members": ["src/tracker", "rollup.tracker.config.js", "tsconfig.tracker.json", "tsconfig.tracker.types.json"], "on": ["Browser"], "what": "The script a website loads to send page views, events, identity, Web Vitals and errors.", "proof": [{"at": "src/tracker/index.ts:760", "has": "window.umami"}]},
+  {"name": "Recorder", "type": "funzionalità", "inside": "Umami", "members": ["src/recorder", "rollup.recorder.config.js"], "on": ["Browser"], "what": "The script a website loads to record sessions and to send clicks and scrolls.", "proof": [{"at": "src/recorder/index.js:1", "has": "rrweb"}]},
+  {"name": "MCP server", "type": "servizio o API", "inside": "Umami", "members": ["packages/mcp"], "what": "The read-only analytics tools of the Model Context Protocol, over standard input or embedded in the server.", "proof": [{"at": "packages/mcp/package.json:2", "has": "@umami/mcp"}]},
+  {"name": "API client", "type": "funzionalità", "inside": "Umami", "members": ["packages/api-client"], "what": "The published TypeScript client of the API, generated from the OpenAPI document.", "proof": [{"at": "packages/api-client/package.json:2", "has": "@umami/api-client"}]},
+  {"name": "Component package", "type": "funzionalità", "inside": "Umami", "members": ["src/index.ts", "tsup.config.js", "package.components.json"], "what": "The screens and hooks published as a package of their own.", "proof": [{"at": "tsup.config.js:4", "has": "src/index.ts"}]},
+  {"name": "Translations", "type": "altro", "inside": "Umami", "members": ["public/intl", "src/i18n"], "what": "The messages, country names and language names of every locale, served as static files.", "proof": [{"at": "src/components/hooks/useLocale.ts:25", "has": "/intl/messages/"}]},
+  {"name": "Build scripts", "type": "altro", "inside": "Umami", "members": ["scripts"], "what": "The scripts that check, generate, download, migrate and seed at build, start and development time.", "proof": [{"at": "package.json:42", "has": "check-db"}]},
+  {"name": "Demo data generator", "type": "funzionalità", "inside": "Build scripts", "members": ["scripts/seed-data.ts", "scripts/seed"], "what": "Fills the database with two demo websites and their traffic.", "proof": [{"at": "scripts/seed/index.ts:62", "has": "prisma.session.createMany"}]},
+  {"name": "Container image", "type": "altro", "inside": "Umami", "members": ["Dockerfile", ".dockerignore", "docker", "docker-compose.yml", "docker-compose.test.yml", "podman"], "what": "The container image of the server and the Docker and Podman files that run it.", "proof": [{"at": "Dockerfile:108", "has": "start-docker.sh"}]},
+  {"name": "Workflows", "type": "altro", "inside": "Umami", "members": [".github"], "on": ["Github Actions"], "what": "The continuous integration, release, scan and housekeeping workflows.", "proof": [{"at": ".github/workflows/ci.yml:1", "has": "Node.js CI"}]},
+  {"name": "Stale issue sweep", "type": "lavoro a orario", "inside": "Workflows", "members": [".github/workflows/stale-issues.yml"], "on": ["Github Actions"], "what": "The daily job that marks and closes inactive issues.", "proof": [{"at": ".github/workflows/stale-issues.yml:4", "has": "cron"}]},
+  {"name": "API test suite", "type": "altro", "inside": "Umami", "members": ["tests/api", "playwright.api.config.ts"], "what": "The integration tests of the API against a disposable stack, with an endpoint coverage check.", "proof": [{"at": "playwright.api.config.ts:20", "has": "./tests/api"}]},
+  {"name": "Browser test suite", "type": "altro", "inside": "Umami", "members": ["tests/e2e", "playwright.config.ts"], "what": "The end-to-end tests that drive the web app in a browser.", "proof": [{"at": "playwright.config.ts:8", "has": "./tests/e2e"}]},
+  {"name": "Server", "type": "servizio o API", "inside": "Umami", "members": ["src/app/api", "src/app/(collect)", "src/app/(compat)", "src/app/mcp", "src/app/.well-known", "src/lib", "src/queries", "src/permissions", "src/openapi", "src/instrumentation.ts", "next.config.ts"], "what": "The Next.js server: the collection endpoints, the API and the pages.", "proof": [{"at": "package.json:19", "has": "next start"}]},
+  {"name": "Docker proxy", "type": "gateway", "inside": "Server", "members": ["docker/proxy.ts"], "what": "The request proxy that only the container build adds: custom collection endpoint, custom script names, login switch and security headers.", "proof": [{"at": "Dockerfile:34", "has": "docker/proxy.ts"}]},
+  {"name": "Authentication", "type": "autenticazione", "inside": "Server", "members": ["src/lib/auth.ts", "src/lib/jwt.ts", "src/lib/api-key.ts", "src/lib/request.ts", "src/lib/password.ts", "src/lib/two-factor"], "what": "Checks the session token, the API key or the share token of every request of the API.", "proof": [{"at": "src/lib/auth.ts:75", "has": "checkAuth"}]},
+  {"name": "Permissions", "type": "funzionalità", "inside": "Server", "members": ["src/permissions"], "what": "Decides what a user or a share may see and change.", "proof": [{"at": "src/permissions/website.ts:14", "has": "canViewWebsite"}]},
+  {"name": "Data access", "type": "funzionalità", "inside": "Server", "members": ["src/queries", "src/lib/prisma.ts", "src/lib/clickhouse.ts", "src/lib/db.ts"], "what": "The queries that write and read the collected data in PostgreSQL or in ClickHouse.", "proof": [{"at": "src/lib/db.ts:26", "has": "runQuery"}]},
+  {"name": "API contract", "type": "funzionalità", "inside": "Server", "members": ["src/openapi"], "what": "Builds the OpenAPI document from the contracts beside the routes.", "proof": [{"at": "scripts/generate-openapi.ts:4", "has": "@/openapi/document"}]},
+  {"name": "Collection API", "type": "servizio o API", "inside": "Server", "members": ["src/app/api/send", "src/app/api/batch", "src/lib/errors/collect.ts", "src/lib/collection-session.ts", "src/lib/detect.ts"], "routes": ["POST /api/send", "POST /api/batch"], "what": "Receives what the tracker and the servers of others send.", "proof": [{"at": "src/app/api/send/route.ts:23", "has": "export async function POST"}]},
+  {"name": "Recording API", "type": "servizio o API", "inside": "Server", "members": ["src/app/api/record", "src/app/api/websites/[websiteId]/recorder"], "routes": ["POST /api/record", "OPTIONS /api/record", "GET /api/websites/{websiteId}/recorder", "OPTIONS /api/websites/{websiteId}/recorder"], "what": "Gives the recorder its configuration and receives recordings and heatmap events.", "proof": [{"at": "src/app/api/record/route.ts:107", "has": "export async function POST"}]},
+  {"name": "Link and pixel endpoints", "type": "servizio o API", "inside": "Server", "members": ["src/app/(collect)"], "routes": ["GET /q/{slug}", "GET /p/{slug}"], "what": "The public addresses of tracked links and of tracking pixels.", "proof": [{"at": "src/app/(collect)/q/[slug]/route.ts:11", "has": "export async function GET"}]},
+  {"name": "Sign-in API", "type": "servizio o API", "inside": "Server", "members": ["src/app/api/auth"], "routes": ["POST /api/auth/login", "POST /api/auth/logout", "POST /api/auth/sso", "GET /api/auth/subscription", "POST /api/auth/verify"], "what": "Sign-in, sign-out, session check, single sign-on token and subscription of the account.", "proof": [{"at": "src/app/api/auth/login/route.ts:16", "has": "export async function POST"}]},
+  {"name": "Two-factor API", "type": "servizio o API", "inside": "Server", "members": ["src/app/api/2fa"], "routes": ["POST /api/2fa/disable", "POST /api/2fa/setup/cancel", "POST /api/2fa/setup/confirm", "POST /api/2fa/setup/initiate", "GET /api/2fa/status", "POST /api/2fa/verify"], "what": "Sets up, checks and removes the second factor of a user.", "proof": [{"at": "src/app/api/2fa/verify/route.ts:23", "has": "export async function POST"}]},
+  {"name": "Account API", "type": "servizio o API", "inside": "Server", "members": ["src/app/api/me"], "routes": ["GET /api/me", "POST /api/me/password", "GET /api/me/teams", "GET /api/me/websites", "GET /api/me/api-keys", "POST /api/me/api-keys", "DELETE /api/me/api-keys/{keyId}"], "what": "The signed-in user's own data, password and API keys.", "proof": [{"at": "src/app/api/me/route.ts:5", "has": "export async function GET"}]},
+  {"name": "Users API", "type": "servizio o API", "inside": "Server", "members": ["src/app/api/users"], "routes": ["POST /api/users", "GET /api/users/{userId}", "POST /api/users/{userId}", "DELETE /api/users/{userId}", "GET /api/users/{userId}/teams", "GET /api/users/{userId}/websites"], "what": "Creates, edits and deletes users, and lists their teams and websites.", "proof": [{"at": "src/app/api/users/route.ts:11", "has": "export async function POST"}]},
+  {"name": "Administration API", "type": "servizio o API", "inside": "Server", "members": ["src/app/api/admin"], "routes": ["GET /api/admin/users", "GET /api/admin/websites", "GET /api/admin/teams", "POST /api/admin/2fa/global", "POST /api/admin/teams/{teamId}/2fa", "GET /api/admin/users/{userId}/2fa", "POST /api/admin/users/{userId}/2fa", "DELETE /api/admin/users/{userId}/2fa"], "what": "Lists everything of the installation and sets the two-factor policy.", "proof": [{"at": "src/app/api/admin/users/route.ts:8", "has": "export async function GET"}]},
+  {"name": "Teams API", "type": "servizio o API", "inside": "Server", "members": ["src/app/api/teams"], "routes": ["GET /api/teams", "POST /api/teams", "POST /api/teams/join", "GET /api/teams/{teamId}", "POST /api/teams/{teamId}", "DELETE /api/teams/{teamId}", "GET /api/teams/{teamId}/users", "POST /api/teams/{teamId}/users", "GET /api/teams/{teamId}/users/{userId}", "POST /api/teams/{teamId}/users/{userId}", "DELETE /api/teams/{teamId}/users/{userId}", "GET /api/teams/{teamId}/websites", "GET /api/teams/{teamId}/boards", "GET /api/teams/{teamId}/links", "GET /api/teams/{teamId}/pixels"], "what": "Teams, their members and what they own.", "proof": [{"at": "src/app/api/teams/route.ts:32", "has": "export async function POST"}]},
+  {"name": "Websites API", "type": "servizio o API", "inside": "Server", "members": ["src/app/api/websites/route.ts", "src/app/api/websites/[websiteId]/route.ts", "src/app/api/websites/[websiteId]/reset", "src/app/api/websites/[websiteId]/transfer", "src/app/api/websites/charts"], "routes": ["GET /api/websites", "POST /api/websites", "GET /api/websites/charts", "GET /api/websites/{websiteId}", "POST /api/websites/{websiteId}", "DELETE /api/websites/{websiteId}", "POST /api/websites/{websiteId}/reset", "POST /api/websites/{websiteId}/transfer"], "what": "Creates, edits, resets, transfers and deletes websites.", "proof": [{"at": "src/app/api/websites/route.ts:31", "has": "export async function POST"}]},
+  {"name": "Traffic API", "type": "servizio o API", "inside": "Server", "members": ["src/app/api/websites/[websiteId]/stats", "src/app/api/websites/[websiteId]/pageviews", "src/app/api/websites/[websiteId]/metrics", "src/app/api/websites/[websiteId]/values", "src/app/api/websites/[websiteId]/daterange", "src/app/api/websites/[websiteId]/active", "src/app/api/websites/[websiteId]/export", "src/app/api/realtime"], "routes": ["GET /api/websites/{websiteId}/stats", "GET /api/websites/{websiteId}/pageviews", "GET /api/websites/{websiteId}/metrics", "GET /api/websites/{websiteId}/metrics/expanded", "GET /api/websites/{websiteId}/values", "GET /api/websites/{websiteId}/daterange", "GET /api/websites/{websiteId}/active", "GET /api/websites/{websiteId}/export", "GET /api/realtime/{websiteId}"], "what": "Totals, time series, rankings, real time and export of a website.", "proof": [{"at": "src/app/api/websites/[websiteId]/stats/route.ts:26", "has": "getWebsiteStats"}]},
+  {"name": "Events API", "type": "servizio o API", "inside": "Server", "members": ["src/app/api/websites/[websiteId]/events", "src/app/api/websites/[websiteId]/event-data", "src/app/api/websites/[websiteId]/event-data-pivot"], "routes": ["GET /api/websites/{websiteId}/events", "GET /api/websites/{websiteId}/events/series", "GET /api/websites/{websiteId}/events/stats", "GET /api/websites/{websiteId}/event-data", "GET /api/websites/{websiteId}/event-data/{eventId}", "GET /api/websites/{websiteId}/event-data/events", "GET /api/websites/{websiteId}/event-data/fields", "GET /api/websites/{websiteId}/event-data/properties", "GET /api/websites/{websiteId}/event-data/stats", "GET /api/websites/{websiteId}/event-data/values", "GET /api/websites/{websiteId}/event-data-pivot", "GET /api/websites/{websiteId}/event-data-pivot/array-series", "GET /api/websites/{websiteId}/event-data-pivot/date-series", "GET /api/websites/{websiteId}/event-data-pivot/numeric-series", "GET /api/websites/{websiteId}/event-data-pivot/numeric-stats", "GET /api/websites/{websiteId}/event-data-pivot/property-series"], "what": "The events of a website and their properties.", "proof": [{"at": "src/app/api/websites/[websiteId]/events/route.ts:31", "has": "getWebsiteEvents"}]},
+  {"name": "Sessions API", "type": "servizio o API", "inside": "Server", "members": ["src/app/api/websites/[websiteId]/sessions", "src/app/api/websites/[websiteId]/session-data", "src/app/api/websites/[websiteId]/session-data-pivot"], "routes": ["GET /api/websites/{websiteId}/sessions", "GET /api/websites/{websiteId}/sessions/stats", "GET /api/websites/{websiteId}/sessions/weekly", "GET /api/websites/{websiteId}/sessions/{sessionId}", "DELETE /api/websites/{websiteId}/sessions/{sessionId}", "GET /api/websites/{websiteId}/sessions/{sessionId}/activity", "GET /api/websites/{websiteId}/sessions/{sessionId}/properties", "GET /api/websites/{websiteId}/sessions/{sessionId}/replays", "GET /api/websites/{websiteId}/session-data/array-series", "GET /api/websites/{websiteId}/session-data/date-series", "GET /api/websites/{websiteId}/session-data/numeric-series", "GET /api/websites/{websiteId}/session-data/numeric-stats", "GET /api/websites/{websiteId}/session-data/properties", "GET /api/websites/{websiteId}/session-data/property-series", "GET /api/websites/{websiteId}/session-data/stats", "GET /api/websites/{websiteId}/session-data/values", "GET /api/websites/{websiteId}/session-data-pivot"], "what": "The sessions of a website, their activity and their properties.", "proof": [{"at": "src/app/api/websites/[websiteId]/sessions/route.ts:31", "has": "getWebsiteSessions"}]},
+  {"name": "Reports API", "type": "servizio o API", "inside": "Server", "members": ["src/app/api/websites/[websiteId]/goals", "src/app/api/websites/[websiteId]/funnels", "src/app/api/websites/[websiteId]/journeys", "src/app/api/websites/[websiteId]/retention", "src/app/api/websites/[websiteId]/attribution", "src/app/api/websites/[websiteId]/breakdown", "src/app/api/websites/[websiteId]/utm", "src/app/api/websites/[websiteId]/revenue", "src/app/api/websites/[websiteId]/performance"], "routes": ["GET /api/websites/{websiteId}/goals", "POST /api/websites/{websiteId}/goals", "GET /api/websites/{websiteId}/goals/stats", "GET /api/websites/{websiteId}/goals/{goalId}", "POST /api/websites/{websiteId}/goals/{goalId}", "DELETE /api/websites/{websiteId}/goals/{goalId}", "GET /api/websites/{websiteId}/goals/{goalId}/stats", "GET /api/websites/{websiteId}/funnels", "POST /api/websites/{websiteId}/funnels", "GET /api/websites/{websiteId}/funnels/stats", "GET /api/websites/{websiteId}/funnels/{funnelId}", "POST /api/websites/{websiteId}/funnels/{funnelId}", "DELETE /api/websites/{websiteId}/funnels/{funnelId}", "GET /api/websites/{websiteId}/funnels/{funnelId}/stats", "GET /api/websites/{websiteId}/journeys", "GET /api/websites/{websiteId}/retention", "GET /api/websites/{websiteId}/attribution", "GET /api/websites/{websiteId}/breakdown", "GET /api/websites/{websiteId}/utm/metrics", "GET /api/websites/{websiteId}/revenue/chart", "GET /api/websites/{websiteId}/revenue/metrics", "GET /api/websites/{websiteId}/revenue/sessions", "GET /api/websites/{websiteId}/revenue/stats", "GET /api/websites/{websiteId}/performance/chart", "GET /api/websites/{websiteId}/performance/metrics", "GET /api/websites/{websiteId}/performance/stats"], "what": "The saved goals and funnels and every computed report of a website.", "proof": [{"at": "src/app/api/websites/[websiteId]/goals/route.ts:30", "has": "createReport"}]},
+  {"name": "Replays and heatmaps API", "type": "servizio o API", "inside": "Server", "members": ["src/app/api/websites/[websiteId]/replays", "src/app/api/websites/[websiteId]/heatmaps"], "routes": ["GET /api/websites/{websiteId}/replays", "GET /api/websites/{websiteId}/replays/{replayId}", "GET /api/websites/{websiteId}/replays/saved", "GET /api/websites/{websiteId}/replays/saved/{replayId}", "POST /api/websites/{websiteId}/replays/saved/{replayId}", "GET /api/websites/{websiteId}/heatmaps"], "what": "The recorded sessions, the saved ones and the heatmaps of a website.", "proof": [{"at": "src/app/api/websites/[websiteId]/replays/route.ts:38", "has": "getSessionReplays"}]},
+  {"name": "Errors API", "type": "servizio o API", "inside": "Server", "members": ["src/app/api/websites/[websiteId]/errors"], "routes": ["GET /api/websites/{websiteId}/errors", "GET /api/websites/{websiteId}/errors/stats", "GET /api/websites/{websiteId}/errors/values", "GET /api/websites/{websiteId}/errors/{issueId}", "PATCH /api/websites/{websiteId}/errors/{issueId}", "GET /api/websites/{websiteId}/errors/{issueId}/events", "GET /api/websites/{websiteId}/errors/{issueId}/events/{eventId}", "GET /api/websites/{websiteId}/errors/{issueId}/values"], "what": "The error issues of a website and their occurrences.", "proof": [{"at": "src/app/api/websites/[websiteId]/errors/route.ts:10", "has": "getErrorIssues"}]},
+  {"name": "Segments API", "type": "servizio o API", "inside": "Server", "members": ["src/app/api/websites/[websiteId]/segments"], "routes": ["GET /api/websites/{websiteId}/segments", "POST /api/websites/{websiteId}/segments", "GET /api/websites/{websiteId}/segments/{segmentId}", "POST /api/websites/{websiteId}/segments/{segmentId}", "DELETE /api/websites/{websiteId}/segments/{segmentId}"], "what": "The saved segments and cohorts of a website.", "proof": [{"at": "src/app/api/websites/[websiteId]/segments/route.ts:72", "has": "createSegment"}]},
+  {"name": "Annotations API", "type": "servizio o API", "inside": "Server", "members": ["src/app/api/websites/[websiteId]/annotations"], "routes": ["GET /api/websites/{websiteId}/annotations", "POST /api/websites/{websiteId}/annotations", "GET /api/websites/{websiteId}/annotations/{annotationId}", "POST /api/websites/{websiteId}/annotations/{annotationId}", "DELETE /api/websites/{websiteId}/annotations/{annotationId}"], "what": "The dated notes on a website's chart.", "proof": [{"at": "src/app/api/websites/[websiteId]/annotations/route.ts:61", "has": "createAnnotation"}]},
+  {"name": "Shares API", "type": "servizio o API", "inside": "Server", "members": ["src/app/api/share", "src/app/api/websites/[websiteId]/shares"], "routes": ["POST /api/share", "GET /api/share/{slug}", "GET /api/share/id/{shareId}", "POST /api/share/id/{shareId}", "DELETE /api/share/id/{shareId}", "GET /api/websites/{websiteId}/shares", "POST /api/websites/{websiteId}/shares"], "what": "Creates and edits shares and gives a share its token.", "proof": [{"at": "src/app/api/share/[slug]/route.ts:119", "has": "export async function GET"}]},
+  {"name": "Boards API", "type": "servizio o API", "inside": "Server", "members": ["src/app/api/boards", "src/app/api/dashboard"], "routes": ["GET /api/boards", "POST /api/boards", "GET /api/boards/{boardId}", "POST /api/boards/{boardId}", "DELETE /api/boards/{boardId}", "POST /api/boards/{boardId}/clone", "GET /api/boards/{boardId}/shares", "POST /api/boards/{boardId}/shares", "GET /api/dashboard", "POST /api/dashboard"], "what": "The boards and the user's dashboard.", "proof": [{"at": "src/app/api/boards/route.ts:89", "has": "createBoard"}]},
+  {"name": "Links API", "type": "servizio o API", "inside": "Server", "members": ["src/app/api/links"], "routes": ["GET /api/links", "POST /api/links", "GET /api/links/charts", "GET /api/links/{linkId}", "POST /api/links/{linkId}", "DELETE /api/links/{linkId}", "GET /api/links/{linkId}/shares", "POST /api/links/{linkId}/shares"], "what": "The tracked links.", "proof": [{"at": "src/app/api/links/route.ts:74", "has": "createLink"}]},
+  {"name": "Pixels API", "type": "servizio o API", "inside": "Server", "members": ["src/app/api/pixels"], "routes": ["GET /api/pixels", "POST /api/pixels", "GET /api/pixels/charts", "GET /api/pixels/{pixelId}", "POST /api/pixels/{pixelId}", "DELETE /api/pixels/{pixelId}", "GET /api/pixels/{pixelId}/shares", "POST /api/pixels/{pixelId}/shares"], "what": "The tracking pixels.", "proof": [{"at": "src/app/api/pixels/route.ts:70", "has": "createPixel"}]},
+  {"name": "Legacy reports API", "type": "servizio o API", "inside": "Server", "members": ["src/app/(compat)"], "routes": ["GET /compat/api/reports", "POST /compat/api/reports", "GET /compat/api/reports/{reportId}", "POST /compat/api/reports/{reportId}", "DELETE /compat/api/reports/{reportId}", "POST /compat/api/reports/attribution", "POST /compat/api/reports/breakdown", "POST /compat/api/reports/funnel", "POST /compat/api/reports/goal", "POST /compat/api/reports/heatmap", "POST /compat/api/reports/journey", "POST /compat/api/reports/performance", "POST /compat/api/reports/retention", "POST /compat/api/reports/revenue", "POST /compat/api/reports/utm", "GET /compat/api/websites/{websiteId}/reports"], "what": "The older report requests, reached at /api/reports through a rewrite and left out of the published contract.", "proof": [{"at": "next.config.ts:241", "has": "/api/reports/:path*"}]},
+  {"name": "MCP endpoint", "type": "servizio o API", "inside": "Server", "members": ["src/app/mcp", "src/lib/mcp"], "routes": ["GET /mcp", "POST /mcp", "DELETE /mcp", "OPTIONS /mcp"], "what": "The MCP server over HTTP, which calls the API's handlers in the same process.", "proof": [{"at": "src/app/mcp/route.ts:25", "has": "createUmamiMcpHttpHandler"}]},
+  {"name": "System API", "type": "servizio o API", "inside": "Server", "members": ["src/app/api/heartbeat", "src/app/api/scripts", "src/app/.well-known"], "routes": ["GET /api/heartbeat", "GET /api/scripts/telemetry", "GET /.well-known/vercel/flags"], "what": "The health answer, the telemetry script and the discovery of the feature flags.", "proof": [{"at": "src/app/api/heartbeat/route.ts:1", "has": "export async function GET"}]},
+  {"name": "Database", "type": "database", "inside": "Umami", "members": ["prisma", "prisma.config.ts", "tsconfig.prisma.json", "db/postgresql", "src/lib/prisma.ts"], "on": ["Postgres"], "what": "The PostgreSQL database: accounts, definitions and, without ClickHouse, the collected data.", "proof": [{"at": "prisma/schema.prisma:8", "has": "postgresql"}]},
+  {"name": "Analytics database", "type": "database", "inside": "Umami", "members": ["db/clickhouse", "src/lib/clickhouse.ts"], "on": ["ClickHouse"], "what": "The ClickHouse database of the collected data, used where CLICKHOUSE_URL is set.", "proof": [{"at": "db/clickhouse/schema.sql:2", "has": "CREATE TABLE umami.website_event"}]},
+  {"name": "Cache", "type": "database", "inside": "Umami", "members": ["src/lib/redis.ts", "src/lib/load.ts"], "on": ["Redis"], "what": "The Redis keys: sign-in sessions, cached records and the cloud's account data.", "proof": [{"at": "src/lib/redis.ts:151", "has": "UmamiRedisClient"}]},
+  {"name": "Event queue", "type": "coda", "inside": "Umami", "members": ["src/lib/kafka.ts"], "on": ["Apache Kafka"], "what": "The Kafka topics the collection writes to instead of inserting into ClickHouse.", "proof": [{"at": "src/lib/kafka.ts:90", "has": "sendMessage"}]},
+  {"name": "Sign-in session", "type": "entità", "inside": "Cache", "members": ["src/lib/auth.ts::saveAuth", "store:redis/auth"], "on": ["Cache"], "what": "A signed-in session kept in Redis under an auth key.", "proof": [{"at": "src/lib/auth.ts:184", "has": "redis.client.set(authKey"}]},
+  {"name": "Cached record", "type": "entità", "inside": "Cache", "members": ["src/lib/load.ts::fetchWebsite", "store:redis/website", "store:redis/link", "store:redis/pixel"], "on": ["Cache"], "what": "The copy of a website, link or pixel record kept for a day.", "proof": [{"at": "src/lib/load.ts:10", "has": "website:${websiteId}"}]},
+  {"name": "Cloud account", "type": "entità", "inside": "Cache", "members": ["src/lib/load.ts::fetchAccount", "store:redis/account", "store:redis/team", "store:redis/user:block", "store:redis/white-label"], "on": ["Cache"], "what": "The billing, limits and branding of a cloud account, which the cloud service writes.", "proof": [{"at": "src/lib/load.ts:43", "has": "account:${userId}"}]},
+  {"name": "User", "type": "entità", "inside": "Database", "members": ["prisma/schema.prisma::User", "src/queries/prisma/user.ts", "store:postgresql/user"], "on": ["Database"], "what": "An account with its role and password hash.", "proof": [{"at": "prisma/schema.prisma:12", "has": "model User"}]},
+  {"name": "API key", "type": "entità", "inside": "Database", "members": ["prisma/schema.prisma::ApiKey", "src/queries/prisma/apiKey.ts", "store:postgresql/api_key"], "on": ["Database"], "what": "A user's API key, kept as a hash.", "proof": [{"at": "prisma/schema.prisma:40", "has": "model ApiKey"}]},
+  {"name": "Two-factor credential", "type": "entità", "inside": "Database", "members": ["prisma/schema.prisma::TwoFactorAuth", "prisma/schema.prisma::TwoFactorBackupCode", "prisma/schema.prisma::TwoFactorOtpUsed", "prisma/schema.prisma::TwoFactorRateLimit", "store:postgresql/two_factor_auth", "store:postgresql/two_factor_backup_code", "store:postgresql/two_factor_otp_used", "store:postgresql/two_factor_rate_limit"], "on": ["Database"], "what": "The second factor of a user: encrypted secret, backup codes, used codes and attempts.", "proof": [{"at": "prisma/schema.prisma:483", "has": "model TwoFactorAuth"}]},
+  {"name": "Application setting", "type": "entità", "inside": "Database", "members": ["prisma/schema.prisma::AppSetting", "store:postgresql/app_setting"], "on": ["Database"], "what": "A setting of the installation, such as the two-factor requirement.", "proof": [{"at": "prisma/schema.prisma:529", "has": "model AppSetting"}]},
+  {"name": "Team", "type": "entità", "inside": "Database", "members": ["prisma/schema.prisma::Team", "src/queries/prisma/team.ts", "store:postgresql/team"], "on": ["Database"], "what": "A group of users that owns websites, boards, links and pixels.", "proof": [{"at": "prisma/schema.prisma:232", "has": "model Team"}]},
+  {"name": "Team member", "type": "entità", "inside": "Database", "members": ["prisma/schema.prisma::TeamUser", "src/queries/prisma/teamUser.ts", "store:postgresql/team_user"], "on": ["Database"], "what": "A user's role in a team.", "proof": [{"at": "prisma/schema.prisma:252", "has": "model TeamUser"}]},
+  {"name": "Tracked website", "type": "entità", "inside": "Database", "members": ["prisma/schema.prisma::Website", "src/queries/prisma/website.ts", "store:postgresql/website"], "on": ["Database"], "what": "A website that is tracked, with its recording configuration.", "proof": [{"at": "prisma/schema.prisma:98", "has": "model Website"}]},
+  {"name": "Session", "type": "entità", "inside": "Database", "members": ["prisma/schema.prisma::Session", "src/queries/sql/sessions/createSession.ts", "store:postgresql/session"], "on": ["Database"], "what": "A visitor's session with device and place; in ClickHouse it is part of each event.", "proof": [{"at": "prisma/schema.prisma:55", "has": "model Session"}]},
+  {"name": "Session link", "type": "entità", "inside": "Database", "members": ["prisma/schema.prisma::SessionLink", "src/queries/sql/sessions/saveSessionLink.ts", "store:postgresql/session_link", "store:clickhouse/session_link"], "on": ["Database", "Analytics database"], "what": "The tie of a session to the identity the website gave.", "proof": [{"at": "prisma/schema.prisma:87", "has": "model SessionLink"}]},
+  {"name": "Session property", "type": "entità", "inside": "Database", "members": ["prisma/schema.prisma::SessionData", "src/queries/sql/sessions/saveSessionData.ts", "store:postgresql/session_data", "store:clickhouse/session_data"], "on": ["Database", "Analytics database"], "what": "A property of a visitor sent with identify.", "proof": [{"at": "prisma/schema.prisma:208", "has": "model SessionData"}]},
+  {"name": "Event", "type": "entità", "inside": "Database", "members": ["prisma/schema.prisma::WebsiteEvent", "src/queries/sql/events/saveEvent.ts", "store:postgresql/website_event", "store:clickhouse/website_event"], "on": ["Database", "Analytics database"], "what": "A page view, custom event, link click, pixel view or Web Vitals measure.", "proof": [{"at": "prisma/schema.prisma:133", "has": "model WebsiteEvent"}, {"at": "db/clickhouse/schema.sql:2", "has": "website_event"}]},
+  {"name": "Event property", "type": "entità", "inside": "Database", "members": ["prisma/schema.prisma::EventData", "src/queries/sql/events/saveEventData.ts", "store:postgresql/event_data", "store:clickhouse/event_data"], "on": ["Database", "Analytics database"], "what": "A property sent with an event.", "proof": [{"at": "prisma/schema.prisma:186", "has": "model EventData"}]},
+  {"name": "Revenue record", "type": "entità", "inside": "Database", "members": ["prisma/schema.prisma::Revenue", "src/queries/sql/events/saveRevenue.ts", "store:postgresql/revenue", "store:clickhouse/website_revenue"], "on": ["Database", "Analytics database"], "what": "The amount and currency an event carried.", "proof": [{"at": "prisma/schema.prisma:320", "has": "model Revenue"}]},
+  {"name": "Session replay", "type": "entità", "inside": "Database", "members": ["prisma/schema.prisma::SessionReplay", "src/queries/sql/replays/saveRecording.ts", "store:postgresql/session_replay", "store:clickhouse/session_replay"], "on": ["Database", "Analytics database"], "what": "The chunks of a recorded visit.", "proof": [{"at": "prisma/schema.prisma:415", "has": "model SessionReplay"}]},
+  {"name": "Saved replay", "type": "entità", "inside": "Database", "members": ["prisma/schema.prisma::SessionReplaySaved", "src/queries/prisma/sessionReplay.ts", "store:postgresql/session_replay_saved"], "on": ["Database"], "what": "A replay a user keeps under a name.", "proof": [{"at": "prisma/schema.prisma:439", "has": "model SessionReplaySaved"}]},
+  {"name": "Heatmap event", "type": "entità", "inside": "Database", "members": ["prisma/schema.prisma::HeatmapEvent", "src/queries/sql/heatmap/saveHeatmapEvents.ts", "store:postgresql/heatmap_event", "store:clickhouse/heatmap_event"], "on": ["Database", "Analytics database"], "what": "A click or a scroll on a page.", "proof": [{"at": "prisma/schema.prisma:456", "has": "model HeatmapEvent"}]},
+  {"name": "Error issue", "type": "entità", "inside": "Database", "members": ["prisma/schema.prisma::ErrorIssue", "store:postgresql/error_issue"], "on": ["Database"], "what": "A group of equal errors with its status, always in PostgreSQL.", "proof": [{"at": "prisma/schema.prisma:536", "has": "model ErrorIssue"}]},
+  {"name": "Error occurrence", "type": "entità", "inside": "Database", "members": ["prisma/schema.prisma::ErrorEvent", "src/queries/sql/errors/store.ts", "store:postgresql/error_event", "store:clickhouse/error_event"], "on": ["Database", "Analytics database"], "what": "One error a visitor's browser met.", "proof": [{"at": "prisma/schema.prisma:551", "has": "model ErrorEvent"}]},
+  {"name": "Error quota", "type": "entità", "inside": "Database", "members": ["prisma/schema.prisma::ErrorRateLimit", "src/queries/sql/errors/store.ts::consumeErrorQuota", "store:postgresql/error_rate_limit"], "on": ["Database"], "what": "How many errors a website sent in the current minute.", "proof": [{"at": "prisma/schema.prisma:578", "has": "model ErrorRateLimit"}]},
+  {"name": "Saved report", "type": "entità", "inside": "Database", "members": ["prisma/schema.prisma::Report", "src/queries/prisma/report.ts", "store:postgresql/report"], "on": ["Database"], "what": "The definition of a goal, a funnel or another report.", "proof": [{"at": "prisma/schema.prisma:268", "has": "model Report"}]},
+  {"name": "Segment", "type": "entità", "inside": "Database", "members": ["prisma/schema.prisma::Segment", "src/queries/prisma/segment.ts", "store:postgresql/segment"], "on": ["Database"], "what": "A saved segment or cohort.", "proof": [{"at": "prisma/schema.prisma:305", "has": "model Segment"}]},
+  {"name": "Annotation", "type": "entità", "inside": "Database", "members": ["prisma/schema.prisma::Annotation", "src/queries/prisma/annotation.ts", "store:postgresql/annotation"], "on": ["Database"], "what": "A dated note on a website.", "proof": [{"at": "prisma/schema.prisma:289", "has": "model Annotation"}]},
+  {"name": "Link", "type": "entità", "inside": "Database", "members": ["prisma/schema.prisma::Link", "src/queries/prisma/link.ts", "store:postgresql/link"], "on": ["Database"], "what": "A short tracked address and its destination.", "proof": [{"at": "prisma/schema.prisma:340", "has": "model Link"}]},
+  {"name": "Pixel", "type": "entità", "inside": "Database", "members": ["prisma/schema.prisma::Pixel", "src/queries/prisma/pixel.ts", "store:postgresql/pixel"], "on": ["Database"], "what": "A tracking image with its own address.", "proof": [{"at": "prisma/schema.prisma:361", "has": "model Pixel"}]},
+  {"name": "Board", "type": "entità", "inside": "Database", "members": ["prisma/schema.prisma::Board", "src/queries/prisma/board.ts", "store:postgresql/board"], "on": ["Database"], "what": "A composed board; the user's dashboard is a board with the user's id.", "proof": [{"at": "prisma/schema.prisma:381", "has": "model Board"}]},
+  {"name": "Share", "type": "entità", "inside": "Database", "members": ["prisma/schema.prisma::Share", "src/queries/prisma/share.ts", "store:postgresql/share"], "on": ["Database"], "what": "A public link to a website, board, link or pixel and the sections it allows.", "proof": [{"at": "prisma/schema.prisma:401", "has": "model Share"}]}
+ ],
+ "flows": [
+  {"name": "Page view collection", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Website visitor", "Tracker", "Collection API", "Cached record", "Geolocation database", "Session", "Event", "Data access"], "entries": [{"node": "Tracker", "kind": "controllo dell'interfaccia", "what": "A page of a tracked website is opened or its address changes."}], "effects": [{"node": "Event", "what": "The page view is stored."}],
+   "arrows": [
+    {"from": "Website visitor", "to": "Tracker", "data": "page opened", "kind": "attiva", "cite": "src/tracker/index.ts:500", "has": "if (autoPageview) track()"},
+    {"from": "Tracker", "to": "Collection API", "data": "page view", "kind": "chiama", "cite": "src/tracker/index.ts:476", "has": "fetch(endpoint"},
+    {"from": "Cached record", "to": "Collection API", "data": "website record", "kind": "legge", "cite": "src/app/api/send/route.ts:79", "has": "fetchWebsite(websiteId)"},
+    {"from": "Geolocation database", "to": "Collection API", "data": "visitor's address", "kind": "legge", "cite": "src/lib/detect.ts:116", "has": "maxmind.open"},
+    {"from": "Collection API", "to": "Data access", "data": "session and event fields", "kind": "chiama", "cite": "src/app/api/send/route.ts:207", "has": "saveEvent("},
+    {"from": "Data access", "to": "Session", "data": "session of the visitor", "kind": "scrive", "cite": "src/queries/sql/sessions/createSession.ts:25", "has": "insert into session"},
+    {"from": "Data access", "to": "Event", "data": "page view", "kind": "scrive", "cite": "src/queries/sql/events/saveEvent.ts:141", "has": "websiteEvent.create"}
+   ]},
+  {"name": "Custom event collection", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Website visitor", "Tracker", "Collection API", "Data access", "Event", "Event property", "Revenue record"], "entries": [{"node": "Tracker", "kind": "controllo dell'interfaccia", "what": "A click on an element with data-umami-event, or a call of umami.track."}], "effects": [{"node": "Event", "what": "The event is stored."}, {"node": "Event property", "what": "Its properties are stored."}, {"node": "Revenue record", "what": "Its revenue is stored."}],
+   "arrows": [
+    {"from": "Website visitor", "to": "Tracker", "data": "click on a marked element", "kind": "attiva", "cite": "src/tracker/index.ts:451", "has": "addEventListener('click'"},
+    {"from": "Tracker", "to": "Collection API", "data": "event name and properties", "kind": "chiama", "cite": "src/tracker/index.ts:511", "has": "name, data"},
+    {"from": "Collection API", "to": "Data access", "data": "event with its properties", "kind": "chiama", "cite": "src/app/api/send/route.ts:235", "has": "eventName: name"},
+    {"from": "Data access", "to": "Event", "data": "custom event", "kind": "scrive", "cite": "src/queries/sql/events/saveEvent.ts:141", "has": "websiteEvent.create"},
+    {"from": "Data access", "to": "Event property", "data": "properties of the event", "kind": "scrive", "cite": "src/queries/sql/events/saveEventData.ts:46", "has": "eventData.createMany"},
+    {"from": "Data access", "to": "Revenue record", "data": "amount and currency", "kind": "scrive", "cite": "src/queries/sql/events/saveRevenue.ts:28", "has": "revenue.create"}
+   ]},
+  {"name": "Visitor identification", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Tracker", "Collection API", "Data access", "Session link", "Session property"], "entries": [{"node": "Tracker", "kind": "comando", "what": "The website calls umami.identify."}], "effects": [{"node": "Session link", "what": "The session is tied to the identity."}, {"node": "Session property", "what": "The properties are stored."}],
+   "arrows": [
+    {"from": "Tracker", "to": "Collection API", "data": "identity and properties of the visitor", "kind": "chiama", "cite": "src/tracker/index.ts:532", "has": "'identify'"},
+    {"from": "Collection API", "to": "Data access", "data": "identity and properties", "kind": "chiama", "cite": "src/app/api/send/route.ts:262", "has": "saveSessionLink({"},
+    {"from": "Data access", "to": "Session link", "data": "session and identity", "kind": "scrive", "cite": "src/queries/sql/sessions/saveSessionLink.ts:34", "has": "insert into session_link"},
+    {"from": "Data access", "to": "Session property", "data": "properties of the visitor", "kind": "scrive", "cite": "src/queries/sql/sessions/saveSessionData.ts:67", "has": "insert into session_data"}
+   ]},
+  {"name": "Web Vitals collection", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Tracker", "Collection API", "Data access", "Event"], "entries": [{"node": "Tracker", "kind": "controllo dell'interfaccia", "what": "The page is hidden or left, where data-performance is set."}], "effects": [{"node": "Event", "what": "The measures are stored as a performance event."}],
+   "arrows": [
+    {"from": "Tracker", "to": "Collection API", "data": "Web Vitals of the page", "kind": "chiama", "cite": "src/tracker/index.ts:698", "has": "'performance'"},
+    {"from": "Collection API", "to": "Data access", "data": "performance event", "kind": "chiama", "cite": "src/app/api/send/route.ts:302", "has": "EVENT_TYPE.performance"},
+    {"from": "Data access", "to": "Event", "data": "Web Vitals of the page", "kind": "scrive", "cite": "src/queries/sql/events/saveEvent.ts:141", "has": "websiteEvent.create"}
+   ]},
+  {"name": "Browser error collection", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Tracker", "Collection API", "Data access", "Error quota", "Error issue", "Error occurrence"], "entries": [{"node": "Tracker", "kind": "evento del sistema operativo", "what": "An error in the visitor's page, where data-errors is set."}], "effects": [{"node": "Error occurrence", "what": "The error is stored under its issue."}],
+   "arrows": [
+    {"from": "Tracker", "to": "Collection API", "data": "error with its stack", "kind": "chiama", "cite": "src/tracker/errors.ts:62", "has": "fetch(options.endpoint"},
+    {"from": "Collection API", "to": "Data access", "data": "normalised error", "kind": "chiama", "cite": "src/lib/errors/collect.ts:106", "has": "saveError(payload"},
+    {"from": "Data access", "to": "Error quota", "data": "count of the minute", "kind": "scrive", "cite": "src/queries/sql/errors/store.ts:12", "has": "insert into error_rate_limit"},
+    {"from": "Data access", "to": "Error issue", "data": "issue of the error", "kind": "scrive", "cite": "src/queries/sql/errors/store.ts:53", "has": "errorIssue.createMany"},
+    {"from": "Data access", "to": "Error occurrence", "data": "the error", "kind": "scrive", "cite": "src/queries/sql/errors/store.ts:54", "has": "errorEvent.createMany"}
+   ]},
+  {"name": "Analytics write to ClickHouse", "area": "esercizio", "types": ["tecnico"], "nodes": ["Collection API", "Data access", "Event queue", "Analytics database"], "entries": [{"node": "Collection API", "kind": "rotta", "what": "POST /api/send, where CLICKHOUSE_URL is set."}], "effects": [{"node": "Event queue", "what": "The message is sent, where Kafka is configured."}, {"node": "Analytics database", "what": "The row is inserted, where Kafka is not configured."}],
+   "arrows": [
+    {"from": "Collection API", "to": "Data access", "data": "event fields", "kind": "chiama", "cite": "src/app/api/send/route.ts:207", "has": "saveEvent("},
+    {"from": "Data access", "to": "Event queue", "data": "event message", "kind": "scrive", "cite": "src/queries/sql/events/saveEvent.ts:270", "has": "sendMessage('event'"},
+    {"from": "Data access", "to": "Analytics database", "data": "event row", "kind": "scrive", "cite": "src/queries/sql/events/saveEvent.ts:272", "has": "insert('website_event'"}
+   ]},
+  {"name": "Batch collection", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["API developer", "Collection API", "Data access", "Event"], "entries": [{"node": "Collection API", "kind": "rotta", "what": "POST /api/batch"}], "effects": [{"node": "Event", "what": "Up to 500 events are stored."}],
+   "arrows": [
+    {"from": "API developer", "to": "Collection API", "data": "list of events", "kind": "chiama", "cite": "packages/api-client/src/generated/operations.ts:25", "has": "/api/batch"},
+    {"from": "Collection API", "to": "Data access", "data": "each event", "kind": "chiama", "cite": "src/app/api/batch/route.ts:36", "has": "send.POST(newRequest)"},
+    {"from": "Data access", "to": "Event", "data": "each event", "kind": "scrive", "cite": "src/queries/sql/events/saveEvent.ts:141", "has": "websiteEvent.create"}
+   ]},
+  {"name": "Session recording", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Website visitor", "Recorder", "Recording API", "Tracked website", "Session replay"], "entries": [{"node": "Recorder", "kind": "controllo dell'interfaccia", "what": "A visitor acts on a page that loads the recorder."}], "effects": [{"node": "Session replay", "what": "The chunks are stored."}],
+   "arrows": [
+    {"from": "Website visitor", "to": "Recorder", "data": "what the visitor does on the page", "kind": "attiva", "cite": "src/recorder/index.js:451", "has": "record({"},
+    {"from": "Recorder", "to": "Recording API", "data": "request of the configuration", "kind": "chiama", "cite": "src/recorder/index.js:694", "has": "fetch(configEndpoint"},
+    {"from": "Recorder", "to": "Recording API", "data": "recorded page changes", "kind": "chiama", "cite": "src/recorder/index.js:132", "has": "fetch(endpoint"},
+    {"from": "Tracked website", "to": "Recording API", "data": "recording configuration", "kind": "legge", "cite": "src/app/api/record/route.ts:159", "has": "getWebsite(websiteId)"},
+    {"from": "Recording API", "to": "Session replay", "data": "chunk of the recording", "kind": "scrive", "cite": "src/app/api/record/route.ts:217", "has": "saveRecording({"}
+   ]},
+  {"name": "Heatmap collection", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Recorder", "Recording API", "Heatmap event"], "entries": [{"node": "Recorder", "kind": "controllo dell'interfaccia", "what": "A visitor clicks or scrolls."}], "effects": [{"node": "Heatmap event", "what": "The clicks and scrolls are stored."}],
+   "arrows": [
+    {"from": "Recorder", "to": "Recording API", "data": "clicks and scrolls", "kind": "chiama", "cite": "src/recorder/index.js:132", "has": "fetch(endpoint"},
+    {"from": "Recording API", "to": "Heatmap event", "data": "clicks and scrolls", "kind": "scrive", "cite": "src/app/api/record/route.ts:256", "has": "saveHeatmapEvents(heatmapRows)"}
+   ]},
+  {"name": "Tracked link visit", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Website visitor", "Link and pixel endpoints", "Cached record", "Link", "Collection API", "Browser"], "entries": [{"node": "Link and pixel endpoints", "kind": "rotta", "what": "GET /q/{slug}"}], "effects": [{"node": "Collection API", "what": "A link event is collected."}, {"node": "Browser", "what": "The visitor is sent to the destination."}],
+   "arrows": [
+    {"from": "Website visitor", "to": "Link and pixel endpoints", "data": "address of the link", "kind": "chiama", "cite": "src/app/(collect)/q/[slug]/route.ts:11", "has": "export async function GET"},
+    {"from": "Cached record", "to": "Link and pixel endpoints", "data": "link record", "kind": "legge", "cite": "src/app/(collect)/q/[slug]/route.ts:17", "has": "redis.client.fetch"},
+    {"from": "Link", "to": "Link and pixel endpoints", "data": "link record", "kind": "legge", "cite": "src/app/(collect)/q/[slug]/route.ts:34", "has": "findLink({"},
+    {"from": "Link and pixel endpoints", "to": "Collection API", "data": "click on the link", "kind": "chiama", "cite": "src/app/(collect)/q/[slug]/route.ts:66", "has": "POST(req)"},
+    {"from": "Link and pixel endpoints", "to": "Browser", "data": "destination of the link", "kind": "trasferisce", "cite": "src/app/(collect)/q/[slug]/route.ts:68", "has": "NextResponse.redirect(link.url)"}
+   ]},
+  {"name": "Tracking pixel view", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Website visitor", "Link and pixel endpoints", "Pixel", "Collection API", "Browser"], "entries": [{"node": "Link and pixel endpoints", "kind": "rotta", "what": "GET /p/{slug}"}], "effects": [{"node": "Collection API", "what": "A pixel event is collected."}, {"node": "Browser", "what": "The image is shown."}],
+   "arrows": [
+    {"from": "Website visitor", "to": "Link and pixel endpoints", "data": "address of the pixel", "kind": "chiama", "cite": "src/app/(collect)/p/[slug]/route.ts:12", "has": "export async function GET"},
+    {"from": "Pixel", "to": "Link and pixel endpoints", "data": "pixel record", "kind": "legge", "cite": "src/app/(collect)/p/[slug]/route.ts:35", "has": "findPixel({"},
+    {"from": "Link and pixel endpoints", "to": "Collection API", "data": "view of the pixel", "kind": "chiama", "cite": "src/app/(collect)/p/[slug]/route.ts:62", "has": "POST(req)"},
+    {"from": "Link and pixel endpoints", "to": "Browser", "data": "one-pixel image", "kind": "trasferisce", "cite": "src/app/(collect)/p/[slug]/route.ts:64", "has": "new NextResponse(image"}
+   ]},
+  {"name": "Custom collection address", "area": "esercizio", "types": ["tecnico"], "nodes": ["Tracker", "Docker proxy", "Collection API"], "entries": [{"node": "Tracker", "kind": "controllo dell'interfaccia", "what": "The tracker sends to the address of COLLECT_API_ENDPOINT."}], "effects": [{"node": "Collection API", "what": "The request is served as POST /api/send."}],
+   "arrows": [
+    {"from": "Tracker", "to": "Docker proxy", "data": "page view or event", "kind": "chiama", "cite": "src/tracker/index.ts:325", "has": "__COLLECT_API_ENDPOINT__"},
+    {"from": "Docker proxy", "to": "Collection API", "data": "rewritten request", "kind": "trasferisce", "cite": "docker/proxy.ts:39", "has": "NextResponse.rewrite(url, { headers: apiHeaders })"}
+   ]},
+  {"name": "Sign-in", "area": "accesso e identità", "types": ["funzionale"], "nodes": ["Account user", "Login", "Sign-in API", "User", "Two-factor credential", "Sign-in session", "Sign-in token"], "entries": [{"node": "Login", "kind": "controllo dell'interfaccia", "what": "The form is submitted."}], "effects": [{"node": "Sign-in session", "what": "The session is stored, where Redis is configured."}, {"node": "Sign-in token", "what": "The browser keeps the token."}],
+   "arrows": [
+    {"from": "Account user", "to": "Login", "data": "user name and password", "kind": "usa", "cite": "src/app/login/LoginForm.tsx:54", "has": "name=\"username\""},
+    {"from": "Login", "to": "Sign-in API", "data": "user name and password", "kind": "chiama", "cite": "src/app/login/LoginForm.tsx:22", "has": "useUpdateQuery('/auth/login')"},
+    {"from": "User", "to": "Sign-in API", "data": "account and password hash", "kind": "legge", "cite": "src/app/api/auth/login/route.ts:25", "has": "getUserByUsername"},
+    {"from": "Two-factor credential", "to": "Sign-in API", "data": "whether a second factor is on", "kind": "legge", "cite": "src/app/api/auth/login/route.ts:37", "has": "twoFactorAuth.findUnique"},
+    {"from": "Sign-in API", "to": "Sign-in session", "data": "session of the user", "kind": "scrive", "cite": "src/app/api/auth/login/route.ts:65", "has": "saveAuth(session)"},
+    {"from": "Login", "to": "Sign-in token", "data": "token", "kind": "scrive", "cite": "src/app/login/LoginForm.tsx:32", "has": "setClientAuthToken(response.token)"}
+   ]},
+  {"name": "Second factor of the sign-in", "area": "accesso e identità", "types": ["funzionale"], "nodes": ["Account user", "Two-factor authentication", "Two-factor API", "Two-factor credential", "Sign-in session", "Sign-in token"], "entries": [{"node": "Two-factor authentication", "kind": "controllo dell'interfaccia", "what": "The code is submitted."}], "effects": [{"node": "Sign-in token", "what": "The browser keeps the full token."}],
+   "arrows": [
+    {"from": "Account user", "to": "Two-factor authentication", "data": "one-time or backup code", "kind": "usa", "cite": "src/app/login/two-factor/LoginTwoFactorPage.tsx:65", "has": "token, backupCode"},
+    {"from": "Two-factor authentication", "to": "Two-factor API", "data": "code and partial token", "kind": "chiama", "cite": "src/components/hooks/queries/useTwoFactorVerifyMutation.ts:17", "has": "/api/2fa/verify"},
+    {"from": "Two-factor credential", "to": "Two-factor API", "data": "second factor of the user", "kind": "legge", "cite": "src/app/api/2fa/verify/route.ts:59", "has": "twoFactorAuth.findUnique"},
+    {"from": "Two-factor API", "to": "Sign-in session", "data": "full session", "kind": "scrive", "cite": "src/app/api/2fa/verify/route.ts:141", "has": "saveAuth({"},
+    {"from": "Two-factor authentication", "to": "Sign-in token", "data": "full token", "kind": "scrive", "cite": "src/app/login/two-factor/LoginTwoFactorPage.tsx:66", "has": "setClientAuthToken(data.token)"}
+   ]},
+  {"name": "Sign-out", "area": "accesso e identità", "types": ["funzionale"], "nodes": ["Logout", "Sign-in API", "Sign-in session", "Sign-in token"], "entries": [{"node": "Logout", "kind": "controllo dell'interfaccia", "what": "The logout page is opened."}], "effects": [{"node": "Sign-in session", "what": "The session is deleted."}, {"node": "Sign-in token", "what": "The token is removed."}],
+   "arrows": [
+    {"from": "Logout", "to": "Sign-in API", "data": "end of the session", "kind": "chiama", "cite": "src/app/logout/LogoutPage.tsx:16", "has": "post('/auth/logout')"},
+    {"from": "Sign-in API", "to": "Sign-in session", "data": "session removed", "kind": "scrive", "cite": "src/app/api/auth/logout/route.ts:13", "has": "redis.client.del(auth.authKey)"},
+    {"from": "Logout", "to": "Sign-in token", "data": "token removed", "kind": "scrive", "cite": "src/app/logout/LogoutPage.tsx:20", "has": "removeClientAuthToken()"}
+   ]},
+  {"name": "Single sign-on entry", "area": "accesso e identità", "types": ["funzionale"], "nodes": ["Single sign-on", "Sign-in token"], "entries": [{"node": "Single sign-on", "kind": "rotta", "what": "GET /sso with a token and a path."}], "effects": [{"node": "Sign-in token", "what": "The browser keeps the token and goes to the path."}],
+   "arrows": [
+    {"from": "Single sign-on", "to": "Sign-in token", "data": "token of the address", "kind": "scrive", "cite": "src/app/sso/SSOPage.tsx:26", "has": "setClientAuthToken(token)"}
+   ]},
+  {"name": "Single sign-on token", "area": "accesso e identità", "types": ["funzionale"], "nodes": ["Sign-in API", "User", "Sign-in session"], "entries": [{"node": "Sign-in API", "kind": "rotta", "what": "POST /api/auth/sso"}], "effects": [{"node": "Sign-in session", "what": "A session is stored and its token answered."}],
+   "arrows": [
+    {"from": "User", "to": "Sign-in API", "data": "the signed-in user", "kind": "legge", "cite": "src/app/api/auth/sso/route.ts:19", "has": "getUser(auth.user.id"},
+    {"from": "Sign-in API", "to": "Sign-in session", "data": "session of one day", "kind": "scrive", "cite": "src/app/api/auth/sso/route.ts:20", "has": "saveAuth({"}
+   ]},
+  {"name": "Session check", "area": "accesso e identità", "types": ["tecnico"], "nodes": ["Web app", "Sign-in API", "Authentication", "Sign-in session", "User", "Umami Cloud"], "entries": [{"node": "Web app", "kind": "controllo dell'interfaccia", "what": "A page of the app is opened."}], "effects": [{"node": "User", "what": "The user of the session is known."}, {"node": "Umami Cloud", "what": "In cloud mode, a refused session goes to the cloud's login."}],
+   "arrows": [
+    {"from": "Web app", "to": "Sign-in API", "data": "token of the browser", "kind": "chiama", "cite": "src/components/hooks/queries/useLoginQuery.ts:13", "has": "post('/auth/verify')"},
+    {"from": "Sign-in API", "to": "Authentication", "data": "request", "kind": "chiama", "cite": "src/lib/request.ts:58", "has": "checkAuth(request)"},
+    {"from": "Sign-in session", "to": "Authentication", "data": "session of the token", "kind": "legge", "cite": "src/lib/auth.ts:108", "has": "redis.client.get(authKey)"},
+    {"from": "User", "to": "Authentication", "data": "account of the session", "kind": "legge", "cite": "src/lib/auth.ts:99", "has": "getUser(userId"},
+    {"from": "Web app", "to": "Umami Cloud", "data": "redirect to the cloud login", "kind": "trasferisce", "cite": "src/app/(main)/App.tsx:64", "has": "process.env.cloudUrl"}
+   ]},
+  {"name": "Two-factor enrolment", "area": "accesso e identità", "types": ["funzionale"], "nodes": ["Account user", "Security", "Two-factor API", "Two-factor credential"], "entries": [{"node": "Security", "kind": "controllo dell'interfaccia", "what": "The setup of the second factor is opened."}], "effects": [{"node": "Two-factor credential", "what": "The second factor is on."}],
+   "arrows": [
+    {"from": "Account user", "to": "Security", "data": "request of a second factor", "kind": "usa", "cite": "src/app/(main)/settings/security/page.tsx:9", "has": "Security"},
+    {"from": "Security", "to": "Two-factor API", "data": "start of the enrolment", "kind": "chiama", "cite": "src/components/modals/TwoFactorSetupModal.tsx:69", "has": "/2fa/setup/initiate"},
+    {"from": "Two-factor API", "to": "Two-factor credential", "data": "encrypted secret", "kind": "scrive", "cite": "src/app/api/2fa/setup/initiate/route.ts:53", "has": "twoFactorAuth.upsert"},
+    {"from": "Security", "to": "Two-factor API", "data": "first code", "kind": "chiama", "cite": "src/components/modals/TwoFactorSetupModal.tsx:70", "has": "/2fa/setup/confirm"},
+    {"from": "Two-factor API", "to": "Two-factor credential", "data": "second factor on, backup codes", "kind": "scrive", "cite": "src/app/api/2fa/setup/confirm/route.ts:81", "has": "twoFactorBackupCode.createMany"}
+   ]},
+  {"name": "Two-factor removal", "area": "accesso e identità", "types": ["funzionale"], "nodes": ["Security", "Two-factor API", "Two-factor credential"], "entries": [{"node": "Security", "kind": "controllo dell'interfaccia", "what": "The second factor is turned off."}], "effects": [{"node": "Two-factor credential", "what": "The credential and its codes are deleted."}],
+   "arrows": [
+    {"from": "Security", "to": "Two-factor API", "data": "password and code", "kind": "chiama", "cite": "src/components/modals/TwoFactorDisableModal.tsx:27", "has": "/2fa/disable"},
+    {"from": "Two-factor API", "to": "Two-factor credential", "data": "second factor removed", "kind": "scrive", "cite": "src/app/api/2fa/disable/route.ts:117", "has": "twoFactorAuth.delete"}
+   ]},
+  {"name": "Password change", "area": "accesso e identità", "types": ["funzionale"], "nodes": ["Account user", "Security", "Account API", "User", "Sign-in session"], "entries": [{"node": "Security", "kind": "controllo dell'interfaccia", "what": "The password form is submitted."}], "effects": [{"node": "User", "what": "The password is replaced."}, {"node": "Sign-in session", "what": "The old session ends."}],
+   "arrows": [
+    {"from": "Account user", "to": "Security", "data": "old and new password", "kind": "usa", "cite": "src/app/(main)/settings/security/PasswordEditForm.tsx:22", "has": "useUpdateQuery('/me/password')"},
+    {"from": "Security", "to": "Account API", "data": "old and new password", "kind": "chiama", "cite": "src/app/(main)/settings/security/PasswordEditForm.tsx:22", "has": "useUpdateQuery('/me/password')"},
+    {"from": "Account API", "to": "User", "data": "new password hash", "kind": "scrive", "cite": "src/app/api/me/password/route.ts:36", "has": "updateUser(userId"},
+    {"from": "Account API", "to": "Sign-in session", "data": "old session removed", "kind": "scrive", "cite": "src/app/api/me/password/route.ts:42", "has": "redis.client.del(auth.authKey)"}
+   ]},
+  {"name": "API key creation", "area": "accesso e identità", "types": ["funzionale"], "nodes": ["Account user", "API keys", "Account API", "API key"], "entries": [{"node": "API keys", "kind": "controllo dell'interfaccia", "what": "The form is submitted."}], "effects": [{"node": "API key", "what": "The key is stored and shown."}],
+   "arrows": [
+    {"from": "Account user", "to": "API keys", "data": "name of the key", "kind": "usa", "cite": "src/app/(main)/settings/api-keys/ApiKeyAddForm.tsx:21", "has": "useUpdateQuery('/me/api-keys')"},
+    {"from": "API keys", "to": "Account API", "data": "name of the key", "kind": "chiama", "cite": "src/app/(main)/settings/api-keys/ApiKeyAddForm.tsx:21", "has": "useUpdateQuery('/me/api-keys')"},
+    {"from": "Account API", "to": "API key", "data": "hash and name of the key", "kind": "scrive", "cite": "src/app/api/me/api-keys/route.ts:39", "has": "createApiKey({"}
+   ]},
+  {"name": "API key revocation", "area": "accesso e identità", "types": ["funzionale"], "nodes": ["API keys", "Account API", "API key"], "entries": [{"node": "API keys", "kind": "controllo dell'interfaccia", "what": "The deletion is confirmed."}], "effects": [{"node": "API key", "what": "The key no longer works."}],
+   "arrows": [
+    {"from": "API keys", "to": "Account API", "data": "key to delete", "kind": "chiama", "cite": "src/app/(main)/settings/api-keys/ApiKeyDeleteButton.tsx:16", "has": "/me/api-keys/${keyId}"},
+    {"from": "Account API", "to": "API key", "data": "key deleted", "kind": "scrive", "cite": "src/app/api/me/api-keys/[keyId]/route.ts:19", "has": "deleteApiKey(keyId"}
+   ]},
+  {"name": "API request with a key", "area": "integrazioni esterne", "types": ["funzionale"], "nodes": ["API developer", "API client", "Traffic API", "Authentication", "API key", "User"], "entries": [{"node": "API client", "kind": "comando", "what": "A method of the client is called."}], "effects": [{"node": "User", "what": "The request runs as the key's owner."}],
+   "arrows": [
+    {"from": "API developer", "to": "API client", "data": "call of a method", "kind": "usa", "cite": "packages/api-client/README.md:17", "has": "new UmamiClient("},
+    {"from": "API client", "to": "Traffic API", "data": "request with the key", "kind": "chiama", "cite": "packages/api-client/src/http.ts:179", "has": "fetchImpl(request.url, init)"},
+    {"from": "Traffic API", "to": "Authentication", "data": "request", "kind": "chiama", "cite": "src/lib/request.ts:58", "has": "checkAuth(request)"},
+    {"from": "API key", "to": "Authentication", "data": "key by its hash", "kind": "legge", "cite": "src/lib/auth.ts:44", "has": "getApiKeyByHash(hashApiKey(token))"},
+    {"from": "User", "to": "Authentication", "data": "owner of the key", "kind": "legge", "cite": "src/lib/auth.ts:51", "has": "getUser(apiKey.userId)"}
+   ]},
+  {"name": "Website creation", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Account user", "Websites", "Websites API", "Tracked website"], "entries": [{"node": "Websites", "kind": "controllo dell'interfaccia", "what": "The form is submitted."}], "effects": [{"node": "Tracked website", "what": "The website is stored."}],
+   "arrows": [
+    {"from": "Account user", "to": "Websites", "data": "name and domain", "kind": "usa", "cite": "src/app/(main)/websites/WebsiteAddForm.tsx:17", "has": "useUpdateQuery('/websites'"},
+    {"from": "Websites", "to": "Websites API", "data": "name and domain", "kind": "chiama", "cite": "src/app/(main)/websites/WebsiteAddForm.tsx:17", "has": "useUpdateQuery('/websites'"},
+    {"from": "Websites API", "to": "Tracked website", "data": "new website", "kind": "scrive", "cite": "src/app/api/websites/route.ts:80", "has": "createWebsite(data)"}
+   ]},
+  {"name": "Website list", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Websites", "Account API", "Websites API", "Tracked website", "Event", "DuckDuckGo Icons"], "entries": [{"node": "Websites", "kind": "controllo dell'interfaccia", "what": "The list is opened."}], "effects": [{"node": "Websites", "what": "The websites are shown with their charts."}],
+   "arrows": [
+    {"from": "Websites", "to": "Account API", "data": "request of the websites", "kind": "chiama", "cite": "src/components/hooks/queries/useUserWebsitesQuery.ts:22", "has": "/me/websites"},
+    {"from": "Tracked website", "to": "Account API", "data": "websites of the user", "kind": "legge", "cite": "src/app/api/me/websites/route.ts:26", "has": "getUserWebsites(auth.user.id"},
+    {"from": "Websites", "to": "Websites API", "data": "request of the small charts", "kind": "chiama", "cite": "src/components/hooks/queries/useWebsiteListChartsQuery.ts:33", "has": "/websites/charts"},
+    {"from": "Event", "to": "Websites API", "data": "visits of each website", "kind": "legge", "cite": "src/app/api/websites/charts/route.ts:40", "has": "getWebsiteListCharts(websiteIds"},
+    {"from": "Websites", "to": "DuckDuckGo Icons", "data": "domain of the website", "kind": "chiama", "cite": "src/components/common/Favicon.tsx:16", "has": "FAVICON_URL"}
+   ]},
+  {"name": "Website change", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Website settings", "Websites API", "Tracked website", "Cached record"], "entries": [{"node": "Website settings", "kind": "controllo dell'interfaccia", "what": "The form is submitted."}], "effects": [{"node": "Tracked website", "what": "The website is changed."}, {"node": "Cached record", "what": "The copy is dropped."}],
+   "arrows": [
+    {"from": "Website settings", "to": "Websites API", "data": "name, domain and recording", "kind": "chiama", "cite": "src/app/(main)/websites/[websiteId]/settings/WebsiteEditForm.tsx:8", "has": "useUpdateQuery(`/websites/${websiteId}`)"},
+    {"from": "Websites API", "to": "Tracked website", "data": "changed website", "kind": "scrive", "cite": "src/app/api/websites/[websiteId]/route.ts:72", "has": "updateWebsite(websiteId"},
+    {"from": "Websites API", "to": "Cached record", "data": "cached website removed", "kind": "scrive", "cite": "src/queries/prisma/website.ts:219", "has": "redis.client.del(`website:${websiteId}`)"}
+   ]},
+  {"name": "Website transfer", "area": "amministrazione", "types": ["funzionale"], "nodes": ["Website settings", "Websites API", "Tracked website", "Board"], "entries": [{"node": "Website settings", "kind": "controllo dell'interfaccia", "what": "The transfer is confirmed."}], "effects": [{"node": "Tracked website", "what": "The website belongs to the user or the team."}],
+   "arrows": [
+    {"from": "Website settings", "to": "Websites API", "data": "new owner", "kind": "chiama", "cite": "src/app/(main)/websites/[websiteId]/settings/WebsiteTransferForm.tsx:33", "has": "/transfer`"},
+    {"from": "Websites API", "to": "Tracked website", "data": "website with its new owner", "kind": "scrive", "cite": "src/app/api/websites/[websiteId]/transfer/route.ts:30", "has": "transferWebsite(websiteId"},
+    {"from": "Websites API", "to": "Board", "data": "boards of the website", "kind": "scrive", "cite": "src/queries/prisma/website.ts:241", "has": "tx.board.updateMany"}
+   ]},
+  {"name": "Website data reset", "area": "dati dell'utente", "types": ["funzionale"], "nodes": ["Website settings", "Websites API", "Event", "Session", "Tracked website"], "entries": [{"node": "Website settings", "kind": "controllo dell'interfaccia", "what": "The reset is confirmed."}], "effects": [{"node": "Event", "what": "The collected data in PostgreSQL is deleted."}, {"node": "Tracked website", "what": "Older data is no longer counted."}],
+   "arrows": [
+    {"from": "Website settings", "to": "Websites API", "data": "reset of the website", "kind": "chiama", "cite": "src/app/(main)/websites/[websiteId]/settings/WebsiteResetForm.tsx:16", "has": "/reset`"},
+    {"from": "Websites API", "to": "Event", "data": "events deleted", "kind": "scrive", "cite": "src/queries/prisma/website.ts:79", "has": "tx.websiteEvent.deleteMany"},
+    {"from": "Websites API", "to": "Session", "data": "sessions deleted", "kind": "scrive", "cite": "src/queries/prisma/website.ts:83", "has": "tx.session.deleteMany"},
+    {"from": "Websites API", "to": "Tracked website", "data": "time of the reset", "kind": "scrive", "cite": "src/queries/prisma/website.ts:271", "has": "tx.website.update"}
+   ]},
+  {"name": "Website deletion", "area": "dati dell'utente", "types": ["funzionale"], "nodes": ["Website settings", "Websites API", "Tracked website", "Saved report", "Segment", "Annotation", "Share", "Cached record"], "entries": [{"node": "Website settings", "kind": "controllo dell'interfaccia", "what": "The deletion is confirmed."}], "effects": [{"node": "Tracked website", "what": "The website and what belongs to it are gone."}],
+   "arrows": [
+    {"from": "Website settings", "to": "Websites API", "data": "deletion of the website", "kind": "chiama", "cite": "src/app/(main)/websites/[websiteId]/settings/WebsiteDeleteForm.tsx:16", "has": "useDeleteQuery(`/websites/${websiteId}`)"},
+    {"from": "Websites API", "to": "Tracked website", "data": "website deleted", "kind": "scrive", "cite": "src/app/api/websites/[websiteId]/route.ts:125", "has": "deleteWebsite(websiteId)"},
+    {"from": "Websites API", "to": "Saved report", "data": "reports deleted", "kind": "scrive", "cite": "src/queries/prisma/website.ts:300", "has": "tx.report.deleteMany"},
+    {"from": "Websites API", "to": "Segment", "data": "segments deleted", "kind": "scrive", "cite": "src/queries/prisma/website.ts:304", "has": "tx.segment.deleteMany"},
+    {"from": "Websites API", "to": "Annotation", "data": "annotations deleted", "kind": "scrive", "cite": "src/queries/prisma/website.ts:308", "has": "tx.annotation.deleteMany"},
+    {"from": "Websites API", "to": "Share", "data": "shares deleted", "kind": "scrive", "cite": "src/queries/prisma/website.ts:312", "has": "tx.share.deleteMany"},
+    {"from": "Websites API", "to": "Cached record", "data": "cached website removed", "kind": "scrive", "cite": "src/queries/prisma/website.ts:334", "has": "redis.client.del"}
+   ]},
+  {"name": "Website overview", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Account user", "Overview", "Traffic API", "Permissions", "Event", "Session"], "entries": [{"node": "Overview", "kind": "controllo dell'interfaccia", "what": "A website is opened."}], "effects": [{"node": "Overview", "what": "The numbers are shown."}],
+   "arrows": [
+    {"from": "Account user", "to": "Overview", "data": "website and period", "kind": "usa", "cite": "src/components/hooks/useWebsiteNavItems.tsx:48", "has": "renderPath('')"},
+    {"from": "Overview", "to": "Traffic API", "data": "request of the totals", "kind": "chiama", "cite": "src/components/hooks/queries/useWebsiteStatsQuery.ts:31", "has": "/stats`"},
+    {"from": "Overview", "to": "Traffic API", "data": "request of the chart", "kind": "chiama", "cite": "src/components/hooks/queries/useWebsitePageviewsQuery.ts:25", "has": "/pageviews`"},
+    {"from": "Overview", "to": "Traffic API", "data": "request of the rankings", "kind": "chiama", "cite": "src/components/hooks/queries/useWebsiteMetricsQuery.ts:33", "has": "/metrics`"},
+    {"from": "Traffic API", "to": "Permissions", "data": "user or share, and section", "kind": "chiama", "cite": "src/app/api/websites/[websiteId]/pageviews/route.ts:24", "has": "canViewWebsiteSection"},
+    {"from": "Event", "to": "Traffic API", "data": "page views and events", "kind": "legge", "cite": "src/app/api/websites/[websiteId]/stats/route.ts:26", "has": "getWebsiteStats(websiteId"},
+    {"from": "Session", "to": "Traffic API", "data": "devices and places", "kind": "legge", "cite": "src/app/api/websites/[websiteId]/metrics/route.ts:56", "has": "getSessionMetrics"}
+   ]},
+  {"name": "Period comparison", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Compare", "Traffic API", "Event"], "entries": [{"node": "Compare", "kind": "controllo dell'interfaccia", "what": "The page is opened."}], "effects": [{"node": "Compare", "what": "Both periods are shown."}],
+   "arrows": [
+    {"from": "Compare", "to": "Traffic API", "data": "two periods", "kind": "chiama", "cite": "src/components/hooks/queries/useWebsiteStatsQuery.ts:31", "has": "compare"},
+    {"from": "Event", "to": "Traffic API", "data": "numbers of the other period", "kind": "legge", "cite": "src/app/api/websites/[websiteId]/stats/route.ts:35", "has": "getWebsiteStats(websiteId"}
+   ]},
+  {"name": "Real-time view", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Real-time", "Traffic API", "Event"], "entries": [{"node": "Real-time", "kind": "controllo dell'interfaccia", "what": "The page is opened."}], "effects": [{"node": "Real-time", "what": "The current activity is shown."}],
+   "arrows": [
+    {"from": "Real-time", "to": "Traffic API", "data": "request of the last minutes", "kind": "chiama", "cite": "src/components/hooks/queries/useRealtimeQuery.ts:10", "has": "/realtime/${websiteId}"},
+    {"from": "Event", "to": "Traffic API", "data": "latest activity", "kind": "legge", "cite": "src/app/api/realtime/[websiteId]/route.ts:44", "has": "getRealtimeData(websiteId"}
+   ]},
+  {"name": "Event exploration", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Events", "Events API", "Event", "Event property"], "entries": [{"node": "Events", "kind": "controllo dell'interfaccia", "what": "The page is opened."}], "effects": [{"node": "Events", "what": "Events and properties are shown."}],
+   "arrows": [
+    {"from": "Events", "to": "Events API", "data": "request of the events", "kind": "chiama", "cite": "src/components/hooks/queries/useWebsiteEventsQuery.ts:28", "has": "/events`"},
+    {"from": "Event", "to": "Events API", "data": "events", "kind": "legge", "cite": "src/app/api/websites/[websiteId]/events/route.ts:31", "has": "getWebsiteEvents(websiteId"},
+    {"from": "Events", "to": "Events API", "data": "request of the properties", "kind": "chiama", "cite": "src/components/hooks/queries/useEventDataPropertiesQuery.ts:17", "has": "/event-data/properties`"},
+    {"from": "Event property", "to": "Events API", "data": "properties", "kind": "legge", "cite": "src/app/api/websites/[websiteId]/event-data/properties/route.ts:32", "has": "getEventDataProperties(websiteId"}
+   ]},
+  {"name": "Session exploration", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Sessions", "Sessions API", "Session", "Session property", "Session link"], "entries": [{"node": "Sessions", "kind": "controllo dell'interfaccia", "what": "The page or a session is opened."}], "effects": [{"node": "Sessions", "what": "Sessions and their detail are shown."}],
+   "arrows": [
+    {"from": "Sessions", "to": "Sessions API", "data": "request of the sessions", "kind": "chiama", "cite": "src/components/hooks/queries/useWebsiteSessionsQuery.ts:23", "has": "/sessions`"},
+    {"from": "Session", "to": "Sessions API", "data": "sessions", "kind": "legge", "cite": "src/app/api/websites/[websiteId]/sessions/route.ts:31", "has": "getWebsiteSessions(websiteId"},
+    {"from": "Session link", "to": "Sessions API", "data": "identities of the session", "kind": "legge", "cite": "src/app/api/websites/[websiteId]/sessions/[sessionId]/route.ts:32", "has": "getLinkedDistinctIds"},
+    {"from": "Session property", "to": "Sessions API", "data": "properties of the session", "kind": "legge", "cite": "src/app/api/websites/[websiteId]/sessions/[sessionId]/properties/route.ts:22", "has": "getSessionData(websiteId"}
+   ]},
+  {"name": "Session deletion", "area": "dati dell'utente", "types": ["funzionale"], "nodes": ["Sessions", "Sessions API", "Session", "Event", "Session replay"], "entries": [{"node": "Sessions", "kind": "controllo dell'interfaccia", "what": "The deletion is confirmed; only with PostgreSQL alone."}], "effects": [{"node": "Session", "what": "The session and its data are gone."}],
+   "arrows": [
+    {"from": "Sessions", "to": "Sessions API", "data": "deletion of the session", "kind": "chiama", "cite": "src/app/(main)/websites/[websiteId]/sessions/SessionDeleteButton.tsx:30", "has": "/sessions/${sessionId}`"},
+    {"from": "Sessions API", "to": "Session", "data": "session deleted", "kind": "scrive", "cite": "src/app/api/websites/[websiteId]/sessions/[sessionId]/route.ts:80", "has": "deleteSession(websiteId"},
+    {"from": "Sessions API", "to": "Event", "data": "its events deleted", "kind": "scrive", "cite": "src/queries/prisma/session.ts:106", "has": "tx.websiteEvent.deleteMany"},
+    {"from": "Sessions API", "to": "Session replay", "data": "its replays deleted", "kind": "scrive", "cite": "src/queries/prisma/session.ts:71", "has": "tx.sessionReplay.deleteMany"}
+   ]},
+  {"name": "Data export", "area": "dati dell'utente", "types": ["funzionale"], "nodes": ["Overview", "Traffic API", "Event", "Session"], "entries": [{"node": "Overview", "kind": "controllo dell'interfaccia", "what": "The export button is pressed."}], "effects": [{"node": "Overview", "what": "A ZIP of CSV files is saved by the browser."}],
+   "arrows": [
+    {"from": "Overview", "to": "Traffic API", "data": "request of the export", "kind": "chiama", "cite": "src/components/input/ExportButton.tsx:20", "has": "/export`"},
+    {"from": "Event", "to": "Traffic API", "data": "events, pages and referrers", "kind": "legge", "cite": "src/app/api/websites/[websiteId]/export/route.ts:33", "has": "getPageviewMetrics"},
+    {"from": "Session", "to": "Traffic API", "data": "browsers, systems, devices and countries", "kind": "legge", "cite": "src/app/api/websites/[websiteId]/export/route.ts:35", "has": "getSessionMetrics"}
+   ]},
+  {"name": "Goal definition", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Goals", "Reports API", "Saved report"], "entries": [{"node": "Goals", "kind": "controllo dell'interfaccia", "what": "The form is submitted."}], "effects": [{"node": "Saved report", "what": "The goal is stored."}],
+   "arrows": [
+    {"from": "Goals", "to": "Reports API", "data": "name and parameters of the goal", "kind": "chiama", "cite": "src/app/(main)/websites/[websiteId]/(reports)/goals/GoalEditForm.tsx:32", "has": "/goals${id"},
+    {"from": "Reports API", "to": "Saved report", "data": "goal", "kind": "scrive", "cite": "src/app/api/websites/[websiteId]/goals/route.ts:30", "has": "createReport({"}
+   ]},
+  {"name": "Goal result", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Goals", "Reports API", "Saved report", "Event"], "entries": [{"node": "Goals", "kind": "controllo dell'interfaccia", "what": "The page is opened."}], "effects": [{"node": "Goals", "what": "The result is shown."}],
+   "arrows": [
+    {"from": "Goals", "to": "Reports API", "data": "goal and period", "kind": "chiama", "cite": "src/components/hooks/queries/useGoalQuery.ts:12", "has": "goals/${params.id}/stats"},
+    {"from": "Saved report", "to": "Reports API", "data": "goal", "kind": "legge", "cite": "src/app/api/websites/[websiteId]/goals/[goalId]/stats/route.ts:16", "has": "getReport(goalId)"},
+    {"from": "Event", "to": "Reports API", "data": "events of the goal", "kind": "legge", "cite": "src/app/api/websites/[websiteId]/goals/[goalId]/stats/route.ts:23", "has": "getGoal(websiteId"}
+   ]},
+  {"name": "Funnel definition", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Funnels", "Reports API", "Saved report"], "entries": [{"node": "Funnels", "kind": "controllo dell'interfaccia", "what": "The form is submitted."}], "effects": [{"node": "Saved report", "what": "The funnel is stored."}],
+   "arrows": [
+    {"from": "Funnels", "to": "Reports API", "data": "steps of the funnel", "kind": "chiama", "cite": "src/app/(main)/websites/[websiteId]/(reports)/funnels/FunnelEditForm.tsx:171", "has": "/funnels${id"},
+    {"from": "Reports API", "to": "Saved report", "data": "funnel", "kind": "scrive", "cite": "src/app/api/websites/[websiteId]/funnels/route.ts:30", "has": "createReport({"}
+   ]},
+  {"name": "Funnel result", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Funnels", "Reports API", "Saved report", "Event"], "entries": [{"node": "Funnels", "kind": "controllo dell'interfaccia", "what": "The page is opened."}], "effects": [{"node": "Funnels", "what": "The result is shown."}],
+   "arrows": [
+    {"from": "Funnels", "to": "Reports API", "data": "funnel and period", "kind": "chiama", "cite": "src/components/hooks/queries/useFunnelQuery.ts:12", "has": "funnels/${params.id}/stats"},
+    {"from": "Saved report", "to": "Reports API", "data": "funnel", "kind": "legge", "cite": "src/app/api/websites/[websiteId]/funnels/[funnelId]/stats/route.ts:16", "has": "getReport(funnelId)"},
+    {"from": "Event", "to": "Reports API", "data": "events of the steps", "kind": "legge", "cite": "src/app/api/websites/[websiteId]/funnels/[funnelId]/stats/route.ts:23", "has": "getFunnel(websiteId"}
+   ]},
+  {"name": "Journey report", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Journeys", "Reports API", "Event"], "entries": [{"node": "Journeys", "kind": "controllo dell'interfaccia", "what": "The page is opened."}], "effects": [{"node": "Journeys", "what": "The paths are shown."}],
+   "arrows": [
+    {"from": "Journeys", "to": "Reports API", "data": "steps and period", "kind": "chiama", "cite": "src/components/hooks/queries/useJourneyQuery.ts:11", "has": "'journeys'"},
+    {"from": "Event", "to": "Reports API", "data": "paths of the visitors", "kind": "legge", "cite": "src/app/api/websites/[websiteId]/journeys/route.ts:17", "has": "getJourney(websiteId"}
+   ]},
+  {"name": "Retention report", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Retention", "Reports API", "Event"], "entries": [{"node": "Retention", "kind": "controllo dell'interfaccia", "what": "The page is opened."}], "effects": [{"node": "Retention", "what": "The returns are shown."}],
+   "arrows": [
+    {"from": "Retention", "to": "Reports API", "data": "period", "kind": "chiama", "cite": "src/components/hooks/queries/useRetentionQuery.ts:10", "has": "'retention'"},
+    {"from": "Event", "to": "Reports API", "data": "returns of the visitors", "kind": "legge", "cite": "src/app/api/websites/[websiteId]/retention/route.ts:17", "has": "getRetention(websiteId"}
+   ]},
+  {"name": "Attribution report", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Attribution", "Reports API", "Event"], "entries": [{"node": "Attribution", "kind": "controllo dell'interfaccia", "what": "The page is opened."}], "effects": [{"node": "Attribution", "what": "The credited sources are shown."}],
+   "arrows": [
+    {"from": "Attribution", "to": "Reports API", "data": "model and conversion", "kind": "chiama", "cite": "src/components/hooks/queries/useAttributionQuery.ts:13", "has": "'attribution'"},
+    {"from": "Event", "to": "Reports API", "data": "sources of the conversions", "kind": "legge", "cite": "src/app/api/websites/[websiteId]/attribution/route.ts:20", "has": "getAttribution(websiteId"}
+   ]},
+  {"name": "Breakdown report", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Breakdown", "Reports API", "Event"], "entries": [{"node": "Breakdown", "kind": "controllo dell'interfaccia", "what": "The page is opened."}], "effects": [{"node": "Breakdown", "what": "The table is shown."}],
+   "arrows": [
+    {"from": "Breakdown", "to": "Reports API", "data": "fields and period", "kind": "chiama", "cite": "src/components/hooks/queries/useBreakdownQuery.ts:10", "has": "'breakdown'"},
+    {"from": "Event", "to": "Reports API", "data": "numbers by the fields", "kind": "legge", "cite": "src/app/api/websites/[websiteId]/breakdown/route.ts:17", "has": "getBreakdown(websiteId"}
+   ]},
+  {"name": "Campaign report", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["UTM Parameters", "Reports API", "Event"], "entries": [{"node": "UTM Parameters", "kind": "controllo dell'interfaccia", "what": "The page is opened."}], "effects": [{"node": "UTM Parameters", "what": "The parameters are shown."}],
+   "arrows": [
+    {"from": "UTM Parameters", "to": "Reports API", "data": "parameter and period", "kind": "chiama", "cite": "src/components/hooks/queries/useUTMMetricsQuery.ts:9", "has": "'utm/metrics'"},
+    {"from": "Event", "to": "Reports API", "data": "campaign parameters", "kind": "legge", "cite": "src/app/api/websites/[websiteId]/utm/metrics/route.ts:17", "has": "getUTM("}
+   ]},
+  {"name": "Revenue report", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Revenue", "Reports API", "Revenue record"], "entries": [{"node": "Revenue", "kind": "controllo dell'interfaccia", "what": "The page is opened."}], "effects": [{"node": "Revenue", "what": "The revenue is shown."}],
+   "arrows": [
+    {"from": "Revenue", "to": "Reports API", "data": "currency and period", "kind": "chiama", "cite": "src/components/hooks/queries/useRevenueChartQuery.ts:34", "has": "/revenue/chart`"},
+    {"from": "Revenue record", "to": "Reports API", "data": "amounts", "kind": "legge", "cite": "src/app/api/websites/[websiteId]/revenue/chart/route.ts:33", "has": "getRevenueChart(websiteId"}
+   ]},
+  {"name": "Performance report", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Performance", "Reports API", "Event"], "entries": [{"node": "Performance", "kind": "controllo dell'interfaccia", "what": "The page is opened."}], "effects": [{"node": "Performance", "what": "The Web Vitals are shown."}],
+   "arrows": [
+    {"from": "Performance", "to": "Reports API", "data": "period", "kind": "chiama", "cite": "src/components/hooks/queries/usePerformanceStatsQuery.ts:10", "has": "'performance/stats'"},
+    {"from": "Event", "to": "Reports API", "data": "Web Vitals", "kind": "legge", "cite": "src/app/api/websites/[websiteId]/performance/stats/route.ts:18", "has": "getPerformanceStats(websiteId"}
+   ]},
+  {"name": "Heatmap view", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Heatmaps", "Replays and heatmaps API", "Heatmap event"], "entries": [{"node": "Heatmaps", "kind": "controllo dell'interfaccia", "what": "The page is opened."}], "effects": [{"node": "Heatmaps", "what": "The heatmap is drawn."}],
+   "arrows": [
+    {"from": "Heatmaps", "to": "Replays and heatmaps API", "data": "page and period", "kind": "chiama", "cite": "src/components/hooks/queries/useHeatmapQuery.ts:10", "has": "'heatmaps'"},
+    {"from": "Heatmap event", "to": "Replays and heatmaps API", "data": "clicks and scrolls", "kind": "legge", "cite": "src/app/api/websites/[websiteId]/heatmaps/route.ts:17", "has": "getHeatmap(websiteId"}
+   ]},
+  {"name": "Replay playback", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Replays", "Replays and heatmaps API", "Session replay"], "entries": [{"node": "Replays", "kind": "controllo dell'interfaccia", "what": "A replay is opened."}], "effects": [{"node": "Replays", "what": "The visit is played."}],
+   "arrows": [
+    {"from": "Replays", "to": "Replays and heatmaps API", "data": "replay", "kind": "chiama", "cite": "src/components/hooks/queries/useReplayQuery.ts:20", "has": "/replays/${replayId}`"},
+    {"from": "Session replay", "to": "Replays and heatmaps API", "data": "chunks of the recording", "kind": "legge", "cite": "src/app/api/websites/[websiteId]/replays/[replayId]/route.ts:94", "has": "getReplayChunks(websiteId"}
+   ]},
+  {"name": "Replay saving", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Replays", "Replays and heatmaps API", "Saved replay"], "entries": [{"node": "Replays", "kind": "controllo dell'interfaccia", "what": "The form is submitted."}], "effects": [{"node": "Saved replay", "what": "The replay is kept."}],
+   "arrows": [
+    {"from": "Replays", "to": "Replays and heatmaps API", "data": "name of the replay", "kind": "chiama", "cite": "src/app/(main)/websites/[websiteId]/replays/[replayId]/ReplaySaveForm.tsx:26", "has": "/replays/saved/${replayId}`"},
+    {"from": "Replays and heatmaps API", "to": "Saved replay", "data": "saved replay", "kind": "scrive", "cite": "src/app/api/websites/[websiteId]/replays/saved/[replayId]/route.ts:54", "has": "createReplaySaved(websiteId"}
+   ]},
+  {"name": "Error review", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Errors", "Errors API", "Error issue", "Error occurrence"], "entries": [{"node": "Errors", "kind": "controllo dell'interfaccia", "what": "The page is opened."}], "effects": [{"node": "Errors", "what": "Issues and occurrences are shown."}],
+   "arrows": [
+    {"from": "Errors", "to": "Errors API", "data": "filters", "kind": "chiama", "cite": "src/app/(main)/websites/[websiteId]/errors/ErrorShared.tsx:44", "has": "/errors${path}`"},
+    {"from": "Error issue", "to": "Errors API", "data": "issues", "kind": "legge", "cite": "src/app/api/websites/[websiteId]/errors/route.ts:10", "has": "getErrorIssues(access.scope"},
+    {"from": "Error occurrence", "to": "Errors API", "data": "occurrences", "kind": "legge", "cite": "src/app/api/websites/[websiteId]/errors/[issueId]/events/route.ts:13", "has": "getErrorEvents(access.scope"}
+   ]},
+  {"name": "Error issue status", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Errors", "Errors API", "Error issue"], "entries": [{"node": "Errors", "kind": "controllo dell'interfaccia", "what": "A status is chosen."}], "effects": [{"node": "Error issue", "what": "The status is changed."}],
+   "arrows": [
+    {"from": "Errors", "to": "Errors API", "data": "new status", "kind": "chiama", "cite": "src/app/(main)/websites/[websiteId]/errors/[issueId]/ErrorIssuePage.tsx:48", "has": "patch(`/websites/${websiteId}/errors/${issueId}`"},
+    {"from": "Errors API", "to": "Error issue", "data": "status", "kind": "scrive", "cite": "src/app/api/websites/[websiteId]/errors/[issueId]/route.ts:21", "has": "errorIssue.updateMany"}
+   ]},
+  {"name": "Segment definition", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Segments", "Cohorts", "Segments API", "Segment"], "entries": [{"node": "Segments", "kind": "controllo dell'interfaccia", "what": "The form is submitted."}, {"node": "Cohorts", "kind": "controllo dell'interfaccia", "what": "The form is submitted."}], "effects": [{"node": "Segment", "what": "The definition is stored."}],
+   "arrows": [
+    {"from": "Segments", "to": "Segments API", "data": "filters of the segment", "kind": "chiama", "cite": "src/app/(main)/websites/[websiteId]/segments/SegmentEditForm.tsx:44", "has": "/segments${segmentId"},
+    {"from": "Cohorts", "to": "Segments API", "data": "action and period of the cohort", "kind": "chiama", "cite": "src/app/(main)/websites/[websiteId]/cohorts/CohortEditForm.tsx:44", "has": "/segments${cohortId"},
+    {"from": "Segments API", "to": "Segment", "data": "segment or cohort", "kind": "scrive", "cite": "src/app/api/websites/[websiteId]/segments/route.ts:72", "has": "createSegment({"}
+   ]},
+  {"name": "Annotation", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Overview", "Annotations API", "Annotation"], "entries": [{"node": "Overview", "kind": "controllo dell'interfaccia", "what": "The note is saved."}], "effects": [{"node": "Annotation", "what": "The note is stored."}],
+   "arrows": [
+    {"from": "Overview", "to": "Annotations API", "data": "date and note", "kind": "chiama", "cite": "src/app/(main)/websites/[websiteId]/annotations/AnnotationEditForm.tsx:46", "has": "/annotations${annotation"},
+    {"from": "Annotations API", "to": "Annotation", "data": "note", "kind": "scrive", "cite": "src/app/api/websites/[websiteId]/annotations/route.ts:61", "has": "createAnnotation({"}
+   ]},
+  {"name": "Search Console queries", "area": "integrazioni esterne", "types": ["funzionale"], "nodes": ["Searches", "Umami Cloud"], "entries": [{"node": "Searches", "kind": "controllo dell'interfaccia", "what": "The page is opened, in cloud mode."}], "effects": [{"node": "Searches", "what": "The queries are shown."}],
+   "arrows": [
+    {"from": "Searches", "to": "Umami Cloud", "data": "website, dimension and period", "kind": "chiama", "cite": "src/components/hooks/queries/useSearchConsoleQuery.ts:57", "has": "httpGet(getQueryUrl()"}
+   ]},
+  {"name": "Advertising numbers", "area": "integrazioni esterne", "types": ["funzionale"], "nodes": ["Ads", "Umami Cloud"], "entries": [{"node": "Ads", "kind": "controllo dell'interfaccia", "what": "The page is opened, in cloud mode."}], "effects": [{"node": "Ads", "what": "The numbers are shown."}],
+   "arrows": [
+    {"from": "Ads", "to": "Umami Cloud", "data": "website, dimension and period", "kind": "chiama", "cite": "src/components/hooks/queries/useGoogleAdsQuery.ts:71", "has": "httpGet(getQueryUrl()"}
+   ]},
+  {"name": "Board composition", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Account user", "Boards", "Boards API", "Board"], "entries": [{"node": "Boards", "kind": "controllo dell'interfaccia", "what": "The board is saved."}], "effects": [{"node": "Board", "what": "The board is stored."}],
+   "arrows": [
+    {"from": "Account user", "to": "Boards", "data": "name and components", "kind": "usa", "cite": "src/app/(main)/boards/BoardEditForm.tsx:63", "has": "'/boards'"},
+    {"from": "Boards", "to": "Boards API", "data": "new or changed board", "kind": "chiama", "cite": "src/app/(main)/boards/BoardProvider.tsx:96", "has": "post(`/boards/${boardData.id}`"},
+    {"from": "Boards API", "to": "Board", "data": "board", "kind": "scrive", "cite": "src/app/api/boards/[boardId]/route.ts:84", "has": "updateBoard(boardId"}
+   ]},
+  {"name": "Board copy", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Boards", "Boards API", "Board"], "entries": [{"node": "Boards", "kind": "controllo dell'interfaccia", "what": "The copy is confirmed."}], "effects": [{"node": "Board", "what": "A copy is stored."}],
+   "arrows": [
+    {"from": "Boards", "to": "Boards API", "data": "board to copy", "kind": "chiama", "cite": "src/app/(main)/boards/BoardCloneForm.tsx:57", "has": "/clone`"},
+    {"from": "Boards API", "to": "Board", "data": "copy of the board", "kind": "scrive", "cite": "src/app/api/boards/[boardId]/clone/route.ts:69", "has": "createBoard({"}
+   ]},
+  {"name": "Dashboard composition", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Dashboard", "Boards API", "Board"], "entries": [{"node": "Dashboard", "kind": "controllo dell'interfaccia", "what": "The dashboard is saved."}], "effects": [{"node": "Board", "what": "The dashboard is stored."}],
+   "arrows": [
+    {"from": "Dashboard", "to": "Boards API", "data": "components of the dashboard", "kind": "chiama", "cite": "src/app/(main)/dashboard/DashboardProvider.tsx:73", "has": "post('/dashboard'"},
+    {"from": "Boards API", "to": "Board", "data": "board with the user's id", "kind": "scrive", "cite": "src/app/api/dashboard/route.ts:59", "has": "createBoard({"}
+   ]},
+  {"name": "Website share creation", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Website settings", "Shares API", "Share"], "entries": [{"node": "Website settings", "kind": "controllo dell'interfaccia", "what": "The form is submitted."}], "effects": [{"node": "Share", "what": "The share is stored."}],
+   "arrows": [
+    {"from": "Website settings", "to": "Shares API", "data": "name and allowed sections", "kind": "chiama", "cite": "src/app/(main)/websites/[websiteId]/settings/ShareEditForm.tsx:85", "has": "/shares`"},
+    {"from": "Shares API", "to": "Share", "data": "share with its slug", "kind": "scrive", "cite": "src/app/api/websites/[websiteId]/shares/route.ts:67", "has": "createShare({"}
+   ]},
+  {"name": "Board share creation", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Boards", "Boards API", "Share"], "entries": [{"node": "Boards", "kind": "controllo dell'interfaccia", "what": "The form is submitted."}], "effects": [{"node": "Share", "what": "The share is stored."}],
+   "arrows": [
+    {"from": "Boards", "to": "Boards API", "data": "name of the share", "kind": "chiama", "cite": "src/app/(main)/boards/[boardId]/BoardShareCreateForm.tsx:35", "has": "/boards/${boardId}/shares`"},
+    {"from": "Boards API", "to": "Share", "data": "share of the board", "kind": "scrive", "cite": "src/app/api/boards/[boardId]/shares/route.ts:59", "has": "createShare({"}
+   ]},
+  {"name": "Shared report view", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Share viewer", "Shared report", "Shares API", "Share", "Cloud account", "Traffic API", "Authentication", "Event"], "entries": [{"node": "Shared report", "kind": "rotta", "what": "GET /share/{slug}"}], "effects": [{"node": "Shared report", "what": "The allowed sections are shown."}],
+   "arrows": [
+    {"from": "Share viewer", "to": "Shared report", "data": "share link", "kind": "usa", "cite": "src/app/share/[slug]/layout.tsx:12", "has": "ShareProvider slug={slug}"},
+    {"from": "Shared report", "to": "Shares API", "data": "slug", "kind": "chiama", "cite": "src/components/hooks/queries/useShareTokenQuery.ts:11", "has": "get(`/share/${slug}`)"},
+    {"from": "Share", "to": "Shares API", "data": "share of the slug", "kind": "legge", "cite": "src/app/api/share/[slug]/route.ts:122", "has": "getShareByCode(slug)"},
+    {"from": "Cloud account", "to": "Shares API", "data": "branding of the account", "kind": "legge", "cite": "src/app/api/share/[slug]/route.ts:42", "has": "white-label:${accountId}"},
+    {"from": "Shared report", "to": "Traffic API", "data": "request with the share token", "kind": "chiama", "cite": "src/components/hooks/useApi.ts:23", "has": "SHARE_TOKEN_HEADER"},
+    {"from": "Traffic API", "to": "Authentication", "data": "request", "kind": "chiama", "cite": "src/lib/request.ts:58", "has": "checkAuth(request)"},
+    {"from": "Share", "to": "Authentication", "data": "share of the token, checked again", "kind": "legge", "cite": "src/lib/auth.ts:218", "has": "getShare(token.shareId)"},
+    {"from": "Event", "to": "Traffic API", "data": "numbers of the website", "kind": "legge", "cite": "src/app/api/websites/[websiteId]/stats/route.ts:26", "has": "getWebsiteStats(websiteId"}
+   ]},
+  {"name": "Link creation", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Links", "Links API", "Link"], "entries": [{"node": "Links", "kind": "controllo dell'interfaccia", "what": "The form is submitted."}], "effects": [{"node": "Link", "what": "The link is stored."}],
+   "arrows": [
+    {"from": "Links", "to": "Links API", "data": "name, destination and slug", "kind": "chiama", "cite": "src/app/(main)/links/LinkEditForm.tsx:37", "has": "'/links'"},
+    {"from": "Links API", "to": "Link", "data": "link", "kind": "scrive", "cite": "src/app/api/links/route.ts:74", "has": "createLink(data)"}
+   ]},
+  {"name": "Pixel creation", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Pixels", "Pixels API", "Pixel"], "entries": [{"node": "Pixels", "kind": "controllo dell'interfaccia", "what": "The form is submitted."}], "effects": [{"node": "Pixel", "what": "The pixel is stored."}],
+   "arrows": [
+    {"from": "Pixels", "to": "Pixels API", "data": "name and slug", "kind": "chiama", "cite": "src/app/(main)/pixels/PixelEditForm.tsx:35", "has": "'/pixels'"},
+    {"from": "Pixels API", "to": "Pixel", "data": "pixel", "kind": "scrive", "cite": "src/app/api/pixels/route.ts:70", "has": "createPixel(data)"}
+   ]},
+  {"name": "Team creation", "area": "amministrazione", "types": ["funzionale"], "nodes": ["Teams", "Teams API", "Cloud account", "Team"], "entries": [{"node": "Teams", "kind": "controllo dell'interfaccia", "what": "The form is submitted."}], "effects": [{"node": "Team", "what": "The team is stored."}, {"node": "Cloud account", "what": "In cloud mode the team's plan is cached."}],
+   "arrows": [
+    {"from": "Teams", "to": "Teams API", "data": "name of the team", "kind": "chiama", "cite": "src/app/(main)/teams/TeamAddForm.tsx:22", "has": "useUpdateQuery('/teams')"},
+    {"from": "Teams API", "to": "Cloud account", "data": "plan of the team's owner", "kind": "scrive", "cite": "src/app/api/teams/route.ts:79", "has": "redis.client.set("},
+    {"from": "Teams API", "to": "Team", "data": "team and its access code", "kind": "scrive", "cite": "src/app/api/teams/route.ts:69", "has": "createTeam("}
+   ]},
+  {"name": "Team joining", "area": "amministrazione", "types": ["funzionale"], "nodes": ["Teams", "Teams API", "Team", "Team member"], "entries": [{"node": "Teams", "kind": "controllo dell'interfaccia", "what": "The code is submitted."}], "effects": [{"node": "Team member", "what": "The user is a member."}],
+   "arrows": [
+    {"from": "Teams", "to": "Teams API", "data": "access code", "kind": "chiama", "cite": "src/app/(main)/teams/TeamJoinForm.tsx:13", "has": "useUpdateQuery('/teams/join')"},
+    {"from": "Team", "to": "Teams API", "data": "team of the code", "kind": "legge", "cite": "src/app/api/teams/join/route.ts:20", "has": "findTeam({"},
+    {"from": "Teams API", "to": "Team member", "data": "new member", "kind": "scrive", "cite": "src/app/api/teams/join/route.ts:37", "has": "createTeamUser(auth.user.id"}
+   ]},
+  {"name": "Team member role", "area": "amministrazione", "types": ["funzionale"], "nodes": ["Teams", "Teams API", "Team member"], "entries": [{"node": "Teams", "kind": "controllo dell'interfaccia", "what": "The form is submitted."}], "effects": [{"node": "Team member", "what": "The role is changed."}],
+   "arrows": [
+    {"from": "Teams", "to": "Teams API", "data": "role of the member", "kind": "chiama", "cite": "src/app/(main)/teams/[teamId]/TeamMemberEditForm.tsx:26", "has": "/teams/${teamId}/users/${userId}`"},
+    {"from": "Teams API", "to": "Team member", "data": "role", "kind": "scrive", "cite": "src/app/api/teams/[teamId]/users/[userId]/route.ts:67", "has": "updateTeamUser(teamUser.id"}
+   ]},
+  {"name": "Team departure", "area": "amministrazione", "types": ["funzionale"], "nodes": ["Teams", "Teams API", "Team member"], "entries": [{"node": "Teams", "kind": "controllo dell'interfaccia", "what": "The departure is confirmed."}], "effects": [{"node": "Team member", "what": "The membership is gone."}],
+   "arrows": [
+    {"from": "Teams", "to": "Teams API", "data": "member who leaves", "kind": "chiama", "cite": "src/app/(main)/teams/TeamLeaveForm.tsx:18", "has": "/teams/${teamId}/users/${userId}`"},
+    {"from": "Teams API", "to": "Team member", "data": "member removed", "kind": "scrive", "cite": "src/app/api/teams/[teamId]/users/[userId]/route.ts:109", "has": "deleteTeamUser(teamId"}
+   ]},
+  {"name": "Team deletion", "area": "amministrazione", "types": ["funzionale"], "nodes": ["Teams", "Teams API", "Team", "Cached record"], "entries": [{"node": "Teams", "kind": "controllo dell'interfaccia", "what": "The deletion is confirmed."}], "effects": [{"node": "Team", "what": "The team is gone."}],
+   "arrows": [
+    {"from": "Teams", "to": "Teams API", "data": "team to delete", "kind": "chiama", "cite": "src/app/(main)/teams/[teamId]/TeamDeleteForm.tsx:16", "has": "useDeleteQuery(`/teams/${teamId}`)"},
+    {"from": "Teams API", "to": "Team", "data": "team deleted", "kind": "scrive", "cite": "src/app/api/teams/[teamId]/route.ts:76", "has": "deleteTeam(teamId)"},
+    {"from": "Teams API", "to": "Cached record", "data": "cached links and pixels removed", "kind": "scrive", "cite": "src/queries/prisma/team.ts:212", "has": "redis.client.del(`link:${slug}`)"}
+   ]},
+  {"name": "User creation", "area": "amministrazione", "types": ["funzionale"], "nodes": ["Administrator", "Administered users", "Users API", "User"], "entries": [{"node": "Administered users", "kind": "controllo dell'interfaccia", "what": "The form is submitted."}], "effects": [{"node": "User", "what": "The user is stored."}],
+   "arrows": [
+    {"from": "Administrator", "to": "Administered users", "data": "name, password and role", "kind": "usa", "cite": "src/app/(main)/admin/users/UserAddForm.tsx:16", "has": "useUpdateQuery(`/users`)"},
+    {"from": "Administered users", "to": "Users API", "data": "name, password and role", "kind": "chiama", "cite": "src/app/(main)/admin/users/UserAddForm.tsx:16", "has": "useUpdateQuery(`/users`)"},
+    {"from": "Users API", "to": "User", "data": "new user", "kind": "scrive", "cite": "src/app/api/users/route.ts:37", "has": "createUser({"}
+   ]},
+  {"name": "User change", "area": "amministrazione", "types": ["funzionale"], "nodes": ["Administered users", "Users API", "User"], "entries": [{"node": "Administered users", "kind": "controllo dell'interfaccia", "what": "The form is submitted."}], "effects": [{"node": "User", "what": "The user is changed."}],
+   "arrows": [
+    {"from": "Administered users", "to": "Users API", "data": "name, password and role", "kind": "chiama", "cite": "src/app/(main)/admin/users/[userId]/UserEditForm.tsx:19", "has": "useUpdateQuery(`/users/${userId}`)"},
+    {"from": "Users API", "to": "User", "data": "changed user", "kind": "scrive", "cite": "src/app/api/users/[userId]/route.ts:79", "has": "updateUser(userId"}
+   ]},
+  {"name": "User deletion", "area": "dati dell'utente", "types": ["funzionale"], "nodes": ["Administered users", "Users API", "User", "Tracked website", "Event"], "entries": [{"node": "Administered users", "kind": "controllo dell'interfaccia", "what": "The deletion is confirmed."}], "effects": [{"node": "User", "what": "The user and what the user owns are gone."}],
+   "arrows": [
+    {"from": "Administered users", "to": "Users API", "data": "user to delete", "kind": "chiama", "cite": "src/app/(main)/admin/users/UserDeleteForm.tsx:16", "has": "useDeleteQuery(`/users/${userId}`)"},
+    {"from": "Users API", "to": "User", "data": "user deleted", "kind": "scrive", "cite": "src/app/api/users/[userId]/route.ts:104", "has": "deleteUser(userId)"},
+    {"from": "Users API", "to": "Event", "data": "events of the user's websites deleted", "kind": "scrive", "cite": "src/queries/prisma/user.ts:216", "has": "client.websiteEvent.deleteMany"},
+    {"from": "Users API", "to": "Tracked website", "data": "websites of the user deleted", "kind": "scrive", "cite": "src/queries/prisma/user.ts:261", "has": "client.website.deleteMany"}
+   ]},
+  {"name": "Two-factor policy", "area": "amministrazione", "types": ["funzionale"], "nodes": ["Administrator", "Security policy", "Administration API", "Application setting"], "entries": [{"node": "Security policy", "kind": "controllo dell'interfaccia", "what": "The switch is changed."}], "effects": [{"node": "Application setting", "what": "Everyone must have a second factor, or not."}],
+   "arrows": [
+    {"from": "Administrator", "to": "Security policy", "data": "requirement of the second factor", "kind": "usa", "cite": "src/app/(main)/admin/security/AdminSecurityPage.tsx:11", "has": "/admin/2fa/global"},
+    {"from": "Security policy", "to": "Administration API", "data": "requirement of the second factor", "kind": "chiama", "cite": "src/app/(main)/admin/security/AdminSecurityPage.tsx:11", "has": "/admin/2fa/global"},
+    {"from": "Administration API", "to": "Application setting", "data": "requirement", "kind": "scrive", "cite": "src/app/api/admin/2fa/global/route.ts:31", "has": "appSetting.upsert"}
+   ]},
+  {"name": "Second factor reset by the administrator", "area": "amministrazione", "types": ["funzionale"], "nodes": ["Administered users", "Administration API", "Two-factor credential"], "entries": [{"node": "Administered users", "kind": "controllo dell'interfaccia", "what": "The reset is confirmed."}], "effects": [{"node": "Two-factor credential", "what": "The user has no second factor."}],
+   "arrows": [
+    {"from": "Administered users", "to": "Administration API", "data": "user", "kind": "chiama", "cite": "src/app/(main)/admin/users/[userId]/UserTwoFactorSettings.tsx:47", "has": "useDeleteQuery(`/admin/users/${userId}/2fa`)"},
+    {"from": "Administration API", "to": "Two-factor credential", "data": "second factor removed", "kind": "scrive", "cite": "src/app/api/admin/users/[userId]/2fa/route.ts:78", "has": "twoFactorAuth.deleteMany"}
+   ]},
+  {"name": "Question from an assistant over HTTP", "area": "integrazioni esterne", "types": ["funzionale"], "nodes": ["MCP client", "MCP endpoint", "Authentication", "API key", "MCP server", "API client", "Traffic API"], "entries": [{"node": "MCP endpoint", "kind": "rotta", "what": "POST /mcp, where MCP_ENABLED is 1."}], "effects": [{"node": "Traffic API", "what": "The analytics are read as the key's owner."}],
+   "arrows": [
+    {"from": "MCP client", "to": "MCP endpoint", "data": "tool call with an API key", "kind": "chiama", "cite": "src/app/mcp/route.ts:76", "has": "export async function POST"},
+    {"from": "MCP endpoint", "to": "Authentication", "data": "API key", "kind": "chiama", "cite": "src/lib/mcp/auth.ts:26", "has": "checkApiKeyAuth(request, token)"},
+    {"from": "API key", "to": "Authentication", "data": "key by its hash", "kind": "legge", "cite": "src/lib/auth.ts:44", "has": "getApiKeyByHash"},
+    {"from": "MCP endpoint", "to": "MCP server", "data": "tool call", "kind": "chiama", "cite": "src/app/mcp/route.ts:57", "has": "handler.fetch(request, { authInfo })"},
+    {"from": "MCP server", "to": "API client", "data": "read of the analytics", "kind": "chiama", "cite": "packages/mcp/src/tools/stats.ts:74", "has": "client.getWebsiteStats({"},
+    {"from": "API client", "to": "MCP endpoint", "data": "request inside the process", "kind": "chiama", "cite": "src/app/mcp/route.ts:38", "has": "createInProcessFetch()"},
+    {"from": "MCP endpoint", "to": "Traffic API", "data": "request to the route's handler", "kind": "chiama", "cite": "src/lib/mcp/dispatch.ts:39", "has": "websites/[websiteId]/stats/route"}
+   ]},
+  {"name": "Question from a local assistant", "area": "integrazioni esterne", "types": ["funzionale"], "nodes": ["MCP client", "MCP server", "API client", "Traffic API", "Umami Cloud"], "entries": [{"node": "MCP server", "kind": "comando", "what": "An assistant starts umami-mcp."}], "effects": [{"node": "Traffic API", "what": "The analytics of the named server are read."}, {"node": "Umami Cloud", "what": "The analytics of the hosted service are read."}],
+   "arrows": [
+    {"from": "MCP client", "to": "MCP server", "data": "tool call on standard input", "kind": "chiama", "cite": "packages/mcp/src/stdio.ts:60", "has": "serveStdio("},
+    {"from": "MCP server", "to": "API client", "data": "read of the analytics", "kind": "chiama", "cite": "packages/mcp/src/tools/stats.ts:74", "has": "client.getWebsiteStats({"},
+    {"from": "API client", "to": "Traffic API", "data": "request to the self-hosted server", "kind": "chiama", "cite": "packages/mcp/src/stdio.ts:44", "has": "/api`"},
+    {"from": "API client", "to": "Umami Cloud", "data": "request to the hosted API", "kind": "chiama", "cite": "packages/api-client/src/client.ts:57", "has": "DEFAULT_BASE_URL"}
+   ]},
+  {"name": "Legacy report request", "area": "integrazioni esterne", "types": ["funzionale"], "nodes": ["API developer", "Legacy reports API", "Saved report", "Event"], "entries": [{"node": "Legacy reports API", "kind": "rotta", "what": "/api/reports and /api/websites/{websiteId}/reports, rewritten to /compat"}], "effects": [{"node": "Legacy reports API", "what": "The report is answered."}],
+   "arrows": [
+    {"from": "API developer", "to": "Legacy reports API", "data": "report request of the older API", "kind": "chiama", "cite": "next.config.ts:241", "has": "/api/reports/:path*"},
+    {"from": "Saved report", "to": "Legacy reports API", "data": "saved reports", "kind": "legge", "cite": "src/app/(compat)/compat/api/reports/route.ts:43", "has": "getReports("},
+    {"from": "Event", "to": "Legacy reports API", "data": "events of the report", "kind": "legge", "cite": "src/app/(compat)/compat/api/reports/funnel/route.ts:23", "has": "getFunnel(websiteId"}
+   ]},
+  {"name": "Cloud plan limits", "area": "pagamenti e abbonamenti", "types": ["funzionale"], "nodes": ["Web app", "Sign-in API", "Cloud account", "Umami Cloud"], "entries": [{"node": "Web app", "kind": "controllo dell'interfaccia", "what": "The app is opened in cloud mode."}], "effects": [{"node": "Umami Cloud", "what": "An overdue owner is sent to the billing page."}],
+   "arrows": [
+    {"from": "Web app", "to": "Sign-in API", "data": "request of the subscription", "kind": "chiama", "cite": "src/components/hooks/useSubscription.ts:28", "has": "/auth/subscription"},
+    {"from": "Cloud account", "to": "Sign-in API", "data": "account and billing status", "kind": "legge", "cite": "src/lib/load.ts:43", "has": "account:${userId}"},
+    {"from": "Web app", "to": "Umami Cloud", "data": "redirect to the billing page", "kind": "trasferisce", "cite": "src/app/(main)/App.tsx:54", "has": "/settings/billing"}
+   ]},
+  {"name": "Update notice", "area": "esercizio", "types": ["funzionale"], "nodes": ["Administrator", "Web app", "Umami update service"], "entries": [{"node": "Web app", "kind": "controllo dell'interfaccia", "what": "An administrator opens the app in production."}], "effects": [{"node": "Web app", "what": "A newer version is announced."}],
+   "arrows": [
+    {"from": "Administrator", "to": "Web app", "data": "app opened", "kind": "usa", "cite": "src/app/(main)/UpdateNotice.tsx:17", "has": "user?.isAdmin"},
+    {"from": "Web app", "to": "Umami update service", "data": "current version", "kind": "chiama", "cite": "src/store/version.ts:20", "has": "fetch(`${UPDATES_URL}"}
+   ]},
+  {"name": "Usage telemetry", "area": "esercizio", "types": ["tecnico"], "nodes": ["Web app", "System API", "Umami telemetry"], "entries": [{"node": "Web app", "kind": "controllo dell'interfaccia", "what": "The app is opened in production."}], "effects": [{"node": "Umami telemetry", "what": "The browser loads the pixel."}],
+   "arrows": [
+    {"from": "Web app", "to": "System API", "data": "request of the telemetry script", "kind": "chiama", "cite": "src/app/(main)/App.tsx:128", "has": "/telemetry.js"},
+    {"from": "System API", "to": "Umami telemetry", "data": "version, in an image address", "kind": "trasferisce", "cite": "src/app/api/scripts/telemetry/route.ts:18", "has": "TELEMETRY_PIXEL"}
+   ]},
+  {"name": "Self-tracking of the web app", "area": "esercizio", "types": ["tecnico"], "nodes": ["Web app", "Tracker script file", "Recorder script file"], "entries": [{"node": "Web app", "kind": "controllo dell'interfaccia", "what": "The app is opened, where UMAMI_SELF_TRACK or UMAMI_SELF_RECORD is set."}], "effects": [{"node": "Tracker script file", "what": "The app tracks itself."}],
+   "arrows": [
+    {"from": "Tracker script file", "to": "Web app", "data": "tracker", "kind": "legge", "cite": "src/app/(main)/App.tsx:134", "has": "/script.js"},
+    {"from": "Recorder script file", "to": "Web app", "data": "recorder", "kind": "legge", "cite": "src/app/(main)/App.tsx:145", "has": "/recorder.js"}
+   ]},
+  {"name": "Language choice", "area": "funzioni principali", "types": ["funzionale"], "nodes": ["Preferences", "Translations"], "entries": [{"node": "Preferences", "kind": "controllo dell'interfaccia", "what": "A language is chosen."}], "effects": [{"node": "Preferences", "what": "The interface is in that language."}],
+   "arrows": [
+    {"from": "Translations", "to": "Preferences", "data": "messages of the locale", "kind": "legge", "cite": "src/components/hooks/useLocale.ts:25", "has": "/intl/messages/${locale}.json"}
+   ]},
+  {"name": "Feature flag discovery", "area": "integrazioni esterne", "types": ["operativo"], "nodes": ["Vercel", "System API"], "entries": [{"node": "System API", "kind": "rotta", "what": "GET /.well-known/vercel/flags"}], "effects": [{"node": "System API", "what": "The declared flags are answered; none is declared today."}],
+   "arrows": [
+    {"from": "Vercel", "to": "System API", "data": "request of the flags", "kind": "chiama", "cite": "src/app/.well-known/vercel/flags/route.ts:6", "has": "createFlagsDiscoveryEndpoint"}
+   ]},
+  {"name": "Health check", "area": "esercizio", "types": ["operativo"], "nodes": ["Container image", "System API"], "entries": [{"node": "Container image", "kind": "orario", "what": "Every five seconds."}], "effects": [{"node": "System API", "what": "The server answers that it is up."}],
+   "arrows": [
+    {"from": "Container image", "to": "System API", "data": "health request", "kind": "chiama", "cite": "docker-compose.yml:19", "has": "/api/heartbeat"}
+   ]},
+  {"name": "Container start", "area": "esercizio", "types": ["operativo"], "nodes": ["Operator", "Container image", "Build scripts", "Database", "Tracker script file", "Server"], "entries": [{"node": "Container image", "kind": "avvio di un processo", "what": "The container starts."}], "effects": [{"node": "Database", "what": "The schema is up to date, with the first administrator."}, {"node": "Server", "what": "The server listens."}],
+   "arrows": [
+    {"from": "Operator", "to": "Container image", "data": "start of the container", "kind": "attiva", "cite": "README.md:89", "has": "docker compose up -d"},
+    {"from": "Container image", "to": "Build scripts", "data": "check and migration of the database", "kind": "chiama", "cite": "scripts/start-docker.sh:14", "has": "node scripts/check-db.js"},
+    {"from": "Build scripts", "to": "Database", "data": "pending migrations", "kind": "scrive", "cite": "scripts/check-db.js:76", "has": "prisma migrate deploy"},
+    {"from": "Build scripts", "to": "Tracker script file", "data": "custom collection endpoint", "kind": "scrive", "cite": "scripts/update-tracker.js:13", "has": "fs.writeFileSync"},
+    {"from": "Container image", "to": "Server", "data": "start of the server", "kind": "attiva", "cite": "scripts/start-docker.sh:21", "has": "exec node server.js"}
+   ]},
+  {"name": "Installation as a system service", "area": "esercizio", "types": ["operativo"], "nodes": ["Operator", "Container image", "Server"], "entries": [{"node": "Container image", "kind": "avvio di un processo", "what": "The system service starts."}], "effects": [{"node": "Server", "what": "The server runs under Podman."}],
+   "arrows": [
+    {"from": "Operator", "to": "Container image", "data": "installation of the service", "kind": "attiva", "cite": "podman/install-systemd-user-service:9", "has": "systemctl --user enable"},
+    {"from": "Container image", "to": "Server", "data": "start of the stack", "kind": "attiva", "cite": "podman/umami.service:9", "has": "podman-compose -f podman-compose.yml up -d"}
+   ]},
+  {"name": "Website record in the cache", "area": "esercizio", "types": ["dati", "tecnico"], "nodes": ["Tracked website", "Cached record"], "entries": [{"node": "Tracked website", "kind": "cambio di un dato", "what": "A website is read for collection and is not in the cache."}], "effects": [{"node": "Cached record", "what": "The record is kept for a day."}],
+   "arrows": [
+    {"from": "Tracked website", "to": "Cached record", "data": "website record", "kind": "stessa informazione", "cite": "src/lib/load.ts:10", "has": "getWebsite(websiteId), 86400"}
+   ]},
+  {"name": "API contract across its copies", "area": "esercizio", "types": ["dati", "devops"], "nodes": ["Maintainer", "API contract", "OpenAPI document", "API client"], "entries": [{"node": "API contract", "kind": "comando", "what": "pnpm generate:api"}], "effects": [{"node": "API client", "what": "The generated operations follow the routes."}],
+   "arrows": [
+    {"from": "Maintainer", "to": "API contract", "data": "generation of the document", "kind": "attiva", "cite": "package.json:50", "has": "openapi:generate"},
+    {"from": "API contract", "to": "OpenAPI document", "data": "operations of the API", "kind": "stessa informazione", "cite": "scripts/generate-openapi.ts:12", "has": "writeFile(outputFile"},
+    {"from": "OpenAPI document", "to": "API client", "data": "operations of the API", "kind": "stessa informazione", "cite": "scripts/generate-api-client.ts:280", "has": "readFile(specFile"}
+   ]},
+  {"name": "Geolocation data download", "area": "esercizio", "types": ["devops"], "nodes": ["Operator", "Build scripts", "MaxMind", "GitHub", "Geolocation database"], "entries": [{"node": "Build scripts", "kind": "comando", "what": "pnpm build:geo, part of the build"}], "effects": [{"node": "Geolocation database", "what": "The file is in geo/."}],
+   "arrows": [
+    {"from": "Operator", "to": "Build scripts", "data": "build of the app", "kind": "attiva", "cite": "README.md:59", "has": "pnpm run build"},
+    {"from": "MaxMind", "to": "Build scripts", "data": "GeoLite2 database", "kind": "trasferisce", "cite": "scripts/build-geo.js:28", "has": "download.maxmind.com"},
+    {"from": "GitHub", "to": "Build scripts", "data": "redistributed GeoLite2 database", "kind": "trasferisce", "cite": "scripts/build-geo.js:31", "has": "node-geolite2-redist"},
+    {"from": "Build scripts", "to": "Geolocation database", "data": "city database", "kind": "scrive", "cite": "scripts/build-geo.js:95", "has": "fs.createWriteStream(filename)"}
+   ]},
+  {"name": "Tracker and recorder build", "area": "esercizio", "types": ["devops"], "nodes": ["Maintainer", "Tracker", "Recorder", "Tracker script file", "Recorder script file"], "entries": [{"node": "Tracker", "kind": "comando", "what": "pnpm build:tracker"}, {"node": "Recorder", "kind": "comando", "what": "pnpm build:recorder"}], "effects": [{"node": "Tracker script file", "what": "The tracker is built."}, {"node": "Recorder script file", "what": "The recorder is built."}],
+   "arrows": [
+    {"from": "Maintainer", "to": "Tracker", "data": "build of the script", "kind": "attiva", "cite": "package.json:29", "has": "rollup.tracker.config.js"},
+    {"from": "Maintainer", "to": "Recorder", "data": "build of the script", "kind": "attiva", "cite": "package.json:32", "has": "rollup.recorder.config.js"},
+    {"from": "Tracker", "to": "Tracker script file", "data": "minified script", "kind": "trasferisce", "cite": "rollup.tracker.config.js:9", "has": "public/script.js"},
+    {"from": "Recorder", "to": "Recorder script file", "data": "minified script", "kind": "trasferisce", "cite": "rollup.recorder.config.js:10", "has": "public/recorder.js"}
+   ]},
+  {"name": "Build telemetry", "area": "esercizio", "types": ["devops"], "nodes": ["Build scripts", "Umami telemetry"], "entries": [{"node": "Build scripts", "kind": "comando", "what": "pnpm build, after it"}], "effects": [{"node": "Umami telemetry", "what": "The build is counted, unless DISABLE_TELEMETRY is set."}],
+   "arrows": [
+    {"from": "Build scripts", "to": "Umami telemetry", "data": "version and platform", "kind": "chiama", "cite": "scripts/telemetry.js:29", "has": "fetch(url"}
+   ]},
+  {"name": "Font download", "area": "esercizio", "types": ["devops"], "nodes": ["Web app", "Google Fonts"], "entries": [{"node": "Web app", "kind": "comando", "what": "next build"}], "effects": [{"node": "Web app", "what": "The typeface is served with the app."}],
+   "arrows": [
+    {"from": "Google Fonts", "to": "Web app", "data": "Inter typeface", "kind": "legge", "cite": "src/app/layout.tsx:14", "has": "Inter({"}
+   ]},
+  {"name": "Language data download", "area": "esercizio", "types": ["devops"], "nodes": ["Maintainer", "Build scripts", "GitHub", "Translations"], "entries": [{"node": "Build scripts", "kind": "comando", "what": "pnpm build:languages"}], "effects": [{"node": "Translations", "what": "The name files are refreshed."}],
+   "arrows": [
+    {"from": "Maintainer", "to": "Build scripts", "data": "download of the names", "kind": "attiva", "cite": "package.json:34", "has": "download:languages"},
+    {"from": "GitHub", "to": "Build scripts", "data": "language and country names", "kind": "trasferisce", "cite": "scripts/download-language-names.js:13", "has": "umpirsky/language-list"},
+    {"from": "Build scripts", "to": "Translations", "data": "names of a locale", "kind": "scrive", "cite": "scripts/download-language-names.js:26", "has": "createWriteStream(filepath)"}
+   ]},
+  {"name": "Demo data", "area": "esercizio", "types": ["devops"], "nodes": ["Maintainer", "Demo data generator", "Tracked website", "Session", "Event", "Revenue record"], "entries": [{"node": "Demo data generator", "kind": "comando", "what": "pnpm db:seed"}], "effects": [{"node": "Event", "what": "Two demo websites have traffic."}],
+   "arrows": [
+    {"from": "Maintainer", "to": "Demo data generator", "data": "days to generate", "kind": "attiva", "cite": "package.json:69", "has": "db:seed"},
+    {"from": "Demo data generator", "to": "Tracked website", "data": "demo websites", "kind": "scrive", "cite": "scripts/seed/index.ts:144", "has": "prisma.website.create"},
+    {"from": "Demo data generator", "to": "Session", "data": "demo sessions", "kind": "scrive", "cite": "scripts/seed/index.ts:62", "has": "prisma.session.createMany"},
+    {"from": "Demo data generator", "to": "Event", "data": "demo events", "kind": "scrive", "cite": "scripts/seed/index.ts:78", "has": "prisma.websiteEvent.createMany"},
+    {"from": "Demo data generator", "to": "Revenue record", "data": "demo revenue", "kind": "scrive", "cite": "scripts/seed/index.ts:110", "has": "prisma.revenue.createMany"}
+   ]},
+  {"name": "Continuous integration", "area": "esercizio", "types": ["devops"], "nodes": ["GitHub", "Workflows", "API contract", "API client", "MCP server", "Server"], "entries": [{"node": "Workflows", "kind": "evento del repository", "what": "A push or a pull request."}], "effects": [{"node": "Server", "what": "The app is tested and built."}],
+   "arrows": [
+    {"from": "GitHub", "to": "Workflows", "data": "push or pull request", "kind": "attiva", "cite": ".github/workflows/ci.yml:3", "has": "on: [push, pull_request]"},
+    {"from": "Workflows", "to": "API contract", "data": "check of the contract", "kind": "chiama", "cite": ".github/workflows/ci.yml:34", "has": "openapi:check --explicit"},
+    {"from": "Workflows", "to": "API client", "data": "check of the generated client", "kind": "chiama", "cite": ".github/workflows/ci.yml:35", "has": "check:api:client"},
+    {"from": "Workflows", "to": "MCP server", "data": "build and tests of the packages", "kind": "chiama", "cite": ".github/workflows/ci.yml:38", "has": "test:packages"},
+    {"from": "Workflows", "to": "Server", "data": "unit tests and build", "kind": "chiama", "cite": ".github/workflows/ci.yml:39", "has": "pnpm build"}
+   ]},
+  {"name": "Release of the container image", "area": "esercizio", "types": ["devops"], "nodes": ["Maintainer", "Workflows", "Container image", "GitHub Container Registry", "Docker Hub"], "entries": [{"node": "Workflows", "kind": "evento del repository", "what": "A version tag is pushed, or the workflow is started by hand."}], "effects": [{"node": "GitHub Container Registry", "what": "The image is published."}, {"node": "Docker Hub", "what": "The image is published."}],
+   "arrows": [
+    {"from": "Maintainer", "to": "Workflows", "data": "version tag", "kind": "attiva", "cite": ".github/workflows/cd.yml:6", "has": "v*.*.*"},
+    {"from": "Workflows", "to": "Container image", "data": "build for two platforms", "kind": "chiama", "cite": ".github/workflows/cd.yml:112", "has": "linux/amd64,linux/arm64"},
+    {"from": "Container image", "to": "GitHub Container Registry", "data": "image", "kind": "trasferisce", "cite": ".github/workflows/cd.yml:108", "has": "Build and push to GHCR"},
+    {"from": "Container image", "to": "Docker Hub", "data": "image", "kind": "trasferisce", "cite": ".github/workflows/cd.yml:118", "has": "Build and push to Docker Hub"}
+   ]},
+  {"name": "Release of the cloud image", "area": "esercizio", "types": ["devops"], "nodes": ["GitHub", "Workflows", "Container image", "Docker Hub"], "entries": [{"node": "Workflows", "kind": "evento del repository", "what": "A push on the branch analytics or cloud."}], "effects": [{"node": "Docker Hub", "what": "The cloud image is published."}],
+   "arrows": [
+    {"from": "GitHub", "to": "Workflows", "data": "push on the analytics or cloud branch", "kind": "attiva", "cite": ".github/workflows/cd-cloud.yml:6", "has": "analytics"},
+    {"from": "Workflows", "to": "Container image", "data": "build", "kind": "chiama", "cite": ".github/workflows/cd-cloud.yml:21", "has": "docker-build-push"},
+    {"from": "Container image", "to": "Docker Hub", "data": "cloud image", "kind": "trasferisce", "cite": ".github/workflows/cd-cloud.yml:25", "has": "cloud-latest"}
+   ]},
+  {"name": "Secret scan", "area": "esercizio", "types": ["devops"], "nodes": ["GitHub", "Workflows"], "entries": [{"node": "Workflows", "kind": "evento del repository", "what": "A push, a pull request or a manual start."}], "effects": [{"node": "Workflows", "what": "A leaked secret fails the run."}],
+   "arrows": [
+    {"from": "GitHub", "to": "Workflows", "data": "history to scan", "kind": "attiva", "cite": ".github/workflows/gitleaks.yml:50", "has": "gitleaks git --redact"}
+   ]},
+  {"name": "Closing of stale issues", "area": "esercizio", "types": ["devops"], "nodes": ["Stale issue sweep", "GitHub"], "entries": [{"node": "Stale issue sweep", "kind": "orario", "what": "Every day at 01:30 UTC."}], "effects": [{"node": "GitHub", "what": "Inactive issues are marked and closed."}],
+   "arrows": [
+    {"from": "Stale issue sweep", "to": "GitHub", "data": "stale label or closure", "kind": "scrive", "cite": ".github/workflows/stale-issues.yml:13", "has": "actions/stale"}
+   ]},
+  {"name": "API test run", "area": "esercizio", "types": ["devops"], "nodes": ["Maintainer", "Build scripts", "Container image", "API test suite", "Server"], "entries": [{"node": "Build scripts", "kind": "comando", "what": "pnpm test:api"}], "effects": [{"node": "API test suite", "what": "Tests and endpoint coverage are reported."}],
+   "arrows": [
+    {"from": "Maintainer", "to": "Build scripts", "data": "start of the suite", "kind": "attiva", "cite": "package.json:63", "has": "scripts/test-api.ts"},
+    {"from": "Build scripts", "to": "Container image", "data": "build and start of the stack", "kind": "chiama", "cite": "scripts/test-api.ts:320", "has": "run('docker'"},
+    {"from": "Build scripts", "to": "API test suite", "data": "address of the server", "kind": "chiama", "cite": "scripts/test-api.ts:355", "has": "playwright.api.config.ts"},
+    {"from": "API test suite", "to": "Server", "data": "requests of the tests", "kind": "chiama", "cite": "tests/api/global-setup.ts:23", "has": "/api/heartbeat"}
+   ]},
+  {"name": "Browser test run", "area": "esercizio", "types": ["devops"], "nodes": ["Maintainer", "Browser test suite", "Web app"], "entries": [{"node": "Browser test suite", "kind": "comando", "what": "pnpm test:e2e"}], "effects": [{"node": "Browser test suite", "what": "The results are reported."}],
+   "arrows": [
+    {"from": "Maintainer", "to": "Browser test suite", "data": "start of the suite", "kind": "attiva", "cite": "package.json:59", "has": "playwright test"},
+    {"from": "Browser test suite", "to": "Web app", "data": "start and drive of the app", "kind": "chiama", "cite": "playwright.config.ts:25", "has": "pnpm dev"}
+   ]},
+  {"name": "Component package build", "area": "esercizio", "types": ["devops"], "nodes": ["Maintainer", "Build scripts", "Component package"], "entries": [{"node": "Build scripts", "kind": "comando", "what": "pnpm build:components"}], "effects": [{"node": "Component package", "what": "The components are bundled into dist."}],
+   "arrows": [
+    {"from": "Maintainer", "to": "Build scripts", "data": "new version of the package", "kind": "attiva", "cite": "package.json:27", "has": "bump-components.js"},
+    {"from": "Build scripts", "to": "Component package", "data": "version of the package", "kind": "scrive", "cite": "scripts/bump-components.js:45", "has": "fs.writeFileSync(packageFile"}
+   ]},
+  {"name": "Deployment to a hosting platform", "area": "esercizio", "types": ["devops"], "nodes": ["Operator", "Server", "Vercel", "Netlify", "Heroku"], "entries": [{"node": "Server", "kind": "comando", "what": "A deployment on the platform."}], "effects": [{"node": "Vercel", "what": "The server runs there."}, {"node": "Netlify", "what": "The server runs there."}, {"node": "Heroku", "what": "The server runs there."}],
+   "arrows": [
+    {"from": "Operator", "to": "Server", "data": "choice of the platform", "kind": "usa", "cite": "next.config.ts:226", "has": "standalone"},
+    {"from": "Server", "to": "Vercel", "data": "install command", "kind": "trasferisce", "cite": "vercel.json:3", "has": "installCommand"},
+    {"from": "Server", "to": "Netlify", "data": "Next.js plugin and geolocation files", "kind": "trasferisce", "cite": "netlify.toml:5", "has": "@netlify/plugin-nextjs"},
+    {"from": "Server", "to": "Heroku", "data": "app manifest with its database", "kind": "trasferisce", "cite": "app.json:7", "has": "heroku-postgresql"}
+   ]}
+ ],
+ "areas": [
+  {"name": "accesso e identità", "present": true},
+  {"name": "funzioni principali", "present": true},
+  {"name": "pagamenti e abbonamenti", "present": true},
+  {"name": "dati dell'utente", "present": true},
+  {"name": "integrazioni esterne", "present": true},
+  {"name": "comunicazioni", "present": false},
+  {"name": "amministrazione", "present": true},
+  {"name": "esercizio", "present": true}
+ ],
+ "packages": [
+  {"path": ".", "manifest": "package.json", "kind": "npm-package"},
+  {"path": "packages/api-client", "manifest": "packages/api-client/package.json", "kind": "npm-package"},
+  {"path": "packages/mcp", "manifest": "packages/mcp/package.json", "kind": "npm-package"}
+ ],
+ "gaps": [
+  {"what": "Who reads the Kafka topics.", "why": "The server only produces messages (src/lib/kafka.ts) and db/clickhouse/schema.sql declares no Kafka engine, so the consumer is outside the checkout."},
+  {"what": "Who writes the cloud account keys of Redis (account, user:block, white-label).", "why": "The code only reads them; the team key is the only one it writes (src/app/api/teams/route.ts:79). The writer is the hosted cloud service, outside the checkout."},
+  {"what": "Who calls POST /api/auth/sso and sends the browser to /sso.", "why": "No caller exists in the checkout; the cloud service is the likely one and no line says so."},
+  {"what": "The Google Ads and Search Console connections themselves.", "why": "The screens call the cloud service's /api/integrations routes; no line of the checkout talks to Google."},
+  {"what": "No node for Cloudflare, CloudFront and EdgeOne.", "why": "The server only reads the location headers a content network in front of it may set (src/lib/detect.ts:12-47); no configuration binds it to one."},
+  {"what": "public/images, the remaining icons and data files of public, and src/assets/svg copies are owned by no flow.", "why": "Static and vendored data: 323 images, 161 locale files (Translations) and the generated SVG components."},
+  {"what": "src/generated/prisma, generated/prisma, public/script.js, public/recorder.js, public/openapi.json and geo/ have no members.", "why": "Build outputs that the repository ignores; the map cites what writes and reads them."},
+  {"what": "src/app/(main)/links/.__pr_check.tsx is a tracked copy of the link form that nothing imports.", "why": "Probably left by a check; it is inside the members of Links and takes part in no flow."},
+  {"what": "Which copy of the API client the stand-alone MCP server runs.", "why": "The lockfile resolves @umami/api-client 0.81.0 of packages/mcp from the registry (pnpm-lock.yaml:347) while the app uses the workspace copy; the node API client stands for both."},
+  {"what": "LICENSE, README.md, CONTRIBUTING.md, soc2.md, biome.json, tsconfig.json, .eloqnt (translation lint) and src/test are owned by no leaf node.", "why": "Documentation, tooling and unit test helpers."},
+  {"what": "A fourth package.json, package.components.json, is not listed in packages.", "why": "It is the manifest written for the published components bundle, not a unit the workspace sees by that name."},
+  {"what": "Whether the rewrites of next.config.ts act together with docker/proxy.ts on the same address.", "why": "Both hold the custom endpoint and script names; next.config.ts is read when the image is built, the proxy at run time."},
+  {"what": "No outgoing e-mail or other communication.", "why": "No mail, message or push client is in the dependencies or in the code; the area comunicazioni is absent."}
+ ]
+}

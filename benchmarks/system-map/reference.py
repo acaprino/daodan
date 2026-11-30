@@ -189,13 +189,18 @@ def _flows(value: dict, nodes: dict, project: Project) -> list[str]:
         problems += [f"{where}: {n} is not a node" for n in flow.get("nodes", []) if system_map.key(n) not in nodes]
         if not flow.get("arrows") or not flow.get("entries"):
             problems.append(f"{where}: a flow has arrows and at least one entry")
+        touched = set()
         for arrow in flow.get("arrows", []):
             link = f"{where}: {arrow.get('from')} -> {arrow.get('to')}"
-            if {system_map.key(arrow.get("from", "")), system_map.key(arrow.get("to", ""))} - inside:
+            ends = {system_map.key(arrow.get("from", "")), system_map.key(arrow.get("to", ""))}
+            touched.update(ends)
+            if ends - inside:
                 problems.append(f"{link}: an end is not a node of the flow")
             if not arrow.get("data") or arrow.get("kind") not in system_map.ARROW_KINDS:
                 problems.append(f"{link}: data and kind")
             problems += project.cited(arrow.get("cite", ""), arrow.get("has"), link) if arrow.get("cite") else [f"{link}: no cite"]
+        if flow.get("arrows") and (unused := [n for n in flow.get("nodes", []) if system_map.key(n) not in touched]):
+            problems.append(f"{where}: nodes not touched by any arrow: {', '.join(unused)}")
         for end, kinds in (("entries", ENTRY_KINDS), ("effects", None)):
             for item in flow.get(end, []):
                 if system_map.key(item.get("node", "")) not in inside or not item.get("what"):

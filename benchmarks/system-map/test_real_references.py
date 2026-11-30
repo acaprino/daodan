@@ -13,15 +13,15 @@ COMPLETE = ("auth0-go", "bank-of-anthos", "microblog", "next-subscriptions", "sv
 
 
 def test_a_complete_case_is_one_folder_with_its_four_files_and_the_graph_keeps_its_shape():
-    assert real_references.cases() == sorted(COMPLETE)
-    for case in COMPLETE:
+    assert set(COMPLETE) <= set(real_references.cases())
+    for case in real_references.cases():
         folder = real_references.FIXTURES / f"real-{case}"
         source = json.loads((folder / "source.json").read_text(encoding="utf-8"))
         assert set(source) == {"repo", "commit", "licence", "why"} and len(source["commit"]) == 40, case
         system = json.loads((folder / "system.json").read_text(encoding="utf-8"))
         assert (system["case"], system["commit"]) == (case, source["commit"])
         assert (folder / "expected.json").is_file(), case
-        assert real_references.shape(case) == []
+        assert real_references.shape(case) == [] and real_references.commands_shape(case) == []
 
 
 def test_a_place_that_is_not_in_the_checkout_is_named(tmp_path, monkeypatch):
@@ -40,3 +40,62 @@ def test_a_place_that_is_not_in_the_checkout_is_named(tmp_path, monkeypatch):
         "x: app/missing.go::Home: app/missing.go is not in the checkout",
         "x: app/main.go:9: no such line, or an empty one",
         "x: route /away: line app/main.go:4 does not hold /away"]
+
+
+def test_a_command_names_what_is_wrong_and_a_line_that_does_not_hold_its_text(tmp_path, monkeypatch):
+    (tmp_path / "package.json").write_text("\n".join(['{', '  "scripts": {', '    "test": "vitest run"', '  }', '}', '']),
+                                           encoding="utf-8")
+    declared = {"kind": "tests", "unit": "web", "root": ".", "argv": ["vitest", "run"], "runner": "vitest", "source": "project",
+                "grade": "dichiarato", "declared_in": "package.json:3", "has": '"test": "vitest run"', "what": "The tests.",
+                "in_daodan": "not measured"}
+    proposed = {"kind": "starts", "unit": "web", "root": ".", "argv": ["vite"], "source": "proposal", "grade": "proposto",
+                "rests_on": ["package.json:3"], "why": "No start script.", "what": "Starts it.", "in_daodan": "not measured"}
+    wrong = [{**declared, "has": "jest"}, {**proposed, "grade": "dichiarato", "unit": "api"}, {**declared, "surface": "tv"},
+             {**proposed, "rests_on": ["missing.json:1"]}]
+    commands = {"schema": real_references.COMMANDS_SCHEMA, "case": "x", "commit": "c", "made": "d",
+                "commands": [declared, proposed, *wrong, {**declared, "needs": {"env": [{"name": "TOKEN", "at": "package.json:1"}]}}],
+                "environment": [{"name": "PORT", "secret": False, "required": False, "units": ["web"], "read_in": "package.json:3",
+                                 "default_in": None, "what": "The port."}, {"name": "KEY", "secret": "yes"}],
+                "logins": [{"interface": None, "unit": "web", "method": "form", "at": "package.json:2", "has": "scripts",
+                            "account": {"from": "seed", "env": ["PORT"], "at": "package.json:3"}, "what": "Sign-in."},
+                           {"unit": "web", "method": "password", "at": "package.json:2", "has": "absent"}],
+                "gaps": [{"class": "no_debug", "what": "w"}]}
+    monkeypatch.setattr(real_references, "_commands", lambda case: commands)
+    monkeypatch.setattr(real_references, "_load", lambda case: {"modules": [{"name": "web", "root": "."}]})
+    monkeypatch.setattr(real_references, "_system", lambda case: {"nodes": []})
+    assert real_references.commands_shape("x") == [
+        "x: command 3 (starts of api): source is ci, project, convention (dichiarato) or proposal (proposto)",
+        "x: command 3 (starts of api): unit 'api' is a module of the graph, or null with whole_system",
+        "x: command 4 (tests of web): surface is one of web, webview, desktop, android, windows",
+        "x: variable KEY: one entry per name, with secret, required, read_in, a default_in (a place or null), its units among "
+        "the modules and what",
+        "x: command 6: needs the variable TOKEN, which environment does not list",
+        "x: login 1: method one of form, external provider, token, basic, api key, certificate; account.from one of seed, "
+        "fixture, registration, external, none, its env among the variables; at, has, what; unit and interface that exist",
+        "x: gap 0: what, why and a class of commands-brief.md, not 'no_debug'"]
+    assert real_references.commands_cited("x", tmp_path) == [
+        "x: missing.json:1: missing.json is not in the checkout",
+        "x: command 2: «jest» is not within 3 lines of package.json:3",
+        "x: login 1: «absent» is not within 3 lines of package.json:2"]
+
+
+def test_registry_excludes_platform_and_release_only_vars_and_formats_read_in_lists(monkeypatch):
+    commands = {
+        "schema": real_references.COMMANDS_SCHEMA, "case": "x", "commit": "c", "made": "d",
+        "commands": [], "logins": [], "gaps": [],
+        "environment": [
+            {"name": "TARGETARCH", "secret": False, "required": True, "units": [], "used_for": ["builds"],
+             "read_in": "Dockerfile:2", "default_in": None, "set_in": [], "what": "BuildKit arch."},
+            {"name": "GITHUB_TOKEN", "secret": True, "required": True, "units": [], "used_for": ["release"],
+             "read_in": ".github/workflows/rel.yml:9", "default_in": None, "set_in": [{"where": "ci", "at": ".github/workflows/rel.yml:9", "how": "secret"}], "what": "CI token."},
+            {"name": "NPM_PUBLISH_KEY", "secret": True, "required": True, "units": [], "used_for": ["release"],
+             "read_in": ".github/workflows/rel.yml:12", "default_in": None, "set_in": [], "what": "Release key."},
+            {"name": "API_KEY", "secret": True, "required": True, "units": [], "used_for": ["starts"],
+             "read_in": ["a.py:1", "b.py:2"], "default_in": None, "set_in": [], "what": "Runtime key."},
+        ],
+    }
+    monkeypatch.setattr(real_references, "cases", lambda: ["x"])
+    monkeypatch.setattr(real_references, "_commands", lambda case: commands)
+    text = real_references.registry()
+    assert "| x | 0 | 0 | 0 | 0 | 0 | 0 | 4 | 3 | 1 | 0 | 0 |" in text
+    assert "`a.py:1`, `b.py:2`" in text and "`['a.py:1'" not in text

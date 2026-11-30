@@ -1,0 +1,198 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "sveltekit-realworld",
+  "commit": "df796708040f5200ec572b28ab7f88ecee5794dd",
+  "made": "2026-11-29",
+  "commands": [
+    {
+      "kind": "prepares",
+      "unit": "realworld.svelte.dev",
+      "root": ".",
+      "argv": ["pnpm", "install"],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "configured_in": "package.json:26",
+      "declared_in": "README.md:14",
+      "has": "pnpm install",
+      "needs": {
+        "files": [
+          {"name": "package.json", "at": "package.json:1"},
+          {"name": "pnpm-lock.yaml", "at": "pnpm-lock.yaml:1"}
+        ],
+        "tools": [
+          {"name": "node 20", "at": ".nvmrc:1"},
+          {"name": "pnpm 10.20.0", "at": "package.json:26"}
+        ]
+      },
+      "what": "Install JavaScript dependencies from pnpm-lock.yaml.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "realworld.svelte.dev",
+      "interface": "Web app",
+      "surface": "web",
+      "root": ".",
+      "argv": ["pnpm", "run", "dev"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:8",
+      "has": "\"dev\": \"vite dev\"",
+      "also_in": ["README.md:15"],
+      "port": null,
+      "port_in": null,
+      "before": [
+        {"root": ".", "argv": ["pnpm", "install"], "declared_in": "README.md:14"}
+      ],
+      "needs": {
+        "services": [
+          {"name": "RealWorld API", "at": "src/lib/api.js:3"}
+        ],
+        "tools": [
+          {"name": "node 20", "at": ".nvmrc:1"},
+          {"name": "pnpm 10.20.0", "at": "package.json:26"}
+        ]
+      },
+      "what": "Start the SvelteKit Vite development server for the Conduit web app.",
+      "note": "Runs vite dev; listen port is not declared in any project file. Content pages (/, /article/[slug], /profile/@[user], /editor/[slug]) and all form actions except logout require network access to https://api.realworld.show/api.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "realworld.svelte.dev",
+      "root": ".",
+      "argv": ["pnpm", "run", "build"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:9",
+      "has": "\"build\": \"vite build\"",
+      "also_in": ["README.md:21"],
+      "before": [
+        {"root": ".", "argv": ["pnpm", "install"], "declared_in": "README.md:14"}
+      ],
+      "needs": {
+        "tools": [
+          {"name": "node 20", "at": ".nvmrc:1"},
+          {"name": "pnpm 10.20.0", "at": "package.json:26"}
+        ]
+      },
+      "what": "Build the SvelteKit production bundle with Vite and @sveltejs/adapter-vercel.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "realworld.svelte.dev",
+      "interface": "Web app",
+      "surface": "web",
+      "root": ".",
+      "argv": ["pnpm", "run", "preview"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:10",
+      "has": "\"preview\": \"vite preview\"",
+      "also_in": ["README.md:22"],
+      "port": null,
+      "port_in": null,
+      "before": [
+        {"root": ".", "argv": ["pnpm", "install"], "declared_in": "README.md:14"},
+        {"root": ".", "argv": ["pnpm", "run", "build"], "declared_in": "package.json:9"}
+      ],
+      "needs": {
+        "services": [
+          {"name": "RealWorld API", "at": "src/lib/api.js:3"}
+        ],
+        "tools": [
+          {"name": "node 20", "at": ".nvmrc:1"},
+          {"name": "pnpm 10.20.0", "at": "package.json:26"}
+        ]
+      },
+      "what": "Serve the built SvelteKit application locally with Vite preview.",
+      "note": "Runs vite preview; listen port is not declared in any project file.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "realworld.svelte.dev",
+      "interface": "Web app",
+      "surface": "web",
+      "root": ".",
+      "env": {"NODE_OPTIONS": "--inspect"},
+      "argv": ["pnpm", "run", "dev"],
+      "source": "proposal",
+      "grade": "proposto",
+      "port": null,
+      "port_in": null,
+      "before": [
+        {"root": ".", "argv": ["pnpm", "install"], "declared_in": "README.md:14"}
+      ],
+      "rests_on": ["package.json:8", "package.json:24", ".nvmrc:1"],
+      "why": "No debug command or launch configuration is declared; Node.js attaches its inspector to the Vite dev server when NODE_OPTIONS=--inspect is set.",
+      "what": "Start the SvelteKit dev server with the Node.js inspector enabled for server-side debugging.",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [],
+  "logins": [
+    {
+      "interface": "Sign in",
+      "unit": null,
+      "external": "RealWorld API",
+      "method": "form",
+      "at": "src/routes/login/+page.svelte:23",
+      "has": "<form use:enhance method=\"POST\">",
+      "checked_at": "src/routes/login/+page.server.js:14",
+      "account": {
+        "from": "registration",
+        "env": [],
+        "at": "src/routes/register/+page.server.js:21"
+      },
+      "needed_for": [
+        "Personal feed browsing",
+        "Article publication",
+        "Article editing",
+        "Article deletion",
+        "Comment creation",
+        "Comment deletion",
+        "Article favorite toggle",
+        "Author follow toggle",
+        "Account settings update",
+        "User sign-out",
+        "Fallback avatar loading"
+      ],
+      "what": "Email and password form on /login verified by RealWorld API (POST /api/users/login); a user can register a new account on /register (POST /api/users)."
+    }
+  ],
+  "gaps": [
+    {
+      "class": "no_tests",
+      "unit": "realworld.svelte.dev",
+      "what": "No automated tests or test runner",
+      "why": "package.json declares no test script or test dependency and the repository contains no test files."
+    },
+    {
+      "class": "no_ui_tests",
+      "unit": "realworld.svelte.dev",
+      "what": "No UI tests for Web app",
+      "why": "No browser or end-to-end test framework or suite exists for the SvelteKit interface."
+    },
+    {
+      "class": "port_not_declared",
+      "unit": "realworld.svelte.dev",
+      "what": "Listen ports of pnpm run dev and pnpm run preview",
+      "why": "Neither package.json nor vite.config.js sets a server or preview port; Vite's built-in defaults are not declared in the repository."
+    },
+    {
+      "class": "other_kind",
+      "unit": "realworld.svelte.dev",
+      "what": "Declared formatting and linting scripts: lint (prettier --check ., package.json:11) and format (prettier --write ., package.json:12)",
+      "why": "These package.json scripts check or apply code formatting rather than testing, starting, building, preparing or debugging."
+    },
+    {
+      "class": "external_account_required",
+      "unit": "realworld.svelte.dev",
+      "what": "Account for authenticated flows against RealWorld API",
+      "why": "Sign-in and self-registration both call the external https://api.realworld.show/api service (src/lib/api.js:3); the repository contains no local backend, seed script or fixture account."
+    }
+  ]
+}

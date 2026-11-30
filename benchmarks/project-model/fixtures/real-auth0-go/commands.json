@@ -1,0 +1,2303 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "auth0-go",
+  "commit": "c497850bb91f05f452572aac022945ba9d5ab857",
+  "made": "2026-11-29",
+  "commands": [
+    {
+      "kind": "starts",
+      "unit": "01-Login",
+      "interface": "Login sample",
+      "root": "01-Login",
+      "argv": [
+        "go",
+        "run",
+        "main.go"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "01-Login/README.md:24",
+      "has": "go run main.go",
+      "from_docs": true,
+      "configured_in": "01-Login/.env.example:1",
+      "port": 3000,
+      "port_in": "01-Login/main.go:26",
+      "surface": "web",
+      "needs": {
+        "services": [
+          {
+            "name": "Auth0",
+            "at": "01-Login/platform/authenticator/auth.go:20"
+          }
+        ],
+        "env": [
+          {
+            "name": "AUTH0_DOMAIN",
+            "at": "01-Login/platform/authenticator/auth.go:22"
+          },
+          {
+            "name": "AUTH0_CLIENT_ID",
+            "at": "01-Login/platform/authenticator/auth.go:29"
+          },
+          {
+            "name": "AUTH0_CLIENT_SECRET",
+            "at": "01-Login/platform/authenticator/auth.go:30"
+          },
+          {
+            "name": "AUTH0_CALLBACK_URL",
+            "at": "01-Login/platform/authenticator/auth.go:31"
+          }
+        ],
+        "files": [
+          {
+            "name": "01-Login/.env",
+            "at": "01-Login/main.go:14"
+          }
+        ],
+        "tools": [
+          {
+            "name": "go",
+            "at": "01-Login/go.mod:3"
+          }
+        ]
+      },
+      "in_daodan": "not measured",
+      "what": "Compiles and starts the Login sample.",
+      "note": "The program stops when .env is missing or when the discovery of the Auth0 domain fails; templates and static files are read relative to the folder it runs in."
+    },
+    {
+      "kind": "starts",
+      "unit": "01-Login",
+      "interface": "Login sample",
+      "root": "01-Login",
+      "argv": [
+        "docker",
+        "run",
+        "--env-file",
+        ".env",
+        "-p",
+        "3000:3000",
+        "-it",
+        "auth0-golang-web-app"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "01-Login/exec.sh:3",
+      "has": "docker run --env-file .env -p 3000:3000",
+      "also_in": [
+        "01-Login/exec.ps1:2"
+      ],
+      "port": 3000,
+      "port_in": "01-Login/exec.sh:3",
+      "surface": "web",
+      "before": [
+        {
+          "root": "01-Login",
+          "argv": [
+            "docker",
+            "build",
+            "-t",
+            "auth0-golang-web-app",
+            "."
+          ],
+          "declared_in": "01-Login/exec.sh:2"
+        }
+      ],
+      "needs": {
+        "services": [
+          {
+            "name": "Auth0",
+            "at": "01-Login/platform/authenticator/auth.go:20"
+          }
+        ],
+        "env": [
+          {
+            "name": "AUTH0_DOMAIN",
+            "at": "01-Login/platform/authenticator/auth.go:22"
+          },
+          {
+            "name": "AUTH0_CLIENT_ID",
+            "at": "01-Login/platform/authenticator/auth.go:29"
+          },
+          {
+            "name": "AUTH0_CLIENT_SECRET",
+            "at": "01-Login/platform/authenticator/auth.go:30"
+          },
+          {
+            "name": "AUTH0_CALLBACK_URL",
+            "at": "01-Login/platform/authenticator/auth.go:31"
+          }
+        ],
+        "files": [
+          {
+            "name": "01-Login/.env",
+            "at": "01-Login/exec.sh:3"
+          }
+        ],
+        "tools": [
+          {
+            "name": "docker",
+            "at": "01-Login/exec.sh:3"
+          }
+        ]
+      },
+      "in_daodan": "not measured",
+      "what": "Starts the Login sample in a container.",
+      "note": "The .env must be in the folder when the image is built: the program reads the file, and .dockerignore leaves it in the image; the same image name is used by the Login Quickstart."
+    },
+    {
+      "kind": "starts",
+      "unit": "01-Login",
+      "interface": "Login sample",
+      "root": "01-Login",
+      "argv": [
+        "/01-Login/out/auth0-go-web-app"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "01-Login/Dockerfile:20",
+      "has": "/01-Login/out/auth0-go-web-app",
+      "port": 3000,
+      "port_in": "01-Login/Dockerfile:18",
+      "surface": "web",
+      "before": [
+        {
+          "root": "01-Login",
+          "argv": [
+            "go",
+            "build",
+            "-o",
+            "out/auth0-go-web-app",
+            "."
+          ],
+          "declared_in": "01-Login/Dockerfile:15"
+        }
+      ],
+      "needs": {
+        "services": [
+          {
+            "name": "Auth0",
+            "at": "01-Login/platform/authenticator/auth.go:20"
+          }
+        ],
+        "files": [
+          {
+            "name": "01-Login/.env",
+            "at": "01-Login/main.go:14"
+          }
+        ],
+        "env": [
+          {
+            "name": "AUTH0_DOMAIN",
+            "at": "01-Login/platform/authenticator/auth.go:22"
+          },
+          {
+            "name": "AUTH0_CLIENT_ID",
+            "at": "01-Login/platform/authenticator/auth.go:29"
+          },
+          {
+            "name": "AUTH0_CLIENT_SECRET",
+            "at": "01-Login/platform/authenticator/auth.go:30"
+          },
+          {
+            "name": "AUTH0_CALLBACK_URL",
+            "at": "01-Login/platform/authenticator/auth.go:31"
+          }
+        ]
+      },
+      "in_daodan": "not measured",
+      "what": "The command of the image of the Login sample.",
+      "note": "The path is inside the image, where the folder is /01-Login."
+    },
+    {
+      "kind": "starts",
+      "unit": "01-Login",
+      "interface": "Login sample",
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "-d",
+        "-p",
+        "3000:3000",
+        "--name",
+        "app",
+        "--env-file",
+        "./${{ matrix.env_file }}",
+        "$IMAGE_TAG"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:43",
+      "has": "docker run -d -p 3000:3000 --name app",
+      "port": 3000,
+      "port_in": ".github/workflows/ci.yml:43",
+      "surface": "web",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "mv",
+            "${{ matrix.env_file }}.example",
+            "${{ matrix.env_file }}"
+          ],
+          "declared_in": ".github/workflows/ci.yml:32"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "sed",
+            "-i",
+            "'s/{CLIENT_ID}/'$AUTH0_TEST_CLIENT_ID'/g'",
+            "${{ matrix.env_file }}"
+          ],
+          "declared_in": ".github/workflows/ci.yml:33"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "sed",
+            "-i",
+            "'s/{DOMAIN}/'$AUTH0_TEST_DOMAIN'/g'",
+            "${{ matrix.env_file }}"
+          ],
+          "declared_in": ".github/workflows/ci.yml:34"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "sed",
+            "-i",
+            "'s/{CLIENT_SECRET}/'$AUTH0_TEST_CLIENT_SECRET'/g'",
+            "${{ matrix.env_file }}"
+          ],
+          "declared_in": ".github/workflows/ci.yml:35"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "build",
+            "-t",
+            "$IMAGE_TAG",
+            "./${{ matrix.sample }}"
+          ],
+          "declared_in": ".github/workflows/ci.yml:42"
+        }
+      ],
+      "needs": {
+        "services": [
+          {
+            "name": "Auth0",
+            "at": "01-Login/platform/authenticator/auth.go:20"
+          }
+        ],
+        "env": [
+          {
+            "name": "AUTH0_TEST_DOMAIN",
+            "at": ".github/workflows/ci.yml:9"
+          },
+          {
+            "name": "AUTH0_TEST_CLIENT_ID",
+            "at": ".github/workflows/ci.yml:10"
+          },
+          {
+            "name": "AUTH0_TEST_CLIENT_SECRET",
+            "at": ".github/workflows/ci.yml:11"
+          }
+        ],
+        "files": [
+          {
+            "name": "01-Login/.env",
+            "at": ".github/workflows/ci.yml:23"
+          }
+        ]
+      },
+      "in_daodan": "not measured",
+      "what": "Starts the Login sample in a container, for the browser test of CI.",
+      "note": "The same step serves both samples through the matrix."
+    },
+    {
+      "kind": "builds",
+      "unit": "01-Login",
+      "root": "01-Login",
+      "argv": [
+        "go",
+        "build",
+        "-o",
+        "out/auth0-go-web-app",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "01-Login/Dockerfile:15",
+      "has": "go build -o out/auth0-go-web-app .",
+      "before": [
+        {
+          "root": "01-Login",
+          "argv": [
+            "go",
+            "mod",
+            "download"
+          ],
+          "declared_in": "01-Login/Dockerfile:10"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": "01-Login/Dockerfile:1"
+          }
+        ]
+      },
+      "in_daodan": "not measured",
+      "what": "Compiles the Login sample, inside the image."
+    },
+    {
+      "kind": "builds",
+      "unit": "01-Login",
+      "root": "01-Login",
+      "argv": [
+        "docker",
+        "build",
+        "-t",
+        "auth0-golang-web-app",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "01-Login/exec.sh:2",
+      "has": "docker build -t auth0-golang-web-app .",
+      "also_in": [
+        "01-Login/exec.ps1:1"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "01-Login/exec.sh:2"
+          }
+        ]
+      },
+      "in_daodan": "not measured",
+      "what": "Builds the image of the Login sample."
+    },
+    {
+      "kind": "builds",
+      "unit": "01-Login",
+      "root": ".",
+      "argv": [
+        "docker",
+        "build",
+        "-t",
+        "$IMAGE_TAG",
+        "./${{ matrix.sample }}"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:42",
+      "has": "docker build -t",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "mv",
+            "${{ matrix.env_file }}.example",
+            "${{ matrix.env_file }}"
+          ],
+          "declared_in": ".github/workflows/ci.yml:32"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "sed",
+            "-i",
+            "'s/{CLIENT_ID}/'$AUTH0_TEST_CLIENT_ID'/g'",
+            "${{ matrix.env_file }}"
+          ],
+          "declared_in": ".github/workflows/ci.yml:33"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "sed",
+            "-i",
+            "'s/{DOMAIN}/'$AUTH0_TEST_DOMAIN'/g'",
+            "${{ matrix.env_file }}"
+          ],
+          "declared_in": ".github/workflows/ci.yml:34"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "sed",
+            "-i",
+            "'s/{CLIENT_SECRET}/'$AUTH0_TEST_CLIENT_SECRET'/g'",
+            "${{ matrix.env_file }}"
+          ],
+          "declared_in": ".github/workflows/ci.yml:35"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": ".github/workflows/ci.yml:42"
+          }
+        ]
+      },
+      "in_daodan": "not measured",
+      "what": "Builds the image of the Login sample in CI.",
+      "note": "IMAGE_TAG is the name of the sample in lower case, set at ci.yml:41."
+    },
+    {
+      "kind": "prepares",
+      "unit": "01-Login",
+      "root": "01-Login",
+      "argv": [
+        "go",
+        "mod",
+        "download"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "01-Login/Dockerfile:10",
+      "has": "go mod download",
+      "in_daodan": "not measured",
+      "what": "Downloads the Go modules, inside the image."
+    },
+    {
+      "kind": "prepares",
+      "unit": "01-Login",
+      "root": "01-Login",
+      "argv": [
+        "go",
+        "mod",
+        "vendor"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "01-Login/README.md:22",
+      "has": "go mod vendor",
+      "from_docs": true,
+      "configured_in": "01-Login/go.mod:1",
+      "in_daodan": "not measured",
+      "what": "Copies the Go modules into a vendor folder, before a local start."
+    },
+    {
+      "kind": "prepares",
+      "unit": "01-Login",
+      "root": ".",
+      "argv": [
+        "mv",
+        "${{ matrix.env_file }}.example",
+        "${{ matrix.env_file }}"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:32",
+      "has": "mv ${{ matrix.env_file }}.example",
+      "in_daodan": "not measured",
+      "what": "Makes the .env of the Login sample from its template."
+    },
+    {
+      "kind": "prepares",
+      "unit": "01-Login",
+      "root": ".",
+      "argv": [
+        "sed",
+        "-i",
+        "'s/{CLIENT_ID}/'$AUTH0_TEST_CLIENT_ID'/g'",
+        "${{ matrix.env_file }}"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:33",
+      "has": "sed -i 's/{CLIENT_ID}/'",
+      "needs": {
+        "env": [
+          {
+            "name": "AUTH0_TEST_CLIENT_ID",
+            "at": ".github/workflows/ci.yml:10"
+          }
+        ]
+      },
+      "in_daodan": "not measured",
+      "what": "Writes the client id of the test tenant into the .env."
+    },
+    {
+      "kind": "prepares",
+      "unit": "01-Login",
+      "root": ".",
+      "argv": [
+        "sed",
+        "-i",
+        "'s/{DOMAIN}/'$AUTH0_TEST_DOMAIN'/g'",
+        "${{ matrix.env_file }}"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:34",
+      "has": "sed -i 's/{DOMAIN}/'",
+      "needs": {
+        "env": [
+          {
+            "name": "AUTH0_TEST_DOMAIN",
+            "at": ".github/workflows/ci.yml:9"
+          }
+        ]
+      },
+      "in_daodan": "not measured",
+      "what": "Writes the domain of the test tenant into the .env."
+    },
+    {
+      "kind": "prepares",
+      "unit": "01-Login",
+      "root": ".",
+      "argv": [
+        "sed",
+        "-i",
+        "'s/{CLIENT_SECRET}/'$AUTH0_TEST_CLIENT_SECRET'/g'",
+        "${{ matrix.env_file }}"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:35",
+      "has": "sed -i 's/{CLIENT_SECRET}/'",
+      "needs": {
+        "env": [
+          {
+            "name": "AUTH0_TEST_CLIENT_SECRET",
+            "at": ".github/workflows/ci.yml:11"
+          }
+        ]
+      },
+      "in_daodan": "not measured",
+      "what": "Writes the client secret of the test tenant into the .env."
+    },
+    {
+      "kind": "debug",
+      "unit": "01-Login",
+      "interface": "Login sample",
+      "root": "01-Login",
+      "argv": [
+        "dlv",
+        "debug"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": [
+        "01-Login/main.go:13",
+        "01-Login/README.md:24",
+        "01-Login/main.go:14",
+        "01-Login/platform/router/router.go:31"
+      ],
+      "why": "The module is a Go main package started with go run from its folder, and Delve is the debugger of Go; run from the same folder, the program finds its .env and its templates.",
+      "port": 3000,
+      "port_in": "01-Login/main.go:26",
+      "surface": "web",
+      "needs": {
+        "services": [
+          {
+            "name": "Auth0",
+            "at": "01-Login/platform/authenticator/auth.go:20"
+          }
+        ],
+        "files": [
+          {
+            "name": "01-Login/.env",
+            "at": "01-Login/main.go:14"
+          }
+        ],
+        "env": [
+          {
+            "name": "AUTH0_DOMAIN",
+            "at": "01-Login/platform/authenticator/auth.go:22"
+          },
+          {
+            "name": "AUTH0_CLIENT_ID",
+            "at": "01-Login/platform/authenticator/auth.go:29"
+          },
+          {
+            "name": "AUTH0_CLIENT_SECRET",
+            "at": "01-Login/platform/authenticator/auth.go:30"
+          },
+          {
+            "name": "AUTH0_CALLBACK_URL",
+            "at": "01-Login/platform/authenticator/auth.go:31"
+          }
+        ]
+      },
+      "in_daodan": "not measured",
+      "what": "Starts the Login sample under Delve."
+    },
+    {
+      "kind": "starts",
+      "unit": "myapp",
+      "interface": "Login Quickstart",
+      "root": "01-Login-Quickstart",
+      "argv": [
+        "go",
+        "run",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "01-Login-Quickstart/README.md:24",
+      "has": "go run .",
+      "from_docs": true,
+      "configured_in": "01-Login-Quickstart/.env.example:1",
+      "port": 3000,
+      "port_in": "01-Login-Quickstart/main.go:34",
+      "surface": "web",
+      "needs": {
+        "services": [
+          {
+            "name": "Auth0",
+            "at": "01-Login-Quickstart/auth.go:27"
+          }
+        ],
+        "env": [
+          {
+            "name": "AUTH0_DOMAIN",
+            "at": "01-Login-Quickstart/auth.go:22"
+          },
+          {
+            "name": "AUTH0_CLIENT_ID",
+            "at": "01-Login-Quickstart/auth.go:23"
+          },
+          {
+            "name": "AUTH0_CLIENT_SECRET",
+            "at": "01-Login-Quickstart/auth.go:24"
+          },
+          {
+            "name": "AUTH0_CALLBACK_URL",
+            "at": "01-Login-Quickstart/auth.go:25"
+          },
+          {
+            "name": "SESSION_SECRET",
+            "at": "01-Login-Quickstart/handlers.go:22"
+          }
+        ],
+        "tools": [
+          {
+            "name": "go",
+            "at": "01-Login-Quickstart/go.mod:3"
+          }
+        ]
+      },
+      "in_daodan": "not measured",
+      "what": "Compiles and starts the Login Quickstart.",
+      "note": "The .env file is optional: the variables may come from the environment; the templates are read relative to the folder it runs in."
+    },
+    {
+      "kind": "starts",
+      "unit": "myapp",
+      "interface": "Login Quickstart",
+      "root": "01-Login-Quickstart",
+      "argv": [
+        "./exec.sh"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "01-Login-Quickstart/README.md:34",
+      "has": "./exec.sh",
+      "from_docs": true,
+      "configured_in": "01-Login-Quickstart/exec.sh:1",
+      "port": 3000,
+      "port_in": "01-Login-Quickstart/exec.sh:3",
+      "surface": "web",
+      "before": [
+        {
+          "root": "01-Login-Quickstart",
+          "argv": [
+            "cp",
+            ".env.example",
+            ".env"
+          ],
+          "declared_in": "01-Login-Quickstart/README.md:32"
+        }
+      ],
+      "needs": {
+        "services": [
+          {
+            "name": "Auth0",
+            "at": "01-Login-Quickstart/auth.go:27"
+          }
+        ],
+        "env": [
+          {
+            "name": "AUTH0_DOMAIN",
+            "at": "01-Login-Quickstart/auth.go:22"
+          },
+          {
+            "name": "AUTH0_CLIENT_ID",
+            "at": "01-Login-Quickstart/auth.go:23"
+          },
+          {
+            "name": "AUTH0_CLIENT_SECRET",
+            "at": "01-Login-Quickstart/auth.go:24"
+          },
+          {
+            "name": "AUTH0_CALLBACK_URL",
+            "at": "01-Login-Quickstart/auth.go:25"
+          },
+          {
+            "name": "SESSION_SECRET",
+            "at": "01-Login-Quickstart/handlers.go:22"
+          }
+        ],
+        "files": [
+          {
+            "name": "01-Login-Quickstart/.env",
+            "at": "01-Login-Quickstart/exec.sh:3"
+          }
+        ],
+        "tools": [
+          {
+            "name": "docker",
+            "at": "01-Login-Quickstart/exec.sh:2"
+          }
+        ]
+      },
+      "in_daodan": "not measured",
+      "what": "Builds the image of the Login Quickstart and starts it in a container."
+    },
+    {
+      "kind": "starts",
+      "unit": "myapp",
+      "interface": "Login Quickstart",
+      "root": "01-Login-Quickstart",
+      "argv": [
+        "docker",
+        "run",
+        "--env-file",
+        ".env",
+        "-p",
+        "3000:3000",
+        "-it",
+        "auth0-golang-web-app"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "01-Login-Quickstart/exec.sh:3",
+      "has": "docker run --env-file .env -p 3000:3000",
+      "also_in": [
+        "01-Login-Quickstart/exec.ps1:2"
+      ],
+      "inside": "01-Login-Quickstart/exec.sh",
+      "port": 3000,
+      "port_in": "01-Login-Quickstart/exec.sh:3",
+      "surface": "web",
+      "before": [
+        {
+          "root": "01-Login-Quickstart",
+          "argv": [
+            "docker",
+            "build",
+            "-t",
+            "auth0-golang-web-app",
+            "."
+          ],
+          "declared_in": "01-Login-Quickstart/exec.sh:2"
+        }
+      ],
+      "needs": {
+        "services": [
+          {
+            "name": "Auth0",
+            "at": "01-Login-Quickstart/auth.go:27"
+          }
+        ],
+        "env": [
+          {
+            "name": "AUTH0_DOMAIN",
+            "at": "01-Login-Quickstart/auth.go:22"
+          },
+          {
+            "name": "AUTH0_CLIENT_ID",
+            "at": "01-Login-Quickstart/auth.go:23"
+          },
+          {
+            "name": "AUTH0_CLIENT_SECRET",
+            "at": "01-Login-Quickstart/auth.go:24"
+          },
+          {
+            "name": "AUTH0_CALLBACK_URL",
+            "at": "01-Login-Quickstart/auth.go:25"
+          },
+          {
+            "name": "SESSION_SECRET",
+            "at": "01-Login-Quickstart/handlers.go:22"
+          }
+        ],
+        "files": [
+          {
+            "name": "01-Login-Quickstart/.env",
+            "at": "01-Login-Quickstart/exec.sh:3"
+          }
+        ],
+        "tools": [
+          {
+            "name": "docker",
+            "at": "01-Login-Quickstart/exec.sh:3"
+          }
+        ]
+      },
+      "in_daodan": "not measured",
+      "what": "Starts the Login Quickstart in a container.",
+      "note": "The variables reach the program through --env-file: .dockerignore keeps .env out of the image. The same image name is used by the Login sample."
+    },
+    {
+      "kind": "starts",
+      "unit": "myapp",
+      "interface": "Login Quickstart",
+      "root": "01-Login-Quickstart",
+      "argv": [
+        "/app/out/auth0-go-web-app"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "01-Login-Quickstart/Dockerfile:15",
+      "has": "/app/out/auth0-go-web-app",
+      "port": 3000,
+      "port_in": "01-Login-Quickstart/Dockerfile:13",
+      "surface": "web",
+      "before": [
+        {
+          "root": "01-Login-Quickstart",
+          "argv": [
+            "go",
+            "build",
+            "-o",
+            "out/auth0-go-web-app",
+            "."
+          ],
+          "declared_in": "01-Login-Quickstart/Dockerfile:11"
+        }
+      ],
+      "needs": {
+        "services": [
+          {
+            "name": "Auth0",
+            "at": "01-Login-Quickstart/auth.go:27"
+          }
+        ],
+        "env": [
+          {
+            "name": "AUTH0_DOMAIN",
+            "at": "01-Login-Quickstart/auth.go:22"
+          },
+          {
+            "name": "AUTH0_CLIENT_ID",
+            "at": "01-Login-Quickstart/auth.go:23"
+          },
+          {
+            "name": "AUTH0_CLIENT_SECRET",
+            "at": "01-Login-Quickstart/auth.go:24"
+          },
+          {
+            "name": "AUTH0_CALLBACK_URL",
+            "at": "01-Login-Quickstart/auth.go:25"
+          },
+          {
+            "name": "SESSION_SECRET",
+            "at": "01-Login-Quickstart/handlers.go:22"
+          }
+        ]
+      },
+      "in_daodan": "not measured",
+      "what": "The command of the image of the Login Quickstart.",
+      "note": "The path is inside the image, where the folder is /app."
+    },
+    {
+      "kind": "starts",
+      "unit": "myapp",
+      "interface": "Login Quickstart",
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "-d",
+        "-p",
+        "3000:3000",
+        "--name",
+        "app",
+        "--env-file",
+        "./${{ matrix.env_file }}",
+        "$IMAGE_TAG"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:43",
+      "has": "docker run -d -p 3000:3000 --name app",
+      "port": 3000,
+      "port_in": ".github/workflows/ci.yml:43",
+      "surface": "web",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "mv",
+            "${{ matrix.env_file }}.example",
+            "${{ matrix.env_file }}"
+          ],
+          "declared_in": ".github/workflows/ci.yml:32"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "sed",
+            "-i",
+            "'s/{CLIENT_ID}/'$AUTH0_TEST_CLIENT_ID'/g'",
+            "${{ matrix.env_file }}"
+          ],
+          "declared_in": ".github/workflows/ci.yml:33"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "sed",
+            "-i",
+            "'s/{DOMAIN}/'$AUTH0_TEST_DOMAIN'/g'",
+            "${{ matrix.env_file }}"
+          ],
+          "declared_in": ".github/workflows/ci.yml:34"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "sed",
+            "-i",
+            "'s/{CLIENT_SECRET}/'$AUTH0_TEST_CLIENT_SECRET'/g'",
+            "${{ matrix.env_file }}"
+          ],
+          "declared_in": ".github/workflows/ci.yml:35"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "SESSION_SECRET=$(openssl",
+            "rand",
+            "-base64",
+            "32)"
+          ],
+          "declared_in": ".github/workflows/ci.yml:36"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "build",
+            "-t",
+            "$IMAGE_TAG",
+            "./${{ matrix.sample }}"
+          ],
+          "declared_in": ".github/workflows/ci.yml:42"
+        }
+      ],
+      "needs": {
+        "services": [
+          {
+            "name": "Auth0",
+            "at": "01-Login-Quickstart/auth.go:27"
+          }
+        ],
+        "env": [
+          {
+            "name": "AUTH0_TEST_DOMAIN",
+            "at": ".github/workflows/ci.yml:9"
+          },
+          {
+            "name": "AUTH0_TEST_CLIENT_ID",
+            "at": ".github/workflows/ci.yml:10"
+          },
+          {
+            "name": "AUTH0_TEST_CLIENT_SECRET",
+            "at": ".github/workflows/ci.yml:11"
+          }
+        ],
+        "files": [
+          {
+            "name": "01-Login-Quickstart/.env",
+            "at": ".github/workflows/ci.yml:25"
+          }
+        ]
+      },
+      "in_daodan": "not measured",
+      "what": "Starts the Login Quickstart in a container, for the browser test of CI.",
+      "note": "The sed of ci.yml:37, after the fifth step of before, writes the random session key into the .env: see the gap not_established. The same step serves both samples through the matrix."
+    },
+    {
+      "kind": "builds",
+      "unit": "myapp",
+      "root": "01-Login-Quickstart",
+      "argv": [
+        "go",
+        "build",
+        "-o",
+        "out/auth0-go-web-app",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "01-Login-Quickstart/Dockerfile:11",
+      "has": "go build -o out/auth0-go-web-app .",
+      "before": [
+        {
+          "root": "01-Login-Quickstart",
+          "argv": [
+            "go",
+            "mod",
+            "download"
+          ],
+          "declared_in": "01-Login-Quickstart/Dockerfile:7"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": "01-Login-Quickstart/Dockerfile:1"
+          }
+        ]
+      },
+      "in_daodan": "not measured",
+      "what": "Compiles the Login Quickstart, inside the image."
+    },
+    {
+      "kind": "builds",
+      "unit": "myapp",
+      "root": "01-Login-Quickstart",
+      "argv": [
+        "docker",
+        "build",
+        "-t",
+        "auth0-golang-web-app",
+        "."
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "01-Login-Quickstart/exec.sh:2",
+      "has": "docker build -t auth0-golang-web-app .",
+      "also_in": [
+        "01-Login-Quickstart/exec.ps1:1"
+      ],
+      "inside": "01-Login-Quickstart/exec.sh",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "01-Login-Quickstart/exec.sh:2"
+          }
+        ]
+      },
+      "in_daodan": "not measured",
+      "what": "Builds the image of the Login Quickstart."
+    },
+    {
+      "kind": "builds",
+      "unit": "myapp",
+      "root": ".",
+      "argv": [
+        "docker",
+        "build",
+        "-t",
+        "$IMAGE_TAG",
+        "./${{ matrix.sample }}"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:42",
+      "has": "docker build -t",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "mv",
+            "${{ matrix.env_file }}.example",
+            "${{ matrix.env_file }}"
+          ],
+          "declared_in": ".github/workflows/ci.yml:32"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": ".github/workflows/ci.yml:42"
+          }
+        ]
+      },
+      "in_daodan": "not measured",
+      "what": "Builds the image of the Login Quickstart in CI.",
+      "note": "IMAGE_TAG is the name of the sample in lower case, set at ci.yml:41."
+    },
+    {
+      "kind": "prepares",
+      "unit": "myapp",
+      "root": "01-Login-Quickstart",
+      "argv": [
+        "go",
+        "mod",
+        "download"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "01-Login-Quickstart/Dockerfile:7",
+      "has": "go mod download",
+      "in_daodan": "not measured",
+      "what": "Downloads the Go modules, inside the image."
+    },
+    {
+      "kind": "prepares",
+      "unit": "myapp",
+      "root": "01-Login-Quickstart",
+      "argv": [
+        "cp",
+        ".env.example",
+        ".env"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "01-Login-Quickstart/README.md:32",
+      "has": "cp .env.example .env",
+      "from_docs": true,
+      "configured_in": "01-Login-Quickstart/.env.example:1",
+      "in_daodan": "not measured",
+      "what": "Makes the .env from its template, to be filled in by hand."
+    },
+    {
+      "kind": "prepares",
+      "unit": "myapp",
+      "root": ".",
+      "argv": [
+        "mv",
+        "${{ matrix.env_file }}.example",
+        "${{ matrix.env_file }}"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:32",
+      "has": "mv ${{ matrix.env_file }}.example",
+      "in_daodan": "not measured",
+      "what": "Makes the .env of the Login Quickstart from its template."
+    },
+    {
+      "kind": "prepares",
+      "unit": "myapp",
+      "root": ".",
+      "argv": [
+        "sed",
+        "-i",
+        "'s/{CLIENT_ID}/'$AUTH0_TEST_CLIENT_ID'/g'",
+        "${{ matrix.env_file }}"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:33",
+      "has": "sed -i 's/{CLIENT_ID}/'",
+      "needs": {
+        "env": [
+          {
+            "name": "AUTH0_TEST_CLIENT_ID",
+            "at": ".github/workflows/ci.yml:10"
+          }
+        ]
+      },
+      "in_daodan": "not measured",
+      "what": "Writes the client id of the test tenant into the .env."
+    },
+    {
+      "kind": "prepares",
+      "unit": "myapp",
+      "root": ".",
+      "argv": [
+        "sed",
+        "-i",
+        "'s/{DOMAIN}/'$AUTH0_TEST_DOMAIN'/g'",
+        "${{ matrix.env_file }}"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:34",
+      "has": "sed -i 's/{DOMAIN}/'",
+      "needs": {
+        "env": [
+          {
+            "name": "AUTH0_TEST_DOMAIN",
+            "at": ".github/workflows/ci.yml:9"
+          }
+        ]
+      },
+      "in_daodan": "not measured",
+      "what": "Writes the domain of the test tenant into the .env."
+    },
+    {
+      "kind": "prepares",
+      "unit": "myapp",
+      "root": ".",
+      "argv": [
+        "sed",
+        "-i",
+        "'s/{CLIENT_SECRET}/'$AUTH0_TEST_CLIENT_SECRET'/g'",
+        "${{ matrix.env_file }}"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:35",
+      "has": "sed -i 's/{CLIENT_SECRET}/'",
+      "needs": {
+        "env": [
+          {
+            "name": "AUTH0_TEST_CLIENT_SECRET",
+            "at": ".github/workflows/ci.yml:11"
+          }
+        ]
+      },
+      "in_daodan": "not measured",
+      "what": "Writes the client secret of the test tenant into the .env."
+    },
+    {
+      "kind": "prepares",
+      "unit": "myapp",
+      "root": ".",
+      "argv": [
+        "SESSION_SECRET=$(openssl",
+        "rand",
+        "-base64",
+        "32)"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:36",
+      "has": "openssl rand -base64 32",
+      "needs": {
+        "tools": [
+          {
+            "name": "openssl",
+            "at": ".github/workflows/ci.yml:36"
+          }
+        ]
+      },
+      "in_daodan": "not measured",
+      "what": "Generates a random session key in CI before writing it into the .env of the Login Quickstart."
+    },
+    {
+      "kind": "debug",
+      "unit": "myapp",
+      "interface": "Login Quickstart",
+      "root": "01-Login-Quickstart",
+      "argv": [
+        "dlv",
+        "debug"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": [
+        "01-Login-Quickstart/main.go:13",
+        "01-Login-Quickstart/README.md:24",
+        "01-Login-Quickstart/main.go:24"
+      ],
+      "why": "The module is a Go main package started with go run from its folder, and Delve is the debugger of Go; run from the same folder, the program finds its templates.",
+      "port": 3000,
+      "port_in": "01-Login-Quickstart/main.go:34",
+      "surface": "web",
+      "needs": {
+        "services": [
+          {
+            "name": "Auth0",
+            "at": "01-Login-Quickstart/auth.go:27"
+          }
+        ],
+        "env": [
+          {
+            "name": "AUTH0_DOMAIN",
+            "at": "01-Login-Quickstart/auth.go:22"
+          },
+          {
+            "name": "AUTH0_CLIENT_ID",
+            "at": "01-Login-Quickstart/auth.go:23"
+          },
+          {
+            "name": "AUTH0_CLIENT_SECRET",
+            "at": "01-Login-Quickstart/auth.go:24"
+          },
+          {
+            "name": "AUTH0_CALLBACK_URL",
+            "at": "01-Login-Quickstart/auth.go:25"
+          },
+          {
+            "name": "SESSION_SECRET",
+            "at": "01-Login-Quickstart/handlers.go:22"
+          }
+        ]
+      },
+      "in_daodan": "not measured",
+      "what": "Starts the Login Quickstart under Delve."
+    },
+    {
+      "kind": "tests",
+      "unit": "auth0-golang-web-app-tests",
+      "interface": "Login sample",
+      "root": "tests",
+      "argv": [
+        "npm",
+        "test"
+      ],
+      "runner": "playwright",
+      "scope": "ui",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:61",
+      "has": "run: npm test",
+      "port": 3000,
+      "port_in": "tests/playwright.config.js:8",
+      "surface": "web",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "build",
+            "-t",
+            "$IMAGE_TAG",
+            "./${{ matrix.sample }}"
+          ],
+          "declared_in": ".github/workflows/ci.yml:42"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "run",
+            "-d",
+            "-p",
+            "3000:3000",
+            "--name",
+            "app",
+            "--env-file",
+            "./${{ matrix.env_file }}",
+            "$IMAGE_TAG"
+          ],
+          "declared_in": ".github/workflows/ci.yml:43"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "timeout",
+            "60",
+            "bash",
+            "-c",
+            "'until curl -sf http://localhost:3000; do sleep 2; done'"
+          ],
+          "declared_in": ".github/workflows/ci.yml:47"
+        },
+        {
+          "root": "tests",
+          "argv": [
+            "npm",
+            "install"
+          ],
+          "declared_in": ".github/workflows/ci.yml:56"
+        },
+        {
+          "root": "tests",
+          "argv": [
+            "npx",
+            "playwright",
+            "install",
+            "--with-deps",
+            "chromium",
+            "firefox"
+          ],
+          "declared_in": ".github/workflows/ci.yml:57"
+        }
+      ],
+      "needs": {
+        "services": [
+          {
+            "name": "Auth0",
+            "at": "tests/login.spec.js:8"
+          }
+        ],
+        "commands": [
+          {
+            "name": "the start of 01-Login in CI",
+            "at": ".github/workflows/ci.yml:43"
+          }
+        ],
+        "tools": [
+          {
+            "name": "node 20",
+            "at": ".github/workflows/ci.yml:51"
+          }
+        ],
+        "env": [
+          {
+            "name": "AUTH0_TEST_DOMAIN",
+            "at": ".github/workflows/ci.yml:9"
+          },
+          {
+            "name": "AUTH0_TEST_CLIENT_ID",
+            "at": ".github/workflows/ci.yml:10"
+          },
+          {
+            "name": "AUTH0_TEST_CLIENT_SECRET",
+            "at": ".github/workflows/ci.yml:11"
+          }
+        ]
+      },
+      "in_daodan": "not measured",
+      "what": "Runs the sign-in test against the Login sample, in the job of the matrix that starts it."
+    },
+    {
+      "kind": "tests",
+      "unit": "auth0-golang-web-app-tests",
+      "interface": "Login Quickstart",
+      "root": "tests",
+      "argv": [
+        "npm",
+        "test"
+      ],
+      "runner": "playwright",
+      "scope": "ui",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:61",
+      "has": "run: npm test",
+      "port": 3000,
+      "port_in": "tests/playwright.config.js:8",
+      "surface": "web",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "build",
+            "-t",
+            "$IMAGE_TAG",
+            "./${{ matrix.sample }}"
+          ],
+          "declared_in": ".github/workflows/ci.yml:42"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "run",
+            "-d",
+            "-p",
+            "3000:3000",
+            "--name",
+            "app",
+            "--env-file",
+            "./${{ matrix.env_file }}",
+            "$IMAGE_TAG"
+          ],
+          "declared_in": ".github/workflows/ci.yml:43"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "timeout",
+            "60",
+            "bash",
+            "-c",
+            "'until curl -sf http://localhost:3000; do sleep 2; done'"
+          ],
+          "declared_in": ".github/workflows/ci.yml:47"
+        },
+        {
+          "root": "tests",
+          "argv": [
+            "npm",
+            "install"
+          ],
+          "declared_in": ".github/workflows/ci.yml:56"
+        },
+        {
+          "root": "tests",
+          "argv": [
+            "npx",
+            "playwright",
+            "install",
+            "--with-deps",
+            "chromium",
+            "firefox"
+          ],
+          "declared_in": ".github/workflows/ci.yml:57"
+        }
+      ],
+      "needs": {
+        "services": [
+          {
+            "name": "Auth0",
+            "at": "tests/login.spec.js:8"
+          }
+        ],
+        "commands": [
+          {
+            "name": "the start of 01-Login-Quickstart in CI",
+            "at": ".github/workflows/ci.yml:43"
+          }
+        ],
+        "tools": [
+          {
+            "name": "node 20",
+            "at": ".github/workflows/ci.yml:51"
+          }
+        ],
+        "env": [
+          {
+            "name": "AUTH0_TEST_DOMAIN",
+            "at": ".github/workflows/ci.yml:9"
+          },
+          {
+            "name": "AUTH0_TEST_CLIENT_ID",
+            "at": ".github/workflows/ci.yml:10"
+          },
+          {
+            "name": "AUTH0_TEST_CLIENT_SECRET",
+            "at": ".github/workflows/ci.yml:11"
+          }
+        ]
+      },
+      "in_daodan": "not measured",
+      "what": "Runs the sign-in test against the Login Quickstart, in the job of the matrix that starts it."
+    },
+    {
+      "kind": "tests",
+      "unit": "auth0-golang-web-app-tests",
+      "interface": "Login sample",
+      "root": "tests",
+      "argv": [
+        "npx",
+        "playwright",
+        "test",
+        "--config=playwright.config.js"
+      ],
+      "runner": "playwright",
+      "scope": "ui",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tests/package.json:8",
+      "has": "npx playwright test --config=playwright.config.js",
+      "configured_in": "tests/playwright.config.js:3",
+      "port": 3000,
+      "port_in": "tests/playwright.config.js:8",
+      "surface": "web",
+      "needs": {
+        "services": [
+          {
+            "name": "Auth0",
+            "at": "tests/login.spec.js:8"
+          }
+        ],
+        "commands": [
+          {
+            "name": "a start of 01-Login",
+            "at": "tests/playwright.config.js:8"
+          }
+        ],
+        "tools": [
+          {
+            "name": "chromium and firefox of Playwright",
+            "at": "tests/playwright.config.js:14"
+          }
+        ]
+      },
+      "in_daodan": "not measured",
+      "what": "The script test of the tests, when the Login sample is the one on port 3000.",
+      "note": "The configuration starts no server: the sample must already be listening."
+    },
+    {
+      "kind": "tests",
+      "unit": "auth0-golang-web-app-tests",
+      "interface": "Login Quickstart",
+      "root": "tests",
+      "argv": [
+        "npx",
+        "playwright",
+        "test",
+        "--config=playwright.config.js"
+      ],
+      "runner": "playwright",
+      "scope": "ui",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "tests/package.json:8",
+      "has": "npx playwright test --config=playwright.config.js",
+      "configured_in": "tests/playwright.config.js:3",
+      "port": 3000,
+      "port_in": "tests/playwright.config.js:8",
+      "surface": "web",
+      "needs": {
+        "services": [
+          {
+            "name": "Auth0",
+            "at": "tests/login.spec.js:8"
+          }
+        ],
+        "commands": [
+          {
+            "name": "a start of 01-Login-Quickstart",
+            "at": "tests/playwright.config.js:8"
+          }
+        ],
+        "tools": [
+          {
+            "name": "chromium and firefox of Playwright",
+            "at": "tests/playwright.config.js:14"
+          }
+        ]
+      },
+      "in_daodan": "not measured",
+      "what": "The script test of the tests, when the Login Quickstart is the one on port 3000.",
+      "note": "The configuration starts no server: the sample must already be listening."
+    },
+    {
+      "kind": "prepares",
+      "unit": "auth0-golang-web-app-tests",
+      "root": "tests",
+      "argv": [
+        "npm",
+        "install"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:56",
+      "has": "npm install",
+      "needs": {
+        "tools": [
+          {
+            "name": "node 20",
+            "at": ".github/workflows/ci.yml:51"
+          }
+        ]
+      },
+      "in_daodan": "not measured",
+      "what": "Installs Playwright."
+    },
+    {
+      "kind": "prepares",
+      "unit": "auth0-golang-web-app-tests",
+      "root": "tests",
+      "argv": [
+        "npx",
+        "playwright",
+        "install",
+        "--with-deps",
+        "chromium",
+        "firefox"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:57",
+      "has": "npx playwright install --with-deps chromium firefox",
+      "before": [
+        {
+          "root": "tests",
+          "argv": [
+            "npm",
+            "install"
+          ],
+          "declared_in": ".github/workflows/ci.yml:56"
+        }
+      ],
+      "in_daodan": "not measured",
+      "what": "Installs the two browsers of the test and their system libraries."
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "docker",
+        "run",
+        "-d",
+        "-p",
+        "3001:3000",
+        "--env-file",
+        "./01-Login-Quickstart/.env",
+        "01-login-quickstart"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": [
+        ".github/workflows/ci.yml:41",
+        ".github/workflows/ci.yml:42",
+        ".github/workflows/ci.yml:43",
+        "01-Login/main.go:26",
+        "01-Login-Quickstart/main.go:34"
+      ],
+      "why": "The two samples do not need each other and both listen on the literal port 3000, so together they run only in containers, with one of the two published on another port; the images take the names CI gives them.",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "build",
+            "-t",
+            "01-login",
+            "./01-Login"
+          ],
+          "declared_in": ".github/workflows/ci.yml:42"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "run",
+            "-d",
+            "-p",
+            "3000:3000",
+            "--env-file",
+            "./01-Login/.env",
+            "01-login"
+          ],
+          "declared_in": ".github/workflows/ci.yml:43"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "docker",
+            "build",
+            "-t",
+            "01-login-quickstart",
+            "./01-Login-Quickstart"
+          ],
+          "declared_in": ".github/workflows/ci.yml:42"
+        }
+      ],
+      "port": 3000,
+      "port_in": "01-Login/main.go:26",
+      "ports": [
+        {
+          "service": "Login sample",
+          "port": 3000,
+          "port_in": "01-Login/main.go:26"
+        },
+        {
+          "service": "Login Quickstart",
+          "port": 3001,
+          "port_in": null
+        }
+      ],
+      "needs": {
+        "services": [
+          {
+            "name": "Auth0",
+            "at": "01-Login/platform/authenticator/auth.go:20"
+          }
+        ],
+        "env": [
+          {
+            "name": "AUTH0_DOMAIN",
+            "at": "01-Login/platform/authenticator/auth.go:22"
+          },
+          {
+            "name": "AUTH0_CLIENT_ID",
+            "at": "01-Login/platform/authenticator/auth.go:29"
+          },
+          {
+            "name": "AUTH0_CLIENT_SECRET",
+            "at": "01-Login/platform/authenticator/auth.go:30"
+          },
+          {
+            "name": "AUTH0_CALLBACK_URL",
+            "at": "01-Login-Quickstart/auth.go:25"
+          },
+          {
+            "name": "SESSION_SECRET",
+            "at": "01-Login-Quickstart/handlers.go:22"
+          }
+        ],
+        "files": [
+          {
+            "name": "01-Login/.env",
+            "at": "01-Login/main.go:14"
+          },
+          {
+            "name": "01-Login-Quickstart/.env",
+            "at": "01-Login-Quickstart/exec.sh:3"
+          }
+        ],
+        "tools": [
+          {
+            "name": "docker",
+            "at": ".github/workflows/ci.yml:42"
+          }
+        ]
+      },
+      "in_daodan": "not measured",
+      "what": "Starts the two samples side by side.",
+      "note": "AUTH0_CALLBACK_URL of the Login Quickstart must then name port 3001, and the Auth0 tenant must allow it. Cookies do not tell ports apart: on one host the two samples overwrite each other's cookie auth-session."
+    }
+  ],
+  "environment": [
+    {
+      "name": "AUTH0_DOMAIN",
+      "secret": false,
+      "units": [
+        "01-Login",
+        "myapp"
+      ],
+      "used_for": [
+        "starts",
+        "tests",
+        "debug"
+      ],
+      "read_in": [
+        "01-Login/platform/authenticator/auth.go:22",
+        "01-Login/web/app/logout/logout.go:13",
+        "01-Login-Quickstart/auth.go:22"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": "01-Login/.env.example:2",
+          "how": "empty"
+        },
+        {
+          "where": "template",
+          "at": "01-Login-Quickstart/.env.example:1",
+          "how": "empty"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:34",
+          "how": "reference"
+        },
+        {
+          "where": "docs",
+          "at": "01-Login/README.md:17",
+          "how": "empty"
+        },
+        {
+          "where": "docs",
+          "at": "01-Login-Quickstart/README.md:14",
+          "how": "empty"
+        }
+      ],
+      "what": "The domain of the Auth0 tenant."
+    },
+    {
+      "name": "AUTH0_CLIENT_ID",
+      "secret": false,
+      "units": [
+        "01-Login",
+        "myapp"
+      ],
+      "used_for": [
+        "starts",
+        "tests",
+        "debug"
+      ],
+      "read_in": [
+        "01-Login/platform/authenticator/auth.go:29",
+        "01-Login/web/app/logout/logout.go:32",
+        "01-Login-Quickstart/auth.go:23"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": "01-Login/.env.example:1",
+          "how": "empty"
+        },
+        {
+          "where": "template",
+          "at": "01-Login-Quickstart/.env.example:2",
+          "how": "empty"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:33",
+          "how": "reference"
+        },
+        {
+          "where": "docs",
+          "at": "01-Login/README.md:16",
+          "how": "empty"
+        },
+        {
+          "where": "docs",
+          "at": "01-Login-Quickstart/README.md:15",
+          "how": "empty"
+        }
+      ],
+      "what": "The client id of the application in the Auth0 tenant; the Login sample starts without it, but nobody can sign in and the test fails."
+    },
+    {
+      "name": "AUTH0_CLIENT_SECRET",
+      "secret": true,
+      "units": [
+        "01-Login",
+        "myapp"
+      ],
+      "used_for": [
+        "starts",
+        "tests",
+        "debug"
+      ],
+      "read_in": [
+        "01-Login/platform/authenticator/auth.go:30",
+        "01-Login-Quickstart/auth.go:24"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": "01-Login/.env.example:3",
+          "how": "empty"
+        },
+        {
+          "where": "template",
+          "at": "01-Login-Quickstart/.env.example:3",
+          "how": "empty"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:35",
+          "how": "reference"
+        },
+        {
+          "where": "docs",
+          "at": "01-Login/README.md:18",
+          "how": "empty"
+        },
+        {
+          "where": "docs",
+          "at": "01-Login-Quickstart/README.md:16",
+          "how": "empty"
+        }
+      ],
+      "what": "The secret of the application in the Auth0 tenant; the Login sample starts without it, but nobody can sign in and the test fails."
+    },
+    {
+      "name": "AUTH0_CALLBACK_URL",
+      "secret": false,
+      "units": [
+        "01-Login",
+        "myapp"
+      ],
+      "used_for": [
+        "starts",
+        "tests",
+        "debug"
+      ],
+      "read_in": [
+        "01-Login/platform/authenticator/auth.go:31",
+        "01-Login-Quickstart/auth.go:25"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": "01-Login/.env.example:4",
+          "how": "literal"
+        },
+        {
+          "where": "template",
+          "at": "01-Login-Quickstart/.env.example:4",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "01-Login/README.md:19",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "01-Login-Quickstart/README.md:17",
+          "how": "literal"
+        }
+      ],
+      "what": "The address Auth0 sends the browser back to; the tenant must allow it. The program starts without it, but nobody can sign in."
+    },
+    {
+      "name": "SESSION_SECRET",
+      "secret": true,
+      "units": [
+        "myapp"
+      ],
+      "used_for": [
+        "starts",
+        "tests",
+        "debug"
+      ],
+      "read_in": "01-Login-Quickstart/handlers.go:22",
+      "required": false,
+      "feature": "signed session, so sign-in",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": "01-Login-Quickstart/.env.example:5",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:37",
+          "how": "reference"
+        },
+        {
+          "where": "docs",
+          "at": "01-Login-Quickstart/README.md:18",
+          "how": "literal"
+        }
+      ],
+      "what": "The key that signs the session cookie of the Login Quickstart; the templates hold a placeholder, CI makes a random one."
+    },
+    {
+      "name": "AUTH0_TEST_DOMAIN",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "prepares",
+        "starts",
+        "tests"
+      ],
+      "read_in": ".github/workflows/ci.yml:34",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:9",
+          "how": "secret"
+        }
+      ],
+      "what": "The domain of the Auth0 test tenant, written into the .env of the sample under test."
+    },
+    {
+      "name": "AUTH0_TEST_CLIENT_ID",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "prepares",
+        "starts",
+        "tests"
+      ],
+      "read_in": ".github/workflows/ci.yml:33",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:10",
+          "how": "secret"
+        }
+      ],
+      "what": "The client id in the Auth0 test tenant, written into the .env of the sample under test."
+    },
+    {
+      "name": "AUTH0_TEST_CLIENT_SECRET",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "prepares",
+        "starts",
+        "tests"
+      ],
+      "read_in": ".github/workflows/ci.yml:35",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:11",
+          "how": "secret"
+        }
+      ],
+      "what": "The client secret in the Auth0 test tenant, written into the .env of the sample under test."
+    },
+    {
+      "name": "SEMGREP_APP_TOKEN",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/semgrep.yml:25",
+      "required": false,
+      "feature": "static scan of the repository in CI",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/semgrep.yml:25",
+          "how": "secret"
+        }
+      ],
+      "what": "The token of the Semgrep account, read by semgrep ci; no command of the project needs it."
+    }
+  ],
+  "logins": [
+    {
+      "interface": "Login sample",
+      "unit": "01-Login",
+      "method": "external provider",
+      "external": "Auth0",
+      "at": "01-Login/web/template/home.html:20",
+      "has": "href=\"/login\"",
+      "checked_at": "01-Login/web/app/callback/callback.go:28",
+      "account": {
+        "from": "external",
+        "env": [],
+        "user": "asdasd",
+        "used_in": "tests/login.spec.js:9"
+      },
+      "needed_for": [
+        "tests of auth0-golang-web-app-tests",
+        "Sign-in in the Login sample",
+        "Sign-out from the Login sample",
+        "Profile copy in the Login sample",
+        "Sign-in test in CI"
+      ],
+      "what": "Sign-in of the Login sample through Universal Login of Auth0; the one account the project names is that of the browser test, in the tenant of CI."
+    },
+    {
+      "interface": "Login Quickstart",
+      "unit": "myapp",
+      "method": "external provider",
+      "external": "Auth0",
+      "at": "01-Login-Quickstart/templates/home.html:75",
+      "has": "href=\"/login\"",
+      "checked_at": "01-Login-Quickstart/handlers.go:76",
+      "account": {
+        "from": "external",
+        "env": [],
+        "user": "asdasd",
+        "used_in": "tests/login.spec.js:9"
+      },
+      "needed_for": [
+        "tests of auth0-golang-web-app-tests",
+        "Sign-in in the Login Quickstart",
+        "Sign-out from the Login Quickstart",
+        "Profile copy in the Login Quickstart",
+        "Sign-in test in CI"
+      ],
+      "what": "Sign-in of the Login Quickstart through Universal Login of Auth0; the one account the project names is that of the browser test, in the tenant of CI."
+    }
+  ],
+  "gaps": [
+    {
+      "class": "no_tests",
+      "unit": "01-Login",
+      "what": "The module has no Go tests.",
+      "why": "No _test.go file is tracked; only the browser test of the module in tests reaches it."
+    },
+    {
+      "class": "no_tests",
+      "unit": "myapp",
+      "what": "The module has no Go tests.",
+      "why": "No _test.go file is tracked; only the browser test of the module in tests reaches it."
+    },
+    {
+      "class": "no_unit_tests",
+      "unit": "auth0-golang-web-app-tests",
+      "what": "The module holds only the browser test.",
+      "why": "tests/login.spec.js is its one test file."
+    },
+    {
+      "class": "not_started",
+      "unit": "auth0-golang-web-app-tests",
+      "what": "The module is not started.",
+      "why": "It only holds the browser test."
+    },
+    {
+      "class": "no_debug",
+      "unit": "auth0-golang-web-app-tests",
+      "what": "No debug command of the test is declared or proposed.",
+      "why": "The module has one script, test, and is not started."
+    },
+    {
+      "class": "other_kind",
+      "unit": null,
+      "what": "semgrep ci (.github/workflows/semgrep.yml:23), on the whole repository.",
+      "why": "It is a static scan, none of the five kinds; SEMGREP_APP_TOKEN serves only it, and no value of used_for says scan, so the entry carries release."
+    },
+    {
+      "class": "secret_in_source",
+      "unit": "01-Login",
+      "what": "The key that signs the session cookie is written at 01-Login/platform/router/router.go:27.",
+      "why": "It is a literal of the code and no variable changes it."
+    },
+    {
+      "class": "secret_in_source",
+      "unit": "auth0-golang-web-app-tests",
+      "what": "The password of the test account is written at tests/login.spec.js:10.",
+      "why": "The test fills the form of Universal Login with a literal and no variable changes it."
+    },
+    {
+      "class": "external_account_required",
+      "unit": "01-Login",
+      "what": "A start needs an Auth0 tenant that answers the discovery, and a sign-in an application of it with its client id, secret and allowed callback address.",
+      "why": "01-Login/main.go:20 ends the process when the discovery fails."
+    },
+    {
+      "class": "external_account_required",
+      "unit": "myapp",
+      "what": "A sign-in needs an Auth0 tenant and an application of it with its client id, secret and allowed callback address.",
+      "why": "The code and the profile are exchanged with that tenant (01-Login-Quickstart/handlers.go:76 and 86)."
+    },
+    {
+      "class": "no_test_account",
+      "unit": "01-Login",
+      "what": "No account can be made by the project.",
+      "why": "The account of the test exists only in the Auth0 tenant whose settings are secrets of the CI; in another tenant a person must create one."
+    },
+    {
+      "class": "no_test_account",
+      "unit": "myapp",
+      "what": "No account can be made by the project.",
+      "why": "The account of the test exists only in the Auth0 tenant whose settings are secrets of the CI; in another tenant a person must create one."
+    },
+    {
+      "class": "outside_repository",
+      "unit": null,
+      "what": "The values of AUTH0_TEST_DOMAIN, AUTH0_TEST_CLIENT_ID, AUTH0_TEST_CLIENT_SECRET and SEMGREP_APP_TOKEN.",
+      "why": "They are secrets of the GitHub repository."
+    },
+    {
+      "class": "not_established",
+      "unit": "myapp",
+      "what": "The sed of .github/workflows/ci.yml:37, which puts the random session key in the place of the placeholder of the .env, is not an entry.",
+      "why": "Its line holds the placeholder of a secret, which was not read; in the job of 01-Login, whose template has no SESSION_SECRET, it changes nothing."
+    },
+    {
+      "class": "not_established",
+      "unit": "myapp",
+      "what": "Whether the Login Quickstart can sign in with an empty SESSION_SECRET, and whether it starts with an empty domain or client.",
+      "why": "The code checks none of them; what gorilla/sessions and go-auth0 do is inside the libraries, which are not in the checkout."
+    },
+    {
+      "class": "not_established",
+      "unit": "01-Login",
+      "what": "How exec.sh is called.",
+      "why": "No file calls it, and it is tracked without the execute permission; its two lines are entries of their own."
+    }
+  ]
+}
