@@ -66,7 +66,7 @@ def test_a_command_names_what_is_wrong_and_a_line_that_does_not_hold_its_text(tm
     assert real_references.commands_shape("x") == [
         "x: command 3 (starts of api): source is ci, project, convention (dichiarato) or proposal (proposto)",
         "x: command 3 (starts of api): unit 'api' is a module of the graph, or null with whole_system",
-        "x: command 4 (tests of web): surface is one of web, webview, desktop, android, windows",
+        "x: command 4 (tests of web): surface is one of web, webview, desktop, android, ios, windows",
         "x: variable KEY: one entry per name, with secret, required, read_in, a default_in (a place or null), its units among "
         "the modules and what",
         "x: command 6: needs the variable TOKEN, which environment does not list",

@@ -55,6 +55,7 @@ _LANG_SUFFIXES: dict[str, tuple[str, ...]] = {
     "java": ("java", "kotlin", "groovy", "scala"),
     "go": ("go",),
     "rust": ("rust",),
+    "rs": ("rust",),
     "dotnet": ("csharp", "fsharp", "vb", "c#"),
     "python": ("python",),
     "php": ("php",),

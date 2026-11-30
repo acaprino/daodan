@@ -110,9 +110,7 @@ export function rootsOf(env: Envelope, view: View): string[] {
         .filter(e => !index.groups.logical.has(e.ref) && (isSystemEntity(e) || index.systemExternals.has(e.ref)))
         .map(e => e.ref);
     }
-    const top = env.entities
-      .filter(e => ['component', 'external', 'store'].includes(e.type) && !index.groups.logical.has(e.ref))
-      .map(e => e.ref);
+    const top = env.entities.filter(e => ['component', 'external', 'store'].includes(e.type)).map(e => e.ref);
     return index.members.logical.has(UNASSIGNED) ? [...top, UNASSIGNED] : top;
   }
   const groups = [...index.members.physical.keys()].filter(group => !index.groups.physical.has(group));
