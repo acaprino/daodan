@@ -18,5 +18,5 @@ export function GraphFailed() {
 // A graph the run has not written yet.
 export function NoGroups({ fill }: { fill?: boolean }) {
   return <Empty fill={fill} title="Prima l’inventario, poi le relazioni."
-    description="Il grafo del run non ha ancora gruppi di file. I nodi compaiono quando la pipeline scrive un artefatto." />;
+    description="Il grafo non ha ancora gruppi di file: compaiono man mano che i passi finiscono." />;
 }

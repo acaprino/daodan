@@ -50,7 +50,7 @@ test('the status row and the foot say the server that is read, lost, idle or at 
   assert.deepEqual(statusOf(of({ job: { state: 'idle' } })), { state: 'Nessuna repository', text: '', percent: null });
   assert.deepEqual(statusOf(of({ job: { state: 'preparing', step: 'snapshot' } })), { state: 'Preparazione in corso', tone: 'info', text: 'Snapshot del codice e modello di build', percent: null });
   assert.equal(statusOf(of({ job: { state: 'failed', step: 'checkout' } })).text, 'Preparazione non riuscita (Checkout del branch)');
-  assert.deepEqual(statusOf(run('fresh')), { state: 'Contesto pronto', tone: 'success', text: 'Pipeline completata', percent: null });
+  assert.deepEqual(statusOf(run('fresh')), { state: 'Contesto pronto', tone: 'success', text: 'Analisi completata', percent: null });
   // A step under way is the plan's, not an event's: the events alone say none.
   assert.equal(statusOf(run('running', [{ kind: 'step.started', step: 'link_calls' }])).text, 'In attesa del passaggio del grafo');
   assert.equal(serviceLine(of({ engine: { engine: 'claude' } })), 'App locale: il codice resta sul tuo disco · Motore: claude');
@@ -73,10 +73,10 @@ test('the pass, the map and the links say what is missing and why', () => {
   assert.deepEqual([mapped({ state: 'done' }), mapped({ state: 'failed', cause: 'interrotto' })!.tone],
     [{ tone: 'info', title: 'Mappa del sistema registrata', message: '' }, 'error']);
   const links = (state: object | undefined, engine: string | null = 'claude') => linksNote(of({ links: state, engine: { engine } }));
-  assert.match(links(undefined).message, /^Non ancora cercati/);
+  assert.match(links(undefined).message, /^Non ancora collegate/);
   assert.deepEqual([links({ state: 'idle' }, null).reason, links({ state: 'running' }).running], ['Scegli e salva prima un motore.', true]);
-  assert.match(links({ state: 'done', routes: { called: 1, offered: 2, linked: 1 }, gaps: 0, stores: 1 }).message, /1 richiesta, 2 rotte, 1 legame, 0 lacune, 1 archivio\.$/);
-  assert.deepEqual([links({ state: 'failed', cause: 'nessuna regola' }).tone, links({ state: 'failed', cause: 'nessuna regola' }).message], ['error', 'Non trovati. nessuna regola']);
+  assert.match(links({ state: 'done', routes: { called: 1, offered: 2, linked: 1 }, gaps: 0, stores: 1 }).message, /1 chiamata, 2 rotte, 1 collegata, 0 informazioni mancanti, 1 archivio\.$/);
+  assert.deepEqual([links({ state: 'failed', cause: 'nessuna regola' }).tone, links({ state: 'failed', cause: 'nessuna regola' }).message], ['error', 'Non collegate. nessuna regola']);
   assert.deepEqual([askReason(of({})), askReason(of({ context })), askReason(of({ context, engine: { engine: 'claude' } }))],
     ['Seleziona prima una repository.', 'Scegli e salva prima un motore.', '']);
 });
@@ -92,7 +92,7 @@ test('the log says each event in words, with the titles of the steps, and leaves
   ] }));
   assert.deepEqual(items.map(item => [item.title, item.detail, item.type]), [
     ['Passaggio del grafo interrotto', 'caduto', 'error'], ['Fase completata', 'm', ''], ['altro', 'm', ''], ['Moduli · completato', 'Scritti: modules.json', ''],
-    ['Grafo finale · avviato', 'Legge: a, b', ''], ['Punti di ingresso · lacuna', 'manifest assente Rimedio: aggiungilo', 'gap'],
+    ['Grafo finale · avviato', 'Legge: a, b', ''], ['Punti di ingresso · informazione mancante', 'manifest assente Rimedio: aggiungilo', 'gap'],
     ['Chiamate · strumento non disponibile · pyright', 'manca', ''], ['Pipeline · nota', 'rotto', 'error'],
   ]);
 });

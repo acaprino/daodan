@@ -1,7 +1,7 @@
 // Where the graph of the run comes from and what it does not know, in the inspector.
 import { Column, Icon, Section, Text } from '@acaprino/sigrid/primitives';
 import { DescriptionList, Note } from '@acaprino/sigrid/components';
-import { MORE, number, plural } from '../src/words.ts';
+import { number, plural } from '../src/words.ts';
 import type { Detail } from './frame.tsx';
 import { levelLabel } from './graph.ts';
 import { short } from './repository.ts';
@@ -10,16 +10,11 @@ import { passWord } from './notices.ts';
 import { ctx, slug } from './snapshot.ts';
 import { useModel } from './use-model.ts';
 
-// What the run says it does not know: facts of the run, so they are not announced. `first`: how many are in sight, the others
-// being in the details.
-export function Gaps({ first }: { first?: number }) {
+// What the run says it does not know: facts of the run, so they are not announced.
+function Gaps() {
   const gaps = planGaps(useModel());
-  if (!gaps.length) return <Text as="p" variant="muted">Nessuna lacuna registrata dal run.</Text>;
-  const rest = first === undefined ? 0 : Math.max(0, gaps.length - first);
-  return <Column data-selectable="">
-    <Note tone="warning" announce={false} title={plural(gaps.length, 'lacuna', 'lacune')} items={gaps.slice(0, first)} />
-    {rest > 0 && <Text as="p" variant="note">{MORE.gaps(rest)} in «Provenienza e lacune».</Text>}
-  </Column>;
+  if (!gaps.length) return <Text as="p" variant="muted">Nessuna informazione mancante.</Text>;
+  return <Column data-selectable=""><Note tone="warning" announce={false} title={plural(gaps.length, 'informazione mancante', 'informazioni mancanti')} items={gaps} /></Column>;
 }
 
 function Provenance() {
@@ -49,4 +44,4 @@ export function RunName() {
   return slug(ctx(useModel())) || '—';
 }
 
-export const PROVENANCE: Detail = { id: 'provenance', title: 'Provenienza e lacune del grafo', icon: 'info', name: <RunName />, content: <Provenance /> };
+export const PROVENANCE: Detail = { id: 'provenance', title: 'Provenienza del grafo', icon: 'info', name: <RunName />, content: <Provenance /> };

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import type { Notify } from '@acaprino/imago';
 import { commandList, NONE } from '../app/commands.ts';
+import { groupKey } from '../app/egress.ts';
 import { createModel } from '../app/model.ts';
 import type { Command } from '../app/server.ts';
 import { ORPHAN_WRITES } from '../app/snapshot.ts';
@@ -70,7 +71,7 @@ const graph = (more = {}) => ({
   grouping: 'directories', nodes: [node('a'), node('b')], open: [], edges: [], files: 2, levels: ['codice'], gaps: [], meta: {}, unassigned: { count: 0 }, ...more,
 });
 const premap = {
-  files: ['src/a.ts'], languages: [], technologies: [],
+  files: [{ path: 'src/a.ts', language: 'TypeScript', lines: 3, status: 'parsed', symbols: 1, imports: 0 }], excluded: [], languages: [], technologies: [],
   units: [{ id: 'u', name: 'web', kind: 'npm', root: '.', status: 'confirmed', dependencies: [{ name: 'left-pad' }] }],
 };
 const events = (run_id: string, pipeline: unknown[], own: unknown[] = []) => ({
@@ -139,9 +140,9 @@ test('what was kept is read in the shape it has, and what does not fit is the de
   const read = (value: string | null) => readKept(() => ({ getItem: () => value, setItem() {} }));
   assert.deepEqual(read(null), { kept: DEFAULTS, available: true });
   const kept = { screen: 'graph', analysisStage: 'find_modules', repositoryUrl: 'https://github.com/demo/shop', runId: 'r1',
-    treeOpen: { 'directory:src': true }, graphOpen: ['a'], graphDepth: '2' };
+    treeOpen: { 'unit:web': true }, chosen: { list_files: { query: 'a' } }, technologyLayout: 'list', graphOpen: ['a'], graphDepth: '2' };
   assert.deepEqual(read(JSON.stringify(kept)), { kept: { ...DEFAULTS, ...kept }, available: true });
-  assert.deepEqual(read(JSON.stringify({ screen: 'altro', analysisStage: 7, graphOpen: [1] })), { kept: DEFAULTS, available: true });
+  assert.deepEqual(read(JSON.stringify({ screen: 'altro', analysisStage: 7, graphOpen: [1], chosen: { list_files: { query: 1 } }, requestsClosed: [1] })), { kept: DEFAULTS, available: true });
   assert.deepEqual(read('{'), { kept: DEFAULTS, available: false });
   assert.deepEqual(readKept(() => { throw new Error('blocked'); }), { kept: DEFAULTS, available: false });
 });
@@ -182,31 +183,24 @@ test('the answer to a group of hosts is sent for all its hosts, once, and the ne
   const { model, sources, now, asked, said } = setup({ '/api/app/egress': () => new Promise(resolve => { answer = resolve; }) });
   model.start();
   sources[0].send('app', { ...ready, egress: [gradle, npm] });
-  const sent = model.replyHosts('once');
-  model.replyHosts('block');  // one answer at a time
-  model.hideHosts();  // nor is the window put aside while it is sent
-  assert.deepEqual([asked('/api/app/egress').map(call => call.body), now().hostsReplying, now().hostsHidden],
-    [[{ hosts: ['repo.example.com'], reply: 'once' }], 'once', []]);
+  const sent = model.replyHosts(gradle, 'once');
+  model.replyHosts(npm, 'block');  // one answer at a time
+  assert.deepEqual([asked('/api/app/egress').map(call => call.body), now().hostsReplying],
+    [[{ hosts: ['repo.example.com'], reply: 'once' }], { key: groupKey(gradle), reply: 'once' }]);
   assert.equal((asked('/api/app/egress')[0].init?.headers as Record<string, string>)['X-Daodan-Token'], 'segreto');  // the server's guard
   answer({ ...ready, egress: [npm] });
   await sent;
-  assert.deepEqual([now().server?.egress, now().hostsReplying], [[npm], '']);
+  assert.deepEqual([now().server?.egress, now().hostsReplying], [[npm], null]);
   assert.ok(said().includes('Host approvati per questa analisi: repo.example.com.'));
 });
 
-test('a refused answer is said and the group waits; one put aside is offered again from the palette', async () => {
+test('a refused answer is said and the group waits', async () => {
   const gradle = hostGroup('gradle', 'repo.example.com');
-  const { model, sources, now, notices, asked } = setup({ '/api/app/egress': () => fails(400, 'risposta sconosciuta') });
+  const { model, sources, now, notices } = setup({ '/api/app/egress': () => fails(400, 'risposta sconosciuta') });
   model.start();
   sources[0].send('app', { ...ready, egress: [gradle] });
-  await model.replyHosts('always');
-  assert.deepEqual([notices.at(-1), now().hostsReplying, now().server?.egress], [{ kind: 'error', text: 'risposta sconosciuta' }, '', [gradle]]);
-  model.hideHosts();
-  assert.equal(now().hostsHidden.length, 1);
-  await model.replyHosts('no');  // nothing is in view: nothing is sent
-  assert.equal(asked('/api/app/egress').length, 1);
-  model.showHosts();
-  assert.deepEqual(now().hostsHidden, []);
+  await model.replyHosts(gradle, 'always');
+  assert.deepEqual([notices.at(-1), now().hostsReplying, now().server?.egress], [{ kind: 'error', text: 'risposta sconosciuta' }, null, [gradle]]);
 });
 
 test('the person\'s command is sent from the form, once, and the new state and a notice follow; a refusal keeps the window', async () => {
@@ -250,8 +244,7 @@ test('the commands picked in the list are started once, with the token; the pres
   const [api, root] = commandList(DONE);
   model.pickCommand(root.slots[0].key, NONE);
   model.pickCommand(api.slots[0].key, api.slots[0].choices[2].value);  // the convention, in place of the CI's
-  assert.deepEqual(commandList(now().server?.run?.plan, now().commandPicks).map(group => group.summary),
-    ['1 di 1 da eseguire', '0 di 1 da eseguire', '1 di 1 da eseguire']);
+  assert.deepEqual(commandList(now().server?.run?.plan, now().commandPicks).map(group => group.slots[0].pick !== NONE), [true, false, true]);
   const sent = model.runCommands(false);
   model.runCommands(false);  // one at a time
   assert.equal(asked('/api/app/run').length, 1);
@@ -263,7 +256,7 @@ test('the commands picked in the list are started once, with the token; the pres
   await sent;
   // The picks stay in view: the state marks a command chosen, not a slot chosen empty.
   assert.deepEqual([now().commandBusy, now().commandPicks[root.slots[0].key]], ['', NONE]);
-  assert.ok(said().includes('Comandi scelti avviati: l’analisi riparte sulla mappa ed esegue solo questi, nel container.'));
+  assert.ok(said().includes('Comandi selezionati avviati: l’analisi riparte ed esegue solo questi, nel container.'));
   await model.runCommands(true);
   assert.deepEqual(asked('/api/app/run').at(-1)?.body, { preselected: true });
   assert.deepEqual([notices.at(-1), now().commandPicks[root.slots[0].key]],
@@ -288,6 +281,29 @@ test('a run in view again, after none or chosen anew, is read again', async () =
   model.selectStage('find_modules');
   await turn();
   assert.deepEqual([times(), now().premap !== null, now().graph !== null], [[2, 2], true, true]);
+});
+
+test('what a step wrote is read when its page is on screen, and again when a step ends; what is in sight stays meanwhile', async () => {
+  const running = { ...ready, run: { pass: { state: 'running' }, plan: PLAN } }, unlinked = { gaps: [{ site: 'a.py:3', symbol: '', reason: 'nessuna rotta' }], count: 1 };
+  const entry = { kind: 'rotta', name: '/pay', method: 'POST', site: 'a.py:3', handler: 'pay' };
+  const { model, sources, now, asked } = setup({ '/api/app/premap': () => premap, '/api/app/graph': () => graph(), '/api/app/entries': () => ({ entries: [entry] }),
+    '/api/app/unlinked': () => unlinked }, { ...DEFAULTS, analysisStage: 'find_entry_points', runId: 'r1' });
+  const times = () => ['premap', 'entries', 'unlinked'].map(page => asked(`/api/app/${page}`).length);
+  model.start();
+  sources[0].send('app', running);
+  await turn();
+  assert.deepEqual([times(), now().entries], [[1, 1, 0], [entry]]);
+  sources[0].send('app', { ...running, run: { ...running.run, plan: { ...PLAN, steps: PLAN.steps.map((step: { id: string }) => (step.id === 'link_calls' ? { ...step, state: 'done' } : step)) } } });
+  assert.deepEqual([times(), now().entries, now().premap !== null], [[2, 2, 0], [entry], true]);
+  await turn();
+  model.selectStage('link_calls');  // its calls are there once they are joined
+  await turn();
+  assert.equal(now().unlinked, null);
+  sources[0].send('app', { ...ready, links: { state: 'done' } });
+  await turn();
+  assert.deepEqual([times()[2], now().unlinked], [1, unlinked]);
+  sources[0].send('app', none);
+  assert.deepEqual([now().entries, now().unlinked], [null, null]);
 });
 
 test('an answer for a run no longer in view changes nothing of the one that is', async () => {
@@ -316,11 +332,11 @@ test('an answer for a run no longer in view changes nothing of the one that is',
 });
 
 test('what was kept of another run is dropped; without a context the analysis is the repository alone', () => {
-  const { model, sources, now } = setup({}, { ...DEFAULTS, analysisStage: 'assemble_graph', runId: 'r0', treeSearch: 'x', graphOpen: ['a'], graphRoot: 'a' });
+  const { model, sources, now } = setup({}, { ...DEFAULTS, analysisStage: 'assemble_graph', runId: 'r0', chosen: { list_files: { query: 'x' } }, graphOpen: ['a'], graphRoot: 'a' });
   model.start();
   sources[0].send('app', ready);
-  const { analysisStage, runId, treeSearch, graphOpen, graphRoot } = now().kept;
-  assert.deepEqual([analysisStage, runId, treeSearch, graphOpen, graphRoot], ['list_files', 'r1', '', [], '']);  // the first step of the plan
+  const { analysisStage, runId, chosen, graphOpen, graphRoot } = now().kept;
+  assert.deepEqual([analysisStage, runId, chosen, graphOpen, graphRoot], ['list_files', 'r1', {}, [], '']);  // the first step of the plan
   sources[0].send('app', none);
   assert.deepEqual([now().kept.analysisStage, now().kept.runId], ['repository', '']);
 });
@@ -583,7 +599,7 @@ test('the groups opened while the graph is read are asked when it is, and so are
   assert.equal(opened().length, 3);
 });
 
-test('the graph screen is to show the details of the group the person came for, chose, opened or closed', () => {
+test('the graph screen is to show the details of the group the person chose, opened or closed, not of one they did not ask for', () => {
   const { model, now } = setup();
   const wanted = () => now().groupWanted;
   assert.equal(wanted(), false);
@@ -591,19 +607,21 @@ test('the graph screen is to show the details of the group the person came for, 
   assert.deepEqual([wanted(), now().kept.graphRoot], [true, 'b']);
   model.groupShown();
   assert.equal(wanted(), false);
-  for (const act of [() => model.selectNode('a'), () => model.openGroup('a'), () => model.closeGroup('a'), () => model.navigate('graph')]) {
+  for (const act of [() => model.selectNode('a'), () => model.openGroup('a'), () => model.closeGroup('a')]) {
     act();
     assert.equal(wanted(), true);
     model.groupShown();
   }
   assert.deepEqual([now().kept.graphRoot, now().kept.graphOpen], ['a', []]);
-  model.navigate('graph');
+  model.navigate('graph');  // who comes to the screen finds the graph alone
+  assert.equal(wanted(), false);
+  model.showNode('b');
   model.navigate('engine');  // anywhere else it is void
   assert.equal(wanted(), false);
   model.showNode('b');
   model.selectStage('link_calls');
   assert.equal(wanted(), false);
-  assert.equal(setup({}, { ...DEFAULTS, screen: 'graph' }).now().groupWanted, true);  // the page opens there
+  assert.equal(setup({}, { ...DEFAULTS, screen: 'graph' }).now().groupWanted, false);
 });
 
 test('from another screen a node is shown with what is next to it, and the whole graph with no filter', () => {

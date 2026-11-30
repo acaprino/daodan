@@ -19,7 +19,7 @@ export function paging(page: PathPage): { range: string; previous: string; next:
 }
 
 const proofOf = (confidence: string | undefined, conflict = false) => proofLabel(confidence, conflict) || confidence;
-const END: Record<string, string> = { lacuna: 'Lacuna', effetto: 'Effetto' };
+const END: Record<string, string> = { lacuna: 'Informazione mancante', effetto: 'Effetto' };
 // `end` is what the path ends with at this step, if it ends there.
 export const stepWords = (step: PathStep): { title: string; end: string; proof: string } => ({
   title: `Passaggio ${number(step.n)}${step.parent ? ` · dal passo ${number(step.parent)}` : ''}`,

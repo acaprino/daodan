@@ -22,6 +22,7 @@ export type Frame = {
   field: HTMLInputElement | null;              // that field
   reveal: RefObject<(() => void) | null>;      // shows what the search is in, while it is hidden
   detail: Detail | null; show: (detail: Detail) => void; close: () => void;
+  asking: boolean; ask: () => void; hush: () => void;  // the drawer of the requests, in the details' place: `show` takes it back
   go: (act: () => void) => void;               // to another screen: the details close, and the content takes the focus
 };
 

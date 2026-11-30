@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { actionsOf, againOff, currentAction, duration, planCount, planGaps, planPercent, planSteps, policyFacts, statusOf, wordsOf } from '../app/plan.ts';
+import { actionsOf, againOff, currentAction, duration, finishedNotice, gapRows, permissions, planCount, planGaps, planPercent, planSteps, runningAnalysis, statusOf, wordsOf } from '../app/plan.ts';
 import type { Plan } from '../app/server.ts';
 import type { Snapshot } from '../app/snapshot.ts';
 
@@ -49,7 +49,7 @@ test('a step that is done says so only when its actions are', () => {
   const said = (...states: Plan['actions'][number]['state'][]) => { const row = link(...states); return [row.status, row.said, row.tone]; };
   assert.deepEqual(said('done', 'skipped'), ['done', 'Completata', 'success']);
   assert.deepEqual(said(), ['done', 'Completata', 'success']);
-  assert.deepEqual(said('done', 'failed'), ['done', 'Completata con lacune', 'warning']);
+  assert.deepEqual(said('done', 'failed'), ['done', 'Completata in parte', 'warning']);
   assert.deepEqual(said('failed', 'not_possible'), ['error', 'Non riuscita', 'danger']);
   assert.equal(link('failed').why, 'Nessuna azione del passo è riuscita.');
 });
@@ -117,20 +117,39 @@ test('the gaps are the plan\'s and the graph\'s, never the events\'', () => {
     'how much a run downloads is not known before it runs: no source gives its size',
     'Chiamate: python: no container engine answers · Rimedio: start Docker or Podman',
     '2 file non assegnati a un modulo.', 'del grafo']);
+  assert.deepEqual(gapRows(s).map(row => row.what), ['Esecuzione non osservabile', 'Dimensione dei download', 'Chiamate: python', 'File senza modulo', 'Grafo']);
+  assert.equal(gapRows(s)[2].detail, 'no container engine answers · Rimedio: start Docker or Podman');
 });
 
 test('the status row follows the plan, and the policy is said before anything runs', () => {
   assert.deepEqual(statusOf(of(PLAN)), { state: 'Analisi in corso', tone: 'info', text: 'Chiamate', percent: Math.round(100 * 5 / 8) });
   const over = of({ ...PLAN, steps: PLAN.steps.map(step => ({ ...step, state: 'done' as const })) }, { pass: { state: 'fresh' } });
-  assert.deepEqual(statusOf(over), { state: 'Contesto pronto', tone: 'success', text: 'Pipeline completata', percent: null });
+  assert.deepEqual(statusOf(over), { state: 'Contesto pronto', tone: 'success', text: 'Analisi completata', percent: null });
   const ended = (pass: object) => statusOf(of({ ...PLAN, steps: PLAN.steps.map(step => ({ ...step, state: 'done' as const })) }, { pass }));
   assert.deepEqual(ended({ state: 'failed', reason: 'caduto' }),
     { state: 'Analisi incompleta', tone: 'warning', text: 'Grafo delle chiamate non rifinito', percent: null });
   assert.equal(ended({ state: 'failed', reason: 'x', memory: { free: 2 ** 30, needed: 2 ** 31 } }).text, 'Memoria insufficiente: 1 GB liberi, ne servono 2.');
-  assert.deepEqual(ended({ state: 'unavailable' }), { state: 'Analisi incompleta', tone: 'warning', text: 'Pipeline completata con lacune', percent: null });
-  const facts = policyFacts(PLAN.policy);
-  assert.deepEqual(facts.map(fact => fact.name), ['Registri aperti', 'Host approvati', 'Host bloccati', 'Ogni altro host', 'Container']);
-  assert.equal(facts[1].value, 'git.example.com');
-  const off = policyFacts({ ...PLAN.policy, container: { engine: 'off', cause: 'DAODAN_CONTAINER=off', remedy: 'unset it' } });
-  assert.equal(off[4].value, 'Spento · DAODAN_CONTAINER=off · Rimedio: unset it');
+  assert.deepEqual(ended({ state: 'unavailable' }), { state: 'Analisi incompleta', tone: 'warning', text: 'Analisi completata in parte', percent: null });
+  const boxes = permissions(PLAN.policy);
+  assert.deepEqual(boxes.map(box => box.title), ['Registri di pacchetti consentiti', 'Host approvati', 'Host bloccati', 'Container']);
+  assert.deepEqual([boxes[1].hosts, boxes[1].text], [['git.example.com'], '']);
+  assert.equal(permissions({ ...PLAN.policy, network: { ...PLAN.policy.network, blocked: [] } })[2].text, 'Nessuno');
+  const off = permissions({ ...PLAN.policy, container: { engine: 'off', cause: 'DAODAN_CONTAINER=off', remedy: 'unset it' } });
+  assert.equal(off[3].text, 'Spento · DAODAN_CONTAINER=off · Rimedio: unset it');
+});
+
+test('the end of an analysis says its outcome for Windows notices, and nothing while it runs or without a context', () => {
+  const donePlan = { ...PLAN, steps: PLAN.steps.map(step => ({ ...step, state: 'done' as const })),
+    actions: PLAN.actions.map(action => ({ ...action, state: 'done' as const })) };
+  assert.deepEqual([runningAnalysis(of(PLAN)), finishedNotice(of(PLAN))], [true, null]);
+  const preparing = of(null, {}, { context: null, job: { state: 'preparing', step: 'checkout' } });
+  assert.deepEqual([runningAnalysis(preparing), finishedNotice(preparing)], [true, null]);
+  const idle = of(null, {}, { context: null, job: { state: 'idle' } });
+  assert.deepEqual([runningAnalysis(idle), finishedNotice(idle)], [false, null]);
+  const ok = of(donePlan, { pass: { state: 'fresh' } });
+  assert.deepEqual([runningAnalysis(ok), finishedNotice(ok)], [false, { title: 'Analisi completata.', text: 'demo/shop · main — Apri Daodan per vedere i risultati.' }]);
+  const failedPass = of(donePlan, { pass: { state: 'failed', reason: 'memoria' } });
+  assert.equal(finishedNotice(failedPass)?.title, 'Analisi incompleta.');
+  const failedStep = of({ ...donePlan, steps: donePlan.steps.map((step, i) => (i === 0 ? { ...step, state: 'failed' as const } : step)) }, { pass: { state: 'fresh' } });
+  assert.equal(finishedNotice(failedStep)?.title, 'Analisi incompleta.');
 });

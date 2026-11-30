@@ -73,6 +73,7 @@ from pipeline import events as pipeline_events  # noqa: E402
 
 PACKAGE = SCRIPT_DIR.parent
 VIEWER, PAGE = PACKAGE / "assets" / "viewer", PACKAGE / "assets" / "app"
+UNLINKED = 500  # how many calls joined to nothing the page is given, beside how many they are
 LINKED = {"routes": "routes", "stores": "store_count", "gaps": "gap_count"}  # what the state says of the links
 DRAWN = {"nodes": "nodes", "flows": "flows", "left": "coverage"}  # what the state says of the system map
 WRITING = "the engine is writing the link rules or the system map: wait for it"  # `link` and `map`: one at a time
@@ -483,7 +484,17 @@ class App:
     def premap(self, query: dict) -> dict:
         """The pre-map as the page draws it: the stack's units and libraries beside the snapshot's files."""
         service, run = self._active()
-        return app_view.premap(service.stack(run), service.modules(run), app_view.headers(service.root / "runs" / run))
+        return app_view.premap(service.stack(run), service.modules(run), *app_view.reading(service.root / "runs" / run))
+
+    def entries(self, query: dict) -> dict:
+        """The entry points of the run, as the step that finds them wrote them."""
+        service, run = self._active()
+        return app_view.entries(service.root / "runs" / run)
+
+    def unlinked(self, query: dict) -> dict:
+        """The calls the link rules of the run join to nothing, with why; the page asks once the links are found."""
+        service, run = self._active()
+        return app_view.unlinked(service.flows(run, limit=UNLINKED))
 
     def graph(self, query: dict) -> dict:
         """The run's graph at the system map's `levels` (a JSON list; `app_view.levels`: the app builds codice and
@@ -1066,6 +1077,7 @@ class App:
         active = Active()
         routes = {**visual.live_routes(active), "/api/app/state": self.state, "/api/app/answer": self.answer,
                   "/api/app/paths": self.paths, "/api/app/premap": self.premap, "/api/app/graph": self.graph, "/api/app/symbols": self.symbols,
+                  "/api/app/entries": self.entries, "/api/app/unlinked": self.unlinked,
                   "/api/app/flow": self.flow, "/api/app/project/history": self.project_history,
                   "/api/app/project/conflicts": self.project_conflicts,
                   "/api/app/project/network": self.project_network}

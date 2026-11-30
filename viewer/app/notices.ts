@@ -27,7 +27,7 @@ export function passAlert(s: Pick<Snapshot, 'server'>): Message | null {
     tone: failed ? 'error' : 'warning',
     message: p.memory ? `${memoryWords(p.memory)} Rimedio: ${MEMORY_REMEDY}` : p.reason || 'Nessuna causa registrata.',
     title: failed ? 'Il passaggio che rifinisce il grafo delle chiamate non è riuscito.'
-      : 'Lacuna: il passaggio che rifinisce il grafo delle chiamate non è disponibile.',
+      : 'Il passaggio che rifinisce il grafo delle chiamate non è disponibile.',
   };
 }
 
@@ -36,7 +36,7 @@ export function passAlert(s: Pick<Snapshot, 'server'>): Message | null {
 const titleOf = (id: string | undefined) => (id && STEPS.plan.find(step => step.id === id)?.title) || id || 'Pipeline';
 const KIND: Record<string, string> = {
   'step.started': 'avviato', 'step.finished': 'completato', 'step.failed': 'non riuscito', 'step.skipped': 'saltato', 'analyzer.started': 'strumento avviato',
-  'analyzer.unavailable': 'strumento non disponibile', 'analyzer.finished': 'strumento completato', gap: 'lacuna', 'graph.ready': 'grafo pronto', log: 'nota',
+  'analyzer.unavailable': 'strumento non disponibile', 'analyzer.finished': 'strumento completato', gap: 'informazione mancante', 'graph.ready': 'grafo pronto', log: 'nota',
 };
 export type LogItem = { title: string; detail: string; type: 'error' | 'gap' | ''; at?: string };
 // The events of the run, in words, without the progress and the debug: the journal is a chronicle, the plan says how the steps are.
@@ -82,9 +82,9 @@ export function mapNotice(s: Pick<Snapshot, 'server'>): Message | null {
 }
 
 const LINKS: Record<string, string> = {
-  idle: 'Non ancora cercati: il motore scrive le regole del progetto, la macchina le applica e decide ogni legame.',
-  running: 'In corso: il motore scrive le regole, la macchina le applica e gli rimanda quello che resta scollegato.',
-  done: 'Trovati dalla macchina con le regole del progetto.', failed: 'Non trovati.', no_engine: 'Nessun motore scelto.',
+  idle: 'Non ancora collegate: il motore scrive le regole del progetto, Daodan le applica e decide ogni collegamento.',
+  running: 'In corso: il motore scrive le regole, Daodan le applica e gli rimanda quello che resta scollegato.',
+  done: 'Collegate da Daodan con le regole del progetto.', failed: 'Non collegate.', no_engine: 'Nessun motore scelto.',
 };
 // The links between modules: the engine writes the project's link rules, the machine applies them and decides every link.
 // `reason` is why they cannot be looked for now, and it is in the message too.
@@ -92,10 +92,10 @@ export function linksNote(s: Pick<Snapshot, 'server'>): Message & { running: boo
   const l: Links = s.server?.links ?? { state: 'idle' };
   const reason = s.server?.engine?.engine ? '' : 'Scegli e salva prima un motore.';
   const counts = l.state === 'done' && l.routes
-    ? [plural(l.routes.called, 'richiesta', 'richieste'), plural(l.routes.offered, 'rotta', 'rotte'), plural(l.routes.linked, 'legame', 'legami'),
-      plural(l.gaps ?? 0, 'lacuna', 'lacune'), ...(l.stores ? [plural(l.stores, 'archivio', 'archivi')] : [])].join(', ') + '.'
+    ? [plural(l.routes.called, 'chiamata', 'chiamate'), plural(l.routes.offered, 'rotta', 'rotte'), plural(l.routes.linked, 'collegata', 'collegate'),
+      plural(l.gaps ?? 0, 'informazione mancante', 'informazioni mancanti'), ...(l.stores ? [plural(l.stores, 'archivio', 'archivi')] : [])].join(', ') + '.'
     : '';
-  return { tone: l.state === 'failed' ? 'error' : 'info', title: 'Legami tra i moduli', running: l.state === 'running', reason,
+  return { tone: l.state === 'failed' ? 'error' : 'info', title: 'Chiamate fra i moduli', running: l.state === 'running', reason,
     message: [LINKS[l.state] ?? l.state, counts, l.state === 'failed' && l.cause, reason].filter(Boolean).join(' ') };
 }
 
