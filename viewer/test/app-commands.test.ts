@@ -2,8 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  argvOf, commandFacts, commandList, confirmBody, confirmedWords, draftErrors, draftOf, FEW_GROUPS, gradeOf, hasPreselection, isReady, KINDS,
-  lineOf, NONE, offerNote, openAtFirst, PRESELECTED, removeBody, removedWords, runBody, runOff, runWords, setBody, setWords, sourceOf, titleOf,
+  argvOf, commandFacts, commandList, confirmBody, confirmedWords, draftErrors, draftOf, gradeOf, hasPreselection, isReady, KINDS,
+  lineOf, NONE, offerNote, pickedCount, PRESELECTED, removeBody, removedWords, runBody, runOff, runWords, setBody, setWords, sourceOf, titleOf,
   workOf,
 } from '../app/commands.ts';
 import type { AppState, Command, Plan } from '../app/server.ts';
@@ -84,20 +84,20 @@ test('a kept command is confirmed or removed by its kind, its folder and its run
 
 test('the commands found are grouped by the module that holds their folder, one slot per runner and folder, a folder with none alone', () => {
   const groups = commandList(PLAN);
-  assert.deepEqual(groups.map(group => [group.key, group.title, group.summary]), [
-    ['unit:pip:api', 'api', '1 di 1 da eseguire'], ['root:.', 'Radice del progetto', '1 di 1 da eseguire'], ['unit:npm:web', 'web', '1 di 1 da eseguire']]);
+  assert.deepEqual(groups.map(group => [group.key, group.title]), [['unit:pip:api', 'api'], ['root:.', 'Radice del progetto'], ['unit:npm:web', 'web']]);
+  assert.equal(pickedCount(groups), 3);
   const [api, root, web] = groups.map(group => group.slots);
   assert.deepEqual([api, root, web].map(slots => slots.map(slot => [slot.title, slot.kind, slot.root, slot.runner])), [
     [['Esecuzione dei test in api: pytest', 'tests', 'api', 'pytest']],
     [['Esecuzione dei test nella radice del progetto: pytest', 'tests', '.', 'pytest']],
     [['Avvio dell’app in web', 'starts', 'web', null]]]);
   // Each command with its words and where it comes from, and «Nessuno» last; the one it arrives with is picked, never the proposal.
-  assert.deepEqual(api[0].choices.map(choice => choice.label), [
-    'pytest -q · CI: .github/workflows/ci.yml', 'pytest -x · Proposto dall’assistente', 'pytest · Convenzione dello strumento', 'Nessuno']);
+  assert.deepEqual(api[0].choices.map(choice => [choice.label, choice.about]), [['pytest -q', 'CI: .github/workflows/ci.yml'],
+    ['pytest -x', 'Proposto dall’assistente'], ['pytest', 'Convenzione dello strumento'], ['Nessuno', '']]);
   assert.equal(api[0].choices.find(choice => choice.value === api[0].pick)?.alternative?.source, 'ci');
   // A start the project declares without words is said by its script and its file.
-  assert.deepEqual(web[0].choices.map(choice => choice.label), [
-    'start · File del progetto: web/package.json#scripts.start · porta 3000', 'dev · File del progetto: web/package.json#scripts.dev', 'Nessuno']);
+  assert.deepEqual(web[0].choices.map(choice => [choice.label, choice.about]), [['start', 'File del progetto: web/package.json#scripts.start · porta 3000'],
+    ['dev', 'File del progetto: web/package.json#scripts.dev'], ['Nessuno', '']]);
   assert.equal(web[0].choices.find(choice => choice.value === web[0].pick)?.alternative?.mode, 'start');
   assert.deepEqual([sourceOf({ source: 'user', declared_in: null }), commandList(null), commandList(undefined)], ['Tuo', [], []]);
   // One of another author, from a project file received from someone, names its author until the person confirms it.
@@ -117,7 +117,7 @@ test('a slot shows the person\'s pick, else the command they chose, else the one
   const assistant = api.slots[0].choices[1].value;
   assert.equal(pickOf(commandList(chose('convention'), { [api.slots[0].key]: assistant }), 0), 'assistant');
   const none = commandList(PLAN, { [api.slots[0].key]: NONE });
-  assert.deepEqual([pickOf(none, 0), none[0].summary], [NONE, '0 di 1 da eseguire']);
+  assert.deepEqual([pickOf(none, 0), pickedCount(none)], [NONE, 2]);
   assert.equal(pickOf(commandList(PLAN, { [api.slots[0].key]: 'a command no longer offered' }), 0), 'ci');
   // A slot with no command preselected, as one only the assistant proposes, arrives with none.
   const proposed = { ...PLAN, actions: PLAN.actions.map(action => ({ ...action, alternatives: action.alternatives?.filter(one => one.root === 'api')
@@ -129,13 +129,13 @@ test('a slot stored as none shows «Nessuno» after a reload, the person\'s pick
   const stored = { ...PLAN, actions: PLAN.actions.map(action => action.kind === 'observe'
     ? { ...action, none_chosen: [{ kind: 'tests' as const, root: 'api', runner: 'pytest' }] } : action) };
   const [api, root] = commandList(stored);
-  assert.deepEqual([api.slots[0].pick, api.summary], [NONE, '0 di 1 da eseguire']);
+  assert.deepEqual([api.slots[0].pick, pickedCount([api])], [NONE, 0]);
   assert.equal(root.slots[0].choices.find(choice => choice.value === root.slots[0].pick)?.alternative?.source, 'convention');
   const ci = api.slots[0].choices[0].value;
   assert.equal(commandList(stored, { [api.slots[0].key]: ci })[0].slots[0].pick, ci);
 });
 
-test('«Avvia» sends every slot with its pick, none without a source; «Usa i preselezionati» asks the server\'s preselection', () => {
+test('«Esegui» sends every slot with its pick, none without a source; «Usa i consigliati» asks the server\'s preselection', () => {
   const groups = commandList(PLAN);
   const picked = commandList(PLAN, { [groups[1].slots[0].key]: NONE, [groups[2].slots[0].key]: groups[2].slots[0].choices[1].value });
   assert.deepEqual(runBody(picked), { choices: [
@@ -145,14 +145,11 @@ test('«Avvia» sends every slot with its pick, none without a source; «Usa i p
   ] });
   assert.deepEqual(PRESELECTED, { preselected: true });
   assert.deepEqual([runWords(false), runWords(true)], [
-    'Comandi scelti avviati: l’analisi riparte sulla mappa ed esegue solo questi, nel container.',
-    'Comandi preselezionati avviati: l’analisi riparte sulla mappa ed esegue solo questi, nel container.']);
+    'Comandi selezionati avviati: l’analisi riparte ed esegue solo questi, nel container.',
+    'Comandi consigliati avviati: l’analisi riparte ed esegue solo questi, nel container.']);
 });
 
-test('the groups open at first only when they are few, and the buttons wait for the analysis and for a list that follows a command', () => {
-  const groups = commandList(PLAN);
-  assert.equal(openAtFirst(groups), groups.length <= FEW_GROUPS);
-  assert.equal(openAtFirst(Array.from({ length: FEW_GROUPS + 1 }, () => groups[0])), false);
+test('the buttons wait for the analysis and for a list that follows a command', () => {
   const state = (more: object) => ({ run: { plan: { ...PLAN, steps: PLAN.steps.map(step => ({ ...step, state: 'done' as const })) } }, ...more }) as AppState;
   assert.equal(runOff(state({})), '');
   assert.equal(runOff({ run: { plan: PLAN } }), 'L’analisi è in corso: i comandi si avviano quando finisce.');

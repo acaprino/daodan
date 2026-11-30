@@ -389,49 +389,36 @@ def _patterns(prefix: str, rels: list[str], config: dict) -> list[str]:
     return sorted({f"./{posixpath.dirname(rel)}" if posixpath.dirname(rel) else "." for rel in inner})
 
 
-def _document_path(value: bytes) -> str:
-    return next((part.decode("utf-8", "replace").replace("\\", "/") for field, kind, part in code_graph._fields(value)
-                 if field == 1 and kind == 2), "")
-
-
 def _covered(runs: list[dict], project: Path) -> set[str]:
     """The files the runs' indexes hold a document of, named as `code_graph.Index.load` names them."""
+    import scip_pb2
     out = set()
     for run in runs:
         if run.get("index"):
-            for number, wire, value in code_graph._fields(Path(run["index"]).read_bytes()):
-                if number == 2 and wire == 2:
-                    rel, prefix = _document_path(value), run["prefix"]
-                    out.add(f"{prefix}/{rel}" if prefix and not (Path(project) / rel).is_file() else rel)
+            parsed = scip_pb2.Index.FromString(Path(run["index"]).read_bytes())
+            prefix = run["prefix"]
+            for document in parsed.documents:
+                rel = document.relative_path.replace("\\", "/")
+                out.add(f"{prefix}/{rel}" if prefix and not (Path(project) / rel).is_file() else rel)
     return out
-
-
-def _encoded(number: int, value: bytes) -> bytes:
-    """A length-delimited protobuf field."""
-    out = bytearray()
-    for item in (number << 3 | 2, len(value)):
-        while True:
-            byte, item = item & 0x7F, item >> 7
-            out.append(byte | 0x80 if item else byte)
-            if not item:
-                break
-    return bytes(out) + value
 
 
 def _keep(path: Path, names: set[str]) -> int:
     """Rewrite the SCIP index at `path` with only the documents named in `names`, its other fields as they are;
     the number of documents kept."""
-    out, kept = bytearray(), 0
-    for number, wire, value in code_graph._fields(path.read_bytes()):
-        if wire != 2:  # an index holds length-delimited fields only
-            continue
-        if number == 2:
-            if _document_path(value) not in names:
-                continue
-            kept += 1
-        out += _encoded(number, value)
-    path.write_bytes(bytes(out))
-    return kept
+    import scip_pb2
+    parsed = scip_pb2.Index.FromString(Path(path).read_bytes())
+    kept = []
+    for document in parsed.documents:
+        if document.relative_path.replace("\\", "/") in names:
+            copy = scip_pb2.Document()
+            copy.CopyFrom(document)
+            kept.append(copy)
+    del parsed.documents[:]
+    for copy in kept:
+        parsed.documents.add().CopyFrom(copy)
+    Path(path).write_bytes(parsed.SerializeToString())
+    return len(kept)
 
 
 def _planned(project: Path, files: list[str], roots: set[str]) -> tuple[dict, dict, dict]:

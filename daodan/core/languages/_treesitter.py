@@ -73,6 +73,11 @@ _LANG_PACK_ALIASES = {
     "php": "php",
     "vue": "vue",  # the templates of single-file components (`languages/sfc.py`)
     "svelte": "svelte",
+    "astro": "astro",  # single-file components (`languages/sfc.py`, `languages/markup.py`)
+    "html": "html",  # `<script>` / `<style>` extraction (`languages/markup.py`, `languages/sfc.py`)
+    "css": "css",  # stylesheets (`languages/stylesheet.py`)
+    "scss": "scss",
+    "less": "less",
     "angular": "angular",  # the markup the entry readers read (`daodan/data/entry-queries.json`)
     "bash": "bash",  # the scripts of a manifest (`premap/npm_start.py`)
 }

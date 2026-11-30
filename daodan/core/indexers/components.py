@@ -53,7 +53,7 @@ def listed(project_dir: Path, files) -> list[dict]:
         kind = SUFFIXES.get(posixpath.splitext(rel)[1].lower())
         if kind:
             text = (Path(project_dir) / rel).read_text(encoding="utf-8", errors="replace")
-            out.append({"rel": rel, "kind": kind, "ts": mask_non_script(text)[1]})
+            out.append({"rel": rel, "kind": kind, "ts": mask_non_script(text, language=kind)[1]})
     return out
 
 
@@ -151,58 +151,35 @@ def mapped(lines: dict, values: list[int]) -> list[int] | None:
 
 # ------------------------------------------------------------------------------------------------- the index
 
-def _varint(value: int) -> bytes:
-    out = bytearray()
-    while True:
-        byte, value = value & 0x7F, value >> 7
-        out.append(byte | (0x80 if value else 0))
-        if not value:
-            return bytes(out)
+def _occ_range(occ, *, enclosing: bool = False) -> list[int]:
+    """Decode an Occurrence's typed or deprecated range into 3 or 4 ints."""
+    oneof = "typed_enclosing_range" if enclosing else "typed_range"
+    single = "single_line_enclosing_range" if enclosing else "single_line_range"
+    multi = "multi_line_enclosing_range" if enclosing else "multi_line_range"
+    which = occ.WhichOneof(oneof)
+    if which == single:
+        value = getattr(occ, single)
+        return [value.line, value.start_character, value.end_character]
+    if which == multi:
+        value = getattr(occ, multi)
+        return [value.start_line, value.start_character, value.end_line, value.end_character]
+    return list(occ.enclosing_range if enclosing else occ.range)
 
 
-def _field(number: int, wire: int, value) -> bytes:
-    if wire == 0:
-        return _varint(number << 3) + _varint(value)
-    if wire == 2:
-        return _varint(number << 3 | 2) + _varint(len(value)) + value
-    return _varint(number << 3 | wire) + value
-
-
-def _decode_typed_range(data: bytes, multi: bool) -> list[int]:
-    """Decode SCIP `SingleLineRange` (`multi=False`) or `MultiLineRange` (`multi=True`) into 3 or 4 ints."""
-    from code_graph import _fields
-    got = {number: value for number, wire, value in _fields(data) if wire == 0}
-    if multi:
-        return [got.get(1, 0), got.get(2, 0), got.get(3, 0), got.get(4, 0)]
-    return [got.get(1, 0), got.get(2, 0), got.get(3, 0)]
-
-
-def _encode_typed_range(values: list[int], enclosing: bool) -> bytes:
-    """Encode a 3- or 4-int SCIP range into `single_line_*` (8/10) or `multi_line_*` (9/11)."""
+def _set_typed_range(occ, values: list[int], *, enclosing: bool) -> None:
+    """Write a 3- or 4-int range into `single_line_*` or `multi_line_*`, preserving zero-valued presence."""
+    import scip_pb2
     if len(values) == 3:
-        body = b"".join(_field(i, 0, v) for i, v in enumerate(values, 1) if v)
-        return _field(10 if enclosing else 8, 2, body)
-    body = b"".join(_field(i, 0, v) for i, v in enumerate(values, 1) if v)
-    return _field(11 if enclosing else 9, 2, body)
-
-
-def _parts(data: bytes) -> tuple[list[int], bytes, int]:
-    """An occurrence's range, symbol and roles."""
-    from code_graph import _fields, _ints
-    found = {number: (wire, value) for number, wire, value in _fields(data)}
-    if 8 in found and found[8][0] == 2:
-        values = _decode_typed_range(found[8][1], False)
-    elif 9 in found and found[9][0] == 2:
-        values = _decode_typed_range(found[9][1], True)
-    elif 1 in found:
-        values = _ints(found[1][1], found[1][0])
+        target = occ.single_line_enclosing_range if enclosing else occ.single_line_range
+        target.CopyFrom(scip_pb2.SingleLineRange(
+            line=values[0], start_character=values[1], end_character=values[2]))
     else:
-        values = []
-    return (values, found.get(2, (2, b""))[1],
-            found[3][1] if 3 in found and found[3][0] == 0 else 0)
+        target = occ.multi_line_enclosing_range if enclosing else occ.multi_line_range
+        target.CopyFrom(scip_pb2.MultiLineRange(
+            start_line=values[0], start_character=values[1], end_line=values[2], end_character=values[3]))
 
 
-def _held(occurrences: list[bytes], lines: dict) -> dict[bytes, bytes]:
+def _held(occurrences, lines: dict) -> dict[str, str]:
     """The symbols defined in generated code, where the map holds nothing, that stand for another the component
     reads. Vue's tool 2.x returns each binding the template reads from the generated `setup` as a property of its
     own (`n: n as typeof n`), and the template reads that property (`__VLS_ctx.n`): such a property, followed on
@@ -210,75 +187,88 @@ def _held(occurrences: list[bytes], lines: dict) -> dict[bytes, bytes]:
     compiler's macros (2.2.12 `declare const { defineProps, … }: typeof import('vue');`), each name a local defined
     at the range where the index references Vue's function: a definition sharing its range with a reference to one
     symbol not defined there, the chain the traversal follows from a shared range, is that symbol."""
-    parsed = sorted((_parts(data) for data in occurrences), key=lambda part: part[0])
+    parsed = sorted(((_occ_range(occ), occ.symbol, occ.symbol_roles) for occ in occurrences),
+                    key=lambda part: part[0])
     defined = {symbol for values, symbol, roles in parsed if roles & 1 and mapped(lines, values) is not None}
     at = collections.defaultdict(list)
     for values, symbol, roles in parsed:
         at[tuple(values)].append((symbol, roles))
-    held = {}
+    held: dict[str, str] = {}
     for position, (values, symbol, roles) in enumerate(parsed):
         if not roles & 1 or mapped(lines, values) is not None:
             continue
         shared = {other for other, other_roles in at[tuple(values)] if not other_roles & 1} \
             - {other for other, other_roles in at[tuple(values)] if other_roles & 1}
-        after = next((part for part in parsed[position + 1:] if part[0][0] == values[0]
+        after = next((part for part in parsed[position + 1:] if part[0] and part[0][0] == values[0]
                       and part[0][1] >= values[-1]), None) if len(values) == 3 else None
         if len(shared) == 1:
             held[symbol] = shared.pop()
-        elif symbol.endswith(b":") and after is not None and not after[2] & 1 and after[1] in defined:
+        elif symbol.endswith(":") and after is not None and not after[2] & 1 and after[1] in defined:
             held[symbol] = after[1]
     return held
 
 
-def _occurrence(data: bytes, lines: dict, held: dict | None = None) -> bytes | None:
-    """An occurrence with its range and enclosing range mapped; None when its range is not in the map. The
+def _rewrite_occurrence(occ, lines: dict, held: dict[str, str] | None = None) -> bool:
+    """Remap an Occurrence's range and enclosing range in place; False when its range is not in the map. The
     document's module, which the indexer defines at its start with an empty range, is the component's, at its
     start: an import of the component references it. A property that holds a binding is the binding (`_held`)."""
-    from code_graph import _fields, _ints
-    fields = list(_fields(data))
-    module = any(number == 2 and wire == 2 and value.endswith(b"/") for number, wire, value in fields)
-    out, kept = bytearray(), None
-    for number, wire, value in fields:
-        if number in (1, 7):  # range, enclosing range (deprecated packed int32)
-            values = _ints(value, wire)
-            found = [0, 0, 0] if module and list(values) == [0, 0, 0] else mapped(lines, values)
-            if number == 1:
-                kept = found
-            if found is not None:
-                out += _field(number, 2, b"".join(_varint(item) for item in found))
-        elif number in (8, 9, 10, 11) and wire == 2:  # typed SingleLineRange / MultiLineRange
-            values = _decode_typed_range(value, number in (9, 11))
-            found = [0, 0, 0] if module and values == [0, 0, 0] else mapped(lines, values)
-            if number in (8, 9):
-                kept = found
-            if found is not None:
-                out += _encode_typed_range(found, number in (10, 11))
-        elif number == 2 and wire == 2 and held and value in held:
-            out += _field(number, wire, held[value])
+    module = occ.symbol.endswith("/")
+    kept = None
+    if occ.range:
+        values = list(occ.range)
+        found = [0, 0, 0] if module and values == [0, 0, 0] else mapped(lines, values)
+        kept = found
+        del occ.range[:]
+        if found is not None:
+            occ.range.extend(found)
+    which_range = occ.WhichOneof("typed_range")
+    if which_range is not None:
+        values = _occ_range(occ, enclosing=False)
+        found = [0, 0, 0] if module and values == [0, 0, 0] else mapped(lines, values)
+        kept = found
+        if found is not None:
+            _set_typed_range(occ, found, enclosing=False)
         else:
-            out += _field(number, wire, value)
-    return bytes(out) if kept is not None else None
+            occ.ClearField(which_range)
+    if kept is None:
+        return False
+    if occ.enclosing_range:
+        values = list(occ.enclosing_range)
+        found = [0, 0, 0] if module and values == [0, 0, 0] else mapped(lines, values)
+        del occ.enclosing_range[:]
+        if found is not None:
+            occ.enclosing_range.extend(found)
+    which_enc = occ.WhichOneof("typed_enclosing_range")
+    if which_enc is not None:
+        values = _occ_range(occ, enclosing=True)
+        found = [0, 0, 0] if module and values == [0, 0, 0] else mapped(lines, values)
+        if found is not None:
+            _set_typed_range(occ, found, enclosing=True)
+        else:
+            occ.ClearField(which_enc)
+    if held and occ.symbol in held:
+        occ.symbol = held[occ.symbol]
+    return True
 
 
-def _document(data: bytes, maps: dict, sources: dict) -> bytes | None:
-    """A document of the index; a generated one as its component's, None when its component has no map."""
-    from code_graph import _fields
-    fields = list(_fields(data))
-    rel = next((value.decode("utf-8") for number, wire, value in fields if number == 1 and wire == 2), "")
-    if rel not in maps:
-        return data
-    component, entry = maps[rel]
+def _rewrite_document(document, maps: dict, sources: dict) -> None:
+    """Rewrite a generated document in place as its component's; non-generated documents stay as they are."""
+    if document.relative_path not in maps:
+        return
+    import scip_pb2
+    component, entry = maps[document.relative_path]
     lines = segments(entry, sources[component])
-    held = _held([value for number, wire, value in fields if number == 2 and wire == 2], lines)
-    out = bytearray(_field(1, 2, component.encode("utf-8")))
-    for number, wire, value in fields:
-        if number == 2 and wire == 2:
-            occurrence = _occurrence(value, lines, held)
-            if occurrence is not None:
-                out += _field(2, 2, occurrence)
-        elif number != 1:
-            out += _field(number, wire, value)
-    return bytes(out)
+    held = _held(document.occurrences, lines)
+    document.relative_path = component
+    kept = []
+    for occ in document.occurrences:
+        copy = scip_pb2.Occurrence()
+        copy.CopyFrom(occ)
+        if _rewrite_occurrence(copy, lines, held):
+            kept.append(copy)
+    del document.occurrences[:]
+    for copy in kept:
+        document.occurrences.add().CopyFrom(copy)
 
 
 def _unbound(side: Path, maps: dict, sources: dict) -> None:
@@ -305,7 +295,6 @@ def rewrite(index: Path, report: Path, project_dir: Path) -> dict:
     """Give each generated document of `index` to its component, in place, from the script's `report`, and so
     the checker's pass beside it (`<index>.unbound.jsonl`); returns the report (`{tools, components}`), `{}`
     without one."""
-    from code_graph import _fields
     if not Path(report).is_file():
         return {}
     data = json.loads(Path(report).read_text(encoding="utf-8"))
@@ -314,12 +303,11 @@ def rewrite(index: Path, report: Path, project_dir: Path) -> dict:
     sources = {rel: (Path(project_dir) / rel).read_text(encoding="utf-8", errors="replace")
                for rel, _entry in maps.values()}
     if maps and Path(index).is_file():
-        out = bytearray()
-        for number, wire, value in _fields(Path(index).read_bytes()):
-            if number == 2 and wire == 2:
-                value = _document(value, maps, sources)
-            out += _field(number, wire, value)
-        Path(index).write_bytes(bytes(out))
+        import scip_pb2
+        parsed = scip_pb2.Index.FromString(Path(index).read_bytes())
+        for document in parsed.documents:
+            _rewrite_document(document, maps, sources)
+        Path(index).write_bytes(parsed.SerializeToString())
     side = Path(index).with_suffix(".unbound.jsonl")
     if maps and side.is_file():
         _unbound(side, maps, sources)

@@ -28,6 +28,8 @@ export const WORDS: WordsOverride = {
   },
   note: { info: 'Informazione', success: 'Riuscito', warning: 'Attenzione' },
   shell: { skip: 'Vai al contenuto' },
+  table: { sortBy: column => `Ordina per ${column}`, empty: 'Nessuna riga', selectAll: 'Scegli tutte', selectRow: 'Scegli la riga', select: 'Scelta',
+    unfold: 'Apri', fold: 'Chiudi' },
   window: { minimize: 'Riduci a icona', maximize: 'Ingrandisci', restore: 'Ripristina', close: 'Chiudi' },
   graph: {
     view: 'Vista', zoomIn: 'Ingrandisci', zoomOut: 'Riduci', fit: 'Inquadra tutto', roleDescription: 'grafo', external: 'esterno',
@@ -70,7 +72,8 @@ export const MORE = {
   calls: (n: number) => rest(n, 'chiamata', 'chiamate', 'altra'),
   relations: (n: number) => rest(n, 'relazione', 'relazioni', 'altra'),
   events: (n: number) => rest(n, 'evento', 'eventi'),
-  gaps: (n: number) => rest(n, 'lacuna', 'lacune', 'altra'),
+  hosts: (n: number) => rest(n, 'host', 'host'),
+  uncertain: (n: number) => rest(n, 'collegamento incerto', 'collegamenti incerti'),
 };
 
 // -- the model's closed lists ------------------------------------------------------------------------------------------

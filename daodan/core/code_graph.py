@@ -75,51 +75,6 @@ SUFFIXES = {"/": "namespace", "#": "type", ".": "term", ":": "meta", "!": "macro
 CALLABLE = ("project-callable",)
 
 
-# Protocol Buffers' raw fields, for the adapters that rewrite an index field by field and keep what they do not
-# know as it is (`indexers/go.py` `_keep`, `indexers/kotlin.py`,
-# `indexers/components.py`, `docker_build.rewritten`). `Index.load` reads
-# with SCIP's own schema (`scip_pb2`, generated from `scip.proto`).
-
-def _varint(data: bytes, at: int) -> tuple[int, int]:
-    value = shift = 0
-    while True:
-        byte = data[at]
-        at += 1
-        value |= (byte & 0x7F) << shift
-        if byte < 0x80:
-            return value, at
-        shift += 7
-
-
-def _fields(data: bytes):
-    at, size = 0, len(data)
-    while at < size:
-        tag, at = _varint(data, at)
-        number, wire = tag >> 3, tag & 7
-        if wire == 0:
-            value, at = _varint(data, at)
-        elif wire == 2:
-            length, at = _varint(data, at)
-            value, at = data[at:at + length], at + length
-        elif wire in (1, 5):
-            width = 8 if wire == 1 else 4
-            value, at = data[at:at + width], at + width
-        else:
-            raise ValueError(f"unsupported wire type {wire}")
-        yield number, wire, value
-
-
-def _ints(value, wire: int) -> list[int]:
-    """A repeated int32 field's numbers, packed or one by one."""
-    if wire == 0:
-        return [value]
-    out, at = [], 0
-    while at < len(value):
-        item, at = _varint(value, at)
-        out.append(item)
-    return out
-
-
 def _range(values) -> tuple | None:
     """`(line, start, end line, end)`, lines 1-based, from SCIP's three or four 0-based numbers."""
     if len(values) == 3:

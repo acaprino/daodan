@@ -1,14 +1,13 @@
 // The project file in the App: a node's name and description changed by hand in its details, with its conflicts and its history;
-// the project's history as details of its own; «Apri» and «Salva una copia» as commands of the palette; the network answers of a
-// file received from someone, to confirm.
+// the project's history as details of its own; «Apri» and «Salva una copia» as commands of the palette.
 import { useRef, useState } from 'react';
 import { Badge, Button, Cluster, Column, Icon, Input, Section, Text, Textarea } from '@acaprino/sigrid/primitives';
 import { DescriptionList, Dialog, FormField, Note } from '@acaprino/sigrid/components';
 import { useCommand } from '@acaprino/sigrid/assemblies';
-import { List, Listed } from '../src/listed.tsx';
+import { Listed } from '../src/listed.tsx';
 import type { Detail } from './frame.tsx';
 import {
-  answerRow, answersKey, FIELDS, fieldLabel, historyOf, KEEPS, openConflicts, provenanceText, recordedText, revisionRow, valueText,
+  FIELDS, fieldLabel, historyOf, KEEPS, openConflicts, provenanceText, recordedText, revisionRow, valueText,
 } from './project.ts';
 import type { Conflict, Field } from './project.ts';
 import { RunName } from './provenance.tsx';
@@ -20,7 +19,7 @@ const MORE = (count: number) => `Altre ${count} revisioni`;
 const line = ({ name, about }: { name: string; about: string }) => <><Text pre>{name}</Text><Text variant="note" pre>{about}</Text></>;
 
 // A conflict: the choice made by hand and the value that came, each with where it comes from, and the three ways out.
-function ConflictNote({ conflict }: { conflict: Conflict }) {
+export function ConflictNote({ conflict }: { conflict: Conflict }) {
   const busy = useModelSlice(s => s.projectBusy);
   return <Note tone="warning" announce={false} title={`${fieldLabel(conflict.field_path)}: l’analisi porta un altro valore`}
     actions={KEEPS.map(({ keep, label }) => <Button key={keep} size="sm" variant={keep === 'manual' ? 'outline' : 'ghost'}
@@ -40,7 +39,7 @@ function EditDialog({ id, field, now, onClose }: { id: string; field: Field; now
   const [value, setValue] = useState(now);
   const busy = useModelSlice(s => s.projectBusy) === 'edit';
   const save = async () => { if (await model.changeNode(id, field, value)) onClose(); };
-  return <Dialog open onOpenChange={open => { if (!open) onClose(); }} title={`Modifica: ${FIELDS[field].label.toLowerCase()}`}
+  return <Dialog drawer open onOpenChange={open => { if (!open) onClose(); }} title={`Modifica: ${FIELDS[field].label.toLowerCase()}`}
     description="La modifica si salva nel file di progetto, con il tuo nome e la revisione di partenza. L’analisi seguente la conserva."
     footer={<>
       <Button variant="ghost" onClick={onClose}>Annulla</Button>
@@ -95,23 +94,6 @@ function ProjectHistory() {
 
 export const PROJECT_HISTORY: Detail = { id: 'project', title: 'Cronologia del file di progetto', icon: 'history', name: <RunName />, content: <ProjectHistory /> };
 
-// The network answers of a file received from someone: none applies until the person confirms them, once, all or none. Closed
-// without a choice, the window waits for other answers; the hosts keep asking meanwhile.
-export function NetworkAnswersDialog() {
-  const answers = useModelSlice(s => s.project?.answers) ?? [], busy = useModelSlice(s => s.projectBusy);
-  const [aside, setAside] = useState('');
-  const key = answersKey(answers);
-  return <Dialog open={answers.length > 0 && key !== aside} onOpenChange={open => { if (!open && !busy) setAside(key); }}
-    title="Risposte di rete di un file ricevuto"
-    description="Il file di progetto porta risposte di rete date da altri. Valgono solo se le confermi: diventano tue; quelle non confermate tornano a chiedere."
-    footer={<>
-      <Button variant="ghost" loading={busy === 'no answers'} disabled={busy !== ''} onClick={() => { model.confirmAnswers(false); }}>Non confermare</Button>
-      <Button loading={busy === 'answers'} disabled={busy !== ''} onClick={() => { model.confirmAnswers(true); }}>Conferma</Button>
-    </>}>
-    <List label="Risposte da confermare" items={answers.map(item => line(answerRow(item)))} />
-  </Dialog>;
-}
-
 // «Apri» and «Salva una copia»: the path of a file on this computer, where the local server reads and writes it.
 type FileWork = 'open' | 'save';
 const FILE_WORK: Record<FileWork, { title: string; description: string; action: string }> = {
@@ -133,7 +115,7 @@ export function ProjectFileCommands() {
     if (work && await (work === 'open' ? model.openProject(path) : model.saveProject(path))) setWork(null);
   };
   const shown = work && FILE_WORK[work];
-  return <Dialog open={shown !== null} onOpenChange={open => { if (!open) setWork(null); }} restoreFocusTo={opener}
+  return <Dialog drawer open={shown !== null} onOpenChange={open => { if (!open) setWork(null); }} restoreFocusTo={opener}
     title={shown?.title ?? ''} description={shown?.description}
     footer={<>
       <Button variant="ghost" onClick={() => setWork(null)}>Annulla</Button>

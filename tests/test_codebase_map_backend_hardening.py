@@ -290,11 +290,41 @@ def test_python_pyright_config_uses_tomllib(tmp_path):
     assert py_indexer._pyright_config(tmp_path, tmp_path / "pyrightconfig2.json") is None
 
 
-def test_components_typed_range_roundtrip():
-    single = scip_components._encode_typed_range([5, 2, 10], enclosing=False)
-    assert scip_components._parts(single)[0] == [5, 2, 10]
-    multi = scip_components._encode_typed_range([5, 2, 7, 4], enclosing=False)
-    assert scip_components._parts(multi)[0] == [5, 2, 7, 4]
+def test_components_typed_range_roundtrip(tmp_path):
+    import scip_pb2
+
+    occ = scip_pb2.Occurrence()
+    scip_components._set_typed_range(occ, [5, 2, 10], enclosing=False)
+    assert occ.WhichOneof("typed_range") == "single_line_range"
+    assert scip_components._occ_range(occ) == [5, 2, 10]
+
+    scip_components._set_typed_range(occ, [5, 2, 7, 4], enclosing=False)
+    assert occ.WhichOneof("typed_range") == "multi_line_range"
+    assert scip_components._occ_range(occ) == [5, 2, 7, 4]
+
+    # Zero-valued module range keeps oneof presence after round-trip.
+    zero = scip_pb2.Occurrence(symbol="scip-typescript npm app 1.0 `App.vue`/")
+    scip_components._set_typed_range(zero, [0, 0, 0], enclosing=False)
+    assert scip_components._rewrite_occurrence(zero, {}, {}) is True
+    roundtripped = scip_pb2.Occurrence.FromString(zero.SerializeToString())
+    assert roundtripped.WhichOneof("typed_range") == "single_line_range"
+    assert scip_components._occ_range(roundtripped) == [0, 0, 0]
+
+    # Unpacked repeated deprecated range (wire 0 tags) decodes via scip_pb2 without dropping elements.
+    unpacked = b"\x08\x05\x08\x02\x08\x0a"  # field 1 = 5, 2, 10 as unpacked varints
+    assert scip_components._occ_range(scip_pb2.Occurrence.FromString(unpacked)) == [5, 2, 10]
+
+    # docker_build.rewritten preserves unknown fixed32/fixed64 fields intact via scip_pb2.
+    idx = scip_pb2.Index()
+    doc = idx.documents.add(relative_path="main.go")
+    doc.occurrences.add(range=[0, 0, 1], symbol="s main/F().", symbol_roles=1)
+    unknown_fixed32 = bytes([(15 << 3) | 5, 1, 2, 3, 4])  # field 15 wire 5 (fixed32)
+    src = tmp_path / "in.scip"
+    out = tmp_path / "out.scip"
+    src.write_bytes(idx.SerializeToString() + unknown_fixed32)
+    plan = {"workdir": "/app", "copies": {"/app/main.go": "src/main.go"}}
+    assert docker_build.rewritten(src, plan, out) == 1
+    assert unknown_fixed32 in out.read_bytes()
 
 
 # --------------------------------------------------------------- Ondata 3 & 4: Patterns & Scalability
@@ -479,3 +509,33 @@ def test_import_resolution_declaring_index_avoids_sqlite_get_file_and_handles_di
     assert resolved_dict["App.cs"]["Demo.ExportedOnly"] == ["Exp.cs"]
     assert resolved_dict["App.cs"]["Demo.SymbolOnly"] == ["Sym.cs"]
     assert resolved_dict["App.cs"]["Demo.Ambiguous"] == []
+
+
+def test_sfc_and_markup_use_tree_sitter_for_generics_comments_and_script_comments():
+    from languages import cfamily as lang_cfamily
+    from languages import markup as lang_markup
+    from languages import sfc as lang_sfc
+
+    vue = (
+        "<!-- <script lang=\"js\">export function ghost() {}</script> -->\n"
+        "<!-- <style>.ghost { color: red; }</style> -->\n"
+        "<script setup generic=\"T extends Record<string, any>\" lang=\"ts\">\n"
+        "const url = \"https://example.com//not-a-comment\";\n"
+        "// real script comment\n"
+        "export function real(x: T): string { return url; }\n"
+        "</script>\n"
+        "<style lang=\"scss\">\n"
+        ".real { color: blue; }\n"
+        "</style>\n"
+    )
+    masked, is_ts, has_script = lang_sfc.mask_non_script(vue, language="vue")
+    assert is_ts is True and has_script is True
+    assert "ghost" not in masked and "real" in masked
+    comments = lang_sfc.vue_adapter.extract_comments(vue)
+    assert [c.text for c in comments] == ["real script comment"]
+
+    blocks = lang_markup.style_blocks(vue, language="vue")
+    assert len(blocks) == 1 and blocks[0][0] == "scss" and ".real" in blocks[0][2]
+
+    calls = lang_cfamily._scan_external_calls("std::fopen(_);\nobj->socket(_);\nCreateProcessW(_);\n")
+    assert [c.call_type for c in calls] == ["filesystem", "network", "ipc"]

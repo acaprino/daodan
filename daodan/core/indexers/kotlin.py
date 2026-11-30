@@ -361,74 +361,32 @@ def finish(work_dir: Path, result: dict, runs: list[dict], out: Path) -> dict:
 
 # The aggregator's reverse relationships, dropped from a copy of the index.
 
-def _encode_varint(value: int) -> bytes:
-    out = bytearray()
-    while True:
-        byte, value = value & 0x7F, value >> 7
-        out.append(byte | 0x80 if value else byte)
-        if not value:
-            return bytes(out)
-
-
-def _spans(data: bytes):
-    """`(number, wire, value, start, end)` of each field, `start:end` its raw bytes."""
-    at = 0
-    while at < len(data):
-        start = at
-        tag, at = code_graph._varint(data, at)
-        number, wire = tag >> 3, tag & 7
-        if wire == 0:
-            value, at = code_graph._varint(data, at)
-        elif wire == 2:
-            length, at = code_graph._varint(data, at)
-            value, at = data[at:at + length], at + length
-        elif wire in (1, 5):
-            value, at = data[at:at + (8 if wire == 1 else 4)], at + (8 if wire == 1 else 4)
-        else:
-            raise ValueError(f"unsupported wire type {wire}")
-        yield number, wire, value, start, at
-
-
-def _rebuilt(data: bytes, keep) -> tuple[bytes, int]:
-    """`data` without the fields `keep(number, wire, value)` refuses, and how many it refused."""
-    out, dropped = bytearray(), 0
-    for number, wire, value, start, end in _spans(data):
-        if keep(number, wire, value):
-            out += data[start:end]
-        else:
+def _drop_reverse_relationships(symbol_info, scip_pb2) -> int:
+    """Drop relationships marking both reference and implementation; returns how many were dropped."""
+    kept, dropped = [], 0
+    for rel in symbol_info.relationships:
+        if rel.is_reference and rel.is_implementation:
             dropped += 1
-    return bytes(out), dropped
-
-
-def _information(data: bytes) -> tuple[bytes, int]:
-    def keep(number, wire, value):
-        if number != 4 or wire != 2:
-            return True
-        flags = {field: item for field, kind, item in code_graph._fields(value) if kind == 0}
-        return not (flags.get(2) and flags.get(3))  # is_reference and is_implementation: the reverse one
-    return _rebuilt(data, keep)
+        else:
+            copy = scip_pb2.Relationship()
+            copy.CopyFrom(rel)
+            kept.append(copy)
+    if dropped:
+        del symbol_info.relationships[:]
+        for copy in kept:
+            symbol_info.relationships.add().CopyFrom(copy)
+    return dropped
 
 
 def forward_only(source: Path, out: Path) -> int:
     """Write `source` without the aggregator's reverse relationships; returns how many were dropped."""
-    data, total, result = Path(source).read_bytes(), 0, bytearray()
-    for number, wire, value, start, end in _spans(data):
-        if wire == 2 and number in (2, 3):
-            if number == 2:  # Document: its SymbolInformation entries are field 3
-                parts, count = bytearray(), 0
-                for field, kind, item, begin, stop in _spans(value):
-                    if field == 3 and kind == 2:
-                        item, dropped = _information(item)
-                        count += dropped
-                        parts += _encode_varint(field << 3 | 2) + _encode_varint(len(item)) + item
-                    else:
-                        parts += value[begin:stop]
-                value = bytes(parts)
-            else:  # external SymbolInformation
-                value, count = _information(value)
-            total += count
-            result += _encode_varint(number << 3 | 2) + _encode_varint(len(value)) + value
-        else:
-            result += data[start:end]
-    Path(out).write_bytes(bytes(result))
+    import scip_pb2
+    parsed = scip_pb2.Index.FromString(Path(source).read_bytes())
+    total = 0
+    for document in parsed.documents:
+        for info in document.symbols:
+            total += _drop_reverse_relationships(info, scip_pb2)
+    for info in parsed.external_symbols:
+        total += _drop_reverse_relationships(info, scip_pb2)
+    Path(out).write_bytes(parsed.SerializeToString())
     return total
