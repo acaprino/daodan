@@ -53,7 +53,8 @@ NAME, VERSION, LANGUAGES = "dynamic-callgrind-clang", f"{callgrind.VALGRIND_VERS
 # What an arbitrary command's own configure reads from its environment beside the emulator (CMake's environment
 # variable, from CMake 3.28; a build tree keeps what its first configure read): a build with debug information.
 EMULATED = ("CFLAGS=-g", "CXXFLAGS=-g")
-RUNNER, ARGV = "ctest", ["ctest", "--output-on-failure", "--timeout", "1800"]  # a test's own TIMEOUT stays its own
+from daodan.core.test_runners import CLANG_RUNNER as RUNNER
+ARGV = [RUNNER, "--output-on-failure", "--timeout", "1800"]  # a test's own TIMEOUT stays its own
 TESTS = re.compile(r"(?im)^[ \t]*(?:add_test|gtest_discover_tests|gtest_add_tests|catch_discover_tests"
                    r"|doctest_discover_tests)[ \t]*\(")
 TESTING = re.compile(r"(?im)^[ \t]*(?:enable_testing[ \t]*\(|include[ \t]*\([ \t]*CTest\b)")

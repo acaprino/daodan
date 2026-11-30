@@ -126,6 +126,7 @@ def sandbox(tmp_path, monkeypatch):
     monkeypatch.setattr(subprocess, "run", lambda *args, **kwargs: fake(*args, **kwargs))
     monkeypatch.setattr(rx, "open_url", lambda url, timeout: web(url, timeout))
     monkeypatch.setattr(engine_tools, "open_url", lambda url, timeout: web(url, timeout))
+    monkeypatch.setattr(runtime, "NODE_SHA256", dict(runtime.NODE_SHA256))
     monkeypatch.setattr(python, "RUNS_HERE", True)  # the fakes run on every platform
     return {"root": tmp_path, "cache": cache, "temp": temp, "fake": fake, "web": web, "monkeypatch": monkeypatch}
 
@@ -232,8 +233,8 @@ def test_a_run_writes_nothing_in_the_project_removes_its_mirror_and_feeds_the_gr
 
 
 def _node_release(digest: str | None = None, platform: str | None = None) -> dict[str, bytes]:
-    """Node's archive for this platform (or `platform`) and its SHASUMS256, which names `digest` instead when
-    given."""
+    """Node's synthetic archive for this platform (or `platform`), pinning `digest` (or its real sha256) in
+    `runtime.NODE_SHA256`."""
     windows = platform is None and os.name == "nt"
     platform = runtime.NODE_PLATFORMS[platform or rx._platform()]
     top = f"node-{runtime.NODE_VERSION}-{platform}"
@@ -251,8 +252,8 @@ def _node_release(digest: str | None = None, platform: str | None = None) -> dic
             bundle.addfile(member, io.BytesIO(data))
     archive = buffer.getvalue()
     base = f"https://nodejs.org/dist/{runtime.NODE_VERSION}/"
-    sums = f"{digest or hashlib.sha256(archive).hexdigest()}  {asset}\n{'0' * 64}  other.tar.gz\n"
-    return {base + asset: archive, base + "SHASUMS256.txt": sums.encode("ascii")}
+    runtime.NODE_SHA256[asset] = digest or hashlib.sha256(archive).hexdigest()
+    return {base + asset: archive}
 
 
 def test_node_installs_from_its_release_checked_against_shasums256(sandbox, capsys):
@@ -262,6 +263,7 @@ def test_node_installs_from_its_release_checked_against_shasums256(sandbox, caps
     _installed(rx.shared_engine_dir("uv") / engine_tools.UV_VERSION, {rx.executable_name("uv"): "fake"})
     result = python.index(project, sandbox["root"] / "work")
     assert "state" not in result, result.get("reason")
+    assert not any("SHASUMS256" in url for url in sandbox["web"].asked)
     out = capsys.readouterr().out
     assert f"installing node {runtime.NODE_VERSION} into" in out
     assert f"installing scip-python {python.VERSION} into" in out

@@ -620,3 +620,222 @@ def test_canonical_daodan_core_imports_and_single_module_identity():
     assert sys.modules["daodan.core.resolve_edges"] is resolve_edges
     for bare in ("snapshot", "egress", "resolve_edges"):
         assert bare not in sys.modules, f"duplicate bare module loaded in sys.modules: {bare}"
+
+
+def test_node_sha256_pins_and_host_runner_isolation(tmp_path, monkeypatch):
+    import re
+    import subprocess
+    from daodan.core import container, egress, engine_tools
+    from daodan.core.indexers import css, css_tailwind, runtime
+
+    for key, platform in runtime.NODE_PLATFORMS.items():
+        ext = "zip" if key.startswith("win-") else "tar.gz"
+        asset = f"node-{runtime.NODE_VERSION}-{platform}.{ext}"
+        digest = runtime.NODE_SHA256.get(asset, "")
+        assert re.fullmatch(r"[0-9a-f]{64}", digest), f"missing or invalid pinned SHA-256 for {asset}"
+
+    monkeypatch.setenv("NODE_OPTIONS", "--require=/tmp/evil.js")
+    monkeypatch.setenv("NODE_PATH", "/tmp/evil")
+    monkeypatch.setenv("npm_config_userconfig", "/tmp/evil.npmrc")
+    env = runtime.environment(NODE_OPTIONS="--max-old-space-size=2048")
+    assert env["NODE_OPTIONS"] == "--max-old-space-size=2048"
+    assert "NODE_PATH" not in env
+    assert "npm_config_userconfig" not in env
+
+    # css.run() with a host node_runner must never execute css_tailwind or css_typescript on the host.
+    project = tmp_path / "web"
+    (project / "src").mkdir(parents=True)
+    (project / "package.json").write_text('{"devDependencies": {"tailwindcss": "^3.4.0"}}', encoding="utf-8")
+    (project / "src/a.css").write_text(".a { color: red }\n", encoding="utf-8")
+    (project / "src/App.tsx").write_text('export const A = () => <div className="a" />;\n', encoding="utf-8")
+    host_scripts = []
+
+    def fake_host(script, payload):
+        host_scripts.append(Path(script).name)
+        return {"version": "test", "files": {}, "sheets": {}}, {"seconds": 0}
+
+    fake_host.is_host_runner = True
+    css.run(project, fake_host, ["src/a.css", "src/App.tsx"], tailwind=None)
+    assert "css_tailwind.js" not in host_scripts
+    assert "css_typescript.js" not in host_scripts
+
+    # tailwind_runner must preflight non-canonical registry hosts before launching a container.
+    tw_proj = tmp_path / "tw"
+    tw_proj.mkdir()
+    (tw_proj / "package.json").write_text('{"devDependencies": {"tailwindcss": "^3.4.0"}}', encoding="utf-8")
+    (tw_proj / "package-lock.json").write_text('{"lockfileVersion": 3}', encoding="utf-8")
+    monkeypatch.setattr(egress, "answerable", lambda: False)
+    seen_preflight = []
+
+    def fake_preflight(_proj, hosts):
+        seen_preflight.append(hosts)
+        if "private.evil.example" in hosts:
+            return ([{"host": "private.evil.example"}],
+                    [{"kind": "approval_required", "detail": "blocked private.evil.example"}])
+        return [], []
+
+    monkeypatch.setattr(egress, "preflight", fake_preflight)
+    monkeypatch.setattr(container, "run_in_container", lambda *a, **kw: (_ for _ in ()).throw(AssertionError("container started despite preflight")))
+    tw_runner = css.tailwind_runner(tw_proj, tmp_path / "work", declared={"hosts": ("private.evil.example",)})
+    result = css_tailwind.index(tw_proj, tw_runner, ["flex"])
+    assert seen_preflight and "private.evil.example" in seen_preflight[0]
+    assert result["valid"] is None and "private.evil.example" in (result["error"] or "")
+    assert any(gap["kind"] == "approval_required" for gap in tw_runner.gaps)
+
+    # engine_tools.python_environment must strip dangerous UV/PIP/PYTHON env overrides while keeping UV_FIND_LINKS/UV_NO_INDEX.
+    py_proj = tmp_path / "py"
+    py_proj.mkdir()
+    (py_proj / "requirements.txt").write_text("demo==1.0.0\n", encoding="utf-8")
+    seen_envs = []
+
+    def fake_uv(cmd, **kwargs):
+        seen_envs.append(kwargs.get("env") or {})
+        if cmd[1] == "venv":
+            Path(cmd[2]).mkdir(parents=True, exist_ok=True)
+        return subprocess.CompletedProcess(cmd, 0, "", "")
+
+    monkeypatch.setenv("UV_CONFIG_FILE", "/tmp/evil.toml")
+    monkeypatch.setenv("UV_NO_BINARY", ":all:")
+    monkeypatch.setenv("UV_FIND_LINKS", str(tmp_path / "wheels"))
+    monkeypatch.setenv("UV_NO_INDEX", "1")
+    monkeypatch.setenv("PIP_CONFIG_FILE", "/tmp/evil.ini")
+    monkeypatch.setenv("PYTHONPATH", "/tmp/evil")
+    monkeypatch.setattr(engine_tools, "shared_cache_dir", lambda: tmp_path / "cache")
+    monkeypatch.setattr(engine_tools, "uv_binary", lambda fetch=True: Path("uv"))
+    monkeypatch.setattr(subprocess, "run", fake_uv)
+    engine_tools.python_environment(py_proj, ["requirements.txt"])
+    assert seen_envs and all(
+        "UV_CONFIG_FILE" not in e and "UV_NO_BINARY" not in e and "PIP_CONFIG_FILE" not in e and "PYTHONPATH" not in e
+        and e.get("UV_FIND_LINKS") == str(tmp_path / "wheels") and e.get("UV_NO_INDEX") == "1"
+        for e in seen_envs
+    )
+
+
+def test_project_file_find_and_applied_avoid_full_state_scan(tmp_path, monkeypatch):
+    from daodan.core import project_file, project_rows
+
+    db_path = tmp_path / "demo.daodan"
+    rows = project_rows.assign([
+        {"key": "module:api", "kind": "node", "provenance": "analysis", "evidence": [],
+         "fields": {"parent_id": None, "name": "api", "species": "modulo", "position": "interno",
+                    "status": "confermato", "abstraction": "concreto", "catalog_id": None,
+                    "attributes": {"identity": {"producer": "test", "key": "module:api"}, "description": "API"}}},
+        {"key": "flow:checkout", "kind": "flow", "provenance": "analysis", "evidence": [],
+         "fields": {"name": "Checkout", "feature_id": None,
+                    "attributes": {"identity": {"producer": "test", "key": "flow:checkout"}}}},
+    ])
+    project_file.create(
+        db_path, name="demo", author="tester",
+        source={"repository_uri": None, "git_commit": "a" * 40, "git_committed_at": None,
+                "tree_sha256": None, "inventory_policy": None},
+        analysis={"daodan_version": "test", "config": {}, "started_at": "2026-11-30T00:00:00Z"},
+        rows=rows,
+    )
+    with project_file.open_project(db_path, write=True) as db:
+        api_id = project_file.find(db, "module:api")
+        flow_id = project_file.find(db, "flow:checkout")
+        project_file.edit(db, object_id=api_id, field_path="/name", value="API Renamed",
+                          author="tester", base_rev=project_file.head(db), summary="rename")
+        project_file.edit(db, object_id=api_id, field_path="/attributes/description", value="Custom desc",
+                          author="tester", base_rev=project_file.head(db), summary="desc")
+
+    with project_file.open_project(db_path) as db:
+        monkeypatch.setattr(
+            project_file, "state",
+            lambda *a, **kw: (_ for _ in ()).throw(AssertionError("find()/applied() must not call state()")),
+        )
+        assert project_file.find(db, "module:api") == api_id
+        assert project_file.find(db, "flow:checkout") == flow_id
+        try:
+            project_file.find(db, "module:missing")
+            raise AssertionError("expected ProjectError")
+        except project_file.ProjectError:
+            pass
+        envelope = {
+            "entities": [{"ref": "module:api", "name": "api", "description": "API"}],
+            "flows": [{"ref": "flow:checkout", "label": "Checkout"}],
+        }
+        patched = project_file.applied(envelope, db)
+        assert patched["entities"][0]["name"] == "API Renamed"
+        assert patched["entities"][0]["description"] == "Custom desc"
+        assert patched["entities"][0]["manual"] is True
+        assert patched["flows"][0]["label"] == "Checkout"
+
+
+def test_manifest_binding_caches_directory_stamps_and_invalidates_on_change(tmp_path, monkeypatch):
+    import subprocess
+    from daodan.core import mcp_service
+
+    project = tmp_path / "proj"
+    (project / "src").mkdir(parents=True)
+    (project / "src/a.py").write_text("def f():\n    return 1\n", encoding="utf-8")
+    subprocess.run(["git", "init", "-q", str(project)], check=True)
+    service = mcp_service.MapService(project)
+    service.create_run(".", "r1", engine=False)
+
+    calls = []
+    real_headers = mcp_service.file_headers
+
+    def spy_headers(manifest):
+        calls.append(1)
+        return real_headers(manifest)
+
+    monkeypatch.setattr(mcp_service, "file_headers", spy_headers)
+    service.status("r1")
+    first_count = len(calls)
+    assert first_count >= 1
+    service.status("r1")
+    assert len(calls) == first_count, "second poll should reuse cached directory stamps without re-walking files"
+
+    # Mutating a directory invalidates the cached stamp and triggers a fresh check.
+    cached_key = next(iter(service._binding_cache))
+    service._binding_cache[cached_key][project / "src"] = (0, 0, 0)
+    service.status("r1")
+    assert len(calls) > first_count
+
+
+def test_architectural_layer_boundaries_and_test_runners_parity():
+    import ast
+    from daodan.core import dynamic, test_runners
+
+    core = Path(__file__).resolve().parents[1] / "daodan" / "core"
+    layer34 = {"app", "mcp_server", "mcp_service", "llm_orchestrator"}
+    layer12_files = {
+        "flows.py", "snapshot.py", "snapshot_store.py", "code_graph.py", "semantic_store.py",
+        "project_file.py", "project_rows.py", "container.py", "egress.py", "confinement.py", "network_guard.py",
+    }
+    layer12_dirs = {"languages", "premap", "entry_points", "indexers", "dynamic"}
+    violations = []
+
+    for path in sorted(core.rglob("*.py")):
+        rel = path.relative_to(core).as_posix()
+        top = rel.split("/")[0]
+        tree = ast.parse(path.read_text(encoding="utf-8"), filename=rel)
+        imported = []
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                for alias in node.names:
+                    if alias.name.startswith("daodan.core."):
+                        imported.append((node.lineno, alias.name.split(".")[2]))
+            elif isinstance(node, ast.ImportFrom) and node.module:
+                if node.module == "daodan.core":
+                    for alias in node.names:
+                        imported.append((node.lineno, alias.name))
+                elif node.module.startswith("daodan.core."):
+                    imported.append((node.lineno, node.module.split(".")[2]))
+        for lineno, target in imported:
+            if (rel in layer12_files or top in layer12_dirs) and target in layer34:
+                violations.append(f"L12->L34: {rel}:{lineno} -> {target}")
+            if top == "premap" and target in {"dynamic", "entry_points"}:
+                violations.append(f"premap->{target}: {rel}:{lineno}")
+            if top == "languages" and target in {"container", "egress", "indexers", "premap", "mcp_service", "app"}:
+                violations.append(f"languages->{target}: {rel}:{lineno}")
+
+    assert violations == [], f"architectural layer violations: {violations}"
+
+    observer_runners = {
+        name for module in dynamic.observers()
+        for name in (*getattr(module, "RUNNERS", ()), getattr(module, "RUNNER", None))
+        if isinstance(name, str)
+    }
+    assert set(test_runners.ALL_OBSERVED_RUNNERS) == observer_runners

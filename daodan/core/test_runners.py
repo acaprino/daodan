@@ -1,0 +1,25 @@
+"""Canonical test runner names shared by premap (CI workflow detection) and dynamic observers.
+
+Keeping these runner identifiers in a Layer-1 data module avoids an upward import from Step 4 (`premap`)
+into Step 7 (`dynamic`) while preserving a single source of truth.
+"""
+from __future__ import annotations
+
+CLANG_RUNNER = "ctest"
+DOTNET_RUNNER = "dotnet test"
+GO_RUNNER = "go test"
+JAVASCRIPT_RUNNERS = ("jest", "mocha", "node:test", "npm", "vitest", "turbo", "playwright")
+JVM_PROGRAMS = {"gradle": ("gradle", "gradlew"), "maven": ("mvn", "mvnw")}
+JVM_RUNNERS = tuple(name for names in JVM_PROGRAMS.values() for name in names)
+PYTHON_RUNNERS = ("pytest", "unittest")
+RUST_RUNNER = "cargo test"
+
+ALL_OBSERVED_RUNNERS = (
+    CLANG_RUNNER,
+    DOTNET_RUNNER,
+    GO_RUNNER,
+    RUST_RUNNER,
+    *JAVASCRIPT_RUNNERS,
+    *JVM_RUNNERS,
+    *PYTHON_RUNNERS,
+)

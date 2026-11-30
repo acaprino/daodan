@@ -50,7 +50,7 @@ from daodan.core.indexers.python import IMAGE  # the image the Python analyzer r
 # The observer this module is (`dynamic.observers`): its entry, its recorder's version, the languages it observes.
 NAME, VERSION, LANGUAGES = "dynamic-record-python", python_record.VERSION, ("python",)
 RECORDER = Path(python_record.__file__).resolve()
-RUNNERS = ("pytest", "unittest")  # the runners of the pre-map's `tests` it starts, each as `python -m <runner>`
+from daodan.core.test_runners import PYTHON_RUNNERS as RUNNERS  # the runners of the pre-map's `tests` it starts, each as `python -m <runner>`
 # pytest's own option: a module that does not import (an optional dependency, a service) stops no other one.
 # unittest needs none: it loads each module apart, and a failed import is a test in error.
 KEEP_GOING = "--continue-on-collection-errors"

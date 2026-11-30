@@ -135,6 +135,7 @@ class MapService:
         self._outputs = {snapshot.CANONICAL_STORE.split("/")[0]}
         if self.store is not None:
             self._outputs.add(self.store.split("/")[0])
+        self._binding_cache: dict[tuple, dict[Path, tuple[int, int, int]]] = {}
 
     @contextmanager
     def _operation(self, *, write=False):
@@ -202,6 +203,16 @@ class MapService:
                 raise ValueError("stored target is outside the bound project") from exc
         return self._target(value, require_exists=False)
 
+    @staticmethod
+    def _stat_stamp(path: Path) -> tuple[int, int, int] | None:
+        info = confinement.reject_link(path)
+        if info is None:
+            return None
+        mtime = getattr(info, "st_mtime_ns", None)
+        ctime = getattr(info, "st_ctime_ns", None)
+        ino = getattr(info, "st_ino", None)
+        return (mtime, ctime, ino) if mtime is not None and ctime is not None and ino is not None else None
+
     def _manifest_binding(self, run, state, manifest, target):
         snapshot.validate_reuse_manifest(manifest)
         root = Path(manifest["root"])
@@ -211,27 +222,45 @@ class MapService:
         confinement.reject_link_chain(root)
         if (root / relative_target).resolve() != target:
             raise ValueError("snapshot and state target bindings differ")
-        checked_dirs: set[Path] = {root}
-        for relative in file_headers(manifest):
-            rel = _relative(relative)
-            source = root / rel
-            parent = source.parent
-            if parent not in checked_dirs:
-                pending: list[Path] = []
-                cur = parent
-                while cur not in checked_dirs and cur != cur.parent:
-                    pending.append(cur)
-                    cur = cur.parent
-                for directory in reversed(pending):
-                    confinement.reject_link(directory)
-                    checked_dirs.add(directory)
-            confinement.reject_link(source)
-            resolved_source = source.resolve()
-            if not resolved_source.is_relative_to(self.project_root):
-                raise ValueError("manifest source escapes the bound project")
-            if resolved_source != target and not resolved_source.is_relative_to(target):
-                raise ValueError("manifest source is outside the bound target")
-        if target.exists():
+        target_exists = target.exists()
+        manifest_path = getattr(manifest, "path", None)
+        cache_key = None
+        if isinstance(manifest_path, Path):
+            m_stamp = self._stat_stamp(manifest_path)
+            s_stamp = self._stat_stamp(run / "state.json")
+            if m_stamp is not None and s_stamp is not None:
+                cache_key = (run.as_posix(), manifest_path.as_posix(), m_stamp, s_stamp, target.as_posix(), target_exists)
+        cached_dirs = self._binding_cache.get(cache_key) if cache_key is not None else None
+        cache_valid = False
+        if cached_dirs is not None:
+            cache_valid = all(self._stat_stamp(directory) == expected for directory, expected in cached_dirs.items())
+            if not cache_valid:
+                self._binding_cache.pop(cache_key, None)
+        if not cache_valid:
+            checked_dirs: dict[Path, tuple[int, int, int] | None] = {root: self._stat_stamp(root)}
+            for relative in file_headers(manifest):
+                rel = _relative(relative)
+                source = root / rel
+                parent = source.parent
+                if parent not in checked_dirs:
+                    pending: list[Path] = []
+                    cur = parent
+                    while cur not in checked_dirs and cur != cur.parent:
+                        pending.append(cur)
+                        cur = cur.parent
+                    for directory in reversed(pending):
+                        checked_dirs[directory] = self._stat_stamp(directory)
+                confinement.reject_link(source)
+                resolved_source = source.resolve()
+                if not resolved_source.is_relative_to(self.project_root):
+                    raise ValueError("manifest source escapes the bound project")
+                if resolved_source != target and not resolved_source.is_relative_to(target):
+                    raise ValueError("manifest source is outside the bound target")
+            if cache_key is not None and all(stamp is not None for stamp in checked_dirs.values()):
+                if len(self._binding_cache) >= 64:
+                    self._binding_cache.pop(next(iter(self._binding_cache)))
+                self._binding_cache[cache_key] = {d: s for d, s in checked_dirs.items() if s is not None}
+        if target_exists:
             snapshot._bound_manifest(run, self.root, state)
             return
         # A deleted standalone target changes repo_root()'s answer. History is

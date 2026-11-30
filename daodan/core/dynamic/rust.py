@@ -49,7 +49,8 @@ from daodan.core.container_runner import IMAGE  # Ubuntu 24.04: gcc for linking,
 # The observer this module is (`dynamic.observers`): its entry, its recorder's version, the languages it observes.
 NAME, VERSION, LANGUAGES = "dynamic-callgrind-rust", f"{callgrind.VALGRIND_VERSION}+1", ("rust",)
 UNIT_KINDS = frozenset({"cargo-crate"})
-RUNNER, ARGV = "cargo test", ["cargo", "test", "--workspace", "--no-fail-fast"]
+from daodan.core.test_runners import RUST_RUNNER as RUNNER
+ARGV = ["cargo", "test", "--workspace", "--no-fail-fast"]
 ENV = {"CARGO_NET_OFFLINE": "true", "CARGO_TERM_COLOR": "never", "CARGO_PROFILE_DEV_DEBUG": "line-tables-only",
        "CARGO_PROFILE_TEST_DEBUG": "line-tables-only"}  # the execution's: Callgrind's columns need line tables
 RUNNER_VARIABLE = "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER"
