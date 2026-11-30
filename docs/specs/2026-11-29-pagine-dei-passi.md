@@ -58,11 +58,11 @@ Cambia la spec, da riscrivere nello stesso lavoro: `architettura.md`, «notifica
 |---|---|---|
 | Daodan `viewer/` | Le pagine; pulsante e drawer delle richieste | Bastano le regioni `tools` e `inspector` di Imago: nessuna parte della cornice è ridisegnata |
 | Daodan server | I campi della tabella sotto | Oggi non arrivano alla pagina |
-| Sigrid | `Logo size="lg"` (44 px) | Oggi 16 e 20 px |
+| Sigrid | `Logo size="lg"` (44 px) e `Grid stretch={false}` | Oggi 16 e 20 px; una scheda sola si slarga quanto la pagina |
 | Imago | Avvisi conservati nel drawer; notifica sul desktop | L'avviso è della shell, e il lato nativo è solo `imago-shell` |
 
 Corregge quanto detto al proprietario: la campanella e il drawer delle richieste **non** chiedono Imago; lo chiedono gli avvisi nel drawer e la notifica sul desktop, che valgono per tutta la suite.
-Le pagine usano **Sigrid 6.21.11** (acaprino/sigrid#93–96: `Logo size="lg"`, correzione del foglio di stile e del fuoco dopo i comandi) e **Imago 1.6.0** (acaprino/imago#23–24, Release `46295356084`).
+Le pagine usano **Sigrid 6.21.13** (acaprino/sigrid#93–96: `Logo size="lg"`, correzione del foglio di stile e del fuoco dopo i comandi; acaprino/sigrid#98–99, Release `46372408369`: `Grid stretch={false}`) e **Imago 1.6.0** (acaprino/imago#23–24, Release `46295356084`).
 
 ### Campi del server
 

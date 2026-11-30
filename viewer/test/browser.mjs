@@ -282,6 +282,9 @@ try {
     const card = name => main.getByRole('article', { name, exact: true });
     assert.match(await card('React').innerText(), /React\s*Versione non trovata\s*In 1 modulo/);
     assert.match(await card('node').innerText(), /node\s*Versione 24\s*In 1 modulo/);
+    // A single card in a category keeps one column's width instead of stretching across the grid.
+    const [reactBox, gridBox] = await Promise.all([card('React').boundingBox(), card('React').locator('..').boundingBox()]);
+    assert.ok(reactBox.width < gridBox.width / 2, `single technology card stretched: ${reactBox.width} of ${gridBox.width}`);
     // A technology asks for its logo, and keeps its icon where none comes; a toolchain has none to ask for.
     await card('React').locator('img').waitFor({ state: 'detached' });
     assert.deepEqual(await Promise.all(['React', 'node'].map(name => card(name).locator('svg').count())), [1, 1]);

@@ -164,7 +164,7 @@ function Technologies({ premap }: Shown) {
           {categories.slice(1).map(({ value, label }) => {
             const of = rows.filter(row => row.category === value);
             return of.length > 0 && <Section key={value} title={label} level={3} icon={<Icon name="tag" />} gap="md">
-              <Grid min="sm">{of.map(row => <TechnologyCard key={row.key} row={row} current={row.key === current} onOpen={() => open(row)} />)}</Grid>
+              <Grid min="sm" stretch={false}>{of.map(row => <TechnologyCard key={row.key} row={row} current={row.key === current} onOpen={() => open(row)} />)}</Grid>
             </Section>;
           })}
         </Column></Rest>}
