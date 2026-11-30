@@ -496,7 +496,7 @@ def test_the_pre_map_lists_the_units_with_their_declared_libraries_and_the_unit_
                             {"pkg/a.py": 3}, [{"path": "dist/", "why": "vendored"}])
     assert found["files"] == [
         {"path": "README.md", "language": "", "lines": 2, "status": "file-level", "symbols": 0, "imports": 0},
-        {"path": "pkg/a.py", "language": "Python", "lines": 7, "status": "parsed", "symbols": 3, "imports": 2}]
+        {"path": "pkg/a.py", "language": "Python", "lines": 7, "status": "parsed", "symbols": 3, "imports": 2, "mark": "python"}]
     assert found["excluded"] == [{"path": "dist/", "why": "vendored"}] and found["languages"] == [{"name": "Python", "files": 1}]
     assert [(unit["id"], unit["parent"], unit["manifest"], unit["status"]) for unit in found["units"]] == [
         ("root", None, None, None), ("pkg", "root", "pkg/pyproject.toml", "confirmed")]
@@ -507,6 +507,65 @@ def test_the_pre_map_lists_the_units_with_their_declared_libraries_and_the_unit_
         ("pytest", "pkg/pyproject.toml:9", "recognized", "pytest"), ("python", "pkg/pyproject.toml", "declared", None)]
     with pytest.raises(ValueError, match="stale"):
         app_view.premap({"state": "needs_refresh", "reason": "stale"}, {}, {})
+
+
+def test_pre_map_files_carry_their_technology_or_language_mark():
+    stack = {"technologies": [
+        {"id": "docker", "name": "Docker", "category": "tool",
+         "signs": [{"path": "Dockerfile", "sign": "file", "strength": "declared"}]},
+        {"id": "vite", "name": "Vite", "category": "tool",
+         "signs": [{"path": "vite.config.ts", "sign": "file", "strength": "declared"}]},
+        {"id": "nextjs", "name": "Next.js", "category": "framework",
+         "signs": [{"path": "next.config.mjs", "sign": "file", "strength": "declared"}]},
+        {"id": "nodejs", "name": "NodeJS", "category": "tool",
+         "signs": [{"path": "next.config.mjs", "sign": "file", "strength": "declared"}]},
+        {"id": "tailwind", "name": "Tailwind", "category": "library",
+         "signs": [{"path": "tailwind.config.js", "sign": "file", "strength": "declared"}]},
+        {"id": "maven", "name": "Maven", "category": "tool",
+         "signs": [{"path": "pom.xml", "sign": "file", "strength": "declared"}]},
+        {"id": "react", "name": "React", "category": "framework",
+         "signs": [{"path": "package.json", "line": 4, "sign": "package", "strength": "declared"}]},
+    ], "modules": []}
+    files = {
+        "Dockerfile": {"language": None, "lines": 5, "status": "file-level"},
+        "vite.config.ts": {"language": "typescript", "lines": 10, "status": "parsed"},
+        "next.config.mjs": {"language": "javascript", "lines": 6, "status": "parsed"},
+        "tailwind.config.js": {"language": "javascript", "lines": 8, "status": "parsed"},
+        "pom.xml": {"language": None, "lines": 30, "status": "file-level"},
+        "package.json": {"language": None, "lines": 20, "status": "file-level"},
+        "main.go": {"language": "go", "lines": 12, "status": "parsed"},
+        "styles/app.scss": {"language": "css", "lines": 14, "status": "parsed"},
+        "styles/app.sass": {"language": "css", "lines": 4, "status": "parsed"},
+        "styles/app.less": {"language": "css", "lines": 6, "status": "parsed"},
+        "templates/mail.jinja": {"language": "markup", "lines": 9, "status": "parsed"},
+        "templates/index.html": {"language": "markup", "lines": 9, "status": "parsed"},
+        "include/a.h": {"language": "cpp", "lines": 8, "status": "parsed"},
+        "include/b.h": {"language": "c", "lines": 8, "status": "parsed"},
+        "translations/it.ts": {"language": None, "lines": 20, "status": "file-level"},
+        "src/App.tsx": {"language": "typescript", "lines": 15, "status": "parsed"},
+        "src/Page.svelte": {"language": "svelte", "lines": 15, "status": "parsed"},
+        "src/Card.vue": {"language": "vue", "lines": 15, "status": "parsed"},
+        "src/index.php": {"language": None, "lines": 10, "status": "file-level"},
+        "lib/app.ex": {"language": None, "lines": 10, "status": "file-level"},
+        "Gemfile": {"language": None, "lines": 5, "status": "file-level"},
+        "scripts/run.sh": {"language": None, "lines": 5, "status": "file-level"},
+        "setup.cfg": {"language": None, "lines": 5, "status": "file-level"},
+        "README.md": {"language": None, "lines": 5, "status": "file-level"},
+    }
+    excluded = [{"path": "dist/", "why": "vendored"}, {"path": "vendor/lib.py", "why": "vendored"}, {"path": ".env", "why": "forbidden"}]
+    found = app_view.premap(stack, {}, files, {}, excluded)
+    marks = {row["path"]: row.get("mark") for row in found["files"]}
+    assert marks == {
+        "Dockerfile": "docker", "vite.config.ts": "vite", "next.config.mjs": "nextjs",
+        "tailwind.config.js": "tailwind", "pom.xml": "maven", "package.json": None,
+        "main.go": "golang", "styles/app.scss": "scss", "styles/app.sass": "scss", "styles/app.less": "less",
+        "templates/mail.jinja": "jinja", "templates/index.html": None,
+        "include/a.h": "cplusplus", "include/b.h": "c", "translations/it.ts": None,
+        "src/App.tsx": "typescript", "src/Page.svelte": "sveltejs", "src/Card.vue": "vue",
+        "src/index.php": "php", "lib/app.ex": "elixir", "Gemfile": "ruby", "scripts/run.sh": "bash",
+        "setup.cfg": None, "README.md": None,
+    }
+    assert {row["path"]: row.get("mark") for row in found["excluded"]} == {"dist/": None, "vendor/lib.py": "python", ".env": None}
 
 
 def test_the_calls_joined_to_nothing_say_where_and_why_and_none_before_the_rules():
@@ -1094,7 +1153,7 @@ def test_the_app_goes_from_an_address_to_a_run_and_says_its_state(tmp_path, monk
         assert [name for name, _ in again][:2] == ["app", "snapshot"] and not delivered(again) & delivered(seen)
         assert [run["run_id"] for run in request(port, "/api/runs")[1]["runs"]] == ["app-aaaaaaaaaaaa"]
         premap = request(port, "/api/app/premap")[1]
-        assert [(file["path"], file["language"], file["status"], file["symbols"]) for file in premap["files"]] == [("a.py", "Python", "parsed", 1)]
+        assert [(file["path"], file["language"], file["status"], file["symbols"], file.get("mark")) for file in premap["files"]] == [("a.py", "Python", "parsed", 1, "python")]
         assert premap["languages"] == [{"name": "Python", "files": 1}] and isinstance(premap["excluded"], list)
         assert isinstance(request(port, "/api/app/entries")[1]["entries"], list)
         assert request(port, "/api/app/unlinked")[1] == {"gaps": [], "count": 0}  # no rule is recorded

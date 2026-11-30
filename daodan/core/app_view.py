@@ -11,13 +11,15 @@ file's symbols and their calls are also the inspector's, open or not (`symbols`)
 """
 from __future__ import annotations
 
+import functools
 import json
 from collections import Counter, defaultdict
-from pathlib import PurePosixPath
+from pathlib import Path, PurePosixPath
 
+import file_formats
 import node_model
 from premap.suffix_table import NAMES
-from service_registry import marked, package_key
+from service_registry import load as load_registry, marked, package_key
 from snapshot_store import open_snapshot, resolve_run_snapshot
 from system_levels import NATURES, _contract, natures_asked
 from technologies import module_declaration
@@ -92,10 +94,68 @@ def _dependencies(module: dict) -> list[dict]:
     return rows
 
 
+_CATEGORY_RANK = {"framework": 0, "service": 1, "library": 2, "tool": 3}
+_LANGUAGE_ALIASES = {"go": "golang", "sass": "scss", "shell": "bash"}
+
+
+@functools.lru_cache(maxsize=4)
+def _linguist_single(path: Path) -> tuple[dict[str, str], dict[str, str]]:
+    """Extensions and file names that Linguist names by one language alone (`linguist-catalog.json`)."""
+    catalog = json.loads(path.with_name("linguist-catalog.json").read_text(encoding="utf-8"))
+    return ({key.casefold(): names[0] for key, names in (catalog.get("extensions") or {}).items() if len(names) == 1},
+            {key.casefold(): names[0] for key, names in (catalog.get("filenames") or {}).items() if len(names) == 1})
+
+
+def _mark_by_name(logos: set[str]) -> dict[str, str]:
+    """Marked registry entries by lower-cased name and id, frameworks before tools when two share a name."""
+    entries = sorted((entry for entry in load_registry()["entries"] if entry["id"] in logos),
+                     key=lambda entry: (_CATEGORY_RANK.get(entry.get("category"), 4), entry["id"]))
+    names: dict[str, str] = {}
+    for entry in entries:
+        names.setdefault(entry["name"].casefold(), entry["id"])
+        names.setdefault(entry["id"].casefold(), entry["id"])
+    return names
+
+
+def _file_signs(technologies: list[dict], logos: set[str]) -> dict[str, str]:
+    """The mark of each file that declares a technology by its own name (`sign == 'file'`), preferring a framework
+    over a service, library or tool when several technologies claim the same file."""
+    claimed: dict[str, list[tuple[int, str]]] = {}
+    for item in technologies:
+        ident = item.get("id")
+        if ident not in logos:
+            continue
+        rank = _CATEGORY_RANK.get(item.get("category"), 4)
+        for sign in item.get("signs") or ():
+            if sign.get("sign") == "file" and sign.get("path"):
+                claimed.setdefault(sign["path"], []).append((rank, ident))
+    return {path: min(items)[1] for path, items in claimed.items()}
+
+
+def _file_mark(path: str, language: str | None, by_file: dict[str, str], by_name: dict[str, str]) -> str | None:
+    """The registry mark of a file: the technology its own file declares (`sign == 'file'`), else an unambiguous
+    dialect/format from Linguist (more specific than `css`/`markup` and covering non-parsed files), else its detected
+    language (`NAMES`) or stack source (`STACK_SOURCES`); none for an excluded folder (`/`)."""
+    if path.endswith("/"):
+        return None
+    if path in by_file:
+        return by_file[path]
+    pure = PurePosixPath(path)
+    suffix, name = pure.suffix.casefold(), pure.name.casefold()
+    exts, names = _linguist_single(file_formats.PATH)
+    for candidate in (exts.get(suffix), names.get(name), NAMES.get(language or "", language or ""),
+                      file_formats.STACK_SOURCES.get(suffix)):
+        if candidate:
+            key = candidate.casefold()
+            if found := by_name.get(_LANGUAGE_ALIASES.get(key, key)):
+                return found
+    return None
+
+
 def premap(stack: dict, modules: dict, files: dict, symbols: dict = {}, excluded=()) -> dict:
     """Files with how each was read, what was left out with why, languages, technologies and the units of the stack with
-    their declared and resolved libraries. A technology whose registry entry has a logo carries the entry's id in `mark`, as
-    in the envelope; the others have none."""
+    their declared and resolved libraries. A technology or file whose registry entry has a logo carries the entry's id in
+    `mark`, as in the envelope; the others have none."""
     if "modules" not in stack:  # the snapshot's gate answered in place of the stack
         raise ValueError(stack.get("reason") or "the stack of the run is not available")
     described = {module["id"]: module for module in modules.get("modules", [])}
@@ -138,11 +198,22 @@ def premap(stack: dict, modules: dict, files: dict, symbols: dict = {}, excluded
         parents = [other for other in units if other is not unit and other["root"] != unit["root"]
                    and _inside(unit["root"], other["root"])]
         unit["parent"] = max(parents, key=lambda other: len(other["root"]))["id"] if parents else None
+    by_file, by_name = _file_signs(stack["technologies"], logos), _mark_by_name(logos)
+
+    def file_row(path: str, header: dict) -> dict:
+        name = header.get("language")
+        mark = _file_mark(path, name, by_file, by_name)
+        return {"path": path, "language": NAMES.get(name, name.capitalize()) if name else "",
+                "lines": header.get("lines"), "status": header.get("status") or "", "symbols": symbols.get(path, 0),
+                "imports": len(header.get("imports") or ()), **({"mark": mark} if mark else {})}
+
+    def excluded_row(item: dict) -> dict:
+        mark = _file_mark(item["path"], None, by_file, by_name)
+        return {"path": item["path"], "why": item["why"], **({"mark": mark} if mark else {})}
+
     languages = Counter(header["language"] for header in files.values() if header.get("language"))
-    return {"files": [{"path": path, "language": NAMES.get(name, name.capitalize()) if (name := header.get("language")) else "",
-                       "lines": header.get("lines"), "status": header.get("status") or "", "symbols": symbols.get(path, 0),
-                       "imports": len(header.get("imports") or ())} for path, header in sorted(files.items())],
-            "excluded": [{"path": item["path"], "why": item["why"]} for item in excluded], "units": units, "technologies": technologies,
+    return {"files": [file_row(path, header) for path, header in sorted(files.items())],
+            "excluded": [excluded_row(item) for item in excluded], "units": units, "technologies": technologies,
             "languages": [{"name": NAMES.get(name, name.capitalize()), "files": count}
                           for name, count in sorted(languages.items(), key=lambda item: (-item[1], item[0]))]}
 
