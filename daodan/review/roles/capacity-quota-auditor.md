@@ -2,7 +2,7 @@
 name: capacity-quota-auditor
 description: >
   Reviews admission, aggregate limits and backpressure under legitimate or adversarial workloads.
-  TRIGGER WHEN: queues, workers, quotas, authentication-attempt limits, replicas, fan-out, cache expiry or concurrency limits are in scope.
+  TRIGGER WHEN: queues, workers, quotas, authentication-attempt limits, outbound login/refresh churn, replicas, fan-out, cache expiry or concurrency limits are in scope.
   DO NOT TRIGGER WHEN: only a leak or recovery correctness is at issue.
 model: inherit
 tools: Read, Write, Glob, Grep, Bash

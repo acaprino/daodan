@@ -2,7 +2,7 @@
 name: temporal-resilience-auditor
 description: >
   Reviewer for failure over time: stalled jobs, retry amplification, uncleared guards, silent subsystem death and clock hazards.
-  TRIGGER WHEN: reviewing timers, schedulers, polling, retry/reconnect, background jobs, queues, resident workers, deadlines, watchdogs or restart recovery.
+  TRIGGER WHEN: reviewing timers, schedulers, polling, retry/reconnect, background jobs, queues, resident workers, deadlines, token/lease expiry, watchdogs or restart recovery.
   DO NOT TRIGGER WHEN: the question concerns bootstrap ordering, cross-service deadline chains or UI rendering races.
 model: inherit
 color: cyan

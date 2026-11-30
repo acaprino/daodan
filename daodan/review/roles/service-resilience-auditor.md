@@ -2,7 +2,7 @@
 name: service-resilience-auditor
 description: >
   Finds cross-service failures that violate deadlines, retry budgets or recovery isolation.
-  TRIGGER WHEN: reviewing HTTP/gRPC/service calls, remote timeouts/cancellation, mesh/client retries, circuit breakers, bulkheads and half-open connections.
+  TRIGGER WHEN: reviewing HTTP/gRPC/service calls, remote timeouts/cancellation, mesh/client retries, 429/auth cooldowns, lease timeouts, circuit breakers, bulkheads and half-open connections.
   DO NOT TRIGGER WHEN: local scheduling or ownership without cross-boundary failure or budget obligations.
 model: inherit
 color: purple

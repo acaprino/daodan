@@ -56,8 +56,11 @@ Reference for defect taxonomy category 6.
   - IDOR -- direct object reference without ownership check
   - Privilege escalation -- user modifies role field
   - Session fixation -- session ID not rotated after login
-- **Detection**: Route handlers without `@login_required`/`@PreAuthorize`, JWT library config audit
-- **Fix**: Framework-level auth enforcement, server-side JWT validation (reject `none`), RBAC/ABAC, ownership checks
+  - Outbound login-per-request churn -- scheduled jobs/proxies submitting primary credentials per call while discarding reusable access/refresh tokens
+  - Rotating refresh-token loss -- partial `200` omitting refresh token clobbers stored token to `null`, or unretried DB save burns a single-use rotated token
+  - Multi-layer `401` origin confusion -- local proxy/BFF `401` mistaken for upstream expiry, forcing re-login of shared downstream credentials
+- **Detection**: Route handlers without `@login_required`/`@PreAuthorize`, JWT library config audit, outbound auth-call frequency vs token TTL and refresh paths
+- **Fix**: Framework-level auth enforcement, server-side JWT validation (reject `none`), RBAC/ABAC, ownership checks; cache/reuse outbound access tokens, preserve/persist rotating refresh tokens atomically with bounded write retry, distinguish proxy vs upstream `401`
 - **Difficulty**: High
 - **Signature**: `@GetMapping("/admin/users")` without `@PreAuthorize`, `/api/orders/{id}` without ownership check
 

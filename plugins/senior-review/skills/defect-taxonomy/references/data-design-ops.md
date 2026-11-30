@@ -55,9 +55,9 @@ Reference for defect taxonomy categories 12, 14, 15, and 16.
 
 ### 12.7 Concurrent Write Corruption
 - **CWE**: N/A
-- **Pattern**: Race condition in upserts, duplicate records from concurrent inserts, missing unique constraints
-- **Detection**: Concurrent insert tests, duplicate record monitoring
-- **Fix**: DB-level unique constraints + `ON CONFLICT` / `MERGE`, advisory locks for complex operations
+- **Pattern**: Race condition in upserts, duplicate records from concurrent inserts, missing unique constraints; DB-backed lock polling via pessimistic write transactions without jitter aborting the active holder's commit; upsert locks creating phantom records without verifying target entity existence
+- **Detection**: Concurrent insert tests, duplicate record monitoring, lock-polling transaction contention review
+- **Fix**: DB-level unique constraints + `ON CONFLICT` / `MERGE`, advisory locks for complex operations, lightweight reads with jitter before lock contention, pre-lock entity existence validation
 - **Difficulty**: Medium
 
 ### 12.8 Schema Evolution Errors
@@ -181,9 +181,9 @@ Reference for defect taxonomy categories 12, 14, 15, and 16.
 
 ### 16.3 Incorrect Mocking
 - **CWE**: N/A
-- **Pattern**: Mocks don't match real behavior, over-mocking hides integration bugs, mock returns stale schema
-- **Detection**: Contract tests, integration test failures that unit tests miss
-- **Fix**: Prefer fakes over mocks, contract tests (Pact), Testcontainers for real dependencies, mock verification
+- **Pattern**: Mocks don't match real behavior, over-mocking hides integration bugs, mock returns stale schema; coupled dependency injection where overriding one test double silently swaps an unrelated production collaborator (e.g. persistent store) for an in-memory stub
+- **Detection**: Contract tests, integration test failures that unit tests miss, DI wiring audit
+- **Fix**: Prefer fakes over mocks, contract tests (Pact), Testcontainers for real dependencies, independent per-collaborator DI options, mock verification
 - **Difficulty**: Medium
 
 ### 16.4 Missing Observability
@@ -207,9 +207,9 @@ Reference for defect taxonomy categories 12, 14, 15, and 16.
 
 ### 16.6 Test Infrastructure Design Flaws
 - **CWE**: N/A
-- **Pattern**: Heavy dependency mocks placed in sub-directory conftest files instead of root conftest; test collection loads real modules into `sys.modules` before sub-conftest runs, breaking `if mod not in sys.modules` guards
-- **Detection**: Grep for mock/patch of heavy deps (ortools, scipy, prometheus_client, ML libs) in sub-directory conftest files; verify root `tests/conftest.py` has them instead
-- **Fix**: Centralize ALL heavy dependency mocks in root `tests/conftest.py` (executed first by pytest); remove duplicates from sub-conftest files
+- **Pattern**: Heavy dependency mocks placed in sub-directory conftest files instead of root conftest; test collection loads real modules into `sys.modules` before sub-conftest runs, breaking `if mod not in sys.modules` guards; new test scripts or targets added in project manifests that no CI workflow invokes
+- **Detection**: Grep for mock/patch of heavy deps (ortools, scipy, prometheus_client, ML libs) in sub-directory conftest files; verify root `tests/conftest.py` has them instead; cross-check manifest test scripts against `.github/workflows/`
+- **Fix**: Centralize ALL heavy dependency mocks in root `tests/conftest.py` (executed first by pytest); remove duplicates from sub-conftest files; wire every new test script/target into CI workflows
 - **Difficulty**: Medium
 - **Signature**: `sys.modules["ortools"]` in `tests/unit/conftest.py` but NOT in `tests/conftest.py`; root-level test files import modules that depend on heavy libs
 - **Root cause**: pytest collection order -- root conftest runs first, sub-directory conftest files run only when that directory's tests are collected; root-level test files trigger imports during collection before any sub-conftest executes

@@ -2,7 +2,7 @@
 name: session-delegation-auditor
 description: >
   Finds failures in credential identity, session lifetime and delegated authority.
-  TRIGGER WHEN: reviewing login, token issuance/verification, password storage, refresh/logout/revocation, signed URLs and service identity.
+  TRIGGER WHEN: reviewing login, outbound API auth/token reuse, token issuance/verification, password storage, refresh/logout/revocation, layered 401 handling, signed URLs and service identity.
   DO NOT TRIGGER WHEN: object permissions, callback signatures or general data encryption without credential authority.
 model: inherit
 color: purple

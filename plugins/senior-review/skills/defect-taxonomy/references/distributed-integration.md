@@ -85,16 +85,16 @@ Reference for defect taxonomy categories 8, 9, 10, and 11.
 
 ### 9.5 Retry Storms / Thundering Herd
 - **CWE**: N/A
-- **Pattern**: All clients retry simultaneously, no backoff, amplifying failure
-- **Detection**: Request rate monitoring during failures, retry metric tracking
-- **Fix**: Exponential backoff with jitter, circuit breakers, retry budgets (max 10% of requests)
+- **Pattern**: All clients retry simultaneously, no backoff, amplifying failure; unshared `429 Retry-After` or primary-login `401`/`403` across stateless replicas/crons causing account lockout; single retry flag conflating orthogonal retry classes (`429`, proxy `401`, upstream `401`)
+- **Detection**: Request rate monitoring during failures, retry metric tracking, audit of shared cooldown state across replicas
+- **Fix**: Exponential backoff with jitter, circuit breakers, retry budgets (max 10% of requests), shared cross-instance cooldown on `Retry-After`/auth lockout, independent per-class retry tracking
 - **Difficulty**: Medium
 
 ### 9.6 Clock Skew / Ordering Violations
 - **CWE**: N/A
-- **Pattern**: Using wall-clock time for cross-machine ordering, NTP drift
-- **Detection**: Clock skew monitoring, timestamp consistency checks
-- **Fix**: Logical clocks (Lamport), hybrid logical clocks (HLC), Google TrueTime, event sequence IDs
+- **Pattern**: Using wall-clock time for cross-machine ordering, NTP drift, or comparing remotely minted token/lease `exp` directly against local `Date.now()` (causing premature refresh loops or late-expiry `401` storms)
+- **Detection**: Clock skew monitoring, timestamp consistency checks, direct `exp - Date.now()` comparisons on remote tokens
+- **Fix**: Logical clocks (Lamport), hybrid logical clocks (HLC), Google TrueTime, event sequence IDs; derive remote token TTL from relative duration (`exp - iat`, `expires_in`) or rebase against response `Date`
 - **Difficulty**: Hard
 
 ### 9.7 Consensus Protocol Bugs
@@ -163,16 +163,16 @@ Reference for defect taxonomy categories 8, 9, 10, and 11.
 
 ### 10.4 Timeout Misconfigurations
 - **CWE**: N/A
-- **Pattern**: Too short (premature failures), too long (resource holding), missing (indefinite block), cascading
-- **Fix**: Explicit timeouts on every I/O operation, cascading timeout budgets (inner < outer), connect + read timeouts separately
+- **Pattern**: Too short (premature failures), too long (resource holding), missing (indefinite block), cascading; distributed lock/lease TTL shorter than the sum of sequential upstream timeouts plus durable commit time
+- **Fix**: Explicit timeouts on every I/O operation, cascading timeout budgets (inner < outer), connect + read timeouts separately, lease TTL strictly greater than worst-case upstream + commit budget
 - **Difficulty**: Low-Medium
-- **Signature**: `requests.get(url)` without `timeout=`, downstream timeout > upstream timeout
+- **Signature**: `requests.get(url)` without `timeout=`, downstream timeout > upstream timeout, lock lease < upstream timeout chain
 
 ### 10.5 Connection Pool Exhaustion
 - **CWE**: N/A
-- **Pattern**: Leaked connections, pool too small for load, no health checking
+- **Pattern**: Leaked connections, pool too small for load, no health checking; HTTP response bodies/streams inspected only for status/headers without draining or cancelling, pinning pooled keep-alive sockets
 - **Detection**: HikariCP metrics, pool utilization monitoring, connection leak detection
-- **Fix**: `try-with-resources` / `defer` for connections, leak detection enabled, pool sizing via load testing
+- **Fix**: `try-with-resources` / `defer` for connections, drain or cancel unused HTTP response bodies, leak detection enabled, pool sizing via load testing
 - **Difficulty**: Easy
 
 ### 10.6 Message Queue Poisoning
@@ -183,8 +183,8 @@ Reference for defect taxonomy categories 8, 9, 10, and 11.
 
 ### 10.7 gRPC / REST Contract Drift
 - **CWE**: N/A
-- **Pattern**: Server and client schemas diverge, breaking changes undetected until runtime
-- **Fix**: Centralized proto/OpenAPI registry, consumer-driven contract tests (Pact), CI schema checks
+- **Pattern**: Server and client schemas diverge, breaking changes undetected until runtime; transport-success soft errors (HTTP `200` error envelopes coerced to empty results or retry loops); diagnostic slicing/truncation run before structured JSON parsing
+- **Fix**: Centralized proto/OpenAPI registry, consumer-driven contract tests (Pact), CI schema checks, explicit error-envelope rejection on HTTP `200`, parse full body before truncating for logs
 - **Difficulty**: Medium
 
 ### 10.8 WebSocket Lifecycle Errors
