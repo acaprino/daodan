@@ -82,7 +82,7 @@ if asks.get("port"):  # the person's command: the start's own words or the ones 
     else:
         starts = []
     record = {**record, "starts": starts}
-planned = app.plan(record, explore=True)
+planned = app.plan(record, explore=True, project=project)
 beside = planned["beside"]
 told = {"apps": [{key: one.get(key) for key in ("root", "runner", "argv", "surface", "declared_in")} for one in planned["apps"]],
         "toolchains": planned["toolchains"], "gaps": planned["gaps"],

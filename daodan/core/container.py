@@ -142,6 +142,7 @@ KIRI_ISOLATED = (0, 3, 0)
 SERVICE_WAIT = 600  # the seconds a service may stay `starting`: GitHub's runner waits as long as its health check
 SERVICE_STATE = "{{.State.Status}} {{if .State.Health}}{{.State.Health.Status}}{{end}}"
 BESIDE = contextvars.ContextVar("beside", default=None)  # `beside`'s services, variables, steps and `Said`
+BESIDE_ENV = contextvars.ContextVar("beside_env", default=((), {}))  # `beside`'s chosen `dotenv_env` and `secret_env`
 IDENTIFIER = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")  # a variable a shell exports
 # A CI step's shell as GitHub's runner runs it: none named, `bash -e` where the image has bash, else `sh -e`
 STEP_SHELLS = {None: "$SH", "bash": "bash --noprofile --norc -eo pipefail", "sh": "sh -e"}
@@ -234,6 +235,95 @@ if os.environ.get("DAODAN_PUBLIC"):
     print("@@daodan-public " + json.dumps(sorted(value.decode("utf-8", "replace") for value in public(
         found, float(os.environ["DAODAN_PUBLIC"])))))
 '''
+_DOTENV_ESCAPES = {"n": "\n", "t": "\t", "r": "\r"}
+
+
+def _dotenv_ident(text: str, extra: str = "") -> bool:
+    return (bool(text) and text[0].isascii() and (text[0].isalpha() or text[0] == "_")
+            and all(ch.isascii() and (ch.isalnum() or ch == "_" or ch in extra) for ch in text[1:]))
+
+
+def _dotenv_expand(raw: str, known: dict[str, str]) -> str:
+    out, pos, n = [], 0, len(raw)
+    while pos < n:
+        if raw[pos] != "$":
+            out.append(raw[pos])
+            pos += 1
+            continue
+        if pos + 1 < n and raw[pos + 1] == "{":
+            close = raw.find("}", pos + 2)
+            if close != -1:
+                inner = raw[pos + 2:close]
+                end = 0
+                while end < len(inner) and inner[end].isascii() and (inner[end].isalnum() or inner[end] == "_"):
+                    end += 1
+                name, tail = inner[:end], inner[end:]
+                if _dotenv_ident(name) and (not tail or tail[:2] in (":-", ":+", ":?") or tail[:1] in ("-", "+", "?")):
+                    how = tail[:2] if tail[:2] in (":-", ":+", ":?") else tail[:1]
+                    other = tail[len(how):]
+                    value = known.get(name)
+                    unset = value is None or (how.startswith(":") and value == "")
+                    repl = (other if unset else value) if how.endswith("-") else (
+                        "" if unset else other) if how.endswith("+") else value or ""
+                    out.append(repl)
+                    pos = close + 1
+                    continue
+        elif pos + 1 < n and raw[pos + 1].isascii() and (raw[pos + 1].isalpha() or raw[pos + 1] == "_"):
+            end = pos + 2
+            while end < n and raw[end].isascii() and (raw[end].isalnum() or raw[end] == "_"):
+                end += 1
+            out.append(known.get(raw[pos + 1:end]) or "")
+            pos = end
+            continue
+        out.append("$")
+        pos += 1
+    return "".join(out)
+
+
+def parse_dotenv(text: str) -> dict[str, str]:
+    """Parse a published example `.env` file (`example`) on the host with the same rules `RESOLVE` uses in the
+    container (quotes, comments, references to earlier keys and defaults). Never call on a non-example `.env` file."""
+    def find_quote(body: str, quote: str) -> int:
+        for idx, ch in enumerate(body):
+            if ch == quote and (idx == 0 or body[idx - 1] != "\\"):
+                return idx
+        return -1
+
+    def unescape(body: str) -> str:
+        out, idx, n = [], 0, len(body)
+        while idx < n:
+            if body[idx] == "\\" and idx + 1 < n:
+                out.append(_DOTENV_ESCAPES.get(body[idx + 1], body[idx + 1]))
+                idx += 2
+            else:
+                out.append(body[idx])
+                idx += 1
+        return "".join(out)
+
+    known: dict[str, str] = {}
+    lines, i = text.splitlines(), 0
+    while i < len(lines):
+        line, i = lines[i].lstrip(" \t"), i + 1
+        if line.startswith("export") and len(line) > 6 and line[6] in " \t":
+            line = line[6:].lstrip(" \t")
+        eq = line.find("=")
+        if eq <= 0:
+            continue
+        name = line[:eq].rstrip(" \t")
+        if not _dotenv_ident(name, ".-"):
+            continue
+        rest = line[eq + 1:].lstrip(" \t")
+        if rest[:1] in ("'", '"'):
+            quote, body = rest[0], rest[1:]
+            while find_quote(body, quote) == -1 and i < len(lines):
+                body, i = body + "\n" + lines[i], i + 1
+            end = find_quote(body, quote)
+            body = body[:end] if end != -1 else body
+            known[name] = body if quote == "'" else _dotenv_expand(unescape(body), known)
+        else:
+            cut = next((idx for idx in range(1, len(rest)) if rest[idx] == "#" and rest[idx - 1] in " \t"), len(rest))
+            known[name] = _dotenv_expand(rest[:cut].strip(), known)
+    return known
 # Runs in its own container; argv: port, then the allowed hosts, CONNECT to their port 443; a host given as
 # `http://<host>` (the apt sources a base image names over plain HTTP) is reached by plain HTTP at its port 80, only
 # for a GET or HEAD of apt's archive (`dists/`, `pool/`: apt checks the signed Release files and each package's
@@ -1623,7 +1713,8 @@ class Said(NamedTuple):
 
 
 @contextlib.contextmanager
-def beside(services: list[dict], env: dict[str, str], steps: list[dict] = ()):
+def beside(services: list[dict], env: dict[str, str], steps: list[dict] = (),
+           dotenv_env: list[tuple[str, str]] = (), secret_env: dict[str, str] | None = None):
     """Within it every `run_in_container` starts `services` in the pod its execution joins, gives both phases
     `env` under its caller's variables and runs `steps` at the end of its preparation: the dynamic step's, so the
     tests of every observer get the services the project's CI declares, the variables its jobs give them and the
@@ -1631,14 +1722,17 @@ def beside(services: list[dict], env: dict[str, str], steps: list[dict] = ()):
     `create`, `command` the image's command replaced when not empty), with `aliases`, `wait`, `after` and `files`
     where it has them (`start_services`); the pod's hosts name 127.0.0.1 for a `host` or an alias other than
     localhost (the module's docstring). Each step is `{declared_in, cwd, run}`, with `name`, `env` and `shell`
-    where it has them (`steps_script`). It yields a `Said` each run within extends with its result's `services`,
-    `ci_steps` and `asked`."""
+    where it has them (`steps_script`). Optional `dotenv_env` and `secret_env` carry chosen `.env` references and
+    user-written values (masked in logs/outputs, never recorded). It yields a `Said` each run within extends with
+    its result's `services`, `ci_steps` and `asked`."""
     said = Said([], [], [])
     token = BESIDE.set((list(services), dict(env), list(steps), said))
+    env_token = BESIDE_ENV.set((list(dotenv_env), dict(secret_env or {})))
     try:
         yield said
     finally:
         BESIDE.reset(token)
+        BESIDE_ENV.reset(env_token)
 
 
 def steps_script(steps: list[dict], limit: float, token: str) -> str:
@@ -2020,7 +2114,7 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
              keep_root: bool = False, dotenv_env: list[tuple[str, str]] = (), blind: bool = False,
              node_restore: dict | None = None, tools: dict | None = None,
              generate: str | None = None, entrypoint: str | None = None,
-             keep_engine: bool = False) -> dict:
+             keep_engine: bool = False, secret_env: dict[str, str] | None = None) -> dict:
     """Run `command` in a container over a copy of `project`; `prepare` first. Both, and every phase between them that
     runs the project's code, reach out only through the run's proxy, which opens the hosts `egress` allows. Where a
     person answers (`egress.answerable`), a connection to a host that asks waits for the answer (`Asked`), and that
@@ -2068,6 +2162,9 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
     record = out_dir / RECORD_NAME
     limits = {"memory": int(memory), "pids": int(pids), "cpus": cpus}
     services, variables, steps, said = BESIDE.get() or ((), {}, (), Said([], [], []))
+    beside_dotenv, beside_secret = BESIDE_ENV.get()
+    dotenv_env = [*beside_dotenv, *dotenv_env]
+    merged_secrets = {**beside_secret, **(secret_env or {})}
     env = {**variables, **(env or {})}
     try:
         free = free_memory()
@@ -2120,6 +2217,8 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
             values, public = dotenv_values(engine_cli, copy, digest["dotenv"], token, digest["published"]) if (
                 digest.get("dotenv") and not (blind and not services and not dotenv_env)) else ({}, set())
             hidden_values = secret(values, public)  # not an example's, nor a value the project publishes
+            if merged_secrets:  # user-written custom values may be secrets: masked in logs/outputs, never recorded
+                hidden_values = {**hidden_values, "user": dict(merged_secrets)}
             hide = masker(hidden_values)
             if said_partial := partial(hidden_values):  # what the masks leave, said once
                 result["gaps"] = [*(result.get("gaps") or ()), *said_partial]
@@ -2130,7 +2229,8 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
             network, proxy = f"daodan-net-{token}", f"daodan-proxy-{token}"
             local = ("localhost", "127.0.0.1", "::1", *sorted({name for s in pinned for name in (
                 s.get("host"), *s.get("aliases", ())) if name and name != "localhost"}))
-            proxied = {**env, **exported_values, **proxy_environment(f"http://proxy:{PROXY_PORT}", local)}
+            proxied = {**exported_values, **env, **merged_secrets,
+                       **proxy_environment(f"http://proxy:{PROXY_PORT}", local)}
 
             def firewall() -> None:
                 """The run's internal network and its proxy, its only way out, made once: every phase that runs the

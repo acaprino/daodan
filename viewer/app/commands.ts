@@ -3,7 +3,9 @@
 // commands the analysis found (`run.plan`'s alternatives), grouped by the module that holds them, with what the person picks and what
 // `/api/app/run` is sent (`app.run`). It draws nothing.
 import type { BadgeTone } from '@acaprino/sigrid/primitives';
-import type { Alternative, AppState, Command, CommandKind, CommandSource, Plan } from './server.ts';
+import type {
+  Alternative, AppState, CiStepOption, Command, CommandKind, CommandSource, EnvOption, EnvProfile, Plan, SlotVariables,
+} from './server.ts';
 
 // The three kinds (`commands.KINDS`), in the order the form offers them, with their words.
 export const KINDS: readonly { value: CommandKind; label: string }[] = [
@@ -112,8 +114,118 @@ export const NONE = 'none';  // no command in the slot; a command's value is a l
 const labelOf = (one: Alternative) => one.argv?.join(' ') || one.runner || one.mode || 'comando dello strumento';
 const aboutOf = (one: Alternative) => [sourceOf(one), one.port ? `porta ${one.port}` : ''].filter(Boolean).join(' · ');
 
+// Environment variable picks per command slot (`T3.B.35`): whole-source profiles (`ci`, `example`), per-variable source
+// selection, user-written custom values (sent separately and kept only on this PC, never in `.daodan`), and CI pre-steps.
+export const ENV_NONE = '__none__';
+export const ENV_USER = 'user';
+export const ENV_NAME_RE = /^[A-Za-z_][A-Za-z0-9_.-]*$/;
+export type EnvDraft = {
+  profile?: EnvProfile | null;
+  vars?: Readonly<Record<string, string | null>>;
+  customValues?: Readonly<Record<string, string>>;
+  added?: readonly string[];
+  ciSteps?: Readonly<Record<string, boolean>>;
+};
+export type EnvDrafts = Readonly<Record<string, EnvDraft>>;
+export type ResolvedEnvItem = {
+  name: string; pick: string; preselected: string | null;
+  options: { value: string; label: string }[];
+  hidden: boolean; hasValue: boolean; otherFolder: boolean; note: string;
+};
+export type ResolvedSlotEnv = {
+  profiles: EnvProfile[]; profile: EnvProfile | null;
+  items: ResolvedEnvItem[];
+  ciSteps: (CiStepOption & { active: boolean })[];
+};
+
+const clipValue = (value: string, max = 48) => (value.length > max ? `${value.slice(0, max - 1)}…` : value);
+
+export function envOptionLabel(option: EnvOption): string {
+  if (option.kind === 'ci') {
+    const scope = option.other_folder && option.folder ? `CI (${option.folder})` : 'CI';
+    const where = option.step_name ? `${option.step_name} · ${option.source}` : option.source;
+    return `${scope} (${where}): ${clipValue(option.value ?? '')}`;
+  }
+  if (option.kind === 'example') return `Esempio (${option.source}): ${clipValue(option.value ?? '')}`;
+  if (option.kind === 'dotenv') {
+    const scope = option.other_folder && option.folder ? ` (${option.folder})` : '';
+    return `File ${option.source}${scope}: valore nascosto`;
+  }
+  return option.has_value ? 'Valore personalizzato (su questo PC)' : 'Valore personalizzato…';
+}
+
+function defaultForProfile(options: readonly EnvOption[], profile: EnvProfile | null): string | null {
+  if (!profile) return null;
+  const exact = options.filter(opt => opt.kind === profile && !opt.other_folder);
+  if (!exact.length) return null;
+  if (profile === 'example') return exact.at(-1)!.id;
+  const steps = exact.filter(opt => opt.source.includes('.steps.') || opt.source.includes('.script.') || opt.source.includes('.before_script.'));
+  const pool = steps.length ? steps : exact;
+  const values = new Set(pool.map(opt => opt.value));
+  return values.size === 1 ? pool.at(-1)!.id : null;
+}
+
+export function resolveSlotEnv(bundle: SlotVariables | undefined, draft: EnvDraft | undefined): ResolvedSlotEnv | null {
+  const added = (draft?.added ?? []).filter(name => ENV_NAME_RE.test(name));
+  if (!bundle && !added.length) return null;
+  const profiles = bundle?.profiles ?? [];
+  const profile = draft && 'profile' in draft ? (draft.profile ?? null) : (bundle?.profile ?? null);
+  const byName = new Map<string, { preselected: string | null; chosen: string | null; options: EnvOption[] }>();
+  for (const item of bundle?.items ?? []) byName.set(item.name, item);
+  for (const name of added) {
+    if (!byName.has(name)) byName.set(name, { preselected: null, chosen: ENV_USER, options: [] });
+  }
+  const items: ResolvedEnvItem[] = [...byName.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([name, item]) => {
+      const userOpt = item.options.find(opt => opt.kind === 'user');
+      const hasTyped = Boolean(draft?.customValues && name in draft.customValues && draft.customValues[name] !== '');
+      const hasValue = Boolean(userOpt?.has_value || hasTyped);
+      const rawPick = draft?.vars && name in draft.vars
+        ? draft.vars[name]
+        : draft && 'profile' in draft
+          ? defaultForProfile(item.options, profile)
+          : item.chosen;
+      const pick = rawPick ?? ENV_NONE;
+      const found = item.options.filter(opt => opt.kind !== 'user');
+      const options = [
+        ...found.map(opt => ({ value: opt.id, label: envOptionLabel(opt) })),
+        { value: ENV_USER, label: hasValue ? 'Valore personalizzato (su questo PC)' : 'Valore personalizzato…' },
+        { value: ENV_NONE, label: 'Non impostata' },
+      ];
+      const chosenOpt = found.find(opt => opt.id === pick);
+      let note = '';
+      if (pick === ENV_USER) note = 'Resta su questo PC: non entra nel file .daodan.';
+      else if (chosenOpt?.kind === 'dotenv') note = `Valore letto nel container da ${chosenOpt.source}: mai mostrato né salvato.`;
+      else if (chosenOpt?.other_folder && chosenOpt.folder) note = `Dalla CI di ${chosenOpt.folder} (non preselezionata).`;
+      else if (found.some(opt => opt.other_folder)) note = 'Include anche valori dalla CI di un’altra cartella (mai preselezionati).';
+      return {
+        name, pick, preselected: item.preselected, options,
+        hidden: pick === ENV_USER || Boolean(chosenOpt?.hidden),
+        hasValue,
+        otherFolder: Boolean(chosenOpt?.other_folder),
+        note,
+      };
+    });
+  const ciSteps = (bundle?.ci_steps ?? []).map(step => ({
+    ...step,
+    active: draft?.ciSteps && step.declared_in in draft.ciSteps ? draft.ciSteps[step.declared_in] : step.chosen,
+  }));
+  return { profiles, profile, items, ciSteps };
+}
+
+export function envNameError(name: string): string {
+  const clean = name.trim();
+  if (!clean) return 'Scrivi il nome della variabile.';
+  if (!ENV_NAME_RE.test(clean)) return 'Usa lettere, cifre e underscore, iniziando con una lettera o underscore.';
+  return '';
+}
+
 export type Choice = { value: string; label: string; about: string; alternative: Alternative | null };
-export type Slot = { key: string; kind: 'tests' | 'starts'; root: string; runner: string | null; title: string; choices: Choice[]; pick: string };
+export type Slot = {
+  key: string; kind: 'tests' | 'starts'; root: string; runner: string | null; title: string;
+  choices: Choice[]; pick: string; variables: ResolvedSlotEnv | null;
+};
 export type Group = { key: string; title: string; slots: Slot[] };
 // What the person picked in the slots, by slot, before it is sent.
 export type Picks = Readonly<Record<string, string>>;
@@ -121,10 +233,12 @@ export type Picks = Readonly<Record<string, string>>;
 // Every command of the plan's `observe` and `explore` actions, by the module of the map that holds its folder (one without a module
 // stands alone, named by its folder): each slot with its commands and «Nessuno», and the one picked: the person's pick here, else
 // the one they chose, or none where they chose none (`none_chosen`), else the one it arrives with, else none.
-export function commandList(plan: Plan | null | undefined, picked: Picks = {}): Group[] {
+export function commandList(plan: Plan | null | undefined, picked: Picks = {}, envDrafts: EnvDrafts = {}): Group[] {
   const slots = new Map<string, { one: Alternative; all: Map<string, Alternative> }>(), none = new Set<string>();
+  const varsBySlot = new Map<string, SlotVariables>();
   for (const action of plan?.actions ?? []) {
     for (const slot of action.none_chosen ?? []) none.add(slotKey(slot));
+    for (const bundle of action.variables ?? []) varsBySlot.set(slotKey(bundle), bundle);
     for (const one of action.alternatives ?? []) {
       const slot = slots.get(slotKey(one)) ?? { one, all: new Map() };
       if (!slot.all.has(choiceKey(one))) slot.all.set(choiceKey(one), one);
@@ -138,8 +252,11 @@ export function commandList(plan: Plan | null | undefined, picked: Picks = {}): 
     const arrives = none.has(key) ? undefined
       : [...all].find(([, other]) => other.chosen) ?? [...all].find(([, other]) => other.preselected);
     const runner = one.kind === 'tests' ? one.runner ?? null : null;
-    const slot: Slot = { key, kind: one.kind, root: one.root, runner, title: [titleOf(one), runner].filter(Boolean).join(': '), choices,
-      pick: choices.some(choice => choice.value === picked[key]) ? picked[key] : arrives?.[0] ?? NONE };
+    const slot: Slot = {
+      key, kind: one.kind, root: one.root, runner, title: [titleOf(one), runner].filter(Boolean).join(': '), choices,
+      pick: choices.some(choice => choice.value === picked[key]) ? picked[key] : arrives?.[0] ?? NONE,
+      variables: resolveSlotEnv(varsBySlot.get(key), envDrafts[key]),
+    };
     const group = one.unit ? `unit:${one.unit.id}` : `root:${one.root}`;
     const title = one.unit?.name ?? (one.root === '.' ? 'Radice del progetto' : one.root);
     groups.set(group, { key: group, title, slots: [...groups.get(group)?.slots ?? [], slot] });
@@ -152,13 +269,47 @@ export const pickedCount = (groups: readonly Group[]) => groups.flatMap(group =>
 // Up to five choices are radios, more a list that opens (Sigrid's `docs/design-laws.md`, «Recognition over recall»).
 export const FEW_PICKS = 5;
 
-// «Esegui i selezionati»: every slot with its pick, a slot with none with no source (`commands.choose`).
-export function runBody(groups: readonly Group[]) {
-  return { choices: groups.flatMap(group => group.slots.map(slot => {
+// «Esegui i selezionati»: every slot with its pick, a slot with none with no source (`commands.choose`). When the person
+// changed a slot's variable profile, individual variable source or CI pre-steps, only source ids go into `choices` (`.daodan`),
+// while typed custom values go into `env_values` (kept only on this PC).
+export function runBody(groups: readonly Group[], envDrafts: EnvDrafts = {}) {
+  const envValues: { kind: 'tests' | 'starts'; root: string; runner: string | null; values: Record<string, string> }[] = [];
+  const choices = groups.flatMap(group => group.slots.map(slot => {
     const one = slot.choices.find(choice => choice.value === slot.pick)?.alternative ?? null;
-    return { kind: slot.kind, root: slot.root, runner: slot.runner, source: one?.source ?? null,
-      declared_in: one?.declared_in ?? null, argv: one?.argv ?? null };
-  })) };
+    const draft = envDrafts[slot.key];
+    const hasEnvEdit = Boolean(draft && (
+      'profile' in draft || Object.keys(draft.vars ?? {}).length > 0 || (draft.added?.length ?? 0) > 0
+      || Object.keys(draft.ciSteps ?? {}).length > 0
+    ));
+    const hasNonDefault = Boolean(slot.variables && (
+      slot.variables.items.some(item => (item.pick === ENV_NONE ? null : item.pick) !== item.preselected)
+      || slot.variables.ciSteps.some(step => step.active !== step.preselected)
+    ));
+    const base: Record<string, unknown> = {
+      kind: slot.kind, root: slot.root, runner: slot.runner, source: one?.source ?? null,
+      declared_in: one?.declared_in ?? null, argv: one?.argv ?? null,
+    };
+    if (one && slot.variables && (hasEnvEdit || hasNonDefault)) {
+      base.env_profile = slot.variables.profile;
+      const env: Record<string, string | null> = {};
+      const custom: Record<string, string> = {};
+      for (const item of slot.variables.items) {
+        env[item.name] = item.pick === ENV_NONE ? null : item.pick;
+        if (item.pick === ENV_USER && draft?.customValues && item.name in draft.customValues && draft.customValues[item.name] !== '') {
+          custom[item.name] = draft.customValues[item.name];
+        }
+      }
+      if (Object.keys(env).length) base.env = env;
+      if ((draft?.ciSteps && Object.keys(draft.ciSteps).length) || slot.variables.ciSteps.some(step => step.active !== step.preselected)) {
+        base.ci_steps = slot.variables.ciSteps.filter(step => step.active).map(step => step.declared_in);
+      }
+      if (Object.keys(custom).length) {
+        envValues.push({ kind: slot.kind, root: slot.root, runner: slot.runner, values: custom });
+      }
+    }
+    return base;
+  }));
+  return envValues.length ? { choices, env_values: envValues } : { choices };
 }
 // «Usa i consigliati»: each slot with the command it arrives with, as the server knows it.
 export const PRESELECTED = { preselected: true } as const;

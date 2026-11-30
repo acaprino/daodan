@@ -785,6 +785,14 @@ bersaglio mobile che la pre-mappa non ha.
 | `explore-fixtures/python-http` | `ready` su 8000 via `pyproject.toml#project.scripts.py-http-sample` (Python 3.12); «Save» (`POST /api/save`) traccia 17 siti (10 uniti): `app/server.py::do_POST` → `app/service.py::handle_save` → `app/service.py::persist` con `reference_id`; «Ping» (`GET /api/ping`) isola `do_GET` → `handle_ping`; 0 `call_tree_not_recorded` | `ap-NhVLy5wDzSogRnKYG5JKIZ`, `engine-t3b17-python-http.json` |
 | `fixtures/py-fastapi-compose` (`--port 8000 --command "uvicorn app.main:app --port 8000"`) | `uvicorn` parte nel venv Python 3.12 ripristinato e si ferma con `app_not_started` (`KeyError: 'DATABASE_URL'`, dichiarata solo in `docker-compose.yml`, non in CI) | `ap-Qmlud5MJAqungYrJtmdN2W`, `engine-t3b17-py-fastapi.json` |
 
+### Variabili dei comandi (`T3.B.35`)
+
+30 novembre 2026, container Docker reale (`modal_engine.py`). La fixture `explore-fixtures/node-postgres` porta ora anche un `.env.example` con `DATABASE_URL=postgres://user:pass@placeholder.invalid:5432/wrong` in conflitto con il `DATABASE_URL` del job di CI (`postgres:16-alpine`):
+
+| Fixture | Risultato | Corsa e file |
+| --- | --- | --- |
+| `explore-fixtures/node-postgres` (con `.env.example` in conflitto) | profilo CI preselezionato su `DATABASE_URL` (vince sul segnaposto di `.env.example`); Postgres `ready`, passi CI (`npm install`, `Seed the database`) a 0, app `ready` su 3000 in 15 s, 3 pagine (`/`, `/books/1`, `/books/2`), 4/4 controlli premuti («Dune», «Solaris» con 20/20 siti server uniti), 0 lacune | `ap-jv7ZaZ6m8oCCJqS0NiA41X`, `engine-t3b35-node-postgres.json` |
+
 ## Eventi fra la pagina e il guscio Tauri
 
 Task 11b del [piano degli ingressi](../../docs/plans/2026-11-20-ingressi-e-flussi.md). Un `emit` da una parte e un `listen` dall'altra, dello stesso nome, sono un legame con le due posizioni (`resolver` `tauri-event`, il nome come `event`), come `invoke` lo è con il comando Rust (`flows.link_facts`; lettura in `languages/semantic.py`; prova: `tests/test_codebase_map_tauri_events.py`, 7 test).

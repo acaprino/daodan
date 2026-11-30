@@ -1075,3 +1075,71 @@ def test_explored_node_and_python_apps_carry_their_interval_recorders_without_af
     assert "DAODAN_APP_ENV=" in web_line and "javascript_record.js" in web_line and "DYN_INTERVAL_DIR" in web_line
     assert "DAODAN_APP_ENV=" in py_line and app.PY_SITE in py_line and "DYN_INTERVAL_DIR" in py_line
     assert "DAODAN_APP_ENV=" not in bun_line and "DAODAN_APP_ENV=" not in desk_line
+
+
+def test_ci_profile_wins_over_example_env_and_user_choice_overrides_profile_or_single_variables(tmp_path, monkeypatch):
+    """`T3.B.35`: when both CI and `.env.example` define `DATABASE_URL`, CI wins by default (`.env.example` placeholder
+    does not clobber CI). Switching to `example`, overriding a single variable, enabling an other-folder CI pre-step or
+    supplying a local user secret (kept out of `.daodan` and hashed in cache keys) all take effect cleanly."""
+    from daodan.core import commands
+    monkeypatch.setenv("DAODAN_SHARED_DIR", str(tmp_path / "shared"))
+    project = tracked_project(tmp_path, {
+        "package.json": '{"scripts":{"start":"node server.js"}}\n',
+        ".env.example": "DATABASE_URL=postgres://placeholder.invalid/wrong\nAPP_LABEL=from-example\n",
+        "backend/test.py": "def test_ok(): pass\n",
+    })
+    record = {
+        "starts": [start(".", "start")],
+        "tests": [
+            {"root": ".", "runner": "node:test", "declared_in": "package.json#scripts.test"},
+            {"root": "backend", "runner": "pytest", "declared_in": "backend/pyproject.toml#pytest"},
+        ],
+        "services": [POSTGRES],
+        "ci_steps": [
+            {"declared_in": "ci.yml#jobs.test.steps.2", "tests": "package.json#scripts.test",
+             "name": "Seed root", "cwd": ".", "run": "node db/seed.js"},
+            {"declared_in": "ci.yml#jobs.backend.steps.1", "tests": "backend/pyproject.toml#pytest",
+             "name": "Seed backend", "cwd": "backend", "run": "python seed.py"},
+            {"declared_in": "ci.yml#jobs.backend.steps.2", "tests": "backend/pyproject.toml#pytest",
+             "test": True, "env": {"BACKEND_ONLY": "from-backend-ci"}},
+        ],
+    }
+    # 1. Default (CI profile): CI's DATABASE_URL wins; `.env.example` placeholder is NOT exported; backend CI is not preselected.
+    planned_ci = app.plan(record, project=project)
+    assert planned_ci["beside"]["env"] == {"DATABASE_URL": "postgres://localhost:5432/shelf"}
+    assert planned_ci["beside"]["dotenv_env"] == []
+    assert [s["declared_in"] for s in planned_ci["beside"]["steps"]] == ["ci.yml#jobs.test.steps.2"]
+
+    # 2. Switch profile to `example`: `.env.example` runs as `("*", ".env.example")` and CI DATABASE_URL is omitted.
+    choices_ex = [{"kind": "starts", "root": ".", "runner": None, "source": "project",
+                   "declared_in": "package.json#scripts.start", "argv": None, "env_profile": "example"}]
+    planned_ex = app.plan(record, project=project, choices=choices_ex)
+    assert planned_ex["beside"]["env"] == {}
+    assert planned_ex["beside"]["dotenv_env"] == [("*", ".env.example")]
+
+    # 3. Per-variable choice: CI DATABASE_URL + example APP_LABEL + other-folder BACKEND_ONLY + local user secret + backend step.
+    proj_key = str(project.resolve())
+    commands.set_env_values(proj_key, [{"kind": "starts", "root": ".", "runner": None,
+                                        "values": {"API_TOKEN": "user-secret-9876"}}])
+    choices_mix = [{"kind": "starts", "root": ".", "runner": None, "source": "project",
+                    "declared_in": "package.json#scripts.start", "argv": None, "env_profile": "ci",
+                    "env": {"APP_LABEL": "example:.env.example", "BACKEND_ONLY": "ci:ci.yml#jobs.backend.steps.2",
+                            "API_TOKEN": "user"},
+                    "ci_steps": ["ci.yml#jobs.test.steps.2", "ci.yml#jobs.backend.steps.1"]}]
+    planned_mix = app.plan(record, project=project, choices=choices_mix)
+    assert planned_mix["beside"]["env"] == {"DATABASE_URL": "postgres://localhost:5432/shelf",
+                                            "BACKEND_ONLY": "from-backend-ci"}
+    assert planned_mix["beside"]["dotenv_env"] == [("APP_LABEL", ".env.example")]
+    assert planned_mix["beside"]["user_vars"] == [(".", "API_TOKEN")]
+    assert "user-secret-9876" not in json.dumps(planned_mix)
+    assert [s["declared_in"] for s in planned_mix["beside"]["steps"]] == [
+        "ci.yml#jobs.backend.steps.1", "ci.yml#jobs.test.steps.2"]
+
+    # observe() passes resolved secret_env and dotenv_env cleanly to container.run_in_container.
+    played = Played({"app-0.json": result()}, {"execute.log": "DAODAN-APP 0 exit 0 4\n"})
+    with mock.patch.object(container, "run_in_container", played), \
+            mock.patch.object(container, "free_memory", return_value=64 * 2**30), \
+            mock.patch.object(preparation, "fetched", lambda url, digest, name: Path(name)):
+        app.observe(project, planned_mix, tmp_path / "runs")
+    assert played.given["dotenv_env"] == [("APP_LABEL", ".env.example")]
+    assert played.given["secret_env"] == {"API_TOKEN": "user-secret-9876"}

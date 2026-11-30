@@ -53,10 +53,28 @@ export type PlanAction = {
   by?: Command['by']; grade?: Command['grade'];  // an app explored with a command the person or the assistant stated
   alternatives?: Alternative[];  // of an `observe` or `explore` action: every command that could fill its slots
   none_chosen?: { kind: Alternative['kind']; root: string; runner: string | null }[];  // its slots the person chose none for
+  variables?: SlotVariables[];  // of an `observe` or `explore` action: per-slot environment variables and CI pre-steps (`T3.B.35`)
 };
 // Where a command comes from (`dynamic.SOURCES`): the person, the assistant's proposal, the CI, a file of the project, the tool's
 // convention.
 export type CommandSource = 'user' | 'assistant' | 'ci' | 'project' | 'convention';
+export type EnvProfile = 'ci' | 'example';
+export type EnvOptionKind = 'ci' | 'example' | 'dotenv' | 'user';
+export type EnvOption = {
+  id: string; kind: EnvOptionKind; source: string; value: string | null; hidden: boolean; other_folder: boolean;
+  folder?: string; step_name?: string; has_value?: boolean;
+};
+export type EnvVariable = {
+  name: string; preselected: string | null; chosen: string | null; options: EnvOption[];
+};
+export type CiStepOption = {
+  declared_in: string; name?: string; cwd: string; folder: string; other_folder: boolean; preselected: boolean; chosen: boolean;
+};
+export type SlotVariables = {
+  kind: 'tests' | 'starts'; root: string; runner: string | null;
+  profiles: EnvProfile[]; default_profile: EnvProfile | null; profile: EnvProfile | null;
+  items: EnvVariable[]; ci_steps: CiStepOption[];
+};
 // One command that could run in a slot (`plan._alternatives`): the tests of a runner in a folder, or the start of a folder. `argv` is null
 // where the project declares it without words (a script of `package.json`); `unit` is the module of the map that holds its folder, null
 // where none does; `preselected` is the one it arrives with (never the assistant's proposal), `chosen` the one the person chose.

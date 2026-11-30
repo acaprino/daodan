@@ -5,9 +5,10 @@ import { causeOf, whenFree } from '../src/http.ts';
 import { markAddress } from '../src/marks.ts';
 import { FAILURE } from '../src/words.ts';
 import {
-  commandList, confirmBody, confirmedWords, draftOf, isReady, PRESELECTED, removeBody, removedWords, runBody, runOff, runWords, setBody, setWords, workOf,
+  commandList, confirmBody, confirmedWords, draftOf, ENV_NAME_RE, ENV_NONE, ENV_USER, isReady, PRESELECTED, removeBody, removedWords, runBody,
+  runOff, runWords, setBody, setWords, workOf,
 } from './commands.ts';
-import type { CommandDraft } from './commands.ts';
+import type { CommandDraft, EnvDraft } from './commands.ts';
 import { groupKey, repliedWords, replyBody } from './egress.ts';
 import type { Reply } from './egress.ts';
 import { isAsking } from './engine.ts';
@@ -18,7 +19,7 @@ import { accessible, preferredBranch, repositorySlug, urlError } from './reposit
 import { confirmAnswersBody, confirmedAnswersWords, editBody, pathError } from './project.ts';
 import type { Conflict, Field, Keep, NetworkAnswer, Project, Revision } from './project.ts';
 import { createServer } from './server.ts';
-import type { AppState, Checked, Command, CommandKind, Cursors, Engine, EventsFrame, Host, HostGroup, RunEvent } from './server.ts';
+import type { AppState, Checked, Command, CommandKind, Cursors, Engine, EnvProfile, EventsFrame, Host, HostGroup, RunEvent } from './server.ts';
 import { ctx, isOpenedFile, ORPHAN_WRITES, slug, viewingPaths } from './snapshot.ts';
 import type { Asked, EngineDraft, EngineWork, Entry, PathPage, PathResult, PremapFound, Snapshot, Symbols, Unlinked } from './snapshot.ts';
 import { readKept, STORAGE } from './storage.ts';
@@ -42,7 +43,7 @@ export function createModel(host: Host) {
     engineFromStep: false, pathPage: null, symbols: null, events: [],
     engineDraft: null, engineSaid: '', engineTone: '', engineBusy: [], question: '', asked: null,
     hostsReplying: null, project: null, projectError: '', projectBusy: '', projectDialog: null, commandDraft: null, commandBusy: '',
-    commandPicks: {},
+    commandPicks: {}, envDrafts: {},
   };
   const listeners = new Set<() => void>();
   // What no screen draws: which run and groups the last answers are of, the question whose answer is awaited, the check and the
@@ -158,7 +159,7 @@ export function createModel(host: Host) {
     for (const page of [premapPage, entriesPage, unlinkedPage]) page.drop();
     graphAsked += 1;
     return { premap: null, premapError: '', entries: null, entriesError: '', unlinked: null, unlinkedError: '', graph: null, graphError: '',
-      graphLoading: false, symbols: null, project: null, projectError: '', commandPicks: {} };
+      graphLoading: false, symbols: null, project: null, projectError: '', commandPicks: {}, envDrafts: {} };
   }
 
   // What the page of a step reads of the run, once; read again when a step of it ends, and what is in sight stays meanwhile.
@@ -564,11 +565,43 @@ export function createModel(host: Host) {
   // view, since the state marks the command chosen in a slot but not a slot chosen empty. The preselection is sent as the server knows
   // it, and the picks go. Nothing is sent while the analysis runs.
   const pickCommand = (slot: string, value: string) => set({ commandPicks: { ...now.commandPicks, [slot]: value } });
+  const editEnvDraft = (slot: string, update: (current: EnvDraft) => EnvDraft) =>
+    set({ envDrafts: { ...now.envDrafts, [slot]: update(now.envDrafts[slot] ?? {}) } });
+  const pickEnvProfile = (slot: string, profile: EnvProfile) =>
+    editEnvDraft(slot, current => ({ ...current, profile, vars: {} }));
+  const pickEnvVar = (slot: string, name: string, value: string) =>
+    editEnvDraft(slot, current => ({ ...current, vars: { ...current.vars, [name]: value === ENV_NONE ? null : value } }));
+  const editEnvValue = (slot: string, name: string, value: string) =>
+    editEnvDraft(slot, current => ({
+      ...current,
+      vars: { ...current.vars, [name]: ENV_USER },
+      customValues: { ...current.customValues, [name]: value },
+    }));
+  const addEnvVar = (slot: string, rawName: string, value: string) => {
+    const name = rawName.trim();
+    if (!ENV_NAME_RE.test(name)) return;
+    editEnvDraft(slot, current => ({
+      ...current,
+      added: current.added?.includes(name) ? current.added : [...(current.added ?? []), name],
+      vars: { ...current.vars, [name]: ENV_USER },
+      customValues: { ...current.customValues, [name]: value },
+    }));
+  };
+  const toggleCiStep = (slot: string, declaredIn: string, active: boolean) =>
+    editEnvDraft(slot, current => ({ ...current, ciSteps: { ...current.ciSteps, [declaredIn]: active } }));
   async function runCommands(preselected: boolean): Promise<void> {
     if (runOff(now.server)) return;
-    const body = preselected ? PRESELECTED : runBody(commandList(now.server?.run?.plan, now.commandPicks));
+    const body = preselected ? PRESELECTED : runBody(commandList(now.server?.run?.plan, now.commandPicks, now.envDrafts), now.envDrafts);
     const done = await commandWork(preselected ? 'preselected' : 'run', body, runWords(preselected), '/api/app/run');
-    if (done && preselected) set({ commandPicks: {} });
+    if (done && preselected) set({ commandPicks: {}, envDrafts: {} });
+    else if (done) {
+      // Clear typed custom values from memory once accepted by the server; keep source selections visible.
+      const kept = Object.fromEntries(Object.entries(now.envDrafts).map(([key, draft]) => {
+        const { customValues: _drop, ...rest } = draft;
+        return [key, rest];
+      }));
+      set({ envDrafts: kept });
+    }
   }
 
   // The server's answer to these is its new state.
@@ -598,7 +631,8 @@ export function createModel(host: Host) {
     analyseAgain: () => act('/api/app/retry'), findLinks: () => act('/api/app/link'),
     editEngine, saveEngine, probeEngine, forgetKey, setQuestion: (question: string) => set({ question }), ask,
     replyHosts,
-    showCommand, hideCommand, editCommand, setCommand, confirmCommand, removeCommand, pickCommand, runCommands,
+    showCommand, hideCommand, editCommand, setCommand, confirmCommand, removeCommand, pickCommand,
+    pickEnvProfile, pickEnvVar, editEnvValue, addEnvVar, toggleCiStep, runCommands,
     changeNode, resolveConflict, openProject, uploadProject, saveProject, confirmAnswers, openProjectDialog, closeProjectDialog,
   };
 }

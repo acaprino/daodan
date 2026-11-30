@@ -28,9 +28,12 @@ pressed it with nothing ticked; the choice of another author is none, until the 
 from __future__ import annotations
 
 import contextlib
+import json
+import os
 import posixpath
 import sqlite3
 import sys
+import tempfile
 import threading
 from pathlib import Path
 
@@ -39,12 +42,22 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 from daodan.core import egress  # noqa: E402
 from daodan.core import project_file  # noqa: E402
 from daodan.core import repository  # noqa: E402
+from daodan.core.embedding_worker import shared_cache_dir  # noqa: E402
 
 FILE = repository.PROJECT  # where a command is kept, its `declared_in` (`merged`): the project file
 KINDS = ("tests", "starts", "builds")
 GRADES = {"user": "confermato", "assistant": "proposto"}
+ENV_PROFILES = ("ci", "example")  # whole-source profiles a person can pick for a slot's variables (`T3.B.35`)
+ENV_VALUES_FILE = "command-env-values.json"  # per-user machine cache: user-written values stay here, never in `.daodan`
 HELD: dict[str, dict] = {}  # {<project>: {"commands": [entry], "choice": {choices, author} | None}}, with no file
 _HELD_LOCK = threading.Lock()
+
+
+def _env_name(name) -> bool:
+    """Whether `name` is a valid environment variable name (`[A-Za-z_][A-Za-z0-9_.-]*`)."""
+    return (isinstance(name, str) and bool(name) and name[0].isascii()
+            and (name[0].isalpha() or name[0] == "_")
+            and all(ch.isascii() and (ch.isalnum() or ch in "_.-") for ch in name[1:]))
 
 
 def _root(project: str, root) -> str:
@@ -196,7 +209,9 @@ def remove(project: str, kind: str, root: str, runner: str | None = None) -> lis
 
 
 def _choice(project: str, given: dict) -> dict:
-    """The choice `given` as it is kept, checked: a ValueError names what is wrong."""
+    """The choice `given` as it is kept, checked: a ValueError names what is wrong. Optional `env_profile`, `env`
+    (variable name -> source id or null, never a secret value) and `ci_steps` (list of `declared_in` paths) are kept
+    when given."""
     from daodan.core.dynamic import SOURCES
     if not isinstance(given, dict):
         raise ValueError("a choice is an object")
@@ -210,8 +225,130 @@ def _choice(project: str, given: dict) -> dict:
     for key in ("runner", "declared_in"):
         if given.get(key) is not None and not (isinstance(given[key], str) and given[key]):
             raise ValueError(f"{key} must be a nonempty string, or null: {given[key]!r}")
-    return {"kind": kind, "root": _root(project, given.get("root", ".")), "runner": given.get("runner"),
-            "source": source, "declared_in": given.get("declared_in"), "argv": None if argv is None else list(argv)}
+    out = {"kind": kind, "root": _root(project, given.get("root", ".")), "runner": given.get("runner"),
+           "source": source, "declared_in": given.get("declared_in"), "argv": None if argv is None else list(argv)}
+    if "env_profile" in given:
+        profile = given["env_profile"]
+        if profile is not None and profile not in ENV_PROFILES:
+            raise ValueError(f"env_profile must be one of {', '.join(ENV_PROFILES)}, or null: {profile!r}")
+        out["env_profile"] = profile
+    if given.get("env") is not None:
+        raw_env = given["env"]
+        if not isinstance(raw_env, dict):
+            raise ValueError("env must be an object mapping variable names to source ids or null")
+        clean_env = {}
+        for var_name, src_id in raw_env.items():
+            if not _env_name(var_name):
+                raise ValueError(f"invalid environment variable name: {var_name!r}")
+            if src_id is not None and not (isinstance(src_id, str) and src_id):
+                raise ValueError(f"env source for {var_name} must be a nonempty string or null: {src_id!r}")
+            clean_env[var_name] = src_id
+        if clean_env:
+            out["env"] = clean_env
+    if given.get("ci_steps") is not None:
+        raw_steps = given["ci_steps"]
+        if not isinstance(raw_steps, list) or not all(isinstance(s, str) and s for s in raw_steps):
+            raise ValueError("ci_steps must be a list of nonempty declared_in strings")
+        out["ci_steps"] = list(dict.fromkeys(raw_steps))
+    return out
+
+
+def env_slot_key(kind: str, root: str, runner: str | None = None) -> str:
+    """Stable key identifying a command slot for local user-written variable values."""
+    norm = posixpath.normpath((root or ".").replace("\\", "/"))
+    return f"{kind}:{norm}:{runner or '' if kind == 'tests' else ''}"
+
+
+def _env_store_path() -> Path:
+    return shared_cache_dir() / ENV_VALUES_FILE
+
+
+def _read_env_store() -> dict:
+    path = _env_store_path()
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def _write_env_store(data: dict) -> None:
+    path = _env_store_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(prefix=".env-values-", dir=path.parent)
+    try:
+        if os.name != "nt":
+            os.fchmod(fd, 0o600)
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as handle:
+            json.dump(data, handle, sort_keys=True)
+        os.replace(tmp, path)
+    finally:
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
+
+
+def env_values(project: str) -> dict[str, dict[str, str]]:
+    """User-written custom variable values for `project`, keyed by `env_slot_key`. Stored ONLY in this user's local
+    machine cache (`shared_cache_dir`), never in `.daodan` (which can be shared with others)."""
+    key = str(Path(project).resolve())
+    with egress.locked():
+        held = _read_env_store().get(key)
+    if not isinstance(held, dict):
+        return {}
+    return {slot: {k: v for k, v in vals.items() if isinstance(k, str) and isinstance(v, str)}
+            for slot, vals in held.items() if isinstance(slot, str) and isinstance(vals, dict)}
+
+
+def set_env_values(project: str, entries: list[dict]) -> dict[str, dict[str, str]]:
+    """Update locally kept user-written variable values for `project` (`[{kind, root, runner?, values: {k: str|None}}]`).
+    A value of None removes that variable's kept value. All entries are validated before anything is written."""
+    if not isinstance(entries, list):
+        raise ValueError("env_values must be a list of slot entries")
+    cleaned: list[tuple[str, dict[str, str | None]]] = []
+    for item in entries:
+        if not isinstance(item, dict):
+            raise ValueError("each env_values entry must be an object")
+        kind = item.get("kind")
+        if kind not in KINDS:
+            raise ValueError(f"kind must be one of {', '.join(KINDS)}: {kind!r}")
+        root = _root(project, item.get("root", "."))
+        runner = item.get("runner")
+        if runner is not None and not (isinstance(runner, str) and runner):
+            raise ValueError(f"runner must be a nonempty string or null: {runner!r}")
+        raw_vals = item.get("values")
+        if not isinstance(raw_vals, dict):
+            raise ValueError("values must be an object mapping variable names to strings or null")
+        slot_vals: dict[str, str | None] = {}
+        for var_name, val in raw_vals.items():
+            if not _env_name(var_name):
+                raise ValueError(f"invalid environment variable name: {var_name!r}")
+            if val is not None and not isinstance(val, str):
+                raise ValueError(f"value for {var_name} must be a string or null")
+            slot_vals[var_name] = val
+        cleaned.append((env_slot_key(kind, root, runner), slot_vals))
+    key = str(Path(project).resolve())
+    with egress.locked():
+        store = _read_env_store()
+        proj = dict(store.get(key) or {}) if isinstance(store.get(key), dict) else {}
+        for slot, slot_vals in cleaned:
+            cur = dict(proj.get(slot) or {}) if isinstance(proj.get(slot), dict) else {}
+            for var_name, val in slot_vals.items():
+                if val is None:
+                    cur.pop(var_name, None)
+                else:
+                    cur[var_name] = val
+            if cur:
+                proj[slot] = cur
+            else:
+                proj.pop(slot, None)
+        if proj:
+            store[key] = proj
+        else:
+            store.pop(key, None)
+        _write_env_store(store)
+    return env_values(project)
 
 
 def chosen(project: str) -> list[dict] | None:
