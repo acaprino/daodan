@@ -111,8 +111,8 @@ COREPACK = tuple(manager for manager, spec in preparation.RESTORES.items()  # pn
                  if spec.get("before") == preparation.COREPACK)
 MISE = ("bun",)  # the runners mise installs at the version the pre-map states: none of Daodan's own
 JVM = {program: tool for tool, programs in jvm_tests.PROGRAMS.items() for program in programs}  # and the wrappers'
-# The families of `preparation.RESTORES` a start is prepared for.
-FAMILIES = ("node", "cargo", "go", "dotnet", "python", "gradle", "maven")
+# The families of `preparation.RESTORES` a start is prepared for, plus `image` (built via BuildKit, run in the pod).
+FAMILIES = ("node", "cargo", "go", "dotnet", "python", "gradle", "maven", "image")
 # What compiles a JVM build in the preparation: a start compiles what it runs, and has `READY` seconds to answer.
 # What a desktop app needs to show a window in a container: an X server with no screen and the libraries of GTK, from the
 # image's archive beside those Playwright's `install-deps` brings (`benchmarks/webview`).
@@ -125,10 +125,13 @@ OWN = ("cargo", "go", "dotnet")  # those whose manager is the start's own runner
 
 
 def family(entry: dict, record: dict) -> str | None:
-    """The family of the restores (`preparation.RESTORES`) a start or a build runs in: Node's for its own programs and
-    Bun, Gradle's or Maven's for their programs and their wrappers (`JVM`), the family of the manager its runner is,
-    else Python's where a Python folder of the pre-map (`python-project`) holds its folder (a program of that folder's
-    environment: `python`, a framework's command, a script); None for another runner."""
+    """The family of the restores (`preparation.RESTORES`) a start or a build runs in: `image` for a container image
+    start (`premap/{compose,dockerfile}.py`), Node's for its own programs and Bun, Gradle's or Maven's for their
+    programs and their wrappers (`JVM`), the family of the manager its runner is, else Python's where a Python folder
+    of the pre-map (`python-project`) holds its folder (a program of that folder's environment: `python`, a
+    framework's command, a script); None for another runner."""
+    if entry.get("image"):
+        return "image"
     runner = entry["runner"]
     if posixpath.basename(runner) in JVM:  # `./mvnw` in a person's command
         return JVM[posixpath.basename(runner)]
@@ -144,13 +147,13 @@ def family(entry: dict, record: dict) -> str | None:
 
 def chosen(record: dict) -> dict[str, dict]:
     """The start the exploration runs in each folder of the `starts` of `record`: the user's command
-    (`commands.merged`), then the project's (`dynamic.rank`); `start` before `dev`. A command that is `proposto`, the
-    assistant's or another author's, never runs until the person confirms it."""
+    (`commands.merged`), then the project's (`dynamic.rank`); `start` before `dev`/`run` before `image`. A command
+    that is `proposto`, the assistant's or another author's, never runs until the person confirms it."""
     from daodan.core.commands import GRADES
-    from daodan.core.dynamic import rank
+    from daodan.core.dynamic import _start_priority, rank
     found: dict[str, dict] = {}
     for entry in sorted((entry for entry in record.get("starts", []) if entry.get("grade") != GRADES["assistant"]),
-                        key=lambda entry: (rank(entry), entry["mode"] != "start")):
+                        key=lambda entry: (rank(entry), _start_priority(entry))):
         found.setdefault(entry["root"], entry)
     return found
 
@@ -225,9 +228,23 @@ def plan(record: dict, explore: bool = False, seeds: tuple[str, ...] = (), pages
                         if gap.get("kind") == "build_command_missing" and gap.get("path") == _manifest(entry))
         else:
             kind = family(entry, record)
-            apps.append({**entry, "surface": on, "family": kind, **({"build": build} if build else {}),
-                         "seeds": _pages(pages, root),
-                         **({"jvm": _jvm(record, root, kind)} if kind in JVM.values() else {})})
+            planned_entry = {**entry, "surface": on, "family": kind, **({"build": build} if build else {}),
+                             "seeds": _pages(pages, root),
+                             **({"jvm": _jvm(record, root, kind)} if kind in JVM.values() else {})}
+            if kind == "image" and not (planned_entry["image"].get("stages")):
+                df = planned_entry["image"].get("dockerfile")
+                ctx = planned_entry["image"].get("context") or "."
+                match = next((b for b in record.get("docker_builds") or ()
+                              if b.get("dockerfile") == df and (b.get("context") or ".") == ctx), None)
+                if match and match.get("stages"):
+                    planned_entry["image"] = {
+                        **planned_entry["image"],
+                        "stages": [{"name": st.get("name") or "",
+                                    "commands": [{"line": c.get("line"), "original": c.get("original") or ""}
+                                                 for c in st.get("commands") or () if isinstance(c.get("line"), int)]}
+                                   for st in match["stages"]],
+                    }
+            apps.append(planned_entry)
             toolchains += [item for item in _stated(record, apps[-1]) if item not in toolchains]
     if not record.get("starts"):
         gaps.append({"kind": "no_start_command", "detail": "no file of the project declares a start (a start or dev "
@@ -426,8 +443,13 @@ def _manifest(entry: dict) -> str:
 
 
 def _command(entry: dict) -> str:
-    """The command's words (`argv`) as one shell line: joined, never split."""
-    return shlex.join(entry["argv"])
+    """The command's words (`argv`) as one shell line: joined, never split; for an image start, its declaration."""
+    if entry.get("argv"):
+        return shlex.join(entry["argv"])
+    image = entry.get("image") or {}
+    if image.get("compose_service"):
+        return f"image:{image['compose_service']}"
+    return f"image:{image.get('dockerfile') or entry.get('declared_in') or 'Dockerfile'}"
 
 
 def _piloted(planned: dict) -> list[dict]:
@@ -623,10 +645,11 @@ def scripts(planned: dict, restores: list[str], own: dict | None = None) -> tupl
                   f"export DISPLAY={SCREEN['display']}",
                   f"for i in $(seq 50); do [ -e /tmp/.X11-unix/X{SCREEN['display'][1:]} ] && break; sleep 0.1; done"]
                  if _piloted(planned) else [])]
-    for number, one in enumerate(planned["apps"]):
+    for idx, one in enumerate(planned["apps"]):
+        number = one.get("_index", idx)
         folder = _folder(one["root"])
         execute.append("s=$(date +%s); c=0")
-        if one.get("build"):
+        if one.get("build") and not one.get("image"):
             execute += [f"( cd {folder} && timeout -k 30 {BUILD} {_command(one['build'])} ) > {OUT}/build-{number}.log "
                         "2>&1; c=$?", f'echo "DAODAN-APP {number} build $c $(( $(date +%s) - s ))"']
         port = one["port"] or "-"
@@ -639,9 +662,10 @@ def scripts(planned: dict, restores: list[str], own: dict | None = None) -> tupl
             execute.append(f"{path}python3 {IN}/{python_tests.RECORDER.name} site {PY_SITE} >/dev/null 2>&1 || true")
         app_env = f"DAODAN_APP_ENV={shlex.quote(json.dumps(_recorder_env(rec, number)))} " if rec else ""
         ready = READY + (BUILD if one.get("pilot") == "tauri" else 0)  # its development command compiles first
+        cmd_word = "--pod" if one.get("image") else _command(one)
         # the driver is Daodan's, under Daodan's Node: the project's own, which may be older, is the app's alone (PATH)
         line = (f"{path}{app_env}timeout -k 30 {(EXPLORE if explore else 0) + ready + 60} {T}/node/bin/node {IN}/{driver.name} {OUT} {number} "
-                f"{folder} {port} {ready} {shlex.quote(_command(one))}{more} > {OUT}/driver-{number}.log 2>&1")
+                f"{folder} {port} {ready} {shlex.quote(cmd_word)}{more} > {OUT}/driver-{number}.log 2>&1")
         execute += ['if [ "$c" = 0 ]; then', f"  {_jvm_started(one['jvm'], line) if 'jvm' in one else line}",
                     f'  echo "DAODAN-APP {number} exit $? $(( $(date +%s) - s ))"', "fi"]
     return "\n".join([*prepare, "exit 0"]) + "\n", "\n".join([*execute, "exit 0"]) + "\n"
@@ -733,100 +757,252 @@ def _examples(project: Path, apps: list[dict]) -> list[tuple[str, str]]:
             if container.example(posixpath.basename(path)) and posixpath.dirname(path) in folders]
 
 
+def _image_service(number: int, one: dict, tag: str, port: int, beside_env: dict,
+                   sibling_names: list[str]) -> dict:
+    """A `container.beside` service spec for a project image built via BuildKit (`T3.B.25`), run in the exploration
+    pod on `port` after its sibling Compose services settle."""
+    spec = one["image"]
+    ep = spec.get("entrypoint")
+    ep_list = [str(w) for w in ep] if isinstance(ep, list) else [str(ep)] if ep else []
+    cmd = spec.get("command")
+    cmd_list = [str(w) for w in cmd] if isinstance(cmd, list) else shlex.split(str(cmd)) if cmd else []
+    binds = [(str(b), *str(b).split(":")[:2]) for b in spec.get("binds") or ()]
+    files = [[posixpath.normpath(src), dst] for _, src, dst in binds
+             if src and not posixpath.isabs(src) and src.split("/")[0] != ".."]
+    return {
+        "name": f"daodan-app-{number}",
+        "image": tag,
+        "local_image": True,
+        "proxied": True,
+        "host": "localhost",
+        "env": {**(spec.get("env") or {}), **beside_env},
+        "args": ["--entrypoint", ep_list[0]] if ep_list else [],
+        "command": [*ep_list[1:], *cmd_list],
+        "wait": "ports",
+        "ports": [str(port)],
+        "wait_seconds": READY,
+        **({"after": {name: "service_healthy" for name in sibling_names}} if sibling_names else {}),
+        **({"files": files} if files else {}),
+        **({"dotenv": dict(spec["dotenv"])} if spec.get("dotenv") else {}),
+    }
+
+
+def _merge_services(base: list[dict], extra: list[dict]) -> list[dict]:
+    """Merge pod service specs by name, keeping extra aliases if a service name already exists."""
+    merged = list(base)
+    by_name = {svc["name"]: idx for idx, svc in enumerate(merged)}
+    for svc in extra:
+        if svc["name"] in by_name:
+            idx = by_name[svc["name"]]
+            existing = merged[idx]
+            aliases = list(dict.fromkeys([*(existing.get("aliases") or ()), *(svc.get("aliases") or ()), svc["name"]]))
+            merged[idx] = {**existing, "aliases": aliases}
+        else:
+            by_name[svc["name"]] = len(merged)
+            merged.append(svc)
+    return merged
+
+
 def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
     """The planned apps in one container run over a copy of `project`, read back from `out_dir`:
     `{state, apps, gaps}`, `state` `ran`, `gap` (no container: `cause`, `remedy`) or `failed` (the preparation or the
-    engine failed: `cause`, `remedy`). The run starts within `container.beside` with the plan's `beside`; a host the
-    proxy refused that the user has yet to answer (mise's downloads: `egress`) is the
-    `approval_required` gap, whatever the run's end."""
+    engine failed: `cause`, `remedy`). The run starts within `container.beside` with the plan's `beside`; image starts
+    (`one["image"]`) are built first via BuildKit rootless (`container.build_image`) and started in the exploration pod
+    with their sibling Compose services (`T3.B.25`). A host the proxy refused that the user has yet to answer (mise's
+    downloads, container registries: `egress`) is the `approval_required` gap, whatever the run's end."""
+    import contextlib
     from daodan.core import container
     from daodan.core import node_preparation
     import shutil
-    from daodan.core.dynamic import APP, _service_gaps, _step_gaps
+    from daodan.core.dynamic import APP, _service_gaps, _step_gaps, services as plan_services
     project, out_dir = Path(project).resolve(), Path(out_dir)
     shutil.rmtree(out_dir / Path(OUT).name, ignore_errors=True)  # a former run's outputs are not this one's
     for phase in ("prepare", "execute"):
         (out_dir / f"{phase}.log").unlink(missing_ok=True)
+    for old in out_dir.glob("build-*.log"):
+        old.unlink(missing_ok=True)
     unrun = list(planned.get("gaps") or ())
     if not planned["apps"]:
         return {"state": "ran", "apps": [], "gaps": unrun}
     beside = planned.get("beside") or {}
-    if "dotenv_env" in beside:
-        dotenv_env = [tuple(pair) for pair in beside["dotenv_env"]]
-    elif beside.get("env"):
-        # Direct observe() without plan(..., project=...): default profile is CI when CI gives values, so `.env.example`
-        # placeholders never silently override CI (`T3.B.35`).
-        dotenv_env = []
-    else:
-        dotenv_env = _examples(project, planned["apps"])
-    secret_env: dict[str, str] = {}
-    if beside.get("user_vars"):
-        from daodan.core import commands
-        all_user = commands.env_values(str(project))
-        for root, var_name in beside["user_vars"]:
-            val = (all_user.get(commands.env_slot_key("starts", root)) or {}).get(var_name)
-            if val is not None:
-                secret_env[var_name] = val
-    restored = typescript._prepared(project, planned.get("roots") or ())
-    restore_lines, shared = node_preparation.options(restored, planned.get("toolchains") or (), ())
-    others = _restored(project, planned)  # the other families (`_restored`)
-    prepare, execute = scripts(planned, restore_lines, others)
-    chains = _chains(planned)
-    explore = bool(planned.get("explore"))
-    recorders = {_recorded(one) for one in planned["apps"]} - {None} if explore else set()
+    has_images = any(one.get("image") for one in planned["apps"])
+    built_images: list[tuple[str, str | None]] = []
+    pre_outcomes: dict[int, tuple[dict, list[dict]]] = {}
+    build_gaps: list[dict] = []
+    extra_services: list[dict] = []
+    extra_paths: dict[str, str] = {}
+    runnable_apps: list[dict] = []
+    eng = engine
 
-    def inputs() -> dict:
-        return {f"{IN}/{DRIVER.name}": DRIVER,
-                **({**{f"{IN}/{path.name}": path for path in DRIVERS}, f"{IN}/{BROWSER[2]}": preparation.fetched(*BROWSER),
-                    **({f"{IN}/{javascript.RECORDER.name}": javascript.RECORDER} if "javascript" in recorders else {}),
-                    **({f"{IN}/{python_tests.RECORDER.name}": python_tests.RECORDER} if "python" in recorders else {})}
-                   if explore else {}),
-                **{path: file for root, tool in others["builds"]
-                   for path, file in jvm.builders(project / root, tool).items()},
-                **{f"{IN}/{name}": preparation.fetched(url, digest, name)
-                   for url, digest, name in dict.fromkeys((preparation.NODE, *chains["files"], *others["files"],
-                                                           *others["jvm_files"]))}}
+    with contextlib.ExitStack() as stack:
+        if has_images:
+            try:
+                eng = stack.enter_context(container.lease(engine))
+            except container.Gap as gap:
+                return {"state": "gap", "cause": gap.cause, "remedy": gap.remedy, "apps": [], "gaps": unrun}
 
-    with container.beside(beside.get("services") or [], beside.get("env") or {}, beside.get("steps") or []) as said:
-        result = container.run_in_container(
-            project, ["sh", "-c", execute], image=typescript.IMAGE, out_dir=out_dir, prepare=["sh", "-c", prepare],
-            outputs=[OUT], env={**preparation.ENV, "TERM": "dumb", "CI": "true",
-                                **({"PLAYWRIGHT_BROWSERS_PATH": BROWSERS} if explore else {}),
-                                # Electron's downloader reads the proxy's variables only where this one is set
-                                **({"ELECTRON_GET_USE_PROXY": "1"} if _piloted(planned) else {})},
-            timeout=len(planned["apps"]) * (BUILD + READY + (EXPLORE if explore else 0) + 300), prepare_timeout=3600,
-            memory=MEMORY, engine=engine, inputs=inputs, keep_root=explore, dotenv_env=dotenv_env,
-            **({"secret_env": secret_env} if secret_env else {}), **shared,
-            **({"pids": jvm.PIDS} if others["jvm"] else {}),
-            registries=tuple(dict.fromkeys([*preparation.NODE_REGISTRIES,
-                                            *(javascript.ARCHIVES if explore else ()),
-                                            *restored["hosts"], *chains["hosts"],
-                                            # the other families' registries, as their observers reach them
-                                            *(container.REGISTRIES if others["lines"] else ()), *others["hosts"],
-                                            *(host for _, manager in _managers(planned)
-                                              for host in preparation.RESTORES[manager]["hosts"])])))
-    if result["state"] == "gap":
-        return {"state": "gap", "cause": result["cause"], "remedy": result["remedy"], "apps": [], "gaps": unrun}
-    prepared = _text(out_dir / "prepare.log")
-    gaps = [*unrun, *chains["gaps"], *others["gaps"], *preparation.missing(prepared),
-            *preparation.restore_gaps(prepared), *(result.get("gaps") or ())]
-    if result.get("asked") and not any(gap.get("kind") == "approval_required" for gap in gaps):
-        from daodan.core import egress  # a preparation that went on past a refusal: the hosts the user has yet to answer are the cause
-        gaps += egress.approval_gap(result["asked"], "ran")
-    if result["state"] == "failed":
-        return {"state": "failed", "cause": result.get("cause") or "the container run failed",
-                "remedy": f"see prepare.log and execute.log in {out_dir}", "apps": [], "gaps": gaps}
-    if beside.get("services"):  # what the run said of the CI's services and steps, as an observer's run does
-        gaps += _service_gaps(said.services, beside["services"], beside.get("paths") or {}, APP, "the app")
-    gaps += _step_gaps(said.ci_steps, "the app")
-    marks = _marks(_text(out_dir / "execute.log"))
-    back, apps = out_dir / Path(OUT).name, []
-    for number, one in enumerate(planned["apps"]):
-        entry, own = _outcome(one, number, marks.get((number, "build")), result["state"], back,
-                              bool(planned.get("explore")))
-        apps.append(entry)
-        gaps += own
-    return {"state": "ran", "apps": apps, "gaps": gaps}
+            def _cleanup_built() -> None:
+                for tag, reg in built_images:
+                    try:
+                        container.remove_image(eng, tag, reg)
+                    except (OSError, RuntimeError):
+                        pass
+
+            stack.callback(_cleanup_built)
+            for number, one in enumerate(planned["apps"]):
+                if not one.get("image"):
+                    runnable_apps.append({**one, "_index": number})
+                    continue
+                img_spec = one["image"]
+                df_rel = img_spec.get("dockerfile") or one.get("declared_in") or "Dockerfile"
+                built = container.build_image(project, img_spec, out_dir=out_dir, engine=eng, timeout=BUILD,
+                                              memory=MEMORY, keep_engine=True, log_name=f"build-{number}.log")
+                build_gaps += list(built.get("gaps") or ())
+                if built["state"] == "gap":
+                    return {"state": "gap", "cause": built["cause"], "remedy": built["remedy"], "apps": [],
+                            "gaps": [*unrun, *build_gaps]}
+                entry_base = {key: one[key] for key in ("root", "mode", "declared_in")}
+                if built["state"] != "built":
+                    if built.get("asked"):
+                        pre_outcomes[number] = ({**entry_base, "state": "not_started"}, [])
+                    else:
+                        line = built.get("line")
+                        where = f"{df_rel}:{line}" if line else df_rel
+                        cause = built.get("cause") or "image build failed"
+                        pre_outcomes[number] = ({**entry_base, "state": "not_started"}, [{
+                            "kind": "image_build_failed", "path": df_rel,
+                            **({"line": line} if line is not None else {}),
+                            "detail": f"{where}: image build failed: {cause}",
+                        }])
+                    continue
+                tag = built["image"]
+                built_images.append((tag, built.get("registry_entry")))
+                port = one.get("port") or (built["exposed_ports"][0] if built.get("exposed_ports") else None)
+                if not port:
+                    pre_outcomes[number] = ({**entry_base, "state": "not_started"}, [{
+                        "kind": "image_port_missing", "path": one["declared_in"],
+                        "detail": f"{one['declared_in']} ({df_rel}) declares no port (no Compose ports, no Dockerfile "
+                                  "EXPOSE): set a port for it in the App or expose one to explore it",
+                    }])
+                    continue
+                sibling_names: list[str] = []
+                if img_spec.get("services"):
+                    sib = plan_services({"services": img_spec["services"]})
+                    build_gaps += list(sib["gaps"])
+                    for raw_sib in img_spec["services"]:
+                        extra_paths.setdefault(raw_sib["name"], raw_sib["declared_in"])
+                    extra_services = _merge_services(extra_services, sib["services"])
+                    sibling_names = [s["name"] for s in sib["services"]]
+                app_svc = _image_service(number, one, tag, int(port), beside.get("env") or {}, sibling_names)
+                extra_services = _merge_services(extra_services, [app_svc])
+                runnable_apps.append({**one, "_index": number, "port": int(port), "_service": app_svc["name"]})
+        else:
+            runnable_apps = list(planned["apps"])
+
+        if not runnable_apps:
+            ordered_apps, ordered_gaps = [], [*unrun, *build_gaps]
+            for number in range(len(planned["apps"])):
+                entry, own = pre_outcomes[number]
+                ordered_apps.append(entry)
+                ordered_gaps += own
+            return {"state": "ran", "apps": ordered_apps, "gaps": ordered_gaps}
+
+        run_plan = {**planned, "apps": runnable_apps} if has_images else planned
+        if "dotenv_env" in beside:
+            dotenv_env = [tuple(pair) for pair in beside["dotenv_env"]]
+        elif beside.get("env"):
+            # Direct observe() without plan(..., project=...): default profile is CI when CI gives values, so `.env.example`
+            # placeholders never silently override CI (`T3.B.35`).
+            dotenv_env = []
+        else:
+            dotenv_env = _examples(project, runnable_apps)
+        secret_env: dict[str, str] = {}
+        if beside.get("user_vars"):
+            from daodan.core import commands
+            all_user = commands.env_values(str(project))
+            for root, var_name in beside["user_vars"]:
+                val = (all_user.get(commands.env_slot_key("starts", root)) or {}).get(var_name)
+                if val is not None:
+                    secret_env[var_name] = val
+        restored = typescript._prepared(project, run_plan.get("roots") or ())
+        restore_lines, shared = node_preparation.options(restored, run_plan.get("toolchains") or (), ())
+        others = _restored(project, run_plan)  # the other families (`_restored`)
+        prepare, execute = scripts(run_plan, restore_lines, others)
+        chains = _chains(run_plan)
+        explore = bool(run_plan.get("explore"))
+        recorders = {_recorded(one) for one in runnable_apps} - {None} if explore else set()
+
+        def inputs() -> dict:
+            return {f"{IN}/{DRIVER.name}": DRIVER,
+                    **({**{f"{IN}/{path.name}": path for path in DRIVERS}, f"{IN}/{BROWSER[2]}": preparation.fetched(*BROWSER),
+                        **({f"{IN}/{javascript.RECORDER.name}": javascript.RECORDER} if "javascript" in recorders else {}),
+                        **({f"{IN}/{python_tests.RECORDER.name}": python_tests.RECORDER} if "python" in recorders else {})}
+                       if explore else {}),
+                    **{path: file for root, tool in others["builds"]
+                       for path, file in jvm.builders(project / root, tool).items()},
+                    **{f"{IN}/{name}": preparation.fetched(url, digest, name)
+                       for url, digest, name in dict.fromkeys((preparation.NODE, *chains["files"], *others["files"],
+                                                               *others["jvm_files"]))}}
+
+        all_services = _merge_services(beside.get("services") or [], extra_services)
+        all_paths = {**(beside.get("paths") or {}), **extra_paths}
+        with container.beside(all_services, beside.get("env") or {}, beside.get("steps") or []) as said:
+            result = container.run_in_container(
+                project, ["sh", "-c", execute], image=typescript.IMAGE, out_dir=out_dir, prepare=["sh", "-c", prepare],
+                outputs=[OUT], env={**preparation.ENV, "TERM": "dumb", "CI": "true",
+                                    **({"PLAYWRIGHT_BROWSERS_PATH": BROWSERS} if explore else {}),
+                                    # Electron's downloader reads the proxy's variables only where this one is set
+                                    **({"ELECTRON_GET_USE_PROXY": "1"} if _piloted(run_plan) else {})},
+                timeout=len(runnable_apps) * (BUILD + READY + (EXPLORE if explore else 0) + 300), prepare_timeout=3600,
+                memory=MEMORY, engine=eng, inputs=inputs, keep_root=explore, dotenv_env=dotenv_env,
+                **({"keep_engine": True} if has_images else {}),
+                **({"secret_env": secret_env} if secret_env else {}), **shared,
+                **({"pids": jvm.PIDS} if others["jvm"] else {}),
+                registries=tuple(dict.fromkeys([*preparation.NODE_REGISTRIES,
+                                                *(javascript.ARCHIVES if explore else ()),
+                                                *restored["hosts"], *chains["hosts"],
+                                                # the other families' registries, as their observers reach them
+                                                *(container.REGISTRIES if others["lines"] else ()), *others["hosts"],
+                                                *(host for _, manager in _managers(run_plan)
+                                                  for host in preparation.RESTORES[manager]["hosts"])])))
+        if result["state"] == "gap":
+            return {"state": "gap", "cause": result["cause"], "remedy": result["remedy"], "apps": [],
+                    "gaps": [*unrun, *build_gaps]}
+        prepared = _text(out_dir / "prepare.log")
+        gaps = [*unrun, *build_gaps, *chains["gaps"], *others["gaps"], *preparation.missing(prepared),
+                *preparation.restore_gaps(prepared), *(result.get("gaps") or ())]
+        if result.get("asked") and not any(gap.get("kind") == "approval_required" for gap in gaps):
+            from daodan.core import egress  # a preparation that went on past a refusal: the hosts the user has yet to answer are the cause
+            gaps += egress.approval_gap(result["asked"], "ran")
+        if result["state"] == "failed":
+            return {"state": "failed", "cause": result.get("cause") or "the container run failed",
+                    "remedy": f"see prepare.log and execute.log in {out_dir}", "apps": [], "gaps": gaps}
+        app_svc_names = {one["_service"] for one in runnable_apps if one.get("_service")}
+        non_app_planned = [svc for svc in all_services if svc["name"] not in app_svc_names]
+        non_app_started = [row for row in said.services if row.get("name") not in app_svc_names]
+        if non_app_planned:  # what the run said of the CI's and Compose's sibling services, as an observer's run does
+            gaps += _service_gaps(non_app_started, non_app_planned, all_paths, APP, "the app")
+        gaps += _step_gaps(said.ci_steps, "the app")
+        marks = _marks(_text(out_dir / "execute.log"))
+        back = out_dir / Path(OUT).name
+        app_svc_rows = {row["name"]: row for row in said.services if row.get("name") in app_svc_names}
+        run_outcomes: dict[int, tuple[dict, list[dict]]] = {}
+        for idx, one in enumerate(runnable_apps):
+            number = one.get("_index", idx)
+            svc_row = app_svc_rows.get(one.get("_service", ""))
+            if svc_row and svc_row.get("outcome") != "ready":
+                entry = {key: one[key] for key in ("root", "mode", "declared_in")} | {"state": "not_started"}
+                own = [{"kind": "app_not_started", "path": one["declared_in"],
+                        "detail": f"{_command(one)} in {one['root']} did not start: {svc_row.get('cause') or 'failed'}"}]
+            else:
+                entry, own = _outcome(one, number, marks.get((number, "build")), result["state"], back, explore)
+            run_outcomes[number] = (entry, own)
+        apps = []
+        for number in range(len(planned["apps"])):
+            entry, own = pre_outcomes[number] if number in pre_outcomes else run_outcomes[number]
+            apps.append(entry)
+            gaps += own
+        return {"state": "ran", "apps": apps, "gaps": gaps}
 
 
 def _join_control_calls(manifest: Path, pages: list[dict], declared_in: str, family: str | None) -> list[dict]:

@@ -793,6 +793,15 @@ bersaglio mobile che la pre-mappa non ha.
 | --- | --- | --- |
 | `explore-fixtures/node-postgres` (con `.env.example` in conflitto) | profilo CI preselezionato su `DATABASE_URL` (vince sul segnaposto di `.env.example`); Postgres `ready`, passi CI (`npm install`, `Seed the database`) a 0, app `ready` su 3000 in 15 s, 3 pagine (`/`, `/books/1`, `/books/2`), 4/4 controlli premuti («Dune», «Solaris» con 20/20 siti server uniti), 0 lacune | `ap-jv7ZaZ6m8oCCJqS0NiA41X`, `engine-t3b35-node-postgres.json` |
 
+### App avviata dalla sua immagine (`T3.B.25`)
+
+30 novembre 2026, container Docker reale (`modal_engine.py`, Docker `29.10.0` + `moby/buildkit@sha256:c8252268...` rootless su rete `--internal` dietro `PROXY_SCRIPT`, mai `--privileged`). Compose (`docker-compose config`) e Dockerfile (BuildKit) emettono `starts` con `mode: "image"`; gli host del registry (`registry-1.docker.io`, `auth.docker.io`, `production.cloudfront.docker.com`) passano dal normale consenso di rete (`egress`), senza consenso sul peso (rimosso in `T3.B.16.2`):
+
+| Fixture | Risultato | Corsa e file |
+| --- | --- | --- |
+| `fixtures/py-fastapi-compose` | immagine `api` costruita da `Dockerfile` e caricata nel motore (`daodan-app-*`), pod avviato con `redis:7`, `postgres:16` e l'app (`DATABASE_URL` e `REDIS_URL` da `docker-compose.yml`), `ready` su `http://localhost:8000/` in 4 s, Playwright esplora `/` senza ripristinare Python del progetto (`105,7 s` totali inclusi i 3 round di approvazione registry) | `ap-DKaV4387qZV6sCfRAKnzaT`, `engine-t3b25-py-fastapi.json` |
+| `fixtures/mix-infra-compose` (`--runner docker`) | dopo i 3 host del registry Docker, BuildKit fallisce sullo stadio `deps` (`"/package-lock.json": not found`, assente nella fixture) ed emette `image_build_failed` con `Dockerfile:4` (`"line": 4` dall'AST di BuildKit), senza avviare Chromium | `ap-PSFgjO4ujGoL4CsoTHlnMc`, `engine-t3b25-mix-infra.json` |
+
 ## Eventi fra la pagina e il guscio Tauri
 
 Task 11b del [piano degli ingressi](../../docs/plans/2026-11-20-ingressi-e-flussi.md). Un `emit` da una parte e un `listen` dall'altra, dello stesso nome, sono un legame con le due posizioni (`resolver` `tauri-event`, il nome come `event`), come `invoke` lo è con il comando Rust (`flows.link_facts`; lettura in `languages/semantic.py`; prova: `tests/test_codebase_map_tauri_events.py`, 7 test).

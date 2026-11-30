@@ -1996,5 +1996,188 @@ class RealEngineSmokeTest(unittest.TestCase):
         self.assertEqual(user_settings(), before)
 
 
+BUILDKIT_FAKE_CLI = r'''
+import io, json, shutil, sys, tarfile
+from pathlib import Path
+
+state = Path(sys.argv[1])
+args = sys.argv[2:]
+with (state / "calls.jsonl").open("a", encoding="utf-8") as log:
+    log.write(json.dumps(args) + "\n")
+verb = args[0] if args else ""
+if verb in ("version", "info"):
+    print("1.51" if "{{.Server.APIVersion}}" in args else "linux")
+elif verb == "image":
+    action = args[1]
+    if action == "inspect":
+        if "--format" in args:
+            fmt = args[args.index("--format") + 1]
+            if "ExposedPorts" in fmt:
+                print(json.dumps({"8000/tcp": {}}) if (state / "exposed").is_file() else "null")
+                sys.exit(0)
+        sys.exit(0)
+    elif action == "rm":
+        (state / "removed.jsonl").open("a", encoding="utf-8").write(json.dumps(args[-1]) + "\n")
+elif verb == "network":
+    sys.exit(0)
+elif verb == "create":
+    name = args[args.index("--name") + 1]
+    (state / "containers" / name).mkdir(parents=True, exist_ok=True)
+    (state / "containers" / name / "args.json").write_text(json.dumps(args))
+    print(name)
+elif verb == "cp":
+    sys.stdin.buffer.read()
+elif verb == "inspect":
+    fmt = args[args.index("--format") + 1]
+    name = args[-1]
+    if "State.Status" in fmt:
+        print("running")
+    elif "IPAddress" in fmt:
+        print("172.20.0.2" if "proxy" in name else "172.20.0.3")
+elif verb == "logs":
+    name = args[-1]
+    if "bkd" in name:
+        print("running server on [::]:1234")
+    else:
+        print("ready 3128")
+        if (state / "refused.log").is_file():
+            sys.stdout.write((state / "refused.log").read_text())
+elif verb == "start":
+    name = args[-1]
+    if "-a" in args and "bctl" in name:
+        if (state / "fail.stderr").is_file():
+            sys.stderr.write((state / "fail.stderr").read_text())
+            sys.exit(1)
+        sys.stdout.buffer.write(b"fake-docker-tar")
+elif verb == "load":
+    data = sys.stdin.buffer.read()
+    if not data:
+        sys.stderr.write("unrecognized image format\n")
+        sys.exit(1)
+    print("Loaded image: ok")
+elif verb in ("rm", "kill", "pull"):
+    sys.exit(0)
+'''
+
+
+class BuildImageTest(unittest.TestCase):
+    def setUp(self):
+        self.scratch = Path(tempfile.mkdtemp(prefix="daodan-buildkit-test-"))
+        self.addCleanup(shutil.rmtree, self.scratch, ignore_errors=True)
+        self.state = self.scratch / "state"
+        (self.state / "containers").mkdir(parents=True)
+        self.fake = self.scratch / "fake_docker.py"
+        self.fake.write_text(BUILDKIT_FAKE_CLI, encoding="utf-8")
+        self.engine = container.Engine("fake", (sys.executable, str(self.fake), str(self.state)))
+        self.registry = self.scratch / "registry"
+        self.project = self.scratch / "project"
+        self.project.mkdir()
+        (self.project / "Dockerfile").write_text("FROM alpine:3.21\nEXPOSE 8000\n", encoding="utf-8")
+        self.out = self.scratch / "out"
+        for patcher in (
+            mock.patch.object(container, "volume_registry", return_value=self.registry),
+            mock.patch.object(container, "free_memory", return_value=64 * 2**30),
+            mock.patch.dict(os.environ, {"DAODAN_SHARED_DIR": str(self.scratch / "shared")}),
+            mock.patch.object(egress, "project_file_of", return_value=self.scratch / "project.daodan"),
+            mock.patch.object(egress, "resolve", side_effect=lambda rows, *_: [{**r, "address": None, "network": False} for r in rows]),
+        ):
+            patcher.start()
+            self.addCleanup(patcher.stop)
+        egress.PENDING.clear()
+
+    def _calls(self):
+        return [json.loads(line) for line in (self.state / "calls.jsonl").read_text().splitlines()]
+
+    def test_build_image_uses_rootless_flags_internal_network_and_loads_exposed_ports(self):
+        (self.state / "exposed").write_text("1")
+        res = container.build_image(
+            self.project,
+            {"dockerfile": "Dockerfile", "context": ".", "target": "runtime", "args": {"MODE": "prod"}},
+            out_dir=self.out, engine=self.engine, keep_engine=True,
+        )
+        self.assertEqual(res["state"], "built", res)
+        self.assertEqual(res["exposed_ports"], [8000])
+        self.assertTrue(container.is_app_image(res["image"]))
+        calls = self._calls()
+        bkd = next(c for c in calls if c[:2] == ["create", "--name"] and "daodan-bkd-" in c[2])
+        bctl = next(c for c in calls if c[:2] == ["create", "--name"] and "daodan-bctl-" in c[2])
+        net = next(c for c in calls if c[:2] == ["network", "create"])
+        self.assertIn("--internal", net)
+        # buildkitd: owner-approved rootless profile, never --privileged, no no-new-privileges
+        self.assertNotIn("--privileged", bkd)
+        self.assertNotIn("no-new-privileges", bkd)
+        self.assertIn("SETUID", bkd)
+        self.assertIn("SETGID", bkd)
+        self.assertIn("1000:1000", bkd)
+        self.assertIn("seccomp=unconfined", bkd)
+        self.assertIn("--oci-worker-no-process-sandbox", bkd)
+        # buildctl: full UNPRIVILEGED + proxy + NO_PROXY with buildkitd IP + target + build-arg
+        for flag in container.UNPRIVILEGED:
+            self.assertIn(flag, bctl)
+        self.assertIn("HTTPS_PROXY=http://172.20.0.2:3128", bctl)
+        self.assertIn("NO_PROXY=localhost,127.0.0.1,172.20.0.3", bctl)
+        self.assertIn("target=runtime", bctl)
+        self.assertIn("build-arg:MODE=prod", bctl)
+        # remove_image cleans up image and registry receipt
+        container.remove_image(self.engine, res["image"], res["registry_entry"])
+        self.assertFalse(Path(res["registry_entry"]).exists())
+
+    def test_build_image_extracts_dockerfile_line_and_reports_refused_registry_hosts(self):
+        (self.state / "fail.stderr").write_text(
+            "#8 [deps 3/4] COPY package.json package-lock.json ./\n"
+            '#8 ERROR: failed to calculate checksum: "/package-lock.json": not found\n'
+            "------\nDockerfile:4\n--------------------\n"
+            "   3 |     WORKDIR /app\n"
+            "   4 | >>> COPY package.json package-lock.json ./\n"
+            "--------------------\n"
+            'error: failed to solve: "/package-lock.json": not found\n'
+        )
+        res = container.build_image(self.project, {"dockerfile": "Dockerfile", "context": "."},
+                                    out_dir=self.out, engine=self.engine, keep_engine=True)
+        self.assertEqual(res["state"], "failed")
+        self.assertEqual(res["line"], 4)
+        self.assertIn("/package-lock.json", res["cause"])
+        # When BuildKit omits the source-map block (e.g. COPY checksum error), fall back to BuildKit's parsed `stages`
+        (self.state / "fail.stderr").write_text(
+            "#8 [deps 3/4] COPY package.json package-lock.json ./\n"
+            '#8 ERROR: failed to calculate checksum: "/package-lock.json": not found\n'
+            'error: failed to solve: "/package-lock.json": not found\n'
+        )
+        stages = [{"name": "deps", "commands": [{"line": 3, "original": "WORKDIR /app"},
+                                                {"line": 4, "original": "COPY package.json package-lock.json ./"}]}]
+        res_ast = container.build_image(self.project, {"dockerfile": "Dockerfile", "context": ".", "stages": stages},
+                                        out_dir=self.out, engine=self.engine, keep_engine=True)
+        self.assertEqual(res_ast["state"], "failed")
+        self.assertEqual(res_ast["line"], 4)
+        # Registry host refusal surfaces `approval_required`
+        (self.state / "refused.log").write_text('@@daodan-refused {"host": "registry-1.docker.io", "port": "443"}\n')
+        res2 = container.build_image(self.project, {"dockerfile": "Dockerfile", "context": "."},
+                                     out_dir=self.out, engine=self.engine, keep_engine=True)
+        self.assertTrue(any(g["kind"] == "approval_required" for g in res2["gaps"]))
+        self.assertEqual([h["host"] for h in res2["asked"]], ["registry-1.docker.io"])
+
+    def test_local_image_service_skips_pull_and_uses_explicit_ports_and_wait_seconds(self):
+        calls = []
+
+        def fake_run(*args, **kwargs):
+            calls.append(args)
+            if args[:2] == ("inspect", "--format"):
+                return subprocess.CompletedProcess(args, 0, b"running \n", b"")
+            return subprocess.CompletedProcess(args, 0, b"", b"")
+
+        rows = container.start_services(
+            fake_run,
+            [{"name": "daodan-app-0", "image": "daodan-app-0123456789ab", "pinned": "daodan-app-0123456789ab",
+              "local_image": True, "host": "localhost", "env": {"PORT": "8000"}, "args": [], "command": [],
+              "wait": "ports", "ports": ["8000"], "wait_seconds": 90}],
+            "container:pod", {"memory": 2**30, "pids": 128}, "abc",
+        )
+        self.assertEqual(rows[0]["outcome"], "ready")
+        # Reached probe checked explicit port 8000 without needing `image inspect`
+        reach = next(c for c in calls if c[:2] == ("run", "--rm"))
+        self.assertEqual(reach[-1], "8000")
+        self.assertFalse(any(c[:2] == ("image", "inspect") for c in calls))
+
+
 if __name__ == "__main__":
     unittest.main()

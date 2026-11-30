@@ -216,14 +216,24 @@ def offered(module, record: dict, files: list[str] = (), read=None) -> list[dict
     return list(found.values())
 
 
+def _start_priority(entry: dict) -> tuple:
+    """Ordering among `starts` of the same source: `start` before `dev`/`run`, native starts before container `image`
+    starts, and among `image` starts those with a declared port and Compose service first."""
+    mode = entry.get("mode")
+    tier = 0 if mode in (None, "start") else 2 if mode == "image" else 1
+    if tier != 2:
+        return (tier, False, False)
+    return (tier, entry.get("port") is None, "#services." not in str(entry.get("declared_in") or ""))
+
+
 def preselected(alternatives: list[dict]) -> list[dict]:
     """The alternative each slot arrives with: the first by `user`, `ci`, `project`, `convention` (`SOURCES`), for a
-    start `start` before `dev`; never one that is `proposto`, the assistant's or another author's (`commands.listed`).
-    A start's slot is its folder."""
+    start `start` before `dev`/`run` before `image`; never one that is `proposto`, the assistant's or another author's
+    (`commands.listed`). A start's slot is its folder."""
     from daodan.core.commands import GRADES
     first = {}
     for one in sorted((one for one in alternatives if one.get("grade") != GRADES["assistant"]),
-                      key=lambda one: (SOURCES.index(one["source"]), one.get("mode") not in (None, "start"))):
+                      key=lambda one: (SOURCES.index(one["source"]), _start_priority(one))):
         root, runner = slot(one)
         first.setdefault((one["kind"], root, runner if one["kind"] == "tests" else None), one)
     return list(first.values())

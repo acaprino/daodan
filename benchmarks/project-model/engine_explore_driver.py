@@ -26,7 +26,7 @@ from daodan.core import container  # noqa: E402
 from daodan.core import container_runner  # noqa: E402
 from daodan.core import egress  # noqa: E402
 from daodan.core import premap  # noqa: E402
-from daodan.core.premap import cargo, dotnet, go, gradle, maven, renovate  # noqa: E402
+from daodan.core.premap import cargo, compose, dockerfile, dotnet, go, gradle, maven, renovate  # noqa: E402
 from daodan.core import observed_entries  # noqa: E402
 from daodan.core import snapshot  # noqa: E402
 from daodan.core.dynamic import APP, app  # noqa: E402
@@ -53,7 +53,8 @@ snapshot.read_project(project, manifest)
 
 def mapped() -> dict:
     return premap.write(manifest, sources=[item for item in premap.SOURCES  # the build models give their families' starts
-                                           if not hasattr(item, "commands") or item in (renovate, cargo, go, dotnet, gradle, maven)],
+                                           if not hasattr(item, "commands") or item in (
+                                               renovate, compose, dockerfile, cargo, go, dotnet, gradle, maven)],
                         runner=container_runner.runner(manifest, engine=engine))
 
 
@@ -110,8 +111,9 @@ def observed() -> tuple[dict, list[dict]]:
     with egress.asking(APP):
         result = app.observe(project, planned, out)  # engine=None: `container.find_engine()`, the real one
     rows = [json.loads(line) for line in runs.read_text(encoding="utf-8").splitlines()[before:]] if runs.is_file() else []
-    return result, [{key: row.get(key) for key in ("phase", "name", "image", "declared_in", "outcome", "exit_code", "cause")}
-                    for row in rows if row.get("phase") in ("service", "ci_step")]
+    return result, [{key: row.get(key) for key in ("phase", "name", "image", "dockerfile", "line", "exposed_ports",
+                                                   "declared_in", "outcome", "exit_code", "cause")}
+                    for row in rows if row.get("phase") in ("service", "ci_step", "image_build")]
 
 
 seen, said = observed()

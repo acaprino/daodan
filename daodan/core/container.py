@@ -94,6 +94,12 @@ STATE = "/daodan/state"  # with WORKDIR, what a preparation hands to execution
 HOME = STATE + "/home"
 VOLUME_NAME = re.compile(r"daodan-(?:work|state)-[0-9a-f]{12}")  # the only names a run removes
 IMAGE_NAME = re.compile(r"daodan-prepared-[0-9a-f]{12}")  # a preparation kept for its execution (`keep_root`)
+
+
+def is_app_image(name: str) -> bool:
+    """Whether `name` is a temporary project image built by `build_image` (`daodan-app-<12 hex>`)."""
+    return (isinstance(name, str) and name.startswith("daodan-app-") and len(name) == 23
+            and all(ch in "0123456789abcdef" for ch in name[11:]))
 RESULTS = "/daodan/out/results"  # each command's code and streams, brought back by `run_commands`
 PHASES = ("execute", "prepare")  # a command's phase (`run_commands`): the execution, the preparation
 OUTPUT_CAP = 2**30  # what the declared outputs of a run may hold together
@@ -131,6 +137,14 @@ RESTORE = ("--cap-drop", "ALL", "--user", NOBODY)
 # postgres 18). One that needs another fails, a service gap with its cause.
 SERVICE = ("--cap-drop", "ALL", *(word for cap in ("CHOWN", "DAC_OVERRIDE", "FOWNER", "SETGID", "SETUID")
                                   for word in ("--cap-add", cap)))
+# BuildKit rootless sidecar (`T3.B.24`, owner decision 30 November 2026): `v0.34.2-rootless` pinned by digest,
+# running as uid 1000:1000 with `SETUID`/`SETGID` in its bounding set (for `newuidmap`/`newgidmap` file capabilities;
+# `CapEff=0`, no `--privileged`, no `no-new-privileges`) and unconfined seccomp/apparmor for rootlesskit's user
+# namespace. `buildctl` runs with full `UNPRIVILEGED`; both stay on Daodan's `--internal` network behind `PROXY_SCRIPT`.
+BUILDKIT_IMAGE = "docker.io/moby/buildkit@sha256:c8252268760e1baba80780d63d738ef9f260fb7c7c0973c78494cb9ddd99eda1"
+BUILDKIT_FLAGS = ("--cap-drop", "ALL", "--cap-add", "SETUID", "--cap-add", "SETGID", "--user", "1000:1000",
+                  "--security-opt", "seccomp=unconfined", "--security-opt", "apparmor=unconfined")
+BUILDKIT_ARGS = ("--addr", "tcp://0.0.0.0:1234", "--oci-worker-no-process-sandbox")
 # The run's network: no way out (`--internal`), no IPv6, and, where the engine has the option (Docker Engine
 # 28.0, API 1.48; Kiri 0.3.0+, API 1.47, identified by its `Kiri` server component), no address of the host on its
 # bridge, so the network's gateway is no way to the host's listeners (`benchmarks/egress`). An older engine gets the
@@ -1041,7 +1055,8 @@ def carried(project: Path) -> tuple[set[str], list[tuple[str, Path, int | None]]
     return folders, kept, links, gaps
 
 
-def copy_perimeter(project: Path, target: Path, inputs: dict[str, Path] | None = None) -> dict:
+def copy_perimeter(project: Path, target: Path, inputs: dict[str, Path] | None = None,
+                   readable: bool = False) -> dict:
     """A tar of what a build may need: under `work/`, the files the snapshot perimeter walks and the files Git
     tracks (dot directories included), minus the files the snapshot never reads; `inputs` at their own paths.
 
@@ -1071,6 +1086,8 @@ def copy_perimeter(project: Path, target: Path, inputs: dict[str, Path] | None =
             entry = tarfile.TarInfo(name)
             entry.size, entry.mtime = status.st_size, int(status.st_mtime)
             entry.mode = (mode or 0o644) if os.name == "nt" else status.st_mode & 0o777
+            if readable:
+                entry.mode |= 0o444
             with path.open("rb") as handle:
                 bundle.addfile(entry, handle)
         for name, path, link in links:  # last: no file of the copy is written through one
@@ -1357,7 +1374,7 @@ def sweep(engine: Engine) -> None:
                 continue
             names = [name for name in held["volumes"] if isinstance(name, str) and VOLUME_NAME.fullmatch(name)]
             images = [name for name in held.get("images") or () if isinstance(name, str)
-                      and IMAGE_NAME.fullmatch(name)]
+                      and (IMAGE_NAME.fullmatch(name) or is_app_image(name))]
         except (OSError, ValueError, KeyError, TypeError):
             continue
         remove_volumes(engine, entry, held["pid"], names, images)
@@ -1888,7 +1905,8 @@ def _settle(run: Callable, item: dict, network: str) -> None:
             item["due"] = time.monotonic() + item["every"]
         said = run("inspect", "--format", SERVICE_STATE, box, timeout=60).stdout.decode("utf-8", "replace")
         status, _, health = said.strip().partition(" ")
-        late = time.monotonic() - item["clock"] > SERVICE_WAIT
+        limit = item.get("limit", SERVICE_WAIT)
+        late = time.monotonic() - item["clock"] > limit
         if item["once"] and status == "exited":  # one another service waits for to complete
             code = run("inspect", "--format", "{{.State.ExitCode}}", box, timeout=60).stdout.decode().strip()
             if code == "0":
@@ -1897,7 +1915,7 @@ def _settle(run: Callable, item: dict, network: str) -> None:
                 failed(f"it exited with code {code}")
         elif item["once"] and status == "running":
             if late:
-                row.update(outcome="failed", cause=f"still running after {SERVICE_WAIT} s: it never completed")
+                row.update(outcome="failed", cause=f"still running after {limit} s: it never completed")
             else:
                 time.sleep(1)
         elif status == "running" and health in ("", "healthy"):
@@ -1907,13 +1925,13 @@ def _settle(run: Callable, item: dict, network: str) -> None:
                 row["outcome"] = "ready"
             elif late:
                 row.update(outcome="failed", cause=f"its ports {' '.join(item['ports'])} accepted no connection in "
-                                                   f"{SERVICE_WAIT} s")
+                                                   f"{limit} s")
             else:
                 time.sleep(1)
         elif status != "running" or health == "unhealthy":
             failed("its health check failed" if status == "running" else f"it {status or 'is gone'}")
         elif late:
-            row.update(outcome="failed", cause=f"still {health} after {SERVICE_WAIT} s: its health check never "
+            row.update(outcome="failed", cause=f"still {health} after {limit} s: its health check never "
                                                "passed")
         else:
             time.sleep(1)
@@ -1958,7 +1976,9 @@ def start_services(run: Callable, services: list[dict], network: str, limits: di
         row = {"phase": "service", "name": service["name"], "image": service["image"], "pinned": service["pinned"],
                "network": network}
         items[number] = item = {"row": row, "box": box, "every": None, "due": 0.0, "wait": service.get("wait"),
-                                "once": service["name"] in once, "ports": None, "clock": time.monotonic()}
+                                "once": service["name"] in once,
+                                "ports": [str(p) for p in service["ports"]] if service.get("ports") else None,
+                                "limit": service.get("wait_seconds", SERVICE_WAIT), "clock": time.monotonic()}
         for name, condition in (service.get("after") or {}).items():
             other = items.get(index.get(name, -1))
             if other is None:  # not among them: `up --no-deps`, or one of a cycle
@@ -2201,6 +2221,9 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
 
         pinned, served = [], []
         for service in services:  # pulled with the engine's network, before anything of the project runs
+            if service.get("local_image"):
+                pinned.append({**service, "pinned": service["image"]})
+                continue
             try:
                 pinned.append({**service, "pinned": pin(engine_cli, service["image"], prepare_timeout)})
             except (OSError, RuntimeError, subprocess.TimeoutExpired) as error:
@@ -2229,8 +2252,10 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
             network, proxy = f"daodan-net-{token}", f"daodan-proxy-{token}"
             local = ("localhost", "127.0.0.1", "::1", *sorted({name for s in pinned for name in (
                 s.get("host"), *s.get("aliases", ())) if name and name != "localhost"}))
-            proxied = {**exported_values, **env, **merged_secrets,
-                       **proxy_environment(f"http://proxy:{PROXY_PORT}", local)}
+            pod_proxy = proxy_environment(f"http://proxy:{PROXY_PORT}", local)
+            pinned = [{**item, "env": {**(item.get("env") or {}), **merged_secrets, **pod_proxy}}
+                      if item.get("proxied") else item for item in pinned]
+            proxied = {**exported_values, **env, **merged_secrets, **pod_proxy}
 
             def firewall() -> None:
                 """The run's internal network and its proxy, its only way out, made once: every phase that runs the
@@ -2475,3 +2500,396 @@ def run_commands(project: Path, commands: list[dict], *, image: str, out_dir: Pa
             gap["kind"] == "approval_required" for gap in gaps):  # a command failed where the run asked for a host
         gaps = [*gaps, *egress.approval_gap(result["asked"])]
     return {**result, "root": WORKDIR, "results": results, **({"gaps": gaps} if gaps else {})}
+
+
+def remove_image(engine: Engine, tag: str, entry: Path | str | None = None) -> None:
+    """Remove a temporary local image built by `build_image` and clear its volume-registry receipt."""
+    if not tag or not is_app_image(tag):
+        return
+    if entry:
+        remove_volumes(engine, Path(entry), os.getpid(), [], [tag])
+    else:
+        cli(engine, "image", "rm", "-f", tag)
+
+
+def _buildkit_step_num(text: str) -> tuple[str | None, str]:
+    """For `#<digits> <rest>`, return `(<digits>, <rest>)`; else `(None, "")`."""
+    if not text.startswith("#"):
+        return None, ""
+    head, sep, rest = text[1:].partition(" ")
+    return (head, rest.lstrip()) if sep and head.isdigit() else (None, "")
+
+
+def _buildkit_failure(stderr_text: str, dockerfile: str, stages: list[dict] | None = None) -> tuple[int | None, str]:
+    """Extract the failing Dockerfile line number (when BuildKit reports one, or from BuildKit's own parsed `stages`
+    for a failing `#N [stage i/n] <instruction>` step) and concise error tail from `buildctl --progress=plain`."""
+    line: int | None = None
+    raw_lines = stderr_text.splitlines()
+    name = posixpath.basename(dockerfile or "Dockerfile")
+    for raw in raw_lines:
+        left, sep, right = raw.partition("|")
+        if sep and left.strip().isdigit() and right.lstrip().startswith(">>>"):
+            line = int(left.strip())
+            break
+    if line is None:
+        prefixes = tuple(dict.fromkeys((f"{dockerfile}:", f"{name}:")))
+        for i in range(len(raw_lines) - 1):
+            cur, nxt = raw_lines[i].strip(), raw_lines[i + 1].strip()
+            if len(nxt) >= 4 and set(nxt) == {"-"}:
+                for pref in prefixes:
+                    if cur.startswith(pref) and cur[len(pref):].isdigit():
+                        line = int(cur[len(pref):])
+                        break
+            if line is not None:
+                break
+    if line is None:
+        lower = stderr_text.lower()
+        marker = "dockerfile parse error on line "
+        at = lower.find(marker)
+        if at != -1:
+            digits = ""
+            for ch in lower[at + len(marker):]:
+                if ch.isdigit():
+                    digits += ch
+                else:
+                    break
+            if digits:
+                line = int(digits)
+    lines = [ln.strip() for ln in raw_lines if ln.strip()]
+    err_nums: list[str] = []
+    for ln in lines:
+        num, rest = _buildkit_step_num(ln)
+        if num and rest.startswith("ERROR:"):
+            err_nums.append(num)
+    picked: list[str] = []
+    for num in err_nums[-2:]:
+        step = next((ln for ln in lines
+                     if _buildkit_step_num(ln)[0] == num and _buildkit_step_num(ln)[1].startswith("[")), None)
+        if step and step not in picked:
+            picked.append(step)
+    if line is None and stages:
+        for step in reversed(picked):
+            _, rest = _buildkit_step_num(step)
+            if not rest.startswith("[") or "]" not in rest:
+                continue
+            bracket, _, instr_raw = rest[1:].partition("]")
+            parts = bracket.split()
+            if len(parts) < 2 or "/" not in parts[-1]:
+                continue
+            stage_key, instr = parts[0].lower(), " ".join(instr_raw.split())
+            matched_stage = next((st for st in stages if str(st.get("name") or "").lower() == stage_key), None)
+            if matched_stage is None and stage_key.startswith("stage-") and stage_key[6:].isdigit():
+                idx = int(stage_key[6:])
+                matched_stage = stages[idx] if 0 <= idx < len(stages) else None
+            if matched_stage is None and len(stages) == 1:
+                matched_stage = stages[0]
+            for cmd in (matched_stage or {}).get("commands") or ():
+                if " ".join(str(cmd.get("original") or "").split()) == instr and isinstance(cmd.get("line"), int):
+                    line = cmd["line"]
+                    break
+            if line is not None:
+                break
+    for ln in lines:
+        num, rest = _buildkit_step_num(ln)
+        if (num and rest.startswith("ERROR:")) or ln.lower().startswith("error:"):
+            if ln not in picked:
+                picked.append(ln)
+    tail = " | ".join(picked[-4:]) if picked else " | ".join(lines[-8:])
+    return line, tail[-600:]
+
+
+def _build_image_once(project: Path, spec: dict, *, out_dir: Path, engine: Engine | str | None = None,
+                      timeout: float = 900, memory: int = 4 * 2**30, pids: int = 1024,
+                      registries: tuple[str, ...] = REGISTRIES, keep_engine: bool = False,
+                      log_name: str = "image-build.log") -> dict:
+    """Build one project image via BuildKit rootless (`BUILDKIT_IMAGE`, `BUILDKIT_FLAGS`) on Daodan's `--internal`
+    network behind `PROXY_SCRIPT`, piping `buildctl --output type=docker` straight into `docker load` (`T3.B.25`)."""
+    project, out_dir = Path(project).resolve(), Path(out_dir).resolve()
+    if out_dir == project or project in out_dir.parents:
+        raise ValueError("the output folder must be outside the project")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    record = out_dir / RECORD_NAME
+    df_posix = posixpath.normpath(str(spec.get("dockerfile") or "Dockerfile").replace("\\", "/"))
+    ctx_posix = posixpath.normpath(str(spec.get("context") or ".").replace("\\", "/"))
+    for label, rel in (("dockerfile", df_posix), ("context", ctx_posix)):
+        if posixpath.isabs(rel) or rel == ".." or rel.startswith("../"):
+            return {"state": "failed", "dockerfile": df_posix, "line": None,
+                    "cause": f"{label} path escapes the project: {rel}", "gaps": []}
+    try:
+        free = free_memory()
+        if free is not None and free < memory:
+            raise Gap(f"{free / 2**30:.1f} GB of memory free; the container's limit is {memory / 2**30:.1f} GB",
+                      "close programs or lower the memory limit")
+        found = engine if isinstance(engine, Engine) else own_engine() if engine == "daodan" else find_engine()
+    except Gap as gap:
+        append_record(record, {"phase": "image_build", "dockerfile": df_posix, "context": ctx_posix, "outcome": "gap",
+                               "cause": gap.cause, "remedy": gap.remedy, "duration_seconds": 0,
+                               "started_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")})
+        return {"state": "gap", "cause": gap.cause, "remedy": gap.remedy, "gaps": list(gap.gaps)}
+
+    token = uuid.uuid4().hex[:12]
+    tag = f"daodan-app-{token}"
+    reg_entry = volume_registry() / f"{token}.json"
+    network, proxy = f"daodan-net-{token}", f"daodan-proxy-{token}"
+    bk_box, bctl_box = f"daodan-bkd-{token}", f"daodan-bctl-{token}"
+    cleanup: list[tuple[str, ...]] = []
+    asking: list[Asked] = []
+    logged: list[str] = []
+    interrupted = False
+    loaded_ok = False
+    registered = False
+    hide: Callable[[str], str] | None = None
+    result: dict = {"state": "failed", "dockerfile": df_posix, "line": None, "engine": found.name,
+                    "record": str(record), "gaps": []}
+    started = time.monotonic()
+    started_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+    def read_refusals() -> None:
+        while logged:
+            log = cli(found, "logs", logged.pop()).stdout.decode("utf-8", "replace")
+            if turned := egress.refused(log):
+                result["refused"] = turned
+            if closed := egress.full(log, PROXY_PIDS):
+                result["gaps"] = [*result["gaps"], *closed]
+
+    def engine_cli(*args: str, timeout: float = 300, stdin=None) -> subprocess.CompletedProcess:
+        return cli(found, *args, timeout=timeout, stdin=stdin)
+
+    try:
+        sweep(found)
+        if cli(found, "image", "inspect", BUILDKIT_IMAGE, timeout=30).returncode != 0:
+            checked(cli(found, "pull", BUILDKIT_IMAGE, timeout=timeout), f"pull of {BUILDKIT_IMAGE}")
+        with tempfile.TemporaryDirectory(prefix="daodan-img-") as scratch:
+            copy = Path(scratch) / "copy.tar"
+            digest = copy_perimeter(project, copy, readable=True)
+            if digest["gaps"]:
+                result["gaps"] = [*result["gaps"], *digest["gaps"]]
+            values, public = dotenv_values(engine_cli, copy, digest["dotenv"], token, digest["published"]) if (
+                digest.get("dotenv")) else ({}, set())
+            hidden_values = secret(values, public)
+            hide = masker(hidden_values)
+            if said_partial := partial(hidden_values):
+                result["gaps"] = [*result["gaps"], *said_partial]
+
+            dotenv_map = spec.get("dotenv") or {}
+
+            def _put(text: str) -> str:
+                if not dotenv_map:
+                    return str(text)
+                return MARKER.sub(lambda m: values.get(dotenv_map[m.group(1)], {}).get(m.group(1), m.group())
+                                  if m.group(1) in dotenv_map else m.group(), str(text))
+
+            resolved_args = {str(k): _put(v) for k, v in (spec.get("args") or {}).items() if v is not None}
+
+            if opened := internal_network(found, network):
+                result["gaps"] = [*result["gaps"], *opened]
+            cleanup.extend([("rm", "-f", proxy), ("network", "rm", network)])
+            start_proxy(found, proxy, network, tuple(registries), egress.name(project), egress.answerable())
+            logged.append(proxy)
+            if egress.answerable():
+                asking.append(Asked(found, proxy, egress.name(project)))
+                asking[0].start()
+
+            proxy_ip_out = cli(found, "inspect", "--format",
+                               f'{{{{(index .NetworkSettings.Networks "{network}").IPAddress}}}}', proxy, timeout=30)
+            proxy_ip = proxy_ip_out.stdout.decode("utf-8", "replace").strip() if proxy_ip_out.returncode == 0 else ""
+            proxy_host = proxy_ip or "proxy"
+            proxy_url = f"http://{proxy_host}:{PROXY_PORT}"
+
+            bk_env = proxy_environment(proxy_url, ("localhost", "127.0.0.1"))
+            cleanup.insert(0, ("rm", "-f", bk_box))
+            checked(cli(found, "create", "--name", bk_box, *BUILDKIT_FLAGS, "--network", network,
+                        "--memory", str(int(memory)), "--memory-swap", str(int(memory)), "--pids-limit", str(int(pids)),
+                        *(word for k, v in bk_env.items() for word in ("-e", f"{k}={v}")),
+                        BUILDKIT_IMAGE, *BUILDKIT_ARGS, timeout=60), "create of buildkitd")
+            checked(cli(found, "start", bk_box, timeout=60), "start of buildkitd")
+            for _ in range(40):
+                st = cli(found, "inspect", "--format", "{{.State.Status}}", bk_box, timeout=20).stdout.decode().strip()
+                bk_logs = cli(found, "logs", bk_box, timeout=20)
+                bk_text = (bk_logs.stdout + bk_logs.stderr).decode("utf-8", "replace")
+                if st and st != "running":
+                    raise RuntimeError(f"buildkitd exited ({st}): {bk_text.strip()[-600:]}")
+                if any(marker in bk_text for marker in ("running server on", "listening on", ":1234")):
+                    break
+                time.sleep(0.25)
+            else:
+                bk_logs = cli(found, "logs", bk_box, timeout=20)
+                bk_text = (bk_logs.stdout + bk_logs.stderr).decode("utf-8", "replace")
+                raise RuntimeError(f"buildkitd did not become ready: {bk_text.strip()[-600:]}")
+
+            bk_ip_out = cli(found, "inspect", "--format",
+                            f'{{{{(index .NetworkSettings.Networks "{network}").IPAddress}}}}', bk_box, timeout=20)
+            bk_ip = bk_ip_out.stdout.decode("utf-8", "replace").strip() if bk_ip_out.returncode == 0 else ""
+            bk_host = bk_ip or bk_box
+
+            df_dir, df_name = posixpath.dirname(df_posix), posixpath.basename(df_posix)
+            ctx_path = WORKDIR if ctx_posix in (".", "") else f"{WORKDIR}/{ctx_posix}"
+            df_path = WORKDIR if df_dir in (".", "") else f"{WORKDIR}/{df_dir}"
+            bctl_args = [
+                "--addr", f"tcp://{bk_host}:1234", "build", "--progress=plain", "--frontend", "dockerfile.v0",
+                "--local", f"context={ctx_path}", "--local", f"dockerfile={df_path}", "--opt", f"filename={df_name}",
+                "--opt", f"build-arg:HTTP_PROXY={proxy_url}", "--opt", f"build-arg:HTTPS_PROXY={proxy_url}",
+                "--opt", f"build-arg:http_proxy={proxy_url}", "--opt", f"build-arg:https_proxy={proxy_url}",
+                "--opt", "build-arg:NO_PROXY=localhost,127.0.0.1", "--opt", "build-arg:no_proxy=localhost,127.0.0.1",
+            ]
+            if target := spec.get("target"):
+                bctl_args += ["--opt", f"target={target}"]
+            for k, v in resolved_args.items():
+                bctl_args += ["--opt", f"build-arg:{k}={v}"]
+            bctl_args += ["--output", f"type=docker,name={tag}"]
+
+            bctl_env = {"HOME": "/tmp", **proxy_environment(proxy_url, ("localhost", "127.0.0.1", bk_host))}
+            record_volumes(reg_entry, found.name, os.getpid(), [], [tag])
+            registered = True
+            cleanup.insert(0, ("rm", "-f", bctl_box))
+            checked(cli(found, "create", "--name", bctl_box, *UNPRIVILEGED, "--network", network,
+                        "--entrypoint", "/usr/bin/buildctl",
+                        *(word for k, v in bctl_env.items() for word in ("-e", f"{k}={v}")),
+                        BUILDKIT_IMAGE, *bctl_args, timeout=60), "create of buildctl")
+            with copy.open("rb") as handle:
+                checked(cli(found, "cp", "-", f"{bctl_box}:/", stdin=handle, timeout=180), "cp of the copy")
+
+            bctl_proc = subprocess.Popen([*found.argv, "start", "-a", bctl_box], stdin=subprocess.DEVNULL,
+                                         stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            load_proc = subprocess.Popen([*found.argv, "load"], stdin=bctl_proc.stdout,
+                                         stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            if bctl_proc.stdout is not None:
+                bctl_proc.stdout.close()
+            stderr_chunks: list[bytes] = []
+            load_err_chunks: list[bytes] = []
+            load_out_chunks: list[bytes] = []
+
+            def _drain(stream, sink: list[bytes]) -> None:
+                if stream is None:
+                    return
+                for chunk in iter(lambda: stream.read(65536), b""):
+                    sink.append(chunk)
+
+            threads = [
+                threading.Thread(target=_drain, args=(bctl_proc.stderr, stderr_chunks), daemon=True),
+                threading.Thread(target=_drain, args=(load_proc.stdout, load_out_chunks), daemon=True),
+                threading.Thread(target=_drain, args=(load_proc.stderr, load_err_chunks), daemon=True),
+            ]
+            for th in threads:
+                th.start()
+
+            paused = asking[0].waiting if asking else None
+            timed_out = False
+            spent, last = 0.0, time.monotonic()
+            try:
+                while True:
+                    try:
+                        build_code = bctl_proc.wait(timeout=egress.POLL)
+                        break
+                    except subprocess.TimeoutExpired:
+                        now = time.monotonic()
+                        spent, last = spent + (0.0 if (paused and paused()) else now - last), now
+                        if spent >= timeout:
+                            timed_out = True
+                            cli(found, "kill", bctl_box)
+                            bctl_proc.kill()
+                            load_proc.kill()
+                            build_code = bctl_proc.wait()
+                            break
+                try:
+                    load_code = load_proc.wait(timeout=120)
+                except subprocess.TimeoutExpired:
+                    load_proc.kill()
+                    load_code = load_proc.wait()
+            except BaseException:
+                for proc in (bctl_proc, load_proc):
+                    if proc.poll() is None:
+                        proc.kill()
+                        proc.wait()
+                raise
+            for th in threads:
+                th.join(timeout=10)
+
+            stderr_text = b"".join(stderr_chunks).decode("utf-8", "replace")
+            load_err_text = b"".join(load_err_chunks).decode("utf-8", "replace").strip()
+            log_path = out_dir / log_name
+            combined_log = stderr_text + (f"\n[docker load stderr]\n{load_err_text}\n" if load_err_text else "")
+            log_path.write_text(hide(combined_log) if hide else combined_log, encoding="utf-8", errors="replace")
+            result["log"] = str(log_path)
+
+            duration = round(time.monotonic() - started, 3)
+            if not timed_out and build_code == 0 and load_code == 0:
+                ports = [int(p) for p in exposed(engine_cli, tag) if p.isdigit()]
+                loaded_ok = True
+                append_record(record, {"phase": "image_build", "engine": found.name, "dockerfile": df_posix,
+                                       "context": ctx_posix, "image": tag, "outcome": "built",
+                                       "exposed_ports": ports, "duration_seconds": duration, "started_at": started_at,
+                                       "copy": digest, "log": str(log_path)})
+                result.update(state="built", image=tag, exposed_ports=ports, registry_entry=str(reg_entry))
+            else:
+                line, tail = _buildkit_failure(stderr_text, df_posix, spec.get("stages"))
+                if timed_out:
+                    cause = f"image build timed out after {int(timeout)} s" + (f": {tail}" if tail else "")
+                else:
+                    cause = tail or load_err_text[-400:] or f"buildctl exited with code {build_code} (load {load_code})"
+                if hide:
+                    cause = hide(cause)
+                append_record(record, {"phase": "image_build", "engine": found.name, "dockerfile": df_posix,
+                                       "context": ctx_posix, "outcome": "timeout" if timed_out else "failed",
+                                       "line": line, "cause": cause, "duration_seconds": duration,
+                                       "started_at": started_at, "copy": digest, "log": str(log_path)})
+                result.update(state="failed", line=line, cause=cause)
+            return result
+    except Gap as gap:
+        result.update(state="gap", cause=gap.cause, remedy=gap.remedy, gaps=[*result["gaps"], *gap.gaps])
+        return result
+    except (OSError, RuntimeError, subprocess.TimeoutExpired) as error:
+        result["cause"] = str(error)
+        return result
+    except BaseException:
+        interrupted = True
+        raise
+    finally:
+        if asking:
+            asking[0].end()
+        try:
+            read_refusals()
+        except (OSError, subprocess.TimeoutExpired):
+            pass
+        for args in cleanup:
+            try:
+                cli(found, *args)
+            except (OSError, subprocess.TimeoutExpired):
+                pass
+        if registered and not loaded_ok:
+            try:
+                remove_volumes(found, reg_entry, os.getpid(), [], [tag])
+            except (OSError, subprocess.TimeoutExpired):
+                pass
+        if not keep_engine:
+            found.stop()
+        if asking and not interrupted:
+            denied_late, result["again"] = asking[0].settle()
+            said_refused = result.get("refused") or []
+            if late := [row for row in denied_late if row not in said_refused]:
+                result["refused"] = [*said_refused, *late]
+        if result.get("refused"):
+            result["asked"], denied = egress.collect(egress.name(project), result["refused"])
+            result["gaps"] = [*result["gaps"], *denied,
+                              *(egress.approval_gap(result["asked"]) if result["state"] != "built" else ())]
+        if hide and isinstance(result.get("cause"), str):
+            result["cause"] = hide(result["cause"])
+
+
+def build_image(project: Path, spec: dict, **options) -> dict:
+    """`_build_image_once` with the same one-retry-on-late-approval and engine-ownership contract as
+    `run_in_container`."""
+    caller_engine = options.get("engine")
+    owns_passed = isinstance(caller_engine, Engine) and not options.get("keep_engine")
+    first_options = {**options, "keep_engine": True} if owns_passed else options
+    stopped = False
+    try:
+        result = _build_image_once(project, spec, **first_options)
+        if result.pop("again", False):
+            stopped = True
+            result = _build_image_once(project, spec, **options)
+            result.pop("again", None)
+    finally:
+        if owns_passed and not stopped:
+            caller_engine.stop()
+    return result

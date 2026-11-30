@@ -119,15 +119,16 @@ const tail = text => text.replace(COLOR, '').trim().split('\n').slice(-8).map(li
 async function run([out, name, cwd, port, limit, command], between) {
   fs.mkdirSync(out, { recursive: true });
   const started = Date.now();
-  const app = startApp(cwd, command);
+  const external = command === '--pod';
+  const app = external ? { child: null, text: '', ended: null } : startApp(cwd, command);
   const ready = await waitReady(app, port === '-' ? null : Number(port), Number(limit));
   const record = { ...ready, address: ready.address || null, port: ready.port || null };
   if (ready.state === 'exited') Object.assign(record, { exit: app.ended.code, signal: app.ended.signal });
   if (ready.state === 'ready' && between) {
-    try { await between(ready, out, name, app); } catch (error) { record.between_error = String(error && error.stack || error).slice(0, 800); }
+    try { await between(ready, out, name, external ? null : app); } catch (error) { record.between_error = String(error && error.stack || error).slice(0, 800); }
   }
   record.seconds = Math.round((Date.now() - started) / 1000);
-  Object.assign(record, await stopApp(app, record.port), { tail: tail(app.text) });
+  Object.assign(record, external ? { stopped: 'external', left: [] } : await stopApp(app, record.port), { tail: tail(app.text) });
   fs.writeFileSync(`${out}/app-${name}.log`, app.text);
   fs.writeFileSync(`${out}/app-${name}.json`, JSON.stringify(record));
 }

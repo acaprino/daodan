@@ -90,6 +90,7 @@ type command struct {
 	Path      string            `json:"path,omitempty"`
 	User      string            `json:"user,omitempty"`
 	ShellForm []string          `json:"shell_form,omitempty"`
+	Ports     []string          `json:"ports,omitempty"`
 }
 
 type stage struct {
@@ -516,6 +517,8 @@ func read(path string, given map[string]string) ([]stage, error) {
 				entry.User = c.User
 			case *instructions.ShellCommand:
 				entry.ShellForm = c.Shell
+			case *instructions.ExposeCommand:
+				entry.Ports = c.Ports
 			}
 			for name := range unmatched {
 				entry.Unmatched = append(entry.Unmatched, name)

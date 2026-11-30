@@ -187,3 +187,68 @@ def test_the_helper_is_built_in_the_container_with_buildkit_at_its_pin():
     assert (*premap.compose.DOWNLOAD, "docker-compose") in spec["files"]  # Compose's own reading of its files
     assert f"github.com/moby/buildkit@{dockerfile.VERSION}" in " ".join(spec["setup"])
     assert dockerfile in premap.SOURCES and "docker_builds" in premap.IDENTITY
+
+
+def test_dockerfile_and_compose_emit_image_starts_with_ports_siblings_and_masked_dotenv():
+    """`T3.B.25`: standalone Dockerfiles emit `starts` from `EXPOSE` (both BuildKit `ports` and pre-recorded fixtures);
+    Compose files emit `starts` even without any CI step, keeping sibling non-build services and `${NAME}` placeholders
+    without adding unstarted services to `facts["services"]`."""
+    from daodan.core.premap import compose as compose_src
+
+    # 1. Standalone Dockerfile with explicit `ports` (from `dockerfile_stages.go`) and pre-recorded `EXPOSE ${VAR}`
+    answer = {"stages": [{"name": "run", "base": "python:3.12-slim", "base_stage": None, "line": 1,
+                          "commands": [{"kind": "EXPOSE", "line": 3, "end_line": 3, "original": "EXPOSE 53/udp 8080/tcp",
+                                        "ports": ["53/udp", "8080/tcp"]}]}]}
+    out = dockerfile.read(context("api/Dockerfile"), [command("api/Dockerfile")],
+                          [{"returncode": 0, "stdout": json.dumps(answer), "stderr": ""}])
+    assert out["facts"]["starts"] == [{
+        "root": "api", "mode": "image", "runner": "docker", "argv": None,
+        "declared_in": "api/Dockerfile", "port": 8080, "needs_build": False,
+        "image": {"dockerfile": "api/Dockerfile", "context": "api", "args": {}},
+    }]
+    currency_out = dockerfile.read(context("src/currency/Dockerfile"), [command("src/currency/Dockerfile")],
+                                   [{"returncode": 0,
+                                     "stdout": (FIXTURES / "otel-demo-currency.json").read_text(encoding="utf-8"),
+                                     "stderr": ""}])
+    assert currency_out["facts"]["starts"][0]["port"] == 7001
+
+    # 2. Unstarted Compose file (no CI step in `stated`)
+    ctx = context("docker-compose.yml", "Dockerfile")
+    cmds = compose_src.commands(ctx)
+    assert cmds == [{"tool": "compose", "argv": ["docker-compose", "-f", "docker-compose.yml", "config", "--format", "json"],
+                     "cwd": ".", "env": {}, "phase": "execute"}]
+    secret_ph = placeholder(".env", "DB_PASS")
+    cfg = {"services": {
+        "api": {"build": {"context": "/work", "dockerfile": "Dockerfile", "target": "runtime",
+                          "args": {"TOKEN": secret_ph}},
+                "ports": [{"target": 8000, "published": "8000", "protocol": "tcp"}],
+                "environment": {"DATABASE_URL": f"postgres://u:{secret_ph}@db:5432/app"},
+                "depends_on": {"db": {"condition": "service_started"}, "cache": {"condition": "service_started"}}},
+        "worker": {"build": {"context": "/work", "dockerfile": "Dockerfile"}, "command": ["python", "worker.py"]},
+        "db": {"image": "postgres:16", "environment": {"POSTGRES_PASSWORD": secret_ph}},
+        "cache": {"image": "redis:7"},
+    }}
+    c_out = compose_src.read(ctx, cmds, [{"returncode": 0, "stdout": json.dumps(cfg), "stderr": "", "root": "/work"}])
+    assert "services" not in c_out["facts"]  # unstarted Compose never pollutes CI `services`
+    by_decl = {s["declared_in"]: s for s in c_out["facts"]["starts"]}
+    assert sorted(by_decl) == ["docker-compose.yml#services.api", "docker-compose.yml#services.worker"]
+    api = by_decl["docker-compose.yml#services.api"]
+    assert api["root"] == "." and api["mode"] == "image" and api["port"] == 8000 and api["argv"] is None
+    assert api["image"]["target"] == "runtime" and api["image"]["args"] == {"TOKEN": "${DB_PASS}"}
+    assert api["image"]["env"] == {"DATABASE_URL": "postgres://u:${DB_PASS}@db:5432/app"}
+    assert api["image"]["dotenv"] == {"DB_PASS": ".env"}
+    assert [s["name"] for s in api["image"]["services"]] == ["db", "cache"]
+    assert all(s["host"] == s["name"] and s["wait"] == "ports" for s in api["image"]["services"])
+    assert secret_ph not in json.dumps(c_out)
+    assert by_decl["docker-compose.yml#services.worker"]["port"] is None
+
+    # 3. `dockerfile.read` does not duplicate a Compose service already stated by `compose`
+    ctx_stated = SimpleNamespace(inventory=ctx.inventory, stated={"starts": c_out["facts"]["starts"]})
+    df_cmds = dockerfile.commands(ctx_stated)
+    compose_ans = {"builds": [{"service": "api", "dockerfile": "Dockerfile", "context": ".", "args": {}, "target": "runtime",
+                               "stages": answer["stages"]}], "errors": []}
+    df_out = dockerfile.read(ctx_stated, df_cmds, [
+        {"returncode": 0, "stdout": json.dumps(compose_ans), "stderr": ""},
+        {"returncode": 0, "stdout": json.dumps(answer), "stderr": ""},
+    ])
+    assert "starts" not in df_out["facts"]
