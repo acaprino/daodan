@@ -539,3 +539,30 @@ def test_sfc_and_markup_use_tree_sitter_for_generics_comments_and_script_comment
 
     calls = lang_cfamily._scan_external_calls("std::fopen(_);\nobj->socket(_);\nCreateProcessW(_);\n")
     assert [c.call_type for c in calls] == ["filesystem", "network", "ipc"]
+
+
+def test_stylesheet_uses_tree_sitter_and_on_statement_callback(monkeypatch):
+    from languages import _treesitter
+    from languages import stylesheet as lang_stylesheet
+
+    seen_grammars = []
+    real_get = _treesitter.get_parser
+
+    def spy(lang):
+        seen_grammars.append(lang)
+        return real_get(lang)
+
+    monkeypatch.setattr(_treesitter, "get_parser", spy)
+    observed = []
+    sheet = lang_stylesheet.parse_sheet(
+        "/* header */\n.card {\n  color: red !important;\n  &:hover { opacity: 0.8; }\n}\n",
+        "scss",
+        on_statement=lambda text, start, end, parent: observed.append((text, start, parent.kind if parent else None)),
+    )
+    assert "scss" in seen_grammars
+    assert len(sheet.comments) == 1 and sheet.comments[0].text == "header"
+    assert any("color: red !important" in text and kind == "rule" for text, _, kind in observed)
+    assert any("opacity: 0.8" in text and kind == "rule" for text, _, kind in observed)
+    assert lang_stylesheet.strip_important("red ! important ") == ("red", True)
+    assert lang_stylesheet.import_layer('"a.css" layer(base) screen') == (True, "base")
+    assert lang_stylesheet.blank_strings('a "x\ny" b', preserve_newlines=True) == "a   \n   b"

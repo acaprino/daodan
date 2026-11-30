@@ -15,33 +15,29 @@ This exists because of an incident, not for completeness. On 2026-09-14 the
 global rule `.dark #root > div:first-child { position: relative }` overrode a
 consent modal's `position: fixed` and locked users out of an app on mobile,
 and the Codebase Map run that had the modal in its inventory had not recorded the
-stylesheet at all, and 4.1.0 recorded stylesheets only as hashes. `cascade_scan.py` reads the tree built here to find that
-signature mechanically. The modal's `fixed` was written `@apply fixed`, like
-most of that stylesheet, so Tailwind's layout utilities are expanded into the
-declarations they inline.
+stylesheet at all, and 4.1.0 recorded stylesheets only as hashes. The modal's
+`fixed` was written `@apply fixed`, like most of that stylesheet, so Tailwind's
+layout utilities are expanded into the declarations they inline.
 
-A tokenizer rather than regular expressions, and no tree-sitter: selectors and
-declarations are a brace-and-semicolon grammar a small state machine reads
-exactly, while strings, comments, `url(...)` bodies and `#{...}` interpolation
-are the places a regular expression breaks. The dialect changes what `//`
-means and how nesting resolves. In SCSS and LESS `//` starts a line comment
-anywhere outside `url(...)` and a custom property's value. In plain CSS it never
-does: a browser reads it as an invalid token and drops the declaration, rule or
-media block it sits in, and so does this parser. Nesting in plain CSS gives `&`
-the meaning of `:is(<parent list>)`, where Sass substitutes each parent in
-turn. SCSS alone has nested properties, LESS alone detached rulesets and
-guards. Indented Sass (`.sass`) is SCSS written with indentation: each line is
-given the brace or semicolon its indentation implies, on that same line, so
-every fact keeps its line, and the result is read as SCSS.
+Primary parsing uses tree-sitter (`css`, `scss`, `less` from
+`tree-sitter-language-pack`). Indented Sass (`.sass`) has no grammar in
+`tree-sitter-language-pack 1.13.5`, so `_indented_to_scss` translates its
+indentation into SCSS braces/semicolons line for line before parsing with
+`tree-sitter-scss`. When a sheet contains dialect recovery edge cases that
+trigger `has_error` in the tree-sitter grammar (plain CSS `//` browser-drop
+semantics, HTML `<!--`/`-->` delimiters, custom-property `{...}` token blocks,
+or SCSS `--prop: //url;` values) or when a grammar is unavailable,
+`_parse_sheet_recovery` preserves exact CSS/SCSS/LESS semantics.
 """
 
 from __future__ import annotations
 
-import re
 from collections import Counter
 from dataclasses import dataclass, field
-from typing import Iterator
+from typing import Callable, Iterator
+from urllib.parse import urlsplit
 
+from . import _treesitter
 from .base import ClassInfo, FunctionInfo, ImportInfo, ParameterInfo, ParseResult
 from .comments import CommentToken
 
@@ -50,11 +46,17 @@ __all__ = [
     "Node",
     "Sheet",
     "adapter",
+    "blank_strings",
+    "blank_urls",
     "dialect_for",
+    "import_layer",
+    "is_property_name",
+    "iter_class_or_id",
     "iter_styled_blocks",
     "normalize_selector",
     "parse_sheet",
     "split_top_level",
+    "strip_important",
     "utility_declarations",
 ]
 
@@ -62,35 +64,338 @@ _LANGUAGE_NAME = "css"
 
 # At-rules whose body is a definition, not styles applied where they stand.
 _DEFINITION_AT_RULES = frozenset({"mixin", "function"})
-_AT_NAME_RE = re.compile(r"^@([\w-]+)")
-_DEFINITION_RE = re.compile(r"^@[\w-]+\s+([\w-]+)\s*(?:\((.*)\))?", re.DOTALL)
-_LESS_MIXIN_HEAD_RE = re.compile(r"^([.#][\w-]+)\s*\(")
-_LESS_GUARD_RE = re.compile(r"\s+when\s+.*$", re.DOTALL)
-_LESS_DETACHED_RE = re.compile(r"^(@[\w-]+)\s*:$")
-_LESS_VARIABLE_RE = re.compile(r"^(@[\w-]+)\s*:")
-_SCSS_VARIABLE_RE = re.compile(r"^(\$[\w-]+)\s*:")
-_NESTED_PROPERTY_RE = re.compile(r"^([A-Za-z-][\w-]*)\s*:(?:\s+(.*))?$", re.DOTALL)
-# A pending statement that is a custom property: its value is raw tokens, so a
-# `{}` block in it is text and, in SCSS, a `//` in it is not a comment.
-_CUSTOM_PROPERTY_HEAD_RE = re.compile(r"^\s*--[\w-]+\s*:")
-_PROPERTY_RE = re.compile(r"^(?:--[\w-]+|\*?-?[A-Za-z_][\w-]*)$")
-_IMPORTANT_RE = re.compile(r"!\s*important\s*$", re.IGNORECASE)
-_IMPORT_OPTIONS_RE = re.compile(r"^\s*\([^)]*\)")
-_IMPORT_TARGET_RE = re.compile(
-    r"""url\(\s*(['"]?)(?P<url>[^'")\s]*)\1\s*\)|(['"])(?P<str>.*?)\3"""
-)
-_IMPORT_LAYER_RE = re.compile(r"\blayer(?:\(\s*([^)]*?)\s*\))?(?![\w-])", re.IGNORECASE)
-_SCHEME_RE = re.compile(r"^[A-Za-z][\w+.-]*:")
-_AT_ROOT_QUERY_RE = re.compile(r"^\(\s*(with|without)\s*:\s*([^)]*)\)$")
-_ESCAPE = r"\\(?:[0-9a-fA-F]{1,6}\s?|.)"
-# An ident may start with `--`, a letter (any script), an underscore or an escape.
-_CLASS_OR_ID_RE = re.compile(
-    r"(?<!\\)[.#]((?:--|-?(?:[^\W\d]|" + _ESCAPE + r"))(?:[\w-]|" + _ESCAPE + r")*)"
-)
-_ESCAPE_RE = re.compile(r"\\([0-9a-fA-F]{1,6})\s?|\\(.)", re.DOTALL)
-_STRING_RE = re.compile(r'"(?:\\.|[^"\\])*"|' + r"'(?:\\.|[^'\\])*'", re.DOTALL)
-_BRACKET_RE = re.compile(r"(?<!\\)\[(?:\\.|[^\]\\])*\]", re.DOTALL)
-_URL_RE = re.compile(r"url\([^)]*\)", re.IGNORECASE)
+_BLOCK_NODE_TYPES = frozenset({"block", "keyframe_block_list"})
+_COMMENT_NODE_TYPES = frozenset({"comment", "single_line_comment"})
+_WRAPPER_CLAUSE_TYPES = frozenset({"else_clause", "else_if_clause"})
+_HEX_DIGITS = frozenset("0123456789abcdefABCDEF")
+
+
+def _is_word_char(ch: str) -> bool:
+    return ch.isalnum() or ch == "_"
+
+
+def _is_ident_char(ch: str) -> bool:
+    return ch.isalnum() or ch in ("_", "-")
+
+
+def _scan_ident(text: str, start: int) -> int:
+    i = start
+    n = len(text)
+    while i < n and _is_ident_char(text[i]):
+        i += 1
+    return i
+
+
+def _at_name(text: str) -> tuple[str, int] | None:
+    if not text.startswith("@"):
+        return None
+    end = _scan_ident(text, 1)
+    return (text[1:end], end) if end > 1 else None
+
+
+def _definition_head(prelude: str) -> tuple[str, str] | None:
+    at = _at_name(prelude)
+    if at is None:
+        return None
+    i = at[1]
+    n = len(prelude)
+    if i >= n or not prelude[i].isspace():
+        return None
+    while i < n and prelude[i].isspace():
+        i += 1
+    end = _scan_ident(prelude, i)
+    if end == i:
+        return None
+    name = prelude[i:end]
+    rest = prelude[end:].lstrip()
+    if rest.startswith("("):
+        close = rest.rfind(")")
+        if close >= 1:
+            return name, rest[1:close]
+    return name, ""
+
+
+def _less_mixin_head(prelude: str) -> tuple[str, int] | None:
+    if not prelude or prelude[0] not in (".", "#"):
+        return None
+    end = _scan_ident(prelude, 1)
+    if end == 1:
+        return None
+    j = end
+    n = len(prelude)
+    while j < n and prelude[j].isspace():
+        j += 1
+    if j < n and prelude[j] == "(":
+        return prelude[:end], j + 1
+    return None
+
+
+def _strip_less_guard(prelude: str) -> str:
+    n = len(prelude)
+    i = 0
+    while i < n:
+        if prelude[i].isspace():
+            ws_start = i
+            while i < n and prelude[i].isspace():
+                i += 1
+            if prelude.startswith("when", i) and i + 4 < n and prelude[i + 4].isspace():
+                return prelude[:ws_start]
+        else:
+            i += 1
+    return prelude
+
+
+def _less_detached(prelude: str) -> str | None:
+    at = _at_name(prelude)
+    if at is None:
+        return None
+    return f"@{at[0]}" if prelude[at[1]:].strip() == ":" else None
+
+
+def _less_variable(text: str) -> str | None:
+    at = _at_name(text)
+    if at is None:
+        return None
+    return f"@{at[0]}" if text[at[1]:].lstrip().startswith(":") else None
+
+
+def _scss_variable(text: str) -> str | None:
+    if not text.startswith("$"):
+        return None
+    end = _scan_ident(text, 1)
+    if end > 1 and text[end:].lstrip().startswith(":"):
+        return text[:end]
+    return None
+
+
+def _nested_property(prelude: str) -> tuple[str, str] | None:
+    if not prelude or not ((prelude[0].isascii() and prelude[0].isalpha()) or prelude[0] == "-"):
+        return None
+    end = _scan_ident(prelude, 1)
+    j = end
+    n = len(prelude)
+    while j < n and prelude[j].isspace():
+        j += 1
+    if j >= n or prelude[j] != ":":
+        return None
+    rest = prelude[j + 1:]
+    if not rest:
+        return prelude[:end], ""
+    if rest[0].isspace():
+        return prelude[:end], rest.lstrip()
+    return None
+
+
+def _is_custom_property_head(text: str) -> bool:
+    s = text.lstrip()
+    if not s.startswith("--"):
+        return False
+    end = _scan_ident(s, 2)
+    return end > 2 and s[end:].lstrip().startswith(":")
+
+
+def is_property_name(prop: str) -> bool:
+    """Whether `prop` is a valid CSS custom or standard property name."""
+    if not prop:
+        return False
+    if prop.startswith("--"):
+        return len(prop) > 2 and all(_is_ident_char(ch) for ch in prop[2:])
+    s = prop[1:] if prop.startswith("*") else prop
+    if s.startswith("-"):
+        s = s[1:]
+    return bool(s) and s[0].isascii() and (s[0].isalpha() or s[0] == "_") and all(_is_ident_char(ch) for ch in s[1:])
+
+
+def strip_important(value: str) -> tuple[str, bool]:
+    """Strip a trailing `!important` flag (case-insensitive) and return `(cleaned, had_important)`."""
+    trimmed = value.rstrip()
+    if trimmed.lower().endswith("important"):
+        before = trimmed[:-9].rstrip()
+        if before.endswith("!"):
+            return before[:-1].strip(), True
+    return value, False
+
+
+def blank_strings(text: str, *, preserve_newlines: bool = False, replacement: str = "") -> str:
+    """Remove or blank single- and double-quoted strings, respecting backslash escapes."""
+    out: list[str] = []
+    i = 0
+    n = len(text)
+    while i < n:
+        ch = text[i]
+        if ch in ("'", '"'):
+            quote = ch
+            j = i + 1
+            while j < n:
+                if text[j] == "\\" and j + 1 < n:
+                    j += 2
+                    continue
+                if text[j] == quote:
+                    j += 1
+                    break
+                j += 1
+            if j <= n and j > i + 1 and text[j - 1] == quote:
+                if preserve_newlines:
+                    out.append("".join("\n" if c == "\n" else " " for c in text[i:j]))
+                elif replacement:
+                    out.append(replacement)
+                i = j
+                continue
+        out.append(ch)
+        i += 1
+    return "".join(out)
+
+
+def blank_urls(text: str, replacement: str = "") -> str:
+    """Remove or blank case-insensitive `url(...)` spans."""
+    out: list[str] = []
+    i = 0
+    n = len(text)
+    lowered = text.lower()
+    while i < n:
+        if lowered.startswith("url(", i):
+            close = text.find(")", i + 4)
+            if close >= 0:
+                if replacement:
+                    out.append(replacement)
+                i = close + 1
+                continue
+        out.append(text[i])
+        i += 1
+    return "".join(out)
+
+
+def _consume_escape(text: str, start: int) -> int:
+    """Return index just after a CSS escape starting at `text[start] == '\\\\'`, or `start` if none."""
+    n = len(text)
+    if start + 1 >= n or text[start] != "\\":
+        return start
+    j = start + 1
+    hex_end = j
+    while hex_end < n and hex_end - j < 6 and text[hex_end] in _HEX_DIGITS:
+        hex_end += 1
+    if hex_end > j:
+        if hex_end < n and text[hex_end].isspace():
+            return hex_end + 1
+        return hex_end
+    return start + 2
+
+
+def iter_class_or_id(text: str) -> Iterator[tuple[int, int, str, str]]:
+    """Yield `(start, end, prefix, ident)` for each unescaped `.class` or `#id` in `text`."""
+    i = 0
+    n = len(text)
+    while i < n:
+        ch = text[i]
+        if ch in (".", "#") and (i == 0 or text[i - 1] != "\\"):
+            j = i + 1
+            k = j
+            if text.startswith("--", j):
+                k = j + 2
+            else:
+                if k < n and text[k] == "-":
+                    k += 1
+                if k < n and text[k] == "\\":
+                    esc_end = _consume_escape(text, k)
+                    k = esc_end if esc_end > k else j
+                elif k < n and (text[k].isalpha() or text[k] == "_"):
+                    k += 1
+                else:
+                    k = j
+            if k > j:
+                while k < n:
+                    if text[k] == "\\":
+                        esc_end = _consume_escape(text, k)
+                        if esc_end == k:
+                            break
+                        k = esc_end
+                    elif _is_ident_char(text[k]):
+                        k += 1
+                    else:
+                        break
+                yield i, k, ch, text[j:k]
+                i = k
+                continue
+        i += 1
+
+
+def _strip_import_options(rest: str) -> str:
+    s = rest.lstrip()
+    if s.startswith("("):
+        close = s.find(")")
+        if close >= 0:
+            return s[close + 1:]
+    return rest
+
+
+def _scan_import_targets(rest: str) -> tuple[list[str], str]:
+    """Return `(targets, text_without_targets)` for `@import`/`@use`/`@forward` arguments."""
+    targets: list[str] = []
+    out: list[str] = []
+    i = 0
+    n = len(rest)
+    lowered = rest.lower()
+    while i < n:
+        if lowered.startswith("url(", i):
+            j = i + 4
+            while j < n and rest[j].isspace():
+                j += 1
+            quote = ""
+            if j < n and rest[j] in ("'", '"'):
+                quote = rest[j]
+                j += 1
+            val_start = j
+            while j < n and rest[j] not in ("'", '"', ")") and not rest[j].isspace():
+                j += 1
+            val = rest[val_start:j]
+            ok = True
+            if quote:
+                if j < n and rest[j] == quote:
+                    j += 1
+                else:
+                    ok = False
+            if ok:
+                while j < n and rest[j].isspace():
+                    j += 1
+                if j < n and rest[j] == ")":
+                    targets.append(val)
+                    out.append(" ")
+                    i = j + 1
+                    continue
+        if rest[i] in ("'", '"'):
+            quote = rest[i]
+            close = rest.find(quote, i + 1)
+            if close >= 0:
+                targets.append(rest[i + 1:close])
+                out.append(" ")
+                i = close + 1
+                continue
+        out.append(rest[i])
+        i += 1
+    return targets, "".join(out)
+
+
+def import_layer(rest: str) -> tuple[bool, str]:
+    """Return `(has_layer, layer_name)` from `@import` arguments (with `layer` or `layer(name)`)."""
+    _, without_targets = _scan_import_targets(rest)
+    lowered = without_targets.lower()
+    n = len(without_targets)
+    i = 0
+    while i < n:
+        pos = lowered.find("layer", i)
+        if pos < 0:
+            break
+        before_ok = pos == 0 or not _is_word_char(without_targets[pos - 1])
+        after = pos + 5
+        after_ok = after == n or not _is_ident_char(without_targets[after])
+        if before_ok and after_ok:
+            if after < n and without_targets[after] == "(":
+                close = without_targets.find(")", after + 1)
+                if close >= 0:
+                    return True, without_targets[after + 1:close].strip()
+            return True, ""
+        i = pos + 5
+    return False, ""
 
 
 def dialect_for(file_path: str) -> str:
@@ -243,7 +548,7 @@ def normalize_selector(selector: str) -> str:
 
 
 def _has_parent_reference(selector: str) -> bool:
-    return "&" in _STRING_RE.sub("", selector)
+    return "&" in blank_strings(selector)
 
 
 def _nest(child: str, parent: str, prefix: bool = True) -> str:
@@ -293,11 +598,14 @@ def _flatten(prelude: str, parents: list[str] | None, dialect: str, prefix: bool
 
 def _at_root_query(prelude: str):
     """(whether parent selectors survive, which enclosing at-rules survive) for an @at-root."""
-    match = _AT_ROOT_QUERY_RE.match(prelude[len("@at-root"):].strip())
-    if not match:
+    rest = prelude[len("@at-root"):].strip()
+    if not (rest.startswith("(") and rest.endswith(")") and ")" not in rest[1:-1]):
         return False, lambda name: True
-    mode = match.group(1).lower()
-    names = {name.lower() for name in match.group(2).split()}
+    mode, sep, rhs = rest[1:-1].partition(":")
+    mode = mode.strip().lower()
+    if not sep or mode not in ("with", "without"):
+        return False, lambda name: True
+    names = {name.lower() for name in rhs.split()}
     if mode == "without":
         if "all" in names:
             return False, lambda name: False
@@ -365,17 +673,38 @@ def _owner(stack: list[Node]) -> Node | None:
 
 
 def _without_strings_and_brackets(selector: str) -> str:
-    return _BRACKET_RE.sub("", _STRING_RE.sub("", selector))
+    text = blank_strings(selector)
+    out: list[str] = []
+    i = 0
+    n = len(text)
+    while i < n:
+        if text[i] == "[" and (i == 0 or text[i - 1] != "\\"):
+            j = i + 1
+            while j < n:
+                if text[j] == "\\" and j + 1 < n:
+                    j += 2
+                    continue
+                if text[j] == "]":
+                    j += 1
+                    break
+                j += 1
+            if j <= n and text[j - 1] == "]":
+                i = j
+                continue
+        out.append(text[i])
+        i += 1
+    return "".join(out)
 
 
 def _less_mixin(prelude: str) -> tuple[str, str] | None:
     """(name, parameters) for a LESS mixin definition, reading to the parenthesis that balances."""
-    head = _LESS_MIXIN_HEAD_RE.match(prelude)
-    if not head:
+    head = _less_mixin_head(prelude)
+    if head is None:
         return None
+    name, open_after = head
     depth = 0
     quote = ""
-    for index in range(head.end() - 1, len(prelude)):
+    for index in range(open_after - 1, len(prelude)):
         ch = prelude[index]
         if quote:
             if ch == quote:
@@ -390,7 +719,7 @@ def _less_mixin(prelude: str) -> tuple[str, str] | None:
                 rest = prelude[index + 1:].strip()
                 if rest and not rest.startswith("when") and rest != "!important":
                     return None
-                return head.group(1), prelude[head.end():index]
+                return name, prelude[open_after:index]
     return None
 
 
@@ -414,59 +743,57 @@ def _make_node(prelude: str, line: int, stack: list[Node], dialect: str, sheet: 
     applied = parent.applied if parent else True
     layer = _layer_of(stack)
     context = _context(stack)
-    at = _AT_NAME_RE.match(prelude)
-    if at:
-        name = at.group(1).lower()
+    at = _at_name(prelude)
+    if at is not None:
+        name, at_end = at[0].lower(), at[1]
         if name in _DEFINITION_AT_RULES:
-            match = _DEFINITION_RE.match(prelude)
+            defn = _definition_head(prelude)
             return Node(
                 "definition", prelude, line,
-                name=match.group(1) if match else name,
-                parameters=(match.group(2) or "") if match else "",
+                name=defn[0] if defn else name,
+                parameters=defn[1] if defn else "",
                 context=context, applied=False, layer=layer,
             )
         if dialect == "less":
-            detached = _LESS_DETACHED_RE.match(prelude)
+            detached = _less_detached(prelude)
             if detached:
                 if parent is None:
-                    _add_constant(sheet, detached.group(1))
-                return Node("detached", prelude, line, name=detached.group(1), context=context,
+                    _add_constant(sheet, detached)
+                return Node("detached", prelude, line, name=detached, context=context,
                             applied=False, layer=layer)
         if name == "at-root":
-            rest = prelude[at.end():].strip()
+            rest = prelude[at_end:].strip()
             if rest and not rest.startswith("("):
                 parents = _nearest_rule_selectors(stack) if _has_parent_reference(rest) else None
                 return Node("rule", prelude, line, name=name,
                             selectors=_flatten(rest, parents, dialect, prefix=False),
                             context=context, applied=applied, layer=layer)
         if name == "layer":
-            segment = prelude[at.end():].strip() or _anonymous_layer(sheet)
+            segment = prelude[at_end:].strip() or _anonymous_layer(sheet)
             layer = f"{layer}.{segment}" if layer else segment
             _register_layer(sheet, layer)
-        if dialect == "css" and "//" in _STRING_RE.sub("", prelude):
+        if dialect == "css" and "//" in blank_strings(prelude):
             applied = False  # an invalid prelude: the browser drops the whole block
         return Node("at-rule", prelude, line, name=name, selectors=list(_parent_selectors(stack) or []),
                     context=context, applied=applied and not name.endswith("keyframes"), layer=layer)
     if any(node.kind == "at-rule" and node.name.endswith("keyframes") for node in stack):
         return Node("keyframe", prelude, line, context=context, applied=False, layer=layer)
-    nested = _NESTED_PROPERTY_RE.match(prelude) if dialect == "scss" else None
+    nested = _nested_property(prelude) if dialect == "scss" else None
     owner = _owner(stack)
     if prelude.endswith(":") or (nested and owner is not None):
-        base = prelude[:-1].strip() if prelude.endswith(":") else nested.group(1)
+        base = prelude[:-1].strip() if prelude.endswith(":") else nested[0]
         prefix = f"{parent.name}-{base}" if parent is not None and parent.kind == "property-block" else base
-        value = "" if prelude.endswith(":") else (nested.group(2) or "").strip()
+        value = "" if prelude.endswith(":") else nested[1].strip()
         if owner is not None and value:
-            important = bool(_IMPORTANT_RE.search(value))
-            owner.declarations.append(Declaration(
-                prefix.lower(), _IMPORTANT_RE.sub("", value).strip(), important, line,
-            ))
+            cleaned, important = strip_important(value)
+            owner.declarations.append(Declaration(prefix.lower(), cleaned, important, line))
         return Node("property-block", prelude, line, name=prefix.lower(), context=context,
                     applied=False, layer=layer)
     less_mixin = _less_mixin(prelude)
     if less_mixin:
         return Node("definition", prelude, line, name=less_mixin[0], parameters=less_mixin[1],
                     context=context, applied=False, layer=layer)
-    selector_text = _LESS_GUARD_RE.sub("", prelude) if dialect == "less" else prelude
+    selector_text = _strip_less_guard(prelude) if dialect == "less" else prelude
     if dialect == "css" and "//" in _without_strings_and_brackets(selector_text):
         applied = False  # an invalid selector: the browser drops the whole rule
     parents = _parent_selectors(stack)
@@ -496,15 +823,28 @@ _TW_KEYWORDS = {
 }
 _TW_OVERFLOW = frozenset({"auto", "hidden", "clip", "visible", "scroll"})
 _TW_OVERSCROLL = frozenset({"auto", "contain", "none"})
-_TW_FILTER_RE = re.compile(
-    r"(?:blur|brightness|contrast|drop-shadow|grayscale|hue-rotate|invert|saturate|sepia)(?:-.+)?"
+_TW_FILTER_NAMES = (
+    "blur", "brightness", "contrast", "drop-shadow", "grayscale", "hue-rotate", "invert", "saturate", "sepia",
 )
-_TW_BACKDROP_RE = re.compile(
-    r"backdrop-(?:blur|brightness|contrast|grayscale|hue-rotate|invert|opacity|saturate|sepia)(?:-.+)?"
+_TW_BACKDROP_NAMES = (
+    "blur", "brightness", "contrast", "grayscale", "hue-rotate", "invert", "opacity", "saturate", "sepia",
 )
-_TW_TRANSFORM_RE = re.compile(r"(?:translate|rotate|scale|skew)(?:-[xyz])?-.+")
 # Utilities whose names begin like a layout utility's but set something else.
 _TW_NOT_LAYOUT = ("perspective-origin-", "inset-shadow-", "inset-ring-")
+
+
+def _matches_tw_prefix(bare: str, names: tuple[str, ...]) -> bool:
+    return any(bare == name or (bare.startswith(name + "-") and len(bare) > len(name) + 1) for name in names)
+
+
+def _is_tw_transform(bare: str) -> bool:
+    for prefix in ("translate-", "rotate-", "scale-", "skew-"):
+        if bare.startswith(prefix):
+            rest = bare[len(prefix):]
+            if rest.startswith(("x-", "y-", "z-")):
+                return len(rest) > 2
+            return bool(rest)
+    return False
 
 
 def _tw_value(suffix: str, negative: bool = False) -> str:
@@ -527,55 +867,46 @@ def _utility_declarations(utility: str) -> list[tuple[str, str]]:
         return [("position", bare)]
     if bare in _TW_DISPLAY:
         return [("display", _TW_DISPLAY[bare])]
-    match = re.fullmatch(r"inset-([xy])-(.+)", bare)
-    if match:
-        sides = ("left", "right") if match.group(1) == "x" else ("top", "bottom")
-        return [(side, _tw_value(match.group(2), negative)) for side in sides]
-    match = re.fullmatch(r"inset-(.+)", bare)
-    if match:
-        return [("inset", _tw_value(match.group(1), negative))]
-    match = re.fullmatch(r"(top|right|bottom|left)-(.+)", bare)
-    if match:
-        return [(match.group(1), _tw_value(match.group(2), negative))]
-    match = re.fullmatch(r"overflow-([xy])-(\w+)", bare)
-    if match and match.group(2) in _TW_OVERFLOW:
-        return [(f"overflow-{match.group(1)}", match.group(2))]
-    match = re.fullmatch(r"overflow-(\w+)", bare)
-    if match and match.group(1) in _TW_OVERFLOW:
-        return [("overflow", match.group(1))]
-    match = re.fullmatch(r"overscroll-([xy])-(\w+)", bare)
-    if match and match.group(2) in _TW_OVERSCROLL:
-        return [(f"overscroll-behavior-{match.group(1)}", match.group(2))]
-    match = re.fullmatch(r"overscroll-(\w+)", bare)
-    if match and match.group(1) in _TW_OVERSCROLL:
-        return [("overscroll-behavior", match.group(1))]
-    match = re.fullmatch(r"touch-(.+)", bare)
-    if match:
-        return [("touch-action", _tw_value(match.group(1)))]
-    match = re.fullmatch(r"(min-h|max-h|h)-(.+)", bare)
-    if match:
-        prop = {"min-h": "min-height", "max-h": "max-height", "h": "height"}[match.group(1)]
-        return [(prop, _tw_value(match.group(2)))]
-    match = re.fullmatch(r"(translate|rotate|scale)-none", bare)
-    if match:
-        return [(match.group(1), "none")]
+    if bare.startswith(("inset-x-", "inset-y-")) and len(bare) > 8:
+        sides = ("left", "right") if bare[6] == "x" else ("top", "bottom")
+        return [(side, _tw_value(bare[8:], negative)) for side in sides]
+    if bare.startswith("inset-") and len(bare) > 6:
+        return [("inset", _tw_value(bare[6:], negative))]
+    for side in ("top", "right", "bottom", "left"):
+        if bare.startswith(side + "-") and len(bare) > len(side) + 1:
+            return [(side, _tw_value(bare[len(side) + 1:], negative))]
+    if bare.startswith(("overflow-x-", "overflow-y-")) and bare[11:] in _TW_OVERFLOW:
+        return [(f"overflow-{bare[9]}", bare[11:])]
+    if bare.startswith("overflow-") and bare[9:] in _TW_OVERFLOW:
+        return [("overflow", bare[9:])]
+    if bare.startswith(("overscroll-x-", "overscroll-y-")) and bare[13:] in _TW_OVERSCROLL:
+        return [(f"overscroll-behavior-{bare[11]}", bare[13:])]
+    if bare.startswith("overscroll-") and bare[11:] in _TW_OVERSCROLL:
+        return [("overscroll-behavior", bare[11:])]
+    if bare.startswith("touch-") and len(bare) > 6:
+        return [("touch-action", _tw_value(bare[6:]))]
+    for prefix, prop in (("min-h-", "min-height"), ("max-h-", "max-height"), ("h-", "height")):
+        if bare.startswith(prefix) and len(bare) > len(prefix):
+            return [(prop, _tw_value(bare[len(prefix):]))]
+    if bare in ("translate-none", "rotate-none", "scale-none"):
+        return [(bare[:-5], "none")]
     if bare in ("transform", "transform-gpu", "transform-cpu"):
         return [("transform", "var(--tw-transform)")]
     if bare == "transform-none":
         return [("transform", "none")]
-    if _TW_TRANSFORM_RE.fullmatch(bare):
+    if _is_tw_transform(bare):
         return [("transform", utility)]
     if bare == "filter":
         return [("filter", "var(--tw-filter)")]
     if bare == "filter-none":
         return [("filter", "none")]
-    if _TW_FILTER_RE.fullmatch(bare):
+    if _matches_tw_prefix(bare, _TW_FILTER_NAMES):
         return [("filter", utility)]
     if bare == "backdrop-filter":
         return [("backdrop-filter", "var(--tw-backdrop-filter)")]
     if bare in ("backdrop-filter-none", "backdrop-none"):
         return [("backdrop-filter", "none")]
-    if _TW_BACKDROP_RE.fullmatch(bare):
+    if bare.startswith("backdrop-") and _matches_tw_prefix(bare[9:], _TW_BACKDROP_NAMES):
         return [("backdrop-filter", utility)]
     for prefix, prop in (("will-change-", "will-change"), ("contain-", "contain"), ("perspective-", "perspective")):
         if bare.startswith(prefix) and len(bare) > len(prefix):
@@ -614,10 +945,7 @@ def utility_declarations(token: str) -> list[tuple[str, str, bool, str]]:
 
 
 def _apply(target: Node, rest: str, line: int) -> None:
-    rest = rest.strip()
-    all_important = bool(_IMPORTANT_RE.search(rest))
-    if all_important:
-        rest = _IMPORTANT_RE.sub("", rest)
+    rest, all_important = strip_important(rest.strip())
     for token in rest.split():
         for prop, value, important, condition in utility_declarations(token):
             target.declarations.append(Declaration(
@@ -627,7 +955,7 @@ def _apply(target: Node, rest: str, line: int) -> None:
 
 def _import_info(spec: str) -> ImportInfo:
     spec = spec.strip()
-    if not spec or _SCHEME_RE.match(spec) or spec.startswith(("//", "~", "@")):
+    if not spec or bool(urlsplit(spec).scheme) or spec.startswith(("//", "~", "@")):
         return ImportInfo(module=spec, is_internal=False)
     # A stylesheet import is a URL relative to the importing file, and a Sass
     # load resolves against the importing file first, so a bare "variables"
@@ -638,10 +966,8 @@ def _import_info(spec: str) -> ImportInfo:
 
 
 def _import_specs(rest: str, name: str) -> list[str]:
-    rest = _IMPORT_OPTIONS_RE.sub("", rest)  # LESS: @import (reference) "x";
-    specs = []
-    for match in _IMPORT_TARGET_RE.finditer(rest):
-        specs.append(match.group("str") if match.group("str") is not None else match.group("url"))
+    cleaned = _strip_import_options(rest)  # LESS: @import (reference) "x";
+    specs, _ = _scan_import_targets(cleaned)
     # @use and @forward load one module; only @import takes a list.
     return specs if name == "import" else specs[:1]
 
@@ -659,57 +985,52 @@ def _add_variable(sheet: Sheet, name: str, start: int, end: int) -> None:
 
 def _statement(sheet: Sheet, text: str, start: int, end: int, stack: list[Node], dialect: str) -> None:
     parent = stack[-1] if stack else None
-    at = _AT_NAME_RE.match(text)
-    if at:
-        variable = _LESS_VARIABLE_RE.match(text)
+    at = _at_name(text)
+    if at is not None:
+        variable = _less_variable(text)
         if variable:
             if parent is None:
-                _add_variable(sheet, variable.group(1), start, end)
+                _add_variable(sheet, variable, start, end)
             return
-        name = at.group(1).lower()
+        name, at_end = at[0].lower(), at[1]
         if name in ("import", "use", "forward"):
-            rest = text[at.end():]
-            layered = None
-            if name == "import":
-                without_targets = _IMPORT_TARGET_RE.sub(" ", rest)
-                layered = _IMPORT_LAYER_RE.search(without_targets)
+            rest = text[at_end:]
+            has_layer, layer_name = import_layer(rest) if name == "import" else (False, "")
             for spec in _import_specs(rest, name):
                 if spec == "tailwindcss" or spec.startswith("tailwindcss/"):
                     sheet.tailwind = "v4"
                     sheet.imports.append(ImportInfo(module=spec, is_internal=False))
                     continue
-                if layered is None and not sheet.layers:
+                if not has_layer and not sheet.layers:
                     sheet.imports_before_layers = True
                 sheet.imports.append(_import_info(spec))
-            if layered is not None:
-                _register_layer(sheet, (layered.group(1) or "").strip() or _anonymous_layer(sheet))
+            if has_layer:
+                _register_layer(sheet, layer_name or _anonymous_layer(sheet))
         elif name == "tailwind":
             sheet.tailwind = sheet.tailwind or "v3"
         elif name == "apply" and parent is not None:
             target = parent if parent.kind != "property-block" else (_owner(stack) or parent)
-            _apply(target, text[at.end():], start)
+            _apply(target, text[at_end:], start)
         elif name == "layer":
-            for segment in split_top_level(text[at.end():]):
+            for segment in split_top_level(text[at_end:]):
                 full = f"{parent.layer}.{segment}" if parent is not None and parent.layer else segment
                 _register_layer(sheet, full)
         return
-    variable = _SCSS_VARIABLE_RE.match(text)
+    variable = _scss_variable(text)
     if variable:
         if parent is None:
-            _add_variable(sheet, variable.group(1), start, end)
+            _add_variable(sheet, variable, start, end)
         return
     if parent is None or ":" not in text:
         return
     prop, value = text.split(":", 1)
     prop = prop.strip()
-    if not _PROPERTY_RE.match(prop):
+    if not is_property_name(prop):
         return
     value = value.strip()
-    if dialect == "css" and not prop.startswith("--") and "//" in _URL_RE.sub("", _STRING_RE.sub("", value)):
+    if dialect == "css" and not prop.startswith("--") and "//" in blank_urls(blank_strings(value)):
         return  # an invalid value: the browser drops the declaration
-    important = bool(_IMPORTANT_RE.search(value))
-    if important:
-        value = _IMPORTANT_RE.sub("", value).strip()
+    value, important = strip_important(value)
     if prop.startswith("--"):
         _add_constant(sheet, prop)
     else:
@@ -719,6 +1040,20 @@ def _statement(sheet: Sheet, text: str, start: int, end: int, stack: list[Node],
         prop = f"{parent.name}-{prop}"
         target = _owner(stack) or parent
     target.declarations.append(Declaration(prop, value, important, start))
+
+
+def _dispatch_statement(
+    sheet: Sheet,
+    text: str,
+    start: int,
+    end: int,
+    stack: list[Node],
+    dialect: str,
+    on_statement: Callable[[str, int, int, Node | None], None] | None,
+) -> None:
+    if on_statement is not None:
+        on_statement(text, start, end, stack[-1] if stack else None)
+    _statement(sheet, text, start, end, stack, dialect)
 
 
 def _balanced_end(content: str, start: int) -> int:
@@ -784,10 +1119,8 @@ def _trailing_comment(line: str) -> int:
 
 def _bracket_balance(code: str) -> int:
     """Open parentheses and brackets minus closed ones, outside strings."""
-    balance = 0
-    for part in _STRING_RE.split(code):
-        balance += part.count("(") + part.count("[") - part.count(")") - part.count("]")
-    return balance
+    cleaned = blank_strings(code)
+    return cleaned.count("(") + cleaned.count("[") - cleaned.count(")") - cleaned.count("]")
 
 
 def _indented_to_scss(content: str) -> str:
@@ -798,6 +1131,9 @@ def _indented_to_scss(content: str) -> str:
     and `+name` is `@include name`. A statement continues over the next lines
     while it ends with a comma or leaves a parenthesis open. A `//` comment runs
     over the deeper lines below it, and so does a `/*` comment left open.
+
+    Kept because `tree-sitter-language-pack 1.13.5` ships `scss` but no indented
+    `sass` grammar.
     """
     lines = content.split("\n")
     code = list(lines)
@@ -873,12 +1209,180 @@ def _indented_to_scss(content: str) -> str:
     return "\n".join(f"{c}{s} {t}" if t else f"{c}{s}" for c, s, t in zip(code, suffix, tail))
 
 
-def parse_sheet(content: str, dialect: str = "scss") -> Sheet:
-    """Tokenize a stylesheet into its block tree, imports, constants, layers and comments."""
-    if content.startswith("\ufeff"):
-        content = content[1:]
-    if dialect == "sass":
-        content, dialect = _indented_to_scss(content), "scss"
+def _record_ts_comment(node, raw: bytes, sheet: Sheet) -> None:
+    line = node.start_point[0] + 1
+    col = node.start_point[1]
+    text_raw = raw[node.start_byte:node.end_byte].decode("utf-8", errors="replace")
+    is_block = text_raw.startswith("/*")
+    sheet.comments.append(_comment(text_raw, line, col, line in sheet.code_lines, block=is_block))
+
+
+def _extract_ts_span(
+    nodes: list,
+    span_start: int,
+    span_end: int,
+    raw: bytes,
+    sheet: Sheet,
+    dialect: str,
+) -> tuple[str, int, int]:
+    """Extract normalized text, `(start_line, end_line)` from `nodes` while recording code lines and comments."""
+    if not nodes or span_end <= span_start:
+        return "", 0, 0
+    slice_bytes = raw[span_start:span_end]
+    first_row = nodes[0].start_point[0]
+    last_row = nodes[-1].end_point[0]
+    if first_row == last_row and b"/*" not in slice_bytes and (dialect == "css" or b"//" not in slice_bytes):
+        text = " ".join(slice_bytes.decode("utf-8", errors="replace").split())
+        if text:
+            line = first_row + 1
+            sheet.code_lines.add(line)
+            return text, line, line
+        return "", 0, 0
+
+    comments: list = []
+    start_line = 0
+    end_line = 0
+    walk = list(reversed(nodes))
+    while walk:
+        cur = walk.pop()
+        if cur.type in _COMMENT_NODE_TYPES:
+            _record_ts_comment(cur, raw, sheet)
+            comments.append(cur)
+            continue
+        kids = cur.children
+        if kids:
+            walk.extend(reversed(kids))
+            continue
+        seg = raw[cur.start_byte:cur.end_byte]
+        if seg.strip():
+            r0 = cur.start_point[0] + 1
+            r1 = cur.end_point[0] + 1
+            if not start_line:
+                start_line = r0
+            end_line = r1
+            sheet.code_lines.update(range(r0, r1 + 1))
+
+    if not comments:
+        text = " ".join(slice_bytes.decode("utf-8", errors="replace").split())
+        return text, start_line, end_line
+    parts: list[bytes] = []
+    cursor = span_start
+    for comment_node in comments:
+        if comment_node.start_byte > cursor:
+            parts.append(raw[cursor:comment_node.start_byte])
+        parts.append(b" ")
+        cursor = max(cursor, comment_node.end_byte)
+    if cursor < span_end:
+        parts.append(raw[cursor:span_end])
+    text = " ".join(b"".join(parts).decode("utf-8", errors="replace").split())
+    return text, start_line, end_line
+
+
+def _parse_with_tree_sitter(
+    content: str,
+    dialect: str,
+    on_statement: Callable[[str, int, int, Node | None], None] | None,
+) -> Sheet | None:
+    """Parse error-free CSS/SCSS/LESS via tree-sitter iteratively; None on grammar absence or error."""
+    pair = _treesitter.get_parser(dialect)
+    if pair is None:
+        return None
+    raw = content.encode("utf-8")
+    tree = pair[0].parse(raw)
+    root = tree.root_node
+    if root.has_error:
+        return None
+
+    sheet = Sheet()
+    node_stack: list[Node] = []
+
+    def close(node: Node, end: int) -> None:
+        node.end_line = end
+        if node.kind == "detached" and not node_stack:
+            sheet.variables.append((node.name, node.line, end))
+
+    work: list[tuple] = [("visit", child) for child in reversed(root.children)]
+    while work:
+        tag = work.pop()
+        if tag[0] == "close":
+            _, css_node, end_line = tag
+            sheet.code_lines.add(end_line)
+            if node_stack and node_stack[-1] is css_node:
+                node_stack.pop()
+            close(css_node, end_line)
+            continue
+
+        ts_node = tag[1]
+        ntype = ts_node.type
+        if ntype in _COMMENT_NODE_TYPES:
+            _record_ts_comment(ts_node, raw, sheet)
+            continue
+        if ntype in (";", "{", "}"):
+            sheet.code_lines.add(ts_node.start_point[0] + 1)
+            continue
+
+        kids = ts_node.children
+        blk_idx = -1
+        for idx, child in enumerate(kids):
+            if child.type in _BLOCK_NODE_TYPES:
+                blk_idx = idx
+                break
+
+        if blk_idx >= 0:
+            blk = kids[blk_idx]
+            before = kids[:blk_idx]
+            after = kids[blk_idx + 1:]
+            prelude, start_line, _ = _extract_ts_span(before, ts_node.start_byte, blk.start_byte, raw, sheet, dialect)
+            open_line = blk.start_point[0] + 1
+            sheet.code_lines.add(open_line)
+            css_node = _make_node(prelude, start_line or open_line, node_stack, dialect, sheet)
+            (node_stack[-1].children if node_stack else sheet.nodes).append(css_node)
+            node_stack.append(css_node)
+            for child in reversed(after):
+                work.append(("visit", child))
+            work.append(("close", css_node, blk.end_point[0] + 1))
+            blk_kids = blk.children
+            for child in reversed(blk_kids):
+                if child.type in ("{", "}"):
+                    continue
+                work.append(("visit", child))
+            continue
+
+        if ntype in _WRAPPER_CLAUSE_TYPES and kids:
+            for child in reversed(kids):
+                work.append(("visit", child))
+            continue
+
+        stmt_nodes = kids if kids else [ts_node]
+        end_byte = ts_node.end_byte
+        stmt_end_line = ts_node.end_point[0] + 1
+        if kids and kids[-1].type == ";":
+            semi = kids[-1]
+            sheet.code_lines.add(semi.start_point[0] + 1)
+            stmt_nodes = kids[:-1]
+            end_byte = semi.start_byte
+            stmt_end_line = semi.start_point[0] + 1
+        text, start_line, inner_end = _extract_ts_span(stmt_nodes, ts_node.start_byte, end_byte, raw, sheet, dialect)
+        if text:
+            _dispatch_statement(
+                sheet,
+                text,
+                start_line or (ts_node.start_point[0] + 1),
+                max(inner_end, stmt_end_line),
+                node_stack,
+                dialect,
+                on_statement,
+            )
+
+    return sheet
+
+
+def _parse_sheet_recovery(
+    content: str,
+    dialect: str,
+    on_statement: Callable[[str, int, int, Node | None], None] | None,
+) -> Sheet:
+    """Structural recovery tokenizer for stylesheets with dialect edge cases (`has_error`) or no grammar."""
     sheet = Sheet()
     stack: list[Node] = []
     buf: list[str] = []
@@ -916,7 +1420,7 @@ def parse_sheet(content: str, dialect: str = "scss") -> Sheet:
     def end_statement() -> None:
         text, start = pending()
         if text:
-            _statement(sheet, text, start, line, stack, dialect)
+            _dispatch_statement(sheet, text, start, line, stack, dialect, on_statement)
 
     def close(node: Node, end: int) -> None:
         node.end_line = end
@@ -960,7 +1464,7 @@ def parse_sheet(content: str, dialect: str = "scss") -> Sheet:
                 buf.append(" ")
             continue
         if (line_comments and not in_url and content.startswith("//", i)
-                and not _CUSTOM_PROPERTY_HEAD_RE.match("".join(buf))):
+                and not _is_custom_property_head("".join(buf))):
             stop = content.find("\n", i)
             stop = n if stop < 0 else stop
             sheet.comments.append(_comment(content[i:stop], line, i - line_start, line_has_code, block=False))
@@ -1001,7 +1505,7 @@ def parse_sheet(content: str, dialect: str = "scss") -> Sheet:
         elif ch == "]":
             close_frame(("bracket",))
         elif not frames and ch == "{":
-            if _CUSTOM_PROPERTY_HEAD_RE.match("".join(buf)):
+            if _is_custom_property_head("".join(buf)):
                 j = _balanced_end(content, i)
                 take(content[i:j], i)
                 i = j
@@ -1039,6 +1543,23 @@ def parse_sheet(content: str, dialect: str = "scss") -> Sheet:
     return sheet
 
 
+def parse_sheet(
+    content: str,
+    dialect: str = "scss",
+    *,
+    on_statement: Callable[[str, int, int, Node | None], None] | None = None,
+) -> Sheet:
+    """Parse a stylesheet into its block tree, imports, constants, layers and comments."""
+    if content.startswith("\ufeff"):
+        content = content[1:]
+    if dialect == "sass":
+        content, dialect = _indented_to_scss(content), "scss"
+    parsed = _parse_with_tree_sitter(content, dialect, on_statement)
+    if parsed is not None:
+        return parsed
+    return _parse_sheet_recovery(content, dialect, on_statement)
+
+
 def _comment(raw: str, line: int, column: int, inline: bool, block: bool) -> CommentToken:
     if not block:
         return CommentToken(line_number=line, column=column, text=raw[2:].strip(), raw_text=raw,
@@ -1071,14 +1592,27 @@ def _parameters(raw: str) -> list[ParameterInfo]:
 
 
 def _decode_escapes(name: str) -> str:
-    def replace(match: re.Match) -> str:
-        if match.group(1):
-            code = int(match.group(1), 16)
-            # CSS Syntax: zero, a surrogate or a value past the last code point is U+FFFD.
-            return chr(code) if 0 < code <= 0x10FFFF and not 0xD800 <= code <= 0xDFFF else "\ufffd"
-        return match.group(2)
-
-    return _ESCAPE_RE.sub(replace, name)
+    out: list[str] = []
+    i = 0
+    n = len(name)
+    while i < n:
+        if name[i] == "\\" and i + 1 < n:
+            j = i + 1
+            hex_end = j
+            while hex_end < n and hex_end - j < 6 and name[hex_end] in _HEX_DIGITS:
+                hex_end += 1
+            if hex_end > j:
+                code = int(name[j:hex_end], 16)
+                # CSS Syntax: zero, a surrogate or a value past the last code point is U+FFFD.
+                out.append(chr(code) if 0 < code <= 0x10FFFF and not 0xD800 <= code <= 0xDFFF else "\ufffd")
+                i = hex_end + 1 if hex_end < n and name[hex_end].isspace() else hex_end
+                continue
+            out.append(name[i + 1])
+            i += 2
+            continue
+        out.append(name[i])
+        i += 1
+    return "".join(out)
 
 
 class _StylesheetAdapter:
@@ -1125,10 +1659,10 @@ class _StylesheetAdapter:
                 add(ClassInfo(name=name, kind="rule", line_number=node.line, end_line=node.end_line))
                 for selector in node.selectors:
                     text = _without_strings_and_brackets(selector)
-                    for match in _CLASS_OR_ID_RE.finditer(text):
-                        if text.startswith(("#{", "@{"), match.end()):
+                    for _, end, _, ident in iter_class_or_id(text):
+                        if text.startswith(("#{", "@{"), end):
                             continue  # an interpolated name: the prefix alone names nothing
-                        exported.setdefault(_decode_escapes(match.group(1)))
+                        exported.setdefault(_decode_escapes(ident))
             pending_nodes.extend((child, False) for child in reversed(node.children))
 
         ordered = [info for _, _, info in sorted(entries, key=lambda entry: entry[:2])]

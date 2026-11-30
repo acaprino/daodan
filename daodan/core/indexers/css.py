@@ -628,16 +628,11 @@ def _sheet(rel: str, text: str, dialect: str, offset: int = 0, inline: bool = Fa
     """One stylesheet, or a `<style>` block (`offset` lines down) or a style attribute (`inline`); `scope`: the
     component a scoped block belongs to, or the CSS Module a module block is."""
     statements = []
-    original = stylesheet._statement
-
-    def observe(sheet, statement, start, end, stack, dialect_):
-        statements.append((statement, start + offset, stack[-1] if stack else None))
-        return original(sheet, statement, start, end, stack, dialect_)
-    stylesheet._statement = observe
-    try:
-        sheet = stylesheet.parse_sheet(text, dialect)
-    finally:
-        stylesheet._statement = original
+    sheet = stylesheet.parse_sheet(
+        text,
+        dialect,
+        on_statement=lambda statement, start, end, parent: statements.append((statement, start + offset, parent)),
+    )
     module = scope or (rel if MODULE_RE.search(rel) else None)
     out, owner, parents, local, layers = [], {}, {}, collections.defaultdict(dict), []
 
@@ -813,8 +808,8 @@ def tree_records(rel: str, tree: list, dialect: str, offset: int = 0, module: st
         for item in n.get("extends") or ():
             out.append({"t": "classes", "kind": "class", "file": rel, "line": line, "from": here,
                         "chain": [":extend"], "alts": [[{"s": " ".join(
-                            m.group(1) for m in stylesheet._CLASS_OR_ID_RE.finditer(item["sel"])
-                            if m.group(0)[0] == ".")}]]})
+                            ident for _, _, prefix, ident in stylesheet.iter_class_or_id(item["sel"])
+                            if prefix == ".")}]]})
         for part in n["sel"]:
             if isinstance(part, dict) and "v" in part:
                 refs([{"k": "var", "name": part["v"], "ns": part.get("ns")}], inner, line)
@@ -994,7 +989,7 @@ def tree_records(rel: str, tree: list, dialect: str, offset: int = 0, module: st
             return
         if name == "apply":
             out.append({"t": "classes", "kind": "class", "file": rel, "line": line, "from": frame.here,
-                        "chain": ["@apply"], "alts": [[{"s": stylesheet._IMPORTANT_RE.sub("", params)}]]})
+                        "chain": ["@apply"], "alts": [[{"s": stylesheet.strip_important(params)[0]}]]})
             return
         if name == "layer":
             for segment in stylesheet.split_top_level(params) or ([] if kids is None else ["(anonymous)"]):
@@ -1105,8 +1100,8 @@ def tree_records(rel: str, tree: list, dialect: str, offset: int = 0, module: st
                 for part in stylesheet.split_top_level(text):
                     for match in PLACEHOLDER_RE.finditer(part):
                         out.append(_ref("placeholder", match.group(1), "%" + match.group(1), rel, line, frame.here))
-                classes = " ".join(m.group(1) for m in stylesheet._CLASS_OR_ID_RE.finditer(text)
-                                   if m.group(0)[0] == ".")
+                classes = " ".join(ident for _, _, prefix, ident in stylesheet.iter_class_or_id(text)
+                                   if prefix == ".")
                 if classes:
                     out.append({"t": "classes", "kind": "class", "file": rel, "line": line, "from": frame.here,
                                 "chain": [":extend" if less else "@extend"], "alts": [[{"s": classes}]]})
@@ -1239,9 +1234,9 @@ def _statement(text, line, node, source, rel, dialect, module, parents, local, l
                     alias = re.search(r"\bas\s+(\*|[\w-]+)\s*(?:with\b|$)", rest)
                     ns = alias.group(1) if alias else re.sub(r"^_|\.(s[ac]ss|css)$", "", spec.rsplit("/", 1)[-1])
                 out.append(_ref("import", spec, spec, rel, line, rel, sass=name if dialect != "css" else None, ns=ns))
-            layered = stylesheet._IMPORT_LAYER_RE.search(stylesheet._IMPORT_TARGET_RE.sub(" ", rest))
-            if name == "import" and layered is not None and layered.group(1):
-                layers.append((line, layered.group(1).strip(), rel))
+            has_layer, layer_name = stylesheet.import_layer(rest)
+            if name == "import" and has_layer and layer_name:
+                layers.append((line, layer_name, rel))
             return out
         if name == "tailwind":
             return [_ref("import", "tailwindcss", f"@tailwind {rest}", rel, line, rel, package="tailwindcss")]
@@ -1269,7 +1264,7 @@ def _statement(text, line, node, source, rel, dialect, module, parents, local, l
             return [_ref("source", spec, spec, rel, line, rel)]
         if name == "apply" and node is not None:
             return [{"t": "classes", "kind": "class", "file": rel, "line": line, "from": source, "chain": ["@apply"],
-                     "alts": [[{"s": stylesheet._IMPORTANT_RE.sub("", rest)}]]}]
+                     "alts": [[{"s": stylesheet.strip_important(rest)[0]}]]}]
         if name == "extend" and node is not None:
             return [{"t": "classes", "kind": "class", "file": rel, "line": line, "from": source, "chain": ["@extend"],
                      "alts": [[{"s": " ".join(w[1:] for w in rest.replace(",", " ").split() if w.startswith("."))}]]}]
@@ -1291,12 +1286,12 @@ def _statement(text, line, node, source, rel, dialect, module, parents, local, l
     if node is None or ":" not in text:
         return []
     prop, value = (part.strip() for part in text.split(":", 1))
-    if not stylesheet._PROPERTY_RE.match(prop):
+    if not stylesheet.is_property_name(prop):
         return []
     in_face = node.kind == "at-rule" and node.name == "font-face"
     if module and node.kind == "rule" and node.selectors == [":export"]:
         return [_node(f"{rel}:{line} :export {prop}", "export", rel, line, [("export", prop, module)])]
-    out = declaration(rel, line, source, prop, stylesheet._IMPORTANT_RE.sub("", value).strip(), in_face=in_face,
+    out = declaration(rel, line, source, prop, stylesheet.strip_important(value)[0].strip(), in_face=in_face,
                       module=module)
     if dialect == "scss":
         out += _sass_refs(value, rel, line, source, node, parents, local)
@@ -1372,7 +1367,7 @@ def declaration(rel: str, line: int, source: str, prop: str, value: str | None, 
         for name in (match.group(1) if match else value).split():
             out.append(_ref("composes", name, "." + name, rel, line, source, chain, module=module, origin=origin))
     if module and lower != "composes" and not script:  # a word may be one of the module's `@value` names
-        plain = stylesheet._STRING_RE.sub(" ", stylesheet._URL_RE.sub(" ", value))
+        plain = stylesheet.blank_strings(stylesheet.blank_urls(value, replacement=" "), replacement=" ")
         for word in dict.fromkeys(re.findall(r"(?<![\w$@#.-])([A-Za-z_][\w-]*)(?![\w(-])", plain)):
             out.append(_ref("css-value", word, word, rel, line, source, chain, module=module, optional=True))
     return out
@@ -1423,7 +1418,7 @@ def css_value(rest: str, rel: str, line: int, source: str, module: str | None) -
 def var_refs(text: str, rel: str, line: int, source: str, chain=(), strings: bool = True) -> list[dict]:
     """Every `var(--x)` of a CSS text, outside its strings unless `strings` is False (a script's literal, quotes
     and all); the line of each counted inside the text."""
-    plain = stylesheet._STRING_RE.sub(lambda m: re.sub(r"[^\n]", " ", m.group()), text) if strings else text
+    plain = stylesheet.blank_strings(text, preserve_newlines=True) if strings else text
     return [_ref("custom-property", m.group(1), m.group(1), rel, line + text[:m.start()].count("\n"), source, chain,
                  fallback=(m.group(2) or "").strip() or None) for m in VAR_RE.finditer(plain)]
 
@@ -1486,15 +1481,17 @@ def _selector_names(selectors: list[str], module: str | None) -> list[tuple]:
         if svelte:  # Svelte: a compound selector led by `:global(...)` is global as a whole (`:global(html).dark`)
             text = SVELTE_GLOBAL_RE.sub(r":global(\1\2)", text)
         events = sorted([(m.start(), 0, m) for m in MODE_RE.finditer(text)] +
-                        [(m.start(), 1, m) for m in stylesheet._CLASS_OR_ID_RE.finditer(text)
-                         if not text.startswith(("#{", "@{"), m.end())], key=lambda item: item[:2])
+                        [(start, 1, (prefix, ident))
+                         for start, end, prefix, ident in stylesheet.iter_class_or_id(text)
+                         if not text.startswith(("#{", "@{"), end)], key=lambda item: item[:2])
         mode, stack = "local", []
         deep = module.replace("scoped:", "deep:", 1) if module and module.startswith("scoped:") else None
         for _, kind, match in events:
             if kind == 1:
+                prefix, ident = match
                 scope = module if module and mode == "local" else deep if mode == "deep" else None
-                names.add(("class" if match.group(0)[0] == "." else "id",
-                           stylesheet._decode_escapes(match.group(1)), scope))
+                names.add(("class" if prefix == "." else "id",
+                           stylesheet._decode_escapes(ident), scope))
             elif match.group(1):
                 if match.group(2):
                     stack.append(mode)
@@ -2171,8 +2168,8 @@ def graph(project_dir: Path, records: list, tailwind: dict | None, files: list[s
                     refs.append(item)
         elif kind == "css-in-js":
             text = stylesheet._without_strings_and_brackets(record["selector"])
-            for match in stylesheet._CLASS_OR_ID_RE.finditer(text):
-                key = ("class" if match.group(0)[0] == "." else "id", stylesheet._decode_escapes(match.group(1)))
+            for _, _, prefix, ident in stylesheet.iter_class_or_id(text):
+                key = ("class" if prefix == "." else "id", stylesheet._decode_escapes(ident))
                 cssinjs.setdefault(key, site)
     for rel in sorted(read):
         node(rel, "module", rel, 1)
