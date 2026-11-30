@@ -184,7 +184,7 @@ export function resolveSlotEnv(bundle: SlotVariables | undefined, draft: EnvDraf
       const rawPick = draft?.vars && name in draft.vars
         ? draft.vars[name]
         : draft && 'profile' in draft
-          ? defaultForProfile(item.options, profile)
+          ? (defaultForProfile(item.options, profile) ?? (added.includes(name) ? ENV_USER : null))
           : item.chosen;
       const pick = rawPick ?? ENV_NONE;
       const found = item.options.filter(opt => opt.kind !== 'user');
