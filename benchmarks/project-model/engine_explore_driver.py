@@ -70,9 +70,18 @@ if asks.get("pilot"):  # the apps that pilot launches alone
     record = {**record, "starts": [item for item in record.get("starts", []) if item.get("pilot") == asks["pilot"]]}
 if asks.get("port"):  # the person's command: the start's own words or the ones given, with its port
     words = shlex.split(asks.get("command") or "")
-    record = {**record, "starts": [{**item, "port": asks["port"], "by": "user", "grade": "confermato", "surface": "web",
-                                    "declared_in": "project.daodan", **({"argv": words, "runner": words[0]} if words else {})}
-                                   for item in record.get("starts", [])]}
+    existing = record.get("starts", [])
+    if existing:
+        starts = [{**item, "port": asks["port"], "by": "user", "grade": "confermato", "surface": "web",
+                   "declared_in": "project.daodan", **({"argv": words, "runner": words[0]} if words else {})}
+                  for item in existing]
+    elif words:
+        starts = [{"root": ".", "mode": "start", "runner": words[0], "argv": words, "port": asks["port"],
+                   "needs_build": False, "by": "user", "grade": "confermato", "surface": "web",
+                   "declared_in": "project.daodan"}]
+    else:
+        starts = []
+    record = {**record, "starts": starts}
 planned = app.plan(record, explore=True)
 beside = planned["beside"]
 told = {"apps": [{key: one.get(key) for key in ("root", "runner", "argv", "surface", "declared_in")} for one in planned["apps"]],
@@ -118,11 +127,17 @@ for path in sorted((out / "out").glob("explore-*.json")):
     explored[path.name] = json.loads(path.read_text(encoding="utf-8"))
 # what the exploration adds to the graph: the entries of its controls (`observed_entries`), over the project's own files
 files = set(subprocess.run(["git", "ls-files"], cwd=project, capture_output=True, text=True).stdout.splitlines())
-entries = observed_entries.candidates([{"declared_in": planned["apps"][int(name[8:-5])]["declared_in"], "pages": data["pages"]}
-                                       for name, data in explored.items()], [], files)
+joined_apps = []
+for name, data in explored.items():
+    one = planned["apps"][int(name[8:-5])]
+    joined_pages = app._join_control_calls(manifest, data["pages"], one["declared_in"], one.get("family", "node"))
+    joined_apps.append({"declared_in": one["declared_in"], "pages": joined_pages})
+entries = observed_entries.candidates(joined_apps, [], files)
 controls = [{"name": c["name"], "state": c.get("state"), "calls": [[x["source"], x["line"], x["name"]] for x in c.get("calls", [])],
+             **({"server_sites": len(c["server_sites"])} if c.get("server_sites") else {}),
+             **({"joined": len(c["joined"])} if c.get("joined") else {}),
              **({"login": c["login"]} if c.get("login") else {})}
-            for data in explored.values() for page in data["pages"] for c in page["controls"]]
+            for data in joined_apps for page in data["pages"] for c in page["controls"]]
 pages = [{"app": name, "url": page["url"], "controls": len(page.get("controls", [])),
           **{k: page[k] for k in ("login", "redirected", "left_the_app") if k in page}}
          for name, data in explored.items() for page in data.get("pages", [])]

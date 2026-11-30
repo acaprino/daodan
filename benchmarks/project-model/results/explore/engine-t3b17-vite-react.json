@@ -1,0 +1,199 @@
+{
+ "fixture": "benchmarks/project-model/explore-fixtures/vite-react",
+ "engine": "docker",
+ "plan": {
+  "apps": [
+   {
+    "root": ".",
+    "runner": "npm",
+    "argv": [
+     "npm",
+     "run",
+     "dev"
+    ],
+    "surface": "web",
+    "declared_in": "package.json#scripts.dev"
+   }
+  ],
+  "toolchains": [],
+  "gaps": [],
+  "beside": {
+   "services": [],
+   "env": [],
+   "steps": []
+  },
+  "premap": {
+   "services": [],
+   "tests": [],
+   "ci_steps": []
+  },
+  "premap_gaps": [],
+  "premap_rounds": []
+ },
+ "state": "ran",
+ "apps": [
+  {
+   "root": ".",
+   "mode": "dev",
+   "declared_in": "package.json#scripts.dev",
+   "state": "ready",
+   "address": "http://localhost:5173/",
+   "port": 5173,
+   "seconds": 8,
+   "stopped": "term",
+   "explored": {
+    "pages": 1,
+    "controls": 2,
+    "pressed": 2,
+    "skipped": 0,
+    "failed": 0
+   }
+  }
+ ],
+ "gaps": [],
+ "cause": null,
+ "remedy": null,
+ "said": [],
+ "rounds": [],
+ "asked": [],
+ "totals": [
+  {
+   "pages": 1,
+   "controls": 2,
+   "pressed": 2,
+   "skipped": 0,
+   "failed": 0
+  }
+ ],
+ "pages": [
+  {
+   "app": "explore-0.json",
+   "url": "http://localhost:5173/",
+   "controls": 2
+  }
+ ],
+ "controls": [
+  {
+   "name": "Save",
+   "state": "pressed",
+   "calls": [
+    [
+     "/src/App.tsx",
+     3,
+     "App"
+    ],
+    [
+     "/src/App.tsx",
+     6,
+     "onClick"
+    ],
+    [
+     "/src/lib/actions.ts",
+     1,
+     "validate"
+    ],
+    [
+     "/src/lib/actions.ts",
+     5,
+     "save"
+    ]
+   ]
+  },
+  {
+   "name": "Reset",
+   "state": "pressed",
+   "calls": [
+    [
+     "/src/App.tsx",
+     3,
+     "App"
+    ],
+    [
+     "/src/App.tsx",
+     7,
+     "onClick"
+    ],
+    [
+     "/src/lib/actions.ts",
+     9,
+     "reset"
+    ]
+   ]
+  }
+ ],
+ "entries": [
+  {
+   "status": "candidate",
+   "reader": "observed",
+   "shape": "control",
+   "kind": "controllo dell'interfaccia",
+   "site": "/",
+   "label": "Save",
+   "event": "click",
+   "role": "button",
+   "occurrence": 0,
+   "declared_in": "package.json#scripts.dev",
+   "observed_calls": [
+    "src/App.tsx:3 App",
+    "src/App.tsx:6 onClick",
+    "src/lib/actions.ts:1 validate",
+    "src/lib/actions.ts:5 save"
+   ],
+   "requests": [],
+   "handler": "src/App.tsx:6 onClick",
+   "handler_confidence": "observed",
+   "at": {
+    "file": "src/App.tsx",
+    "line": 6,
+    "name": "onClick",
+    "start": {
+     "line": 6,
+     "column": 46
+    }
+   }
+  },
+  {
+   "status": "candidate",
+   "reader": "observed",
+   "shape": "control",
+   "kind": "controllo dell'interfaccia",
+   "site": "/",
+   "label": "Reset",
+   "event": "click",
+   "role": "button",
+   "occurrence": 0,
+   "declared_in": "package.json#scripts.dev",
+   "observed_calls": [
+    "src/App.tsx:3 App",
+    "src/App.tsx:7 onClick",
+    "src/lib/actions.ts:9 reset"
+   ],
+   "requests": [],
+   "handler": "src/App.tsx:7 onClick",
+   "handler_confidence": "observed",
+   "at": {
+    "file": "src/App.tsx",
+    "line": 7,
+    "name": "onClick",
+    "start": {
+     "line": 7,
+     "column": 21
+    }
+   }
+  }
+ ],
+ "installed": {
+  "apt": [
+   "Need to get 79.6 MB of archives.",
+   "After this operation, 303 MB of additional disk space will be used."
+  ],
+  "xvfb": true
+ },
+ "logs": {
+  "prepare.log": "13u1build0.24.04.2) ...\nSetting up libxmuu1:amd64 (2:1.1.3-3build2) ...\nSetting up fonts-unifont (1:15.1.01-1build1) ...\nSetting up libxkbcommon0:amd64 (1.6.0-1build1) ...\nSetting up libatk1.0-0t64:amd64 (2.52.0-1build1) ...\nSetting up x11-xkb-utils (7.7+8build2) ...\nSetting up libavahi-common3:amd64 (0.8-13ubuntu6.2) ...\nSetting up libnss3:amd64 (2:3.98-1ubuntu0.3) ...\nSetting up xfonts-utils (1:7.7+6build3) ...\nSetting up libatspi2.0-0t64:amd64 (2.52.0-1build1) ...\nSetting up libdrm2:amd64 (2.4.125-1ubuntu0.1~24.04.2) ...\nSetting up xauth (1:1.1.2-1build1) ...\nSetting up xfonts-cyrillic (1:1.0.5+nmu1) ...\nSetting up xserver-common (2:21.1.12-1ubuntu1.9) ...\nSetting up libavahi-client3:amd64 (0.8-13ubuntu6.2) ...\nSetting up xfonts-scalable (1:1.0.3-1.3) ...\nSetting up libdrm-amdgpu1:amd64 (2.4.125-1ubuntu0.1~24.04.2) ...\nSetting up libatk-bridge2.0-0t64:amd64 (2.52.0-1build1) ...\nSetting up libdrm-intel1:amd64 (2.4.125-1ubuntu0.1~24.04.2) ...\nSetting up libcups2t64:amd64 (2.4.7-1.2ubuntu7.14) ...\nSetting up mesa-libgallium:amd64 (25.2.8-0ubuntu0.24.04.5) ...\nSetting up libgbm1:amd64 (25.2.8-0ubuntu0.24.04.5) ...\nSetting up libgl1-mesa-dri:amd64 (25.2.8-0ubuntu0.24.04.5) ...\nSetting up libglx-mesa0:amd64 (25.2.8-0ubuntu0.24.04.5) ...\nSetting up libglx0:amd64 (1.7.0-1build1) ...\nSetting up libgl1:amd64 (1.7.0-1build1) ...\nSetting up xvfb (2:21.1.12-1ubuntu1.9) ...\nProcessing triggers for fontconfig (2.15.0-1.1ubuntu2) ...\nProcessing triggers for libc-bin (2.39-0ubuntu8.9) ...\n",
+  "execute.log": "DAODAN-APP 0 exit 0 9\n",
+  "app-0.log": "\n> dev\n> vite\n\n\n  VITE v5.4.21  ready in 265 ms\n\n  \u279c  Local:   http://localhost:5173/\n  \u279c  Network: use --host to expose\n",
+  "driver-0.log": ""
+ },
+ "seconds": 100.1
+}

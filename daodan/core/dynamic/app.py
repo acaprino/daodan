@@ -70,6 +70,7 @@ from pathlib import Path
 from daodan.core import preparation
 from daodan.core.dynamic import javascript  # the archives of the browser's system libraries, as the observer reaches them
 from daodan.core.dynamic import jvm as jvm_tests  # the programs of the JVM's build tools and what compiles a Maven build
+from daodan.core.dynamic import python as python_tests  # the Python recorder carried in for Python apps (`T3.B.17`)
 from daodan.core.dynamic import rust  # the standard library Daodan's Rust compiles against, as the observer carries it
 from daodan.core.indexers import jvm  # the JDK, the build tools and the phases' head of the analyzer of the same languages
 from daodan.core.indexers import typescript  # the image and the restores of the analyzer of the same languages
@@ -94,6 +95,7 @@ BROWSER = (f"https://cdn.playwright.dev/builds/cft/{CHROME}/linux64/chrome-headl
 BROWSERS = f"{T}/ms-playwright"
 SHELL = f"{BROWSERS}/chromium_headless_shell-1248"
 OUT = "/daodan/out"
+PY_SITE = f"{T}/py-site"  # sitecustomize.py that preloads python_record.py for Python apps (`T3.B.17`)
 READY = 90  # the seconds an app has to answer on its port
 BUILD = 900  # the seconds a build may take
 EXPLORE = 900  # the seconds the exploration may take, beside its own cap (`explore.cjs`)
@@ -517,12 +519,36 @@ def _jvm_started(build: dict, line: str) -> str:
     return f"DAODAN_OUT={OUT} bash -c {shlex.quote(script)}"
 
 
+def _recorded(one: dict) -> str | None:
+    """Which interval call recorder wraps an explored app (`T3.B.17`): `javascript` for non-Bun Node apps, `python`
+    for Python apps; None for desktop pilots and other runtimes."""
+    if one.get("pilot"):
+        return None
+    kind = one.get("family", "node")
+    if kind == "node" and one.get("runner") != "bun":
+        return "javascript"
+    return "python" if kind == "python" else None
+
+
+def _recorder_env(kind: str, number: int) -> dict[str, str]:
+    """Environment injected into the started app process by `app.cjs` (`DAODAN_APP_ENV`) so only the project's app,
+    never Playwright's driver, runs under the recorder."""
+    intervals = f"{OUT}/intervals-{number}"
+    if kind == "javascript":
+        return {"NODE_OPTIONS": f"--require {IN}/{javascript.RECORDER.name}", "DYN_ROOT": "/work",
+                "DYN_BABEL": javascript.CORE, "DYN_OUT": f"{OUT}/server-{number}-%p.json",
+                "DYN_INTERVAL_DIR": intervals}
+    return {"PYTHONPATH": PY_SITE, "DYN_ROOT": "/work", "DYN_OUT": f"{OUT}/server-{number}-%p.json",
+            "DYN_INTERVAL_DIR": intervals}
+
+
 def scripts(planned: dict, restores: list[str], own: dict | None = None) -> tuple[str, str]:
     """The preparation's script and the execution's: `restores` are the lines of the project's own Node restore, `own`
     what the other families add (`_restored`)."""
     own = own or {"setup": [], "lines": [], "paths": {}, "jvm": []}
     chains = _chains(planned)
     explore = bool(planned.get("explore"))
+    recorders = {_recorded(one) for one in planned["apps"]} - {None} if explore else set()
     managers = _managers(planned)
     # pnpm and Yarn as the restores run them (`preparation.COREPACK_INSTALL`), with corepack's own shims on the path
     # (`corepack enable`) so the declared words run as written, and each folder's manager (its `packageManager`, else
@@ -534,8 +560,10 @@ def scripts(planned: dict, restores: list[str], own: dict | None = None) -> tupl
     # the browser Daodan carries in (`BROWSER`), unpacked where Playwright's registry looks, and its system libraries
     # with Playwright's own `install-deps`, from the image's archive as its sources name it, plain HTTP through the
     # proxy's apt path (`javascript.ARCHIVES`), as the observer's (`javascript.scripts`)
+    npm_packages = " ".join([f"playwright-core@{PLAYWRIGHT}",
+                             *([f"@babel/core@{javascript.BABEL}"] if "javascript" in recorders else [])])
     browser = [f"{{ npm install -g --prefix {T}/npm --ignore-scripts --no-audit --no-fund --loglevel=error"
-               f" playwright-core@{PLAYWRIGHT} ; }} >&2",
+               f" {npm_packages} ; }} >&2",
                f"{{ mkdir -p {SHELL} && unzip -q -o {IN}/{BROWSER[2]} -d {SHELL} && rm -f {IN}/{BROWSER[2]}"
                f" && touch {SHELL}/INSTALLATION_COMPLETE"
                f" && node {T}/npm/lib/node_modules/playwright-core/cli.js install-deps chromium ; }} >&2"
@@ -562,9 +590,13 @@ def scripts(planned: dict, restores: list[str], own: dict | None = None) -> tupl
         driver, more = (EXPLORER, f" {shlex.quote(json.dumps(seeds))}") if explore else (DRIVER, "")
         more += f" {one['pilot']}" if one.get("pilot") and explore else ""
         path = f'PATH={own["paths"][one["root"]]}:"$PATH" ' if one["root"] in own["paths"] else ""  # its environment's
+        rec = _recorded(one) if explore else None
+        if rec == "python":
+            execute.append(f"{path}python3 {IN}/{python_tests.RECORDER.name} site {PY_SITE} >/dev/null 2>&1 || true")
+        app_env = f"DAODAN_APP_ENV={shlex.quote(json.dumps(_recorder_env(rec, number)))} " if rec else ""
         ready = READY + (BUILD if one.get("pilot") == "tauri" else 0)  # its development command compiles first
         # the driver is Daodan's, under Daodan's Node: the project's own, which may be older, is the app's alone (PATH)
-        line = (f"{path}timeout -k 30 {(EXPLORE if explore else 0) + ready + 60} {T}/node/bin/node {IN}/{driver.name} {OUT} {number} "
+        line = (f"{path}{app_env}timeout -k 30 {(EXPLORE if explore else 0) + ready + 60} {T}/node/bin/node {IN}/{driver.name} {OUT} {number} "
                 f"{folder} {port} {ready} {shlex.quote(_command(one))}{more} > {OUT}/driver-{number}.log 2>&1")
         execute += ['if [ "$c" = 0 ]; then', f"  {_jvm_started(one['jvm'], line) if 'jvm' in one else line}",
                     f'  echo "DAODAN-APP {number} exit $? $(( $(date +%s) - s ))"', "fi"]
@@ -681,10 +713,13 @@ def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
     prepare, execute = scripts(planned, restore_lines, others)
     chains = _chains(planned)
     explore = bool(planned.get("explore"))
+    recorders = {_recorded(one) for one in planned["apps"]} - {None} if explore else set()
 
     def inputs() -> dict:
         return {f"{IN}/{DRIVER.name}": DRIVER,
-                **({**{f"{IN}/{path.name}": path for path in DRIVERS}, f"{IN}/{BROWSER[2]}": preparation.fetched(*BROWSER)}
+                **({**{f"{IN}/{path.name}": path for path in DRIVERS}, f"{IN}/{BROWSER[2]}": preparation.fetched(*BROWSER),
+                    **({f"{IN}/{javascript.RECORDER.name}": javascript.RECORDER} if "javascript" in recorders else {}),
+                    **({f"{IN}/{python_tests.RECORDER.name}": python_tests.RECORDER} if "python" in recorders else {})}
                    if explore else {}),
                 **{path: file for root, tool in others["builds"]
                    for path, file in jvm.builders(project / root, tool).items()},
@@ -734,6 +769,99 @@ def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
     return {"state": "ran", "apps": apps, "gaps": gaps}
 
 
+def _join_control_calls(manifest: Path, pages: list[dict], declared_in: str, family: str | None) -> list[dict]:
+    """Place each pressed control's recorded server interval sites (`server_sites`) onto snapshot references via
+    `dynamic.join`, and attach confirmed client call edges between functions executed during the press (`calls`)
+    starting from its handler (`T3.B.17`). Leaves pages untouched when `manifest` is not a snapshot."""
+    import sqlite3
+    from daodan.core import code_graph, dynamic, observed_entries, resolve_edges
+    if not Path(manifest).is_file():
+        return pages
+    observer = javascript if family == "node" else python_tests if family == "python" else None
+    folder = posixpath.dirname(str(declared_in or "").partition("#")[0])
+    try:
+        with code_graph.Snapshot(manifest) as snapshot:
+            store = resolve_edges.default_edge_store(manifest)
+            edges, _binding, reason = resolve_edges.read_edge_store(store, snapshot.store)
+            if reason is not None:
+                edges = []
+            files = set(snapshot.rel)
+            decls_by_file: dict[str, list[tuple[str, int, int, str]]] = {}
+            decl_names: dict[str, str] = {}
+            for ident, rel, l0, l1, name in snapshot.connection.execute(
+                    "SELECT id, file, l0, l1, name FROM sem_declarations WHERE kind IN ('function','method','class')"):
+                decls_by_file.setdefault(rel, []).append((ident, l0, l1 or l0, name))
+                if name:
+                    decl_names[ident] = f"{rel}::{name}"
+
+            def decl_at(source: str | None, line: int | None) -> str | None:
+                if not line:
+                    return None
+                rel = observed_entries._project(source, files, folder)
+                if not rel:
+                    return None
+                found = [d for d in decls_by_file.get(rel, ()) if d[1] <= line <= d[2]]
+                if not found:
+                    found = [d for d in decls_by_file.get(rel, ()) if abs(d[1] - line) <= 1]
+                return min(found, key=lambda d: (d[2] - d[1], abs(d[1] - line)))[0] if found else None
+
+            for page in pages:
+                for control in observed_entries._walk(page.get("controls") or []):
+                    if control.get("state") != "pressed":
+                        continue
+                    joined: dict[tuple, dict] = {}
+                    raw_sites = control.get("server_sites") or []
+                    if observer and raw_sites:
+                        if observer is javascript:
+                            node = control.get("server_node")
+                            norm = [{**site, "role": "call",
+                                     "callees": [javascript._callee(c, node) for c in site.get("callees") or ()]}
+                                    for site in raw_sites]
+                        else:
+                            norm = list(raw_sites)
+                        for language in observer.LANGUAGES:
+                            rows, _facts = dynamic.join(snapshot, language, norm, edges, observer)
+                            for row in rows:
+                                caller = row["caller"] or f"{row['file']}::<module>"
+                                callee = row["target_id"] or row["symbol"]
+                                item = {"caller": caller, "callee": callee,
+                                        **({"caller_name": decl_names[caller]} if caller in decl_names else {}),
+                                        **({"callee_name": decl_names[callee]} if callee in decl_names else {}),
+                                        "reference_id": row["reference_id"], "file": row["file"], "line": row["l0"],
+                                        "verdict": row["verdict"], "resolver": row["resolver"]}
+                                joined.setdefault((item["caller"], item["callee"], item["reference_id"]), item)
+                    caught = control.get("handler") or {}
+                    handler_id = decl_at(caught.get("source") or caught.get("url"),
+                                         (caught.get("start") or {}).get("line") or caught.get("line"))
+                    if handler_id:
+                        control["handler_id"] = handler_id
+                    if edges and (control.get("calls") or handler_id):
+                        ran_ids = {d for call in control.get("calls") or ()
+                                   if (d := decl_at(call.get("source"), call.get("line")))}
+                        if handler_id:
+                            ran_ids.add(handler_id)
+                        for edge in edges:
+                            ref = edge.get("reference_id")
+                            caller = edge.get("caller")
+                            target = edge.get("target_id")
+                            if ref is None or caller not in ran_ids:
+                                continue
+                            if (target and target in ran_ids) or edge.get("verdict") == "external":
+                                callee = target or edge.get("symbol") or ""
+                                item = {"caller": caller, "callee": callee,
+                                        **({"caller_name": decl_names[caller]} if caller in decl_names else {}),
+                                        **({"callee_name": decl_names[callee]} if callee in decl_names else {}),
+                                        "reference_id": ref, "file": edge["file"], "line": edge["l0"],
+                                        "verdict": edge["verdict"], "resolver": edge["resolver"]}
+                                joined.setdefault((item["caller"], item["callee"], item["reference_id"]), item)
+                    if joined:
+                        control["joined"] = sorted(joined.values(),
+                                                   key=lambda item: (item["file"], item["line"], item["reference_id"], item["callee"]))
+    except (OSError, ValueError, sqlite3.Error):
+        return pages
+    return pages
+
+
 def record(manifest: Path, planned: dict, out_dir: Path, digest: str) -> int:
     """Keep the pages the exploration saw beside `manifest` (`observed_entries.write`), for the entries that read them,
     one app per folder (`root`) with the snapshot it saw (`digest`, the store's): the number of `planned` apps kept. A
@@ -754,8 +882,9 @@ def record(manifest: Path, planned: dict, out_dir: Path, digest: str) -> int:
             explored = json.loads((Path(out_dir) / Path(OUT).name / f"explore-{number}.json").read_text(encoding="utf-8"))
         except (OSError, ValueError):
             continue
+        pages = _join_control_calls(manifest, explored["pages"], one["declared_in"], one.get("family", "node"))
         apps.append({"root": posixpath.normpath(one["root"] or "."), "digest": digest,
-                     "declared_in": one["declared_in"], "pages": explored["pages"]})
+                     "declared_in": one["declared_in"], "pages": pages})
         kept += 1
     apps.sort(key=lambda one: one["root"])
     if apps == held:
@@ -783,7 +912,7 @@ def explore(manifest: Path, project: Path, record_: dict, digest: str, folder: P
                    picked=picked)
     cache = Path(folder) / "explore.json"
     drivers = hashlib.sha256()
-    for path in (Path(__file__), *DRIVERS):
+    for path in (Path(__file__), *DRIVERS, javascript.RECORDER, python_tests.RECORDER):
         drivers.update(hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).digest())
     key = hashlib.sha256(json.dumps([digest, planned, drivers.hexdigest()], sort_keys=True).encode()).hexdigest()
     try:

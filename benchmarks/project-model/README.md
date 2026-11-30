@@ -774,6 +774,17 @@ bersaglio mobile che la pre-mappa non ha.
 - Su `real-app-memos`, `/` viene registrata come `redirected: "http://localhost:3001/auth"` senza query né pressioni (`controls: 0`), `/auth` viene marcata `login: {kind: "form", asks: ["password"], marked: true}`, e `/auth/signup` ricade nel caso incerto dichiarato in `login_wall.cjs` (un solo campo password con `autocomplete="new-password"`, `marked: false`); la lacuna `login_not_passed` riporta `pages: 2, of: 3, unmarked: 1, redirected: 1, kinds: ["form"]`.
 - Altri tre progetti tentati senza pagine renderizzate: `real-sveltekit-realworld` (`ap-MFm30AjDa4Fn3Mx7yDfKRA`, `restore_failed`: `pnpm-lock.yaml` rotto upstream), `real-next-subscriptions` (`ap-2RAWBLkHrXsT0ten7h4bNl`, `restore_failed`: lockfile pnpm v6 incompatibile con pnpm 12), `mix-real-tududi` (`ap-rjo92vfyiZJTxKMwNhta8O`, `page_without_controls`: bundle webpack 16 MiB oltre i 3 s di `render`).
 
+### Albero delle chiamate per intervallo (`T3.B.17`)
+
+30 novembre 2026, container Docker reale (`modal_engine.py`). Le app Node (non Bun) e Python esplorate girano sotto il rispettivo registratore (`javascript_record.js` via `NODE_OPTIONS`, `python_record.py` via `PYTHONPATH`) iniettato alla sola app (`DAODAN_APP_ENV`); `explore.cjs` invia `SIGUSR2` ai soli PID registrati (`ready-<pid>`) prima e dopo ogni pressione, legge `interval-<seq>-<pid>*.json`, e `app._join_control_calls` unisce i siti con `dynamic.join` sullo snapshot (`observed_entries.call_tree`).
+
+| Fixture | Risultato | Corsa e file |
+| --- | --- | --- |
+| `explore-fixtures/vite-react` | `ready` su 5173, 2 controlli («Save», «Reset») con gestore isolato `App.tsx:6` e `:7`, 0 lacune, 0 errori `SIGUSR2` su `npm`/`vite` | `ap-1ZyBWFLfA6onbgJcL1ZNE5`, `engine-t3b17-vite-react.json` |
+| `explore-fixtures/node-postgres` | `ready` su 3000 con Postgres + seed CI, 4 controlli premuti; «Dune» e «Solaris» tracciano 20 siti server uniti sullo snapshot: `server.js::answer` → `src/books.js::findBook` → `src/books.js::query` → `npm pg 8.13.1`, 0 lacune | `ap-Xe35Q18deL5W5r49OxP1gX`, `engine-t3b17-node-postgres.json` |
+| `explore-fixtures/python-http` | `ready` su 8000 via `pyproject.toml#project.scripts.py-http-sample` (Python 3.12); «Save» (`POST /api/save`) traccia 17 siti (10 uniti): `app/server.py::do_POST` → `app/service.py::handle_save` → `app/service.py::persist` con `reference_id`; «Ping» (`GET /api/ping`) isola `do_GET` → `handle_ping`; 0 `call_tree_not_recorded` | `ap-NhVLy5wDzSogRnKYG5JKIZ`, `engine-t3b17-python-http.json` |
+| `fixtures/py-fastapi-compose` (`--port 8000 --command "uvicorn app.main:app --port 8000"`) | `uvicorn` parte nel venv Python 3.12 ripristinato e si ferma con `app_not_started` (`KeyError: 'DATABASE_URL'`, dichiarata solo in `docker-compose.yml`, non in CI) | `ap-Qmlud5MJAqungYrJtmdN2W`, `engine-t3b17-py-fastapi.json` |
+
 ## Eventi fra la pagina e il guscio Tauri
 
 Task 11b del [piano degli ingressi](../../docs/plans/2026-11-20-ingressi-e-flussi.md). Un `emit` da una parte e un `listen` dall'altra, dello stesso nome, sono un legame con le due posizioni (`resolver` `tauri-event`, il nome come `event`), come `invoke` lo è con il comando Rust (`flows.link_facts`; lettura in `languages/semantic.py`; prova: `tests/test_codebase_map_tauri_events.py`, 7 test).

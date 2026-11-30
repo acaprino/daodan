@@ -1057,3 +1057,21 @@ def test_a_project_outside_git_gets_none(tmp_path):
     played = Played({"app-0.json": result()}, {"execute.log": "DAODAN-APP 0 exit 0 4\n"})
     observe(tmp_path, played)
     assert played.given["dotenv_env"] == []
+
+
+def test_explored_node_and_python_apps_carry_their_interval_recorders_without_affecting_pilots():
+    """`T3.B.17`: explored Node and Python web apps pass their recorder in `DAODAN_APP_ENV`, while desktop pilots and Bun do not."""
+    py_start = {"root": "api", "mode": "start", "runner": "uvicorn", "argv": ["uvicorn", "app.main:app"],
+                "port": 8000, "needs_build": False, "declared_in": "api/pyproject.toml#project.scripts.api", "family": "python"}
+    bun_start = {"root": "edge", "mode": "dev", "runner": "bun", "argv": ["bun", "run", "dev"],
+                 "port": 3001, "needs_build": False, "declared_in": "edge/package.json#scripts.dev", "family": "node"}
+    planned = {"apps": [start("web", "dev", port=3000), py_start, bun_start, ELECTRON],
+               "gaps": [], "roots": ["web"], "toolchains": [], "explore": True}
+    prepare, execute = app.scripts(planned, [])
+    assert f"@babel/core@{app.javascript.BABEL}" in prepare
+    assert f"{app.python_tests.RECORDER.name} site {app.PY_SITE}" in execute
+    lines = [line for line in execute.splitlines() if "explore.cjs" in line]
+    web_line, py_line, bun_line, desk_line = lines
+    assert "DAODAN_APP_ENV=" in web_line and "javascript_record.js" in web_line and "DYN_INTERVAL_DIR" in web_line
+    assert "DAODAN_APP_ENV=" in py_line and app.PY_SITE in py_line and "DYN_INTERVAL_DIR" in py_line
+    assert "DAODAN_APP_ENV=" not in bun_line and "DAODAN_APP_ENV=" not in desk_line

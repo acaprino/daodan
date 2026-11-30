@@ -316,6 +316,8 @@ function install(outFile) {
   const callees = [];
   const calleeIndex = new Map();
   const sites = new Map();       // site id -> Set of callee indexes
+  const intervalDir = process.env.DYN_INTERVAL_DIR || null;
+  const intervalSites = intervalDir ? new Map() : null;
   const unobserved = new Set();  // project files that ran unrecorded
   const marked = new Set();      // project files whose recorded code ran
   let changed = false;           // a site or a callee of one since the last write
@@ -362,6 +364,11 @@ function install(outFile) {
     const seen = sites.get(id);
     if (!seen) { sites.set(id, new Set([index])); changed = true; }
     else if (!seen.has(index)) { seen.add(index); changed = true; }
+    if (intervalSites) {
+      const part = intervalSites.get(id);
+      if (!part) intervalSites.set(id, new Set([index]));
+      else part.add(index);
+    }
   }
   const bind = Function.prototype.bind;
   const { isProxy } = require('util').types;
@@ -393,14 +400,19 @@ function install(outFile) {
 
   // The file is written whole and renamed into place: a reader never sees half of one, nor does a kill leave one.
   // `final`: written at the process's exit, else a write while it ran (`EVERY`).
-  const target = outFile.replace('%p', `${process.pid}-${threadId}`);
-  const write = final => {
+  const serializeSites = table => {
     const out = [];
-    for (const [id, seen] of sites) {
+    for (const [id, seen] of table) {
       const parts = id.split('|');
       out.push({ file: parts[0], line: Number(parts[1]), column: Number(parts[2]), name: parts.slice(3).join('|'),
         callees: [...seen].map(index => callees[index]) });
     }
+    return out;
+  };
+  const target = outFile ? outFile.replace('%p', `${process.pid}-${threadId}`) : null;
+  const write = final => {
+    if (!target) return;
+    const out = serializeSites(sites);
     fs.writeFileSync(`${target}.tmp`,
       JSON.stringify({ exact: true, final, node: process.versions.node,
         stats: { sites: out.length, callees: callees.length, lookups, writes, writing_ms: writing },
@@ -436,6 +448,23 @@ function install(outFile) {
   // A worker thread a pool terminates (Vitest's threads) runs no exit handler: it writes when the thread that
   // terminates it asks, over a channel that keeps no thread alive.
   const { Worker, BroadcastChannel, isMainThread } = require('worker_threads');
+  if (intervalDir && isMainThread) {
+    let localSeq = 0;
+    try { fs.mkdirSync(intervalDir, { recursive: true }); } catch (error) { /* exists */ }
+    try { fs.writeFileSync(path.join(intervalDir, `ready-${process.pid}-${threadId}`), String(process.pid)); } catch (error) { /* ignored */ }
+    process.on('SIGUSR2', () => {
+      let seq = '';
+      try { seq = fs.readFileSync(path.join(intervalDir, 'seq'), 'utf8').trim(); } catch (error) { /* fallback */ }
+      if (!seq) seq = String(localSeq++);
+      const out = serializeSites(intervalSites);
+      intervalSites.clear();
+      const dest = path.join(intervalDir, `interval-${seq}-${process.pid}-${threadId}.json`);
+      try {
+        fs.writeFileSync(`${dest}.tmp`, JSON.stringify({ exact: true, interval: seq, pid: process.pid, node: process.versions.node, sites: out }));
+        fs.renameSync(`${dest}.tmp`, dest);
+      } catch (error) { /* leave interval unrecorded */ }
+    });
+  }
   if (!isMainThread) {
     const channel = new BroadcastChannel('daodan.dynamic');
     channel.unref();
@@ -524,6 +553,6 @@ function plugin({ types: t }) {
   };
 }
 
-if (process.env.DYN_OUT && ROOT && !globalThis.__dynC && !globalThis.__dynHooks) install(process.env.DYN_OUT);
+if ((process.env.DYN_OUT || process.env.DYN_INTERVAL_DIR) && ROOT && !globalThis.__dynC && !globalThis.__dynHooks) install(process.env.DYN_OUT || '');
 
 module.exports = Object.assign(plugin, { printer, esm });   // the plugin, and what the hooks' thread prints with

@@ -1,0 +1,323 @@
+{
+ "fixture": "benchmarks/project-model/explore-fixtures/python-http",
+ "engine": "docker",
+ "plan": {
+  "apps": [
+   {
+    "root": ".",
+    "runner": "py-http-sample",
+    "argv": [
+     "py-http-sample"
+    ],
+    "surface": "web",
+    "declared_in": "pyproject.toml#project.scripts.py-http-sample"
+   }
+  ],
+  "toolchains": [],
+  "gaps": [],
+  "beside": {
+   "services": [],
+   "env": [],
+   "steps": []
+  },
+  "premap": {
+   "services": [],
+   "tests": [],
+   "ci_steps": []
+  },
+  "premap_gaps": [],
+  "premap_rounds": []
+ },
+ "state": "ran",
+ "apps": [
+  {
+   "root": ".",
+   "mode": "run",
+   "declared_in": "pyproject.toml#project.scripts.py-http-sample",
+   "state": "ready",
+   "address": "http://localhost:8000/",
+   "port": 8000,
+   "seconds": 7,
+   "stopped": "term",
+   "explored": {
+    "pages": 1,
+    "controls": 2,
+    "pressed": 2,
+    "skipped": 0,
+    "failed": 0
+   }
+  }
+ ],
+ "gaps": [
+  {
+   "path": "pyproject.toml#project.scripts.py-http-sample",
+   "kind": "calls_unmapped",
+   "files": 1,
+   "examples": [
+    "http://localhost:8000/"
+   ],
+   "detail": "1 scripts of the app ran with no source map: their functions are named by script, not by file"
+  }
+ ],
+ "cause": null,
+ "remedy": null,
+ "said": [],
+ "rounds": [],
+ "asked": [],
+ "totals": [
+  {
+   "pages": 1,
+   "controls": 2,
+   "pressed": 2,
+   "skipped": 0,
+   "failed": 0
+  }
+ ],
+ "pages": [
+  {
+   "app": "explore-0.json",
+   "url": "http://localhost:8000/",
+   "controls": 2
+  }
+ ],
+ "controls": [
+  {
+   "name": "Save",
+   "state": "pressed",
+   "calls": [
+    [
+     null,
+     null,
+     "onclick"
+    ]
+   ],
+   "server_sites": 17,
+   "joined": 10
+  },
+  {
+   "name": "Ping",
+   "state": "pressed",
+   "calls": [
+    [
+     null,
+     null,
+     "onclick"
+    ]
+   ],
+   "server_sites": 13,
+   "joined": 7
+  }
+ ],
+ "entries": [
+  {
+   "status": "candidate",
+   "reader": "observed",
+   "shape": "control",
+   "kind": "controllo dell'interfaccia",
+   "site": "/",
+   "label": "Save",
+   "event": "click",
+   "role": "button",
+   "occurrence": 0,
+   "declared_in": "pyproject.toml#project.scripts.py-http-sample",
+   "observed_calls": [],
+   "requests": [
+    "POST /api/save"
+   ],
+   "calls": [
+    {
+     "caller": "app/server.py::function@30:4",
+     "callee": "python python-stdlib 3.12.3 json.dumps",
+     "caller_name": "app/server.py::do_POST",
+     "reference_id": "app/server.py::reference#16",
+     "file": "app/server.py",
+     "line": 32,
+     "verdict": "external"
+    },
+    {
+     "caller": "app/server.py::function@30:4",
+     "callee": "python python-stdlib 3.12.3 builtins.str.encode",
+     "caller_name": "app/server.py::do_POST",
+     "reference_id": "app/server.py::reference#17",
+     "file": "app/server.py",
+     "line": 32,
+     "verdict": "external"
+    },
+    {
+     "caller": "app/server.py::function@30:4",
+     "callee": "app/service.py::function@5:0",
+     "caller_name": "app/server.py::do_POST",
+     "callee_name": "app/service.py::handle_save",
+     "reference_id": "app/server.py::reference#18",
+     "file": "app/server.py",
+     "line": 32,
+     "verdict": "project-callable",
+     "calls": [
+      {
+       "caller": "app/service.py::function@5:0",
+       "callee": "app/service.py::function@1:0",
+       "caller_name": "app/service.py::handle_save",
+       "callee_name": "app/service.py::persist",
+       "reference_id": "app/service.py::reference#6",
+       "file": "app/service.py",
+       "line": 6,
+       "verdict": "project-callable",
+       "calls": [
+        {
+         "caller": "app/service.py::function@1:0",
+         "callee": "python python-stdlib 3.12.3 builtins.str.strip",
+         "caller_name": "app/service.py::persist",
+         "reference_id": "app/service.py::reference#2",
+         "file": "app/service.py",
+         "line": 2,
+         "verdict": "external"
+        },
+        {
+         "caller": "app/service.py::function@1:0",
+         "callee": "python python-stdlib 3.12.3 builtins.str.upper",
+         "caller_name": "app/service.py::persist",
+         "reference_id": "app/service.py::reference#3",
+         "file": "app/service.py",
+         "line": 2,
+         "verdict": "external"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "caller": "app/server.py::function@30:4",
+     "callee": "python python-stdlib 3.12.3 http.server.BaseHTTPRequestHandler.send_response",
+     "caller_name": "app/server.py::do_POST",
+     "reference_id": "app/server.py::reference#19",
+     "file": "app/server.py",
+     "line": 33,
+     "verdict": "external"
+    },
+    {
+     "caller": "app/server.py::function@30:4",
+     "callee": "python python-stdlib 3.12.3 http.server.BaseHTTPRequestHandler.send_header",
+     "caller_name": "app/server.py::do_POST",
+     "reference_id": "app/server.py::reference#20",
+     "file": "app/server.py",
+     "line": 34,
+     "verdict": "external"
+    },
+    {
+     "caller": "app/server.py::function@30:4",
+     "callee": "python python-stdlib 3.12.3 http.server.BaseHTTPRequestHandler.end_headers",
+     "caller_name": "app/server.py::do_POST",
+     "reference_id": "app/server.py::reference#21",
+     "file": "app/server.py",
+     "line": 35,
+     "verdict": "external"
+    },
+    {
+     "caller": "app/server.py::function@30:4",
+     "callee": "python python-stdlib 3.12.3 socketserver._SocketWriter.write",
+     "caller_name": "app/server.py::do_POST",
+     "reference_id": "app/server.py::reference#22",
+     "file": "app/server.py",
+     "line": 36,
+     "verdict": "external"
+    }
+   ]
+  },
+  {
+   "status": "candidate",
+   "reader": "observed",
+   "shape": "control",
+   "kind": "controllo dell'interfaccia",
+   "site": "/",
+   "label": "Ping",
+   "event": "click",
+   "role": "button",
+   "occurrence": 0,
+   "declared_in": "pyproject.toml#project.scripts.py-http-sample",
+   "observed_calls": [],
+   "requests": [
+    "GET /api/ping"
+   ],
+   "calls": [
+    {
+     "caller": "app/server.py::function@17:4",
+     "callee": "python python-stdlib 3.12.3 json.dumps",
+     "caller_name": "app/server.py::do_GET",
+     "reference_id": "app/server.py::reference#2",
+     "file": "app/server.py",
+     "line": 19,
+     "verdict": "external"
+    },
+    {
+     "caller": "app/server.py::function@17:4",
+     "callee": "python python-stdlib 3.12.3 builtins.str.encode",
+     "caller_name": "app/server.py::do_GET",
+     "reference_id": "app/server.py::reference#3",
+     "file": "app/server.py",
+     "line": 19,
+     "verdict": "external"
+    },
+    {
+     "caller": "app/server.py::function@17:4",
+     "callee": "app/service.py::function@9:0",
+     "caller_name": "app/server.py::do_GET",
+     "callee_name": "app/service.py::handle_ping",
+     "reference_id": "app/server.py::reference#4",
+     "file": "app/server.py",
+     "line": 19,
+     "verdict": "project-callable"
+    },
+    {
+     "caller": "app/server.py::function@17:4",
+     "callee": "python python-stdlib 3.12.3 http.server.BaseHTTPRequestHandler.send_response",
+     "caller_name": "app/server.py::do_GET",
+     "reference_id": "app/server.py::reference#5",
+     "file": "app/server.py",
+     "line": 20,
+     "verdict": "external"
+    },
+    {
+     "caller": "app/server.py::function@17:4",
+     "callee": "python python-stdlib 3.12.3 http.server.BaseHTTPRequestHandler.send_header",
+     "caller_name": "app/server.py::do_GET",
+     "reference_id": "app/server.py::reference#6",
+     "file": "app/server.py",
+     "line": 21,
+     "verdict": "external"
+    },
+    {
+     "caller": "app/server.py::function@17:4",
+     "callee": "python python-stdlib 3.12.3 http.server.BaseHTTPRequestHandler.end_headers",
+     "caller_name": "app/server.py::do_GET",
+     "reference_id": "app/server.py::reference#7",
+     "file": "app/server.py",
+     "line": 22,
+     "verdict": "external"
+    },
+    {
+     "caller": "app/server.py::function@17:4",
+     "callee": "python python-stdlib 3.12.3 socketserver._SocketWriter.write",
+     "caller_name": "app/server.py::do_GET",
+     "reference_id": "app/server.py::reference#8",
+     "file": "app/server.py",
+     "line": 23,
+     "verdict": "external"
+    }
+   ]
+  }
+ ],
+ "installed": {
+  "apt": [
+   "Need to get 79.6 MB of archives.",
+   "After this operation, 303 MB of additional disk space will be used."
+  ],
+  "xvfb": true
+ },
+ "logs": {
+  "prepare.log": "13u1build0.24.04.2) ...\nSetting up libxmuu1:amd64 (2:1.1.3-3build2) ...\nSetting up fonts-unifont (1:15.1.01-1build1) ...\nSetting up libxkbcommon0:amd64 (1.6.0-1build1) ...\nSetting up libatk1.0-0t64:amd64 (2.52.0-1build1) ...\nSetting up x11-xkb-utils (7.7+8build2) ...\nSetting up libavahi-common3:amd64 (0.8-13ubuntu6.2) ...\nSetting up libnss3:amd64 (2:3.98-1ubuntu0.3) ...\nSetting up xfonts-utils (1:7.7+6build3) ...\nSetting up libatspi2.0-0t64:amd64 (2.52.0-1build1) ...\nSetting up libdrm2:amd64 (2.4.125-1ubuntu0.1~24.04.2) ...\nSetting up xauth (1:1.1.2-1build1) ...\nSetting up xfonts-cyrillic (1:1.0.5+nmu1) ...\nSetting up xserver-common (2:21.1.12-1ubuntu1.9) ...\nSetting up libavahi-client3:amd64 (0.8-13ubuntu6.2) ...\nSetting up xfonts-scalable (1:1.0.3-1.3) ...\nSetting up libdrm-amdgpu1:amd64 (2.4.125-1ubuntu0.1~24.04.2) ...\nSetting up libatk-bridge2.0-0t64:amd64 (2.52.0-1build1) ...\nSetting up libdrm-intel1:amd64 (2.4.125-1ubuntu0.1~24.04.2) ...\nSetting up libcups2t64:amd64 (2.4.7-1.2ubuntu7.14) ...\nSetting up mesa-libgallium:amd64 (25.2.8-0ubuntu0.24.04.5) ...\nSetting up libgbm1:amd64 (25.2.8-0ubuntu0.24.04.5) ...\nSetting up libgl1-mesa-dri:amd64 (25.2.8-0ubuntu0.24.04.5) ...\nSetting up libglx-mesa0:amd64 (25.2.8-0ubuntu0.24.04.5) ...\nSetting up libglx0:amd64 (1.7.0-1build1) ...\nSetting up libgl1:amd64 (1.7.0-1build1) ...\nSetting up xvfb (2:21.1.12-1ubuntu1.9) ...\nProcessing triggers for fontconfig (2.15.0-1.1ubuntu2) ...\nProcessing triggers for libc-bin (2.39-0ubuntu8.9) ...\n",
+  "execute.log": "DAODAN-APP 0 exit 0 7\n",
+  "app-0.log": "Listening on http://localhost:8000/\n",
+  "driver-0.log": ""
+ },
+ "seconds": 95.3
+}
