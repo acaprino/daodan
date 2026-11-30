@@ -2,6 +2,7 @@
 read programmatically, no heuristics."""
 from __future__ import annotations
 
+import ast
 import configparser
 import json
 import re
@@ -80,8 +81,9 @@ def _versions(values) -> dict[str, str]:
 def pom_version(value: str | None, properties: dict) -> str | None:
     """A pom's `<version>`: the literal, or the value of the property of the same pom it names (`${jackson.version}`);
     None for one the pom does not define (a parent's, the build's)."""
-    named = re.fullmatch(r"\$\{([^}]+)\}", value or "")
-    value = properties.get(named.group(1)) if named else value
+    text = value or ""
+    if text.startswith("${") and text.endswith("}") and "}" not in text[2:-1] and len(text) > 3:
+        value = properties.get(text[2:-1])
     return value if value and "$" not in value else None
 
 
@@ -139,7 +141,7 @@ def _package_json(inv, rel, text):
     for key in ("dependencies", "devDependencies", "peerDependencies", "optionalDependencies"):
         deps.update(_names(data.get(key)))
         for dep, spec in _versions(_table(data.get(key))).items():  # a range or a tag; `proto:`, a URL, a path is none
-            if not re.search(r"[:/]", spec):
+            if ":" not in spec and "/" not in spec:
                 unit["versions"].setdefault(dep, spec)
         for dep, spec in _table(data.get(key)).items():
             if isinstance(spec, str) and spec.startswith(("file:", "link:")):
@@ -266,8 +268,39 @@ def _setup_cfg(inv, rel, text):
 
 
 def _setup_py(inv, rel, text):
-    match = re.search(r"""\bname\s*=\s*['"]([^'"]+)['"]""", text)
-    return [_unit(rel, "python-package", match.group(1) if match else None)]
+    """Extract the package name from `setup.py` via Python's AST (never executing project code or matching comments)."""
+    name = None
+    try:
+        tree = ast.parse(text, filename=rel)
+    except SyntaxError:
+        tree = None
+    if tree is not None:
+        constants: dict[str, str] = {}
+        for node in tree.body:
+            if isinstance(node, ast.Assign) and isinstance(node.value, ast.Constant) and isinstance(node.value.value, str):
+                for target in node.targets:
+                    if isinstance(target, ast.Name):
+                        constants[target.id] = node.value.value
+        for node in ast.walk(tree):
+            if not isinstance(node, ast.Call):
+                continue
+            callee = node.func.id if isinstance(node.func, ast.Name) else (
+                node.func.attr if isinstance(node.func, ast.Attribute) else None)
+            if callee != "setup":
+                continue
+            for kw in node.keywords:
+                if kw.arg == "name":
+                    if isinstance(kw.value, ast.Constant) and isinstance(kw.value.value, str) and kw.value.value:
+                        name = kw.value.value
+                        break
+                    if isinstance(kw.value, ast.Name) and kw.value.id in constants:
+                        name = constants[kw.value.id]
+                        break
+            if name is not None:
+                break
+        if name is None and "name" in constants:
+            name = constants["name"]
+    return [_unit(rel, "python-package", name)]
 
 
 def _cargo(inv, rel, text):
@@ -526,8 +559,16 @@ def _package_swift(inv, rel, text):
     found = re.findall(r"""\.package\s*\([^)]*?url\s*:\s*"[^"]*/([^/"]+?)(?:\.git)?\""""
                        r"""(?:\s*,\s*((?:[^()]|\([^()]*\))*?)\s*\))?""", text)
     unit["dependencies"] = sorted({name for name, _ in found})
+
+    def _is_ref(requirement: str) -> bool:
+        stripped = requirement[1:] if requirement.startswith(".") else requirement
+        for kw in ("branch", "revision"):
+            if stripped.startswith(kw) and (len(stripped) == len(kw) or not (stripped[len(kw)].isalnum() or stripped[len(kw)] == "_")):
+                return True
+        return False
+
     unit["versions"] = {name: requirement for name, requirement in found
-                        if requirement and not re.match(r"\.?(?:branch|revision)\b", requirement)}
+                        if requirement and not _is_ref(requirement)}
     return [unit]
 
 

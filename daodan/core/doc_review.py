@@ -41,9 +41,10 @@ from typing import Optional
 
 # Import AST parser for real code verification (C4 fix)
 try:
-    from daodan.core.ast_parser import parse_file
+    from daodan.core.ast_parser import SUPPORTED_EXTENSIONS, parse_file
     AST_AVAILABLE = True
 except ImportError:
+    SUPPORTED_EXTENSIONS = frozenset()
     AST_AVAILABLE = False
 
 from daodan.core.tree_scope import Perimeter
@@ -661,9 +662,8 @@ class DocReviewer:
             validation.error = f"Source file not found: {source_file}"
             return validation
 
-        # Use AST to verify symbol exists
-        if AST_AVAILABLE and (source_path.suffix.lower() in ('.py', '.css', '.scss', '.sass', '.less', '.pcss',
-                                                             '.postcss')
+        # Use AST / tree-sitter parser for every supported language
+        if AST_AVAILABLE and (source_path.suffix.lower() in SUPPORTED_EXTENSIONS
                               or self.MARKER_STYLESHEET_PATTERN.match(f"{source_path.name}::x")):
             try:
                 parse_result = parse_file(source_path)
@@ -692,12 +692,11 @@ class DocReviewer:
                 validation.status = "stale_file"
                 validation.error = f"AST parsing failed: {e}"
         else:
-            # Non-Python or AST unavailable: check with regex fallback
+            # Unsupported file format (e.g. plain config/text): check literal token presence
             try:
                 content = source_path.read_text(encoding='utf-8', errors='replace')
-                parts = symbol_path.split(".")
-                leaf = parts[-1]
-                if re.search(rf'\b{re.escape(leaf)}\b', content):
+                leaf = symbol_path.split(".")[-1]
+                if leaf and leaf in content:
                     validation.status = "valid"
                     validation.code_at_line = f"Symbol '{leaf}' found via text search"
                 else:
@@ -775,8 +774,8 @@ class DocReviewer:
             "ast_used": AST_AVAILABLE
         }
 
-        if AST_AVAILABLE and source_file.suffix == '.py':
-            # Use AST for accurate parsing (C4 fix)
+        if AST_AVAILABLE and source_file.suffix.lower() in SUPPORTED_EXTENSIONS:
+            # Use AST / tree-sitter for accurate symbol verification across all supported languages
             try:
                 parse_result = parse_file(source_file)
 
@@ -789,10 +788,9 @@ class DocReviewer:
                         actual_methods.add(f"{cls.name}.{method.name}")
                         actual_methods.add(method.name)
 
-                # Find documented symbols
+                # Find documented symbols in markdown prose
                 doc_classes = set(re.findall(r'`(\w+)`\s*(?:class|Class)', doc_content))
                 doc_classes.update(re.findall(r'###?\s*`?(\w+)`?\s*(?:\(class\)|Class)', doc_content))
-
                 doc_functions = set(re.findall(r'`(\w+)\(`', doc_content))
 
                 # Verify classes
@@ -805,18 +803,21 @@ class DocReviewer:
 
                 # Verify functions/methods
                 for func in doc_functions:
-                    if func in actual_functions or func in actual_methods:
+                    if func in actual_functions or func in actual_methods or func in actual_classes:
                         result["verified_items"].append(f"Function/method '{func}' exists")
                     elif not func.startswith('__') and func not in ('self', 'cls'):
                         result["drift_detected"].append(f"Function '{func}' documented but NOT found")
                         result["status"] = "needs_update"
 
             except Exception as e:
-                logger.warning(f"AST parsing failed, falling back to regex: {e}")
+                logger.warning(f"AST parsing failed for {source_file}: {e}")
                 result["ast_used"] = False
-                self._verify_with_regex(doc_content, source_file, result)
+                result["drift_detected"].append(f"AST parsing failed for {source_file}: {e}")
+                result["status"] = "needs_update"
         else:
-            self._verify_with_regex(doc_content, source_file, result)
+            result["ast_used"] = False
+            result["drift_detected"].append(f"No AST parser available for {source_file.suffix or source_file.name}")
+            result["status"] = "needs_update"
 
         # Print results
         print(f"\n{'='*60}")
@@ -847,28 +848,6 @@ class DocReviewer:
             if cls.name == class_name:
                 return cls.line_number
         return 0
-
-    def _verify_with_regex(self, doc_content: str, source_file: Path, result: dict):
-        """Fallback regex-based verification (for non-Python files)."""
-        source_content = source_file.read_text(encoding='utf-8', errors='replace')
-
-        # Simple regex patterns
-        source_classes = set(re.findall(r'class\s+(\w+)', source_content))
-        source_functions = set(re.findall(r'def\s+(\w+)', source_content))
-
-        doc_classes = set(re.findall(r'`(\w+)`\s*(?:class|Class)', doc_content))
-        doc_functions = set(re.findall(r'`(\w+)\(`', doc_content))
-
-        for cls in doc_classes:
-            if cls in source_classes:
-                result["verified_items"].append(f"Class '{cls}' found (regex)")
-            else:
-                result["drift_detected"].append(f"Class '{cls}' not found (regex)")
-                result["status"] = "needs_update"
-
-        for func in doc_functions:
-            if func in source_functions or func in source_classes:
-                result["verified_items"].append(f"Function '{func}' found (regex)")
 
     def update_indexes(
         self,
