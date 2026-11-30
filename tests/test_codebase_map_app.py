@@ -2440,7 +2440,8 @@ def test_opening_a_daodan_file_shows_its_graph_and_history_without_analysis(tmp_
         # Explorer routes serve the opened file's envelope with component roots, file-only logical memberships and flows.
         run_id = opened["state"]["context"]["run_id"]
         assert request(port, "/api/runs") == (200, {"runs": [{"run_id": run_id, "readable": True}]})
-        env_status, env = request(port, f"/data/visual.json?run={run_id}")
+        env_status, env_body = request(port, f"/data/visual.json?run={run_id}")
+        env = json.loads(env_body)
         assert env_status == 200 and env["schema"] == "daodan/visual@1" and len(env["flows"]) == 1
         entities = {item["ref"]: item for item in env["entities"]}
         assert entities["module:api"]["type"] == "component" and entities["module:web"]["type"] == "component"
