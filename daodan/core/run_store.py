@@ -138,7 +138,7 @@ def tracked(root: Path) -> str | None:
     if held is not None and (held[0] is None or stamp(held[0]) == held[1]):
         return held[2]
     import subprocess
-    import tree_scope
+    from daodan.core import tree_scope
     git = tree_scope.git_executable()
     base = next(folder for folder in (root, *root.parents) if folder.is_dir())
 

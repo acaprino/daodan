@@ -17,7 +17,7 @@ from pathlib import PurePosixPath
 import re
 import tomllib
 
-from premap.origins import origin
+from daodan.core.premap.origins import origin
 
 NAME, VERSION, RANK = "uv", "0.11.28", "model"  # pinned by the pre-map; the container brings this release
 ENV = {"UV_OFFLINE": "1", "UV_PYTHON_DOWNLOADS": "never", "UV_NO_PROGRESS": "1"}

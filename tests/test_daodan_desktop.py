@@ -22,14 +22,15 @@ from urllib.parse import urlsplit
 
 REPO = Path(__file__).resolve().parents[1]
 INSTALLED = bool(sys.flags.isolated)  # `-I`: the wheel beside this Python, not the checkout
-DAODAN = [sys.executable, *(["-I"] if INSTALLED else []), "-m", "daodan"]
-CORE = (Path(importlib.util.find_spec("daodan").origin).parent if INSTALLED else REPO / "daodan") / "core"
+PYTHON = [sys.executable, *(["-I"] if INSTALLED else [])]
+DAODAN = [*PYTHON, "-m", "daodan"]
 HAS_SDK = importlib.util.find_spec("mcp") is not None
-NEITHER_PYTHON_NOR_UV = {**os.environ, "PATH": os.path.join(os.environ.get("SYSTEMROOT", "/usr"), "System32")}
+NEITHER_PYTHON_NOR_UV = {**os.environ, "PATH": os.path.join(os.environ.get("SYSTEMROOT", "/usr"), "System32"),
+                         **({} if INSTALLED else {"PYTHONPATH": str(REPO)})}
+CHILD_ENV = None if INSTALLED else {**os.environ, "PYTHONPATH": str(REPO)}
 HELD = """
 import subprocess, sys, threading
-sys.path.insert(0, sys.argv[1])
-import app
+from daodan.core import app
 ended = threading.Event()
 threading.Thread(target=app._when_ended, args=(app._held_input(), ended.set), daemon=True).start()
 child = subprocess.run([sys.executable, "-c", "import sys; print(len(sys.stdin.read()))"], timeout=60,
@@ -39,22 +40,20 @@ raise SystemExit(0 if ended.wait(60) else 1)
 """
 LAUNCH = """
 import json, sys
-sys.path.insert(0, sys.argv[1])
-import app
-daodan = app.App(sys.argv[2], environment={})
-daodan.context = {"path": sys.argv[3]}
+from daodan.core import app
+daodan = app.App(sys.argv[1], environment={})
+daodan.context = {"path": sys.argv[2]}
 print(json.dumps(daodan.mcp()))
 """
 
 STAGE = """
 import subprocess, sys
 from pathlib import Path
-sys.path.insert(0, sys.argv[1])
-import engine_pass
+from daodan.core import engine_pass
 command = engine_pass.stage_command(engine_pass.ENGINE_LANGUAGES["python"], Path("manifest.sqlite"), Path("report.json"))
-stage = command[:command.index(str(engine_pass.SCRIPT_DIR / "resolve_edges.py"))]
-read = "import sys; sys.path.insert(0, sys.argv[1]); import project_file, scip_pb2, pip_requirements_parser; print('read')"
-raise SystemExit(subprocess.run([*stage, "-c", read, sys.argv[1]]).returncode)
+stage = command[:command.index("-m")]
+read = "import daodan.core.project_file, daodan.core.scip_pb2, pip_requirements_parser; print('read')"
+raise SystemExit(subprocess.run([*stage, "-c", read], cwd=str(engine_pass.PACKAGE_ROOT)).returncode)
 """
 
 
@@ -155,14 +154,14 @@ class DesktopTests(unittest.TestCase):
 
     def test_a_program_it_starts_does_not_hold_the_input(self):
         """A child that inherits the pipe a read waits on hangs as it starts, on Windows."""
-        process = self.run_held([sys.executable, "-c", HELD, str(CORE)])
+        process = self.run_held([*PYTHON, "-c", HELD])
         self.assertEqual(process.stdout.readline().split(), [b"0", b"False"],
                          (self.folder / "log").read_text(encoding="utf-8", errors="replace"))
         self.ended(process)
 
     @unittest.skipUnless(HAS_SDK, "requires the packages the installed application holds")
     def test_the_stage_of_an_analyzer_reads_the_network_lists_and_an_index(self):
-        done = subprocess.run([sys.executable, "-c", STAGE, str(CORE)], cwd=self.folder, stdin=subprocess.DEVNULL,
+        done = subprocess.run([*PYTHON, "-c", STAGE], cwd=self.folder, env=CHILD_ENV, stdin=subprocess.DEVNULL,
                               capture_output=True, text=True, timeout=300)
         self.assertEqual((done.returncode, done.stdout.strip()), (0, "read"), done.stderr)
 
@@ -171,8 +170,8 @@ class DesktopTests(unittest.TestCase):
         project = self.folder / "checkout" / "project"
         project.mkdir(parents=True)
         launch = json.loads(subprocess.run(
-            [sys.executable, "-c", LAUNCH, str(CORE), str(self.folder / "work"), str(project / "tree")],
-            capture_output=True, text=True, timeout=60, check=True).stdout)
+            [*PYTHON, "-c", LAUNCH, str(self.folder / "work"), str(project / "tree")],
+            env=CHILD_ENV, capture_output=True, text=True, timeout=60, check=True).stdout)
         self.assertEqual(launch["command"], sys.executable)
         self.assertNotIn("uv", launch["args"])
         self.assertEqual(launch["args"][-2:], ["--project", project.as_posix()])

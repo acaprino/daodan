@@ -78,16 +78,14 @@ from pathlib import Path, PureWindowsPath
 from typing import Callable, NamedTuple
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-if str(SCRIPT_DIR) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_DIR))
 
-import confinement  # noqa: E402
-import egress  # noqa: E402
-from embedding_worker import shared_cache_dir  # noqa: E402
-from resolve_edges import _platform, _process_alive, download, free_memory, shared_engine_dir  # noqa: E402
-from snapshot import is_forbidden  # noqa: E402
-from source_files import FORBIDDEN_GLOBS  # noqa: E402
-from tree_scope import GIT_OPTIONS, Perimeter, git_executable, program  # noqa: E402
+from daodan.core import confinement  # noqa: E402
+from daodan.core import egress  # noqa: E402
+from daodan.core.embedding_worker import shared_cache_dir  # noqa: E402
+from daodan.core.resolve_edges import _platform, _process_alive, download, free_memory, shared_engine_dir  # noqa: E402
+from daodan.core.snapshot import is_forbidden  # noqa: E402
+from daodan.core.source_files import FORBIDDEN_GLOBS  # noqa: E402
+from daodan.core.tree_scope import GIT_OPTIONS, Perimeter, git_executable, program  # noqa: E402
 
 RECORD_NAME = "container-runs.jsonl"
 OFF_CAUSE = "container engine off (DAODAN_CONTAINER=off)"
@@ -578,7 +576,7 @@ def find_engine() -> Engine:
     if os.environ.get("DAODAN_CONTAINER") == "off":
         raise Gap(OFF_CAUSE, "unset DAODAN_CONTAINER to run in a container")
     if os.name == "nt":
-        import node_preparation
+        from daodan.core import node_preparation
         return node_preparation.windows_engine(own_engine)
     return user_engine()
 
@@ -2199,7 +2197,7 @@ def run_once(project: Path, command: list[str], *, image: str, out_dir: Path, pr
                 (out_dir / "prepare.log").unlink(missing_ok=True)  # the phases of this preparation write it in turn
                 split = tools is not None
                 if node_restore:
-                    import node_preparation
+                    from daodan.core import node_preparation
                     visibility = ("blind" if blind else "values") if digest.get("dotenv") else "plain"
                     prepare_copy, restore_gaps = node_preparation.clone(
                         found, image, project, copy, node_restore, visibility, mounts, limits, prepare_timeout, out_dir, hide)

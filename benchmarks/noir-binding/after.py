@@ -83,17 +83,17 @@ def syntax(facts, d: dict) -> dict:
 def run(name: str) -> dict:
     os.chdir("/")
     sys.path[:0] = ["/daodan/core"]
-    import binder
-    import edge_view
-    import entries
-    import flows
-    import entry_points
-    import premap
-    import semantic_store
-    import snapshot
-    from languages.semantic import NAMELESS
-    from entry_points import noir
-    from snapshot_store import open_snapshot
+    from daodan.core import binder
+    from daodan.core import edge_view
+    from daodan.core import entries
+    from daodan.core import flows
+    from daodan.core import entry_points
+    from daodan.core import premap
+    from daodan.core import semantic_store
+    from daodan.core import snapshot
+    from daodan.core.languages.semantic import NAMELESS
+    from daodan.core.entry_points import noir
+    from daodan.core.snapshot_store import open_snapshot
 
     out = {"name": name}
     manifest = pathlib.Path("/tmp/noir-binding/after/manifest.sqlite")

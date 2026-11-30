@@ -15,13 +15,12 @@ from pathlib import Path
 from unittest import mock
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
-sys.path.insert(0, str(SCRIPTS))
 
-import pipeline  # noqa: E402
-import resolve_edges  # noqa: E402
-import engine_pass  # noqa: E402
-import snapshot  # noqa: E402
-from pipeline import events  # noqa: E402
+from daodan.core import pipeline  # noqa: E402
+from daodan.core import resolve_edges  # noqa: E402
+from daodan.core import engine_pass  # noqa: E402
+from daodan.core import snapshot  # noqa: E402
+from daodan.core.pipeline import events  # noqa: E402
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures/code-graph"
 POM = ("<project><modelVersion>4.0.0</modelVersion><groupId>g</groupId><artifactId>a</artifactId>"
@@ -49,7 +48,7 @@ def _contract(**outcome) -> dict:
 def _go_pass(index, languages=("go",), **fields):
     """The pass with scip-go alone, serving `languages` (and the spec's other `fields`), its stage run in this
     process and `index` standing in for the indexer."""
-    from indexers import go
+    from daodan.core.indexers import go
     spec = next(spec for spec in resolve_edges.ENGINES if spec.name == "scip-go")._replace(languages=languages,
                                                                                            **fields)
     real = subprocess.run
@@ -58,7 +57,7 @@ def _go_pass(index, languages=("go",), **fields):
         if command[1:2] != ["--engine"]:
             return real(command, **options)
         # Its build runs only in a container: the stage is handed the engine the pass found.
-        with contextlib.redirect_stdout(io.StringIO()), mock.patch("container.find_engine", return_value="the engine"):
+        with contextlib.redirect_stdout(io.StringIO()), mock.patch("daodan.core.container.find_engine", return_value="the engine"):
             resolve_edges.main(command)
         return subprocess.CompletedProcess(command, 0)
 
@@ -120,7 +119,7 @@ def test_a_language_no_build_compiles_is_unavailable_not_failed(tmp_path):
     """None of a language's files is in the index because no build compiles one (the adapter's `nothing_failed`
     says so of each file's reason, `indexers/clang.py`): nothing failed for it, so it is `unavailable`, with the
     same reason and gap, beside the language that is fresh; and so is a stage whose every language is so."""
-    from indexers import go
+    from daodan.core.indexers import go
     _project_dir, manifest = _project(tmp_path, {"native/b.c": "int b(void) { return 1; }\n"})
     unbuilt = mock.patch.object(go, "nothing_failed", lambda reason: reason == "no build compiles it", create=True)
     missing = mock.patch.object(go, "missing", lambda index, rels, *extra: dict.fromkeys(rels, "no build compiles it"),
@@ -208,10 +207,10 @@ def test_an_indexer_reaches_the_hosts_the_project_declares_and_one_it_could_not_
         def index(project_dir, work_dir, files=None, **options):
             given.update(options)
             return _contract(gaps=[failed])
-        import egress
+        from daodan.core import egress
         egress.respond("proxy.corp.example", str(Path(_project_dir).resolve()), "once")  # approved for the pass
-        with mock.patch("preparation.declared", return_value=declared), \
-                mock.patch("container.find_engine", return_value="the engine"):
+        with mock.patch("daodan.core.preparation.declared", return_value=declared), \
+                mock.patch("daodan.core.container.find_engine", return_value="the engine"):
             _result, seen = _run(manifest, index, fields={"needs_container": builds})
         assert given.get("declared") == (declared if builds else None)
         assert egress.WHERE[str(Path(_project_dir).resolve())] == declared["where"]  # its runs' requests name the files
@@ -224,7 +223,7 @@ def test_a_declared_host_nobody_decided_stops_the_stage_before_its_build_and_aft
     """The preventive request: an indexer that builds in a container does not start while a host the project declares
     waits for an answer; the pass says `approval_required` with the file that declares it, and the same pass, after the
     answer, builds."""
-    import egress
+    from daodan.core import egress
     monkeypatch.setenv("DAODAN_SHARED_DIR", str(tmp_path / "shared"))
     monkeypatch.setattr(egress.socket, "getaddrinfo", lambda host, *_, **__: [(0, 0, 0, "", ("93.184.216.34", 0))])
     project_dir, manifest = _project(tmp_path)
@@ -235,8 +234,8 @@ def test_a_declared_host_nobody_decided_stops_the_stage_before_its_build_and_aft
     def index(project_dir, work_dir, files=None, **options):
         built.append(options)
         return _contract()
-    with mock.patch("preparation.declared", return_value=declared), \
-            mock.patch("container.find_engine", return_value="the engine"):
+    with mock.patch("daodan.core.preparation.declared", return_value=declared), \
+            mock.patch("daodan.core.container.find_engine", return_value="the engine"):
         result, seen = _run(manifest, index, fields={"needs_container": True})
         assert built == [] and result["link_calls"]["languages"]["go"]["state"] in ("failed", "unavailable")
         [gap] = _gaps(seen, "link_calls", "approval_required")
@@ -252,7 +251,7 @@ def test_a_declared_host_nobody_decided_stops_the_stage_before_its_build_and_aft
 def test_a_snapshot_of_a_folder_below_the_root_asks_and_is_answered_under_the_root(tmp_path, monkeypatch):
     """One project, one name: the store's root, whatever folder the snapshot targets. The stage asks under it, the app
     answers under it (its checkout's folder) and the next analysis is served by that answer."""
-    import egress
+    from daodan.core import egress
     monkeypatch.setenv("DAODAN_SHARED_DIR", str(tmp_path / "shared"))
     monkeypatch.setattr(egress.socket, "getaddrinfo", lambda host, *_, **__: [(0, 0, 0, "", ("93.184.216.34", 0))])
     root = tmp_path / "repo"
@@ -270,8 +269,8 @@ def test_a_snapshot_of_a_folder_below_the_root_asks_and_is_answered_under_the_ro
     def index(project_dir, work_dir, files=None, **options):
         built.append(project_dir)
         return _contract()
-    with mock.patch("preparation.declared", return_value=declared), \
-            mock.patch("container.find_engine", return_value="the engine"):
+    with mock.patch("daodan.core.preparation.declared", return_value=declared), \
+            mock.patch("daodan.core.container.find_engine", return_value="the engine"):
         _run(manifest, index, fields={"needs_container": True})
         assert built == [] and egress.pending(below) == []
         assert [(row["host"], row["declared_in"]) for row in egress.pending(key)] == [

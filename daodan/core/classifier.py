@@ -29,8 +29,8 @@ from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path
 
-from languages import detect_language, get_adapter
-from languages.base import ParseResult
+from daodan.core.languages import detect_language, get_adapter
+from daodan.core.languages.base import ParseResult
 
 __all__ = [
     "Classification",
@@ -293,10 +293,10 @@ def compute_fan_in(
     Paths are relative to the manifest root. A supplied manifest avoids a second
     inventory; parse_results binds already-read source to its existing parse.
     """
-    from snapshot import module_targets
-    from snapshot_store import SnapshotStore
+    from daodan.core.snapshot import module_targets
+    from daodan.core.snapshot_store import SnapshotStore
     from contextlib import ExitStack
-    from store_consumers import temporary_snapshot, consumer_reader, fan_in as store_fan_in
+    from daodan.core.store_consumers import temporary_snapshot, consumer_reader, fan_in as store_fan_in
 
     if manifest is None or isinstance(manifest, SnapshotStore):
         with ExitStack() as stack:
@@ -323,7 +323,7 @@ def compute_fan_in(
 
 def classify_directory(target_dir: Path, perimeter=None) -> dict[str, ClassificationResult]:
     """Classify source files using one shared internal dependency graph."""
-    from store_consumers import temporary_snapshot, consumer_reader, fan_in as store_fan_in
+    from daodan.core.store_consumers import temporary_snapshot, consumer_reader, fan_in as store_fan_in
     from types import SimpleNamespace
 
     with temporary_snapshot(Path(target_dir)) as manifest, consumer_reader(manifest, fresh=True) as db:

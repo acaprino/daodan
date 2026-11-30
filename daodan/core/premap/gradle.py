@@ -44,8 +44,8 @@ import posixpath
 import re
 from pathlib import Path, PurePosixPath
 
-import preparation
-from premap.origins import origin
+from daodan.core import preparation
+from daodan.core.premap.origins import origin
 
 NAME, VERSION, RANK = "gradle", "9.9.1", "model"  # the Gradle of `indexers/jvm.py` GRADLE
 DOWNLOAD = (("https://services.gradle.org/distributions/gradle-9.9.1-bin.zip",

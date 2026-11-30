@@ -9,9 +9,8 @@ from pathlib import Path
 import pytest
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
-sys.path.insert(0, str(SCRIPTS))
 
-import resolve_edges as rx  # noqa: E402
+from daodan.core import resolve_edges as rx  # noqa: E402
 
 
 @pytest.fixture

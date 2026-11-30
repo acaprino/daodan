@@ -21,9 +21,9 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "daodan" / "core"))
-import service_registry  # noqa: E402
-import system_map  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from daodan.core import service_registry  # noqa: E402
+from daodan.core import system_map  # noqa: E402
 
 ENTRY_KINDS = ("controllo dell'interfaccia", "rotta", "comando", "messaggio", "evento hardware", "orario",
                "cambio di un dato", "avvio di un processo", "evento del repository",

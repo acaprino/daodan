@@ -9,8 +9,8 @@ import re
 import tempfile
 from pathlib import Path
 
-from module_inventory import _Inventory, _json, _plain, _posix, slug
-from snapshot_store import open_snapshot
+from daodan.core.module_inventory import _Inventory, _json, _plain, _posix, slug
+from daodan.core.snapshot_store import open_snapshot
 
 DECLARED_SCHEMA = "daodan/declared-modules/v1"
 LEDGER_SCHEMA = "daodan/module-proposals/v1"

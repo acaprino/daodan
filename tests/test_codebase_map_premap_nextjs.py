@@ -194,7 +194,7 @@ def test_a_validator_that_parses_clean_and_holds_no_block_is_a_gap_saying_none_w
 
 
 def test_a_snapshot_with_no_package_json_declaring_next_runs_nothing(tmp_path):
-    from snapshot_store import open_snapshot
+    from daodan.core.snapshot_store import open_snapshot
     files = {"web/package.json": '{"dependencies": {"react": "19.3.1"}}\n', "docs/package.json": "{",
              "tools/package.json": '["next"]\n', "app/page.tsx": "export default function Page() { return null; }\n"}
     _, manifest = manifest_of(tmp_path, files)
@@ -205,7 +205,7 @@ def test_a_snapshot_with_no_package_json_declaring_next_runs_nothing(tmp_path):
 
 
 def test_each_package_json_declaring_next_among_its_dependencies_or_dev_dependencies_is_one_run(tmp_path):
-    from snapshot_store import open_snapshot
+    from daodan.core.snapshot_store import open_snapshot
     files = {"apps/a/package.json": '{"dependencies": {"next": "16.4.6"}}\n',
              "apps/b/package.json": '{"devDependencies": {"next": "16.4.6"}}\n',
              "apps/c/package.json": '{"dependencies": {"react": "19.3.1"}}\n'}
@@ -217,8 +217,8 @@ def test_each_package_json_declaring_next_among_its_dependencies_or_dev_dependen
 
 
 def test_the_commands_use_the_projects_own_next_without_network_and_the_setup_installs_no_package(tmp_path):
-    import preparation
-    from snapshot_store import open_snapshot
+    from daodan.core import preparation
+    from daodan.core.snapshot_store import open_snapshot
     project, manifest = manifest_of(tmp_path, {"package.json": '{"dependencies": {"next": "16.4.6"}}\n'})
     with open_snapshot(manifest) as store:
         asked = entry_points.nextjs.commands(premap.Context(manifest, store))
@@ -241,8 +241,8 @@ def test_the_commands_use_the_projects_own_next_without_network_and_the_setup_in
 
 
 def test_in_an_analysis_the_source_has_a_preparation_that_takes_the_shared_restore_before_its_commands(tmp_path):
-    import node_preparation
-    from snapshot_store import open_snapshot
+    from daodan.core import node_preparation
+    from daodan.core.snapshot_store import open_snapshot
     _, manifest = manifest_of(tmp_path, {"package.json": '{"dependencies": {"next": "16.4.6"}}\n'})
     with open_snapshot(manifest) as store:
         asked = entry_points.nextjs.commands(premap.Context(manifest, store))
@@ -278,7 +278,7 @@ def test_a_premap_made_before_the_source_is_stale(tmp_path):
 
 
 def test_the_framework_entries_and_the_gaps_of_the_source_reach_the_flow_evidence(tmp_path):
-    from entry_points.flow_entries import evidence
+    from daodan.core.entry_points.flow_entries import evidence
     files = {rel: text for rel, text in SHOP.items() if rel != "app/orders/[id]/page.tsx"}  # its import has no file
     _, manifest = manifest_of(tmp_path, files)
     entry_points.write(manifest, sources=(entry_points.nextjs,), runner=runner_for({".": done()})[1])
@@ -291,7 +291,7 @@ def test_the_framework_entries_and_the_gaps_of_the_source_reach_the_flow_evidenc
 
 
 def test_a_premap_where_the_source_was_not_needed_gives_the_evidence_no_framework_entry_and_no_gap(tmp_path):
-    from entry_points.flow_entries import evidence
+    from daodan.core.entry_points.flow_entries import evidence
     _, manifest = manifest_of(tmp_path, {"package.json": '{"dependencies": {"react": "19.3.1"}}\n'})
     entry_points.write(manifest, sources=(entry_points.nextjs,), runner=lambda commands: 1 / 0)
     rows, gaps = evidence(manifest)
@@ -299,13 +299,13 @@ def test_a_premap_where_the_source_was_not_needed_gives_the_evidence_no_framewor
 
 
 def test_a_classification_of_a_next_shape_is_a_valid_rule():
-    import flows
+    from daodan.core import flows
     rule = {"link": "ingresso", "reader": "next", "shape": "ParallelSlotConfig", "entry": "rotta", "source": "modello"}
     assert flows.validate_rules([rule]) == [rule]
 
 
 def test_the_source_file_of_the_next_reader_is_part_of_the_key_of_the_cached_links():
-    import flows
+    from daodan.core import flows
     from pathlib import Path as Reader
     seen = []
     with patch.object(Reader, "read_bytes", autospec=True, side_effect=lambda self: seen.append(self.name) or b""):
@@ -321,5 +321,5 @@ def test_each_row_carries_the_path_schema_as_rest_reads_it_and_the_page_mark_fro
     assert by_file["app/orders/[id]/page.tsx"]["schema"] == "/orders/{}" and by_file["app/checkout/page.tsx"]["schema"] == "/checkout"
     assert by_file["app/orders/[id]/page.tsx"]["page"] is True and "page" not in by_file["app/api/pay/route.ts"]
     assert "page" not in by_file["app/layout.tsx"]
-    from entry_points import nextjs
+    from daodan.core.entry_points import nextjs
     assert nextjs._next_path("/docs/[...slug]") is None and nextjs._next_path("/a/[[...x]]") is None

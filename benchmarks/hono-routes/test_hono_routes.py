@@ -3,9 +3,9 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path[:0] = [str(HERE), str(HERE.parents[1] / "daodan/core")]
+sys.path[:0] = [str(HERE), str(HERE.parents[1])]
 
-import flows  # noqa: E402
+from daodan.core import flows  # noqa: E402
 import summarize  # noqa: E402
 
 INSPECTED = [  # as `inspectRoutes` prints the fixture

@@ -23,11 +23,9 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[1]
 PLUGIN_ROOT = REPO_ROOT / "daodan/review"  # the catalog, its roles and contracts
 SCRIPTS = REPO_ROOT / "daodan/core"
-if str(SCRIPTS) not in sys.path:
-    sys.path.insert(0, str(SCRIPTS))
 
-import composition  # noqa: E402
-import review_roster  # noqa: E402
+from daodan.core import composition  # noqa: E402
+from daodan.core import review_roster  # noqa: E402
 
 CANDIDATE = {"ref": "abc123", "snapshot": "snap-1"}
 

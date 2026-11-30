@@ -16,13 +16,12 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "daodan/core"))
 
-import code_graph  # noqa: E402
-import container  # noqa: E402
-import engine_pass  # noqa: E402
-import tree_scope  # noqa: E402
-import usage_finder  # noqa: E402
+from daodan.core import code_graph  # noqa: E402
+from daodan.core import container  # noqa: E402
+from daodan.core import engine_pass  # noqa: E402
+from daodan.core import tree_scope  # noqa: E402
+from daodan.core import usage_finder  # noqa: E402
 
 
 def _planted(folder: Path, name: str) -> Path:
@@ -60,7 +59,7 @@ def test_the_comment_rewriter_runs_no_formatter_on_the_host(tmp_path, monkeypatc
     over the project's file runs the project's configuration. The rewrite leaves formatting undone and says why
     (D-256); no program starts, though one of each name is on PATH."""
     import subprocess
-    import comment_rewriter
+    from daodan.core import comment_rewriter
     marker, project, tools = tmp_path / "ran", tmp_path / "project", tmp_path / "tools"
     project.mkdir()
     tools.mkdir()
@@ -250,7 +249,7 @@ def test_secretlint_is_started_outside_the_project_with_daodan_s_configuration(t
     word of the command line naming the project, and none of the variables that would load the project's code. That
     the real tool honours these is `test_the_real_secretlint_loads_nothing_of_the_project`."""
     import fake_secretlint
-    import secret_mask
+    from daodan.core import secret_mask
     project, mark, checked = trapped
     program = fake_secretlint.install(tmp_path / "tool")
     monkeypatch.setattr(secret_mask, "executable", lambda: program)
@@ -306,7 +305,7 @@ def test_the_real_secretlint_loads_nothing_of_the_project(trapped, tmp_path, mon
     with their variables set, it loads none of them, masks the private key and keeps the lines; and on a text with
     two secrets of different kinds after non-ASCII characters it masks each exactly where it stands."""
     import warnings
-    import secret_mask
+    from daodan.core import secret_mask
     project, mark, checked = trapped
     program = Path(os.environ["DAODAN_SECRETLINT"]).resolve()
     assert secret_mask._sha256(program) in {digest for _asset, digest in secret_mask.ASSETS.values()}
@@ -517,8 +516,8 @@ def _env_evidence(result: dict) -> list[dict]:
 def test_the_env_example_vector_is_a_file_the_perimeter_names(tmp_path):
     """The Modal proof below plants it, and the perimeter is the only thing that keeps it from the release: here, with no
     release, that the vector is a forbidden name of a live folder and that `perimeter` ignores it."""
-    import source_files
-    import stack_recognition
+    from daodan.core import source_files
+    from daodan.core import stack_recognition
     project = tmp_path / "project"
     project.mkdir()
     files = _env_example(project)
@@ -547,9 +546,9 @@ def test_the_real_stack_analyser_runs_nothing_of_the_project(stack_trapped, tmp_
     Daodan installs; a release other than the pinned one."""
     import subprocess
     import warnings
-    import stack_analyser
-    import stack_recognition
-    from source_files import is_forbidden
+    from daodan.core import stack_analyser
+    from daodan.core import stack_recognition
+    from daodan.core.source_files import is_forbidden
     project, mark, node = stack_trapped
     image_cli = Path(os.environ["DAODAN_STACK_ANALYSER"]).resolve()
     assert hashlib.sha256((image_cli.parents[2] / "release.tgz").read_bytes()).hexdigest() == stack_analyser.SHA256
@@ -565,7 +564,7 @@ def test_the_real_stack_analyser_runs_nothing_of_the_project(stack_trapped, tmp_
     release, program = stack_analyser.cli(), stack_analyser.node(project)
     assert release != image_cli and (tmp_path / "shared") in release.parents and (tmp_path / "shared") in program.parents
     assert (release.parents[2] / ".installed").is_file(), release
-    from indexers import runtime
+    from daodan.core.indexers import runtime
     started = subprocess.run([str(program), "--version"], capture_output=True, text=True, timeout=60, stdin=subprocess.DEVNULL,
                              env={key: value for key, value in os.environ.items() if not key.startswith("NODE_")})
     assert started.stdout.strip() == runtime.NODE_VERSION, started  # Daodan's own Node, not the image's
@@ -596,7 +595,7 @@ def released(monkeypatch):
     release, program = os.environ.get("DAODAN_STACK_ANALYSER"), shutil.which("node")
     if not (release and program):
         pytest.skip("il rilascio vero gira dove c'è (DAODAN_STACK_ANALYSER e node)")
-    import stack_analyser
+    from daodan.core import stack_analyser
     monkeypatch.setattr(stack_analyser, "cli", lambda: Path(release))
     monkeypatch.setattr(stack_analyser, "node", lambda _project: Path(program))
     return stack_analyser
@@ -607,9 +606,9 @@ def test_a_forbidden_file_of_a_live_folder_is_not_opened_by_the_real_release(rel
     (`stack_recognition.run`, on a real snapshot) passes it in the perimeter, and no sign of kind `env` comes out; the
     release, started with no perimeter on the same folder, does open the file, so the green is not vacuous. This is the
     release `.3` or later on Linux; Windows and the Node Daodan installs are the Modal proof's."""
-    import service_registry
-    import snapshot
-    import stack_recognition
+    from daodan.core import service_registry
+    from daodan.core import snapshot
+    from daodan.core import stack_recognition
     import subprocess
     app = tmp_path / "app"
     app.mkdir()

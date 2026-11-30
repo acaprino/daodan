@@ -12,7 +12,7 @@ import json
 import uuid
 from pathlib import Path
 
-from project_file import REFERENCES
+from daodan.core.project_file import REFERENCES
 
 __all__ = ["POLICY", "PRODUCER", "assign", "from_envelope", "inventory", "reconcile", "source", "tree_sha256"]
 
@@ -180,7 +180,7 @@ def tree_sha256(hashes: dict[str, str]) -> str:
 
 
 def _listed(manifest: Path) -> tuple[dict[str, str], object]:
-    from snapshot_store import open_snapshot
+    from daodan.core.snapshot_store import open_snapshot
     with open_snapshot(Path(manifest)) as store:
         return {path: row["raw_hash"] for path, row in store.iter_listed()}, store.get("scope")
 
@@ -245,7 +245,7 @@ def reconcile(db, head: int, rows: list[dict], hashes: dict[str, str], unread=()
     rest of its signature are the same (Git's similarity has no part). The nodes of the files of `unread` (paths a
     partial analysis did not read) stay as they are, with a gap, and so does what they need; so do the open identity
     proposals. A new observation gets a new UUID."""
-    import project_file
+    from daodan.core import project_file
     old = project_file.state(db, head)
     old_nodes = {row["id"]: row for row in old.values() if row["kind"] == "node"}
     old_files = {}  # path -> (id, digest)

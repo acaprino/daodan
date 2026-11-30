@@ -23,11 +23,9 @@ from unittest import mock
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = REPO_ROOT / "daodan/core"
-if str(SCRIPTS) not in sys.path:
-    sys.path.insert(0, str(SCRIPTS))
 
-import snapshot  # noqa: E402
-import source_reader  # noqa: E402
+from daodan.core import snapshot  # noqa: E402
+from daodan.core import source_reader  # noqa: E402
 from read_manifest import read_manifest  # noqa: E402
 
 
@@ -117,7 +115,7 @@ def source_must_not_open(paths):
 @contextmanager
 def optional_native_backend_unavailable():
     """Control availability at both the profile and adapter lookup boundaries."""
-    from languages import _treesitter, javascript, typescript
+    from daodan.core.languages import _treesitter, javascript, typescript
 
     # Adapters import the loader by name, so changing only its module attribute
     # would leave their existing aliases connected to an installed grammar.
@@ -160,9 +158,10 @@ class SourceReaderTests(unittest.TestCase):
             return source_reader.read_packet(manifest, [{"path": key, "symbols": [selected]}])
 
     def run_cli(self, script, *args):
-        environment = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
+        environment = dict(os.environ, PYTHONDONTWRITEBYTECODE="1", PYTHONPATH=str(SCRIPTS.parents[1]))
+        module = f"daodan.core.{Path(script).stem}"
         return subprocess.run(
-            [sys.executable, "-B", str(SCRIPTS / script), *map(str, args)],
+            [sys.executable, "-B", "-m", module, *map(str, args)],
             capture_output=True, text=True, cwd=self.tmp, env=environment,
         )
 
@@ -912,10 +911,10 @@ class SourceGraphTests(unittest.TestCase):
     def test_graph_cli_accepts_repeatable_exact_seeds_and_its_saved_packet_is_readable(self):
         manifest_path = self.root / "manifest.json"
         manifest_path.write_text(json.dumps(self.manifest), encoding="utf-8")
-        environment = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
+        environment = dict(os.environ, PYTHONDONTWRITEBYTECODE="1", PYTHONPATH=str(SCRIPTS.parents[1]))
 
         result = subprocess.run(
-            [sys.executable, "-B", str(SCRIPTS / "source_reader.py"), "graph", str(manifest_path),
+            [sys.executable, "-B", "-m", "daodan.core.source_reader", "graph", str(manifest_path),
              "--path", "middle.py", "--path", "leaf.py", "--path", "middle.py", "--hops", "3", "--limit", "3"],
             capture_output=True, text=True, cwd=self.root, env=environment,
         )
@@ -931,7 +930,7 @@ class SourceGraphTests(unittest.TestCase):
         packet_path.write_text(result.stdout, encoding="utf-8")
 
         reading = subprocess.run(
-            [sys.executable, "-B", str(SCRIPTS / "source_reader.py"), "read", str(manifest_path),
+            [sys.executable, "-B", "-m", "daodan.core.source_reader", "read", str(manifest_path),
              "--requests", str(packet_path)],
             capture_output=True, text=True, cwd=self.root, env=environment,
         )
@@ -943,7 +942,7 @@ class SourceGraphTests(unittest.TestCase):
         self.assertGreater(read_packet["metrics"]["source_lines_emitted"], 0)
 
         invalid = subprocess.run(
-            [sys.executable, "-B", str(SCRIPTS / "source_reader.py"), "graph", str(manifest_path), "--hops", "4"],
+            [sys.executable, "-B", "-m", "daodan.core.source_reader", "graph", str(manifest_path), "--hops", "4"],
             capture_output=True, text=True, cwd=self.root, env=environment,
         )
 

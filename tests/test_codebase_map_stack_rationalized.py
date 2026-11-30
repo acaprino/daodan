@@ -11,17 +11,15 @@ import sys
 import pytest
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
-if str(SCRIPTS) not in sys.path:
-    sys.path.insert(0, str(SCRIPTS))
 
-import modules  # noqa: E402
-import premap  # noqa: E402
-import registry_build  # noqa: E402
-import service_registry  # noqa: E402
-import snapshot  # noqa: E402
-import stack_analyser  # noqa: E402
-import stack_recognition  # noqa: E402
-import technologies  # noqa: E402
+from daodan.core import modules  # noqa: E402
+from daodan.core import premap  # noqa: E402
+from daodan.core import registry_build  # noqa: E402
+from daodan.core import service_registry  # noqa: E402
+from daodan.core import snapshot  # noqa: E402
+from daodan.core import stack_analyser  # noqa: E402
+from daodan.core import stack_recognition  # noqa: E402
+from daodan.core import technologies  # noqa: E402
 
 HERE = Path(__file__).resolve().parents[1]
 if str(HERE / "benchmarks/project-model") not in sys.path:
@@ -374,7 +372,7 @@ def test_openai_belongs_only_to_the_module_that_declares_it(real_stack, tmp_path
 
 
 def test_stack_and_app_cite_the_owning_module_even_when_both_next_configs_have_the_same_name(real_stack, tmp_path):
-    import app_view
+    from daodan.core import app_view
 
     record = _stack(tmp_path, {
         "package.json": '{"name": "root", "workspaces": ["apps/*"]}',

@@ -21,8 +21,8 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parents[1] / "daodan/core"))
-import system_map  # noqa: E402
+sys.path.insert(0, str(HERE.parents[1]))
+from daodan.core import system_map  # noqa: E402
 
 FIXTURES = HERE.parent / "project-model/fixtures"
 GRAPH_SCHEMA = "daodan/real-graph-expected/v1"

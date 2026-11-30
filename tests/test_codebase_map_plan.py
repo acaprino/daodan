@@ -13,18 +13,17 @@ from unittest import mock
 import pytest
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
-sys.path.insert(0, str(SCRIPTS))
 
-import container  # noqa: E402
-import dynamic  # noqa: E402
-import engine_pass  # noqa: E402
-import pipeline  # noqa: E402
-import resolve_edges  # noqa: E402
-import snapshot  # noqa: E402
-from dynamic import go as dynamic_go, python as dynamic_python  # noqa: E402
-from languages import _treesitter  # noqa: E402
-from pipeline import events  # noqa: E402
-from snapshot_store import open_snapshot  # noqa: E402
+from daodan.core import container  # noqa: E402
+from daodan.core import dynamic  # noqa: E402
+from daodan.core import engine_pass  # noqa: E402
+from daodan.core import pipeline  # noqa: E402
+from daodan.core import resolve_edges  # noqa: E402
+from daodan.core import snapshot  # noqa: E402
+from daodan.core.dynamic import go as dynamic_go, python as dynamic_python  # noqa: E402
+from daodan.core.languages import _treesitter  # noqa: E402
+from daodan.core.pipeline import events  # noqa: E402
+from daodan.core.snapshot_store import open_snapshot  # noqa: E402
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
 GRAPHS = sorted(path for base in ("code-graph", "css-graph") for path in (FIXTURES / base).iterdir() if path.is_dir())
@@ -33,7 +32,7 @@ PY = "def pay(amount):\n    return amount\n"
 
 
 def _planning():
-    from pipeline import plan
+    from daodan.core.pipeline import plan
     return plan
 
 
@@ -309,7 +308,7 @@ def test_the_plan_of_the_stored_rows_is_the_plan_the_pass_runs(tmp_path):
 
 
 def test_an_analyzer_that_lacked_memory_gives_its_action_the_two_numbers():
-    from pipeline import plan as planning
+    from daodan.core.pipeline import plan as planning
     lacked = {"free": 2**30, "needed": 3 * 2**30}
     event = {"kind": "analyzer.finished", "level": "error", "data": {"cause": "c", "remedy": "r", "memory": lacked}}
     assert planning._analyzer_state(event) == {"state": "failed", "cause": "c", "remedy": "r", "memory": lacked}
@@ -317,7 +316,7 @@ def test_an_analyzer_that_lacked_memory_gives_its_action_the_two_numbers():
 
 @pytest.fixture
 def shared(tmp_path, monkeypatch):
-    import egress
+    from daodan.core import egress
     monkeypatch.setenv("DAODAN_SHARED_DIR", str(tmp_path / "shared"))
     egress.PENDING.clear()
     yield tmp_path / "shared"
@@ -329,7 +328,7 @@ def _states(planned: dict, of: str = "steps") -> dict:
 
 
 def test_the_plan_of_no_snapshot_has_the_eight_steps_to_do_the_policy_and_the_download_gap(tmp_path, shared):
-    import container
+    from daodan.core import container
     planning = _planning()
     planned = planning.current(tmp_path / "out" / "manifest.sqlite")
     assert [step["id"] for step in planned["steps"]] == list(pipeline.IDS)
@@ -351,7 +350,7 @@ def test_the_plan_of_no_snapshot_has_the_eight_steps_to_do_the_policy_and_the_do
 def test_the_plan_says_the_steps_and_actions_of_the_last_analysis(tmp_path, shared):
     """The steps to `find_entry_points` are done, the store is read, the nodes wait for the steps after; an approved host
     is in the policy, and an analysis started again leaves the steps after it to do."""
-    import egress
+    from daodan.core import egress
     planning = _planning()
     root = _project(tmp_path / "project", {"billing.go": GO, "pay.py": PY})
     manifest = tmp_path / "out" / "manifest.sqlite"
@@ -427,10 +426,10 @@ def test_a_request_of_gradle_waits_for_its_model_action_alone_and_a_no_makes_it_
     """The sources of the pre-map are actions of `find_modules`, with the tools and the network their commands name: a
     request `egress.pending` holds for gradle (the tool `egress.asking` named, as `container_runner` asks) puts its action
     alone in `awaiting_approval`, with the hosts only; the user's "no" makes it `not_possible` with `host_denied`."""
-    import container
-    import egress
-    import premap
-    from premap import go as premap_go, gradle as premap_gradle
+    from daodan.core import container
+    from daodan.core import egress
+    from daodan.core import premap
+    from daodan.core.premap import go as premap_go, gradle as premap_gradle
     planning = _planning()
     root = _project(tmp_path / "project", {"settings.gradle": "rootProject.name = 'shop'\n", "build.gradle": "\n",
                                            "go.mod": "module example.com/billing\n\ngo 1.22\n", "billing.go": GO})
@@ -468,7 +467,7 @@ def test_a_running_step_whose_connection_waits_for_the_person_is_awaiting_approv
     """`T1.F.3`: in the app a run stops at a held connection (`container.Asked`). While its step runs and has no record
     yet, the step's own action is `awaiting_approval` with the hosts its held requests name (`egress.collect`'s `waits`);
     a request of before, not held, does not stop it, and the answer takes it out."""
-    import egress
+    from daodan.core import egress
     planning = _planning()
     root = _project(tmp_path / "project", {"settings.gradle": "rootProject.name = 'shop'\n"})
     manifest = tmp_path / "out" / "manifest.sqlite"
@@ -491,9 +490,9 @@ def test_a_request_of_the_exploration_waits_for_its_explore_action_alone(tmp_pat
     """The exploration's run asks under its own name (`dynamic.APP`, as an observer's under its own, `egress.asking`): a
     host the proxy refused it and nobody answered puts the `explore` action of the app in `awaiting_approval`, with the
     hosts, and no other action; the answer takes it out."""
-    import egress
-    import premap
-    from dynamic import app
+    from daodan.core import egress
+    from daodan.core import premap
+    from daodan.core.dynamic import app
     planning = _planning()
     root = _project(tmp_path / "project", {"package.json": '{"scripts": {"start": "node server.js"}}\n',
                                            "server.js": "require('http').createServer().listen(3000);\n"})
@@ -562,10 +561,10 @@ def test_an_app_the_person_or_the_assistant_starts_is_an_explore_action_with_who
     that runs there; one whose start is a stated command carries its `by` and `grade`. The assistant's proposal does not
     run (`app.chosen`): its folder shows the project's start, with no `by`."""
     import json
-    import commands
-    import entry_points
-    import premap
-    import stack_recognition
+    from daodan.core import commands
+    from daodan.core import entry_points
+    from daodan.core import premap
+    from daodan.core import stack_recognition
     planning = _planning()
     record = tmp_path / "premap.json"
     record.write_text(json.dumps({"sources": [], "starts": [
@@ -602,13 +601,13 @@ def test_a_folder_on_a_surface_not_run_yet_is_an_explore_action_not_possible_wit
     its folder, and a start the user states on such a surface: their `explore` actions are `not_possible` with
     `ui_execution_deferred:<surface>`, whatever the app's events say; the other app keeps its state."""
     import json
-    import commands
-    import entry_points
-    import premap
-    import service_registry
-    import stack_recognition
-    import technologies
-    from dynamic import app
+    from daodan.core import commands
+    from daodan.core import entry_points
+    from daodan.core import premap
+    from daodan.core import service_registry
+    from daodan.core import stack_recognition
+    from daodan.core import technologies
+    from daodan.core.dynamic import app
     planning = _planning()
     ident, surface = next((entry["id"], entry["surface"]) for entry in service_registry.load()["entries"]
                           if isinstance(entry.get("surface"), str) and entry["surface"] not in app.ACTIVE)
@@ -646,12 +645,12 @@ def test_a_start_that_states_no_surface_shows_its_module_s_and_waits_only_where_
     (`app.surface`); a module of surfaces not run yet makes its action `not_possible` with the module's gap, one with an
     active surface too keeps the app's state."""
     import json
-    import entry_points
-    import premap
-    import service_registry
-    import stack_recognition
-    import technologies
-    from dynamic import app
+    from daodan.core import entry_points
+    from daodan.core import premap
+    from daodan.core import service_registry
+    from daodan.core import stack_recognition
+    from daodan.core import technologies
+    from daodan.core.dynamic import app
     planning = _planning()
     entries = service_registry.load()["entries"]
     deferred, surface = next((e["id"], e["surface"]) for e in entries
@@ -689,9 +688,9 @@ def _offered(tmp_path) -> tuple[Path, str]:
     CI's and the convention's in `api`, a module of the map, and the assistant's proposal in `tools`, which no module
     holds; with the snapshot's project."""
     import json
-    import commands
-    import egress
-    import technologies
+    from daodan.core import commands
+    from daodan.core import egress
+    from daodan.core import technologies
     root = _project(tmp_path / "project", {"pay.py": PY})
     manifest = tmp_path / "out" / "manifest.sqlite"
     snapshot.read_project(root, manifest)
@@ -733,7 +732,7 @@ def test_an_observe_action_lists_the_runs_the_step_offered_with_source_preselect
 def test_a_stored_choice_marks_the_alternative_the_person_chose(tmp_path, shared):
     """The person's choice (`commands.choose`) marks its alternative `chosen`; the preselection stays where it was, and
     a slot they chose nothing for has none chosen."""
-    import commands
+    from daodan.core import commands
     planning = _planning()
     manifest, project = _offered(tmp_path)
     commands.choose(project, [{"kind": "tests", "root": "api", "runner": "pytest", "source": "convention",
@@ -746,7 +745,7 @@ def test_a_slot_stored_as_none_is_said_so_and_a_slot_left_out_is_not(tmp_path, s
     """A slot the person chose none for (`source` None in `commands.chosen`) is in the action's `none_chosen`, so the
     App shows it «Nessuno» after a reload; a slot the stored choice leaves out (`tools`) is not, and arrives with its
     preselection; a slot no alternative of the action fills (`lib`) is not said."""
-    import commands
+    from daodan.core import commands
     planning = _planning()
     manifest, project = _offered(tmp_path)
     assert {action["id"]: action for action in planning.current(manifest)["actions"]}[
@@ -765,11 +764,11 @@ def test_an_explore_action_lists_the_starts_of_its_folder(tmp_path, shared, monk
     source, mode and module: `start` before `dev` arrives chosen, never the assistant's proposal. The starts the last
     run of the step offered (`dynamic.OFFERED`, `kind` `starts`) take their place."""
     import json
-    import commands
-    import entry_points
-    import premap
-    import stack_recognition
-    import technologies
+    from daodan.core import commands
+    from daodan.core import entry_points
+    from daodan.core import premap
+    from daodan.core import stack_recognition
+    from daodan.core import technologies
     planning = _planning()
     manifest = tmp_path / "manifest.sqlite"
     record = tmp_path / "premap.json"
@@ -810,10 +809,10 @@ def test_tauri_mobile_targets_keep_an_active_desktop_action_runnable_and_defer_a
     """In `plan._found`, a Tauri folder with an active web/webview start stays runnable despite its declared mobile targets,
     while a Tauri folder declaring only mobile targets and no active start becomes `not_possible` with `ui_execution_deferred`."""
     import json
-    import entry_points
-    import premap
-    import stack_recognition
-    import technologies
+    from daodan.core import entry_points
+    from daodan.core import premap
+    from daodan.core import stack_recognition
+    from daodan.core import technologies
     planning = _planning()
     manifest = tmp_path / "manifest.sqlite"
     record = tmp_path / "premap.json"

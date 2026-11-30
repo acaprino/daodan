@@ -9,10 +9,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "daodan/core"
-if str(SCRIPTS) not in sys.path:
-    sys.path.insert(0, str(SCRIPTS))
-import flows  # noqa: E402
-import snapshot  # noqa: E402
+from daodan.core import flows  # noqa: E402
+from daodan.core import snapshot  # noqa: E402
 from daodan.core import entries  # noqa: E402  (by its package: benchmarks/system-map has an entries.py too)
 from daodan.core.entry_points import noir  # noqa: E402
 
@@ -478,8 +476,8 @@ class BareNameTests(unittest.TestCase):
         self.addCleanup(shutil.rmtree, work, True)
         manifest = snapshot_of(work, sources)
         if engine:
-            import resolve_edges
-            from snapshot_store import open_snapshot
+            from daodan.core import resolve_edges
+            from daodan.core.snapshot_store import open_snapshot
             with open_snapshot(manifest) as store:
                 binding = resolve_edges.store_binding(store, manifest, store.metadata.get("parser_fingerprint"),
                                                       {"typescript": {"engine": "scip-typescript", "state": "fresh"}}, {})
@@ -773,8 +771,8 @@ class ComponentEventTests(unittest.TestCase):
     def engine(self, manifest: Path, file: str, tag: str, verdict: str, target: tuple[str, str] | None = None):
         """What an indexer would answer at `<tag` of a file: the `(file, name)` of the function it ends in, or none for
         a variable the project holds (`project-value`)."""
-        import resolve_edges
-        from snapshot_store import open_snapshot
+        from daodan.core import resolve_edges
+        from daodan.core.snapshot_store import open_snapshot
         text = (manifest.parent.parent / "app" / file).read_text(encoding="utf-8").split("\n")
         line, column = next((n + 1, row.index(f"<{tag}") + 1) for n, row in enumerate(text) if f"<{tag}" in row)
         with open_snapshot(manifest) as store:
@@ -821,8 +819,8 @@ class ComponentEventTests(unittest.TestCase):
         `(file, needle, symbol, verdict, target)` at the line of `needle`; `reads` are its answers at a reference,
         `(file, needle, delta, target)` at the column of `needle` plus `delta`; `target` is the `(file, name)` of a
         function or method of the project."""
-        import resolve_edges
-        from snapshot_store import open_snapshot
+        from daodan.core import resolve_edges
+        from daodan.core.snapshot_store import open_snapshot
         text = {rel: (manifest.parent.parent / "app" / rel).read_text(encoding="utf-8").split("\n") for rel, *_ in (*sites, *reads)}
 
         def where(file, needle, delta=0):
@@ -1208,8 +1206,8 @@ class ClassifiedBindingsTests(unittest.TestCase):
 
 
     def test_indexed_read_of_destructured_and_imported_handler_wins_at_its_own_column(self):
-        import resolve_edges
-        from snapshot_store import open_snapshot
+        from daodan.core import resolve_edges
+        from daodan.core.snapshot_store import open_snapshot
 
         sources = {
             "actions.ts": "export function persist() {}\nexport function useSave(){ return { onPress: persist }; }\n",

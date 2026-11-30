@@ -16,13 +16,13 @@ import json
 from collections import Counter, defaultdict
 from pathlib import Path, PurePosixPath
 
-import file_formats
-import node_model
-from premap.suffix_table import NAMES
-from service_registry import load as load_registry, marked, package_key
-from snapshot_store import open_snapshot, resolve_run_snapshot
-from system_levels import NATURES, _contract, natures_asked
-from technologies import module_declaration
+from daodan.core import file_formats
+from daodan.core import node_model
+from daodan.core.premap.suffix_table import NAMES
+from daodan.core.service_registry import load as load_registry, marked, package_key
+from daodan.core.snapshot_store import open_snapshot, resolve_run_snapshot
+from daodan.core.system_levels import NATURES, _contract, natures_asked
+from daodan.core.technologies import module_declaration
 
 STRUCTURE = ("file", "directory", "symbol")
 EVIDENCE = 20  # sites kept per relation, as the envelope keeps
@@ -46,7 +46,7 @@ def reading(run_dir) -> tuple[dict, dict, list]:
 def entries(run_dir) -> dict:
     """The rows of the step that finds the entry points, as soon as it has written them: what starts each, where, and the
     function that answers."""
-    from entry_points import flow_entries
+    from daodan.core.entry_points import flow_entries
     rows, _gaps = flow_entries.evidence(_manifest(run_dir))
     return {"entries": [{"kind": row.get("kind") or "", "name": row.get("label") or row.get("path") or row["shape"],
                          "method": row.get("method") or "", "site": row["site"], "handler": row.get("handler") or ""}
@@ -358,7 +358,7 @@ def flow(envelope: dict, ref: str, groups: tuple = (), symbols_of=None) -> dict:
     enters it to what it reaches: `to_prove` lists each such path (a step of the flow into the group, then an arc of
     the envelope's flows out of it) where no arc inside the group joins the end entered to the end that leaves, the
     rule of `system_levels._close`; with one such arc the flow follows it and the path is its steps."""
-    from visual import _site
+    from daodan.core.visual import _site
     found = next((item for item in envelope.get("flows", []) if item["ref"] == ref), None)
     if found is None:
         raise ValueError(f"the run has no flow {json.dumps(ref, ensure_ascii=False)}")

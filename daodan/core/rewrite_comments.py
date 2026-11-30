@@ -33,14 +33,13 @@ from collections.abc import Iterator
 from pathlib import Path
 
 # Add parent directory to path for imports
-sys.path.insert(0, str(Path(__file__).parent))
 
-from comment_rewriter import (
+from daodan.core.comment_rewriter import (
     CommentRewriter,
     CommentRewriterError,
     SUPPORTED_SUFFIXES,
 )
-from tree_scope import Perimeter
+from daodan.core.tree_scope import Perimeter
 
 VERSION = "1.0.0"
 

@@ -8,11 +8,10 @@ import sys
 import pytest
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
-sys.path.insert(0, str(SCRIPTS))
 
-import modules  # noqa: E402
-import snapshot  # noqa: E402
-from snapshot_store import open_snapshot  # noqa: E402
+from daodan.core import modules  # noqa: E402
+from daodan.core import snapshot  # noqa: E402
+from daodan.core.snapshot_store import open_snapshot  # noqa: E402
 
 FIXTURES = Path(__file__).with_name("fixtures") / "modules"
 READERS = json.loads((FIXTURES / "readers.json").read_text(encoding="utf-8"))

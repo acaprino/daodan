@@ -15,19 +15,17 @@ import types
 from unittest import mock
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
-if str(SCRIPTS) not in sys.path:
-    sys.path.insert(0, str(SCRIPTS))
 
-import container  # noqa: E402
-import mcp_service  # noqa: E402
-import pipeline  # noqa: E402
-import snapshot  # noqa: E402
-import visual  # noqa: E402
+from daodan.core import container  # noqa: E402
+from daodan.core import mcp_service  # noqa: E402
+from daodan.core import pipeline  # noqa: E402
+from daodan.core import snapshot  # noqa: E402
+from daodan.core import visual  # noqa: E402
 
 
 def _load_mcp_server():
     if importlib.util.find_spec("mcp") is not None:
-        import mcp_server
+        from daodan.core import mcp_server
         return mcp_server
     fake_anyio = types.ModuleType("anyio")
     fake_to_thread = types.ModuleType("anyio.to_thread")
@@ -76,8 +74,8 @@ def _load_mcp_server():
         "mcp.server.mcpserver.exceptions": fake_exc,
         "mcp.types": fake_types,
     }):
-        sys.modules.pop("mcp_server", None)
-        import mcp_server
+        sys.modules.pop("daodan.core.mcp_server", None)
+        from daodan.core import mcp_server
         return mcp_server
 
 
@@ -127,10 +125,10 @@ def _run_mcp_check(check):
 
 
 def test_manifest_only_run_drives_model_scan_and_keeps_the_cause_without_a_container(tmp_path):
-    import engine_pass
-    import pipeline
-    import premap
-    import resolve_edges
+    from daodan.core import engine_pass
+    from daodan.core import pipeline
+    from daodan.core import premap
+    from daodan.core import resolve_edges
     from unittest.mock import Mock, patch
 
     project = tmp_path / "workspace"
@@ -138,7 +136,7 @@ def test_manifest_only_run_drives_model_scan_and_keeps_the_cause_without_a_conta
     (project / "package.json").write_text('{"name":"umbrella","workspaces":["packages/*"]}', encoding="utf-8")
     service = mcp_service.MapService(project)
     child = Mock(pid=os.getpid())
-    with patch("engine_tools.shared_cache_dir", return_value=tmp_path / "cache"), \
+    with patch("daodan.core.engine_tools.shared_cache_dir", return_value=tmp_path / "cache"), \
             patch.object(engine_pass, "_spawn_detached", return_value=child) as spawn:
         created = service.create_run(".", "config", engine=True)
         assert created["engine"]["state"] == "running" and _modelling(created["plan"])
@@ -205,7 +203,7 @@ def test_create_run_and_hook_refresh_never_probe_containers_under_lock_and_expos
 
 
 def test_mcp_server_exposes_stack_tool_and_live_resource(tmp_path, monkeypatch):
-    import secret_mask
+    from daodan.core import secret_mask
     monkeypatch.setattr(secret_mask, "masked", lambda text, name: {"text": text, "found": 0, "kinds": []})
     project = _make_project(tmp_path / "proj")
     mcp_srv_mod = _load_mcp_server()
@@ -233,7 +231,7 @@ def test_mcp_server_exposes_stack_tool_and_live_resource(tmp_path, monkeypatch):
 
 
 def test_mcp_redacts_errors_and_nested_results(monkeypatch):
-    import secret_mask
+    from daodan.core import secret_mask
     server = _load_mcp_server()
     needle = "FAKE_PRIVATE"
     monkeypatch.setattr(secret_mask, "masked", lambda text, name: {

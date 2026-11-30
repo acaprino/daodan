@@ -12,15 +12,13 @@ from pathlib import Path
 import pytest
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
-if str(SCRIPTS) not in sys.path:
-    sys.path.insert(0, str(SCRIPTS))
 
-import commands  # noqa: E402
-import dynamic  # noqa: E402
-import egress  # noqa: E402
-import project_file  # noqa: E402
-import repository  # noqa: E402
-from dynamic import app  # noqa: E402
+from daodan.core import commands  # noqa: E402
+from daodan.core import dynamic  # noqa: E402
+from daodan.core import egress  # noqa: E402
+from daodan.core import project_file  # noqa: E402
+from daodan.core import repository  # noqa: E402
+from daodan.core.dynamic import app  # noqa: E402
 
 NPM_START = {"root": "web", "mode": "start", "runner": "npm", "argv": ["npm", "run", "start"],
              "declared_in": "web/package.json#scripts.start", "port": 3000, "needs_build": False}
@@ -130,7 +128,7 @@ def test_the_assistant_proposes_never_replaces_the_user_s_and_the_user_confirms_
 
 def test_a_surface_is_one_of_the_registry_s_and_is_kept(project):
     """`surface` is a name of `registry_build.SURFACES`, the ones the registry's entries carry."""
-    import registry_build
+    from daodan.core import registry_build
     for surface in registry_build.SURFACES:
         kept = commands.set(project, {"kind": "starts", "root": "web", "argv": ["npm", "start"], "surface": surface},
                             "user")
@@ -140,7 +138,7 @@ def test_a_surface_is_one_of_the_registry_s_and_is_kept(project):
 def test_a_start_the_user_states_on_a_surface_not_run_yet_is_its_gap_and_does_not_start(project):
     """The user's start stands before the pre-map's of the same folder, and a surface the exploration does not run yet
     keeps it from starting: `ui_execution_deferred:<surface>`, naming the project file."""
-    import registry_build
+    from daodan.core import registry_build
     surface = next(surface for surface in registry_build.SURFACES if surface not in app.ACTIVE)
     commands.set(project, {"kind": "starts", "root": "web", "argv": ["npm", "run", "phone"], "surface": surface},
                  "user")

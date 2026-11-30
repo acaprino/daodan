@@ -11,16 +11,15 @@ import json
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "daodan/core"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import file_inventory  # noqa: E402
-import modules  # noqa: E402
-import pipeline  # noqa: E402
-import entry_points  # noqa: E402
-import premap  # noqa: E402
-import stack_recognition  # noqa: E402
-import snapshot  # noqa: E402
-import technologies  # noqa: E402
+from daodan.core import file_inventory  # noqa: E402
+from daodan.core import modules  # noqa: E402
+from daodan.core import pipeline  # noqa: E402
+from daodan.core import entry_points  # noqa: E402
+from daodan.core import premap  # noqa: E402
+from daodan.core import stack_recognition  # noqa: E402
+from daodan.core import snapshot  # noqa: E402
+from daodan.core import technologies  # noqa: E402
 from test_codebase_map_module_edges_in_connect import FILES  # noqa: E402
 
 MORE = {"pyproject.toml": '[project]\nname = "tool"\ndependencies = ["flask"]\n\n[project.scripts]\ntool = "tool.cli:main"\n',
@@ -130,7 +129,7 @@ def test_a_declared_symbol_member_is_checked_once_the_file_is_read(tmp_path):
     """A member `path::symbol` of a declared module: `scan` finds its file in the inventory and leaves the symbol pending,
     reading no symbol; the whole graph checks the symbol, as a whole derivation of the read store does."""
     from unittest import mock
-    import snapshot_store
+    from daodan.core import snapshot_store
     declared = {"name": "Greeting", "kind": "component", "members": ["app.py::greet", "app.py::gone"], "evidence": ["app.py"]}
     files = {"app.py": "def greet():\n    return 1\n",
              "codebase-modules.json": json.dumps({"schema": modules.DECLARED_SCHEMA, "modules": [declared]})}
@@ -163,8 +162,8 @@ SUBMODULE = {".gitmodules": '[submodule "lib"]\n\tpath = lib\n\turl = https://ex
 def test_a_file_the_pre_map_excludes_is_read_like_any_other_and_the_plan_counts_it(tmp_path):
     """The `excluded` facet of the pre-map is a label, not a choice of the reading (the owner's decision of 24 November
     2026): the one reading, `read_project`, reads a submodule's file, and the plan counts it."""
-    from pipeline import plan as planning
-    from snapshot_store import open_snapshot
+    from daodan.core.pipeline import plan as planning
+    from daodan.core.snapshot_store import open_snapshot
     root = tmp_path / "proj"
     for rel, text in SUBMODULE.items():
         (root / rel).parent.mkdir(parents=True, exist_ok=True)

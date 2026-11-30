@@ -11,10 +11,10 @@ import tempfile
 from unittest.mock import patch
 
 from path_reuse import AREA, REPO, RUN, MapService, app_http, app_module, mcp_rows, secret_mask
-import code_graph
-import dynamic
-from dynamic import python as observer
-import edge_store
+from daodan.core import code_graph
+from daodan.core import dynamic
+from daodan.core.dynamic import python as observer
+from daodan.core import edge_store
 
 
 def observed_fixture(manifest):

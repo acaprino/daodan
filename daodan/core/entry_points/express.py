@@ -48,7 +48,7 @@ CLASSES = ("class_declaration", "class", "abstract_class_declaration")  # the no
 
 
 def _forms() -> dict:
-    import entries
+    from daodan.core import entries
     return {section: entries.QUERIES[section] for section in SECTIONS}
 
 
@@ -83,8 +83,8 @@ class _Reader:
 
     def tree(self, file: str):
         """The file's tree, its calls and its CommonJS exports (`module.exports = x`, `module.exports.n = x`, `exports.n = x`)."""
-        import entries
-        import flows
+        from daodan.core import entries
+        from daodan.core import flows
         if file not in self.trees:
             tree = self.facts.tree(file) if self.facts.grammar(file) in self.forms else None
             self.trees[file] = tree if isinstance(tree, flows.Tree) else None
@@ -106,7 +106,7 @@ class _Reader:
 
     def parts(self, file: str, node) -> list[str] | None:
         """The names of a member chain written with names only (`module.exports.name`), else None."""
-        import entries
+        from daodan.core import entries
         found = []
         while node is not None and node.type == "member_expression":
             name = node.child_by_field_name("property")
@@ -139,7 +139,7 @@ class _Reader:
         class body), `("class", file, body)`, `("array", values)`,
         `("loader",)`, `("external", module)` (a value of a package outside the project), `("call", file, node, callee)` (a call that
         gives no app or router), else `("unknown", cause)`."""
-        import flows
+        from daodan.core import flows
         node = flows._unwrapped(node)
         if node is None:
             return _unknown("no expression")
@@ -157,7 +157,7 @@ class _Reader:
         return found
 
     def _value(self, file: str, node, depth: int) -> tuple:
-        import entries
+        from daodan.core import entries
         tree = self.trees[file]
         if node.type == "identifier":
             return self.name(file, node, entries._text(tree.source, node), depth)
@@ -223,7 +223,7 @@ class _Reader:
 
     def parameter(self, declaration: dict) -> tuple:
         """A parameter of a function, by its position among the function's parameters in the tree."""
-        import entries
+        from daodan.core import entries
         function = f"{declaration['file']}::{str(declaration['scope']).removeprefix('scope-')}"
         node = self.node(function, entries.FUNCTIONS) if function in self.facts.declarations else None
         if node is None:
@@ -248,7 +248,7 @@ class _Reader:
 
     def declared(self, declaration: dict, depth: int) -> tuple:
         """The value a variable is declared with: `const x = value`, or the member of the value a pattern takes (`const {x} = value`)."""
-        import entries
+        from daodan.core import entries
         file = declaration["file"]
         tree = self.tree(file)
         if tree is None:
@@ -279,7 +279,7 @@ class _Reader:
     def key(self, file: str, node, name: str, depth: int) -> tuple:
         """The value an object literal or a class body gives a key: `{name: value}`, `{name}`, a method `name() {}`, a field
         `name = value`."""
-        import entries
+        from daodan.core import entries
         source = self.trees[file].source
         for item in node.named_children:
             if item.type in ("method_definition", "field_definition", "public_field_definition") \
@@ -299,7 +299,7 @@ class _Reader:
             return _unknown(f"no tree of {file}")
         rows = list(self.facts.db.execute("SELECT payload FROM sem_exports WHERE file=? AND name=?", (file, name)))
         if len(rows) == 1:
-            import semantic_store
+            from daodan.core import semantic_store
             export = semantic_store._unpack(rows[0][0])
             if export.get("type_only"):
                 return _unknown("a type")
@@ -319,7 +319,7 @@ class _Reader:
 
     def loaded(self, file: str, node, depth: int) -> tuple:
         """What the loader gives (`require('x')`): the package, or `module.exports` of the one file the snapshot resolves the module to."""
-        import entries
+        from daodan.core import entries
         arguments = _arguments(node)
         module = self.facts.literal(arguments[0], self.trees[file]) if len(arguments) == 1 else None
         if module is None:
@@ -342,7 +342,7 @@ class _Reader:
         return ("instance", kind, (file, node.start_byte), held[1]) if kind else None
 
     def call(self, file: str, node, depth: int) -> tuple:
-        import entries
+        from daodan.core import entries
         callee = node.child_by_field_name("function")
         held = self.value(file, callee, depth)
         if held == ("loader",):
@@ -373,7 +373,7 @@ class _Reader:
 
     def returned(self, function: str, depth: int) -> tuple:
         """The one value a function returns: its `return` statements, all of one value, not those of the functions inside it."""
-        import entries
+        from daodan.core import entries
         file, node = self.facts.declarations[function]["file"], self.node(function, entries.FUNCTIONS)
         body = node.child_by_field_name("body") if node is not None else None
         if body is None:
@@ -413,7 +413,7 @@ class _Reader:
 
     def path(self, file: str, node) -> str | None:
         """A literal path, the text the call writes or the constant it names; None for a computed one (a template with a hole)."""
-        import flows
+        from daodan.core import flows
         node = flows._unwrapped(node)
         if node is None or node.type == "template_string" and any(c.type == "template_substitution" for c in node.named_children):
             return None
@@ -423,7 +423,7 @@ class _Reader:
 
     def sites(self, function: str) -> list[tuple]:
         """`(file, call node)` of each call whose callee is the function, evaluated where its last name is the function's name."""
-        import entries
+        from daodan.core import entries
         name = self.facts.declarations[function]["name"]
         if function not in self._wanted[name]:
             self._wanted[name].add(function)
@@ -466,8 +466,8 @@ def _join(prefix: str, path: str) -> str:
 def rows(facts, sections=SECTIONS) -> list[dict]:
     """The routes of the snapshot's apps of `sections` (Express, Hono), each a row the binder ties by the span of its handler, or a gap
     with the cause. The reader of a row is its section."""
-    import entries
-    import flows
+    from daodan.core import entries
+    from daodan.core import flows
     reader = _Reader(facts, sections)
     verbs = {verb for forms in reader.sections.values() for verb in (forms["mount"], *forms["methods"])}
     routes, mounts, created = [], defaultdict(list), {}
@@ -537,7 +537,7 @@ def _mount(reader, file: str, arguments: list, places: list, site: str, mounts: 
     """`x.use(prefix?, ...children)`: each child that is an app or a router (in an array too, or a parameter's argument) is mounted on
     each of `places` under the literal prefix, under none where the first argument is already a handler or a router, or under an
     unknown one (None) where the first argument is a value that is neither: a path the reader cannot read."""
-    import flows
+    from daodan.core import flows
     first = reader.value(file, arguments[0]) if arguments else None
     written = reader.path(file, arguments[0]) if arguments else None
     if written is not None:

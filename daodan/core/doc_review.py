@@ -41,12 +41,12 @@ from typing import Optional
 
 # Import AST parser for real code verification (C4 fix)
 try:
-    from ast_parser import parse_file
+    from daodan.core.ast_parser import parse_file
     AST_AVAILABLE = True
 except ImportError:
     AST_AVAILABLE = False
 
-from tree_scope import Perimeter
+from daodan.core.tree_scope import Perimeter
 
 logger = logging.getLogger(__name__)
 
@@ -636,7 +636,7 @@ class DocReviewer:
 
     def _find_source_file(self, source_file: str) -> Path | None:
         """Try to find a source file in common project layouts, strictly confined inside `self.base_path`."""
-        import confinement
+        from daodan.core import confinement
         for prefix in ("", "src", "lib", "app"):
             rel = f"{prefix}/{source_file}" if prefix else source_file
             try:
@@ -1030,7 +1030,7 @@ class DocReviewer:
 
 
 def main():
-    from languages.python import require_minimum_interpreter
+    from daodan.core.languages.python import require_minimum_interpreter
     require_minimum_interpreter("doc_review.py")
     parser = argparse.ArgumentParser(
         description="Documentation Review Tool (Codebase Map Phase 6)"

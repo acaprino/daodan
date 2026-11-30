@@ -28,9 +28,9 @@ import pytest
 from test_codebase_map_container_runner import bound, container, container_runner, manifest_of, entry_points, premap, recorder, write_both
 from test_codebase_map_premap_sveltekit import nothing_started, spied
 
-import entries
-import preparation
-from entry_points import fastapi_app
+from daodan.core import entries
+from daodan.core import preparation
+from daodan.core.entry_points import fastapi_app
 
 BENCHMARK = Path(__file__).resolve().parents[1] / "benchmarks/fastapi-routes"
 FIXTURE = BENCHMARK / "fixture"
@@ -448,7 +448,7 @@ SCHEMAS = {  # the path as `flows.path_schema` reads it: what Noir's `/admin/use
 
 
 def test_a_route_row_has_the_path_schema_of_its_parameters_and_none_where_a_convertor_does_not_say_it_holds_one_segment(tmp_path):
-    import flows
+    from daodan.core import flows
     _, record, _, _ = fixture_rows(tmp_path)
     mine = [r for r in rows(record) if r["path"] in SCHEMAS]
     assert {r["path"] for r in mine} == set(SCHEMAS)

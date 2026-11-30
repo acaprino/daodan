@@ -73,7 +73,8 @@ image = (modal.Image.debian_slim(python_version="3.13")
          .run_commands(NODE_INSTALL)
          .env({"PATH": f"{NODE_HOME}/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"}))
 if mp.LOCAL:
-    image = (image.add_local_dir(mp.UPLOADED[0][0], mp.REMOTE_SCRIPTS, ignore=["**/__pycache__/**"])
+    image = (image.add_local_file(mp.UPLOADED[0][0].parent / "__init__.py", f"{mp.REMOTE_REPO}/daodan/__init__.py")
+         .add_local_dir(mp.UPLOADED[0][0], mp.REMOTE_SCRIPTS, ignore=["**/__pycache__/**"])
              .add_local_dir(mp.UPLOADED[1][0], mp.REMOTE_DATA)
              .add_local_dir(mp.UPLOADED[2][0], f"{mp.REMOTE_PM}/fixtures")
              .add_local_file(mp.UPLOADED[3][0], f"{mp.REMOTE_PM}/score.py")
@@ -232,7 +233,7 @@ def examples(found: dict, via: dict | None = None, limit: int = EXAMPLES, owners
 def hit_kind(resolver, importer: str, module: str, settings: dict) -> str | None:
     """Where the first candidate that resolves comes from, in the order `_ImportResolver.script_candidates` tries them: a
     `paths` pattern, the plain `baseUrl`, or a workspace package; `relative` for a path that starts with a dot."""
-    import import_resolution
+    from daodan.core import import_resolution
     if module.startswith("."):
         return "relative"
     groups = (("paths", import_resolution._expand_alias(module, settings.get("paths"))),
@@ -319,11 +320,11 @@ def resolve_all(resolver, store) -> dict:
 
 def one(name: str, work: Path) -> dict:
     """The comparison on one project of the corpus."""
-    import import_resolution
-    import module_derive
-    import snapshot
-    from module_inventory import _Inventory
-    from snapshot_store import open_snapshot
+    from daodan.core import import_resolution
+    from daodan.core import module_derive
+    from daodan.core import snapshot
+    from daodan.core.module_inventory import _Inventory
+    from daodan.core.snapshot_store import open_snapshot
     started = time.perf_counter()
     fixture = Path(mp.REMOTE_PM) / "fixtures" / name
     real = (fixture / "source.json").is_file()
@@ -402,7 +403,7 @@ def one(name: str, work: Path) -> dict:
 
 @app.function(image=image, cpu=(CPU, CPU), memory=(MEMORY, MEMORY), timeout=TIMEOUT, volumes={"/results": mp.volume})
 def measure(names: list) -> dict:
-    sys.path[:0] = [mp.REMOTE_SCRIPTS, mp.REMOTE_PM]
+    sys.path[:0] = [mp.REMOTE_REPO, mp.REMOTE_PM]
     answer = {}
     for name in names:
         work = Path(tempfile.mkdtemp(prefix=f"ts-imports-{name}-"))

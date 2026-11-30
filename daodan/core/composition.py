@@ -49,7 +49,7 @@ import tomllib
 from collections import Counter
 from pathlib import Path
 
-import review_roster
+from daodan.core import review_roster
 
 ROSTER_SCHEMA = "daodan/review-roster/v1"
 SCHEMA = "daodan/prepared-review/v1"

@@ -31,10 +31,8 @@ import pytest
 
 HERE = Path(__file__).resolve().parent
 SCRIPTS = HERE.parent / "daodan/core"
-if str(SCRIPTS) not in sys.path:
-    sys.path.insert(0, str(SCRIPTS))
-import code_graph  # noqa: E402
-from indexers import typescript  # noqa: E402
+from daodan.core import code_graph  # noqa: E402
+from daodan.core.indexers import typescript  # noqa: E402
 
 P = "scip-x mgr pkg 1.0 "  # a project symbol's prefix
 
@@ -300,12 +298,12 @@ def test_an_indexer_takes_the_folders_it_runs_in_from_the_pre_map():
     which units it wants (`structure`) and is handed their folders (`roots`); none walks the tree for a
     manifest, and the common part offers no way to."""
     import inspect
-    from indexers import go, java, kotlin, rust, typescript
+    from daodan.core.indexers import go, java, kotlin, rust, typescript
     assert not hasattr(code_graph, "manifest_dirs")
     import importlib
-    import resolve_edges
+    from daodan.core import resolve_edges
     for spec in resolve_edges.ENGINES:
-        module = importlib.import_module(f"indexers.{spec.indexer}")
+        module = importlib.import_module(f"daodan.core.indexers.{spec.indexer}")
         if not hasattr(module, "engine"):  # every indexer of the pass takes its structure from the pre-map
             assert callable(getattr(module, "structure", None)), spec.name
     record = {"units": [{"kind": "go-module", "root": "."}, {"kind": "cargo-crate", "root": "crates/a"},
@@ -331,7 +329,7 @@ def test_every_hook_an_indexer_defines_is_reached():
     import importlib
     import inspect
     import pkgutil
-    import engine_pass
+    from daodan.core import engine_pass
     calls = [node for node in ast.walk(ast.parse(inspect.getsource(engine_pass._index_stage)))
              if isinstance(node, ast.Call) and node.args and isinstance(node.args[0], ast.Name)
              and node.args[0].id == "module"]
@@ -341,7 +339,7 @@ def test_every_hook_an_indexer_defines_is_reached():
         reached |= set(code_graph.TRAVERSAL_HOOKS)
     unreached = {}
     for item in pkgutil.iter_modules([str(SCRIPTS / "indexers")]):
-        module = importlib.import_module(f"indexers.{item.name}")
+        module = importlib.import_module(f"daodan.core.indexers.{item.name}")
         if not hasattr(module, "hops"):  # a helper the adapters share, no adapter
             continue
         defined = {name for name in HOOKS if callable(getattr(module, name, None))}
@@ -356,7 +354,7 @@ def test_a_document_without_occurrences_of_a_file_that_holds_nothing_to_answer_i
     the snapshot), so it is indexed. A file the snapshot finds a class and a call in, whose document has no
     occurrence, stays missing with that reason."""
     import types
-    import snapshot
+    from daodan.core import snapshot
     project = tmp_path / "proj"
     (project / "app").mkdir(parents=True)
     (project / "app/package-info.java").write_text("/**\n * Application root.\n */\npackage app;\n", encoding="utf-8")
@@ -385,7 +383,7 @@ def test_file_without_declarations_is_inside_the_snapshot(tmp_path):
 # resolver gives the class and scip-java the constructor.
 
 def test_a_constructor_end_names_its_class(tmp_path):
-    import snapshot
+    from daodan.core import snapshot
     project = tmp_path / "proj"
     (project / "fx").mkdir(parents=True)
     (project / "fx/Box.java").write_text("package fx;\n\nclass Box {\n    final int size;\n\n"
@@ -423,7 +421,7 @@ def test_a_call_with_no_callee_name_is_answered_by_its_literal_or_named_by_its_c
     element (`handlers[i]()`) or of another computed value is a hole of that class, the dynamic step's to answer:
     a declared type says a signature, never which function a value is. `super(x)` is answered where the index
     names the keyword's constructor, else a `super-call` hole; `import(x)` loads a module: `dynamic-import`."""
-    import snapshot
+    from daodan.core import snapshot
     project = tmp_path / "proj"
     project.mkdir()
     for rel, text in CALLED.items():
@@ -478,7 +476,7 @@ KNOWN = {}  # (fixture, case) -> why the graph is wrong there, one line, until i
 def _built(name: str, source: Path, manifest: Path) -> dict:
     """The fixture's graph per language, with what its driver passes from the adapter, and its snapshot rows."""
     import importlib
-    adapter = importlib.import_module(f"indexers.{ADAPTERS.get(name, name)}")
+    adapter = importlib.import_module(f"daodan.core.indexers.{ADAPTERS.get(name, name)}")
     with code_graph.Snapshot(manifest) as snapshot:
         index = code_graph.Index(snapshot.root)
         index.load(source / "index.scip")
@@ -511,8 +509,8 @@ def built(tmp_path_factory):
         source = tmp_path_factory.mktemp(name) / name
         shutil.copytree(FIXTURES / name, source)
         manifest = source.parent / "manifest.sqlite"
-        done = subprocess.run([sys.executable, "-I", "snapshot.py", "write", str(source), "--out", str(manifest),
-                               "--no-engine", "--no-index", "--no-modules"], cwd=SCRIPTS,
+        done = subprocess.run([sys.executable, "-B", "-m", "daodan.core.snapshot", "write", str(source), "--out", str(manifest),
+                               "--no-engine", "--no-index", "--no-modules"], cwd=SCRIPTS.parents[1],
                               capture_output=True, text=True, timeout=300)
         assert done.returncode == 0, done.stderr
         out[name] = _built(name, source, manifest)
@@ -630,7 +628,7 @@ def test_fixture_case(built, name, case):
 # The invariant: every call and read of a snapshot ends in graph ends or in a hole with a class.
 
 def test_every_reference_ends_or_is_a_hole(built):
-    from indexers import clang, rust
+    from daodan.core.indexers import clang, rust
     causes = (clang.INACTIVE, rust.INACTIVE, clang.DROPPED, clang.AMBIGUOUS, clang.BUILT_IN, clang.EXTERN_C,
               clang.UNDEFINED, clang.DEPENDENT)  # the adapters' own causes of a site the index holds nothing at
     inactive = [cause.split("{}") for cause in causes]
@@ -738,8 +736,8 @@ def test_clang_a_macros_arguments_take_the_symbols_the_index_writes_at_the_macro
     there could be stays a hole. `p` of `p->first` has no reference of its own in the snapshot, its local still
     moves to it. A
     branch of `#if` with no occurrence at all is one the build does not compile: the hole says so."""
-    import snapshot
-    from indexers import clang
+    from daodan.core import snapshot
+    from daodan.core.indexers import clang
     project = tmp_path / "proj"
     project.mkdir()
     (project / "run.c").write_text(MACRO_C, encoding="utf-8")
@@ -811,8 +809,8 @@ def test_clang_the_index_names_no_occurrence_where_the_build_compiles_nothing(tm
     two symbols written at the macro have; tinyxml2's `#ifdef TINYXML2_DEBUG` inside an initializer, which the
     reader reads as code, `unsigned(100)`, a conversion to a type C++ builds in, which has no symbol, and
     `returnNode->_memPool` in a template, a member of a type that depends on the template's parameters."""
-    import snapshot
-    from indexers import clang
+    from daodan.core import snapshot
+    from daodan.core.indexers import clang
     project = tmp_path / "proj"
     project.mkdir()
     (project / "run.c").write_text(DROPPED_C, encoding="utf-8")
@@ -869,8 +867,8 @@ def test_clang_the_index_names_no_occurrence_where_the_build_compiles_nothing(tm
 def test_clang_an_explicit_destructor_call_ends_at_the_destructor(tmp_path):
     """tinyxml2's `node->~XMLNode()`: scip-clang names the class at the name after `~`, where the reader's call has
     no position; the call is the destructor's, written at the `~`."""
-    import snapshot
-    from indexers import clang
+    from daodan.core import snapshot
+    from daodan.core.indexers import clang
     project = tmp_path / "proj"
     project.mkdir()
     (project / "dtor.cpp").write_text("struct Node { ~Node(); };\nNode::~Node() {}\nvoid drop(Node *node) {\n"
@@ -896,8 +894,8 @@ def test_clang_an_explicit_destructor_call_ends_at_the_destructor(tmp_path):
 def test_clang_a_c_type_is_a_value_and_a_cpp_class_its_constructor(tmp_path):
     """zlib's `(uch)c` in `_tr_tally_lit` and `sizeof(z_stream)` in `deflateInit`: a C `typedef` or struct, which the
     snapshot declares as a class, is a value, since C has no constructor; a C++ class is what `Box()` calls."""
-    import snapshot
-    from indexers import clang
+    from daodan.core import snapshot
+    from daodan.core.indexers import clang
     project = tmp_path / "proj"
     project.mkdir()
     (project / "cast.c").write_text("typedef unsigned char uch;\nstruct box { int n; };\n"

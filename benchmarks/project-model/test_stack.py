@@ -126,8 +126,8 @@ def test_modules_with_overlapping_paths_keep_their_own_declaration_in_scored_and
 
 
 def test_compose_files_in_the_corpus_keep_each_service_name_even_if_built_without_an_image():
-    sys.path.insert(0, str(HERE.parents[1] / "daodan/core"))
-    from premap.compose import file_services
+    sys.path.insert(0, str(HERE.parents[1]))
+    from daodan.core.premap.compose import file_services
 
     cases = {
         "jvm-spring-boot-managed/compose.yaml": {"postgres"},

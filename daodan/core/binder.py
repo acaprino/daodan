@@ -18,7 +18,7 @@ from __future__ import annotations
 
 from collections import Counter, defaultdict
 
-from languages.semantic import ANONYMOUS_DEFAULT, NAMELESS
+from daodan.core.languages.semantic import ANONYMOUS_DEFAULT, NAMELESS
 
 
 def bind(rows: list[dict], facts, resolver) -> list[dict]:
@@ -89,7 +89,7 @@ def _placed(row: dict, facts) -> tuple[list[dict], list[dict] | None]:
     """Where a row's handler is: the functions of its file whose lines hold the line and that have the name the tool gives (the rule of
     a name at a position), and, for a row with a name that this does not bind, the functions that start at the line and no other of them
     holds (`starts`), or all of them where one of those is written with no name; None where the row is not one to bind by the place."""
-    import entries  # where the readers' names are
+    from daodan.core import entries  # where the readers' names are
     file, _, line = row["site"].rpartition(":")
     functions, named = facts.functions.get(file, ()), row["handler"]
     at = int(line) if line.isdecimal() else 0

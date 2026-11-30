@@ -13,10 +13,10 @@ import math
 from contextlib import ExitStack
 from pathlib import Path
 
-import retrieval
-import scope_planner as scope
-import semantic_store as semantics
-import source_reader
+from daodan.core import retrieval
+from daodan.core import scope_planner as scope
+from daodan.core import semantic_store as semantics
+from daodan.core import source_reader
 
 POLICY = 'prerequisite-pack-v2'
 SCHEMA = 'daodan/context-packet/v1'
@@ -611,17 +611,17 @@ def persist_packet(packet, output, *, authority, reuse_identical=False):
     manifest = Path(packet['candidate']['path'])
     if not path.is_relative_to(manifest.parent) or path.suffix != '.json':
         raise ValueError('context output must be a new JSON under the manifest directory')
-    import embedding_worker
+    from daodan.core import embedding_worker
     embedding_worker._publish_json(path, packet, reuse_identical=reuse_identical)
-    from snapshot_store import artifact_digest
+    from daodan.core.snapshot_store import artifact_digest
     return dict(path=str(path), sha256=artifact_digest(path), status=packet['status'],
                 counts=packet['counts'], budget=packet['budget'], input_digest=packet['input_digest'])
 
 
 def create_context(manifest, request, recipient, *, authority, out, cursor=None, indexes=None):
     """Shared explicit CLI/MCP operation. Return paths and counts, never full source."""
-    from snapshot_store import artifact_digest
-    import embedding_worker
+    from daodan.core.snapshot_store import artifact_digest
+    from daodan.core import embedding_worker
     manifest = scope._path(manifest, Path(authority['root']))
     request = copy.deepcopy(request)
     expected = {'manifest': str(manifest)}
@@ -647,7 +647,7 @@ def create_context(manifest, request, recipient, *, authority, out, cursor=None,
         plan = scope.advance_scope(plan, request, authority=authority, indexes=indexes, max_steps=100)
     packet = build_packet(plan, request, authority=authority, recipient=recipient, indexes=indexes,
                           cursor=checkpoint['cursor'] if checkpoint else None)
-    import map_slice
+    from daodan.core import map_slice
     slice_ = map_slice.project_slice(plan, request, authority=authority, indexes=indexes)
     identity = retrieval._digest(packet)
     packet_path = output / ('context-' + identity + '.json')

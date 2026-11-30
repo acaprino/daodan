@@ -55,10 +55,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 SCRIPTS = Path(__file__).resolve().parents[1]
-if str(SCRIPTS) not in sys.path:
-    sys.path.insert(0, str(SCRIPTS))
 
-from pipeline import events  # noqa: E402
+from daodan.core.pipeline import events  # noqa: E402
 
 
 @dataclass
@@ -75,8 +73,8 @@ class Context:
 def _inventory_only(manifest: Path) -> bool:
     """Whether the store holds only its inventory, its files not read (`reading: "not-started"` in its header); a missing,
     unreadable or refused store stops the run."""
-    import run_store
-    from snapshot_store import open_snapshot
+    from daodan.core import run_store
+    from daodan.core.snapshot_store import open_snapshot
     try:
         with open_snapshot(manifest) as store:
             return store.metadata.get("reading") == "not-started"
@@ -92,9 +90,9 @@ class FindModules:
 
     @staticmethod
     def run(context: Context) -> dict:
-        import modules
-        import premap
-        import technologies
+        from daodan.core import modules
+        from daodan.core import premap
+        from daodan.core import technologies
         _inventory_only(context.manifest)  # a store that cannot be read stops the run here
         bus, manifest = context.bus, context.manifest
         graph = modules.ensure_structure(manifest)
@@ -124,9 +122,9 @@ class FindModules:
         """The summary of the records when the module graph, the pre-map (with `run`'s runner) and the technologies are
         fresh and the graph holds this pre-map (`modules.sync_with_premap` would leave it as it is); else None."""
         import json
-        import modules
-        import premap
-        import technologies
+        from daodan.core import modules
+        from daodan.core import premap
+        from daodan.core import technologies
         manifest = context.manifest
         graph = modules.graph_state(manifest)
         if graph["state"] != "fresh" or premap.state(manifest, runner=context.runner)["state"] != "fresh":
@@ -141,7 +139,7 @@ class FindModules:
     @staticmethod
     def summary(manifest: Path, graph: dict, synced: dict, record: dict, found: dict | str) -> dict:
         """What `run` gives, from its records: `found` is the technologies' record, or the cause they failed with."""
-        import premap
+        from daodan.core import premap
         return {"modules": len(synced["modules"]), "graph": graph["graph"], "action": graph.get("action"),
                 "units": len(record["units"]), "gaps": len(record["gaps"]), "premap": str(premap.path(manifest)),
                 **({"technologies": len(found["technologies"])} if isinstance(found, dict) else
@@ -155,7 +153,7 @@ class FindEntryPoints:
 
     @staticmethod
     def run(context: Context) -> dict:
-        import entry_points
+        from daodan.core import entry_points
         _inventory_only(context.manifest)  # a store that cannot be read stops the run here
         bus, manifest = context.bus, context.manifest
 
@@ -173,7 +171,7 @@ class FindEntryPoints:
     def fresh(context: Context) -> dict | None:
         """The summary of the record when it is fresh, with `run`'s runner (`entry_points.state`); else None."""
         import json
-        import entry_points
+        from daodan.core import entry_points
         if entry_points.state(context.manifest, runner=context.runner)["state"] != "fresh":
             return None
         return FindEntryPoints.summary(context.manifest,
@@ -181,7 +179,7 @@ class FindEntryPoints:
 
     @staticmethod
     def summary(manifest: Path, found: dict) -> dict:
-        import entry_points
+        from daodan.core import entry_points
         return {"entry_points": str(entry_points.path(manifest)), "gaps": len(found["gaps"])}
 
 
@@ -189,8 +187,8 @@ def _runner(manifest: Path):
     """`container_runner.runner` with the engine asked once per analysis, as an analyzer asks it once per stage
     (`container.find_engine`): the engine found goes to the first run, which ends it, and the next runs find their
     own; without one, every model source gets the same `container.Gap` at once, with no second wait."""
-    import container
-    import container_runner
+    from daodan.core import container
+    from daodan.core import container_runner
     asked: dict = {}
 
     def run(commands: list[dict], toolchains: list[dict] = (), refused: list[dict] = ()) -> list[dict]:
@@ -216,21 +214,21 @@ class RecognizeStack:
 
     @staticmethod
     def run(context: Context) -> dict:
-        import stack_recognition
+        from daodan.core import stack_recognition
         _inventory_only(context.manifest)  # the first step: a store that cannot be read stops the run here
         return RecognizeStack.summary(context.manifest, stack_recognition.ensure(context.manifest))
 
     @staticmethod
     def fresh(context: Context) -> dict | None:
         """The summary of the record when it is fresh (`stack_recognition.state`); else None."""
-        import stack_recognition
+        from daodan.core import stack_recognition
         if stack_recognition.state(context.manifest) != "fresh":
             return None
         return RecognizeStack.summary(context.manifest, stack_recognition.recorded(context.manifest))
 
     @staticmethod
     def summary(manifest: Path, record: dict) -> dict:
-        import stack_recognition
+        from daodan.core import stack_recognition
         return {"technologies": len(record["found"]), "tools": record["tools"], "path": str(stack_recognition.path(manifest))}
 
 
@@ -240,7 +238,7 @@ class LinkCalls:
 
     @staticmethod
     def run(context: Context) -> dict:
-        import resolve_edges
+        from daodan.core import resolve_edges
         # The reading is `read_project`'s alone (the owner's decision of 24 November 2026), and this is the first step that
         # needs it: a store with only the inventory is a caller that skipped it, and the run stops here, read by no one.
         if _inventory_only(context.manifest):
@@ -258,7 +256,7 @@ class RunAndObserve:
 
     @staticmethod
     def run(context: Context) -> dict:
-        import dynamic
+        from daodan.core import dynamic
         return dynamic.run(context.manifest, context.bus, context.run_commands)
 
 
@@ -274,8 +272,8 @@ class AssembleGraph:
     @staticmethod
     def run(context: Context) -> dict:
         import collections
-        import modules
-        import resolve_edges
+        from daodan.core import modules
+        from daodan.core import resolve_edges
         graph = modules.ensure_graph(context.manifest)  # `imports` and `calls`, which `find_modules` leaves out
         if graph["state"] != "fresh":
             context.bus.emit("log", f"the module graph is {graph['state']}: {graph.get('reason', '')}", step=AssembleGraph.NAME,
@@ -337,7 +335,7 @@ class AssembleGraph:
         offered, how many HTTP calls ask for one and how many are linked, and a gap with the calls no single route
         answers. The envelope reads the same links back from their cache; links that cannot be computed stop no other
         report, nor the graph."""
-        import flows
+        from daodan.core import flows
         recorded = Path(context.manifest).with_name("flow-rules.json")
         try:
             rules = flows.load_rules(recorded) if recorded.is_file() else []
@@ -409,8 +407,8 @@ def run(manifest: Path, listeners=(), *, start: str | None = None, stop: str | N
     from the pre-map's to the dynamic step's, under the project's name (`egress.analysis`): what the user answered
     "once" or "no" serves every step of the next analysis and ends with it."""
     import contextlib
-    import egress
-    import node_preparation
+    from daodan.core import egress
+    from daodan.core import node_preparation
     try:
         project = egress.project_of(Path(manifest).resolve())
     except (OSError, ValueError, KeyError):  # an unreadable store: the first step says why, with its remedy
@@ -482,7 +480,7 @@ def _run(manifest: Path, listeners, *, start, stop, report_path, fast_scan: bool
                  **({"failed": failed} if failed else {}))
     report = results.get(LinkCalls.NAME, {})
     if report.get("pass") and AssembleGraph.NAME in results and "failed" not in results[AssembleGraph.NAME]:
-        import engine_pass
+        from daodan.core import engine_pass
         report["pipeline_complete"] = True
         engine_pass._write_report(report_path or manifest.with_name(engine_pass.REPORT_NAME), report)
     return results
@@ -517,7 +515,7 @@ def runtime(manifest: Path) -> dict:
     `executed` and those `not_executed` (counts), how each test run ended (`tests`), and the union's `gaps` of
     what stayed unobserved, each with its `language`. `ui_controls`, when present, counts Playwright's
     control/event/state observations independently of placed call edges."""
-    import resolve_edges
+    from daodan.core import resolve_edges
     manifest = Path(manifest).resolve()
     state = resolve_edges.edge_state(manifest)
     if state.get("state") == "running":

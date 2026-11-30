@@ -6,9 +6,7 @@ from pathlib import Path
 import pytest
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
-if str(SCRIPTS) not in sys.path:
-    sys.path.insert(0, str(SCRIPTS))
-from languages import detect_language  # noqa: E402
+from daodan.core.languages import detect_language  # noqa: E402
 
 SIZE = 50_000
 
@@ -64,7 +62,7 @@ def test_a_class_counts_where_it_is_code(text, language):
 
 # A rule reads at most `detect.MAX_CHARS` of a text, and costs in line with what it reads: four times the text, at most eight
 # times the time (a quadratic rule would take sixteen). Below 50 ms the ratio is noise, so the text grows until it clears it.
-import languages.detect as detection  # noqa: E402
+from daodan.core.languages import detect as detection  # noqa: E402
 
 RULE_IDS = ("ts.xml-document", "sql.oracle-words", "sql.anchored-type", "h.syntax-tree")
 UNITS = ("%", "a%", " \n", "create or replace ")

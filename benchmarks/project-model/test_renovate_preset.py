@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path[:0] = [str(HERE), str(HERE.parents[1] / "daodan/core")]
+sys.path[:0] = [str(HERE), str(HERE.parents[1])]
 
 import test_gate_t1 as gate  # noqa: E402
 
@@ -47,7 +47,7 @@ REFERENCE = json.loads((HERE / "results" / "daodan_premap_open_network.json").re
 
 
 def test_without_an_answer_the_preset_host_is_a_request_and_the_gate_finds_every_loss_explained():
-    import pipeline
+    from daodan.core import pipeline
     found = case("undecided")
     gaps, [action] = renovate(found)
     assert sorted(gap["kind"] for gap in gaps) == ["approval_required", "model_failed"]

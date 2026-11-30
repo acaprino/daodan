@@ -219,7 +219,7 @@ def preselected(alternatives: list[dict]) -> list[dict]:
     """The alternative each slot arrives with: the first by `user`, `ci`, `project`, `convention` (`SOURCES`), for a
     start `start` before `dev`; never one that is `proposto`, the assistant's or another author's (`commands.listed`).
     A start's slot is its folder."""
-    from commands import GRADES
+    from daodan.core.commands import GRADES
     first = {}
     for one in sorted((one for one in alternatives if one.get("grade") != GRADES["assistant"]),
                       key=lambda one: (SOURCES.index(one["source"]), one.get("mode") not in (None, "start"))):
@@ -232,7 +232,7 @@ def _same(choice: dict, alternative: dict) -> bool:
     """Whether a choice (`commands.chosen`) names the alternative: its kind, slot, source and file; a start's slot
     is its folder, with no runner. One that is `proposto` is named by its words too: another put in its place, the
     assistant's or another author's, is not the one the person chose."""
-    from commands import GRADES
+    from daodan.core.commands import GRADES
     keys = ("kind", "root", "source", "declared_in", *(("runner",) if alternative.get("kind") == "tests" else ()),
             *(("argv",) if alternative.get("grade") == GRADES["assistant"] else ()))
     return all(choice.get(key) == alternative.get(key) for key in keys)
@@ -349,7 +349,7 @@ def join(snapshot, language: str, sites: list[dict], edges: list[dict], observer
     calls the snapshot lists no reference for), `joined` references, `agree`, `wider`, `mocked`, `conflicts`
     and `files`, the ones a run executed against the ones with calls that none did.
     """
-    from edge_store import OBSERVED
+    from daodan.core.edge_store import OBSERVED
     name = resolver(observer)
     at = collections.defaultdict(list)
     for site in sites:
@@ -667,7 +667,7 @@ def _unapproved(said, gaps: list[dict]) -> list[dict]:
     and a run that went on past a refusal is one too, so it is not reused (`execution_cache.RETRIED`)."""
     if not said.asked or any(gap.get("kind") == "approval_required" for gap in gaps):
         return []
-    import egress
+    from daodan.core import egress
     return egress.approval_gap(list({(row["host"], row["port"]): row for row in said.asked}.values()), "ran")
 
 
@@ -692,13 +692,13 @@ def run(manifest: Path, bus, run_commands: str = "none") -> dict:
     `reason`. Completed commands are reused on the same snapshot, static analyzers, recorder and plan, but not those
     of a run that said a gap of the environment (`execution_cache.reusable`).
     """
-    import code_graph
-    import commands
-    import container
-    import premap
-    import egress
-    import preparation
-    import resolve_edges as rx
+    from daodan.core import code_graph
+    from daodan.core import commands
+    from daodan.core import container
+    from daodan.core import premap
+    from daodan.core import egress
+    from daodan.core import preparation
+    from daodan.core import resolve_edges as rx
     from . import execution_cache
     manifest = Path(manifest).resolve()
     outcomes: dict = {}
@@ -713,9 +713,9 @@ def run(manifest: Path, bus, run_commands: str = "none") -> dict:
     if run_commands not in RUN_COMMANDS:
         raise ValueError(f"run_commands must be one of {', '.join(RUN_COMMANDS)}: {run_commands!r}")
     from types import SimpleNamespace
-    from pipeline import events
-    from pipeline import plan as planning
-    from run_store import _write_json_atomic
+    from daodan.core.pipeline import events
+    from daodan.core.pipeline import plan as planning
+    from daodan.core.run_store import _write_json_atomic
     asked: dict = {}
     declared, paths = None, {}  # the services of the project's CI (`services`), and where each is declared
     found: dict = {}  # each observer's alternatives (`offered`), written for the plan and the App (`OFFERED`)
@@ -731,7 +731,7 @@ def run(manifest: Path, bus, run_commands: str = "none") -> dict:
         files = sorted(snapshot.checkout.values())
         store = rx.default_edge_store(manifest)
         edges, binding, reason = rx.read_edge_store(store, snapshot.store)
-        import engine_pass
+        from daodan.core import engine_pass
         entries = (binding or {}).get("languages") or {}
         obsolete = engine_pass.superseded_languages(entries)
         graphs = {language: entry for language, entry in entries.items()
@@ -973,9 +973,9 @@ def _app(manifest: Path, snapshot, bus, say, record: dict, picks: list[dict], to
     with none picked explore nothing and say no gap; what an earlier run of the snapshot saw stays (`app.record`).
     `{state, apps, kept}`, with `cause` and `remedy` where it did not run, and `reused` where the run of the same
     snapshot was kept."""
-    import egress
-    import entry_points
-    from snapshot_store import logical_digest
+    from daodan.core import egress
+    from daodan.core import entry_points
+    from daodan.core.snapshot_store import logical_digest
     from . import app
     project = str(Path(snapshot.store["root"]).resolve())  # the name `egress` asks under (`egress.project_of`)
     digest = logical_digest(snapshot.store)

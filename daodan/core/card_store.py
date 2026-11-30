@@ -17,7 +17,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 import sqlite3
 
-from snapshot_store import _pack, _plain, _unpack
+from daodan.core.snapshot_store import _pack, _plain, _unpack
 
 __all__ = [
     "CARD_STORE_NAME", "CARD_LIST_KEYS", "CARD_TEXT_KEYS", "default_cards_path",

@@ -30,12 +30,12 @@ CACHED = re.compile(r"/files-2\.1/(?P<group>[^/]+)/(?P<artifact>[^/]+)/(?P<versi
 
 
 def _resolve_edges():
-    import resolve_edges
+    from daodan.core import resolve_edges
     return resolve_edges
 
 
 def _source() -> Path:
-    from indexers import kotlin
+    from daodan.core.indexers import kotlin
     return kotlin.SOURCE
 
 

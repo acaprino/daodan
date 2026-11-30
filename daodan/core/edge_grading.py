@@ -8,9 +8,9 @@ import tokenize
 import unicodedata
 from pathlib import Path
 
-from source_reader import _binding, _source_path
-from snapshot_store import _unpack
-from source_positions import char_to_byte
+from daodan.core.source_reader import _binding, _source_path
+from daodan.core.snapshot_store import _unpack
+from daodan.core.source_positions import char_to_byte
 
 
 def callee_column(source_line: str, span: list[int], last_part: str) -> int | None:

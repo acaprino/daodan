@@ -78,10 +78,10 @@ class Win:
 
 
 def test_candidate_cache_rechecks_an_indexers_version_on_an_unchanged_snapshot(tmp_path, monkeypatch):
-    import engine_pass
-    import resolve_edges
-    from indexers import typescript
-    from snapshot_store import open_snapshot
+    from daodan.core import engine_pass
+    from daodan.core import resolve_edges
+    from daodan.core.indexers import typescript
+    from daodan.core.snapshot_store import open_snapshot
 
     manifest = snapshot_of(tmp_path, {
         "actions.ts": "export function persist(){}\nexport function useSave(){return {onPress:persist}}\n",
@@ -118,7 +118,7 @@ export function View(){
 
 def test_old_tauri_resolution_requires_new_registration_evidence(tmp_path):
     import sqlite3
-    from snapshot_store import _pack, _unpack
+    from daodan.core.snapshot_store import _pack, _unpack
 
     manifest = snapshot_of(tmp_path, {
         "view.ts": 'import {invoke} from "@tauri-apps/api/core"; export function send(){invoke("pay")}',

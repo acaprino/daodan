@@ -42,10 +42,10 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "daodan" / "core"))
-import flows  # noqa: E402
-import modules  # noqa: E402
-import system_map  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from daodan.core import flows  # noqa: E402
+from daodan.core import modules  # noqa: E402
+from daodan.core import system_map  # noqa: E402
 
 GENERATORS = ("ritorno", "incerto")
 STANDING = {"certo", "dichiarata", "non visto"}

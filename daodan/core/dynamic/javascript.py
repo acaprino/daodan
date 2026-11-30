@@ -70,9 +70,9 @@ import shlex
 import shutil
 from pathlib import Path
 
-import dynamic
-import preparation
-from indexers import typescript  # the image, the unit kinds and the restores of the analyzer of the same languages
+from daodan.core import dynamic
+from daodan.core import preparation
+from daodan.core.indexers import typescript  # the image, the unit kinds and the restores of the analyzer of the same languages
 
 # The observer this module is (`dynamic.observers`): its entry, its recorder's version, the languages it observes.
 NAME, VERSION, LANGUAGES = "dynamic-record-javascript", "2", ("javascript", "typescript")
@@ -178,7 +178,7 @@ def plan(record: dict, files: list[str], read) -> dict:
     """`{runs, gaps, roots, toolchains}` from the pre-map `record`: see the module's docstring. A run is
     `{root, runner, declared_in}`; `roots` are the package folders the restores run in and `toolchains` the Node
     and the Bun the project states (a script may run Bun, which starts its tests' runner on Node)."""
-    import premap
+    from daodan.core import premap
     tests = sorted((test for test in record.get("tests", []) if test.get("runner") in (*RUNNERS, *NOT_OBSERVED)),
                    key=lambda test: test["root"])
     roots = premap.roots(record, typescript.UNIT_KINDS, typescript.WORKSPACES)
@@ -465,7 +465,7 @@ def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
     """The planned runs in one container run over a copy of `project`, read back from `out_dir`:
     `{state, sites, runs, gaps}`, `state` `ran`, `gap` (no container: `cause`, `remedy`) or `failed` (the
     preparation or the engine failed: `cause`, `remedy`, and nothing of the run is kept)."""
-    import container
+    from daodan.core import container
     project, out_dir = Path(project).resolve(), Path(out_dir)
     shutil.rmtree(out_dir / Path(OUT).name, ignore_errors=True)  # a former run's outputs are not this one's
     for phase in ("prepare", "execute"):
@@ -478,7 +478,7 @@ def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
                                          f"recorder needs {WORKER / 2**30:.1f} GB", "remedy": "close programs to "
                                          "free memory", "sites": [], "runs": [], "gaps": unrun}
     cpus, memory = fits
-    import node_preparation
+    from daodan.core import node_preparation
     restored = typescript._prepared(project, planned.get("roots") or (), planned.get("refused") or ())
     restore_lines, shared = node_preparation.options(restored, planned.get("toolchains") or (),
                                                   (planned.get("declared") or {}).get("hosts", ()))

@@ -18,18 +18,18 @@ import sys
 import time
 from pathlib import Path
 
-sys.path[:0] = ["/daodan/map/core"]
+sys.path[:0] = ["/daodan"]
 os.environ["PATH"] = "/opt/docker:" + os.environ["PATH"]
 os.environ.pop("DAODAN_CONTAINER", None)
 
-import container  # noqa: E402
-import container_runner  # noqa: E402
-import egress  # noqa: E402
-import premap  # noqa: E402
-from premap import cargo, dotnet, go, gradle, maven, renovate  # noqa: E402
-import observed_entries  # noqa: E402
-import snapshot  # noqa: E402
-from dynamic import APP, app  # noqa: E402
+from daodan.core import container  # noqa: E402
+from daodan.core import container_runner  # noqa: E402
+from daodan.core import egress  # noqa: E402
+from daodan.core import premap  # noqa: E402
+from daodan.core.premap import cargo, dotnet, go, gradle, maven, renovate  # noqa: E402
+from daodan.core import observed_entries  # noqa: E402
+from daodan.core import snapshot  # noqa: E402
+from daodan.core.dynamic import APP, app  # noqa: E402
 
 started = time.monotonic()
 ROUNDS = 4  # the answers a person gives at most before the run stands as it is

@@ -7,12 +7,10 @@ from pathlib import Path
 from unittest import mock
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
-if str(SCRIPTS) not in sys.path:
-    sys.path.insert(0, str(SCRIPTS))
 
-from languages import javascript, python, typescript
-from languages import _treesitter as ts
-from languages.base import ParseResult
+from daodan.core.languages import javascript, python, typescript
+from daodan.core.languages import _treesitter as ts
+from daodan.core.languages.base import ParseResult
 
 
 class PythonSemanticTests(unittest.TestCase):
@@ -363,7 +361,7 @@ class CalleeSpanTests(unittest.TestCase):
     """A call's span ends on the callee's name, where an engine is asked."""
 
     def parse(self, source, language, suffix):
-        from languages import get_adapter
+        from daodan.core.languages import get_adapter
         semantic = getattr(get_adapter(language).parse(source, f"Sample.{suffix}"), "semantic", None)
         if semantic is None:
             self.skipTest(f"no {language} grammar")

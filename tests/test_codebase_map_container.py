@@ -25,11 +25,9 @@ from pathlib import Path
 from unittest import mock
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
-if str(SCRIPTS) not in sys.path:
-    sys.path.insert(0, str(SCRIPTS))
 
-import container  # noqa: E402
-import egress  # noqa: E402
+from daodan.core import container  # noqa: E402
+from daodan.core import egress  # noqa: E402
 
 RESOLVE = egress.resolve  # the real lookup: the tests replace it with none
 
@@ -1435,7 +1433,7 @@ class FakeEngineTest(unittest.TestCase):
         arch = container.architecture()
         with mock.patch.object(container, "KIRI_PACKAGES", {arch: ("kiri.rpm", "0" * 64)}), \
                 mock.patch.object(container, "KIRI_URL", package.parent.as_uri() + "/{asset}"), \
-                mock.patch("resolve_edges.time.sleep"):
+                mock.patch("daodan.core.resolve_edges.time.sleep"):
             with self.assertRaises(container.Gap) as caught:
                 container.kiri_files(home)
         self.assertIn("checksum", caught.exception.cause)
@@ -1764,7 +1762,7 @@ def test_on_modal_apt_updates_and_downloads_from_debian_s_plain_http_archive_thr
 def test_on_modal_the_git_recipe_installs_from_debian_s_archive_through_a_proxy_open_only_to_its_hosts():
     """`preparation.NEEDS["git"]`'s own line, with the proxy open only to the recipe's hosts (canonical ones): apt
     reaches the archive by plain HTTP and asks nothing else, no https tunnel the image could not verify."""
-    import preparation
+    from daodan.core import preparation
     hosts = preparation.NEEDS["git"]["hosts"]
     assert all(egress.decide(host, "/work/p", egress.load("/work/p")) == "allow" for host in hosts)
     server = subprocess.Popen([sys.executable, "-I", "-c", container.PROXY_SCRIPT, "0", *hosts],

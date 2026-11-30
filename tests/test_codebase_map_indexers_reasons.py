@@ -11,16 +11,14 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 SCRIPTS = HERE.parent / "daodan/core"
-if str(SCRIPTS) not in sys.path:
-    sys.path.insert(0, str(SCRIPTS))
 
-import code_graph  # noqa: E402
-import engine_pass  # noqa: E402
-import languages  # noqa: E402
-import snapshot  # noqa: E402
-import source_files  # noqa: E402
-from indexers import css, go, rust, typescript  # noqa: E402
-from snapshot_store import open_snapshot  # noqa: E402
+from daodan.core import code_graph  # noqa: E402
+from daodan.core import engine_pass  # noqa: E402
+from daodan.core import languages  # noqa: E402
+from daodan.core import snapshot  # noqa: E402
+from daodan.core import source_files  # noqa: E402
+from daodan.core.indexers import css, go, rust, typescript  # noqa: E402
+from daodan.core.snapshot_store import open_snapshot  # noqa: E402
 
 
 def _project(root: Path, sources: dict[str, str]) -> Path:

@@ -8,8 +8,7 @@ from pathlib import Path
 from unittest import mock
 
 CORE = Path(__file__).resolve().parents[1] / "daodan" / "core"
-sys.path.insert(0, str(CORE))
-import flow_paths as traces
+from daodan.core import flow_paths as traces
 
 
 def edge(a, b, kind="chiama", line=1, **extra):

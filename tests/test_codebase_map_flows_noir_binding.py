@@ -8,15 +8,14 @@ import json
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "daodan/core"))
-import edge_view
-import entries
-import flows
-import entry_points
-import premap
-import semantic_store
-from entry_points import noir
-from snapshot_store import open_snapshot
+from daodan.core import edge_view
+from daodan.core import entries
+from daodan.core import flows
+from daodan.core import entry_points
+from daodan.core import premap
+from daodan.core import semantic_store
+from daodan.core.entry_points import noir
+from daodan.core.snapshot_store import open_snapshot
 from test_codebase_map_container_runner import manifest_of
 
 RULES = [{"written": "app.get|post|delete", "in": ["routes"], "link": "offre", "handler": "last",
@@ -372,7 +371,7 @@ def test_a_rule_that_names_a_closure_by_its_route_keeps_its_name_and_the_noir_ro
 def test_the_candidates_are_on_the_nodes_of_the_links_with_the_rules_the_links_are_made_with(tmp_path):
     answer = [endpoint("/api/users", "GET", "routes/users.js", "closure", 12), endpoint("/users", "POST", "routes/users.js", "closure", 15)]
     manifest = snapshot_of(tmp_path, answer, {"routes/users.js": ROUTER})
-    from snapshot import _write_json_atomic
+    from daodan.core.snapshot import _write_json_atomic
     _write_json_atomic(manifest.with_name("flow-rules.json"), {"schema": flows.RULES_SCHEMA, "rules": RULES, "project_rules": True})
     links = flows.link_facts(manifest, flows.load_rules(manifest.with_name("flow-rules.json")))
     nodes = {e["from"] for e in links["edges"]} | {e["to"] for e in links["edges"]} | {e["symbol"] for e in links["entries"]}

@@ -22,8 +22,8 @@ from mcp.server.mcpserver import Context
 from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import ToolAnnotations
 
-from mcp_service import launch_project, MapService
-import secret_mask
+from daodan.core.mcp_service import launch_project, MapService
+from daodan.core import secret_mask
 
 
 async def _invoke(ctx: Context, operation, *args, **kwargs) -> dict:
@@ -262,8 +262,8 @@ def create_server(project: str | Path, store: str | None = None) -> MCPServer:
         if not explorer:
             import secrets
             import threading
-            import service_registry
-            import visual
+            from daodan.core import service_registry
+            from daodan.core import visual
             token = secrets.token_urlsafe(24)
             explorer.append((visual.make_server(None, visual.SCRIPT_DIR.parent / "assets" / "viewer",
                                                 routes=visual.live_routes(service),
@@ -302,7 +302,7 @@ def create_server(project: str | Path, store: str | None = None) -> MCPServer:
 
 
 def main(argv: list[str] | None = None) -> None:
-    from languages.python import require_minimum_interpreter
+    from daodan.core.languages.python import require_minimum_interpreter
     require_minimum_interpreter("the Codebase Map MCP server")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--project", type=Path, default=None,
@@ -315,7 +315,7 @@ def main(argv: list[str] | None = None) -> None:
                         help="run the PostToolUse refresh hook in this runtime and exit")
     args = parser.parse_args(argv)
     if args.hook:
-        import snapshot
+        from daodan.core import snapshot
         raise SystemExit(snapshot.main(["hook"]))
     try:
         server = create_server(launch_project(args.project), args.store)

@@ -25,17 +25,17 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parents[1] / "daodan/core"))
+sys.path.insert(0, str(HERE.parents[1]))
 
-import binder  # noqa: E402
-import entries  # noqa: E402
-import flows  # noqa: E402
-import entry_points  # noqa: E402
-import premap  # noqa: E402
-import semantic_store  # noqa: E402
-import snapshot  # noqa: E402
-from entry_points import django_app, noir  # noqa: E402
-from snapshot_store import open_snapshot  # noqa: E402
+from daodan.core import binder  # noqa: E402
+from daodan.core import entries  # noqa: E402
+from daodan.core import flows  # noqa: E402
+from daodan.core import entry_points  # noqa: E402
+from daodan.core import premap  # noqa: E402
+from daodan.core import semantic_store  # noqa: E402
+from daodan.core import snapshot  # noqa: E402
+from daodan.core.entry_points import django_app, noir  # noqa: E402
+from daodan.core.snapshot_store import open_snapshot  # noqa: E402
 
 OUT = Path(os.environ.get("DAODAN_REAL_OUT", r"D:\daodan-work\django-probe\real-results"))
 CHECKOUTS = Path(os.environ.get("DAODAN_REAL_DIR", r"D:\daodan-work\django-probe\real"))

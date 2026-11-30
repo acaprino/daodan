@@ -47,7 +47,7 @@ def probe() -> dict:
     each writing a marker in /tmp where it runs; cargo, rustc, rust-analyzer and rustup on this machine's PATH are
     shims that write one too."""
     import os
-    sys.path[:0] = [mp.REMOTE_SCRIPTS, mp.REMOTE_PM]
+    sys.path[:0] = [mp.REMOTE_REPO, mp.REMOTE_PM]
     mp._engine()
     shims = Path("/tmp/daodan-shims")
     shims.mkdir(exist_ok=True)
@@ -62,10 +62,10 @@ def probe() -> dict:
     for rel, text in PROBE.items():
         (project / rel).parent.mkdir(parents=True, exist_ok=True)
         (project / rel).write_text(text, encoding="utf-8")
-    import engine_pass
-    import premap
-    import resolve_edges
-    import snapshot
+    from daodan.core import engine_pass
+    from daodan.core import premap
+    from daodan.core import resolve_edges
+    from daodan.core import snapshot
     manifest = Path("/runs/rust-probe/manifest.sqlite")
     shutil.rmtree(manifest.parent, ignore_errors=True)
     snapshot.read_project(project, manifest)

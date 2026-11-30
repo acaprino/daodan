@@ -39,8 +39,8 @@ GRAPHS = {"javapoet": f"{TAG}/graph-java/javapoet/graph-java-javapoet.json",
 KOTLIN_INDEX = f"{TAG}/graph-kotlin/klaxon/index-forward.scip"
 sys.path.insert(0, str(HERE) if LOCAL else "/audit")
 sys.path.insert(0, SCRIPTS)
-import resolve_edges  # noqa: E402
-import code_graph as scip_graph  # noqa: E402
+from daodan.core import resolve_edges  # noqa: E402
+from daodan.core import code_graph as scip_graph  # noqa: E402
 from adapters import java, jvm_callgraph, kotlin, kotlin_analysis  # noqa: E402
 from modal_audit import CASES, _source  # noqa: E402
 

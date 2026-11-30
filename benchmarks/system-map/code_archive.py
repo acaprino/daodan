@@ -22,10 +22,10 @@ import sys
 import tarfile
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "daodan" / "core"))
-import preparation  # noqa: E402
-import secret_mask  # noqa: E402
-from container import Gap  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from daodan.core import preparation  # noqa: E402
+from daodan.core import secret_mask  # noqa: E402
+from daodan.core.container import Gap  # noqa: E402
 
 CODE = re.compile(r"\.(py|pyi|js|jsx|mjs|cjs|ts|tsx|vue|svelte|astro|rs|go|java|kt|kts|cs|swift|dart|rb|php|c|h|cc|cpp|hpp"
                   r"|html|htm|css|scss|sass|less|sql|graphql|proto|sh|ps1|bat|cmd|spec"

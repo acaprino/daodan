@@ -37,7 +37,7 @@ def test_angulars_pre_map_rows_are_the_same_whether_or_not_the_snapshot_declares
 
 def test_the_links_still_bind_each_event_to_the_method_of_its_class(tmp_path):
     """The binding moved to the links: the three cases of the fixture still end on their methods there."""
-    import entries
+    from daodan.core import entries
     _, manifest = manifest_of(tmp_path, angular_tests.project_files())
     entry_points.write(manifest, sources=(entry_points.angular,), runner=lambda commands: angular_tests.recorded("fixture.json"))
     bound = {(row["site"], row["symbol"]) for row in entries.compiled([], manifest) if not row.get("gap")}
@@ -63,7 +63,7 @@ def test_the_whole_pre_map_is_the_same_whether_or_not_the_snapshot_declares_anyt
 
 
 def test_the_entries_a_manifest_declares_are_still_bound_in_the_links(tmp_path):
-    from entry_points.flow_entries import evidence
+    from daodan.core.entry_points.flow_entries import evidence
     files = {"pyproject.toml": '[project]\nname = "tool"\n\n[project.scripts]\ntool = "tool.cli:main"\n',
              "tool/__init__.py": "", "tool/cli.py": "def main():\n    return 0\n"}
     _, manifest = manifest_of(tmp_path, files)

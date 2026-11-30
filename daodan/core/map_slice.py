@@ -7,9 +7,9 @@ import hashlib
 import json
 from pathlib import Path
 
-import edge_view
-import retrieval
-import scope_planner as scope
+from daodan.core import edge_view
+from daodan.core import retrieval
+from daodan.core import scope_planner as scope
 
 SCHEMA = 'daodan/map-slice/v1'
 PROJECTION_LIMIT = 200

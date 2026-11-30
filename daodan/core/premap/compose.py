@@ -30,9 +30,9 @@ import posixpath
 import re
 import shlex  # only to write an argv back as a line (`shlex.join`)
 
-import confinement
-from premap import shell
-from source_files import is_forbidden
+from daodan.core import confinement
+from daodan.core.premap import shell
+from daodan.core.source_files import is_forbidden
 
 
 def is_compose_file(name: str) -> bool:

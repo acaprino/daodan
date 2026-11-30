@@ -4,19 +4,18 @@ import json
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "daodan/core"))
 
-import app_view
-import code_graph
-import edge_store
-import edge_view
-import engine_pass
-import flows
-import modules
-import snapshot
-import source_reader
-import system_brief
-import visual
+from daodan.core import app_view
+from daodan.core import code_graph
+from daodan.core import edge_store
+from daodan.core import edge_view
+from daodan.core import engine_pass
+from daodan.core import flows
+from daodan.core import modules
+from daodan.core import snapshot
+from daodan.core import source_reader
+from daodan.core import system_brief
+from daodan.core import visual
 
 
 def test_polymorphic_call_keeps_its_observed_ends_in_both_directions(tmp_path):

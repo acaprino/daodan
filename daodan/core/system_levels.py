@@ -20,13 +20,11 @@ from collections import defaultdict
 from pathlib import Path
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-if str(SCRIPT_DIR) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_DIR))
 
-import node_model  # noqa: E402
-import service_registry  # noqa: E402
-import system_map  # noqa: E402
-from node_model import NATURES  # noqa: E402
+from daodan.core import node_model  # noqa: E402
+from daodan.core import service_registry  # noqa: E402
+from daodan.core import system_map  # noqa: E402
+from daodan.core.node_model import NATURES  # noqa: E402
 
 RENAMED = {"funzioni": "logico", "infrastruttura": "fisico"}  # the old names, still taken until T2.D
 MAX_PATHS = 2000

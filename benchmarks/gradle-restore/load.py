@@ -11,7 +11,7 @@ sys.path[:0] = ["/daodan/map/core"]
 os.environ["PATH"] = "/opt/docker:" + os.environ["PATH"]
 os.environ.pop("DAODAN_CONTAINER", None)
 
-import container  # noqa: E402
+from daodan.core import container  # noqa: E402
 
 engine = container.find_engine()
 own_cli = container.cli

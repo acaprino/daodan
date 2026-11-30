@@ -32,18 +32,17 @@ import unittest
 from pathlib import Path
 
 TESTS = Path(__file__).resolve().parent
-sys.path.insert(0, str(TESTS.parent / "daodan/core"))
 sys.path.insert(0, str(TESTS))
-import code_graph  # noqa: E402
-import edge_view  # noqa: E402
-import flows  # noqa: E402
-import http_wrappers  # noqa: E402
-import resolve_edges  # noqa: E402
-import semantic_store  # noqa: E402
-import snapshot  # noqa: E402
-from indexers import python, typescript  # noqa: E402
-from languages import semantic  # noqa: E402
-from snapshot_store import _unpack, open_snapshot  # noqa: E402
+from daodan.core import code_graph  # noqa: E402
+from daodan.core import edge_view  # noqa: E402
+from daodan.core import flows  # noqa: E402
+from daodan.core import http_wrappers  # noqa: E402
+from daodan.core import resolve_edges  # noqa: E402
+from daodan.core import semantic_store  # noqa: E402
+from daodan.core import snapshot  # noqa: E402
+from daodan.core.indexers import python, typescript  # noqa: E402
+from daodan.core.languages import semantic  # noqa: E402
+from daodan.core.snapshot_store import _unpack, open_snapshot  # noqa: E402
 from test_codebase_map_flows import read_project  # noqa: E402
 
 FIXTURE = TESTS / "fixtures/http-wrapper"

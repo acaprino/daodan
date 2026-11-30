@@ -22,14 +22,15 @@ from functools import cache
 from pathlib import Path
 from typing import NamedTuple
 
-import engine_tools
-from snapshot_store import logical_digest, open_snapshot
-from engine_tools import free_memory, node_environment
-from edge_store import default_edge_store, read_edge_store
-from parser_identity import BACKENDS
-from tree_scope import program
+from daodan.core import engine_tools
+from daodan.core.snapshot_store import logical_digest, open_snapshot
+from daodan.core.engine_tools import free_memory, node_environment
+from daodan.core.edge_store import default_edge_store, read_edge_store
+from daodan.core.parser_identity import BACKENDS
+from daodan.core.tree_scope import program
 
 SCRIPT_DIR = Path(__file__).resolve().parent
+PACKAGE_ROOT = SCRIPT_DIR.parents[1]
 
 
 # What a stage's log says when it ran out of memory, in lower case.
@@ -70,7 +71,7 @@ def _statuses(connection) -> dict[str, dict[str, int]]:
 
 def snapshot_plan(connection) -> dict:
     """The plan (`pipeline.plan`) of the snapshot's files, per language and parse status."""
-    from pipeline import plan as planning
+    from daodan.core.pipeline import plan as planning
     return planning.plan(planning.coverage(connection))
 
 
@@ -78,7 +79,7 @@ def pass_languages(connection) -> list[str]:
     """The languages the pass serves: every one the snapshot holds a file of, parsed or not (`unparsed`), and those
     of an analyzer whose graph is built from files of other languages (`SNAPSHOT_LANGUAGES`, the stylesheet graph)
     when the snapshot holds one: the languages of the plan's `read_code` and `link_calls` nodes."""
-    from pipeline import plan as planning
+    from daodan.core.pipeline import plan as planning
     return sorted({language for node in snapshot_plan(connection)["nodes"] if node["step"] in (planning.READ_CODE, STEP)
                    for language in node["on"]["languages"]})
 
@@ -291,7 +292,7 @@ class EngineSpec(NamedTuple):
     @property
     def min_free(self) -> int:
         """The free memory the stage starts with: its adapter's `MIN_FREE`."""
-        return importlib.import_module(f"indexers.{self.indexer}").MIN_FREE
+        return importlib.import_module(f"daodan.core.indexers.{self.indexer}").MIN_FREE
 
 
 @cache
@@ -320,7 +321,7 @@ def adapter_fingerprint(indexer: str) -> str:
 
 def from_source(language: str, entry: dict) -> bool:
     """An older index stays readable, but is reused only with the exact engine pin and the adapter that wrote it."""
-    import analyzer_strategy
+    from daodan.core import analyzer_strategy
     spec = ENGINE_LANGUAGES.get(language)
     if spec is None or entry.get("adapter_digest") != adapter_fingerprint(spec.indexer):
         return False
@@ -337,28 +338,28 @@ def stage_command(spec: EngineSpec, manifest: Path, report_path: Path) -> list[s
     if importlib.util.find_spec(spec.module) is None:
         return None
     # faulthandler puts a hard crash's traceback in the pass log.
-    return [sys.executable, "-B", "-X", "faulthandler", str(SCRIPT_DIR / "resolve_edges.py"), str(manifest),
+    return [sys.executable, "-B", "-X", "faulthandler", "-m", "daodan.core.resolve_edges", str(manifest),
             "--engine", spec.name, "--compact", "--report-out", str(report_path)]
 
 
 def engine_command(manifest: Path, report_path: Path, run_commands: str = "none") -> list[str]:
     """The detached pass: this interpreter runs one stage per engine, one after another, and the dynamic step runs
     `run_commands` (`dynamic.RUN_COMMANDS`), said only when it is not `none`, the pass's default."""
-    return [sys.executable, "-B", "-X", "faulthandler", str(SCRIPT_DIR / "resolve_edges.py"), str(manifest),
+    return [sys.executable, "-B", "-X", "faulthandler", "-m", "daodan.core.resolve_edges", str(manifest),
             "--pass", "--report-out", str(report_path),
             *(["--run-commands", run_commands] if run_commands != "none" else [])]
 
 
 def _unparsed_needs(connection) -> dict[str, str]:
     """`unparsed` as the plan's `failed`: the reading's node of each language the snapshot did not parse, with why."""
-    from pipeline import plan as planning
+    from daodan.core.pipeline import plan as planning
     return {planning.node_of({"language": language}): reason for language, reason in unparsed(connection).items()}
 
 
 def pass_plan(manifest: Path) -> tuple[list[tuple[EngineSpec, list[str]]], dict, str]:
     """The engines that serve the languages of the plan's resolve nodes whose parser did run, each with them, and
     the entries already fresh."""
-    from pipeline import plan as planning
+    from daodan.core.pipeline import plan as planning
     manifest = Path(manifest)
     with open_snapshot(manifest) as store:
         nodes = [node for node in snapshot_plan(store.connection)["nodes"] if node["step"] == STEP]
@@ -385,7 +386,7 @@ def run_pass(manifest: Path, report_path: Path, bus=None) -> dict:
     The report is rewritten after every stage, so the state shows progress, and
     each analyzer says on `bus` (`pipeline.events`) when it starts and how it ends.
     """
-    from pipeline import events
+    from daodan.core.pipeline import events
     manifest = Path(manifest).resolve()
     pipeline_run = bus is not None
     bus = bus or events.Bus(manifest.with_name(events.JOURNAL))
@@ -395,7 +396,7 @@ def run_pass(manifest: Path, report_path: Path, bus=None) -> dict:
     if pipeline_run:
         report["pipeline_complete"] = False
     outcomes = report["languages"]
-    from pipeline import plan as planning
+    from daodan.core.pipeline import plan as planning
     with open_snapshot(manifest) as store:
         nodes = [node for node in snapshot_plan(store.connection)["nodes"] if node["step"] == STEP]
         failed = _unparsed_needs(store.connection)
@@ -461,15 +462,15 @@ def _launch(spec: EngineSpec, wanted: list[str], manifest: Path) -> tuple[str | 
     if command is None:
         return "unavailable", f"{spec.module} is not available to {sys.executable}", spec.install, None
     print(f"engine pass: {spec.name} for {', '.join(wanted)}", flush=True)
-    import node_preparation
+    from daodan.core import node_preparation
     if spec.needs_container and os.name == "nt" and node_preparation.child_environment():
-        import container
+        from daodan.core import container
         try:
             container.find_engine()  # acquire the run's Kiri daemon before the indexer enters its own process
         except container.Gap:
             pass  # the index stage reports its normal unavailability and remedy
     try:
-        completed = subprocess.run(command, stdin=subprocess.DEVNULL, cwd=str(SCRIPT_DIR),
+        completed = subprocess.run(command, stdin=subprocess.DEVNULL, cwd=str(PACKAGE_ROOT),
                                    env={**os.environ, **node_environment(), **node_preparation.child_environment()})
     except OSError as error:  # the stage's program did not start: this stage failed, the others still run
         return "failed", f"the {spec.name} stage could not start: {type(error).__name__}: {error}", None, None
@@ -530,23 +531,23 @@ def index_stage(spec: EngineSpec, manifest: Path, project_root: Path, out: Path 
     `approval_required`, so a declared host blocks every container indexer until the user answers. Wanted (plan
     `T0.C.6`): which hosts a build reaches is known only once it runs.
     """
-    import egress
+    from daodan.core import egress
     with egress.asking(spec.name), egress.within(egress.project_of(manifest)):
         return _index_stage(spec, manifest, project_root, out)
 
 
 def _index_stage(spec: EngineSpec, manifest: Path, project_root: Path, out: Path | None) -> dict:
-    import code_graph
-    import premap
-    module = importlib.import_module(f"indexers.{spec.indexer}")
+    from daodan.core import code_graph
+    from daodan.core import premap
+    module = importlib.import_module(f"daodan.core.indexers.{spec.indexer}")
     # The pre-map first: an indexer takes the project's structure from it and looks for no manifest itself.
-    import preparation
+    from daodan.core import preparation
     record = premap.ensure(Path(manifest))
     options = module.structure(record) if hasattr(module, "structure") else {}
     # The hosts the project declares for its dependencies, which the preparation of an indexer that builds in a
     # container reaches, as a CI does.
     declared = preparation.declared(record)
-    import egress
+    from daodan.core import egress
     egress.declare(egress.name(project_root), declared["where"])  # the requests of its runs name the files
     if spec.needs_container:
         options["declared"] = declared
@@ -557,10 +558,10 @@ def _index_stage(spec: EngineSpec, manifest: Path, project_root: Path, out: Path
     cache = Path(manifest).parent / INDEX_CACHE / spec.name
     result = _cached(cache, _key(inputs))
     import contextlib
-    import sandbox_factory
+    from daodan.core import sandbox_factory
     with contextlib.ExitStack() as stack:
         if result is None and spec.needs_container:
-            import container
+            from daodan.core import container
             if options.get("roots") or options.get("units") or options.get("docker"):  # preflight BEFORE acquiring engine
                 asked, said = egress.preflight(egress.name(project_root), declared["hosts"])
                 if asked:  # a host the project declares that nobody decided: the stage does not start
@@ -643,13 +644,13 @@ def _inputs(spec: EngineSpec, record: dict, snap) -> dict:
     manifests and lockfiles the pre-map read for the project's units, packages and toolchains, and each file of its
     languages, checkout-relative, with a digest over it and every file it imports (`code_graph.dependency_digests`):
     a file's digest moves when the file or one it reaches through imports changed."""
-    import code_graph
+    from daodan.core import code_graph
     hashes = {rel: header.get("raw_hash") for rel, header in snap.store.iter_file_headers_only()}
     digests = code_graph.dependency_digests(hashes, code_graph.file_dependencies(snap.connection))
     declared = sorted({unit["manifest"] for unit in record.get("units", ()) if unit.get("manifest")}
                       | {item["declared_in"] for name in ("packages", "toolchains") for item in record.get(name, ())
                          if item.get("declared_in")})
-    import analyzer_strategy
+    from daodan.core import analyzer_strategy
     reads = set(analyzer_strategy.adapter_for(spec.indexer).descriptor.reads_languages)
     return {"adapter": adapter_fingerprint(spec.indexer), "declared": [[rel, hashes.get(rel)] for rel in declared],
             "files": {snap.checkout[rel]: digests.get(rel) for rel, language in snap.languages.items()
@@ -769,7 +770,7 @@ def _log_tail(manifest: Path, size: int = 65536) -> str:
 
 
 def _spawn_detached(command: list[str], log) -> subprocess.Popen:
-    options = {"stdin": subprocess.DEVNULL, "stdout": log, "stderr": log, "cwd": str(SCRIPT_DIR),
+    options = {"stdin": subprocess.DEVNULL, "stdout": log, "stderr": log, "cwd": str(PACKAGE_ROOT),
                "close_fds": True}
     if os.name != "nt":
         return subprocess.Popen(command, start_new_session=True, **options)
@@ -798,13 +799,13 @@ def _terminate_tree(pid: int) -> None:
 
 
 def _write_report(path: Path, report: dict) -> None:
-    from run_store import _write_json_atomic
+    from daodan.core.run_store import _write_json_atomic
     _write_json_atomic(path, report)
 
 
 def checked_run_commands(value: str) -> str:
     """`value`, one of `dynamic.RUN_COMMANDS`, refused here: the detached pass would refuse it where nobody reads it."""
-    import dynamic
+    from daodan.core import dynamic
     if value not in dynamic.RUN_COMMANDS:
         raise ValueError(f"run_commands must be one of {', '.join(dynamic.RUN_COMMANDS)}: {value!r}")
     return value
@@ -829,8 +830,8 @@ def ensure_edges(manifest: Path, *, check: bool = False, run_commands: str = "no
     before = edge_state(manifest)
     if before["state"] == "fresh" and not before["languages"]:
         # A configuration-only workspace can have model commands remaining after the fast scan.
-        import entry_points
-        import premap
+        from daodan.core import entry_points
+        from daodan.core import premap
         if premap.state(manifest, runner=True)["state"] == "stale" or entry_points.state(manifest, runner=True)["state"] == "stale":
             before = {**before, "state": "stale", "reason": "the pre-map or the entry points have model commands to retry"}
     settled = ("running",) if again else \
@@ -928,7 +929,7 @@ def stop_pass(manifest: Path, reason: str) -> dict:
 def _close_steps(manifest: Path, cause: str, remedy: str) -> None:
     """Say the end of the steps and analyzers a pass that is over left open in the journal
     (`pipeline.events.close_open`). A journal that cannot be read changes nothing of the caller's work."""
-    from pipeline import events
+    from daodan.core.pipeline import events
     try:
         events.close_open(Path(manifest).with_name(events.JOURNAL), cause, remedy)
     except OSError:
@@ -954,6 +955,6 @@ def compact_report(report: dict, *, report_out: Path | None = None) -> dict:
 ENGINES = tuple(EngineSpec(analyzer.NAME, tuple(analyzer.LANGUAGES),
                            getattr(analyzer, "IMPORT", "tree_sitter"), getattr(analyzer, "INSTALL", INDEXER_INSTALL),
                            analyzer.__name__.rsplit(".", 1)[-1], needs_container=analyzer.NEEDS_CONTAINER)
-                for analyzer in __import__("indexers").analyzers())
+                for analyzer in importlib.import_module("daodan.core.indexers").analyzers())
 # Each language's engine: the first entry that lists it.
 ENGINE_LANGUAGES = {language: spec for spec in reversed(ENGINES) for language in spec.languages}

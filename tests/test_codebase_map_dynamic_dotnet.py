@@ -25,17 +25,17 @@ from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 SCRIPTS = HERE.parent / "daodan/core"
-for path in (str(SCRIPTS), str(HERE)):
+for path in (str(HERE),):
     if path not in sys.path:
         sys.path.insert(0, path)
 
-import container  # noqa: E402
-import egress  # noqa: E402
-import dynamic  # noqa: E402
-import engine_tools  # noqa: E402
-import preparation  # noqa: E402
-import resolve_edges  # noqa: E402
-from dynamic import dotnet  # noqa: E402
+from daodan.core import container  # noqa: E402
+from daodan.core import egress  # noqa: E402
+from daodan.core import dynamic  # noqa: E402
+from daodan.core import engine_tools  # noqa: E402
+from daodan.core import preparation  # noqa: E402
+from daodan.core import resolve_edges  # noqa: E402
+from daodan.core.dynamic import dotnet  # noqa: E402
 from test_codebase_map_container import FAKE_CLI  # noqa: E402
 from test_codebase_map_indexers_jvm import PLAY, digest, log  # noqa: E402
 

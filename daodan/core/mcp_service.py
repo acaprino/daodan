@@ -21,17 +21,17 @@ import shutil
 import subprocess
 import sys
 
-import card_store
-import confinement
-import engine_tools
-import modules as module_graph
-from pipeline import events as pipeline_events
-import resolve_edges
-import retrieval
-import semantic_store
-import snapshot
-import source_reader
-from snapshot_store import file_headers, open_snapshot, resolve_run_snapshot, validate_format
+from daodan.core import card_store
+from daodan.core import confinement
+from daodan.core import engine_tools
+from daodan.core import modules as module_graph
+from daodan.core.pipeline import events as pipeline_events
+from daodan.core import resolve_edges
+from daodan.core import retrieval
+from daodan.core import semantic_store
+from daodan.core import snapshot
+from daodan.core import source_reader
+from daodan.core.snapshot_store import file_headers, open_snapshot, resolve_run_snapshot, validate_format
 
 _SNAPSHOTS = ContextVar("map_operation_snapshots", default=None)
 
@@ -282,7 +282,7 @@ class MapService:
         self._manifest_binding(run, state, manifest, target)
         self._validate_artifact_paths(run, state)
         if manifest.path.with_name("flow-decision-pending.json").is_file():
-            import flow_paths
+            from daodan.core import flow_paths
             flow_paths.recover(manifest.path)
         if state.get("delivery") is not None:
             snapshot._validate_delivery(run, self.root, state)
@@ -330,9 +330,9 @@ class MapService:
             eng = self._engine(state, manifest.path, repair=False)
             result["engine"] = eng
             result["progress"] = self._progress(manifest.path)
-            from pipeline import plan as planning
+            from daodan.core.pipeline import plan as planning
             result["plan"] = planning.current(manifest.path)  # the one plan: steps, policy, actions and gaps
-            import egress
+            from daodan.core import egress
             # the hosts the analysis waits for the person to approve, by tool: read here, answered only in the app
             result["egress"] = egress.groups([egress.project_of(Path(manifest.path))])
         return result
@@ -421,8 +421,8 @@ class MapService:
         # project, whose own executables Windows would otherwise search first.
         try:
             result = subprocess.run(
-                [sys.executable, "-B", str(Path(snapshot.__file__)), command, *map(str, args)],
-                cwd=SCRIPT_DIR, capture_output=True, text=True, timeout=COMMAND_TIMEOUT_SECONDS,
+                [sys.executable, "-B", "-m", "daodan.core.snapshot", command, *map(str, args)],
+                cwd=SCRIPT_DIR.parents[1], capture_output=True, text=True, timeout=COMMAND_TIMEOUT_SECONDS,
             )
         except subprocess.SubprocessError as exc:
             raise ValueError(f"canonical {command} command did not finish: {exc}") from exc
@@ -503,7 +503,7 @@ class MapService:
                     # and codebase_map_index repairs it.
                     self._event(run, "index_failed", message=f"{index['state']}: {index['reason']}")
                 if format == "sqlite":
-                    import pipeline
+                    from daodan.core import pipeline
                     piped = pipeline.run(run / state["snapshot"]["path"], stop=pipeline.FindEntryPoints.NAME, fast_scan=True)
                     scanned = piped[pipeline.FindModules.NAME]
                     if "failed" in scanned:
@@ -530,8 +530,8 @@ class MapService:
         confirms it, in the app. The run's alternatives are planned again with it
         (`offer`), so the app lists it; it runs only in the container, when chosen, and the hosts it reaches are
         approved only in the app."""
-        import commands
-        import egress
+        from daodan.core import commands
+        from daodan.core import egress
         with self._operation(write=True):
             _, _, manifest, _ = self._bound_run(run_id)
             project = egress.project_of(Path(manifest.path))
@@ -545,7 +545,7 @@ class MapService:
         `check`: the dynamic step that runs nothing (`run_commands="none"`: no engine is asked, no container starts),
         so they follow a command set since the last analysis. `planned` says whether they were planned now: a pass
         that runs plans them itself, and a JSON snapshot has no dynamic step."""
-        import dynamic
+        from daodan.core import dynamic
         if not isinstance(check, bool):
             raise ValueError("check must be a boolean")
         with self._operation(write=not check):
@@ -555,8 +555,8 @@ class MapService:
 
     def _offer(self, manifest):
         """Plan the alternatives of `manifest`'s commands again (`offer`); False where a pass runs or none can."""
-        import dynamic
-        from pipeline import events
+        from daodan.core import dynamic
+        from daodan.core.pipeline import events
         state = resolve_edges.edge_state(manifest)
         if state["state"] == "running" or state.get("format") == "json":
             return False
@@ -756,7 +756,7 @@ class MapService:
         """Step 2 stack (`frameworks`, `libraries`, `services`, `tools`) for every module or one selected module."""
         if module is not None and (not isinstance(module, str) or not module.strip() or len(module) > 1000):
             raise ValueError("module must be text of at most 1000 characters")
-        import technologies
+        from daodan.core import technologies
         with self._operation():
             _, _, manifest, _ = self._bound_run(run_id)
             if gate := snapshot.query_gate(manifest.path):
@@ -813,8 +813,8 @@ class MapService:
         brief, its format and the areas; `map` records a proposal and reports it; `about`
         answers for an area, a flow or a node, and with `levels` shows a flow at those levels.
         """
-        import flows as flow_model
-        import system_levels
+        from daodan.core import flows as flow_model
+        from daodan.core import system_levels
         ask_paths = trace_offset is not None or trace_id is not None
         asked = [name for name, value in (("brief", brief), ("map", map is not None), ("about", about is not None),
                                           ("start", start is not None), ("entry_offset", entry_offset is not None),
@@ -851,9 +851,9 @@ class MapService:
             if gate := snapshot.query_gate(manifest.path):
                 return gate
             recorded = manifest.path.with_name("flow-rules.json")
-            import entries
-            import flow_questions
-            import system_brief
+            from daodan.core import entries
+            from daodan.core import flow_questions
+            from daodan.core import system_brief
             if entry_offset is not None and rules is None and shape_answers is None:
                 return system_brief.candidate_page(entries.cached_syntax(manifest.path), run_id, entry_offset, limit)
             stored = _json(recorded) if recorded.is_file() else {}
@@ -882,10 +882,10 @@ class MapService:
                 return {"status": "ok", "run_id": run_id, **question}
             if (ready or about is not None or map is not None or ask_paths or trace_decision is not None
                     or next_question or effect_offset is not None):  # all but the rule format, which holds no links
-                import technologies
+                from daodan.core import technologies
                 technologies.ensure(manifest.path)  # the links' external nodes are the services of its record
             if ask_paths or trace_decision is not None or next_question or effect_offset is not None:
-                import flow_paths
+                from daodan.core import flow_paths
                 if effect_offset is not None:
                     return {"run_id": run_id, **flow_paths.orphan_effects(manifest.path, saved_rules, effect_offset, limit)}
                 if next_question:
@@ -897,7 +897,7 @@ class MapService:
             if not ready and (about is not None or map is not None) and manifest.path.with_name("system-map.json").is_file():
                 return self._system_map(run_id, manifest.path, saved_rules, brief, map, about, levels)
             if not ready:
-                import technologies
+                from daodan.core import technologies
                 questions, _ = flow_questions.page(manifest.path, saved_rules, 0, min(3, limit), budget=8000)
                 answer = {"status": "needs_rules", "run_id": run_id, "shapes": questions,
                           "format": flow_model.__doc__.split("    python flows.py")[0].strip()}
@@ -918,7 +918,7 @@ class MapService:
                 except Exception as error:  # noqa: BLE001 - the rule format is the answer; the technologies help
                     answer["technologies_unavailable"] = f"{type(error).__name__}: {error}"[:400]
                 if brief:
-                    import system_brief
+                    from daodan.core import system_brief
                     value = system_brief.brief(manifest.path, saved_rules)
                     rule_format = answer.pop("format")
                     return system_brief.fit(value, {**answer, "brief": "", "truncated": 0,
@@ -986,7 +986,7 @@ class MapService:
     def system_map(self, run_id):
         """The recorded system map in counts: its nodes and flows by status and what its coverage leaves out, as a
         report gives it; `no_map` without one. The app reads it when a mapping ends; the mapper reads `flows`."""
-        import flows as flow_model
+        from daodan.core import flows as flow_model
         with self._operation():
             _, _, manifest, _ = self._bound_run(run_id)
             if gate := snapshot.query_gate(manifest.path):
@@ -997,8 +997,8 @@ class MapService:
 
     @classmethod
     def _system_map(cls, run_id, manifest, rules, brief, proposal, about, levels):
-        import system_brief
-        import system_map
+        from daodan.core import system_brief
+        from daodan.core import system_map
         if brief:  # the data first, the format and its «Sequence» last; the brief gets what the rest leaves
             value = system_brief.brief(manifest, rules)
             reference = Path(__file__).resolve().parent.parent / "references" / "system-map.md"
@@ -1009,8 +1009,8 @@ class MapService:
 
     @staticmethod
     def _map_answer(manifest, rules, proposal, about, levels):
-        import system_levels
-        import system_map
+        from daodan.core import system_levels
+        from daodan.core import system_map
         if proposal is not None:
             return system_map.record(manifest, rules, proposal)
         system = system_map.load(manifest, rules)
@@ -1036,7 +1036,7 @@ class MapService:
                     **({"needs_structure": True} if needs_structure else {}),
                     **({"needs_review": needs_review} if needs_review else {})}
         if levels:
-            import flows as flow_model
+            from daodan.core import flows as flow_model
             links = flow_model.cached_links(manifest, rules) if "codice" in levels else None
             return system_levels.view(system, about, levels, links)
         return system_map.about(system, about)
@@ -1101,7 +1101,7 @@ class MapService:
 
     def context(self, run_id, request, recipient, out='context', cursor=None, base_run_id=None, embedding_result=None):
         """Create a bounded evidence packet within an already bound analysis run."""
-        import context_packet
+        from daodan.core import context_packet
         _evidence_run(run_id)
         with self._operation(write=True):
             run, _, manifest, _ = self._bound_run(run_id)

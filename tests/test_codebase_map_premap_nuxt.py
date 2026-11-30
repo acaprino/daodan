@@ -399,7 +399,7 @@ def test_a_route_with_no_handler_file_the_reader_reads_is_a_gap_naming_the_route
 # ------------------------------------------------------------------------------------ the syntax tree of the file
 
 def test_the_routes_are_read_from_the_tree_whatever_the_wrappers_around_the_import_and_the_order_of_the_methods():
-    import entries
+    from daodan.core import entries
     older = ("declare module 'nitropack' {\n  interface InternalApi {\n"
              "    '/a': {\n      'get': Awaited<ReturnType<typeof import('../../server/api/a.get').default>>\n"
              "      'post': Awaited<ReturnType<typeof import('../../server/api/a.post').default>>\n    }\n"
@@ -413,7 +413,7 @@ def test_the_routes_are_read_from_the_tree_whatever_the_wrappers_around_the_impo
 
 
 def test_a_text_that_does_not_parse_whole_gives_the_line_of_the_error_and_no_route():
-    import entries
+    from daodan.core import entries
     whole = "interface InternalApi {\n  '/a': {\n    'get': Awaited<ReturnType<typeof import('x').default>>\n  }\n}\n"
     assert entry_points.nuxt.nitro_routes(whole)[0] == [{"path": "/a", "method": "get", "import": "x"}]
     found, error, unread = entry_points.nuxt.nitro_routes(whole + "const = = ;\n")  # a route that was whole is no row when the file is not
@@ -423,7 +423,7 @@ def test_a_text_that_does_not_parse_whole_gives_the_line_of_the_error_and_no_rou
 # ------------------------------------------------------------------------------------------- what the source asks
 
 def test_a_snapshot_with_no_package_json_declaring_nuxt_runs_nothing(tmp_path):
-    from snapshot_store import open_snapshot
+    from daodan.core.snapshot_store import open_snapshot
     files = {"web/package.json": '{"dependencies": {"vue": "3.5.46"}}\n', "docs/package.json": "{",
              "tools/package.json": '["nuxt"]\n', "pages/index.vue": "<template><div/></template>\n"}
     _, manifest = manifest_of(tmp_path, files)
@@ -434,7 +434,7 @@ def test_a_snapshot_with_no_package_json_declaring_nuxt_runs_nothing(tmp_path):
 
 
 def test_each_package_json_declaring_nuxt_among_its_dependencies_or_dev_dependencies_is_one_run(tmp_path):
-    from snapshot_store import open_snapshot
+    from daodan.core.snapshot_store import open_snapshot
     files = {"apps/a/package.json": '{"dependencies": {"nuxt": "4.6.4"}}\n',
              "apps/b/package.json": '{"devDependencies": {"nuxt": "3.21.11"}}\n',
              "apps/c/package.json": '{"dependencies": {"vue": "3.5.46"}}\n'}
@@ -451,8 +451,8 @@ def test_the_folders_share_the_time_of_the_script_and_none_has_less_than_ten_sec
 
 
 def test_the_commands_use_the_projects_own_nuxt_without_network_and_the_setup_installs_no_package(tmp_path):
-    import preparation
-    from snapshot_store import open_snapshot
+    from daodan.core import preparation
+    from daodan.core.snapshot_store import open_snapshot
     project_dir, manifest = manifest_of(tmp_path, {"package.json": '{"dependencies": {"nuxt": "4.6.4"}}\n'})
     with open_snapshot(manifest) as store:
         asked = entry_points.nuxt.commands(premap.Context(manifest, store))
@@ -486,8 +486,8 @@ def test_the_setup_installs_daodans_script_as_a_command_and_the_script_is_beside
 
 
 def test_in_an_analysis_the_source_has_a_preparation_that_takes_the_shared_restore_before_its_commands(tmp_path):
-    import node_preparation
-    from snapshot_store import open_snapshot
+    from daodan.core import node_preparation
+    from daodan.core.snapshot_store import open_snapshot
     _, manifest = manifest_of(tmp_path, {"package.json": '{"dependencies": {"nuxt": "4.6.4"}}\n'})
     with open_snapshot(manifest) as store:
         asked = entry_points.nuxt.commands(premap.Context(manifest, store))
@@ -532,7 +532,7 @@ def test_no_engine_carries_the_reason_and_nothing_of_the_project_runs_on_this_ma
 # --------------------------------------------------- the registry of the sources that give framework entries
 
 def test_the_source_is_registered_as_one_of_the_sources_that_give_entries_of_their_own():
-    import entries
+    from daodan.core import entries
     assert entry_points.nuxt in entry_points.FRAMEWORK_SOURCES and entry_points.nuxt in entry_points.SOURCES
     assert hasattr(entry_points.nuxt, "commands") and callable(entry_points.nuxt.from_record)
     assert entry_points.nuxt.NAME in entries.QUERIES and entry_points.nuxt.NAME in container_runner.TOOLS  # the table is keyed by the source's name
@@ -549,7 +549,7 @@ def test_a_premap_made_before_the_source_is_stale(tmp_path):
 
 
 def test_the_rows_and_the_gaps_of_the_source_reach_the_flow_evidence(tmp_path):
-    from entry_points.flow_entries import evidence
+    from daodan.core.entry_points.flow_entries import evidence
     files = project("nuxt3")
     _, manifest = manifest_of(tmp_path, files)
     entry_points.write(manifest, sources=(entry_points.nuxt,), runner=runner_for({".": answer("nuxt3")})[1])
@@ -561,7 +561,7 @@ def test_the_rows_and_the_gaps_of_the_source_reach_the_flow_evidence(tmp_path):
 
 
 def test_a_premap_where_the_source_was_not_needed_gives_the_evidence_no_nuxt_row_and_no_gap(tmp_path):
-    from entry_points.flow_entries import evidence
+    from daodan.core.entry_points.flow_entries import evidence
     _, manifest = manifest_of(tmp_path, {"package.json": '{"dependencies": {"vue": "3.5.46"}}\n'})
     entry_points.write(manifest, sources=(entry_points.nuxt,), runner=lambda commands: 1 / 0)
     rows_, gaps = evidence(manifest)
@@ -569,7 +569,7 @@ def test_a_premap_where_the_source_was_not_needed_gives_the_evidence_no_nuxt_row
 
 
 def test_the_source_file_of_the_nuxt_reader_is_part_of_the_key_of_the_cached_links():
-    import flows
+    from daodan.core import flows
     from pathlib import Path as Reader
     seen = []
     with patch.object(Reader, "read_bytes", autospec=True, side_effect=lambda self: seen.append(self.name) or b""):
@@ -588,7 +588,7 @@ def made(tmp_path_factory):
 
 @pytest.fixture(scope="module")
 def links(made):
-    import flows
+    from daodan.core import flows
     return flows.cached_links(made, [])
 
 
@@ -613,8 +613,8 @@ def test_the_handlers_the_snapshot_cannot_bind_are_gaps_of_the_links_with_what_w
 
 
 def test_the_shape_of_the_source_is_in_the_registry_so_no_question_is_asked_for_it(made):
-    import entries
-    from entry_points.flow_entries import evidence
+    from daodan.core import entries
+    from daodan.core.entry_points.flow_entries import evidence
     rules = entries.registry_rules([r for r in evidence(made)[0] if r["reader"] == "nuxt"])
     assert {(r["shape"], r["entry"]) for r in rules} == {("server-route", "rotta"), ("page", "rotta")}
 
@@ -622,7 +622,7 @@ def test_the_shape_of_the_source_is_in_the_registry_so_no_question_is_asked_for_
 def test_the_premap_rows_are_the_modules_with_their_exports_and_the_links_report_the_call_default_as_a_gap(tmp_path):
     """No source binds a row (spec 8.13, point 2): a server route's row is the handler file with the `default` export, and the
     links' binder reads the snapshot's export record: a `defineEventHandler(...)` call is no function, so the links' gap says so."""
-    import flows
+    from daodan.core import flows
     _, manifest = manifest_of(tmp_path, project("nuxt3"))
     record = entry_points.write(manifest, sources=(entry_points.nuxt,), runner=runner_for({".": answer("nuxt3")})[1])
     servers = [r for r in record["framework_entries"] if r["shape"] == "server-route"]

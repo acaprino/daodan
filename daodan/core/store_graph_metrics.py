@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import math
 
-from snapshot_store import _pack, _unpack
+from daodan.core.snapshot_store import _pack, _unpack
 
 
 def build_metrics(db, *, prefix, temporary, nodes, edges):

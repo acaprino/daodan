@@ -17,11 +17,10 @@ from unittest import mock
 import pytest
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
-sys.path.insert(0, str(SCRIPTS))
 
-import container  # noqa: E402
-import preparation  # noqa: E402
-from dynamic import python as observer  # noqa: E402
+from daodan.core import container  # noqa: E402
+from daodan.core import preparation  # noqa: E402
+from daodan.core.dynamic import python as observer  # noqa: E402
 
 PYTEST = {"root": ".", "runner": "pytest", "declared_in": "pyproject.toml#tool.pytest.ini_options", "args": []}
 PACKAGED = '[project]\nname = "a"\n[build-system]\nrequires = ["hatchling"]\nbuild-backend = "hatchling.build"\n'

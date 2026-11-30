@@ -12,7 +12,7 @@ HERE = Path(__file__).resolve().parent
 SCRIPTS = HERE.parents[1] / "daodan" / "core"
 sys.path.insert(0, str(SCRIPTS))
 
-from mcp_service import MapService  # noqa: E402
+from daodan.core.mcp_service import MapService  # noqa: E402
 
 FENCE = "```"
 # I path del manifest sono relativi alla radice del repository git, non al target.

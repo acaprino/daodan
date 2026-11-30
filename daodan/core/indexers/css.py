@@ -57,8 +57,8 @@ import time
 import urllib.parse
 from pathlib import Path
 
-from languages import stylesheet
-from tree_scope import DEPENDENCY_DIRS
+from daodan.core.languages import stylesheet
+from daodan.core.tree_scope import DEPENDENCY_DIRS
 
 from . import css_astro, css_csstree, css_less, css_sass, css_stylus, css_svelte, css_tailwind, css_typescript, css_vue
 
@@ -194,8 +194,8 @@ def node_runner(project_dir: Path, work_dir: Path):
     into the shared directory by the first run that needs them (`runtime.node`, `runtime.npm_lockfile`), then
     `node <script> IN OUT` in the project's root, IN and OUT in `work_dir`. A run without data says why (`state`,
     `reason`); an install that cannot happen raises `runtime.Unavailable`."""
-    import code_graph
-    import resolve_edges as rx
+    from daodan.core import code_graph
+    from daodan.core import resolve_edges as rx
     from . import runtime
     project_dir, work_dir = Path(project_dir), Path(work_dir)
     installed = {}
@@ -238,8 +238,8 @@ def tailwind_runner(project_dir: Path, work_dir: Path, refused=()):
     that cannot happen there (no engine, a failed restore) gives no data and says why: Tailwind's tokens are
     unknown, the scripts are missing with that reason, and the rest of the graph goes on."""
     import shutil
-    import container
-    import preparation
+    from daodan.core import container
+    from daodan.core import preparation
     from .typescript import IMAGE, INDEXER, INSTALL, node_modules
     project_dir, work_dir = Path(project_dir), Path(work_dir)
 
@@ -1858,7 +1858,7 @@ def aliases(project_dir: Path) -> list[tuple[str, list[Path]]]:
     project_dir = Path(project_dir)
     if project_dir in _ALIASES:
         return _ALIASES[project_dir]
-    import snapshot  # the product's JSONC reader
+    from daodan.core import snapshot  # the product's JSONC reader
     found, seen = {}, set()
 
     def read(path: Path, depth: int = 0) -> None:
@@ -2641,7 +2641,7 @@ def rows(graph: dict, resolver: str) -> tuple[list[dict], list[dict], dict]:
     the project (its package goes to `externals`), `namespace` for a file, `project-value` for any other
     declaration. A hole keeps the graph's class, its reason led by the name. The coverage
     (`resolve_edges.language_coverage`) counts the graph's `sites`: one without a row is a violation."""
-    import resolve_edges as rx
+    from daodan.core import resolve_edges as rx
     nodes = {node["id"]: node for node in graph["nodes"]}
     edges, holes, keyed_edges, keyed_holes = [], [], [], []
     for edge in graph["edges"]:

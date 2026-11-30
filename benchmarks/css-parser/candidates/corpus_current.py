@@ -9,7 +9,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.environ.get('CURRENT_LANG', str(HERE / 'lang')))
-from languages import stylesheet  # noqa: E402
+from daodan.core.languages import stylesheet  # noqa: E402
 
 ROOT = os.environ.get('CORPUS', str(HERE / 'corpus/node_modules'))
 OUT = Path(os.environ.get('OUT', HERE / 'out'))

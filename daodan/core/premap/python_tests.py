@@ -31,7 +31,7 @@ from pathlib import PurePosixPath
 import re
 import tomllib
 
-from premap import requirements, shell
+from daodan.core.premap import requirements, shell
 
 NAME, VERSION, RANK = "python-tests", "daodan/premap/v1", "reader"
 CONFIGS = ("pytest.ini", ".pytest.ini", "pytest.toml", ".pytest.toml")

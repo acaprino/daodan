@@ -4,13 +4,11 @@ import sys
 from pathlib import Path
 
 CORE = Path(__file__).resolve().parents[1] / "daodan/core"
-if str(CORE) not in sys.path:
-    sys.path.insert(0, str(CORE))
 
-import service_registry  # noqa: E402
-import snapshot  # noqa: E402
-import technologies  # noqa: E402
-from pipeline import Context, FindModules, RecognizeStack, events  # noqa: E402
+from daodan.core import service_registry  # noqa: E402
+from daodan.core import snapshot  # noqa: E402
+from daodan.core import technologies  # noqa: E402
+from daodan.core.pipeline import Context, FindModules, RecognizeStack, events  # noqa: E402
 from test_codebase_map_stack_recognition import package_signs, recognized  # noqa: E402
 
 

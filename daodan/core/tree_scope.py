@@ -43,7 +43,7 @@ import subprocess
 from pathlib import Path
 from typing import Iterator
 
-import file_formats
+from daodan.core import file_formats
 
 __all__ = ["DEPENDENCY_DIRS", "GIT_OPTIONS", "Perimeter", "READ_DOT_DIRECTORIES", "git_executable", "work_tree", "workspace_glob"]
 

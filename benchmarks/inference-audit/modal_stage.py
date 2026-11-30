@@ -166,10 +166,10 @@ def stage_case(name: str, entries: str = "") -> dict:
     import shutil
     import tarfile
     import time
-    import code_graph
+    from daodan.core import code_graph
     import modal_scip as ms
-    import resolve_edges as rx
-    from snapshot_store import open_snapshot
+    from daodan.core import resolve_edges as rx
+    from daodan.core.snapshot_store import open_snapshot
     code = plugin_scripts.code_sha256()
     print("code", code, flush=True)  # compared with the checkout before trusting the run
     started = time.time()
@@ -184,7 +184,7 @@ def stage_case(name: str, entries: str = "") -> dict:
     result = {"case": name, "commit": commit, "code": code, "stages": {}, "contracts": {}}
     stage_store, copies = work / "stage-edges.sqlite", []
     for spec in specs:
-        module = importlib.import_module(f"indexers.{spec.indexer}")
+        module = importlib.import_module(f"daodan.core.indexers.{spec.indexer}")
         original = module.index
 
         def keeping(*args, _original=original, _spec=spec, **kwargs):
@@ -231,12 +231,12 @@ def stage_case(name: str, entries: str = "") -> dict:
                             and rx.ENGINE_LANGUAGES[language].name in ran})
         hops = {}
         for adapter in sorted({ms.ADAPTERS[language] for language in languages}):
-            hops.update(importlib.import_module(f"indexers.{adapter}").hops(index))
+            hops.update(importlib.import_module(f"daodan.core.indexers.{adapter}").hops(index))
         traversal = code_graph.Traversal(index, snap, hops)
         built, references_all, result["graphs"] = {}, {}, {}
         indexers = {spec.indexer: indexer for _path, _prefix, spec, indexer in copies}
         for language in languages:
-            adapter = importlib.import_module(f"indexers.{ms.ADAPTERS[language]}")
+            adapter = importlib.import_module(f"daodan.core.indexers.{ms.ADAPTERS[language]}")
             rels = sorted(snap.checkout[rel] for rel in snap.inventory
                           if snap.languages.get(rel) == language and rel in snap.checkout)
             absent = [rel for rel in rels if rel not in index.documents]
@@ -256,7 +256,7 @@ def stage_case(name: str, entries: str = "") -> dict:
         hand = [check for check in ms.HAND.get(name, ()) if snap.languages.get(check[0]) in languages]
         if name in KEPT:  # lang_python's hand check: the graph's ends at twenty sites read in the source
             import lang_python
-            sites = importlib.import_module("indexers.python").static(index)
+            sites = importlib.import_module("daodan.core.indexers.python").static(index)
             result["hand_check"] = lang_python.hand_check(index, traversal, lang_python.HAND, sites)
     result["hand"] = ms._hand(hand, references_all, {})
     result["hand_score"] = {"checks": len(result["hand"]), "b_right": sum(row["b_right"] for row in result["hand"])}
@@ -285,8 +285,8 @@ def _on_modal() -> None:
     the hosts the project declares are taken as approved (`egress.preflight`): the measure is of the index, not of
     the approval."""
     sys.path.insert(0, "/pm")
-    import container
-    import egress
+    from daodan.core import container
+    from daodan.core import egress
     import modal_pipeline
     modal_pipeline.engine_on_modal(container)
     egress.preflight = lambda project, hosts: ([], [])
@@ -296,9 +296,9 @@ def _step(spec_name: str, manifest: Path, target: Path, store: Path) -> dict:
     """One stage: its seconds, its report, an entry per indexer run (none: the cache), the indexer's peak
     (`peak_mb` of its report: it runs in a sandbox, not as a child of this process)."""
     import time
-    import resolve_edges as rx
+    from daodan.core import resolve_edges as rx
     spec = next(spec for spec in rx.ENGINES if spec.name == spec_name)
-    module = importlib.import_module(f"indexers.{spec.indexer}")
+    module = importlib.import_module(f"daodan.core.indexers.{spec.indexer}")
     original, runs = module.index, []
 
     def counting(*args, **kwargs):
@@ -324,9 +324,9 @@ def change_case(name: str) -> dict:
     whole on the changed copy without the cache, whose store must equal the incremental one row by row."""
     import shutil
     import time
-    import resolve_edges as rx
-    import snapshot
-    from snapshot_store import open_snapshot
+    from daodan.core import resolve_edges as rx
+    from daodan.core import snapshot
+    from daodan.core.snapshot_store import open_snapshot
     code = plugin_scripts.code_sha256()
     print("code", code, flush=True)
     started = time.time()

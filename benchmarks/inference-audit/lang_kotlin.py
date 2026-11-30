@@ -35,9 +35,10 @@ STORE = f"{TAG}/graph-kotlin"
 sys.path.insert(0, str(HERE) if LOCAL else "/audit")
 sys.path.insert(0, SCRIPTS)
 import plugin_scripts  # noqa: E402
-import code_graph as scip_graph  # noqa: E402
-import indexers.kotlin  # noqa: E402
-from indexers import jvm  # noqa: E402
+from daodan.core import code_graph as scip_graph  # noqa: E402
+from daodan.core import indexers  # noqa: E402
+from daodan.core.indexers import kotlin
+from daodan.core.indexers import jvm  # noqa: E402
 from adapters import kotlin as adapter  # noqa: E402
 from modal_audit import CASES, _run, _source  # noqa: E402
 

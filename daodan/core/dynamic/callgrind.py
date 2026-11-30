@@ -37,8 +37,8 @@ import posixpath
 import re
 from pathlib import Path
 
-import dynamic
-import preparation
+from daodan.core import dynamic
+from daodan.core import preparation
 
 VALGRIND_VERSION = "3.22.0"
 VALGRIND = (("https://archive.ubuntu.com/ubuntu/pool/main/v/valgrind/valgrind_3.22.0-0ubuntu3_amd64.deb",
@@ -77,7 +77,7 @@ def fetched(sources, digest: str, name: str) -> Path:
     """The file of `digest` from the first of `sources` that serves it (`preparation.fetched`: downloaded once into
     the shared directory under the file's own name, the same at every source, and checked): one source's outage
     costs no run. A Gap that names each source's failure where none serves it."""
-    import container
+    from daodan.core import container
     causes = []
     for url in sources:
         try:
@@ -224,13 +224,13 @@ class _Source:
     """One file as tree-sitter reads it: its call expressions by the lines they can be placed at, its callables."""
 
     def __init__(self, path: Path, language: str):
-        from languages._treesitter import get_parser
+        from daodan.core.languages._treesitter import get_parser
         loaded = get_parser(language)
         if loaded is None:
             raise OSError(f"no tree-sitter grammar of {language}")
         data = path.read_bytes()
         if language in ("c", "cpp"):
-            from languages import cfamily
+            from daodan.core.languages import cfamily
             data = cfamily.prepare(data, language)[0]  # what the snapshot's reader parses: lengths kept
         self.data, self.calls, self.callables = data, collections.defaultdict(list), []
         stack = [loaded[0].parse(data).root_node]

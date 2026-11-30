@@ -10,13 +10,12 @@ import unittest
 from unittest import mock
 
 SCRIPTS = Path(__file__).resolve().parents[1] / 'daodan/core'
-sys.path.insert(0, str(SCRIPTS))
-import context_packet as packets
-import map_slice
-import retrieval
-import scope_planner as scope
-import snapshot
-from snapshot_store import open_snapshot
+from daodan.core import context_packet as packets
+from daodan.core import map_slice
+from daodan.core import retrieval
+from daodan.core import scope_planner as scope
+from daodan.core import snapshot
+from daodan.core.snapshot_store import open_snapshot
 
 
 LEAD = '''def offset_value_{i}(value):

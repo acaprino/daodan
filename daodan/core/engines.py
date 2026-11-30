@@ -68,7 +68,7 @@ class OpenAICompatible:
         headers = {"Content-Type": "application/json", "Accept": "text/event-stream"}
         if self.api_key:
             headers["Authorization"] = f"Bearer {self.api_key}"
-        import network_guard
+        from daodan.core import network_guard
         url = f"{self.base_url}/chat/completions"
         network_guard.validate_url(url, allow_http=True, allow_local=True)
         request = urllib.request.Request(url, json.dumps(body).encode("utf-8"), headers, method="POST")

@@ -6,15 +6,14 @@ import tarfile
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "daodan/core"))
-import container
-import egress
-from dynamic import javascript
-from indexers import typescript
-import node_preparation
-import container_runner
-import preparation
-import snapshot
+from daodan.core import container
+from daodan.core import egress
+from daodan.core.dynamic import javascript
+from daodan.core.indexers import typescript
+from daodan.core import node_preparation
+from daodan.core import container_runner
+from daodan.core import preparation
+from daodan.core import snapshot
 
 
 @pytest.fixture

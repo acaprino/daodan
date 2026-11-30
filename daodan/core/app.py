@@ -52,24 +52,22 @@ from contextlib import closing
 from pathlib import Path
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-if str(SCRIPT_DIR) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_DIR))
 
-import app_view  # noqa: E402
-import commands  # noqa: E402
-import confinement  # noqa: E402
-import egress  # noqa: E402
-import engines  # noqa: E402
-import llm_orchestrator  # noqa: E402
-import project_file  # noqa: E402
-import project_rows  # noqa: E402
-import repository  # noqa: E402
-import service_registry  # noqa: E402
-import snapshot  # noqa: E402
-import visual  # noqa: E402
-from llm_orchestrator import LINKS, MAP, ROUNDS, SYSTEM  # noqa: E402
-from mcp_service import EVENT_FILE, MapService  # noqa: E402
-from pipeline import events as pipeline_events  # noqa: E402
+from daodan.core import app_view  # noqa: E402
+from daodan.core import commands  # noqa: E402
+from daodan.core import confinement  # noqa: E402
+from daodan.core import egress  # noqa: E402
+from daodan.core import engines  # noqa: E402
+from daodan.core import llm_orchestrator  # noqa: E402
+from daodan.core import project_file  # noqa: E402
+from daodan.core import project_rows  # noqa: E402
+from daodan.core import repository  # noqa: E402
+from daodan.core import service_registry  # noqa: E402
+from daodan.core import snapshot  # noqa: E402
+from daodan.core import visual  # noqa: E402
+from daodan.core.llm_orchestrator import LINKS, MAP, ROUNDS, SYSTEM  # noqa: E402
+from daodan.core.mcp_service import EVENT_FILE, MapService  # noqa: E402
+from daodan.core.pipeline import events as pipeline_events  # noqa: E402
 
 PACKAGE = SCRIPT_DIR.parent
 VIEWER, PAGE = PACKAGE / "assets" / "viewer", PACKAGE / "assets" / "app"
@@ -279,8 +277,8 @@ class App:
         if launch is None:
             return
         try:
-            done = subprocess.run([launch["command"], *launch["args"][:-2], "--help"], capture_output=True, text=True,
-                                  timeout=300, stdin=subprocess.DEVNULL, check=False)
+            done = subprocess.run([launch["command"], *launch["args"][:-2], "--help"], cwd=SCRIPT_DIR.parents[1],
+                                  capture_output=True, text=True, timeout=300, stdin=subprocess.DEVNULL, check=False)
             ready = "ready" if done.returncode == 0 else f"not ready: {done.stderr.strip()[-300:]}"
         except (OSError, subprocess.TimeoutExpired) as error:
             ready = f"not ready: {type(error).__name__}: {error}"
@@ -293,7 +291,8 @@ class App:
             context = self.context
         if context is None:
             return None
-        return {"command": sys.executable, "args": [(SCRIPT_DIR / "mcp_server.py").as_posix(), "--project",
+        flags = ["-I"] if sys.flags.isolated else []
+        return {"command": sys.executable, "args": [*flags, "-m", "daodan.core.mcp_server", "--project",
                                                     Path(context["path"]).parent.as_posix()]}
 
     def _held(self) -> dict:
@@ -308,7 +307,8 @@ class App:
             recorded = dict(self.recorded)
             offered = dict(self.offered)
             engine = self.engine
-        mcp = ({"command": sys.executable, "args": [(SCRIPT_DIR / "mcp_server.py").as_posix(), "--project",
+        flags = ["-I"] if sys.flags.isolated else []
+        mcp = ({"command": sys.executable, "args": [*flags, "-m", "daodan.core.mcp_server", "--project",
                                                     Path(context["path"]).parent.as_posix()]}
                if context is not None else None)
         project = str(Path(context["path"]).resolve()) if context is not None else None
@@ -379,7 +379,7 @@ class App:
         self._idle("run the commands when it ends")
         choices = body.get("choices")
         if preselect:
-            import dynamic
+            from daodan.core import dynamic
             offered = service.offer(run_id, check=True)["offered"]
             choices = [one for alternatives in offered.values() for one in dynamic.preselected(alternatives)]
             if not choices:
@@ -541,7 +541,7 @@ class App:
     def _built(self, run_dir: Path) -> dict:
         """The run's envelope without the files' symbols, built once per state of the data it reads
         (`visual.inputs_stamp`); a change of that data throws away all that was kept. Asked while `_graphing` is held."""
-        import store_graph
+        from daodan.core import store_graph
         stamp = (run_dir, visual.inputs_stamp(run_dir))
         if self._levels.get("stamp") != stamp or not store_graph.sources_unchanged(self._levels["sources"]):
             visual.settle(run_dir)  # the build writes what it derives: the stamp is of what it leaves
@@ -604,7 +604,7 @@ class App:
             run_dir = service.root / "runs" / run
             with self._graphing:
                 envelope = self._built(run_dir)
-            from snapshot_store import resolve_run_snapshot
+            from daodan.core.snapshot_store import resolve_run_snapshot
             manifest = resolve_run_snapshot(run_dir, json.loads((run_dir / "state.json").read_text(encoding="utf-8")))
             hashes = project_rows.inventory(manifest)
             found = context.get("repository") or {}
@@ -756,7 +756,7 @@ class App:
         """The setting `body` asks for over the one in use: the engine and, for an endpoint, its address, model and
         key. A key left out stays as it is ONLY when `base_url` keeps the same origin (preventing stored-key
         exfiltration to an attacker-supplied endpoint); an empty key leaves the key a start would find without it."""
-        import network_guard
+        from daodan.core import network_guard
         chosen = {**self.engine, **{key: body[key] for key in ("engine", "base_url", "model") if key in body}}
         if "api_key" in body:
             chosen["api_key"] = body["api_key"] or engines.setting(self.environment)["api_key"]
@@ -771,7 +771,7 @@ class App:
     def configure(self, body: dict) -> dict:
         """Use the setting `body` asks for and keep it for the next start: the choice in the work folder, a key
         given here in the system's deposit, an empty one forgotten there (also forgotten on base_url origin change)."""
-        import network_guard
+        from daodan.core import network_guard
         with self._saving:
             origin_changed = (
                 "api_key" not in body
@@ -803,7 +803,7 @@ class App:
 
         def tool(name, description, properties, required, call):
             def checked(arguments):
-                import secret_mask
+                from daodan.core import secret_mask
                 try:
                     result = call(arguments)
                 except Exception as error:
@@ -966,7 +966,7 @@ class App:
         refused = []
         running = {"state": "running", "cause": None}
 
-        from flow_questions import Review
+        from daodan.core.flow_questions import Review
         review = Review(service, run)
         budget = body.get("question_budget")
         if budget is not None and (type(budget) is not int or budget < 0):

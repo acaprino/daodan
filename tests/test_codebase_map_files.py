@@ -9,8 +9,7 @@ from io import StringIO
 from pathlib import Path
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
-sys.path.insert(0, str(SCRIPTS))
-import snapshot
+from daodan.core import snapshot
 
 FILES = {
     "pkg/a.py": b"import stripe\n\n\ndef f():\n    return 1\n",

@@ -4,9 +4,8 @@ from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "daodan/core"))
-import registry_hosts
-import service_registry
+from daodan.core import registry_hosts
+from daodan.core import service_registry
 
 
 HOST = "api.example.org"
@@ -68,8 +67,8 @@ def test_unreadable_input_returns_a_gap_without_sensitive_values(monkeypatch):
 
 
 def test_host_evidence_reaches_the_stack_without_claiming_a_configured_service(real_stack, tmp_path):
-    import snapshot
-    import technologies
+    from daodan.core import snapshot
+    from daodan.core import technologies
 
     project = tmp_path / "project"
     project.mkdir()

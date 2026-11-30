@@ -12,11 +12,10 @@ import shutil
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "daodan/core"))
 
-import premap  # noqa: E402
-from premap import bazel  # noqa: E402
-import snapshot  # noqa: E402
+from daodan.core import premap  # noqa: E402
+from daodan.core.premap import bazel  # noqa: E402
+from daodan.core import snapshot  # noqa: E402
 
 CORPUS = ROOT / "benchmarks/project-model/fixtures"
 ANSWERS = Path(__file__).with_name("fixtures") / "premap" / "bazel"

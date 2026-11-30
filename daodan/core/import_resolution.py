@@ -10,9 +10,9 @@ import os
 import re
 from pathlib import Path, PurePosixPath
 
-from snapshot_store import file_headers, header_metadata
-from source_files import MAX_PARSE_BYTES, is_forbidden
-from tree_scope import Perimeter
+from daodan.core.snapshot_store import file_headers, header_metadata
+from daodan.core.source_files import MAX_PARSE_BYTES, is_forbidden
+from daodan.core.tree_scope import Perimeter
 
 
 # Extensions an import specifier may resolve to, in preference order.
@@ -31,7 +31,7 @@ def c_family_contexts(sources: dict[str, bytes]) -> dict[str, dict]:
     its includes resolved as the snapshot resolves them (see `languages.cfamily.include_contexts`)."""
     if not sources:
         return {}
-    from languages import cfamily
+    from daodan.core.languages import cfamily
 
     texts = {rel: data.decode("utf-8", errors="replace").replace("\r\n", "\n").replace("\r", "\n")
              for rel, data in sources.items()}

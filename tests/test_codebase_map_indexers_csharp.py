@@ -28,18 +28,18 @@ import pytest
 
 HERE = Path(__file__).resolve().parent
 SCRIPTS = HERE.parent / "daodan/core"
-for path in (str(SCRIPTS), str(HERE)):
+for path in (str(HERE),):
     if path not in sys.path:
         sys.path.insert(0, path)
 
-import code_graph  # noqa: E402
-import container  # noqa: E402
-import egress  # noqa: E402
-import engine_tools  # noqa: E402
-import preparation  # noqa: E402
-import resolve_edges  # noqa: E402
+from daodan.core import code_graph  # noqa: E402
+from daodan.core import container  # noqa: E402
+from daodan.core import egress  # noqa: E402
+from daodan.core import engine_tools  # noqa: E402
+from daodan.core import preparation  # noqa: E402
+from daodan.core import resolve_edges  # noqa: E402
 import test_codebase_map_code_graph as graph_tests  # noqa: E402
-from indexers import csharp  # noqa: E402
+from daodan.core.indexers import csharp  # noqa: E402
 from test_codebase_map_container import FAKE_CLI  # noqa: E402
 from test_codebase_map_indexers_jvm import PLAY, Recorder, digest, log  # noqa: E402
 
@@ -52,8 +52,8 @@ GLOBAL_JSON = {"tool": "dotnet", "version": "8.0.404", "declared_in": "global.js
 def test_the_analyzer_declares_itself_and_its_units_index_the_language():
     """The module is found by its declarations: the pass's entry, C#, the pre-map's .NET projects, a build that runs
     only in a container. The pre-map then names `dotnet-project` as the unit kind able to index C#."""
-    import indexers
-    import premap
+    from daodan.core import indexers
+    from daodan.core import premap
     assert csharp in indexers.analyzers()
     assert (csharp.NAME, csharp.LANGUAGES, csharp.UNIT_KINDS, csharp.NEEDS_CONTAINER) == (
         "scip-dotnet", ("csharp",), frozenset({"dotnet-project"}), True)
@@ -646,8 +646,8 @@ def _graph(folder: Path, rels, configs: dict | None = None) -> dict:
         (project / rel).parent.mkdir(parents=True, exist_ok=True)
         (project / rel).write_text(text, encoding="utf-8", newline="\n")
     manifest = folder / "manifest.sqlite"
-    done = subprocess.run([sys.executable, "-I", "snapshot.py", "write", str(project), "--out", str(manifest),
-                           "--no-engine", "--no-index", "--no-modules"], cwd=SCRIPTS, capture_output=True, text=True,
+    done = subprocess.run([sys.executable, "-B", "-m", "daodan.core.snapshot", "write", str(project), "--out", str(manifest),
+                           "--no-engine", "--no-index", "--no-modules"], cwd=SCRIPTS.parents[1], capture_output=True, text=True,
                           timeout=300)
     assert done.returncode == 0, done.stderr
     (folder / "index.scip").write_bytes(b"".join(_document(rel) for rel in rels))

@@ -8,12 +8,11 @@ import unittest
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'daodan/core'))
-import context_packet
-import scope_planner
-import snapshot
+from daodan.core import context_packet
+from daodan.core import scope_planner
+from daodan.core import snapshot
 try:
-    import map_slice
+    from daodan.core import map_slice
 except ModuleNotFoundError:
     map_slice = None
 

@@ -22,7 +22,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import plugin_scripts  # noqa: E402,F401  (puts the plugin's scripts on the path)
-import code_graph as scip_graph  # noqa: E402
+from daodan.core import code_graph as scip_graph  # noqa: E402
 from adapters import ts_compiler  # noqa: E402
 
 VERSION = "0.13.0"  # @cs-au-dk/jelly
@@ -30,8 +30,8 @@ WRAPPERS = {"parenthesized_expression", "non_null_expression", "as_expression", 
 
 
 def _trees():
-    from indexers import typescript
-    from languages._treesitter import get_parser
+    from daodan.core.indexers import typescript
+    from daodan.core.languages._treesitter import get_parser
     cache = {}
 
     def tree(path: Path):
@@ -70,7 +70,7 @@ def _exact(tree, start: tuple, end: tuple):
 
 def analyze(project_dir: Path, work_dir: Path, files: list[str] | None = None, dependencies: bool = True,
             timeout: int = 1200) -> dict:
-    from indexers import typescript
+    from daodan.core.indexers import typescript
     work_dir = Path(work_dir)
     work_dir.mkdir(parents=True, exist_ok=True)
     here = ts_compiler.mirror(Path(project_dir), work_dir)

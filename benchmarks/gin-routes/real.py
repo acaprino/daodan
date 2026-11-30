@@ -261,7 +261,7 @@ def go_stage(name: str, variants: list[dict], probes: bool) -> dict:
                     entry["symbols"] = symbols(binary, names, GO_ENV) if names else {}
                 out["probes"].append(entry)
     sys.path[:0] = ["/daodan/core"]
-    import flows  # the path as Daodan's links read it (`flows.path_schema`: `:id` and `*any` as Daodan sees them), for the comparison with Noir
+    from daodan.core import flows  # the path as Daodan's links read it (`flows.path_schema`: `:id` and `*any` as Daodan sees them), for the comparison with Noir
 
     for item in [*out["runs"], *out["probes"]]:
         for line in item.get("lines", ()):
@@ -284,10 +284,10 @@ def noir_stage(name: str) -> dict:
     measured = measure.run(name)
     bound = after.run(name)  # its snapshot stays at /tmp/noir-binding/after/manifest.sqlite
     sys.path[:0] = ["/daodan/core"]
-    import edge_view
-    import flows
-    import semantic_store
-    from snapshot_store import open_snapshot
+    from daodan.core import edge_view
+    from daodan.core import flows
+    from daodan.core import semantic_store
+    from daodan.core.snapshot_store import open_snapshot
 
     functions = []
     with open_snapshot(pathlib.Path("/tmp/noir-binding/after/manifest.sqlite")) as store, semantic_store.semantic_reader(store) as db:

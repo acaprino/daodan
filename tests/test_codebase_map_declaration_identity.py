@@ -28,15 +28,14 @@ import unittest.mock
 from pathlib import Path
 
 TESTS = Path(__file__).resolve().parent
-sys.path.insert(0, str(TESTS.parent / "daodan/core"))
 sys.path.insert(0, str(TESTS))
-import code_graph  # noqa: E402
-import edge_view  # noqa: E402
-import engine_pass  # noqa: E402
-import flows  # noqa: E402
-import resolve_edges  # noqa: E402
+from daodan.core import code_graph  # noqa: E402
+from daodan.core import edge_view  # noqa: E402
+from daodan.core import engine_pass  # noqa: E402
+from daodan.core import flows  # noqa: E402
+from daodan.core import resolve_edges  # noqa: E402
 import test_codebase_map_code_graph as graph_tests  # noqa: E402
-from indexers import python as python_indexer  # noqa: E402
+from daodan.core.indexers import python as python_indexer  # noqa: E402
 from test_codebase_map_flows import read_project  # noqa: E402
 
 MORE = '''from dataclasses import dataclass
@@ -315,8 +314,8 @@ def _analyzed(work: Path, written: int, without=()) -> Path:
 
 def _bindings(manifest: Path) -> dict[tuple, str]:
     """`(file, name) -> id` of the snapshot's bindings."""
-    import semantic_store
-    from snapshot_store import open_snapshot
+    from daodan.core import semantic_store
+    from daodan.core.snapshot_store import open_snapshot
     with open_snapshot(manifest) as store, semantic_store.semantic_reader(store) as db:
         return {(file, name): identity for identity, file, name in db.execute(
             "SELECT id, file, name FROM sem_declarations WHERE kind='binding'")}
@@ -374,8 +373,8 @@ class DeclarationIdentityTests(unittest.TestCase):
         """A parameter or a local differs from call to call: no row of the engine's store names it. (The view keeps
         the lexical resolver's `binding_id` of a bare name beside the engine's answer, as before: `Facts.constants`
         keeps only a `binding`.)"""
-        import semantic_store
-        from snapshot_store import open_snapshot
+        from daodan.core import semantic_store
+        from daodan.core.snapshot_store import open_snapshot
         for written, (manifest, _view, _links) in self.runs.items():
             with self.subTest(written=written), open_snapshot(manifest) as store, \
                     semantic_store.semantic_reader(store) as db:
@@ -415,7 +414,7 @@ class ReaderDeclarationTests(unittest.TestCase):
         """The Go reader records `consts.Table = "other"` as a read, so the write lies inside a read the snapshot
         records and the written-again check cannot see it: only the reader's declaration keeps the binding away.
         With the declaration the Python reader makes, the same documents would give one."""
-        import languages
+        from daodan.core import languages
         work = Path(tempfile.mkdtemp(prefix="declaration-identity-go-")).resolve()
         self.addCleanup(shutil.rmtree, work, True)
         manifest = read_project(work, GO)

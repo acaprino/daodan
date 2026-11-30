@@ -57,7 +57,7 @@ def ask(proxy: str, host: str) -> dict:
 @app.function(cpu=1, memory=1024, timeout=900)
 def probe() -> list:
     sys.path.insert(0, "/daodan/core")
-    import container
+    from daodan.core import container
     server = subprocess.Popen([sys.executable, "-I", "-c", container.PROXY_SCRIPT, "0", *container.REGISTRIES],
                               stdout=subprocess.PIPE, text=True)
     try:

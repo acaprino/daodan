@@ -12,8 +12,8 @@ import tarfile
 import tempfile
 import uuid
 
-import confinement
-import preparation
+from daodan.core import confinement
+from daodan.core import preparation
 
 SESSION = ContextVar("daodan_node_preparation", default=None)
 OWNED_ENGINE = ContextVar("daodan_node_engine", default=None)
@@ -34,7 +34,7 @@ def child_environment() -> dict:
 
 def windows_engine(discover):
     """Kiri's WSL distribution can be temporary. Only the parent releases its daemon and installation lock."""
-    import container
+    from daodan.core import container
     folder = _session()
     if folder is None:
         return discover()
@@ -55,7 +55,7 @@ def windows_engine(discover):
 @contextmanager
 def analysis():
     """Keep the two seed volumes alive across the analyzer subprocess, including on partial pipeline runs."""
-    import container
+    from daodan.core import container
 
     with tempfile.TemporaryDirectory(prefix="daodan-node-") as temp:
         folder = Path(temp)
@@ -99,7 +99,7 @@ def options(restored: dict, toolchains=(), hosts=()) -> tuple[list[str], dict]:
     alone = {"generate": "\n".join(restored["generate"])} if restored.get("generate") else {}
     if not restored["lines"] or _session() is None:
         return restored["lines"], alone
-    import container
+    from daodan.core import container
     beside = container.BESIDE.get()
     if beside and (beside[1] or (beside[0] and beside[2])):
         # A lifecycle hook may require the CI's environment or a service already running beside the CI steps.
@@ -118,7 +118,7 @@ def options(restored: dict, toolchains=(), hosts=()) -> tuple[list[str], dict]:
 
 
 def _volumes(token):
-    import container
+    from daodan.core import container
     if len(token) != 12 or any(c not in "0123456789abcdef" for c in token):
         raise ValueError("invalid Node seed volume token")
     return (container.volume_registry() / f"{token}.json",
@@ -141,8 +141,8 @@ def _split(copy, shared, extra, inputs):
 def clone(engine, image, project, copy, request, visibility, mounts, limits, timeout, out_dir, hide):
     """Restore into separate engine-managed volumes, then copy them read-only into this consumer's volumes, with
     its helper files: the copy its own preparation still has to take in, none."""
-    import container
-    import egress
+    from daodan.core import container
+    from daodan.core import egress
     folder = _session()
     shared, extra = copy.with_name("node.tar"), copy.with_name("inputs.tar")
     _split(copy, shared, extra, request["inputs"])
@@ -173,8 +173,8 @@ def clone(engine, image, project, copy, request, visibility, mounts, limits, tim
 
 
 def _seed(engine, image, request, visibility, limits, timeout, out_dir, hide, shared, lock, owner, project):
-    import container
-    import egress
+    from daodan.core import container
+    from daodan.core import egress
     ready = lock / "ready"
     gaps = []
     if ready.exists():

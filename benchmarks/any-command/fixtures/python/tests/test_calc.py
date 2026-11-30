@@ -1,4 +1,4 @@
-from app.calc import Account, double, total
+from daodan.core.app.calc import Account, double, total
 
 
 def test_double():

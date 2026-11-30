@@ -5,10 +5,10 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path[:0] = [str(HERE), str(HERE.parents[1] / "daodan/core")]
+sys.path[:0] = [str(HERE), str(HERE.parents[1])]
 
 import cases  # noqa: E402
-import flows  # noqa: E402
+from daodan.core import flows  # noqa: E402
 import counts  # noqa: E402
 
 EXPRESS = [

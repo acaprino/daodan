@@ -28,15 +28,15 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parents[1]
 SCRIPTS = HERE.parents[1] / "daodan/core"
-for path in (str(SCRIPTS), str(HERE), str(HERE / "tools")):
+for path in (str(SCRIPTS.parents[1]), str(HERE), str(HERE / "tools")):
     if path not in sys.path:
         sys.path.insert(0, path)
 
 import daodan_modules  # noqa: E402
-import modules  # noqa: E402
-import premap  # noqa: E402
+from daodan.core import modules  # noqa: E402
+from daodan.core import premap  # noqa: E402
 import score as scorer  # noqa: E402
-import snapshot  # noqa: E402
+from daodan.core import snapshot  # noqa: E402
 
 RUNS = HERE / "results/premap-runs"
 FACETS = ("units", "units.depends_on", "workspace", "workspace.members", "toolchains", "dependencies",

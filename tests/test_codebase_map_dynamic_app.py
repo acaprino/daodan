@@ -21,13 +21,12 @@ from unittest import mock
 import pytest
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
-sys.path.insert(0, str(SCRIPTS))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import container  # noqa: E402
-import dynamic  # noqa: E402
-import preparation  # noqa: E402
-from dynamic import app, rust  # noqa: E402
+from daodan.core import container  # noqa: E402
+from daodan.core import dynamic  # noqa: E402
+from daodan.core import preparation  # noqa: E402
+from daodan.core.dynamic import app, rust  # noqa: E402
 from test_codebase_map_dynamic_javascript import Played, write  # noqa: E402
 
 
@@ -215,7 +214,7 @@ def test_a_jvm_start_runs_under_the_head_of_its_tests_with_its_own_words(tmp_pat
     folder, the compile. The execution runs the declared words, not offline, under the same head: the build tool on the
     path, Java's proxy, Gradle's daemon off. The other families' lines are not under it."""
     import shlex
-    from indexers import jvm
+    from daodan.core.indexers import jvm
     planned = app.plan({"starts": [GRADLE, MAVEN, GO], **JVM})
     own = app._restored(tmp_path, planned)
     prepare, execute = app.scripts(planned, [], own)
@@ -233,7 +232,7 @@ def test_a_jvm_start_runs_under_the_head_of_its_tests_with_its_own_words(tmp_pat
 
 
 def test_a_jvm_app_carries_the_jdk_and_its_own_build_tool_alone_and_gets_the_jvm_s_limits_and_hosts(tmp_path):
-    from indexers import jvm
+    from daodan.core.indexers import jvm
     played = Played({"app-0.json": result()}, {"execute.log": "DAODAN-APP 0 exit 0 4\n"})
     project = write(tmp_path / "proj", {"pom.xml": "<project/>", "build.gradle": ""})
     record = {"starts": [{**MAVEN, "root": ".", "argv": ["mvn", "spring-boot:run"]}],
@@ -339,7 +338,7 @@ def test_a_project_declaring_no_start_is_a_gap_and_nothing_runs():
 def surfaced(deferred: bool) -> tuple[str, str]:
     """A technology whose registry entry decides a surface the exploration runs (`deferred` False) or does not run yet,
     and that surface, its only one: read from the registry, never named here."""
-    import service_registry
+    from daodan.core import service_registry
     return next((entry["id"], entry["surface"]) for entry in service_registry.load()["entries"]
                 if isinstance(entry.get("surface"), str) and (entry["surface"] not in app.ACTIVE) is deferred)
 
@@ -351,7 +350,7 @@ def module(root: str, *idents: str) -> dict:
 
 
 def test_the_active_surfaces_are_of_the_registry_and_the_others_wait():
-    import registry_build
+    from daodan.core import registry_build
     assert set(app.ACTIVE) < set(registry_build.SURFACES)
     assert "ios" in registry_build.SURFACES and "ios" not in app.ACTIVE
 
@@ -467,7 +466,7 @@ def test_with_no_start_picked_nothing_starts_and_a_folder_left_out_is_no_gap():
 def test_one_picked_folder_starts_alone_with_the_start_picked_there():
     """The starts are alternatives as the tests' are (`dynamic.offered`, kind `starts`); the preselection plans what
     `chosen` does, and a choice as the App keeps it (`commands`, no runner) starts its folder alone, `dev` too."""
-    import commands
+    from daodan.core import commands
     record = {"starts": [start("web", "dev"), start("web", "start", port=3000), start("api", "dev")]}
     offered = dynamic.offered(None, record)
     assert [(one["kind"], one["root"], one["source"], one["mode"], one["surface"], one["port"]) for one in offered] == [
@@ -484,7 +483,7 @@ def test_the_starts_of_gradle_maven_and_angular_are_alternatives_with_their_file
     """The `starts` entries as `premap/gradle.py`, `premap/maven.py` and `premap/angular_workspace.py` write them: each is
     the alternative of its folder, from the project's file that declares it, and each folder arrives with it preselected.
     The Angular CLI runs through Node's own `npx` (`app.NODE_PROGRAMS`), so a choice of it plans its folder alone."""
-    import commands
+    from daodan.core import commands
     fixed = {"mode": "start", "port": None, "needs_build": False}
     record = {"starts": [
         {**fixed, "root": "api", "runner": "gradle", "argv": ["gradle", ":api:bootRun"],
@@ -875,7 +874,7 @@ def test_on_modal_the_vite_fixture_starts_with_its_declared_command_and_stops_cl
 
 
 def test_the_pages_the_exploration_saw_are_kept_beside_the_manifest_for_the_entries(tmp_path):
-    import observed_entries
+    from daodan.core import observed_entries
     pages = [{"url": "http://localhost:5173/", "controls": [{"role": "button", "name": "Save", "state": "pressed"}]}]
     played = Played({"app-0.json": result(), "explore-0.json": json.dumps({"totals": {}, "pages": pages, "gaps": []})},
                     {"execute.log": "DAODAN-APP 0 exit 0 40\n"})
@@ -889,7 +888,7 @@ def test_the_pages_the_exploration_saw_are_kept_beside_the_manifest_for_the_entr
 
 
 def test_a_run_that_explored_nothing_takes_away_the_pages_of_another_snapshot(tmp_path):
-    import observed_entries
+    from daodan.core import observed_entries
     (tmp_path / observed_entries.FILE).write_text('{"apps": [{"root": "web", "digest": "old", "pages": []}]}',
                                                   encoding="utf-8")
     assert app.record(tmp_path / "manifest.sqlite", {"apps": [start(".", "dev")]}, tmp_path / "nowhere", "d") == 0
@@ -911,7 +910,7 @@ def explorer(calls: list):
 
 
 def test_the_step_explores_keeps_the_pages_and_reuses_them_while_the_snapshot_and_the_plan_stay(tmp_path):
-    import observed_entries
+    from daodan.core import observed_entries
     record = {"starts": [start(".", "dev")], "builds": []}
     manifest, calls = tmp_path / "manifest.sqlite", []
     with mock.patch.object(app, "observe", explorer(calls)):
@@ -927,7 +926,7 @@ def test_the_step_explores_keeps_the_pages_and_reuses_them_while_the_snapshot_an
 def test_a_later_run_that_explores_fewer_folders_keeps_what_the_earlier_one_saw_in_the_others(tmp_path):
     """The pages are kept per folder: a run that picks one folder replaces its pages alone, the other folder's stay
     while the snapshot does; on another snapshot only what this run saw is kept."""
-    import observed_entries
+    from daodan.core import observed_entries
     record = {"starts": [start("web", "dev"), start("api", "dev")], "builds": []}
     manifest, calls = tmp_path / "manifest.sqlite", []
 
@@ -1014,7 +1013,7 @@ def test_a_project_with_no_app_to_start_runs_nothing_and_leaves_no_pages(tmp_pat
 
 
 def test_the_step_takes_the_modules_of_the_stack_record_beside_the_manifest(tmp_path):
-    import technologies
+    from daodan.core import technologies
     ident, surface = surfaced(deferred=True)
     manifest = tmp_path / "manifest.sqlite"
     technologies.path(manifest).write_text(json.dumps({"schema": technologies.SCHEMA, "technologies": [],

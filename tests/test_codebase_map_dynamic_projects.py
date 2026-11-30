@@ -9,12 +9,11 @@ from pathlib import Path
 import pytest
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent / "daodan/core"))
 
-import dynamic  # noqa: E402
-import premap  # noqa: E402
-import snapshot  # noqa: E402
-from dynamic import dotnet, javascript  # noqa: E402
+from daodan.core import dynamic  # noqa: E402
+from daodan.core import premap  # noqa: E402
+from daodan.core import snapshot  # noqa: E402
+from daodan.core.dynamic import dotnet, javascript  # noqa: E402
 
 PROJECTS = {"eshop": ("https://github.com/dotnet/eShop", "913acea66708a59595351174cee9b29f37179d29"),
             "fastapi": ("https://github.com/fastapi/full-stack-fastapi-template",

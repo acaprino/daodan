@@ -85,7 +85,7 @@ def count(name: str, case: dict, archive: bytes | None, tag: str = "") -> dict:
                         "--report-out", str(work / "engine-report.json")])
     pass_seconds = round(time.time() - started, 1)
     sys.path.insert(0, "/daodan/scripts")
-    import edge_view
+    from daodan.core import edge_view
     view = edge_view.load_edge_view(manifest)
     report = json.loads((work / "engine-report.json").read_text(encoding="utf-8"))
     result = {"case": name, "snapshot_seconds": snapshot_seconds, "pass_seconds": pass_seconds, "setup": setup,
@@ -106,7 +106,7 @@ def count(name: str, case: dict, archive: bytes | None, tag: str = "") -> dict:
 def _positions(manifest: Path) -> list[dict]:
     """Every call reference with its position, lexical resolution and engine verdict, to join with other evidence."""
     import sqlite3
-    import resolve_edges
+    from daodan.core import resolve_edges
     answers = resolve_edges.default_answers_path(manifest)
     verdicts = dict(sqlite3.connect(answers).execute("SELECT reference_id, verdict FROM answers")) \
         if answers.is_file() else {}
@@ -122,7 +122,7 @@ def _unresolved(manifest: Path) -> dict:
     """Per language, the most frequent engine verdicts and callee names that did not become an edge."""
     import collections
     import sqlite3
-    import resolve_edges
+    from daodan.core import resolve_edges
     answers = resolve_edges.default_answers_path(manifest)
     if not answers.is_file():
         return {"error": f"no answer cache at {answers}"}
@@ -164,7 +164,7 @@ def flow_links(name: str, case: dict, archive: bytes, rules: str, tag: str = "",
               "--report-out", str(work / "engine-report.json")])
     (work / "rules.json").write_text(rules, encoding="utf-8")
     sys.path.insert(0, "/daodan/scripts")
-    import flows
+    from daodan.core import flows
     links = flows.link_facts(manifest, flows.load_rules(work / "rules.json"))
     links["sizes"] = flows.file_sizes(manifest)
     if tag:

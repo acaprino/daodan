@@ -10,12 +10,10 @@ from pathlib import Path
 from unittest import mock
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
-if str(SCRIPTS) not in sys.path:
-    sys.path.insert(0, str(SCRIPTS))
 
-import classifier
-from analyze_file import analyze_single_file
-from languages import get_adapter
+from daodan.core import classifier
+from daodan.core.analyze_file import analyze_single_file
+from daodan.core.languages import get_adapter
 
 
 class FanInTests(unittest.TestCase):
@@ -116,9 +114,9 @@ class FanInTests(unittest.TestCase):
     def test_cli_exposes_call_names_and_fan_in_as_additive_json_fields(self):
         target = self.write("app.py", "def run():\n    return helper()\n")
         proc = subprocess.run(
-            [sys.executable, str(SCRIPTS / "analyze_file.py"), "--file", str(target),
+            [sys.executable, "-m", "daodan.core.analyze_file", "--file", str(target),
              "--project-root", str(self.root), "--output-format", "json"],
-            capture_output=True, text=True,
+            cwd=SCRIPTS.parents[1], capture_output=True, text=True,
         )
         self.assertEqual(proc.returncode, 0, proc.stderr)
         result = json.loads(proc.stdout)

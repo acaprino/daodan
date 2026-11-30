@@ -47,7 +47,7 @@ def failure_reason(outcome: dict, refused: list[str], recorded: str) -> str:
 
 def mask_prompt(prompt: str) -> str:
     """Mask secrets in `prompt` via `secret_mask`; raises `ValueError` if secret masking is unavailable."""
-    import secret_mask
+    from daodan.core import secret_mask
     scanned = secret_mask.tool_result({"prompt": prompt})
     if "prompt" not in scanned:
         raise ValueError(secret_mask.UNAVAILABLE)

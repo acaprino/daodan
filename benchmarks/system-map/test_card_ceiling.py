@@ -13,7 +13,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 import card_ceiling  # noqa: E402
-import flow_paths  # noqa: E402
+from daodan.core import flow_paths  # noqa: E402
 from test_possible import WEBHOOK, run  # noqa: E402
 
 PAYMENT = {"node": "Pagamento", "kind": "stato salvato"}
@@ -84,9 +84,9 @@ class CardCeiling(unittest.TestCase):
             run(command, cwd=project)
         cls.manifest = cls.work / "snapshot/manifest.sqlite"
         core = ROOT / "daodan" / "core"
-        run([sys.executable, str(core / "snapshot.py"), "write", str(project), "--out", str(cls.manifest),
+        run([sys.executable, "-m", "daodan.core.snapshot", "write", str(project), "--out", str(cls.manifest),
              "--no-engine", "--no-index"])
-        cls.links = json.loads(run([sys.executable, str(core / "flows.py"), "links", str(cls.manifest), "--rules",
+        cls.links = json.loads(run([sys.executable, "-m", "daodan.core.flows", "links", str(cls.manifest), "--rules",
                                     str(ROOT / "benchmarks/flow-model/rules.json")]))
         cls.result = card_ceiling.measure(cls.manifest, cls.links, REFERENCE)
         cls.rows = {row["name"]: row for row in cls.result["per_flow"]}

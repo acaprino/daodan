@@ -28,7 +28,7 @@ import time
 import traceback
 from pathlib import Path
 
-CORE, PM = Path("/daodan/map/core"), Path("/pm")  # container paths, the same in both images of `modal_premap.py`
+CORE, PM = Path("/daodan/daodan/core"), Path("/pm")  # container paths, the same in both images of `modal_premap.py`
 ARCHIVES = Path("/results/project-model/native-real")  # the real repositories' clones `modal_native.py prepare` keeps
 OUT = Path("/runs/out")
 CODE = ("container.py", "container_runner.py", "egress.py", "preparation.py", "node_preparation.py")  # what runs them
@@ -91,11 +91,11 @@ def logged(run, log: list):
 
 def one(name: str, files: dict | None, answered: list[str]) -> dict:
     """The pre-map of one fixture through the product's runner; with `files` (`--store`) only its commands' answers."""
-    import container_runner
-    import egress
-    import node_preparation
-    import premap
-    import snapshot
+    from daodan.core import container_runner
+    from daodan.core import egress
+    from daodan.core import node_preparation
+    from daodan.core import premap
+    from daodan.core import snapshot
     folder = Path("/work") / name
     project = lay_out(name, folder / "c" / "source", files)  # a checkout of the app: «Sempre» lands in its project file
     manifest = folder / "out" / "manifest.sqlite"
@@ -105,7 +105,7 @@ def one(name: str, files: dict | None, answered: list[str]) -> dict:
     snapshot.read_project(project, manifest)
     graph = None
     if files is None:
-        import modules
+        from daodan.core import modules
         graph = modules.load_graph(Path(modules.ensure_graph(manifest)["graph"]))
     middle = time.monotonic()
     named = egress.project_of(manifest)
@@ -127,13 +127,13 @@ def one(name: str, files: dict | None, answered: list[str]) -> dict:
 
 def main() -> None:
     job = json.loads(sys.argv[1])
-    sys.path[:0] = [str(CORE), str(PM), str(PM / "tools")]
+    sys.path[:0] = [str(CORE.parents[1]), str(PM), str(PM / "tools")]
     os.environ["PATH"] = "/opt/docker:" + os.environ["PATH"]
     os.environ["DAODAN_SHARED_DIR"] = "/runs/shared"  # egress' requests and answers, the tools' downloads
     os.environ.pop("DAODAN_CONTAINER", None)
-    import container
-    import container_runner
-    import egress
+    from daodan.core import container
+    from daodan.core import container_runner
+    from daodan.core import egress
     os.environ.pop(egress.ANSWERS, None)  # nobody answers: refused at once, the request stays
     docker = subprocess.run(["docker", "version", "--format", "{{.Server.Version}}"], capture_output=True, text=True)
     versions = {"engine": container.find_engine().name, "docker": docker.stdout.strip(), "image": container_runner.IMAGE}

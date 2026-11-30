@@ -15,12 +15,11 @@ from contextlib import closing
 from pathlib import Path
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
-sys.path.insert(0, str(SCRIPTS))
-import card_store
-import mcp_service
-import semantic_store
-import snapshot
-from snapshot_store import artifact_digest, open_snapshot
+from daodan.core import card_store
+from daodan.core import mcp_service
+from daodan.core import semantic_store
+from daodan.core import snapshot
+from daodan.core.snapshot_store import artifact_digest, open_snapshot
 
 HELPER = "def helper(value):\n    return value + 1\n\ndef extra():\n    return 10\n"
 CALLER = "from .b import helper, extra\n\ndef run(x):\n    return helper(x) + extra()\n"
@@ -323,8 +322,8 @@ class CardEntryPointTests(unittest.TestCase):
         write_project(self.project / "src")
 
     def cli(self, *args):
-        return subprocess.run([sys.executable, "-B", str(SCRIPTS / "snapshot.py"), *map(str, args)],
-                              capture_output=True, text=True)
+        return subprocess.run([sys.executable, "-B", "-m", "daodan.core.snapshot", *map(str, args)],
+                              cwd=SCRIPTS.parents[1], capture_output=True, text=True)
 
     def test_the_command_line_writes_then_reads_cards_beside_the_snapshot(self):
         manifest = self.project / "loose" / "manifest.sqlite"
@@ -347,7 +346,7 @@ class CardEntryPointTests(unittest.TestCase):
         self.assertEqual(refused.returncode, 2)
 
         piped = subprocess.run(
-            [sys.executable, "-B", str(SCRIPTS / "snapshot.py"), "meta-upsert", str(manifest), "--input", "-"],
+            [sys.executable, "-B", "-m", "daodan.core.snapshot", "meta-upsert", str(manifest), "--input", "-"], cwd=SCRIPTS.parents[1],
             input=json.dumps([{"file": "pkg/b.py", "symbol": "helper", "purpose": "adds one, piped"}]),
             capture_output=True, text=True)
         self.assertEqual(piped.returncode, 0, piped.stderr)

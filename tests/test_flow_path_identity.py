@@ -9,9 +9,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "daodan/core"))
-import flow_paths as paths
-import system_map
+from daodan.core import flow_paths as paths
+from daodan.core import system_map
 from test_codebase_map_system_map import fixture
 
 

@@ -27,14 +27,12 @@ from unittest import mock
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = REPO_ROOT / "daodan/core"
-if str(SCRIPTS) not in sys.path:
-    sys.path.insert(0, str(SCRIPTS))
 
-import classifier  # noqa: E402
-from ast_parser import parse_file  # noqa: E402
-from languages import get_adapter  # noqa: E402
-from languages._treesitter import get_parser  # noqa: E402
-from usage_finder import find_all_usages  # noqa: E402
+from daodan.core import classifier  # noqa: E402
+from daodan.core.ast_parser import parse_file  # noqa: E402
+from daodan.core.languages import get_adapter  # noqa: E402
+from daodan.core.languages._treesitter import get_parser  # noqa: E402
+from daodan.core.usage_finder import find_all_usages  # noqa: E402
 
 HAVE_TREE_SITTER = get_parser("typescript") is not None
 HAVE_GIT = shutil.which("git") is not None
@@ -203,7 +201,7 @@ def _unreachable_grammar_pack():
     the cache it looks in and it cannot fetch it.
     Returns the module and the list of languages it was asked for.
     """
-    from languages import _treesitter
+    from daodan.core.languages import _treesitter
 
     pack = types.ModuleType("tree_sitter_language_pack")
     pack.__version__ = _treesitter.PACK_VERSION
@@ -422,7 +420,7 @@ class GrammarPackFailureTests(unittest.TestCase):
         get_parser.cache_clear()
         self.addCleanup(get_parser.cache_clear)
         # The pinned release is in Daodan's cache: what fails is the pack.
-        from languages import _treesitter
+        from daodan.core.languages import _treesitter
 
         for name, value in (("place_grammars", lambda *args: None), ("_user_pack_home", lambda: None)):
             patcher = mock.patch.object(_treesitter, name, value)
@@ -511,7 +509,7 @@ class UsageFinderTests(unittest.TestCase):
         self.assertFalse([f for f in files if "/generated/" in f], files)
 
     def test_batch_usage_lookup_matches_individual_results(self):
-        from usage_finder import find_all_usages_batch
+        from daodan.core.usage_finder import find_all_usages_batch
 
         temp = Path(tempfile.mkdtemp())
         self.addCleanup(lambda: __import__("shutil").rmtree(temp, ignore_errors=True))
@@ -584,7 +582,7 @@ class AstDepthAndAccuracyTests(unittest.TestCase):
 
     def test_thread_local_parsers_isolate_threads(self):
         import threading
-        from languages._treesitter import get_parser
+        from daodan.core.languages._treesitter import get_parser
 
         results = []
 
@@ -623,7 +621,7 @@ class DocReviewTests(unittest.TestCase):
         self.assertNotIn("Phase 8", completed.stdout + completed.stderr)
 
     def _docs_with_a_hidden_vault(self):
-        from doc_review import DocReviewer
+        from daodan.core.doc_review import DocReviewer
 
         temp = Path(tempfile.mkdtemp())
         self.addCleanup(lambda: __import__("shutil").rmtree(temp, ignore_errors=True))

@@ -15,12 +15,11 @@ from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "daodan/core"))
-import entries
-import flows
-import entry_points
-import premap
-from entry_points import flask_app, noir
+from daodan.core import entries
+from daodan.core import flows
+from daodan.core import entry_points
+from daodan.core import premap
+from daodan.core.entry_points import flask_app, noir
 from test_codebase_map_manifest_entries import noir_route
 from test_codebase_map_container_runner import manifest_of, write_both
 from test_codebase_map_premap_flask import QUERY, project, recorded

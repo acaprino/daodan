@@ -20,7 +20,7 @@ import tempfile
 import threading
 from pathlib import Path
 
-from container import Gap
+from daodan.core.container import Gap
 
 VERSION = "1.27.6-daodan.8"
 URL = f"https://github.com/acaprino/stack-analyzer-daodan/releases/download/v{VERSION}/stack-analyzer-daodan-{VERSION}.tgz"
@@ -64,7 +64,7 @@ def _remembered(function):
 def cli() -> Path:
     """The release's `cli.mjs`, downloaded on the first call into Daodan's shared tool folder, checked against the
     release's sha256 and published whole. `Gap` when it cannot be had."""
-    import engine_tools
+    from daodan.core import engine_tools
 
     def fill(partial: Path) -> None:
         archive = engine_tools.download(URL, partial / "release.tgz", sha256=SHA256)
@@ -88,8 +88,8 @@ def cli() -> Path:
 @_remembered
 def node(project: Path) -> Path:
     """The executable of Daodan's own pinned Node, installed on first use. `Gap` when it cannot be had."""
-    import engine_tools
-    from indexers import runtime
+    from daodan.core import engine_tools
+    from daodan.core.indexers import runtime
     try:
         return runtime.node(project) / engine_tools.executable_name("node")
     except runtime.Unavailable as error:
@@ -119,7 +119,7 @@ def command(node: Path, cli: Path, project: Path, output: Path, declarations: Pa
 
 
 def _environment() -> dict:
-    import engine_tools
+    from daodan.core import engine_tools
     try:
         added = engine_tools.node_environment()
     except (OSError, ValueError) as error:

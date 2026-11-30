@@ -111,7 +111,7 @@ def checkout_home(project):
     for a directory the enclosing repository ignores, or when the common directory is
     not a plain `.git`, the project is its own home.
     """
-    import tree_scope
+    from daodan.core import tree_scope
 
     git_bin = tree_scope.git_executable()
     if not git_bin:

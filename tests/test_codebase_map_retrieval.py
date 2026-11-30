@@ -9,10 +9,9 @@ from pathlib import Path
 from unittest import mock
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
-sys.path.insert(0, str(SCRIPTS))
-import snapshot
-import retrieval
-import source_reader
+from daodan.core import snapshot
+from daodan.core import retrieval
+from daodan.core import source_reader
 
 
 class RetrievalTests(unittest.TestCase):

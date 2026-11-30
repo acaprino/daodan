@@ -10,12 +10,10 @@ from unittest import mock
 import pytest
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
-if str(SCRIPTS) not in sys.path:
-    sys.path.insert(0, str(SCRIPTS))
 
-import analyze_file  # noqa: E402
-import classifier  # noqa: E402
-from languages import _treesitter, get_adapter  # noqa: E402
+from daodan.core import analyze_file  # noqa: E402
+from daodan.core import classifier  # noqa: E402
+from daodan.core.languages import _treesitter, get_adapter  # noqa: E402
 
 # A comment opener and closer inside a string literal are code, and the line of a comment is not.
 STRINGS = 'const open = "/*";\nlet a = 1;\nconst close = "*/";\n'
@@ -72,7 +70,7 @@ def test_a_tsx_file_counts_its_jsx_text_as_code():
 
 
 def test_a_grammar_that_does_not_load_gives_no_line_count():
-    from languages import reading
+    from daodan.core.languages import reading
     with mock.patch.object(_treesitter, "get_parser", return_value=None):
         assert reading.code_lines("let a = 1;\n", "javascript") is None
         assert get_adapter("javascript").strip_comments_and_blanks("let a = 1;\n") is None
@@ -118,7 +116,7 @@ COMPONENTS = [
 
 @pytest.mark.parametrize("name, source", COMPONENTS, ids=[row[0] for row in COMPONENTS])
 def test_a_component_or_a_page_is_classified_with_an_unknown_line_count(name, source):
-    from languages import detect_language
+    from daodan.core.languages import detect_language
     parse = get_adapter(detect_language(Path(name), source)).parse(source, name)
 
     result = classifier.classify_from_content(source, name, parse_result=parse)
@@ -186,7 +184,7 @@ UNREAD = [
 
 def grammar_gone():
     """The grammar of no language loads: for the modules that bind `get_parser` by name too."""
-    from languages import cfamily, go, java, javascript, rust, typescript
+    from daodan.core.languages import cfamily, go, java, javascript, rust, typescript
     patches = [mock.patch.object(_treesitter, "get_parser", return_value=None)]
     patches += [mock.patch.object(module, "get_parser", return_value=None)
                 for module in (cfamily, go, java, javascript, rust, typescript)]
@@ -209,7 +207,7 @@ def test_a_reader_without_its_grammar_reads_nothing_and_says_so(language, name, 
 
 
 def test_a_grammar_that_raises_on_a_source_is_reported_with_the_error():
-    from languages import go
+    from daodan.core.languages import go
     parser = mock.Mock()
     parser.parse.side_effect = RuntimeError("boom")
     with mock.patch.object(go, "get_parser", return_value=(parser, object())):
@@ -222,7 +220,7 @@ def test_a_grammar_that_raises_on_a_source_is_reported_with_the_error():
 def test_an_analysis_without_the_grammar_reports_the_unknown_counts(tmp_path):
     target = tmp_path / "a.js"
     target.write_text("import a from 'a';\nfunction f() {}\n", encoding="utf-8")
-    from languages import javascript
+    from daodan.core.languages import javascript
     with mock.patch.object(_treesitter, "get_parser", return_value=None), \
             mock.patch.object(javascript, "get_parser", return_value=None):
         analysis = analyze_file.analyze_single_file(target, project_root=tmp_path)

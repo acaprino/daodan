@@ -12,12 +12,11 @@ import unittest
 from unittest import mock
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
-sys.path.insert(0, str(SCRIPTS))
-import snapshot
-import usage_finder
+from daodan.core import snapshot
+from daodan.core import usage_finder
 from read_manifest import read_manifest  # noqa: E402
 try:
-    import semantic_index
+    from daodan.core import semantic_index
 except ModuleNotFoundError:
     semantic_index = None
 
@@ -319,7 +318,7 @@ class SemanticResolverTests(unittest.TestCase):
         self.assertIsNone(imported.target_id)
 
     def test_native_js_import_rows_follow_export_alias_default_and_namespace(self):
-        from languages._treesitter import get_parser
+        from daodan.core.languages._treesitter import get_parser
         if get_parser("javascript") is None:
             self.skipTest("native JavaScript grammar unavailable")
         source = self.add("core.js", "function save() {}\nexport {save as PublicSave};\nexport default save;\nexport function other() {}\n", language="javascript")
@@ -377,7 +376,7 @@ class SemanticResolverTests(unittest.TestCase):
         self.assertEqual([u.line_number for u in result.usages if u.usage_type == "import"], [1])
 
     def test_native_js_default_named_and_namespace_aliases_use_static_exports(self):
-        from languages._treesitter import get_parser
+        from daodan.core.languages._treesitter import get_parser
         if get_parser("javascript") is None:
             self.skipTest("native JavaScript grammar unavailable")
         source = self.add("core.js", "export default function save() {}\nexport function other() {}\n", language="javascript")
@@ -520,7 +519,7 @@ class SemanticResolverTests(unittest.TestCase):
 
     def python_calls_with_storage_parity(self):
         """Exercise both graph owners over real source, not scripted lookup answers."""
-        from snapshot_store import _unpack, open_snapshot
+        from daodan.core.snapshot_store import _unpack, open_snapshot
         index = semantic_index.build_semantic_index(read_manifest(self.root))
         memory = {record["id"]: record for record in index["references"] if record["kind"] == "call"}
         directory = self.root / ".test-snapshots"
@@ -642,7 +641,7 @@ class SemanticResolverTests(unittest.TestCase):
         self.assertEqual([(r["resolution"], r["target_id"]) for r in calls], [("unresolved", None)])
 
     def test_native_java_semantics_resolve_same_class_and_cross_file_calls_conservatively(self):
-        from languages._treesitter import get_parser
+        from daodan.core.languages._treesitter import get_parser
         if get_parser("java") is None:
             self.skipTest("native Java grammar unavailable")
         core = self.add(
@@ -686,9 +685,9 @@ class SemanticResolverTests(unittest.TestCase):
             self.assertEqual(other_usages["Core"].importing_modules, [])
 
     def test_native_rust_semantics_resolve_functions_and_crate_imports_conservatively(self):
-        import semantic_store
-        from snapshot_store import open_snapshot
-        from languages._treesitter import get_parser
+        from daodan.core import semantic_store
+        from daodan.core.snapshot_store import open_snapshot
+        from daodan.core.languages._treesitter import get_parser
         if get_parser("rust") is None:
             self.skipTest("native Rust grammar unavailable")
         core = self.add(
@@ -749,9 +748,9 @@ class SemanticResolverTests(unittest.TestCase):
         self.assertNotEqual(meta1["Store.method"]["body_hash"], meta2["Store.method"]["body_hash"])
 
     def test_go_semantics_and_personalized_pagerank_validation(self):
-        from dependency_graph import dependency_graph_metrics
-        from languages.semantic import go_semantics
-        from languages._treesitter import get_parser, get_tags_query, query_tags
+        from daodan.core.dependency_graph import dependency_graph_metrics
+        from daodan.core.languages.semantic import go_semantics
+        from daodan.core.languages._treesitter import get_parser, get_tags_query, query_tags
         if get_parser("rust") is not None:
             parser, _ = get_parser("rust")
             tree = parser.parse(b"pub struct Store;\npub fn save() { helper(); }\nfn helper() {}\n")

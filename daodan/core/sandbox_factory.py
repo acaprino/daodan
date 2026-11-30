@@ -12,8 +12,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-import container
-import egress
+from daodan.core import container
+from daodan.core import egress
 
 
 @dataclass(frozen=True)

@@ -13,13 +13,12 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "daodan/core"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import container  # noqa: E402
-import engine_tools  # noqa: E402
+from daodan.core import container  # noqa: E402
+from daodan.core import engine_tools  # noqa: E402
 import fake_secretlint  # noqa: E402
-import secret_mask  # noqa: E402
+from daodan.core import secret_mask  # noqa: E402
 
 KEY = "-----BEGIN FAKE-----\nMIIB0gIBAAJBAKj3\n-----END FAKE-----"
 

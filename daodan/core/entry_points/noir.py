@@ -12,7 +12,7 @@ DOWNLOAD = (f"https://github.com/owasp-noir/noir/releases/download/v{VERSION}/no
 
 
 def commands(context):
-    from container import WORKDIR
+    from daodan.core.container import WORKDIR
     if context.inventory.files:
         return [{"tool": NAME, "argv": [NAME, "scan", WORKDIR, "-f", "json", "--no-log"],
                  "cwd": ".", "env": {}, "phase": "execute"}]
@@ -27,8 +27,8 @@ def rows(report: dict, root: str, *, gaps: list[dict] | None = None) -> list[dic
     a row with a name is at the place of its handler and one with none at the registration's (the first code path): that presence is the
     datum with which the binder may bind by place. The symbol is the function
     Noir names in that file, else the file's code outside any function: Noir does not name a method's class."""
-    import entries
-    import flows
+    from daodan.core import entries
+    from daodan.core import flows
     out = []
     for endpoint in report.get("endpoints") or ():
         handler = endpoint.get("handler") or {}
@@ -95,14 +95,14 @@ def from_record(report):
     if not any(s["source"] == source for s in report["sources"]):
         return [], [unavailable("this record of the entry points has no Noir run")]
     # a row of an older record has no `handler` (None: the binder says the gap) and no `schema`: computed here, as `rows` does
-    import flows
+    from daodan.core import flows
     return [{"handler": None, **({"schema": flows.path_schema(row["path"])} if row.get("kind") == "rotta" else {}), **row}
             for row in report.get("noir_entries", [])], [g for g in report["gaps"] if g["source"] == source]
 
 
 def evidence(manifest: Path) -> tuple[list, list]:
     """Read the persisted candidates without running an analyzer. Legacy and stale reports explain their gap."""
-    from entry_points import read_record
+    from daodan.core.entry_points import read_record
     try:
         return from_record(read_record(Path(manifest)))
     except (OSError, KeyError, TypeError, ValueError) as error:

@@ -21,13 +21,11 @@ from pathlib import Path, PurePosixPath
 from typing import NamedTuple
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-if str(SCRIPT_DIR) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_DIR))
 
-import premap  # noqa: E402
-from premap.module_graph import declared_image, package_facts  # noqa: E402
-from mark_svg import MAX_MARK, clean_svg, safe_member  # noqa: E402
-from module_inventory import _Inventory  # noqa: E402
+from daodan.core import premap  # noqa: E402
+from daodan.core.premap.module_graph import declared_image, package_facts  # noqa: E402
+from daodan.core.mark_svg import MAX_MARK, clean_svg, safe_member  # noqa: E402
+from daodan.core.module_inventory import _Inventory  # noqa: E402
 
 REGISTRY = SCRIPT_DIR.parent / "data" / "service-registry.json"
 _CACHE_LOCK = threading.Lock()
@@ -64,7 +62,7 @@ def mark_file(entry: dict, data: Path | None = None) -> Path | None:
         import hashlib
         import zipfile
         from urllib.parse import urlparse
-        import preparation
+        from daodan.core import preparation
         member = source["member"]
         if not safe_member(member):
             return None

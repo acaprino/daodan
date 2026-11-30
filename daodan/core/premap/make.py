@@ -46,8 +46,8 @@ def _folder(rel: str) -> str:
 def configured(context) -> set[str]:
     """The folders with a `Makefile.in` and a `configure` of the project's own: no Autotools build's
     (`autotools.configures`), whose configure `indexers/clang_run.py` writes and runs apart."""
-    from premap import autotools
-    from premap.origins import disk_text
+    from daodan.core.premap import autotools
+    from daodan.core.premap.origins import disk_text
     folders = {_folder(rel) for rel in context.inventory.files if PurePosixPath(rel).name == "Makefile.in"}
     if not folders:
         return set()
@@ -138,7 +138,7 @@ def read(context, commands, results):
                           "source_roots": sorted({_folder(s) for s in sources}), "depends_on": sorted(edges),
                           "config": {"sources": sorted(sources),
                                      **({"configure": path("configure")} if folder in own else {})}})
-    from premap import autotools
+    from daodan.core.premap import autotools
     built = autotools.configures(context)  # an Autotools build reads its folders' Makefile.am
     for rel in sorted(context.inventory.files):
         if PurePosixPath(rel).name in ("Makefile.am", "Makefile.in") and any(

@@ -21,23 +21,21 @@ import sys
 from pathlib import Path
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-if str(SCRIPT_DIR) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_DIR))
 
-import build_units  # noqa: E402
-import dynamic  # noqa: E402
-import engine_pass  # noqa: E402
-import flows  # noqa: E402
-import languages  # noqa: E402
-import module_derive  # noqa: E402
-import entry_points  # noqa: E402
-import premap  # noqa: E402
-import preparation  # noqa: E402
-import registry_build  # noqa: E402
-import service_registry  # noqa: E402
-from indexers import components, css, css_tailwind  # noqa: E402
-from languages import sfc  # noqa: E402
-from premap import suffix_table  # noqa: E402
+from daodan.core import build_units  # noqa: E402
+from daodan.core import dynamic  # noqa: E402
+from daodan.core import engine_pass  # noqa: E402
+from daodan.core import flows  # noqa: E402
+from daodan.core import languages  # noqa: E402
+from daodan.core import module_derive  # noqa: E402
+from daodan.core import entry_points  # noqa: E402
+from daodan.core import premap  # noqa: E402
+from daodan.core import preparation  # noqa: E402
+from daodan.core import registry_build  # noqa: E402
+from daodan.core import service_registry  # noqa: E402
+from daodan.core.indexers import components, css, css_tailwind  # noqa: E402
+from daodan.core.languages import sfc  # noqa: E402
+from daodan.core.premap import suffix_table  # noqa: E402
 
 ROOT = SCRIPT_DIR.parents[1]
 DOC = ROOT / "docs/plugins/codebase-map-supporto.md"
@@ -112,7 +110,7 @@ def _analyzer_reads() -> dict[str, list[str]]:
     """Per snapshot language, the analyzers whose module reads its files (`SNAPSHOT_LANGUAGES`, else `LANGUAGES`)."""
     reads: dict[str, list[str]] = collections.defaultdict(list)
     for spec in engine_pass.ENGINES:
-        module = importlib.import_module(f"indexers.{spec.indexer}")
+        module = importlib.import_module(f"daodan.core.indexers.{spec.indexer}")
         for language in getattr(module, "SNAPSHOT_LANGUAGES", spec.languages):
             reads[language].append(spec.name)
     return reads
@@ -147,7 +145,7 @@ def languages_section(cards, run_path: Path) -> list[str]:
 
 def analyzers_section(report: dict, raw: dict, run_path: Path) -> list[str]:
     observed = collections.defaultdict(lambda: [0, 0, 0, set()])  # observed cases, cases, sites, states
-    from pipeline import events
+    from daodan.core.pipeline import events
     for case in raw.values():
         steps = {events.LEGACY.get(name, name): step for name, step in (case.get("steps") or {}).items()}  # results of old runs
         for language, item in (steps.get("run_and_observe") or {}).get("languages", {}).items():
@@ -199,7 +197,7 @@ def build_section(report: dict, raw: dict, run_path: Path) -> list[str]:
         cell = ("non misurato: non era nel giro" if not count else
                 ", ".join(f"{state} {n}" for state, n in sorted(count.items())))
         rows.append([f"`{source.NAME}`", source.VERSION, RANKS[source.RANK],
-                     f"`{source.__name__.replace('.', '/')}.py`", cell])
+                     f"`{source.__name__.removeprefix('daodan.core.').replace('.', '/')}.py`", cell])
     facets = [[f"`{face}`", _ratio(item["found"], item["expected"]), _n(item["extra"]), _n(item["wrong"])]
               for face, item in report["premap"].items() if item["given"] and item["expected"]]
     manifests = collections.defaultdict(list)

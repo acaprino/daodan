@@ -140,11 +140,11 @@ def brief_case(name: str, case: dict, archive: bytes | None, rules: str, links: 
     target = _source(work / "src", case, archive)
     manifest = work / "snapshot/manifest.sqlite"
     started = time.time()
-    _run([sys.executable, f"{SCRIPTS}/snapshot.py", "write", str(target), "--out", str(manifest),
+    _run([sys.executable, "-m", "daodan.core.snapshot", "write", str(target), "--out", str(manifest),
           "--no-engine", "--no-index"])
-    sys.path.insert(0, SCRIPTS)
-    import flows
-    import system_brief
+    sys.path.insert(0, "/daodan")
+    from daodan.core import flows
+    from daodan.core import system_brief
     if links is not None:  # computed before with the engine pass: the brief reads them as they are
         given = json.loads(links)
         flows.cached_links = lambda _manifest, _rules: given
@@ -168,12 +168,12 @@ def links_case(name: str, case: dict, rules: str, tag: str) -> dict:
     work = Path("/work") / name
     target = _source(work / "src", case, None)
     manifest = work / "snapshot/manifest.sqlite"
-    _run([sys.executable, f"{SCRIPTS}/snapshot.py", "write", str(target), "--out", str(manifest),
+    _run([sys.executable, "-m", "daodan.core.snapshot", "write", str(target), "--out", str(manifest),
           "--no-engine", "--no-index"])
-    _run([sys.executable, f"{SCRIPTS}/resolve_edges.py", str(manifest), "--pass", "--run-commands", "preselected",
+    _run([sys.executable, "-m", "daodan.core.resolve_edges", str(manifest), "--pass", "--run-commands", "preselected",
           "--report-out", str(work / "engine-report.json")], ok=(0, 1))
-    sys.path.insert(0, SCRIPTS)
-    import flows
+    sys.path.insert(0, "/daodan")
+    from daodan.core import flows
     links = flows.link_facts(manifest, flows.validate_rules(json.loads(rules)["rules"]))
     _save(tag, f"links-{name}.json", json.dumps(links, sort_keys=True))
     volume.commit()
@@ -191,13 +191,13 @@ def possible_case(snapshot: str, source: str, rules: str, expected: str, generat
     work = Path("/work/possible")
     shutil.copytree(Path("/results") / snapshot, work)  # the links' cache is written beside the manifest
     manifest = work / "manifest.sqlite"
-    sys.path[:0] = [SCRIPTS, "/daodan/benchmarks/system-map"]
-    import flows
+    sys.path[:0] = ["/daodan", "/daodan/benchmarks/system-map"]
+    from daodan.core import flows
     import possible
-    from snapshot_store import open_snapshot
+    from daodan.core.snapshot_store import open_snapshot
     with open_snapshot(manifest) as store:
         shutil.copytree(Path("/results") / source, store["root"])
-    import technologies
+    from daodan.core import technologies
     technologies.ensure(manifest)  # the stack step's record, which the links read: the run's files may lack it
     links = flows.link_facts(manifest, flows.validate_rules(json.loads(rules)["rules"]))
     kinds, types = {}, {}
@@ -205,12 +205,12 @@ def possible_case(snapshot: str, source: str, rules: str, expected: str, generat
         kinds[entry["kind"]] = kinds.get(entry["kind"], 0) + 1
     for edge in links["edges"]:
         types[edge["type"]] = types.get(edge["type"], 0) + 1
-    import modules
+    from daodan.core import modules
     reasons = {}
     for gap in links["gaps"]:
         reasons[gap["reason"]] = reasons.get(gap["reason"], 0) + 1
     graph = modules.ensure_graph(manifest)
-    import edge_view
+    from daodan.core import edge_view
     view = edge_view.load_edge_view(manifest)  # whether the links read the engine's store or fell back
     import entries
     syntax, forwarded, with_gap = entries.cached_syntax(manifest), {}, {}
@@ -241,14 +241,14 @@ def entries_case(name: str, case: dict, archive: bytes | None, tag: str) -> dict
     work = Path("/work") / name
     target = _source(work / "src", case, archive)
     manifest = work / "snapshot/manifest.sqlite"
-    _run([sys.executable, f"{SCRIPTS}/snapshot.py", "write", str(target), "--out", str(manifest),
+    _run([sys.executable, "-m", "daodan.core.snapshot", "write", str(target), "--out", str(manifest),
           "--no-engine", "--no-index"])
-    _run([sys.executable, f"{SCRIPTS}/resolve_edges.py", str(manifest), "--pass", "--run-commands", "preselected",
+    _run([sys.executable, "-m", "daodan.core.resolve_edges", str(manifest), "--pass", "--run-commands", "preselected",
           "--report-out", str(work / "engine-report.json")], ok=(0, 1), timeout=ENGINE_SECONDS)
-    sys.path.insert(0, SCRIPTS)
+    sys.path.insert(0, "/daodan")
     import entries
-    import flows
-    import system_map
+    from daodan.core import flows
+    from daodan.core import system_map
     links = flows.link_facts(manifest, [])
     found = {"case": name, "candidates": entries.candidates(links, manifest),
              "calls": sorted({(e["from"], e["to"]) for e in links["edges"] if e["type"] in entries.CALLS})}
@@ -313,9 +313,9 @@ def _spent(stream: list[dict]) -> dict:
 
 def _levels(system: dict, links: dict, manifest: Path) -> dict:
     """Measure 3 on every recorded flow: each level shows only its node types and every cited point exists."""
-    import flows
-    import system_levels
-    from snapshot_store import open_snapshot
+    from daodan.core import flows
+    from daodan.core import system_levels
+    from daodan.core.snapshot_store import open_snapshot
 
     def points(value):
         if isinstance(value, dict):
@@ -375,7 +375,7 @@ def _engine_pass(manifest: Path) -> dict:
     import modal_pipeline
     report = HOME / "engine-report.json"
     process = subprocess.Popen(
-        [sys.executable, f"{SCRIPTS}/resolve_edges.py", str(manifest), "--pass", "--run-commands", "preselected",
+        [sys.executable, "-m", "daodan.core.resolve_edges", str(manifest), "--pass", "--run-commands", "preselected",
          "--report-out", str(report)],
         stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=True,
         env={**os.environ, **modal_pipeline.engine_environment()})
@@ -419,8 +419,8 @@ def _prepare(project: Path, target: Path, rules: str, links: bytes | None, model
     A rules file is recorded and its links, computed before with the engine pass, replace the cache. Otherwise the
     engine pass runs here, and the rules session is the app's: the `LINKS` task with the rule format the service
     answers, given to Claude Code on the app's command line, with Daodan's server as the installed command."""
-    import engines
-    import mcp_service
+    from daodan.core import engines
+    from daodan.core import mcp_service
     service = mcp_service.MapService(project)
     service.create_run(target.relative_to(project).as_posix(), RUN_ID, engine=False)
     manifest = project / f".daodan/map/runs/{RUN_ID}/snapshot/manifest.sqlite"
@@ -434,7 +434,7 @@ def _prepare(project: Path, target: Path, rules: str, links: bytes | None, model
     engine = _engine_pass(manifest)
     if rules == "none":
         return manifest, None, engine
-    import app as daodan_app
+    from daodan.core import app as daodan_app
     needs = service.flows(RUN_ID)
     if needs.get("status") != "needs_rules":
         raise RuntimeError(f"a new run should need its rules; the service answered {str(needs)[:600]}")
@@ -510,8 +510,8 @@ def _costs(sessions: dict) -> dict:
 
 def _record(manifest: Path, stream: list[dict], tag: str, label: str) -> None:
     """The map as `system_map.load` gives it, with measure 3 and the refused arrows, and the snapshot's files."""
-    import flows
-    import system_map
+    from daodan.core import flows
+    from daodan.core import system_map
     recorded_rules = manifest.with_name("flow-rules.json")
     rules = flows.load_rules(recorded_rules) if recorded_rules.is_file() else []
     recorded = system_map.load(manifest, rules) or {"nodes": [], "flows": []}
@@ -549,8 +549,8 @@ def map_run(name: str, case: dict, archive: bytes | None, rules: str, links: byt
     label = _label(name, scope, model, mode, rep)
     project = HOME / name
     target = _source(project, case, archive)
-    sys.path.insert(0, SCRIPTS)
-    import flows
+    sys.path.insert(0, "/daodan")
+    from daodan.core import flows
     started = time.time()
     manifest, writer, engine = _prepare(project, target, rules, links, model, budget)
     summary = {"case": name, "scope": scope, "model": MODELS[model], "rep": rep,
@@ -607,7 +607,7 @@ def whole_case(name: str, case: dict, archive: bytes | None, counts: str | None,
     work = Path("/work") / name
     target = _source(work / "src", case, archive)
     manifest = work / "snapshot/manifest.sqlite"
-    _run([sys.executable, f"{SCRIPTS}/snapshot.py", "write", str(target), "--out", str(manifest), "--no-engine",
+    _run([sys.executable, "-m", "daodan.core.snapshot", "write", str(target), "--out", str(manifest), "--no-engine",
           "--no-index"])
     engine = _engine_pass(manifest)
     if counts:
@@ -615,10 +615,10 @@ def whole_case(name: str, case: dict, archive: bytes | None, counts: str | None,
     _save(tag, f"cases/{name}/engine.json", engine)
     failure = _engine_failure(engine)
     if not failure:
-        sys.path.insert(0, SCRIPTS)
+        sys.path.insert(0, "/daodan")
         import entries
-        import flows
-        import system_map
+        from daodan.core import flows
+        from daodan.core import system_map
         links = flows.link_facts(manifest, [])
         _save(tag, f"cases/{name}/candidates.json",
               {"case": name, "candidates": entries.candidates(links, manifest),
@@ -638,13 +638,13 @@ def routes_case(name: str, case: dict, archive: bytes | None, rules: str, tag: s
     work = Path("/work") / name
     target = _source(work / "src", case, archive)
     manifest = work / "snapshot/manifest.sqlite"
-    _run([sys.executable, f"{SCRIPTS}/snapshot.py", "write", str(target), "--out", str(manifest), "--no-engine",
+    _run([sys.executable, "-m", "daodan.core.snapshot", "write", str(target), "--out", str(manifest), "--no-engine",
           "--no-index"])
     engine = _engine_pass(manifest)
     answer = {"case": name, "engine": engine, "stopped": _engine_failure(engine)}
     if not answer["stopped"]:
-        sys.path.insert(0, SCRIPTS)
-        import flows
+        sys.path.insert(0, "/daodan")
+        from daodan.core import flows
         links = flows.link_facts(manifest, json.loads(rules)["rules"])
         gaps = links.get("gaps") or []
         answer.update(
@@ -654,8 +654,8 @@ def routes_case(name: str, case: dict, archive: bytes | None, rules: str, tag: s
                 str(g.get("reason") or g.get("detail") or g.get("kind"))[:90] for g in gaps).most_common(25)),
             calls_no_route=[g for g in gaps if "no handler" in str(g.get("reason") or g.get("detail"))][:60])
         # what the dynamic step said about this project: why the app was or was not started and explored
-        import premap
-        from pipeline import events
+        from daodan.core import premap
+        from daodan.core.pipeline import events
         answer["dynamic_events"] = [
             {"kind": e["kind"], "analyzer": e.get("analyzer"), "level": e.get("level"), "message": str(e["message"])[:220],
              **{key: str((e.get("data") or {})[key])[:300] for key in ("gap", "cause", "remedy") if (e.get("data") or {}).get(key)}}
@@ -667,10 +667,10 @@ def routes_case(name: str, case: dict, archive: bytes | None, rules: str, tag: s
                                        for app in json.loads(controls.read_text(encoding="utf-8")).get("apps", [])][:6] \
             if controls.is_file() else None
         # what Noir's rows that no function holds say, and what the snapshot declares in the files they cite
-        import edge_view
-        import semantic_store
-        from entry_points import noir
-        from snapshot_store import open_snapshot
+        from daodan.core import edge_view
+        from daodan.core import semantic_store
+        from daodan.core.entry_points import noir
+        from daodan.core.snapshot_store import open_snapshot
         with open_snapshot(manifest) as store, semantic_store.semantic_reader(store) as db:
             view = edge_view.load_edge_view(store)
             facts = flows.Facts(store, db, view)
@@ -717,8 +717,8 @@ def _proof_archive() -> bytes:
 def _proof_run(name: str, command: list[str], **options) -> tuple[dict, str]:
     """`container.run_in_container` as the pipeline calls it, on Modal Sandboxes, over a one-file project: its
     result and the text of its `prepare.log` and `execute.log`."""
-    import container
-    from indexers.python import IMAGE  # an image the rounds on Modal have run through `sandbox_run`
+    from daodan.core import container
+    from daodan.core.indexers.python import IMAGE  # an image the rounds on Modal have run through `sandbox_run`
     project, out = Path("/tmp/proof") / name / "project", Path("/tmp/proof") / name / "out"
     project.mkdir(parents=True, exist_ok=True)
     (project / "file.txt").write_text("a file\n", encoding="utf-8")
@@ -744,9 +744,9 @@ def engine_proof(tag: str) -> dict:
        round may run while this one does."""
     import sqlite3
     import time
-    sys.path[:0] = [SCRIPTS, ENGINE_FOLDER]
+    sys.path[:0] = ["/daodan", ENGINE_FOLDER]
     import modal_pipeline
-    import container
+    from daodan.core import container
     checks = {}
     scratch = Path("/results") / modal_pipeline.SCRATCH
     before = {path.name for path in scratch.iterdir()} if scratch.is_dir() else set()
@@ -905,15 +905,15 @@ def facts_case(name: str, case: dict, archive: bytes | None, tag: str) -> dict:
     target = _source(work / "src", case, archive)
     manifest = work / "snapshot/manifest.sqlite"
     env = {**os.environ, **modal_pipeline.engine_environment()}
-    for command in ([sys.executable, f"{SCRIPTS}/snapshot.py", "write", str(target), "--out", str(manifest),
+    for command in ([sys.executable, "-m", "daodan.core.snapshot", "write", str(target), "--out", str(manifest),
                      "--no-engine", "--no-index"], [sys.executable, "-c", RENOVATE_ROWS, str(manifest)]):
         done = subprocess.run(command, capture_output=True, text=True, env=env, timeout=ENGINE_SECONDS)
         if done.returncode:
             raise RuntimeError(f"{command[1]} -> {done.returncode}\n{done.stderr[-4000:]}")
-    sys.path.insert(0, SCRIPTS)
+    sys.path.insert(0, "/daodan")
     import entries
-    import flows
-    from entry_points import flow_entries
+    from daodan.core import flows
+    from daodan.core.entry_points import flow_entries
     record = json.loads(manifest.with_name("premap.json").read_text(encoding="utf-8"))
     declared, gaps = flow_entries.evidence(manifest)
     found = {"case": name, "renovate": json.loads(done.stdout), **{key: record.get(key, []) for key in FACTS},
@@ -948,7 +948,7 @@ def steps_case(name: str, case: dict, archive: bytes | None, tag: str) -> dict:
     work = Path("/work") / name
     target = _source(work / "src", case, archive)
     manifest = work / "snapshot/manifest.sqlite"
-    _run([sys.executable, f"{SCRIPTS}/snapshot.py", "write", str(target), "--out", str(manifest), "--no-engine",
+    _run([sys.executable, "-m", "daodan.core.snapshot", "write", str(target), "--out", str(manifest), "--no-engine",
           "--no-index"])
     engine = _engine_pass(manifest)
     report, journal = HOME / "engine-report.json", manifest.with_name("pipeline-events.jsonl")

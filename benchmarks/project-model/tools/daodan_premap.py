@@ -14,7 +14,7 @@ from pathlib import Path
 import native_common as common
 
 SCRIPTS = next((p / "daodan/core" for p in Path(__file__).resolve().parents
-                if (p / "daodan/core").is_dir()), Path("/daodan/map/core"))
+                if (p / "daodan/core").is_dir()), Path("/daodan/daodan/core"))
 VERSION = "premap of the checkout (daodan/premap/v1)"
 COMMAND = "snapshot.py write <fixture> --out <work>/manifest.sqlite --no-engine --no-index; premap.write(manifest)"
 FACETS = ("languages", "excluded", "units", "workspace", "toolchains", "dependencies")
@@ -24,11 +24,11 @@ LAST: dict = {}
 def run(fixture_dir, work_dir) -> dict:
     manifest = Path(work_dir) / "daodan" / "manifest.sqlite"
     manifest.parent.mkdir(parents=True, exist_ok=True)
-    done = common.run([sys.executable, "-I", str(SCRIPTS / "snapshot.py"), "write", str(fixture_dir), "--out",
-                       str(manifest), "--no-engine", "--no-index"], SCRIPTS, name="snapshot.py write (premap)")
+    done = common.run([sys.executable, "-B", "-m", "daodan.core.snapshot", "write", str(fixture_dir), "--out",
+                       str(manifest), "--no-engine", "--no-index"], SCRIPTS.parents[1], name="snapshot.py write (premap)")
     if not manifest.is_file():
         raise RuntimeError(f"snapshot.py write exit {done.returncode}: {done.stderr[-600:]}")
-    script = (f"import sys, json; sys.path.insert(0, {str(SCRIPTS)!r}); import premap; "
+    script = (f"import sys, json; sys.path.insert(0, {str(SCRIPTS.parents[1])!r}); from daodan.core import premap; "
               f"premap.write({str(manifest)!r})")
     wrote = common.run([sys.executable, "-I", "-c", script], SCRIPTS, name="premap.write")
     target = manifest.with_name("premap.json")

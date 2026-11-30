@@ -12,14 +12,13 @@ import sys
 from pathlib import Path
 from unittest import mock
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "daodan/core"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import modules  # noqa: E402
-import pipeline  # noqa: E402
-import snapshot  # noqa: E402
+from daodan.core import modules  # noqa: E402
+from daodan.core import pipeline  # noqa: E402
+from daodan.core import snapshot  # noqa: E402
 # Imported before any patch: they take `semantic_reader` by name when first imported, and would keep the patch's raiser.
-import store_consumers  # noqa: E402,F401
-import store_graph  # noqa: E402,F401
+from daodan.core import store_consumers  # noqa: E402,F401
+from daodan.core import store_graph  # noqa: E402,F401
 from test_codebase_map_container_runner import manifest_of  # noqa: E402
 
 FILES = {
@@ -42,7 +41,7 @@ def _relations(graph: dict) -> dict:
 
 
 def test_scan_writes_the_modules_reading_no_symbol_and_the_graph_readers_get_is_the_whole_one(tmp_path):
-    import semantic_store
+    from daodan.core import semantic_store
     _, manifest = manifest_of(tmp_path / "split", FILES)
     no_symbols = AssertionError("scan read the snapshot's symbols")
     with mock.patch.object(snapshot, "resolved_imports", side_effect=no_symbols), \

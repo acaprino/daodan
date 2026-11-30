@@ -25,7 +25,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from jsonpointer import JsonPointer, JsonPointerException, resolve_pointer, set_pointer  # RFC 6901: not in the stdlib
-from snapshot_store import _plain
+from daodan.core.snapshot_store import _plain
 
 __all__ = ["ABSENT", "APPLICATION_ID", "FORMAT_VERSION", "ProjectError", "adopt", "analyse", "answers", "applied",
            "change_commands", "changes", "choice_kept", "commands_kept", "commit", "confirm", "conflicts", "copy",
@@ -513,7 +513,7 @@ def analyse(db: sqlite3.Connection, *, rows: list[dict], hashes: dict[str, str],
     """Record a new analysis of the project as a revision `analysis`: its rows (`project_rows.from_envelope`, by
     key) reconciled with the head (`project_rows.reconcile`), the choices made by hand merged on them with the
     conflicts they raise (`_merge`), and the difference written. The revision number."""
-    import project_rows  # it reads this module's rows: imported here, not at the top
+    from daodan.core import project_rows  # it reads this module's rows: imported here, not at the top
     current = head(db)
     before = state(db, current)
     incoming, conflicts = _merge_all(db, current, before, project_rows.reconcile(db, current, rows, hashes, unread))

@@ -21,7 +21,7 @@ from test_codebase_map_container_runner import bound, container, container_runne
 from test_codebase_map_premap_sveltekit import nothing_started, spied
 from unittest.mock import patch
 
-from entry_points import flask_app
+from daodan.core.entry_points import flask_app
 
 BENCHMARK = Path(__file__).resolve().parents[1] / "benchmarks/flask-routes"
 FIXTURE = BENCHMARK / "fixture"
@@ -37,7 +37,7 @@ def wired(monkeypatch):
     """What the source needs of the files of the pre-map that do not name it: it is not in `entry_points.SOURCES` and `FRAMEWORK_SOURCES`, nor has
     `entry-queries.json` a table for it (measured on Modal, and left unwired by decision: `benchmarks/flask-routes/README.md`, «Applicazioni
     vere»). Each test runs with the table and the source among the framework sources, as the Django and FastAPI sources' tests do."""
-    import entries
+    from daodan.core import entries
     monkeypatch.setitem(entries.QUERIES, "flask", QUERY)
     monkeypatch.setattr(entry_points, "FRAMEWORK_SOURCES", (*entry_points.FRAMEWORK_SOURCES, flask_app))
 
@@ -317,7 +317,7 @@ SCHEMAS = {  # the path as `flows.path_schema` reads it: what Noir's `/admin/use
 
 
 def test_a_rule_row_has_the_path_schema_of_its_parameters_and_none_where_a_parameter_may_hold_a_slash(tmp_path):
-    import flows
+    from daodan.core import flows
     _, record, _, _ = fixture_rows(tmp_path)
     mine = [r for r in rows(record) if r["path"] in SCHEMAS]
     assert {r["path"] for r in mine} == set(SCHEMAS)
@@ -572,7 +572,7 @@ def ignored_lockfiles(tmp_path, ignore):
 def test_the_lockfiles_the_command_counts_are_the_ones_the_restore_sees_and_a_git_ignored_one_is_none_of_them(tmp_path):
     """The container is given the perimeter of the project (git-ignored untracked files left out) and restores from it. The command picks the
     Python from the same file set (`preparation.perimeter_files`), so an ignored lockfile changes neither: the manager is `pip` in both."""
-    import preparation
+    from daodan.core import preparation
     managers = {}
     for ignore in (True, False):
         project_dir, manifest = ignored_lockfiles(tmp_path / str(ignore), ignore)
@@ -613,7 +613,7 @@ def commands_of(tmp_path, files, sources=SOURCES):
 
 
 def test_a_plain_root_project_runs_the_script_in_the_environment_of_the_root(tmp_path):
-    import preparation
+    from daodan.core import preparation
     [command] = commands_of(tmp_path, project())
     assert command["cwd"] == "." and command["venv"] == "." and command["tool"] == "flask" and command["phase"] == "execute"
     assert command["argv"][:2] == ["sh", "-c"] and command["argv"][3:] == ["flask", "900", f"{preparation.T}/flask_routes.py"]
@@ -621,7 +621,7 @@ def test_a_plain_root_project_runs_the_script_in_the_environment_of_the_root(tmp
 
 
 def test_a_uv_workspace_member_runs_in_the_environment_of_the_workspace_root_and_keeps_its_own_folder_as_cwd(tmp_path):
-    import preparation
+    from daodan.core import preparation
     [command] = commands_of(tmp_path, project(LAYOUTS / "uv-workspace"))  # `api` declares flask; the root has the `uv.lock` and the workspace
     assert command["cwd"] == "api" and command["venv"] == "." and f"{preparation.VENVS}/./bin/python" in command["argv"][2]
     assert "poetry" not in command["argv"][2]
@@ -630,7 +630,7 @@ def test_a_uv_workspace_member_runs_in_the_environment_of_the_workspace_root_and
 def test_a_requirements_file_in_a_subfolder_of_a_root_pyproject_is_an_environment_of_its_own(tmp_path):
     """pip installs `api/requirements.txt` where it is (`preparation.RESTORES["pip"]["alone"]`, T1.B.9d): `api` runs in
     its own environment, the one that has Flask."""
-    import preparation
+    from daodan.core import preparation
     [command] = commands_of(tmp_path, project(LAYOUTS / "root-and-sub"))
     assert command["cwd"] == "api" and command["venv"] == "api" and f"{preparation.VENVS}/api/bin/python" in command["argv"][2]
 
@@ -643,7 +643,7 @@ def test_a_poetry_project_asks_poetry_for_its_environment_where_it_lives_in_poet
 
 
 def test_a_folder_with_its_own_lockfile_below_the_root_is_its_own_environment(tmp_path):
-    import preparation
+    from daodan.core import preparation
     files = {"pyproject.toml": "[project]\nname='r'\nversion='1'\n", "api/pyproject.toml": "[project]\nname='a'\nversion='1'\ndependencies=['flask==3.1.3']\n",
              "api/uv.lock": "", "api/wsgi.py": "x = 1\n"}
     [command] = commands_of(tmp_path, files)
@@ -711,7 +711,7 @@ def test_the_recorded_answers_carry_the_print_of_the_script_that_made_them_and_t
 
 
 def test_the_runner_restores_the_python_environment_of_each_folder_and_the_script_is_unpacked_beside_the_tools(tmp_path):
-    import preparation
+    from daodan.core import preparation
     spec = container_runner.TOOLS["flask"]
     assert spec["restores"] == "python" and spec["registries"] and spec["memory"] == container_runner.TOOLS["next"]["memory"]
     assert "flask_routes.py" in {name for _, _, name in spec["files"]} and f"{preparation.T}/flask_routes.py" in spec["setup"][0]
@@ -731,7 +731,7 @@ def test_the_folder_of_the_root_is_restored_into_a_directory_that_exists_before_
     """Measured on Modal (`benchmarks/flask-routes/results/venv-dir.json`): `uv venv <venvs>/.`, which is the root folder's environment,
     fails with `failed to create directory` when `<venvs>` is not there (the runner's setup makes `tools/bin` and `home`, no `venvs`),
     where `uv venv <venvs>/api` makes its parents. The root folder's restore failed, and the script's command ended with exit 127."""
-    import preparation
+    from daodan.core import preparation
     project_dir = tmp_path / "p"
     project_dir.mkdir()
     (project_dir / "requirements.txt").write_text("flask==3.1.3\n", encoding="utf-8")

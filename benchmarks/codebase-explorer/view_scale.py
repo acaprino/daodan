@@ -19,9 +19,9 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-sys.path.insert(0, str(HERE.parents[1] / "daodan" / "core"))
+sys.path.insert(0, str(HERE.parents[1]))
 
-import app_view  # noqa: E402
+from daodan.core import app_view  # noqa: E402
 import scale  # noqa: E402
 
 VISIBLE, FILES, WIDE = 334, 73, 432  # 67 + 266 × (2 + 73 × 4) + (2 + 432 × 4) = 80,001 entities

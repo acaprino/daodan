@@ -34,7 +34,7 @@ from __future__ import annotations
 import json
 import posixpath
 
-from entry_points import frameworks
+from daodan.core.entry_points import frameworks
 
 NAME, VERSION, RANK = "nuxt", "daodan/premap/v3", "scanner"  # v3: the route's `schema`, a page is `page`
 PACKAGES = ("nuxt",)  # the package a folder's `package.json` declares: the source runs there
@@ -80,7 +80,7 @@ def nitro_routes(text: str) -> tuple[list[dict], int | None, list[str]]:
     parses whole), and the routes in which no import was read (`unread`: the tool named no handler file the reader knows). The
     import is assigned to the method, and the method to the route, whose type contains it, so the generics the tool wraps it in
     are no part of the reader. A tree that holds an error gives no route: a file cut short must not pass as a short list."""
-    import entries
+    from daodan.core import entries
     source = text.encode("utf-8")
     root = entries._parse(source, "typescript")
     if root is not None and root.has_error:
@@ -122,7 +122,7 @@ def _route_schema(route: str) -> str | None:
     """A server route as `REST` reads a path (`flows.path_schema`: `:id` is `{}`, and so is `*`, one segment in Nitro's router), or
     None for one that stands for several schemas: `**` and `**:path`, what is under it. The tool prints the text only, so its
     segments are read as Nitro writes them: a text with no grammar, read with string operations, as `nextjs._next_path` does."""
-    import flows
+    from daodan.core import flows
     segments = route.split("/")
     if any(segment.startswith("**") for segment in segments):
         return None
@@ -134,7 +134,7 @@ def _page_schema(path: str) -> str | None:
     a segment vue-router repeats or may leave out (`:slug(.*)*`, `:page?`, `:p+`), as Nuxt writes a catch-all and an optional page.
     Read as the vue-router of Nuxt writes it: a text with no grammar, read with string operations, as `nextjs._next_path` does."""
     # shortcut: a parameter inside a segment (`:id()-x`, `[id]-x.vue`) reads as the whole segment, when a project names a page so
-    import flows
+    from daodan.core import flows
     if any(segment.endswith(("?", "*", "+")) for segment in path.split("/")):
         return None
     return flows.path_schema(path)
@@ -153,8 +153,8 @@ def _printed(result: dict) -> tuple[bool, list[dict]]:
 
 
 def read(context, commands, results):
-    import entries
-    import flows
+    from daodan.core import entries
+    from daodan.core import flows
     spec = entries.QUERIES[NAME]
     by_path: dict[str, list[str]] = {}  # the files of the snapshot that are scripts, by their path without the extension
     for rel, header in context.inventory.headers.items():

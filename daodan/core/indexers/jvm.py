@@ -42,8 +42,8 @@ import shutil
 from pathlib import Path
 from typing import Callable
 
-import code_graph
-import preparation
+from daodan.core import code_graph
+from daodan.core import preparation
 
 VERSION = "0.14.2"  # org.scip-code:scip-java, released 2026-11-12
 IMAGE = preparation.IMAGE
@@ -365,7 +365,7 @@ _major = preparation.jdk_major  # the one parser of a JDK version, shared with t
 
 def daemon_jdk(item: dict) -> bool:
     """Whether a stated toolchain is the JDK a Gradle build's daemon file names (`premap.jvm_files.DAEMON`)."""
-    from premap import jvm_files
+    from daodan.core.premap import jvm_files
     return item.get("declared_in", "").split("#")[0].endswith(jvm_files.DAEMON)
 
 
@@ -585,8 +585,8 @@ def fetched(url: str, target: Path, digest: str | None, *, published: str | None
             sha1_url: str | None = None) -> Path:
     """`url` in the shared directory once, verified with `digest`, else with the sha256 `published` names or the
     sha1 at `sha1_url`; a cached file is checked again when `digest` is known. A Gap when it cannot be."""
-    import container
-    from resolve_edges import download, open_url
+    from daodan.core import container
+    from daodan.core.resolve_edges import download, open_url
     try:
         if target.is_file():
             if digest is None or sha256(target) == digest:
@@ -605,7 +605,7 @@ def fetched(url: str, target: Path, digest: str | None, *, published: str | None
 def maven_jars(folder: str, pinned) -> dict[str, Path]:
     """The container path under `folder` and the host file of each `(coordinate, sha256)` of Maven Central,
     downloaded once into the shared directory and verified (`fetched`)."""
-    from resolve_edges import MAVEN_CENTRAL, maven_central_dir
+    from daodan.core.resolve_edges import MAVEN_CENTRAL, maven_central_dir
     jars = {}
     for coordinate, digest in pinned:
         group, artifact, version = coordinate.split(":")
@@ -625,8 +625,8 @@ def builders(project_dir: Path, only: str | None = None) -> dict[str, Path]:
     """The container paths and host files of the JDK and the build tools the project asks for (`wanted`; with `only`,
     that tool alone), downloaded once into the shared directory; a Gap when a wrapper names another site or a file
     cannot be verified."""
-    import container
-    from resolve_edges import shared_engine_dir
+    from daodan.core import container
+    from daodan.core.resolve_edges import shared_engine_dir
     jdk = preparation.JDK_IN
     inputs = {jdk: preparation.fetched(*preparation.TEMURIN, jdk.rsplit("/", 1)[1])}  # where the pre-map's is
     for tool, url, digest, where in wanted(project_dir):
@@ -773,7 +773,7 @@ def run(project_dir: Path, work_dir: Path, prepare: str, execute: str, *, memory
     back into. A build whose output asks for a JDK above the one it ran on, or the same one of another vendor
     (Gradle's words, else `_newer`) runs once more on it, installed as the preparation installs the pre-map's
     (`preparation.jdk_named`); that second run, `tried` the JDK it is on, is never followed by a third."""
-    import container
+    from daodan.core import container
     out_dir = Path(work_dir) / "container"
     out = out_dir / Path(OUT).name
     shutil.rmtree(out, ignore_errors=True)
@@ -824,7 +824,7 @@ def run(project_dir: Path, work_dir: Path, prepare: str, execute: str, *, memory
     # A build that needs a newer JVM than it ran on, or the same one of another vendor, runs once more on the JDK it
     # names: Gradle's words first (`gradle.asked_jdk`), else any other error of a failed build (`_newer`). One the
     # first run already tried to install is not run again.
-    from premap import gradle
+    from daodan.core.premap import gradle
     asked = None
     if tried is None and result.get("state") != "gap":
         asked = gradle.asked_jdk(prepared, toolchains)
@@ -860,7 +860,7 @@ BUILD_TOOLS = ("gradle", "maven")  # the build tool of each of `BUILDS`, in its 
 def build_tools(record: dict) -> dict[str, list[str]]:
     """The folder of each build to run, as the pre-map names it, with the tools that build it: per build tool,
     the outermost unit, '' for the project's root. A module inside one is built by it."""
-    import premap
+    from daodan.core import premap
     found = {}
     for kinds, tool in zip(BUILDS, BUILD_TOOLS):
         roots = premap.roots(record, kinds)

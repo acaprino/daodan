@@ -19,7 +19,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from resolver import PREFIX, POLICY, ensure_run  # noqa: E402
-from mcp_service import MapService  # noqa: E402
+from daodan.core.mcp_service import MapService  # noqa: E402
 
 RUN_ID = "bench-model"
 LOG_DIR = HERE / "results" / "model"

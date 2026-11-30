@@ -13,13 +13,12 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "daodan/core"))
 
-import code_graph  # noqa: E402
-import container  # noqa: E402
-import engine_tools  # noqa: E402
-import preparation  # noqa: E402
-from indexers import rust  # noqa: E402
+from daodan.core import code_graph  # noqa: E402
+from daodan.core import container  # noqa: E402
+from daodan.core import engine_tools  # noqa: E402
+from daodan.core import preparation  # noqa: E402
+from daodan.core.indexers import rust  # noqa: E402
 
 INDEX = ROOT / "tests/fixtures/code-graph/rust/index.scip"
 CRATES = "registry+https://github.com/rust-lang/crates.io-index"

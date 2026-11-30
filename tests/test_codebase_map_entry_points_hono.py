@@ -12,14 +12,13 @@ import sys
 from pathlib import Path
 
 TESTS = Path(__file__).resolve().parent
-sys.path.insert(0, str(TESTS.parent / "daodan/core"))
-import binder  # noqa: E402
-import entry_points  # noqa: E402
-import flows  # noqa: E402
-import semantic_store  # noqa: E402
-import snapshot  # noqa: E402
-from entry_points import express  # noqa: E402
-from snapshot_store import open_snapshot  # noqa: E402
+from daodan.core import binder  # noqa: E402
+from daodan.core import entry_points  # noqa: E402
+from daodan.core import flows  # noqa: E402
+from daodan.core import semantic_store  # noqa: E402
+from daodan.core import snapshot  # noqa: E402
+from daodan.core.entry_points import express  # noqa: E402
+from daodan.core.snapshot_store import open_snapshot  # noqa: E402
 
 FIXTURE = TESTS / "fixtures/entry-points/hono"
 

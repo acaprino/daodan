@@ -34,10 +34,8 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = REPO_ROOT / "daodan/core"
-if str(SCRIPTS) not in sys.path:
-    sys.path.insert(0, str(SCRIPTS))
 
-from languages import SUPPORTED_EXTENSIONS, get_adapter  # noqa: E402
+from daodan.core.languages import SUPPORTED_EXTENSIONS, get_adapter  # noqa: E402
 from read_manifest import read_manifest  # noqa: E402
 
 THEME_CSS = textwrap.dedent(
@@ -89,7 +87,7 @@ def names(result):
 
 
 def styled(content: str, name: str):
-    from languages.stylesheet import dialect_for, iter_styled_blocks, parse_sheet
+    from daodan.core.languages.stylesheet import dialect_for, iter_styled_blocks, parse_sheet
 
     return [
         (node.selectors, [(d.property, d.value) for d in node.declarations])
@@ -106,7 +104,8 @@ def scratch(test: unittest.TestCase, prefix: str) -> Path:
 def xray(*args):
     """Invoke snapshot.py as the workflows do; return (code, combined output)."""
     proc = subprocess.run(
-        [sys.executable, str(SCRIPTS / "snapshot.py"), *[str(a) for a in args]],
+        [sys.executable, "-m", "daodan.core.snapshot", *[str(a) for a in args]],
+        cwd=SCRIPTS.parents[1],
         capture_output=True,
         text=True,
     )
@@ -120,7 +119,7 @@ class StylesheetRegistryTests(unittest.TestCase):
             self.assertEqual(SUPPORTED_EXTENSIONS.get(suffix), "css")
 
     def test_parse_file_dispatches_a_stylesheet(self):
-        from ast_parser import parse_file
+        from daodan.core.ast_parser import parse_file
 
         result = parse_file(write(scratch(self, "xray-css-"), "theme.css", THEME_CSS))
         self.assertEqual(result.language, "css")
@@ -372,7 +371,7 @@ class StylesheetAdapterTests(unittest.TestCase):
         self.assertEqual(symbols(result), [(":root", "rule", 1, 5)])
 
     def test_layers_register_their_parents_and_anonymous_layers_stay_distinct(self):
-        from languages.stylesheet import parse_sheet
+        from daodan.core.languages.stylesheet import parse_sheet
 
         source = "@layer a.b, c;\n@layer c { .x { top: 0; } }\n@layer a { .y { top: 0; } }\n"
         self.assertEqual(parse_sheet(source, "css").layers, ["a", "a.b", "c"])
@@ -380,7 +379,7 @@ class StylesheetAdapterTests(unittest.TestCase):
         self.assertEqual(len(parse_sheet(minified, "css").layers), 2)
 
     def test_tailwind_is_detected_and_its_import_is_a_package(self):
-        from languages.stylesheet import parse_sheet
+        from daodan.core.languages.stylesheet import parse_sheet
 
         v4 = parse_sheet('@import "tailwindcss";\n@import "./theme.css";\n', "css")
         self.assertEqual(v4.tailwind, "v4")
@@ -395,7 +394,7 @@ class StylesheetAdapterTests(unittest.TestCase):
         self.assertEqual(result.exported_symbols, ["card", "card__title", "card__body", "card__foot", "plain"])
 
     def test_at_root_queries_decide_the_layer_too(self):
-        from languages.stylesheet import iter_styled_blocks, parse_sheet
+        from daodan.core.languages.stylesheet import iter_styled_blocks, parse_sheet
 
         source = "@layer base {\n  .x {\n    @at-root (without: all) {\n      .a { top: 0; }\n    }\n    @at-root {\n      .b { top: 0; }\n    }\n  }\n}\n"
         layers = {tuple(node.selectors): node.layer for node in iter_styled_blocks(parse_sheet(source, "scss"))}
@@ -415,7 +414,7 @@ class StylesheetAdapterTests(unittest.TestCase):
         self.assertEqual((second.constants, symbols(second)), (["--x", "--y"], [(":root", "rule", 1, 4), (".b", "rule", 5, 5)]))
 
     def test_plain_css_drops_declarations_and_media_blocks_containing_double_slash(self):
-        from languages.stylesheet import iter_styled_blocks, parse_sheet
+        from daodan.core.languages.stylesheet import iter_styled_blocks, parse_sheet
 
         source = "#root > div {\n  position: relative // was fixed\n}\n@media // x (min-width: 1px) {\n  #root > nav { overflow: hidden; }\n}\n.ok { background: url(//cdn/a.png); }\n"
         self.assertEqual(
@@ -434,7 +433,7 @@ class StylesheetAdapterTests(unittest.TestCase):
         self.assertEqual(parse(".\\D800 x { top: 0 }\n", "e.css").exported_symbols, ["\ufffdx"])
 
     def test_import_layers_declare_their_order(self):
-        from languages.stylesheet import parse_sheet
+        from daodan.core.languages.stylesheet import parse_sheet
 
         sheet = parse_sheet('@import "reset.css" layer(base);\n@import url(theme.css) layer;\n@layer components { .a { top: 0 } }\n@layer base { .b { top: 0 } }\n', "css")
         self.assertEqual(sheet.layers, ["base", "(anonymous layer 1)", "components"])
@@ -460,7 +459,7 @@ class TailwindApplyTests(unittest.TestCase):
     """`@apply` inlines a utility's declarations into the rule, at the rule's specificity."""
 
     def declarations(self, source):
-        from languages.stylesheet import iter_styled_blocks, parse_sheet
+        from daodan.core.languages.stylesheet import iter_styled_blocks, parse_sheet
 
         return [
             (d.property, d.value, d.important, d.line, d.condition)
@@ -502,7 +501,7 @@ class TailwindApplyTests(unittest.TestCase):
         ])
 
     def test_the_declaration_names_the_utility_it_came_from(self):
-        from languages.stylesheet import iter_styled_blocks, parse_sheet
+        from daodan.core.languages.stylesheet import iter_styled_blocks, parse_sheet
 
         node = next(iter_styled_blocks(parse_sheet(".m { @apply fixed; }\n", "css")))
         self.assertEqual(node.declarations[0].origin, "@apply fixed")
@@ -515,7 +514,7 @@ class StylesheetSnapshotTests(unittest.TestCase):
         write(self.src, "styles/_variables.scss", "$gap: 4px;\n")
         write(self.src, "styles/main.scss", '@use "variables";\n.page { margin: $gap; }\n')
         write(self.src, "styles/dup.css", ".dup {\n  color: red;\n}\n.middle {\n  color: green;\n}\n.dup {\n  margin: 0;\n}\n")
-        import snapshot
+        from daodan.core import snapshot
 
         self.snapshot = snapshot
         self.manifest = read_manifest(self.src)
@@ -647,7 +646,7 @@ class StylesheetIncrementalRunTests(unittest.TestCase):
         self.assertEqual({(c["line"], c["reason"]) for c in claims}, {(3, "symbol-changed"), (4, "symbol-changed")})
 
     def test_a_quoted_selector_is_not_also_cited_by_its_leading_word(self):
-        import snapshot
+        from daodan.core import snapshot
 
         self.assertEqual(
             snapshot.cited_symbols("See `theme.css::body > div` and `svc.py::Service.run`."),
@@ -706,14 +705,14 @@ class StylesheetScaleTests(unittest.TestCase):
 
 class NeighbourScriptTests(unittest.TestCase):
     def test_a_hyphenated_class_name_is_a_valid_usage_symbol(self):
-        import usage_finder
+        from daodan.core import usage_finder
 
         self.assertEqual(usage_finder.validate_symbol("dark-ambient-glow"), "dark-ambient-glow")
         with self.assertRaises(ValueError):
             usage_finder.validate_symbol("-rf")
 
     def test_usages_are_found_in_markup_and_matched_literally(self):
-        import usage_finder
+        from daodan.core import usage_finder
 
         tmp = scratch(self, "xray-css-usage-")
         write(tmp, "Glow.vue", '<template><div class="dark-ambient-glow"></div></template>\n')
@@ -724,7 +723,7 @@ class NeighbourScriptTests(unittest.TestCase):
         self.assertEqual(usage_finder.find_usages_with_grep("w-1.5", [tmp]), [])
 
     def test_a_class_name_usage_search_cannot_refuse_does_not_abort_the_analysis(self):
-        from analyze_file import analyze_single_file, format_as_markdown
+        from daodan.core.analyze_file import analyze_single_file, format_as_markdown
 
         tmp = scratch(self, "xray-css-analyze-")
         path = write(tmp, "src/tw.css", ".-mt-4 { margin-top: -1rem; }\n.md\\:flex { display: flex; }\n.card { color: red; }\n")
@@ -734,7 +733,7 @@ class NeighbourScriptTests(unittest.TestCase):
         self.assertIn("card", format_as_markdown(result))
 
     def test_a_stylesheet_is_analyzed_but_never_rewritten(self):
-        from comment_rewriter import CommentRewriter, CommentRewriterError
+        from daodan.core.comment_rewriter import CommentRewriter, CommentRewriterError
 
         path = write(scratch(self, "xray-css-comments-"), "theme.css", THEME_CSS)
         self.assertEqual(len(CommentRewriter().analyze_file(path).comments), 1)
@@ -743,7 +742,7 @@ class NeighbourScriptTests(unittest.TestCase):
 
 
     def test_a_stylesheet_verification_marker_is_validated_against_its_rules(self):
-        from doc_review import DocReviewer
+        from daodan.core.doc_review import DocReviewer
 
         tmp = scratch(self, "xray-css-markers-")
         write(tmp, "src/modal.css", ".modal {\n  position: fixed;\n}\n@media (max-width: 600px) {\n  .modal { inset: 0; }\n}\n")
@@ -755,7 +754,7 @@ class NeighbourScriptTests(unittest.TestCase):
         self.assertEqual(statuses, ["valid", "valid", "stale_symbol"])
 
     def test_a_marker_for_an_attribute_selector_is_read_whole(self):
-        from doc_review import DocReviewer
+        from daodan.core.doc_review import DocReviewer
 
         tmp = scratch(self, "xray-css-attr-markers-")
         write(tmp, "src/form.css", 'input[type="text"] {\n  border: 0;\n}\n[data-theme=dark] .x {\n  top: 0;\n}\n')
@@ -763,7 +762,7 @@ class NeighbourScriptTests(unittest.TestCase):
         self.assertEqual([v.status for v in DocReviewer(str(tmp)).validate_markers("docs/")], ["valid", "valid"])
 
     def test_comment_analysis_reads_a_css_double_slash_as_code(self):
-        from comment_rewriter import CommentRewriter
+        from daodan.core.comment_rewriter import CommentRewriter
 
         path = write(scratch(self, "xray-css-dialect-"), "a.css", ".a { color: red; }\n// .legacy { position: fixed; }\n.b { top: 0; }\n")
         self.assertEqual(len(CommentRewriter().analyze_file(path).comments), 0)

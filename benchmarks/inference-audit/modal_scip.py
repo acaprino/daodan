@@ -38,7 +38,7 @@ TAG = "inference-audit"
 sys.path.insert(0, str(HERE) if LOCAL else "/audit")
 sys.path.insert(0, SCRIPTS)
 import plugin_scripts  # noqa: E402
-import code_graph as scip_graph  # noqa: E402
+from daodan.core import code_graph as scip_graph  # noqa: E402
 from modal_audit import CASES, _run, _source  # noqa: E402
 
 # Road A's per-call answers kept by a labelled audit run at the same commit and plugin: reused, never rerun.
@@ -144,7 +144,7 @@ volume = modal.Volume.from_name("daodan-flow-results", create_if_missing=True)
 
 
 def _adapter(language: str):
-    return importlib.import_module(f"indexers.{ADAPTERS[language]}")
+    return importlib.import_module(f"daodan.core.indexers.{ADAPTERS[language]}")
 
 
 def _sample(items: list, size: int = EXAMPLES) -> list:
@@ -376,7 +376,7 @@ def _inputs(name: str, case: dict, target: Path, work: Path, manifest: Path) -> 
     _run([sys.executable, f"{SCRIPTS}/snapshot.py", "write", str(target), "--out", str(manifest),
           "--no-engine", "--no-index"])
     result = {"snapshot_seconds": round(time.time() - started, 1)}
-    import resolve_edges as rx
+    from daodan.core import resolve_edges as rx
     reuse = REUSE.get(name)
     if reuse:
         answers = work / "answers.sqlite"

@@ -24,18 +24,18 @@ from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 SCRIPTS = HERE.parent / "daodan/core"
-for path in (str(SCRIPTS), str(HERE)):
+for path in (str(HERE),):
     if path not in sys.path:
         sys.path.insert(0, path)
 
-import code_graph  # noqa: E402
-import container  # noqa: E402
-import egress  # noqa: E402
-import dynamic  # noqa: E402
-import preparation  # noqa: E402
-import resolve_edges  # noqa: E402
-import snapshot  # noqa: E402
-from dynamic import jvm  # noqa: E402
+from daodan.core import code_graph  # noqa: E402
+from daodan.core import container  # noqa: E402
+from daodan.core import egress  # noqa: E402
+from daodan.core import dynamic  # noqa: E402
+from daodan.core import preparation  # noqa: E402
+from daodan.core import resolve_edges  # noqa: E402
+from daodan.core import snapshot  # noqa: E402
+from daodan.core.dynamic import jvm  # noqa: E402
 from test_codebase_map_container import tree_digest  # noqa: E402
 from test_codebase_map_indexers_jvm import FakeEngineTest, digest, log  # noqa: E402
 
@@ -237,7 +237,7 @@ def line_of(file: str, text: str) -> int:
 
 def asm_jar() -> Path | None:
     """`jvm.ASM`, named by DAODAN_ASM_JAR, else in the shared directory, fetched there as `jvm.observe` does."""
-    from engine_tools import MAVEN_CENTRAL, maven_central_dir
+    from daodan.core.engine_tools import MAVEN_CENTRAL, maven_central_dir
     given = Path(os.environ.get("DAODAN_ASM_JAR") or "")
     if given.is_file() and jvm.jvm.sha256(given) == jvm.ASM[1]:
         return given

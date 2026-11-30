@@ -31,7 +31,7 @@ from pathlib import Path
 import pytest
 
 HERE = Path(__file__).resolve().parent
-sys.path[:0] = [str(HERE), str(HERE.parents[1] / "daodan/core")]
+sys.path[:0] = [str(HERE), str(HERE.parents[1])]
 
 import entries_vs_reference  # noqa: E402
 
@@ -135,7 +135,7 @@ def case() -> dict:
 
 
 def test_the_caller_gets_one_plan_with_the_eight_steps_in_order(case):
-    import pipeline
+    from daodan.core import pipeline
     print(json.dumps([[step["id"], step["state"]] for step in (case.get("plan") or {}).get("steps") or ()]))
     problems = plan_problems(case.get("plan") or {}, pipeline.IDS)
     assert not problems, problems

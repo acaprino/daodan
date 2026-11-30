@@ -37,9 +37,9 @@ TAG = "inference-audit"
 sys.path.insert(0, str(HERE) if LOCAL else "/audit")
 sys.path.insert(0, SCRIPTS)
 import plugin_scripts  # noqa: E402
-import code_graph as scip_graph  # noqa: E402
+from daodan.core import code_graph as scip_graph  # noqa: E402
 from adapters import js_jelly, ts_compiler  # noqa: E402
-from indexers import typescript  # noqa: E402
+from daodan.core.indexers import typescript  # noqa: E402
 if modal is not None:
     from modal_audit import CASES, _source  # noqa: E402
 

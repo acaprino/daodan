@@ -13,12 +13,10 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 PLUGIN = REPO_ROOT / "plugins/senior-review"
-if str(REPO_ROOT / "daodan/core") not in sys.path:
-    sys.path.insert(0, str(REPO_ROOT / "daodan/core"))
 
-import composition  # noqa: E402
-import review_experience  # noqa: E402
-import review_roster  # noqa: E402
+from daodan.core import composition  # noqa: E402
+from daodan.core import review_experience  # noqa: E402
+from daodan.core import review_roster  # noqa: E402
 
 WORKER = "senior-review:isolated-worker"
 

@@ -15,10 +15,9 @@ import sys
 import tomllib
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
-sys.path.insert(0, str(SCRIPTS))
 
-import preparation  # noqa: E402
-from premap import renovate, requirements  # noqa: E402
+from daodan.core import preparation  # noqa: E402
+from daodan.core.premap import renovate, requirements  # noqa: E402
 
 FIXTURES = Path(__file__).with_name("fixtures") / "premap"
 CASE = json.loads((FIXTURES / "projects.json").read_text(encoding="utf-8"))["local_deps"]

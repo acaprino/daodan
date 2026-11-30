@@ -10,8 +10,8 @@ import sqlite3
 from typing import Iterable, Iterator
 import zlib
 
-from json_snapshot import JsonSnapshot, MAX_RECORD_BYTES, DECODER
-from run_store import own_store, store_of
+from daodan.core.json_snapshot import JsonSnapshot, MAX_RECORD_BYTES, DECODER
+from daodan.core.run_store import own_store, store_of
 
 APPLICATION_ID = 0x444D4150
 STORAGE_VERSION = 1
@@ -437,7 +437,7 @@ class SnapshotWriter:
 
     def put_file(self, path: str, entry: dict) -> None:
         self._open()
-        from snapshot import validate_reuse_manifest
+        from daodan.core.snapshot import validate_reuse_manifest
         validate_reuse_manifest({"schema": 1, "root": ".", "target": ".", "files": {path: entry}})
         if not isinstance(path, str) or not path or path.startswith(("/", "\\")) or ".." in Path(path).parts:
             raise ValueError("invalid snapshot inventory path")

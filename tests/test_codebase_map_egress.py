@@ -13,13 +13,11 @@ from pathlib import Path
 import pytest
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
-if str(SCRIPTS) not in sys.path:
-    sys.path.insert(0, str(SCRIPTS))
 
-import container  # noqa: E402
-import egress  # noqa: E402
-import project_file  # noqa: E402
-import repository  # noqa: E402
+from daodan.core import container  # noqa: E402
+from daodan.core import egress  # noqa: E402
+from daodan.core import project_file  # noqa: E402
+from daodan.core import repository  # noqa: E402
 
 PROJECT = "/work/app"  # no checkout of the app: the answers of an analysis only
 EMPTY = {"always": [], "block": []}
@@ -402,9 +400,7 @@ def test_resolve_reaches_no_network_for_literals_and_localhost():
 
 
 CHILD = """
-import sys
-sys.path.insert(0, {scripts!r})
-import egress
+from daodan.core import egress
 {body}
 """
 
@@ -413,8 +409,9 @@ def _process(body: str, shared) -> str:
     """A process of its own over the same shared folder: its stdout."""
     import os
     import subprocess
-    done = subprocess.run([sys.executable, "-c", CHILD.format(scripts=str(SCRIPTS), body=body)], capture_output=True,
-                          text=True, env={**os.environ, "DAODAN_SHARED_DIR": str(shared)}, timeout=60)
+    done = subprocess.run([sys.executable, "-c", CHILD.format(body=body)], capture_output=True,
+                          text=True, cwd=str(SCRIPTS.parents[1]),
+                          env={**os.environ, "DAODAN_SHARED_DIR": str(shared)}, timeout=60)
     assert done.returncode == 0, done.stderr
     return done.stdout
 
@@ -474,7 +471,7 @@ def test_the_whole_analysis_begins_and_ends_the_egress_of_its_project(shared, mo
     """The boundary is the analysis, all its steps (`pipeline.run`), not one of them: the pre-map's requests made in
     it are not emptied by a later step, "once" serves the dynamic step too, and the answers end with it, even when it
     fails."""
-    import pipeline
+    from daodan.core import pipeline
     egress.collect(PROJECT, [{"host": "10.0.0.1", "port": "443"}])  # a request of the analysis before
     egress.respond("10.0.0.2", PROJECT, "once")  # answered between two analyses
     seen = {}
