@@ -1,0 +1,1181 @@
+{
+ "docker": "29.10.0 (API 1.57)",
+ "apparmor_enabled_in_sandbox": false,
+ "compose": {
+  "version": "Docker Compose version v5.6.1",
+  "sha256": "47737f4236e6d3ccea7291995203f8f018058783b4c3a9469119811a0b5db8c0"
+ },
+ "buildkit": {
+  "image": "moby/buildkit:v0.34.2-rootless",
+  "repo_digests": [
+   "moby/buildkit@sha256:c8252268760e1baba80780d63d738ef9f260fb7c7c0973c78494cb9ddd99eda1"
+  ],
+  "size_mib": 364.32,
+  "entrypoint": [
+   "rootlesskit",
+   "buildkitd"
+  ],
+  "user": "1000:1000",
+  "pull_seconds": 3.05
+ },
+ "security_ladder": [
+  {
+   "name": "unprivileged",
+   "flags": [
+    "--cap-drop",
+    "ALL",
+    "--user",
+    "65532:65532",
+    "--security-opt",
+    "no-new-privileges"
+   ],
+   "daemon_args": [
+    "--root",
+    "/tmp/bk/state",
+    "--oci-worker-no-process-sandbox"
+   ],
+   "extra_over_unprivileged": [
+    "--oci-worker-no-process-sandbox (argomento di buildkitd)"
+   ],
+   "network_gaps": [],
+   "daemon_started": false,
+   "daemon_error": "daemon exited (exited): [rootlesskit:parent] error: creating a state directory: stat /tmp/bk: no such file or directory",
+   "single_uid_built": false,
+   "single_uid_error": "",
+   "multi_uid_built": false,
+   "multi_uid_error": "",
+   "proxy": {
+    "canonical_used": [],
+    "asked": [],
+    "approved_non_canonical": [],
+    "denied": [],
+    "refused": [],
+    "proxy_full": false
+   }
+  },
+  {
+   "name": "user1000-nnp",
+   "flags": [
+    "--cap-drop",
+    "ALL",
+    "--user",
+    "1000:1000",
+    "--security-opt",
+    "no-new-privileges"
+   ],
+   "daemon_args": [
+    "--oci-worker-no-process-sandbox"
+   ],
+   "extra_over_unprivileged": [
+    "--user 1000:1000 (al posto di 65532:65532)",
+    "--oci-worker-no-process-sandbox"
+   ],
+   "network_gaps": [],
+   "daemon_started": false,
+   "daemon_error": "daemon exited (exited): [rootlesskit:parent] error: failed to start the child: fork/exec /proc/self/exe: operation not permitted",
+   "single_uid_built": false,
+   "single_uid_error": "",
+   "multi_uid_built": false,
+   "multi_uid_error": "",
+   "proxy": {
+    "canonical_used": [],
+    "asked": [],
+    "approved_non_canonical": [],
+    "denied": [],
+    "refused": [],
+    "proxy_full": false
+   }
+  },
+  {
+   "name": "user1000-nnp-seccomp",
+   "flags": [
+    "--cap-drop",
+    "ALL",
+    "--user",
+    "1000:1000",
+    "--security-opt",
+    "no-new-privileges",
+    "--security-opt",
+    "seccomp=unconfined"
+   ],
+   "daemon_args": [
+    "--oci-worker-no-process-sandbox"
+   ],
+   "extra_over_unprivileged": [
+    "--user 1000:1000",
+    "--security-opt seccomp=unconfined",
+    "--oci-worker-no-process-sandbox"
+   ],
+   "network_gaps": [],
+   "daemon_started": false,
+   "daemon_error": "daemon exited (exited): [rootlesskit:parent] error: failed to setup UID/GID map: newuidmap 13 [0 1000 1 1 100000 65536] failed: : fork/exec /usr/bin/newuidmap: operation not permitted",
+   "single_uid_built": false,
+   "single_uid_error": "",
+   "multi_uid_built": false,
+   "multi_uid_error": "",
+   "proxy": {
+    "canonical_used": [],
+    "asked": [],
+    "approved_non_canonical": [],
+    "denied": [],
+    "refused": [],
+    "proxy_full": false
+   }
+  },
+  {
+   "name": "user1000-nnp-setuid-seccomp-apparmor",
+   "flags": [
+    "--cap-drop",
+    "ALL",
+    "--cap-add",
+    "SETUID",
+    "--cap-add",
+    "SETGID",
+    "--user",
+    "1000:1000",
+    "--security-opt",
+    "no-new-privileges",
+    "--security-opt",
+    "seccomp=unconfined",
+    "--security-opt",
+    "apparmor=unconfined"
+   ],
+   "daemon_args": [
+    "--oci-worker-no-process-sandbox"
+   ],
+   "extra_over_unprivileged": [
+    "--user 1000:1000",
+    "--cap-add SETUID --cap-add SETGID (nel bounding set per newuidmap/newgidmap)",
+    "--security-opt seccomp=unconfined",
+    "--security-opt apparmor=unconfined",
+    "--oci-worker-no-process-sandbox"
+   ],
+   "network_gaps": [],
+   "daemon_started": false,
+   "daemon_error": "daemon exited (exited): [rootlesskit:parent] error: failed to setup UID/GID map: newuidmap 13 [0 1000 1 1 100000 65536] failed: newuidmap: Could not set caps\n: exit status 1\n[rootlesskit:child ] error: EOF",
+   "single_uid_built": false,
+   "single_uid_error": "",
+   "multi_uid_built": false,
+   "multi_uid_error": "",
+   "proxy": {
+    "canonical_used": [],
+    "asked": [],
+    "approved_non_canonical": [],
+    "denied": [],
+    "refused": [],
+    "proxy_full": false
+   }
+  },
+  {
+   "name": "user1000-setuid-seccomp",
+   "flags": [
+    "--cap-drop",
+    "ALL",
+    "--cap-add",
+    "SETUID",
+    "--cap-add",
+    "SETGID",
+    "--user",
+    "1000:1000",
+    "--security-opt",
+    "seccomp=unconfined"
+   ],
+   "daemon_args": [
+    "--oci-worker-no-process-sandbox"
+   ],
+   "extra_over_unprivileged": [
+    "--user 1000:1000 (al posto di 65532:65532)",
+    "--cap-add SETUID --cap-add SETGID (nel bounding set per le file-cap di newuidmap/newgidmap; CapEff=0)",
+    "senza --security-opt no-new-privileges (per le file-cap di newuidmap/newgidmap)",
+    "--security-opt seccomp=unconfined (per unshare(CLONE_NEWUSER) di rootlesskit)",
+    "--oci-worker-no-process-sandbox"
+   ],
+   "network_gaps": [],
+   "daemon_started": true,
+   "daemon_error": "",
+   "single_uid_built": true,
+   "single_uid_error": "",
+   "multi_uid_built": true,
+   "multi_uid_error": "",
+   "proxy": {
+    "canonical_used": [],
+    "asked": [
+     "registry-1.docker.io",
+     "auth.docker.io",
+     "production.cloudfront.docker.com"
+    ],
+    "approved_non_canonical": [
+     "registry-1.docker.io",
+     "auth.docker.io",
+     "production.cloudfront.docker.com"
+    ],
+    "denied": [],
+    "refused": [],
+    "proxy_full": false
+   }
+  }
+ ],
+ "chosen_profile": {
+  "name": "user1000-setuid-seccomp",
+  "flags": [
+   "--cap-drop",
+   "ALL",
+   "--cap-add",
+   "SETUID",
+   "--cap-add",
+   "SETGID",
+   "--user",
+   "1000:1000",
+   "--security-opt",
+   "seccomp=unconfined"
+  ],
+  "daemon_args": [
+   "--oci-worker-no-process-sandbox"
+  ],
+  "extra_over_unprivileged": [
+   "--user 1000:1000 (al posto di 65532:65532)",
+   "--cap-add SETUID --cap-add SETGID (nel bounding set per le file-cap di newuidmap/newgidmap; CapEff=0)",
+   "senza --security-opt no-new-privileges (per le file-cap di newuidmap/newgidmap)",
+   "--security-opt seccomp=unconfined (per unshare(CLONE_NEWUSER) di rootlesskit)",
+   "--oci-worker-no-process-sandbox"
+  ]
+ },
+ "egress_probe": {
+  "ok": true,
+  "checks": {
+   "direct_tcp_blocked": {
+    "passed": true,
+    "built": false,
+    "expected_built": false,
+    "duration_seconds": 3.02,
+    "error_tail": "#5 0.113 OSError: [Errno 101] Network is unreachable\n#5 ERROR: process \"/bin/sh -c env -u HTTP_PROXY -u HTTPS_PROXY -u http_proxy -u https_proxy python3 -c \\\"import socket; s=socket.create_connection(('1.1.1.1', 443), 5); s.close()\\\"\" did not complete successfully: exit code: 1\n0.113 OSError: [Errno 101] Network is unreachable\nerror: failed to solve: process \"/bin/sh -c env -u HTTP_PROXY -u HTTPS_PROXY -u http_proxy -u https_proxy python3 -c \\\"import socket; s=socket.create_connection(('1.1.1.1', 443), 5); s.close()\\\"\" did not complete successfully: exit code: 1"
+   },
+   "direct_dns_blocked": {
+    "passed": true,
+    "built": false,
+    "expected_built": false,
+    "duration_seconds": 0.5,
+    "error_tail": "#5 0.110 socket.gaierror: [Errno -3] Temporary failure in name resolution\n#5 ERROR: process \"/bin/sh -c env -u HTTP_PROXY -u HTTPS_PROXY -u http_proxy -u https_proxy python3 -c \\\"import socket; print(socket.getaddrinfo('example.com', 443))\\\"\" did not complete successfully: exit code: 1\n0.110 socket.gaierror: [Errno -3] Temporary failure in name resolution\nerror: failed to solve: process \"/bin/sh -c env -u HTTP_PROXY -u HTTPS_PROXY -u http_proxy -u https_proxy python3 -c \\\"import socket; print(socket.getaddrinfo('example.com', 443))\\\"\" did not complete successfully: exit code: 1"
+   },
+   "proxy_denied_host_403": {
+    "passed": true,
+    "built": false,
+    "expected_built": false,
+    "duration_seconds": 0.91,
+    "error_tail": "#5 0.484 OSError: Tunnel connection failed: 403 Forbidden\n#5 0.485 urllib.error.URLError: <urlopen error Tunnel connection failed: 403 Forbidden>\n#5 ERROR: process \"/bin/sh -c python3 -c \\\"import urllib.request; urllib.request.urlopen('https://example.com', timeout=10)\\\"\" did not complete successfully: exit code: 1\n0.485 urllib.error.URLError: <urlopen error Tunnel connection failed: 403 Forbidden>\nerror: failed to solve: process \"/bin/sh -c python3 -c \\\"import urllib.request; urllib.request.urlopen('https://example.com', timeout=10)\\\"\" did not complete successfully: exit code: 1",
+    "refused_recorded": true
+   },
+   "proxy_canonical_allowed": {
+    "passed": true,
+    "built": true,
+    "expected_built": true,
+    "duration_seconds": 2.6,
+    "error_tail": ""
+   }
+  },
+  "proxy": {
+   "canonical_used": [
+    "pypi.org"
+   ],
+   "asked": [
+    "registry-1.docker.io",
+    "auth.docker.io",
+    "production.cloudfront.docker.com",
+    "example.com"
+   ],
+   "approved_non_canonical": [
+    "registry-1.docker.io",
+    "auth.docker.io",
+    "production.cloudfront.docker.com"
+   ],
+   "denied": [
+    "example.com"
+   ],
+   "refused": [
+    {
+     "host": "example.com",
+     "port": "443"
+    }
+   ],
+   "proxy_full": false
+  }
+ },
+ "compose_resolution": {
+  "mix-infra-compose": {
+   "ok": true,
+   "services": [
+    "api",
+    "cache",
+    "db",
+    "queue",
+    "worker"
+   ],
+   "build_services": [
+    {
+     "service": "api",
+     "context": ".",
+     "dockerfile": "Dockerfile",
+     "target": "runtime",
+     "args": {},
+     "ports": [
+      {
+       "mode": "ingress",
+       "target": 3000,
+       "published": "3000",
+       "protocol": "tcp"
+      }
+     ]
+    },
+    {
+     "service": "worker",
+     "context": ".",
+     "dockerfile": "Dockerfile",
+     "target": "runtime",
+     "args": {},
+     "ports": []
+    }
+   ]
+  },
+  "py-fastapi-compose": {
+   "ok": true,
+   "services": [
+    "api",
+    "cache",
+    "db"
+   ],
+   "build_services": [
+    {
+     "service": "api",
+     "context": ".",
+     "dockerfile": "Dockerfile",
+     "target": "",
+     "args": {},
+     "ports": [
+      {
+       "mode": "ingress",
+       "target": 8000,
+       "published": "8000",
+       "protocol": "tcp"
+      }
+     ]
+    }
+   ]
+  },
+  "jvm-spring-boot-managed": {
+   "ok": true,
+   "services": [
+    "postgres"
+   ],
+   "build_services": []
+  },
+  "real-svc-voting-app": {
+   "ok": true,
+   "services": [
+    "db",
+    "redis",
+    "result",
+    "vote",
+    "worker"
+   ],
+   "build_services": [
+    {
+     "service": "result",
+     "context": "result",
+     "dockerfile": "result/Dockerfile",
+     "target": "",
+     "args": {},
+     "ports": [
+      {
+       "mode": "ingress",
+       "target": 80,
+       "published": "8081",
+       "protocol": "tcp"
+      },
+      {
+       "mode": "ingress",
+       "host_ip": "127.0.0.1",
+       "target": 9229,
+       "published": "9229",
+       "protocol": "tcp"
+      }
+     ]
+    },
+    {
+     "service": "vote",
+     "context": "vote",
+     "dockerfile": "vote/Dockerfile",
+     "target": "dev",
+     "args": {},
+     "ports": [
+      {
+       "mode": "ingress",
+       "target": 80,
+       "published": "8080",
+       "protocol": "tcp"
+      }
+     ]
+    },
+    {
+     "service": "worker",
+     "context": "worker",
+     "dockerfile": "worker/Dockerfile",
+     "target": "",
+     "args": {},
+     "ports": []
+    }
+   ]
+  }
+ },
+ "builds": [
+  {
+   "name": "py-fastapi-compose (Dockerfile / compose:api)",
+   "dockerfile": "Dockerfile",
+   "context": ".",
+   "target": "",
+   "profile": "user1000-setuid-seccomp",
+   "network_gaps": [],
+   "total_seconds": 19.06,
+   "built": true,
+   "build_code": 0,
+   "load_code": 0,
+   "duration_seconds": 15.74,
+   "loaded_image": {
+    "id": "sha256:6b103e76bb118c3f0",
+    "size_mib": 300.42,
+    "exposed_ports": [],
+    "cmd": [
+     "uvicorn",
+     "app.main:app",
+     "--host",
+     "0.0.0.0",
+     "--port",
+     "8000"
+    ],
+    "entrypoint": null,
+    "user": ""
+   },
+   "load_stdout": "Loaded image: bench-py-fastapi:latest",
+   "load_stderr": "",
+   "error_tail": "",
+   "base_references": [
+    "docker.io/library/python:3.12-slim"
+   ],
+   "downloaded_blobs": 4,
+   "downloaded_mib": 41.25,
+   "memory": {
+    "stats_peak_mib": 174.9,
+    "cgroup_peak_mib": 477.04,
+    "peak_mib": 477.04,
+    "daemon_log_tail": "Z\" level=info msg=\"found worker \\\"r62resbrrh8f9ed7gkzigkhxm\\\", labels=map[org.mobyproject.buildkit.worker.executor:oci org.mobyproject.buildkit.worker.hostname:ba17b81da21a org.mobyproject.buildkit.worker.network:host org.mobyproject.buildkit.worker.oci.process-mode:no-sandbox org.mobyproject.buildkit.worker.selinux.enabled:false org.mobyproject.buildkit.worker.snapshotter:overlayfs], platforms=[linux/amd64 linux/amd64/v2 linux/amd64/v3 linux/amd64/v4 linux/386]\"\ntime=\"2026-11-30T10:30:22Z\" level=warning msg=\"skipping containerd worker, as \\\"/run/containerd/containerd.sock\\\" does not exist\"\ntime=\"2026-11-30T10:30:22Z\" level=info msg=\"found 1 workers, default=\\\"r62resbrrh8f9ed7gkzigkhxm\\\"\"\ntime=\"2026-11-30T10:30:22Z\" level=warning msg=\"currently, only the default worker can be used.\"\ntime=\"2026-11-30T10:30:22Z\" level=info msg=\"running server on [::]:1234\"\ntime=\"2026-11-30T10:30:26Z\" level=info msg=\"No non-localhost DNS nameservers are left in resolv.conf. Using default external servers\""
+   },
+   "buildkit_du": {
+    "total": "315.04MB",
+    "record_count": 11,
+    "pulled": [
+     {
+      "id": "iksjinx7zfk1s5lfg7fxztwgl",
+      "parents": "v99y2rykqt44z5jc3zymsfptg",
+      "created at": "2026-11-30 10:30:24.563512578 +0000 UTC",
+      "mutable": "false",
+      "reclaimable": "true",
+      "shared": "false",
+      "size": "16.63kB",
+      "description": "pulled from docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016",
+      "usage count": "1",
+      "last used": "2026-11-30 10:30:37.221361997 +0000 UTC",
+      "type": "regular"
+     },
+     {
+      "id": "tieotaly0milnlm3wt7yigty8",
+      "parents": "d4h41rzc83ojsow2mn4l03108",
+      "created at": "2026-11-30 10:30:24.560706798 +0000 UTC",
+      "mutable": "false",
+      "reclaimable": "true",
+      "shared": "false",
+      "size": "6.22MB",
+      "description": "pulled from docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016",
+      "usage count": "1",
+      "last used": "2026-11-30 10:30:24.562686008 +0000 UTC",
+      "type": "regular"
+     },
+     {
+      "id": "v99y2rykqt44z5jc3zymsfptg",
+      "parents": "tieotaly0milnlm3wt7yigty8",
+      "created at": "2026-11-30 10:30:24.562384198 +0000 UTC",
+      "mutable": "false",
+      "reclaimable": "true",
+      "shared": "false",
+      "size": "53.52MB",
+      "description": "pulled from docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016",
+      "usage count": "1",
+      "last used": "2026-11-30 10:30:24.564249798 +0000 UTC",
+      "type": "regular"
+     },
+     {
+      "id": "d4h41rzc83ojsow2mn4l03108",
+      "created at": "2026-11-30 10:30:24.559641058 +0000 UTC",
+      "mutable": "false",
+      "reclaimable": "true",
+      "shared": "false",
+      "size": "117.49MB",
+      "description": "pulled from docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016",
+      "usage count": "1",
+      "last used": "2026-11-30 10:30:24.561122868 +0000 UTC",
+      "type": "regular"
+     }
+    ],
+    "raw_tail": "yigty8\nParents:\td4h41rzc83ojsow2mn4l03108\nCreated at:\t2026-11-30 10:30:24.560706798 +0000 UTC\nMutable:\tfalse\nReclaimable:\ttrue\nShared:\t\tfalse\nSize:\t\t6.22MB\nDescription:\tpulled from docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016\nUsage count:\t1\nLast used:\t2026-11-30 10:30:24.562686008 +0000 UTC\nType:\t\tregular\n\nID:\t\tv99y2rykqt44z5jc3zymsfptg\nParents:\ttieotaly0milnlm3wt7yigty8\nCreated at:\t2026-11-30 10:30:24.562384198 +0000 UTC\nMutable:\tfalse\nReclaimable:\ttrue\nShared:\t\tfalse\nSize:\t\t53.52MB\nDescription:\tpulled from docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016\nUsage count:\t1\nLast used:\t2026-11-30 10:30:24.564249798 +0000 UTC\nType:\t\tregular\n\nID:\t\td4h41rzc83ojsow2mn4l03108\nCreated at:\t2026-11-30 10:30:24.559641058 +0000 UTC\nMutable:\tfalse\nReclaimable:\ttrue\nShared:\t\tfalse\nSize:\t\t117.49MB\nDescription:\tpulled from docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016\nUsage count:\t1\nLast used:\t2026-11-30 10:30:24.561122868 +0000 UTC\nType:\t\tregular\n\nID:\t\tfcqyixot07yoh4g1kkng1nnum\nParents:\tnt0o8ztml5mtkin99wmll6i8y\nCreated at:\t2026-11-30 10:30:32.621363107 +0000 UTC\nMutable:\tfalse\nReclaimable:\ttrue\nShared:\t\tfalse\nSize:\t\t137.72MB\nDescription:\tmount / from exec /bin/sh -c pip install --no-cache-dir .\nUsage count:\t1\nLast used:\t2026-11-30 10:30:37.222059707 +0000 UTC\nType:\t\tregular\n\nReclaimable:\t315.04MB\nTotal:\t\t315.04MB\n"
+   },
+   "proxy": {
+    "canonical_used": [
+     "files.pythonhosted.org",
+     "pypi.org"
+    ],
+    "asked": [
+     "registry-1.docker.io",
+     "auth.docker.io",
+     "production.cloudfront.docker.com"
+    ],
+    "approved_non_canonical": [
+     "registry-1.docker.io",
+     "auth.docker.io",
+     "production.cloudfront.docker.com"
+    ],
+    "denied": [],
+    "refused": [],
+    "proxy_full": false
+   }
+  },
+  {
+   "name": "mix-infra-compose (2-stage Dockerfile, target=runtime, as-is)",
+   "dockerfile": "Dockerfile",
+   "context": ".",
+   "target": "runtime",
+   "profile": "user1000-setuid-seccomp",
+   "network_gaps": [],
+   "total_seconds": 4.83,
+   "built": false,
+   "build_code": 1,
+   "load_code": 1,
+   "duration_seconds": 2.2,
+   "loaded_image": {},
+   "load_stdout": "",
+   "load_stderr": "unrecognized image format",
+   "error_tail": "#8 ERROR: failed to calculate checksum of ref csq8t9140y0lh07ynu97yd72p::tljejpapvaljck6ahuv5onfjj: \"/package-lock.json\": not found\nerror: failed to solve: failed to compute cache key: failed to calculate checksum of ref csq8t9140y0lh07ynu97yd72p::tljejpapvaljck6ahuv5onfjj: \"/package-lock.json\": not found",
+   "base_references": [
+    "docker.io/library/node:20.18.1-alpine"
+   ],
+   "downloaded_blobs": 1,
+   "downloaded_mib": 11.43,
+   "memory": {
+    "stats_peak_mib": 39.55,
+    "cgroup_peak_mib": 83.61,
+    "peak_mib": 83.61,
+    "daemon_log_tail": "ct.buildkit.worker.snapshotter:overlayfs], platforms=[linux/amd64 linux/amd64/v2 linux/amd64/v3 linux/amd64/v4 linux/386]\"\ntime=\"2026-11-30T10:30:42Z\" level=warning msg=\"skipping containerd worker, as \\\"/run/containerd/containerd.sock\\\" does not exist\"\ntime=\"2026-11-30T10:30:42Z\" level=info msg=\"found 1 workers, default=\\\"csq8t9140y0lh07ynu97yd72p\\\"\"\ntime=\"2026-11-30T10:30:42Z\" level=warning msg=\"currently, only the default worker can be used.\"\ntime=\"2026-11-30T10:30:42Z\" level=info msg=\"running server on [::]:1234\"\ntime=\"2026-11-30T10:30:43Z\" level=info msg=\"No non-localhost DNS nameservers are left in resolv.conf. Using default external servers\"\ntime=\"2026-11-30T10:30:44Z\" level=error msg=\"/moby.buildkit.v1.Control/Solve returned error: rpc error: code = Unknown desc = failed to compute cache key: failed to calculate checksum of ref csq8t9140y0lh07ynu97yd72p::tljejpapvaljck6ahuv5onfjj: \\\"/package-lock.json\\\": not found\" spanID=3dbf512ce11394ca traceID=7edb02711c7b771bf1c50c17513a89d8"
+   },
+   "buildkit_du": {
+    "total": "35.80MB",
+    "record_count": 8,
+    "pulled": [
+     {
+      "id": "igq2huq0zd2f33gh8l9e6p7hy",
+      "created at": "2026-11-30 10:30:43.666333216 +0000 UTC",
+      "mutable": "false",
+      "reclaimable": "35.80MB",
+      "shared": "false",
+      "size": "35.76MB",
+      "description": "pulled from docker.io/docker/dockerfile:1.7@sha256:a57df69d0ea827fb7266491f2813635de6f17269be881f696fbfdf2d83dda33e",
+      "usage count": "1",
+      "last used": "2026-11-30 10:30:44.325113616 +0000 UTC",
+      "type": "frontend"
+     }
+    ],
+    "raw_tail": "319647856 +0000 UTC\nType:\t\tregular\n\nID:\t\tv1ft71ktb1llt4zclh1byfj9r\nParents:\thyqna9xj2erpsv48tbsy8gvmt\nCreated at:\t2026-11-30 10:30:44.319242036 +0000 UTC\nMutable:\tfalse\nReclaimable:\ttrue\nShared:\t\tfalse\nSize:\t\t0B\nUsage count:\t1\nLast used:\t2026-11-30 10:30:44.325618356 +0000 UTC\nType:\t\tregular\n\nID:\t\tr5nrwpjbcj60dte3tqc0jp8i7\nCreated at:\t2026-11-30 10:30:44.289006336 +0000 UTC\nMutable:\ttrue\nReclaimable:\ttrue\nShared:\t\tfalse\nSize:\t\t8.19kB\nDescription:\tlocal source for context\nUsage count:\t1\nLast used:\t2026-11-30 10:30:44.325525736 +0000 UTC\nType:\t\tsource.local\n\nID:\t\ttsc13mqykdxkoqxdh86x5a50g\nCreated at:\t2026-11-30 10:30:42.417867026 +0000 UTC\nMutable:\ttrue\nReclaimable:\ttrue\nShared:\t\tfalse\nSize:\t\t8.19kB\nDescription:\tlocal source for dockerfile\nUsage count:\t1\nLast used:\t2026-11-30 10:30:44.325012996 +0000 UTC\nType:\t\tsource.local\n\nID:\t\toqwm8dxoj470dyhvmbhpy9wqh\nCreated at:\t2026-11-30 10:30:44.312437776 +0000 UTC\nMutable:\ttrue\nReclaimable:\ttrue\nShared:\t\tfalse\nSize:\t\t20.48kB\nDescription:\tlocal source for context\nUsage count:\t1\nLast used:\t2026-11-30 10:30:44.325335066 +0000 UTC\nType:\t\tsource.local\n\nID:\t\tigq2huq0zd2f33gh8l9e6p7hy\nCreated at:\t2026-11-30 10:30:43.666333216 +0000 UTC\nMutable:\tfalse\nReclaimable:\ttrue\nShared:\t\tfalse\nSize:\t\t35.76MB\nDescription:\tpulled from docker.io/docker/dockerfile:1.7@sha256:a57df69d0ea827fb7266491f2813635de6f17269be881f696fbfdf2d83dda33e\nUsage count:\t1\nLast used:\t2026-11-30 10:30:44.325113616 +0000 UTC\nType:\t\tfrontend\n\nReclaimable:\t35.80MB\nTotal:\t\t35.80MB\n"
+   },
+   "proxy": {
+    "canonical_used": [],
+    "asked": [
+     "registry-1.docker.io",
+     "auth.docker.io",
+     "production.cloudfront.docker.com"
+    ],
+    "approved_non_canonical": [
+     "registry-1.docker.io",
+     "auth.docker.io",
+     "production.cloudfront.docker.com"
+    ],
+    "denied": [],
+    "refused": [],
+    "proxy_full": false
+   }
+  },
+  {
+   "name": "real-bank-of-anthos (src/frontend/Dockerfile)",
+   "dockerfile": "src/frontend/Dockerfile",
+   "context": "src/frontend",
+   "target": "",
+   "profile": "user1000-setuid-seccomp",
+   "network_gaps": [],
+   "total_seconds": 13.12,
+   "built": true,
+   "build_code": 0,
+   "load_code": 0,
+   "duration_seconds": 11.11,
+   "loaded_image": {
+    "id": "sha256:4a68bf20ea21e3372",
+    "size_mib": 306.05,
+    "exposed_ports": [],
+    "cmd": [
+     "/bin/sh",
+     "-c",
+     "gunicorn -b :$PORT --threads 4 --log-config logging.conf --log-level=$LOG_LEVEL \"frontend:create_app()\""
+    ],
+    "entrypoint": null,
+    "user": ""
+   },
+   "load_stdout": "Loaded image: bench-boa-frontend:latest",
+   "load_stderr": "",
+   "error_tail": "",
+   "base_references": [
+    "docker.io/library/python:3.14.7-slim@sha256:cad9a2c871761c413caa6fdd6441c783451e740a48aaeba60ae62a8b53525ef6",
+    "ghcr.io/astral-sh/uv:latest"
+   ],
+   "downloaded_blobs": 6,
+   "downloaded_mib": 63.21,
+   "memory": {
+    "stats_peak_mib": 98.31,
+    "cgroup_peak_mib": 575.75,
+    "peak_mib": 575.75,
+    "daemon_log_tail": "Z\" level=info msg=\"found worker \\\"38nextsdx40x19tvpp3z1d1ut\\\", labels=map[org.mobyproject.buildkit.worker.executor:oci org.mobyproject.buildkit.worker.hostname:9d957b41bd03 org.mobyproject.buildkit.worker.network:host org.mobyproject.buildkit.worker.oci.process-mode:no-sandbox org.mobyproject.buildkit.worker.selinux.enabled:false org.mobyproject.buildkit.worker.snapshotter:overlayfs], platforms=[linux/amd64 linux/amd64/v2 linux/amd64/v3 linux/amd64/v4 linux/386]\"\ntime=\"2026-11-30T10:30:46Z\" level=warning msg=\"skipping containerd worker, as \\\"/run/containerd/containerd.sock\\\" does not exist\"\ntime=\"2026-11-30T10:30:46Z\" level=info msg=\"found 1 workers, default=\\\"38nextsdx40x19tvpp3z1d1ut\\\"\"\ntime=\"2026-11-30T10:30:46Z\" level=warning msg=\"currently, only the default worker can be used.\"\ntime=\"2026-11-30T10:30:46Z\" level=info msg=\"running server on [::]:1234\"\ntime=\"2026-11-30T10:30:50Z\" level=info msg=\"No non-localhost DNS nameservers are left in resolv.conf. Using default external servers\""
+   },
+   "buildkit_du": {
+    "total": "493.99MB",
+    "record_count": 16,
+    "pulled": [
+     {
+      "id": "31ouumrjcccxjvbdif1j6tlil",
+      "parents": "otik7bhvrlbwijbsnp6snajyb",
+      "created at": "2026-11-30 10:30:49.020398635 +0000 UTC",
+      "mutable": "false",
+      "reclaimable": "true",
+      "shared": "false",
+      "size": "8.29kB",
+      "description": "pulled from ghcr.io/astral-sh/uv:latest@sha256:a3ea1357342c1a4bf9a0c53a3deb1b55379aefa037338d8113d5771efa01774f",
+      "usage count": "1",
+      "last used": "2026-11-30 10:30:56.545709025 +0000 UTC",
+      "type": "regular"
+     },
+     {
+      "id": "og8jc5bjjq30x5cbxrum6o5nw",
+      "parents": "w40br7rtgacqs8spxwnf74kpd",
+      "created at": "2026-11-30 10:30:49.026118495 +0000 UTC",
+      "mutable": "false",
+      "reclaimable": "true",
+      "shared": "false",
+      "size": "16.63kB",
+      "description": "pulled from docker.io/library/python:3.14.7-slim@sha256:cad9a2c871761c413caa6fdd6441c783451e740a48aaeba60ae62a8b53525ef6",
+      "usage count": "1",
+      "last used": "2026-11-30 10:30:56.547831055 +0000 UTC",
+      "type": "regular"
+     },
+     {
+      "id": "c27gfmy3sjdp8dp32nuku6jya",
+      "parents": "1lpdqmhlx1wl9j8x6tznrvcg4",
+      "created at": "2026-11-30 10:30:49.019342555 +0000 UTC",
+      "mutable": "false",
+      "reclaimable": "true",
+      "shared": "false",
+      "size": "17.43MB",
+      "description": "pulled from docker.io/library/python:3.14.7-slim@sha256:cad9a2c871761c413caa6fdd6441c783451e740a48aaeba60ae62a8b53525ef6",
+      "usage count": "1",
+      "last used": "2026-11-30 10:30:49.023100685 +0000 UTC",
+      "type": "regular"
+     },
+     {
+      "id": "w40br7rtgacqs8spxwnf74kpd",
+      "parents": "c27gfmy3sjdp8dp32nuku6jya",
+      "created at": "2026-11-30 10:30:49.022425025 +0000 UTC",
+      "mutable": "false",
+      "reclaimable": "true",
+      "shared": "false",
+      "size": "54.33MB",
+      "description": "pulled from docker.io/library/python:3.14.7-slim@sha256:cad9a2c871761c413caa6fdd6441c783451e740a48aaeba60ae62a8b53525ef6",
+      "usage count": "1",
+      "last used": "2026-11-30 10:30:49.026683755 +0000 UTC",
+      "type": "regular"
+     },
+     {
+      "id": "otik7bhvrlbwijbsnp6snajyb",
+      "created at": "2026-11-30 10:30:49.017189705 +0000 UTC",
+      "mutable": "false",
+      "reclaimable": "true",
+      "shared": "false",
+      "size": "63.67MB",
+      "description": "pulled from ghcr.io/astral-sh/uv:latest@sha256:a3ea1357342c1a4bf9a0c53a3deb1b55379aefa037338d8113d5771efa01774f",
+      "usage count": "1",
+      "last used": "2026-11-30 10:30:49.021076565 +0000 UTC",
+      "type": "regular"
+     },
+     {
+      "id": "1lpdqmhlx1wl9j8x6tznrvcg4",
+      "created at": "2026-11-30 10:30:49.018354455 +0000 UTC",
+      "mutable": "false",
+      "reclaimable": "493.99MB",
+      "shared": "false",
+      "size": "117.25MB",
+      "description": "pulled from docker.io/library/python:3.14.7-slim@sha256:cad9a2c871761c413caa6fdd6441c783451e740a48aaeba60ae62a8b53525ef6",
+      "usage count": "1",
+      "last used": "2026-11-30 10:30:49.019737205 +0000 UTC",
+      "type": "regular"
+     }
+    ],
+    "raw_tail": "unt:\t1\nLast used:\t2026-11-30 10:30:56.547159215 +0000 UTC\nType:\t\tregular\n\nID:\t\t2qhhenztzt7n4suayf3vzsde8\nParents:\tog8jc5bjjq30x5cbxrum6o5nw\nCreated at:\t2026-11-30 10:30:50.369138965 +0000 UTC\nMutable:\tfalse\nReclaimable:\ttrue\nShared:\t\tfalse\nSize:\t\t62.52MB\nDescription:\t[base 2/2] COPY --from=ghcr.io/astral-sh/uv:latest /uv /bin/uv\nUsage count:\t1\nLast used:\t2026-11-30 10:30:56.546959965 +0000 UTC\nType:\t\tregular\n\nID:\t\totik7bhvrlbwijbsnp6snajyb\nCreated at:\t2026-11-30 10:30:49.017189705 +0000 UTC\nMutable:\tfalse\nReclaimable:\ttrue\nShared:\t\tfalse\nSize:\t\t63.67MB\nDescription:\tpulled from ghcr.io/astral-sh/uv:latest@sha256:a3ea1357342c1a4bf9a0c53a3deb1b55379aefa037338d8113d5771efa01774f\nUsage count:\t1\nLast used:\t2026-11-30 10:30:49.021076565 +0000 UTC\nType:\t\tregular\n\nID:\t\ttsrtvqevihft0f2yiprnug9aq\nParents:\tw38rbtimtvrchynatpffbn3ha\nCreated at:\t2026-11-30 10:30:51.335458135 +0000 UTC\nMutable:\tfalse\nReclaimable:\ttrue\nShared:\t\tfalse\nSize:\t\t68.89MB\nDescription:\t[stage-2 2/4] COPY --from=builder /app/.venv /app/.venv\nUsage count:\t1\nLast used:\t2026-11-30 10:30:56.546861325 +0000 UTC\nType:\t\tregular\n\nID:\t\t1lpdqmhlx1wl9j8x6tznrvcg4\nCreated at:\t2026-11-30 10:30:49.018354455 +0000 UTC\nMutable:\tfalse\nReclaimable:\ttrue\nShared:\t\tfalse\nSize:\t\t117.25MB\nDescription:\tpulled from docker.io/library/python:3.14.7-slim@sha256:cad9a2c871761c413caa6fdd6441c783451e740a48aaeba60ae62a8b53525ef6\nUsage count:\t1\nLast used:\t2026-11-30 10:30:49.019737205 +0000 UTC\nType:\t\tregular\n\nReclaimable:\t493.99MB\nTotal:\t\t493.99MB\n"
+   },
+   "proxy": {
+    "canonical_used": [
+     "files.pythonhosted.org"
+    ],
+    "asked": [
+     "ghcr.io",
+     "registry-1.docker.io",
+     "auth.docker.io",
+     "pkg-containers.githubusercontent.com",
+     "production.cloudfront.docker.com"
+    ],
+    "approved_non_canonical": [
+     "ghcr.io",
+     "registry-1.docker.io",
+     "auth.docker.io",
+     "pkg-containers.githubusercontent.com",
+     "production.cloudfront.docker.com"
+    ],
+    "denied": [],
+    "refused": [],
+    "proxy_full": false
+   },
+   "source": {
+    "repo": "https://github.com/GoogleCloudPlatform/bank-of-anthos",
+    "commit": "db35fea9fd090150e2398106aadb475576f80d94",
+    "licence": "Apache-2.0",
+    "why": "several services in two languages (Python and Java) that call each other over HTTP with a signed token, two databases, and a load generator"
+   },
+   "dockerfile_lines": 49
+  },
+  {
+   "name": "real-svc-voting-app (compose:result, target=default)",
+   "dockerfile": "result/Dockerfile",
+   "context": "result",
+   "target": "",
+   "profile": "user1000-setuid-seccomp",
+   "network_gaps": [],
+   "total_seconds": 15.08,
+   "built": true,
+   "build_code": 0,
+   "load_code": 0,
+   "duration_seconds": 12.13,
+   "loaded_image": {
+    "id": "sha256:e8367c4de98162f11",
+    "size_mib": 306.71,
+    "exposed_ports": [
+     "80/tcp"
+    ],
+    "cmd": [
+     "node",
+     "server.js"
+    ],
+    "entrypoint": [
+     "/usr/bin/tini",
+     "--"
+    ],
+    "user": ""
+   },
+   "load_stdout": "Loaded image: bench-voting-result:latest",
+   "load_stderr": "",
+   "error_tail": "",
+   "base_references": [
+    "docker.io/library/node:18-slim"
+   ],
+   "downloaded_blobs": 5,
+   "downloaded_mib": 65.03,
+   "memory": {
+    "stats_peak_mib": 175.0,
+    "cgroup_peak_mib": 499.19,
+    "peak_mib": 499.19,
+    "daemon_log_tail": "Z\" level=info msg=\"found worker \\\"04gbz5ifzup2ca36twwrrscnn\\\", labels=map[org.mobyproject.buildkit.worker.executor:oci org.mobyproject.buildkit.worker.hostname:790c9de36dbc org.mobyproject.buildkit.worker.network:host org.mobyproject.buildkit.worker.oci.process-mode:no-sandbox org.mobyproject.buildkit.worker.selinux.enabled:false org.mobyproject.buildkit.worker.snapshotter:overlayfs], platforms=[linux/amd64 linux/amd64/v2 linux/amd64/v3 linux/amd64/v4 linux/386]\"\ntime=\"2026-11-30T10:31:00Z\" level=warning msg=\"skipping containerd worker, as \\\"/run/containerd/containerd.sock\\\" does not exist\"\ntime=\"2026-11-30T10:31:00Z\" level=info msg=\"found 1 workers, default=\\\"04gbz5ifzup2ca36twwrrscnn\\\"\"\ntime=\"2026-11-30T10:31:00Z\" level=warning msg=\"currently, only the default worker can be used.\"\ntime=\"2026-11-30T10:31:00Z\" level=info msg=\"running server on [::]:1234\"\ntime=\"2026-11-30T10:31:03Z\" level=info msg=\"No non-localhost DNS nameservers are left in resolv.conf. Using default external servers\""
+   },
+   "buildkit_du": {
+    "total": "322.83MB",
+    "record_count": 14,
+    "pulled": [
+     {
+      "id": "imce6g0hw7vdy662gbhcc3i0l",
+      "parents": "3a8nneqqseja0gfxtikafx2tl",
+      "created at": "2026-11-30 10:31:01.746429744 +0000 UTC",
+      "mutable": "false",
+      "reclaimable": "true",
+      "shared": "false",
+      "size": "20.93kB",
+      "description": "pulled from docker.io/library/node:18-slim@sha256:f9ab18e354e6855ae56ef2b290dd225c1e51a564f87584b9bd21dd651838830e",
+      "usage count": "1",
+      "last used": "2026-11-30 10:31:10.715844313 +0000 UTC",
+      "type": "regular"
+     },
+     {
+      "id": "twpac116843zz45w0f5pto5bz",
+      "parents": "wtpcwdehsbb8jbp742ukarhdb",
+      "created at": "2026-11-30 10:31:01.742675064 +0000 UTC",
+      "mutable": "false",
+      "reclaimable": "true",
+      "shared": "false",
+      "size": "72.94kB",
+      "description": "pulled from docker.io/library/node:18-slim@sha256:f9ab18e354e6855ae56ef2b290dd225c1e51a564f87584b9bd21dd651838830e",
+      "usage count": "1",
+      "last used": "2026-11-30 10:31:01.744445874 +0000 UTC",
+      "type": "regular"
+     },
+     {
+      "id": "3a8nneqqseja0gfxtikafx2tl",
+      "parents": "4ikmekl6o87n89megqkdruedg",
+      "created at": "2026-11-30 10:31:01.745235324 +0000 UTC",
+      "mutable": "false",
+      "reclaimable": "true",
+      "shared": "false",
+      "size": "9.03MB",
+      "description": "pulled from docker.io/library/node:18-slim@sha256:f9ab18e354e6855ae56ef2b290dd225c1e51a564f87584b9bd21dd651838830e",
+      "usage count": "1",
+      "last used": "2026-11-30 10:31:01.746907914 +0000 UTC",
+      "type": "regular"
+     },
+     {
+      "id": "wtpcwdehsbb8jbp742ukarhdb",
+      "created at": "2026-11-30 10:31:01.741273664 +0000 UTC",
+      "mutable": "false",
+      "reclaimable": "true",
+      "shared": "false",
+      "size": "113.45MB",
+      "description": "pulled from docker.io/library/node:18-slim@sha256:f9ab18e354e6855ae56ef2b290dd225c1e51a564f87584b9bd21dd651838830e",
+      "usage count": "1",
+      "last used": "2026-11-30 10:31:01.743168844 +0000 UTC",
+      "type": "regular"
+     },
+     {
+      "id": "4ikmekl6o87n89megqkdruedg",
+      "parents": "twpac116843zz45w0f5pto5bz",
+      "created at": "2026-11-30 10:31:01.744141874 +0000 UTC",
+      "mutable": "false",
+      "reclaimable": "322.83MB",
+      "shared": "false",
+      "size": "156.63MB",
+      "description": "pulled from docker.io/library/node:18-slim@sha256:f9ab18e354e6855ae56ef2b290dd225c1e51a564f87584b9bd21dd651838830e",
+      "usage count": "1",
+      "last used": "2026-11-30 10:31:01.745661504 +0000 UTC",
+      "type": "regular"
+     }
+    ],
+    "raw_tail": "31:08.505966014 +0000 UTC\nMutable:\tfalse\nReclaimable:\ttrue\nShared:\t\tfalse\nSize:\t\t15.03MB\nDescription:\tmount / from exec /bin/sh -c npm ci &&  npm cache clean --force &&  mv /usr/local/app/node_modules /node_modules\nUsage count:\t1\nLast used:\t2026-11-30 10:31:10.714766493 +0000 UTC\nType:\t\tregular\n\nID:\t\t289875y9xb5hua2jsk57tddzl\nParents:\timce6g0hw7vdy662gbhcc3i0l\nCreated at:\t2026-11-30 10:31:05.938891294 +0000 UTC\nMutable:\tfalse\nReclaimable:\ttrue\nShared:\t\tfalse\nSize:\t\t18.45MB\nDescription:\tmount / from exec /bin/sh -c apt-get update &&     apt-get install -y --no-install-recommends curl tini &&     rm -rf /var/lib/apt/lists/*\nUsage count:\t1\nLast used:\t2026-11-30 10:31:10.715470263 +0000 UTC\nType:\t\tregular\n\nID:\t\twtpcwdehsbb8jbp742ukarhdb\nCreated at:\t2026-11-30 10:31:01.741273664 +0000 UTC\nMutable:\tfalse\nReclaimable:\ttrue\nShared:\t\tfalse\nSize:\t\t113.45MB\nDescription:\tpulled from docker.io/library/node:18-slim@sha256:f9ab18e354e6855ae56ef2b290dd225c1e51a564f87584b9bd21dd651838830e\nUsage count:\t1\nLast used:\t2026-11-30 10:31:01.743168844 +0000 UTC\nType:\t\tregular\n\nID:\t\t4ikmekl6o87n89megqkdruedg\nParents:\ttwpac116843zz45w0f5pto5bz\nCreated at:\t2026-11-30 10:31:01.744141874 +0000 UTC\nMutable:\tfalse\nReclaimable:\ttrue\nShared:\t\tfalse\nSize:\t\t156.63MB\nDescription:\tpulled from docker.io/library/node:18-slim@sha256:f9ab18e354e6855ae56ef2b290dd225c1e51a564f87584b9bd21dd651838830e\nUsage count:\t1\nLast used:\t2026-11-30 10:31:01.745661504 +0000 UTC\nType:\t\tregular\n\nReclaimable:\t322.83MB\nTotal:\t\t322.83MB\n"
+   },
+   "proxy": {
+    "canonical_used": [
+     "http://deb.debian.org",
+     "registry.npmjs.org"
+    ],
+    "asked": [
+     "registry-1.docker.io",
+     "auth.docker.io",
+     "production.cloudfront.docker.com"
+    ],
+    "approved_non_canonical": [
+     "registry-1.docker.io",
+     "auth.docker.io",
+     "production.cloudfront.docker.com"
+    ],
+    "denied": [],
+    "refused": [],
+    "proxy_full": false
+   }
+  },
+  {
+   "name": "real-svc-voting-app (compose:vote, target=dev)",
+   "dockerfile": "vote/Dockerfile",
+   "context": "vote",
+   "target": "dev",
+   "profile": "user1000-setuid-seccomp",
+   "network_gaps": [],
+   "total_seconds": 14.99,
+   "built": true,
+   "build_code": 0,
+   "load_code": 0,
+   "duration_seconds": 12.4,
+   "loaded_image": {
+    "id": "sha256:859a4cdf908f44605",
+    "size_mib": 233.47,
+    "exposed_ports": [],
+    "cmd": [
+     "python",
+     "app.py"
+    ],
+    "entrypoint": null,
+    "user": ""
+   },
+   "load_stdout": "Loaded image: bench-voting-vote:latest",
+   "load_stderr": "",
+   "error_tail": "",
+   "base_references": [
+    "docker.io/library/python:3.11-slim"
+   ],
+   "downloaded_blobs": 4,
+   "downloaded_mib": 43.49,
+   "memory": {
+    "stats_peak_mib": 136.9,
+    "cgroup_peak_mib": 392.15,
+    "peak_mib": 392.15,
+    "daemon_log_tail": "Z\" level=info msg=\"found worker \\\"uq8au6glzxvzlnbipohvalt3f\\\", labels=map[org.mobyproject.buildkit.worker.executor:oci org.mobyproject.buildkit.worker.hostname:6add7119191f org.mobyproject.buildkit.worker.network:host org.mobyproject.buildkit.worker.oci.process-mode:no-sandbox org.mobyproject.buildkit.worker.selinux.enabled:false org.mobyproject.buildkit.worker.snapshotter:overlayfs], platforms=[linux/amd64 linux/amd64/v2 linux/amd64/v3 linux/amd64/v4 linux/386]\"\ntime=\"2026-11-30T10:31:15Z\" level=warning msg=\"skipping containerd worker, as \\\"/run/containerd/containerd.sock\\\" does not exist\"\ntime=\"2026-11-30T10:31:15Z\" level=info msg=\"found 1 workers, default=\\\"uq8au6glzxvzlnbipohvalt3f\\\"\"\ntime=\"2026-11-30T10:31:15Z\" level=warning msg=\"currently, only the default worker can be used.\"\ntime=\"2026-11-30T10:31:15Z\" level=info msg=\"running server on [::]:1234\"\ntime=\"2026-11-30T10:31:18Z\" level=info msg=\"No non-localhost DNS nameservers are left in resolv.conf. Using default external servers\""
+   },
+   "buildkit_du": {
+    "total": "245.69MB",
+    "record_count": 12,
+    "pulled": [
+     {
+      "id": "suxkplgr8k78kd43ev098ko26",
+      "parents": "qrqmpvjpkkswgn2bt3zzhqnqx",
+      "created at": "2026-11-30 10:31:16.887390173 +0000 UTC",
+      "mutable": "false",
+      "reclaimable": "true",
+      "shared": "false",
+      "size": "16.63kB",
+      "description": "pulled from docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34",
+      "usage count": "1",
+      "last used": "2026-11-30 10:31:26.426920962 +0000 UTC",
+      "type": "regular"
+     },
+     {
+      "id": "7k7e4k0wpfmbwhgm8mxqhky55",
+      "parents": "w0keq45yg9wpubl2r3mblfspa",
+      "created at": "2026-11-30 10:31:16.884103853 +0000 UTC",
+      "mutable": "false",
+      "reclaimable": "true",
+      "shared": "false",
+      "size": "6.22MB",
+      "description": "pulled from docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34",
+      "usage count": "1",
+      "last used": "2026-11-30 10:31:16.886256023 +0000 UTC",
+      "type": "regular"
+     },
+     {
+      "id": "qrqmpvjpkkswgn2bt3zzhqnqx",
+      "parents": "7k7e4k0wpfmbwhgm8mxqhky55",
+      "created at": "2026-11-30 10:31:16.885945773 +0000 UTC",
+      "mutable": "false",
+      "reclaimable": "true",
+      "shared": "false",
+      "size": "63.33MB",
+      "description": "pulled from docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34",
+      "usage count": "1",
+      "last used": "2026-11-30 10:31:16.888168263 +0000 UTC",
+      "type": "regular"
+     },
+     {
+      "id": "w0keq45yg9wpubl2r3mblfspa",
+      "created at": "2026-11-30 10:31:16.883008363 +0000 UTC",
+      "mutable": "false",
+      "reclaimable": "245.69MB",
+      "shared": "false",
+      "size": "117.49MB",
+      "description": "pulled from docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34",
+      "usage count": "1",
+      "last used": "2026-11-30 10:31:16.884554753 +0000 UTC",
+      "type": "regular"
+     }
+    ],
+    "raw_tail": "v098ko26\nCreated at:\t2026-11-30 10:31:21.270294762 +0000 UTC\nMutable:\tfalse\nReclaimable:\ttrue\nShared:\t\tfalse\nSize:\t\t19.47MB\nDescription:\tmount / from exec /bin/sh -c apt-get update &&     apt-get install -y --no-install-recommends curl &&     rm -rf /var/lib/apt/lists/*\nUsage count:\t1\nLast used:\t2026-11-30 10:31:26.426057242 +0000 UTC\nType:\t\tregular\n\nID:\t\tu9u7i9t57wt74imfsl558put2\nParents:\t9ouyi52sew2aipxs5ser89t0v\nCreated at:\t2026-11-30 10:31:23.590536142 +0000 UTC\nMutable:\tfalse\nReclaimable:\ttrue\nShared:\t\tfalse\nSize:\t\t37.07MB\nDescription:\tmount / from exec /bin/sh -c pip install --no-cache-dir -r requirements.txt\nUsage count:\t1\nLast used:\t2026-11-30 10:31:26.426204072 +0000 UTC\nType:\t\tregular\n\nID:\t\tqrqmpvjpkkswgn2bt3zzhqnqx\nParents:\t7k7e4k0wpfmbwhgm8mxqhky55\nCreated at:\t2026-11-30 10:31:16.885945773 +0000 UTC\nMutable:\tfalse\nReclaimable:\ttrue\nShared:\t\tfalse\nSize:\t\t63.33MB\nDescription:\tpulled from docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34\nUsage count:\t1\nLast used:\t2026-11-30 10:31:16.888168263 +0000 UTC\nType:\t\tregular\n\nID:\t\tw0keq45yg9wpubl2r3mblfspa\nCreated at:\t2026-11-30 10:31:16.883008363 +0000 UTC\nMutable:\tfalse\nReclaimable:\ttrue\nShared:\t\tfalse\nSize:\t\t117.49MB\nDescription:\tpulled from docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34\nUsage count:\t1\nLast used:\t2026-11-30 10:31:16.884554753 +0000 UTC\nType:\t\tregular\n\nReclaimable:\t245.69MB\nTotal:\t\t245.69MB\n"
+   },
+   "proxy": {
+    "canonical_used": [
+     "files.pythonhosted.org",
+     "http://deb.debian.org",
+     "pypi.org"
+    ],
+    "asked": [
+     "registry-1.docker.io",
+     "auth.docker.io",
+     "production.cloudfront.docker.com"
+    ],
+    "approved_non_canonical": [
+     "registry-1.docker.io",
+     "auth.docker.io",
+     "production.cloudfront.docker.com"
+    ],
+    "denied": [],
+    "refused": [],
+    "proxy_full": false
+   }
+  },
+  {
+   "name": "real-svc-voting-app (compose:worker, target=default)",
+   "dockerfile": "worker/Dockerfile",
+   "context": "worker",
+   "target": "",
+   "profile": "user1000-setuid-seccomp",
+   "network_gaps": [],
+   "total_seconds": 15.02,
+   "built": true,
+   "build_code": 0,
+   "load_code": 0,
+   "duration_seconds": 12.86,
+   "loaded_image": {
+    "id": "sha256:091558de5ee0da5c8",
+    "size_mib": 274.26,
+    "exposed_ports": [],
+    "cmd": null,
+    "entrypoint": [
+     "dotnet",
+     "Worker.dll"
+    ],
+    "user": ""
+   },
+   "load_stdout": "Loaded image: bench-voting-worker:latest",
+   "load_stderr": "",
+   "error_tail": "",
+   "base_references": [
+    "mcr.microsoft.com/dotnet/runtime:7.0",
+    "mcr.microsoft.com/dotnet/sdk:7.0"
+   ],
+   "downloaded_blobs": 8,
+   "downloaded_mib": 294.6,
+   "memory": {
+    "stats_peak_mib": 209.9,
+    "cgroup_peak_mib": 1490.52,
+    "peak_mib": 1490.52,
+    "daemon_log_tail": "Z\" level=info msg=\"found worker \\\"dfb2xmfl1f3wzjt4cmba069zo\\\", labels=map[org.mobyproject.buildkit.worker.executor:oci org.mobyproject.buildkit.worker.hostname:e81f4fb9644a org.mobyproject.buildkit.worker.network:host org.mobyproject.buildkit.worker.oci.process-mode:no-sandbox org.mobyproject.buildkit.worker.selinux.enabled:false org.mobyproject.buildkit.worker.snapshotter:overlayfs], platforms=[linux/amd64 linux/amd64/v2 linux/amd64/v3 linux/amd64/v4 linux/386]\"\ntime=\"2026-11-30T10:31:30Z\" level=warning msg=\"skipping containerd worker, as \\\"/run/containerd/containerd.sock\\\" does not exist\"\ntime=\"2026-11-30T10:31:30Z\" level=info msg=\"found 1 workers, default=\\\"dfb2xmfl1f3wzjt4cmba069zo\\\"\"\ntime=\"2026-11-30T10:31:30Z\" level=warning msg=\"currently, only the default worker can be used.\"\ntime=\"2026-11-30T10:31:30Z\" level=info msg=\"running server on [::]:1234\"\ntime=\"2026-11-30T10:31:36Z\" level=info msg=\"No non-localhost DNS nameservers are left in resolv.conf. Using default external servers\""
+   },
+   "buildkit_du": {
+    "total": "1.23GB",
+    "record_count": 19,
+    "pulled": [
+     {
+      "id": "zg3aeknz034wgkeyg206zl0jb",
+      "parents": "s3c3f13xwthqhlv7fga1tawgr",
+      "created at": "2026-11-30 10:31:31.409001322 +0000 UTC",
+      "mutable": "false",
+      "reclaimable": "true",
+      "shared": "false",
+      "size": "12.44kB",
+      "description": "pulled from mcr.microsoft.com/dotnet/runtime:7.0@sha256:8cd26108e7a329458e5b84342816ae39b2b38bd041cfdc0b79b8cf1c0e0d376f",
+      "usage count": "1",
+      "last used": "2026-11-30 10:31:41.919080571 +0000 UTC",
+      "type": "regular"
+     },
+     {
+      "id": "fed90fhuqml7pyot9s319t4oh",
+      "parents": "zg3aeknz034wgkeyg206zl0jb",
+      "created at": "2026-11-30 10:31:31.411170092 +0000 UTC",
+      "mutable": "false",
+      "reclaimable": "true",
+      "shared": "false",
+      "size": "32.24MB",
+      "description": "pulled from mcr.microsoft.com/dotnet/sdk:7.0@sha256:d32bd65cf5843f413e81f5d917057c82da99737cb1637e905a1a4bc2e7ec6c8d",
+      "usage count": "1",
+      "last used": "2026-11-30 10:31:31.416760022 +0000 UTC",
+      "type": "regular"
+     },
+     {
+      "id": "8li5pctfxijp2zidbzbo29wvv",
+      "parents": "kzc7iry9v53ss5rw24xoy7k04",
+      "created at": "2026-11-30 10:31:31.405953912 +0000 UTC",
+      "mutable": "false",
+      "reclaimable": "true",
+      "shared": "false",
+      "size": "52.21MB",
+      "description": "pulled from mcr.microsoft.com/dotnet/sdk:7.0@sha256:d32bd65cf5843f413e81f5d917057c82da99737cb1637e905a1a4bc2e7ec6c8d",
+      "usage count": "1",
+      "last used": "2026-11-30 10:31:31.408226642 +0000 UTC",
+      "type": "regular"
+     },
+     {
+      "id": "gxahekaf635qgvf5txwwe06ry",
+      "parents": "ht0h0f7w8nqei7jym2dgs05m8",
+      "created at": "2026-11-30 10:31:31.418753812 +0000 UTC",
+      "mutable": "false",
+      "reclaimable": "true",
+      "shared": "false",
+      "size": "56.80MB",
+      "description": "pulled from mcr.microsoft.com/dotnet/sdk:7.0@sha256:d32bd65cf5843f413e81f5d917057c82da99737cb1637e905a1a4bc2e7ec6c8d",
+      "usage count": "1",
+      "last used": "2026-11-30 10:31:41.920340081 +0000 UTC",
+      "type": "regular"
+     },
+     {
+      "id": "s3c3f13xwthqhlv7fga1tawgr",
+      "parents": "8li5pctfxijp2zidbzbo29wvv",
+      "created at": "2026-11-30 10:31:31.407565542 +0000 UTC",
+      "mutable": "false",
+      "reclaimable": "true",
+      "shared": "false",
+      "size": "106.13MB",
+      "description": "pulled from mcr.microsoft.com/dotnet/sdk:7.0@sha256:d32bd65cf5843f413e81f5d917057c82da99737cb1637e905a1a4bc2e7ec6c8d",
+      "usage count": "1",
+      "last used": "2026-11-30 10:31:31.410138882 +0000 UTC",
+      "type": "regular"
+     },
+     {
+      "id": "1d5u6h4x389e0w7pyjtl0107p",
+      "parents": "fed90fhuqml7pyot9s319t4oh",
+      "created at": "2026-11-30 10:31:31.416185362 +0000 UTC",
+      "mutable": "false",
+      "reclaimable": "true",
+      "shared": "false",
+      "size": "106.55MB",
+      "description": "pulled from mcr.microsoft.com/dotnet/sdk:7.0@sha256:d32bd65cf5843f413e81f5d917057c82da99737cb1637e905a1a4bc2e7ec6c8d",
+      "usage count": "1",
+      "last used": "2026-11-30 10:31:31.418095832 +0000 UTC",
+      "type": "regular"
+     },
+     {
+      "id": "kzc7iry9v53ss5rw24xoy7k04",
+      "created at": "2026-11-30 10:31:31.404418592 +0000 UTC",
+      "mutable": "false",
+      "reclaimable": "true",
+      "shared": "false",
+      "size": "124.17MB",
+      "description": "pulled from mcr.microsoft.com/dotnet/sdk:7.0@sha256:d32bd65cf5843f413e81f5d917057c82da99737cb1637e905a1a4bc2e7ec6c8d",
+      "usage count": "1",
+      "last used": "2026-11-30 10:31:31.406642212 +0000 UTC",
+      "type": "regular"
+     },
+     {
+      "id": "ht0h0f7w8nqei7jym2dgs05m8",
+      "parents": "1d5u6h4x389e0w7pyjtl0107p",
+      "created at": "2026-11-30 10:31:31.417493872 +0000 UTC",
+      "mutable": "false",
+      "reclaimable": "1.23GB",
+      "shared": "false",
+      "size": "681.62MB",
+      "description": "pulled from mcr.microsoft.com/dotnet/sdk:7.0@sha256:d32bd65cf5843f413e81f5d917057c82da99737cb1637e905a1a4bc2e7ec6c8d",
+      "usage count": "1",
+      "last used": "2026-11-30 10:31:31.419190412 +0000 UTC",
+      "type": "regular"
+     }
+    ],
+    "raw_tail": ":\t2026-11-30 10:31:31.407565542 +0000 UTC\nMutable:\tfalse\nReclaimable:\ttrue\nShared:\t\tfalse\nSize:\t\t106.13MB\nDescription:\tpulled from mcr.microsoft.com/dotnet/sdk:7.0@sha256:d32bd65cf5843f413e81f5d917057c82da99737cb1637e905a1a4bc2e7ec6c8d\nUsage count:\t1\nLast used:\t2026-11-30 10:31:31.410138882 +0000 UTC\nType:\t\tregular\n\nID:\t\t1d5u6h4x389e0w7pyjtl0107p\nParents:\tfed90fhuqml7pyot9s319t4oh\nCreated at:\t2026-11-30 10:31:31.416185362 +0000 UTC\nMutable:\tfalse\nReclaimable:\ttrue\nShared:\t\tfalse\nSize:\t\t106.55MB\nDescription:\tpulled from mcr.microsoft.com/dotnet/sdk:7.0@sha256:d32bd65cf5843f413e81f5d917057c82da99737cb1637e905a1a4bc2e7ec6c8d\nUsage count:\t1\nLast used:\t2026-11-30 10:31:31.418095832 +0000 UTC\nType:\t\tregular\n\nID:\t\tkzc7iry9v53ss5rw24xoy7k04\nCreated at:\t2026-11-30 10:31:31.404418592 +0000 UTC\nMutable:\tfalse\nReclaimable:\ttrue\nShared:\t\tfalse\nSize:\t\t124.17MB\nDescription:\tpulled from mcr.microsoft.com/dotnet/sdk:7.0@sha256:d32bd65cf5843f413e81f5d917057c82da99737cb1637e905a1a4bc2e7ec6c8d\nUsage count:\t1\nLast used:\t2026-11-30 10:31:31.406642212 +0000 UTC\nType:\t\tregular\n\nID:\t\tht0h0f7w8nqei7jym2dgs05m8\nParents:\t1d5u6h4x389e0w7pyjtl0107p\nCreated at:\t2026-11-30 10:31:31.417493872 +0000 UTC\nMutable:\tfalse\nReclaimable:\ttrue\nShared:\t\tfalse\nSize:\t\t681.62MB\nDescription:\tpulled from mcr.microsoft.com/dotnet/sdk:7.0@sha256:d32bd65cf5843f413e81f5d917057c82da99737cb1637e905a1a4bc2e7ec6c8d\nUsage count:\t1\nLast used:\t2026-11-30 10:31:31.419190412 +0000 UTC\nType:\t\tregular\n\nReclaimable:\t1.23GB\nTotal:\t\t1.23GB\n"
+   },
+   "proxy": {
+    "canonical_used": [
+     "api.nuget.org"
+    ],
+    "asked": [
+     "mcr.microsoft.com",
+     "centralus.data.mcr.microsoft.com",
+     "dc.services.visualstudio.com"
+    ],
+    "approved_non_canonical": [
+     "mcr.microsoft.com",
+     "centralus.data.mcr.microsoft.com",
+     "dc.services.visualstudio.com"
+    ],
+    "denied": [],
+    "refused": [],
+    "proxy_full": false
+   }
+  }
+ ]
+}
