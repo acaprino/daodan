@@ -7,7 +7,7 @@ import { number, plural } from '../src/words.ts';
 import { isPreparing, preparation } from './repository.ts';
 import { MEMORY_REMEDY, memoryWords, passAlert, passWord } from './notices.ts';
 import type { CommandKind, Plan, PlanAction, PlanStep, Policy } from './server.ts';
-import { complete, ctx, pass, slug } from './snapshot.ts';
+import { complete, ctx, isOpenedFile, pass, slug } from './snapshot.ts';
 import type { Snapshot } from './snapshot.ts';
 
 type Run = Pick<Snapshot, 'server'>;
@@ -183,7 +183,7 @@ export function planPhase(s: Run): string {
   return running?.label ?? (memory && complete(s) ? memoryWords(memory) : PHASE[state ?? ''] ?? 'In attesa del passaggio del grafo');
 }
 
-const working = (s: Run) => !complete(s) || planSteps(s).some(row => row.status === 'running');
+const working = (s: Run) => !isOpenedFile(s) && (!complete(s) || planSteps(s).some(row => row.status === 'running'));
 // Whether an analysis is under way (preparing the repository or running its plan).
 export const runningAnalysis = (s: Run) => isPreparing(s) || (ctx(s) !== null && working(s));
 // What Windows says when an analysis ends while Daodan is not in front, or null while it is not over.
@@ -196,6 +196,7 @@ export function finishedNotice(s: Run): { title: string; text: string } | null {
 // Why the analysis cannot be made again now, or nothing: the server refuses while it, or the engine's work on it, runs.
 export function againOff(s: Run): string {
   if (!ctx(s)) return 'Scegli prima una repository.';
+  if (isOpenedFile(s)) return 'File .daodan aperto senza analisi attiva.';
   return working(s) || s.server?.links?.state === 'running' || s.server?.mapped?.state === 'running' ? 'L’analisi è in corso.' : '';
 }
 
@@ -207,6 +208,7 @@ export function statusOf(s: Run & Pick<Snapshot, 'serverError'>): { state: strin
   const work = preparation(s.server.job);
   if (isPreparing(s)) return { state: 'Preparazione in corso', tone: 'info', text: work?.step ?? '', percent: null };
   if (!ctx(s)) return { state: 'Nessuna repository', text: work ? `Preparazione non riuscita (${work.step})` : '', percent: null };
+  if (isOpenedFile(s)) return { state: 'File aperto', tone: 'success', text: ctx(s)!.opened_file ?? '', percent: null };
   if (working(s)) return { state: 'Analisi in corso', tone: 'info', text: planPhase(s), percent: planPercent(s) };
   const whole = passAlert(s) === null || pass(s).state === 'off';
   return { state: whole ? 'Contesto pronto' : 'Analisi incompleta', tone: whole ? 'success' : 'warning', text: planPhase(s), percent: null };

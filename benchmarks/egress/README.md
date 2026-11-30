@@ -45,7 +45,7 @@ Provenienza di Smokescreen, verificata il 27 novembre 2026 da una funzione Modal
 
 | Riga | Docker ≥ 28 / Kiri ≥ 0.3.0 | Motori precedenti (Kiri < 0.3.0, Docker 27, Podman) |
 |---|---|---|
-| `direct-network-gateway` (TCP al gateway della rete della preparazione) | bloccata (misurata su Docker ≥ 28, sopra) | raggiunta: atteso, miglioramento futuro (non misurato qui; prima corsa rossa `ap-c9r58rXxewDbWV64u5wPwf` con la sola `--internal`) |
+| `direct-network-gateway` (TCP al gateway della rete della preparazione) | bloccata (misurata su Docker ≥ 28 sopra e su Kiri 0.3.0 Windows/WSL 2 il 30 novembre 2026 in `test_own_engine_leaves_the_network_wsl_shares_as_it_was`, 26,7 s, zero byte sul listener) | raggiunta: atteso, miglioramento futuro (non misurato qui; prima corsa rossa `ap-c9r58rXxewDbWV64u5wPwf` con la sola `--internal`) |
 
 ### Proxy: la prova di `T3.A.2`
 

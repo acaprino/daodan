@@ -207,18 +207,18 @@ class CliTest(unittest.TestCase):
             (root / "roster.json").write_text(json.dumps(roster(["senior-review:accessibility-auditor"])), encoding="utf-8")
             (root / "bad.json").write_text(json.dumps(roster(["nobody:auditor"])), encoding="utf-8")
             (root / "bindings.json").write_text(json.dumps(BINDINGS), encoding="utf-8")
-            ok = subprocess.run([sys.executable, str(SCRIPTS / "composition.py"), "bind", "--roster", str(root / "roster.json"),
+            ok = subprocess.run([sys.executable, "-m", "daodan.core.composition", "bind", "--roster", str(root / "roster.json"),
                                  "--bindings", str(root / "bindings.json"), "--out", str(root / "ok.json")],
-                                capture_output=True, text=True)
+                                cwd=SCRIPTS.parents[1], capture_output=True, text=True)
             self.assertEqual(ok.returncode, 0, ok.stderr)
             self.assertEqual(json.loads(ok.stdout)["jobs"], 1)
-            bad = subprocess.run([sys.executable, str(SCRIPTS / "composition.py"), "bind", "--roster", str(root / "bad.json"),
+            bad = subprocess.run([sys.executable, "-m", "daodan.core.composition", "bind", "--roster", str(root / "bad.json"),
                                   "--bindings", str(root / "bindings.json"), "--out", str(root / "bad-out.json")],
-                                 capture_output=True, text=True)
+                                 cwd=SCRIPTS.parents[1], capture_output=True, text=True)
             self.assertEqual(bad.returncode, 1)
             self.assertEqual(json.loads(bad.stdout)["unbound"], ["job-01"])
-            cat = subprocess.run([sys.executable, str(SCRIPTS / "composition.py"), "catalog", "--out", str(root / "catalog.json")],
-                                 capture_output=True, text=True)
+            cat = subprocess.run([sys.executable, "-m", "daodan.core.composition", "catalog", "--out", str(root / "catalog.json")],
+                                 cwd=SCRIPTS.parents[1], capture_output=True, text=True)
             self.assertEqual(cat.returncode, 0, cat.stderr)
             self.assertEqual(json.loads(cat.stdout)["entries"], 77)
 
@@ -518,12 +518,14 @@ class CoverageAccountTest(CoverageCase):
         prepared_path = self.root / "PREPARED-REVIEW.json"
         prepared_path.write_text(json.dumps(prepared), encoding="utf-8")
         outputs = []
+        import os
+        env = {**os.environ, "PYTHONPATH": str(SCRIPTS.parents[1])}
         with tempfile.TemporaryDirectory() as elsewhere:
             for cwd in (self.root, Path(elsewhere)):
                 out = Path(elsewhere) / f"coverage-{len(outputs)}.json"
-                run = subprocess.run([sys.executable, str(SCRIPTS / "composition.py"), "account",
+                run = subprocess.run([sys.executable, "-m", "daodan.core.composition", "account",
                                       "--prepared", str(prepared_path), "--out", str(out)],
-                                     capture_output=True, text=True, cwd=cwd)
+                                     capture_output=True, text=True, cwd=cwd, env=env)
                 self.assertEqual(run.returncode, 0, run.stderr)
                 outputs.append(json.loads(run.stdout))
                 self.assertEqual(json.loads(out.read_text(encoding="utf-8"))["schema"], "daodan/review-coverage/v1")

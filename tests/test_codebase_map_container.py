@@ -1900,9 +1900,9 @@ class RealEngineSmokeTest(unittest.TestCase):
         engine = container.find_engine()
         self.assertEqual(engine.name, f"daodan-kiri@{container.KIRI_VERSION}+pasta@{pasta}")
         monitor = subprocess.Popen([*argv, "/bin/sh", "-c", "exec chroot /opt/daodan-probe nft monitor"],
-                                   stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+                                   stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
         listener = subprocess.Popen([*argv, "/bin/sh", "-c", f"exec nsenter --net={container.NETNS} nc -l -p 18099"],
-                                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+                                    stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
         listener_ready = False
         try:
             version = container.cli(
@@ -1915,9 +1915,9 @@ class RealEngineSmokeTest(unittest.TestCase):
                 "ip -o link | cut -d: -f2 | tr -d ' ' | tr '\\n' ' '"), "run").stdout.decode().strip()
             ours = shell(f"nsenter --net={container.NETNS} chroot /opt/daodan-probe nft list tables")
             during = shell(SHARED)
-            # Confirm the listener is bound on 0.0.0.0:18099 (0x46B3) inside NETNS before run_commands starts.
+            # Confirm the listener is bound on 0.0.0.0/:: port 18099 (0x46B3) inside NETNS before run_commands starts.
             for _ in range(25):
-                if ":46B3 " in shell(f"nsenter --net={container.NETNS} cat /proc/net/tcp").upper():
+                if ":46B3 " in shell(f"nsenter --net={container.NETNS} cat /proc/net/tcp /proc/net/tcp6").upper():
                     listener_ready = True
                     break
                 time.sleep(0.2)

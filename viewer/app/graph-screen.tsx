@@ -165,8 +165,11 @@ export function GraphScreen() {
     subtitle={ready && <InView graph={graph} visible={visible} />}
     actions={<GraphActions ready={graph !== null} />}>
     {!read ? !serverError && <Column pad="lg"><Loading label="Lettura dello stato del server…" /></Column>
-      : !context ? <Empty fill title="Nessun grafo" description="Seleziona prima una repository e un branch."
-          action={<Button variant="outline" size="sm" onClick={() => go(() => model.selectStage('repository'))}>Vai al repository</Button>} />
+      : !context ? <Empty fill title="Nessun grafo" description="Seleziona una repository oppure apri un file .daodan."
+          action={<Cluster>
+            <Button variant="outline" size="sm" onClick={() => model.openProjectDialog('open')}>Apri un file .daodan</Button>
+            <Button variant="ghost" size="sm" onClick={() => go(() => model.selectStage('repository'))}>Vai al repository</Button>
+          </Cluster>} />
       : <Column fill gap="xs" aria-busy={loading || undefined}>
           {error ? <Column pad="lg"><GraphFailed /></Column>
             : !graph || !visible ? <Column pad="lg"><Loading label="Lettura del grafo…" /></Column>

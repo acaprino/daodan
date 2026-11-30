@@ -19,17 +19,22 @@ function Gaps() {
 
 function Provenance() {
   const s = useModel();
-  const c = ctx(s), graph = s.graph, meta = graph?.meta;
+  const c = ctx(s), graph = s.graph, meta = graph?.meta, opened = Boolean(c?.opened_file);
   return <>
-    <Text as="p" variant="muted">Dati registrati nel run selezionato.</Text>
+    <Text as="p" variant="muted">{opened ? 'Dati letti dal file di progetto aperto.' : 'Dati registrati nel run selezionato.'}</Text>
     <DescriptionList aria-label="Dati del run" items={[
       { name: 'Repository', value: slug(c) || '—', code: true },
-      { name: 'Branch e commit', value: c ? `${c.branch} · ${short(c.commit)}` : '—', code: true },
-      { name: 'Run', value: c?.run_id ?? '—', code: true },
+      ...(opened ? [
+        { name: 'File di progetto', value: c!.opened_file!, code: true },
+        ...(c?.commit ? [{ name: 'Commit', value: short(c.commit), code: true }] : []),
+      ] : [
+        { name: 'Branch e commit', value: c ? `${c.branch} · ${short(c.commit)}` : '—', code: true },
+        { name: 'Run', value: c?.run_id ?? '—', code: true },
+      ]),
       { name: 'Grafo costruito', value: meta?.created_at || '—' },
       { name: 'File', value: number(graph?.files) },
       { name: `${levelLabel(graph)} / relazioni`, value: `${graph?.nodes.length ?? '—'} / ${graph?.edges.length ?? '—'}` },
-      { name: 'Passaggio del grafo', value: passWord(s) || '—' },
+      ...(!opened ? [{ name: 'Passaggio del grafo', value: passWord(s) || '—' }] : []),
       { name: 'Digest dello snapshot', value: meta?.snapshot_digest || '—', code: true },
     ]} />
     <Section title="Limiti dichiarati" level={3} icon={<Icon name="info" />} gap="md">

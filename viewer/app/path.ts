@@ -3,7 +3,7 @@
 import { accessible, isPreparing, sameChoice } from './repository.ts';
 import { planOf, planSteps } from './plan.ts';
 import type { PathStatus } from './plan.ts';
-import { ctx, slug } from './snapshot.ts';
+import { ctx, isOpenedFile, slug } from './snapshot.ts';
 import type { Snapshot } from './snapshot.ts';
 
 export const REPOSITORY = 'repository';
@@ -17,7 +17,7 @@ export type PathRow = { id: string; label: string; detail: string; state: PathSt
 export function pathRows(s: Pick<Snapshot, 'server'>): PathRow[] {
   const c = ctx(s);
   return [
-    { id: REPOSITORY, label: 'Repository', detail: c ? `${slug(c)} · ${c.branch}` : 'GitHub e branch', meta: '',
+    { id: REPOSITORY, label: 'Repository', detail: c ? (c.opened_file || `${slug(c)} · ${c.branch}`) : 'GitHub e branch', meta: '',
       state: isPreparing(s) ? 'running' : s.server?.job?.state === 'failed' ? 'error' : c ? 'done' : 'todo' },
     ...(c ? planSteps(s) : []).map(row => ({ id: row.id, label: row.label, detail: row.brief, state: row.status, meta: row.time })),
   ];
@@ -45,6 +45,7 @@ export function footOf(s: Pick<Snapshot, 'kept' | 'server' | 'checked' | 'branch
   if (s.checking) return foot('verify', 'Verifica accesso', 'Verifica in corso.', 'Verifica…');
   if (sameChoice(s)) return next ? foot(next.id, 'Continua', then) : foot(REPOSITORY, 'Continua', 'In attesa del piano dell’analisi.', 'off');
   if (accessible(s)) return foot('select', 'Avvia l’analisi', then);
+  if (isOpenedFile(s) && !s.kept.repositoryUrl.trim()) return foot('graph', 'Apri il grafo', 'File .daodan aperto');
   if (!s.kept.repositoryUrl.trim()) return foot('verify', 'Verifica accesso', 'Scrivi l’URL della repository.', 'off');
   return foot('verify', 'Verifica accesso', 'Poi: il branch');
 }

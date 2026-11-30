@@ -80,7 +80,8 @@ class ExperienceTest(unittest.TestCase):
         self.addCleanup(ceiling.stop)
 
     def run_cli(self, *arguments):
-        result = subprocess.run([sys.executable, str(Path(experience.__file__)), *map(str, arguments)],
+        result = subprocess.run([sys.executable, "-m", "daodan.core.review_experience", *map(str, arguments)],
+                                cwd=Path(experience.__file__).resolve().parents[2],
                                 capture_output=True, text=True, encoding="utf-8")
         self.assertEqual(result.returncode, 0, result.stderr)
         return json.loads(result.stdout)

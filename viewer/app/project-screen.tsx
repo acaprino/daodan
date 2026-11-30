@@ -2,9 +2,11 @@
 // the project's history as details of its own; «Apri» and «Salva una copia» as commands of the palette.
 import { useRef, useState } from 'react';
 import { Badge, Button, Cluster, Column, Icon, Input, Section, Text, Textarea } from '@acaprino/sigrid/primitives';
-import { DescriptionList, Dialog, FormField, Note } from '@acaprino/sigrid/components';
+import { DescriptionList, Dialog, FileDrop, FormField, Note } from '@acaprino/sigrid/components';
+import type { FileDropReason } from '@acaprino/sigrid/components';
 import { useCommand } from '@acaprino/sigrid/assemblies';
-import { Listed } from '../src/listed.tsx';
+import { causeOf } from '../src/http.ts';
+import { Fold, Listed } from '../src/listed.tsx';
 import type { Detail } from './frame.tsx';
 import {
   FIELDS, fieldLabel, historyOf, KEEPS, openConflicts, provenanceText, recordedText, revisionRow, valueText,
@@ -94,35 +96,82 @@ function ProjectHistory() {
 
 export const PROJECT_HISTORY: Detail = { id: 'project', title: 'Cronologia del file di progetto', icon: 'history', name: <RunName />, content: <ProjectHistory /> };
 
-// «Apri» and «Salva una copia»: the path of a file on this computer, where the local server reads and writes it.
+const REFUSED: Record<FileDropReason, string> = {
+  type: 'Serve un file .daodan.', size: 'Il file supera il limite di 64 MB.', count: 'Scegli un solo file.',
+};
+// Sigrid's Dialog focuses the first input it holds, whatever its tabindex; focus the FileDrop button instead.
+const takeFocus = (button: HTMLButtonElement | null) => button?.focus();
+
+// Drop zone or file picker for opening any `.daodan` project file directly, without starting a new analysis.
+export function OpenProjectDrop({ onDone, focusRef }: { onDone?: () => void; focusRef?: (button: HTMLButtonElement | null) => void }) {
+  const [reading, setReading] = useState('');
+  const [error, setError] = useState('');
+  const busy = useModelSlice(s => s.projectBusy);
+  const open = async (file: File) => {
+    setReading(file.name);
+    setError('');
+    try {
+      if (await model.uploadProject(file)) onDone?.();
+    } catch (reason) {
+      setError(`${file.name} non è un file .daodan leggibile: ${causeOf(reason)}`);
+    } finally {
+      setReading('');
+    }
+  };
+  return <FileDrop ref={focusRef} label="Trascina qui un file .daodan, o scegli il file" hint="File di progetto Daodan (.daodan)" dropLabel="Lascialo qui"
+    accept={{ 'application/x-daodan-project': ['.daodan'] }} maxFileBytes={64 * 1024 * 1024}
+    disabled={busy !== '' && !reading} busy={reading ? `Apro ${reading}…` : null} error={error}
+    onFiles={([file]) => { open(file); }} onRefuse={([refused]) => setError(REFUSED[refused.reason])} />;
+}
+
+// «Apri» and «Salva una copia»: open a `.daodan` file from disk or path, or save a copy of the active project file.
 type FileWork = 'open' | 'save';
 const FILE_WORK: Record<FileWork, { title: string; description: string; action: string }> = {
-  open: { title: 'Apri un file di progetto', action: 'Apri il file',
-    description: 'Il file prende il posto di quello della repository che nomina; la sua cronologia resta e le sue modifiche valgono come le altre.' },
+  open: { title: 'Apri un file .daodan', action: 'Apri dal percorso',
+    description: 'Scegli un file .daodan dal disco per vederne subito il grafo e la cronologia, senza avviare una nuova analisi.' },
   save: { title: 'Salva una copia del file di progetto', action: 'Salva la copia',
     description: 'Una copia completa, con la cronologia, da passare ad altri. Il file di destinazione si sostituisce.' },
 };
 
 export function ProjectFileCommands() {
-  const [work, setWork] = useState<FileWork | null>(null), [path, setPath] = useState('');
+  const [path, setPath] = useState('');
+  const work = useModelSlice(s => s.projectDialog);
   const selected = useModelSlice(s => ctx(s) !== null), busy = useModelSlice(s => s.projectBusy);
-  const opener = useRef<HTMLElement | null>(null);
-  const start = (next: FileWork) => { opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null; setPath(''); setWork(next); };
-  useCommand({ id: 'daodan.project.open', label: 'Apri un file di progetto…', group: 'File', icon: <Icon name="upload" />, when: selected, run: () => start('open') });
+  const opener = useRef<HTMLElement | null>(null), prev = useRef<FileWork | null>(null), fromCommand = useRef(false);
+  if (work !== null && prev.current === null && !fromCommand.current && typeof document !== 'undefined') {
+    opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  }
+  if (work !== null) fromCommand.current = false;
+  prev.current = work;
+  const start = (next: FileWork) => { fromCommand.current = true; opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null; setPath(''); model.openProjectDialog(next); };
+  const close = () => { setPath(''); model.closeProjectDialog(); };
+  useCommand({ id: 'daodan.project.open', label: 'Apri un file .daodan…', group: 'File', icon: <Icon name="upload" />, run: () => start('open') });
   useCommand({ id: 'daodan.project.save', label: 'Salva una copia del file di progetto…', group: 'File', icon: <Icon name="download" />, when: selected,
     run: () => start('save') });
   const done = async () => {
-    if (work && await (work === 'open' ? model.openProject(path) : model.saveProject(path))) setWork(null);
+    if (work && await (work === 'open' ? model.openProject(path) : model.saveProject(path))) close();
   };
   const shown = work && FILE_WORK[work];
-  return <Dialog drawer open={shown !== null} onOpenChange={open => { if (!open) setWork(null); }} restoreFocusTo={opener}
+  return <Dialog drawer open={shown !== null} onOpenChange={open => { if (!open) close(); }} restoreFocusTo={opener}
     title={shown?.title ?? ''} description={shown?.description}
-    footer={<>
-      <Button variant="ghost" onClick={() => setWork(null)}>Annulla</Button>
+    footer={work === 'save' ? <>
+      <Button variant="ghost" onClick={close}>Annulla</Button>
       <Button loading={busy === work} disabled={busy !== '' || !path.trim()} onClick={() => { done(); }}>{shown?.action}</Button>
-    </>}>
-    <FormField label="Percorso del file" help="Sul computer dove gira Daodan, per esempio /home/ada/progetti/shop.daodan.">
+    </> : <Button variant="ghost" onClick={close}>Chiudi</Button>}>
+    {work === 'open' ? <Column gap="lg">
+      <OpenProjectDrop focusRef={takeFocus} onDone={close} />
+      <Fold label="Oppure apri da percorso sul disco">
+        <Column gap="md">
+          <FormField label="Percorso del file" help="Sul computer dove gira Daodan, per esempio /home/ada/progetti/shop.daodan.">
+            <Input mono value={path} onChange={event => setPath(event.target.value)} />
+          </FormField>
+          <Cluster>
+            <Button variant="outline" size="sm" loading={busy === 'open'} disabled={busy !== '' || !path.trim()} onClick={() => { done(); }}>{shown?.action}</Button>
+          </Cluster>
+        </Column>
+      </Fold>
+    </Column> : <FormField label="Percorso del file" help="Sul computer dove gira Daodan, per esempio /home/ada/progetti/shop.daodan.">
       <Input mono autoFocus value={path} onChange={event => setPath(event.target.value)} />
-    </FormField>
+    </FormField>}
   </Dialog>;
 }

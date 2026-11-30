@@ -3,7 +3,11 @@
 import { createHttp } from '../src/http.ts';
 import type { Fetch } from '../src/http.ts';
 
-export type Context = { repository: { owner: string; name: string }; branch: string; commit: string; run_id: string };
+export type Context = {
+  repository: { owner: string; name: string; url?: string };
+  branch: string; commit: string; run_id: string;
+  opened_file?: string; name?: string;
+};
 export type Job = { state: string; step?: string | null; detail?: string };
 // The bytes free and needed of an analyzer that did not start for want of memory.
 export type Memory = { free: number; needed: number };

@@ -336,7 +336,8 @@ class ParserTests(unittest.TestCase):
     def test_cli_output_lists_each_import_module_once(self):
         source = _write(self.temp, "Svc.java", JAVA)
         completed = subprocess.run(
-            [sys.executable, str(SCRIPTS / "ast_parser.py"), str(source)],
+            [sys.executable, "-m", "daodan.core.ast_parser", str(source)],
+            cwd=SCRIPTS.parents[1],
             check=True,
             capture_output=True,
             text=True,
@@ -608,9 +609,11 @@ class DocReviewTests(unittest.TestCase):
         docs = temp / "docs"
         docs.mkdir()
         _write(docs, "guide.md", "# Guide\n\nPlain documentation with no markers.\n")
+        import os
         completed = subprocess.run(
-            [sys.executable, str(SCRIPTS / "doc_review.py"), "scan", "--path", "docs"],
+            [sys.executable, "-m", "daodan.core.doc_review", "scan", "--path", "docs"],
             cwd=temp,
+            env={**os.environ, "PYTHONPATH": str(SCRIPTS.parents[1])},
             check=True,
             capture_output=True,
             text=True,
@@ -649,7 +652,8 @@ class CommentAnalysisTests(unittest.TestCase):
         self.addCleanup(lambda: __import__("shutil").rmtree(temp, ignore_errors=True))
         source = _write(temp, "mod.py", '"""Module docstring."""\n\n# increment x\nx = 1\n')
         completed = subprocess.run(
-            [sys.executable, str(SCRIPTS / "rewrite_comments.py"), "analyze", str(source), "--report"],
+            [sys.executable, "-m", "daodan.core.rewrite_comments", "analyze", str(source), "--report"],
+            cwd=SCRIPTS.parents[1],
             check=True,
             capture_output=True,
             text=True,
@@ -662,7 +666,8 @@ class CommentAnalysisTests(unittest.TestCase):
         _write(temp, "src/mod.py", '"""Module docstring."""\n\n# increment x\nx = 1\n')
         _write(temp, ".cache/copy.py", '"""Module docstring."""\n\n# increment x\nx = 1\n')
         completed = subprocess.run(
-            [sys.executable, str(SCRIPTS / "rewrite_comments.py"), "scan", str(temp), "--recursive", "--json"],
+            [sys.executable, "-m", "daodan.core.rewrite_comments", "scan", str(temp), "--recursive", "--json"],
+            cwd=SCRIPTS.parents[1],
             check=True,
             capture_output=True,
             text=True,
