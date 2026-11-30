@@ -20,7 +20,8 @@ test('the pages are started by the shell, as the one app Daodan, in its window',
   assert.deepEqual(starts, FOLDERS.map(folder => `${folder}/main.tsx`));
   for (const { file, text } of sources.filter(({ file }) => starts.includes(file))) {
     // The pipeline page reads no server and asks nothing: it has nothing to give notice of.
-    const parts = ['startApp(DAODAN,', '<AppWindow ', ...(file === 'pipeline/main.tsx' ? [] : ['useNotify()'])];
+    // The App alone has a place for the notices.
+    const parts = [file === 'app/main.tsx' ? 'startApp({ ...DAODAN, keepNotices: true },' : 'startApp(DAODAN,', '<AppWindow ', ...(file === 'pipeline/main.tsx' ? [] : ['useNotify()'])];
     for (const part of parts) assert.ok(text.includes(part), `${file}: ${part}`);
   }
   assert.deepEqual(sources.filter(({ text }) => text.includes('defineApp(')).map(({ file }) => file), ['src/page.ts']);

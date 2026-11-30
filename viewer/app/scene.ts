@@ -51,11 +51,14 @@ function lineOf(edge: GraphEdge, index: number): Line {
   return { id: String(index), from: edge.source, to: edge.target, directed: true, style, tone, label: relationWords(edge), labelShown: 'chosen' };
 }
 
+// The key of the lines in view.
+export const legendFor = (edges: readonly GraphEdge[]) => legendOf(edges.map(kindOf));
+
 export function sceneOf({ nodes, edges, open = [] }: Pick<Graph, 'nodes' | 'edges'> & Partial<Pick<Graph, 'open'>>, imageOf: ImageOf): Scene {
   const things = inOrder(nodes, open);
   return {
     nodes: things.map(thing => drawn(thing, imageOf)), edges: edges.map(lineOf),
-    legend: legendOf(edges.map(kindOf)),
+    legend: legendFor(edges),
     key: `${things.map(thing => (isOpenGroup(thing) ? `+${thing.id}` : thing.id)).join(',')}|${edges.map(edge => `${edge.source}→${edge.target}`).join(',')}`,
   };
 }

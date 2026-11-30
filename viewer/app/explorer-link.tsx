@@ -4,9 +4,11 @@ import { useWindow } from '@acaprino/imago';
 import { Button, Icon } from '@acaprino/sigrid/primitives';
 import { model } from './use-model.ts';
 
-export function ExplorerLink() {
+// `small`: the icon alone, in a header.
+export function ExplorerLink({ small = false }: { small?: boolean }) {
   const { own } = useWindow();
-  return <Button variant="outline" asChild>{own
-    ? <a href={model.explorerUrl()}><Icon name="graph" />Apri l’esploratore</a>
-    : <a href={model.explorerUrl()} target="_blank" rel="noopener"><Icon name="external" />Apri l’esploratore</a>}</Button>;
+  const word = small ? null : 'Apri l’esploratore', label = small ? 'Apri l’esploratore' : undefined;
+  return <Button variant={small ? 'ghost' : 'outline'} size={small ? 'icon-sm' : undefined} asChild>{own
+    ? <a href={model.explorerUrl()} aria-label={label}><Icon name="graph" />{word}</a>
+    : <a href={model.explorerUrl()} target="_blank" rel="noopener" aria-label={label}><Icon name="external" />{word}</a>}</Button>;
 }

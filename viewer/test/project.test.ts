@@ -58,7 +58,7 @@ test('an edit carries the head it was made on; a path must be written; the state
 
 test('the network answers of a received file say host, answer, author and date, and are confirmed all or none', () => {
   assert.deepEqual(received.map(answerRow), [
-    { name: 'git.example.com', about: 'Sempre per questo progetto · bob · 2026-11-28 09:00:00 UTC' },  // the words of the answer
+    { name: 'git.example.com', about: 'Consenti sempre per il progetto · bob · 2026-11-28 09:00:00 UTC' },  // the words of the answer
     { name: 'bad.example.com', about: 'Blocca sempre · bob · 2026-11-27 18:30:00 UTC' },
   ]);
   assert.deepEqual(confirmAnswersBody(received, true), { hosts: ['git.example.com', 'bad.example.com'] });
