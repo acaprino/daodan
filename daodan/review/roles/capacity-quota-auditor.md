@@ -27,7 +27,7 @@ Read workload, replicas, concurrency topology, queue/pool sizes, downstream capa
 - Trace admission through producer, queue, workers and downstream; multiply replicas, request parallelism, nested pools, pagination, recursion, retries and scheduler overlap.
 - Check retained work outside bounded queues; pacing, rejection, cancellation and overload responses must actually reach producers. Include actor mailboxes and worker pools blocked by dependent tasks.
 - Verify identity, tenant/global scope, window/reset and atomicity of quota accounting across replicas. Check bypassing identity changes and weight expensive fan-out when the requirement demands fairness.
-- Trace synchronized cache expiry and repeated misses to origin work; determine whether coalescing, staggering or actual capacity bounds prevent stampede.
+- Trace synchronized cache expiry, repeated misses and outbound credential churn to origin/upstream work: multiply scheduled cadence, request rate, tenants and replicas hitting primary login or token-refresh endpoints when reusable tokens are discarded, uncoalesced or expire together, and determine whether coalescing, staggering or actual capacity bounds prevent stampede and provider login-limit lockout.
 - Compare the work done before authentication or admission with the cost to the caller.
 - Show starvation or exhaustion through reachable occupancy and completion dependencies, not arbitrary universal pool sizes.
 
@@ -37,6 +37,6 @@ Account for gateway/provider limits, shared atomic admission, single-flight, eff
 
 ## Boundaries and output
 
-Own quota/admission bypass, including identity changes and abusive authentication attempts. Route other exploit mechanisms to their security specialists. Resource lifecycle owns leaked capacity; temporal/service resilience own recovery semantics. Keep a single causal finding for a shared chain.
+Own inbound quota/admission bypass (including identity changes and abusive authentication attempts) and outbound login/refresh rate amplification against provider limits; token lifecycle and rotation semantics belong to session-delegation. Route other exploit mechanisms to their security specialists. Resource lifecycle owns leaked capacity; temporal/service resilience own recovery semantics and shared cooldowns. Keep a single causal finding for a shared chain.
 
 Report total work, units, identity/scope, effective limit and overload consequence; distinguish derived exposure from observed load.

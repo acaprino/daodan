@@ -42,7 +42,7 @@ A resource can be a handle, connection, lock, subscription, timer, subprocess, t
 
 ## Connection pools and bounded ownership
 
-- Trace checkout/acquire through return, invalidation or disposal on success, query error, timeout and cancellation.
+- Trace checkout/acquire through return, invalidation or disposal on success, query error, timeout and cancellation. Include HTTP client response bodies/streams inspected only for status or headers without draining or cancelling them, which can pin pooled keep-alive sockets until timeout or garbage collection.
 - Inspect reconnect and broken-connection handling: invalid resources must not return as healthy, and replacing one must not orphan the old connection.
 - Compare pool size, waiting queue, acquisition timeout and upstream admission control with the stated capacity and lifetime. Equivalent external bounds can satisfy the contract.
 - Trace nested acquisition or a checked-out connection held across unrelated waits into a concrete exhaustion scenario; distinguish a leak from legitimate bounded saturation.

@@ -29,7 +29,7 @@ The question is whether required work progresses or reaches an honest, recoverab
 - For each mechanism identify cadence, trigger, re-arm strategy, overlap policy, state, guard, deadline and recovery signal.
 - **First failure:** trace thrown/rejected/hung operations through catch/finally, state restoration, next scheduling and the reported outcome.
 - **Repeated failure:** trace counters, backoff, repeated work, retained partial state and notification/log volume. Check reset after success and recovery after an intermittent failure.
-- **Persistent failure:** identify the steady state, what stops working, what work continues and who detects degradation. Follow it through a cap, continuous bounded operation, escalation or an evidenced stall.
+- **Persistent failure:** identify the steady state, what stops working, what work continues and who detects degradation. Include silent fallback degradation where a missing field or broken fast path quietly falls back to an expensive or rate-limited primary path on every tick without tripping failure counters. Follow it through a cap, continuous bounded operation, escalation or an evidenced stall.
 - Summarize all three horizons for the mechanisms examined; include detailed timelines only where they expose a defect or unresolved guarantee.
 
 ## Timeout and silent-death paths
@@ -61,6 +61,7 @@ The question is whether required work progresses or reaches an honest, recoverab
 ## Clock and environment
 
 - Distinguish elapsed-time budgets from calendar deadlines. Verify the chosen clock and scheduler semantics under wall-clock changes, sleep/resume and hidden/background throttling.
+- Check cross-host clock skew when comparing remotely minted absolute timestamps (token expiries, leases, server deadlines) against local wall clocks: unadjusted skew can trigger continuous premature renewal loops or late-expiry auth storms unless derived from relative durations (`exp - iat`, `expires_in`) or rebased against the remote clock (e.g. response `Date`).
 - Trace timezone, daylight-saving transitions, midnight boundaries and missed or repeated calendar occurrences where they affect the schedule.
 - Check long waits against resume/restart behavior rather than assuming wall-clock or monotonic time universally solves suspension.
 - Follow environmental changes such as network loss/reconnect and dependency recovery into the next scheduling decision.
