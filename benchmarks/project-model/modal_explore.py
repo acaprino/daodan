@@ -77,6 +77,8 @@ def explore_folder(source: str) -> dict:
                                                               if c.get("state") == "skipped")),
                           "failed": sum(1 for page in pages for c in _flat(page["controls"]) if c.get("state") == "failed"),
                           "urls": [page["url"] for page in pages][:SAMPLE]}
+    result["pages"] = [{"url": page["url"], "controls": len(page.get("controls", [])),
+                        **{k: page[k] for k in ("login", "redirected", "left_the_app") if k in page}} for page in pages]
     from snapshot_store import open_snapshot
     kept = manifest.with_name(observed_entries.FILE)
     held = kept.with_name(kept.name + ".held")

@@ -649,7 +649,7 @@ Passo 11 del [piano degli ingressi](../../docs/plans/2026-11-20-ingressi-e-fluss
 ### Non misurato
 
 - Un progetto con un backend raggiungibile: l'esecuzione non ha rete, e un'app con accesso mostra solo la schermata di accesso, senza credenziali di prova per entrare.
-- Il riconoscimento dell'accesso (`T3.B.38`): i test con il browser (`tests/test_codebase_map_dynamic_explore.py`, un'app di prova di 15 pagine: 9 mostrano un accesso, 6 no) non sono ancora girati su Modal; controllati a mano il 29 novembre 2026 con un altro Chromium, che non è una prova. Su un progetto vero non c'è misura, né conteggio di falsi positivi e falsi negativi: la corsa su phazly va rifatta.
+- Il riconoscimento dell'accesso (`T3.B.38`): misurato su Modal sui test browser (15 pagine di prova) e su due progetti pubblici reali (`real-app-memos` e `real-stack-spring-petclinic`, sotto); `phazly` è fuori dal repository dal commit `0da494681` e `possible-in/phazly3-src` sul volume non si compila, quindi non è ripetuto qui. Restano non misurati un progetto pubblico reale con HTTP 401 o rinvio OAuth/SAML verso un fornitore esterno.
 - Il motore di Daodan su Windows (Kiri in WSL, `container.own_engine`): la prova col motore vero sotto è su Linux con Docker.
 - I flussi interi del riferimento: solo il loro controllo iniziale si confronta (`entries_vs_reference.py`); i passi che seguono non sono misurati.
 - Un modulo che chiede un valore che nessun tipo HTML dice (un codice, un identificativo, un `pattern` stretto): resta `invalid` e non si invia; le credenziali non si indovinano. I campi fuori da un modulo non si compilano.
@@ -758,6 +758,21 @@ bersaglio mobile che la pre-mappa non ha.
   (poi `release-assets.githubusercontent.com:443`) per il plugin GStreamer `libgsttauriasset-x86_64.so` (`benchmarks/webview/README.md`, braccio `who`, `ap-lV6Bb4SsrLAWtNRgx782Tk`).
   La CLI non ha un'opzione per disabilitarlo: l'app parte anche senza, ma nell'App la connessione tenuta dal proxy aspetta la risposta della persona.
 - Non misurati: una finestra secondaria o un controllo dentro shadow root / frame (`webkit.cjs` guida la prima finestra con `click()` simulato, `isTrusted` falso).
+
+### Riconoscimento dell'accesso (`T3.B.38`)
+
+30 novembre 2026. Verifica su Modal del riconoscimento standard in `daodan/core/dynamic/login_wall.cjs` (`observe`, `judge`, `provider`) e della lacuna `login_not_passed` di `explore.cjs`:
+
+- **Suite su Modal** (`tests/test_codebase_map_dynamic_explore.py tests/test_codebase_map_dynamic_app.py -q`, `ap-bdqbknWNuypULbnk9Zv1Fo`): **114 passati, 0 falliti** (inclusi i 12 casi puri `tests/login_wall.test.cjs` e l'app di prova browser di 15 pagine: 9 accessi nei diversi casi — form marcato, in-place con 401, iframe visibile, backend offline, HTTP 401 Basic, OAuth esterno da link e click, due casi non marcati `/settings` e `/first` — e 6 pagine senza accesso — home, cambio password, registrazione a due password, campo nascosto, iframe nascosti).
+- **Progetti pubblici reali su container Docker reale** (`modal_engine.py`, perché i progetti privati come `phazly` sono fuori dal repository da `0da494681` e `possible-in/phazly3-src` sul volume non si compila):
+
+| Progetto | Pagine esplorate | Accessi reali | Rilevati `marked: true` | Rilevati `marked: false` (incerti) | Falsi positivi (`marked: true`) | Falsi negativi | Corsa e risultato |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| `real-app-memos` (`web`, Vite 3001) | 3 (`/`, `/auth`, `/auth/signup`) | 1 (`/auth`; `/` rinvia a `/auth`) | 1 (`/auth?redirect=%2F`) | 1 (`/auth/signup?redirect=%2F`, registrazione con un solo campo password e `new-password`) | 0 | 0 | `ap-eLhSaGQ1llFVZa0vnnBvAg`, `engine-login-memos.json` |
+| `real-stack-spring-petclinic` (`mvn`, 8080) | 8 (inclusi form `/owners/new`, `/owners/find`) | 0 | 0 | 0 | 0 | 0 | `ap-NaW0ZfBhJUZ2VKeEQmiIFg`, `engine-login-petclinic.json` |
+
+- Su `real-app-memos`, `/` viene registrata come `redirected: "http://localhost:3001/auth"` senza query né pressioni (`controls: 0`), `/auth` viene marcata `login: {kind: "form", asks: ["password"], marked: true}`, e `/auth/signup` ricade nel caso incerto dichiarato in `login_wall.cjs` (un solo campo password con `autocomplete="new-password"`, `marked: false`); la lacuna `login_not_passed` riporta `pages: 2, of: 3, unmarked: 1, redirected: 1, kinds: ["form"]`.
+- Altri tre progetti tentati senza pagine renderizzate: `real-sveltekit-realworld` (`ap-MFm30AjDa4Fn3Mx7yDfKRA`, `restore_failed`: `pnpm-lock.yaml` rotto upstream), `real-next-subscriptions` (`ap-2RAWBLkHrXsT0ten7h4bNl`, `restore_failed`: lockfile pnpm v6 incompatibile con pnpm 12), `mix-real-tududi` (`ap-rjo92vfyiZJTxKMwNhta8O`, `page_without_controls`: bundle webpack 16 MiB oltre i 3 s di `render`).
 
 ## Eventi fra la pagina e il guscio Tauri
 

@@ -120,14 +120,18 @@ for path in sorted((out / "out").glob("explore-*.json")):
 files = set(subprocess.run(["git", "ls-files"], cwd=project, capture_output=True, text=True).stdout.splitlines())
 entries = observed_entries.candidates([{"declared_in": planned["apps"][int(name[8:-5])]["declared_in"], "pages": data["pages"]}
                                        for name, data in explored.items()], [], files)
-controls = [{"name": c["name"], "state": c.get("state"), "calls": [[x["source"], x["line"], x["name"]] for x in c.get("calls", [])]}
+controls = [{"name": c["name"], "state": c.get("state"), "calls": [[x["source"], x["line"], x["name"]] for x in c.get("calls", [])],
+             **({"login": c["login"]} if c.get("login") else {})}
             for data in explored.values() for page in data["pages"] for c in page["controls"]]
+pages = [{"app": name, "url": page["url"], "controls": len(page.get("controls", [])),
+          **{k: page[k] for k in ("login", "redirected", "left_the_app") if k in page}}
+         for name, data in explored.items() for page in data.get("pages", [])]
 print("RESULT", json.dumps({"engine": engine.name, "plan": told, "state": seen["state"], "apps": seen["apps"], "gaps": seen["gaps"],
                             "cause": seen.get("cause"), "remedy": seen.get("remedy"), "said": said,
                             # the hosts the proxy refused and the user answered "once", round by round, and those
                             # still unanswered after the last round (`egress`)
                             "rounds": rounds, "asked": egress.pending(egress.name(project)),
-                            "totals": [data["totals"] for data in explored.values()], "controls": controls,
+                            "totals": [data["totals"] for data in explored.values()], "pages": pages, "controls": controls,
                             "entries": entries, "installed": installed(),
                             "logs": {name: (out / name).read_text(encoding="utf-8", errors="replace")[-1500:]
                                      for name in ("prepare.log", "execute.log") if (out / name).is_file()}
