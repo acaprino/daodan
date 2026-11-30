@@ -569,3 +569,5 @@ def test_stylesheet_uses_tree_sitter_and_on_statement_callback(monkeypatch):
     assert lang_stylesheet.strip_important("red ! important ") == ("red", True)
     assert lang_stylesheet.import_layer('"a.css" layer(base) screen') == (True, "base")
     assert lang_stylesheet.blank_strings('a "x\ny" b', preserve_newlines=True) == "a   \n   b"
+    plain = lang_stylesheet.parse_sheet(".a { color: red; }\n// .legacy { top: 0; }\n.b { top: 0; }\n", "css")
+    assert plain.comments == [] and plain.code_lines == {1, 2, 3}

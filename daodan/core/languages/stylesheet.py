@@ -1227,14 +1227,14 @@ def _extract_ts_span(
     raw: bytes,
     sheet: Sheet,
     dialect: str,
-) -> tuple[str, int, int]:
+) -> tuple[str, int, int] | None:
     """Extract normalized text, `(start_line, end_line)` from `nodes` while recording code lines and comments."""
     if not nodes or span_end <= span_start:
         return "", 0, 0
     slice_bytes = raw[span_start:span_end]
     first_row = nodes[0].start_point[0]
     last_row = nodes[-1].end_point[0]
-    if first_row == last_row and b"/*" not in slice_bytes and (dialect == "css" or b"//" not in slice_bytes):
+    if first_row == last_row and b"/*" not in slice_bytes and b"//" not in slice_bytes:
         text = " ".join(slice_bytes.decode("utf-8", errors="replace").split())
         if text:
             line = first_row + 1
@@ -1249,6 +1249,8 @@ def _extract_ts_span(
     while walk:
         cur = walk.pop()
         if _is_comment_node(cur.type):
+            if dialect == "css" and raw.startswith(b"//", cur.start_byte):
+                return None
             _record_ts_comment(cur, raw, sheet)
             comments.append(cur)
             continue
@@ -1318,6 +1320,8 @@ def _parse_with_tree_sitter(
         ts_node = tag[1]
         ntype = ts_node.type
         if _is_comment_node(ntype):
+            if dialect == "css" and raw.startswith(b"//", ts_node.start_byte):
+                return None
             _record_ts_comment(ts_node, raw, sheet)
             continue
         if ntype in (";", "{", "}"):
@@ -1335,7 +1339,10 @@ def _parse_with_tree_sitter(
             blk = kids[blk_idx]
             before = kids[:blk_idx]
             after = kids[blk_idx + 1:]
-            prelude, start_line, _ = _extract_ts_span(before, ts_node.start_byte, blk.start_byte, raw, sheet, dialect)
+            extracted = _extract_ts_span(before, ts_node.start_byte, blk.start_byte, raw, sheet, dialect)
+            if extracted is None:
+                return None
+            prelude, start_line, _ = extracted
             open_line = blk.start_point[0] + 1
             sheet.code_lines.add(open_line)
             css_node = _make_node(prelude, start_line or open_line, node_stack, dialect, sheet)
@@ -1365,7 +1372,10 @@ def _parse_with_tree_sitter(
             stmt_nodes = kids[:-1]
             end_byte = semi.start_byte
             stmt_end_line = semi.start_point[0] + 1
-        text, start_line, inner_end = _extract_ts_span(stmt_nodes, ts_node.start_byte, end_byte, raw, sheet, dialect)
+        extracted = _extract_ts_span(stmt_nodes, ts_node.start_byte, end_byte, raw, sheet, dialect)
+        if extracted is None:
+            return None
+        text, start_line, inner_end = extracted
         if text:
             _dispatch_statement(
                 sheet,
