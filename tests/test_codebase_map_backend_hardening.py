@@ -842,3 +842,44 @@ def test_architectural_layer_boundaries_and_test_runners_parity():
         if isinstance(name, str)
     }
     assert set(test_runners.ALL_OBSERVED_RUNNERS) == observer_runners
+
+
+def test_parser_migrations_for_setup_py_versions_toml_npm_tests_and_doc_review(tmp_path):
+    from daodan.core import build_units, doc_review
+    from daodan.core.premap import jvm_files, npm_tests
+
+    # 1. setup.py parsed with stdlib ast: ignores comments and picks setup(name=...).
+    setup_src = '# name = "comment-trap"\nPKG = "real-pkg"\nfrom setuptools import setup\nsetup(name=PKG, version="1.0")\n'
+    [unit] = build_units._setup_py(None, "setup.py", setup_src)
+    assert unit["name"] == "real-pkg"
+
+    # 2. gradle/libs.versions.toml parsed with tomllib: supports string shorthand and tables.
+    toml_src = (
+        '[versions]\nktor = "3.0.0"\n'
+        '[libraries]\n'
+        'short = "com.acme:short-lib:1.2.3"\n'
+        'ktor-core = { module = "io.ktor:ktor-server-core", version.ref = "ktor" }\n'
+        '[plugins]\n'
+        'boot = "org.springframework.boot:3.4.0"\n'
+    )
+    pkgs, seen = [], set()
+    jvm_files._gradle_packages("gradle/libs.versions.toml", toml_src, pkgs, seen)
+    by_name = {p["name"]: p for p in pkgs}
+    assert by_name["com.acme:short-lib"]["version"] == "1.2.3"
+    assert by_name["io.ktor:ktor-server-core"]["version"] == "3.0.0"
+    assert by_name["org.springframework.boot"]["version"] == "3.4.0"
+
+    # 3. npm_tests._starts uses tree-sitter bash: quoted pipe does not split a command.
+    starts = npm_tests._starts('cd web && jest --testNamePattern="a|b"', {})
+    assert len(starts) == 1 and starts[0][0] == "web" and starts[0][1] == "jest"
+
+    # 4. doc_review.verify_against_source uses AST/tree-sitter for TypeScript too.
+    (tmp_path / "src").mkdir()
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "src/cart.ts").write_text("export class Cart { add() {} }\nexport function checkout() {}\n", encoding="utf-8")
+    (tmp_path / "docs/cart.md").write_text("The `Cart` class exposes `checkout()` and `missingFn()`.\n", encoding="utf-8")
+    res = doc_review.DocReviewer(str(tmp_path)).verify_against_source("docs/cart.md", "src/cart.ts")
+    assert res["ast_used"] is True
+    assert any("Cart" in item for item in res["verified_items"])
+    assert any("checkout" in item for item in res["verified_items"])
+    assert any("missingFn" in item for item in res["drift_detected"])

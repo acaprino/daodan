@@ -1,9 +1,9 @@
-"""senior-review ships its own isolated worker for jobs, lenses and the critic.
+"""senior-review ships its own isolated worker for jobs, verifier and the critic.
 
-Pinned: the worker is a registered agent with five tools, so it starts without the
-host's full tool set; it is support, never a reviewer the catalog offers; the roster
-lets the coordinator dispatch it; only a lens it delivers counts, never one from the
-host's generic worker.
+Pinned: the worker is a registered agent with four tools (Read, Write, Glob, Grep — no Bash),
+so reads stay verifiable and no shell/temp escape is available; it is support, never a reviewer
+the catalog offers; the roster lets the coordinator dispatch it; only a verification check it
+delivers counts, never one from the host's generic worker; and the plugin wires PreToolUse guard.
 """
 
 import json
@@ -53,17 +53,82 @@ class HostExecutionTest(unittest.TestCase):
                 self.assertIn("gap with its cause", text)
 
 
+class AdversarialVerificationAndCostGuardTest(unittest.TestCase):
+    """Verification uses one isolated adversarial verifier per finding under a dynamic 25%-of-discovery budget."""
+
+    def test_single_verifier_and_dynamic_cost_guard_contracts(self):
+        panel = (PLUGIN / "skills/review-quality-gates/references/verification-panel.md").read_text(encoding="utf-8")
+        prompts = (PLUGIN / "skills/review-quality-gates/references/panel-and-critic-prompts.md").read_text(encoding="utf-8")
+        team = (PLUGIN / "skills/review-consolidation/references/team-review.md").read_text(encoding="utf-8")
+        code = (PLUGIN / "skills/review-consolidation/references/code-review.md").read_text(encoding="utf-8")
+        light = (PLUGIN / "skills/review-method/references/light.md").read_text(encoding="utf-8")
+        output = (PLUGIN / "skills/review-quality-gates/references/code-review-output.md").read_text(encoding="utf-8")
+        readme = (PLUGIN / "README.md").read_text(encoding="utf-8")
+
+        for name, text in (("verification-panel", panel), ("team-review", team), ("code-review", code)):
+            with self.subTest(doc=name):
+                self.assertIn("25%", text)
+                self.assertIn("`Low`", text)
+                self.assertIn("file:line", text)
+                self.assertIn("pause", text.lower())
+                for retired in ("50-75%", "stakes+band", "uncertainty band", "capped at 25",
+                                "Lens 0", "Lens 2", "Lens 3", "4-lens"):
+                    self.assertNotIn(retired, text)
+
+        for name, text in (("prompts", prompts), ("light", light)):
+            with self.subTest(doc=name):
+                self.assertIn("file:line", text)
+                self.assertIn("PREMISE_REFUTED", text)
+                for retired in ("Lens 0", "Lens 2", "Lens 3", "LENS 1 of 4", "LENS 2 of 4", "LENS 3 of 4"):
+                    self.assertNotIn(retired, text)
+
+        for name, text in (("team-review", team), ("code-review", code)):
+            with self.subTest(dedup=name):
+                self.assertIn("cross-file", text.lower())
+
+        for name, text in (("team-review", team), ("code-review-output", output)):
+            with self.subTest(note=name):
+                self.assertIn("dynamic budget 25% of discovery", text)
+                self.assertNotIn("stakes+band", text)
+                self.assertNotIn("4-lens", text)
+
+        self.assertIn("25%", readme)
+        self.assertIn("file:line", readme)
+        self.assertNotIn("lenti 0-3", readme)
+
+
 class IsolatedWorkerTest(unittest.TestCase):
     def test_registered_agents_exist(self):
         manifest = json.loads((PLUGIN / ".claude-plugin/plugin.json").read_text(encoding="utf-8"))
         self.assertEqual(manifest["agents"], ["./roles/isolated-worker.md"])  # the reviewers are the application's
         self.assertTrue((PLUGIN / "roles/isolated-worker.md").is_file())
 
-    def test_worker_has_five_tools(self):
+    def test_worker_has_four_read_only_tools_without_bash(self):
         fields = frontmatter(PLUGIN / "roles/isolated-worker.md")
         self.assertEqual(fields["name"], "isolated-worker")
         self.assertEqual(fields["model"], "inherit")
-        self.assertEqual(fields["tools"], "Read, Write, Glob, Grep, Bash")
+        self.assertEqual(fields["tools"], "Read, Write, Glob, Grep")
+        self.assertNotIn("Bash", fields["tools"])
+
+    def test_plugin_registers_pretooluse_review_guard_hook(self):
+        hooks_path = PLUGIN / "hooks/hooks.json"
+        self.assertTrue(hooks_path.is_file())
+        data = json.loads(hooks_path.read_text(encoding="utf-8"))
+        pre = data["hooks"]["PreToolUse"]
+        self.assertEqual(len(pre), 1)
+        self.assertIn("Read", pre[0]["matcher"])
+        self.assertIn("Grep", pre[0]["matcher"])
+        self.assertIn("Write", pre[0]["matcher"])
+        self.assertEqual(pre[0]["hooks"][0]["command"], "daodan review_guard --hook")
+        self.assertNotIn("async", pre[0]["hooks"][0])
+        for rel, needle in (
+            ("skills/review-preparation/references/team-review.md", "daodan review_guard write"),
+            ("skills/review-consolidation/references/team-review.md", "daodan review_guard close"),
+            ("skills/review-preparation/references/code-review.md", "daodan review_guard write"),
+            ("skills/review-method/references/code-review-delivery.md", "daodan review_guard close"),
+        ):
+            with self.subTest(doc=rel):
+                self.assertIn(needle, (PLUGIN / rel).read_text(encoding="utf-8"))
 
     def test_worker_is_not_a_reviewer(self):
         ids = {entry["id"] for entry in composition.load_catalog(composition.DEFAULT_ROOT)["entries"]}

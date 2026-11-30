@@ -8,7 +8,9 @@ export type ProjectedNode = {
   id: string; ref: string; type: string; label: string; parent: string | null; open?: boolean; count: number;
   nodeType?: string; location?: string; status?: string; freshness?: string; mark?: string;
 };
-export type ProjectedEdge = { id: string; source: string; target: string; kinds: string[]; flow?: boolean; uncertain?: boolean };
+export type ProjectedEdge = {
+  id: string; source: string; target: string; kinds: string[]; labels?: string[]; flow?: boolean; uncertain?: boolean;
+};
 export type Projection = {
   nodes: ProjectedNode[]; edges: ProjectedEdge[];
   counts: { filtered: number; aggregated: number };  // what the filters hide, and the relations inside one node
@@ -17,14 +19,22 @@ export type Projection = {
 
 const STRUCTURE = new Set(['contains', 'defines']);
 const DATA = new Set(['scrive', 'legge', 'usa']);
+// Entity types that belong to the code graph rather than the system map.
+const CODE_TYPES = new Set(['component', 'build', 'virtual', 'feature', 'directory', 'file', 'symbol', 'store', 'external', 'technology', 'group']);
+// Code-level realizations shown when opening a leaf system-map node, not beside its system-map children.
+const REALIZATION_TYPES = new Set(['file', 'directory', 'store']);
 // The files no component holds stay reachable in the logical view, without an owner invented for them.
 export const UNASSIGNED = 'unassigned:logical';
+
+export const isSystemEntity = (entity: Entity | undefined): boolean => entity !== undefined && !CODE_TYPES.has(entity.type);
 
 export type Index = {
   byRef: Map<string, Entity>;
   members: Record<View, Map<string, string[]>>;
   groups: Record<View, Map<string, string[]>>;
   symbols: Map<string, string[]>;
+  hasSystemMap: boolean;
+  systemExternals: Set<string>;
 };
 
 const indexes = new WeakMap<Envelope, Index>();
@@ -32,10 +42,15 @@ const indexes = new WeakMap<Envelope, Index>();
 export function indexOf(env: Envelope): Index {
   const found = indexes.get(env);
   if (found) return found;
+  const byRef = new Map(env.entities.map(entity => [entity.ref, entity]));
+  const hasSystemMap = env.entities.some(isSystemEntity);
+  const systemExternals = new Set<string>();
   const index: Index = {
-    byRef: new Map(env.entities.map(entity => [entity.ref, entity])),
+    byRef,
     members: { logical: new Map(), physical: new Map() }, groups: { logical: new Map(), physical: new Map() },
     symbols: new Map(),
+    hasSystemMap,
+    systemExternals,
   };
   const push = (map: Map<string, string[]>, key: string, value: string) => {
     const list = map.get(key) ?? [];
@@ -48,32 +63,91 @@ export function indexOf(env: Envelope): Index {
     push(index.members[item.view], item.group, item.member);
     push(index.groups[item.view], item.member, item.group);
   }
-  for (const relation of env.relations) if (relation.kind === 'defines') push(index.symbols, relation.source, relation.target);
-  const loose = env.entities.filter(e => e.type === 'file' && !index.groups.logical.has(e.ref)).map(e => e.ref);
-  if (loose.length) {
-    index.byRef.set(UNASSIGNED, { ref: UNASSIGNED, type: 'group', name: 'Fuori dai componenti', technical: '',
-      description: 'File che nessun componente dichiarato o proposto contiene.', evidence: [], gaps: [] });
-    index.members.logical.set(UNASSIGNED, loose);
+  for (const relation of env.relations) {
+    if (relation.kind === 'defines') push(index.symbols, relation.source, relation.target);
+    if (hasSystemMap && !STRUCTURE.has(relation.kind)) {
+      const source = byRef.get(relation.source), target = byRef.get(relation.target);
+      if (isSystemEntity(source) && target?.type === 'external') systemExternals.add(target.ref);
+      if (isSystemEntity(target) && source?.type === 'external') systemExternals.add(source.ref);
+    }
+  }
+  if (hasSystemMap) {
+    for (const flow of env.flows) {
+      for (const ref of flow.nodes) if (byRef.get(ref)?.type === 'external') systemExternals.add(ref);
+    }
+  } else {
+    const loose = env.entities.filter(e => e.type === 'file' && !index.groups.logical.has(e.ref)).map(e => e.ref);
+    if (loose.length) {
+      index.byRef.set(UNASSIGNED, { ref: UNASSIGNED, type: 'group', name: 'Fuori dai componenti', technical: '',
+        description: 'File che nessun componente dichiarato o proposto contiene.', evidence: [], gaps: [] });
+      index.members.logical.set(UNASSIGNED, loose);
+    }
   }
   indexes.set(env, index);
   return index;
 }
 
+export const hasSystemMap = (env: Envelope): boolean => indexOf(env).hasSystemMap;
+
 export function childrenOf(env: Envelope, ref: string, view: View): string[] {
   const index = indexOf(env);
-  if (index.byRef.get(ref)?.type === 'file') return index.symbols.get(ref) ?? [];
-  return index.members[view].get(ref) ?? [];
+  const entity = index.byRef.get(ref);
+  if (entity?.type === 'file') return index.symbols.get(ref) ?? [];
+  const all = index.members[view].get(ref) ?? [];
+  if (view === 'logical' && isSystemEntity(entity)) {
+    // Opening a system-map node shows its child nodes; a leaf opens onto what realizes it (files, stores).
+    const nested = all.filter(child => !REALIZATION_TYPES.has(index.byRef.get(child)?.type ?? ''));
+    if (nested.length) return nested;
+  }
+  return all;
 }
 
 export function rootsOf(env: Envelope, view: View): string[] {
   const index = indexOf(env);
   if (view === 'logical') {
+    if (index.hasSystemMap) {
+      return env.entities
+        .filter(e => !index.groups.logical.has(e.ref) && (isSystemEntity(e) || index.systemExternals.has(e.ref)))
+        .map(e => e.ref);
+    }
     const top = env.entities.filter(e => ['component', 'external', 'store'].includes(e.type)).map(e => e.ref);
     return index.members.logical.has(UNASSIGNED) ? [...top, UNASSIGNED] : top;
   }
   const groups = [...index.members.physical.keys()].filter(group => !index.groups.physical.has(group));
   const loose = env.entities.filter(e => e.type === 'file' && !index.groups.physical.has(e.ref)).map(e => e.ref);
   return [...groups, ...loose];
+}
+
+// When a system map has one root container wrapping the whole system, open it at start so its parts are visible.
+export function defaultOpen(env: Envelope, view: View, scope: string | null = null): string[] {
+  const index = indexOf(env);
+  if (view !== 'logical' || scope !== null || !index.hasSystemMap) return [];
+  const roots = rootsOf(env, 'logical').filter(ref => isSystemEntity(index.byRef.get(ref)) && childrenOf(env, ref, 'logical').length > 0);
+  return roots.length === 1 ? roots : [];
+}
+
+// The system-map containers to open so every node of a selected flow is directly visible in the current scope.
+export function openForFlow(env: Envelope, view: View, scope: string | null, flowRef: string): string[] {
+  const index = indexOf(env);
+  if (view !== 'logical' || !index.hasSystemMap) return [];
+  const flow = env.flows.find(item => item.ref === flowRef);
+  if (!flow) return defaultOpen(env, view, scope);
+  const open = new Set<string>(defaultOpen(env, view, scope));
+  const inside = scope === null ? null : descendants(env, scope, 'logical');
+  for (const nodeRef of flow.nodes) {
+    if (inside && !inside.has(nodeRef)) continue;
+    const stack = [...(index.groups.logical.get(nodeRef) ?? [])];
+    const seen = new Set<string>([nodeRef]);
+    while (stack.length) {
+      const group = stack.pop()!;
+      if (group === scope || seen.has(group)) continue;
+      seen.add(group);
+      if (!isSystemEntity(index.byRef.get(group))) continue;
+      open.add(group);
+      for (const parent of index.groups.logical.get(group) ?? []) stack.push(parent);
+    }
+  }
+  return [...open];
 }
 
 // The logo of an entity: its own, or that of the framework it is made with.
@@ -180,6 +254,10 @@ export function flowFocus(env: Envelope, flowRef: string, projection: Projection
     const id = `flow:${source}->${target}${uncertain ? ' uncertain' : ''}`;
     const edge = edges.get(id) ?? { id, source, target, kinds: [], flow: true, uncertain };
     if (!edge.kinds.includes(step.type)) edge.kinds.push(step.type);
+    if (step.label) {
+      edge.labels ??= [];
+      if (!edge.labels.includes(step.label)) edge.labels.push(step.label);
+    }
     edges.set(id, edge);
   }
   return { nodes, edges: [...edges.values()] };
@@ -187,12 +265,17 @@ export function flowFocus(env: Envelope, flowRef: string, projection: Projection
 
 // Who writes, reads or uses a node, over all flows, lifted to the visible nodes: the data links shown at rest.
 export function dataLinks(env: Envelope, projection: Projection): ProjectedEdge[] {
+  const present = new Set<string>();
+  for (const edge of projection.edges) {
+    for (const kind of edge.kinds) present.add(`${edge.source}->${edge.target}:${kind}:${edge.uncertain ? 1 : 0}`);
+  }
   const edges = new Map<string, ProjectedEdge>();
   for (const flow of env.flows) for (const step of flow.steps) {
     if (!DATA.has(step.type)) continue;
     for (const source of projection.owners[step.source] ?? []) for (const target of projection.owners[step.target] ?? []) {
       if (source === target) continue;
       const uncertain = Boolean(step.conflict);
+      if (present.has(`${source}->${target}:${step.type}:${uncertain ? 1 : 0}`)) continue;
       const id = `data:${source}->${target}${uncertain ? ' uncertain' : ''}`;
       const edge = edges.get(id) ?? { id, source, target, kinds: [], uncertain };
       if (!edge.kinds.includes(step.type)) edge.kinds.push(step.type);

@@ -153,7 +153,7 @@ function App() {
   // The live event line is the run's, so it shows while its export is loading or unreadable too, and not beside the map of a file.
   const status = <>
     {phase === 'ready'
-      ? <Text variant="soft" data-selectable="">{projectName(state.envelope)}{meta.target && meta.target !== '.' ? ` / ${String(meta.target)}` : ''} · run {String(meta.run_id ?? '')}{opened && ` · dal file ${opened}`}</Text>
+      ? <Text variant="soft" data-selectable="">{projectName(state.envelope)}{meta.target && meta.target !== '.' ? ` / ${String(meta.target)}` : ''}{meta.run_id ? ` · run ${String(meta.run_id)}` : meta.head_rev ? ` · rev ${String(meta.head_rev)}` : ''}{opened && ` · dal file ${opened}`}</Text>
       : <>{STATUS[phase].badge && <Badge tone={STATUS[phase].tone}>{STATUS[phase].badge}</Badge>}<Text variant="soft">{STATUS[phase].text}</Text></>}
     {!opened && (ready || !!runs?.length) && <><Spacer />
       <Text data-selectable="">{last ? `${last.timestamp} · ${EVENT_LABEL[last.event] ?? last.event}${last.phase == null ? '' : ` · fase ${last.phase}`}${last.message ? ` · ${last.message}` : ''}` : 'Nessun evento'}</Text></>}

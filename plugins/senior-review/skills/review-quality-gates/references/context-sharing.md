@@ -18,9 +18,10 @@ the computed roster or required gates:
 
 Independent premise derivation (`senior-review:premise-auditor` Mode 1) is not part
 of the branch flow: it runs on explicit request, with no shared artifacts, map
-output or peer findings, including earlier exposure in that worker context. Lens 0
-(Mode 2) receives its assigned claim and admitted evidence separately. Other
-reviewers receive scoped admitted inputs only.
+output or peer findings, including earlier exposure in that worker context. A
+standalone premise challenge (Mode 2) or the adversarial verifier receives its
+assigned claim/finding and admitted evidence separately. Other reviewers receive
+scoped admitted inputs only.
 
 ### Scoped semantic context and visibility
 
@@ -33,7 +34,7 @@ neither context available means a missing prerequisite, never a silent pass.
 ### Metrics
 
 Quality signals:
-- Premise challenge: eligible shared/mixed/universal/negative premises attacked by Lens 0.
+- Premise challenge: eligible shared/mixed/universal/negative premises challenged during adversarial verification.
 - Map challenge: consumed rows tested.
 - Map gap: `[MAP-GAP]` findings / total findings.
 - Cross-source corroboration: evidence across code, tests and docs.
@@ -45,6 +46,7 @@ Roster and gates remain. Logic may use source-derived scoped context; missing
 required inputs leave delivery incomplete.
 
 Provenance reflects actual exposure, including earlier map/peer material; flags
-cannot confer independence. Record contamination. Lens 0 still checks eligible
-shared/mixed and universal/negative premises at any provenance with admitted
-evidence. Missing evidence means a gap/uncertain verdict, never a passed gate.
+cannot confer independence. Record contamination. The adversarial verifier still
+checks eligible shared/mixed and universal/negative premises at any provenance
+with admitted evidence. Missing evidence means a gap/uncertain verdict, never a
+passed gate.

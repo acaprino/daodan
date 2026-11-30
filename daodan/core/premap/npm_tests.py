@@ -24,6 +24,8 @@ from pathlib import PurePosixPath
 import posixpath
 import re
 
+from daodan.core.premap import shell
+
 NAME, VERSION, RANK = "npm-tests", "daodan/premap/v6", "reader"  # v3: Turborepo; v4, v5: other scripts; v6: Playwright
 WORD = r"(?<![\w.@-]){}(?![\w.-])"  # a program's name alone or at the end of its path, not a part of another's
 RUNNERS = (("jest", re.compile(WORD.format("jest") + "|" + WORD.format(r"react-scripts\s+test"))),
@@ -34,8 +36,6 @@ RUNNERS = (("jest", re.compile(WORD.format("jest") + "|" + WORD.format(r"react-s
            ("turbo", re.compile(WORD.format(r"turbo(?:\s+[^\s&|;]+)*?\s+test"))),  # turbo runs a `test` task
            ("playwright", re.compile(WORD.format(r"playwright\s+test"))))
 THROUGH = re.compile(r"(?<![\w./@-])(?:npm|pnpm|yarn)\s+(?:run\s+)?([\w:.-]+)")  # a script that runs another
-COMMANDS = re.compile(r"&&|\|\||[;|]")
-CD = re.compile(r"^\s*cd\s+([^\s&|;]+)\s*$")
 ENDLESS = {runner: re.compile(f"(?:{pattern})|--inspect-(?:brk|wait)(?![\\w-])") for runner, pattern in {
     # a runner's watch mode, from its documentation, or Node waiting for a debugger: a run that never ends
     "jest": r"--watch(?:All)?(?:=true)?(?=\s|$)|(?<![\w.@-])react-scripts\s+test(?!.*--watchAll=false)",
@@ -52,11 +52,15 @@ def _starts(script: str, scripts: dict, folder: str = ".", depth: int = 0) -> li
     package's through each `cd`, the command that starts it and the number of arguments after its name. Through the
     package's scripts it runs, read while it is in the package's folder, with the arguments it passes them."""
     found = []
-    for command in COMMANDS.split(script):
-        cd = CD.match(command)
-        if cd:
-            folder = posixpath.normpath(posixpath.join(folder, cd.group(1)))
+    parsed = shell.commands(script)
+    steps = [words for _assigned, words in parsed] if parsed is not None else [script.split()]
+    for words in steps:
+        if not words:
             continue
+        if words[0] == "cd" and len(words) == 2:
+            folder = posixpath.normpath(posixpath.join(folder, words[1]))
+            continue
+        command = " ".join(words)
         hits = [(match.start(), [(folder, name, command.strip(), len(command[match.end():].split()))])
                 for name, pattern in RUNNERS for match in [pattern.search(command)] if match]
         for match in THROUGH.finditer(command) if depth < 3 and folder == "." else ():

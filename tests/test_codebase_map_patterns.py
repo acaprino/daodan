@@ -15,8 +15,8 @@ from pathlib import Path
 CORE = Path(__file__).resolve().parents[1] / "daodan" / "core"
 USES = {"compile", "search", "match", "fullmatch", "finditer", "findall", "sub", "subn", "split"}
 ALLOWED = {
-    "build_units.py": 45, "change_set.py": 4, "classifier.py": 1, "code_graph.py": 1,
-    "comment_rewriter.py": 39, "container.py": 11, "doc_review.py": 23, "docker_build.py": 12,
+    "build_units.py": 41, "change_set.py": 4, "classifier.py": 1, "code_graph.py": 1,
+    "comment_rewriter.py": 39, "container.py": 11, "doc_review.py": 18, "docker_build.py": 12,
     "dynamic/__init__.py": 2, "dynamic/callgrind.py": 4, "dynamic/clang.py": 3, "dynamic/dotnet.py": 6,
     "dynamic/go.py": 1, "dynamic/javascript.py": 5, "dynamic/jvm.py": 4, "dynamic/python.py": 9, "dynamic/rust.py": 2,
     "engine_tools.py": 1, "file_formats.py": 1, "file_inventory.py": 2, "format_catalog.py": 1, "flows.py": 4, "import_resolution.py": 1, "link_types.py": 3, "indexers/clang.py": 12,
@@ -30,9 +30,9 @@ ALLOWED = {
     "mark_svg.py": 11, "mcp_service.py": 1,
     "module_inventory.py": 1, "module_records.py": 2, "modules.py": 1,
     "premap/autotools.py": 3, "premap/cmake.py": 6, "premap/compose.py": 10,
-    "premap/dockerfile.py": 2, "premap/gitmodules.py": 3, "premap/gradle.py": 1, "premap/jvm_files.py": 13,
+    "premap/dockerfile.py": 2, "premap/gitmodules.py": 3, "premap/gradle.py": 1, "premap/jvm_files.py": 6,
     "premap/make.py": 3, "premap/meson.py": 1, "premap/module_graph.py": 3, "premap/npm_lock.py": 2,
-    "premap/npm_tests.py": 11, "premap/origins.py": 3, "premap/project_files.py": 1, "premap/python_build.py": 1,
+    "premap/npm_tests.py": 9, "premap/origins.py": 3, "premap/project_files.py": 1, "premap/python_build.py": 1,
     "premap/python_tests.py": 10, "premap/renovate.py": 14, "premap/requirements.py": 1, "premap/sbt.py": 2,
     "premap/tsc.py": 1, "premap/uv.py": 1, "preparation.py": 11, "registry_build.py": 6, "repository.py": 3,
     "retrieval.py": 4, "review_experience.py": 3, "review_roster.py": 31, "run_store.py": 1, "semantic_map.py": 3,
@@ -56,4 +56,4 @@ def test_no_file_of_the_core_has_more_regular_expressions_than_it_had():
 
 
 def test_the_count_only_goes_down():
-    assert sum(ALLOWED.values()) <= 600  # 30 November 2026: -44 (stylesheet 34->0 + tree-sitter css/scss/less, sfc 3->0, markup 2->0, cfamily 18->14, indexers/css 59->58); 650 on 28 November 2026
+    assert sum(ALLOWED.values()) <= 580  # 30 November 2026: -18 more (jvm_files 13->6, doc_review 23->18, build_units 45->41, npm_tests 11->9); 600 earlier on 30 Nov; 650 on 28 Nov

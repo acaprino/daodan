@@ -2,7 +2,7 @@
 
 Read each job's findings and gaps from its one result at `job.output_path` (JSON for a job with paths), then apply these deduplication and calibration rules:
 
-1. **Deduplicate**: merge findings only when they have the same cause and the same triggering situation (`trigger`). Credit all reviewers.
+1. **Deduplicate (same-file and cross-file)**: merge findings whenever they have the same root cause and the same triggering situation (`trigger`), **even across different files** (for example, the same bug or misconfiguration repeated across sibling services or manifests). Keep the primary `file:line`, list every other affected `file:line` on the merged finding, and credit all reviewers so verification checks the root cause once instead of once per copy. When raw findings are too large for one pass, partition by **defect class / specialist** (never by file alone) or run a second cross-partition pass over finding summaries so cross-file duplicates merge before Phase 4b.
 2. **Co-locate**: same `file:line` but a different cause or trigger -> keep separate findings in the report, tag as co-located.
 3. **Resolve severity conflicts**: use the higher rating.
 4. **Cross-reference, weighted by provenance.** Per `## Shared-Context Provenance Rule` in the `senior-review:review-quality-gates` skill, agreement is only corroboration when the agreeing findings did not inherit the same premise.
@@ -16,18 +16,24 @@ Write `.team-review/99-consolidated.md`. Mark `phase_3_consolidation` complete.
 
 ## Phase 4b: Adversarial Verification
 
-Run the panel to at least the bound roster and run's required verification level. `--fast` and cost guard can reduce only optional work; missing required checks leave the review incomplete. Drive the panel per the `senior-review:review-quality-gates` skill, file `references/verification-panel.md` (resolve it inside that skill's installed directory), section `## Adversarial Verification Panel`.
+Run the single adversarial verifier at the bound roster's verification level. `--fast` reduces only optional work; the dynamic cost guard bounds verification to **25% of discovery spend** (minimum floor 10 calls) and excludes `Low` unless `--rigorous` is set. Missing required checks on selected findings leave the review incomplete. Drive verification per `senior-review:review-quality-gates`, `references/verification-panel.md`, section `## Adversarial Verification (Single Verifier)`.
 
 1. Apply the confidence floor: select consolidated findings with confidence `>= 50%`. team-review reviewers emit confidence in their findings; if a finding lacks a score, treat it as 60% (in-band) so it is not silently skipped.
-2. Apply the roster's `verification` level from the skill's section `### Selection and Cost Guard`. Under `critical-high` (standard rigor) keep only Critical and High, give each Lens 0 and then Lens 1; under `critical` (quick) keep only Critical and give each Lens 1; both skip steps 3-5: filtered, `contested` and `unverified (rigor)` follow that section. Under `all-above-floor`:
-   - If `--rigorous`, or 25 or fewer findings survive: verify all selected findings.
-   - Otherwise (more than 25 findings, no `--rigorous`): preserve every required verification and narrow only additional optional findings to the skill's stakes + uncertainty band. Record those omitted as `unverified (cost-guard)`.
-3. **Lens 0 first**, one wave for all eligible findings. For each finding to verify whose `premise_provenance` is `shared-context` or `mixed`, **or whose declared premise carries a universal or negative quantifier (`no`, `never`, `cannot`, `always`, `only`) at any provenance**, spawn lens 0 (`senior-review:premise-auditor`, mode 2, inheriting the session model) using the Lens 0 prompt from the skill, with the Codebase Map line naming the complete run. Apply the skill's Lens 0 resolution table: a `REFUTED` verdict targeting `PREMISE` discards the finding (`filtered: premise-refuted`) without spawning lenses 1-2; targeting `SUPPORT` on `mixed` provenance strikes the shared leg and restates the finding from the surviving independent evidence before it proceeds; targeting `SUPPORT` on `shared-context` provenance discards it the same way. `UNCERTAIN` and `HOLDS` proceed to lenses 1-2, `UNCERTAIN` tagged `premise-contested`. Findings declared `independent` whose premise carries no such quantifier skip lens 0 entirely and proceed directly to lenses 1-2.
-4. For each finding that reaches this step, dispatch lenses 1 and 2 independently, all findings in one wave, through the isolated-worker binding using the skill's complete briefs, owned scope, authorization, budget and expected report paths, then dispatch lens 3 through that same binding, in one wave, only for findings that survive them. If the host supplies no isolated binding, declare those lenses unavailable rather than sharing one context. All lenses inherit the session model and use the host harness's supported topology, per the skill's gated-lens rule. Substitute the finding, diff, and full file content into each prompt.
-5. Apply the survival rule from the skill: survive if `>= 2` of lenses 1-2 vote REAL; discard (`filtered`) if `>= 2` vote FALSE_POSITIVE; tie or fewer-than-2-verdicts means survive and mark `contested`. Final severity is the lens-3 vote when confirmed real, else the original.
-6. Write `.team-review/98-verification.md`: one row per verified finding with the per-lens verdicts (including, for findings that reached lens 0, its verdict, refutation target, and counterexample), final severity, and flag (`verified` / `contested` / `filtered: premise-refuted` / `filtered`), plus a trailing count of `unverified (cost-guard)` and `unverified (rigor)` findings.
-7. Update `99-consolidated.md` to drop `filtered` findings, apply recalibrated severities, and tag `contested`, `premise-contested`, `unverified (cost-guard)` and `unverified (rigor)` findings.
-8. Mark `phase_4b_verification` complete.
+2. Apply the roster's `verification` level and dynamic cost guard from `### Selection and Dynamic Cost Guard` in `references/verification-panel.md`:
+   - `critical` (quick): `Critical` only. `critical-high` (standard): `Critical` and `High`. `all-above-floor` (deep): `Critical`, `High`, and `Medium` (`Low` only with `--rigorous`). Findings excluded by rigor are tagged `unverified (rigor)`; `Low` skipped without `--rigorous` under `deep` is tagged `unverified (cost-guard)`.
+   - Rank eligible findings by severity (`Critical` → `High` → `Medium`), then highest confidence first (corroborated or conflicting reviewer severity breaking ties, then `file`, `line`).
+   - Compute the dynamic verification budget: **25% of total discovery tokens** (floor: 10 calls; fallback when tokens are unavailable: `max(10, discovery_jobs)` calls), unless `--rigorous` lifts the budget.
+3. Dispatch **one** fresh `senior-review:isolated-worker` per selected finding (check `lens: 1`, inheriting the session model, using Section 2 of `references/panel-and-critic-prompts.md` with finding, diff, full file content, context and Codebase Map). If no isolated binding exists, declare verification unavailable instead of sharing context.
+   - **Wave 1 (`Critical` and `High`):** prioritize all `Critical`/`High` first. If remaining `Critical`/`High` exceed the 25% budget, pause and ask the user in interactive sessions (or stop at the budget in non-interactive runs) and tag skipped findings `unverified (cost-guard)`.
+   - **Wave 2+ (`Medium`, under `deep`):** dispatch in batches using only the remaining budget, stopping once the 25% budget is reached; tag omitted findings `unverified (cost-guard)`.
+4. Apply the evidence & survival rule from `references/verification-panel.md`:
+   - `PREMISE_REFUTED` with a concrete `file:line` counterexample → discard (`filtered: premise-refuted`).
+   - `FALSE_POSITIVE` with concrete `file:line` evidence → discard (`filtered`).
+   - `REAL` → survives as `verified` with the verifier's calibrated `severity_vote`.
+   - `UNCERTAIN`, missing/invalid verdict, or `FALSE_POSITIVE`/`PREMISE_REFUTED` without `file:line` → survives as `contested` (fail-open), retaining the reviewer's original severity.
+5. Write `.team-review/98-verification.md`: one row per verified finding with verdict, `counterexample`, `premise_form`, calibrated severity, and flag (`verified` / `contested` / `filtered: premise-refuted` / `filtered`), plus trailing counts of `unverified (cost-guard)` and `unverified (rigor)`.
+6. Update `99-consolidated.md` to drop `filtered` findings, apply calibrated severities, and tag `contested`, `unverified (cost-guard)` and `unverified (rigor)` findings.
+7. Mark `phase_4b_verification` complete.
 
 ## Phase 4c: Completeness Critic
 
@@ -62,7 +68,7 @@ declaring the requested output complete.
    Context: Codebase Map run {run id}; review object in 01-context.md, selected reviewers in 02-selection.md
    Reviewed by: {dimensions} ({N} reviewers)
    Files reviewed: {count}
-   Verification: {verified} verified, {filtered} false positives, {contested} contested, {premise_refuted} premise-refuted, {premise_contested} premise-contested, {unverified_rigor} unverified (rigor){cost_guard_note}
+   Verification: {verified} verified, {filtered} false positives, {contested} contested, {premise_refuted} premise-refuted, {unverified_rigor} unverified (rigor){cost_guard_note}
 
    ### Critical ({count})
    [findings with file:line + category]
@@ -80,7 +86,7 @@ declaring the requested output complete.
    Total findings: {count} (Critical: N, High: N, Medium: N, Low: N)
    Coverage gaps: see .team-review/97-coverage-gaps.md ({gap_count} gaps, {followup} follow-up round)
    Independent premise reconstruction: {ipr_count} findings ({ipr_pct}%)
-   Premise challenge: {pc_count} of {eligible} eligible premises attacked by Lens 0
+   Verification coverage: {verified_checked} findings checked by adversarial verifier ({budget_note})
    Corroborated findings: {n_corroborated} (independent agreement)
    Echoes: {n_echo} (agreement inherited from a shared premise, not corroboration)
    Pipeline time: Phase 1: {t1}, Phase 2: {t2}, total: {total}
@@ -95,7 +101,7 @@ declaring the requested output complete.
    [what reviewers could not verify and only the author can answer: unknown intent, a contested premise, a choice no comment explains. Each names the file:line it concerns. Never a finding in disguise]
    ```
 
-   Where `{cost_guard_note}` is `, narrowed to stakes+band (N unverified)` when the cost guard fired, else empty.
+   Where `{cost_guard_note}` is `, dynamic budget 25% of discovery (N unverified)` when the cost guard stopped verification or skipped `Low`/overflow findings, else empty.
 
 2. **Workspace hygiene check**: follow `senior-review:review-quality-gates` section
    `## Delivery Gate`. Compare the recorded snapshot and owned artifact manifest,
@@ -103,7 +109,7 @@ declaring the requested output complete.
    experiment results before any permitted temporary cleanup. Return persistent
    retention candidates to consolidate; status alone never grants ownership.
 3. End the run. Every dispatched reviewer has been recorded `delivered` or `failed` by now, no reviewer may still be writing after the report is presented, and the harness owns whatever cleanup its workers need.
-4. Close the native report stages in `state.json`. The common run can be complete
+4. Close the mechanical review guard (`daodan review_guard close --guard .team-review/guard.json`) and close the native report stages in `state.json`. The common run can be complete
    only when the protocol's delivery and gate rules pass. A failed or missing
    reviewer remains explicit degraded coverage; a finished report does not turn
    that failed delivery into success.

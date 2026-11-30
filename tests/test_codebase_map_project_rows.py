@@ -291,3 +291,72 @@ def test_to_envelope_reconstructs_technologies_and_preserves_libraries(tmp_path)
     assert techs["zod"]["category"] == "library" and techs["zod"]["evidence"] == [{"path": "web/package.json", "line": 7}]
     assert techs["flask"]["category"] == "framework" and techs["docker-compose"]["category"] == "tool"
     assert "adobe.analytics" in techs and "mark" not in techs["adobe.analytics"]
+
+
+def test_to_envelope_preserves_system_map_hierarchy_features_and_step_labels(tmp_path):
+    rows = project_rows.assign([
+        {"key": "node:App", "kind": "node", "provenance": "reference", "evidence": [],
+         "fields": {"parent_id": None, "name": "App", "species": "altro", "position": "interno",
+                    "status": "dedotto", "abstraction": "concreto", "catalog_id": None,
+                    "attributes": {"identity": {"producer": "reference", "key": "node:App"}}}},
+        {"key": "node:Voting", "kind": "node", "provenance": "reference", "evidence": [],
+         "fields": {"parent_id": "node:App", "name": "Voting", "species": "funzionalità", "position": "interno",
+                    "status": "dedotto", "abstraction": "astratto", "catalog_id": None,
+                    "attributes": {"identity": {"producer": "reference", "key": "node:Voting"}}}},
+        {"key": "node:Page", "kind": "node", "provenance": "reference", "evidence": [],
+         "fields": {"parent_id": "node:Voting", "name": "Page", "species": "schermata", "position": "interno",
+                    "status": "dedotto", "abstraction": "concreto", "catalog_id": None,
+                    "attributes": {"identity": {"producer": "reference", "key": "node:Page"}}}},
+        {"key": "feature:checkout", "kind": "node", "provenance": "analysis", "evidence": [],
+         "fields": {"parent_id": None, "name": "checkout", "species": "funzionalità", "position": "interno",
+                    "status": "dedotto", "abstraction": "astratto", "catalog_id": None,
+                    "attributes": {"identity": {"producer": project_rows.PRODUCER, "key": "feature:checkout"}}}},
+        {"key": "node:Voter", "kind": "node", "provenance": "reference", "evidence": [],
+         "fields": {"parent_id": None, "name": "Voter", "species": "attore", "position": "esterno",
+                    "status": "dedotto", "abstraction": "astratto", "catalog_id": None,
+                    "attributes": {"identity": {"producer": "reference", "key": "node:Voter"}}}},
+        {"key": "edge:attiva:1", "kind": "edge", "provenance": "reference",
+         "evidence": [{"kind": "source", "locator": "vote/app.py", "start_line": 10}],
+         "fields": {"source_id": "node:Voter", "target_id": "node:Page", "kind": "attiva",
+                    "grade": "dichiarato", "profile": None,
+                    "attributes": {"identity": {"producer": "reference", "key": "edge:attiva:1"},
+                                   "data": "choice of one option"}}},
+        {"key": "flow:Cast", "kind": "flow", "provenance": "reference",
+         "fields": {"name": "Cast a vote", "feature_id": None,
+                    "attributes": {"identity": {"producer": "reference", "key": "flow:Cast"}}}},
+        {"key": "flow:Cast#v", "kind": "variant", "provenance": "reference",
+         "fields": {"flow_id": "flow:Cast", "name": "predefinita", "profile": None, "condition": None},
+         "endpoints": [{"role": "entry", "node_id": "node:Voter"}]},
+        {"key": "flow:Cast#s0", "kind": "step", "provenance": "reference",
+         "fields": {"variant_id": "flow:Cast#v", "display_order": 0, "label": "choice of one option"},
+         "edges": ["edge:attiva:1"], "transitions": []},
+        {"key": "step:chiama:confirmed:node:Voter->node:Page@vote/app.py:12", "kind": "edge", "provenance": "analysis",
+         "evidence": [{"kind": "source", "locator": "vote/app.py", "start_line": 12}],
+         "fields": {"source_id": "node:Voter", "target_id": "node:Page", "kind": "chiama",
+                    "grade": "confirmed", "profile": None,
+                    "attributes": {"identity": {"producer": project_rows.PRODUCER,
+                                                "key": "step:chiama:confirmed:node:Voter->node:Page@vote/app.py:12"}}}},
+        {"key": "flow:Plain", "kind": "flow", "provenance": "analysis",
+         "fields": {"name": "Plain", "feature_id": None,
+                    "attributes": {"identity": {"producer": project_rows.PRODUCER, "key": "flow:Plain"}}}},
+        {"key": "flow:Plain#v", "kind": "variant", "provenance": "analysis",
+         "fields": {"flow_id": "flow:Plain", "name": "predefinita", "profile": None, "condition": None},
+         "endpoints": [{"role": "entry", "node_id": "node:Voter"}]},
+        {"key": "flow:Plain#s0", "kind": "step", "provenance": "analysis",
+         "fields": {"variant_id": "flow:Plain#v", "display_order": 0, "label": "chiama"},
+         "edges": ["step:chiama:confirmed:node:Voter->node:Page@vote/app.py:12"], "transitions": []},
+    ], {})
+    path = tmp_path / "sysmap.daodan"
+    project_file.create(path, name="Voting App", source={"tree_sha256": "0" * 64, "inventory_policy": "{}"},
+                        analysis={"daodan_version": "reference", "config": {}}, rows=rows)
+    with closing(project_file.open_project(path)) as db:
+        rebuilt = project_rows.to_envelope(db)
+    by_ref = {item["ref"]: item for item in rebuilt["entities"]}
+    assert by_ref["node:Voting"]["type"] == "funzionalità"
+    assert by_ref["feature:checkout"]["type"] == "feature"
+    members = {(m["member"], m["group"], m["view"]) for m in rebuilt["memberships"]}
+    assert ("node:Voting", "node:App", "logical") in members
+    assert ("node:Page", "node:Voting", "logical") in members
+    flows = {f["ref"]: f for f in rebuilt["flows"]}
+    assert flows["flow:Cast"]["steps"][0]["label"] == "choice of one option"
+    assert "label" not in flows["flow:Plain"]["steps"][0]

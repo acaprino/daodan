@@ -94,15 +94,18 @@ senior-review depends on Codebase Map; Codebase Map stands alone.
    the verification level. The coordinator understands the object and chooses the
    reviewers by reading their mandates; `composition.py` binds the chosen reviewers
    into isolated jobs made of focused role files; each finding declares premise,
-   provenance, trigger and evidence class; a verification panel scaled to the rigor
-   tries to falsify it; the report lists findings, questions for the author and
-   coverage gaps.
+   provenance, trigger and evidence class; one fresh adversarial verifier per
+   finding challenges it (requiring a `file:line` counterexample to discard) within
+   a dynamic cost guard (25% of discovery spend, excluding `Low` unless
+   `--rigorous`, pausing before exceeding budget on `Critical`/`High`); the report
+   lists findings, questions for the author and coverage gaps.
 
 Roles cover one defect class each (authorization, transaction integrity,
 temporal resilience, …) and are composed into larger reviewers in
-`plugins/senior-review/plugin.toml`; the light review and the quick and standard
+`daodan/review/catalog.toml`; the light review and the quick and standard
 automatic rosters use the `code-auditor` composition. Light binding folds
-the required specialists into its single job. See [senior-review](plugins/senior-review/README.md#review-leggera).
+the required specialists into its single job. See [senior-review](plugins/senior-review/README.md)
+for the step-by-step tutorial, verification rules and dynamic cost guard.
 
 ## Install
 

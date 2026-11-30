@@ -27,9 +27,12 @@ Team-review Phase 1 runs in the coordinator's context with the complete run's
 Codebase Map tools; it dispatches nothing and starts no analysis.
 Keep one review preparation and final report owner; required workers retain isolation.
 
-The isolated-worker binding is `senior-review:isolated-worker`, five tools and no
-host extras: jobs, lenses 0-3, critic, history, hygiene and minimal-fix briefs run
-on it. It is the plugin's only registered agent. A catalog identity
+The isolated-worker binding is `senior-review:isolated-worker`, four tools
+(`Read, Write, Glob, Grep` — no `Bash`) and no host extras: discovery jobs, the
+adversarial verifier and the completeness critic run on it, batching parallel
+`Read` calls in one turn so every read is verifiable. Operations that need shell
+or Daodan's container (`git` history/hygiene, container reproduction, fix/test
+runs) stay with the coordinator. It is the plugin's only registered agent. A catalog identity
 (`senior-review:<name>`) names a role of the Daodan application, not an agent:
 it runs on the isolated worker, whose brief gives the role file
 `<root>/roles/<name>.md` to read first (`root` of `CATALOG.json`, from

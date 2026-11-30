@@ -83,7 +83,8 @@ def test_technology_resolution_guards_ecosystems_and_avoids_redundant_manifest_e
     assert project_files._resolve_tech("metro", ("kotlin",))["id"] == "metro-kotlin"
     assert project_files._resolve_tech("sqlx", ("rust",))["id"] == "sqlx-rust"
     assert project_files._resolve_tech("sqlx", ("go",))["id"] == "sqlx-go"
-    assert project_files._resolve_tech("wiremock", ("rust",)) is None
+    assert project_files._resolve_tech("wiremock", ("rust",))["id"] == "wiremock-rs"
+    assert project_files._resolve_tech("wiremock", ("python",)) is None
     dc = project_files._resolve_tech("docker-compose", ("python",))
     assert dc is not None and project_files._tech_category(dc) == "tool"
     graph = {**GRAPH, "modules": [{"name": "web", "root": "web", "manifest": "web/package.json",

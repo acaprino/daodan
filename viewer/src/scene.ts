@@ -58,9 +58,11 @@ function nodeOf(node: ProjectedNode, layout: Layout, imageOf: ImageOf): GraphNod
 // no other, are its path.
 function edgeOf(edge: ProjectedEdge, layout: Layout): GraphEdge {
   const { style, tone } = LINES[kindOf(edge)];
+  const kinds = edge.kinds.map(kind => LINK_LABEL[kind] ?? kind).join(', ');
+  const data = edge.labels?.length ? edge.labels.join(', ') : null;
   return {
     id: edge.id, from: edge.source, to: edge.target, points: layout.edges[edge.id], directed: true, style, tone, path: edge.flow === true,
-    label: [edge.kinds.map(kind => LINK_LABEL[kind] ?? kind).join(', '), edge.uncertain ? 'prova insufficiente' : null].filter(Boolean).join(' · '),
+    label: [kinds, data, edge.uncertain ? 'prova insufficiente' : null].filter(Boolean).join(' · '),
     labelShown: edge.flow ? 'always' : 'chosen',
   };
 }

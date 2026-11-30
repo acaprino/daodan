@@ -79,15 +79,15 @@ class VariantTest(unittest.TestCase):
 
     def test_hosts_differ_between_the_variants_by_the_leaf_only(self):
         for case, (domain, leaf, stack) in LEAF_CASES.items():
-            hosts = [domain, "stack-host"]
-            without, with_leaf = jobs(f"{case}-ospiti", hosts), jobs(f"{case}-foglia", hosts)
-            for host in hosts:
+            for host in (domain, "stack-host"):
+                without, with_leaf = jobs(f"{case}-ospiti", [host]), jobs(f"{case}-foglia", [host])
                 self.assertEqual(with_leaf[host]["specialist_ids"], without[host]["specialist_ids"] + [P + leaf],
                                  (case, host))
                 self.assertEqual(with_leaf[host]["status"], "bound", (case, host))
                 self.assertEqual(with_leaf[host]["source_bindings"][P + leaf]["sha256"], ROLE_SHA256[leaf])
-            self.assertEqual(without["stack-host"]["specialist_ids"], [P + stack], case)
-            self.assertEqual(without["stack-host"]["source_bindings"][P + stack]["sha256"], ROLE_SHA256[stack])
+                if host == "stack-host":
+                    self.assertEqual(without["stack-host"]["specialist_ids"], [P + stack], case)
+                    self.assertEqual(without["stack-host"]["source_bindings"][P + stack]["sha256"], ROLE_SHA256[stack])
 
     def test_the_candidate_alone_is_one_job(self):
         for variant, name in (("S1-foglia", "sqlalchemy-auditor"), ("Z1-foglia", "zod-auditor"),
