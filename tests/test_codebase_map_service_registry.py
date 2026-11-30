@@ -164,7 +164,7 @@ class CheckTests(unittest.TestCase):
         for surface in registry_build.SURFACES:
             self.assertEqual(self.problems(lambda e: e[0].update(surface=surface)), [])
         self.assertEqual(self.problems(lambda e: e[0].update(surface=["web", "android"])), [])  # it targets both
-        for surface in ("ios", "", None, [], ["web", "web"], ["web", "ios"], [["web"]]):
+        for surface in ("macos", "", None, [], ["web", "web"], ["web", "macos"], [["web"]]):
             self.assertEqual(self.problems(lambda e: e[0].update(surface=surface)),
                              [f"e0: surface is one of {', '.join(registry_build.SURFACES)}, or a list of them"])
 

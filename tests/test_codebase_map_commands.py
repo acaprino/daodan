@@ -160,7 +160,7 @@ def test_a_start_the_user_states_on_a_surface_not_run_yet_is_its_gap_and_does_no
     ({"kind": "tests", "root": "/etc", "argv": ["pytest"]}, "relative to its root"),
     ({"kind": "starts", "root": "web", "argv": ["npm", "start"], "port": 0}, "port must be"),
     ({"kind": "starts", "root": "web", "argv": ["npm", "start"], "port": "80"}, "port must be"),
-    ({"kind": "starts", "root": "web", "argv": ["npm", "start"], "surface": "ios"}, "surface must be one of web, "),
+    ({"kind": "starts", "root": "web", "argv": ["npm", "start"], "surface": "macos"}, "surface must be one of web, "),
     ({"kind": "starts", "root": "web", "argv": ["npm", "start"], "surface": ""}, "surface must be one of"),
     ("npm start", "an object"),
 ])
