@@ -56,8 +56,8 @@ Build one `BINDINGS.json` from verified values:
   explicit empty selection. Changes invalidate the job; do not select again per member.
 - `output_dir`: job report directory inside the owned run; `input_mode` is the
   enum in `contracts/reviewer-binding.toml`: `independent` (default, discovery),
-  `full-context` (Lens 0), or `verification` (other verification). Unknown values
-  fail binding, including scope overrides.
+  `full-context` (standalone premise challenge / claim check), or `verification`
+  (adversarial verifier). Unknown values fail binding, including scope overrides.
 - Optional `scopes`, keyed by `scope_id`, each with its own `input_mode`,
   `permissions` and `output_dir`. Modes and grants must agree with the member
   brief. Independent modes never share a job.
@@ -96,12 +96,16 @@ The commands of the installed application:
 ```text
 daodan composition catalog --out CATALOG.json
 daodan composition bind --roster ROSTER.json --bindings BINDINGS.json --out PREPARED-REVIEW.json
+daodan composition estimate --prepared PREPARED-REVIEW.json
 ```
 
 An `unbound` job (identity or role file missing) leaves the exit status non-zero
 and its gap in `gaps`; do not dispatch such a plan.
 
-The result preserves the roster and adds `jobs`, `common` and `catalog_sha256`. Validate before
+The result preserves the roster and adds `jobs`, `common`, `catalog_sha256` and
+`token_estimate` (model-agnostic `low`–`high` token ranges split into `input`,
+`cache_creation`, `cache_read` and `output` across `discovery`, `verification_cap`
+at 25%, `coordinator` and `total`, with no currency/pricing tables). Validate before
 dispatch and append that complete review to the run's immutable `reviews`; an
 empty raw `jobs` list from the roster is not an executable plan. Record pending
 deliveries with the review ID, job ID, role and assigned path. Keep one canonical

@@ -15,16 +15,16 @@ Shared obligations below; load step-specific procedures only when needed.
 |---|---|
 | Any review | this file: provenance, conventions, evidence, delivery |
 | Shared-context preparation/dispatch | `references/context-sharing.md`: artifacts, metrics, raw mode |
-| Consolidation | `references/verification-panel.md`: lenses, gating, cost guard, critic |
-| Lens, critic or reviewer briefs | `references/panel-and-critic-prompts.md` |
+| Consolidation | `references/verification-panel.md`: adversarial verifier, dynamic cost guard, critic |
+| Verifier, critic or reviewer briefs | `references/panel-and-critic-prompts.md` |
 | code-review dispatch and map injection | `references/code-review-agents.md` |
 | code-review output and optional HTML | `references/code-review-output.md` |
 | code-review `fix`/`commit` remediation | `references/code-review-fix-loop.md` |
 
-Lens 0 uses declared `senior-review:premise-auditor`. Lenses 1-3, critic and
-inline briefs use the isolated-worker binding, `senior-review:isolated-worker`,
-inheriting the session model. If the host provides no such
-binding, declare independent verification unavailable instead of inventing one.
+The adversarial verifier, completeness critic and inline briefs use the
+isolated-worker binding, `senior-review:isolated-worker`, inheriting the session
+model. If the host provides no such binding, declare independent verification
+unavailable instead of inventing one.
 
 ## Shared-Context Provenance Rule
 
@@ -67,10 +67,11 @@ Label each finding's decisive evidence, strongest first:
 2. Neither a derived number nor "bounded"/"low traffic" alone justifies accepting
    a finding. Establish **what the user or operator sees, and when**.
    "None (silent)" escalates consequential harm; it never mitigates it.
-3. Lens 2 checks rates/costs against actual deduplication, caps and phase transitions.
+3. The adversarial verifier checks rates/costs against actual deduplication, caps and phase transitions.
 4. The reviewed project's code (a test, a harness, a build) runs only in Daodan's
-   container, never on the host. Lens 1 may reproduce only when its brief grants a
-   run-owned disposable workspace and names the container runner and scratch path.
+   container, never on the host. Because `isolated-worker` has no `Bash` tool,
+   reproduction runs only through the coordinator when a run-owned disposable
+   workspace, Daodan's container runner and scratch path are granted.
    Write a minimal test there, run base and candidate, record both outcomes; remove
    it unless adopted as regression protection. Failure to reproduce is
    counterevidence. Without a container the reproduction is a gap with its cause.

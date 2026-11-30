@@ -1,4 +1,4 @@
-# Context-Aware Reviewer, Verification Panel, and Completeness Critic Prompts
+# Context-Aware Reviewer, Adversarial Verifier, and Completeness Critic Prompts
 
 On-demand reference for `senior-review:review-quality-gates`.
 
@@ -48,139 +48,77 @@ Write the one report to the prepared job.output_path, preserving each assigned m
 
 ---
 
-## 2. Adversarial Verification Panel Prompts
+## 2. Adversarial Verifier Prompt
 
-Every isolated panel/critic brief carries `review_basis`, governing policy and its
+Every isolated verifier/critic brief carries `review_basis`, governing policy and its
 base or requested snapshot, exact candidate, `conclusion_paths` and `read_scope`.
 Supply an actual comparison only for changesets; an empty diff never establishes
 the basis. Missing required basis/policy is a coverage gap, not a reason to exclude
 a finding as preexisting. Keep these inputs with the assigned finding and output.
 
-Dispatch one isolated worker per lens per finding through the consuming workflow's host harness:
-- **Lens 0:** the role `senior-review:premise-auditor` in Mode 2, on `senior-review:isolated-worker`.
-- **Lenses 1-3:** `senior-review:isolated-worker` with the lens-specific briefs below.
-
-Each lens stage is one wave: all findings' briefs for that lens in a single turn.
-
-### Lens 0 Prompt (Premise Challenge)
+Dispatch **one** fresh `senior-review:isolated-worker` per selected finding (check
+`lens: 1`), in priority waves (`Critical`/`High` first, then `Medium` batches
+while the dynamic 25% budget remains). Inherit the session model.
 
 ```
-Mode 2: adversarial premise challenge.
+You are the independent adversarial verifier for one code-review finding.
+Your job: test whether this defect really exists and matters, trying actively to REFUTE it with code evidence, and if it survives, calibrate its severity.
 
 ## The Finding
 [severity, file:line, description, suggested fix]
-
-## The declared load-bearing premise
-[the finding's Load-bearing premise field verbatim, or "none declared"]
-
-## Context available
-- Context: .team-review/01-context.md
-- Codebase Map: the complete run named in the context
-
-## Instructions
-Follow mode 2 of your agent definition. Attack the premise, not the finding.
-Return REFUTED only with a file:line counterexample; without one, return UNCERTAIN.
-Decide and state whether the counterexample falsifies the PREMISE itself or only
-a piece of shared SUPPORT.
-```
-
-*(In `code-review`, Codebase Map resolves to `.daodan/map/` and the context line is omitted.)*
-
-### Lens 1 Prompt (Reachability / Correctness)
-
-```
-You are verifier LENS 1 of 4 (Reachability / Correctness) for one code-review finding.
-Your job: determine whether the described defect REALLY exists and is reachable.
-
-## The Finding
-[severity, file:line, description, suggested fix]
-
-## The Diff
-[diff for the relevant file]
-
-## Full File Content
-[full content of the file containing the finding]
 
 ## Hypothesis fields
+- Load-bearing premise: [verbatim, or "none declared"]
+- Premise provenance: [independent / shared-context / mixed / not declared]
 - Trigger: [the finding's trigger, or "none declared"]
 - Counterevidence checked: [the finding's list, or "none declared"]
 - introduced_by_candidate: [true / false / not declared]
 - evidence_class: [reproduced / tool-reported / measured / derived]
 
+## The Diff
+[diff for the relevant file, or "empty (content basis)"]
+
+## Full File Content
+[full content of the file containing the finding]
+
+## Context available
+- Context: .team-review/01-context.md (omit in code-review / light)
+- Codebase Map: the complete run named in the context (or .daodan/map/ mirror)
+
 ## Reproduction grant
-[either "none" or: scratch path, test runner command, base ref, candidate ref]
+[either "none" or: coordinator-run container reproduction — list the minimal test case for the coordinator to run inside Daodan's container]
 
 ## Instructions
-1. Locate the exact file:line. Is the citation correct?
-2. Trace the control/data flow: is the buggy path actually reachable in normal or error execution? Derive the trigger yourself when none was declared.
-3. Does the code truly exhibit the described problem, or is the description a misread?
-4. With a reproduction grant, write a minimal test at the scratch path, run it on the base and on the candidate, record both outcomes, and remove the file. Passing on the base and failing on the candidate makes the class `reproduced`; failing to show the defect is counterevidence.
-Return REAL only if you can point to the concrete lines and the path that triggers the defect.
+Perform all three steps in one pass (use parallel `Read` calls; no shell):
+
+1. **Premise & reachability:**
+   - Locate the exact file:line. Confirm the citation and check whether the load-bearing premise holds across callers, guards and alternate paths (especially when provenance is shared-context/mixed or uses universal words like no/never/cannot/always/only). If the premise is a vague paraphrase rather than a falsifiable proposition, mark Premise_form: non-compliant, derive the real premise, and test it.
+   - Trace the control/data flow: is the buggy path reachable under the trigger?
+   - If a container reproduction grant is active, specify the minimal test case for the coordinator to run on base and candidate inside Daodan's container. Never run project code on the host.
+   - If you find a concrete file:line counterexample that falsifies the load-bearing premise itself (or shared-context support), return `PREMISE_REFUTED` with that counterexample. (If only shared support of a mixed finding is refuted, judge the finding on its remaining independent evidence.)
+
+2. **False-positive refutation:**
+   Try to explain the flagged code away using concrete file:line evidence as one of:
+   a. Misread of the code or unreachable path
+   b. Framework convention (correct by design)
+   c. Intentional, documented design choice consistent with surrounding code, docs, or declared dev/demo tier (check rates/costs against actual deduplication, caps, and phase transitions)
+   d. For changeset basis only: preexisting code excluded by base policy because the diff neither introduces nor exposes the defect (content findings in scope remain eligible)
+   Return `FALSE_POSITIVE` ONLY if you cite concrete file:line evidence proving the refutation. Without a concrete file:line counterexample, return `UNCERTAIN` — never kill a finding on suspicion.
+
+3. **Severity calibration (only when Verdict is REAL):**
+   - Critical: data loss, security breach, complete failure; certain or very likely (a derived number alone cannot justify Critical without measurement)
+   - High: significant functionality impact or degradation; likely
+   - Medium: partial impact, workaround exists; possible
+   - Low: minimal or cosmetic; unlikely
 
 Respond with EXACTLY:
-- Verdict: REAL or FALSE_POSITIVE
+- Verdict: REAL or FALSE_POSITIVE or PREMISE_REFUTED or UNCERTAIN
+- Counterexample: file:line (required when FALSE_POSITIVE or PREMISE_REFUTED, else none)
+- Premise_form: compliant or non-compliant
+- Severity_vote: Critical or High or Medium or Low (when REAL, else original severity)
 - Confidence: 0-100
 - Evidence_class: reproduced or tool-reported or measured or derived
-- Reason: 1-2 sentences citing file:line
-```
-
-### Lens 2 Prompt (False-Positive Causes)
-
-```
-You are verifier LENS 2 of 4 (False-Positive Causes) for one code-review finding.
-Your job: actively try to REFUTE the finding. Default to FALSE_POSITIVE if uncertain.
-
-## The Finding
-[severity, file:line, description, suggested fix]
-
-## The Diff
-[diff for the relevant file]
-
-## Full File Content
-[full content of the file containing the finding]
-
-## Instructions
-Try to explain the flagged code away as one of:
-1. Framework convention (Django/FastAPI/pytest/etc. idiom that is correct by design)
-2. Intentional design choice consistent with surrounding code or CLAUDE.md
-3. For changeset basis only, preexisting code excluded by its base policy because
-   the diff neither introduces nor exposes the defect. Content findings within
-   the named scope remain eligible; document claims keep their specific method.
-4. A misunderstanding of the code's actual behavior or context
-Return REAL only if the finding survives refutation on all four counts.
-
-Respond with EXACTLY:
-- Verdict: REAL or FALSE_POSITIVE
-- Confidence: 0-100
-- Reason: 1-2 sentences citing file:line; if FALSE_POSITIVE, name the refutation category
-```
-
-### Lens 3 Prompt (Severity Calibration)
-
-```
-You are verifier LENS 3 of 4 (Severity Calibration) for one code-review finding.
-Assume the finding is REAL. Your only job is to vote the correct severity.
-
-## The Finding
-[severity, file:line, description, suggested fix]
-
-## The Diff
-[diff for the relevant file]
-
-## Full File Content
-[full content of the file containing the finding]
-
-## Calibration criteria
-- Critical: data loss, security breach, complete failure; certain or very likely
-- High: significant functionality impact or degradation; likely
-- Medium: partial impact, workaround exists; possible
-- Low: minimal or cosmetic; unlikely
-
-Respond with EXACTLY:
-- Verdict: REAL
-- Severity_vote: Critical or High or Medium or Low
-- Confidence: 0-100
-- Reason: 1-2 sentences citing file:line
+- Reason: 1-2 sentences citing file:line (if FALSE_POSITIVE, name the refutation category a/b/c/d)
 ```
 
 ---

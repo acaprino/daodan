@@ -43,7 +43,7 @@ def finding_of(severity="High", confidence=80):
     return finding
 
 
-def deliveries_for(review, finding, verdicts):
+def deliveries_for(review, finding, verdicts, *, extra_check=None):
     job = review["jobs"][0]
     deliveries = {"discovery": {"review": review["id"], "job_id": job["job_id"], "status": "delivered",
                                "specialist_ids": job["specialist_ids"], "findings": [finding],
@@ -51,18 +51,22 @@ def deliveries_for(review, finding, verdicts):
                                                    "findings": [finding["id"]] if member == MEMBER else [], "gaps": []}
                                                   for member in job["specialist_ids"]]}}
     for lens, verdict in verdicts.items():
+        check = {"kind": "verification", "lens": lens,
+                 "input_mode": "full-context" if lens == 0 else "verification",
+                 "targets": [{"job_id": job["job_id"], "finding_id": finding["id"]}],
+                 "independent": True, "evidence": ["navigation.py:3"], "verdict": verdict}
+        if extra_check and lens in extra_check:
+            check.update(extra_check[lens])
         deliveries[f"lens-{lens}"] = {"review": review["id"], "status": "delivered", "coverage": "complete",
                                       "role": "senior-review:premise-auditor" if lens == 0 else "senior-review:isolated-worker",
-                                      "gaps": [], "candidate": job["candidate"],
-                                      "check": {"kind": "verification", "lens": lens,
-                                                "input_mode": "full-context" if lens == 0 else "verification",
-                                                "targets": [{"job_id": job["job_id"], "finding_id": finding["id"]}],
-                                                "independent": True, "evidence": ["navigation.py:3"], "verdict": verdict}}
+                                      "gaps": [], "candidate": job["candidate"], "check": check}
     return deliveries
 
 
-def verdicts_of(review, finding, verdicts):
-    rows, skipped = experience.derive_rows(review, deliveries_for(review, finding, verdicts), "run-1", RECORDED)
+def verdicts_of(review, finding, verdicts, *, extra_check=None):
+    rows, skipped = experience.derive_rows(
+        review, deliveries_for(review, finding, verdicts, extra_check=extra_check), "run-1", RECORDED
+    )
     assert skipped == 0, skipped
     return [row["verdict"] for row in rows]
 
@@ -140,23 +144,24 @@ class ExperienceTest(unittest.TestCase):
                 self.assertEqual(verdicts_of(review, finding_of(), {0: "HOLDS", 1: "FALSE_POSITIVE"}), [])
 
     def test_record_respects_bound_verification_policy(self):
-        lenses = {0: "HOLDS", 1: "FALSE_POSITIVE"}
+        single = {1: "FALSE_POSITIVE"}
+        legacy = {0: "HOLDS", 1: "FALSE_POSITIVE"}
         cases = [
-            ("branch", "critical-high", "High", 80, lenses, 1),
-            ("branch", "critical", "Critical", 80, {1: "FALSE_POSITIVE"}, 1),
+            ("branch", "critical-high", "High", 80, single, 1),
+            ("branch", "critical-high", "High", 80, legacy, 1),
+            ("branch", "critical", "Critical", 80, single, 1),
             ("branch", "critical", "High", 80, {1: "FALSE_POSITIVE", 2: "FALSE_POSITIVE"}, 0),
-            ("branch", "critical-high", "High", 80, {1: "FALSE_POSITIVE"}, 0),
+            ("branch", "all-above-floor", "Medium", 80, single, 1),
             ("branch", "all-above-floor", "Medium", 80, {1: "FALSE_POSITIVE", 2: "FALSE_POSITIVE"}, 1),
-            ("branch", "all-above-floor", "Medium", 80, {1: "FALSE_POSITIVE"}, 0),
             # Light follows its roster's level too: quick leaves High unverified.
-            ("light", "critical-high", "High", 80, lenses, 1),
-            ("light", "critical", "High", 80, lenses, 0),
+            ("light", "critical-high", "High", 80, single, 1),
+            ("light", "critical", "High", 80, single, 0),
             # The floor is 50%; no score counts as 60; a fraction is a percentage.
-            ("branch", "critical-high", "High", 49, {**lenses, 2: "FALSE_POSITIVE"}, 0),
-            ("branch", "critical-high", "High", MISSING, lenses, 1),
-            ("branch", "critical-high", "High", None, lenses, 1),
-            ("branch", "critical-high", "High", 0.85, lenses, 1),
-            ("branch", "critical-high", "High", 0.4, lenses, 0),
+            ("branch", "critical-high", "High", 49, single, 0),
+            ("branch", "critical-high", "High", MISSING, single, 1),
+            ("branch", "critical-high", "High", None, single, 1),
+            ("branch", "critical-high", "High", 0.85, single, 1),
+            ("branch", "critical-high", "High", 0.4, single, 0),
         ]
         for shape, mode, severity, confidence, verdicts, expected in cases:
             with self.subTest(shape=shape, mode=mode, severity=severity, confidence=str(confidence),
@@ -165,11 +170,34 @@ class ExperienceTest(unittest.TestCase):
                 self.assertEqual(verdicts_of(review, finding_of(severity, confidence), verdicts),
                                  ["FALSE_POSITIVE"] * expected)
 
-    def test_a_full_panel_at_a_lower_level_decides_by_the_panel_rule(self):
-        review = prepared(shape="branch", verification="critical-high")  # `--rigorous` adds Lenses 2 and 3
+    def test_single_verifier_enforces_located_counterexample(self):
+        review = prepared(shape="branch", verification="all-above-floor")
+        self.assertEqual(verdicts_of(review, finding_of(), {1: "REAL"}), ["REAL"])
+        self.assertEqual(verdicts_of(review, finding_of(), {1: "UNCERTAIN"}), ["CONTESTED"])
+        self.assertEqual(
+            verdicts_of(review, finding_of(), {1: "FALSE_POSITIVE"}, extra_check={1: {"counterexample": "guard.py:12"}}),
+            ["FALSE_POSITIVE"],
+        )
+        self.assertEqual(
+            verdicts_of(review, finding_of(), {1: "PREMISE_REFUTED"}, extra_check={1: {"counterexample": "guard.py:12"}}),
+            ["PREMISE_REFUTED"],
+        )
+        # Refutation without a concrete file:line counterexample fails open to CONTESTED.
+        for verdict in ("FALSE_POSITIVE", "PREMISE_REFUTED"):
+            with self.subTest(verdict=verdict):
+                self.assertEqual(
+                    verdicts_of(review, finding_of(), {1: verdict}, extra_check={1: {"counterexample": "none"}}),
+                    ["CONTESTED"],
+                )
+
+    def test_a_legacy_multi_lens_panel_decides_by_panel_rule_and_marks_ties_contested(self):
+        review = prepared(shape="branch", verification="critical-high")
+        both_real = {0: "HOLDS", 1: "REAL", 2: "REAL"}
+        self.assertEqual(verdicts_of(review, finding_of(), {**both_real, 3: "REAL"}), ["REAL"])
+        self.assertEqual(verdicts_of(review, finding_of(), both_real), [])  # Lens 3 is missing: no outcome
         split = {0: "HOLDS", 1: "FALSE_POSITIVE", 2: "REAL"}
-        self.assertEqual(verdicts_of(review, finding_of(), {**split, 3: "REAL"}), ["REAL"])
-        self.assertEqual(verdicts_of(review, finding_of(), split), [])  # Lens 3 is missing: no outcome
+        self.assertEqual(verdicts_of(review, finding_of(), {**split, 3: "REAL"}), ["CONTESTED"])
+        self.assertEqual(verdicts_of(review, finding_of(), split), ["CONTESTED"])
         self.assertEqual(verdicts_of(review, finding_of(), {**split, 2: "FALSE_POSITIVE"}), ["FALSE_POSITIVE"])
 
     def test_an_unknown_verification_is_an_error(self):

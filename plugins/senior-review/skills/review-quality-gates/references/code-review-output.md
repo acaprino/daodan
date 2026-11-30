@@ -26,7 +26,7 @@ omit it, including from the PR summary. Never infer a score from finding counts.
 - Files reviewed: [N]
 - Lines changed: +X / -Y
 - CLAUDE.md compliance: [checked / not found]
-- Verification: X of Y findings verified (4-lens panel), Z false positives, W contested, V premise-refuted, U premise-contested{cost_guard_note}
+- Verification: X of Y findings verified (adversarial verifier), Z false positives, W contested, V premise-refuted{cost_guard_note}
 
 ### Overall Score (only if explicitly requested with a defined method)
 [score, method and evidence; omit when unavailable]
@@ -111,7 +111,7 @@ Second occurrences (R4), listed without flagging: [one line each, or "none"]
 > **Fix order:** [severity-ordered list of what to fix first, if applicable]
 ```
 
-Where `{cost_guard_note}` is `, narrowed to stakes+band (N unverified)` when the cost guard fired, else empty.
+Where `{cost_guard_note}` is `, dynamic budget 25% of discovery (N unverified)` when the cost guard stopped verification or skipped `Low`/overflow findings, else empty.
 
 If `--strict` and there are Critical findings:
 
@@ -194,7 +194,7 @@ cat > .code-review-tmp/temp_summary_comment.md << 'SUMMARY_EOF'
 [top 3 recommended actions]
 
 ---
-*Reviewed by: code-auditor, security-auditor, dead-code-and-lint-detector, ui-race-auditor, git-history-analyzer | Findings verified by 4-lens panel*
+*Reviewed by: code-auditor, security-auditor, dead-code-and-lint-detector, ui-race-auditor, git-history-analyzer | Findings verified by independent adversarial verifier*
 SUMMARY_EOF
 
 gh pr comment {number} -F .code-review-tmp/temp_summary_comment.md

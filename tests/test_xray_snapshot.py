@@ -547,14 +547,21 @@ class PresentationInventoryTests(unittest.TestCase):
                 self.assertEqual(entry["symbols"], {})
                 self.assertEqual(entry["status"], "file-level")
 
-    def test_files_that_usually_hold_passwords_stay_out_of_the_inventory(self):
-        for relative in ("application.properties", "prod.tfvars", "web.config", "secrets.tf"):
-            write(self.src, relative, "password=hunter2\n")
+    def test_config_files_enter_inventory_while_forbidden_secret_files_stay_out(self):
+        for relative in ("application.properties", "prod.tfvars", "web.config", "secrets.tf", ".env"):
+            write(self.src, relative, "server.port=8080\n")
         manifest = read_manifest(self.src)
 
         names = {Path(key).name for key in manifest["files"]}
-        for excluded in ("application.properties", "prod.tfvars", "web.config", "secrets.tf"):
-            self.assertNotIn(excluded, names)
+        for included in ("application.properties", "prod.tfvars", "web.config"):
+            with self.subTest(included=included):
+                self.assertIn(included, names)
+                entry = manifest["files"][next(k for k in manifest["files"] if k.endswith(included))]
+                self.assertIsNone(entry["language"])
+                self.assertEqual(entry["status"], "file-level")
+        for excluded in ("secrets.tf", ".env"):
+            with self.subTest(excluded=excluded):
+                self.assertNotIn(excluded, names)
 
 
 class PerimeterTests(unittest.TestCase):

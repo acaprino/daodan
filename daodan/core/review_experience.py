@@ -73,8 +73,8 @@ TARGET_FIELDS = ("symbol_id", "body_hash", "interface_hash", "effects_hash", "pa
 DIGEST_FIELDS = TARGET_FIELDS[1:4]
 RUN_ID = re.compile(r"^[a-z0-9][a-z0-9-]{0,95}$")  # run_state.py:27
 COUNTEREXAMPLE = re.compile(r".+:\d+")  # run_state.py:821
-UNIVERSAL = re.compile(r"\b(no|never|cannot|always|only)\b", re.IGNORECASE)  # run_state.py:818
-LENS_VERDICTS = {0: ("HOLDS", "REFUTED", "UNCERTAIN"), 1: ("REAL", "FALSE_POSITIVE", "UNCERTAIN"),
+LENS_VERDICTS = {0: ("HOLDS", "REFUTED", "UNCERTAIN"),
+                 1: ("REAL", "FALSE_POSITIVE", "PREMISE_REFUTED", "UNCERTAIN"),
                  2: ("REAL", "FALSE_POSITIVE", "UNCERTAIN"), 3: ("REAL",)}  # run_state.py:731-733
 
 
@@ -546,19 +546,26 @@ def lens_ran(review, deliveries, target, lens):
                and target in _list(_dict(d.get("check")).get("targets")) for d in map(_dict, deliveries.values()))
 
 
-def disposition(review, deliveries, job_id, finding):
-    """The verdict the checks of a selected finding give it, or None when a required check is missing or invalid.
+def has_counterexample(check):
+    """Whether a refutation check supplies a located `file:line` counterexample (or evidence when absent)."""
+    if "counterexample" in check:
+        raw = check.get("counterexample")
+        return isinstance(raw, str) and bool(COUNTEREXAMPLE.search(raw))
+    return any(isinstance(item, str) and COUNTEREXAMPLE.search(item) for item in _list(check.get("evidence")))
 
-    critical uses Lens 1; critical-high uses Lens 0 then Lens 1, for either shape. The full panel,
-    all-above-floor or `--rigorous` at a lower level (seen as a Lens 2 check on the finding), needs
-    Lens 0 for eligible premises, then Lenses 1 and 2 and, unless both say FALSE_POSITIVE, Lens 3.
-    A located premise refutation ends the finding.
+
+def disposition(review, deliveries, job_id, finding):
+    """The verdict the verification check(s) of a selected finding give it, or None when missing/invalid.
+
+    The unified adversarial verifier runs as check `lens: 1` on `isolated-worker` for every level
+    (`critical`, `critical-high`, `all-above-floor`), returning REAL, FALSE_POSITIVE, PREMISE_REFUTED
+    (the last two require a located `file:line` counterexample, else CONTESTED) or UNCERTAIN (CONTESTED).
+    Legacy run records that dispatched Lens 0 or Lens 2/3 remain readable under their panel rules,
+    recording split Lens 1/2 verdicts as CONTESTED rather than REAL.
     """
     target = {"job_id": job_id, "finding_id": finding["id"]}
-    provenance, mode = finding.get("premise_provenance"), review.get("verification")
-    panel = mode == "all-above-floor" or lens_ran(review, deliveries, target, 2)
-    if mode == "critical-high" or panel and (
-            provenance != "independent" or UNIVERSAL.search(str(finding.get("premise", "")))):
+    provenance = finding.get("premise_provenance")
+    if lens_ran(review, deliveries, target, 0):
         premise = lens_check(review, deliveries, target, 0)
         if premise is None:
             return None
@@ -569,14 +576,21 @@ def disposition(review, deliveries, job_id, finding):
     first = lens_check(review, deliveries, target, 1)
     if first is None:
         return None
-    if not panel:
-        return "CONTESTED" if first["verdict"] == "UNCERTAIN" else first["verdict"]
-    second = lens_check(review, deliveries, target, 2)
-    if second is None:
-        return None
-    if first["verdict"] == second["verdict"] == "FALSE_POSITIVE":
-        return "FALSE_POSITIVE"
-    return "REAL" if lens_check(review, deliveries, target, 3) else None
+    if lens_ran(review, deliveries, target, 2):
+        second = lens_check(review, deliveries, target, 2)
+        if second is None:
+            return None
+        if first["verdict"] == second["verdict"] == "FALSE_POSITIVE":
+            return "FALSE_POSITIVE"
+        if first["verdict"] == second["verdict"] == "REAL":
+            return "REAL" if lens_check(review, deliveries, target, 3) else None
+        return "CONTESTED"
+    verdict = first["verdict"]
+    if verdict == "UNCERTAIN":
+        return "CONTESTED"
+    if verdict in ("FALSE_POSITIVE", "PREMISE_REFUTED"):
+        return verdict if has_counterexample(first) else "CONTESTED"
+    return "REAL"
 
 
 def placed(item):

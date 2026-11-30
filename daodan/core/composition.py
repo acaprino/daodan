@@ -24,6 +24,9 @@ Commands:
   ``output_path``. Stack reviewers (TypeScript, React, Python, Tauri, Stripe) skip only files
   that clearly lack their stack; a requested file absent from the inventory stays
   open without a job.
+- ``estimate``: token-only cache-aware estimate (``input``, ``cache_creation``,
+  ``cache_read``, ``output`` and ``verification_cap``, low-high range, model-agnostic)
+  from a prepared review.
 - ``account``: after the delivery barrier, each group job's result at
   ``output_path`` closes its cells. A cell is ``covered`` only when the result is
   bound to its job, delivered, complete for every member, and lists the file in
@@ -34,6 +37,7 @@ Usage:
 
     python composition.py catalog [--plugin-root DIR] --out CATALOG.json
     python composition.py bind --roster ROSTER.json --bindings BINDINGS.json [--plugin-root DIR] --out PREPARED-REVIEW.json
+    python composition.py estimate --prepared PREPARED-REVIEW.json [--plugin-root DIR]
     python composition.py account --prepared PREPARED-REVIEW.json --out COVERAGE.json
 """
 
@@ -43,7 +47,9 @@ import argparse
 import functools
 import hashlib
 import json
+import math
 import os
+import re
 import sys
 import tomllib
 from collections import Counter
@@ -54,6 +60,7 @@ from daodan.core import review_roster
 ROSTER_SCHEMA = "daodan/review-roster/v1"
 SCHEMA = "daodan/prepared-review/v1"
 COVERAGE_SCHEMA = "daodan/review-coverage/v1"
+TOKEN_ESTIMATE_SCHEMA = "daodan/token-estimate/v1"
 FILES_SCHEMA = "codebase-map/files/v1"
 PLUGIN = "senior-review"
 COMMON = Path("reviewer-common.md")
@@ -62,8 +69,29 @@ AUTOMATIC_SOURCES = {"computed-roster", "code-review-floor"}
 # Source bytes per group job, calibrated by benchmarks/whole-source-coverage. It
 # sizes the groups; it neither bounds token cost nor sets the host's parallelism.
 GROUP_BYTES = 120_000
+# Token-only estimation constants (model-agnostic; never price USD).
+BYTES_PER_TOKEN = 4
+WORKER_BASE_TOKENS = 20_000  # measured isolated-worker initial context (18k-20k tokens)
+FALLBACK_ROLE_BYTES = 1_500
+VERIFICATION_CAP_RATIO = 0.25  # matches dynamic verification cost guard (25% of discovery)
+WAVE_SIZE = 20
 SCRIPT_LANGUAGES = {"javascript", "typescript", "vue", "svelte"}
-CONFIG_SUFFIXES = {".json", ".toml", ".yaml", ".yml", ".ini", ".cfg"}
+TS_SUFFIXES = {".ts", ".tsx", ".mts", ".cts"}
+PYTHON_SUFFIXES = {".py", ".pyi"}
+# Regexes on file names only (no source grammar).
+STACK_CONFIGS = {
+    "typescript": re.compile(
+        r"(?:^|/)(?:tsconfig(?:\.[^/]+)?\.json|jsconfig(?:\.[^/]+)?\.json|package\.json)$",
+        re.IGNORECASE,
+    ),
+    "react": re.compile(r"(?:^|/)package\.json$", re.IGNORECASE),
+    "python": re.compile(
+        r"(?:^|/)(?:pyproject\.toml|setup\.(?:py|cfg)|requirements[^/]*\.txt|Pipfile|poetry\.lock|uv\.lock|"
+        r"tox\.ini|mypy\.ini|pytest\.ini|ruff\.toml)$",
+        re.IGNORECASE,
+    ),
+}
+REACT_PACKAGES = ("react", "react-dom")
 MISSING = "missing from map inventory"
 
 
@@ -197,27 +225,71 @@ def coverage_scope(roster: dict, coverage: dict, entries: dict) -> dict:
                    for items in (files_in_unit, context)):
             raise ValueError("coverage.units entries need a path list or files and optional context lists")
         units.append((list(dict.fromkeys(files_in_unit)), context))
+    has_ts = any(
+        row.get("language") == "typescript"
+        or Path(path).suffix.lower() in TS_SUFFIXES
+        or Path(path).name.lower().startswith("tsconfig")
+        for path, row in inventory.items()
+    )
     return {"files": files.resolve().as_posix(), "root": root, "budget": budget, "inventory": inventory, "units": units,
-            "paths": sorted(paths), "configured": configured, "obliged": obliged, "texts": {},
+            "paths": sorted(paths), "configured": configured, "obliged": obliged, "texts": {}, "has_ts": has_ts,
             "stack_of": {leaf: stack for stack, role in stacks.items() for leaf in leaf_roles(role, entries)}}
+
+
+def _file_text(cover: dict, path: str) -> str:
+    texts = cover["texts"]
+    if path not in texts:
+        texts[path] = (cover["root"] / path).read_text(encoding="utf-8", errors="replace")
+    return texts[path]
+
+
+def _imports_react(row: dict) -> bool:
+    """Whether tree-sitter imports recorded in `snapshot.py files` reference React."""
+    return any(
+        isinstance(mod, str) and (mod in REACT_PACKAGES or mod.startswith(("react/", "react-dom/")))
+        for mod in row.get("imports") or ()
+    )
+
+
+def _package_declares_react(cover: dict, path: str) -> bool:
+    """Whether a package.json declares React in its dependency tables (parsed via stdlib json)."""
+    try:
+        manifest = json.loads(_file_text(cover, path))
+    except ValueError:
+        return False
+    if not isinstance(manifest, dict):
+        return False
+    return any(
+        isinstance(manifest.get(section), dict) and any(pkg in manifest[section] for pkg in REACT_PACKAGES)
+        for section in ("dependencies", "devDependencies", "peerDependencies")
+    )
 
 
 def stack_skip(cover: dict, path: str, row: dict, stacks: set[str], keep: list[str]) -> str | None:
     """Why a stack-only reviewer skips the file, or None when the file keeps the check."""
-    if (row.get("language") is None or Path(path).suffix.lower() in CONFIG_SUFFIXES
-            or review_roster.MANIFEST_NAME.search(path) or review_roster.in_scope(path, keep)):
+    if review_roster.in_scope(path, keep):
         return None
-    if stacks & {"typescript", "react"} and row["language"] in SCRIPT_LANGUAGES:
-        return None
-    if "python" in stacks and row["language"] == "python":
-        return None
+    suffix = Path(path).suffix.lower()
+    language = row.get("language")
+    if "typescript" in stacks:
+        if language == "typescript" or suffix in TS_SUFFIXES or STACK_CONFIGS["typescript"].search(path):
+            return None
+        if cover.get("has_ts") and language in SCRIPT_LANGUAGES:
+            return None
+    if "react" in stacks:
+        if review_roster.FRAMEWORK_BY_SUFFIX.get(suffix) == "react":
+            return None
+        if language in SCRIPT_LANGUAGES and _imports_react(row):
+            return None
+        if STACK_CONFIGS["react"].search(path) and _package_declares_react(cover, path):
+            return None
+    if "python" in stacks:
+        if language == "python" or suffix in PYTHON_SUFFIXES or STACK_CONFIGS["python"].search(path):
+            return None
     for stack in stacks & review_roster.SIGNAL_PATTERNS.keys():  # a technology: its paths, or its API in the file
         if stack in review_roster.SIGNAL_PATHS and review_roster.SIGNAL_PATHS[stack].search(path):
             return None
-        texts = cover["texts"]
-        if path not in texts:
-            texts[path] = (cover["root"] / path).read_text(encoding="utf-8", errors="replace")
-        if review_roster.SIGNAL_PATTERNS[stack].search(texts[path]):
+        if review_roster.SIGNAL_PATTERNS[stack].search(_file_text(cover, path)):
             return None
     return f"no {', '.join(sorted(stacks))} sign in file"
 
@@ -261,6 +333,38 @@ def coverage_groups(cover: dict, pending: dict):
             contexts[index].update(references)
     for group, context in zip(groups, contexts):
         yield group, sorted(context.difference(row["path"] for row in group))
+
+
+def deduplicate_plan(plan: list[dict], stack_leaves: set[str]) -> list[dict]:
+    """Assign each leaf specialist to at most one job per scope: full-scope before stack-only,
+    then the most focused (fewest leaves) role, then original roster order. Drops subsumed jobs."""
+    indexed = list(enumerate(plan))
+    by_scope: dict[str, list[tuple[int, dict]]] = {}
+    for item in indexed:
+        by_scope.setdefault(item[1]["scope_id"], []).append(item)
+
+    winners: dict[tuple[str, str], int] = {}
+    for scope_id, group in by_scope.items():
+        # Full-scope jobs outrank stack-only jobs so a stack filter never drops a shared leaf.
+        ordered = sorted(
+            group,
+            key=lambda item: (
+                bool(item[1]["members"]) and all(m in stack_leaves for m in item[1]["members"]),
+                len(item[1]["members"]),
+                item[0],
+            ),
+        )
+        for index, job in ordered:
+            for member in job["members"]:
+                winners.setdefault((scope_id, member), index)
+
+    deduped: list[dict] = []
+    for index, job in indexed:
+        scope_id = job["scope_id"]
+        kept = [m for m in job["members"] if winners.get((scope_id, m)) == index]
+        if kept or not job["members"]:
+            deduped.append({**job, "members": kept})
+    return deduped
 
 
 def bind(roster: dict, bindings: dict, plugin_root: Path) -> dict:
@@ -360,6 +464,10 @@ def bind(roster: dict, bindings: dict, plugin_root: Path) -> dict:
 
     if roster.get("shape") == "light" and len(plan) != 1:
         raise ValueError(f"light requires exactly one discovery job, got {len(plan)}; use branch review")
+    if len(plan) > 1:
+        stacks = {**review_roster.LANGUAGE_ROLE, **review_roster.TECHNOLOGY_ROLE}
+        stack_leaves = {leaf for role in stacks.values() for leaf in leaf_roles(role, entries)}
+        plan = deduplicate_plan(plan, stack_leaves)
     cells: list[dict] = []
     reviewers: dict[str, str] = {}
     for job in plan:
@@ -381,7 +489,128 @@ def bind(roster: dict, bindings: dict, plugin_root: Path) -> dict:
     if cover is not None:
         result["coverage"] = {"schema": COVERAGE_SCHEMA, "files": cover["files"], "root": cover["root"].as_posix(),
                               "budget": cover["budget"], "reviewers": reviewers, "cells": cells}
+    result["token_estimate"] = estimate_tokens(result, plugin_root)
     return result
+
+
+def _bucket(input_tokens: int, cache_creation: int, cache_read: int, output_tokens: int) -> dict[str, int]:
+    return {
+        "input": input_tokens,
+        "cache_creation": cache_creation,
+        "cache_read": cache_read,
+        "output": output_tokens,
+        "total": input_tokens + cache_creation + cache_read + output_tokens,
+    }
+
+
+def _add_buckets(*buckets: dict[str, int]) -> dict[str, int]:
+    return _bucket(
+        sum(b["input"] for b in buckets),
+        sum(b["cache_creation"] for b in buckets),
+        sum(b["cache_read"] for b in buckets),
+        sum(b["output"] for b in buckets),
+    )
+
+
+def _scale_bucket(bucket: dict[str, int], ratio: float) -> dict[str, int]:
+    return _bucket(
+        int(round(bucket["input"] * ratio)),
+        int(round(bucket["cache_creation"] * ratio)),
+        int(round(bucket["cache_read"] * ratio)),
+        int(round(bucket["output"] * ratio)),
+    )
+
+
+def _file_bytes(root: Path, rel: str | None, fallback: int) -> int:
+    if not rel:
+        return fallback
+    path = root / rel
+    try:
+        return path.stat().st_size if path.is_file() else fallback
+    except OSError:
+        return fallback
+
+
+def estimate_tokens(prepared: dict, plugin_root: Path = DEFAULT_ROOT) -> dict:
+    """Model-agnostic token estimate (`input`, `cache_creation`, `cache_read`, `output`), low-high range.
+
+    Accounts for multi-turn KV cache re-reads per worker, coordinator turns, and the 25% dynamic
+    verification cap. Never estimates currency or embeds model pricing tables.
+    """
+    plugin_root = Path(plugin_root)
+    jobs = [job for job in (prepared.get("jobs") or []) if isinstance(job, dict)]
+    common_rel = (prepared.get("common") or {}).get("path") if isinstance(prepared.get("common"), dict) else COMMON.as_posix()
+    common_bytes = _file_bytes(plugin_root, common_rel, FALLBACK_ROLE_BYTES)
+    has_bytes = any("bytes" in job for job in jobs)
+    fallback_paths = len(((prepared.get("grounding") or {}).get("conclusion_paths")) or ())
+
+    zero = _bucket(0, 0, 0, 0)
+    disc_low, disc_high = zero, zero
+    total_source_bytes = 0
+
+    for job in jobs:
+        source_bytes = max(0, int(job.get("bytes") or 0))
+        total_source_bytes += source_bytes
+        source_tokens = source_bytes // BYTES_PER_TOKEN
+        n_files = len(job["paths"]) if isinstance(job.get("paths"), list) and job["paths"] else max(1, fallback_paths)
+        bindings = job.get("source_bindings") if isinstance(job.get("source_bindings"), dict) else {}
+        role_bytes = common_bytes + sum(
+            _file_bytes(plugin_root, (row or {}).get("path"), FALLBACK_ROLE_BYTES)
+            for row in bindings.values()
+        )
+        initial = WORKER_BASE_TOKENS + (role_bytes // BYTES_PER_TOKEN)
+
+        low_turns = 3 + math.ceil(n_files / 10)
+        high_turns = 6 + math.ceil(n_files / 4)
+        low_out = 1_500 + 60 * n_files
+        high_out = 3_000 + 150 * n_files
+        avg_ctx = initial + int(0.65 * source_tokens)
+
+        disc_low = _add_buckets(
+            disc_low,
+            _bucket(low_turns * 50, initial + source_tokens + low_out, (low_turns - 1) * avg_ctx, low_out),
+        )
+        disc_high = _add_buckets(
+            disc_high,
+            _bucket(high_turns * 50, initial + source_tokens + high_out, (high_turns - 1) * avg_ctx, high_out),
+        )
+
+    ver_low = _scale_bucket(disc_low, VERIFICATION_CAP_RATIO)
+    ver_high = _scale_bucket(disc_high, VERIFICATION_CAP_RATIO)
+
+    if jobs:
+        waves = max(1, math.ceil(len(jobs) / WAVE_SIZE))
+        c_low_turns = 6 + 2 * waves
+        c_high_turns = 10 + 4 * waves
+        c_low_ctx = min(120_000, 35_000 + 800 * len(jobs))
+        c_high_ctx = min(160_000, 55_000 + 1_200 * len(jobs))
+        c_low_out = 2_000 + 150 * len(jobs)
+        c_high_out = 4_000 + 300 * len(jobs)
+        coord_low = _bucket(c_low_turns * 50, c_low_ctx + c_low_out, (c_low_turns - 1) * c_low_ctx, c_low_out)
+        coord_high = _bucket(c_high_turns * 50, c_high_ctx + c_high_out, (c_high_turns - 1) * c_high_ctx, c_high_out)
+    else:
+        coord_low, coord_high = zero, zero
+
+    return {
+        "schema": TOKEN_ESTIMATE_SCHEMA,
+        "unit": "tokens",
+        "jobs": len(jobs),
+        "source_bytes": total_source_bytes,
+        "source_bytes_known": has_bytes,
+        "assumptions": {
+            "worker_base_tokens": WORKER_BASE_TOKENS,
+            "bytes_per_token": BYTES_PER_TOKEN,
+            "verification_cap_ratio": VERIFICATION_CAP_RATIO,
+            "pricing": "omitted (model-agnostic; multiply each token bucket by your model's rates)",
+        },
+        "discovery": {"low": disc_low, "high": disc_high},
+        "verification_cap": {"low": ver_low, "high": ver_high},
+        "coordinator": {"low": coord_low, "high": coord_high},
+        "total": {
+            "low": _add_buckets(disc_low, ver_low, coord_low),
+            "high": _add_buckets(disc_high, ver_high, coord_high),
+        },
+    }
 
 
 def relative(path: str, root: str) -> str:
@@ -476,6 +705,8 @@ def main(argv=None) -> int:
     bind_parser.add_argument("--roster", required=True)
     bind_parser.add_argument("--bindings", required=True)
     bind_parser.add_argument("--out", required=True)
+    estimate_parser = sub.add_parser("estimate")
+    estimate_parser.add_argument("--prepared", required=True)
     account_parser = sub.add_parser("account")
     account_parser.add_argument("--prepared", required=True)
     account_parser.add_argument("--out", required=True)
@@ -485,6 +716,15 @@ def main(argv=None) -> int:
         catalog = {**load_catalog(args.plugin_root), "root": Path(args.plugin_root).resolve().as_posix()}
         Path(args.out).write_text(json.dumps(catalog, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         print(json.dumps({"entries": len(catalog["entries"])}))
+        return 0
+    if args.command == "estimate":
+        try:
+            prepared = json.loads(Path(args.prepared).read_text(encoding="utf-8"))
+            report = estimate_tokens(prepared, args.plugin_root)
+        except (OSError, KeyError, TypeError, ValueError) as error:
+            print(json.dumps({"error": f"cannot estimate tokens: {error}"}), file=sys.stderr)
+            return 2
+        print(json.dumps(report, indent=2, sort_keys=True))
         return 0
     if args.command == "account":
         try:
@@ -510,7 +750,8 @@ def main(argv=None) -> int:
         return 2
     Path(args.out).write_text(json.dumps(prepared, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     unbound = [job["job_id"] for job in prepared["jobs"] if job["status"] == "unbound"]
-    print(json.dumps({"jobs": len(prepared["jobs"]), "unbound": unbound, "gaps": prepared["gaps"]}))
+    print(json.dumps({"jobs": len(prepared["jobs"]), "unbound": unbound, "gaps": prepared["gaps"],
+                      "token_estimate": prepared["token_estimate"]["total"]}))
     return 1 if unbound else 0
 
 

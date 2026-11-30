@@ -26,11 +26,11 @@ MAX_FILE_BYTES = 20_000_000
 
 # Non-source files a phase file legitimately cites. API contracts (protobuf,
 # GraphQL, Prisma, XML schemas and WSDL), build files (Gradle, CMake, make,
-# .NET project files) and infrastructure as code (Terraform) are inventoried
-# as file-level entries: a claim can cite them and a diff notices their edits,
-# with no symbols invented for them. `.properties`, `.config` and `.tfvars` stay
-# out on purpose: they routinely hold passwords, and the forbidden list below
-# filters by name, never by content.
+# .NET project files), infrastructure as code (Terraform, `.tfvars`) and
+# application config (`.properties`, `.config`) are inventoried as file-level
+# entries: a claim can cite them and a diff notices their edits, with no symbols
+# invented for them. Outbound reads and reviews pass through Secretlint
+# (`secret_mask` / `review_guard`) alongside the name-based `FORBIDDEN_GLOBS`.
 DOC_EXTENSIONS = file_formats.DOCUMENTS
 
 # Build manifests without an extension of their own. They declare the modules
