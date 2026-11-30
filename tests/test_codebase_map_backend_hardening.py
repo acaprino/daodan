@@ -509,3 +509,33 @@ def test_import_resolution_declaring_index_avoids_sqlite_get_file_and_handles_di
     assert resolved_dict["App.cs"]["Demo.ExportedOnly"] == ["Exp.cs"]
     assert resolved_dict["App.cs"]["Demo.SymbolOnly"] == ["Sym.cs"]
     assert resolved_dict["App.cs"]["Demo.Ambiguous"] == []
+
+
+def test_sfc_and_markup_use_tree_sitter_for_generics_comments_and_script_comments():
+    from languages import cfamily as lang_cfamily
+    from languages import markup as lang_markup
+    from languages import sfc as lang_sfc
+
+    vue = (
+        "<!-- <script lang=\"js\">export function ghost() {}</script> -->\n"
+        "<!-- <style>.ghost { color: red; }</style> -->\n"
+        "<script setup generic=\"T extends Record<string, any>\" lang=\"ts\">\n"
+        "const url = \"https://example.com//not-a-comment\";\n"
+        "// real script comment\n"
+        "export function real(x: T): string { return url; }\n"
+        "</script>\n"
+        "<style lang=\"scss\">\n"
+        ".real { color: blue; }\n"
+        "</style>\n"
+    )
+    masked, is_ts, has_script = lang_sfc.mask_non_script(vue, language="vue")
+    assert is_ts is True and has_script is True
+    assert "ghost" not in masked and "real" in masked
+    comments = lang_sfc.vue_adapter.extract_comments(vue)
+    assert [c.text for c in comments] == ["real script comment"]
+
+    blocks = lang_markup.style_blocks(vue, language="vue")
+    assert len(blocks) == 1 and blocks[0][0] == "scss" and ".real" in blocks[0][2]
+
+    calls = lang_cfamily._scan_external_calls("std::fopen(_);\nobj->socket(_);\nCreateProcessW(_);\n")
+    assert [c.call_type for c in calls] == ["filesystem", "network", "ipc"]

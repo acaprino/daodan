@@ -53,7 +53,7 @@ def listed(project_dir: Path, files) -> list[dict]:
         kind = SUFFIXES.get(posixpath.splitext(rel)[1].lower())
         if kind:
             text = (Path(project_dir) / rel).read_text(encoding="utf-8", errors="replace")
-            out.append({"rel": rel, "kind": kind, "ts": mask_non_script(text)[1]})
+            out.append({"rel": rel, "kind": kind, "ts": mask_non_script(text, language=kind)[1]})
     return out
 
 

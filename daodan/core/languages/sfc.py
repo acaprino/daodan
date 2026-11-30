@@ -25,47 +25,64 @@ notes say.
 
 from __future__ import annotations
 
-import re
-
+from . import _treesitter
 from .base import ParseResult
-from .comments import CommentToken, extract_c_style_comments
+from .comments import CommentToken, extract_c_style_comments, extract_tree_comments
+from .markup import _iter_elements, _tag_attrs
 from .semantic import _JavaScriptEvidence
 
 __all__ = ["vue_adapter", "svelte_adapter", "astro_adapter", "mask_non_script"]
 
-_SCRIPT_BLOCK_RE = re.compile(
-    rb"<script\b(?P<attrs>[^>]*)>(?P<body>.*?)</script\s*>",
-    re.IGNORECASE | re.DOTALL,
-)
-_TS_ATTR_RE = re.compile(
-    rb"""\blang\s*=\s*['"]?(?:ts|tsx|typescript)\b""",
-    re.IGNORECASE,
-)
-# Astro's frontmatter: a fence that only blanks precede, to the next fence opening a line.
-_FRONTMATTER_RE = re.compile(rb"\A\s*---(?P<body>.*?)^[ \t]*---", re.DOTALL | re.MULTILINE)
+_TS_LANGS = frozenset({"ts", "tsx", "typescript"})
 
 
-def mask_non_script(content: str, frontmatter: bool = False) -> tuple[str, bool, bool]:
+def _sfc_parser(frontmatter: bool, language: str | None):
+    if frontmatter or language == "astro":
+        candidates = ("astro", "html")
+    elif language in ("vue", "svelte"):
+        candidates = (language, "html")
+    else:
+        candidates = ("html", "vue", "svelte")
+    for name in candidates:
+        pair = _treesitter.get_parser(name)
+        if pair is not None:
+            return pair[0]
+    return None
+
+
+def mask_non_script(content: str, frontmatter: bool = False,
+                    language: str | None = None) -> tuple[str, bool, bool]:
     """Return `(masked_source, is_typescript, has_script)` with identical byte offsets per line; `frontmatter`
     keeps an Astro frontmatter's code too, and every script of such a file is TypeScript."""
     raw = content.encode("utf-8")
-    masked = bytearray(len(raw))
-    for i, b in enumerate(raw):
-        masked[i] = b if b in (0x0A, 0x0D) else 0x20
+    masked = bytearray(b if b in (0x0A, 0x0D) else 0x20 for b in raw)
 
+    parser = _sfc_parser(frontmatter, language)
+    if parser is None:
+        return masked.decode("utf-8", errors="replace"), frontmatter, False
+
+    tree = parser.parse(raw)
     is_ts = False
     has_script = False
-    for match in _SCRIPT_BLOCK_RE.finditer(raw):
+
+    for element in _iter_elements(tree.root_node, "script_element"):
         has_script = True
-        if _TS_ATTR_RE.search(match.group("attrs") or b""):
+        start_tag = next((c for c in element.children if c.type == "start_tag"), None)
+        attrs = _tag_attrs(start_tag, raw)
+        if attrs.get("lang", "").lower() in _TS_LANGS:
             is_ts = True
-        start, end = match.span("body")
-        masked[start:end] = raw[start:end]
-    fence = _FRONTMATTER_RE.match(raw) if frontmatter else None
-    if fence:
-        has_script = True
-        start, end = fence.span("body")
-        masked[start:end] = raw[start:end]
+        body = next((c for c in element.children if c.type == "raw_text"), None)
+        if body is not None:
+            masked[body.start_byte:body.end_byte] = raw[body.start_byte:body.end_byte]
+
+    if frontmatter:
+        fm = next((c for c in tree.root_node.children if c.type == "frontmatter"), None)
+        if fm is not None:
+            fences = [c for c in fm.children if c.type == "---"]
+            if len(fences) >= 2:
+                has_script = True
+                start, end = fences[0].end_byte, fences[-1].start_byte
+                masked[start:end] = raw[start:end]
 
     return masked.decode("utf-8", errors="replace"), is_ts or frontmatter, has_script
 
@@ -413,14 +430,14 @@ class _SfcAdapter:
         from .markup import style_symbols
 
         result = self._script(content, file_path)
-        style_symbols(content, result)
+        style_symbols(content, result, language=self.language)
         return result
 
     def _script(self, content: str, file_path: str) -> ParseResult:
         from . import javascript as _js
         from . import typescript as _ts
 
-        masked, is_ts, has_script = mask_non_script(content, self.frontmatter)
+        masked, is_ts, has_script = mask_non_script(content, self.frontmatter, self.language)
         if not has_script:
             result = ParseResult(
                 file_path=file_path,
@@ -458,8 +475,10 @@ class _SfcAdapter:
         return None
 
     def extract_comments(self, content: str) -> list[CommentToken]:
-        masked, _, has_script = mask_non_script(content, self.frontmatter)
-        return extract_c_style_comments(masked) if has_script else []
+        masked, is_ts, has_script = mask_non_script(content, self.frontmatter, self.language)
+        if not has_script:
+            return []
+        return extract_tree_comments("typescript" if is_ts else "javascript", masked, extract_c_style_comments)
 
 
 vue_adapter = _SfcAdapter("vue")
