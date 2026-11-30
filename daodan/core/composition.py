@@ -44,12 +44,12 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import fnmatch
 import functools
 import hashlib
 import json
 import math
 import os
-import re
 import sys
 import tomllib
 from collections import Counter
@@ -78,19 +78,19 @@ WAVE_SIZE = 20
 SCRIPT_LANGUAGES = {"javascript", "typescript", "vue", "svelte"}
 TS_SUFFIXES = {".ts", ".tsx", ".mts", ".cts"}
 PYTHON_SUFFIXES = {".py", ".pyi"}
-# Regexes on file names only (no source grammar).
 STACK_CONFIGS = {
-    "typescript": re.compile(
-        r"(?:^|/)(?:tsconfig(?:\.[^/]+)?\.json|jsconfig(?:\.[^/]+)?\.json|package\.json)$",
-        re.IGNORECASE,
-    ),
-    "react": re.compile(r"(?:^|/)package\.json$", re.IGNORECASE),
-    "python": re.compile(
-        r"(?:^|/)(?:pyproject\.toml|setup\.(?:py|cfg)|requirements[^/]*\.txt|Pipfile|poetry\.lock|uv\.lock|"
-        r"tox\.ini|mypy\.ini|pytest\.ini|ruff\.toml)$",
-        re.IGNORECASE,
+    "typescript": ("tsconfig.json", "tsconfig.*.json", "jsconfig.json", "jsconfig.*.json", "package.json"),
+    "react": ("package.json",),
+    "python": (
+        "pyproject.toml", "setup.py", "setup.cfg", "requirements*.txt", "pipfile",
+        "poetry.lock", "uv.lock", "tox.ini", "mypy.ini", "pytest.ini", "ruff.toml",
     ),
 }
+
+
+def _is_stack_config(path: str, stack: str) -> bool:
+    name = Path(path).name.lower()
+    return any(fnmatch.fnmatchcase(name, pattern) for pattern in STACK_CONFIGS[stack])
 REACT_PACKAGES = ("react", "react-dom")
 MISSING = "missing from map inventory"
 
@@ -272,7 +272,7 @@ def stack_skip(cover: dict, path: str, row: dict, stacks: set[str], keep: list[s
     suffix = Path(path).suffix.lower()
     language = row.get("language")
     if "typescript" in stacks:
-        if language == "typescript" or suffix in TS_SUFFIXES or STACK_CONFIGS["typescript"].search(path):
+        if language == "typescript" or suffix in TS_SUFFIXES or _is_stack_config(path, "typescript"):
             return None
         if cover.get("has_ts") and language in SCRIPT_LANGUAGES:
             return None
@@ -281,10 +281,10 @@ def stack_skip(cover: dict, path: str, row: dict, stacks: set[str], keep: list[s
             return None
         if language in SCRIPT_LANGUAGES and _imports_react(row):
             return None
-        if STACK_CONFIGS["react"].search(path) and _package_declares_react(cover, path):
+        if _is_stack_config(path, "react") and _package_declares_react(cover, path):
             return None
     if "python" in stacks:
-        if language == "python" or suffix in PYTHON_SUFFIXES or STACK_CONFIGS["python"].search(path):
+        if language == "python" or suffix in PYTHON_SUFFIXES or _is_stack_config(path, "python"):
             return None
     for stack in stacks & review_roster.SIGNAL_PATTERNS.keys():  # a technology: its paths, or its API in the file
         if stack in review_roster.SIGNAL_PATHS and review_roster.SIGNAL_PATHS[stack].search(path):
