@@ -431,9 +431,12 @@ def python_environment(project_root: Path, names, python: str | None = None) -> 
     print(f"installing the project's Python packages into {destination} (first use)", flush=True)
     shutil.rmtree(destination, ignore_errors=True)
 
+    uv_env = {key: value for key, value in os.environ.items()
+              if not key.upper().startswith(("UV_", "PIP_", "PYTHON"))}
+
     def run(*arguments, timeout=1800):
         return subprocess.run([uv, *arguments, *uv_options()], cwd=destination.parent, stdin=subprocess.DEVNULL,
-                              capture_output=True, text=True, timeout=timeout)
+                              capture_output=True, text=True, timeout=timeout, env=uv_env)
 
     failed: list[dict] = []
 

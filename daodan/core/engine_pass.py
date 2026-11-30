@@ -549,7 +549,7 @@ def _index_stage(spec: EngineSpec, manifest: Path, project_root: Path, out: Path
     declared = preparation.declared(record)
     from daodan.core import egress
     egress.declare(egress.name(project_root), declared["where"])  # the requests of its runs name the files
-    if spec.needs_container:
+    if spec.needs_container or spec.indexer == "css":
         options["declared"] = declared
     with code_graph.Snapshot(manifest) as snap:
         if hasattr(module, "READS"):

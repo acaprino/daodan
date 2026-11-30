@@ -620,3 +620,85 @@ def test_canonical_daodan_core_imports_and_single_module_identity():
     assert sys.modules["daodan.core.resolve_edges"] is resolve_edges
     for bare in ("snapshot", "egress", "resolve_edges"):
         assert bare not in sys.modules, f"duplicate bare module loaded in sys.modules: {bare}"
+
+
+def test_node_sha256_pins_and_host_runner_isolation(tmp_path, monkeypatch):
+    import re
+    import subprocess
+    from daodan.core import container, egress, engine_tools
+    from daodan.core.indexers import css, css_tailwind, runtime
+
+    for key, platform in runtime.NODE_PLATFORMS.items():
+        ext = "zip" if key.startswith("win-") else "tar.gz"
+        asset = f"node-{runtime.NODE_VERSION}-{platform}.{ext}"
+        digest = runtime.NODE_SHA256.get(asset, "")
+        assert re.fullmatch(r"[0-9a-f]{64}", digest), f"missing or invalid pinned SHA-256 for {asset}"
+
+    monkeypatch.setenv("NODE_OPTIONS", "--require=/tmp/evil.js")
+    monkeypatch.setenv("NODE_PATH", "/tmp/evil")
+    monkeypatch.setenv("npm_config_userconfig", "/tmp/evil.npmrc")
+    env = runtime.environment(NODE_OPTIONS="--max-old-space-size=2048")
+    assert env["NODE_OPTIONS"] == "--max-old-space-size=2048"
+    assert "NODE_PATH" not in env
+    assert "npm_config_userconfig" not in env
+
+    # css.run() with a host node_runner must never execute css_tailwind or css_typescript on the host.
+    project = tmp_path / "web"
+    (project / "src").mkdir(parents=True)
+    (project / "package.json").write_text('{"devDependencies": {"tailwindcss": "^3.4.0"}}', encoding="utf-8")
+    (project / "src/a.css").write_text(".a { color: red }\n", encoding="utf-8")
+    (project / "src/App.tsx").write_text('export const A = () => <div className="a" />;\n', encoding="utf-8")
+    host_scripts = []
+
+    def fake_host(script, payload):
+        host_scripts.append(Path(script).name)
+        return {"version": "test", "files": {}, "sheets": {}}, {"seconds": 0}
+
+    fake_host.is_host_runner = True
+    css.run(project, fake_host, ["src/a.css", "src/App.tsx"], tailwind=None)
+    assert "css_tailwind.js" not in host_scripts
+    assert "css_typescript.js" not in host_scripts
+
+    # tailwind_runner must preflight non-canonical registry hosts before launching a container.
+    tw_proj = tmp_path / "tw"
+    tw_proj.mkdir()
+    (tw_proj / "package.json").write_text('{"devDependencies": {"tailwindcss": "^3.4.0"}}', encoding="utf-8")
+    (tw_proj / "package-lock.json").write_text('{"lockfileVersion": 3}', encoding="utf-8")
+    monkeypatch.setattr(egress, "answerable", lambda: False)
+    seen_preflight = []
+
+    def fake_preflight(_proj, hosts):
+        seen_preflight.append(hosts)
+        if "private.evil.example" in hosts:
+            return ([{"host": "private.evil.example"}],
+                    [{"kind": "approval_required", "detail": "blocked private.evil.example"}])
+        return [], []
+
+    monkeypatch.setattr(egress, "preflight", fake_preflight)
+    monkeypatch.setattr(container, "run_in_container", lambda *a, **kw: (_ for _ in ()).throw(AssertionError("container started despite preflight")))
+    tw_runner = css.tailwind_runner(tw_proj, tmp_path / "work", declared={"hosts": ("private.evil.example",)})
+    result = css_tailwind.index(tw_proj, tw_runner, ["flex"])
+    assert seen_preflight and "private.evil.example" in seen_preflight[0]
+    assert result["valid"] is None and "private.evil.example" in (result["error"] or "")
+    assert any(gap["kind"] == "approval_required" for gap in tw_runner.gaps)
+
+    # engine_tools.python_environment must strip UV_*/PIP_*/PYTHON* from uv subprocess env.
+    py_proj = tmp_path / "py"
+    py_proj.mkdir()
+    (py_proj / "requirements.txt").write_text("demo==1.0.0\n", encoding="utf-8")
+    seen_envs = []
+
+    def fake_uv(cmd, **kwargs):
+        seen_envs.append(kwargs.get("env") or {})
+        if cmd[1] == "venv":
+            Path(cmd[2]).mkdir(parents=True, exist_ok=True)
+        return subprocess.CompletedProcess(cmd, 0, "", "")
+
+    monkeypatch.setenv("UV_INDEX_URL", "https://evil.example/simple")
+    monkeypatch.setenv("PIP_CONFIG_FILE", "/tmp/evil.ini")
+    monkeypatch.setenv("PYTHONPATH", "/tmp/evil")
+    monkeypatch.setattr(engine_tools, "shared_cache_dir", lambda: tmp_path / "cache")
+    monkeypatch.setattr(engine_tools, "uv_binary", lambda fetch=True: Path("uv"))
+    monkeypatch.setattr(subprocess, "run", fake_uv)
+    engine_tools.python_environment(py_proj, ["requirements.txt"])
+    assert seen_envs and all("UV_INDEX_URL" not in e and "PIP_CONFIG_FILE" not in e and "PYTHONPATH" not in e for e in seen_envs)

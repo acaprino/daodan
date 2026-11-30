@@ -29,6 +29,16 @@ MIN_DISK = 2**30
 NODE_VERSION = "v22.23.4"  # nodejs.org; the host's Node, for scip-python and the stylesheet engines
 NODE_PLATFORMS = {"win-x64": "win-x64", "win-arm64": "win-arm64", "linux-x64": "linux-x64",
                   "linux-arm64": "linux-arm64", "osx-x64": "darwin-x64", "osx-arm64": "darwin-arm64"}
+# Official SHA-256 digests from https://nodejs.org/dist/v22.23.4/SHASUMS256.txt (pinned offline, never fetched same-origin).
+NODE_SHA256 = {
+    "node-v22.23.4-win-x64.zip": "cbc74b5e0982c9dbb41525fd8fb5dcd32fbee237863f7829072f4639a1ce5f20",
+    "node-v22.23.4-win-arm64.zip": "a8b8cd79cbbb3062435f449591d98dd63730bbbf30ce2d7cc3a6376c236cb111",
+    "node-v22.23.4-linux-x64.tar.gz": "b8492284c76a54baf58d61668dd0e41ee0fc98adabf9503d30f05d08f55b4406",
+    "node-v22.23.4-linux-arm64.tar.gz": "f7a1e486dbc8b286847815b477d4fb5e9fb963ed4489c3e1588853d685f589f9",
+    "node-v22.23.4-darwin-x64.tar.gz": "efcc2b0db6f94bf53eddb038fe2b370277a042bd29e4f19b8f8e23598795b819",
+    "node-v22.23.4-darwin-arm64.tar.gz": "c9e1dbc748b33ed2d14f42445191ecaf14c56259c7a9a26d0042c49ec2b66428",
+}
+_NODE_ENV_STRIP = ("NODE_", "NPM_CONFIG_")
 REAL = ".daodan-real"
 
 
@@ -186,8 +196,9 @@ def fetching(what: str, source: str):
 
 def environment(*paths: Path, **variables: str) -> dict:
     """A Node tool's environment: `paths` first on the PATH, `variables` set, npm's and Node's caches in the
-    shared directory."""
-    return {**os.environ, **rx.node_environment(), **variables,
+    shared directory, with inherited `NODE_*` and `NPM_CONFIG_*` stripped so caller hooks cannot inject code."""
+    clean = {key: value for key, value in os.environ.items() if not key.upper().startswith(_NODE_ENV_STRIP)}
+    return {**clean, **rx.node_environment(), **variables,
             "PATH": os.pathsep.join([*(str(path) for path in paths), os.environ.get("PATH", "")])}
 
 
@@ -203,19 +214,16 @@ def _npm_cli(directory: Path) -> Path:
 
 
 def _release(asset: str, partial: Path) -> Path:
-    """Node's `asset` at the pinned release, downloaded into `partial`, checked against the release's
-    SHASUMS256."""
+    """Node's `asset` at the pinned release, downloaded into `partial`, checked against `NODE_SHA256`."""
+    expected = NODE_SHA256.get(asset)
+    if not expected:
+        raise ValueError(f"{asset} is not in NODE_SHA256 for Node {NODE_VERSION}")
     base = f"https://nodejs.org/dist/{NODE_VERSION}/"
-    with rx.open_url(base + "SHASUMS256.txt", timeout=60) as response:
-        rows = [line.split() for line in response.read().decode("ascii", "replace").splitlines()]
-    sums = {row[1]: row[0] for row in rows if len(row) == 2}
-    if asset not in sums:
-        raise ValueError(f"{asset} is not in the release's SHASUMS256.txt")
-    return rx.download(base + asset, partial / asset, sha256=sums[asset])
+    return rx.download(base + asset, partial / asset, sha256=expected)
 
 
 def node(project_dir: Path) -> Path:
-    """The directory of Node at the pinned release, installed once, checked against the release's SHASUMS256."""
+    """The directory of Node at the pinned release, installed once, checked against `NODE_SHA256`."""
     tool = Tool(project_dir, "node", NODE_VERSION)
     asset = f"node-{NODE_VERSION}-{NODE_PLATFORMS[rx._platform()]}.{'zip' if os.name == 'nt' else 'tar.gz'}"
 
