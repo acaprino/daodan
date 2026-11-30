@@ -13,10 +13,10 @@ sys.path[:0] = ["/daodan/map/core"]
 os.environ["PATH"] = "/opt/docker:" + os.environ["PATH"]
 os.environ.pop("DAODAN_CONTAINER", None)
 
-import container  # noqa: E402
-import egress  # noqa: E402
-import preparation  # noqa: E402
-from indexers import jvm  # noqa: E402
+from daodan.core import container  # noqa: E402
+from daodan.core import egress  # noqa: E402
+from daodan.core import preparation  # noqa: E402
+from daodan.core.indexers import jvm  # noqa: E402
 
 # The proxy of the run says, beside what it always does, who ended each tunnel, how long it lived, and how many threads it
 # had; a connection it has no thread for. This benchmark's copy of the script alone: nothing of the proxy's rules changes.

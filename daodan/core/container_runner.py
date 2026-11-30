@@ -32,15 +32,13 @@ import sys
 import tempfile
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-if str(SCRIPT_DIR) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_DIR))
 SCRIPTS = SCRIPT_DIR / "entry_points"  # Daodan's own files a tool carries (no URL: the `.mjs` scripts), beside their sources
 BUILD_SCRIPTS = SCRIPT_DIR / "premap"  # the same, beside the pre-map's sources (`dockerfile_stages.go`)
 
-import preparation  # noqa: E402
-import node_preparation  # noqa: E402
-from entry_points import noir  # noqa: E402
-from premap import bazel, cmake, compose, dockerfile, gradle, maven, meson, renovate, sbt  # noqa: E402
+from daodan.core import preparation  # noqa: E402
+from daodan.core import node_preparation  # noqa: E402
+from daodan.core.entry_points import noir  # noqa: E402
+from daodan.core.premap import bazel, cmake, compose, dockerfile, gradle, maven, meson, renovate, sbt  # noqa: E402
 
 IMAGE = "buildpack-deps:noble@sha256:890e8b5c0040e1deff5cc7dc7b4414e67069f79e3301afc4ec5bd49d64ef13e5"  # gcc, make,
 # python3, git, xz: what the tools and their setup use (`indexers/clang.py` IMAGE)
@@ -242,8 +240,8 @@ def runner(manifest: Path, engine=None, toolchains: list[dict] = ()):
     """`runner(commands, toolchains) -> results` for `premap.derive`: see the module's docstring. `toolchains`,
     entries of the pre-map's facet, are installed by mise first where the tool runs on them; `toolchains` given
     here is the default when the caller passes none (an analyzer, which holds the pre-map)."""
-    import container
-    from snapshot_store import open_snapshot
+    from daodan.core import container
+    from daodan.core.snapshot_store import open_snapshot
     manifest = Path(manifest).resolve()
     with open_snapshot(manifest) as store:
         project = Path(store["root"])
@@ -295,7 +293,7 @@ def runner(manifest: Path, engine=None, toolchains: list[dict] = ()):
                     registries=container.REGISTRIES + tuple(dict.fromkeys(allowed)),
                     memory=int(spec.get("memory", 2) * 2**30), timeout=1800, tools=tools, **shared)
 
-        import egress
+        from daodan.core import egress
         waiting, said = egress.preflight(str(project.resolve()), hosts)  # a host of the tool nobody decided: no run
         if waiting:
             raise container.Gap(said[0]["detail"], "answer in the app, then analyze again", said)
@@ -346,7 +344,7 @@ def runner(manifest: Path, engine=None, toolchains: list[dict] = ()):
                 for n, answer in enumerate(answers[1:])]
 
     def by_tool(commands: list[dict], toolchains: list[dict] = (), refused: list[dict] = ()) -> list[dict]:
-        import egress
+        from daodan.core import egress
         with egress.asking(commands[0]["tool"] if commands else ""):  # the tool's hosts are asked about together
             return run(commands, toolchains, refused)
 

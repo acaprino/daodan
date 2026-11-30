@@ -8,9 +8,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from test_codebase_map_system_map import TEST_MAP, fixture  # noqa: E402
-import flows  # noqa: E402
-import system_levels  # noqa: E402
-import system_map  # noqa: E402
+from daodan.core import flows  # noqa: E402
+from daodan.core import system_levels  # noqa: E402
+from daodan.core import system_map  # noqa: E402
 
 PAY = "Pagare un ordine"
 

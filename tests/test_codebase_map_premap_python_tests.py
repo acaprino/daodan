@@ -8,11 +8,10 @@ from pathlib import Path
 import sys
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
-sys.path.insert(0, str(SCRIPTS))
 
-import premap  # noqa: E402
-from premap import python_tests  # noqa: E402
-import snapshot  # noqa: E402
+from daodan.core import premap  # noqa: E402
+from daodan.core.premap import python_tests  # noqa: E402
+from daodan.core import snapshot  # noqa: E402
 
 READERS = tuple(source for source in premap.SOURCES if not hasattr(source, "commands"))
 TEST = "def test_it():\n    assert True\n"

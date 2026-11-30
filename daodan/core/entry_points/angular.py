@@ -29,7 +29,7 @@ from __future__ import annotations
 import json
 import posixpath
 
-from entry_points import frameworks
+from daodan.core.entry_points import frameworks
 
 NAME, VERSION, RANK = "angular", "daodan/premap/v2", "scanner"
 SCRIPT = "daodan-angular"  # what `container_runner.TOOLS` installs: `angular_templates.mjs` run by the container's Node
@@ -53,14 +53,14 @@ def _units(line: str, byte_column: int) -> int:
 def _names() -> dict:
     """What a framework's component is written with, the data of `components` in `entry-queries.json`: the module the decorator
     is imported from, the decorator, and the properties that hold the template."""
-    import entries
+    from daodan.core import entries
     return entries.QUERIES["components"]["typescript"]
 
 
 def _decorator_names(source: bytes, found: list[dict]) -> set[str]:
     """The names a file gives the decorator in its imports, an alias too, from its own syntax tree (`found`, the matches of
     `entries.QUERIES["components"]`): `scan` runs before `parse`, so the imports `parse` writes are not there yet."""
-    import entries
+    from daodan.core import entries
     # shortcut: a file that reaches the decorator by a namespace (`import * as ng from '@angular/core'`, `@ng.Component(...)`) is not
     # chosen, and no gap says so; when a project is met that writes its components so
     data = _names()
@@ -74,7 +74,7 @@ CLASSES = ("class_declaration", "abstract_class_declaration", "class")  # what a
 
 def _property(pair, source: bytes) -> tuple[str | None, object]:
     """The key and the value of a property of the decorator's object: `key: value`, a quoted key too, or `{ template }`."""
-    import entries
+    from daodan.core import entries
     if pair.type == "shorthand_property_identifier":
         return entries._text(source, pair), pair
     key, value = pair.child_by_field_name("key"), pair.child_by_field_name("value")
@@ -99,7 +99,7 @@ def _components(context, file: str, gaps: list[dict]) -> list[dict]:
     always have it; 2.8 to 4.3 seconds to load the fixture), where `@angular/compiler` is what `parseTemplate` already needs. The
     compiler-cli's `NgCompiler.getComponentsWithTemplateFile` gives the class of a `.html` and gives none for an inline
     template (`results/04_compiler_cli.txt`)."""
-    import entries
+    from daodan.core import entries
     # shortcut: this is a hand-written reader of the decorator. The tools that give the link (`getComponentLocationsForTemplate`,
     # `NgCompiler.getComponentsWithTemplateFile`) need the project's TypeScript program, and the first pass must work with only
     # `@angular/compiler`, which every Angular project has: that is why `ttc.getTemplate`, which needs the program, is not what
@@ -201,7 +201,7 @@ def commands(context):
     template type-checker which method a call on another object is, under a time limit (`--types`, `types_seconds`). The parses
     come first, all of them: a type-checker that takes its time loses the rows of no other folder. A template travels with the
     components that use it: `c`, each their file, class and line, relative to the folder."""
-    import preparation
+    from daodan.core import preparation
     # shortcut: `--types` builds the program of the folder's `tsconfig.json` (or of the projects it references); without `files` or
     # `include` that is every `.ts` under the folder, and the cost grows with the project, bounded by `types_seconds`; when a
     # project's time is measured to be spent, give it the program of `tsconfig.app.json` alone
@@ -221,7 +221,7 @@ def _declarations(store, file: str) -> list[dict]:
     """The classes and methods the snapshot declares in a file, each `{name, kind, line, end, qualified}`, from its sqlite store
     or its JSON one (as `flow_entries.declarations` reads them)."""
     if store.format == "sqlite":
-        from snapshot_store import _unpack
+        from daodan.core.snapshot_store import _unpack
         return [{"name": name, "kind": kind, "line": line, "end": end, "qualified": _unpack(payload).get("qualified_name") or name}
                 for name, kind, line, end, payload in store.connection.execute(
                     "SELECT name,kind,l0,l1,payload FROM sem_declarations WHERE file=? AND kind IN ('class','method','function')", (file,))]
@@ -265,7 +265,7 @@ def _rows(context, folder: str, job: dict, component: dict, event: dict, types: 
     `on`, `scope`) and, for a call on another object, what the template type-checker answered (`type`: the declaration's `file`
     joined to the folder, `name` and `line`; or its `error`; or why it `missing` an answer). One more row for each reason the
     script could not read a call (`unread`, with the `handler`)."""
-    import entries
+    from daodan.core import entries
     file, cls = component["template"], component["class"]
     # shortcut: `(saved)`, an output of a child component, and `(click)`, an event of the DOM, are one reader's rows: the shape is
     # classified once; the type-checker tells them apart (`getSymbolOfNode` of the event), which this source does not ask
@@ -397,7 +397,7 @@ def from_record(report):
 def recorded(manifest) -> list[dict]:
     """The rows persisted for a snapshot, none where there is no record of the entry points for it."""
     from pathlib import Path
-    from entry_points import read_record
+    from daodan.core.entry_points import read_record
     try:
         return from_record(read_record(Path(manifest)))[0]
     except (OSError, KeyError, TypeError, ValueError):

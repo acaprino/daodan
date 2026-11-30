@@ -26,12 +26,10 @@ import pytest
 
 HERE = Path(__file__).resolve().parent
 SCRIPTS = HERE.parent / "daodan/core"
-if str(SCRIPTS) not in sys.path:
-    sys.path.insert(0, str(SCRIPTS))
-import code_graph  # noqa: E402
-import resolve_edges as rx  # noqa: E402
-import engine_tools  # noqa: E402
-from indexers import go, python, runtime, typescript  # noqa: E402
+from daodan.core import code_graph  # noqa: E402
+from daodan.core import resolve_edges as rx  # noqa: E402
+from daodan.core import engine_tools  # noqa: E402
+from daodan.core.indexers import go, python, runtime, typescript  # noqa: E402
 
 FIXTURES = HERE / "fixtures/code-graph"
 GB = 2**30
@@ -381,7 +379,7 @@ def test_each_given_python_project_is_a_run_of_its_own(sandbox, layout):
 
 
 def test_in_a_container_each_given_python_project_is_a_run_of_its_own(sandbox):
-    import container
+    from daodan.core import container
     project = _layout(sandbox, "nested")
     _tools(project, "python")
     sandbox["web"].pages.update(_node_release(platform=f"linux-{container.architecture()}"))
@@ -434,7 +432,7 @@ def _environment(root: Path) -> Path:
 
 
 def test_where_scip_python_cannot_start_it_runs_in_a_container_over_the_host_environment(sandbox):
-    import container
+    from daodan.core import container
     project = _project(sandbox, "python")
     _tools(project, "python")
     platform = f"linux-{container.architecture()}"
@@ -466,7 +464,7 @@ def test_where_scip_python_cannot_start_it_runs_in_a_container_over_the_host_env
 
 
 def test_where_scip_python_cannot_start_and_no_container_engine_answers_it_is_unavailable(sandbox):
-    import container
+    from daodan.core import container
     project = _project(sandbox, "python")
     box = Box(gap=("no container engine answers: neither docker nor podman", "start Docker or Podman"))
     sandbox["monkeypatch"].setattr(python, "RUNS_HERE", False)
@@ -516,7 +514,7 @@ def test_node_and_npm_keep_their_caches_in_the_shared_directory(sandbox):
 
 def _rooted(index: Path, root: str) -> bytes:
     """`index` with `root` as its metadata's project root."""
-    import scip_pb2
+    from daodan.core import scip_pb2
     parsed = scip_pb2.Index.FromString(index.read_bytes())
     parsed.metadata.project_root = root
     return parsed.SerializeToString()

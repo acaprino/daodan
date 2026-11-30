@@ -59,7 +59,7 @@ def test_daodan_started_in_a_project_runs_nothing_of_it(tmp_path, name):
         (project / trap).parent.mkdir(parents=True, exist_ok=True)
         (project / trap).write_text(f"open({str(mark)!r}, 'a').write(__file__)\n", encoding="utf-8")
     (site / "daodan/core").mkdir(parents=True)  # the installation: the entry as it is, a stand-in for the server
-    for entry in ("__init__.py", "__main__.py"):
+    for entry in ("__init__.py", "__main__.py", "core/__init__.py"):
         shutil.copy(PACKAGE / entry, site / "daodan" / entry)
     (site / "daodan/core/mcp_server.py").write_text(SCRIPT, encoding="utf-8")
     command = tmp_path / "bin/daodan"
@@ -91,15 +91,14 @@ def test_the_command_refuses_what_is_not_a_tool_of_the_core(tmp_path):
 def test_the_server_takes_its_project_from_the_launch_never_from_where_it_starts(tmp_path, monkeypatch, capsys):
     """The server's project is `--project`, else the host's CLAUDE_PROJECT_DIR, and with neither it stops with the
     cause instead of mapping the folder it stands in."""
-    monkeypatch.syspath_prepend(str(PACKAGE / "core"))
     for name in ("anyio", "mcp", "mcp.server", "mcp.server.mcpserver", "mcp.server.mcpserver.exceptions", "mcp.types"):
         try:
             importlib.import_module(name)
         except ImportError:  # the SDK is uv's to provide: the entry needs only its names
             monkeypatch.setitem(sys.modules, name, mock.MagicMock())
-    held = sys.modules.pop("mcp_server", None)
+    held = sys.modules.pop("daodan.core.mcp_server", None)
     try:
-        import mcp_server
+        from daodan.core import mcp_server
         bound = []
         monkeypatch.setattr(mcp_server, "create_server",
                             lambda project, store=None: bound.append(Path(project)) or mock.MagicMock())
@@ -113,6 +112,6 @@ def test_the_server_takes_its_project_from_the_launch_never_from_where_it_starts
             mcp_server.main([])
         assert stopped.value.code == 2 and "--project" in capsys.readouterr().err and len(bound) == 2
     finally:
-        sys.modules.pop("mcp_server", None)
+        sys.modules.pop("daodan.core.mcp_server", None)
         if held is not None:
-            sys.modules["mcp_server"] = held
+            sys.modules["daodan.core.mcp_server"] = held

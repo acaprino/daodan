@@ -11,14 +11,13 @@ import sys
 from pathlib import Path
 from unittest import mock
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "daodan/core"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import modules  # noqa: E402
-import pipeline  # noqa: E402
-import premap  # noqa: E402
-import snapshot  # noqa: E402
-import technologies  # noqa: E402
-from snapshot_store import logical_digest, open_snapshot  # noqa: E402
+from daodan.core import modules  # noqa: E402
+from daodan.core import pipeline  # noqa: E402
+from daodan.core import premap  # noqa: E402
+from daodan.core import snapshot  # noqa: E402
+from daodan.core import technologies  # noqa: E402
+from daodan.core.snapshot_store import logical_digest, open_snapshot  # noqa: E402
 from test_codebase_map_module_edges_in_connect import FILES  # noqa: E402
 from test_codebase_map_container_runner import manifest_of  # noqa: E402
 

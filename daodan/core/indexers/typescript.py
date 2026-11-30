@@ -65,9 +65,9 @@ import shlex
 import shutil
 from pathlib import Path
 
-import code_graph
-import preparation
-from indexers import components
+from daodan.core import code_graph
+from daodan.core import preparation
+from daodan.core.indexers import components
 
 # @sourcegraph/scip-typescript on npm. From 0.6.1 a package.json without a name no longer ends the search for a
 # file's package (sourcegraph/scip-typescript#527): before, a package's files below one (`24/outline/` of
@@ -504,8 +504,8 @@ def structure(record: dict) -> dict:
     one); each unit's aliases (`paths`, with its folder, the root's first); the folder of each package
     another reaches by name (`members`): a workspace's member, or one a unit depends on; the Node it states
     (`toolchains`); its local dependencies outside the copy (`refused`, `preparation.refusals`)."""
-    import premap
-    import preparation
+    from daodan.core import premap
+    from daodan.core import preparation
     units = sorted(record.get("units", []), key=lambda unit: (unit["root"] != ".", unit["root"]))
     stated = [unit for unit in units if (unit.get("config") or {}).get("tsconfig")]
     packages = [unit for unit in units if unit["kind"] in UNIT_KINDS and unit.get("name")]
@@ -586,9 +586,9 @@ def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, tsc
     `paths` the aliases of its units, `members` the folders of the packages reached by name and `toolchains` the
     Node it states, all as the pre-map names them (`structure`); `engine` and `memory` are the container's. See
     the module's docstring."""
-    import container
-    import node_preparation
-    from indexers import runtime
+    from daodan.core import container
+    from daodan.core import node_preparation
+    from daodan.core.indexers import runtime
     project_dir, work_dir = Path(project_dir).resolve(), Path(work_dir)
     work_dir.mkdir(parents=True, exist_ok=True)
     runtime.clear(work_dir, "scip-typescript")

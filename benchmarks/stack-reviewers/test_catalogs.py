@@ -12,10 +12,10 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REPO_ROOT = HERE.parents[1]
-sys.path.insert(0, str(REPO_ROOT / "daodan/core"))
+sys.path.insert(0, str(REPO_ROOT))
 sys.path.insert(0, str(HERE))
 
-import composition  # noqa: E402
+from daodan.core import composition  # noqa: E402
 import plugin_copy  # noqa: E402
 
 P = "senior-review:"

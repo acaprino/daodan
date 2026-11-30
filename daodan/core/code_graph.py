@@ -126,7 +126,7 @@ def runtime_imports(connection) -> dict[str, dict]:
     per module name, the directory relative to the snapshot root, the module's
     files and the files that import it.
     """
-    from snapshot_store import _unpack
+    from daodan.core.snapshot_store import _unpack
     placed = {(row[0], row[1]) for row in connection.execute("SELECT file, module FROM sem_modules")}
     importers: dict[str, set[str]] = {}
     for file, blob in connection.execute("SELECT file, payload FROM sem_bindings WHERE kind='import'"):
@@ -341,7 +341,7 @@ class Index:
 
     def load(self, path: Path, prefix: str = "") -> None:
         """The documents, occurrences and SymbolInformation of one SCIP file."""
-        import scip_pb2  # protobuf: only reading an index needs it
+        from daodan.core import scip_pb2  # protobuf: only reading an index needs it
         self.sources.append((Path(path), prefix))
         index = scip_pb2.Index()
         index.ParseFromString(Path(path).read_bytes())
@@ -476,7 +476,7 @@ class Index:
     def tree(self, rel: str, grammar: str):
         """The tree-sitter tree of a document, with the snapshot's grammars; None without one."""
         if (rel, grammar) not in self._trees:
-            from languages._treesitter import get_parser
+            from daodan.core.languages._treesitter import get_parser
             loaded = get_parser(grammar)
             try:
                 source = (self.root / rel).read_bytes()
@@ -509,8 +509,8 @@ class Snapshot:
         self.manifest = Path(manifest)
 
     def __enter__(self):
-        import resolve_edges as rx
-        from snapshot_store import _unpack, open_snapshot
+        from daodan.core import resolve_edges as rx
+        from daodan.core.snapshot_store import _unpack, open_snapshot
         self._rx, self._unpack = rx, _unpack
         self._context = open_snapshot(self.manifest)
         self.store = store = self._context.__enter__()
@@ -800,7 +800,7 @@ class Traversal:
         """Whether the language's reader declares it never records an assignment's target as a read."""
         if language not in self._readers:
             try:
-                import languages
+                from daodan.core import languages
                 reader = languages.get_adapter(language)
             except (ImportError, ValueError, TypeError, AttributeError):
                 reader = None
@@ -848,8 +848,8 @@ class Traversal:
         whose scope is unresolved (`import *`, `exec`) names none. A class member stands when, for its owner and every
         class the index names below it, the gate `resolution.instance_method` applies passes and the first class of
         the MRO that binds the name is the owner (a subclass or a mixin that binds it again takes it)."""
-        import resolution
-        import semantic_store
+        from daodan.core import resolution
+        from daodan.core import semantic_store
         lookup = semantic_store._Resolver(self.snapshot.connection)
         declaration = lookup.declaration(binding) or {}
         scope = lookup.scope_record(declaration.get("file"), declaration.get("scope")) or {}
@@ -953,7 +953,7 @@ def adapter_traversal(module, index: Index, snapshot: Snapshot) -> tuple[dict, T
     """What a driver passes from an indexer module before building: `prepare(index, snapshot)` first, when the
     module defines it, then its hops, and the traversal with its `same_range`, `classify` and `unanswered`, each
     when the module defines it. Returns the hops, the traversal and what `prepare` reported (None without it)."""
-    from analyzer_strategy import TraversalHooks
+    from daodan.core.analyzer_strategy import TraversalHooks
     hooks = TraversalHooks.from_module(module)
     prepared = hooks.prepare(index, snapshot) if hooks.prepare is not None else None
     hops = hooks.hops(index) if hooks.hops is not None else {}
@@ -1184,7 +1184,7 @@ def write_store(snapshot: Snapshot, out: Path, built: dict, resolver: str, rows:
     (`resolve_edges.language_coverage`) over every call and read the snapshot lists for it: a store that would
     hold nothing for one of them is not written, and the ValueError lists those sites by kind.
     """
-    import resolve_edges as rx
+    from daodan.core import resolve_edges as rx
     known = {identity: (caller, l0, c0) for identity, caller, l0, c0 in snapshot.connection.execute(
         "SELECT id, caller, l0, c0 FROM sem_references")}
     edges, holes, entries = [], [], {}
@@ -1248,7 +1248,7 @@ def write_store(snapshot: Snapshot, out: Path, built: dict, resolver: str, rows:
         holes += [{**row, "file": snapshot.rel.get(row["file"], row["file"])} for row in own_holes]
         entries[language] = {"engine": resolver, "state": "fresh", "indexer": indexer, "coverage": coverage,
                              "edges_removed": {}}
-    from engine_pass import ENGINE_LANGUAGES, adapter_fingerprint
+    from daodan.core.engine_pass import ENGINE_LANGUAGES, adapter_fingerprint
     for language, entry in entries.items():
         if language in ENGINE_LANGUAGES:
             entry["adapter_digest"] = adapter_fingerprint(ENGINE_LANGUAGES[language].indexer)
@@ -1273,8 +1273,8 @@ def write_observed(snapshot: Snapshot, out: Path, language: str, rows: list[dict
     (`resolve_edges.language_coverage`), and `facts`, what the run says of itself (its resolver, its tests, what
     it did not join or execute, its conflicts with proven edges), join the coverage's `observed`. The store must
     hold the language: an observed edge answers a reference of a graph that is there."""
-    import resolve_edges as rx
-    from edge_store import OBSERVED
+    from daodan.core import resolve_edges as rx
+    from daodan.core.edge_store import OBSERVED
     edges, binding, reason = rx.read_edge_store(out, snapshot.store)
     if reason is not None or language not in binding["languages"]:
         raise ValueError(reason or f"the edge store holds no {language} graph")

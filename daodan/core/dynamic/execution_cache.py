@@ -6,7 +6,7 @@ import json
 from functools import cache
 from pathlib import Path
 
-from run_store import _write_json_atomic
+from daodan.core.run_store import _write_json_atomic
 
 
 @cache

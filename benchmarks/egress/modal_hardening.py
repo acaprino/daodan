@@ -43,11 +43,11 @@ VARIANTS = {"oggi": [], "cap-drop": DROP, "user": USER, "entrambi": [*DROP, *USE
 
 def drive() -> None:  # inside the VM: Daodan's modules at /daodan/map/core, Docker at /opt/docker
     sys.path[:0] = ["/daodan/map/core"]
-    import container
-    import preparation
-    from indexers.clang import IMAGE as BUILDPACK
-    from indexers.python import IMAGE as PYTHON_IMAGE
-    from container_runner import TOOLS
+    from daodan.core import container
+    from daodan.core import preparation
+    from daodan.core.indexers.clang import IMAGE as BUILDPACK
+    from daodan.core.indexers.python import IMAGE as PYTHON_IMAGE
+    from daodan.core.container_runner import TOOLS
 
     engine = container.Engine("docker", ("/opt/docker/docker",))
     original = container.cli
@@ -413,9 +413,9 @@ def drive() -> None:  # inside the VM: Daodan's modules at /daodan/map/core, Doc
     # own `scripts` writes for a small project, its `tools` (the recipes of `preparation.NEEDS`) as root, the rest
     # as 65532 with `--cap-drop ALL` (`split`, as `run_in_container` with `tools`). A row that passes is the proof
     # the preparer runs so; one that fails keeps it root, with the cause.
-    from indexers import go as go_indexer, rust as rust_indexer
-    from dynamic import callgrind, go as go_observer, python as python_observer, rust as rust_observer
-    from container_runner import IMAGE as RUNNER_IMAGE
+    from daodan.core.indexers import go as go_indexer, rust as rust_indexer
+    from daodan.core.dynamic import callgrind, go as go_observer, python as python_observer, rust as rust_observer
+    from daodan.core.container_runner import IMAGE as RUNNER_IMAGE
     module = "module p\n\ngo 1.22\n\nrequire golang.org/x/text v0.14.0\n"
     crate = {"Cargo.toml": '[package]\nname = "p"\nversion = "0.1.0"\nedition = "2021"\n\n'
                            '[dependencies]\nitoa = "=1.0.11"\n', "src/lib.rs": ""}

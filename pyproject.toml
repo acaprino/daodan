@@ -20,4 +20,5 @@ packages = ["daodan"]
 exclude = ["daodan/core/tests"]
 
 [tool.pytest.ini_options]
+pythonpath = ["."]
 testpaths = ["tests"]  # the benchmarks keep their own suites: some of their modules share a name with the core's

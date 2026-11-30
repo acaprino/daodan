@@ -14,12 +14,12 @@ import sqlite3
 import tempfile
 import textwrap
 
-import snapshot
-from snapshot_store import SnapshotStore, SnapshotWriter, _pack, _unpack, _settings, logical_digest
-from tree_scope import Perimeter
-import card_store
-import resolution
-import semantic_index
+from daodan.core import snapshot
+from daodan.core.snapshot_store import SnapshotStore, SnapshotWriter, _pack, _unpack, _settings, logical_digest
+from daodan.core.tree_scope import Perimeter
+from daodan.core import card_store
+from daodan.core import resolution
+from daodan.core import semantic_index
 
 RESOLVER_VERSION = 3
 READ = ("ast", "partial")  # the coverage statuses whose facts the store keeps: a whole file, or one read around
@@ -74,7 +74,7 @@ class ConfigObservations(Mapping):
         return self.store.has_file(rel)
 
     def __getitem__(self, path):
-        from source_reader import _source_path
+        from daodan.core.source_reader import _source_path
         try:
             rel = Path(path).relative_to(self.root).as_posix()
         except ValueError as error:
@@ -209,7 +209,7 @@ def observed_coverage(entry, data):
 
 
 def _coverage(store, rel, entry, root, target, perimeter, fingerprint, observed=None):
-    from source_reader import _relative, _source_path
+    from daodan.core.source_reader import _relative, _source_path
     _relative(rel)
     path = root / rel
     if not semantic_index._allowed(path.resolve(), rel, root, target, perimeter):
@@ -981,7 +981,7 @@ def build_semantic_store(
                 INSERT INTO main.sem_graph_meta SELECT * FROM prev_snap.sem_graph_meta;
             """)
         else:
-            from store_graph_metrics import build_metrics
+            from daodan.core.store_graph_metrics import build_metrics
             build_metrics(db, prefix="sem", temporary=False,
                           nodes="SELECT file FROM sem_coverage WHERE verified=1",
                           edges="SELECT source,target FROM sem_edges")
@@ -1046,7 +1046,7 @@ def install_edge_view(db, store, *, engine_store=None, limit=100):
     Card digests continue to query sem_references. Consumer queries explicitly
     use effective_references, so merely installing an engine cannot age cards.
     """
-    from edge_view import load_edge_view
+    from daodan.core.edge_view import load_edge_view
     view = load_edge_view(store, engine_store=engine_store)
     db.execute("CREATE TEMP TABLE effective_references AS SELECT * FROM sem_references")
     db.execute("CREATE INDEX temp.effective_target ON effective_references(target_id)")
@@ -1080,12 +1080,12 @@ def install_edge_view(db, store, *, engine_store=None, limit=100):
 
 
 def query_graph(store, paths=None, hops=2, limit=100, *, engine_store=None):
-    from store_graph import query_graph as query
+    from daodan.core.store_graph import query_graph as query
     return query(store, paths, hops, limit, engine_store=engine_store)
 
 
 def query_references(store, declaration_id, *, engine_store=None):
-    from store_consumers import consumer_reader
+    from daodan.core.store_consumers import consumer_reader
     with consumer_reader(store, engine_store=engine_store) as db:
         for (payload,) in db.execute("SELECT payload FROM effective_references WHERE target_id=? ORDER BY file,l0,c0,l1,c1,id", (declaration_id,)):
             yield _unpack(payload)
@@ -1681,7 +1681,7 @@ def _python_slice(store, row) -> dict:
     entry = store.get_file(file, semantic=False)
     if entry is None or entry.get("language") != "python" or entry.get("status") != "parsed":
         return {"status": "unavailable", "reason": "slice requires a parsed Python target"}
-    import source_reader
+    from daodan.core import source_reader
 
     try:
         read = source_reader.read_packet(store, [{"path": file, "ranges": [{"start": start, "end": end}]}])
@@ -1841,7 +1841,7 @@ def build_edit_impact(store, targets, *, cards_path=None, neighbors=20, history=
         }
 
     if include_source and selected:
-        import source_reader
+        from daodan.core import source_reader
 
         try:
             read = source_reader.read_packet(
@@ -1858,7 +1858,7 @@ def build_edit_impact(store, targets, *, cards_path=None, neighbors=20, history=
     selected_rows = {row[0]: row for row in selected}
     neighbor_source_omitted: list[dict] = []
     if include_neighbor_source and selected:
-        import source_reader
+        from daodan.core import source_reader
 
         requests: dict[str, list[str]] = {}
         priority: dict[str, int] = {}

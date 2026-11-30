@@ -19,18 +19,16 @@ import tempfile
 from pathlib import Path, PurePosixPath
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-if str(SCRIPT_DIR) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_DIR))
 
-import confinement  # noqa: E402
-import container  # noqa: E402
-import service_registry  # noqa: E402
-import stack_analyser  # noqa: E402
-from languages._treesitter import get_parser  # noqa: E402
-from registry_hosts import check_hosts  # noqa: E402
-from snapshot_store import inventory_digest, open_snapshot  # noqa: E402
-from module_inventory import _Inventory  # noqa: E402
-from source_files import SECRET_NAME_GLOBS, is_forbidden  # noqa: E402
+from daodan.core import confinement  # noqa: E402
+from daodan.core import container  # noqa: E402
+from daodan.core import service_registry  # noqa: E402
+from daodan.core import stack_analyser  # noqa: E402
+from daodan.core.languages._treesitter import get_parser  # noqa: E402
+from daodan.core.registry_hosts import check_hosts  # noqa: E402
+from daodan.core.snapshot_store import inventory_digest, open_snapshot  # noqa: E402
+from daodan.core.module_inventory import _Inventory  # noqa: E402
+from daodan.core.source_files import SECRET_NAME_GLOBS, is_forbidden  # noqa: E402
 
 SCHEMA, FILE = "daodan/stack/v1", "stack.json"
 SOURCES = ("stack-analyser", "registry_hosts")  # the sources of the signs this step makes

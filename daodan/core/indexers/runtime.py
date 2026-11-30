@@ -21,9 +21,9 @@ import subprocess
 import tempfile
 from pathlib import Path, PurePosixPath
 
-import code_graph
-import resolve_edges as rx
-from engine_tools import publish
+from daodan.core import code_graph
+from daodan.core import resolve_edges as rx
+from daodan.core.engine_tools import publish
 
 MIN_DISK = 2**30
 NODE_VERSION = "v22.23.4"  # nodejs.org; the host's Node, for scip-python and the stylesheet engines

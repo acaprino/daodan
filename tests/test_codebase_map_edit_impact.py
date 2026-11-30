@@ -13,11 +13,10 @@ from pathlib import Path
 from unittest import mock
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
-sys.path.insert(0, str(SCRIPTS))
-import mcp_service
-import semantic_store
-import snapshot
-from snapshot_store import artifact_digest, open_snapshot
+from daodan.core import mcp_service
+from daodan.core import semantic_store
+from daodan.core import snapshot
+from daodan.core.snapshot_store import artifact_digest, open_snapshot
 
 HELPER = "def helper(value):\n    return value + 1\n\ndef extra():\n    return 10\n"
 CALLER = (
@@ -54,7 +53,7 @@ class EngineImpactTests(unittest.TestCase):
                                                   ("entry.py", 2): [end("bridge.py", "middle", 1)]})
 
     def test_engine_edges_reach_graph_and_both_impact_hops_without_inference(self):
-        from store_graph import query_graph
+        from daodan.core.store_graph import query_graph
         with open_snapshot(self.manifest) as store:
             graph = query_graph(store, ["leaf.py"], hops=2, engine_store=self.edges)
             packet = semantic_store.build_edit_impact(
@@ -71,7 +70,7 @@ class EngineImpactTests(unittest.TestCase):
         self.assertEqual(artifact_digest(self.manifest), self.before)
 
     def test_file_consumer_counts_engine_calls_and_card_freshness_stays_lexical(self):
-        from store_consumers import consumer_reader, file_analysis
+        from daodan.core.store_consumers import consumer_reader, file_analysis
         cards = self.manifest.with_name("cards.sqlite")
         with open_snapshot(self.manifest) as store:
             semantic_store.upsert_meta_cards(store, cards, [
@@ -88,7 +87,7 @@ class EngineImpactTests(unittest.TestCase):
         self.assertEqual(packet["targets"][0]["card"]["freshness_basis"], "lexical")
 
     def test_rejected_engine_store_keeps_lexical_fallback_explicit(self):
-        from store_graph import query_graph
+        from daodan.core.store_graph import query_graph
         self.edges.write_bytes(b"broken")
         with open_snapshot(self.manifest) as store:
             packet = query_graph(store, ["leaf.py"], engine_store=self.edges)
@@ -318,16 +317,16 @@ class EditImpactEntryPointTests(unittest.TestCase):
         snapshot.read_project(self.project / "src", out)
 
         done = subprocess.run(
-            [sys.executable, "-B", str(SCRIPTS / "snapshot.py"), "edit-impact", str(out),
+            [sys.executable, "-B", "-m", "daodan.core.snapshot", "edit-impact", str(out),
              "--target", "pkg/b.py::helper", "--no-source"],
-            capture_output=True, text=True)
+            cwd=SCRIPTS.parents[1], capture_output=True, text=True)
         self.assertEqual(done.returncode, 0, done.stderr)
         self.assertEqual(json.loads(done.stdout)["targets"][0]["symbol_id"], "pkg/b.py::helper")
 
         failed = subprocess.run(
-            [sys.executable, "-B", str(SCRIPTS / "snapshot.py"), "edit-impact", str(out),
+            [sys.executable, "-B", "-m", "daodan.core.snapshot", "edit-impact", str(out),
              "--target", "pkg/b.py::helper", "--neighbors", "0"],
-            capture_output=True, text=True)
+            cwd=SCRIPTS.parents[1], capture_output=True, text=True)
         self.assertEqual(failed.returncode, 2)
         self.assertIn("neighbors", failed.stderr)
 
@@ -344,10 +343,10 @@ class EditImpactEntryPointTests(unittest.TestCase):
         out = self.project / "manifest.sqlite"
         snapshot.read_project(self.project / "src", out)
         done = subprocess.run(
-            [sys.executable, "-B", str(SCRIPTS / "snapshot.py"), "edit-impact", str(out),
+            [sys.executable, "-B", "-m", "daodan.core.snapshot", "edit-impact", str(out),
              "--target", "pkg/b.py::helper", "--hops", "2", "--neighbor-source",
              "--slices", "--budget-chars", "120000"],
-            capture_output=True, text=True)
+            cwd=SCRIPTS.parents[1], capture_output=True, text=True)
         self.assertEqual(done.returncode, 0, done.stderr)
         self.assertEqual(json.loads(done.stdout)["schema"], "daodan/edit-impact/v2")
 

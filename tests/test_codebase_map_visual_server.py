@@ -21,11 +21,9 @@ from unittest import mock
 from urllib.parse import urlsplit
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
-if str(SCRIPTS) not in sys.path:
-    sys.path.insert(0, str(SCRIPTS))
-import mcp_service  # noqa: E402
-import service_registry  # noqa: E402
-import visual  # noqa: E402
+from daodan.core import mcp_service  # noqa: E402
+from daodan.core import service_registry  # noqa: E402
+from daodan.core import visual  # noqa: E402
 
 
 class ServerTests(unittest.TestCase):
@@ -184,7 +182,7 @@ class MarkTests(unittest.TestCase):
     def test_the_serve_command_answers_it_without_a_token(self):
         with tempfile.TemporaryDirectory() as temp:
             (Path(temp) / "visual.json").write_text('{"schema": "daodan/visual@1"}', encoding="utf-8")
-            process = subprocess.Popen([sys.executable, str(SCRIPTS / "visual.py"), "serve", temp], stdout=subprocess.PIPE,
+            process = subprocess.Popen([sys.executable, "-m", "daodan.core.visual", "serve", temp], cwd=SCRIPTS.parents[1], stdout=subprocess.PIPE,
                                        text=True)
             try:
                 port = urlsplit(process.stdout.readline().strip()).port

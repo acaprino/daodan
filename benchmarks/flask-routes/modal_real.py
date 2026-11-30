@@ -57,8 +57,8 @@ def _plan(folder: pathlib.Path) -> dict:
 
 
 if LOCAL:
-    sys.path.insert(0, str(REPO / "daodan/core"))
-    import container  # noqa: E402  (Daodan's own: the rewrite of the `.env` files the runner applies)
+    sys.path.insert(0, str(REPO))
+    from daodan.core import container  # noqa: E402  (Daodan's own: the rewrite of the `.env` files the runner applies)
 
     TREES = pathlib.Path(os.environ.get("DAODAN_FLASK_APPS") or pathlib.Path(tempfile.gettempdir()) / "flask-apps")  # the sources, as text, and the plans
     FOLDERS = {name: apps.fetch(name, TREES) if name != "fixture" else HERE / "fixture" for name in NAMES if name not in SAME}

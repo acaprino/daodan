@@ -46,7 +46,7 @@ TAG = "inference-audit"
 sys.path.insert(0, str(AUDIT))
 sys.path.insert(0, SCRIPTS)
 import plugin_scripts  # noqa: E402
-import code_graph as scip_graph  # noqa: E402
+from daodan.core import code_graph as scip_graph  # noqa: E402
 from adapters import clang as adapter  # noqa: E402
 from modal_audit import _source  # noqa: E402
 
@@ -247,9 +247,9 @@ def stage_case(case: str) -> dict:
     import shutil
     import time
     sys.path.insert(0, "/pm")
-    import egress
+    from daodan.core import egress
     import modal_pipeline
-    import resolve_edges as rx
+    from daodan.core import resolve_edges as rx
     modal_pipeline._engine()
     egress.preflight = lambda project, hosts: ([], [])  # the measure is of the index, not of the approval
     started = time.time()

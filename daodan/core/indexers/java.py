@@ -27,8 +27,8 @@ import re
 import shlex
 from pathlib import Path
 
-import code_graph
-from indexers import jvm
+from daodan.core import code_graph
+from daodan.core.indexers import jvm
 
 # The analyzer this adapter is: the pass's entry, the languages it indexes, the unit kinds of the pre-map it takes
 # its structure from, and whether its build runs only in a container (`indexers.analyzers`).

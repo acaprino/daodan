@@ -26,10 +26,7 @@ if not any(name.startswith("DAODAN_") and name.endswith("_SMOKE") and value == "
 def pytest_runtest_setup(item):
     """Before the fixtures of `item`, a module's own too: a test that cleared the loader left the placement to the
     next parse, which places under the folder and the network of whatever test makes it."""
-    scripts = str(Path(__file__).resolve().parents[1] / "daodan/core")
-    if scripts not in sys.path:
-        sys.path.insert(0, scripts)
-    from languages import _treesitter
+    from daodan.core.languages import _treesitter
     _treesitter.get_parser("python")
 
 
@@ -37,12 +34,12 @@ def pytest_runtest_setup(item):
 def _forgotten_answers(tmp_path, monkeypatch):
     """The answers and requests of an analysis (`egress`) are not carried from one test to the next, and a test reads
     and writes them in its own folder, never in the user's shared one, unless it names one (`DAODAN_SHARED_DIR`)."""
-    import egress
+    from daodan.core import egress
     monkeypatch.setattr(egress, "shared_cache_dir",
                         lambda: Path(os.environ.get("DAODAN_SHARED_DIR") or tmp_path / "egress-shared"))
 
     def forget():
-        module = sys.modules.get("egress")
+        module = sys.modules.get("daodan.core.egress")
         if module is not None:
             module.PENDING.clear()
             module.WHERE.clear()
@@ -58,7 +55,7 @@ def _forgotten_commands():
     """The commands and the choice a project with no project file keeps in the process (`commands.HELD`) are not
     carried from one test to the next."""
     yield
-    module = sys.modules.get("commands")
+    module = sys.modules.get("daodan.core.commands")
     if module is not None:
         module.HELD.clear()
 
@@ -67,7 +64,7 @@ def _forgotten_commands():
 def _forgotten_failures():
     """What `stack_analyser` remembers of a failed install is not carried from one test to the next."""
     yield
-    module = sys.modules.get("stack_analyser")
+    module = sys.modules.get("daodan.core.stack_analyser")
     if module is not None:
         module._failed.clear()
 
@@ -78,10 +75,10 @@ def _no_release(request, monkeypatch):
     is a `Gap`, as for a machine with no network, and the process remembers the release's (`stack_analyser._failed`) as
     it does there. The tests of the install itself (`stack_analyser.cli`, `node`) and of the real proof use the real
     ones."""
-    module = sys.modules.get("stack_analyser")
+    module = sys.modules.get("daodan.core.stack_analyser")
     if (module is not None and not getattr(module.cli, "real", False)
             and request.module.__name__ not in ("test_codebase_map_stack_analyser", "test_codebase_map_host_programs")):
-        from container import Gap
+        from daodan.core.container import Gap
 
         def absent(*_project):
             raise Gap("no stack-analyser release in this test", "the test takes `real_stack` to recognize with the real one")
@@ -101,7 +98,7 @@ def real_stack():
     program = shutil.which("node")
     if not (release and program):
         pytest.skip("il riconoscimento vero gira dove c'è il rilascio (tests/modal_pytest.py)")
-    import stack_analyser
+    from daodan.core import stack_analyser
 
     def cli():
         return Path(release)

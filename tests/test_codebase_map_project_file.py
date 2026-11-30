@@ -14,11 +14,10 @@ from pathlib import Path
 import pytest
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
-sys.path.insert(0, str(SCRIPTS))
-import node_model
-import project_file
-import project_rows
-from project_file import ProjectError
+from daodan.core import node_model
+from daodan.core import project_file
+from daodan.core import project_rows
+from daodan.core.project_file import ProjectError
 
 
 def _raw(path: Path) -> sqlite3.Connection:

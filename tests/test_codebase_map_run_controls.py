@@ -12,9 +12,7 @@ from unittest import mock
 from types import SimpleNamespace
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
-if str(SCRIPTS) not in sys.path:
-    sys.path.insert(0, str(SCRIPTS))
-import snapshot
+from daodan.core import snapshot
 from read_manifest import read_manifest  # noqa: E402
 
 
@@ -46,9 +44,9 @@ class RunControlsTests(unittest.TestCase):
 
     def invoke(self, *args, run=None):
         proc = subprocess.run(
-            [sys.executable, str(SCRIPTS / "snapshot.py"), args[0],
+            [sys.executable, "-m", "daodan.core.snapshot", args[0],
              str(run or self.run), *map(str, args[1:])],
-            capture_output=True, text=True,
+            cwd=SCRIPTS.parents[1], capture_output=True, text=True,
         )
         try:
             result = json.loads(proc.stdout)
@@ -516,8 +514,7 @@ class RunControlsTests(unittest.TestCase):
         release = self.project / "release-publication"
         publisher_code = """import json, sys, time
 from pathlib import Path
-sys.path.insert(0, sys.argv[1])
-import snapshot
+from daodan.core import snapshot
 original = snapshot.check_delivery
 calls = 0
 def staged_check(run):
@@ -527,28 +524,27 @@ def staged_check(run):
     if calls == 2:
         print('staged', flush=True)
         deadline = time.monotonic() + 10
-        while not Path(sys.argv[3]).exists():
+        while not Path(sys.argv[2]).exists():
             if time.monotonic() >= deadline:
                 raise RuntimeError('test did not release publication')
             time.sleep(0.01)
     return result
 snapshot.check_delivery = staged_check
-print(json.dumps(snapshot.publish_run(Path(sys.argv[2]))), flush=True)
+print(json.dumps(snapshot.publish_run(Path(sys.argv[1]))), flush=True)
 """
         registrar_code = """import sys
-sys.path.insert(0, sys.argv[1])
-import snapshot
+from daodan.core import snapshot
 print('registering', flush=True)
-raise SystemExit(snapshot.main(['register', sys.argv[2]]))
+raise SystemExit(snapshot.main(['register', sys.argv[1]]))
 """
         publisher = subprocess.Popen([sys.executable, "-u", "-c", publisher_code,
-                                      str(SCRIPTS), str(self.run), str(release)],
+                                      str(self.run), str(release)], cwd=SCRIPTS.parents[1],
                                      stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
         registrar = None
         try:
             self.assertEqual(publisher.stdout.readline().strip(), "staged")
             registrar = subprocess.Popen([sys.executable, "-u", "-c", registrar_code,
-                                          str(SCRIPTS), str(other)],
+                                          str(other)], cwd=SCRIPTS.parents[1],
                                          stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
             self.assertEqual(registrar.stdout.readline().strip(), "registering")
             with self.assertRaises(subprocess.TimeoutExpired):

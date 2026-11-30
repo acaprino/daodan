@@ -36,8 +36,8 @@ if LOCAL:
     sys.path.insert(0, str(HERE))
     import apps  # noqa: E402
     assert tuple(apps.APPS) == NAMES
-    sys.path.insert(0, str(REPO / "daodan/core"))
-    import container_runner  # noqa: E402  (only its IMAGE: nothing of the project is read here)
+    sys.path.insert(0, str(REPO))
+    from daodan.core import container_runner  # noqa: E402  (only its IMAGE: nothing of the project is read here)
 DEPS = ("tree-sitter==0.26.0", "tree-sitter-language-pack==1.13.5", "sqlglot>=30", "PyYAML>=6")
 IGNORE = ["**/__pycache__/**", "**/*.pyc"]
 MEASURE = "/daodan/measure"
@@ -67,8 +67,8 @@ def _restore():
     import urllib.request
 
     sys.path[:0] = ["/daodan/core"]
-    import container_runner as runner
-    import preparation
+    from daodan.core import container_runner as runner
+    from daodan.core import preparation
 
     project = pathlib.Path("/work")
     restored = runner._node(project)
@@ -235,7 +235,7 @@ def _run(name: str, chosen: list[str], extra: list) -> dict:
     import subprocess
 
     sys.path[:0] = ["/daodan/core"]
-    import preparation
+    from daodan.core import preparation
 
     root = pathlib.Path("/work")
     env = dict(preparation.ENV)
@@ -282,13 +282,13 @@ def _read(name: str) -> dict:
     import types
 
     sys.path[:0] = ["/daodan/core", MEASURE]
-    import binder
-    import flows
-    import premap
-    import semantic_store
-    import snapshot
-    from entry_points import noir
-    from snapshot_store import open_snapshot
+    from daodan.core import binder
+    from daodan.core import flows
+    from daodan.core import premap
+    from daodan.core import semantic_store
+    from daodan.core import snapshot
+    from daodan.core.entry_points import noir
+    from daodan.core.snapshot_store import open_snapshot
 
     root = pathlib.Path("/work")
     manifest = pathlib.Path("/tmp/hono-routes/manifest.sqlite")
@@ -375,7 +375,7 @@ def _module(name: str):
         import traceback
         try:
             sys.path[:0] = [EXPRESS, "/daodan/core"]
-            import entries
+            from daodan.core import entries
             import measure
             answer = measure.lines(wanted) if wanted is not None else \
                 measure.run(name, ("hono",), packages=tuple(entries.QUERIES["hono"]["packages"]))
@@ -395,7 +395,7 @@ def compare(ran: dict, read: dict) -> dict:
     """The counts of `summarize.compare` for every load that gave routes (no project code: two answers and Daodan's `flows.path_schema`)."""
     from collections import Counter
     sys.path[:0] = ["/daodan/core", MEASURE]
-    import flows
+    from daodan.core import flows
     import summarize
 
     out = []

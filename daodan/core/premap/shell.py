@@ -13,7 +13,7 @@ available.
 """
 from __future__ import annotations
 
-from languages import _treesitter
+from daodan.core.languages import _treesitter
 
 QUOTED = '$`"\\\n'  # what a backslash escapes in double quotes; in a bare word, any character
 

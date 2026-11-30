@@ -85,9 +85,9 @@ class PossibleLinks(unittest.TestCase):
         cls.manifest = cls.work / "snapshot/manifest.sqlite"
         # Each in a process of its own, as the README runs them: this folder's entries.py hides the core's.
         core = ROOT / "daodan" / "core"
-        run([sys.executable, str(core / "snapshot.py"), "write", str(project), "--out", str(cls.manifest),
+        run([sys.executable, "-m", "daodan.core.snapshot", "write", str(project), "--out", str(cls.manifest),
              "--no-engine", "--no-index"])
-        cls.links = json.loads(run([sys.executable, str(core / "flows.py"), "links", str(cls.manifest), "--rules",
+        cls.links = json.loads(run([sys.executable, "-m", "daodan.core.flows", "links", str(cls.manifest), "--rules",
                                     str(ROOT / "benchmarks/flow-model/rules.json")]))
         cls.result = possible.measure(cls.manifest, cls.links, REFERENCE)
         cls.flow = cls.result["flows"][0]
@@ -116,7 +116,7 @@ class PossibleLinks(unittest.TestCase):
                          [("server/x.py::one", "possibile:incerto"), ("server/y.py::two", "possibile:incerto")])
 
     def test_a_reference_written_for_the_checker_is_taken_as_it_is(self):
-        import system_map
+        from daodan.core import system_map
         import test_reference
         value = system_map.validate(possible._as_map(test_reference.GOOD))
         self.assertEqual(value["flows"][0]["entries"], ["API ordini"])
@@ -144,14 +144,14 @@ class PossibleLinksOfAServiceOnlyTheStackStepKnows(unittest.TestCase):
             run(command, cwd=project)
         cls.manifest = cls.work / "snapshot/manifest.sqlite"
         core = ROOT / "daodan" / "core"
-        run([sys.executable, str(core / "snapshot.py"), "write", str(project), "--out", str(cls.manifest),
+        run([sys.executable, "-m", "daodan.core.snapshot", "write", str(project), "--out", str(cls.manifest),
              "--no-engine", "--no-index"])
         stack = {"schema": "daodan/technologies/v1", "technologies": [
             {"id": "cardpay", "name": "Card Pay", "kind": "service", "type": "gateway",
              "signs": [{"sign": "package", "strength": "declared", "path": path, "line": 1, "value": "cardpay"}
                        for path in ("server/events.py", "server/gateway.py", "server/payments.py")]}]}
         cls.manifest.with_name("technologies.json").write_text(json.dumps(stack), encoding="utf-8")
-        cls.links = json.loads(run([sys.executable, str(core / "flows.py"), "links", str(cls.manifest), "--rules",
+        cls.links = json.loads(run([sys.executable, "-m", "daodan.core.flows", "links", str(cls.manifest), "--rules",
                                     str(ROOT / "benchmarks/flow-model/rules.json")]))
         cls.result = possible.measure(cls.manifest, cls.links, REFERENCE)
 
@@ -184,7 +184,7 @@ class PossibleLinksOfAServiceOnlyTheCallsTheEngineResolvedGive(unittest.TestCase
             run(command, cwd=project)
         cls.manifest = cls.work / "snapshot/manifest.sqlite"
         core = ROOT / "daodan" / "core"
-        run([sys.executable, str(core / "snapshot.py"), "write", str(project), "--out", str(cls.manifest),
+        run([sys.executable, "-m", "daodan.core.snapshot", "write", str(project), "--out", str(cls.manifest),
              "--no-engine", "--no-index"])
         sys.path.insert(0, str(ROOT / "tests"))
         import test_codebase_map_flows as flow_tests  # its helpers write the stack record and the engine's edge store
@@ -192,7 +192,7 @@ class PossibleLinksOfAServiceOnlyTheCallsTheEngineResolvedGive(unittest.TestCase
         tests.stack(cls.manifest, ("cardpay", "Card Pay", ["requirements.txt"]), libraries=[("pypi", "cardpay", "cardpay")])
         package = ("python", "cardpay")
         tests.engine(cls.manifest, {("server/events.py", 8): package, ("server/gateway.py", 15): package})
-        cls.links = json.loads(run([sys.executable, str(core / "flows.py"), "links", str(cls.manifest), "--rules",
+        cls.links = json.loads(run([sys.executable, "-m", "daodan.core.flows", "links", str(cls.manifest), "--rules",
                                     str(ROOT / "benchmarks/flow-model/rules.json")]))
         cls.result = possible.measure(cls.manifest, cls.links, REFERENCE)
 

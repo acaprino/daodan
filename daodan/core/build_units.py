@@ -9,7 +9,7 @@ import tomllib
 import xml.etree.ElementTree as ET
 from pathlib import PurePosixPath
 
-from module_inventory import EMPTY_DIRECTORY, _Inventory, _dirname, _join, _line_of, _posix
+from daodan.core.module_inventory import EMPTY_DIRECTORY, _Inventory, _dirname, _join, _line_of, _posix
 
 
 _YAML_LOADER = None

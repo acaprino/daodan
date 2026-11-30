@@ -14,14 +14,14 @@ import math
 from pathlib import Path
 import time
 
-import edge_view
-import confinement
-import resolve_edges
-import retrieval
-import semantic_store as semantics
-import snapshot
-import source_reader
-from snapshot_store import artifact_digest, logical_digest, open_snapshot
+from daodan.core import edge_view
+from daodan.core import confinement
+from daodan.core import resolve_edges
+from daodan.core import retrieval
+from daodan.core import semantic_store as semantics
+from daodan.core import snapshot
+from daodan.core import source_reader
+from daodan.core.snapshot_store import artifact_digest, logical_digest, open_snapshot
 
 SCHEMA = "daodan/scope-plan/v1"
 POLICY = "scope-v1"
@@ -651,7 +651,7 @@ def persist_scope(plan: dict, output: Path, *, authority: dict) -> dict:
     manifest = Path(plan["candidate"]["path"])
     if path.parent != manifest.parent or path.suffix != ".json":
         raise ValueError("scope output must be a new JSON sibling of the manifest")
-    import embedding_worker
+    from daodan.core import embedding_worker
     embedding_worker._publish_json(path, plan)
     return {"schema": "daodan/scope-artifact/v1", "path": str(path),
             "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),

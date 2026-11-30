@@ -14,12 +14,10 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "daodan/core"
-if str(SCRIPTS) not in sys.path:
-    sys.path.insert(0, str(SCRIPTS))
-import registry_build  # noqa: E402
-import service_registry  # noqa: E402
-import stack_analyser  # noqa: E402
-import stack_recognition  # noqa: E402
+from daodan.core import registry_build  # noqa: E402
+from daodan.core import service_registry  # noqa: E402
+from daodan.core import stack_analyser  # noqa: E402
+from daodan.core import stack_recognition  # noqa: E402
 
 REGISTRY = ROOT / "daodan/data/service-registry.json"
 ADDITIONS = ROOT / "daodan/data/registry-additions.json"
@@ -295,8 +293,8 @@ class RecognizeTests(unittest.TestCase):
     def setUpClass(cls):
         import subprocess
         import tempfile
-        import snapshot
-        import service_registry
+        from daodan.core import snapshot
+        from daodan.core import service_registry
         cls.work = Path(tempfile.mkdtemp(prefix="registry-"))
         project = cls.work / "project"
         for rel, text in cls.FILES.items():
@@ -313,7 +311,7 @@ class RecognizeTests(unittest.TestCase):
         """What the release recognizes, once for the class: the first test runs it, with the release `real_stack` names."""
         cls = type(self)
         if not hasattr(cls, "record"):
-            import technologies
+            from daodan.core import technologies
             cls.found = {r["id"]: r for r in stack_recognition.run(cls.manifest)["found"]}
             cls.record = technologies.ensure(cls.manifest)
             cls.units = {u["name"]: u for u in cls.record["units"]}
@@ -354,7 +352,7 @@ class RecognizeTests(unittest.TestCase):
         self.assertNotIn("react", self.units["root"]["technologies"])
 
     def test_the_record_is_read_while_fresh_and_derived_again_when_the_premap_excludes_a_file(self):
-        import technologies
+        from daodan.core import technologies
         self.assertEqual(technologies.state(self.manifest), "fresh")
         self.assertEqual(technologies.ensure(self.manifest), self.record)
         self.assertEqual((self.record["target"], self.record["root"] != ""), (".", True))
@@ -726,7 +724,7 @@ class MarkFileOfAnEntryTests(unittest.TestCase):
         import hashlib
         import io
         import zipfile
-        import preparation
+        from daodan.core import preparation
         self.preparation, self.tmp = preparation, tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.calls = []
@@ -768,7 +766,7 @@ class MarkFileOfAnEntryTests(unittest.TestCase):
         self.assertEqual(service_registry.mark_file(self.entry), path)  # again: the file is there
 
     def test_any_failure_is_no_mark_never_an_error(self):
-        import container
+        from daodan.core import container
 
         def refused(url, sha256, name):
             raise container.Gap("could not be downloaded", "check the network")

@@ -13,39 +13,37 @@ from unittest import mock
 import pytest
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan" / "core"
-if str(SCRIPTS) not in sys.path:
-    sys.path.insert(0, str(SCRIPTS))
 
-import analyzer_strategy  # noqa: E402
-import app as app_mod  # noqa: E402
-import build_units  # noqa: E402
-import code_graph  # noqa: E402
-import confinement  # noqa: E402
-import docker_build  # noqa: E402
-import edge_view  # noqa: E402
-import egress  # noqa: E402
-import embedding_worker  # noqa: E402
-import http_wrappers  # noqa: E402
-import import_resolution  # noqa: E402
-import link_strategies  # noqa: E402
-import llm_orchestrator  # noqa: E402
-import network_guard  # noqa: E402
-import parser_identity  # noqa: E402
-import project_file  # noqa: E402
-import project_rows  # noqa: E402
-import router as router_mod  # noqa: E402
-import sandbox_factory  # noqa: E402
-import secret_mask  # noqa: E402
-import service_registry  # noqa: E402
-import snapshot  # noqa: E402
-from snapshot_store import open_snapshot  # noqa: E402
-from indexers import components as scip_components  # noqa: E402
-from indexers import css as css_indexer  # noqa: E402
-from indexers import python as py_indexer  # noqa: E402
-from languages import comments as lang_comments  # noqa: E402
-from languages import csharp as lang_csharp  # noqa: E402
-from languages import sql as lang_sql  # noqa: E402
-from premap import gitmodules as premap_gitmodules  # noqa: E402
+from daodan.core import analyzer_strategy  # noqa: E402
+from daodan.core import app as app_mod  # noqa: E402
+from daodan.core import build_units  # noqa: E402
+from daodan.core import code_graph  # noqa: E402
+from daodan.core import confinement  # noqa: E402
+from daodan.core import docker_build  # noqa: E402
+from daodan.core import edge_view  # noqa: E402
+from daodan.core import egress  # noqa: E402
+from daodan.core import embedding_worker  # noqa: E402
+from daodan.core import http_wrappers  # noqa: E402
+from daodan.core import import_resolution  # noqa: E402
+from daodan.core import link_strategies  # noqa: E402
+from daodan.core import llm_orchestrator  # noqa: E402
+from daodan.core import network_guard  # noqa: E402
+from daodan.core import parser_identity  # noqa: E402
+from daodan.core import project_file  # noqa: E402
+from daodan.core import project_rows  # noqa: E402
+from daodan.core import router as router_mod  # noqa: E402
+from daodan.core import sandbox_factory  # noqa: E402
+from daodan.core import secret_mask  # noqa: E402
+from daodan.core import service_registry  # noqa: E402
+from daodan.core import snapshot  # noqa: E402
+from daodan.core.snapshot_store import open_snapshot  # noqa: E402
+from daodan.core.indexers import components as scip_components  # noqa: E402
+from daodan.core.indexers import css as css_indexer  # noqa: E402
+from daodan.core.indexers import python as py_indexer  # noqa: E402
+from daodan.core.languages import comments as lang_comments  # noqa: E402
+from daodan.core.languages import csharp as lang_csharp  # noqa: E402
+from daodan.core.languages import sql as lang_sql  # noqa: E402
+from daodan.core.premap import gitmodules as premap_gitmodules  # noqa: E402
 
 
 # --------------------------------------------------------------- Ondata 1A: Network & Host Security
@@ -291,7 +289,7 @@ def test_python_pyright_config_uses_tomllib(tmp_path):
 
 
 def test_components_typed_range_roundtrip(tmp_path):
-    import scip_pb2
+    from daodan.core import scip_pb2
 
     occ = scip_pb2.Occurrence()
     scip_components._set_typed_range(occ, [5, 2, 10], enclosing=False)
@@ -512,9 +510,9 @@ def test_import_resolution_declaring_index_avoids_sqlite_get_file_and_handles_di
 
 
 def test_sfc_and_markup_use_tree_sitter_for_generics_comments_and_script_comments():
-    from languages import cfamily as lang_cfamily
-    from languages import markup as lang_markup
-    from languages import sfc as lang_sfc
+    from daodan.core.languages import cfamily as lang_cfamily
+    from daodan.core.languages import markup as lang_markup
+    from daodan.core.languages import sfc as lang_sfc
 
     vue = (
         "<!-- <script lang=\"js\">export function ghost() {}</script> -->\n"
@@ -542,8 +540,8 @@ def test_sfc_and_markup_use_tree_sitter_for_generics_comments_and_script_comment
 
 
 def test_stylesheet_uses_tree_sitter_and_on_statement_callback(monkeypatch):
-    from languages import _treesitter
-    from languages import stylesheet as lang_stylesheet
+    from daodan.core.languages import _treesitter
+    from daodan.core.languages import stylesheet as lang_stylesheet
 
     seen_grammars = []
     real_get = _treesitter.get_parser
@@ -571,3 +569,54 @@ def test_stylesheet_uses_tree_sitter_and_on_statement_callback(monkeypatch):
     assert lang_stylesheet.blank_strings('a "x\ny" b', preserve_newlines=True) == "a   \n   b"
     plain = lang_stylesheet.parse_sheet(".a { color: red; }\n// .legacy { top: 0; }\n.b { top: 0; }\n", "css")
     assert plain.comments == [] and plain.code_lines == {1, 2, 3}
+
+
+def test_canonical_daodan_core_imports_and_single_module_identity():
+    import ast
+
+    core = Path(__file__).resolve().parents[1] / "daodan" / "core"
+    assert (core / "__init__.py").is_file()
+    core_names = {
+        item.stem for item in core.iterdir()
+        if item.is_file() and item.suffix == ".py" and not item.name.startswith("__")
+    } | {
+        item.name for item in core.iterdir()
+        if item.is_dir() and (item / "__init__.py").is_file()
+    }
+    allowed_syspath = {"dynamic/callgrind_sites.py", "entry_points/django_routes.py"}
+    bare_imports = []
+    syspath_inserts = []
+
+    for path in sorted(core.rglob("*.py")):
+        rel = path.relative_to(core).as_posix()
+        tree = ast.parse(path.read_text(encoding="utf-8"), filename=rel)
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                for alias in node.names:
+                    if alias.name.split(".")[0] in core_names:
+                        bare_imports.append(f"{rel}:{node.lineno}: import {alias.name}")
+            elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+                if node.module.split(".")[0] in core_names:
+                    bare_imports.append(f"{rel}:{node.lineno}: from {node.module} import ...")
+            elif (
+                rel not in allowed_syspath
+                and isinstance(node, ast.Call)
+                and isinstance(node.func, ast.Attribute)
+                and node.func.attr == "insert"
+                and isinstance(node.func.value, ast.Attribute)
+                and node.func.value.attr == "path"
+                and isinstance(node.func.value.value, ast.Name)
+                and node.func.value.value.id == "sys"
+            ):
+                syspath_inserts.append(f"{rel}:{node.lineno}")
+
+    assert bare_imports == [], f"bare sibling imports in daodan/core: {bare_imports[:10]}"
+    assert syspath_inserts == [], f"unexpected sys.path.insert in daodan/core: {syspath_inserts}"
+
+    from daodan.core import egress, resolve_edges, snapshot
+
+    assert sys.modules["daodan.core.snapshot"] is snapshot
+    assert sys.modules["daodan.core.egress"] is egress
+    assert sys.modules["daodan.core.resolve_edges"] is resolve_edges
+    for bare in ("snapshot", "egress", "resolve_edges"):
+        assert bare not in sys.modules, f"duplicate bare module loaded in sys.modules: {bare}"

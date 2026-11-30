@@ -21,7 +21,7 @@ import posixpath
 import re
 from pathlib import PurePosixPath
 
-import preparation
+from daodan.core import preparation
 
 NAME, VERSION, RANK = "meson", "1.12.1", "model"
 DOWNLOAD = (  # what the runner carries: Meson, and Ninja, its backend, which the setup only finds

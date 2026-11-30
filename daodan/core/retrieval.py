@@ -11,10 +11,10 @@ import sqlite3
 import tempfile
 import time
 
-import confinement
-import snapshot
-import source_reader
-from snapshot_store import open_snapshot, logical_digest, artifact_digest
+from daodan.core import confinement
+from daodan.core import snapshot
+from daodan.core import source_reader
+from daodan.core.snapshot_store import open_snapshot, logical_digest, artifact_digest
 
 SCHEMA = "daodan/retrieval-index/v1"
 DOCUMENT_VERSION = 1
@@ -408,7 +408,7 @@ def search(index_path: Path, query: str, *, anchors: list[dict], limit: int,
             if embedding_result is not None:
                 # Only consume an explicitly produced, bound result. Importing
                 # this standard-library validator never loads an encoder.
-                import embedding_worker
+                from daodan.core import embedding_worker
                 try:
                     dense = embedding_worker.validate_result(embedding_result, metadata, query, records)
                 except embedding_worker.StaleEmbedding as error:

@@ -56,7 +56,8 @@ REPO = HERE.parents[1] if LOCAL else Path("/")
 GO = ("go1.27.3.linux-amd64.tar.gz", "65efbc80fdc1fa2cd2631cad5b481777a68e8725f34e89f50fc6ac714e379b40")
 NODE = "v24.22.3"  # `premap/renovate.py` NODE
 DOCKER = "https://download.docker.com/linux/static/stable/x86_64/docker-29.10.0.tgz"  # `modal_engine.py`
-REMOTE_SCRIPTS = "/daodan/map/core"  # container paths: POSIX strings, whatever runs the client
+REMOTE_REPO = "/daodan"
+REMOTE_SCRIPTS = "/daodan/daodan/core"  # container paths: POSIX strings, whatever runs the client
 REMOTE_PM = "/pm"
 DRIVER = "engine_premap_driver.py"
 PIP = ("tree-sitter==0.26.0", "tree-sitter-language-pack==1.13.5", "sqlglot>=30", "PyYAML>=6",
@@ -84,8 +85,9 @@ engine_image = (modal.Image.debian_slim(python_version="3.13")  # as `benchmarks
 
 def _with_code(base, copy: bool):
     """`base` with the product's code, the fixtures, the scorer and the driver at their container paths."""
-    return (base.add_local_dir(REPO / "daodan/core", REMOTE_SCRIPTS, copy=copy, ignore=["**/__pycache__/**"])
-            .add_local_dir(REPO / "daodan/data", "/daodan/map/data", copy=copy)  # `container` reads package-managers.json
+    return (base.add_local_file(REPO / "daodan/__init__.py", f"{REMOTE_REPO}/daodan/__init__.py", copy=copy)
+            .add_local_dir(REPO / "daodan/core", REMOTE_SCRIPTS, copy=copy, ignore=["**/__pycache__/**"])
+            .add_local_dir(REPO / "daodan/data", f"{REMOTE_REPO}/daodan/data", copy=copy)  # `container` reads package-managers.json
             .add_local_dir(HERE / "fixtures", f"{REMOTE_PM}/fixtures", copy=copy)
             .add_local_file(HERE / "score.py", f"{REMOTE_PM}/score.py", copy=copy)
             .add_local_file(HERE / "tools/daodan_modules.py", f"{REMOTE_PM}/tools/daodan_modules.py", copy=copy)
@@ -224,7 +226,7 @@ INSIDE = ("internal", "relative")  # `parsePreset`'s sources Renovate resolves w
 def renovate_presets(names: list) -> dict:
     """The Renovate config of each fixture of `names` and the presets it extends (`PRESETS`): a real repository's clone
     (`_real`), a hand-written fixture as it is."""
-    sys.path[:0] = [REMOTE_SCRIPTS, REMOTE_PM, f"{REMOTE_PM}/tools"]
+    sys.path[:0] = [REMOTE_REPO, REMOTE_PM, f"{REMOTE_PM}/tools"]
     dist = subprocess.run(["npm", "root", "-g"], capture_output=True, text=True, check=True).stdout.strip() + "/renovate/dist"
     script = Path("/tmp/daodan-presets.mjs")
     script.write_text(PRESETS, encoding="utf-8")

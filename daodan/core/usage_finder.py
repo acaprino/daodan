@@ -50,8 +50,8 @@ logger = logging.getLogger(__name__)
 # Single source of truth for the languages package; no longer maintained
 # separately here. Re-exported so callers that imported it from this module
 # keep working.
-from languages import SUPPORTED_EXTENSIONS as _SUPPORTED_EXTENSIONS_MAP
-from tree_scope import Perimeter, program
+from daodan.core.languages import SUPPORTED_EXTENSIONS as _SUPPORTED_EXTENSIONS_MAP
+from daodan.core.tree_scope import Perimeter, program
 
 SOURCE_EXTENSIONS: tuple[str, ...] = tuple(_SUPPORTED_EXTENSIONS_MAP.keys())
 
@@ -169,7 +169,7 @@ def _classify_usage(line: str, symbol: str) -> str:
 
 def _searchable_files(search_path: Path, excludes: list[str]) -> list[Path]:
     """Select files before any backend reads source, including its fallbacks."""
-    from snapshot import iter_files
+    from daodan.core.snapshot import iter_files
 
     base = search_path.resolve() if search_path.is_dir() else search_path.resolve().parent
     return [path for path in iter_files(search_path)
@@ -458,7 +458,7 @@ def find_all_usages(
 def _graph_importing_modules(symbols: list[str], source_file: Path, manifest: dict,
                              *, import_graph: dict) -> dict[str, list[str]]:
     """Match all requested bindings in one graph and one importer pass."""
-    from snapshot import _python_module_candidates
+    from daodan.core.snapshot import _python_module_candidates
 
     root = Path(manifest["root"])
     target = (root / (manifest.get("target") or ".")).resolve()
@@ -549,8 +549,8 @@ def find_all_usages_batch(
 
     project_root, _ = _resolve_project_root_and_paths(source_file, project_root)
     from contextlib import ExitStack
-    from snapshot_store import SnapshotStore
-    from store_consumers import temporary_snapshot, consumer_reader, find_usages
+    from daodan.core.snapshot_store import SnapshotStore
+    from daodan.core.store_consumers import temporary_snapshot, consumer_reader, find_usages
     if manifest is None or isinstance(manifest, SnapshotStore):
         with ExitStack() as stack:
             fresh = manifest is None
@@ -560,7 +560,7 @@ def find_all_usages_batch(
             return find_usages(manifest, db, valid_symbols, source_file, project_root,
                                limit=limit, observations=source_observations)
     graph_language = source_file.suffix.lower() in {".py", ".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".java", ".rs"}
-    from semantic_index import _index_reusable, build_semantic_index
+    from daodan.core.semantic_index import _index_reusable, build_semantic_index
 
     # A prebuilt index is reusable within the same observed-source operation.
     # Without observations, validate live bytes once rather than trusting an

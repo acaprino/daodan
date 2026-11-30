@@ -144,7 +144,7 @@ def pack_platform(system: str = sys.platform, machine: str | None = None) -> str
 
 def _daodan_home() -> Path:
     """Where Daodan keeps the pinned release: manifest.json, bundles/ and the libs/ the pack extracts into."""
-    from embedding_worker import shared_cache_dir
+    from daodan.core.embedding_worker import shared_cache_dir
 
     return shared_cache_dir() / "grammars" / "tree-sitter-language-pack" / f"v{PACK_VERSION}"
 
@@ -165,7 +165,7 @@ def _user_pack_home() -> Path | None:
 
 
 def _fetch(url: str, target: Path, *, sha256: str) -> Path:
-    from resolve_edges import download
+    from daodan.core.resolve_edges import download
 
     return download(url, target, sha256=sha256)
 

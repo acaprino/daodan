@@ -29,15 +29,14 @@ import pytest
 
 HERE = Path(__file__).resolve().parent
 SCRIPTS = HERE.parent / "daodan/core"
-sys.path.insert(0, str(SCRIPTS))
 
-import container  # noqa: E402
-import dynamic  # noqa: E402
-import premap  # noqa: E402
-import snapshot  # noqa: E402
-import container_runner  # noqa: E402
-from premap import compose, renovate  # noqa: E402
-from snapshot_store import open_snapshot  # noqa: E402
+from daodan.core import container  # noqa: E402
+from daodan.core import dynamic  # noqa: E402
+from daodan.core import premap  # noqa: E402
+from daodan.core import snapshot  # noqa: E402
+from daodan.core import container_runner  # noqa: E402
+from daodan.core.premap import compose, renovate  # noqa: E402
+from daodan.core.snapshot_store import open_snapshot  # noqa: E402
 from test_codebase_map_container import FAKE_CLI  # noqa: E402
 from test_codebase_map_dynamic import BOX_LIB, gaps, static_store, step, write_project  # noqa: E402
 
@@ -2151,7 +2150,7 @@ def test_on_modal_the_postgres_tududi_s_ci_declares_answers_the_tests_at_localho
     """The driver's Sandboxes as the pipeline runs them: the preparation pulls and pins the image, the execution,
     network blocked, starts it in its own namespace and awaits its health check, then the tests (a probe that
     speaks PostgreSQL's protocol to DATABASE_URL, as the job gives it) reach it at localhost and nothing outside."""
-    from indexers import typescript
+    from daodan.core.indexers import typescript
     planned = dynamic.services({"services": [TUDUDI]})
     assert planned["gaps"] == []
     project = tmp_path / "proj"
@@ -2180,7 +2179,7 @@ def test_on_modal_the_ci_s_steps_run_beside_the_services_and_the_tests_find_what
     """The driver's Sandboxes with a step before the tests, as tududi's CI migrates its database: the service
     starts in the preparation's sandbox, the step writes into it there, the service starts again from what it kept
     in the network-blocked execution, whose tests read what the step wrote, and nothing outside."""
-    from indexers import typescript
+    from daodan.core.indexers import typescript
     entry = {**TUDUDI, "env": {**TUDUDI["env"], "POSTGRES_HOST_AUTH_METHOD": "trust"}}  # SQL speaks no SCRAM
     planned = dynamic.services({"services": [entry]})
     project = tmp_path / "proj"
@@ -2211,7 +2210,7 @@ def test_on_modal_a_tracked_env_file_s_value_reaches_the_service_and_nothing_the
     """The driver's Sandboxes over a project whose `.env` Git tracks: the value is read in a Sandbox of the proxy's
     image, the service starts with it (PostgreSQL makes the database it names), the tests find that database, and
     the logs, the text outputs, the record and the result name the variable where the tests printed its value."""
-    from indexers import typescript
+    from daodan.core.indexers import typescript
     secret = "s3cr3t" + uuid.uuid4().hex[:8]
     # `-h localhost`: the image's first server, the one that makes the database, answers on its socket only
     fact = {"name": "db", "image": "postgres:16-alpine", "declared_in": "ci.yml#jobs.t.steps.1.services.db",
@@ -2247,7 +2246,7 @@ def test_on_modal_a_minus_d_build_keeps_its_database_masked_and_withholds_the_ob
     """A real g++ build with `-DVERSION="<value>"` from the tracked .env, in the driver's Sandboxes: its log and its
     compilation database (JSON, which escapes the value's `é`) keep the variable's name; the object file, which
     holds the value's bytes, is not kept: a gap names it and the variable."""
-    from indexers import clang
+    from daodan.core.indexers import clang
     secret = "clé-" + uuid.uuid4().hex[:8]
     project = git_project(tmp_path / "proj", {".env": f"VERSION={secret}\n", "main.cpp": (
         "const char *version = VERSION;\nint main() { return version[0]; }\n")}, [".env", "main.cpp"])
@@ -2273,7 +2272,7 @@ def test_on_modal_a_stage_s_arg_from_the_tracked_env_reaches_both_sandboxes_and_
     """The driver's `dotenv_env`, as `docker_build.run` asks it: the ARG is in the preparation's environment and in
     the execution's, whose RUN writes both into a file the test reads back with the variable in place of its
     value."""
-    from indexers import typescript
+    from daodan.core.indexers import typescript
     secret = "s3cr3t" + uuid.uuid4().hex[:8]
     project = git_project(tmp_path / "proj", {".env": f"VERSION={secret}\n", "app.js": "\n"}, [".env", "app.js"])
     run = 'mkdir -p /daodan/out && echo "prep=$(cat /work/prep) arg=$VERSION" > /daodan/out/arg.txt'
@@ -2291,8 +2290,8 @@ def test_on_modal_a_stage_s_arg_from_the_tracked_env_reaches_both_sandboxes_and_
 
 POD = r'''import json, sys
 from pathlib import Path
-sys.path.insert(0, "/daodan/scripts")
-import container
+sys.path.insert(0, "/repo")
+from daodan.core import container
 cases, engine = json.loads(sys.argv[1]), container.Engine("docker", (sys.argv[2] + "/docker",))
 said = {}
 for label, (specs, url) in cases.items():
@@ -2338,9 +2337,10 @@ def test_on_a_real_docker_the_pod_gives_the_tests_the_service_at_localhost_and_b
              "compose": (composed, "postgres://postgres:changethis@localhost:5432/app")}
     image = (modal.Image.debian_slim(python_version="3.13").apt_install("git")
              .pip_install("jsonpointer==3.0.0")  # `project_file`, which `egress.load` reads the project's lists from
-             .add_local_dir(SCRIPTS, "/daodan/scripts", ignore=["**/__pycache__"])
+             .add_local_file(SCRIPTS.parent / "__init__.py", "/repo/daodan/__init__.py")
+             .add_local_dir(SCRIPTS, "/repo/daodan/core", ignore=["**/__pycache__"])
              # `container` and its imports read data registers at import, from `data` beside its folder's parent
-             .add_local_dir(SCRIPTS.parent / "data", "/daodan/data", ignore=["marks/**"]))
+             .add_local_dir(SCRIPTS.parent / "data", "/repo/daodan/data", ignore=["marks/**"]))
     with the_driver() as modal_pipeline:
         bundle = modal_pipeline._bundle()
         box = modal.Sandbox.create(image=image, app=modal.App.lookup("daodan-pipeline-sandboxes",

@@ -34,9 +34,9 @@ def _by_extension(extension: str) -> str | None:
 
 
 def run(fixture_dir, work_dir) -> dict:
-    sys.path.insert(0, str(SCRIPTS))
-    from languages import detect_language
-    from tree_scope import Perimeter
+    sys.path.insert(0, str(SCRIPTS.parents[1]))
+    from daodan.core.languages import detect_language
+    from daodan.core.tree_scope import Perimeter
 
     base = Path(fixture_dir)
     perimeter = Perimeter(base)

@@ -32,16 +32,14 @@ import pytest
 
 HERE = Path(__file__).resolve().parent
 SCRIPTS = HERE.parent / "daodan/core"
-if str(SCRIPTS) not in sys.path:
-    sys.path.insert(0, str(SCRIPTS))
 
-import app as launcher  # noqa: E402
-import app_view  # noqa: E402
-import engines  # noqa: E402
-import project_file  # noqa: E402
-import project_rows  # noqa: E402
-import repository  # noqa: E402
-import visual  # noqa: E402
+from daodan.core import app as launcher  # noqa: E402
+from daodan.core import app_view  # noqa: E402
+from daodan.core import engines  # noqa: E402
+from daodan.core import project_file  # noqa: E402
+from daodan.core import project_rows  # noqa: E402
+from daodan.core import repository  # noqa: E402
+from daodan.core import visual  # noqa: E402
 
 CLEAN = {"GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1", "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t",
          "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@t"}
@@ -95,7 +93,7 @@ class Deposit(keyring.backend.KeyringBackend):
 
 @pytest.fixture(autouse=True)
 def deposit(monkeypatch):
-    import secret_mask
+    from daodan.core import secret_mask
     monkeypatch.setattr(secret_mask, "masked", lambda text, name: {"text": text, "found": 0, "kinds": []})
     previous, held = keyring.get_keyring(), Deposit()
     keyring.set_keyring(held)
@@ -231,7 +229,7 @@ def test_an_endpoint_that_is_not_reached_fails_with_its_cause():
 
 def test_mapping_tool_checks_source_and_errors_before_the_api_turn(monkeypatch):
     import io
-    import secret_mask
+    from daodan.core import secret_mask
     from unittest.mock import Mock
 
     secret = "DEMO_ONLY_PRIVATE"
@@ -496,7 +494,7 @@ def test_the_pre_map_lists_the_units_with_their_declared_libraries_and_the_unit_
                             {"pkg/a.py": 3}, [{"path": "dist/", "why": "vendored"}])
     assert found["files"] == [
         {"path": "README.md", "language": "", "lines": 2, "status": "file-level", "symbols": 0, "imports": 0},
-        {"path": "pkg/a.py", "language": "Python", "lines": 7, "status": "parsed", "symbols": 3, "imports": 2}]
+        {"path": "pkg/a.py", "language": "Python", "lines": 7, "status": "parsed", "symbols": 3, "imports": 2, "mark": "python"}]
     assert found["excluded"] == [{"path": "dist/", "why": "vendored"}] and found["languages"] == [{"name": "Python", "files": 1}]
     assert [(unit["id"], unit["parent"], unit["manifest"], unit["status"]) for unit in found["units"]] == [
         ("root", None, None, None), ("pkg", "root", "pkg/pyproject.toml", "confirmed")]
@@ -507,6 +505,65 @@ def test_the_pre_map_lists_the_units_with_their_declared_libraries_and_the_unit_
         ("pytest", "pkg/pyproject.toml:9", "recognized", "pytest"), ("python", "pkg/pyproject.toml", "declared", None)]
     with pytest.raises(ValueError, match="stale"):
         app_view.premap({"state": "needs_refresh", "reason": "stale"}, {}, {})
+
+
+def test_pre_map_files_carry_their_technology_or_language_mark():
+    stack = {"technologies": [
+        {"id": "docker", "name": "Docker", "category": "tool",
+         "signs": [{"path": "Dockerfile", "sign": "file", "strength": "declared"}]},
+        {"id": "vite", "name": "Vite", "category": "tool",
+         "signs": [{"path": "vite.config.ts", "sign": "file", "strength": "declared"}]},
+        {"id": "nextjs", "name": "Next.js", "category": "framework",
+         "signs": [{"path": "next.config.mjs", "sign": "file", "strength": "declared"}]},
+        {"id": "nodejs", "name": "NodeJS", "category": "tool",
+         "signs": [{"path": "next.config.mjs", "sign": "file", "strength": "declared"}]},
+        {"id": "tailwind", "name": "Tailwind", "category": "library",
+         "signs": [{"path": "tailwind.config.js", "sign": "file", "strength": "declared"}]},
+        {"id": "maven", "name": "Maven", "category": "tool",
+         "signs": [{"path": "pom.xml", "sign": "file", "strength": "declared"}]},
+        {"id": "react", "name": "React", "category": "framework",
+         "signs": [{"path": "package.json", "line": 4, "sign": "package", "strength": "declared"}]},
+    ], "modules": []}
+    files = {
+        "Dockerfile": {"language": None, "lines": 5, "status": "file-level"},
+        "vite.config.ts": {"language": "typescript", "lines": 10, "status": "parsed"},
+        "next.config.mjs": {"language": "javascript", "lines": 6, "status": "parsed"},
+        "tailwind.config.js": {"language": "javascript", "lines": 8, "status": "parsed"},
+        "pom.xml": {"language": None, "lines": 30, "status": "file-level"},
+        "package.json": {"language": None, "lines": 20, "status": "file-level"},
+        "main.go": {"language": "go", "lines": 12, "status": "parsed"},
+        "styles/app.scss": {"language": "css", "lines": 14, "status": "parsed"},
+        "styles/app.sass": {"language": "css", "lines": 4, "status": "parsed"},
+        "styles/app.less": {"language": "css", "lines": 6, "status": "parsed"},
+        "templates/mail.jinja": {"language": "markup", "lines": 9, "status": "parsed"},
+        "templates/index.html": {"language": "markup", "lines": 9, "status": "parsed"},
+        "include/a.h": {"language": "cpp", "lines": 8, "status": "parsed"},
+        "include/b.h": {"language": "c", "lines": 8, "status": "parsed"},
+        "translations/it.ts": {"language": None, "lines": 20, "status": "file-level"},
+        "src/App.tsx": {"language": "typescript", "lines": 15, "status": "parsed"},
+        "src/Page.svelte": {"language": "svelte", "lines": 15, "status": "parsed"},
+        "src/Card.vue": {"language": "vue", "lines": 15, "status": "parsed"},
+        "src/index.php": {"language": None, "lines": 10, "status": "file-level"},
+        "lib/app.ex": {"language": None, "lines": 10, "status": "file-level"},
+        "Gemfile": {"language": None, "lines": 5, "status": "file-level"},
+        "scripts/run.sh": {"language": None, "lines": 5, "status": "file-level"},
+        "setup.cfg": {"language": None, "lines": 5, "status": "file-level"},
+        "README.md": {"language": None, "lines": 5, "status": "file-level"},
+    }
+    excluded = [{"path": "dist/", "why": "vendored"}, {"path": "vendor/lib.py", "why": "vendored"}, {"path": ".env", "why": "forbidden"}]
+    found = app_view.premap(stack, {}, files, {}, excluded)
+    marks = {row["path"]: row.get("mark") for row in found["files"]}
+    assert marks == {
+        "Dockerfile": "docker", "vite.config.ts": "vite", "next.config.mjs": "nextjs",
+        "tailwind.config.js": "tailwind", "pom.xml": "maven", "package.json": None,
+        "main.go": "golang", "styles/app.scss": "scss", "styles/app.sass": "scss", "styles/app.less": "less",
+        "templates/mail.jinja": "jinja", "templates/index.html": None,
+        "include/a.h": "cplusplus", "include/b.h": "c", "translations/it.ts": None,
+        "src/App.tsx": "typescript", "src/Page.svelte": "sveltejs", "src/Card.vue": "vue",
+        "src/index.php": "php", "lib/app.ex": "elixir", "Gemfile": "ruby", "scripts/run.sh": "bash",
+        "setup.cfg": None, "README.md": None,
+    }
+    assert {row["path"]: row.get("mark") for row in found["excluded"]} == {"dist/": None, "vendor/lib.py": "python", ".env": None}
 
 
 def test_the_calls_joined_to_nothing_say_where_and_why_and_none_before_the_rules():
@@ -571,7 +628,7 @@ def levels(real_stack, tmp_path_factory):
     """A run with three build units, a service the stack recognises, declared and mentioned by a host in a URL, a
     framework two of them declare, a service only mentioned by a host, a library the registry knows, a tool and a library it does not know, a deduced link between two units and a module with a
     directory whose files call each other, one holding a class with two methods."""
-    import mcp_service
+    from daodan.core import mcp_service
     pets = HERE.parent / "benchmarks/connection-points/fixtures/pets"
     project = tmp_path_factory.mktemp("levels") / "project"
     shutil.copytree(pets / "app", project)
@@ -709,8 +766,8 @@ def test_a_group_opens_in_place_and_its_summary_arrows_become_the_arrows_of_what
 
 def test_a_technology_a_module_declares_is_a_node_under_technologies_and_a_tile_of_its_stack_and_a_mention_is_not(
         levels, tmp_path):
-    import technologies
-    from snapshot_store import resolve_run_snapshot
+    from daodan.core import technologies
+    from daodan.core.snapshot_store import resolve_run_snapshot
     run = levels.root / "runs" / "levels"
     stack = technologies.ensure(resolve_run_snapshot(run, json.loads((run / "state.json").read_text(encoding="utf-8"))))
     assert "pushbullet" in {item["id"] for item in stack["mentioned"]}  # a service only mentioned
@@ -870,10 +927,10 @@ def test_the_inspector_of_a_file_has_its_symbols_and_calls_with_lines_read_for_t
 
 
 def test_a_level_is_computed_once_per_state_of_the_run_and_again_when_the_run_changes(levels, tmp_path, monkeypatch):
-    import card_store
-    import semantic_store
-    from snapshot_store import open_snapshot, resolve_run_snapshot
-    import confinement
+    from daodan.core import card_store
+    from daodan.core import semantic_store
+    from daodan.core.snapshot_store import open_snapshot, resolve_run_snapshot
+    from daodan.core import confinement
     app, computed = leveled(levels, tmp_path), Counter()
 
     def busy(*args, **kwargs):
@@ -917,9 +974,9 @@ def test_the_first_level_and_an_opening_ask_the_readers_as_often_however_many_sy
     """A guard that does not depend on the machine: two runs of 240 files, one function each or eight, ask the
     readers the same number of times for the first level and for opening a group, and never for a file's outline or
     cards."""
-    import mcp_service
-    import semantic_store
-    import snapshot_store
+    from daodan.core import mcp_service
+    from daodan.core import semantic_store
+    from daodan.core import snapshot_store
     asked = []
     for functions in (1, 8):
         project = tmp_path / f"functions-{functions}"
@@ -954,7 +1011,7 @@ def test_the_state_shows_the_host_requests_by_tool_and_only_its_guarded_action_a
     """The requests of the selected checkout's analysis, one group a tool, with what the popup shows; the action
     answers a group, under the server's guard, and only for hosts that wait for an answer; «Blocca» is kept in the
     project file of the checkout, which holds no project before the first analysis."""
-    import egress
+    from daodan.core import egress
     project = tmp_path / "work" / "repositories" / "o" / "n" / "c" / repository.CHECKOUT
     project.mkdir(parents=True)
     key = str(project.resolve())
@@ -999,8 +1056,8 @@ def test_the_person_sets_confirms_and_removes_a_command_and_the_state_shows_them
     """`/api/app/command` keeps the person's command (`confermato`), makes the assistant's proposal theirs, removes it;
     under the server's guard, and a command that is not well formed is refused. They are kept in the repository's
     project file, beside the checkout, never in it, with their author and instant."""
-    import commands
-    import egress
+    from daodan.core import commands
+    from daodan.core import egress
     project = tmp_path / "repositories" / "o" / "n" / "c" / repository.CHECKOUT
     (project / "web").mkdir(parents=True)
     key = str(project.resolve())
@@ -1069,7 +1126,7 @@ def test_the_app_goes_from_an_address_to_a_run_and_says_its_state(tmp_path, monk
         assert state["job"] == {"state": "ready", "step": None, "detail": ""}
         assert state["context"]["run_id"] == "app-aaaaaaaaaaaa" and _modelled(state["run"]["plan"])
         # the run's one plan, as `codebase_map_status` gives it: the steps to the entry points are done
-        import pipeline
+        from daodan.core import pipeline
         plan = state["run"]["plan"]
         assert [step["id"] for step in plan["steps"]] == list(pipeline.IDS)
         assert {step["id"]: step["state"] for step in plan["steps"]}["find_entry_points"] in ("done", "skipped")
@@ -1094,7 +1151,7 @@ def test_the_app_goes_from_an_address_to_a_run_and_says_its_state(tmp_path, monk
         assert [name for name, _ in again][:2] == ["app", "snapshot"] and not delivered(again) & delivered(seen)
         assert [run["run_id"] for run in request(port, "/api/runs")[1]["runs"]] == ["app-aaaaaaaaaaaa"]
         premap = request(port, "/api/app/premap")[1]
-        assert [(file["path"], file["language"], file["status"], file["symbols"]) for file in premap["files"]] == [("a.py", "Python", "parsed", 1)]
+        assert [(file["path"], file["language"], file["status"], file["symbols"], file.get("mark")) for file in premap["files"]] == [("a.py", "Python", "parsed", 1, "python")]
         assert premap["languages"] == [{"name": "Python", "files": 1}] and isinstance(premap["excluded"], list)
         assert isinstance(request(port, "/api/app/entries")[1]["entries"], list)
         assert request(port, "/api/app/unlinked")[1] == {"gaps": [], "count": 0}  # no rule is recorded
@@ -1324,7 +1381,7 @@ def test_the_engine_records_a_map_through_the_flows_tool_and_the_service_says_it
 
 
 def test_the_service_says_the_recorded_map_in_counts_with_its_remainder_or_that_there_is_none(levels):
-    import system_map
+    from daodan.core import system_map
     assert levels.system_map("levels") == {"status": "no_map", "run_id": "levels",
                                            "reason": "no system map is recorded: propose one with map"}
     proposal = {"scope": ["funzioni principali"],
@@ -1517,7 +1574,7 @@ def test_the_button_keeps_the_choice_starts_a_chosen_pass_and_follows_its_end_ag
     """`/api/app/run`: the preselection, or the person's choice, is kept (`commands.choose`) and the pass starts again
     with `chosen`; its end is followed once more, so the graph is recorded again, and rules and a map recorded before
     ask no engine. Refused while the analysis runs; a pass that does not start says so and the choice stays."""
-    import commands
+    from daodan.core import commands
     service = Choosing(("fresh",), ("running", "fresh"))
     service.rules, service.map = [RULE], PROPOSAL
     app = selecting(tmp_path, monkeypatch, service)
@@ -1670,7 +1727,7 @@ def raw(port: int, path: str) -> tuple[int, str, bytes]:
 def test_the_mark_of_a_registry_entry_is_served_by_its_id_and_nothing_else_is(tmp_path, monkeypatch):
     """The page asks a node's mark by its registry id; a mark taken out of its owner's package on first use is fetched
     off the request, so the answer is no mark until it is there, never a wait."""
-    import service_registry
+    from daodan.core import service_registry
     shipped, held, asked = service_registry.mark_file, threading.Event(), []
 
     def mark_file(entry):
@@ -1745,7 +1802,7 @@ def test_the_stream_reads_the_run_again_only_when_one_of_its_journals_changes(tm
 def test_a_busy_project_is_no_failure_the_stream_skips_a_turn_and_a_read_answers_busy(tmp_path, monkeypatch):
     """Another helper holding the project's lock is busy now: the stream reads again at its next turn and a route
     answers 503, which the page reads as «Daodan è occupato»."""
-    import confinement
+    from daodan.core import confinement
 
     def busy():
         return confinement.ProjectBusy("project lock is held by another helper; retry after that invocation finishes")
@@ -1781,8 +1838,8 @@ def test_a_busy_project_is_no_failure_the_stream_skips_a_turn_and_a_read_answers
 
 
 def test_entry_questions_resume_after_the_run_budget_with_one_context_per_event(tmp_path, monkeypatch):
-    import mcp_service
-    import secret_mask
+    from daodan.core import mcp_service
+    from daodan.core import secret_mask
     project = tmp_path / "shop"
     project.mkdir()
     (project / "View.tsx").write_text(
@@ -1871,7 +1928,7 @@ def test_last_accepted_event_still_requests_the_system_structure_once(tmp_path, 
 
 
 def test_the_app_classifies_one_form_once_for_two_callbacks_and_keeps_the_rule(tmp_path, monkeypatch):
-    import mcp_service
+    from daodan.core import mcp_service
     project = tmp_path / "panel"
     project.mkdir()
     (project / "panel.py").write_text(
@@ -1911,7 +1968,7 @@ def test_the_app_classifies_one_form_once_for_two_callbacks_and_keeps_the_rule(t
 
 
 def test_zero_budget_also_stops_the_first_structural_question_after_reopening(tmp_path, monkeypatch):
-    import mcp_service
+    from daodan.core import mcp_service
     project = tmp_path / "repo"
     project.mkdir()
     (project / "lib.py").write_text("def utility(): pass\n", encoding="utf-8")
@@ -1939,7 +1996,7 @@ def test_zero_budget_also_stops_the_first_structural_question_after_reopening(tm
 
 
 def test_existing_map_reports_an_orphan_write_without_any_classified_entry(tmp_path):
-    import mcp_service
+    from daodan.core import mcp_service
     project = tmp_path / "repo"
     project.mkdir()
     (project / "lib.py").write_text("def write(key): pass\ndef worker(): write('orders')\n", encoding="utf-8")
@@ -1960,8 +2017,8 @@ def test_existing_map_reports_an_orphan_write_without_any_classified_entry(tmp_p
 
 
 def test_review_accepts_tool_then_text_once_per_question(tmp_path):
-    import flow_questions
-    import mcp_service
+    from daodan.core import flow_questions
+    from daodan.core import mcp_service
     project = tmp_path / "repo"
     project.mkdir()
     (project / "panel.py").write_text("def subscribe(callback): pass\ndef save(): pass\nsubscribe(save)\n")
@@ -2198,7 +2255,7 @@ def test_the_graph_is_recorded_at_each_analysis_and_a_choice_made_by_hand_shows_
     # the sources: the commit whole with its date, and the perimeter's digest of the bytes the inventory read
     assert (source["repository_uri"], source["git_commit"], source["git_committed_at"]) == \
         ("https://github.com/o/n", app.context["commit"], app.context["committed_at"])
-    import snapshot_store
+    from daodan.core import snapshot_store
     run_dir = levels.root / "runs" / "levels"
     manifest = snapshot_store.resolve_run_snapshot(run_dir, json.loads((run_dir / "state.json").read_text(encoding="utf-8")))
     hashes = project_rows.inventory(manifest)
@@ -2247,7 +2304,7 @@ def test_the_graph_is_recorded_at_each_analysis_and_a_choice_made_by_hand_shows_
 def test_the_network_answers_of_a_received_file_wait_until_the_person_confirms_them(levels, tmp_path):
     """`/api/app/project/network` lists the answers of the project file that are someone else's (`egress` applies none
     of them) and confirms some: those become the person's, the others go and ask again."""
-    import egress
+    from daodan.core import egress
     app = recording(levels, tmp_path)
     server = app.serve(token="t")
     threading.Thread(target=server.serve_forever, daemon=True).start()

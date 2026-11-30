@@ -14,7 +14,7 @@ SCRIPTS = HERE.parents[1] / "daodan" / "core"
 if str(SCRIPTS) not in sys.path:
     sys.path.insert(0, str(SCRIPTS))
 
-from mcp_service import MapService  # noqa: E402
+from daodan.core.mcp_service import MapService  # noqa: E402
 
 # Reference policy del resolver: approssimazione deterministica dei giudizi che la spec
 # affida al modello. Misura il protocollo, non il perimetro: dove serve giudizio fallisce.

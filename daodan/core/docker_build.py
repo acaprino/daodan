@@ -80,8 +80,8 @@ def glibc(target: Path | None = None) -> Path:
     import hashlib
     import io
     import tarfile
-    import preparation
-    from engine_tools import shared_engine_dir
+    from daodan.core import preparation
+    from daodan.core.engine_tools import shared_engine_dir
     named = hashlib.sha256("".join(digest for _url, digest, _name in GLIBC).encode()).hexdigest()[:16]
     target = Path(target or shared_engine_dir("preparation") / "glibc" / f"{named}.tar")
     if target.is_file():
@@ -117,8 +117,8 @@ def pinned(image: str, timeout: float = 60) -> str:
     is kept. RuntimeError with the registry's answer when it gives none."""
     if "@sha256:" in image:
         return image
-    import container
-    import network_guard
+    from daodan.core import container
+    from daodan.core import network_guard
     reference = container.qualified(image)
     registry, _, path = reference.partition("/")
     name, tag = path.rsplit(":", 1) if ":" in path.rsplit("/", 1)[-1] else (path, "latest")
@@ -177,7 +177,7 @@ def _context(project: Path, context: str, excluded=()) -> tuple[set[str], set[st
     """The files and folders of the build context, relative to it: what the copy of the checkout carries under it
     (`container.carried`: never a file Daodan never reads), less what its .dockerignore leaves out (`excluded`, the
     pre-map's, relative to the context, a folder ending in /)."""
-    import container
+    from daodan.core import container
     walked, kept, links, _ = container.carried(Path(project))
     base = posixpath.normpath(context)
 
@@ -386,8 +386,8 @@ def failed_step(plan: dict, build: dict, log: str, error=last_line) -> dict | No
     line), its `original` instruction and the tool's `error`, the line `error(log, at)` picks before the mark,
     with its gaps: `restore_failed`, and `host_unreachable` for each host the preparation opened (the registries
     and the plan's hosts) that the error says it could not reach (`preparation.unreached`)."""
-    import container
-    import preparation
+    from daodan.core import container
+    from daodan.core import preparation
     step = FAILED.search(log)
     if step is None:
         return None
@@ -410,7 +410,7 @@ def rewritten(index: Path, plan: dict, out: Path) -> int:
     """The SCIP index at `index`, of documents relative to the build's folder, written to `out` with each
     document named as the checkout's file a COPY brought there (`origin`) and those the steps wrote left out;
     every other field as it was. The number of documents kept."""
-    import scip_pb2
+    from daodan.core import scip_pb2
     parsed = scip_pb2.Index.FromString(Path(index).read_bytes())
     kept = []
     for document in parsed.documents:
@@ -452,7 +452,7 @@ def sourced(plan: dict, out_dir: Path, *, engine=None) -> dict:
     gap at that RUN naming the sources. A plan with gaps, a registry that does not answer and an image that does not run leave
     `plan` as it is: `run` says why."""
     import tempfile
-    import container
+    from daodan.core import container
     if plan["gaps"]:
         return plan
     try:
@@ -499,8 +499,8 @@ def run(project: Path, out_dir: Path, plan: dict, argv: list[str], *, setup=(), 
     answers), in the preparation, on the base image by its digest, with the registries and the plan's
     hosts open; then `argv` in the execution, behind the run's proxy, in the build's folder (`command`), from
     everything the steps wrote (`keep_root`). As BuildKit runs a step, HOME is root's. A base image whose registry gives no digest is a gap."""
-    import container
-    import preparation
+    from daodan.core import container
+    from daodan.core import preparation
     try:
         image = pinned(plan["image"])
     except (OSError, RuntimeError) as error:

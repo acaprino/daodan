@@ -10,11 +10,10 @@ from pathlib import Path
 import sys
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
-sys.path.insert(0, str(SCRIPTS))
 
-import premap  # noqa: E402
-from premap import npm_start, shell  # noqa: E402
-import snapshot  # noqa: E402
+from daodan.core import premap  # noqa: E402
+from daodan.core.premap import npm_start, shell  # noqa: E402
+from daodan.core import snapshot  # noqa: E402
 
 READERS = tuple(source for source in premap.SOURCES if not hasattr(source, "commands"))
 FIXTURES = Path(__file__).resolve().parents[1] / "benchmarks/project-model/fixtures"
@@ -220,7 +219,7 @@ def test_a_tauri_package_starts_its_development_window_by_the_script_of_its_cli(
 
 
 def test_a_tauri_window_comes_after_the_page_its_folder_serves_and_alone_where_it_serves_none(tmp_path):
-    from dynamic import app
+    from daodan.core.dynamic import app
     core = {"src-tauri/Cargo.toml": "[package]\nname = 'x'\n", "src-tauri/tauri.conf.json": "{}\n"}
     both = premapped(tmp_path / "both", {"package.json": json.dumps({"scripts": {"tauri": "tauri", "dev": "vite"}}), **core})
     alone = premapped(tmp_path / "alone", {"package.json": json.dumps({"scripts": {"tauri": "tauri"}}), **core})
@@ -262,7 +261,7 @@ def test_tauri_mobile_targets_come_from_official_platform_configs_and_gen_folder
 
 def test_electron_s_start_comes_before_a_script_of_its_folder(tmp_path):
     """The folder's scripts stay alternatives; the app itself is what the folder arrives with."""
-    import dynamic
+    from daodan.core import dynamic
     record = premapped(tmp_path, {"package.json": json.dumps({"main": "main.js", "devDependencies": {"electron": "1"},
                                                               "scripts": {"start": "electron .", "dev": "vite"}}),
                                   "main.js": ""})

@@ -42,10 +42,10 @@ import re
 import shlex
 from pathlib import Path
 
-import dynamic
-import preparation
-from dynamic import python_record
-from indexers.python import IMAGE  # the image the Python analyzer runs in
+from daodan.core import dynamic
+from daodan.core import preparation
+from daodan.core.dynamic import python_record
+from daodan.core.indexers.python import IMAGE  # the image the Python analyzer runs in
 
 # The observer this module is (`dynamic.observers`): its entry, its recorder's version, the languages it observes.
 NAME, VERSION, LANGUAGES = "dynamic-record-python", python_record.VERSION, ("python",)
@@ -179,7 +179,7 @@ def plan(record: dict, files: list[str], read) -> dict:
     `argv` follows the environment's Python, `env` is the folder whose environment it uses (None: an empty
     one), `manager` what restores it, `install` whether the folder's project is installed in it; `deps` are the
     entry's, and `python_request` is said where uv picks the Python (`_request`)."""
-    import premap
+    from daodan.core import premap
     tests = sorted([*(test for test in record.get("tests", []) if test.get("runner") in RUNNERS),
                     *dynamic.scripted(record, [root or "." for root in premap.roots(record, ("python-project",))])],
                    key=lambda test: (test["root"], test["runner"]))
@@ -438,7 +438,7 @@ def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
     `{state, sites, runs, gaps}`, `state` `ran`, `gap` (no container: `cause`, `remedy`) or `failed` (the
     preparation or the engine failed: `cause`, `remedy`, and nothing of the run is kept)."""
     import shutil
-    import container
+    from daodan.core import container
     out_dir = Path(out_dir)
     shutil.rmtree(out_dir / Path(OUT).name, ignore_errors=True)  # a former run's outputs are not this one's
     for phase in ("prepare", "execute"):

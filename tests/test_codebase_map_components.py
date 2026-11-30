@@ -26,13 +26,11 @@ import pytest
 
 HERE = Path(__file__).resolve().parent
 SCRIPTS = HERE.parent / "daodan/core"
-if str(SCRIPTS) not in sys.path:
-    sys.path.insert(0, str(SCRIPTS))
 
-import code_graph  # noqa: E402
-import container  # noqa: E402
-import preparation  # noqa: E402
-from indexers import components, typescript  # noqa: E402
+from daodan.core import code_graph  # noqa: E402
+from daodan.core import container  # noqa: E402
+from daodan.core import preparation  # noqa: E402
+from daodan.core.indexers import components, typescript  # noqa: E402
 from read_manifest import read_manifest  # noqa: E402
 
 FIXTURE = HERE / "fixtures/components"
@@ -449,14 +447,14 @@ def test_vue_and_svelte_have_no_engine_on_the_host():
     host, and a store entry that engine left is not fresh."""
     import importlib
     import importlib.util
-    import engine_pass
-    import engine_tools
+    from daodan.core import engine_pass
+    from daodan.core import engine_tools
     for language in ("vue", "svelte"):
         spec = engine_pass.ENGINE_LANGUAGES[language]
         assert (spec.name, spec.needs_container) == ("scip-typescript", True)
     assert not [spec.name for spec in engine_pass.ENGINES
-                if hasattr(importlib.import_module(f"indexers.{spec.indexer}"), "engine")]
-    assert importlib.util.find_spec("language_servers") is None and not hasattr(engine_tools, "npm_modules")
+                if hasattr(importlib.import_module(f"daodan.core.indexers.{spec.indexer}"), "engine")]
+    assert importlib.util.find_spec("daodan.core.language_servers") is None and not hasattr(engine_tools, "npm_modules")
     assert not engine_pass.from_source("vue", {"engine": "typescript@typescript-language-server@4.3.3"})
 
 

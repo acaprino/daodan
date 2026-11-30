@@ -28,7 +28,7 @@ def _steps(case: dict) -> dict:
     """The results of the case's steps by their ids: a round of old runs keeps the old names (`pipeline.events.LEGACY`)."""
     if str(CORE) not in sys.path:
         sys.path.insert(0, str(CORE))
-    from pipeline import events
+    from daodan.core.pipeline import events
     return {events.LEGACY.get(name, name): step for name, step in (case.get("steps") or {}).items()}
 
 

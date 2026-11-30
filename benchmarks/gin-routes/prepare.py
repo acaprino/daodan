@@ -16,7 +16,7 @@ import time
 import urllib.request
 
 sys.path.insert(0, "/daodan/core")
-import preparation  # noqa: E402
+from daodan.core import preparation  # noqa: E402
 
 if sys.argv[1] == "go":
     url, sha256, _name = preparation.GO

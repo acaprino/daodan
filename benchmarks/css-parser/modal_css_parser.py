@@ -41,7 +41,7 @@ sys.path.insert(0, str(PLUGIN / "core"))  # `indexers`, `languages`: the checkou
 
 
 def _image():
-    from indexers import typescript
+    from daodan.core.indexers import typescript
     node = f"node-{NODE[0]}-linux-x64.tar.xz"
     image = (
         modal.Image.debian_slim(python_version="3.13")
@@ -84,7 +84,7 @@ def node_runner(engines: Path, project: Path, work: Path):
     without data says why (`state`, `reason`)."""
     import os
     sys.path.insert(0, str(PLUGIN / "core"))
-    import code_graph
+    from daodan.core import code_graph
 
     def runner(script, payload):
         work.mkdir(parents=True, exist_ok=True)
@@ -299,7 +299,7 @@ def ab_chunk(arguments: tuple) -> dict:
     import tempfile
     old_source, files, number = arguments
     sys.path.insert(0, str(PLUGIN / "core"))
-    from indexers import css, css_csstree
+    from daodan.core.indexers import css, css_csstree
     old = _load_old(old_source, number)
     project = Path(CORPUS)
     before = old.parse(project, files)
@@ -477,7 +477,7 @@ def measure() -> dict:
     import collections
     import os
     import tempfile
-    from indexers import css, css_less, css_sass, css_stylus
+    from daodan.core.indexers import css, css_less, css_sass, css_stylus
     project = Path(CORPUS)
     files = collections.defaultdict(list)
     for folder, _, names in os.walk(CORPUS):
@@ -585,7 +585,7 @@ def cssinjs() -> dict:
     import collections
     import os
     import tempfile
-    from indexers import css
+    from daodan.core.indexers import css
     work = Path(tempfile.mkdtemp(prefix="cssinjs-"))
     target = work / "src"
     target.mkdir()
@@ -607,7 +607,7 @@ def cssinjs() -> dict:
     def counting(*args, **kwargs):
         counted["cssinjs-text"] += sum(r["t"] == "cssinjs-text" for r in args[1])
         return graph_of(*args, **kwargs)
-    from indexers import css_csstree
+    from daodan.core.indexers import css_csstree
     index_of, calls = css_csstree.index, []
 
     def timed(run, items):

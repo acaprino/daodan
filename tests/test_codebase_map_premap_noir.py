@@ -7,9 +7,9 @@ from test_codebase_map_container_runner import container, container_runner, mani
 
 
 def test_noir_candidates_reopen_without_running_a_command_or_installing_packages(tmp_path):
-    from entry_points import noir
-    import entries
-    import flows
+    from daodan.core.entry_points import noir
+    from daodan.core import entries
+    from daodan.core import flows
     _, manifest = manifest_of(tmp_path, {"api.py": "def submit():\n    pass\n\ndef cancel():\n    pass\n"})
     route = {"protocol": "http", "url": "/submit", "method": "POST",
              "handler": {"path": "/work/api.py", "line": 1, "name": "submit"}}
@@ -43,7 +43,7 @@ def test_noir_candidates_reopen_without_running_a_command_or_installing_packages
 
 
 def test_no_engine_carries_the_reason_and_never_runs_noir_on_the_host(tmp_path):
-    from entry_points import noir
+    from daodan.core.entry_points import noir
     _, manifest = manifest_of(tmp_path, {"app.py": "pass\n"})
     _, run = recorder(state="gap")
     with patch.object(container, "run_commands", run):
@@ -54,8 +54,8 @@ def test_no_engine_carries_the_reason_and_never_runs_noir_on_the_host(tmp_path):
 
 
 def test_only_a_repeat_of_the_same_disabled_container_skips_the_premap(tmp_path, monkeypatch):
-    import pipeline
-    from entry_points import noir
+    from daodan.core import pipeline
+    from daodan.core.entry_points import noir
     _, manifest = manifest_of(tmp_path, {"api.py": "pass\n"})
     sources = (noir,)
     monkeypatch.setenv("DAODAN_CONTAINER", "off")
@@ -89,8 +89,8 @@ def test_only_a_repeat_of_the_same_disabled_container_skips_the_premap(tmp_path,
 
 
 def test_a_noir_server_action_is_no_entry_and_no_route_of_the_flows(tmp_path):
-    from entry_points import noir
-    import flows
+    from daodan.core.entry_points import noir
+    from daodan.core import flows
     _, manifest = manifest_of(tmp_path, {"app/api/pay/route.ts": "export async function POST() {}\n",
                                          "app/checkout/actions.ts": '"use server";\n\nexport async function pay() {}\n'})
     def endpoint(url, kind, file, name, line):
@@ -107,7 +107,7 @@ def test_a_noir_server_action_is_no_entry_and_no_route_of_the_flows(tmp_path):
 
 
 def test_a_premap_made_with_the_old_noir_marker_is_stale(tmp_path):
-    from entry_points import noir
+    from daodan.core.entry_points import noir
     _, manifest = manifest_of(tmp_path, {"api.py": "pass\n"})
     record = entry_points.write(manifest, sources=(noir,), runner=lambda commands: [
         {"root": "/work", "returncode": 0, "stdout": '{"endpoints": []}', "stderr": ""}])

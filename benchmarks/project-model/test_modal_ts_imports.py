@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path[:0] = [str(HERE), str(HERE.parents[1] / "daodan/core")]
+sys.path[:0] = [str(HERE), str(HERE.parents[1])]
 
 import modal_ts_imports as ts  # noqa: E402
 

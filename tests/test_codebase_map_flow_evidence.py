@@ -3,12 +3,12 @@ import json
 
 from test_codebase_map_dynamic import code_graph, dynamic, observer, static_store, write_project
 
-import edge_store
-import engine_pass
-import flow_paths
-import flows
-import system_map
-import visual
+from daodan.core import edge_store
+from daodan.core import engine_pass
+from daodan.core import flow_paths
+from daodan.core import flows
+from daodan.core import system_map
+from daodan.core import visual
 
 FILES = {
     "controls.py": '@trigger("refresh")\ndef dispatch(fn):\n    fn("orders")\n',
@@ -96,6 +96,6 @@ def test_live_graph_stamp_tracks_input_files_and_the_indexer_identity(tmp_path, 
     monkeypatch.setattr(engine_pass, "adapter_fingerprint", lambda name: "changed" if name == "python" else original(name))
     changed = visual.inputs_stamp(directory.parent)
     assert changed != stamp
-    from premap import path
+    from daodan.core.premap import path
     path(manifest).write_text("{}")
     assert visual.inputs_stamp(directory.parent) != changed

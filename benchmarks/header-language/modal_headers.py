@@ -269,8 +269,8 @@ def product(name: str, caps: list[int]) -> list[dict]:
     no bound): its answer ("objc" for None) and ms."""
     sys.path.insert(0, CORE)
     _reload()
-    from languages import detect_language
-    import languages.detect as detection
+    from daodan.core.languages import detect_language
+    from daodan.core.languages import detect as detection
     bound = detection.MAX_CHARS
     detect_language(Path("x.h"), "int a;\nnamespace a { }\n")  # the first parse of a grammar pays for its set-up
     rows = []
@@ -340,7 +340,7 @@ def excerpt(keys: list[str], lines: int = 40) -> str:
     import header_probe
     _reload()
     probe = header_probe.Probe(CORE)  # puts Daodan's folder on sys.path
-    from languages import _treesitter
+    from daodan.core.languages import _treesitter
     wanted: dict[str, list[str]] = {}
     for key in keys:
         project, path = key.split("/", 1)

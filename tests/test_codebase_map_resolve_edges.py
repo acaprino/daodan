@@ -16,15 +16,13 @@ from pathlib import Path
 from unittest import mock
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
-if str(SCRIPTS) not in sys.path:
-    sys.path.insert(0, str(SCRIPTS))
 
-import resolve_edges
-import engine_pass  # noqa: E402
-import engine_tools  # noqa: E402
-import semantic_store  # noqa: E402
-import snapshot
-from snapshot_store import _unpack, open_snapshot
+from daodan.core import resolve_edges
+from daodan.core import engine_pass  # noqa: E402
+from daodan.core import engine_tools  # noqa: E402
+from daodan.core import semantic_store  # noqa: E402
+from daodan.core import snapshot
+from daodan.core.snapshot_store import _unpack, open_snapshot
 from test_codebase_map_edge_view import end, outside, write_answers
 
 
@@ -139,7 +137,7 @@ class EdgeStoreTests(unittest.TestCase):
 
     def test_a_store_another_process_reads_is_replaced_when_it_lets_go_and_else_stays_as_it_was(self):
         """Windows refuses to replace a file that is open, and the app reads the store while the pass writes it."""
-        import edge_store
+        from daodan.core import edge_store
         self.answer_run()
         before, real, refused = self.edges.read_bytes(), os.replace, []
 
@@ -164,7 +162,7 @@ class EdgeStoreTests(unittest.TestCase):
         self.assertEqual(list(self.edges.parent.glob("*.partial")) + list(self.edges.parent.glob(".*.partial")), [])
 
     def test_divergent_targets_remain_conflicts(self):
-        import edge_view
+        from daodan.core import edge_view
         _identity, _before = self.unresolved_run_reference()
         self.answer_run()
         with open_snapshot(self.manifest) as store:
@@ -198,7 +196,7 @@ STUB_LANGUAGES = {language: spec for spec in reversed(STUB_ENGINES) for language
 
 def install_stub_entry(test):
     """The stub entry plays the installed Python analyzer in these pass lifecycle tests."""
-    from indexers import python
+    from daodan.core.indexers import python
     test.enterContext(mock.patch.object(engine_pass, "ENGINES", STUB_ENGINES))
     test.enterContext(mock.patch.object(engine_pass, "ENGINE_LANGUAGES", STUB_LANGUAGES))
     test.enterContext(mock.patch.object(python, "VERSION", "1.0"))
@@ -332,7 +330,7 @@ class PassLifecycleTests(unittest.TestCase):
     def test_the_pass_reads_what_to_run_and_hands_it_to_the_pipeline(self):
         import contextlib
         import io
-        import pipeline
+        from daodan.core import pipeline
         self.assertEqual(resolve_edges._arguments([str(self.manifest), "--pass"]).run_commands, "none")
         self.assertEqual(resolve_edges._arguments([str(self.manifest), "--pass", "--run-commands", "chosen"])
                          .run_commands, "chosen")
@@ -394,7 +392,7 @@ class PassLifecycleTests(unittest.TestCase):
                 state = resolve_edges.ensure_edges(self.manifest, check=True)
                 self.assertEqual((state["state"], state["action"]), ("failed", "reported"))
                 self.assertEqual(state["languages"]["python"]["state"], "fresh")
-        import pipeline
+        from daodan.core import pipeline
         child = mock.Mock(pid=0)
         child.wait.return_value = 0
         with mock.patch.object(engine_pass, "_spawn_detached", return_value=child):
@@ -407,7 +405,7 @@ class PassLifecycleTests(unittest.TestCase):
         self.assertEqual(resolve_edges.ensure_edges(self.manifest)["action"], "none")
 
     def test_the_edge_view_carries_coverage_and_names_a_running_pass(self):
-        import edge_view
+        from daodan.core import edge_view
         self.record(pid=os.getpid(), started_at="2026-11-08T00:00:00Z")
         view = edge_view.load_edge_view(self.manifest)
         self.assertEqual(view["coverage"]["status"], "missing_store")
@@ -497,8 +495,8 @@ class PreparedEnvironmentTests(unittest.TestCase):
         containers use, downloaded once into the shared directory and checked against the release's sha256; a
         platform without a pinned build has none."""
         import tarfile
-        import preparation
-        from premap import uv as pinned
+        from daodan.core import preparation
+        from daodan.core.premap import uv as pinned
         self.assertEqual(engine_tools.UV_VERSION, pinned.VERSION)
         self.assertEqual(preparation.UV[:2], (f"https://github.com/astral-sh/uv/releases/download/{pinned.VERSION}/"
                                               f"{engine_tools.UV_ASSETS['linux-x64'][0]}",
@@ -786,7 +784,7 @@ class MultiLanguageTests(unittest.TestCase):
 
     def remedies(self) -> set[str]:
         """What to do, as the journal says it for the analyzers that failed."""
-        from pipeline import events
+        from daodan.core.pipeline import events
         recorded, _ = events.read(self.manifest.with_name(events.JOURNAL))
         return {event["data"]["remedy"] for event in recorded if event.get("level") == "error"}
 
@@ -826,7 +824,7 @@ class DigestTests(unittest.TestCase):
     def test_digests_follow_imports_and_cycles(self):
         hashes = {"a": "1", "b": "2", "c": "3", "d": "4"}
         dependencies = {"a": {"b"}, "b": {"a", "c"}, "d": set()}
-        import code_graph
+        from daodan.core import code_graph
         before = code_graph.dependency_digests(hashes, dependencies)
         self.assertEqual(before["a"], before["b"])
         after = code_graph.dependency_digests({**hashes, "c": "changed"}, dependencies)
@@ -904,7 +902,7 @@ class ToolMirrorTests(unittest.TestCase):
         folder, the first published wins, the other's is dropped and no install fails."""
         import contextlib
         import io
-        from indexers import runtime
+        from daodan.core.indexers import runtime
         with tempfile.TemporaryDirectory() as temp:
             engine, other = (runtime.Tool(Path(temp), "tool", "1") for _ in "12")
             engine.install_root = other.install_root = Path(temp) / "engines"
@@ -923,7 +921,7 @@ class ToolMirrorTests(unittest.TestCase):
             self.assertEqual(sorted(path.name for path in home.parent.iterdir()), ["1"])
 
     def test_the_mirror_links_the_project_and_its_removal_leaves_every_target_intact(self):
-        from indexers import runtime
+        from daodan.core.indexers import runtime
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp) / "proj"
             (root / "src/deep").mkdir(parents=True)
@@ -941,7 +939,7 @@ class ToolMirrorTests(unittest.TestCase):
             self.assertEqual(sorted(path.name for path in root.iterdir()), ["package.json", "src"])
 
     def test_a_link_below_the_root_makes_its_parents_real_directories_without_writing_into_the_project(self):
-        from indexers import runtime
+        from daodan.core.indexers import runtime
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp).resolve() / "proj"
             (root / "web/src").mkdir(parents=True)
@@ -1094,7 +1092,7 @@ class NativeToolchainTests(unittest.TestCase):
             (root / "src/lib.rs").write_bytes(b"pub fn a() {}\n")
             (root / "Cargo.toml").write_text('[package]\nname = "demo"\n', encoding="utf-8")
             (root / ".git").mkdir()
-            from indexers import runtime
+            from daodan.core.indexers import runtime
             with runtime.mirrored(runtime.Tool(root, "rust-analyzer", "1")) as mirror:
                 self.assertFalse((mirror / ".git").exists())
                 (mirror / "Cargo.lock").write_text("lock", encoding="utf-8")
@@ -1155,7 +1153,7 @@ class LexicalCheckTests(unittest.TestCase):
 
     def check(self, ends):
         """The view and the bound call's reference under the store's ends there."""
-        import edge_view
+        from daodan.core import edge_view
         identity, line = self.bound_call()
         write_answers(self.manifest, self.edges, {("app/use.py", line): ends} if ends else {})
         with open_snapshot(self.manifest) as store:
@@ -1197,7 +1195,7 @@ class CommandLineTests(unittest.TestCase):
         """Without a container Vue is a gap with its cause: nothing of it starts on the host (AGENTS.md)."""
         import contextlib
         import io
-        import container
+        from daodan.core import container
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp).resolve() / "proj"
             root.mkdir()
@@ -1314,11 +1312,11 @@ class IndexerStageTests(unittest.TestCase):
         import contextlib
         import importlib
         import io
-        import container
+        from daodan.core import container
         # An analyzer whose build runs only in a container is handed the engine the pass found.
         patches.setdefault("engine", (container, "find_engine", lambda: container.Engine("fake", ("x",))))
         spec = next(spec for spec in resolve_edges.ENGINES if spec.name == name)
-        module = importlib.import_module(f"indexers.{spec.indexer}")
+        module = importlib.import_module(f"daodan.core.indexers.{spec.indexer}")
         started, real = [], subprocess.run
 
         def stage(command, **options):
@@ -1366,8 +1364,8 @@ class IndexerStageTests(unittest.TestCase):
         self.assertEqual(binding["languages"]["go"]["indexer"]["name"], "scip-go")
         self.assertEqual(binding["languages"]["go"]["adapter_digest"], engine_pass.adapter_fingerprint("go"))
         self.assertEqual(resolve_edges.edge_state(manifest)["languages"]["go"]["state"], "fresh")
-        import edge_view
-        from indexers import go
+        from daodan.core import edge_view
+        from daodan.core.indexers import go
         with mock.patch.object(go, "VERSION", "v99"):
             self.assertNotIn("go", resolve_edges.edge_state(manifest)["coverage"])
             self.assertEqual(edge_view.load_edge_view(manifest)["coverage"]["status"], "rejected_store")
@@ -1431,7 +1429,7 @@ class IndexerStageTests(unittest.TestCase):
             self.assertFalse((manifest.parent / engine_pass.INDEX_CACHE / "scip-go").exists(), kind)
 
     def test_reuse_requires_the_installed_pin_and_the_adapter_that_built_the_entry(self):
-        from indexers import go
+        from daodan.core.indexers import go
         entry = {"engine": f"scip-go@{go.VERSION}", "indexer": {"version": go.VERSION}}
         self.assertFalse(engine_pass.from_source("go", entry))  # older stores have no adapter fingerprint
         entry["adapter_digest"] = engine_pass.adapter_fingerprint("go")
@@ -1441,8 +1439,8 @@ class IndexerStageTests(unittest.TestCase):
             self.assertFalse(engine_pass.from_source("go", entry))
 
     def test_the_stage_builds_its_traversal_from_every_hook_the_adapter_defines(self):
-        import code_graph
-        from indexers import go
+        from daodan.core import code_graph
+        from daodan.core.indexers import go
         _project, manifest = self.project("go")
         calls, hops = [], go.hops
         hooks = {"prepare": lambda index, snap: calls.append("prepare"),
@@ -1509,7 +1507,7 @@ class IndexerStageTests(unittest.TestCase):
     def test_the_gaps_an_indexer_reports_reach_the_pass_and_its_events(self):
         """What the preparation could not do (a restore, a toolchain) is said by the stage and the pass, with the
         language indexed all the same."""
-        from pipeline import events
+        from daodan.core.pipeline import events
         _project, manifest = self.project("go")
         gap = {"kind": "restore_failed", "manager": "maven", "path": ".", "detail": "[ERROR] Could not resolve x"}
         result, _started, _indexed = self.run_stage(
@@ -1521,7 +1519,7 @@ class IndexerStageTests(unittest.TestCase):
         self.assertEqual([(event["analyzer"], event["data"]["gap"]) for event in said], [("scip-go", gap)])
 
     def test_container_language_without_container_is_unavailable(self):
-        import container
+        from daodan.core import container
         _project, manifest = self.project("java")
 
         def no_engine(*_args, **_kwargs):
@@ -1545,7 +1543,7 @@ class IndexerStageTests(unittest.TestCase):
     def test_c_reads_from_scip_clang_with_the_units_the_pre_map_names(self):
         """C and C++ come from scip-clang in a container: the stage hands it the pre-map's native units and
         workspaces, and the graph of C is built from the index it returns."""
-        import container
+        from daodan.core import container
         _project, manifest = self.project("c")
         seen = {}
 
@@ -1576,8 +1574,8 @@ class IndexerStageTests(unittest.TestCase):
         self.assertTrue(state["coverage"]["python"]["answered"].get("project-callable"))
 
     def test_python_without_a_container_engine_where_scip_python_cannot_start_is_unavailable_until_one_answers(self):
-        import container
-        from indexers import python, runtime
+        from daodan.core import container
+        from daodan.core.indexers import python, runtime
         _project, manifest = self.project("python")
         real_index = python.index
 
@@ -1604,7 +1602,7 @@ class IndexerStageTests(unittest.TestCase):
         self.assertEqual(result["languages"]["python"], {"state": "fresh", "engine": "scip-python@0.6.8"})
 
     def test_memory_under_min_free_starts_no_stage(self):
-        from indexers import go
+        from daodan.core.indexers import go
         _project, manifest = self.project("go")
         spec = next(spec for spec in resolve_edges.ENGINES if spec.name == "scip-go")
         self.assertEqual(spec.min_free, go.MIN_FREE)
@@ -1640,7 +1638,7 @@ class IndexerStageTests(unittest.TestCase):
         self.assertTrue(all(len(hole["examples"]) <= 3 for hole in go["holes"].values()))
 
     def test_a_broken_invariant_fails_the_stage_with_the_list(self):
-        import code_graph
+        from daodan.core import code_graph
         _project, manifest = self.project("go")
         real = code_graph.build
 
@@ -1677,7 +1675,7 @@ class IndexerStageTests(unittest.TestCase):
 
     def test_the_resolver_names_the_entry_not_the_indexer(self):
         # scip-java indexes Kotlin too: the entry names the source.
-        import container
+        from daodan.core import container
         _project, manifest = self.project("rust")
         indexer = {"name": "rust-analyzer", "version": "2026-11-09", "seconds": 1.0, "peak_mb": None}
         result, _started, _indexed = self.run_stage(

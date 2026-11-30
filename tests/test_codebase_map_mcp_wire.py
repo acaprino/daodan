@@ -6,6 +6,7 @@ when MCP is absent. These are protocol tests, not installed-host probes.
 
 import importlib.util
 import json
+import os
 import queue
 import subprocess
 import sys
@@ -16,8 +17,7 @@ import unittest
 from pathlib import Path
 
 
-SERVER = (Path(__file__).resolve().parents[1] /
-          "daodan/core/mcp_server.py")
+REPO = Path(__file__).resolve().parents[1]
 HAS_SDK = importlib.util.find_spec("mcp") is not None
 
 
@@ -51,8 +51,8 @@ class CodebaseMapWireTests(unittest.TestCase):
         self.messages = queue.Queue()
         self.diagnostics = []
         self.process = subprocess.Popen(
-            [sys.executable, "-u", str(SERVER), "--project", str(self.project), *options],
-            cwd=self.project, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+            [sys.executable, "-u", "-m", "daodan.core.mcp_server", "--project", str(self.project), *options],
+            cwd=self.project, env={**os.environ, "PYTHONPATH": str(REPO)}, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
             stderr=subprocess.PIPE, text=True, encoding="utf-8", bufsize=1,
         )
         self.addCleanup(self.close)

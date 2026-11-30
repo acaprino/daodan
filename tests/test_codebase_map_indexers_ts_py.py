@@ -15,11 +15,11 @@ import pytest
 
 import test_codebase_map_indexers as base
 from test_codebase_map_indexers import FIXTURES, Box, _environment, _node_release, _project, _tools
-import code_graph  # noqa: E402
-import container  # noqa: E402
-import preparation  # noqa: E402
-import resolve_edges as rx  # noqa: E402
-from indexers import python, typescript  # noqa: E402
+from daodan.core import code_graph  # noqa: E402
+from daodan.core import container  # noqa: E402
+from daodan.core import preparation  # noqa: E402
+from daodan.core import resolve_edges as rx  # noqa: E402
+from daodan.core.indexers import python, typescript  # noqa: E402
 
 sandbox = base.sandbox  # the fixture, for this module's tests
 T, IN = preparation.T, preparation.IN
@@ -335,7 +335,7 @@ def _package(root: Path, rel: str, manifest: dict, *files: str) -> None:
 def test_the_type_packages_are_nodes_and_those_of_the_declared_packages_that_ship_none(tmp_path):
     """`@types/node` unless the copy's root has it; then each package a root declares that is installed with no
     types of its own and no `@types` package within its reach; never one of the project's own packages."""
-    from indexers import typescript_types
+    from daodan.core.indexers import typescript_types
     work = tmp_path / "work"
     _written(work, {"package.json": {"dependencies": {
         "ms": "2", "clsx": "2", "vue": "3", "left": "link:./vendor/left", "@acme/ui": "workspace:*", "@scope/pkg": "1",
@@ -373,7 +373,7 @@ def test_each_type_package_is_installed_apart_and_linked_where_typescript_looks_
     """npm installs into the folder apart, never into the project's tree; one the registry lacks is no error, one
     it could not install is what the preparation could not install."""
     import os
-    from indexers import typescript_types
+    from daodan.core.indexers import typescript_types
     work, types, programs = tmp_path / "work", tmp_path / "types", tmp_path / "bin"
     _written(work, {"package.json": {"dependencies": {"ms": "2", "nope": "1", "down": "1"}}})
     for name in ("ms", "nope", "down"):
@@ -769,7 +769,7 @@ def test_python_takes_its_runs_roots_and_manifests_and_states_what_its_environme
 
     sandbox["monkeypatch"].setattr(rx, "python_environment", environment)
     if contained:
-        import container
+        from daodan.core import container
         sandbox["web"].pages.update(_node_release(platform=f"linux-{container.architecture()}"))
         sandbox["monkeypatch"].setattr(python, "RUNS_HERE", False)
         box = Box(FIXTURES / "python/index.scip")
@@ -800,7 +800,7 @@ def test_python_takes_its_runs_roots_and_manifests_and_states_what_its_environme
 def test_without_daodan_s_uv_python_is_unavailable_with_the_cause(sandbox, contained):
     """The environment is built by Daodan's pinned uv, never the PATH's: one that cannot be had leaves Python
     unanalyzed, with the cause, and no index runs."""
-    import engine_tools
+    from daodan.core import engine_tools
     project = _project(sandbox, "python")
     _tools(project, "python")
     shutil.rmtree(rx.shared_engine_dir("uv"))

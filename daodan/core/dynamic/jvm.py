@@ -73,9 +73,9 @@ import re
 import shlex
 from pathlib import Path
 
-import dynamic
-import preparation
-from indexers import jvm
+from daodan.core import dynamic
+from daodan.core import preparation
+from daodan.core.indexers import jvm
 
 # The observer this module is (`dynamic.observers`): its entry, its recorder's version, the languages it observes.
 NAME, VERSION, LANGUAGES = "dynamic-record-jvm", "1", ("java", "kotlin")
@@ -351,8 +351,8 @@ def place(observed: dict, root: str, sources: list[str], text) -> tuple[list[dic
     """The contract's sites from what the recorder saw (`read`) in the build at `root` ('' the project's), over the
     snapshot's Java and Kotlin `sources` (`text(rel)` their text), and what the placing says of itself: the sites
     `recorded`, `placed`, `ambiguous` (count and examples) and `unplaced` by cause (see the module docstring)."""
-    import languages
-    from edge_grading import callee_column
+    from daodan.core import languages
+    from daodan.core.edge_grading import callee_column
     files = [rel for rel in sources if jvm.inside(rel, root)]
     parsed, packages = {}, {}
     project = set(observed.get("classes") or ())
@@ -502,8 +502,8 @@ def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
     `remedy`) or `failed` (the preparation failed: `cause`, `remedy`) when no build's tests ran; a build that did
     not run beside one that did is a run `not_started` with its `tests_not_started` gap. `facts` is what the
     recorder and the placing say of themselves."""
-    import container
-    from engine_tools import MAVEN_CENTRAL, maven_central_dir
+    from daodan.core import container
+    from daodan.core.engine_tools import MAVEN_CENTRAL, maven_central_dir
     runs, out_dir = planned["runs"], Path(out_dir)
     if not runs:
         return {"state": "ran", "sites": [], "runs": [], "gaps": [], "facts": {}}  # the plan's gaps say why

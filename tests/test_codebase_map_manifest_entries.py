@@ -7,13 +7,12 @@ from unittest.mock import Mock
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "daodan/core"))
-import entries
-import flows
-import entry_points
-import premap
-import snapshot
-from premap import python_build
+from daodan.core import entries
+from daodan.core import flows
+from daodan.core import entry_points
+from daodan.core import premap
+from daodan.core import snapshot
+from daodan.core.premap import python_build
 
 
 def test_manifest_declarations_survive_reopening_without_a_source_read(tmp_path, monkeypatch):
@@ -37,7 +36,7 @@ def test_manifest_declarations_survive_reopening_without_a_source_read(tmp_path,
     premap.write(manifest, sources=(python_build, cargo))
     premap.modules.ensure_graph(manifest)
     monkeypatch.setattr(premap.modules._Inventory, "text", Mock(side_effect=AssertionError("source read")))
-    from entry_points.flow_entries import evidence
+    from daodan.core.entry_points.flow_entries import evidence
     rows, gaps = evidence(manifest)
     rows = [r for r in rows if r["reader"] == "manifesto"]
     assert {(r["label"], r["symbol"], r["site"], r["kind"]) for r in rows if "gap" not in r} == {
@@ -54,8 +53,8 @@ def test_manifest_declarations_survive_reopening_without_a_source_read(tmp_path,
 
 
 def test_frozen_workflow_triggers_and_service_sites_do_not_guess_a_function_from_a_command(tmp_path, monkeypatch):
-    from premap import module_graph, renovate
-    from entry_points.flow_entries import evidence
+    from daodan.core.premap import module_graph, renovate
+    from daodan.core.entry_points.flow_entries import evidence
     from test_codebase_map_container_runner import manifest_of
 
     workflow = ".github/workflows/sync.yml"
@@ -91,7 +90,7 @@ def test_frozen_workflow_triggers_and_service_sites_do_not_guess_a_function_from
 def next_links(tmp_path, files, noir_report=None):
     """The links of a Next.js snapshot whose pre-map was made from the real `next typegen` output of the fixture and,
     when given, from a Noir report."""
-    from entry_points import nextjs, noir
+    from daodan.core.entry_points import nextjs, noir
     from test_codebase_map_container_runner import manifest_of
     from test_codebase_map_premap_nextjs import VALIDATOR
 

@@ -24,8 +24,8 @@ sys.path[:0] = ["/daodan/map/core"]
 os.environ["PATH"] = "/opt/docker:" + os.environ["PATH"]
 os.environ.pop("DAODAN_CONTAINER", None)
 
-import egress  # noqa: E402
-from dynamic import callgrind, clang, dotnet, go, javascript, jvm, python, rust  # noqa: E402
+from daodan.core import egress  # noqa: E402
+from daodan.core.dynamic import callgrind, clang, dotnet, go, javascript, jvm, python, rust  # noqa: E402
 
 SCRIPT, NO_BUILD = "./scripts/check.sh", "./scripts/check-no-build.sh"
 PRODUCT = "product"

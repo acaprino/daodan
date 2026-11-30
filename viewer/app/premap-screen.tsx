@@ -31,9 +31,10 @@ const NONE_FOUND = 'Cambia la ricerca o i filtri.';
 
 // -- the files ---------------------------------------------------------------------------------------------------------
 
-const pathCell = (path: string) => <Cluster wrap={false}><Icon name="file" /><Cell grow><Text truncate>{path}</Text></Cell></Cluster>;
+const fileIcon = (path: string): 'folder' | 'file' => (path.endsWith('/') ? 'folder' : 'file');
+const pathCell = (path: string, mark?: string) => <Cluster wrap={false}><Mark image={model.markUrl(mark)} icon={fileIcon(path)} /><Cell grow><Text truncate>{path}</Text></Cell></Cluster>;
 const FILE_COLUMNS: readonly DataColumn<FileRow>[] = [
-  { id: 'path', header: 'File', grow: true, sortValue: row => row.path.toLowerCase(), cell: row => pathCell(row.path) },
+  { id: 'path', header: 'File', grow: true, sortValue: row => row.path.toLowerCase(), cell: row => pathCell(row.path, row.mark) },
   { id: 'language', header: 'Linguaggio', sortValue: row => row.language, cell: row => <Text variant="soft">{row.language || '—'}</Text> },
   { id: 'lines', header: 'Righe', align: 'end', sortValue: row => row.lines ?? -1, cell: row => (row.lines === null ? '—' : number(row.lines)) },
   { id: 'state', header: 'Esito', sortValue: row => stateName(row),
@@ -56,7 +57,7 @@ function Files({ premap }: Shown) {
         on={chosen.query !== '' || chosen.state !== ALL || chosen.language !== ALL} onClear={() => { choose(FILES); field?.focus(); }} />
       <Cell grow><DataTable aria-label="File del progetto" columns={useColumns(FILE_COLUMNS, ['path', 'state'])} rows={rows} rowId={row => row.path} fill virtual={!tight}
         current={detail?.id === 'premap.file' ? detail.key : null} empty={<Empty title="Nessun file trovato" description={NONE_FOUND} />}
-        onRowPress={row => show({ id: 'premap.file', key: row.path, title: 'File', icon: 'file', name: nameOf(row.path), content: <DescriptionList items={[
+        onRowPress={row => show({ id: 'premap.file', key: row.path, title: 'File', icon: fileIcon(row.path), image: model.markUrl(row.mark), name: nameOf(row.path), content: <DescriptionList items={[
           { name: 'Percorso', value: row.path, code: true }, { name: 'Esito', value: row.out ? `Escluso: ${stateName(row).toLowerCase()}` : stateName(row) },
           { name: 'Linguaggio', value: row.language || 'Nessuno' }, row.lines !== null && { name: 'Righe', value: number(row.lines) }, { name: 'Modulo', value: row.module }]} /> })} /></Cell>
     </Board>
@@ -67,7 +68,7 @@ function Files({ premap }: Shown) {
 
 const READ_TONE: Record<ReadState, 'success' | 'warning' | 'danger'> = { read: 'success', blind: 'warning', unread: 'danger' };
 const READ_COLUMNS: readonly DataColumn<ReadRow>[] = [
-  { id: 'path', header: 'File', grow: true, sortValue: row => row.path.toLowerCase(), cell: row => pathCell(row.path) },
+  { id: 'path', header: 'File', grow: true, sortValue: row => row.path.toLowerCase(), cell: row => pathCell(row.path, row.mark) },
   { id: 'language', header: 'Linguaggio', sortValue: row => row.language, cell: row => <Text variant="soft">{row.language}</Text> },
   { id: 'module', header: 'Modulo', sortValue: row => row.module, cell: row => <Text variant="soft">{row.module}</Text> },
   { id: 'symbols', header: 'Funzioni e classi', align: 'end', sortValue: row => row.symbols, cell: row => number(row.symbols) },
@@ -90,7 +91,7 @@ function Reading({ premap }: Shown) {
         on={chosen.query !== '' || chosen.state !== ALL || chosen.module !== ALL} onClear={() => { choose(READING); field?.focus(); }} />
       <Cell grow><DataTable aria-label="File letti" columns={useColumns(READ_COLUMNS, ['path', 'state'])} rows={rows} rowId={row => row.path} fill virtual={!tight} defaultSort={{ column: 'state', descending: false }}
         current={detail?.id === 'premap.read' ? detail.key : null} empty={<Empty title="Nessun file trovato" description={NONE_FOUND} />}
-        onRowPress={row => show({ id: 'premap.read', key: row.path, title: 'File letto', icon: 'file', name: nameOf(row.path), content: <DescriptionList items={[
+        onRowPress={row => show({ id: 'premap.read', key: row.path, title: 'File letto', icon: 'file', image: model.markUrl(row.mark), name: nameOf(row.path), content: <DescriptionList items={[
           { name: 'Percorso', value: row.path, code: true }, { name: 'Esito', value: READ_STATE[row.state] }, { name: 'Linguaggio', value: row.language },
           { name: 'Modulo', value: row.module }, { name: 'Funzioni e classi', value: number(row.symbols) }, { name: 'Import', value: number(row.imports) }]} /> })} /></Cell>
     </Board>

@@ -18,7 +18,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from file_formats import SOURCES
+from daodan.core.file_formats import SOURCES
 
 from .base import (
     ClassInfo,

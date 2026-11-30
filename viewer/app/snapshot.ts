@@ -13,8 +13,8 @@ export type Unit = {
   id: string; name: string; kind: string; root: string; manifest?: string; status: string; parent?: string; description?: string; dependencies: Dependency[];
 };
 // A file of the project and how it was read (`parsed`, or why it was only listed); and one left out, with why.
-export type FileFound = { path: string; language: string; lines: number | null; status: string; symbols: number; imports: number };
-export type Excluded = { path: string; why: string };
+export type FileFound = { path: string; language: string; lines: number | null; status: string; symbols: number; imports: number; mark?: string };
+export type Excluded = { path: string; why: string; mark?: string };
 export type PremapFound = {
   files: FileFound[]; excluded: Excluded[]; languages: { name: string; files: number }[]; units: Unit[];
   technologies: { name: string; category: string; state?: string; version?: string; source: string; unit?: string; mark?: string }[];

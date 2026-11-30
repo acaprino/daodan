@@ -9,12 +9,10 @@ import sys
 import pytest
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan" / "core"
-if str(SCRIPTS) not in sys.path:
-    sys.path.insert(0, str(SCRIPTS))
 
-import modules  # noqa: E402
-import snapshot  # noqa: E402
-from snapshot_store import open_snapshot  # noqa: E402
+from daodan.core import modules  # noqa: E402
+from daodan.core import snapshot  # noqa: E402
+from daodan.core.snapshot_store import open_snapshot  # noqa: E402
 
 
 def write_tree(root: Path, files: dict[str, str]) -> None:
@@ -458,20 +456,20 @@ def test_cli_and_service(tmp_path):
     project = tmp_path / "proj"
     write_tree(project, SESSIONS)
     out = tmp_path / "out" / "manifest.sqlite"
-    written = subprocess.run([sys.executable, str(SCRIPTS / "snapshot.py"), "write", str(project), "--out", str(out)],
-                             capture_output=True, text=True, cwd=SCRIPTS)
+    written = subprocess.run([sys.executable, "-m", "daodan.core.snapshot", "write", str(project), "--out", str(out)],
+                             capture_output=True, text=True, cwd=SCRIPTS.parents[1])
     assert written.returncode == 0, written.stderr
     assert "modules: rebuilt" in written.stdout and modules.graph_name(out).is_file() and out.with_name("modules.md").is_file()
-    check = subprocess.run([sys.executable, str(SCRIPTS / "modules.py"), "build", str(out), "--check"],
-                           capture_output=True, text=True, cwd=SCRIPTS)
+    check = subprocess.run([sys.executable, "-m", "daodan.core.modules", "build", str(out), "--check"],
+                           capture_output=True, text=True, cwd=SCRIPTS.parents[1])
     assert check.returncode == 0 and json.loads(check.stdout)["state"] == "fresh"
-    asked = subprocess.run([sys.executable, str(SCRIPTS / "modules.py"), "query", str(out), "session management"],
-                           capture_output=True, text=True, cwd=SCRIPTS)
+    asked = subprocess.run([sys.executable, "-m", "daodan.core.modules", "query", str(out), "session management"],
+                           capture_output=True, text=True, cwd=SCRIPTS.parents[1])
     assert json.loads(asked.stdout)["status"] == "resolved"
     missing = modules.query_manifest(snap(project, tmp_path / "bare" / "manifest.sqlite"), "sessions")
     assert missing["status"] == "unknown" and missing["gaps"][0]["kind"] == "graph_missing"
 
-    from mcp_service import MapService
+    from daodan.core.mcp_service import MapService
     service = MapService(project)
     service.create_run(".", "run-a")
     summary = service.modules("run-a")
@@ -584,7 +582,7 @@ def test_sync_with_premap_attaches_inherited_toolchains_excluded_languages_and_m
 
 
 def test_a_nested_module_inherits_the_enclosing_tools_of_its_family_only():
-    from module_derive import attach_toolchains
+    from daodan.core.module_derive import attach_toolchains
     unit = lambda path, eco, manifest: {"provenance": "build", "members": [{"path": path}],  # noqa: E731
                                         "ecosystems": [eco], "languages": {}, "files": [manifest],
                                         "manifests": [manifest]}

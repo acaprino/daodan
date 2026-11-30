@@ -4,10 +4,9 @@ import sys
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "daodan/core"))
-import flows  # noqa: E402
-import node_model  # noqa: E402
-import system_map  # noqa: E402
+from daodan.core import flows  # noqa: E402
+from daodan.core import node_model  # noqa: E402
+from daodan.core import system_map  # noqa: E402
 
 ENVELOPE_TYPES = ("module", "component", "feature", "virtual", "build", "directory", "file", "symbol", "store", "external")
 

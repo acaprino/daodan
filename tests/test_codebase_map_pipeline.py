@@ -11,14 +11,13 @@ from unittest import mock
 import pytest
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
-sys.path.insert(0, str(SCRIPTS))
 
-import pipeline  # noqa: E402
-import resolve_edges  # noqa: E402
-import engine_pass  # noqa: E402
+from daodan.core import pipeline  # noqa: E402
+from daodan.core import resolve_edges  # noqa: E402
+from daodan.core import engine_pass  # noqa: E402
 import subprocess  # noqa: E402
-import snapshot  # noqa: E402
-from pipeline import events  # noqa: E402
+from daodan.core import snapshot  # noqa: E402
+from daodan.core.pipeline import events  # noqa: E402
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures/code-graph"
 
@@ -144,7 +143,7 @@ def test_the_steps_run_in_order_to_the_complete_graph_and_say_what_they_do(tmp_p
     with progress, and the run ends with the complete graph. No test of the fixture runs: the union says its graph is
     static only, with the dynamic step's cause."""
     import shutil
-    from indexers import go
+    from daodan.core.indexers import go
     project = tmp_path / "go"
     shutil.copytree(FIXTURES / "go", project, ignore=shutil.ignore_patterns("index.scip", "expected.json"))
     manifest = tmp_path / "out" / "manifest.sqlite"
@@ -161,7 +160,7 @@ def test_the_steps_run_in_order_to_the_complete_graph_and_say_what_they_do(tmp_p
     def stage(command, **options):  # the analyzer's stage in this process, as its own process runs it
         if command[1:2] != ["--engine"]:
             return real(command, **options)
-        with mock.patch("container.find_engine", return_value="the engine"):  # its build runs in a container
+        with mock.patch("daodan.core.container.find_engine", return_value="the engine"):  # its build runs in a container
             resolve_edges.main(command)
         return subprocess.CompletedProcess(command, 0)
 
@@ -213,7 +212,7 @@ def test_a_step_whose_records_are_fresh_is_skipped_with_the_result_of_the_run_th
     (`step.skipped`, with their outputs), with the result the first run gave (the module graph untouched, `action` "none"),
     and starts the others; once a file changes no step is skipped. The union completes the module graph in between, and
     leaves it fresh."""
-    import dynamic
+    from daodan.core import dynamic
     project, manifest = tmp_path / "p", tmp_path / "out" / "manifest.sqlite"
     project.mkdir()
     (project / "a.py").write_text("x = 1\n", encoding="utf-8")
@@ -249,7 +248,7 @@ def test_asked_to_run_on_the_same_snapshot_only_the_dynamic_step_runs_again(tmp_
     """The choice changes at any time: a first analysis with nothing chosen skips the dynamic step with its cause; a
     second on the same snapshot with `preselected` reuses the fresh static steps 3–5 (`step.skipped`) and the dynamic
     step runs, told what to run."""
-    import dynamic
+    from daodan.core import dynamic
     project, manifest = tmp_path / "p", tmp_path / "out" / "manifest.sqlite"
     project.mkdir()
     (project / "a.py").write_text("x = 1\n", encoding="utf-8")
@@ -282,7 +281,7 @@ def test_asked_to_run_on_the_same_snapshot_only_the_dynamic_step_runs_again(tmp_
 def test_a_failure_of_the_dynamic_step_is_said_and_the_union_still_ends_the_run(tmp_path):
     """What a run observes is added to the static graph: a dynamic step that breaks leaves that graph, says why,
     and the pipeline goes on to the union."""
-    import dynamic
+    from daodan.core import dynamic
     manifest = tmp_path / "out" / "manifest.sqlite"
     (tmp_path / "p").mkdir()
     (tmp_path / "p" / "a.py").write_text("x = 1\n", encoding="utf-8")
@@ -299,13 +298,13 @@ def test_a_failure_of_the_dynamic_step_is_said_and_the_union_still_ends_the_run(
 def test_the_dynamic_step_off_is_skipped_with_its_cause_and_remedy_and_the_plan_shows_them(tmp_path):
     """Off by default (`run_commands="none"`), the dynamic step starts, runs nothing and ends `step.skipped` with the
     cause and the remedy its result gives; the plan's step carries them, and began when it started."""
-    from pipeline import plan as planning
+    from daodan.core.pipeline import plan as planning
     manifest = tmp_path / "out" / "manifest.sqlite"
     (tmp_path / "p").mkdir()
     (tmp_path / "p" / "a.py").write_text("x = 1\n", encoding="utf-8")
     snapshot.read_project(tmp_path / "p", manifest)
     seen = []
-    with mock.patch("container.find_engine", side_effect=AssertionError("an engine was asked for")):
+    with mock.patch("daodan.core.container.find_engine", side_effect=AssertionError("an engine was asked for")):
         result = pipeline.run(manifest, listeners=[seen.append], start="run_and_observe")
     said = result["run_and_observe"]
     assert said["languages"] == {} and "run_commands=none" in said["skipped"] and said["remedy"]
@@ -331,7 +330,7 @@ def test_writing_a_snapshot_runs_the_scan_through_the_pipeline_and_the_pass_runs
 def test_a_failing_stack_step_says_why_and_does_not_stop_the_steps_after_it(tmp_path):
     """The scan goes on without the stack's build tools (every source of `find_modules` runs), and says that the
     technologies of the modules failed as the stack step did."""
-    import stack_recognition
+    from daodan.core import stack_recognition
     manifest = tmp_path / "out" / "manifest.sqlite"
     (tmp_path / "p").mkdir()
     (tmp_path / "p" / "a.py").write_text("x = 1\n", encoding="utf-8")
@@ -351,7 +350,7 @@ def test_a_failing_stack_step_says_why_and_does_not_stop_the_steps_after_it(tmp_
 def test_the_union_says_why_no_run_was_observed_when_the_dynamic_step_gave_no_reason(tmp_path):
     """A dynamic step that did not run in this analysis, or failed, leaves no reason per language: the union's
     gap carries that cause, not the words of a language no observer has."""
-    import dynamic
+    from daodan.core import dynamic
     manifest = tmp_path / "out" / "manifest.sqlite"
     (tmp_path / "p").mkdir()
     (tmp_path / "p" / "a.py").write_text("x = 1\n", encoding="utf-8")
@@ -374,7 +373,7 @@ def test_the_union_counts_the_routes_of_the_static_links_and_says_the_calls_no_r
     """The union reads the static links with no rule (`flows.cached_links(manifest, [])`, the ones the envelope reads
     back): it reports the routes offered, called and linked, and a gap with the HTTP calls no single route answers;
     links that cannot be computed are an error that stops neither the other reports nor the graph."""
-    import flows
+    from daodan.core import flows
     manifest = tmp_path / "out" / "manifest.sqlite"
     (tmp_path / "p").mkdir()
     (tmp_path / "p" / "a.py").write_text("x = 1\n", encoding="utf-8")
@@ -531,8 +530,8 @@ def test_link_calls_stops_on_a_store_that_holds_only_its_inventory(tmp_path):
     """The reading is `snapshot.read_project`'s alone (the owner's decision of 24 November 2026, spec 8.11 step 3): a store
     with the inventory and no reading (8.6, point 3) stops `link_calls`, the first step that needs it, with its remedy; no
     one reads it, and no analyzer starts."""
-    import file_inventory
-    from snapshot_store import open_snapshot
+    from daodan.core import file_inventory
+    from daodan.core.snapshot_store import open_snapshot
     project = tmp_path / "p"
     project.mkdir()
     (project / "a.py").write_text("def answer():\n    return 42\n", encoding="utf-8")
@@ -572,7 +571,7 @@ def test_a_snapshot_that_cannot_be_read_stops_the_run_with_its_remedy(tmp_path):
 def test_the_callers_say_a_failure_of_the_scan_step(tmp_path, capsys):
     """The command line and the MCP service run the pipeline to the stack and read the scan's result, the first
     step's: the failure is said, never a KeyError."""
-    import mcp_service
+    from daodan.core import mcp_service
     project = tmp_path / "project"
     (project / "src").mkdir(parents=True)
     (project / "src" / "a.py").write_text("x = 1\n", encoding="utf-8")
@@ -608,8 +607,8 @@ def test_every_analyzer_declares_itself_and_the_pass_is_built_from_the_declarati
     hand-written list names them: a module that declares itself is an analyzer of the pass. Its name is `NAME`, as
     every adapter's, the observers' too (spec of the pipeline, 8.8 point 1), not `ENTRY`."""
     import importlib
-    import dynamic
-    import indexers
+    from daodan.core import dynamic
+    from daodan.core import indexers
     assert [module.NAME for module in dynamic.observers() if not hasattr(module, "ENTRY")] == [
         "dynamic-callgrind-clang", "dynamic-callgrind-rust", "dynamic-record-dotnet", "dynamic-record-go",
         "dynamic-record-javascript", "dynamic-record-jvm", "dynamic-record-python"]
@@ -626,12 +625,12 @@ def test_every_analyzer_declares_itself_and_the_pass_is_built_from_the_declarati
         spec = next(spec for spec in resolve_edges.ENGINES if spec.name == module.NAME)
         assert (spec.languages, spec.indexer, spec.needs_container) == (
             tuple(module.LANGUAGES), module.__name__.rsplit(".", 1)[-1], module.NEEDS_CONTAINER)
-    source = importlib.util.find_spec("resolve_edges").origin
+    source = importlib.util.find_spec("daodan.core.resolve_edges").origin
     assert 'EngineSpec("' not in Path(source).read_text(encoding="utf-8")
 
 
 def test_an_analyzer_takes_the_units_of_the_kinds_it_declares():
-    import indexers
+    from daodan.core import indexers
     for module in indexers.analyzers():
         if module.NAME == "scip-python":
             continue  # its runs are the outermost Python projects (`premap.python_runs`)
@@ -657,10 +656,10 @@ def _go_snapshot(tmp_path):
 def test_the_scan_runs_the_model_commands_in_daodans_container_with_the_engine_found_once(tmp_path):
     """The scan hands the pre-map the container runner, and the entry points the same one: each model source's commands go
     to one container run, the engine found once is given to the first run (it ends with that run), the others find their own."""
-    import container
-    import entry_points
-    import premap
-    import container_runner
+    from daodan.core import container
+    from daodan.core import entry_points
+    from daodan.core import premap
+    from daodan.core import container_runner
     manifest = _go_snapshot(tmp_path)
     engine = container.Engine("fake", ("fake",))
     asked = []
@@ -688,9 +687,9 @@ def test_the_scan_runs_the_model_commands_in_daodans_container_with_the_engine_f
 def test_without_a_container_engine_the_model_sources_are_not_run_with_the_gap_and_no_wait(tmp_path):
     """No engine answers: the engine is asked once, every model source is `not_run` at once with a gap that names
     the missing engine and its remedy, nothing starts a container, and the next scan with an engine runs them."""
-    import container
-    import entry_points
-    import premap
+    from daodan.core import container
+    from daodan.core import entry_points
+    from daodan.core import premap
     manifest = _go_snapshot(tmp_path)
     gap = container.Gap("no container engine answers: neither docker nor podman", "start Docker or Podman")
     seen = []
@@ -711,7 +710,7 @@ def test_without_a_container_engine_the_model_sources_are_not_run_with_the_gap_a
 def test_the_tests_start_no_container():
     """The suites write snapshots in this process and in `snapshot.py` subprocesses: the engine is off for both."""
     import os
-    import container
+    from daodan.core import container
     assert os.environ.get("DAODAN_CONTAINER") == "off"
     with pytest.raises(container.Gap, match="DAODAN_CONTAINER=off"):
         container.find_engine()

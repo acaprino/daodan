@@ -31,7 +31,7 @@ import posixpath
 from pathlib import PurePosixPath
 import xml.etree.ElementTree as ET
 
-from premap.origins import origin
+from daodan.core.premap.origins import origin
 
 NAME, VERSION, RANK = "maven", "3.10.0", "model"  # `indexers/jvm.py` MAVEN
 DOWNLOAD = (("https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.10.0/apache-maven-3.10.0-bin.zip",

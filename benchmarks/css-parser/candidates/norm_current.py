@@ -10,7 +10,7 @@ sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
 OUT = Path(os.environ.get("OUT", HERE / "out"))
 sys.path.insert(0, os.environ.get("CURRENT_LANG", str(HERE / "lang")))
-from languages import stylesheet  # noqa: E402
+from daodan.core.languages import stylesheet  # noqa: E402
 
 inputs = json.load(open(HERE / "inputs.json", encoding="utf-8"))
 items = []

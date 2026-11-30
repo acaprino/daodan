@@ -10,11 +10,9 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = REPO_ROOT / "daodan/core"
-if str(SCRIPTS) not in sys.path:
-    sys.path.insert(0, str(SCRIPTS))
 
-from languages import SUPPORTED_EXTENSIONS, get_adapter  # noqa: E402
-from languages.stylesheet import dialect_for, iter_styled_blocks, parse_sheet  # noqa: E402
+from daodan.core.languages import SUPPORTED_EXTENSIONS, get_adapter  # noqa: E402
+from daodan.core.languages.stylesheet import dialect_for, iter_styled_blocks, parse_sheet  # noqa: E402
 from read_manifest import read_manifest  # noqa: E402
 
 # Indented Sass: the same facts as the SCSS below, line for line.
@@ -134,7 +132,7 @@ class SnapshotDialectTests(unittest.TestCase):
         import shutil
         import tempfile
 
-        import snapshot
+        from daodan.core import snapshot
 
         self.snapshot = snapshot
         self.root = Path(tempfile.mkdtemp(prefix="dialects-"))
@@ -269,7 +267,7 @@ class StyleBlockTests(unittest.TestCase):
         import shutil
         import tempfile
 
-        import snapshot
+        from daodan.core import snapshot
 
         root = Path(tempfile.mkdtemp(prefix="style-blocks-"))
         self.addCleanup(shutil.rmtree, root, True)

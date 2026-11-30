@@ -21,13 +21,12 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "daodan/core"))
 
-import container  # noqa: E402
-import engine_tools  # noqa: E402
+from daodan.core import container  # noqa: E402
+from daodan.core import engine_tools  # noqa: E402
 import fake_stack_analyser  # noqa: E402
-import stack_analyser  # noqa: E402
-from indexers import runtime  # noqa: E402
+from daodan.core import stack_analyser  # noqa: E402
+from daodan.core.indexers import runtime  # noqa: E402
 
 DECLARATION = {"type": "npm", "name": "react", "path": "web/package.json", "line": 4, "source": "npm@1"}
 

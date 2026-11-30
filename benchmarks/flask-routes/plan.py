@@ -15,15 +15,15 @@ import tempfile
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(REPO / "daodan/core"))
+sys.path.insert(0, str(REPO))
 
-import entries  # noqa: E402
-import preparation  # noqa: E402
-import entry_points  # noqa: E402
-import premap  # noqa: E402
-import snapshot  # noqa: E402
-import container_runner  # noqa: E402
-from entry_points import flask_app  # noqa: E402
+from daodan.core import entries  # noqa: E402
+from daodan.core import preparation  # noqa: E402
+from daodan.core import entry_points  # noqa: E402
+from daodan.core import premap  # noqa: E402
+from daodan.core import snapshot  # noqa: E402
+from daodan.core import container_runner  # noqa: E402
+from daodan.core.entry_points import flask_app  # noqa: E402
 
 
 def plan(folder: Path) -> dict:

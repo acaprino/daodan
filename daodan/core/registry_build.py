@@ -45,14 +45,12 @@ from datetime import date
 from pathlib import Path
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-if str(SCRIPT_DIR) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_DIR))
 
-import flows  # noqa: E402
-import stack_analyser  # noqa: E402
-from container import Gap  # noqa: E402
-from languages._treesitter import get_parser, load_failure, node_text, query_captures  # noqa: E402
-from mark_svg import SVG, clean_svg, safe_member  # noqa: E402
+from daodan.core import flows  # noqa: E402
+from daodan.core import stack_analyser  # noqa: E402
+from daodan.core.container import Gap  # noqa: E402
+from daodan.core.languages._treesitter import get_parser, load_failure, node_text, query_captures  # noqa: E402
+from daodan.core.mark_svg import SVG, clean_svg, safe_member  # noqa: E402
 
 SCHEMA = "daodan/service-registry/v1"
 ADDITIONS_SCHEMA = "daodan/registry-additions/v1"

@@ -285,10 +285,10 @@ try {
     // A single card in a category keeps one column's width instead of stretching across the grid.
     const [reactBox, gridBox] = await Promise.all([card('React').boundingBox(), card('React').locator('..').boundingBox()]);
     assert.ok(reactBox.width < gridBox.width / 2, `single technology card stretched: ${reactBox.width} of ${gridBox.width}`);
-    // A technology asks for its logo, and keeps its icon where none comes; a toolchain has none to ask for.
+    // A technology (and a file with a language mark) asks for its logo, and keeps its icon where none comes; a toolchain has none to ask for.
     await card('React').locator('img').waitFor({ state: 'detached' });
     assert.deepEqual(await Promise.all(['React', 'node'].map(name => card(name).locator('svg').count())), [1, 1]);
-    assert.deepEqual([...new Set(markRequests)], ['?id=react&token=test']);
+    assert.deepEqual([...new Set(markRequests)].sort(), ['?id=react&token=test', '?id=typescript&token=test']);
     await card('React').getByRole('button', { name: 'React', exact: true }).click();
     await details('Tecnologia').getByRole('heading', { name: 'React', exact: true }).waitFor();
     assert.match(await details('Tecnologia').innerText(), /Categoria\s*framework[\s\S]*Versione\s*Non trovata[\s\S]*Usata in\s*web[\s\S]*package\.json:12/);

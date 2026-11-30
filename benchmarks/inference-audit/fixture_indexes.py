@@ -33,7 +33,7 @@ KEPT = {"index.scip", "expected.json"}  # the fixture's own files, never uploade
 sys.path.insert(0, str(HERE) if LOCAL else "/audit")
 import plugin_scripts  # noqa: E402
 from adapters import clang, java, kotlin  # noqa: E402
-from indexers import go, python  # noqa: E402
+from daodan.core.indexers import go, python  # noqa: E402
 
 PIP = ("uv", "tree-sitter==0.26.0", "tree-sitter-language-pack==1.13.5", "sqlglot>=30", "protobuf==7.36.2")
 RUN_KEYS = ("prefix", "phase", "step", "fallback", "returncode", "seconds", "peak_mb", "index_bytes",
@@ -55,7 +55,7 @@ def _base_image():  # Go and Python: the plugin's index() installs its indexer
 
 
 def _jvm_image():  # Java and Kotlin, as lang_java.py's and lang_kotlin.py's: the base image, jvm.tools brings the rest
-    from indexers import jvm
+    from daodan.core.indexers import jvm
     return _mounted(modal.Image.from_registry(jvm.IMAGE, add_python="3.13").apt_install("git").pip_install(*PIP))
 
 
@@ -95,8 +95,8 @@ def _index(language: str, sources: dict[str, bytes]) -> dict:
     store.mkdir(parents=True)
     result = {"language": language, "code": plugin_scripts.code_sha256()}
     try:
-        import premap
-        import snapshot
+        from daodan.core import premap
+        from daodan.core import snapshot
         manifest = work / "snapshot" / "manifest.sqlite"
         snapshot.read_project(project, manifest)
         module = ADAPTERS[language]  # the structure an indexer takes, as the stage hands it

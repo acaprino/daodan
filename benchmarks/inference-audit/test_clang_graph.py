@@ -20,7 +20,7 @@ import pytest
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import plugin_scripts  # noqa: E402
-import code_graph as scip_graph  # noqa: E402
+from daodan.core import code_graph as scip_graph  # noqa: E402
 from adapters import clang  # noqa: E402
 
 FIXTURES = HERE / "fixtures"
@@ -119,7 +119,7 @@ def graphs():
 def product(tmp_path_factory):
     """The same graphs on the product snapshot: its references and declarations, the adapter's index fixes and
     hops (which read the index and tree-sitter, not a snapshot)."""
-    import snapshot as product_snapshot
+    from daodan.core import snapshot as product_snapshot
     out = {}
     for name, project in PROJECTS.items():
         root = FIXTURES / name

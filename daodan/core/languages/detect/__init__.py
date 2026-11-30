@@ -17,7 +17,7 @@ import tomllib
 from dataclasses import dataclass
 from pathlib import Path
 
-import file_formats
+from daodan.core import file_formats
 
 from .rules import CLASSES
 

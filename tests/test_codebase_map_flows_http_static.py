@@ -13,13 +13,12 @@ from pathlib import Path
 import pytest
 
 TESTS = Path(__file__).resolve().parent
-sys.path.insert(0, str(TESTS.parent / "daodan/core"))
 sys.path.insert(0, str(TESTS))
-import code_graph  # noqa: E402
-import entry_points  # noqa: E402
-import flows  # noqa: E402
-import resolve_edges  # noqa: E402
-from indexers import typescript  # noqa: E402
+from daodan.core import code_graph  # noqa: E402
+from daodan.core import entry_points  # noqa: E402
+from daodan.core import flows  # noqa: E402
+from daodan.core import resolve_edges  # noqa: E402
+from daodan.core.indexers import typescript  # noqa: E402
 from test_codebase_map_flows import read_project  # noqa: E402
 from test_codebase_map_flows_http_wrapper import FIXTURE, sources  # noqa: E402
 from test_codebase_map_manifest_entries import noir_route  # noqa: E402
@@ -32,7 +31,7 @@ NOIR = {"endpoints": [  # the functions of `src/server.ts`, by line
 
 @pytest.fixture(scope="module")
 def links(tmp_path_factory):
-    from entry_points import noir
+    from daodan.core.entry_points import noir
     manifest = read_project(tmp_path_factory.mktemp("http-static"), sources())
     with code_graph.Snapshot(manifest) as snap:
         index = code_graph.Index(snap.root)

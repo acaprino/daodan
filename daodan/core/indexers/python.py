@@ -71,7 +71,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-import code_graph
+from daodan.core import code_graph
 
 VERSION = "0.6.8"  # @sourcegraph/scip-python on npm
 # A second Pyright beside the one inside scip-python, kept on purpose: it alone gives the cause of a hole (its
@@ -503,8 +503,8 @@ def _pyright_config(root: Path, target: Path, source_roots=(), unit_roots=()) ->
 def _uv() -> None:
     """Daodan's pinned uv, which builds the environments, installed once: Unavailable when it cannot be had. The
     uv on the PATH is never used: no Python is analyzed without the pin."""
-    import engine_tools
-    from indexers import runtime
+    from daodan.core import engine_tools
+    from daodan.core.indexers import runtime
     if engine_tools.uv_binary(fetch=False) is None:
         runtime.room()
     with runtime.fetching(f"uv {engine_tools.UV_VERSION}", "github.com/astral-sh/uv/releases"):
@@ -518,8 +518,8 @@ def _prepared(project_dir: Path, unit: dict, environment: Path | None) -> tuple[
     Daodan's interpreter is not one it admits; its gaps: a stated manifest the environment does not read, an
     environment that failed, a declared package it does not hold (one without a wheel is never built), with uv's
     words; and that statement, where it chose the interpreter."""
-    import resolve_edges as rx
-    from dynamic import python as observer  # it imports this module: imported here, once this one is loaded
+    from daodan.core import resolve_edges as rx
+    from daodan.core.dynamic import python as observer  # it imports this module: imported here, once this one is loaded
     if environment is not None:
         return Path(environment), [], None
     stated = unit.get("python")
@@ -571,8 +571,8 @@ def structure(record: dict) -> dict:
     """What `index` takes from the pre-map: one run per outermost Python project, with its manifests, source
     roots and the Python its folder states first as uv reads it (`python`, `dynamic.python.stated_python`, of the
     statements at or above its folder and in its manifests)."""
-    import premap
-    from dynamic import python as observer  # it imports this module: imported here, once this one is loaded
+    from daodan.core import premap
+    from daodan.core.dynamic import python as observer  # it imports this module: imported here, once this one is loaded
     stated = [item for item in record.get("toolchains", []) if item.get("tool") == "python" and item.get("version")
               and item.get("declared_in")]
     units = []
@@ -599,7 +599,7 @@ def missing(index, rels: list[str], roots: list[str] | None = None) -> dict:
 
 def _outcome(runs: list[dict], units: list[dict]) -> dict:
     """The runs' contract, with the gaps of their environments (`gaps`) and the folders they read (`configs`)."""
-    from indexers import runtime
+    from daodan.core.indexers import runtime
     gaps = [gap for run in runs for gap in run.pop("gaps")]
     return {**runtime.outcome("scip-python", VERSION, runs), "configs": [unit["root"] for unit in units],
             **({"gaps": gaps} if gaps else {})}
@@ -613,8 +613,8 @@ def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, env
     scip-python reads each project); with `environment`, else the one `python_environment` builds for each; in
     a container where scip-python cannot start, or with `engine`, a container engine; see the module's
     docstring. Each run holds its project's facts (`_facts`)."""
-    import resolve_edges as rx
-    from indexers import runtime
+    from daodan.core import resolve_edges as rx
+    from daodan.core.indexers import runtime
     project_dir, work_dir = Path(project_dir).resolve(), Path(work_dir).resolve()
     work_dir.mkdir(parents=True, exist_ok=True)
     units = units or [{"root": ""}]
@@ -666,8 +666,8 @@ def _unbound(project_dir: Path, directory: Path, cwd: Path, used: Path | None, e
     """The checker's pass over the run's folder `cwd` (`python_unbound.py`), its lines written to `target`; a gap
     when it could not run, and the holes keep `no-occurrence`. It parses the project with the environment's
     interpreter, the project's Python, without `site` (`-I -S`): no package's code runs."""
-    import resolve_edges as rx
-    from indexers import runtime
+    from daodan.core import resolve_edges as rx
+    from daodan.core.indexers import runtime
     python = Path(used) / "bin" / "python" if used else None
     try:
         langserver = runtime.npm_package(project_dir, directory, "pyright", PYRIGHT).with_name("langserver.index.js")
@@ -686,7 +686,7 @@ def _unbound(project_dir: Path, directory: Path, cwd: Path, used: Path | None, e
 
 def _contained(project_dir: Path, work_dir: Path, environment: Path | None, engine, units: list[dict]) -> dict:
     """scip-python in a container over the copy of the project, a run per Python project (`_boxed`)."""
-    from indexers import runtime
+    from daodan.core.indexers import runtime
     runtime.clear(work_dir, "scip-python")
     try:
         runs = [_boxed(project_dir, unit, number, work_dir, environment, engine)
@@ -700,9 +700,9 @@ def _boxed(project_dir: Path, unit: dict, number: int, work_dir: Path, environme
     """One project's run in a container (`IMAGE`, `BOX`), with what the copy carries prepared on the host only
     once an engine answers; Unavailable when none answers. The image's Python reads the copy: a Python the unit
     states that it is not is a gap."""
-    import container
-    from dynamic import python as observer  # it imports this module: imported here, once this one is loaded
-    from indexers import runtime
+    from daodan.core import container
+    from daodan.core.dynamic import python as observer  # it imports this module: imported here, once this one is loaded
+    from daodan.core.indexers import runtime
     prefix = unit["root"]
     here = project_dir / prefix
     name, version = _identity(here, unit.get("name"))

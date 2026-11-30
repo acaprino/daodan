@@ -6,9 +6,8 @@ import sys
 from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "daodan/core"))
 
-from premap import cargo  # noqa: E402
+from daodan.core.premap import cargo  # noqa: E402
 
 
 def workspace_answers():

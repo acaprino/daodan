@@ -30,10 +30,8 @@ import tempfile
 from pathlib import Path
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-if str(SCRIPT_DIR) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_DIR))
 
-import file_formats  # noqa: E402
+from daodan.core import file_formats  # noqa: E402
 
 SCHEMA = "daodan/linguist-catalog/v1"
 PATH = file_formats.PATH.with_name("linguist-catalog.json")
@@ -100,7 +98,7 @@ def text(value: dict) -> str:
 
 def check(value: object | None = None) -> list[str]:
     """What breaks the rules of register, catalogue and language rules, one line each; empty when they hold."""
-    import languages
+    from daodan.core import languages
     if value is None:
         value = json.loads(PATH.read_text(encoding="utf-8"))
     if not isinstance(value, dict) or value.get("schema") != SCHEMA:
@@ -163,7 +161,7 @@ def main(argv: list[str] | None = None) -> int:
         with tempfile.TemporaryDirectory() as folder:
             gem = args.gem
             if gem is None:
-                import engine_tools
+                from daodan.core import engine_tools
                 gem = engine_tools.download(URL, Path(folder) / "linguist.gem", sha256=SHA256)
             PATH.write_text(text(catalog(*linguist_data(gem))), encoding="utf-8", newline="\n")
     problems = check()

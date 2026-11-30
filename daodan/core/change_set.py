@@ -11,11 +11,11 @@ import shutil
 import sys
 from pathlib import Path
 
-from import_resolution import _STYLESHEET_SUFFIXES, _by_basename
-from languages import SUPPORTED_EXTENSIONS
-from run_store import own_store, _read_json, _reject_links_below, RunControlError, store_of
-from snapshot_store import artifact_digest, resolve_run_snapshot
-from source_files import read_text
+from daodan.core.import_resolution import _STYLESHEET_SUFFIXES, _by_basename
+from daodan.core.languages import SUPPORTED_EXTENSIONS
+from daodan.core.run_store import own_store, _read_json, _reject_links_below, RunControlError, store_of
+from daodan.core.snapshot_store import artifact_digest, resolve_run_snapshot
+from daodan.core.source_files import read_text
 
 
 def _cell(text: str) -> str:

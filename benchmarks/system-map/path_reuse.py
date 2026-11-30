@@ -18,12 +18,12 @@ from unittest.mock import patch
 
 REPO = Path(__file__).resolve().parents[2]
 FIXTURE = REPO / "benchmarks" / "flow-model"
-sys.path.insert(0, str(REPO / "daodan" / "core"))
+sys.path.insert(0, str(REPO))
 
-from mcp_service import MapService
-import app as app_module
-import mcp_server
-import secret_mask
+from daodan.core.mcp_service import MapService
+from daodan.core import app as app_module
+from daodan.core import mcp_server
+from daodan.core import secret_mask
 
 RUN = "paths"
 FLOW = "Registrazione del pagamento"

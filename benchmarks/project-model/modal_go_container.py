@@ -34,13 +34,13 @@ HOST, GIT = "/tmp/daodan-probe-host", "/tmp/daodan-probe-git"
 def probe() -> dict:
     """The scip-go stage on the probe module, with the shims on this machine."""
     import os
-    sys.path[:0] = [mp.REMOTE_SCRIPTS, mp.REMOTE_PM]
+    sys.path[:0] = [mp.REMOTE_REPO, mp.REMOTE_PM]
     mp._engine()
-    import engine_pass
-    import engine_tools
-    import premap
-    import resolve_edges
-    import snapshot
+    from daodan.core import engine_pass
+    from daodan.core import engine_tools
+    from daodan.core import premap
+    from daodan.core import resolve_edges
+    from daodan.core import snapshot
     shims, git = Path("/tmp/daodan-shims"), shutil.which("git")
     own = engine_tools.shared_engine_dir("go") / engine_tools.GO_VERSION / "go" / "bin" / "go"
     for path in (*(shims / name for name in ("go", "go1.99.0", "scip-go", "gcc", "cc", "clang")), own):

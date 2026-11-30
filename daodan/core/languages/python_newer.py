@@ -80,7 +80,7 @@ def stated(root: Path, folder: str) -> dict | None:
     requires-python (`dynamic.python.stated_python`)."""
     import tomllib
     from pathlib import PurePosixPath
-    from dynamic import python as observer  # the rule the analyzers read the pre-map's statements by
+    from daodan.core.dynamic import python as observer  # the rule the analyzers read the pre-map's statements by
     here, items = PurePosixPath(folder or "."), []
     for place in (here, *here.parents):
         prefix = "" if str(place) == "." else f"{place}/"
@@ -100,7 +100,7 @@ def stated(root: Path, folder: str) -> dict | None:
 def newer(version: str) -> bool:
     """Whether a stated Python excludes Daodan's interpreter and admits a newer one: only a newer grammar accepts
     what Daodan's rejects."""
-    from dynamic import python as observer
+    from daodan.core.dynamic import python as observer
     own = sys.version_info[:3]
     later = [(3, minor, patch) for minor in range(own[1] + 1, 40) for patch in (0, 99)] + [(4, 0, 0)]
     return observer.admits(version, own) is False and any(observer.admits(version, other) for other in later)
@@ -110,7 +110,7 @@ def _interpreter(root: Path, version: str) -> tuple[Path | None, str | None]:
     """The interpreter uv provides for a stated Python, as `uv sync` would, else why there is none."""
     import contextlib
     import subprocess
-    import engine_tools
+    from daodan.core import engine_tools
     try:
         with contextlib.redirect_stdout(sys.stderr):  # its progress is no server's output
             environment = engine_tools.python_environment(root, [], version)

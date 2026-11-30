@@ -3,8 +3,7 @@ every file a row names is there, and the page's data is what the script writes."
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "daodan/core"))
-import pipeline_tree
+from daodan.core import pipeline_tree
 
 
 def test_the_tree_and_the_code_agree_and_the_page_has_the_data_the_script_writes():
@@ -35,7 +34,7 @@ def test_data_that_is_behind_the_code_is_named():
 
 
 def test_the_numbered_steps_of_the_plan_carry_the_pipeline_s_ids_in_order_and_one_out_of_order_or_missing_is_named():
-    import pipeline
+    from daodan.core import pipeline
     plan = [step for step in pipeline_tree.tree(pipeline_tree.declared())["steps"]["plan"] if "id" in step]
     assert [step["id"] for step in plan] == list(pipeline.IDS)
     assert [step["key"] for step in plan] == [f"p{number}" for number in range(1, 9)]

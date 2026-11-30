@@ -58,10 +58,10 @@ def _analyzers() -> list:
     """The resolvers as the pass holds them (`engine_pass.ENGINES`), each with its adapter's declaration."""
     import importlib
     import types
-    import engine_pass
+    from daodan.core import engine_pass
     found = []
     for spec in engine_pass.ENGINES:
-        module = importlib.import_module(f"indexers.{spec.indexer}")
+        module = importlib.import_module(f"daodan.core.indexers.{spec.indexer}")
         found.append(types.SimpleNamespace(
             NAME=spec.name, LANGUAGES=spec.languages, VERSION=getattr(module, "VERSION", None),
             UNIT_KINDS=module.UNIT_KINDS, NEEDS_CONTAINER=spec.needs_container,
@@ -134,8 +134,8 @@ def parse_nodes(rows) -> list[dict]:
 
 def plan(rows) -> dict:
     """The nodes and gaps for `rows`."""
-    import dynamic
-    from semantic_store import READ
+    from daodan.core import dynamic
+    from daodan.core.semantic_store import READ
     files, statuses, held = _tally(rows)
     read = {language for language, found in statuses.items() if found & set(READ)}
     languages = sorted(language for language in files if language)
@@ -222,16 +222,16 @@ def current(manifest) -> dict:
       fresh pre-map (`_found`).
     - `gaps`: the plan's, and the size of the downloads, which no source gives."""
     from pathlib import Path
-    from pipeline import events
+    from daodan.core.pipeline import events
     manifest = Path(manifest).resolve()
     header, rows, unparsed, unreadable = None, [], {}, None
     if manifest.is_file():
-        from snapshot_store import open_snapshot
+        from daodan.core.snapshot_store import open_snapshot
         try:
             with open_snapshot(manifest) as store:
                 header, rows = dict(store.metadata), stored(store)
                 if header.get("reading") != "not-started" and getattr(store, "connection", None) is not None:
-                    import engine_pass
+                    from daodan.core import engine_pass
                     unparsed = {node_of({"language": language}): reason
                                 for language, reason in engine_pass.unparsed(store.connection).items()}
         except (OSError, ValueError) as error:  # a refused or broken store: the plan says why, and holds no node
@@ -266,9 +266,9 @@ def _offers(manifest, project: str | None) -> tuple[dict, list[dict], list[dict]
     """What the alternatives of the actions are read from: those the last run of `run_and_observe` wrote
     (`dynamic.offered_of`), the modules of the stack record as last written (`technologies.recorded`), and the person's
     choices for the `project` (`commands.chosen`, None where they never pressed the button)."""
-    import commands
-    import dynamic
-    import technologies
+    from daodan.core import commands
+    from daodan.core import dynamic
+    from daodan.core import technologies
     return (dynamic.offered_of(manifest), technologies.recorded(manifest).get("units") or [],
             commands.chosen(project) if project else None)
 
@@ -279,8 +279,8 @@ def _alternatives(offered: list[dict], units, choices: list[dict] | None) -> lis
     (`unit`, `{id, name}`, None where none does: `dynamic.app.unit_root`), whether it arrives chosen (`preselected`,
     `dynamic.preselected`) and whether the person chose it (`chosen`, `dynamic.picked` of `choices`: none where they
     never pressed the button). A start shows the surface it runs on (`dynamic.app.surface`)."""
-    import dynamic
-    from dynamic import app
+    from daodan.core import dynamic
+    from daodan.core.dynamic import app
     held: dict = {}
     for unit in units:
         held.setdefault(app.unit_root(unit), unit)
@@ -301,7 +301,7 @@ def _listed(shown: list[dict], choices: list[dict] | None) -> dict:
     `none_chosen`, the slots among theirs the person chose none for (`source` None in `commands.chosen`), each
     `{kind, root, runner}` (`runner` None for a start), so the App shows them «Nessuno»; a slot the stored choice
     leaves out arrives with its preselection."""
-    import dynamic
+    from daodan.core import dynamic
 
     def key(one: dict) -> tuple:  # a slot as `dynamic.preselected` keys it: a start's is its folder alone
         root, runner = dynamic.slot(one)
@@ -318,7 +318,7 @@ def _asked(project: str | None):
     the hosts of its gaps the user refused (`egress.decide`), else None. The requests' ports, addresses and declaring
     files stay in `egress.groups`. With `held`, also a request a running step's connection waits on (its `held`, from
     `egress.collect`'s `waits`: in the app the run stops there for the person), whichever tool asked it."""
-    import egress
+    from daodan.core import egress
     waiting = egress.pending(project) if project else []
     state, answers = (egress.load(project), egress.session(project)) if project else (None, None)
 
@@ -349,12 +349,12 @@ def _found(manifest, steps: dict, begun: dict, recorded: list[dict], asked, proj
     offered (`dynamic.offered_of`, `kind` `starts`), else the pre-map's (`dynamic.offered(None, record)`); `offers` is `_offers`' reading,
     made here where it is not given."""
     import json
-    import commands
-    import entry_points
-    import premap
-    import stack_recognition
-    import dynamic
-    from dynamic import APP, app
+    from daodan.core import commands
+    from daodan.core import entry_points
+    from daodan.core import premap
+    from daodan.core import stack_recognition
+    from daodan.core import dynamic
+    from daodan.core.dynamic import APP, app
     found = {}
     try:
         if stack_recognition.state(manifest) == "fresh":
@@ -411,7 +411,7 @@ def _deferred(gaps: list[dict] | None) -> dict:
 def _started(entry: dict | None, held: dict) -> dict:
     """What an `explore` action's target says of the start the exploration runs in its folder (`dynamic.app.chosen`):
     its words, its surface (`dynamic.app.surface`, its module's surfaces `held`) and where it is declared."""
-    from dynamic import app
+    from daodan.core.dynamic import app
     if entry is None:
         return {}
     return {"argv": entry.get("argv"), "surface": app.surface(entry, held), "declared_in": entry["declared_in"]}
@@ -457,7 +457,7 @@ def _steps(header: dict | None, unreadable: str | None, recorded: list[dict]) ->
     its `step.started` or `step.skipped`, and `ended_at`, the `at` of its `step.finished`, `step.failed` or
     `step.skipped`. A failed step carries its `cause` and `remedy`, and so does a skipped one whose `step.skipped`
     says them (`run_and_observe` with nothing to run)."""
-    import pipeline
+    from daodan.core import pipeline
     listed = ({"state": "failed", "cause": unreadable, "remedy": "write the snapshot again"} if unreadable else
               {"state": "pending" if header is None else "done"})
     read = {"state": "done" if header is not None and header.get("reading") != "not-started" else "pending"}
@@ -537,12 +537,12 @@ def _analyzer_state(event: dict) -> dict:
 
 
 def _parser_install() -> str:
-    import engine_pass
+    from daodan.core import engine_pass
     return engine_pass.PARSER_INSTALL
 
 
 def _project(manifest) -> str | None:
-    import egress
+    from daodan.core import egress
     try:
         return egress.project_of(manifest)
     except (OSError, ValueError, KeyError):
@@ -556,8 +556,8 @@ def _policy(project: str | None) -> dict:
     engine is off with `DAODAN_CONTAINER=off`, else Daodan's own on Windows and the user's elsewhere
     (`container.find_engine`, asked when a run starts)."""
     import os
-    import container
-    import egress
+    from daodan.core import container
+    from daodan.core import egress
     state = egress.load(project)
     off = os.environ.get("DAODAN_CONTAINER") == "off"
     return {"network": {"canonical": list(container.REGISTRIES), "approved": state["always"],

@@ -34,7 +34,7 @@ import json
 import posixpath
 from pathlib import Path, PurePosixPath
 
-from premap import shell
+from daodan.core.premap import shell
 
 NAME, VERSION, RANK = "npm-start", "daodan/premap/v6", "reader"
 MODES = ("dev", "start")

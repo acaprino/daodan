@@ -12,9 +12,8 @@ import unittest
 from unittest import mock
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
-sys.path.insert(0, str(SCRIPTS))
-import mcp_service
-import snapshot
+from daodan.core import mcp_service
+from daodan.core import snapshot
 from read_manifest import read_manifest  # noqa: E402
 
 

@@ -35,12 +35,10 @@ import threading
 from pathlib import Path
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-if str(SCRIPT_DIR) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_DIR))
 
-import egress  # noqa: E402
-import project_file  # noqa: E402
-import repository  # noqa: E402
+from daodan.core import egress  # noqa: E402
+from daodan.core import project_file  # noqa: E402
+from daodan.core import repository  # noqa: E402
 
 FILE = repository.PROJECT  # where a command is kept, its `declared_in` (`merged`): the project file
 KINDS = ("tests", "starts", "builds")
@@ -63,7 +61,7 @@ def _root(project: str, root) -> str:
 def _runner(argv: list[str]) -> str:
     """The test runner a command starts: the longest an observer declares that its words begin with (the CI's rule,
     `premap.renovate._runners`), else its first word."""
-    from premap import renovate
+    from daodan.core.premap import renovate
     return next((name for name in renovate._runners() if argv[:len(name.split())] == name.split()), argv[0])
 
 
@@ -83,7 +81,7 @@ def entry(project: str, given: dict, by: str) -> dict:
         raise ValueError(f"kind must be one of {', '.join(KINDS)}: {kind!r}")
     if not _words(argv):
         raise ValueError("argv must be a nonempty list of nonempty strings")
-    from registry_build import SURFACES
+    from daodan.core.registry_build import SURFACES
     port, surface = given.get("port"), given.get("surface")
     if port is not None and (type(port) is not int or not 0 < port < 65536):
         raise ValueError(f"port must be a number from 1 to 65535: {port!r}")
@@ -199,7 +197,7 @@ def remove(project: str, kind: str, root: str, runner: str | None = None) -> lis
 
 def _choice(project: str, given: dict) -> dict:
     """The choice `given` as it is kept, checked: a ValueError names what is wrong."""
-    from dynamic import SOURCES
+    from daodan.core.dynamic import SOURCES
     if not isinstance(given, dict):
         raise ValueError("a choice is an object")
     kind, source, argv = given.get("kind"), given.get("source"), given.get("argv")

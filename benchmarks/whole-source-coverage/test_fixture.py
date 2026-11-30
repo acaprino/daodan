@@ -19,8 +19,8 @@ REPO = HERE.parents[1]
 APP = HERE / "app"
 for scripts in ("daodan/core",):
     sys.path.insert(0, str(REPO / scripts))
-import composition  # noqa: E402
-import snapshot  # noqa: E402
+from daodan.core import composition  # noqa: E402
+from daodan.core import snapshot  # noqa: E402
 
 SECURITY = "senior-review:security-auditor"
 CANDIDATE = {"ref": "fixture"}

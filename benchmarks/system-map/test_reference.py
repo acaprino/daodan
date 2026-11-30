@@ -8,7 +8,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import reference  # noqa: E402
-import system_map  # noqa: E402
+from daodan.core import system_map  # noqa: E402
 
 GOOD = {
     "case": "shop", "nodes": [

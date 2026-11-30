@@ -8,10 +8,10 @@ from contextlib import contextmanager
 from contextvars import ContextVar
 from pathlib import Path
 
-import snapshot
-from snapshot_store import file_headers, logical_digest, _pack, _unpack
-from semantic_store import semantic_reader, install_edge_view
-from store_graph_metrics import build_metrics, metric_metadata
+from daodan.core import snapshot
+from daodan.core.snapshot_store import file_headers, logical_digest, _pack, _unpack
+from daodan.core.semantic_store import semantic_reader, install_edge_view
+from daodan.core.store_graph_metrics import build_metrics, metric_metadata
 
 NOTES = [
     "The graph traverses resolved bindings and each recorded project destination in either direction. A runtime destination is specific to its observation.",
@@ -85,7 +85,7 @@ def source_identity(path: Path) -> tuple[str, int] | None:
 
 
 def _preflight(store, db, selected, explicit, observations=None):
-    from source_reader import _relative, _binding, _source_path
+    from daodan.core.source_reader import _relative, _binding, _source_path
     root, target, perimeter = _binding(store)
     if store.get("parser_fingerprint") != snapshot.parser_fingerprint():
         raise ValueError("parser fingerprint changed or is missing; refresh the manifest")
@@ -154,7 +154,7 @@ def _preflight(store, db, selected, explicit, observations=None):
 
 
 def _packet(store, db, selected, hops, limit, digest):
-    from source_reader import _reference, _merge
+    from daodan.core.source_reader import _reference, _merge
     db.execute("CREATE TEMP TABLE q_seed(file TEXT PRIMARY KEY)")
     db.executemany("INSERT INTO q_seed VALUES(?)", ((path,) for path in selected))
     db.execute("CREATE TEMP TABLE q_dist(node TEXT PRIMARY KEY,depth INTEGER)")
@@ -290,7 +290,7 @@ def _packet(store, db, selected, hops, limit, digest):
 
 
 def query_graph(store, paths=None, hops=2, limit=100, *, engine_store=None):
-    from source_reader import _relative
+    from daodan.core.source_reader import _relative
     if type(hops) is not int or not 1 <= hops <= 3:
         raise ValueError("hops must be an integer from 1 to 3")
     if type(limit) is not int or not 1 <= limit <= 1000:

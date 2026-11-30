@@ -39,7 +39,7 @@ import json
 import posixpath
 from pathlib import PurePosixPath
 
-import preparation
+from daodan.core import preparation
 
 NAME, VERSION, RANK = "django", "daodan/premap/v2", "scanner"
 SCRIPT = "django_routes.py"  # beside this module; `container_runner.TOOLS["django"]` unpacks it at `T/SCRIPT`
@@ -59,8 +59,8 @@ def _manage_folders(context) -> list[str]:
     """The folders of the `manage.py` files that sit at or below a folder whose manifest declares `django`, among the pre-map's packages
     (the ecosystem and the name are the readers' own, `requirements` and the module graph; no import is searched). A package declared in
     another file than the restore's marks (`requirements/base.txt`) is not a folder: the restore does not run there."""
-    from build_units import normalize_pypi_name  # the module graph keeps a `pyproject.toml` name as written (`Django>=5`), `requirements` normalizes
-    from entry_points import frameworks
+    from daodan.core.build_units import normalize_pypi_name  # the module graph keeps a `pyproject.toml` name as written (`Django>=5`), `requirements` normalizes
+    from daodan.core.entry_points import frameworks
     # shortcut: only a `pyproject.toml` or a `requirements.txt` names a folder, and only a `manage.py` (what `django-admin startproject` makes, and
     # the one file whose settings module is Django's own documented entry) starts a load; a project that declares Django without one (a library
     # of apps, a project started from `wsgi.py` alone) has no row and no gap
@@ -74,7 +74,7 @@ def _manage_folders(context) -> list[str]:
 
 
 def commands(context):
-    from container import WORKDIR
+    from daodan.core.container import WORKDIR
     folders = _manage_folders(context)
     if not folders:
         return None
@@ -94,7 +94,7 @@ def commands(context):
 def _stopped(result: dict, command: dict) -> str:
     """Why the script did not give its answer: the limit that ended it, or what it wrote first; and the environment it ran in, for the Python
     is the nearest folder's above, not always the folder's own."""
-    from entry_points import frameworks
+    from daodan.core.entry_points import frameworks
     where = f" (the Python of the environment restored for {command['venv']!r})" if command.get("venv") is not None else ""
     return frameworks.stopped(result, SCRIPT, command["argv"][4], MEMORY_GB) + where
 
@@ -159,7 +159,7 @@ def _schema(route: dict) -> str | None:
     a pattern class of the project), or an argument may hold a `/` (`PathConverter`) or its converter is the project's own: the route stands
     for several path schemas, a gap of the declared routes and never a join. The text of a route that holds `{...}` or starts a segment
     with `:` is read by `path_schema` as a parameter."""
-    import flows
+    from daodan.core import flows
     parts, arguments = route.get("parts"), route.get("arguments")
     if not parts or arguments is None:
         return None
@@ -188,7 +188,7 @@ def _owner(described: dict) -> str:
 
 def _routes(context, folder: str, document: dict, kind: str) -> tuple[list[dict], list[dict]]:
     """The rows and the gaps of one folder's routes."""
-    import flows
+    from daodan.core import flows
     rows, gaps, shared = [], [], {}
     if not document["routes"] and not document["unread"]:
         return rows, [{"kind": "model_partial", "path": folder, "detail": "the URLconf has no route"}]
@@ -245,8 +245,8 @@ def _routes(context, folder: str, document: dict, kind: str) -> tuple[list[dict]
 
 
 def read(context, commands, results):
-    import entries
-    from entry_points import frameworks
+    from daodan.core import entries
+    from daodan.core.entry_points import frameworks
     kind = entries.QUERIES[NAME]["route"]["kind"]
     gaps, rows = [], []
     for command, result in zip(commands, results):

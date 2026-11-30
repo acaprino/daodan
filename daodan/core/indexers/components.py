@@ -32,7 +32,7 @@ import json
 import posixpath
 from pathlib import Path
 
-import preparation
+from daodan.core import preparation
 
 SUFFIXES = {".vue": "vue", ".svelte": "svelte"}
 # Daodan's Vue tool, where the project installs none (npm's registry metadata: MIT,
@@ -47,7 +47,7 @@ MAPS = "/daodan/out/components.json"  # brought back with the index
 def listed(project_dir: Path, files) -> list[dict]:
     """The components among `files` (checkout-relative), each `{rel, kind, ts}`: `ts` when a script of it is
     TypeScript, as the snapshot reads it."""
-    from languages.sfc import mask_non_script
+    from daodan.core.languages.sfc import mask_non_script
     out = []
     for rel in sorted(files):
         kind = SUFFIXES.get(posixpath.splitext(rel)[1].lower())
@@ -168,7 +168,7 @@ def _occ_range(occ, *, enclosing: bool = False) -> list[int]:
 
 def _set_typed_range(occ, values: list[int], *, enclosing: bool) -> None:
     """Write a 3- or 4-int range into `single_line_*` or `multi_line_*`, preserving zero-valued presence."""
-    import scip_pb2
+    from daodan.core import scip_pb2
     if len(values) == 3:
         target = occ.single_line_enclosing_range if enclosing else occ.single_line_range
         target.CopyFrom(scip_pb2.SingleLineRange(
@@ -255,7 +255,7 @@ def _rewrite_document(document, maps: dict, sources: dict) -> None:
     """Rewrite a generated document in place as its component's; non-generated documents stay as they are."""
     if document.relative_path not in maps:
         return
-    import scip_pb2
+    from daodan.core import scip_pb2
     component, entry = maps[document.relative_path]
     lines = segments(entry, sources[component])
     held = _held(document.occurrences, lines)
@@ -303,7 +303,7 @@ def rewrite(index: Path, report: Path, project_dir: Path) -> dict:
     sources = {rel: (Path(project_dir) / rel).read_text(encoding="utf-8", errors="replace")
                for rel, _entry in maps.values()}
     if maps and Path(index).is_file():
-        import scip_pb2
+        from daodan.core import scip_pb2
         parsed = scip_pb2.Index.FromString(Path(index).read_bytes())
         for document in parsed.documents:
             _rewrite_document(document, maps, sources)

@@ -22,12 +22,10 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "daodan" / "core"
-if str(SCRIPTS) not in sys.path:
-    sys.path.insert(0, str(SCRIPTS))
 
-import snapshot  # noqa: E402
-from languages import _treesitter  # noqa: E402
-from snapshot_store import open_snapshot  # noqa: E402
+from daodan.core import snapshot  # noqa: E402
+from daodan.core.languages import _treesitter  # noqa: E402
+from daodan.core.snapshot_store import open_snapshot  # noqa: E402
 from read_manifest import read_manifest  # noqa: E402
 
 PLATFORMS = {"linux-aarch64", "linux-x86_64", "macos-arm64", "macos-x86_64", "windows-aarch64", "windows-x86_64"}
@@ -184,9 +182,8 @@ def test_a_damaged_file_in_daodans_cache_is_replaced(fake_release):
 PLACER = r"""
 import json, sys, time
 from pathlib import Path
-sys.path.insert(0, sys.argv[1])
-from languages import _treesitter
-home, go, pins = Path(sys.argv[2]), Path(sys.argv[3]), json.loads(Path(sys.argv[4]).read_text(encoding="utf-8"))
+from daodan.core.languages import _treesitter
+home, go, pins = Path(sys.argv[1]), Path(sys.argv[2]), json.loads(Path(sys.argv[3]).read_text(encoding="utf-8"))
 _treesitter.PACK_MANIFEST = tuple(pins["manifest"])
 _treesitter.PACK_BUNDLES = {"test-x86_64": tuple(pins["bundle"])}
 data = {_treesitter.manifest_url(): pins["manifest_bytes"].encode(), _treesitter.bundle_url("test-x86_64"): pins["bundle_bytes"].encode()}
@@ -220,8 +217,9 @@ def test_processes_placing_the_release_at_once_each_find_it_whole(tmp_path):
     script, given = tmp_path / "placer.py", tmp_path / "pins.json"
     script.write_text(PLACER, encoding="utf-8")
     given.write_text(json.dumps(pins), encoding="utf-8")
-    placers = [subprocess.Popen([sys.executable, str(script), str(SCRIPTS), str(home), str(go), str(given)],
-                                stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True) for _ in range(6)]
+    env = {**os.environ, "PYTHONPATH": str(SCRIPTS.parents[1])}
+    placers = [subprocess.Popen([sys.executable, str(script), str(home), str(go), str(given)],
+                                env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True) for _ in range(6)]
     go.write_text("", encoding="utf-8")
     outcomes = [placer.communicate(timeout=120) for placer in placers]
     assert [json.loads(out.strip().splitlines()[-1]) if out.strip() else err for out, err in outcomes] == \
@@ -396,10 +394,8 @@ def test_the_real_bundle_loads_a_grammar_from_daodans_cache_offline(tmp_path):
         pytest.skip("the pinned bundle is not in the user's pack cache")
     before = sorted(p.name for p in user.rglob("*"))
     script = f"""
-import sys
 from pathlib import Path
-sys.path.insert(0, {str(SCRIPTS)!r})
-from languages import _treesitter
+from daodan.core.languages import _treesitter
 _treesitter._daodan_home = lambda: Path({str(tmp_path / 'daodan')!r})
 def no_network(url, target, *, sha256=None):
     raise OSError("no network in this test: " + url)
@@ -409,7 +405,7 @@ assert pair is not None, _treesitter.load_failure("c")
 tree = pair[0].parse(b"int f(void) {{ return 1; }}\\n")
 print(tree.root_node.type, tree.root_node.has_error)
 """
-    env = {**os.environ, "TREE_SITTER_LANGUAGE_PACK_MANIFEST_URL": "http://127.0.0.1:9/closed"}
+    env = {**os.environ, "PYTHONPATH": str(SCRIPTS.parents[1]), "TREE_SITTER_LANGUAGE_PACK_MANIFEST_URL": "http://127.0.0.1:9/closed"}
     done = subprocess.run([sys.executable, "-B", "-c", script], capture_output=True, text=True, env=env, timeout=300)
     assert done.returncode == 0, done.stderr
     assert done.stdout.split() == ["translation_unit", "False"]

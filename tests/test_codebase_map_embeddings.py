@@ -14,12 +14,11 @@ from pathlib import Path
 from unittest import mock
 
 SCRIPTS = Path(__file__).resolve().parents[1] / 'daodan/core'
-sys.path.insert(0, str(SCRIPTS))
-import retrieval
-import snapshot
+from daodan.core import retrieval
+from daodan.core import snapshot
 
-if importlib.util.find_spec('embedding_worker'):
-    import embedding_worker as worker
+if importlib.util.find_spec('daodan.core.embedding_worker'):
+    from daodan.core import embedding_worker as worker
 else:
     worker = None
 

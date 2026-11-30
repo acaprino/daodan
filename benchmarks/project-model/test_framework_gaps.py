@@ -23,13 +23,13 @@ import sys
 from pathlib import Path, PurePosixPath
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parents[1] / "daodan" / "core"))
+sys.path.insert(0, str(HERE.parents[1]))
 
-import file_inventory  # noqa: E402
-import premap  # noqa: E402
+from daodan.core import file_inventory  # noqa: E402
+from daodan.core import premap  # noqa: E402
 import score  # noqa: E402
-from languages import _treesitter  # noqa: E402
-from snapshot_store import open_snapshot  # noqa: E402
+from daodan.core.languages import _treesitter  # noqa: E402
+from daodan.core.snapshot_store import open_snapshot  # noqa: E402
 
 FIXTURES, RESULTS = HERE / "fixtures", HERE / "results"
 AT_LEAST = 3  # la regola scritta prima della corsa

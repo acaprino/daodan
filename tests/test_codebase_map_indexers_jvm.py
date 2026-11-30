@@ -32,18 +32,18 @@ from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 SCRIPTS = HERE.parent / "daodan/core"
-for path in (str(SCRIPTS), str(HERE)):
+for path in (str(HERE),):
     if path not in sys.path:
         sys.path.insert(0, path)
 
-import code_graph  # noqa: E402
-import container  # noqa: E402
-import egress  # noqa: E402
-import preparation  # noqa: E402
-import resolve_edges  # noqa: E402
-import engine_tools  # noqa: E402
+from daodan.core import code_graph  # noqa: E402
+from daodan.core import container  # noqa: E402
+from daodan.core import egress  # noqa: E402
+from daodan.core import preparation  # noqa: E402
+from daodan.core import resolve_edges  # noqa: E402
+from daodan.core import engine_tools  # noqa: E402
 import test_codebase_map_code_graph as graph_tests  # noqa: E402
-from indexers import java, jvm, kotlin  # noqa: E402
+from daodan.core.indexers import java, jvm, kotlin  # noqa: E402
 from test_codebase_map_container import FAKE_CLI, tree_digest  # noqa: E402
 
 FIXTURES = HERE / "fixtures/code-graph"
@@ -117,8 +117,8 @@ BUILD_FILES = ("pom.xml", "build.gradle", "build.gradle.kts", "settings.gradle",
 
 def pre_map(project: Path, folder: Path) -> dict:
     """The project's pre-map, as an analysis derives it first: a snapshot outside the project, then the record."""
-    import premap
-    import snapshot
+    from daodan.core import premap
+    from daodan.core import snapshot
     manifest = folder / "manifest.sqlite"
     snapshot.read_project(project, manifest)
     return premap.ensure(manifest)
@@ -1249,8 +1249,8 @@ def check_fixture(test: unittest.TestCase, name: str, result: dict) -> None:
         (configs, _prefix), = result["configs"]
         shutil.copytree(configs, source / "kotlin-configs")
     manifest = scratch / "manifest.sqlite"
-    done = subprocess.run([sys.executable, "-I", "snapshot.py", "write", str(source), "--out", str(manifest),
-                           "--no-engine", "--no-index", "--no-modules"], cwd=SCRIPTS, capture_output=True, text=True,
+    done = subprocess.run([sys.executable, "-B", "-m", "daodan.core.snapshot", "write", str(source), "--out", str(manifest),
+                           "--no-engine", "--no-index", "--no-modules"], cwd=SCRIPTS.parents[1], capture_output=True, text=True,
                           timeout=300)
     test.assertEqual(done.returncode, 0, done.stderr)
     built = {name: graph_tests._built(name, source, manifest)}
@@ -1544,7 +1544,7 @@ class ScipInitTest(unittest.TestCase):
     def setUpClass(cls):
         if os.name != "posix" or not shutil.which("java"):
             raise unittest.SkipTest("no JDK on the PATH, or not a POSIX system: Gradle runs on a JDK, from its script")
-        from resolve_edges import shared_engine_dir
+        from daodan.core.resolve_edges import shared_engine_dir
         name = f"gradle-{jvm.GRADLE[0]}-bin.zip"
         try:
             archive = jvm.fetched(f"{jvm.GRADLE_SITE}{name}", shared_engine_dir("gradle") / name, jvm.GRADLE[1])

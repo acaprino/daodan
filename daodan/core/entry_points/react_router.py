@@ -26,7 +26,7 @@ from __future__ import annotations
 import json
 import posixpath
 
-from entry_points import frameworks
+from daodan.core.entry_points import frameworks
 
 NAME, VERSION, RANK = "react-router", "daodan/premap/v5", "scanner"  # v5: the route's `schema`; v4: the module row with its `exports`, bound by the links; v3: the data functions of the root and of a layout with no path; v2: an absolute child, the root under `app/`, `timeout`
 CLI = {"@react-router/dev": "react-router", "@remix-run/dev": "remix"}  # the package that installs the command -> the command
@@ -91,15 +91,15 @@ def _schema(path: str) -> str | None:
     schemas: a splat (`*`) or an optional segment (`:lang?`, `about?`). React Router's own matcher (`matchPath`) is JavaScript and
     the command prints only the text, so its segments are read as the framework writes them: a text with no grammar, read with
     string operations, as `nextjs._next_path` does."""
-    import flows
+    from daodan.core import flows
     if any(segment == "*" or segment.endswith("?") for segment in path.split("/")):
         return None
     return flows.path_schema(path)
 
 
 def read(context, commands, results):
-    import entries
-    import flows
+    from daodan.core import entries
+    from daodan.core import flows
     table = entries.QUERIES[NAME]
     gaps, routes = [], []  # the routes to bind: (route, file)
     for command, result in zip(commands, results):

@@ -33,9 +33,10 @@ TAG = "inference-audit"
 sys.path.insert(0, str(HERE) if LOCAL else "/audit")
 sys.path.insert(0, SCRIPTS)
 import plugin_scripts  # noqa: E402
-import code_graph as scip_graph  # noqa: E402
-import indexers.java  # noqa: E402
-from indexers import jvm  # noqa: E402
+from daodan.core import code_graph as scip_graph  # noqa: E402
+from daodan.core import indexers  # noqa: E402
+from daodan.core.indexers import java
+from daodan.core.indexers import jvm  # noqa: E402
 from adapters import java  # noqa: E402
 from modal_audit import CASES, _source  # noqa: E402
 
@@ -353,7 +354,7 @@ def local_manifest(folder: Path) -> Path:
     """A copy of the stored snapshot whose root is the checkout extracted into `folder/source`."""
     import shutil
     import sqlite3
-    from snapshot_store import _pack
+    from daodan.core.snapshot_store import _pack
     copy = folder / "snapshot/manifest-local.sqlite"
     shutil.copyfile(folder / "snapshot/manifest.sqlite", copy)
     with sqlite3.connect(copy) as connection:

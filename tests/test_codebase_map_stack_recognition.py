@@ -17,17 +17,16 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "daodan/core"))
 
-import container  # noqa: E402
-import registry_build  # noqa: E402
-import service_registry  # noqa: E402
-import file_inventory  # noqa: E402
-import snapshot  # noqa: E402
-import stack_analyser  # noqa: E402
-import stack_recognition  # noqa: E402
-import technologies  # noqa: E402
-from snapshot_store import open_snapshot  # noqa: E402
+from daodan.core import container  # noqa: E402
+from daodan.core import registry_build  # noqa: E402
+from daodan.core import service_registry  # noqa: E402
+from daodan.core import file_inventory  # noqa: E402
+from daodan.core import snapshot  # noqa: E402
+from daodan.core import stack_analyser  # noqa: E402
+from daodan.core import stack_recognition  # noqa: E402
+from daodan.core import technologies  # noqa: E402
+from daodan.core.snapshot_store import open_snapshot  # noqa: E402
 
 PAYLOAD = ROOT / "tests/fixtures/stack/py-fastapi-compose.payload.json"
 

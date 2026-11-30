@@ -10,7 +10,10 @@ import { slug } from './snapshot.ts';
 import type { Dependency, Premap, Unit } from './snapshot.ts';
 import type { Kept } from './storage.ts';
 
-export const nameOf = (path: string) => path.slice(path.lastIndexOf('/') + 1);
+export const nameOf = (path: string) => {
+  const trimmed = path.endsWith('/') ? path.slice(0, -1) : path;
+  return trimmed.slice(trimmed.lastIndexOf('/') + 1);
+};
 
 // -- the modules -------------------------------------------------------------------------------------------------------
 
@@ -103,15 +106,15 @@ const READ = 'parsed';
 const WHY: Record<string, string> = {
   documentation: 'Documentazione', vendored: 'Copie di librerie', generated: 'Generati', binary: 'File binari', forbidden: 'Contengono segreti',
 };
-export type FileRow = { path: string; moduleId: string; module: string; language: string; lines: number | null; state: string; out: boolean };
+export type FileRow = { path: string; moduleId: string; module: string; language: string; lines: number | null; state: string; out: boolean; mark?: string };
 export function fileRows({ files, excluded, units }: Premap): FileRow[] {
   const holder = moduleOf(units);
-  const row = (path: string, language: string, lines: number | null, state: string, out: boolean): FileRow => {
+  const row = (path: string, language: string, lines: number | null, state: string, out: boolean, mark?: string): FileRow => {
     const { id, name } = holder(path);
-    return { path, moduleId: id, module: name, language, lines, state, out };
+    return { path, moduleId: id, module: name, language, lines, state, out, ...(mark ? { mark } : {}) };
   };
-  return [...files.map(file => row(file.path, file.language, file.lines, file.status === READ ? 'code' : 'listed', false)),
-    ...excluded.map(({ path, why }) => row(path, '', null, why, true))];
+  return [...files.map(file => row(file.path, file.language, file.lines, file.status === READ ? 'code' : 'listed', false, file.mark)),
+    ...excluded.map(({ path, why, mark }) => row(path, '', null, why, true, mark))];
 }
 export const stateName = ({ state, out }: Pick<FileRow, 'state' | 'out'>) => (out ? WHY[state] ?? state : state === 'code' ? 'Codice' : 'Non letto');
 export function stateFacet(rows: readonly FileRow[]): FacetRow[] {
@@ -140,15 +143,15 @@ export function filesVerdict(rows: readonly FileRow[]): { title: string; text: s
 
 // A file of code as it was read: with something in it, with nothing, or not at all.
 export type ReadState = 'read' | 'blind' | 'unread';
-export type ReadRow = { path: string; moduleId: string; module: string; language: string; symbols: number; imports: number; state: ReadState };
+export type ReadRow = { path: string; moduleId: string; module: string; language: string; symbols: number; imports: number; state: ReadState; mark?: string };
 export const READ_STATE: Record<ReadState, string> = { blind: 'Nulla trovato', unread: 'Non letto', read: 'Letto' };
 const ORDER: readonly ReadState[] = ['unread', 'blind', 'read'];
 export const readOrder = (state: ReadState) => ORDER.indexOf(state);
 export function readRows({ files, units }: Premap): ReadRow[] {
   const holder = moduleOf(units);
-  return files.filter(file => file.language).map(({ path, language, status, symbols, imports }) => {
+  return files.filter(file => file.language).map(({ path, language, status, symbols, imports, mark }) => {
     const { id, name } = holder(path);
-    return { path, moduleId: id, module: name, language, symbols, imports, state: status !== READ ? 'unread' : symbols + imports > 0 ? 'read' : 'blind' };
+    return { path, moduleId: id, module: name, language, symbols, imports, state: status !== READ ? 'unread' : symbols + imports > 0 ? 'read' : 'blind', ...(mark ? { mark } : {}) };
   });
 }
 export const readFacet = (rows: readonly ReadRow[]): FacetRow[] => [everything(rows.length),

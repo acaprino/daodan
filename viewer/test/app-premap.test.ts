@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { counted, has } from '../app/facet.ts';
 import {
   categoryFacet, dependenciesIn, dependencyFacts, dependencyRows, fileRows, filesIn, filesVerdict, keptBranches, languageFacet, moduleFacet, moduleOf,
-  modulesVerdict, openBranches, provenanceFacts, readFacet, readIn, readOrder, readRows, readVerdict, scopeFacet, stateFacet, stateName, technologiesIn,
+  modulesVerdict, nameOf, openBranches, provenanceFacts, readFacet, readIn, readOrder, readRows, readVerdict, scopeFacet, stateFacet, stateName, technologiesIn,
   technologiesVerdict, technologyModules, technologyRows, unitFacts, unitOf, unitTree, usedIn,
 } from '../app/premap.ts';
 
@@ -27,14 +27,15 @@ test('a file is of the module whose folder is the nearest above it, and of none 
 });
 
 const file = (path: string, more = {}) => ({ path, language: '', lines: 1, status: 'file-level', symbols: 0, imports: 0, ...more });
-const code = (path: string, language: string, symbols: number, status = 'parsed') => file(path, { language, symbols, status, lines: 9 });
+const code = (path: string, language: string, symbols: number, status = 'parsed', more = {}) => file(path, { language, symbols, status, lines: 9, ...more });
 
 test('the files say how each stands, and are filtered by that, by language and by their whole path', () => {
-  const found = premap({ files: [file('README.md'), code('web/a.ts', 'TypeScript', 2), code('api/a.py', 'Python', 0)], units: [unit('web'), unit('api')],
-    excluded: [{ path: 'dist/', why: 'vendored' }, { path: '.env', why: 'forbidden' }, { path: 'x', why: 'nuovo' }] });
+  const found = premap({ files: [file('README.md'), code('web/a.ts', 'TypeScript', 2, 'parsed', { mark: 'typescript' }), code('api/a.py', 'Python', 0, 'parsed', { mark: 'python' })], units: [unit('web'), unit('api')],
+    excluded: [{ path: 'dist/', why: 'vendored' }, { path: '.env', why: 'forbidden' }, { path: 'x', why: 'nuovo', mark: 'docker' }] });
   const rows = fileRows(found);
-  assert.deepEqual(rows.map(row => [row.path, row.module, stateName(row)]), [['README.md', 'Fuori dai moduli', 'Non letto'], ['web/a.ts', 'web', 'Codice'],
-    ['api/a.py', 'api', 'Codice'], ['dist/', 'Fuori dai moduli', 'Copie di librerie'], ['.env', 'Fuori dai moduli', 'Contengono segreti'], ['x', 'Fuori dai moduli', 'nuovo']]);
+  assert.deepEqual(rows.map(row => [row.path, row.module, stateName(row), row.mark]), [['README.md', 'Fuori dai moduli', 'Non letto', undefined], ['web/a.ts', 'web', 'Codice', 'typescript'],
+    ['api/a.py', 'api', 'Codice', 'python'], ['dist/', 'Fuori dai moduli', 'Copie di librerie', undefined], ['.env', 'Fuori dai moduli', 'Contengono segreti', undefined], ['x', 'Fuori dai moduli', 'nuovo', 'docker']]);
+  assert.deepEqual(['web/a.ts', 'dist/', 'vendor/dist/'].map(nameOf), ['a.ts', 'dist', 'dist']);
   assert.deepEqual(stateFacet(rows).map(row => [row.label, row.count, row.inner ?? false]), [['Tutti', 6, false], ['Codice', 2, false], ['Elencati, non letti', 1, false],
     ['Esclusi', 3, false], ['Contengono segreti', 1, true], ['Copie di librerie', 1, true], ['nuovo', 1, true]]);
   assert.deepEqual(shown(languageFacet(rows)), [['Tutti', 6], ['Python', 1], ['TypeScript', 1]]);
@@ -47,9 +48,9 @@ test('the files say how each stands, and are filtered by that, by language and b
 });
 
 test('the reading says the files it could not read and those it found nothing in, the blind spots first', () => {
-  const rows = readRows(premap({ files: [file('README.md'), code('web/a.ts', 'TypeScript', 2), code('web/b.css', 'CSS', 0), code('web/c.css', 'CSS', 0), code('x.py', 'Python', 0, 'parse-skipped')],
+  const rows = readRows(premap({ files: [file('README.md'), code('web/a.ts', 'TypeScript', 2, 'parsed', { mark: 'typescript' }), code('web/b.css', 'CSS', 0), code('web/c.css', 'CSS', 0), code('x.py', 'Python', 0, 'parse-skipped')],
     units: [unit('web')] }));
-  assert.deepEqual(rows.map(row => [row.path, row.state]), [['web/a.ts', 'read'], ['web/b.css', 'blind'], ['web/c.css', 'blind'], ['x.py', 'unread']]);
+  assert.deepEqual(rows.map(row => [row.path, row.state, row.mark]), [['web/a.ts', 'read', 'typescript'], ['web/b.css', 'blind', undefined], ['web/c.css', 'blind', undefined], ['x.py', 'unread', undefined]]);
   assert.deepEqual(shown(readFacet(rows)), [['Tutti', 4], ['Non letto', 1], ['Nulla trovato', 2], ['Letto', 1]]);
   assert.deepEqual(shown(moduleFacet(rows)), [['Tutti', 4], ['web', 3], ['Fuori dai moduli', 1]]);
   assert.deepEqual(readIn(rows, { query: 'web', state: 'blind', module: 'unit:web' }).map(row => row.path), ['web/b.css', 'web/c.css']);

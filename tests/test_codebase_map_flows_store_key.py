@@ -5,9 +5,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "daodan/core"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import flows  # noqa: E402
+from daodan.core import flows  # noqa: E402
 from test_codebase_map_flows import read_project  # noqa: E402
 
 COMPUTED = "legge db: receiver index not a literal"

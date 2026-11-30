@@ -18,11 +18,11 @@ import pytest
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-sys.path[:0] = [str(HERE / "tools"), str(HERE), str(ROOT / "daodan/core")]
+sys.path[:0] = [str(HERE / "tools"), str(HERE), str(ROOT)]
 
-import container  # noqa: E402
+from daodan.core import container  # noqa: E402
 import fork_stack  # noqa: E402
-import stack_analyser  # noqa: E402
+from daodan.core import stack_analyser  # noqa: E402
 
 
 def component(*items, childs=()):

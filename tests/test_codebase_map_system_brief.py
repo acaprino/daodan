@@ -14,10 +14,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from test_codebase_map_system_map import fixture  # noqa: E402
-import flows  # noqa: E402
-import snapshot  # noqa: E402
+from daodan.core import flows  # noqa: E402
+from daodan.core import snapshot  # noqa: E402
 import test_codebase_map_mcp as mcp_tests  # noqa: E402  the module, so that its tests are not collected twice
-import system_brief  # noqa: E402
+from daodan.core import system_brief  # noqa: E402
 
 PAY, CREATE, RETRY, ORDERS = ("web/checkout.ts::onPayClick", "server/payments.py::create_payment",
                               "server/jobs.py::retry_declined", "server/orders.py::list_orders")
@@ -246,7 +246,7 @@ class DeclaredTests(unittest.TestCase):
         service.create_run(".", "brief", engine=False)
         # The module graph's `imports` and `calls` are added by its first reader (spec of the pipeline, 8.11 step 5, piece
         # A), which reads the build files again: done here, so that what is counted is the brief's own reading.
-        import modules
+        from daodan.core import modules
         modules.ensure_graph(service._run_path("brief") / "snapshot/manifest.sqlite")
         opened = []
         native = Path.open

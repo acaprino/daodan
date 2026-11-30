@@ -2,8 +2,8 @@
 from pathlib import PurePosixPath
 from urllib.parse import urlsplit
 
-from languages import _treesitter as ts
-from source_files import MAX_PARSE_BYTES
+from daodan.core.languages import _treesitter as ts
+from daodan.core.source_files import MAX_PARSE_BYTES
 
 
 GRAMMARS = {".py": "python", ".js": "javascript", ".jsx": "javascript", ".mjs": "javascript", ".cjs": "javascript",

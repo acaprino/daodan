@@ -12,10 +12,9 @@ import sys
 from pathlib import Path
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
-sys.path.insert(0, str(SCRIPTS))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import observed_entries  # noqa: E402
+from daodan.core import observed_entries  # noqa: E402
 from test_codebase_map_entries import flows, snapshot_of  # noqa: E402
 
 LIB = "export function save(n: number) {\n  return n + 1;\n}\n"
@@ -121,7 +120,7 @@ def test_two_functions_on_the_line_the_handler_starts_at_are_told_apart_by_the_c
 
 def test_a_control_the_browser_pressed_is_a_card_with_its_label_event_and_handler(tmp_path):
     """The cards of the paths (`flow_paths`) are the entries of the links: an observed one carries the control's name."""
-    import flow_paths
+    from daodan.core import flow_paths
     manifest = snapshot_of(tmp_path, ALONE)
     keep(manifest, pressed("Save", named("save")))
     _links, cards, _revision = flow_paths._deck(manifest, [])

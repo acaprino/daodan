@@ -19,17 +19,15 @@ from collections import defaultdict
 from pathlib import Path, PurePosixPath
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-if str(SCRIPT_DIR) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_DIR))
 
-import code_graph  # noqa: E402
-import edge_view  # noqa: E402
-import flows  # noqa: E402
-import observed_entries  # noqa: E402
-import semantic_store  # noqa: E402
-from languages import _treesitter, get_adapter  # noqa: E402
-from languages.sfc import mask_non_script  # noqa: E402
-from snapshot_store import _unpack, open_snapshot  # noqa: E402
+from daodan.core import code_graph  # noqa: E402
+from daodan.core import edge_view  # noqa: E402
+from daodan.core import flows  # noqa: E402
+from daodan.core import observed_entries  # noqa: E402
+from daodan.core import semantic_store  # noqa: E402
+from daodan.core.languages import _treesitter, get_adapter  # noqa: E402
+from daodan.core.languages.sfc import mask_non_script  # noqa: E402
+from daodan.core.snapshot_store import _unpack, open_snapshot  # noqa: E402
 
 RESIDUAL, ARGUMENT, ATTRIBUTE, DECORATOR, NOIR, MANIFEST = "residuo", "argomento", "attributo", "decoratore", "noir", "manifesto"
 NEXT = "next"
@@ -1005,7 +1003,7 @@ def compiled(rows: list[dict], manifest: Path) -> list[dict]:
     the method the handler is, the events of a template written in a `.ts` and the calls on another object (a gap with its
     cause). Astro's compiler (`entry_points/astro.py`) gives rows of the same shape for the events of a `.astro` template, which no tree
     reader reads. Without a record of the compiler the rows are the tree reader's, whole."""
-    from entry_points import TEMPLATE_SOURCES
+    from daodan.core.entry_points import TEMPLATE_SOURCES
     found = []
     for source in TEMPLATE_SOURCES:
         recorded = source.recorded(manifest)
@@ -1027,7 +1025,7 @@ def compiled(rows: list[dict], manifest: Path) -> list[dict]:
 
 def _stored_rows(manifest: Path, inputs=None) -> list[dict]:
     """Persist verified AST bindings once, including unbound names that a store rule may resolve later."""
-    import snapshot
+    from daodan.core import snapshot
     manifest = Path(manifest)
     path = manifest.with_name("entry-candidates.json")
     stamp = flows._links_stamp(manifest, premap=False)
@@ -1069,7 +1067,7 @@ def _observed(manifest: Path, static: list[dict]) -> list[dict]:
 def _declared_rows(manifest):
     """The declared rows as the links bind them (`flows.bind_declared`), with the rules recorded beside the snapshot, which the links are made
     with: the rows of the pre-map and of the entry points are on the module, with their exports, and a closure a rule names by its route is on that node here too."""
-    from entry_points.flow_entries import evidence
+    from daodan.core.entry_points.flow_entries import evidence
     rows = evidence(manifest)[0]
     if not rows:
         return rows

@@ -6,9 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "daodan/core"
-if str(SCRIPTS) not in sys.path:
-    sys.path.insert(0, str(SCRIPTS))
-import support_table  # noqa: E402
+from daodan.core import support_table  # noqa: E402
 
 
 class SupportTableTests(unittest.TestCase):
@@ -72,9 +70,9 @@ class StackSectionTests(unittest.TestCase):
     def test_an_own_reading_is_what_its_readers_read_and_every_reader_is_tied_to_an_entry(self):
         from unittest import mock
 
-        import languages
-        from indexers import components, css, css_tailwind
-        from languages import sfc
+        from daodan.core import languages
+        from daodan.core.indexers import components, css, css_tailwind
+        from daodan.core.languages import sfc
         text, rows = self.rows(self.REGISTRY)
         head = next(line for line in text.splitlines() if line.startswith("| Voce |"))
         column = head.split(" | ").index("Lettura propria")

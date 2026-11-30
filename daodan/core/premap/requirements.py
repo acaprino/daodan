@@ -22,9 +22,9 @@ import re
 import tempfile
 import tomllib
 
-from build_units import normalize_pypi_name, requirement_version
-import preparation
-from premap.origins import origin
+from daodan.core.build_units import normalize_pypi_name, requirement_version
+from daodan.core import preparation
+from daodan.core.premap.origins import origin
 
 NAME, VERSION, RANK = "requirements", "daodan/premap/v2", "reader"
 # pip-compile's header names the `.in` it compiled: a comment, text without grammar.
@@ -218,7 +218,7 @@ def _parse(text: str) -> dict:
 def _in_files(context) -> dict[str, str]:
     """The `.in` requirements files of the folders the snapshot holds: the snapshot does not inventory `.in`, so
     they are read from disk, in those folders only (the map's perimeter)."""
-    import confinement
+    from daodan.core import confinement
     found = {}
     for folder in sorted(context.inventory.directories):
         base = context.root / folder if folder != "." else context.root
@@ -241,7 +241,7 @@ def run(context):
     if not files:
         return None
     text = lambda rel: disk[rel] if rel in disk else inventory.text(rel)  # noqa: E731
-    from premap.module_graph import references
+    from daodan.core.premap.module_graph import references
     ref = references(context.graph)
     python = sorted((m["members"][0]["path"] for m in context.graph["modules"]
                      if m["provenance"] == "build" and "python" in m["ecosystems"]), key=lambda r: -len(r))

@@ -15,9 +15,8 @@ from pathlib import Path
 from unittest import mock
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
-sys.path.insert(0, str(SCRIPTS))
-import snapshot  # noqa: E402
-import snapshot_store  # noqa: E402
+from daodan.core import snapshot  # noqa: E402
+from daodan.core import snapshot_store  # noqa: E402
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
 GRAPHS = sorted(path for base in ("code-graph", "css-graph", "clang-reader")
@@ -42,7 +41,7 @@ class SnapshotSplitTests(unittest.TestCase):
     def test_inventory_then_reading_is_what_read_project_writes_in_both_formats_and_keeps_the_walk(self):
         """On the graph fixtures: the inventory lists the files in the walk's order, and its reading, `read_project` (the
         two writes in one call) and the JSON snapshot have the same keys and the same logical digest."""
-        import file_inventory
+        from daodan.core import file_inventory
         for fixture in GRAPHS:
             with self.subTest(fixture=f"{fixture.parent.name}/{fixture.name}"):
                 root = self.tree(fixture)
@@ -73,7 +72,7 @@ class SnapshotSplitTests(unittest.TestCase):
                                      {key: entries[path][key] for key in ("size", "mtime", "raw_hash")}, path)
 
     def test_the_reading_takes_files_and_language_from_the_inventory(self):
-        import file_inventory
+        from daodan.core import file_inventory
         root = self.base / "tree"
         root.mkdir()
         (root / "shape.h").write_text("int area(int side);\n", encoding="utf-8")
@@ -96,7 +95,7 @@ class SnapshotSplitTests(unittest.TestCase):
         """`.rb` is not in the inventory and none of its bytes is read; `.php` is, with no language of Daodan's. Both
         are counted from their names alone: a suffix several languages list stays under the suffix, a name Linguist
         does not give is `Unknown`, and a file Daodan reads is not counted."""
-        import file_inventory
+        from daodan.core import file_inventory
         root = self.base / "tree"
         root.mkdir()
         for name in ("app.rb", "lib.rb", "index.php", "main.py", "data.xyzzy", "Dockerfile", "docs/guide.txt"):
@@ -120,7 +119,7 @@ class SnapshotSplitTests(unittest.TestCase):
             self.assertEqual(store.get("excluded"), header["excluded"], "and what it left out")
 
     def test_a_file_changed_between_the_two_writes_is_recorded_as_read(self):
-        import file_inventory
+        from daodan.core import file_inventory
         root = self.base / "tree"
         root.mkdir()
         (root / "one.py").write_text("VALUE = 1\n", encoding="utf-8")
@@ -142,7 +141,7 @@ class SnapshotSplitTests(unittest.TestCase):
         """Between the two writes one file is edited, one removed, one grows past the size limit: none of them keeps
         its previous entry, even on the bulk copy from a SQLite snapshot. A header from the inventory with another
         language than the previous entry's is read again in the inventory's language."""
-        import file_inventory
+        from daodan.core import file_inventory
         root = self.base / "tree"
         root.mkdir()
         for name, text in (("a.py", "A = 1\n"), ("b.py", "B = 1\n"), ("c.py", "C = 1\n"), ("d.py", "D = 1\n"),

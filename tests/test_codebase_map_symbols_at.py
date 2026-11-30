@@ -12,10 +12,9 @@ import unittest
 from pathlib import Path
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
-sys.path.insert(0, str(SCRIPTS))
-import mcp_service
-import snapshot
-from snapshot_store import open_snapshot
+from daodan.core import mcp_service
+from daodan.core import snapshot
+from daodan.core.snapshot_store import open_snapshot
 
 SOURCE = (
     "class Box:\n"
@@ -174,8 +173,8 @@ class SymbolsAtDiffTests(unittest.TestCase):
     def test_the_command_line_reads_ranges_and_a_diff_file(self):
         def run(*args):
             proc = subprocess.run(
-                [sys.executable, str(SCRIPTS / "snapshot.py"), *map(str, args)],
-                capture_output=True, text=True)
+                [sys.executable, "-m", "daodan.core.snapshot", *map(str, args)],
+                cwd=SCRIPTS.parents[1], capture_output=True, text=True)
             self.assertEqual(proc.returncode, 0, proc.stderr)
             return json.loads(proc.stdout)
 

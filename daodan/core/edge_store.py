@@ -9,8 +9,8 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-import semantic_store
-from snapshot_store import _pack, _unpack, logical_digest
+from daodan.core import semantic_store
+from daodan.core.snapshot_store import _pack, _unpack, logical_digest
 
 
 EDGE_SCHEMA = 5

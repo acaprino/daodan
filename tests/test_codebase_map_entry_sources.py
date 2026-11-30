@@ -5,10 +5,10 @@ from unittest.mock import Mock
 import pytest
 
 from test_codebase_map_container_runner import manifest_of, entry_points, premap
-import flows
-from premap import cargo, python_build, renovate
-from entry_points import nextjs, noir, react_router
-from entry_points.flow_entries import evidence
+from daodan.core import flows
+from daodan.core.premap import cargo, python_build, renovate
+from daodan.core.entry_points import nextjs, noir, react_router
+from daodan.core.entry_points.flow_entries import evidence
 
 
 @pytest.mark.parametrize("extra", [
@@ -37,8 +37,8 @@ def test_legacy_python_entries_wait_for_refresh_but_cargo_stays_available(tmp_pa
         '[project.scripts]\nrun="pkg.cli:main"\n[tool.setuptools.package-dir]\npkg="src/real"\n'})
     report = premap.write(manifest, sources=(python_build,))
     report["sources"][0]["source"] = "python-build@daodan/premap/v2"
-    from entry_points.flow_entries import declarations
-    from snapshot_store import open_snapshot
+    from daodan.core.entry_points.flow_entries import declarations
+    from daodan.core.snapshot_store import open_snapshot
     with open_snapshot(manifest) as store:  # an older pre-map carried the declared entries, bound to the symbols
         report["declared_entries"] = declarations(report["units"], store)
     report["declared_entries"][0].update(symbol="pkg/cli.py::main", site="pkg/cli.py:1")
@@ -91,7 +91,7 @@ def test_one_endpoint_outside_the_project_survives_as_a_gap_beside_the_valid_rou
 def test_a_framework_source_runs_only_for_a_framework_the_stack_found():
     """`find_entry_points` follows the stack: a source `registry_build.READERS` names runs for an id of it the stack found, Noir
     on every project, and without the stack's ids (None) every source runs. Each source READERS names is one of `SOURCES`."""
-    from registry_build import READERS
+    from daodan.core.registry_build import READERS
     readers = {entry_points._reader(source) for source in entry_points.SOURCES}
     assert {path for path in READERS.values() if path.startswith("entry_points/")} == readers - {"entry_points/noir.py"}
     assert entry_points._chosen(None, None) == entry_points.SOURCES
@@ -102,8 +102,8 @@ def test_a_framework_source_runs_only_for_a_framework_the_stack_found():
 def test_the_entry_points_follow_the_frameworks_of_the_stack_record_of_its_inventory(tmp_path):
     """A stack record of this inventory chooses the sources, and the record is stale once it names other frameworks; a stack
     that did not run, or a record of another inventory, chooses nothing."""
-    import stack_recognition
-    from snapshot_store import inventory_digest, open_snapshot
+    from daodan.core import stack_recognition
+    from daodan.core.snapshot_store import inventory_digest, open_snapshot
     _, manifest = manifest_of(tmp_path, {"web/package.json": '{"dependencies": {"next": "15.0.0"}}\n'})
     with open_snapshot(manifest) as store:
         digest = inventory_digest(store)
@@ -136,7 +136,7 @@ def test_the_entry_points_follow_the_frameworks_of_the_stack_record_of_its_inven
 def test_the_entry_points_are_a_step_of_their_own_after_scan(tmp_path):
     """`scan` writes the pre-map and no entry point; `find_entry_points`, the step after it, writes their record and says what
     it does under its own name."""
-    import pipeline
+    from daodan.core import pipeline
     _, manifest = manifest_of(tmp_path, {"api.py": "def submit():\n    pass\n"})
     result = pipeline.run(manifest, start="find_modules", stop="find_modules", fast_scan=True)
     assert "failed" not in result["find_modules"] and not entry_points.path(manifest).exists()

@@ -39,7 +39,7 @@ import json
 import posixpath
 from pathlib import PurePosixPath
 
-from entry_points import frameworks
+from daodan.core.entry_points import frameworks
 
 NAME, VERSION, RANK = "sveltekit", "daodan/premap/v3", "scanner"  # v3: the route's `schema`
 PACKAGES = ("@sveltejs/kit",)
@@ -103,15 +103,15 @@ def _schema(route: str) -> str | None:
     text with no grammar, read with string operations, as `nextjs._next_path` does."""
     # shortcut: a route under a group has no schema, so Noir's `/cart` and the row of `/(shop)/cart` stay two, when a SvelteKit writes each id's URL: read it there
     # shortcut: an escaped character (`[x+2f]`) reads as a parameter, when a project uses one
-    import flows
+    from daodan.core import flows
     if any(s.startswith("(") and s.endswith(")") or "[..." in s or "[[" in s for s in route.split("/")):
         return None
     return flows.path_schema(route.replace("[", "{").replace("]", "}"))
 
 
 def read(context, commands, results):
-    import entries
-    import flows
+    from daodan.core import entries
+    from daodan.core import flows
     table = entries.QUERIES[NAME]
     gaps, files = [], []  # the files to bind: (route id, file)
     for command, sync, printed in zip(commands[::2], results[::2], results[1::2]):

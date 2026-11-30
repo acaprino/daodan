@@ -11,11 +11,10 @@ import shutil
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "daodan/core"))
 
-import premap  # noqa: E402
-from premap import cmake  # noqa: E402
-import snapshot  # noqa: E402
+from daodan.core import premap  # noqa: E402
+from daodan.core.premap import cmake  # noqa: E402
+from daodan.core import snapshot  # noqa: E402
 
 CORPUS = ROOT / "benchmarks/project-model/fixtures"
 ANSWERS = Path(__file__).with_name("fixtures") / "premap" / "cmake"
@@ -262,7 +261,7 @@ def test_a_profile_whose_packages_have_no_binary_is_a_gap_naming_it_and_the_sour
 
 
 def test_the_snapshot_records_the_profiles_a_profiles_folder_holds(tmp_path):
-    import source_files
+    from daodan.core import source_files
     (tmp_path / "profiles").mkdir()
     for name in ("profiles/debug", "profiles/notes.md", "other/debug"):
         (tmp_path / name).parent.mkdir(exist_ok=True)

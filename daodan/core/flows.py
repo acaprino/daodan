@@ -88,16 +88,14 @@ from functools import cache, cached_property
 from pathlib import Path, PurePosixPath
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-if str(SCRIPT_DIR) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_DIR))
 
-import binder  # noqa: E402
-import edge_view  # noqa: E402
-from link_types import ANY_SERVICE, REST, join  # noqa: E402
-import semantic_store  # noqa: E402
-import snapshot  # noqa: E402
-from snapshot_store import _unpack, open_snapshot  # noqa: E402
-from languages.semantic import NAMELESS  # noqa: E402
+from daodan.core import binder  # noqa: E402
+from daodan.core import edge_view  # noqa: E402
+from daodan.core.link_types import ANY_SERVICE, REST, join  # noqa: E402
+from daodan.core import semantic_store  # noqa: E402
+from daodan.core import snapshot  # noqa: E402
+from daodan.core.snapshot_store import _unpack, open_snapshot  # noqa: E402
+from daodan.core.languages.semantic import NAMELESS  # noqa: E402
 
 RULES_SCHEMA = "daodan/flow-rules/v1"
 LINKS_SCHEMA = "daodan/flow-links/v4"  # callee-based effects inherit conflicting evidence
@@ -161,8 +159,8 @@ def validate_rules(rules: list, *, recorded=False) -> list[dict]:
         if not isinstance(rule, dict) or rule.get("link") not in LINKS:
             raise ValueError(f"{where}: link must be one of {', '.join(LINKS)}")
         if "shape" in rule or "reader" in rule:
-            import entries
-            import entry_points
+            from daodan.core import entries
+            from daodan.core import entry_points
             if rule.get("source") != "modello":
                 raise ValueError(f"{where}: supplied classifications must have source modello; registry decisions come from Daodan")
             if set(rule) != {"link", "reader", "shape", "entry", "source"} or rule["link"] != "ingresso" or (
@@ -190,7 +188,7 @@ def validate_rules(rules: list, *, recorded=False) -> list[dict]:
         if missing:
             raise ValueError(f"{where}: {rule['link']} needs {', '.join(missing)}")
         if rule["link"] == "ingresso" and not recorded:
-            import entries
+            from daodan.core import entries
             # These two spellings are stored in maps and v1 rule files predating the ten entry kinds.
             if rule["entry"] not in (*entries.ENTRY_KINDS, "azione", "lavoro pianificato"):
                 raise ValueError(f"{where}: unknown entry kind {rule['entry']!r}")
@@ -255,7 +253,7 @@ class Tree:
     def assigned(self) -> list[tuple[str, tuple[int, int], object]]:
         """Where the file gives a name a value, `(name, (line, column), value node)`: `name = value`,
         `const name = value`; not a keyword argument, a default or an operand."""
-        import entries
+        from daodan.core import entries
         return [item for item in entries._assignments({}, self.file, self.source, self.root)
                 if item[2].parent.type in ASSIGNMENTS]
 
@@ -359,7 +357,7 @@ class Facts:
         """A file's tree, read once and kept while its neighbours are read; else why it has none: `""` when the file
         is not the snapshot's text any more, else that no grammar is known for it or that its grammar did not load."""
         if file not in self._trees:
-            import entries
+            from daodan.core import entries
             if len(self._trees) >= TREES:
                 del self._trees[next(iter(self._trees))]
             source, grammar = entries._file(self, file, template=False)
@@ -381,7 +379,7 @@ class Facts:
 
     @cached_property
     def classes(self) -> dict[str, list[dict]]:
-        import entries
+        from daodan.core import entries
         return entries._classes(self)
 
     def bindings(self, file: str, scope: str | None, name: str) -> tuple[list[tuple] | None, str | None]:
@@ -404,7 +402,7 @@ class Facts:
 
     def element(self, file: str, span: list) -> bool:
         """Whether the read at `span` is the name of an element's tag (`<Paywall />`), in a file of JSX."""
-        import entries
+        from daodan.core import entries
         tree = self.tree(file) if self.grammar(file) in entries.JSX_GRAMMARS else None
         if not isinstance(tree, Tree):
             return False
@@ -414,7 +412,7 @@ class Facts:
 
     def property_label(self, declaration: dict) -> str | None:
         """The property an anonymous function is the value of: `name: (...) => ...`."""
-        import entries
+        from daodan.core import entries
         tree = self.tree(declaration["file"])
         if not isinstance(tree, Tree) or not declaration.get("span"):
             return None
@@ -528,7 +526,7 @@ class Facts:
         """The text of a string literal, or of a constant bound to one; None when computed: a concatenation, a
         parameter, a name the snapshot does not resolve. A template keeps its `${...}` parts for the caller to
         accept or refuse."""
-        import entries
+        from daodan.core import entries
         node = _unwrapped(node)
         if node is None:
             return None
@@ -545,7 +543,7 @@ class Facts:
 
     def handler(self, node, source: bytes, file: str) -> str | None:
         """The function an action argument names, directly or as the one call of an arrow."""
-        import entries
+        from daodan.core import entries
         line, column = entries._at(node)
         if node.type == "identifier":
             found = self.targets(entries._text(source, node), file, line, column, ("function", "method"))
@@ -565,7 +563,7 @@ class Facts:
 
     def passed_function(self, node, source: bytes, file: str) -> str | None:
         """The function an argument passes by name: `handler`, or `module.handler` from a file this one imports."""
-        import entries
+        from daodan.core import entries
         if node.type == "identifier":
             found = self.targets(entries._text(source, node), file, *entries._at(node), ("function", "method"))
             return self.node(found[0]) if found else None
@@ -612,7 +610,7 @@ class Facts:
 
 def _key_name(node, tree: Tree) -> str | None:
     """The name an object key writes: an identifier, or a text; None for a computed key or a variable."""
-    import entries
+    from daodan.core import entries
     if node is None:
         return None
     if node.type in ("property_identifier", "private_property_identifier"):
@@ -624,7 +622,7 @@ def _members(node, tree: Tree) -> tuple[dict[str, object], bool] | None:
     """The named entries of an object literal, `{name: value node}` (None for a method), and whether other members may
     exist that these do not name: a spread, a computed key (`['method']`) and a prototype (`__proto__: {...}`) may each set
     any member; None when the node is no object literal. A key that is no name (a number) names no member we read."""
-    import entries
+    from daodan.core import entries
     node = _unwrapped(node)
     if node is None or node.type not in OBJECTS:
         return None
@@ -650,7 +648,7 @@ def _positional(node, tree: Tree) -> list | None:
     """The arguments of a call node as `_read_call` lists them: a node each, None where the argument has a keyword
     (`f(a, key=b)`: its place is not the one a rule counts, `_argument` reads it by the engine's binding, `_named`);
     None when the node is no call."""
-    import entries
+    from daodan.core import entries
     listed = node.child_by_field_name("arguments")
     if listed is None or not listed.children or listed.children[0].type != "(":
         return None
@@ -672,8 +670,8 @@ def _read_call(facts: Facts, ref: dict, parts: list[str]) -> dict | str:
     arguments (`_positional`), the file's tree, and what `_argument` needs to read an argument passed by name: the
     functions the engine ends the call in (`callees`, its `external_symbols`) and the names of their parameters by place
     (`parameters`, the client table's row, `http_wrappers.asked`; None for any other call)."""
-    import entries
-    import http_wrappers
+    from daodan.core import entries
+    from daodan.core import http_wrappers
     span = ref.get("span") or [None] * 4
     tree = facts.tree(ref["file"])
     if isinstance(tree, str):
@@ -691,7 +689,7 @@ def _read_call(facts: Facts, ref: dict, parts: list[str]) -> dict | str:
 def _parameter(symbol: str, callee: str) -> str | None:
     """The name of the parameter of `callee` that the engine's `symbol` is: in SCIP's grammar the callee's symbol
     followed by one parameter descriptor (scip-python's `request().(method)`); None for any other symbol."""
-    import code_graph
+    from daodan.core import code_graph
     found = code_graph.descriptors(symbol[len(callee):]) if symbol.startswith(callee) else []
     return found[0][0] if len(found) == 1 and found[0][1] == "parameter" else None
 
@@ -707,7 +705,7 @@ def _argument(call: dict, index: int, facts) -> object:
     argument is it; None when an argument passed by name may be it and the engine binds that keyword to no parameter
     of the function called, the cause in `call["unbound"]`. A call with no `parameters` reads its arguments by place
     alone: one passed by name is None."""
-    import entries
+    from daodan.core import entries
     args, parameters = call["args"], call.get("parameters")
     if index < len(args) and args[index] is not None:
         return args[index]
@@ -731,7 +729,7 @@ def _argument(call: dict, index: int, facts) -> object:
 def _not_literal(call: dict) -> str:
     """Why a value is a gap: an argument passed by name the engine binds to no parameter (`_argument`), else it is
     computed, or its grammar has no reader of strings (`QUERIES["strings"]`)."""
-    import entries
+    from daodan.core import entries
     if call.get("unbound"):
         return call["unbound"]
     grammar = call["tree"].grammar
@@ -796,7 +794,7 @@ def _store_index(node):
 def _store_key(value, tree: Tree, facts) -> str | None:
     """The key a handle's value names: `store.key`, or `store[KEY]` where KEY is a constant text; None when it is
     neither."""
-    import entries
+    from daodan.core import entries
     node = _unwrapped(value)
     if node is None:
         return None
@@ -813,7 +811,7 @@ def _unread_index(index, call: dict, facts) -> str:
     """Why the index of a receiver is no text: one cause for each case, so a gap says what is missing. An attribute of
     `self`/`this`, or a dotted name, is read through the engine's declaration of it (`Facts.literal`); it is a gap when
     the engine names none as written once."""
-    import entries
+    from daodan.core import entries
     tree, node = call["tree"], _unwrapped(index)
     if node is not None and node.type in MEMBERS and _dotted(node):
         if any(ref.get("binding_id") for ref in facts.reads.get((tree.file, *entries._at(node)), ())):
@@ -849,7 +847,7 @@ def _handle(call: dict, facts) -> tuple[str | None, str | None]:
     or the receiver itself, `store[KEY]` (`_inline_handle`).
     No key and no `why`: the receiver is no handle of the store (a parameter, an import, a value of another shape);
     `why`: the snapshot does not tell what the receiver is, it is assigned from several keys, or its index is no constant."""
-    import entries
+    from daodan.core import entries
     tree, receiver = call["tree"], call["parts"][:-1]
     name = ".".join(receiver)
     if receiver[:1] == [DYNAMIC]:
@@ -882,7 +880,7 @@ def _bound(call, tree: Tree):
     """What the value of a call node is bound to, awaited or not: `("name", name node)` for `const name = call()`, or
     `("pattern", [(key, variable)])` for `const { key, other: variable } = call()` (the variable None where the entry
     names none); None when the call is not the whole value of a declaration."""
-    import entries
+    from daodan.core import entries
     node = call
     while node.parent is not None and node.parent.type in WRAPPERS:
         node = node.parent
@@ -911,7 +909,7 @@ def _read_on(call: dict, facts, name_node) -> list[str] | None:
     """The properties read on the variable a call's value is held in, in the order written: the reads and the calls of
     the snapshot below its declaration whose first part the snapshot's scopes bind to that variable (a closure counts,
     a variable of the same name in a function inside does not)."""
-    import entries
+    from daodan.core import entries
     tree = call["tree"]
     name, at = entries._text(tree.source, name_node), entries._at(name_node)
     declared = facts.bound(tree.file, call["scope"], name)
@@ -928,7 +926,7 @@ def _selector(node, tree: Tree) -> list[str] | None:
     """The fields a selector reads of its parameter, in the order written: `s => s.field`, `lambda s: s.field`,
     through a wrapper that passes it on (`shallow(s => ...)`); a field read on another variable of the same name inside
     a function in it is not its own. None where the argument is no function of a single named parameter."""
-    import entries
+    from daodan.core import entries
     while node is not None and node.type not in LAMBDAS and node.child_by_field_name("arguments") is not None:
         node = next((value for _, value in entries._arguments(node, tree.source)[:1]), None)
     if node is None or node.type not in LAMBDAS or (name := entries._props(node, tree.source)[1]) is None:
@@ -951,7 +949,7 @@ def _object_keys(node, tree: Tree) -> list[str] | None:
     """Keys an object literal names, or those of every object a function argument returns (a value in parentheses, or
     the `return` of its own body, not of a function inside it). A spread or a computed key adds nothing; with no named
     key at all the answer is None."""
-    import entries
+    from daodan.core import entries
     node = _unwrapped(node)
     if node is None:
         return None
@@ -972,7 +970,7 @@ def _object_keys(node, tree: Tree) -> list[str] | None:
 
 
 def _keys(spec: str, call, facts) -> list[str] | None:
-    import entries
+    from daodan.core import entries
     tree, call["unread"] = call["tree"], None  # `unread`: why the answer is a gap, where the key is not what is missing
     if spec == "holder":
         key, call["unread"] = _handle(call, facts)
@@ -1007,7 +1005,7 @@ def _handler_index(spec: str, args: list) -> int:
 
 def _route_handler(facts: Facts, spec: str, call: dict) -> str | None:
     """The symbol a route registered with a handler argument belongs to."""
-    import entries
+    from daodan.core import entries
     args = call["args"]
     index = _handler_index(spec, args)
     if not 0 <= index < len(args) or args[index] is None:
@@ -1024,7 +1022,7 @@ def _name_written_handlers(facts: Facts, view: dict, rules: list[dict]) -> None:
 
 def _written_names(facts: Facts, view: dict, rules: list[dict]) -> dict[str, str]:
     """The functions written in place as route handlers that `rules` name, by their route; nothing is named here."""
-    import entries
+    from daodan.core import entries
     names = {}
     for ref in view["references"]:
         parts = [str(part) for part in ref.get("parts") or []]
@@ -1046,11 +1044,11 @@ def bind_declared(declared: list[dict], facts: Facts, view: dict, rules: list[di
     handler a rule offers is named by that route first, and then the binder names the closures Noir cites, so that both end on the same nodes.
     Where the rules name no such function, the routes are bound as the step of the entry points of `manifest` binds them, with no rule
     (`entry_points.bound`, the one its record keeps for this reading), and only the manifests' rows here: the same binding."""
-    import entries
+    from daodan.core import entries
     written = [r for r in rules if "written" in r and "shape" not in r and r["link"] == "offre" and r.get("handler")]
     names = _written_names(facts, view, written) if written else {}
     if not names and manifest is not None:
-        import entry_points
+        from daodan.core import entry_points
         try:
             record = entry_points.read_record(manifest)
         except (OSError, KeyError, TypeError, ValueError):
@@ -1121,7 +1119,7 @@ def _spec_routes(rows: list[dict], offered: list[dict]) -> tuple[list[dict], lis
 
 def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
     """Accesses, deduced links, entry points and gaps of a snapshot under the given rules."""
-    import entries as entry_reader
+    from daodan.core import entries as entry_reader
     by_callee, written, attributes = defaultdict(list), [], []
     decisions = validate_rules([rule for rule in rules if "shape" in rule])
     for rule in rules:
@@ -1139,14 +1137,14 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
         view = edge_view.load_edge_view(store)
         facts = Facts(store, db, view)
         candidates = entry_reader._cached_rows(manifest, (facts, db, view))
-        import entry_points
-        from entry_points.flow_entries import evidence
+        from daodan.core import entry_points
+        from daodan.core.entry_points.flow_entries import evidence
         declared, source_gaps = evidence(manifest)
         resolver = semantic_store._Resolver(db)
         declared = bind_declared(declared, facts, view, rules, manifest)
         # The HTTP calls the engine resolves into the client table, read with no model: the rule each proved wrapper
         # proposes, and a call of the client outside them, read as a `rotta` rule reads it (`http_wrappers.asked`).
-        import http_wrappers
+        from daodan.core import http_wrappers
         proposed, proved = http_wrappers.applied(facts, view, rules)
         for rule in proposed:
             by_callee[rule["callee"]].append(rule)
@@ -1188,7 +1186,7 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
                         "node": (facts.node(named_callback[0]) if len(named_callback) == 1 else None) or caller})
             # Delegate cross-boundary IPC calls (e.g. Tauri invoke -> Rust command) to the registered link router.
             native = None
-            import link_strategies
+            from daodan.core import link_strategies
             for ipc_match, ipc_gap in link_strategies.default_link_router().match_ref(ref, facts, caller, site):
                 if ipc_match is not None:
                     native = ipc_match.attributes["native"]
@@ -1432,7 +1430,7 @@ def _symbol_coverage(symbols_by_file, entries, edges):
 @cache
 def _links_reader_digest() -> str:
     """Installed link readers and rules; one bounded read of Daodan's own code per process."""
-    from entry_points import FRAMEWORK_SOURCES, TEMPLATE_SOURCES
+    from daodan.core.entry_points import FRAMEWORK_SOURCES, TEMPLATE_SOURCES
     digest = hashlib.sha256()
     for path in (Path(__file__), SCRIPT_DIR / "binder.py", SCRIPT_DIR / "edge_view.py", SCRIPT_DIR / "edge_store.py", SCRIPT_DIR / "entries.py",
                  SCRIPT_DIR / "entry_points" / "__init__.py", SCRIPT_DIR / "entry_points" / "flow_entries.py",
@@ -1447,16 +1445,16 @@ def _links_reader_digest() -> str:
 
 
 def _links_stamp(manifest: Path, *, premap=True) -> list:
-    import modules
-    from store_graph import source_stamp
+    from daodan.core import modules
+    from daodan.core.store_graph import source_stamp
     edges = manifest.with_name("engine-edges.sqlite")
     files = (manifest, manifest.with_name(manifest.name + "-wal"), edges, edges.with_name(edges.name + "-wal"),
              modules.graph_name(manifest), manifest.with_name(modules.LEDGER_FILE))
     if premap:  # the pre-map's record, the entry points', and the stack step's: its services are the links' external nodes
-        import entry_points
-        import observed_entries
-        import technologies
-        from premap import path
+        from daodan.core import entry_points
+        from daodan.core import observed_entries
+        from daodan.core import technologies
+        from daodan.core.premap import path
         files += (path(manifest), entry_points.path(manifest), technologies.path(manifest),
                   manifest.with_name(observed_entries.FILE))
     stamp = []
@@ -1471,7 +1469,7 @@ def _links_stamp(manifest: Path, *, premap=True) -> list:
 
 
 def _links_key(rules, stamp, languages):
-    import engine_pass
+    from daodan.core import engine_pass
     engines = sorted({(spec.name, engine_pass.adapter_fingerprint(spec.indexer))
                       for language in languages if (spec := engine_pass.ENGINE_LANGUAGES.get(language))})
     payload = [LINKS_SCHEMA, _links_reader_digest(), rules, stamp, engines]
@@ -1480,7 +1478,7 @@ def _links_key(rules, stamp, languages):
 
 def _links_languages(manifest: Path, store=None) -> list[str]:
     """Only a present edge store makes its official indexers inputs to a result."""
-    import engine_pass
+    from daodan.core import engine_pass
     if not manifest.with_name("engine-edges.sqlite").is_file():
         return []
     if store is None:
@@ -1491,7 +1489,7 @@ def _links_languages(manifest: Path, store=None) -> list[str]:
 
 def cached_links(manifest: Path, rules: list[dict], *, with_key: bool = False):
     """Reuse links only for the same inputs, reader implementation and relevant native analyzers."""
-    import modules
+    from daodan.core import modules
     manifest = Path(manifest)
     destination = manifest.with_name("flow-links.json")
     try:
@@ -1544,7 +1542,7 @@ def _observed_entries(manifest: Path, store, facts, gaps: list[dict]) -> list[di
     at the first control that reached it, and `link_facts` leaves it out where a static reader starts there. A static
     candidate of the same name does not leave it out: it may start from another function (a member of a type that the
     handler implements), and the two are told apart by the function."""
-    import observed_entries
+    from daodan.core import observed_entries
     found: dict[str, dict] = {}
     for row in observed_entries.rows(manifest, [], set(store.iter_paths())):  # no static row: the function is the identity, not the name
         at = row.get("at")
@@ -1569,7 +1567,7 @@ def _observed_entries(manifest: Path, store, facts, gaps: list[dict]) -> list[di
 
 def _classify_entries(candidates, attributes, decisions, held, actions, found, gaps):
     """Apply classifications to snapshot evidence, including the original attribute glob rules."""
-    import entries
+    from daodan.core import entries
     registered = entries.registry_rules(candidates)
     by_shape = {(r["reader"], r["shape"]): r for r in [*decisions, *registered]}
     for item in candidates:
@@ -1612,8 +1610,8 @@ def _external_nodes(manifest: Path, graph=None) -> list[dict]:
     """The services of others the links hold as nodes, by id: the stack step's recorded technologies and the external
     modules of the module graph (`technologies.externals`, the list the brief shows), each with the files it cites. A
     service the graph knows is named as the graph names it; one only the stack step recognises, by its id."""
-    import modules
-    import technologies
+    from daodan.core import modules
+    from daodan.core import technologies
     try:
         graph = graph if graph is not None else modules.ensure_graph(manifest)
         payload = json.loads(Path(graph["graph"]).read_text(encoding="utf-8"))
@@ -1628,8 +1626,8 @@ def _package_services(manifest: Path) -> dict[tuple[str, str], str]:
     """The service of others each package belongs to, by (ecosystem, name as `service_registry.package_key` compares
     it): the packages a module declares that the stack step's record ties to a technology of kind service (a framework
     or a tool is no service of others)."""
-    import service_registry
-    import technologies
+    from daodan.core import service_registry
+    from daodan.core import technologies
     record = technologies.recorded(manifest)
     services = {item["id"] for item in record["technologies"] if item.get("kind") == "service"}
     return {(lib["ecosystem"], service_registry.package_key(lib["ecosystem"], lib["name"])): lib["id"]
@@ -1643,8 +1641,8 @@ def _service_uses(called: dict, ties: dict, external: list[dict], added: set[str
     (file, service) pairs a call was found for, test files included: the files whose declared edges these replace.
     A call that ends in a type package the indexer added for a library (`added`, `edge_view`'s `types_added`) is a call
     into that library: its name is the one the indexer gives it (`typescript_types.types_package`)."""
-    import service_registry
-    from indexers import typescript_types
+    from daodan.core import service_registry
+    from daodan.core.indexers import typescript_types
     nodes = {node["id"]: node for node in external}
     ties = {**ties, **{("npm", typescript_types.types_package(name)): service for (ecosystem, name), service in ties.items()
                        if ecosystem == "npm" and typescript_types.types_package(name) in added}}
@@ -1773,7 +1771,7 @@ def level_name(level: str) -> str:
 def file_modules(manifest: Path) -> dict[str, str]:
     """The module each file belongs to: the smallest module of the module graph that holds it. The implicit
     `source-tree` holds the code no module holds: a file only there belongs to no module."""
-    import modules
+    from daodan.core import modules
     try:
         graph = json.loads(Path(modules.ensure_graph(manifest)["graph"]).read_text(encoding="utf-8"))
     except (OSError, ValueError, KeyError):
@@ -2030,12 +2028,12 @@ def main(argv=None) -> int:
     trace_parser.add_argument("--level", choices=LEVELS + tuple(RENAMED), default="codice")
     args = parser.parse_args(argv)
     manifest = args.manifest.resolve()
-    from run_store import store_of
+    from daodan.core.run_store import store_of
     root = store_of(manifest)
     delegated = args.command == "paths" and (args.decision or args.about)
     if root is not None and not delegated:
-        import confinement
-        import flow_paths
+        from daodan.core import confinement
+        from daodan.core import flow_paths
         with confinement.project_lock(snapshot.store_project(root)):
             flow_paths.recover(manifest)
             return _cli_query(args, manifest, parser)
@@ -2051,22 +2049,22 @@ def _cli_query(args, manifest, parser):
     recorded = manifest.with_name("flow-rules.json")
     rules = load_rules(args.rules) if args.rules else load_rules(recorded) if recorded.is_file() else []
     if args.command == "wrappers":
-        import http_wrappers
+        from daodan.core import http_wrappers
         print(json.dumps(http_wrappers.wrappers(manifest, rules), indent=2, ensure_ascii=False))
         return 0
     if args.command in ("candidates", "shapes", "paths"):
-        import entries
-        import flow_questions
-        import system_brief
-        import flow_paths
+        from daodan.core import entries
+        from daodan.core import flow_questions
+        from daodan.core import system_brief
+        from daodan.core import flow_paths
         if args.command == "candidates":
             result = system_brief.candidate_page(entries.cached_syntax(manifest), manifest.parent.parent.name,
                                                  args.offset, args.limit)
         elif args.command == "shapes":
             result, _ = flow_questions.page(manifest, rules, args.offset, args.limit)
         elif args.decision or args.about:
-            from mcp_service import MapService
-            from run_store import store_of
+            from daodan.core.mcp_service import MapService
+            from daodan.core.run_store import store_of
             root = store_of(manifest)
             if root is None or manifest.name not in {"manifest.sqlite", "manifest.json"}:
                 parser.error("--decision and --about need a manifest from a Daodan run")

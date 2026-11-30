@@ -15,12 +15,11 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "daodan/core"))
 sys.path.insert(0, str(ROOT / "tests"))
 
-import stack_recognition  # noqa: E402
-import stack_analyser  # noqa: E402
-import technologies  # noqa: E402
+from daodan.core import stack_recognition  # noqa: E402
+from daodan.core import stack_analyser  # noqa: E402
+from daodan.core import technologies  # noqa: E402
 from test_codebase_map_stack_recognition import snapshot_of  # noqa: E402
 
 FILES = {"api/requirements.txt": "fastapi\nredis\n", "web/package.json": '{"name": "web"}\n'}
@@ -224,7 +223,7 @@ def test_a_site_is_a_line_of_a_file_and_the_tool_s_reading_of_a_declared_file_is
 def test_a_grammar_placed_later_makes_the_record_stale(tmp_path, monkeypatch):
     """A record written while the host check had no grammar for a source (`source_grammar_unavailable`) is derived
     again once the grammar is there."""
-    import registry_hosts
+    from daodan.core import registry_hosts
     manifest = snapshot_of(tmp_path, {"api/client.py": 'URL = "https://api.telegram.org/bot"\n'})
     facts = {"packages": [], "inputs_digest": "scan-1"}
     monkeypatch.setattr(registry_hosts.ts, "get_parser", lambda _grammar: None)

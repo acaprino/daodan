@@ -7,12 +7,10 @@ from pathlib import Path
 import pytest
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
-if str(SCRIPTS) not in sys.path:
-    sys.path.insert(0, str(SCRIPTS))
-from languages import _treesitter, detect_language  # noqa: E402
-from languages.detect.rules import header  # noqa: E402
-import languages.detect as languages_detect  # noqa: E402
-from source_files import MAX_PARSE_BYTES  # noqa: E402
+from daodan.core.languages import _treesitter, detect_language  # noqa: E402
+from daodan.core.languages.detect.rules import header  # noqa: E402
+from daodan.core.languages import detect as languages_detect  # noqa: E402
+from daodan.core.source_files import MAX_PARSE_BYTES  # noqa: E402
 
 
 def read(text):

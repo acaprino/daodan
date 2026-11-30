@@ -24,35 +24,33 @@ import time  # noqa: F401
 from pathlib import Path
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-if str(SCRIPT_DIR) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_DIR))
 
 if __name__ == "__main__":  # one module whether run or imported: the adapters import it back
-    sys.modules.setdefault("resolve_edges", sys.modules[__name__])
+    sys.modules.setdefault("daodan.core.resolve_edges", sys.modules[__name__])
 
-from languages.python import require_minimum_interpreter  # noqa: E402
-import resolution  # noqa: E402,F401
-from snapshot_store import open_snapshot  # noqa: E402
+from daodan.core.languages.python import require_minimum_interpreter  # noqa: E402
+from daodan.core import resolution  # noqa: E402,F401
+from daodan.core.snapshot_store import open_snapshot  # noqa: E402
 
 # The names other modules reach through this one, from the modules that own them. They come before the pass:
 # an adapter imports this module back while the pass builds `ENGINES` (`indexers/runtime.py`).
-from source_positions import (byte_to_char, byte_to_utf16, char_to_byte, EngineFailure, Location,  # noqa: E402,F401
+from daodan.core.source_positions import (byte_to_char, byte_to_utf16, char_to_byte, EngineFailure, Location,  # noqa: E402,F401
                               SourceLines, utf16_to_byte)
-from engine_tools import (_declared_requirements, _platform, download, executable_name,  # noqa: E402,F401
+from daodan.core.engine_tools import (_declared_requirements, _platform, download, executable_name,  # noqa: E402,F401
                           free_memory, go_jobs, GO_VERSION,
                           KOTLIN_ANALYSIS, KOTLIN_COMPILER, KOTLIN_OPT_INS, KOTLIN_RUNTIME, maven_artifact,
                           MAVEN_CENTRAL, maven_central_dir, node_environment, open_url, python_environment,
                           python_manifests, RUST_ANALYZER_RELEASE, RUST_VERSION,
                           shared_cache_dir, shared_engine_dir, unpack, USER_AGENT)
-from edge_grading import callee_column, grade, inventory_files, symbol_table, verify_sources  # noqa: E402,F401
-from edge_store import (coverage_violation, default_edge_store, EDGE_SCHEMA, kept_languages,  # noqa: E402,F401
+from daodan.core.edge_grading import callee_column, grade, inventory_files, symbol_table, verify_sources  # noqa: E402,F401
+from daodan.core.edge_store import (coverage_violation, default_edge_store, EDGE_SCHEMA, kept_languages,  # noqa: E402,F401
                         language_coverage, read_edge_holes, read_edge_store, store_binding,
                         write_edge_store)
-from engine_pass import (_process_alive, checked_run_commands, compact_report, edge_state,  # noqa: E402,F401
+from daodan.core.engine_pass import (_process_alive, checked_run_commands, compact_report, edge_state,  # noqa: E402,F401
                          engine_command, ensure_edges, index_stage, LOG_NAME, pass_languages, pass_plan, pass_state,
                          REPORT_NAME, reset_pass, run_pass, running_record, stage_command, stop_pass)
-import engine_pass  # noqa: E402
-import dynamic  # noqa: E402
+from daodan.core import engine_pass  # noqa: E402
+from daodan.core import dynamic  # noqa: E402
 
 
 def __getattr__(name: str):
@@ -108,7 +106,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.whole_pass:
         # The detached pass runs every step: `recognize_stack`, `find_modules` and `find_entry_points` keep their records
         # while they are fresh, and run the model commands still unrun.
-        import pipeline
+        from daodan.core import pipeline
         results = pipeline.run(manifest, report_path=(args.report_out or manifest.with_name(REPORT_NAME)).resolve(),
                                run_commands=args.run_commands)
 

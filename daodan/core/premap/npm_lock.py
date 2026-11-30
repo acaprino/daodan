@@ -13,7 +13,7 @@ import json
 from pathlib import PurePosixPath
 import re
 
-from premap.origins import disk_text, found, origin
+from daodan.core.premap.origins import disk_text, found, origin
 
 NAME, VERSION, RANK = "npm-files", "daodan/premap/v1", "reader"
 INSTALL_SCRIPTS = ("preinstall", "install", "postinstall", "prepare")

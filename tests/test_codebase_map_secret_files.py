@@ -13,10 +13,8 @@ import tempfile
 import unittest
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
-if str(SCRIPTS) not in sys.path:
-    sys.path.insert(0, str(SCRIPTS))
 
-import snapshot  # noqa: E402
+from daodan.core import snapshot  # noqa: E402
 
 # Generated at run time, so this file holds no generated value of its own.
 _RANDOM = random.Random(2026)

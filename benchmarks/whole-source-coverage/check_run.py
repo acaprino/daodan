@@ -23,8 +23,8 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "daodan/core"))
-from composition import relative  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from daodan.core.composition import relative  # noqa: E402
 
 TOKENS = ("input_tokens", "output_tokens", "cache_creation_input_tokens", "cache_read_input_tokens")
 # A job ID standing alone; finding IDs such as F-job-02-1 embed one and must not bind a lens to the job.

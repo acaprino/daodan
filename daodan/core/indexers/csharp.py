@@ -85,8 +85,8 @@ import shlex
 import shutil
 from pathlib import Path, PurePosixPath
 
-import code_graph
-import preparation
+from daodan.core import code_graph
+from daodan.core import preparation
 
 VERSION = "0.2.16"  # scip-dotnet's release, published 2026-10-21, at the commit its tag names
 COMMIT = "fadd98aebb1ede2c55801636360c002679b54112"
@@ -135,7 +135,7 @@ TOP_LEVEL = "the args of top-level statements: the compiler declares them"
 def prepare(index, snapshot) -> dict:
     """Each occurrence once, an anonymous type's member defined at its first name, and each definition the body the
     snapshot declares at its name (see the module docstring); returns what each step did."""
-    from indexers import clang
+    from daodan.core.indexers import clang
     deduplicated = clang.dedupe(index)
     anonymous = _anonymous(index)
     if anonymous:
@@ -427,7 +427,7 @@ def _folder(path: str | None) -> str:
 def structure(record: dict) -> dict:
     """What `index` takes from the pre-map: the folders of its solutions (the `dotnet` workspaces), each .NET
     project with the solution folder that lists it (None: no solution does) and the SDK it states."""
-    import premap
+    from daodan.core import premap
     held = {_folder(member): _folder(item["root"]) for item in record.get("workspace", [])
             if item.get("tool") == "dotnet" for member in item.get("members", ())}
     units = [{"root": unit["root"], "manifest": unit.get("manifest"), "solution": held.get(_folder(unit["root"]))}
@@ -535,8 +535,8 @@ def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, *, 
     run, with its runs, each run's state (`builds`) and what `missing` reads (`configs`); `files` is not used:
     MSBuild decides what a project compiles. `gaps` says what the preparation could not install or restore and
     what the workspace could not load. Without a container, `unavailable`; without an index, `failed`."""
-    import container
-    from indexers import jvm
+    from daodan.core import container
+    from daodan.core.indexers import jvm
     project_dir, work_dir = Path(project_dir).resolve(), Path(work_dir).resolve()
     work_dir.mkdir(parents=True, exist_ok=True)
     wanted, states = targets(project_dir, roots, units)
@@ -592,7 +592,7 @@ def _contract(result: dict, runs: list[dict], back: Path, work_dir: Path, wanted
               units: list[dict], failures: dict) -> dict:
     """The contract from what came back into `back`: each run's index placed in `work_dir`, its state after
     `states`, and for `missing` the runs without a document and the projects the workspace could not load."""
-    from indexers import jvm
+    from daodan.core.indexers import jvm
     if result["state"] == "gap":
         return unavailable(result["cause"], result["remedy"])
     steps = {run["step"]: run for run in runs if run["phase"] == "execute"}

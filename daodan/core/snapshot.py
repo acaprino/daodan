@@ -64,31 +64,29 @@ import time
 from pathlib import Path
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-if str(SCRIPT_DIR) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_DIR))
 
-from languages import SUPPORTED_EXTENSIONS, detect_language, get_adapter  # noqa: E402
-from tree_scope import Perimeter  # noqa: E402
-import file_inventory  # noqa: E402
-from file_inventory import write as write_inventory, SCHEMA, _read_source, _temporary_beside, _text  # noqa: E402,F401
-from snapshot_store import (SnapshotStore, artifact_digest, file_headers, open_snapshot, resolve_run_snapshot)  # noqa: E402
-from source_files import (DOC_EXTENSIONS, git_info, hash_text, is_forbidden, iter_files,  # noqa: E402,F401
+from daodan.core.languages import SUPPORTED_EXTENSIONS, detect_language, get_adapter  # noqa: E402
+from daodan.core.tree_scope import Perimeter  # noqa: E402
+from daodan.core import file_inventory  # noqa: E402
+from daodan.core.file_inventory import write as write_inventory, SCHEMA, _read_source, _temporary_beside, _text  # noqa: E402,F401
+from daodan.core.snapshot_store import (SnapshotStore, artifact_digest, file_headers, open_snapshot, resolve_run_snapshot)  # noqa: E402
+from daodan.core.source_files import (DOC_EXTENSIONS, git_info, hash_text, is_forbidden, iter_files,  # noqa: E402,F401
                           MANIFEST_FILES, MAX_FILE_BYTES, MAX_PARSE_BYTES, PRESENTATION_EXTENSIONS, read_text,
                           relative_to_root, repo_root, scope_record)
-from parser_identity import grammar_gaps, parser_fingerprint, PARSER_PACKAGES, parser_profile  # noqa: E402,F401
-from symbol_records import MAX_SIGNATURE_TEXT, signature_record, symbol_spans  # noqa: E402,F401
-from symbols_at import (_entity_record, MAX_DIFF_CHARS, parse_unified_diff, _snapshot_info,  # noqa: E402,F401
+from daodan.core.parser_identity import grammar_gaps, parser_fingerprint, PARSER_PACKAGES, parser_profile  # noqa: E402,F401
+from daodan.core.symbol_records import MAX_SIGNATURE_TEXT, signature_record, symbol_spans  # noqa: E402,F401
+from daodan.core.symbols_at import (_entity_record, MAX_DIFF_CHARS, parse_unified_diff, _snapshot_info,  # noqa: E402,F401
                         symbols_at, SYMBOLS_AT_SCHEMA)
-from import_resolution import (blast_radius, build_import_index, _by_basename, c_family_contexts,  # noqa: E402,F401
+from daodan.core.import_resolution import (blast_radius, build_import_index, _by_basename, c_family_contexts,  # noqa: E402,F401
                                _C_FAMILY_SUFFIXES, context_key, iter_resolved_imports, module_targets,
                                _python_module_candidates, resolve_module, resolved_imports, _strip_jsonc_comments,
                                ts_path_config)
-from run_store import (_acquire_registry_lock, _artifact_bytes, _artifact_hash, CANONICAL_STORE,  # noqa: E402,F401
+from daodan.core.run_store import (_acquire_registry_lock, _artifact_bytes, _artifact_hash, CANONICAL_STORE,  # noqa: E402,F401
                        _effective_flags, _hold, keep_local, own_store, _read_json, _read_registry, _reject_links,
                        _reject_links_below, _run_context,
                        RunControlError, STORE_MARKER, store_project, STORE_SCHEMA, update_registration, validate_store,
                        _write_json_atomic)
-from change_set import (_changes_markdown, cited_symbols, cmd_carry, _legacy_check, MARKER_PREFIX,  # noqa: E402,F401
+from daodan.core.change_set import (_changes_markdown, cited_symbols, cmd_carry, _legacy_check, MARKER_PREFIX,  # noqa: E402,F401
                         _match_cited_path, _path_index, PHASE_FILES, recommend, renumber_line, scan_claims)
 
 __all__ = [
@@ -247,7 +245,7 @@ def _newer_python(root: Path, rejected: list[tuple]) -> list[tuple[str, dict, by
     """`(rel, entry, data)` of each `(path, rel, mtime, data, entry)` Daodan's interpreter rejected: parsed by the
     Python its project states where that one is newer (`languages/python_newer.py`), else its entry, whose syntax
     error says why not."""
-    from languages import python_newer
+    from daodan.core.languages import python_newer
     read = python_newer.reread(root, [(rel, _text(data)) for _path, rel, _mtime, data, _entry in rejected])
     out = []
     for path, rel, mtime, data, entry in rejected:
@@ -316,8 +314,8 @@ class _SnapshotPass:
         self.profiles.append(entry.get("parser_profile"))
         self.writer.put_file(rel, entry)
         if self.format == "sqlite":
-            from semantic_store import observed_coverage
-            from snapshot_store import _pack
+            from daodan.core.semantic_store import observed_coverage
+            from daodan.core.snapshot_store import _pack
             self.writer.connection.execute("INSERT INTO observed_coverage VALUES(?,?)",
                                            (rel, _pack(observed_coverage(entry, data))))
 
@@ -434,7 +432,7 @@ class _SnapshotPass:
     def seal(self, metadata_record: dict, perimeter: Perimeter) -> None:
         """Bind the semantic store to the finished header and seal the snapshot."""
         if self.format == "sqlite":
-            from semantic_store import build_semantic_store
+            from daodan.core.semantic_store import build_semantic_store
             self.writer.seal_files()
             reused_set = set(self.exact_reused_paths) | set(self.touched_reused_headers)
             with self.writer.reader() as current:
@@ -451,7 +449,7 @@ class _SnapshotPass:
 
 def _checked_options(format: str, extra_metadata: dict | None) -> dict:
     """The host metadata of a write, once its format and reserved names are checked."""
-    from snapshot_store import validate_format
+    from daodan.core.snapshot_store import validate_format
 
     validate_format(format)
     if extra_metadata is not None and (not isinstance(extra_metadata, dict)
@@ -467,7 +465,7 @@ def read_project(target: Path, out: Path, *, format: str = "sqlite", previous=No
 
     The inventory is staged beside `out` and removed at the end; only the reading publishes `out`.
     """
-    from snapshot_store import _plain
+    from daodan.core.snapshot_store import _plain
     _checked_options(format, extra_metadata)
     out = Path(out)
     _plain(out)
@@ -495,7 +493,7 @@ def write_reading(inventory: Path, out: Path, *, format: str = "sqlite", previou
     Its plan is the parse part only (`pipeline.plan.parse_nodes`): the inventory has no status yet, and the
     resolve and observe nodes are the plan of the read snapshot (`plan.stored`).
     """
-    from snapshot_store import _plain
+    from daodan.core.snapshot_store import _plain
 
     extra_metadata = _checked_options(format, extra_metadata)
     out = Path(out)
@@ -546,7 +544,7 @@ def _reading_of(listed, format: str, previous, progress) -> tuple[dict, "_Snapsh
     )
     # The plan's `read_code` nodes (spec 8.4; no entries exist yet, so no status): a file in none of them is not
     # read by a language adapter. It keeps its inventory row and a file-level entry that says so.
-    from pipeline import plan as planning
+    from daodan.core.pipeline import plan as planning
     rows = dict(listed.iter_inventory())
     parse = {node["id"] for node in planning.parse_nodes(rows.items())}
     run = _SnapshotPass(format, previous, reusable, fast_reuse, metrics, progress, rows,
@@ -562,7 +560,7 @@ def _read_into(temporary: Path, format: str, run: "_SnapshotPass", supplied: dic
     """Read the files of `run` into the store `temporary` and seal it with its header (`header` from `_reading_of`, after
     the host's `extra_metadata`); the header written."""
     from datetime import datetime, timezone
-    from snapshot_store import SnapshotWriter
+    from daodan.core.snapshot_store import SnapshotWriter
 
     root = header["root"]
     with SnapshotWriter(temporary, format) as writer:
@@ -751,7 +749,7 @@ def _diff_reasons(manifest, parent_state: dict, target: Path, flags: str | None)
 
 def _import_diagnostics(index: dict[str, list[str]], comparison: dict) -> tuple[dict, list[str], list[dict]]:
     """Static reachability beside the one-hop radius: graph metrics, the seeds and the transitive importers."""
-    from dependency_graph import dependency_graph_metrics, transitive_importers
+    from daodan.core.dependency_graph import dependency_graph_metrics, transitive_importers
 
     diagnostic_graph = {rel: [] for rel in comparison["current"]}
     for dependency, importing_files in index.items():
@@ -1382,7 +1380,7 @@ def query_gate(manifest: Path) -> dict | None:
         st = manifest.stat()
         if refresh.get("manifest_stat") != [st.st_ino, st.st_size, st.st_mtime_ns]:
             return needs("the working snapshot is not the one its last refresh published")
-    from store_graph import source_identity
+    from daodan.core.store_graph import source_identity
     with open_snapshot(manifest) as store:
         comparison = compare_files(store, Path(store["root"]) / store["target"], verify=True,
                                    source_identity=source_identity)
@@ -1398,7 +1396,7 @@ LIVE_PULSE = "live-pulse.jsonl"
 def append_live_pulse(root: Path, kind: str, **data) -> dict:
     """Append one reactive store pulse line so MCP and UI listeners observe hook/service updates without blocking."""
     from datetime import datetime, timezone
-    import confinement
+    from daodan.core import confinement
     entry = {"at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%fZ"), "kind": kind, **data}
     target = Path(root) / LIVE_PULSE
     confinement.reject_link_chain(target)
@@ -1409,7 +1407,7 @@ def append_live_pulse(root: Path, kind: str, **data) -> dict:
 
 
 def read_live_pulse(root: Path, after: int = 0, limit: int = 100) -> dict:
-    import confinement
+    from daodan.core import confinement
     target = Path(root) / LIVE_PULSE
     confinement.reject_link_chain(target)
     if not target.is_file():
@@ -1439,7 +1437,7 @@ def refresh_working(root: Path) -> dict:
         queued.unlink()
     try:
         # MCP readers must close their snapshots before Windows can replace one.
-        from confinement import project_lock
+        from daodan.core.confinement import project_lock
         with project_lock(store_project(root)):
             return _refresh_locked(root, published, working)
     finally:
@@ -1481,9 +1479,9 @@ def _since_published(published: Path, pstate: dict, manifest: Path) -> tuple[dic
 
 
 def _refresh_locked(root: Path, published: Path, working: Path) -> dict:
-    import pipeline
-    import resolve_edges
-    import retrieval
+    from daodan.core import pipeline
+    from daodan.core import resolve_edges
+    from daodan.core import retrieval
     from datetime import datetime, timezone
 
     started = time.perf_counter()
@@ -1605,7 +1603,7 @@ def cmd_files(args: argparse.Namespace) -> int:
 
 
 def cmd_technologies(args: argparse.Namespace) -> int:
-    import technologies
+    from daodan.core import technologies
     try:
         payload = technologies.ensure(Path(args.manifest))
     except (OSError, ValueError, KeyError) as error:
@@ -1722,7 +1720,7 @@ def cmd_resolve(args: argparse.Namespace) -> int:
 
 def cmd_runtime(args: argparse.Namespace) -> int:
     """What the run's dynamic step observed, for the final report's runtime coverage (`pipeline.runtime`)."""
-    import pipeline
+    from daodan.core import pipeline
     try:
         run_dir, _root, state = _run_context(Path(args.run_dir))
         print(json.dumps(pipeline.runtime(resolve_run_snapshot(run_dir, state)), separators=(",", ":")))
@@ -1733,7 +1731,7 @@ def cmd_runtime(args: argparse.Namespace) -> int:
 
 
 def cmd_write(args: argparse.Namespace) -> int:
-    import resolve_edges
+    from daodan.core import resolve_edges
     try:
         # A pass over the manifest being replaced holds it open and is stale.
         resolve_edges.reset_pass(Path(args.out))
@@ -1751,7 +1749,7 @@ def cmd_write(args: argparse.Namespace) -> int:
         return 2
     status = 0
     if not getattr(args, "no_index", False):
-        import retrieval
+        from daodan.core import retrieval
         index = retrieval.ensure_index(Path(args.out))
         if index["state"] != "fresh":
             print(f"index: {index['state']}: {index['reason']}", file=sys.stderr)
@@ -1760,7 +1758,7 @@ def cmd_write(args: argparse.Namespace) -> int:
             print(f"index: {index['action']} -> {index['index']} ({index['documents']} documents)")
     if not getattr(args, "no_modules", False):
         # The steps to `find_entry_points`: the stack, structure and module stack, then the entry points.
-        import pipeline
+        from daodan.core import pipeline
         piped = pipeline.run(Path(args.out), stop=pipeline.FindEntryPoints.NAME)
         scanned = piped[pipeline.FindModules.NAME]
         if "failed" in scanned:
@@ -1787,7 +1785,7 @@ def _index_command(manifest: Path) -> str:
 def cmd_index(args: argparse.Namespace) -> int:
     """Report or repair the lexical index beside a manifest; exit 0 only when it ends fresh."""
     try:
-        import retrieval
+        from daodan.core import retrieval
         result = retrieval.ensure_index(Path(args.manifest), check=args.check, break_lock=args.break_lock)
     except (OSError, ValueError) as error:
         print(json.dumps({"error": str(error)}, separators=(",", ":")), file=sys.stderr)
@@ -1809,7 +1807,7 @@ def _search_anchor(value: str) -> dict:
 def cmd_search(args: argparse.Namespace) -> int:
     """Rank the lexical index for a query; a non-fresh index is a gap, never an error."""
     try:
-        import retrieval
+        from daodan.core import retrieval
         manifest = Path(args.manifest)
         if type(args.limit) is not int or not 1 <= args.limit <= 1000:
             raise ValueError("limit must be an integer from 1 through 1000")
@@ -1839,13 +1837,13 @@ def cmd_search(args: argparse.Namespace) -> int:
 
 def _cards_path(args: argparse.Namespace) -> Path:
     """`--cards`, or the card store of the analysis the snapshot belongs to."""
-    from card_store import default_cards_path
+    from daodan.core.card_store import default_cards_path
     return Path(args.cards) if args.cards else default_cards_path(args.manifest)
 
 
 def cmd_meta_query(args: argparse.Namespace) -> int:
     try:
-        from semantic_store import query_meta_code
+        from daodan.core.semantic_store import query_meta_code
         with open_snapshot(Path(args.manifest)) as store:
             result = query_meta_code(
                 store,
@@ -1865,7 +1863,7 @@ def cmd_meta_query(args: argparse.Namespace) -> int:
 
 def cmd_edit_impact(args: argparse.Namespace) -> int:
     try:
-        from semantic_store import build_edit_impact
+        from daodan.core.semantic_store import build_edit_impact
         gate = query_gate(Path(args.manifest))
         if gate is not None:
             print(json.dumps(gate, indent=2, sort_keys=True))
@@ -1922,7 +1920,7 @@ def cmd_symbols_at(args: argparse.Namespace) -> int:
 
 def cmd_stale_callers(args: argparse.Namespace) -> int:
     try:
-        from semantic_store import build_stale_callers
+        from daodan.core.semantic_store import build_stale_callers
         with ExitStack() as stack:
             candidate = stack.enter_context(open_snapshot(Path(args.manifest)))
             base = stack.enter_context(open_snapshot(Path(args.base)))
@@ -1938,7 +1936,7 @@ def cmd_stale_callers(args: argparse.Namespace) -> int:
 
 def cmd_meta_upsert(args: argparse.Namespace) -> int:
     try:
-        from semantic_store import upsert_meta_cards
+        from daodan.core.semantic_store import upsert_meta_cards
         text = sys.stdin.read() if args.input == "-" else Path(args.input).read_text(encoding="utf-8")
         cards = json.loads(text)
         if isinstance(cards, dict) and "cards" in cards:
@@ -1956,7 +1954,7 @@ def cmd_meta_upsert(args: argparse.Namespace) -> int:
 
 def cmd_context(args: argparse.Namespace) -> int:
     try:
-        import context_packet
+        from daodan.core import context_packet
         def load(path):
             _reject_links(Path(path))
             return json.loads(Path(path).read_text(encoding='utf8'))
@@ -1973,7 +1971,7 @@ def cmd_context(args: argparse.Namespace) -> int:
 
 def cmd_plan(args: argparse.Namespace) -> int:
     """The one plan of a snapshot (`pipeline.plan.current`), as JSON: the same the app and `codebase_map_status` show."""
-    from pipeline import plan as planning
+    from daodan.core.pipeline import plan as planning
     try:
         print(json.dumps(planning.current(Path(args.manifest)), separators=(",", ":")))
         return 0
@@ -2155,7 +2153,7 @@ def _add_upkeep_commands(sub) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
-    from languages.python import require_minimum_interpreter
+    from daodan.core.languages.python import require_minimum_interpreter
     require_minimum_interpreter("snapshot.py")
     parser = argparse.ArgumentParser(description="Codebase Map structural snapshots and change sets.")
     sub = parser.add_subparsers(dest="command", required=True)

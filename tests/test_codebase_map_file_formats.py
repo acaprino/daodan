@@ -9,10 +9,9 @@ from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "daodan/core"))
-import file_formats
-import format_catalog
-import parser_identity
+from daodan.core import file_formats
+from daodan.core import format_catalog
+from daodan.core import parser_identity
 
 LANGUAGES = """
 C: {type: programming, extensions: [".c", ".h"]}
@@ -101,7 +100,7 @@ def test_list_files_leaves_out_what_linguist_and_gitattributes_say_and_runs_noth
     textconv on every file, a hooks folder), each of which, run, leaves a mark: `git check-attr` reads the attributes,
     `git grep` the files, and no mark is left."""
     import subprocess
-    import file_inventory
+    from daodan.core import file_inventory
     project, marks = tmp_path / "proj", tmp_path / "marks"
     marks.mkdir()
     mark = f"#!/bin/sh\ntouch {marks}/\"$(basename \"$0\")\"\ncat\n"
@@ -143,7 +142,7 @@ def test_a_forbidden_file_is_named_in_excluded_by_its_path_and_nothing_opens_it(
     import builtins
     import os
     import subprocess
-    import file_inventory
+    from daodan.core import file_inventory
     project = tmp_path / "proj"
     _checkout(project, {"app.py": "x = 1\n", "config/app.yml": "a: 1\n", "config/keystore.p12": "never read\n",
                         "tls/server.pem": "never read\n"})
@@ -167,8 +166,8 @@ def test_a_forbidden_file_is_named_in_excluded_by_its_path_and_nothing_opens_it(
 
 
 def test_without_a_work_tree_the_attributes_are_not_read_and_the_header_says_so(tmp_path):
-    import file_inventory
-    import source_files
+    from daodan.core import file_inventory
+    from daodan.core import source_files
     _checkout(tmp_path / "proj", {"gen/api_pb2.py": "y = 2\n", "docs/a.md": "d\n", "node_modules/a/index.js": "a\n",
                                   ".gitattributes": "gen/** linguist-generated\n"})
     (tmp_path / "proj/logo.png").write_bytes(PNG)
@@ -180,8 +179,8 @@ def test_without_a_work_tree_the_attributes_are_not_read_and_the_header_says_so(
 
 
 def test_without_git_binary_files_are_not_told_apart_and_the_header_says_so(tmp_path, monkeypatch):
-    import file_inventory
-    import source_files
+    from daodan.core import file_inventory
+    from daodan.core import source_files
     _checkout(tmp_path / "proj", {"app.py": "x = 1\n"})
     (tmp_path / "proj/logo.png").write_bytes(PNG)
     monkeypatch.setattr(source_files, "git_executable", lambda: None)
@@ -209,8 +208,8 @@ def test_register_is_part_of_the_parser_fingerprint(tmp_path, monkeypatch):
 
 # ---------------------------------------------------------------- the rules of the content
 
-import languages  # noqa: E402
-from languages import detect as detection  # noqa: E402  (the package: `languages` does not rebind the name)
+from daodan.core import languages  # noqa: E402
+from daodan.core.languages import detect as detection  # noqa: E402  (the package: `languages` does not rebind the name)
 
 CARD = {"id": "ts.sample", "extensions": [".ts"], "language": "XML", "test": "starts-with", "texts": ["<?xml"],
         "why": "a sample", "source": "this test", "yes": ["<?xml?>"], "no": ["let a = 1;"]}
@@ -261,7 +260,7 @@ def test_rules_that_contradict_each_other_or_the_catalogue_are_named():
 
 def test_linguist_name_is_read_from_the_catalogue_alone():
     from pathlib import Path
-    from languages.detect import linguist_name
+    from daodan.core.languages.detect import linguist_name
     assert linguist_name(Path("src/Dockerfile")) == ["Dockerfile"]  # a file name
     assert linguist_name(Path("lib/a.rb")) == ["Ruby"]  # a suffix Daodan does not read
     assert linguist_name(Path("a.PY")) == ["Python"]  # a suffix it reads, in lower case

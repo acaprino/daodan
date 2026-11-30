@@ -27,9 +27,9 @@ import time
 
 BACKEND_MODE = __name__ == '__main__' and sys.argv[1:] == ['--encode-stdio']
 if not BACKEND_MODE:
-    import confinement
-    import retrieval
-    from snapshot_store import open_snapshot, artifact_digest
+    from daodan.core import confinement
+    from daodan.core import retrieval
+    from daodan.core.snapshot_store import open_snapshot, artifact_digest
 
 SCHEMA = 'daodan/embedding-index/v1'
 RESULT_SCHEMA = 'daodan/embedding-result/v1'

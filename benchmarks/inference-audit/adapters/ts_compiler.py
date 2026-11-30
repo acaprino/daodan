@@ -19,7 +19,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import plugin_scripts  # noqa: E402,F401  (puts the plugin's scripts on the path)
-import code_graph as scip_graph  # noqa: E402
+from daodan.core import code_graph as scip_graph  # noqa: E402
 
 VERSION = "6.0.2"  # @typescript/typescript6, which re-exports typescript 6.0.x
 TOOLS = Path(os.environ.get("DAODAN_STRONG_JS", "/opt/strong-js"))  # where the npm tools are installed
@@ -121,7 +121,7 @@ def where(path: Path, root: Path, line: int, column: int, lines: Lines) -> tuple
 
 
 def analyze(project_dir: Path, work_dir: Path, files: list[str] | None = None, label: str = "") -> dict:
-    from indexers import typescript
+    from daodan.core.indexers import typescript
     work_dir = Path(work_dir)
     work_dir.mkdir(parents=True, exist_ok=True)
     here = mirror(Path(project_dir), work_dir)

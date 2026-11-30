@@ -48,18 +48,16 @@ from pathlib import Path, PurePosixPath
 from urllib.parse import parse_qsl, urlsplit, urlunsplit
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-if str(SCRIPT_DIR) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_DIR))
 
-import card_store  # noqa: E402
-import confinement  # noqa: E402
-import edge_view  # noqa: E402
-import modules  # noqa: E402
-import node_model  # noqa: E402
-import snapshot  # noqa: E402
-import semantic_store  # noqa: E402
-import source_reader  # noqa: E402
-from snapshot_store import logical_digest, open_snapshot, resolve_run_snapshot  # noqa: E402
+from daodan.core import card_store  # noqa: E402
+from daodan.core import confinement  # noqa: E402
+from daodan.core import edge_view  # noqa: E402
+from daodan.core import modules  # noqa: E402
+from daodan.core import node_model  # noqa: E402
+from daodan.core import snapshot  # noqa: E402
+from daodan.core import semantic_store  # noqa: E402
+from daodan.core import source_reader  # noqa: E402
+from daodan.core.snapshot_store import logical_digest, open_snapshot, resolve_run_snapshot  # noqa: E402
 
 SCHEMA = "daodan/visual@1"
 LIMIT = 1000  # the readers' maximum per list: larger inputs are split, never cut in silence
@@ -154,7 +152,7 @@ def _symbols(store, paths: list[str], cards_path: Path, entity, relation, gaps: 
 
 def _derived(manifest: Path) -> tuple[dict, dict]:
     """The module graph and the stack the envelope is built on, written first when they are not fresh."""
-    import technologies
+    from daodan.core import technologies
     built = modules.ensure_graph(manifest)
     if built.get("state") == "failed":
         raise ValueError(f"module graph not available: {built.get('reason')}")
@@ -170,7 +168,7 @@ def settle(run_dir: Path) -> None:
 def build_envelope(run_dir: Path, *, symbols: bool = True) -> dict:
     """The run's envelope; without `symbols`, no file's outline or cards are read and its symbols are only the ends
     of its flows (the app's graph reads a file's symbols when the file is opened: `file_symbols`)."""
-    import technologies
+    from daodan.core import technologies
     run_dir = Path(run_dir)
     state = json.loads((run_dir / "state.json").read_text(encoding="utf-8"))
     manifest = resolve_run_snapshot(run_dir, state)
@@ -262,7 +260,7 @@ def build_envelope(run_dir: Path, *, symbols: bool = True) -> dict:
 
     # Services the stack recognises (one it only saw mentioned is no module's, nor a node): external modules the
     # registry proposes, with type, site and mark, used by each file that shows them; a mention is an uncertain use.
-    import service_registry
+    from daodan.core import service_registry
     marked = service_registry.marked()
     for item in stack["technologies"]:
         if item["category"] != "service":
@@ -368,15 +366,15 @@ def file_symbols(run_dir: Path, path: str) -> dict:
 
 @lru_cache(maxsize=32)
 def _index_languages(manifest, snapshot_stamp):
-    import flows
+    from daodan.core import flows
     return tuple(flows._links_languages(manifest))
 
 
 def inputs_stamp(run_dir: Path) -> tuple:
     """The live graph depends on the same evidence and reader versions as its persisted links."""
-    import flows
-    from store_graph import source_stamp
-    import technologies
+    from daodan.core import flows
+    from daodan.core.store_graph import source_stamp
+    from daodan.core import technologies
     run_dir = Path(run_dir)
     manifest = run_dir / "snapshot" / "manifest.sqlite"
     inputs = flows._links_stamp(manifest)
@@ -465,8 +463,8 @@ def _flows(manifest: Path, entities: dict, by_id: dict, graph: dict, gaps: list,
     """The run's flows, one per entry point, and its links as relations: the static ones (entry points bound to their
     definitions, direct calls, HTTP calls to the declared routes, uses of the services) without a model, and what the
     link rules recorded beside its snapshot add."""
-    import flow_paths
-    import flows
+    from daodan.core import flow_paths
+    from daodan.core import flows
     rules_path = Path(manifest).with_name("flow-rules.json")
     links = flows.cached_links(Path(manifest), flows.load_rules(rules_path) if rules_path.is_file() else [])
     names = {module["name"]: by_id[module["id"]] for module in graph.get("modules", []) if module["id"] in by_id}
@@ -844,7 +842,7 @@ def main(argv=None) -> int:
         run_dir = args.run_dir.resolve()
         print(export(run_dir, run_dir.parent.parent))
         return 0
-    import service_registry
+    from daodan.core import service_registry
     marks = service_registry.Marks()
     server = make_server(args.export_dir, args.assets, args.port, files=mark_files(marks))
     print(f"http://127.0.0.1:{server.server_address[1]}/", flush=True)

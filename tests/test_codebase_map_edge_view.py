@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import contextlib
 import hashlib
+import importlib
 import io
 import json
 import sqlite3
@@ -13,12 +14,10 @@ from pathlib import Path
 from unittest import mock
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
-if str(SCRIPTS) not in sys.path:
-    sys.path.insert(0, str(SCRIPTS))
 
-import resolve_edges
-import snapshot
-from snapshot_store import open_snapshot
+from daodan.core import resolve_edges
+from daodan.core import snapshot
+from daodan.core.snapshot_store import open_snapshot
 
 
 def end(rel, name, line, *chain, uncertain=None):
@@ -39,7 +38,7 @@ def write_answers(manifest, out, answers, resolver="stub@1.0", languages=None):
     call's `(file, line)`, or `(file, line, callee)` where a line holds several, to its ends (`end`, `outside`); a
     call or read without ends that the lexical resolver left unresolved is a `no-occurrence` hole. One entry per
     language of `languages` (default: each one with calls or reads)."""
-    import code_graph
+    from daodan.core import code_graph
     with code_graph.Snapshot(manifest) as snap:
         declarations = snap.connection.execute("SELECT id, file, name, l0 FROM sem_declarations").fetchall()
         places = {identity: (caller, l0, c0) for identity, caller, l0, c0 in snap.connection.execute(
@@ -124,7 +123,7 @@ class EdgeViewTests(unittest.TestCase):
         self.edges = self.root.parent / "engine-edges.sqlite"
 
     def test_load_edge_view_merges_lexical_and_confirmed_engine_edges_and_distinguishes_target_kinds(self):
-        import edge_view
+        from daodan.core import edge_view
 
         manifest_digest_before = hashlib.sha256(self.manifest.read_bytes()).hexdigest()
         write_answers(self.manifest, self.edges, {
@@ -178,7 +177,7 @@ class EdgeViewTests(unittest.TestCase):
         self.assertEqual(hashlib.sha256(self.manifest.read_bytes()).hexdigest(), manifest_digest_before)
 
     def test_load_edge_view_distinguishes_missing_lower_bound_and_rejected_stores(self):
-        import edge_view
+        from daodan.core import edge_view
 
         with open_snapshot(self.manifest) as store:
             missing_view = edge_view.load_edge_view(store, engine_store=self.edges)
@@ -202,7 +201,7 @@ class EdgeViewTests(unittest.TestCase):
     def test_load_edge_view_keeps_the_engine_answers_at_sites_the_snapshot_lists_no_reference_for(self):
         """A language server's index answers at positions no snapshot reference names (an attribute, a type's member):
         the store keeps them, and the view hands them over beside the references, whole, never merged into them."""
-        import edge_view
+        from daodan.core import edge_view
 
         site = {"reference_id": None, "file": "app/use.py", "language": "python", "kind": "unknown", "caller": None,
                 "c0": None, "resolver": "stub@1.0", "confidence": "confirmed", "payload": {"from": "owner"}}
@@ -284,7 +283,7 @@ class MethodTargetTests(unittest.TestCase):
         self.root, self.manifest, self.edges = root, manifest, edges
 
     def test_a_method_and_a_contract_method_are_resolved_targets(self):
-        import edge_view
+        from daodan.core import edge_view
 
         with open_snapshot(self.manifest) as store:
             view = edge_view.load_edge_view(store, engine_store=self.edges)
@@ -296,7 +295,7 @@ class MethodTargetTests(unittest.TestCase):
         self.assertEqual(view["coverage"]["languages"]["typescript"]["answered"]["project-callable"], 2)
 
     def test_graph_from_a_method_file_keeps_its_incoming_calls(self):
-        import source_reader
+        from daodan.core import source_reader
 
         for path, name in (("app/shop.ts", "open"), ("app/contracts.ts", "start")):
             with self.subTest(path=path), open_snapshot(self.manifest) as store:
@@ -307,7 +306,7 @@ class MethodTargetTests(unittest.TestCase):
                 self.assertEqual(packet["calls"][0]["file"], "app/use.ts")
 
     def test_file_analysis_and_usages_keep_confirmed_method_calls(self):
-        import store_consumers
+        from daodan.core import store_consumers
 
         for path, name in (("app/shop.ts", "open"), ("app/contracts.ts", "start")):
             with self.subTest(path=path), open_snapshot(self.manifest) as store:
@@ -339,7 +338,7 @@ class ImplementationTests(unittest.TestCase):
     }
 
     def test_one_implementation_is_the_target_and_several_keep_the_contract(self):
-        import edge_view
+        from daodan.core import edge_view
 
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
@@ -373,20 +372,20 @@ class IndexStoreTests(unittest.TestCase):
     FIXTURE = "ts"
     RESOLVER = "scip-typescript@0.5.2"
     ENDS = json.loads((Path(__file__).resolve().parent / "fixtures/code-graph/ts-ends.json").read_text(encoding="utf-8"))
-    MEMBER = __import__("indexers.typescript", fromlist=["MEMBER"]).MEMBER  # the adapter's cause of a member's hole
+    MEMBER = importlib.import_module("daodan.core.indexers.typescript").MEMBER  # the adapter's cause of a member's hole
     UNCERTAIN = "call src/web/tag.ts:5 closeTag"  # marked uncertain below, as an adapter's refine would
 
     @classmethod
     def setUpClass(cls):
         import shutil
-        import code_graph
+        from daodan.core import code_graph
         import importlib
         cls.temp = tempfile.TemporaryDirectory()
         root = Path(cls.temp.name).resolve()
         shutil.copytree(Path(__file__).resolve().parent / "fixtures/code-graph" / cls.FIXTURE, root / "ts")
         cls.manifest, cls.edges = root / "manifest.sqlite", root / "engine-edges.sqlite"
         snapshot.read_project(root / "ts", cls.manifest)
-        adapter = importlib.import_module("indexers.typescript")
+        adapter = importlib.import_module("daodan.core.indexers.typescript")
         site = cls.UNCERTAIN.split(" ")[1]
 
         def refine(_index, graph):
@@ -405,7 +404,7 @@ class IndexStoreTests(unittest.TestCase):
                      for language in ("javascript", "typescript")}
             code_graph.write_store(snap, cls.edges, built, cls.RESOLVER)
         with open_snapshot(cls.manifest) as store:
-            cls.view = __import__("edge_view").load_edge_view(store, engine_store=cls.edges)
+            cls.view = importlib.import_module("daodan.core.edge_view").load_edge_view(store, engine_store=cls.edges)
             cls.stored, _binding, cls.reason = resolve_edges.read_edge_store(cls.edges, store)
             cls.refs = {row[0]: row[1] for row in store.connection.execute(
                 "SELECT r.id, r.kind FROM sem_references r JOIN sem_coverage c ON c.file=r.file "
@@ -515,7 +514,7 @@ class IndexStoreTests(unittest.TestCase):
         self.assertTrue(all(edge["resolver"] == self.RESOLVER for edge in self.stored))
 
     def test_the_store_wins_over_a_different_lexical_target_and_the_difference_is_counted(self):
-        import edge_view
+        from daodan.core import edge_view
         self.assertEqual(self.view["coverage"]["lexical_disagreements"], 0)
         ref = self.record("call src/api/jobs.js:18 makeHandler")
         other = self.record("call src/web/useCheckout.js:4 startCheckout")["target_id"]
@@ -535,7 +534,7 @@ class IndexStoreTests(unittest.TestCase):
         self.assertEqual(view["conflicts"], [])
 
     def test_a_read_the_store_answers_reaches_the_effective_references(self):
-        import semantic_store
+        from daodan.core import semantic_store
         site = "read src/web/App.jsx:13 pay"
         read = self.record(site)
         self.assertEqual((read["lexical_resolution"], read["resolution"]), ("unresolved", "resolved"))
@@ -545,8 +544,8 @@ class IndexStoreTests(unittest.TestCase):
         self.assertEqual(tuple(row), (self.ENDS[site]["end"][0], "resolved"))
 
     def test_a_store_of_schema_4_is_refused_and_the_lexical_answers_stand(self):
-        import edge_view
-        from snapshot_store import _pack
+        from daodan.core import edge_view
+        from daodan.core.snapshot_store import _pack
         old = Path(self.temp.name) / "schema-4.sqlite"
         old.write_bytes(self.edges.read_bytes())
         connection = sqlite3.connect(old)

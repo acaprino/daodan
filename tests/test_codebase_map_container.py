@@ -25,11 +25,9 @@ from pathlib import Path
 from unittest import mock
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
-if str(SCRIPTS) not in sys.path:
-    sys.path.insert(0, str(SCRIPTS))
 
-import container  # noqa: E402
-import egress  # noqa: E402
+from daodan.core import container  # noqa: E402
+from daodan.core import egress  # noqa: E402
 
 RESOLVE = egress.resolve  # the real lookup: the tests replace it with none
 
@@ -535,10 +533,10 @@ class FakeEngineTest(unittest.TestCase):
 
     def test_an_engine_older_than_docker_28_prepares_on_the_network_without_the_option_and_says_the_gateway_is_open(
             self):
-        """Podman's API (1.41), Kiri 0.2.0's (1.47), Docker 27's: none takes the host's address off the bridge. The
-        preparation runs on the internal network without the option, and a `gateway_open` gap says the host's
-        listeners are within reach; from API 1.48 (Docker 28) the option is there and no such gap."""
-        option = ["--opt", "com.docker.network.bridge.inhibit_ipv4=true"]
+        """Podman's API (1.41), Kiri 0.2.x's (1.47 without Kiri >= 0.3.0), Docker 27's: none takes the host's address
+        off the bridge. The preparation runs on the internal network without the option, and a `gateway_open` gap says
+        the host's listeners are within reach; from API 1.48 (Docker 28) the option is there and no such gap."""
+        option = ["--opt", "com.docker.network.bridge.gateway_mode_ipv4=isolated"]
         for said, isolated in (("1.47", False), ("1.41", False), ("linux", False), ("", False), ("1.48", True),
                                ("1.51", True)):
             with self.subTest(said=said):
@@ -567,6 +565,53 @@ class FakeEngineTest(unittest.TestCase):
                 # Kiri's API (1.47) and Podman's take the flags too: Daodan's proxy has no capability and is not root
                 self.assertEqual(proxy[3:9], list(container.UNPRIVILEGED))
 
+    def test_kiri_0_3_0_or_newer_isolates_the_internal_network_despite_api_1_47(self):
+        """Kiri 0.3.0+ still advertises API 1.47, puts its own semver in `Server.Components` (`Kiri`), and takes the
+        host's address off `--internal` bridges via `gateway_mode_ipv4=isolated`. Older Kiri (0.2.x), pre-releases, engines
+        without a `Kiri` component, and Podman (which fails on `Server.Components`) fall back to `gateway_open`."""
+        option = ["--opt", "com.docker.network.bridge.gateway_mode_ipv4=isolated"]
+        cases = (
+            ("Engine=27.5.1\nKiri=0.3.0\n", 0, True),
+            ("Engine=27.5.1\nKiri=0.3.1\n", 0, True),
+            ("Engine=27.5.1\nKiri=1.0.0\n", 0, True),
+            ("Engine=27.5.1\nKiri=0.3.0+build.1\n", 0, True),
+            ("Engine=27.5.1\nKiri=0.2.0\n", 0, False),
+            ("Engine=27.5.1\nKiri=0.2.1\n", 0, False),
+            ("Engine=27.5.1\nKiri=0.3.0-rc.1\n", 0, False),
+            ("Engine=27.5.1\n", 0, False),
+            ("", 1, False),
+        )
+        target = '    print("1.51" if "{{.Server.APIVersion}}" in args else "linux")  # Docker 29'
+        for output, code, isolated in cases:
+            with self.subTest(output=output, code=code):
+                (self.state / "calls.jsonl").unlink(missing_ok=True)
+                replacement = (
+                    f"    if any('Server.Components' in arg for arg in args):\n"
+                    f"        if {code} != 0:\n"
+                    f"            sys.exit({code})\n"
+                    f"        print({output!r}, end='')\n"
+                    f"    else:\n"
+                    f"        print('1.47' if '{{{{.Server.APIVersion}}}}' in args else 'linux')"
+                )
+                fake = self.scratch / "fake_kiri.py"
+                fake.write_text(FAKE_CLI.replace(target, replacement), encoding="utf-8")
+                engine = container.Engine("kiri-probe", (sys.executable, str(fake), str(self.state)))
+                with mock.patch.object(container, "free_memory", return_value=64 * 2**30):
+                    result = container.run_in_container(self.project, ["exit", "0"], prepare=["exit", "0"],
+                                                        image="fake/runtime:1", out_dir=self.out, engine=engine)
+                self.assertEqual(result["state"], "done", result)
+                [created] = [call for call in self.calls() if call[:2] == ["network", "create"]]
+                network = created[-1]
+                self.assertEqual(created, ["network", "create", "--internal", "--ipv6=false",
+                                           *(option if isolated else ()), network])
+                gaps = [gap for gap in result.get("gaps") or () if gap["kind"] == "gateway_open"]
+                if isolated:
+                    self.assertEqual(gaps, [])
+                else:
+                    [gap] = gaps
+                    self.assertEqual((gap["engine"], gap["api"]), ("kiri-probe", "1.47"))
+                    self.assertIn("Kiri 0.3.0", gap["remedy"])
+
     # Guarantee 3: the preparation and the execution reach out only through the proxy (`T1.F.3`).
     def test_the_preparation_and_the_execution_reach_only_the_proxy(self):
         result = self.run_operation(["exit", "0"], prepare=["exit", "0"], registries=("registry.npmjs.org",))
@@ -577,7 +622,7 @@ class FakeEngineTest(unittest.TestCase):
         network = internal[0][-1]
         # No way out, no IPv6, and no address of the host on the bridge: the gateway is no way to the host.
         self.assertEqual(internal[0], ["network", "create", "--internal", "--ipv6=false", "--opt",
-                                       "com.docker.network.bridge.inhibit_ipv4=true", network])
+                                       "com.docker.network.bridge.gateway_mode_ipv4=isolated", network])
         self.assertIn(["version", "--format", "{{.Server.APIVersion}}"], calls)
         proxy, prepare, execute = self.created()
         self.assertNotIn("--network", proxy)
@@ -1388,7 +1433,7 @@ class FakeEngineTest(unittest.TestCase):
         arch = container.architecture()
         with mock.patch.object(container, "KIRI_PACKAGES", {arch: ("kiri.rpm", "0" * 64)}), \
                 mock.patch.object(container, "KIRI_URL", package.parent.as_uri() + "/{asset}"), \
-                mock.patch("resolve_edges.time.sleep"):
+                mock.patch("daodan.core.resolve_edges.time.sleep"):
             with self.assertRaises(container.Gap) as caught:
                 container.kiri_files(home)
         self.assertIn("checksum", caught.exception.cause)
@@ -1452,6 +1497,7 @@ class FakeEngineTest(unittest.TestCase):
         netns = container.NETNS
         self.assertIn(f"unshare --net={netns} true", container.DAEMON)
         self.assertIn(f"--netns {netns}", container.DAEMON)  # pasta joins it to the outside
+        self.assertIn("KIRI_WSL_DIR=/run/daodan/wsl", container.DAEMON)
         self.assertTrue(container.DAEMON.endswith(f"exec nsenter --net={netns} /usr/bin/kiri daemon"))
 
     def test_on_windows_no_engine_of_the_user_is_ever_started(self):
@@ -1716,7 +1762,7 @@ def test_on_modal_apt_updates_and_downloads_from_debian_s_plain_http_archive_thr
 def test_on_modal_the_git_recipe_installs_from_debian_s_archive_through_a_proxy_open_only_to_its_hosts():
     """`preparation.NEEDS["git"]`'s own line, with the proxy open only to the recipe's hosts (canonical ones): apt
     reaches the archive by plain HTTP and asks nothing else, no https tunnel the image could not verify."""
-    import preparation
+    from daodan.core import preparation
     hosts = preparation.NEEDS["git"]["hosts"]
     assert all(egress.decide(host, "/work/p", egress.load("/work/p")) == "allow" for host in hosts)
     server = subprocess.Popen([sys.executable, "-I", "-c", container.PROXY_SCRIPT, "0", *hosts],
@@ -1855,20 +1901,39 @@ class RealEngineSmokeTest(unittest.TestCase):
         self.assertEqual(engine.name, f"daodan-kiri@{container.KIRI_VERSION}+pasta@{pasta}")
         monitor = subprocess.Popen([*argv, "/bin/sh", "-c", "exec chroot /opt/daodan-probe nft monitor"],
                                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        listener = subprocess.Popen([*argv, "/bin/sh", "-c", f"exec nsenter --net={container.NETNS} nc -l -p 18099"],
+                                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        listener_ready = False
         try:
-            version = container.cli(engine, "version", "--format", "{{.Server.Os}} {{.Server.Version}}").stdout.decode()
+            version = container.cli(
+                engine, "version", "--format",
+                '{{.Server.Os}} {{range .Server.Components}}{{if eq .Name "Kiri"}}{{.Version}}{{end}}{{end}}',
+            ).stdout.decode()
             pinned = container.pin(lambda *args, timeout=300: container.cli(engine, *args, timeout=timeout), ALPINE, 600)
             line = container.checked(container.cli(
                 engine, "run", "--rm", "--network", "none", pinned, "sh", "-c", "echo printed without a network; "
                 "ip -o link | cut -d: -f2 | tr -d ' ' | tr '\\n' ' '"), "run").stdout.decode().strip()
             ours = shell(f"nsenter --net={container.NETNS} chroot /opt/daodan-probe nft list tables")
             during = shell(SHARED)
+            # Confirm the listener is bound on 0.0.0.0:18099 (0x46B3) inside NETNS before run_commands starts.
+            for _ in range(25):
+                if ":46B3 " in shell(f"nsenter --net={container.NETNS} cat /proc/net/tcp").upper():
+                    listener_ready = True
+                    break
+                time.sleep(0.2)
             scratch = Path(tempfile.mkdtemp(prefix="daodan-shared-network-smoke-"))
             self.addCleanup(shutil.rmtree, scratch, ignore_errors=True)
             (scratch / "project").mkdir()
             reach = ("import urllib.request; urllib.request.urlopen('https://pypi.org/simple/', timeout=20); "
                      "print('reached')")
+            probe_gw = ("import socket\n"
+                        "gw = '.'.join(socket.gethostbyname(socket.gethostname()).split('.')[:3] + ['1'])\n"
+                        "try:\n"
+                        " s = socket.create_connection((gw, 18099), timeout=3); s.sendall(b'hit\\n'); s.close(); print('open', gw)\n"
+                        "except OSError:\n"
+                        " print('blocked')")
             result = container.run_commands(scratch / "project", [
+                {"tool": "python", "argv": ["python", "-c", probe_gw], "phase": "prepare"},
                 {"tool": "python", "argv": ["python", "-c", reach], "phase": "prepare"},
                 {"tool": "python", "argv": ["python", "-c", reach], "phase": "execute"}],
                 image=container.PROXY_IMAGE, out_dir=scratch / "out", engine=engine, memory=256 * 2**20, pids=64,
@@ -1876,8 +1941,10 @@ class RealEngineSmokeTest(unittest.TestCase):
         finally:
             engine.stop()
             events = monitor.communicate(timeout=60)[0]
+            heard = listener.communicate(timeout=60)[0]
         after = shell(SHARED)
         print(json.dumps({"before": before, "installed": installed, "during": during, "after": after, "events": events,
+                          "heard": heard, "listener_ready": listener_ready,
                           "version": version, "pasta": pasta, "pinned": pinned, "line": line, "ours": ours,
                           "results": [(item["returncode"], item["stdout"].strip()) for item in result["results"]]},
                          indent=1))
@@ -1887,7 +1954,11 @@ class RealEngineSmokeTest(unittest.TestCase):
         self.assertEqual((installed, during, after), (before, before, before))
         self.assertEqual(events.strip(), "")
         self.assertEqual(result["state"], "done", result)
-        early, late = result["results"]
+        self.assertEqual([gap for gap in result.get("gaps") or () if gap["kind"] == "gateway_open"], [])
+        self.assertTrue(listener_ready, heard)
+        self.assertEqual(heard.strip(), "")
+        gate, early, late = result["results"]
+        self.assertEqual((gate["returncode"], gate["stdout"].strip()), (0, "blocked"))
         self.assertEqual((early["returncode"], early["stdout"].strip()), (0, "reached"))
         self.assertEqual((late["returncode"], late["stdout"].strip()), (0, "reached"))  # behind the same proxy
         self.assertEqual(user_settings(), before_settings)

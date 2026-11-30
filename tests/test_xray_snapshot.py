@@ -19,10 +19,8 @@ from unittest import mock
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = REPO_ROOT / "daodan/core"
-if str(SCRIPTS) not in sys.path:
-    sys.path.insert(0, str(SCRIPTS))
 
-from ast_parser import parse_file  # noqa: E402
+from daodan.core.ast_parser import parse_file  # noqa: E402
 from read_manifest import read_manifest  # noqa: E402
 
 PY_SOURCE = textwrap.dedent(
@@ -103,12 +101,16 @@ JS_SOURCE = textwrap.dedent(
 
 def run_script(*args, cwd=None, env=None):
     """Invoke snapshot.py as the workflows do, and return (code, stdout, stderr)."""
+    base_env = dict(os.environ if env is None else env)
+    py_path = base_env.get("PYTHONPATH", "")
+    repo = str(SCRIPTS.parents[1])
+    base_env["PYTHONPATH"] = f"{repo}{os.pathsep}{py_path}" if py_path else repo
     proc = subprocess.run(
-        [sys.executable, str(SCRIPTS / "snapshot.py"), *[str(a) for a in args]],
+        [sys.executable, "-m", "daodan.core.snapshot", *[str(a) for a in args]],
         capture_output=True,
         text=True,
         cwd=str(cwd) if cwd else None,
-        env=env,
+        env=base_env,
     )
     return proc.returncode, proc.stdout, proc.stderr
 
@@ -210,7 +212,7 @@ class ManifestTests(unittest.TestCase):
         # Python does when the importer runs as a script (sys.path[0]).
         write(self.src, "tools/store.py", "def open_store():\n    return 1\n")
         write(self.src, "tools/cli.py", "from store import open_store\nimport orders.service\n")
-        import snapshot
+        from daodan.core import snapshot
         resolved = snapshot.resolved_imports(read_manifest(self.src))
         self.assertEqual(resolved["tools/cli.py"]["store"], ["tools/store.py"])
         self.assertEqual(resolved["tools/cli.py"]["orders.service"], ["orders/service.py"])
@@ -287,7 +289,7 @@ class ManifestTests(unittest.TestCase):
         self.assertEqual([len(s["params"]) for s in size["signatures"]], [1, 2])
 
     def test_a_long_signature_value_keeps_its_head_and_a_digest_of_the_whole(self):
-        import snapshot
+        from daodan.core import snapshot
 
         literal = "[" + ", ".join(str(n) for n in range(200)) + "]"
         before = self.manifest_of("long.py", f"def f(x={literal}):\n    return x\n")
@@ -314,8 +316,8 @@ class ParseReuseTests(unittest.TestCase):
         self.second = write(self.src, "second.py", "def second():\n    return 9\n")
         self.first.write_bytes(b"def first():\n    return 7\n")
         self.second.write_bytes(b"def second():\n    return 9\n")
-        import snapshot
-        from languages import get_adapter
+        from daodan.core import snapshot
+        from daodan.core.languages import get_adapter
         self.snapshot = snapshot
         self.adapter = get_adapter("python")
         self.previous = read_manifest(self.src)
@@ -433,7 +435,7 @@ class ParseReuseTests(unittest.TestCase):
         self.assertEqual(output.read_bytes(), b"existing snapshot bytes\n")
 
     def test_normalized_diff_none_requires_fresh_raw_identity_before_reading(self):
-        from source_reader import read_packet
+        from daodan.core.source_reader import read_packet
         before = copy.deepcopy(self.previous)
         parent = self.tmp / "parent"
         manifest_path = parent / "snapshot/manifest.json"
@@ -459,9 +461,9 @@ class ParseReuseTests(unittest.TestCase):
         self.assertEqual(manifest_path.read_bytes(), parent_bytes)
 
     def test_loaded_grammar_source_failure_stays_readable_and_is_reparsed(self):
-        from languages import get_adapter
-        from languages.reading import unread
-        from source_reader import read_packet
+        from daodan.core.languages import get_adapter
+        from daodan.core.languages.reading import unread
+        from daodan.core.source_reader import read_packet
         target = self.tmp / "native"
         write(target, "app.js", 'function selected() { return 7; }\nfunction sibling() { return "SIBLING"; }\n')
         adapter = get_adapter("javascript")
@@ -503,7 +505,7 @@ class PresentationInventoryTests(unittest.TestCase):
         write(self.src, "web/cart.js", JS_SOURCE)
         write(self.src, "styles/theme.css", ".dark #root > div:first-child { position: relative; }\n")
         write(self.src, "index.html", "<div id=\"root\"></div>\n")
-        import snapshot
+        from daodan.core import snapshot
         self.snapshot = snapshot
         self.manifest = read_manifest(self.src)
 
@@ -715,7 +717,7 @@ class PerimeterTests(unittest.TestCase):
                          "the checkout declares a Git filter, which Daodan does not run on the host")
         self.assertEqual(sorted(path.name for path in marks.iterdir()), [])
         # What carries it says unknown, never clean.
-        import change_set
+        from daodan.core import change_set
         changes = {"files": {"modified": [], "added": [], "removed": []}, "totals": {"files_in_snapshot": 1},
                    "symbols": {}, "importers": [], "transitive_importers": [], "claims": [], "git": manifest["git"]}
         self.assertIn("(dirty unknown: the checkout declares a Git filter, which Daodan does not run on the host).",
@@ -823,8 +825,8 @@ class PerimeterTests(unittest.TestCase):
         self.assertEqual(json.loads(out)["scope"], manifest["scope"])
 
     def test_a_project_with_links_writes_its_store(self):
-        import snapshot
-        from snapshot_store import open_snapshot
+        from daodan.core import snapshot
+        from daodan.core.snapshot_store import open_snapshot
         self.linked_project()
         out = self.tmp / "snapshot.sqlite"
         with mock.patch.dict(os.environ, self.env):
@@ -841,7 +843,7 @@ class PerimeterTests(unittest.TestCase):
         self.assertEqual(manifest["scope"]["skipped"]["links"], ["shared"])
 
     def test_a_path_found_another_way_is_outside_the_perimeter_when_it_crosses_a_link(self):
-        from tree_scope import Perimeter
+        from daodan.core.tree_scope import Perimeter
         self.linked_project()
         with mock.patch.dict(os.environ, self.env):
             perimeter = Perimeter(self.project)
@@ -886,7 +888,7 @@ class ComparisonTests(unittest.TestCase):
         self.src = self.tmp / "src"
         write(self.src, "orders/service.py", PY_SOURCE)
         write(self.src, "web/cart.js", JS_SOURCE)
-        import snapshot
+        from daodan.core import snapshot
         self.snapshot = snapshot
         self.manifest = read_manifest(self.src)
 
@@ -1014,7 +1016,7 @@ class BlastRadiusTests(unittest.TestCase):
             "from orders.service import OrderService\n\n\ndef handler():\n    return OrderService(None)\n",
         )
         write(self.src, "reports/monthly.py", "import csv\n\n\ndef build():\n    return csv\n")
-        import snapshot
+        from daodan.core import snapshot
         self.snapshot = snapshot
         self.manifest = read_manifest(self.src)
 
@@ -1105,7 +1107,7 @@ class _DiffFixture(unittest.TestCase):
         self.parent = self.tmp / ".daodan/map/runs/src-20260901-101200"
         self.parent.mkdir(parents=True)
         (self.parent / "state.json").write_text(json.dumps(PARENT_STATE), encoding="utf-8")
-        import snapshot
+        from daodan.core import snapshot
         self.snapshot = snapshot
         manifest = read_manifest(self.src)
         (self.parent / "snapshot").mkdir()
@@ -1476,7 +1478,7 @@ class TsconfigAliasSnapshotTests(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.tmp, True)
 
     def test_tsconfig_paths_alias_resolves_in_import_index(self):
-        import snapshot
+        from daodan.core import snapshot
 
         write(
             self.tmp,

@@ -4,8 +4,8 @@ from __future__ import annotations
 import hashlib
 import json
 
-import entries
-from system_brief import LIMIT
+from daodan.core import entries
+from daodan.core.system_brief import LIMIT
 
 
 def page(manifest, rules, offset, limit, *, budget=LIMIT - 256):
@@ -89,7 +89,7 @@ class Review:
             return None
         if self.current == previous:
             raise ValueError("the current entry is still unanswered")
-        import system_map
+        from daodan.core import system_map
         evidence = self.service.flows(self.run, trace_id=self.current, limit=12)
         return (f"Run {self.run}. Each numbered step belongs to this event's snapshot. "
                 "A lacuna is where the proof stops. Follow the direction from the handler to an effect. "

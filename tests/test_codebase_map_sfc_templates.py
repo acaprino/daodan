@@ -12,10 +12,8 @@ from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 SCRIPTS = HERE.parent / "daodan/core"
-if str(SCRIPTS) not in sys.path:
-    sys.path.insert(0, str(SCRIPTS))
 
-from languages import _treesitter, get_adapter  # noqa: E402
+from daodan.core.languages import _treesitter, get_adapter  # noqa: E402
 from read_manifest import read_manifest  # noqa: E402
 
 FIXTURES = HERE.parent / "benchmarks/project-model/fixtures"
@@ -159,7 +157,7 @@ def test_a_template_its_grammar_cannot_read_is_said_and_the_script_is_still_read
 
 def test_the_template_grammar_is_part_of_the_parser_profile():
     """A changed template grammar reads the component again, as a changed script grammar does."""
-    from parser_identity import parser_profile
+    from daodan.core.parser_identity import parser_profile
     for suffix, grammar in ((".vue", "vue"), (".svelte", "svelte")):
         profile = parser_profile(Path(f"a{suffix}"))
         assert profile["backend"] == "tree-sitter" and profile["template"]["grammar"] == grammar

@@ -9,14 +9,13 @@ import subprocess
 from unittest import mock
 
 SCRIPTS = Path(__file__).resolve().parents[1] / 'daodan/core'
-sys.path.insert(0, str(SCRIPTS))
-import snapshot
-import source_reader
-import retrieval
-import scope_planner as scope
-import resolve_edges
-import semantic_store
-from snapshot_store import open_snapshot
+from daodan.core import snapshot
+from daodan.core import source_reader
+from daodan.core import retrieval
+from daodan.core import scope_planner as scope
+from daodan.core import resolve_edges
+from daodan.core import semantic_store
+from daodan.core.snapshot_store import open_snapshot
 
 
 FILES = {

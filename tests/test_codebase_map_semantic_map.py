@@ -10,12 +10,11 @@ import unittest
 from unittest import mock
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
-sys.path.insert(0, str(SCRIPTS))
-import file_inventory
-import semantic_map
-import semantic_store
-import snapshot
-from snapshot_store import artifact_digest, logical_digest, open_snapshot
+from daodan.core import file_inventory
+from daodan.core import semantic_map
+from daodan.core import semantic_store
+from daodan.core import snapshot
+from daodan.core.snapshot_store import artifact_digest, logical_digest, open_snapshot
 
 
 class SemanticMapTests(unittest.TestCase):

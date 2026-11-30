@@ -11,7 +11,7 @@ from pathlib import PurePosixPath
 import re
 import xml.etree.ElementTree as ET
 
-from build_units import msbuild_version
+from daodan.core.build_units import msbuild_version
 
 NAME, VERSION, RANK = "project-files", "daodan/premap/v2", "reader"
 TOOLS_VERSION = re.compile(r"//\s*swift-tools-version\s*:\s*([0-9]+(?:\.[0-9]+)*)")

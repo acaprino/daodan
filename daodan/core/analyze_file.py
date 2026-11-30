@@ -24,12 +24,11 @@ from typing import Any
 
 # Add scripts directory to path for imports
 scripts_dir = Path(__file__).parent
-sys.path.insert(0, str(scripts_dir))
 
-from classifier import classify_from_content, compute_fan_in, shown
-from ast_parser import parse_content
-from languages.reading import is_unread
-from usage_finder import (
+from daodan.core.classifier import classify_from_content, compute_fan_in, shown
+from daodan.core.ast_parser import parse_content
+from daodan.core.languages.reading import is_unread
+from daodan.core.usage_finder import (
     find_all_usages_batch, validate_symbol, SOURCE_EXTENSIONS, _resolve_project_root_and_paths,
 )
 
@@ -73,8 +72,8 @@ def _analyze_single_file(file_path, find_usages, project_root, symbol, snapshot_
             )
         }
 
-    from snapshot_store import open_snapshot
-    from source_reader import _binding, _source_path
+    from daodan.core.snapshot_store import open_snapshot
+    from daodan.core.source_reader import _binding, _source_path
     manifest = None
     if snapshot_path is not None:
         manifest = stack.enter_context(open_snapshot(snapshot_path))
@@ -87,8 +86,8 @@ def _analyze_single_file(file_path, find_usages, project_root, symbol, snapshot_
             raise ValueError("source is not inventoried in the snapshot")
         _source_path(rel, bound_root, bound_target, perimeter)
     else:
-        import snapshot
-        from tree_scope import Perimeter
+        from daodan.core import snapshot
+        from daodan.core.tree_scope import Perimeter
         graph_target, _ = _resolve_project_root_and_paths(file_path, project_root)
         if snapshot.is_forbidden(file_path.name, file_path) or not Perimeter(graph_target).covers(file_path.resolve()):
             raise ValueError("source is outside the current perimeter")
@@ -105,7 +104,7 @@ def _analyze_single_file(file_path, find_usages, project_root, symbol, snapshot_
             "reasoning": classification.reasoning,
         }
 
-    from store_consumers import temporary_snapshot, consumer_reader, file_analysis, find_usages as store_usages
+    from daodan.core.store_consumers import temporary_snapshot, consumer_reader, file_analysis, find_usages as store_usages
 
     graph_target, _ = _resolve_project_root_and_paths(file_path, project_root)
     if snapshot_path is None:
@@ -453,7 +452,7 @@ def format_as_summary(analysis: dict[str, Any]) -> str:
 
 
 def main():
-    from languages.python import require_minimum_interpreter
+    from daodan.core.languages.python import require_minimum_interpreter
     require_minimum_interpreter("analyze_file.py")
     # Configure logging
     logging.basicConfig(

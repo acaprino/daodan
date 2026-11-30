@@ -21,13 +21,11 @@ import pytest
 
 HERE = Path(__file__).resolve().parent
 SCRIPTS = HERE.parent / "daodan/core"
-if str(SCRIPTS) not in sys.path:
-    sys.path.insert(0, str(SCRIPTS))
 
-import resolution  # noqa: E402
-import snapshot  # noqa: E402
-from languages import SUPPORTED_EXTENSIONS, cfamily, detect_language, get_adapter  # noqa: E402
-from snapshot_store import _unpack, open_snapshot  # noqa: E402
+from daodan.core import resolution  # noqa: E402
+from daodan.core import snapshot  # noqa: E402
+from daodan.core.languages import SUPPORTED_EXTENSIONS, cfamily, detect_language, get_adapter  # noqa: E402
+from daodan.core.snapshot_store import _unpack, open_snapshot  # noqa: E402
 from read_manifest import read_manifest  # noqa: E402
 
 FIXTURES = HERE / "fixtures/clang-reader"
@@ -718,7 +716,7 @@ def test_a_changed_header_reparses_the_files_whose_context_it_changes(tmp_path):
 
 def test_the_index_and_the_store_answer_the_rule_alike(tmp_path):
     """`semantic_index` asks the same rule as the snapshot's store, over the manifest it builds."""
-    import semantic_index
+    from daodan.core import semantic_index
 
     for root in (LINK, FIXTURES / "namespaces"):
         source = tmp_path / root.name
@@ -744,7 +742,7 @@ def test_on_modal_the_reference_sites_of_zlib_s_files_no_build_compiles(tmp_path
     """The C reference sites (calls and reads) the snapshot of zlib gives each file no build compiles: the
     `no-document` holes a run counts there, as the C indexer indexes only what a build compiles. The pre-map's
     readers alone give minizip's Autotools unit with iowin32.c and mztools.c among its sources."""
-    import premap
+    from daodan.core import premap
     source = tmp_path / "zlib"
     source.mkdir()
     for command in (["git", "init", "-q"], ["git", "remote", "add", "origin", ZLIB[0]],

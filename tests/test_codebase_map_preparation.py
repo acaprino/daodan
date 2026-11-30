@@ -15,9 +15,8 @@ import sys
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "daodan/core"))
 
-import preparation  # noqa: E402
+from daodan.core import preparation  # noqa: E402
 
 ANSWERS = Path(__file__).with_name("fixtures") / "premap" / "restore"
 
@@ -138,7 +137,7 @@ def test_a_workspace_root_an_outer_workspace_installs_names_no_members_of_its_ow
 
 def test_a_stated_jdk_with_a_suffix_counts_at_its_number_for_the_one_a_build_asks_for():
     """`21-ea` and `21-open` are JDK 21 to both parsers of a version: the build asks for 21, the project states it."""
-    from indexers import jvm
+    from daodan.core.indexers import jvm
     for version in ("21-ea", "21-open", "21.0.2", "21"):
         stated = [{"tool": "java", "version": version, "declared_in": "build.gradle#x"}]
         assert preparation.jdk_named(21, "languageVersion=21", stated) == (stated[0], None), version

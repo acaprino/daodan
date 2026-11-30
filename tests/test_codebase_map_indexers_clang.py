@@ -24,14 +24,12 @@ import pytest
 
 HERE = Path(__file__).resolve().parent
 SCRIPTS = HERE.parent / "daodan/core"
-if str(SCRIPTS) not in sys.path:
-    sys.path.insert(0, str(SCRIPTS))
 
-import code_graph  # noqa: E402
-import container  # noqa: E402
-import egress  # noqa: E402
-import preparation  # noqa: E402
-from indexers import clang, clang_run  # noqa: E402
+from daodan.core import code_graph  # noqa: E402
+from daodan.core import container  # noqa: E402
+from daodan.core import egress  # noqa: E402
+from daodan.core import preparation  # noqa: E402
+from daodan.core.indexers import clang, clang_run  # noqa: E402
 
 FMT = {"name": "fmt", "urls": ["https://github.com/fmtlib/fmt.git"]}
 # CMake 3.28's message when a target links to a target nothing defines (policy CMP0028).
@@ -734,8 +732,8 @@ def test_the_tools_are_downloaded_once_and_checked_each_time(tmp_path):
         return target
     import hashlib
     digest = hashlib.sha256(b"tool").hexdigest()
-    with mock.patch("resolve_edges.shared_engine_dir", lambda name: tmp_path / name), \
-            mock.patch("resolve_edges.download", download), mock.patch.object(clang, "SHA256", digest), \
+    with mock.patch("daodan.core.resolve_edges.shared_engine_dir", lambda name: tmp_path / name), \
+            mock.patch("daodan.core.resolve_edges.download", download), mock.patch.object(clang, "SHA256", digest), \
             mock.patch.object(clang, "CMAKE", (clang.CMAKE[0], clang.CMAKE[1], digest)), \
             mock.patch.object(clang, "clang_headers", lambda: Path("headers.tar")):
         first = clang.tools()
@@ -748,8 +746,8 @@ def test_the_tools_are_downloaded_once_and_checked_each_time(tmp_path):
 
     def broken(url, target, *, sha256=None):
         raise ValueError(f"checksum mismatch for {url}")
-    with mock.patch("resolve_edges.shared_engine_dir", lambda name: tmp_path / "other" / name), \
-            mock.patch("resolve_edges.download", broken), pytest.raises(container.Gap) as gap:
+    with mock.patch("daodan.core.resolve_edges.shared_engine_dir", lambda name: tmp_path / "other" / name), \
+            mock.patch("daodan.core.resolve_edges.download", broken), pytest.raises(container.Gap) as gap:
         clang.tools()
     assert "could not be downloaded and verified" in gap.value.cause
 
@@ -1127,8 +1125,8 @@ def test_each_build_carries_the_tools_it_runs(tmp_path):
     copy; Meson and its Ninja; Go's and Bazel's pins, which the preparation replaces with a version the project
     states. Each downloaded once and checked by sha256."""
     with mock.patch.object(preparation, "fetched", lambda url, digest, name: Path(name)), \
-            mock.patch("resolve_edges.shared_engine_dir", lambda name: tmp_path / name), \
-            mock.patch("resolve_edges.download", lambda url, target, *, sha256=None: target), \
+            mock.patch("daodan.core.resolve_edges.shared_engine_dir", lambda name: tmp_path / name), \
+            mock.patch("daodan.core.resolve_edges.download", lambda url, target, *, sha256=None: target), \
             mock.patch.object(clang, "_sha256", lambda path: ""), \
             mock.patch.object(clang, "clang_headers", lambda: Path("headers.tar")):
         carried = clang.tools({"meson", "make", "bazel", "go"})
@@ -1222,8 +1220,8 @@ def test_smoke_a_unit_that_configures_is_indexed_and_its_index_comes_back(tmp_pa
     fixture = HERE / "fixtures/code-graph" / language
     project = tmp_path / "project"
     shutil.copytree(fixture, project, ignore=shutil.ignore_patterns("index.scip", "expected.json"))
-    import premap
-    import snapshot
+    from daodan.core import premap
+    from daodan.core import snapshot
     manifest = tmp_path / "snapshot" / "manifest.sqlite"
     snapshot.read_project(project, manifest)
     given = clang.structure(premap.ensure(manifest))  # the units the stage hands the indexer

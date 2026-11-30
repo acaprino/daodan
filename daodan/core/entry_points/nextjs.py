@@ -14,7 +14,7 @@ from __future__ import annotations
 import posixpath
 from pathlib import PurePosixPath
 
-from entry_points import frameworks
+from daodan.core.entry_points import frameworks
 
 NAME, VERSION, RANK = "next", "daodan/premap/v4", "scanner"
 PACKAGES = ("next",)  # the package a folder's `package.json` declares: the source runs there
@@ -51,7 +51,7 @@ def typegen(text: str) -> tuple[list[dict], int | None, list[dict]]:
     for (`path`) and the file it imports (`import`, relative to `.next/types`); an unread one gives its `import` and
     its `block`. The comment above a block is not read. A tree that holds an error gives no block: a file cut short
     must not pass as a short list."""
-    import entries
+    from daodan.core import entries
     source = text.encode("utf-8")
     root = entries._parse(source, "typescript")
     if root is not None and root.has_error:
@@ -69,8 +69,8 @@ def _tail(result: dict) -> str:
 
 
 def read(context, commands, results):
-    import entries
-    import flows
+    from daodan.core import entries
+    from daodan.core import flows
     by_stem: dict[tuple[str, str], list[str]] = {}  # the import ends in `.js`: it names a script, not `page.css`
     elsewhere: dict[tuple[str, str], list[str]] = {}  # the files of that stem in another language (`page.mdx`)
     for rel, header in context.inventory.headers.items():

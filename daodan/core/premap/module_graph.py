@@ -17,9 +17,9 @@ from importlib import metadata
 from pathlib import Path, PurePosixPath
 import re
 
-import modules
-from build_units import normalize_pypi_name
-from premap import compose
+from daodan.core import modules
+from daodan.core.build_units import normalize_pypi_name
+from daodan.core.premap import compose
 
 try:
     _yaml_version = metadata.version("PyYAML")
@@ -287,8 +287,8 @@ def _declared_packages(graph: dict, inventory) -> tuple[list[dict], list[dict], 
 
 def package_facts(manifest: Path) -> list[dict]:
     """Fast reader-only package signs of `manifest` without running any container command."""
-    import premap
-    from snapshot_store import open_snapshot
+    from daodan.core import premap
+    from daodan.core.snapshot_store import open_snapshot
     manifest = Path(manifest).resolve()
     parts = []
     with open_snapshot(manifest) as store:

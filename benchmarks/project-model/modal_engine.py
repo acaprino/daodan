@@ -35,8 +35,9 @@ image = (modal.Image.debian_slim(python_version="3.13")
                       "pip-requirements-parser==32.0.1")
          .run_commands(f"curl -fsSL {DOCKER} -o /tmp/d.tgz && mkdir -p /opt/docker && "
                        "tar -xzf /tmp/d.tgz -C /opt/docker --strip-components=1")
-         .add_local_dir(REPO / "daodan/core", "/daodan/map/core", copy=True, ignore=["**/__pycache__/**"])
-         .add_local_dir(REPO / "daodan/data", "/daodan/map/data", copy=True)
+         .add_local_file(REPO / "daodan/__init__.py", "/daodan/daodan/__init__.py", copy=True)
+         .add_local_dir(REPO / "daodan/core", "/daodan/daodan/core", copy=True, ignore=["**/__pycache__/**"])
+         .add_local_dir(REPO / "daodan/data", "/daodan/daodan/data", copy=True)
          .add_local_file(HERE / "engine_explore_driver.py", "/daodan/driver.py", copy=True))
 app = modal.App("daodan-engine-explore", image=image)
 

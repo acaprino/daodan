@@ -10,8 +10,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import plugin_scripts  # noqa: E402,F401  (puts the plugin's scripts on the path)
 from adapters import jvm_here  # noqa: E402
-from indexers import jvm  # noqa: E402
-from indexers import kotlin as plugin  # noqa: E402
+from daodan.core.indexers import jvm  # noqa: E402
+from daodan.core.indexers import kotlin as plugin  # noqa: E402
 
 VERSION = jvm.VERSION
 

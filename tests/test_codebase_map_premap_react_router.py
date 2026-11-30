@@ -189,7 +189,7 @@ def test_a_data_function_of_the_root_or_a_layout_that_the_snapshot_cannot_bind_i
 
 
 def test_the_gap_of_a_root_data_function_reaches_the_links_and_its_function_is_an_entry(tmp_path):
-    import flows
+    from daodan.core import flows
     files = project("framework", **{"app/root.tsx": ROOT, "app/routes/shop/layout.tsx": LAYOUT})
     _, manifest = manifest_of(tmp_path, files)
     entry_points.write(manifest, sources=(entry_points.react_router,), runner=runner_for({".": answer("framework")})[1])
@@ -366,8 +366,8 @@ BOTH = "export const action = () => 1;\nexport type action = { x: number };\nexp
 def test_the_snapshot_tells_an_export_that_is_missing_from_one_that_is_made_twice(tmp_path):
     """`exported_target` gave one reason for both (`export-missing-or-ambiguous`), so a route module that makes an export twice
     (a TypeScript overload, a `const` and a `type` of one name) lost it without a word."""
-    import semantic_store
-    from snapshot_store import open_snapshot
+    from daodan.core import semantic_store
+    from daodan.core.snapshot_store import open_snapshot
     _, manifest = manifest_of(tmp_path, {"package.json": "{}\n", "r/overload.ts": OVERLOADED + "export const POST = () => 1;\n", "r/both.ts": BOTH})
     with open_snapshot(manifest) as store, semantic_store.semantic_reader(store) as db:
         resolver = semantic_store._Resolver(db)
@@ -393,7 +393,7 @@ def test_an_export_a_route_module_makes_twice_is_a_gap_naming_the_cause_and_one_
 # ------------------------------------------------------------- what runs, and where
 
 def test_only_the_packages_that_install_the_command_start_it_and_one_that_is_only_the_library_starts_nothing(tmp_path):
-    from snapshot_store import open_snapshot
+    from daodan.core.snapshot_store import open_snapshot
     count = []
 
     def asked(manifest_text):
@@ -409,7 +409,7 @@ def test_only_the_packages_that_install_the_command_start_it_and_one_that_is_onl
 
 
 def test_each_package_json_declaring_the_command_is_one_run_in_its_folder(tmp_path):
-    from snapshot_store import open_snapshot
+    from daodan.core.snapshot_store import open_snapshot
     files = {"apps/a/package.json": '{"devDependencies": {"@react-router/dev": "7.18.6"}}\n',
              "apps/b/package.json": '{"dependencies": {"@remix-run/dev": "2.17.5"}}\n',
              "apps/c/package.json": '{"dependencies": {"react-router": "7.18.6"}}\n'}
@@ -423,7 +423,7 @@ def test_each_package_json_declaring_the_command_is_one_run_in_its_folder(tmp_pa
 def test_the_folders_share_the_time_so_that_folders_that_all_hang_do_not_take_the_whole_run(tmp_path):
     """One run lasts 1800 seconds and holds the restore of the packages: a limit of 300 seconds for each of six folders that hang
     would be the whole run again. Up to three folders have 300 each, more share 900, none has less than 10."""
-    from snapshot_store import open_snapshot
+    from daodan.core.snapshot_store import open_snapshot
     assert [entry_points.react_router.seconds(n) for n in (1, 3, 6, 90, 100)] == [300, 300, 150, 10, 10]
     files = {f"apps/{name}/package.json": '{"devDependencies": {"@react-router/dev": "7.18.6"}}\n' for name in "abcdef"}
     _, manifest = manifest_of(tmp_path, files)
@@ -435,8 +435,8 @@ def test_the_folders_share_the_time_so_that_folders_that_all_hang_do_not_take_th
 
 
 def test_the_setup_installs_no_package_the_project_s_own_command_is_in_the_packages_the_restore_installs(tmp_path):
-    import preparation
-    from snapshot_store import open_snapshot
+    from daodan.core import preparation
+    from daodan.core.snapshot_store import open_snapshot
     project_dir, manifest = manifest_of(tmp_path, {"package.json": '{"devDependencies": {"@react-router/dev": "7.18.6"}}\n'})
     with open_snapshot(manifest) as store:
         asked = entry_points.react_router.commands(premap.Context(manifest, store))
@@ -564,7 +564,7 @@ def test_a_snapshot_with_no_package_json_declaring_the_command_runs_nothing(tmp_
 # --------------------------------------------------- the registry of the sources that give framework entries
 
 def test_the_sources_that_give_entries_of_their_own_are_one_tuple_and_each_is_a_registered_model_source():
-    import entries
+    from daodan.core import entries
     assert {entry_points.nextjs, entry_points.react_router} <= set(entry_points.FRAMEWORK_SOURCES)  # one tuple; each framework's source adds its name
     for source in entry_points.FRAMEWORK_SOURCES:
         assert source in entry_points.SOURCES and hasattr(source, "commands") and callable(source.from_record)
@@ -572,7 +572,7 @@ def test_the_sources_that_give_entries_of_their_own_are_one_tuple_and_each_is_a_
 
 
 def test_the_evidence_reads_the_rows_and_the_gaps_of_every_source_of_the_tuple(tmp_path):
-    from entry_points.flow_entries import evidence
+    from daodan.core.entry_points.flow_entries import evidence
     from test_codebase_map_premap_nextjs import SHOP, VALIDATOR
     files = {**SHOP, **{f"web/{rel}": text for rel, text in project("framework").items()}}
     _, manifest = manifest_of(tmp_path, files)
@@ -589,9 +589,9 @@ def test_the_evidence_reads_the_rows_and_the_gaps_of_every_source_of_the_tuple(t
 
 
 def test_a_source_added_to_the_tuple_reaches_the_evidence_and_the_key_of_the_cached_links_with_no_other_line(tmp_path, monkeypatch):
-    import flows
+    from daodan.core import flows
     from pathlib import Path as Reader
-    from entry_points.flow_entries import evidence
+    from daodan.core.entry_points.flow_entries import evidence
     fake_file = tmp_path / "svelte_like.py"
     fake_file.write_text("# a source of another framework\n", encoding="utf-8")
     row = {"reader": "svelte-like", "shape": "page", "site": "src/routes/+page.svelte", "symbol": "src/routes/+page.svelte::<module>",
@@ -621,7 +621,7 @@ def made(tmp_path_factory):
 
 @pytest.fixture(scope="module")
 def links(made):
-    import flows
+    from daodan.core import flows
     return flows.cached_links(made, [])
 
 
@@ -641,15 +641,15 @@ def test_the_routes_the_snapshot_cannot_bind_are_gaps_of_the_links_with_what_was
 
 
 def test_a_layout_is_a_candidate_of_no_kind_that_starts_a_flow_and_so_no_entry(made, links):
-    from entry_points.flow_entries import evidence
+    from daodan.core.entry_points.flow_entries import evidence
     [layout] = [r for r in evidence(made)[0] if r["site"] == "app/routes/shop/layout.tsx" and r["shape"] == "layout"]
     assert (layout["reader"], layout["kind"]) == ("react-router", LAST)
     assert not [e for e in links["entries"] if e["site"] == "app/routes/shop/layout.tsx"]
 
 
 def test_the_shapes_of_the_source_are_in_the_registry_so_no_question_is_asked_for_them(made):
-    import entries
-    from entry_points.flow_entries import evidence
+    from daodan.core import entries
+    from daodan.core.entry_points.flow_entries import evidence
     rules = entries.registry_rules([r for r in evidence(made)[0] if r["reader"] == "react-router"])
     # the module rows of the root's and of a layout's data functions are rows of the pre-map now (`exports_optional`)
     assert {(r["shape"], r["entry"]) for r in rules} == {("route", "rotta"), ("index", "rotta"), ("layout", LAST),
@@ -665,7 +665,7 @@ def test_the_premap_the_whole_pipeline_wrote_on_modal_holds_the_rows_of_the_reco
     before the `schema` and the note on an anonymous default, readings of the same answer that the recording does not hold."""
     scan = json.loads((BENCHMARK.parent / "results/pipeline-scan.json").read_text(encoding="utf-8"))
     record, _, _ = read(tmp_path, project("framework"))
-    from languages.semantic import ANONYMOUS_DEFAULT
+    from daodan.core.languages.semantic import ANONYMOUS_DEFAULT
 
     def same(row: dict) -> dict:  # the recording predates the schema and the binder's note on an anonymous default (T1.C.6),
         row = {key: value for key, value in row.items() if key not in ("sources", "schema")}  # which names the export it
@@ -685,7 +685,7 @@ def test_the_premap_the_whole_pipeline_wrote_on_modal_holds_the_rows_of_the_reco
 def library_gaps(tmp_path, packages_by_file):
     """The gaps the source tells for a project whose `package.json` files declare these dependencies, from the pre-map's
     own `packages` (what `modules.py` read of each manifest) and through the evidence the flows read."""
-    from entry_points.flow_entries import evidence
+    from daodan.core.entry_points.flow_entries import evidence
     files = {rel: json.dumps({"dependencies": {name: "1.0.0" for name in names}}) for rel, names in packages_by_file.items()}
     _, manifest = manifest_of(tmp_path, files)
     record = premap.write(manifest, sources=(premap.module_graph,))
@@ -714,7 +714,7 @@ def test_a_manifest_that_declares_the_command_has_no_library_gap_and_a_manifest_
 
 
 def test_the_library_gap_needs_no_container_and_no_command(tmp_path):
-    from snapshot_store import open_snapshot
+    from daodan.core.snapshot_store import open_snapshot
     _, manifest = manifest_of(tmp_path, {"package.json": '{"dependencies": {"react-router-dom": "6.30.4"}}\n'})
     with open_snapshot(manifest) as store:
         assert entry_points.react_router.commands(premap.Context(manifest, store)) is None
@@ -734,7 +734,7 @@ def test_a_premap_made_before_the_source_is_stale(tmp_path):
 
 
 def test_a_premap_where_the_source_was_not_needed_gives_the_evidence_no_react_router_row_and_no_gap(tmp_path):
-    from entry_points.flow_entries import evidence
+    from daodan.core.entry_points.flow_entries import evidence
     _, manifest = manifest_of(tmp_path, {"package.json": '{"dependencies": {"react": "19.3.1"}}\n'})
     entry_points.write(manifest, sources=(entry_points.react_router,), runner=lambda commands: 1 / 0)
     rows, gaps = evidence(manifest)
@@ -744,7 +744,7 @@ def test_a_premap_where_the_source_was_not_needed_gives_the_evidence_no_react_ro
 def test_the_premap_rows_are_the_modules_with_their_exports_and_the_links_bind_them_to_the_functions(tmp_path):
     """No source binds a row (spec 8.13, point 2): the pre-map row is the module with the exports its table says start a
     function, and the links' binder puts each entry on the function the snapshot names."""
-    import flows
+    from daodan.core import flows
     files = project("framework", **{"app/root.tsx": ROOT})
     _, manifest = manifest_of(tmp_path, files)
     record = entry_points.write(manifest, sources=(entry_points.react_router,), runner=runner_for({".": answer("framework")})[1])
@@ -762,7 +762,7 @@ def test_the_premap_rows_are_the_modules_with_their_exports_and_the_links_bind_t
 def test_the_public_candidates_hold_the_entries_on_their_functions_and_the_gap_rows(made):
     """`entries._declared_rows` and `cached_syntax` (the MCP candidates, the brief) give the rows the links' binder binds, not the
     pre-map's module rows."""
-    import entries
+    from daodan.core import entries
     rows = entries._declared_rows(made)
     assert {(r["path"], r["symbol"].split("::")[1], r["handler_source"]) for r in rows if r.get("handler_source")
             and r["reader"] == "react-router"} >= {("/checkout", "loader", "react-router"), ("/checkout", "Checkout", "react-router")}

@@ -79,11 +79,11 @@ def _graph_use(manifest: Path, rules: list | None) -> dict:
     import collections
     import sys
     sys.path.insert(0, SCRIPTS)
-    import edge_view
-    import flows
-    import resolution
-    import semantic_store
-    from snapshot_store import open_snapshot
+    from daodan.core import edge_view
+    from daodan.core import flows
+    from daodan.core import resolution
+    from daodan.core import semantic_store
+    from daodan.core.snapshot_store import open_snapshot
     view = edge_view.load_edge_view(manifest)
     refs = view["references"]
     resolved = collections.Counter()

@@ -229,10 +229,10 @@ def commands() -> dict:
     from pathlib import Path
 
     sys.path[:0] = ["/daodan/core"]
-    import entry_points
-    import premap
-    import snapshot
-    from snapshot_store import open_snapshot
+    from daodan.core import entry_points
+    from daodan.core import premap
+    from daodan.core import snapshot
+    from daodan.core.snapshot_store import open_snapshot
 
     project, manifest = Path("/work/commands"), Path("/work/commands-out/manifest.sqlite")
     shutil.copytree("/lockwork/routes", project)

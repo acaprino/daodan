@@ -14,8 +14,8 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 BENCH = HERE.parent
-sys.path.insert(0, str(BENCH.parents[1] / "daodan/core"))
-import import_resolution
+sys.path.insert(0, str(BENCH.parents[1]))
+from daodan.core import import_resolution
 
 RECORDED = BENCH / "results/native_tsc.json"
 RESULT = BENCH / "results/ts_paths_vs_tsc.json"

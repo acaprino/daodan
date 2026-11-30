@@ -105,8 +105,8 @@ export const respond = async route => {
     if (mode.premapStatus !== 200) return route.fulfill({ status: mode.premapStatus, json: { error: 'snapshot non leggibile' } });
     return route.fulfill({ json: {
     files: [{ path: 'README.md', language: '', lines: 3, status: 'file-level', symbols: 0, imports: 0 },
-      { path: 'src/lib/util.ts', language: 'TypeScript', lines: 12, status: 'parsed', symbols: 2, imports: 1 },
-      { path: 'src/main.ts', language: 'TypeScript', lines: 40, status: 'parsed', symbols: 0, imports: 0 }],
+      { path: 'src/lib/util.ts', language: 'TypeScript', lines: 12, status: 'parsed', symbols: 2, imports: 1, mark: 'typescript' },
+      { path: 'src/main.ts', language: 'TypeScript', lines: 40, status: 'parsed', symbols: 0, imports: 0, mark: 'typescript' }],
     excluded: [{ path: 'dist/', why: 'vendored' }, { path: '.env', why: 'forbidden' }], languages: [{ name: 'TypeScript', files: 2 }],
     technologies: [{ name: 'React', category: 'framework', state: 'recognized', source: 'package.json:12', unit: '.', mark: 'react' },
       { name: 'node', category: 'toolchain', state: 'declared', version: '24', source: '.nvmrc', unit: '.' }],

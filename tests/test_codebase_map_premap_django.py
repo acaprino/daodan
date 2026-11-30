@@ -25,8 +25,8 @@ import pytest
 from test_codebase_map_container_runner import bound, container, container_runner, manifest_of, entry_points, premap, recorder, write_both
 from test_codebase_map_premap_sveltekit import nothing_started, spied
 
-import entries  # noqa: E402
-from entry_points import django_app  # noqa: E402
+from daodan.core import entries  # noqa: E402
+from daodan.core.entry_points import django_app  # noqa: E402
 
 BENCHMARK = Path(__file__).resolve().parents[1] / "benchmarks/django-routes"
 FIXTURE = BENCHMARK / "fixture"
@@ -45,7 +45,7 @@ QUERY = {"route": {"kind": "rotta"}}  # the table the wiring adds to `entry-quer
 def wired(monkeypatch):
     """What the wiring of the source adds in the files of the pre-map that are not this change's: the runner's entry, the table of the entry
     queries and the registry of the sources whose rows are entries."""
-    import entries
+    from daodan.core import entries
     monkeypatch.setitem(container_runner.TOOLS, "django", TOOL)
     monkeypatch.setitem(entries.QUERIES, "django", QUERY)
     if django_app not in entry_points.FRAMEWORK_SOURCES:  # once the wiring is in the tree it is there already
@@ -74,7 +74,7 @@ def commands_of(tmp_path, files, sources=SOURCES):
 # ----------------------------------------- the Python the command runs, and the folder it runs in: `manage.py`, from the snapshot
 
 def test_a_project_with_manage_py_beside_its_manifest_runs_the_script_in_the_environment_of_that_folder(tmp_path):
-    import preparation
+    from daodan.core import preparation
     [command] = commands_of(tmp_path, project())
     assert command["cwd"] == "." and command["venv"] == "." and command["tool"] == "django" and command["phase"] == "execute"
     assert command["argv"][:2] == ["sh", "-c"] and command["argv"][3:] == ["django", "900", f"{preparation.T}/django_routes.py"]
@@ -87,7 +87,7 @@ def test_the_folder_of_manage_py_is_where_the_command_runs_and_the_manifest_may_
 
 
 def test_two_projects_with_their_own_manifests_are_two_commands_each_in_its_own_environment_and_sharing_the_time(tmp_path):
-    import preparation
+    from daodan.core import preparation
     found = commands_of(tmp_path, project(LAYOUTS / "two-projects"))
     assert [(c["cwd"], c["venv"]) for c in found] == [("a", "a"), ("b", "b")]
     assert all(c["argv"][3:] == ["django", "450", f"{preparation.T}/django_routes.py"] for c in found)
@@ -319,7 +319,7 @@ SCHEMAS = {  # the path as `flows.path_schema` reads it: what Noir's `/admin/use
 
 
 def test_a_route_row_has_the_path_schema_of_its_arguments_and_none_where_django_gives_no_single_one(tmp_path):
-    import flows
+    from daodan.core import flows
     _, record, _, _ = fixture_rows(tmp_path)
     mine = [r for r in rows(record) if r["path"] in SCHEMAS]
     assert {r["path"] for r in mine} == set(SCHEMAS)
@@ -612,7 +612,7 @@ def test_the_recorded_answers_carry_the_print_of_the_script_that_made_them_and_t
 
 
 def test_the_runner_restores_the_python_environment_of_each_folder_and_the_script_is_unpacked_beside_the_tools(tmp_path):
-    import preparation
+    from daodan.core import preparation
     spec = container_runner.TOOLS["django"]
     assert spec["restores"] == "python" and spec["registries"] and spec["memory"] == container_runner.TOOLS["next"]["memory"]
     assert "django_routes.py" in {name for _, _, name in spec["files"]} and f"{preparation.T}/django_routes.py" in spec["setup"][0]

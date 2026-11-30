@@ -43,9 +43,9 @@ from itertools import takewhile
 from pathlib import Path
 from typing import Any
 
-from languages import _treesitter, detect_language, get_adapter
-from languages.comments import COMMENT_NODES, CommentToken, tree_comments
-from source_files import MAX_PARSE_BYTES
+from daodan.core.languages import _treesitter, detect_language, get_adapter
+from daodan.core.languages.comments import COMMENT_NODES, CommentToken, tree_comments
+from daodan.core.source_files import MAX_PARSE_BYTES
 
 __all__ = [
     "CommentType",
@@ -65,7 +65,7 @@ MAX_ISSUES_IN_REPORT = 20
 MAX_COMMENTS_PER_SECTION = 10
 
 # Single source of truth: keep in sync with `languages.SUPPORTED_EXTENSIONS`.
-from languages import SUPPORTED_EXTENSIONS as _SUPPORTED_EXTENSIONS_MAP
+from daodan.core.languages import SUPPORTED_EXTENSIONS as _SUPPORTED_EXTENSIONS_MAP
 
 SUPPORTED_SUFFIXES = frozenset(_SUPPORTED_EXTENSIONS_MAP.keys())
 

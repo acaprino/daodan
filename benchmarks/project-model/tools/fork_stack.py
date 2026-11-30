@@ -11,12 +11,12 @@ from pathlib import Path
 
 SCRIPTS = Path(os.environ.get("PM_PLUGIN_SCRIPTS") or
                (next((p / "daodan/core" for p in Path(__file__).resolve().parents
-                      if (p / "daodan/core").is_dir()), "/daodan/map/core")))
-if str(SCRIPTS) not in sys.path:
-    sys.path.insert(0, str(SCRIPTS))
+                      if (p / "daodan/core").is_dir()), "/daodan/daodan/core")))
+if str(SCRIPTS.parents[1]) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS.parents[1]))
 
-import container  # noqa: E402
-import stack_analyser  # noqa: E402
+from daodan.core import container  # noqa: E402
+from daodan.core import stack_analyser  # noqa: E402
 
 
 def executed(spawned: list[str], node: str, cli: str, git: str) -> str:

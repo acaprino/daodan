@@ -20,15 +20,13 @@ import sys
 import tempfile
 
 SCRIPT_DIR = Path(__file__).resolve().parents[1]
-if str(SCRIPT_DIR) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_DIR))
 
-import confinement  # noqa: E402
-import premap  # noqa: E402
-import preparation  # noqa: E402
-from snapshot_store import inventory_digest, open_snapshot  # noqa: E402
+from daodan.core import confinement  # noqa: E402
+from daodan.core import premap  # noqa: E402
+from daodan.core import preparation  # noqa: E402
+from daodan.core.snapshot_store import inventory_digest, open_snapshot  # noqa: E402
 
-from entry_points import angular, astro, express, nextjs, noir, nuxt, react_router, sveltekit  # noqa: E402
+from daodan.core.entry_points import angular, astro, express, nextjs, noir, nuxt, react_router, sveltekit  # noqa: E402
 
 SCHEMA = "daodan/entry-points/v1"
 FILE = "entry-points.json"
@@ -71,8 +69,8 @@ def _chosen(sources, found) -> tuple:
     """`sources` without those `registry_build.READERS` names for no id of `found` (the registry ids the stack found): they run
     no command and state no gap. With `found` None (no stack record of this inventory, or the tool did not run) all run, as
     `premap._chosen` does with the build tools."""
-    from registry_build import READERS
-    from router import CatalogRouter
+    from daodan.core.registry_build import READERS
+    from daodan.core.router import CatalogRouter
     sources = tuple(SOURCES if sources is None else sources)
     catalog = {ident: (reader,) for ident, reader in READERS.items()}
     return CatalogRouter("entry_points.readers", catalog, _reader).select(sources, found)
@@ -80,7 +78,7 @@ def _chosen(sources, found) -> tuple:
 
 def _found(manifest: Path, digest: str):
     """The registry ids the stack step found for the inventory of `digest` (`stack_recognition.found_ids`)."""
-    import stack_recognition
+    from daodan.core import stack_recognition
     return stack_recognition.found_ids(manifest, digest)
 
 
@@ -131,8 +129,8 @@ def rows(record: dict) -> tuple[list[dict], list[dict]]:
 def reading(db, routes: list[dict]) -> str:
     """What a binding holds for: the routes it binds, the snapshot the semantic store `db` was built from (`sem_meta`) and the code
     of the binder and of the links' readers (`flows._links_reader_digest`)."""
-    import flows
-    import semantic_store
+    from daodan.core import flows
+    from daodan.core import semantic_store
     row = db.execute("SELECT payload FROM sem_meta WHERE key='manifest_digest'").fetchone()
     value = [semantic_store._unpack(row[0]) if row else None, flows._links_reader_digest(), routes]
     return hashlib.sha256(json.dumps(value, sort_keys=True).encode("utf-8")).hexdigest()
@@ -144,9 +142,9 @@ def bound(manifest: Path, record: dict, facts=None, routes: list[dict] | None = 
     nodes of the links take (`Facts.name_routes`). The binding `record` keeps for the same `reading` is given as it is. The step calls
     it once the snapshot is read and keeps it in the record; the links call it with their own `facts` where the rules of the session
     name no handler written in place (`flows.bind_declared`)."""
-    import binder
-    import flows
-    import semantic_store
+    from daodan.core import binder
+    from daodan.core import flows
+    from daodan.core import semantic_store
     if facts is None:
         with open_snapshot(manifest) as store, semantic_store.semantic_reader(store) as db:
             return bound(manifest, record, flows.Facts(store, db), routes)
@@ -192,7 +190,7 @@ def one_entry(declared: list[dict]) -> list[dict]:
 def write(manifest: Path, sources=None, runner=None, report=None, stated: dict | None = None) -> dict:
     """Derive and publish `entry-points.json` beside the manifest, on the pre-map `stated`: by default the one beside it, of
     this snapshot, else one derived now (`premap.ensure`)."""
-    from entry_points import flow_entries
+    from daodan.core.entry_points import flow_entries
     manifest = Path(manifest).resolve()
     target = path(manifest)
     confinement.reject_link_chain(target)

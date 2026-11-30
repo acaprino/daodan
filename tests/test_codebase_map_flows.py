@@ -14,10 +14,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "daodan/core"
 BENCH = ROOT / "benchmarks/flow-model"
-if str(SCRIPTS) not in sys.path:
-    sys.path.insert(0, str(SCRIPTS))
-import flows  # noqa: E402
-import snapshot  # noqa: E402
+from daodan.core import flows  # noqa: E402
+from daodan.core import snapshot  # noqa: E402
 
 
 def read_project(work: Path, sources: dict) -> Path:
@@ -154,7 +152,7 @@ class FlowFixtureTests(unittest.TestCase):
 
     @pytest.mark.usefixtures("real_stack")
     def test_the_service_asks_for_rules_records_them_and_answers_at_a_level(self):
-        import mcp_service
+        from daodan.core import mcp_service
         project = self.work / "service"
         shutil.copytree(BENCH / "app", project / "app")
         subprocess.run(["git", "init", "-q", str(project)], check=True, capture_output=True)
@@ -165,7 +163,7 @@ class FlowFixtureTests(unittest.TestCase):
         self.assertEqual(asked["status"], "needs_rules")
         self.assertEqual([(unit["paths"], unit["technologies"]) for unit in asked["technologies"]],
                          [(["app/web"], ["express", "nodejs"])])
-        import technologies
+        from daodan.core import technologies
         with mock.patch.object(technologies, "ensure", side_effect=OSError("disk full")):
             failed = service.flows("flows")
         self.assertEqual((failed["status"], failed["technologies_unavailable"]), ("needs_rules", "OSError: disk full"))
@@ -342,7 +340,7 @@ class WrittenRuleTests(unittest.TestCase):
                                     "web/view.tsx::View"]})
 
     def test_a_selector_reads_every_field_it_names_through_a_wrapper_and_in_python(self):
-        import entries
+        from daodan.core import entries
 
         def keys(expression: str, grammar: str):
             source = expression.encode()
@@ -647,7 +645,7 @@ class TreeReadTests(unittest.TestCase):
         self.assertEqual([g["reason"] for g in links["gaps"]], ["call arguments not readable"])
 
     def test_a_grammar_that_does_not_load_is_a_gap_with_its_cause_not_a_link_read_from_the_text(self):
-        import entries
+        from daodan.core import entries
         self.assertGreater(self.links["routes"]["called"], 0)
         with mock.patch.object(entries._treesitter, "get_parser", return_value=None), \
                 mock.patch.object(entries._treesitter, "load_failure", return_value="OSError: no library"):
@@ -743,8 +741,8 @@ class StoreReadTests(unittest.TestCase):
     }
 
     def test_a_read_known_only_to_the_store_links_the_parent_to_the_component(self):
-        import resolve_edges
-        from snapshot_store import open_snapshot
+        from daodan.core import resolve_edges
+        from daodan.core.snapshot_store import open_snapshot
         work = Path(tempfile.mkdtemp(prefix="flow-store-")).resolve()
         self.addCleanup(shutil.rmtree, work, True)
         for rel, text in self.SOURCES.items():
@@ -841,8 +839,8 @@ class ExternalServiceTests(unittest.TestCase):
         """The edge store of an engine that ran for `language`: the call of the snapshot at each `(file, line)` of
         `calls` ends in the package given there (`(manager, package)`); `left_out` are files its index has no
         document of; `types` the type packages its indexer added (`name@version`)."""
-        import resolve_edges
-        from snapshot_store import open_snapshot
+        from daodan.core import resolve_edges
+        from daodan.core.snapshot_store import open_snapshot
         with open_snapshot(manifest) as store:
             sites = store.connection.execute(
                 "SELECT id, file, caller, l0, c0 FROM sem_references WHERE kind='call'").fetchall()
@@ -850,10 +848,10 @@ class ExternalServiceTests(unittest.TestCase):
                                                                        for p in left_out]}
             entry = {"engine": "scip-python@0.6.8", "state": "fresh", "coverage": {"state": "complete", "files": files}}
             if types:  # an entry of a native index names the adapter that wrote it: the view drops one it does not know
-                import engine_pass
+                from daodan.core import engine_pass
                 import importlib
                 spec = engine_pass.ENGINE_LANGUAGES[language]
-                version = importlib.import_module(f"indexers.{spec.indexer}").VERSION
+                version = importlib.import_module(f"daodan.core.indexers.{spec.indexer}").VERSION
                 entry.update(engine=f"{spec.name}@{version}", adapter_digest=engine_pass.adapter_fingerprint(spec.indexer),
                              indexer={"version": version, "types": list(types)})
             entries = {language: entry}

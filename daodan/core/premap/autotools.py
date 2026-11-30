@@ -13,7 +13,7 @@ import posixpath
 import re
 from pathlib import PurePosixPath
 
-from premap.origins import disk_text
+from daodan.core.premap.origins import disk_text
 
 NAME, VERSION, RANK = "autotools", "daodan/premap/v1", "reader"
 CONFIGURES = ("configure.ac", "configure.in")

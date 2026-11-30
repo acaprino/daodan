@@ -64,7 +64,7 @@ volume = modal.Volume.from_name("daodan-flow-results", create_if_missing=True)
 def self_calls(manifest: Path, store: Path) -> dict:
     """The Python calls `self.m()` of the snapshot with an edge, a hole by class, or no row in the store."""
     import sqlite3
-    from snapshot_store import _unpack
+    from daodan.core.snapshot_store import _unpack
     snapshot = sqlite3.connect(manifest)
     try:
         python = {file for file, in snapshot.execute("SELECT file FROM sem_coverage WHERE language='python'")}
@@ -100,7 +100,7 @@ def detached(number: int) -> dict:
     sys.path.insert(0, "/pm")
     import modal_pipeline
     modal_pipeline._engine()
-    import engine_pass
+    from daodan.core import engine_pass
     started = time.time()
     work = Path("/work") / f"run-{number}"
     shutil.rmtree(work, ignore_errors=True)

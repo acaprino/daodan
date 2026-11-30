@@ -15,12 +15,11 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "daodan/core"))
 
-import engine_tools  # noqa: E402
-import snapshot  # noqa: E402
-from languages import python_newer  # noqa: E402
-from snapshot_store import open_snapshot  # noqa: E402
+from daodan.core import engine_tools  # noqa: E402
+from daodan.core import snapshot  # noqa: E402
+from daodan.core.languages import python_newer  # noqa: E402
+from daodan.core.snapshot_store import open_snapshot  # noqa: E402
 
 # PEP 758 (3.14): `except` names its types without parentheses, as fastapi's backend/app/api/deps.py does.
 NEWER = pytest.mark.skipif(sys.version_info >= (3, 14), reason="the fixture's syntax is not newer than this Python")

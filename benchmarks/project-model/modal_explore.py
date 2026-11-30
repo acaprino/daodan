@@ -25,7 +25,7 @@ import time
 from pathlib import Path
 
 import modal_pipeline
-from modal_pipeline import REMOTE_SCRIPTS, app, volume
+from modal_pipeline import REMOTE_REPO, app, volume
 
 SAMPLE = 20
 
@@ -34,12 +34,12 @@ SAMPLE = 20
 @app.function(image=modal_pipeline.image.add_local_file(Path(modal_pipeline.__file__), "/root/modal_pipeline.py"),
               cpu=(2.0, 16.0), memory=(4096, 32768), timeout=7200, volumes={"/results": volume})
 def explore_folder(source: str) -> dict:
-    sys.path[:0] = [REMOTE_SCRIPTS]
-    import entries
-    import observed_entries
-    import pipeline
-    import premap
-    import snapshot
+    sys.path[:0] = [REMOTE_REPO]
+    from daodan.core import entries
+    from daodan.core import observed_entries
+    from daodan.core import pipeline
+    from daodan.core import premap
+    from daodan.core import snapshot
     modal_pipeline._engine()
     started = time.monotonic()
     project, manifest = Path("/cases/explore"), Path("/runs/explore/manifest.sqlite")
@@ -52,7 +52,7 @@ def explore_folder(source: str) -> dict:
         for command in (["init", "-q"], ["add", "-A"], ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "x"]):
             subprocess.run(["git", *command], cwd=project, check=True)
     snapshot.read_project(project, manifest)
-    import dynamic
+    from daodan.core import dynamic
     said = []
     # the whole pipeline on this one snapshot, as `run_folder` runs it, with each slot's preselection
     steps = pipeline.run(manifest, listeners=[said.append], run_commands="preselected")
@@ -79,7 +79,7 @@ def explore_folder(source: str) -> dict:
                           "urls": [page["url"] for page in pages][:SAMPLE]}
     result["pages"] = [{"url": page["url"], "controls": len(page.get("controls", [])),
                         **{k: page[k] for k in ("login", "redirected", "left_the_app") if k in page}} for page in pages]
-    from snapshot_store import open_snapshot
+    from daodan.core.snapshot_store import open_snapshot
     kept = manifest.with_name(observed_entries.FILE)
     held = kept.with_name(kept.name + ".held")
     if kept.is_file():
@@ -134,8 +134,8 @@ def explore_folder(source: str) -> dict:
 
 def _links_and_cards(manifest: Path) -> tuple[dict, dict]:
     """The links (`flows.link_facts`, no rule) and the cards of the paths (`flow_paths`) of the snapshot as it stands."""
-    import flow_paths
-    import flows
+    from daodan.core import flow_paths
+    from daodan.core import flows
     links = flows.link_facts(manifest, [])
     _cached, cards, _revision = flow_paths._deck(manifest, [])
     return links, cards
@@ -148,10 +148,10 @@ def _handlers(manifest: Path, rows: list[dict], starts: set[str], static: list[d
     (`onSubmit={handleSubmit}`), which is where a reference's cite stands, and the lines each placed handler's function spans
     (a cite on a call inside it, `await signIn(...)`, is a cite of the control that ran it), and the same for the functions
     the static entries start from, so that both sides are read by the same rule."""
-    import edge_view
-    import flows
-    import semantic_store
-    from snapshot_store import open_snapshot
+    from daodan.core import edge_view
+    from daodan.core import flows
+    from daodan.core import semantic_store
+    from daodan.core.snapshot_store import open_snapshot
     placed, unplaced, sites, spans, held, labels = set(), 0, set(), {}, {}, {}
     with open_snapshot(manifest) as store, semantic_store.semantic_reader(store) as db:
         view = edge_view.load_edge_view(store)
@@ -191,8 +191,8 @@ def _links(manifest: Path, static_links: dict, static_cards: dict, recovered: li
     how many isolated handlers are a function of the snapshot (`flows._handler_at`, a named one or an inline arrow), how many
     of those a static reader already starts from, the entries and cards that come of the rest, and where they fall (the lines a
     handler spans, for `entries_vs_reference.py`)."""
-    import observed_entries
-    from snapshot_store import open_snapshot
+    from daodan.core import observed_entries
+    from daodan.core.snapshot_store import open_snapshot
     links, cards = _links_and_cards(manifest)
     started = [entry for entry in links["entries"] if entry.get("reader") == "observed"]
     isolated = [row for row in recovered if row.get("handler")]
