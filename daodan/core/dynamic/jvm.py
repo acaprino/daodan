@@ -93,8 +93,7 @@ GRADLE_TEST = ["gradle", *OPTIONS["gradle"]]  # + the preparation's tasks
 MAVEN_TEST = ["mvn", *OPTIONS["maven"], "test"]
 # The programs that run a build's tests, read by the CI's reader (`premap.renovate._runners`): each tool's, and
 # its wrapper, which in the container only calls the tool Daodan brought (`indexers/jvm.py` `PREPARE`).
-PROGRAMS = {"gradle": ("gradle", "gradlew"), "maven": ("mvn", "mvnw")}
-RUNNERS = tuple(name for names in PROGRAMS.values() for name in names)
+from daodan.core.test_runners import JVM_PROGRAMS as PROGRAMS, JVM_RUNNERS as RUNNERS
 TASKS = "$OUT/test-tasks.txt"  # the Test tasks the preparation's Gradle names, one path per line
 COMPILE = {"gradle": f'env DAODAN_TESTS="{TASKS}" gradle --no-daemon --console=plain --init-script '
                      f"{AGENT}/tests.gradle daodanTests",

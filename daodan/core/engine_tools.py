@@ -431,8 +431,9 @@ def python_environment(project_root: Path, names, python: str | None = None) -> 
     print(f"installing the project's Python packages into {destination} (first use)", flush=True)
     shutil.rmtree(destination, ignore_errors=True)
 
+    _uv_strip_exact = {"UV_CONFIG_FILE", "UV_NO_BINARY", "UV_COMPILE_BYTECODE"}
     uv_env = {key: value for key, value in os.environ.items()
-              if not key.upper().startswith(("UV_", "PIP_", "PYTHON"))}
+              if not key.upper().startswith(("PIP_", "PYTHON")) and key.upper() not in _uv_strip_exact}
 
     def run(*arguments, timeout=1800):
         return subprocess.run([uv, *arguments, *uv_options()], cwd=destination.parent, stdin=subprocess.DEVNULL,

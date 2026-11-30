@@ -2063,22 +2063,43 @@ def _cli_query(args, manifest, parser):
         elif args.command == "shapes":
             result, _ = flow_questions.page(manifest, rules, args.offset, args.limit)
         elif args.decision or args.about:
-            from daodan.core.mcp_service import MapService
+            from daodan.core import confinement, system_map, technologies
             from daodan.core.run_store import store_of
             root = store_of(manifest)
             if root is None or manifest.name not in {"manifest.sqlite", "manifest.json"}:
                 parser.error("--decision and --about need a manifest from a Daodan run")
             project = snapshot.store_project(root)
-            relative = root.relative_to(project).as_posix()
-            service = MapService(project, None if relative == snapshot.CANONICAL_STORE else relative)
             run = manifest.parent.parent.name
-            if args.decision:
-                decision = json.loads(args.decision.read_text(encoding="utf-8"))
-                result = service.flows(run, rules=rules if args.rules else None, trace_decision=decision)
-            else:
-                if args.rules:
-                    parser.error("--about uses the rules saved with this run")
-                result = service.flows(run, about=args.about)
+            with confinement.project_lock(project):
+                if manifest.with_name(flow_paths.PENDING).is_file():
+                    flow_paths.recover(manifest)
+                stored = json.loads(recorded.read_text(encoding="utf-8")) if recorded.is_file() else {}
+                if stored and (stored.get("schema") != RULES_SCHEMA or not isinstance(stored.get("rules"), list)):
+                    raise ValueError("unrecognized flow rules schema")
+                saved_rules = validate_rules(stored["rules"], recorded=True) if stored else []
+                technologies.ensure(manifest)
+                if args.decision:
+                    decision = json.loads(args.decision.read_text(encoding="utf-8"))
+                    rule_update = None
+                    if args.rules:
+                        replaced = {(r.get("reader"), r.get("shape")) for r in rules}
+                        merged = ([r for r in saved_rules if "shape" in r and (r["reader"], r["shape"]) not in replaced]
+                                  + rules)
+                        saved_rules = validate_rules(merged, recorded=True)
+                        proposed = {"schema": RULES_SCHEMA, "rules": saved_rules, "project_rules": True}
+                        if proposed != stored:
+                            rule_update = proposed
+                    result = {"status": "ok", "run_id": run,
+                              **flow_paths.record(manifest, saved_rules, decision, rule_update=rule_update)}
+                else:
+                    if args.rules:
+                        parser.error("--about uses the rules saved with this run")
+                    system = system_map.load(manifest, saved_rules)
+                    if system is None:
+                        result = {"status": "no_map", "run_id": run,
+                                  "reason": "no system map is recorded: propose one with map"}
+                    else:
+                        result = {"status": "ok", "run_id": run, **system_map.about(system, args.about)}
         elif args.next:
             result = flow_paths.next_question(manifest, rules)
         elif args.effects:

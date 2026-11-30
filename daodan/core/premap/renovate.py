@@ -420,11 +420,10 @@ def _starts(command: list[str], runner: str) -> bool:
 
 
 def _runners() -> list[str]:
-    """The test runners the dynamic step's observers declare (`RUNNERS`, `RUNNER`), the longest first; a package
-    manager is none: it runs a package's scripts."""
-    from daodan.core import dynamic
-    names = {name for module in dynamic.observers()
-             for name in (*getattr(module, "RUNNERS", ()), getattr(module, "RUNNER", None)) if isinstance(name, str)}
+    """The test runners the dynamic step's observers declare (`test_runners.ALL_OBSERVED_RUNNERS`), the longest first;
+    a package manager is none: it runs a package's scripts."""
+    from daodan.core import test_runners
+    names = set(test_runners.ALL_OBSERVED_RUNNERS)
     return sorted((name for name in names if name.split()[0] not in PACKAGE_MANAGERS),
                   key=lambda name: (-len(name.split()), name))
 
