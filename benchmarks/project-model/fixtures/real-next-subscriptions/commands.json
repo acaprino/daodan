@@ -1,0 +1,1377 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "next-subscriptions",
+  "commit": "bdd0813206e47e6b218d42f15a7976c8a0d3c3eb",
+  "made": "2026-11-29",
+  "commands": [
+    {
+      "kind": "starts",
+      "unit": ".",
+      "interface": "Web app",
+      "root": ".",
+      "argv": [
+        "next",
+        "dev",
+        "--turbo"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "declared_in": "package.json:4",
+      "has": "next dev --turbo",
+      "port": 3000,
+      "port_in": "package.json:10",
+      "surface": "web",
+      "needs": {
+        "services": [
+          {
+            "name": "Supabase",
+            "at": "utils/supabase/server.ts:12"
+          },
+          {
+            "name": "Stripe",
+            "at": "utils/stripe/config.ts:4"
+          }
+        ],
+        "env": [
+          {
+            "name": "NEXT_PUBLIC_SUPABASE_URL",
+            "at": "utils/supabase/server.ts:12"
+          },
+          {
+            "name": "NEXT_PUBLIC_SUPABASE_ANON_KEY",
+            "at": "utils/supabase/server.ts:13"
+          },
+          {
+            "name": "SUPABASE_SERVICE_ROLE_KEY",
+            "at": "utils/supabase/admin.ts:17"
+          },
+          {
+            "name": "STRIPE_SECRET_KEY",
+            "at": "utils/stripe/config.ts:4"
+          },
+          {
+            "name": "STRIPE_WEBHOOK_SECRET",
+            "at": "app/api/webhooks/route.ts:27"
+          },
+          {
+            "name": "NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY",
+            "at": "utils/stripe/client.ts:9"
+          }
+        ],
+        "commands": [
+          {
+            "name": "pnpm install",
+            "at": "README.md:127"
+          },
+          {
+            "name": "npx supabase start",
+            "at": "README.md:159"
+          },
+          {
+            "name": "stripe listen --forward-to=localhost:3000/api/webhooks",
+            "at": "README.md:243"
+          }
+        ],
+        "files": [
+          {
+            "name": ".env.local, made from .env.local.example or pulled from Vercel",
+            "at": "README.md:153"
+          }
+        ]
+      },
+      "what": "Starts the Next.js development server of the web app, pages, server actions and API routes together.",
+      "note": "The README calls it as pnpm dev (README.md:240). Port 3000 is the one stripe:listen, NEXT_PUBLIC_SITE_URL and the Supabase site_url name; the command itself gives none. The Supabase stack is needed only for local data: a hosted project works with its own address and keys."
+    },
+    {
+      "kind": "starts",
+      "unit": ".",
+      "interface": "Web app",
+      "root": ".",
+      "argv": [
+        "next",
+        "start"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "declared_in": "package.json:6",
+      "has": "next start",
+      "port": 3000,
+      "port_in": "package.json:10",
+      "surface": "web",
+      "needs": {
+        "services": [
+          {
+            "name": "Supabase",
+            "at": "utils/supabase/server.ts:12"
+          },
+          {
+            "name": "Stripe",
+            "at": "utils/stripe/config.ts:4"
+          }
+        ],
+        "env": [
+          {
+            "name": "NEXT_PUBLIC_SUPABASE_URL",
+            "at": "utils/supabase/server.ts:12"
+          },
+          {
+            "name": "NEXT_PUBLIC_SUPABASE_ANON_KEY",
+            "at": "utils/supabase/server.ts:13"
+          },
+          {
+            "name": "SUPABASE_SERVICE_ROLE_KEY",
+            "at": "utils/supabase/admin.ts:17"
+          },
+          {
+            "name": "STRIPE_SECRET_KEY",
+            "at": "utils/stripe/config.ts:4"
+          },
+          {
+            "name": "STRIPE_WEBHOOK_SECRET",
+            "at": "app/api/webhooks/route.ts:27"
+          }
+        ],
+        "commands": [
+          {
+            "name": "next build",
+            "at": "package.json:5"
+          }
+        ]
+      },
+      "what": "Serves the production build of the web app.",
+      "note": "The command gives no port: 3000 is the one the rest of the project names for the site."
+    },
+    {
+      "kind": "starts",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "npx",
+        "supabase",
+        "start"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "declared_in": "package.json:12",
+      "has": "npx supabase start",
+      "port": 54321,
+      "port_in": "supabase/config.toml:8",
+      "ports": [
+        {
+          "service": "Supabase API",
+          "port": 54321,
+          "port_in": "supabase/config.toml:8"
+        },
+        {
+          "service": "Postgres",
+          "port": 54322,
+          "port_in": "supabase/config.toml:20"
+        },
+        {
+          "service": "Supabase Studio",
+          "port": 54323,
+          "port_in": "supabase/config.toml:49"
+        },
+        {
+          "service": "Inbucket web interface",
+          "port": 54324,
+          "port_in": "supabase/config.toml:58"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "SUPABASE_AUTH_EXTERNAL_GITHUB_CLIENT_ID",
+            "at": "supabase/config.toml:132"
+          },
+          {
+            "name": "SUPABASE_AUTH_EXTERNAL_GITHUB_SECRET",
+            "at": "supabase/config.toml:134"
+          },
+          {
+            "name": "SUPABASE_AUTH_EXTERNAL_GITHUB_REDIRECT_URI",
+            "at": "supabase/config.toml:136"
+          }
+        ],
+        "commands": [
+          {
+            "name": "pnpm install",
+            "at": "package.json:55"
+          }
+        ],
+        "files": [
+          {
+            "name": ".env, made from .env.example",
+            "at": "README.md:154"
+          }
+        ],
+        "tools": [
+          {
+            "name": "Docker",
+            "at": "README.md:151"
+          }
+        ]
+      },
+      "what": "Starts the local Supabase services (API, Auth, Postgres, Studio, e-mail catcher) and runs the migrations.",
+      "note": "It is also what prepares the database of a local run (README.md:156). The pooler and the analytics ports of config.toml are of services that are off."
+    },
+    {
+      "kind": "starts",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "npm",
+        "run",
+        "supabase:stop",
+        "&&",
+        "npm",
+        "run",
+        "supabase:start"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "declared_in": "package.json:15",
+      "has": "npm run supabase:stop && npm run supabase:start",
+      "port": 54321,
+      "port_in": "supabase/config.toml:8",
+      "needs": {
+        "tools": [
+          {
+            "name": "Docker",
+            "at": "README.md:151"
+          }
+        ],
+        "commands": [
+          {
+            "name": "npx supabase stop",
+            "at": "package.json:13"
+          },
+          {
+            "name": "npx supabase start",
+            "at": "package.json:12"
+          }
+        ]
+      },
+      "what": "Stops the local Supabase services and starts them again.",
+      "note": "It calls npm although the lock file of the project is pnpm's."
+    },
+    {
+      "kind": "starts",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "stripe",
+        "listen",
+        "--forward-to=localhost:3000/api/webhooks"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "declared_in": "package.json:10",
+      "has": "stripe listen --forward-to=localhost:3000/api/webhooks",
+      "port": null,
+      "port_in": null,
+      "needs": {
+        "commands": [
+          {
+            "name": "stripe login",
+            "at": "README.md:222"
+          },
+          {
+            "name": "next dev --turbo",
+            "at": "README.md:243"
+          }
+        ],
+        "tools": [
+          {
+            "name": "Stripe CLI",
+            "at": "README.md:219"
+          }
+        ],
+        "services": [
+          {
+            "name": "Stripe",
+            "at": "package.json:10"
+          }
+        ]
+      },
+      "what": "Forwards the events of the Stripe account to the webhook of the local server, for as long as it runs.",
+      "note": "It listens on no port of its own: localhost:3000 is the server it forwards to."
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "next",
+        "dev",
+        "--turbo"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "in_daodan": "not measured",
+      "port": 3000,
+      "port_in": "package.json:10",
+      "surface": "web",
+      "interface": "Web app",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install"
+          ],
+          "declared_in": "README.md:127"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "npx",
+            "supabase",
+            "start"
+          ],
+          "declared_in": "package.json:12"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "stripe",
+            "login"
+          ],
+          "declared_in": "package.json:9"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "stripe",
+            "listen",
+            "--forward-to=localhost:3000/api/webhooks"
+          ],
+          "declared_in": "package.json:10"
+        }
+      ],
+      "needs": {
+        "services": [
+          {
+            "name": "Stripe",
+            "at": "utils/stripe/config.ts:4"
+          }
+        ],
+        "env": [
+          {
+            "name": "NEXT_PUBLIC_SUPABASE_URL",
+            "at": "utils/supabase/server.ts:12"
+          },
+          {
+            "name": "NEXT_PUBLIC_SUPABASE_ANON_KEY",
+            "at": "utils/supabase/server.ts:13"
+          },
+          {
+            "name": "SUPABASE_SERVICE_ROLE_KEY",
+            "at": "utils/supabase/admin.ts:17"
+          },
+          {
+            "name": "STRIPE_SECRET_KEY",
+            "at": "utils/stripe/config.ts:4"
+          },
+          {
+            "name": "STRIPE_WEBHOOK_SECRET",
+            "at": "app/api/webhooks/route.ts:27"
+          },
+          {
+            "name": "NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY",
+            "at": "utils/stripe/client.ts:9"
+          }
+        ],
+        "files": [
+          {
+            "name": ".env.local",
+            "at": "README.md:153"
+          },
+          {
+            "name": ".env",
+            "at": "README.md:154"
+          }
+        ],
+        "tools": [
+          {
+            "name": "Docker",
+            "at": "README.md:151"
+          },
+          {
+            "name": "Stripe CLI",
+            "at": "README.md:219"
+          }
+        ]
+      },
+      "rests_on": [
+        "README.md:127",
+        "package.json:4",
+        "package.json:9",
+        "package.json:10",
+        "package.json:12",
+        "README.md:243"
+      ],
+      "why": "No file starts the parts together; the three scripts do, with the webhook forwarding and the development server running at the same time in two terminals.",
+      "what": "Starts the local Supabase services, the webhook forwarding and the web app."
+    },
+    {
+      "kind": "builds",
+      "unit": ".",
+      "interface": "Web app",
+      "root": ".",
+      "argv": [
+        "next",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "declared_in": "package.json:5",
+      "has": "next build",
+      "needs": {
+        "env": [
+          {
+            "name": "NEXT_PUBLIC_SUPABASE_URL",
+            "at": "utils/supabase/client.ts:8"
+          },
+          {
+            "name": "NEXT_PUBLIC_SUPABASE_ANON_KEY",
+            "at": "utils/supabase/client.ts:9"
+          },
+          {
+            "name": "SUPABASE_SERVICE_ROLE_KEY",
+            "at": "utils/supabase/admin.ts:17"
+          },
+          {
+            "name": "NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY",
+            "at": "utils/stripe/client.ts:9"
+          },
+          {
+            "name": "NEXT_PUBLIC_SITE_URL",
+            "at": "utils/helpers.ts:8"
+          }
+        ],
+        "commands": [
+          {
+            "name": "pnpm install",
+            "at": "README.md:127"
+          }
+        ]
+      },
+      "what": "Builds the web app for production.",
+      "note": "The NEXT_PUBLIC_ variables are written into the browser code at build time."
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "install"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "declared_in": "README.md:127",
+      "has": "pnpm install",
+      "from_docs": true,
+      "configured_in": "pnpm-lock.yaml:1",
+      "needs": {
+        "tools": [
+          {
+            "name": "pnpm",
+            "at": "README.md:124"
+          }
+        ]
+      },
+      "what": "Installs the dependencies, the Supabase CLI included."
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "npx",
+        "supabase",
+        "db",
+        "reset"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "declared_in": "package.json:16",
+      "has": "npx supabase db reset",
+      "needs": {
+        "commands": [
+          {
+            "name": "npx supabase start",
+            "at": "package.json:12"
+          }
+        ],
+        "tools": [
+          {
+            "name": "Docker",
+            "at": "README.md:151"
+          }
+        ]
+      },
+      "what": "Recreates the local database from the migrations and loads supabase/seed.sql.",
+      "note": "It deletes the data of the local database. The tracked seed.sql is empty, so nothing is loaded until it is generated."
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "npx",
+        "supabase",
+        "db",
+        "dump",
+        "--data-only",
+        "-f",
+        "supabase/seed.sql"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "declared_in": "package.json:20",
+      "has": "supabase db dump --data-only -f supabase/seed.sql",
+      "needs": {
+        "commands": [
+          {
+            "name": "npx supabase link",
+            "at": "README.md:175"
+          }
+        ],
+        "tools": [
+          {
+            "name": "Docker",
+            "at": "README.md:151"
+          }
+        ],
+        "services": [
+          {
+            "name": "Supabase",
+            "at": "README.md:188"
+          }
+        ]
+      },
+      "what": "Writes the data of the linked Supabase project to supabase/seed.sql, for the next reset of the local database."
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "npx",
+        "supabase",
+        "link"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "declared_in": "package.json:17",
+      "has": "npx supabase link",
+      "interactive": true,
+      "needs": {
+        "services": [
+          {
+            "name": "Supabase",
+            "at": "README.md:180"
+          }
+        ]
+      },
+      "what": "Links the local folder to a hosted Supabase project, before its schema or data is pulled.",
+      "note": "It needs an account and a project of Supabase."
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "npx",
+        "supabase",
+        "gen",
+        "types",
+        "typescript",
+        "--local",
+        "--schema",
+        "public",
+        ">",
+        "types_db.ts"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "declared_in": "package.json:18",
+      "has": "npx supabase gen types typescript --local --schema public > types_db.ts",
+      "needs": {
+        "commands": [
+          {
+            "name": "npx supabase start",
+            "at": "package.json:12"
+          }
+        ]
+      },
+      "what": "Generates the TypeScript types of the database from the local schema into types_db.ts.",
+      "note": "The generated file is tracked, so a start does not need this step until the schema changes."
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "stripe",
+        "login"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "declared_in": "package.json:9",
+      "has": "stripe login",
+      "interactive": true,
+      "needs": {
+        "services": [
+          {
+            "name": "Stripe",
+            "at": "README.md:219"
+          }
+        ],
+        "tools": [
+          {
+            "name": "Stripe CLI",
+            "at": "README.md:219"
+          }
+        ]
+      },
+      "what": "Signs the Stripe CLI in to a Stripe account, in the browser."
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "stripe",
+        "fixtures",
+        "fixtures/stripe-fixtures.json"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "declared_in": "package.json:11",
+      "has": "stripe fixtures fixtures/stripe-fixtures.json",
+      "needs": {
+        "commands": [
+          {
+            "name": "stripe login",
+            "at": "README.md:222"
+          },
+          {
+            "name": "stripe listen --forward-to=localhost:3000/api/webhooks",
+            "at": "README.md:87"
+          }
+        ],
+        "files": [
+          {
+            "name": "fixtures/stripe-fixtures.json",
+            "at": "fixtures/stripe-fixtures.json:5"
+          }
+        ],
+        "tools": [
+          {
+            "name": "Stripe CLI",
+            "at": "README.md:100"
+          }
+        ],
+        "services": [
+          {
+            "name": "Stripe",
+            "at": "fixtures/stripe-fixtures.json:8"
+          }
+        ]
+      },
+      "what": "Creates two test products and four prices in the Stripe account; the webhook copies them to the database."
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "dlx",
+        "vercel",
+        "login"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "declared_in": "README.md:133",
+      "has": "pnpm dlx vercel login",
+      "from_docs": true,
+      "interactive": true,
+      "needs": {
+        "services": [
+          {
+            "name": "Vercel",
+            "at": "README.md:130"
+          }
+        ]
+      },
+      "what": "Signs the Vercel CLI in to a Vercel account."
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "dlx",
+        "vercel",
+        "link"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "declared_in": "README.md:134",
+      "has": "pnpm dlx vercel link",
+      "from_docs": true,
+      "interactive": true,
+      "needs": {
+        "commands": [
+          {
+            "name": "pnpm dlx vercel login",
+            "at": "README.md:133"
+          }
+        ],
+        "services": [
+          {
+            "name": "Vercel",
+            "at": "README.md:130"
+          }
+        ]
+      },
+      "what": "Links the local folder to its Vercel project."
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "dlx",
+        "vercel",
+        "env",
+        "pull",
+        ".env.local"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "in_daodan": "not measured",
+      "declared_in": "README.md:142",
+      "has": "pnpm dlx vercel env pull .env.local",
+      "from_docs": true,
+      "needs": {
+        "commands": [
+          {
+            "name": "pnpm dlx vercel link",
+            "at": "README.md:134"
+          }
+        ],
+        "services": [
+          {
+            "name": "Vercel",
+            "at": "README.md:139"
+          }
+        ]
+      },
+      "what": "Downloads the development variables of the Vercel project to .env.local, for a run without a local Supabase.",
+      "note": "The service role key is not downloaded: it is set by hand from the Supabase dashboard."
+    },
+    {
+      "kind": "debug",
+      "unit": ".",
+      "interface": "Web app",
+      "root": ".",
+      "argv": [
+        "next",
+        "dev",
+        "--turbo"
+      ],
+      "env": {
+        "NODE_OPTIONS": "--inspect"
+      },
+      "source": "proposal",
+      "grade": "proposto",
+      "in_daodan": "not measured",
+      "surface": "web",
+      "port": 3000,
+      "port_in": "package.json:10",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install"
+          ],
+          "declared_in": "README.md:127"
+        }
+      ],
+      "rests_on": [
+        "package.json:4",
+        "package.json:33"
+      ],
+      "why": "Nothing declares a debug command; the development server runs on Node, whose inspector is opened with --inspect, passed here through NODE_OPTIONS to the same start.",
+      "what": "Starts the development server with the Node inspector open for server code."
+    }
+  ],
+  "environment": [
+    {
+      "name": "NEXT_PUBLIC_SITE_URL",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts",
+        "builds"
+      ],
+      "read_in": [
+        "utils/helpers.ts:8",
+        "utils/helpers.ts:10"
+      ],
+      "required": false,
+      "feature": "return addresses of sign-in e-mails and of Stripe, on a site that is not localhost",
+      "default_in": "utils/helpers.ts:16",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.local.example:1",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "README.md:44",
+          "how": "variable"
+        }
+      ],
+      "what": "The public address of the site."
+    },
+    {
+      "name": "NEXT_PUBLIC_VERCEL_URL",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts",
+        "builds"
+      ],
+      "read_in": [
+        "utils/helpers.ts:12",
+        "utils/helpers.ts:14"
+      ],
+      "required": false,
+      "feature": "return addresses on a Vercel deployment without its own site address",
+      "default_in": "utils/helpers.ts:16",
+      "set_in": [],
+      "what": "The address of the deployment, which Vercel sets by itself."
+    },
+    {
+      "name": "NEXT_PUBLIC_SUPABASE_URL",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts",
+        "builds"
+      ],
+      "read_in": [
+        "utils/supabase/server.ts:12",
+        "utils/supabase/client.ts:8",
+        "utils/supabase/middleware.ts:13",
+        "utils/supabase/admin.ts:16"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.local.example:5",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "README.md:60",
+          "how": "variable"
+        }
+      ],
+      "what": "The address of the Supabase project; the local API in the template."
+    },
+    {
+      "name": "NEXT_PUBLIC_SUPABASE_ANON_KEY",
+      "secret": true,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts",
+        "builds"
+      ],
+      "read_in": [
+        "utils/supabase/server.ts:13",
+        "utils/supabase/client.ts:9",
+        "utils/supabase/middleware.ts:14"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.local.example:4",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "README.md:60",
+          "how": "variable"
+        }
+      ],
+      "what": "The anonymous key of the Supabase project; it is sent to the browser by design and the rows are protected by policies."
+    },
+    {
+      "name": "SUPABASE_SERVICE_ROLE_KEY",
+      "secret": true,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts",
+        "builds"
+      ],
+      "read_in": "utils/supabase/admin.ts:17",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.local.example:6",
+          "how": "empty"
+        },
+        {
+          "where": "docs",
+          "at": "README.md:60",
+          "how": "variable"
+        }
+      ],
+      "what": "The service role key of Supabase, which passes over the row policies, for the billing records."
+    },
+    {
+      "name": "NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY",
+      "secret": true,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts",
+        "builds"
+      ],
+      "read_in": "utils/stripe/client.ts:9",
+      "required": false,
+      "feature": "redirect to Stripe Checkout",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.local.example:9",
+          "how": "empty"
+        },
+        {
+          "where": "docs",
+          "at": "README.md:79",
+          "how": "variable"
+        }
+      ],
+      "what": "The publishable key of Stripe in test mode; it is sent to the browser by design."
+    },
+    {
+      "name": "NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY_LIVE",
+      "secret": true,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts",
+        "builds"
+      ],
+      "read_in": "utils/stripe/client.ts:8",
+      "required": false,
+      "feature": "redirect to Stripe Checkout in live mode",
+      "default_in": null,
+      "set_in": [],
+      "what": "The publishable key of Stripe in live mode; when it is set it comes before NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY."
+    },
+    {
+      "name": "STRIPE_SECRET_KEY",
+      "secret": true,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "utils/stripe/config.ts:4",
+      "required": false,
+      "feature": "checkout, customer portal and subscription synchronisation",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.local.example:10",
+          "how": "empty"
+        },
+        {
+          "where": "docs",
+          "at": "README.md:79",
+          "how": "variable"
+        }
+      ],
+      "what": "The secret key of Stripe in test mode."
+    },
+    {
+      "name": "STRIPE_SECRET_KEY_LIVE",
+      "secret": true,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "utils/stripe/config.ts:4",
+      "required": false,
+      "feature": "Stripe calls in live mode",
+      "default_in": null,
+      "set_in": [],
+      "what": "The secret key of Stripe in live mode; when it is set it comes before STRIPE_SECRET_KEY."
+    },
+    {
+      "name": "STRIPE_WEBHOOK_SECRET",
+      "secret": true,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "app/api/webhooks/route.ts:27",
+      "required": false,
+      "feature": "Stripe webhook (every event is answered 400 without it)",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.local.example:11",
+          "how": "empty"
+        },
+        {
+          "where": "docs",
+          "at": "README.md:79",
+          "how": "variable"
+        },
+        {
+          "where": "docs",
+          "at": "README.md:233",
+          "how": "variable"
+        }
+      ],
+      "what": "The secret that signs the events of the Stripe webhook."
+    },
+    {
+      "name": "SUPABASE_AUTH_EXTERNAL_GITHUB_CLIENT_ID",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "supabase/config.toml:132",
+      "required": false,
+      "feature": "sign-in with GitHub on the local Supabase",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:2",
+          "how": "empty"
+        }
+      ],
+      "what": "The client id of the GitHub OAuth app, for the local Supabase."
+    },
+    {
+      "name": "SUPABASE_AUTH_EXTERNAL_GITHUB_SECRET",
+      "secret": true,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "supabase/config.toml:134",
+      "required": false,
+      "feature": "sign-in with GitHub on the local Supabase",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:3",
+          "how": "empty"
+        }
+      ],
+      "what": "The secret of the GitHub OAuth app, for the local Supabase."
+    },
+    {
+      "name": "SUPABASE_AUTH_EXTERNAL_GITHUB_REDIRECT_URI",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "supabase/config.toml:136",
+      "required": false,
+      "feature": "sign-in with GitHub on the local Supabase",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:1",
+          "how": "literal"
+        }
+      ],
+      "what": "The address GitHub sends the person back to, for the local Supabase."
+    },
+    {
+      "name": "SUPABASE_AUTH_SMS_TWILIO_AUTH_TOKEN",
+      "secret": true,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "supabase/config.toml:125",
+      "required": false,
+      "feature": "text messages through Twilio, off in the configuration",
+      "default_in": null,
+      "set_in": [],
+      "what": "The Twilio token of the local Supabase, whose provider is not enabled."
+    },
+    {
+      "name": "S3_HOST",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "supabase/config.toml:153",
+      "required": false,
+      "feature": "experimental storage of the local Postgres on S3, off in the configuration",
+      "default_in": null,
+      "set_in": [],
+      "what": "The S3 bucket address of the experimental storage engine."
+    },
+    {
+      "name": "S3_REGION",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "supabase/config.toml:155",
+      "required": false,
+      "feature": "experimental storage of the local Postgres on S3, off in the configuration",
+      "default_in": null,
+      "set_in": [],
+      "what": "The S3 region of the experimental storage engine."
+    },
+    {
+      "name": "S3_ACCESS_KEY",
+      "secret": true,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "supabase/config.toml:157",
+      "required": false,
+      "feature": "experimental storage of the local Postgres on S3, off in the configuration",
+      "default_in": null,
+      "set_in": [],
+      "what": "The S3 access key of the experimental storage engine."
+    },
+    {
+      "name": "S3_SECRET_KEY",
+      "secret": true,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "supabase/config.toml:159",
+      "required": false,
+      "feature": "experimental storage of the local Postgres on S3, off in the configuration",
+      "default_in": null,
+      "set_in": [],
+      "what": "The S3 secret key of the experimental storage engine."
+    }
+  ],
+  "logins": [
+    {
+      "interface": "Sign In (password)",
+      "unit": null,
+      "method": "form",
+      "at": "components/ui/AuthForms/PasswordSignIn.tsx:34",
+      "has": "handleSubmit(e)",
+      "checked_at": "utils/auth-helpers/server.ts:141",
+      "account": {
+        "from": "registration",
+        "env": [],
+        "at": "utils/auth-helpers/server.ts:182"
+      },
+      "external": "Supabase Auth",
+      "needed_for": [
+        "Subscription checkout",
+        "Customer portal opening",
+        "Account page display",
+        "Name update",
+        "E-mail change",
+        "Password update",
+        "Sign-out",
+        "Sign-in page refusal with a session"
+      ],
+      "what": "A person signs in with e-mail and password; Supabase Auth checks them. The account is the one registered on the Sign Up page, which the local Supabase accepts without a confirmation e-mail."
+    },
+    {
+      "interface": "Sign In (magic link)",
+      "unit": null,
+      "method": "form",
+      "at": "components/ui/AuthForms/EmailSignIn.tsx:36",
+      "has": "handleSubmit(e)",
+      "checked_at": "app/auth/callback/route.ts:15",
+      "account": {
+        "from": "registration",
+        "env": [],
+        "at": "utils/auth-helpers/server.ts:182"
+      },
+      "external": "Supabase Auth",
+      "needed_for": [],
+      "what": "A person asks for a link by e-mail and opens it. The account must exist: the form creates none while password sign-in is allowed. On the local Supabase the e-mail is read in Inbucket."
+    },
+    {
+      "interface": "Third-party sign-in",
+      "unit": null,
+      "method": "external provider",
+      "at": "components/ui/AuthForms/OauthSignIn.tsx:38",
+      "has": "handleSubmit(e)",
+      "checked_at": "app/auth/callback/route.ts:15",
+      "account": {
+        "from": "external",
+        "env": [],
+        "at": "components/ui/AuthForms/OauthSignIn.tsx:18"
+      },
+      "external": "GitHub OAuth",
+      "needed_for": [],
+      "what": "A person signs in with a GitHub account, through Supabase Auth."
+    }
+  ],
+  "gaps": [
+    {
+      "class": "no_tests",
+      "unit": ".",
+      "what": "The module has no test of any kind.",
+      "why": "No test file, no test runner among the dependencies and no test script in package.json."
+    },
+    {
+      "class": "no_ui_tests",
+      "unit": ".",
+      "what": "The Web app has no interface test.",
+      "why": "No browser driver among the dependencies and no test file."
+    },
+    {
+      "class": "other_kind",
+      "unit": ".",
+      "what": "Declared commands of no kind: next lint (package.json:7), prettier --write . (package.json:8), npx supabase stop (package.json:13), npx supabase status (package.json:14), npx supabase db diff | npx supabase migration new (package.json:19), npx supabase db push (package.json:21), npx supabase db pull (package.json:22).",
+      "why": "They lint, format, stop, report, or move the schema between the local database, the migrations and the hosted project. next lint has no ESLint configuration in the repository."
+    },
+    {
+      "class": "port_not_declared",
+      "unit": ".",
+      "what": "No port for stripe listen.",
+      "why": "It opens no port: it forwards events to localhost:3000."
+    },
+    {
+      "class": "external_account_required",
+      "unit": ".",
+      "what": "Checkout, customer portal, webhook and test catalogue need a Stripe account and its test keys.",
+      "why": "The code calls the Stripe API (utils/stripe/config.ts) and nothing in the project stands in for it."
+    },
+    {
+      "class": "external_account_required",
+      "unit": ".",
+      "what": "Sign-in with GitHub needs a GitHub account and a GitHub OAuth app.",
+      "why": "supabase/config.toml takes the client id and the secret of the app from two variables the template leaves empty."
+    },
+    {
+      "class": "secret_in_source",
+      "unit": ".",
+      "what": "The anonymous key of the local Supabase is written in .env.local.example, line 4.",
+      "why": "The template gives it a value instead of leaving it empty; it is a key the browser receives anyway."
+    },
+    {
+      "class": "outside_repository",
+      "unit": ".",
+      "what": "The build and the deployment on Vercel, with the variables of production and preview.",
+      "why": "There is no vercel.json and no CI workflow: they are settings of the Vercel project, filled by its Supabase integration."
+    },
+    {
+      "class": "not_established",
+      "unit": ".",
+      "what": "Whether the local Supabase starts when the GitHub, Twilio or S3 variables have no value.",
+      "why": "It depends on the Supabase CLI, which reads env(...) of supabase/config.toml; GitHub sign-in is enabled there and its template values are empty. The variables are marked not required."
+    },
+    {
+      "class": "not_established",
+      "unit": ".",
+      "what": "The version of Node.",
+      "why": "No engines field, no .nvmrc and no packageManager in the project."
+    },
+    {
+      "class": "not_established",
+      "unit": ".",
+      "what": "How a person gets SUPABASE_SERVICE_ROLE_KEY for a local run as a command.",
+      "why": "The README has it copied by hand from the output of the local Supabase or from its dashboard."
+    },
+    {
+      "class": "not_established",
+      "unit": ".",
+      "what": "A login entry for the Stripe webhook.",
+      "why": "Its caller is checked by the signature of the event (app/api/webhooks/route.ts:33), which is none of the login methods."
+    }
+  ]
+}

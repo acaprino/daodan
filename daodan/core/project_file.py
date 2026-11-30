@@ -877,7 +877,19 @@ def key_of(row: dict) -> str | None:
 
 def find(db: sqlite3.Connection, key: str) -> str:
     """The object id of the node or flow active at the head whose identity key is `key`."""
-    found = [row["id"] for row in state(db).values() if row["kind"] in ("node", "flow") and key_of(row) == key]
+    rev = head(db)
+    sql = (
+        "SELECT v.object_id FROM versions AS v JOIN nodes AS t USING (version_id)"
+        " WHERE v.from_rev <= ? AND (v.until_rev IS NULL OR ? < v.until_rev)"
+        " AND json_type(t.attributes_json, '$.identity.key') = 'text'"
+        " AND json_extract(t.attributes_json, '$.identity.key') = ?"
+        " UNION ALL "
+        "SELECT v.object_id FROM versions AS v JOIN flows AS t USING (version_id)"
+        " WHERE v.from_rev <= ? AND (v.until_rev IS NULL OR ? < v.until_rev)"
+        " AND json_type(t.attributes_json, '$.identity.key') = 'text'"
+        " AND json_extract(t.attributes_json, '$.identity.key') = ?"
+    )
+    found = [object_id for (object_id,) in db.execute(sql, (rev, rev, key, rev, rev, key))]
     if len(found) != 1:
         raise ProjectError(f"nessun nodo o flusso attivo con la chiave {key}")
     return found[0]
@@ -887,18 +899,31 @@ def applied(envelope: dict, db: sqlite3.Connection) -> dict:
     """A copy of `envelope` with the names and descriptions chosen by hand at the head: an entity or a flow whose
     object holds a choice takes its name and description and says `manual`, and `conflict` too when one of its
     choices has an open conflict. The analysis stays as it is: only what the person chose is carried."""
-    rows = state(db)
+    rev = head(db)
     opened = {item["object_id"] for item in conflicts(db) if item["open"]}
-    chosen = {key_of(row): row for row in rows.values() if row["kind"] in ("node", "flow") and row["provenance"] == "manual"}
+    sql = (
+        "SELECT v.object_id, t.name, t.attributes_json FROM versions AS v JOIN nodes AS t USING (version_id)"
+        " WHERE v.from_rev <= ? AND (v.until_rev IS NULL OR ? < v.until_rev) AND v.provenance = 'manual'"
+        " UNION ALL "
+        "SELECT v.object_id, t.name, t.attributes_json FROM versions AS v JOIN flows AS t USING (version_id)"
+        " WHERE v.from_rev <= ? AND (v.until_rev IS NULL OR ? < v.until_rev) AND v.provenance = 'manual'"
+    )
+    chosen: dict[str, tuple[str, str, dict]] = {}
+    for object_id, name, attrs_json in db.execute(sql, (rev, rev, rev, rev)):
+        attrs = json.loads(attrs_json)
+        key = ((attrs or {}).get("identity") or {}).get("key")
+        if key is not None:
+            chosen[key] = (object_id, name, attrs or {})
 
     def marked(item: dict, label: str) -> dict:
         row = chosen.get(item["ref"])
         if row is None:
             return item
-        description = (row["fields"].get("attributes") or {}).get("description")
-        return {**item, label: row["fields"]["name"], "manual": True,
+        object_id, name, attrs = row
+        description = attrs.get("description")
+        return {**item, label: name, "manual": True,
                 **({"description": description or ""} if "description" in item or description else {}),
-                **({"conflict": True} if row["id"] in opened else {})}
+                **({"conflict": True} if object_id in opened else {})}
     return {**envelope, "entities": [marked(item, "name") for item in envelope["entities"]],
             "flows": [marked(item, "label") for item in envelope["flows"]]}
 

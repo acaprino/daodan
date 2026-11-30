@@ -30,11 +30,11 @@ specific to the project.
 Read these first, they are short:
 
 - `D:\Projects\daodan\benchmarks\system-map\README.md`, section «Riferimenti dell'intero sistema»: the fields.
-- `D:\Projects\daodan\daodan\core\system_map.py`, lines 1 to 45: what a node, a flow and an arrow are, and the
-  closed lists (`NODE_TYPES`, `POSITIONS`, `FLOW_TYPES`, `AREAS`, `ARROW_KINDS`). The references add the node types `filesystem`,
-  `applicazione` and `lavoro a orario` and the flow type `devops`.
-- `D:\Projects\daodan\docs\specs\2026-11-18-flussi-e-mappa-del-sistema.md`, the section «Parole» and
-  sections 2 and 3: the meaning of every word.
+- `D:\Projects\daodan\daodan\core\system_map.py`, lines 1 to 55: what a node, a flow and an arrow are, and the
+  closed lists (`NODE_TYPES`, `POSITIONS`, `FLOW_TYPES`, `AREAS`, `ARROW_KINDS`).
+- The spec of 18 November 2026, which left the tree with the refactoring and is in git's history
+  (`git -C D:\Projects\daodan show 614c940:docs/specs/2026-11-18-flussi-e-mappa-del-sistema.md`), the section
+  «Parole» and sections 2 and 3: the meaning of every word.
 - `D:\Projects\daodan\benchmarks\system-map\test_reference.py`: `GOOD` is a tiny valid reference.
 
 `OUT` is one JSON object:
@@ -62,7 +62,10 @@ three lines around it), short and distinctive: a route, a function name, a call.
 
 ## How to model (decided by the owner of Daodan)
 
-- Names follow «Names» in `D:\Projects\daodan\daodan\references\system-map.md`, in Italian. Never one node per symbol.
+- Names follow «Names» in `D:\Projects\daodan\daodan\references\system-map.md`. Never one node per symbol.
+- English, whatever the language of the project: every name and every sentence you write (a node's and a flow's
+  `name`, `what`, `data`, `role`, `mode`, `why`, a gap). Only the words of Daodan's closed lists stay as its code
+  has them (`type`, a flow's `types` and `area`, an arrow's `kind`, an entry's `kind`, `family`).
 - `inside` gives the drill-down. Exactly one node is the whole system (type `altro`, named as the product, no
   `inside`). Depth 1: the parts a person names (each app, site, server or API, admin panel, worker). Depth 2:
   what each part is made of (a screen or a group of screens, a group of routes, a job, a store). Depth 3 where a
@@ -77,7 +80,7 @@ three lines around it), short and distinctive: a route, a function name, a call.
 - Interfaces (`schermata`), endpoints (`servizio o API`), scheduled jobs and queue consumers, devices, external
   services and stores are nodes, because a flow enters or leaves through them.
 - Above every interface sits the device it runs on: a `dispositivo` node, position `external`, evidence the
-  configuration that declares the target. One node per kind of device (Browser, PC Windows, Telefono Android).
+  configuration that declares the target. One node per kind of device (Browser, Windows PC, Android phone).
   The interface names it in `on`.
 - A shell (Tauri, Electron) and the page it hosts are two nodes.
 - A file or folder on disk that the program reads or writes while it runs is a `filesystem` node, whatever the
@@ -88,9 +91,9 @@ three lines around it), short and distinctive: a route, a function name, a call.
   `attore`, `dispositivo` or `filesystem` has three fields: `family`, either `provider` (it makes the program work:
   Stripe is the payment processor) or `piattaforma di integrazione` (a system of others the program connects to in
   order to exchange data: Booking.com, from which a listing is imported); `role`, what it is for the program, a
-  short Italian phrase («processore dei pagamenti», «invio delle email», «fonte degli annunci»); `mode`, how the
-  program connects to it, a short Italian phrase («chiamate API e avvisi di ritorno», «importazione una tantum dalla
-  pagina», «sincronizzazione nei due sensi», «protocollo di posta»).
+  short English phrase («payment processor», «outgoing e-mail», «source of the listings»); `mode`, how the
+  program connects to it, a short English phrase («API calls and webhooks», «one-off import from the
+  page», «two-way synchronisation», «mail protocol»).
 - Named data (an order, a user) is an `entità`; its members are its representations (the model file, the
   collection or table as `store:<store>/<key>`). Where it lives is a `database`, `coda` or `filesystem` node,
   named in `on`.
@@ -102,7 +105,11 @@ three lines around it), short and distinctive: a route, a function name, a call.
   development time (`devops`), one piece of
   information kept in several places (`dati`, arrows of kind `stessa informazione`), what passes through
   physical devices (`hardware`). In `nodes` prefer the most specific nodes. `data` is what passes, a short
-  Italian noun phrase.
+  English noun phrase.
+- The direction of an arrow is where the data goes, as in Daodan's code (`flows.py`, `system_map.py`): `chiama` from
+  who calls to who is called, `scrive` from the writer to what is written, `legge` from what is read to its reader
+  (`Orders` -> `Order routes`), `attiva` from who acts to what starts. A `legge` drawn from the reader to what it reads
+  is wrong.
 - Draw only an arrow you can cite: the call, the request, the route declaration, the write. A link you believe
   in and cannot find goes in `gaps`.
 - Every top-level source folder and every package is owned by the members of some node, or is in `gaps` with the

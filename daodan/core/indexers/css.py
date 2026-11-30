@@ -167,7 +167,7 @@ def structure(record: dict) -> dict:
 
 
 def index(project_dir: Path, work_dir: Path, *, files: list[str], tsconfig: str | None = None,
-          paths: dict | None = None, refused=()) -> dict:
+          paths: dict | None = None, refused=(), declared: dict | None = None) -> dict:
     """The analyzer's run: the graph over `files` outside dependency directories, its engines through
     `node_runner`, the scripts' program with `tsconfig` and `paths` (`structure`). `{"graph", "indexer"}`, the
     indexer's version a digest of every engine's (`versions`); without a graph, `state` `unavailable` with `reason`
@@ -178,7 +178,7 @@ def index(project_dir: Path, work_dir: Path, *, files: list[str], tsconfig: str 
              if not any(part in DEPENDENCY_DIRS or part.startswith(".") for part in rel.split("/"))]
     try:
         runtime.memory(NAME, MIN_FREE)
-        tailwind = tailwind_runner(project_dir, Path(work_dir), refused)
+        tailwind = tailwind_runner(project_dir, Path(work_dir), refused, declared=declared)
         built = run(project_dir, node_runner(project_dir, Path(work_dir)), files, tailwind=tailwind,
                     program={"tsconfig": tsconfig, "paths": paths})
     except runtime.Unavailable as error:
@@ -217,6 +217,7 @@ def node_runner(project_dir: Path, work_dir: Path):
             measured.update(state="failed", reason=f"exit code {measured['returncode']}: "
                                                    f"{(measured['stderr_tail'] or '').strip()[-300:]}")
         return data, measured
+    runner.is_host_runner = True
     return runner
 
 
@@ -226,7 +227,7 @@ OUT = "/daodan/out"  # where Tailwind's run writes, brought back by the containe
 PACKAGES = Path(__file__).with_name("css_packages.js")  # the restore's package sheets, read in the container
 
 
-def tailwind_runner(project_dir: Path, work_dir: Path, refused=()):
+def tailwind_runner(project_dir: Path, work_dir: Path, refused=(), *, declared: dict | None = None):
     """The runner of the project's Tailwind (`css_tailwind`): its package, its config and its plugins are the
     project's code, so the script runs only in Daodan's container (`container.run_in_container`). The preparation,
     with the registries, installs Node and restores the project's packages its own way (`preparation.node_prepare`,
@@ -259,6 +260,15 @@ def tailwind_runner(project_dir: Path, work_dir: Path, refused=()):
             files, lambda rel: (project_dir / rel).read_text(encoding="utf-8", errors="replace"), refused),
             "Daodan's Tailwind script finds the project's tailwindcss only in node_modules")
         runner.gaps[:] = [gap for gap in restored["gaps"] if gap["kind"] == "build_edited"]
+        preflight_hosts = tuple(dict.fromkeys([*restored["hosts"], *((declared or {}).get("hosts") or ())]))
+        if preflight_hosts:
+            from daodan.core import egress
+            asked, said = egress.preflight(egress.name(project_dir), preflight_hosts)
+            if asked:
+                runner.gaps[:] = [*runner.gaps, *said]
+                return [(None, {"seconds": 0, "peak_mb": None, "returncode": None, "stderr_tail": "",
+                                "state": "failed", "reason": said[0]["detail"]})
+                        for _ in calls]
         node = preparation.setup(["node"])
         prepare = "\n".join(["set -u", f"mkdir -p {preparation.T}/bin {preparation.ENV['HOME']}", *node["lines"],
                              *([INSTALL] if program else []), *restored["lines"], "exit 0"])
@@ -273,7 +283,8 @@ def tailwind_runner(project_dir: Path, work_dir: Path, refused=()):
             project_dir, ["sh", "-c", execute], image=IMAGE, out_dir=box, prepare=["sh", "-c", prepare],
             outputs=[OUT], env={**preparation.ENV, "NODE_OPTIONS": NODE_OPTIONS}, timeout=TIMEOUT,
             prepare_timeout=3600, memory=3 * 2**30, generate="\n".join(restored["generate"]) or None,
-            registries=tuple(dict.fromkeys([*preparation.NODE_REGISTRIES, *restored["hosts"], *node["hosts"]])),
+            registries=tuple(dict.fromkeys([*preparation.NODE_REGISTRIES, *restored["hosts"], *node["hosts"],
+                                            *(declared or {}).get("hosts", ())])),
             inputs=lambda: {**{f"{preparation.IN}/{script.name}": script for script, _ in calls},
                             **{f"{preparation.IN}/{script.stem}-in.json": work_dir / f"{script.stem}-in.json"
                                for script, _ in calls},
@@ -329,8 +340,14 @@ def run(project_dir: Path, runner, files: list[str] | None = None, units: list |
     less = less_sheets(runner, project_dir, files)
     stylus = engine_sheets(runner, css_stylus, "stylus", project_dir, files)
     components = component_files(runner, project_dir, files)
+    def _refused_on_host(script, _payload):
+        return None, {"seconds": 0, "peak_mb": None, "returncode": None, "stderr_tail": "", "state": "failed",
+                      "reason": f"{Path(script).name} runs only in a container"}
+
+    project_runner = tailwind if tailwind is not None else (_refused_on_host if getattr(runner, "is_host_runner", False)
+                                                            else runner)
     script_files = [rel for rel in files if rel.lower().endswith(css_typescript.SUFFIXES)]
-    scripts = css_typescript.index(project_dir, tailwind or runner, script_files, **(program or {})) \
+    scripts = css_typescript.index(project_dir, project_runner, script_files, **(program or {})) \
         if script_files else {"indexer": None, "records": [], "missing": {}}
     records = (own["records"] + plain["records"] + sass["records"] + less["records"] + stylus["records"] +
                components["records"] + scripts["records"])
@@ -346,8 +363,8 @@ def run(project_dir: Path, runner, files: list[str] | None = None, units: list |
         answer, (data, measured) = container.ask([(script, payload), packages])
         asked["sheets"] = (data, {**measured, "seconds": 0})  # Tailwind's run: its time is counted once, there
         return answer
-    tailwind = css_tailwind.index(project_dir, with_packages if container else runner, sorted(class_tokens(records)),
-                                  entries)
+    tailwind = css_tailwind.index(project_dir, with_packages if container else project_runner,
+                                  sorted(class_tokens(records)), entries)
     restored = restored_sheets(asked.get("sheets") or container(*packages)) if wanted else \
         {"folder": None, "indexer": None}
     engines = [engine for engine in (own["indexer"], plain["indexer"], sass["indexer"], less["indexer"],

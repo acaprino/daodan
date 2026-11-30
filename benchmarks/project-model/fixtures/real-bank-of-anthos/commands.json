@@ -1,0 +1,2598 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "bank-of-anthos",
+  "commit": "db35fea9fd090150e2398106aadb475576f80d94",
+  "made": "2026-11-29",
+  "commands": [
+    {
+      "kind": "tests",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": ["skaffold", "test", "--build-artifacts=/workspace/artifacts.json", "--assume-yes", "--profile=development"],
+      "runner": "skaffold",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/cloudbuild/ci-pr.yaml:58",
+      "has": "skaffold test --build-artifacts=/workspace/artifacts.json --assume-yes --profile=development",
+      "before": [
+        {"root": ".", "argv": ["skaffold", "build", "--file-output=/workspace/artifacts.json", "--default-repo=$CONTAINER_REGISTRY", "--cache-file=/workspace/$CACHE", "--profile=development"], "declared_in": ".github/cloudbuild/ci-pr.yaml:46"}
+      ],
+      "needs": {
+        "tools": [
+          {"name": "skaffold", "at": ".github/cloudbuild/ci-pr.yaml:52"},
+          {"name": "uv", "at": ".github/cloudbuild/ci-pr.yaml:57"},
+          {"name": "maven", "at": "src/ledger/balancereader/skaffold.yaml:44"}
+        ],
+        "files": [
+          {"name": "/workspace/artifacts.json", "at": ".github/cloudbuild/ci-pr.yaml:46"}
+        ]
+      },
+      "what": "Runs all Skaffold custom unit test, coverage, and lint checks across every service in PR CI.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": ["make", "test-unit"],
+      "runner": "maven, pytest",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:86",
+      "has": "test-unit:",
+      "needs": {
+        "tools": [
+          {"name": "mvn", "at": "Makefile:87"},
+          {"name": "uv", "at": "Makefile:90"}
+        ]
+      },
+      "what": "Runs Maven unit tests for all Java modules and pytest unit tests for contacts and userservice.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "bank-of-anthos",
+      "root": ".",
+      "argv": ["mvn", "test"],
+      "runner": "junit5",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:87",
+      "has": "mvn test",
+      "inside": "Makefile:86",
+      "needs": {
+        "tools": [
+          {"name": "mvn", "at": "Makefile:87"}
+        ]
+      },
+      "what": "Runs JUnit 5 unit tests across all Java Maven modules from the repository root.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web frontend",
+      "surface": "web",
+      "port": 80,
+      "port_in": "kubernetes-manifests/frontend.yaml:27",
+      "root": ".",
+      "argv": ["skaffold", "verify", "--build-artifacts=/workspace/artifacts.json", "--profile=development", "-m", "frontend", "--env-file=.env"],
+      "runner": "cypress",
+      "scope": "ui",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/cloudbuild/ci-pr.yaml:80",
+      "has": "skaffold verify --build-artifacts=/workspace/artifacts.json --profile=development -m frontend --env-file=.env",
+      "before": [
+        {"root": ".", "argv": ["skaffold", "deploy", "--namespace=$NAMESPACE", "--build-artifacts=/workspace/artifacts.json", "--assume-yes", "--profile=development", "--iterative-status-check=false"], "declared_in": ".github/cloudbuild/ci-pr.yaml:69"}
+      ],
+      "needs": {
+        "services": [
+          {"name": "frontend", "at": ".github/cloudbuild/ci-pr.yaml:76"}
+        ],
+        "env": [
+          {"name": "CYPRESS_baseUrl", "at": ".github/cloudbuild/ci-pr.yaml:76"},
+          {"name": "ROLLOUT", "at": ".github/cloudbuild/ci-pr.yaml:77"},
+          {"name": "ARTIFACTS_BUCKET_NAME", "at": ".github/cloudbuild/ci-pr.yaml:83"}
+        ],
+        "tools": [
+          {"name": "skaffold", "at": ".github/cloudbuild/ci-pr.yaml:70"},
+          {"name": "kubectl", "at": ".github/cloudbuild/ci-pr.yaml:76"}
+        ]
+      },
+      "what": "Runs the containerized Cypress E2E UI verification suite against the deployed PR frontend.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web frontend",
+      "surface": "web",
+      "port": 80,
+      "port_in": "kubernetes-manifests/frontend.yaml:27",
+      "root": ".",
+      "argv": ["make", "test-e2e"],
+      "runner": "cypress",
+      "scope": "ui",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:82",
+      "has": "test-e2e:",
+      "needs": {
+        "services": [
+          {"name": "frontend", "at": "Makefile:83"}
+        ],
+        "tools": [
+          {"name": "kubectl", "at": "Makefile:83"},
+          {"name": "docker", "at": "Makefile:84"}
+        ]
+      },
+      "what": "Launches Cypress in Docker against the Kubernetes frontend LoadBalancer IP.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": ["skaffold", "build", "--file-output=/workspace/artifacts.json", "--default-repo=$CONTAINER_REGISTRY", "--cache-file=/workspace/$CACHE", "--profile=development"],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/cloudbuild/ci-pr.yaml:46",
+      "has": "skaffold build --file-output=/workspace/artifacts.json --default-repo=$CONTAINER_REGISTRY",
+      "needs": {
+        "env": [
+          {"name": "CONTAINER_REGISTRY", "at": ".github/cloudbuild/ci-pr.yaml:46"},
+          {"name": "CACHE", "at": ".github/cloudbuild/ci-pr.yaml:46"},
+          {"name": "MAVEN_USER_HOME", "at": ".github/cloudbuild/ci-pr.yaml:46"}
+        ],
+        "tools": [
+          {"name": "skaffold", "at": ".github/cloudbuild/ci-pr.yaml:42"}
+        ]
+      },
+      "what": "Builds and pushes container images for all services and databases using Skaffold development profile.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web frontend",
+      "surface": "web",
+      "ports": [
+        {"service": "frontend", "port": 80, "port_in": "kubernetes-manifests/frontend.yaml:27"},
+        {"service": "userservice", "port": 8080, "port_in": "kubernetes-manifests/userservice.yaml:27"},
+        {"service": "contacts", "port": 8080, "port_in": "kubernetes-manifests/contacts.yaml:27"},
+        {"service": "balancereader", "port": 8080, "port_in": "kubernetes-manifests/balance-reader.yaml:27"},
+        {"service": "ledgerwriter", "port": 8080, "port_in": "kubernetes-manifests/ledger-writer.yaml:27"},
+        {"service": "transactionhistory", "port": 8080, "port_in": "kubernetes-manifests/transaction-history.yaml:27"},
+        {"service": "accounts-db", "port": 5432, "port_in": "kubernetes-manifests/accounts-db.yaml:43"},
+        {"service": "ledger-db", "port": 5432, "port_in": "kubernetes-manifests/ledger-db.yaml:45"}
+      ],
+      "root": ".",
+      "argv": ["make", "deploy-continuous"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:32",
+      "has": "deploy-continuous: check-env",
+      "needs": {
+        "env": [
+          {"name": "PROJECT_ID", "at": "Makefile:101"},
+          {"name": "ZONE", "at": "Makefile:103"}
+        ],
+        "tools": [
+          {"name": "gcloud", "at": "Makefile:33"},
+          {"name": "skaffold", "at": "Makefile:34"}
+        ]
+      },
+      "what": "Fetches GKE cluster credentials and runs skaffold dev for continuous deployment of the full stack.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web frontend",
+      "surface": "web",
+      "ports": [
+        {"service": "frontend", "port": 80, "port_in": "kubernetes-manifests/frontend.yaml:27"},
+        {"service": "userservice", "port": 8080, "port_in": "kubernetes-manifests/userservice.yaml:27"},
+        {"service": "contacts", "port": 8080, "port_in": "kubernetes-manifests/contacts.yaml:27"},
+        {"service": "balancereader", "port": 8080, "port_in": "kubernetes-manifests/balance-reader.yaml:27"},
+        {"service": "ledgerwriter", "port": 8080, "port_in": "kubernetes-manifests/ledger-writer.yaml:27"},
+        {"service": "transactionhistory", "port": 8080, "port_in": "kubernetes-manifests/transaction-history.yaml:27"},
+        {"service": "accounts-db", "port": 5432, "port_in": "kubernetes-manifests/accounts-db.yaml:43"},
+        {"service": "ledger-db", "port": 5432, "port_in": "kubernetes-manifests/ledger-db.yaml:45"}
+      ],
+      "root": ".",
+      "argv": ["skaffold", "dev", "--default-repo=us-central1-docker.pkg.dev/${PROJECT_ID}/bank-of-anthos"],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:34",
+      "has": "skaffold dev --default-repo=us-central1-docker.pkg.dev/${PROJECT_ID}/bank-of-anthos",
+      "inside": "Makefile:32",
+      "needs": {
+        "env": [
+          {"name": "PROJECT_ID", "at": "Makefile:34"}
+        ],
+        "tools": [
+          {"name": "skaffold", "at": "Makefile:34"},
+          {"name": "kubectl", "at": "src/frontend/skaffold.yaml:43"},
+          {"name": "docker", "at": "docs/development.md:23"}
+        ]
+      },
+      "what": "Continuously builds and deploys the full Bank of Anthos stack to Kubernetes via Skaffold.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web frontend",
+      "surface": "web",
+      "ports": [
+        {"service": "frontend", "port": 80, "port_in": "kubernetes-manifests/frontend.yaml:27"},
+        {"service": "userservice", "port": 8080, "port_in": "kubernetes-manifests/userservice.yaml:27"},
+        {"service": "contacts", "port": 8080, "port_in": "kubernetes-manifests/contacts.yaml:27"},
+        {"service": "balancereader", "port": 8080, "port_in": "kubernetes-manifests/balance-reader.yaml:27"},
+        {"service": "ledgerwriter", "port": 8080, "port_in": "kubernetes-manifests/ledger-writer.yaml:27"},
+        {"service": "transactionhistory", "port": 8080, "port_in": "kubernetes-manifests/transaction-history.yaml:27"},
+        {"service": "accounts-db", "port": 5432, "port_in": "kubernetes-manifests/accounts-db.yaml:43"},
+        {"service": "ledger-db", "port": 5432, "port_in": "kubernetes-manifests/ledger-db.yaml:45"}
+      ],
+      "root": ".",
+      "argv": ["make", "deploy"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:27",
+      "has": "deploy: check-env",
+      "needs": {
+        "env": [
+          {"name": "PROJECT_ID", "at": "Makefile:101"},
+          {"name": "ZONE", "at": "Makefile:103"}
+        ],
+        "tools": [
+          {"name": "gcloud", "at": "Makefile:29"},
+          {"name": "skaffold", "at": "Makefile:30"}
+        ]
+      },
+      "what": "Fetches GKE cluster credentials and runs skaffold run to deploy the full stack once.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web frontend",
+      "surface": "web",
+      "ports": [
+        {"service": "frontend", "port": 80, "port_in": "kubernetes-manifests/frontend.yaml:27"},
+        {"service": "userservice", "port": 8080, "port_in": "kubernetes-manifests/userservice.yaml:27"},
+        {"service": "contacts", "port": 8080, "port_in": "kubernetes-manifests/contacts.yaml:27"},
+        {"service": "balancereader", "port": 8080, "port_in": "kubernetes-manifests/balance-reader.yaml:27"},
+        {"service": "ledgerwriter", "port": 8080, "port_in": "kubernetes-manifests/ledger-writer.yaml:27"},
+        {"service": "transactionhistory", "port": 8080, "port_in": "kubernetes-manifests/transaction-history.yaml:27"},
+        {"service": "accounts-db", "port": 5432, "port_in": "kubernetes-manifests/accounts-db.yaml:43"},
+        {"service": "ledger-db", "port": 5432, "port_in": "kubernetes-manifests/ledger-db.yaml:45"}
+      ],
+      "root": ".",
+      "argv": ["skaffold", "run", "--default-repo=us-central1-docker.pkg.dev/${PROJECT_ID}/bank-of-anthos", "-l", "skaffold.dev/run-id=${CLUSTER}-${PROJECT_ID}-${ZONE}"],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:30",
+      "has": "skaffold run --default-repo=us-central1-docker.pkg.dev/${PROJECT_ID}/bank-of-anthos",
+      "inside": "Makefile:27",
+      "needs": {
+        "env": [
+          {"name": "PROJECT_ID", "at": "Makefile:30"},
+          {"name": "ZONE", "at": "Makefile:30"}
+        ],
+        "tools": [
+          {"name": "skaffold", "at": "Makefile:30"},
+          {"name": "gcloud", "at": "Makefile:29"}
+        ]
+      },
+      "what": "Builds and deploys the full Bank of Anthos stack once to a GKE cluster.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web frontend",
+      "surface": "web",
+      "port": 80,
+      "port_in": "kubernetes-manifests/frontend.yaml:27",
+      "root": ".",
+      "argv": ["kubectl", "apply", "-f", "./kubernetes-manifests"],
+      "from_docs": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "README.md:83",
+      "has": "kubectl apply -f ./kubernetes-manifests",
+      "before": [
+        {"root": ".", "argv": ["kubectl", "apply", "-f", "./extras/jwt/jwt-secret.yaml"], "declared_in": "README.md:82"}
+      ],
+      "needs": {
+        "tools": [
+          {"name": "kubectl", "at": "README.md:83"}
+        ]
+      },
+      "what": "Deploys pre-built release images of all services and databases directly to a Kubernetes cluster.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "frontend",
+      "root": "src/frontend",
+      "argv": ["uv", "sync", "--frozen", "--no-dev", "--no-install-project"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/frontend/Dockerfile:26",
+      "has": "RUN uv sync --frozen --no-dev --no-install-project",
+      "needs": {
+        "tools": [
+          {"name": "uv", "at": "src/frontend/Dockerfile:17"}
+        ],
+        "files": [
+          {"name": "src/frontend/pyproject.toml", "at": "src/frontend/Dockerfile:25"},
+          {"name": "src/frontend/uv.lock", "at": "src/frontend/Dockerfile:25"}
+        ]
+      },
+      "what": "Installs locked runtime Python dependencies for frontend.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "frontend",
+      "root": ".",
+      "argv": ["skaffold", "build", "--file-output=/workspace/artifacts.json", "--default-repo=$_CONTAINER_REGISTRY", "--cache-file=/workspace/$_CACHE", "--module=$_TEAM"],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": "src/frontend/cloudbuild.yaml:20",
+      "has": "\"skaffold\"",
+      "needs": {
+        "tools": [
+          {"name": "skaffold", "at": "src/frontend/cloudbuild.yaml:18"}
+        ]
+      },
+      "what": "Builds and pushes the frontend Docker image in Cloud Build.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "frontend",
+      "interface": "Web frontend",
+      "surface": "web",
+      "port": 8080,
+      "port_in": "kubernetes-manifests/frontend.yaml:70",
+      "root": "src/frontend",
+      "argv": ["gunicorn", "-b", ":$PORT", "--threads", "4", "--log-config", "logging.conf", "--log-level=$LOG_LEVEL", "frontend:create_app()"],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/frontend/Dockerfile:49",
+      "has": "CMD gunicorn -b :$PORT --threads 4 --log-config logging.conf --log-level=$LOG_LEVEL \"frontend:create_app()\"",
+      "needs": {
+        "services": [
+          {"name": "userservice", "at": "src/frontend/frontend.py:665"},
+          {"name": "contacts", "at": "src/frontend/frontend.py:673"},
+          {"name": "balancereader", "at": "src/frontend/frontend.py:667"},
+          {"name": "ledgerwriter", "at": "src/frontend/frontend.py:663"},
+          {"name": "transactionhistory", "at": "src/frontend/frontend.py:669"}
+        ],
+        "env": [
+          {"name": "PORT", "at": "src/frontend/Dockerfile:49"},
+          {"name": "LOG_LEVEL", "at": "src/frontend/Dockerfile:49"},
+          {"name": "TRANSACTIONS_API_ADDR", "at": "src/frontend/frontend.py:663"},
+          {"name": "USERSERVICE_API_ADDR", "at": "src/frontend/frontend.py:665"},
+          {"name": "BALANCES_API_ADDR", "at": "src/frontend/frontend.py:667"},
+          {"name": "HISTORY_API_ADDR", "at": "src/frontend/frontend.py:669"},
+          {"name": "CONTACTS_API_ADDR", "at": "src/frontend/frontend.py:673"},
+          {"name": "PUB_KEY_PATH", "at": "src/frontend/frontend.py:674"},
+          {"name": "LOCAL_ROUTING_NUM", "at": "src/frontend/frontend.py:675"},
+          {"name": "ENABLE_TRACING", "at": "src/frontend/frontend.py:726"}
+        ]
+      },
+      "what": "Starts the Flask web frontend server under Gunicorn.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "frontend",
+      "interface": "Web frontend",
+      "surface": "web",
+      "port": null,
+      "root": "src/frontend",
+      "argv": ["uv", "run", "python", "frontend.py"],
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": ["src/frontend/frontend.py:768", "src/frontend/frontend.py:771", "src/frontend/pyproject.toml:16"],
+      "why": "frontend.py exposes a __main__ entrypoint calling FRONTEND.run() for local development without Gunicorn.",
+      "note": "FRONTEND.run() takes no port argument, so Flask falls back to its default port 5000 (not declared in project files).",
+      "needs": {
+        "env": [
+          {"name": "TRANSACTIONS_API_ADDR", "at": "src/frontend/frontend.py:663"},
+          {"name": "USERSERVICE_API_ADDR", "at": "src/frontend/frontend.py:665"},
+          {"name": "BALANCES_API_ADDR", "at": "src/frontend/frontend.py:667"},
+          {"name": "HISTORY_API_ADDR", "at": "src/frontend/frontend.py:669"},
+          {"name": "CONTACTS_API_ADDR", "at": "src/frontend/frontend.py:673"},
+          {"name": "PUB_KEY_PATH", "at": "src/frontend/frontend.py:674"},
+          {"name": "LOCAL_ROUTING_NUM", "at": "src/frontend/frontend.py:675"},
+          {"name": "ENABLE_TRACING", "at": "src/frontend/frontend.py:726"}
+        ]
+      },
+      "what": "Starts the frontend Flask development server directly without Gunicorn.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "frontend",
+      "interface": "Web frontend",
+      "surface": "web",
+      "root": "src/frontend",
+      "argv": ["uv", "run", "python", "-m", "debugpy", "--listen", "0.0.0.0:5678", "frontend.py"],
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": ["src/frontend/frontend.py:768", "src/frontend/Dockerfile:49"],
+      "why": "No debug configuration is declared; debugpy is the standard Python remote debugger for launching frontend.py.",
+      "what": "Runs the frontend Flask app with a debugpy server listening on port 5678.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "userservice",
+      "root": "src/accounts/userservice",
+      "argv": ["uv", "sync", "--frozen", "--no-dev", "--no-install-project"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/accounts/userservice/Dockerfile:26",
+      "has": "RUN uv sync --frozen --no-dev --no-install-project",
+      "needs": {
+        "tools": [
+          {"name": "uv", "at": "src/accounts/userservice/Dockerfile:17"}
+        ]
+      },
+      "what": "Installs locked runtime Python dependencies for userservice.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "userservice",
+      "root": "src/accounts/userservice",
+      "argv": ["uv", "run", "pytest", "-v", "-p", "no:warnings"],
+      "runner": "pytest",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/accounts/userservice/skaffold.yaml:49",
+      "has": "uv run pytest -v -p no:warnings",
+      "also_in": ["Makefile:90"],
+      "needs": {
+        "tools": [
+          {"name": "uv", "at": "src/accounts/userservice/skaffold.yaml:49"}
+        ]
+      },
+      "what": "Runs pytest unit tests for userservice routes and SQLite in-memory database logic.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "userservice",
+      "root": "src/accounts/userservice",
+      "argv": ["uv", "run", "pytest", "--cov=./", "tests/"],
+      "runner": "pytest",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/accounts/userservice/skaffold.yaml:60",
+      "has": "uv run pytest --cov=./ tests/",
+      "needs": {
+        "tools": [
+          {"name": "uv", "at": "src/accounts/userservice/skaffold.yaml:60"}
+        ]
+      },
+      "what": "Runs userservice unit tests with pytest-cov code coverage reporting.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "userservice",
+      "root": ".",
+      "argv": ["skaffold", "test", "--build-artifacts=/workspace/artifacts.json", "--module=$SERVICE", "--assume-yes"],
+      "shell": true,
+      "runner": "pytest",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": "src/accounts/cloudbuild.yaml:38",
+      "has": "skaffold test --build-artifacts=/workspace/artifacts.json --module=$SERVICE --assume-yes",
+      "needs": {
+        "tools": [
+          {"name": "skaffold", "at": "src/accounts/cloudbuild.yaml:31"},
+          {"name": "uv", "at": "src/accounts/cloudbuild.yaml:36"}
+        ]
+      },
+      "what": "Runs userservice Skaffold tests in the accounts Cloud Build pipeline when SERVICE=userservice.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "userservice",
+      "root": ".",
+      "argv": ["skaffold", "build", "--file-output=/workspace/artifacts.json", "--default-repo=$_CONTAINER_REGISTRY", "--cache-file=/workspace/$_CACHE", "--module=$_SERVICE"],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": "src/accounts/cloudbuild.yaml:22",
+      "has": "\"skaffold\"",
+      "needs": {
+        "tools": [
+          {"name": "skaffold", "at": "src/accounts/cloudbuild.yaml:19"}
+        ]
+      },
+      "what": "Builds and pushes the userservice Docker image in Cloud Build when _SERVICE=userservice.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "userservice",
+      "port": 8080,
+      "port_in": "kubernetes-manifests/userservice.yaml:70",
+      "root": "src/accounts/userservice",
+      "argv": ["gunicorn", "-b", ":$PORT", "--threads", "2", "--log-config", "logging.conf", "--log-level=$LOG_LEVEL", "userservice:create_app()"],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/accounts/userservice/Dockerfile:49",
+      "has": "CMD gunicorn -b :$PORT --threads 2 --log-config logging.conf --log-level=$LOG_LEVEL \"userservice:create_app()\"",
+      "needs": {
+        "services": [
+          {"name": "accounts-db", "at": "src/accounts/userservice/userservice.py:245"}
+        ],
+        "env": [
+          {"name": "PORT", "at": "src/accounts/userservice/Dockerfile:49"},
+          {"name": "LOG_LEVEL", "at": "src/accounts/userservice/Dockerfile:49"},
+          {"name": "VERSION", "at": "src/accounts/userservice/userservice.py:238"},
+          {"name": "TOKEN_EXPIRY_SECONDS", "at": "src/accounts/userservice/userservice.py:239"},
+          {"name": "PRIV_KEY_PATH", "at": "src/accounts/userservice/userservice.py:240"},
+          {"name": "PUB_KEY_PATH", "at": "src/accounts/userservice/userservice.py:241"},
+          {"name": "ACCOUNTS_DB_URI", "at": "src/accounts/userservice/userservice.py:245"},
+          {"name": "ENABLE_TRACING", "at": "src/accounts/userservice/userservice.py:225"}
+        ]
+      },
+      "what": "Starts the userservice Flask API under Gunicorn.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "userservice",
+      "root": "src/accounts/userservice",
+      "argv": ["uv", "run", "python", "-m", "debugpy", "--listen", "0.0.0.0:5678", "userservice.py"],
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": ["src/accounts/userservice/userservice.py:252", "src/accounts/userservice/Dockerfile:49"],
+      "why": "No debug configuration is declared; debugpy is the standard Python debugger for userservice.py.",
+      "what": "Runs userservice with debugpy listening on port 5678.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "contacts",
+      "root": "src/accounts/contacts",
+      "argv": ["uv", "sync", "--frozen", "--no-dev", "--no-install-project"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/accounts/contacts/Dockerfile:26",
+      "has": "RUN uv sync --frozen --no-dev --no-install-project",
+      "needs": {
+        "tools": [
+          {"name": "uv", "at": "src/accounts/contacts/Dockerfile:17"}
+        ]
+      },
+      "what": "Installs locked runtime Python dependencies for contacts.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "contacts",
+      "root": "src/accounts/contacts",
+      "argv": ["uv", "run", "pytest", "-v", "-p", "no:warnings"],
+      "runner": "pytest",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/accounts/contacts/skaffold.yaml:51",
+      "has": "uv run pytest -v -p no:warnings",
+      "also_in": ["Makefile:90"],
+      "needs": {
+        "tools": [
+          {"name": "uv", "at": "src/accounts/contacts/skaffold.yaml:51"}
+        ]
+      },
+      "what": "Runs pytest unit tests for contacts routes and SQLite in-memory database logic.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "contacts",
+      "root": "src/accounts/contacts",
+      "argv": ["uv", "run", "pytest", "--cov=./", "tests/"],
+      "runner": "pytest",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/accounts/contacts/skaffold.yaml:62",
+      "has": "uv run pytest --cov=./ tests/",
+      "needs": {
+        "tools": [
+          {"name": "uv", "at": "src/accounts/contacts/skaffold.yaml:62"}
+        ]
+      },
+      "what": "Runs contacts unit tests with pytest-cov code coverage reporting.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "contacts",
+      "root": ".",
+      "argv": ["skaffold", "test", "--build-artifacts=/workspace/artifacts.json", "--module=$SERVICE", "--assume-yes"],
+      "shell": true,
+      "runner": "pytest",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": "src/accounts/cloudbuild.yaml:38",
+      "has": "skaffold test --build-artifacts=/workspace/artifacts.json --module=$SERVICE --assume-yes",
+      "needs": {
+        "tools": [
+          {"name": "skaffold", "at": "src/accounts/cloudbuild.yaml:31"},
+          {"name": "uv", "at": "src/accounts/cloudbuild.yaml:36"}
+        ]
+      },
+      "what": "Runs contacts Skaffold tests in the accounts Cloud Build pipeline when SERVICE=contacts.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "contacts",
+      "root": ".",
+      "argv": ["skaffold", "build", "--file-output=/workspace/artifacts.json", "--default-repo=$_CONTAINER_REGISTRY", "--cache-file=/workspace/$_CACHE", "--module=$_SERVICE"],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": "src/accounts/cloudbuild.yaml:22",
+      "has": "\"skaffold\"",
+      "needs": {
+        "tools": [
+          {"name": "skaffold", "at": "src/accounts/cloudbuild.yaml:19"}
+        ]
+      },
+      "what": "Builds and pushes the contacts Docker image in Cloud Build when _SERVICE=contacts.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "contacts",
+      "port": 8080,
+      "port_in": "kubernetes-manifests/contacts.yaml:70",
+      "root": "src/accounts/contacts",
+      "argv": ["gunicorn", "-b", ":$PORT", "--threads", "4", "--log-config", "logging.conf", "--log-level=$LOG_LEVEL", "contacts:create_app()"],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/accounts/contacts/Dockerfile:48",
+      "has": "CMD gunicorn -b :$PORT --threads 4 --log-config logging.conf --log-level=$LOG_LEVEL \"contacts:create_app()\"",
+      "needs": {
+        "services": [
+          {"name": "accounts-db", "at": "src/accounts/contacts/contacts.py:220"}
+        ],
+        "env": [
+          {"name": "PORT", "at": "src/accounts/contacts/Dockerfile:48"},
+          {"name": "LOG_LEVEL", "at": "src/accounts/contacts/Dockerfile:48"},
+          {"name": "VERSION", "at": "src/accounts/contacts/contacts.py:214"},
+          {"name": "LOCAL_ROUTING_NUM", "at": "src/accounts/contacts/contacts.py:215"},
+          {"name": "PUB_KEY_PATH", "at": "src/accounts/contacts/contacts.py:216"},
+          {"name": "ACCOUNTS_DB_URI", "at": "src/accounts/contacts/contacts.py:220"},
+          {"name": "ENABLE_TRACING", "at": "src/accounts/contacts/contacts.py:200"}
+        ]
+      },
+      "what": "Starts the contacts Flask API under Gunicorn.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "contacts",
+      "root": "src/accounts/contacts",
+      "argv": ["uv", "run", "python", "-m", "debugpy", "--listen", "0.0.0.0:5678", "contacts.py"],
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": ["src/accounts/contacts/contacts.py:227", "src/accounts/contacts/Dockerfile:48"],
+      "why": "No debug configuration is declared; debugpy is the standard Python debugger for contacts.py.",
+      "what": "Runs contacts with debugpy listening on port 5678.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "accounts-db",
+      "root": "src/accounts/accounts-db",
+      "argv": ["docker", "build", "-t", "accounts-db", "."],
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": ["src/accounts/accounts-db/Dockerfile:15", "src/accounts/accounts-db/skaffold.yaml:27"],
+      "why": "Skaffold builds the accounts-db container image from src/accounts/accounts-db/Dockerfile.",
+      "what": "Builds the PostgreSQL accounts-db container image with schema and seed init scripts.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "accounts-db",
+      "port": 5432,
+      "port_in": "kubernetes-manifests/accounts-db.yaml:93",
+      "root": "src/accounts/accounts-db",
+      "argv": ["docker", "run", "--rm", "-p", "5432:5432", "-e", "POSTGRES_DB=$POSTGRES_DB", "-e", "POSTGRES_USER=$POSTGRES_USER", "-e", "POSTGRES_PASSWORD=$POSTGRES_PASSWORD", "-e", "USE_DEMO_DATA=True", "-e", "LOCAL_ROUTING_NUM=883745000", "accounts-db"],
+      "shell": true,
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": ["src/accounts/accounts-db/Dockerfile:15", "kubernetes-manifests/accounts-db.yaml:93", "src/accounts/accounts-db/initdb/1-load-testdata.sh:27"],
+      "why": "accounts-db is defined as a PostgreSQL container image initialized on first startup via /docker-entrypoint-initdb.d.",
+      "needs": {
+        "env": [
+          {"name": "POSTGRES_DB", "at": "src/accounts/accounts-db/initdb/1-load-testdata.sh:28"},
+          {"name": "POSTGRES_USER", "at": "src/accounts/accounts-db/initdb/1-load-testdata.sh:29"},
+          {"name": "POSTGRES_PASSWORD", "at": "kubernetes-manifests/accounts-db.yaml:19"},
+          {"name": "USE_DEMO_DATA", "at": "src/accounts/accounts-db/initdb/1-load-testdata.sh:20"},
+          {"name": "LOCAL_ROUTING_NUM", "at": "src/accounts/accounts-db/initdb/1-load-testdata.sh:30"}
+        ]
+      },
+      "what": "Starts the accounts-db PostgreSQL container locally on port 5432 with schema and optional demo data.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "balancereader",
+      "root": "src/ledger/balancereader",
+      "argv": ["../../../mvnw", "test"],
+      "runner": "junit5",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/ledger/balancereader/skaffold.yaml:44",
+      "has": "../../../mvnw test",
+      "needs": {
+        "tools": [
+          {"name": "java", "at": "src/ledger/balancereader/pom.xml:35"}
+        ]
+      },
+      "what": "Runs JUnit 5 and Mockito unit tests for balancereader.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "balancereader",
+      "root": ".",
+      "argv": ["skaffold", "test", "--build-artifacts=/workspace/artifacts.json", "--module=$SERVICE", "--assume-yes"],
+      "shell": true,
+      "env": {"MAVEN_USER_HOME": "/workspace/.m2"},
+      "runner": "junit5",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": "src/ledger/cloudbuild.yaml:33",
+      "has": "MAVEN_USER_HOME=$MAVEN_USER_HOME skaffold test --build-artifacts=/workspace/artifacts.json --module=$SERVICE --assume-yes",
+      "needs": {
+        "env": [
+          {"name": "MAVEN_USER_HOME", "at": "src/ledger/cloudbuild.yaml:37"}
+        ],
+        "tools": [
+          {"name": "skaffold", "at": "src/ledger/cloudbuild.yaml:31"}
+        ]
+      },
+      "what": "Runs balancereader Skaffold tests in the ledger Cloud Build pipeline when SERVICE=balancereader.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "balancereader",
+      "root": ".",
+      "argv": ["skaffold", "build", "--file-output=/workspace/artifacts.json", "--default-repo=$_CONTAINER_REGISTRY", "--cache-file=/workspace/$_CACHE", "--module=$_SERVICE"],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": "src/ledger/cloudbuild.yaml:22",
+      "has": "\"skaffold\"",
+      "needs": {
+        "tools": [
+          {"name": "skaffold", "at": "src/ledger/cloudbuild.yaml:19"}
+        ]
+      },
+      "what": "Builds and pushes the balancereader container image via Jib in Cloud Build.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "balancereader",
+      "root": "src/ledger/balancereader",
+      "argv": ["../../../mvnw", "package"],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "src/ledger/balancereader/pom.xml:23",
+      "has": "<packaging>jar</packaging>",
+      "what": "Packages the balancereader Spring Boot JAR using Maven.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "balancereader",
+      "port": 8080,
+      "port_in": "kubernetes-manifests/balance-reader.yaml:70",
+      "root": "src/ledger/balancereader",
+      "argv": ["../../../mvnw", "spring-boot:run"],
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": ["src/ledger/balancereader/pom.xml:190", "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderApplication.java:54", "kubernetes-manifests/balance-reader.yaml:70"],
+      "why": "balancereader is a Spring Boot application packaged with spring-boot-maven-plugin and launched by Jib in containers.",
+      "needs": {
+        "services": [
+          {"name": "ledger-db", "at": "kubernetes-manifests/ledger-db.yaml:21"}
+        ],
+        "env": [
+          {"name": "VERSION", "at": "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderApplication.java:45"},
+          {"name": "PORT", "at": "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderApplication.java:46"},
+          {"name": "LOCAL_ROUTING_NUM", "at": "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderApplication.java:47"},
+          {"name": "PUB_KEY_PATH", "at": "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderApplication.java:48"},
+          {"name": "SPRING_DATASOURCE_URL", "at": "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderApplication.java:49"},
+          {"name": "SPRING_DATASOURCE_USERNAME", "at": "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderApplication.java:50"},
+          {"name": "SPRING_DATASOURCE_PASSWORD", "at": "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderApplication.java:51"},
+          {"name": "ENABLE_TRACING", "at": "src/ledger/balancereader/src/main/resources/application.properties:19"}
+        ]
+      },
+      "what": "Starts the balancereader Spring Boot service locally on PORT.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "balancereader",
+      "root": "src/ledger/balancereader",
+      "argv": ["../../../mvnw", "spring-boot:run", "-Dspring-boot.run.jvmArguments=-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005"],
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": ["src/ledger/balancereader/pom.xml:190", "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderApplication.java:54"],
+      "why": "No debug configuration is declared; JDWP agent attachment is the standard JVM debugging mechanism.",
+      "what": "Starts balancereader with JDWP remote debugging enabled on port 5005.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "ledgerwriter",
+      "root": "src/ledger/ledgerwriter",
+      "argv": ["../../../mvnw", "test"],
+      "runner": "junit5",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/ledger/ledgerwriter/skaffold.yaml:44",
+      "has": "../../../mvnw test",
+      "needs": {
+        "tools": [
+          {"name": "java", "at": "src/ledger/ledgerwriter/pom.xml:35"}
+        ]
+      },
+      "what": "Runs JUnit 5 and Mockito unit tests for ledgerwriter controller and transaction validator.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "ledgerwriter",
+      "root": ".",
+      "argv": ["skaffold", "test", "--build-artifacts=/workspace/artifacts.json", "--module=$SERVICE", "--assume-yes"],
+      "shell": true,
+      "env": {"MAVEN_USER_HOME": "/workspace/.m2"},
+      "runner": "junit5",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": "src/ledger/cloudbuild.yaml:33",
+      "has": "MAVEN_USER_HOME=$MAVEN_USER_HOME skaffold test --build-artifacts=/workspace/artifacts.json --module=$SERVICE --assume-yes",
+      "needs": {
+        "env": [
+          {"name": "MAVEN_USER_HOME", "at": "src/ledger/cloudbuild.yaml:37"}
+        ],
+        "tools": [
+          {"name": "skaffold", "at": "src/ledger/cloudbuild.yaml:31"}
+        ]
+      },
+      "what": "Runs ledgerwriter Skaffold tests in the ledger Cloud Build pipeline when SERVICE=ledgerwriter.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "ledgerwriter",
+      "root": ".",
+      "argv": ["skaffold", "build", "--file-output=/workspace/artifacts.json", "--default-repo=$_CONTAINER_REGISTRY", "--cache-file=/workspace/$_CACHE", "--module=$_SERVICE"],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": "src/ledger/cloudbuild.yaml:22",
+      "has": "\"skaffold\"",
+      "needs": {
+        "tools": [
+          {"name": "skaffold", "at": "src/ledger/cloudbuild.yaml:19"}
+        ]
+      },
+      "what": "Builds and pushes the ledgerwriter container image via Jib in Cloud Build.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "ledgerwriter",
+      "root": "src/ledger/ledgerwriter",
+      "argv": ["../../../mvnw", "package"],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "src/ledger/ledgerwriter/pom.xml:23",
+      "has": "<packaging>jar</packaging>",
+      "what": "Packages the ledgerwriter Spring Boot JAR using Maven.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "ledgerwriter",
+      "port": 8080,
+      "port_in": "kubernetes-manifests/ledger-writer.yaml:70",
+      "root": "src/ledger/ledgerwriter",
+      "argv": ["../../../mvnw", "spring-boot:run"],
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": ["src/ledger/ledgerwriter/pom.xml:180", "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterApplication.java:56", "kubernetes-manifests/ledger-writer.yaml:70"],
+      "why": "ledgerwriter is a Spring Boot application packaged with spring-boot-maven-plugin and launched by Jib in containers.",
+      "needs": {
+        "services": [
+          {"name": "ledger-db", "at": "kubernetes-manifests/ledger-db.yaml:21"},
+          {"name": "balancereader", "at": "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterController.java:86"}
+        ],
+        "env": [
+          {"name": "VERSION", "at": "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterApplication.java:46"},
+          {"name": "PORT", "at": "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterApplication.java:47"},
+          {"name": "LOCAL_ROUTING_NUM", "at": "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterApplication.java:48"},
+          {"name": "BALANCES_API_ADDR", "at": "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterApplication.java:49"},
+          {"name": "PUB_KEY_PATH", "at": "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterApplication.java:50"},
+          {"name": "SPRING_DATASOURCE_URL", "at": "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterApplication.java:51"},
+          {"name": "SPRING_DATASOURCE_USERNAME", "at": "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterApplication.java:52"},
+          {"name": "SPRING_DATASOURCE_PASSWORD", "at": "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterApplication.java:53"},
+          {"name": "ENABLE_TRACING", "at": "src/ledger/ledgerwriter/src/main/resources/application.properties:19"}
+        ]
+      },
+      "what": "Starts the ledgerwriter Spring Boot service locally on PORT.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "ledgerwriter",
+      "root": "src/ledger/ledgerwriter",
+      "argv": ["../../../mvnw", "spring-boot:run", "-Dspring-boot.run.jvmArguments=-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005"],
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": ["src/ledger/ledgerwriter/pom.xml:180", "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterApplication.java:56"],
+      "why": "No debug configuration is declared; JDWP agent attachment is the standard JVM debugging mechanism.",
+      "what": "Starts ledgerwriter with JDWP remote debugging enabled on port 5005.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "transactionhistory",
+      "root": "src/ledger/transactionhistory",
+      "argv": ["../../../mvnw", "test"],
+      "runner": "junit5",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/ledger/transactionhistory/skaffold.yaml:44",
+      "has": "../../../mvnw test",
+      "needs": {
+        "tools": [
+          {"name": "java", "at": "src/ledger/transactionhistory/pom.xml:35"}
+        ]
+      },
+      "what": "Runs JUnit 5 and Mockito unit tests for transactionhistory.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "transactionhistory",
+      "root": ".",
+      "argv": ["skaffold", "test", "--build-artifacts=/workspace/artifacts.json", "--module=$SERVICE", "--assume-yes"],
+      "shell": true,
+      "env": {"MAVEN_USER_HOME": "/workspace/.m2"},
+      "runner": "junit5",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": "src/ledger/cloudbuild.yaml:33",
+      "has": "MAVEN_USER_HOME=$MAVEN_USER_HOME skaffold test --build-artifacts=/workspace/artifacts.json --module=$SERVICE --assume-yes",
+      "needs": {
+        "env": [
+          {"name": "MAVEN_USER_HOME", "at": "src/ledger/cloudbuild.yaml:37"}
+        ],
+        "tools": [
+          {"name": "skaffold", "at": "src/ledger/cloudbuild.yaml:31"}
+        ]
+      },
+      "what": "Runs transactionhistory Skaffold tests in the ledger Cloud Build pipeline when SERVICE=transactionhistory.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "transactionhistory",
+      "root": ".",
+      "argv": ["skaffold", "build", "--file-output=/workspace/artifacts.json", "--default-repo=$_CONTAINER_REGISTRY", "--cache-file=/workspace/$_CACHE", "--module=$_SERVICE"],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": "src/ledger/cloudbuild.yaml:22",
+      "has": "\"skaffold\"",
+      "needs": {
+        "tools": [
+          {"name": "skaffold", "at": "src/ledger/cloudbuild.yaml:19"}
+        ]
+      },
+      "what": "Builds and pushes the transactionhistory container image via Jib in Cloud Build.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "transactionhistory",
+      "root": "src/ledger/transactionhistory",
+      "argv": ["../../../mvnw", "package"],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "src/ledger/transactionhistory/pom.xml:23",
+      "has": "<packaging>jar</packaging>",
+      "note": "pom.xml:193 specifies mainClass TransActionHistoryApplication (capital A typo), which causes spring-boot:repackage to fail unless overridden.",
+      "what": "Packages the transactionhistory JAR using Maven.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "transactionhistory",
+      "port": 8080,
+      "port_in": "kubernetes-manifests/transaction-history.yaml:70",
+      "root": "src/ledger/transactionhistory",
+      "argv": ["../../../mvnw", "spring-boot:run", "-Dspring-boot.run.main-class=anthos.samples.bankofanthos.transactionhistory.TransactionHistoryApplication"],
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": ["src/ledger/transactionhistory/pom.xml:190", "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryApplication.java:54", "kubernetes-manifests/transaction-history.yaml:70"],
+      "why": "transactionhistory is a Spring Boot application; explicit main-class works around the TransActionHistoryApplication typo in pom.xml:193.",
+      "needs": {
+        "services": [
+          {"name": "ledger-db", "at": "kubernetes-manifests/ledger-db.yaml:21"}
+        ],
+        "env": [
+          {"name": "VERSION", "at": "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryApplication.java:45"},
+          {"name": "PORT", "at": "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryApplication.java:46"},
+          {"name": "LOCAL_ROUTING_NUM", "at": "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryApplication.java:47"},
+          {"name": "PUB_KEY_PATH", "at": "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryApplication.java:48"},
+          {"name": "SPRING_DATASOURCE_URL", "at": "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryApplication.java:49"},
+          {"name": "SPRING_DATASOURCE_USERNAME", "at": "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryApplication.java:50"},
+          {"name": "SPRING_DATASOURCE_PASSWORD", "at": "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryApplication.java:51"},
+          {"name": "ENABLE_TRACING", "at": "src/ledger/transactionhistory/src/main/resources/application.properties:19"}
+        ]
+      },
+      "what": "Starts the transactionhistory Spring Boot service locally on PORT.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "transactionhistory",
+      "root": "src/ledger/transactionhistory",
+      "argv": ["../../../mvnw", "spring-boot:run", "-Dspring-boot.run.main-class=anthos.samples.bankofanthos.transactionhistory.TransactionHistoryApplication", "-Dspring-boot.run.jvmArguments=-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005"],
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": ["src/ledger/transactionhistory/pom.xml:190", "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryApplication.java:54"],
+      "why": "No debug configuration is declared; JDWP agent attachment is the standard JVM debugging mechanism.",
+      "what": "Starts transactionhistory with JDWP remote debugging enabled on port 5005.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "ledger-db",
+      "root": "src/ledger/ledger-db",
+      "argv": ["docker", "build", "-t", "ledger-db", "."],
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": ["src/ledger/ledger-db/Dockerfile:15", "src/ledger/ledger-db/skaffold.yaml:27"],
+      "why": "Skaffold builds the ledger-db container image from src/ledger/ledger-db/Dockerfile.",
+      "what": "Builds the PostgreSQL ledger-db container image with schema and transaction seed scripts.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "ledger-db",
+      "port": 5432,
+      "port_in": "kubernetes-manifests/ledger-db.yaml:94",
+      "root": "src/ledger/ledger-db",
+      "argv": ["docker", "run", "--rm", "-p", "5432:5432", "-e", "POSTGRES_DB=$POSTGRES_DB", "-e", "POSTGRES_USER=$POSTGRES_USER", "-e", "POSTGRES_PASSWORD=$POSTGRES_PASSWORD", "-e", "USE_DEMO_DATA=True", "-e", "LOCAL_ROUTING_NUM=883745000", "ledger-db"],
+      "shell": true,
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": ["src/ledger/ledger-db/Dockerfile:15", "kubernetes-manifests/ledger-db.yaml:94", "src/ledger/ledger-db/initdb/1_create_transactions.sh:34"],
+      "why": "ledger-db is defined as a PostgreSQL container image initialized on first startup via /docker-entrypoint-initdb.d.",
+      "needs": {
+        "env": [
+          {"name": "POSTGRES_DB", "at": "src/ledger/ledger-db/initdb/1_create_transactions.sh:35"},
+          {"name": "POSTGRES_USER", "at": "src/ledger/ledger-db/initdb/1_create_transactions.sh:36"},
+          {"name": "POSTGRES_PASSWORD", "at": "kubernetes-manifests/ledger-db.yaml:18"},
+          {"name": "USE_DEMO_DATA", "at": "src/ledger/ledger-db/initdb/1_create_transactions.sh:27"},
+          {"name": "LOCAL_ROUTING_NUM", "at": "src/ledger/ledger-db/initdb/1_create_transactions.sh:64"}
+        ]
+      },
+      "what": "Starts the ledger-db PostgreSQL container locally on port 5432 with schema and optional demo transactions.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "ledgermonolith",
+      "root": ".",
+      "argv": ["mvn", "-f", "src/ledgermonolith/", "package"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:46",
+      "has": "mvn -f src/ledgermonolith/ package",
+      "also_in": ["Makefile:64"],
+      "inside": "Makefile:40",
+      "needs": {
+        "tools": [
+          {"name": "mvn", "at": "Makefile:46"}
+        ]
+      },
+      "what": "Builds the executable ledgermonolith Spring Boot JAR.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "ledgermonolith",
+      "port": 8080,
+      "port_in": "src/ledgermonolith/config.yaml:31",
+      "root": "src/ledgermonolith",
+      "argv": ["java", "-jar", "${MONOLITH_DIR}/${APP_JAR}", ">", "${MONOLITH_LOG}"],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/ledgermonolith/init/install-script.sh:118",
+      "has": "java -jar ${MONOLITH_DIR}/${APP_JAR} > ${MONOLITH_LOG}",
+      "inside": "src/ledgermonolith/init/install-script.sh:113",
+      "needs": {
+        "services": [
+          {"name": "postgresql", "at": "src/ledgermonolith/init/install-script.sh:50"}
+        ],
+        "env": [
+          {"name": "VERSION", "at": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithApplication.java:39"},
+          {"name": "PORT", "at": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithApplication.java:40"},
+          {"name": "LOCAL_ROUTING_NUM", "at": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithApplication.java:41"},
+          {"name": "PUB_KEY_PATH", "at": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithApplication.java:42"},
+          {"name": "SPRING_DATASOURCE_URL", "at": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithApplication.java:43"},
+          {"name": "SPRING_DATASOURCE_USERNAME", "at": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithApplication.java:44"},
+          {"name": "SPRING_DATASOURCE_PASSWORD", "at": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithApplication.java:45"},
+          {"name": "ENABLE_TRACING", "at": "src/ledgermonolith/src/main/resources/application.properties:19"}
+        ]
+      },
+      "what": "Starts the packaged ledgermonolith Spring Boot JAR via systemd on a GCE VM.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "ledgermonolith",
+      "root": "src/ledgermonolith",
+      "argv": ["java", "-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005", "-jar", "target/ledgermonolith-1.0.jar"],
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": ["src/ledgermonolith/init/install-script.sh:118", "src/ledgermonolith/scripts/build-artifacts.sh:44"],
+      "why": "No debug configuration is declared; JDWP agent attachment is the standard JVM debugging mechanism.",
+      "what": "Runs the ledgermonolith JAR with JDWP remote debugging enabled on port 5005.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "loadgenerator",
+      "root": "src/loadgenerator",
+      "argv": ["uv", "sync", "--frozen", "--no-dev", "--no-install-project"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/loadgenerator/Dockerfile:26",
+      "has": "RUN uv sync --frozen --no-dev --no-install-project",
+      "needs": {
+        "tools": [
+          {"name": "uv", "at": "src/loadgenerator/Dockerfile:17"}
+        ]
+      },
+      "what": "Installs locked Locust runtime dependencies for loadgenerator.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "loadgenerator",
+      "port": null,
+      "root": "src/loadgenerator",
+      "argv": ["locust", "--host=\"http://${FRONTEND_ADDR}\"", "--loglevel", "$LOG_LEVEL", "--headless", "--users=\"${USERS:-10}\"", "2>&1"],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "src/loadgenerator/Dockerfile:49",
+      "has": "ENTRYPOINT locust --host=\"http://${FRONTEND_ADDR}\" --loglevel $LOG_LEVEL --headless --users=\"${USERS:-10}\" 2>&1",
+      "needs": {
+        "services": [
+          {"name": "frontend", "at": "src/loadgenerator/Dockerfile:49"}
+        ],
+        "env": [
+          {"name": "FRONTEND_ADDR", "at": "src/loadgenerator/Dockerfile:49"},
+          {"name": "LOG_LEVEL", "at": "src/loadgenerator/Dockerfile:49"},
+          {"name": "USERS", "at": "src/loadgenerator/Dockerfile:49"}
+        ]
+      },
+      "note": "Runs in headless mode as an HTTP client targeting frontend; does not expose a listening port.",
+      "what": "Starts the headless Locust traffic generator against the frontend service.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "loadgenerator",
+      "root": "src/loadgenerator",
+      "argv": ["uv", "run", "python", "-m", "debugpy", "--listen", "0.0.0.0:5678", "-m", "locust", "--host=http://$FRONTEND_ADDR", "--headless"],
+      "shell": true,
+      "env": {"GEVENT_SUPPORT": "True"},
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": ["src/loadgenerator/Dockerfile:43", "src/loadgenerator/Dockerfile:49"],
+      "why": "Dockerfile sets GEVENT_SUPPORT=True for debugger compatibility but declares no debug command; debugpy attaches to Python/gevent.",
+      "what": "Runs the Locust loadgenerator under debugpy with gevent debugging enabled.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": ".github/workflows/ui-tests",
+      "interface": "Web frontend",
+      "surface": "web",
+      "port": 80,
+      "port_in": "kubernetes-manifests/frontend.yaml:27",
+      "root": ".github/workflows/ui-tests",
+      "argv": ["./run_for_env.sh"],
+      "runner": "cypress",
+      "scope": "ui",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ui-tests/Dockerfile:32",
+      "has": "ENTRYPOINT [ \"/bin/bash\", \"-c\", \"./run_for_env.sh\" ]",
+      "needs": {
+        "services": [
+          {"name": "frontend", "at": ".github/workflows/ui-tests/run_for_env.sh:26"}
+        ],
+        "env": [
+          {"name": "CYPRESS_baseUrl", "at": ".github/workflows/ui-tests/run_for_env.sh:20"}
+        ],
+        "tools": [
+          {"name": "cypress", "at": ".github/workflows/ui-tests/run_for_env.sh:36"}
+        ]
+      },
+      "what": "Container entrypoint script resolving the target frontend URL and invoking Cypress E2E specs.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": ".github/workflows/ui-tests",
+      "interface": "Web frontend",
+      "surface": "web",
+      "port": 80,
+      "port_in": "kubernetes-manifests/frontend.yaml:27",
+      "root": ".github/workflows/ui-tests",
+      "argv": ["cypress", "run", "--reporter", "json-stream", "--browser", "chrome", "--headed"],
+      "env": {"NO_COLOR": "1"},
+      "runner": "cypress",
+      "scope": "ui",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ui-tests/run_for_env.sh:36",
+      "has": "CYPRESS_baseUrl=$CYPRESS_baseUrl NO_COLOR=1 cypress run --reporter json-stream --browser chrome --headed",
+      "inside": ".github/workflows/ui-tests/Dockerfile:32",
+      "needs": {
+        "services": [
+          {"name": "frontend", "at": ".github/workflows/ui-tests/run_for_env.sh:36"}
+        ],
+        "env": [
+          {"name": "CYPRESS_baseUrl", "at": ".github/workflows/ui-tests/run_for_env.sh:36"}
+        ],
+        "tools": [
+          {"name": "cypress", "at": ".github/workflows/ui-tests/Dockerfile:12"}
+        ]
+      },
+      "what": "Executes all five Cypress browser E2E specs against the live Bank of Anthos frontend.",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [
+    {
+      "name": "VERSION",
+      "secret": false,
+      "units": ["frontend", "userservice", "contacts", "balancereader", "ledgerwriter", "transactionhistory", "ledgermonolith"],
+      "used_for": ["starts"],
+      "read_in": [
+        "src/frontend/frontend.py:69",
+        "src/accounts/userservice/userservice.py:238",
+        "src/accounts/contacts/contacts.py:214",
+        "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderApplication.java:45",
+        "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterApplication.java:46",
+        "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryApplication.java:45",
+        "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithApplication.java:39"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {"where": "deployment", "at": "kubernetes-manifests/frontend.yaml:68", "how": "literal"},
+        {"where": "deployment", "at": "kubernetes-manifests/userservice.yaml:68", "how": "literal"},
+        {"where": "deployment", "at": "kubernetes-manifests/contacts.yaml:68", "how": "literal"},
+        {"where": "deployment", "at": "kubernetes-manifests/balance-reader.yaml:68", "how": "literal"},
+        {"where": "deployment", "at": "kubernetes-manifests/ledger-writer.yaml:68", "how": "literal"},
+        {"where": "deployment", "at": "kubernetes-manifests/transaction-history.yaml:68", "how": "literal"},
+        {"where": "env file", "at": "src/ledgermonolith/init/ledgermonolith.env", "how": "literal"}
+      ],
+      "what": "Service version string returned by /version; Java services abort startup if unset."
+    },
+    {
+      "name": "PORT",
+      "secret": false,
+      "units": ["frontend", "userservice", "contacts", "balancereader", "ledgerwriter", "transactionhistory", "ledgermonolith"],
+      "used_for": ["starts"],
+      "read_in": [
+        "src/frontend/Dockerfile:49",
+        "src/accounts/userservice/Dockerfile:49",
+        "src/accounts/contacts/Dockerfile:48",
+        "src/ledger/balancereader/src/main/resources/application.properties:15",
+        "src/ledger/ledgerwriter/src/main/resources/application.properties:15",
+        "src/ledger/transactionhistory/src/main/resources/application.properties:15",
+        "src/ledgermonolith/src/main/resources/application.properties:1"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {"where": "deployment", "at": "kubernetes-manifests/frontend.yaml:70", "how": "literal"},
+        {"where": "deployment", "at": "kubernetes-manifests/userservice.yaml:70", "how": "literal"},
+        {"where": "deployment", "at": "kubernetes-manifests/contacts.yaml:70", "how": "literal"},
+        {"where": "deployment", "at": "kubernetes-manifests/balance-reader.yaml:70", "how": "literal"},
+        {"where": "deployment", "at": "kubernetes-manifests/ledger-writer.yaml:70", "how": "literal"},
+        {"where": "deployment", "at": "kubernetes-manifests/transaction-history.yaml:70", "how": "literal"},
+        {"where": "env file", "at": "src/ledgermonolith/init/ledgermonolith.env", "how": "literal"}
+      ],
+      "what": "HTTP listening port for each web and API service (8080 in Kubernetes manifests)."
+    },
+    {
+      "name": "LOCAL_ROUTING_NUM",
+      "secret": false,
+      "units": ["frontend", "contacts", "accounts-db", "balancereader", "ledgerwriter", "transactionhistory", "ledger-db", "ledgermonolith"],
+      "used_for": ["starts", "prepares"],
+      "read_in": [
+        "src/frontend/frontend.py:675",
+        "src/accounts/contacts/contacts.py:215",
+        "src/accounts/accounts-db/initdb/1-load-testdata.sh:30",
+        "src/ledger/ledger-db/initdb/1_create_transactions.sh:64",
+        "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderApplication.java:47",
+        "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterApplication.java:48",
+        "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryApplication.java:47",
+        "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithApplication.java:41"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {"where": "deployment", "at": "kubernetes-manifests/config.yaml:20", "how": "literal"},
+        {"where": "deployment", "at": "src/ledgermonolith/config.yaml:21", "how": "literal"},
+        {"where": "env file", "at": "src/ledgermonolith/init/ledgermonolith.env", "how": "literal"}
+      ],
+      "what": "Nine-digit bank routing number identifying internal Bank of Anthos accounts."
+    },
+    {
+      "name": "PUB_KEY_PATH",
+      "secret": false,
+      "units": ["frontend", "userservice", "contacts", "balancereader", "ledgerwriter", "transactionhistory", "ledgermonolith"],
+      "used_for": ["starts"],
+      "read_in": [
+        "src/frontend/frontend.py:674",
+        "src/accounts/userservice/userservice.py:241",
+        "src/accounts/contacts/contacts.py:216",
+        "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/JWTVerifierGenerator.java:46",
+        "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/JWTVerifierGenerator.java:46",
+        "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/JWTVerifierGenerator.java:45",
+        "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/JWTVerifierGenerator.java:46"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {"where": "deployment", "at": "kubernetes-manifests/config.yaml:21", "how": "literal"},
+        {"where": "deployment", "at": "src/ledgermonolith/config.yaml:22", "how": "literal"},
+        {"where": "env file", "at": "src/ledgermonolith/init/ledgermonolith.env", "how": "literal"}
+      ],
+      "what": "Filesystem path to the PEM-encoded RS256 public key used to verify JWTs."
+    },
+    {
+      "name": "PRIV_KEY_PATH",
+      "secret": false,
+      "units": ["userservice"],
+      "used_for": ["starts"],
+      "read_in": ["src/accounts/userservice/userservice.py:240"],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {"where": "deployment", "at": "kubernetes-manifests/userservice.yaml:76", "how": "literal"}
+      ],
+      "what": "Filesystem path to the mounted PEM-encoded RS256 private key file used by userservice to sign JWTs."
+    },
+    {
+      "name": "TOKEN_EXPIRY_SECONDS",
+      "secret": false,
+      "units": ["userservice"],
+      "used_for": ["starts"],
+      "read_in": ["src/accounts/userservice/userservice.py:239"],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {"where": "deployment", "at": "kubernetes-manifests/userservice.yaml:74", "how": "literal"}
+      ],
+      "what": "Lifetime in seconds for JWT tokens issued by userservice."
+    },
+    {
+      "name": "TRANSACTIONS_API_ADDR",
+      "secret": false,
+      "units": ["frontend"],
+      "used_for": ["starts"],
+      "read_in": ["src/frontend/frontend.py:663"],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {"where": "deployment", "at": "kubernetes-manifests/config.yaml:28", "how": "literal"},
+        {"where": "deployment", "at": "src/ledgermonolith/config.yaml:31", "how": "literal"}
+      ],
+      "what": "Host and port of ledgerwriter (or ledgermonolith) for submitting transactions."
+    },
+    {
+      "name": "BALANCES_API_ADDR",
+      "secret": false,
+      "units": ["frontend", "ledgerwriter"],
+      "used_for": ["starts"],
+      "read_in": [
+        "src/frontend/frontend.py:667",
+        "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterController.java:86"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {"where": "deployment", "at": "kubernetes-manifests/config.yaml:29", "how": "literal"},
+        {"where": "deployment", "at": "src/ledgermonolith/config.yaml:32", "how": "literal"}
+      ],
+      "what": "Host and port of balancereader (or ledgermonolith) for querying account balances."
+    },
+    {
+      "name": "HISTORY_API_ADDR",
+      "secret": false,
+      "units": ["frontend"],
+      "used_for": ["starts"],
+      "read_in": ["src/frontend/frontend.py:669"],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {"where": "deployment", "at": "kubernetes-manifests/config.yaml:30", "how": "literal"},
+        {"where": "deployment", "at": "src/ledgermonolith/config.yaml:33", "how": "literal"}
+      ],
+      "what": "Host and port of transactionhistory (or ledgermonolith) for fetching account history."
+    },
+    {
+      "name": "CONTACTS_API_ADDR",
+      "secret": false,
+      "units": ["frontend"],
+      "used_for": ["starts"],
+      "read_in": ["src/frontend/frontend.py:673"],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {"where": "deployment", "at": "kubernetes-manifests/config.yaml:31", "how": "literal"},
+        {"where": "deployment", "at": "src/ledgermonolith/config.yaml:34", "how": "literal"}
+      ],
+      "what": "Host and port of the contacts service."
+    },
+    {
+      "name": "USERSERVICE_API_ADDR",
+      "secret": false,
+      "units": ["frontend"],
+      "used_for": ["starts"],
+      "read_in": ["src/frontend/frontend.py:665", "src/frontend/frontend.py:671"],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {"where": "deployment", "at": "kubernetes-manifests/config.yaml:32", "how": "literal"},
+        {"where": "deployment", "at": "src/ledgermonolith/config.yaml:35", "how": "literal"}
+      ],
+      "what": "Host and port of userservice for registration and login."
+    },
+    {
+      "name": "ACCOUNTS_DB_URI",
+      "secret": true,
+      "units": ["userservice", "contacts"],
+      "used_for": ["starts"],
+      "read_in": [
+        "src/accounts/userservice/userservice.py:245",
+        "src/accounts/contacts/contacts.py:220"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {"where": "deployment", "at": "kubernetes-manifests/accounts-db.yaml:17", "how": "literal"}
+      ],
+      "what": "SQLAlchemy PostgreSQL connection URI (including credentials) for accounts-db."
+    },
+    {
+      "name": "SPRING_DATASOURCE_URL",
+      "secret": false,
+      "units": ["balancereader", "ledgerwriter", "transactionhistory", "ledgermonolith"],
+      "used_for": ["starts"],
+      "read_in": [
+        "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderApplication.java:49",
+        "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterApplication.java:51",
+        "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryApplication.java:49",
+        "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithApplication.java:43"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {"where": "deployment", "at": "kubernetes-manifests/ledger-db.yaml:21", "how": "literal"},
+        {"where": "env file", "at": "src/ledgermonolith/init/ledgermonolith.env", "how": "literal"}
+      ],
+      "what": "JDBC connection URL for ledger-db PostgreSQL."
+    },
+    {
+      "name": "SPRING_DATASOURCE_USERNAME",
+      "secret": false,
+      "units": ["balancereader", "ledgerwriter", "transactionhistory", "ledgermonolith"],
+      "used_for": ["starts"],
+      "read_in": [
+        "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderApplication.java:50",
+        "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterApplication.java:52",
+        "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryApplication.java:50",
+        "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithApplication.java:44"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {"where": "deployment", "at": "kubernetes-manifests/ledger-db.yaml:22", "how": "literal"},
+        {"where": "env file", "at": "src/ledgermonolith/init/ledgermonolith.env", "how": "literal"}
+      ],
+      "what": "Database username for ledger-db JDBC connections."
+    },
+    {
+      "name": "SPRING_DATASOURCE_PASSWORD",
+      "secret": true,
+      "units": ["balancereader", "ledgerwriter", "transactionhistory", "ledgermonolith"],
+      "used_for": ["starts"],
+      "read_in": [
+        "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderApplication.java:51",
+        "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterApplication.java:53",
+        "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryApplication.java:51",
+        "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithApplication.java:45"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {"where": "deployment", "at": "kubernetes-manifests/ledger-db.yaml:20", "how": "literal"},
+        {"where": "env file", "at": "src/ledgermonolith/init/ledgermonolith.env", "how": "literal"}
+      ],
+      "what": "Database password for ledger-db JDBC connections."
+    },
+    {
+      "name": "POSTGRES_DB",
+      "secret": false,
+      "units": ["accounts-db", "ledger-db", "ledgermonolith"],
+      "used_for": ["starts", "prepares"],
+      "read_in": [
+        "src/accounts/accounts-db/initdb/1-load-testdata.sh:28",
+        "src/ledger/ledger-db/initdb/1_create_transactions.sh:35"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {"where": "deployment", "at": "kubernetes-manifests/accounts-db.yaml:18", "how": "literal"},
+        {"where": "deployment", "at": "kubernetes-manifests/ledger-db.yaml:17", "how": "literal"},
+        {"where": "env file", "at": "src/ledgermonolith/init/ledgermonolith.env", "how": "literal"}
+      ],
+      "what": "PostgreSQL database name initialized on container startup."
+    },
+    {
+      "name": "POSTGRES_USER",
+      "secret": false,
+      "units": ["accounts-db", "ledger-db", "ledgermonolith"],
+      "used_for": ["starts", "prepares"],
+      "read_in": [
+        "src/accounts/accounts-db/initdb/1-load-testdata.sh:29",
+        "src/ledger/ledger-db/initdb/1_create_transactions.sh:36"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {"where": "deployment", "at": "kubernetes-manifests/accounts-db.yaml:20", "how": "literal"},
+        {"where": "deployment", "at": "kubernetes-manifests/ledger-db.yaml:19", "how": "literal"},
+        {"where": "env file", "at": "src/ledgermonolith/init/ledgermonolith.env", "how": "literal"}
+      ],
+      "what": "PostgreSQL superuser name used by database initialization scripts."
+    },
+    {
+      "name": "POSTGRES_PASSWORD",
+      "secret": true,
+      "units": ["accounts-db", "ledger-db", "ledgermonolith"],
+      "used_for": ["starts", "prepares"],
+      "read_in": [
+        "src/ledger/ledger-db/initdb/1_create_transactions.sh:37"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {"where": "deployment", "at": "kubernetes-manifests/accounts-db.yaml:19", "how": "literal"},
+        {"where": "deployment", "at": "kubernetes-manifests/ledger-db.yaml:18", "how": "literal"},
+        {"where": "env file", "at": "src/ledgermonolith/init/ledgermonolith.env", "how": "literal"}
+      ],
+      "what": "PostgreSQL database password for accounts-db and ledger-db containers."
+    },
+    {
+      "name": "USE_DEMO_DATA",
+      "secret": false,
+      "units": ["accounts-db", "ledger-db", "ledgermonolith"],
+      "used_for": ["starts", "prepares"],
+      "read_in": [
+        "src/accounts/accounts-db/initdb/1-load-testdata.sh:20",
+        "src/ledger/ledger-db/initdb/1_create_transactions.sh:27"
+      ],
+      "required": false,
+      "feature": "demo user and transaction seeding",
+      "default_in": null,
+      "set_in": [
+        {"where": "deployment", "at": "kubernetes-manifests/config.yaml:39", "how": "literal"},
+        {"where": "deployment", "at": "src/ledgermonolith/config.yaml:42", "how": "literal"},
+        {"where": "env file", "at": "src/ledgermonolith/init/ledgermonolith.env", "how": "literal"}
+      ],
+      "what": "Enables seeding demo users, contacts, and historical transactions when set to True."
+    },
+    {
+      "name": "ENABLE_TRACING",
+      "secret": false,
+      "units": ["frontend", "userservice", "contacts", "balancereader", "ledgerwriter", "transactionhistory", "ledgermonolith"],
+      "used_for": ["starts"],
+      "read_in": [
+        "src/frontend/frontend.py:726",
+        "src/accounts/userservice/userservice.py:225",
+        "src/accounts/contacts/contacts.py:200",
+        "src/ledger/balancereader/src/main/resources/application.properties:19",
+        "src/ledger/ledgerwriter/src/main/resources/application.properties:19",
+        "src/ledger/transactionhistory/src/main/resources/application.properties:19",
+        "src/ledgermonolith/src/main/resources/application.properties:19"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {"where": "deployment", "at": "kubernetes-manifests/frontend.yaml:72", "how": "literal"},
+        {"where": "deployment", "at": "kubernetes-manifests/userservice.yaml:72", "how": "literal"},
+        {"where": "deployment", "at": "kubernetes-manifests/contacts.yaml:72", "how": "literal"},
+        {"where": "deployment", "at": "kubernetes-manifests/balance-reader.yaml:72", "how": "literal"},
+        {"where": "deployment", "at": "kubernetes-manifests/ledger-writer.yaml:72", "how": "literal"},
+        {"where": "deployment", "at": "kubernetes-manifests/transaction-history.yaml:72", "how": "literal"},
+        {"where": "env file", "at": "src/ledgermonolith/init/ledgermonolith.env", "how": "literal"}
+      ],
+      "what": "Toggles OpenTelemetry / Spring Cloud GCP tracing export; Python services raise KeyError if unset."
+    },
+    {
+      "name": "ENABLE_METRICS",
+      "secret": false,
+      "units": ["balancereader", "ledgerwriter", "transactionhistory"],
+      "used_for": ["starts"],
+      "read_in": [
+        "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderApplication.java:88",
+        "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterApplication.java:95",
+        "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryApplication.java:88"
+      ],
+      "required": false,
+      "feature": "Stackdriver metrics export",
+      "default_in": "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderApplication.java:86",
+      "set_in": [
+        {"where": "deployment", "at": "kubernetes-manifests/balance-reader.yaml:74", "how": "literal"},
+        {"where": "deployment", "at": "kubernetes-manifests/ledger-writer.yaml:74", "how": "literal"},
+        {"where": "deployment", "at": "kubernetes-manifests/transaction-history.yaml:74", "how": "literal"},
+        {"where": "env file", "at": "src/ledgermonolith/init/ledgermonolith.env", "how": "literal"}
+      ],
+      "what": "Controls whether Java microservices push Micrometer metrics to Google Cloud Stackdriver."
+    },
+    {
+      "name": "LOG_LEVEL",
+      "secret": false,
+      "units": ["frontend", "userservice", "contacts", "balancereader", "ledgerwriter", "transactionhistory", "ledgermonolith", "loadgenerator"],
+      "used_for": ["starts"],
+      "read_in": [
+        "src/frontend/Dockerfile:49",
+        "src/accounts/userservice/Dockerfile:49",
+        "src/accounts/contacts/Dockerfile:48",
+        "src/loadgenerator/Dockerfile:49",
+        "src/ledger/balancereader/src/main/resources/log4j2.xml:29",
+        "src/ledger/ledgerwriter/src/main/resources/log4j2.xml:29",
+        "src/ledger/transactionhistory/src/main/resources/log4j2.xml:29",
+        "src/ledgermonolith/src/main/resources/log4j2.xml:29"
+      ],
+      "required": false,
+      "default_in": "src/frontend/Dockerfile:40",
+      "set_in": [
+        {"where": "dockerfile", "at": "src/frontend/Dockerfile:40", "how": "literal"},
+        {"where": "dockerfile", "at": "src/accounts/userservice/Dockerfile:40", "how": "literal"},
+        {"where": "dockerfile", "at": "src/accounts/contacts/Dockerfile:40", "how": "literal"},
+        {"where": "dockerfile", "at": "src/loadgenerator/Dockerfile:46", "how": "literal"},
+        {"where": "deployment", "at": "kubernetes-manifests/frontend.yaml:76", "how": "literal"},
+        {"where": "deployment", "at": "kubernetes-manifests/userservice.yaml:78", "how": "literal"},
+        {"where": "deployment", "at": "kubernetes-manifests/contacts.yaml:74", "how": "literal"},
+        {"where": "deployment", "at": "kubernetes-manifests/balance-reader.yaml:82", "how": "literal"},
+        {"where": "deployment", "at": "kubernetes-manifests/ledger-writer.yaml:78", "how": "literal"},
+        {"where": "deployment", "at": "kubernetes-manifests/transaction-history.yaml:86", "how": "literal"},
+        {"where": "deployment", "at": "kubernetes-manifests/loadgenerator.yaml:48", "how": "literal"}
+      ],
+      "what": "Logging verbosity for Gunicorn, Locust, and Log4j2."
+    },
+    {
+      "name": "SCHEME",
+      "secret": false,
+      "units": ["frontend"],
+      "used_for": ["starts"],
+      "read_in": ["src/frontend/frontend.py:681"],
+      "required": false,
+      "default_in": "src/frontend/frontend.py:681",
+      "set_in": [
+        {"where": "deployment", "at": "kubernetes-manifests/frontend.yaml:74", "how": "literal"}
+      ],
+      "what": "URL scheme (http or https) used when constructing external redirects in frontend."
+    },
+    {
+      "name": "DEFAULT_USERNAME",
+      "secret": false,
+      "units": ["frontend"],
+      "used_for": ["starts"],
+      "read_in": ["src/frontend/frontend.py:421"],
+      "required": false,
+      "feature": "pre-filled login username",
+      "default_in": "src/frontend/frontend.py:421",
+      "set_in": [
+        {"where": "deployment", "at": "kubernetes-manifests/frontend.yaml:77", "how": "reference"}
+      ],
+      "what": "Optional default username pre-populated in the sign-in form."
+    },
+    {
+      "name": "DEFAULT_PASSWORD",
+      "secret": true,
+      "units": ["frontend"],
+      "used_for": ["starts"],
+      "read_in": ["src/frontend/frontend.py:420"],
+      "required": false,
+      "feature": "pre-filled login password",
+      "default_in": "src/frontend/frontend.py:420",
+      "set_in": [
+        {"where": "deployment", "at": "kubernetes-manifests/frontend.yaml:82", "how": "reference"}
+      ],
+      "what": "Optional default password pre-populated in the sign-in form from demo-data-config."
+    },
+    {
+      "name": "REGISTERED_OAUTH_CLIENT_ID",
+      "secret": false,
+      "units": ["frontend"],
+      "used_for": ["starts"],
+      "read_in": ["src/frontend/frontend.py:385", "src/frontend/frontend.py:389"],
+      "required": false,
+      "feature": "OAuth 2.0 authorization code flow",
+      "default_in": null,
+      "set_in": [
+        {"where": "deployment", "at": "kubernetes-manifests/frontend.yaml:87", "how": "reference"}
+      ],
+      "what": "Allowed third-party OAuth client ID validated on /login?response_type=code."
+    },
+    {
+      "name": "ALLOWED_OAUTH_REDIRECT_URI",
+      "secret": false,
+      "units": ["frontend"],
+      "used_for": ["starts"],
+      "read_in": ["src/frontend/frontend.py:386", "src/frontend/frontend.py:394"],
+      "required": false,
+      "feature": "OAuth 2.0 authorization code flow",
+      "default_in": null,
+      "set_in": [
+        {"where": "deployment", "at": "kubernetes-manifests/frontend.yaml:93", "how": "reference"}
+      ],
+      "what": "Allowed OAuth callback URI posted to with state and id_token on user consent."
+    },
+    {
+      "name": "BACKEND_TIMEOUT",
+      "secret": false,
+      "units": ["frontend"],
+      "used_for": ["starts"],
+      "read_in": ["src/frontend/frontend.py:677"],
+      "required": false,
+      "default_in": "src/frontend/frontend.py:677",
+      "set_in": [
+        {"where": "deployment", "at": "extras/postgres-hpa/kubernetes-manifests/frontend.yaml:75", "how": "literal"}
+      ],
+      "what": "HTTP timeout in seconds for frontend requests to backend services (default 4)."
+    },
+    {
+      "name": "BANK_NAME",
+      "secret": false,
+      "units": ["frontend"],
+      "used_for": ["starts"],
+      "read_in": ["src/frontend/frontend.py:161"],
+      "required": false,
+      "default_in": "src/frontend/frontend.py:161",
+      "set_in": [],
+      "what": "Custom bank display title shown in the navbar and page title (default Bank of Anthos)."
+    },
+    {
+      "name": "CYMBAL_LOGO",
+      "secret": false,
+      "units": ["frontend"],
+      "used_for": ["starts"],
+      "read_in": ["src/frontend/frontend.py:164"],
+      "required": false,
+      "default_in": "src/frontend/frontend.py:164",
+      "set_in": [],
+      "what": "Switches frontend branding to CymbalBank logo and title when set to true."
+    },
+    {
+      "name": "ENV_PLATFORM",
+      "secret": false,
+      "units": ["frontend"],
+      "used_for": ["starts"],
+      "read_in": ["src/frontend/frontend.py:741"],
+      "required": false,
+      "feature": "cloud platform banner",
+      "default_in": "src/frontend/frontend.py:741",
+      "set_in": [],
+      "what": "Optional platform indicator (gcp, aws, azure, alibaba, local, onprem) for banner styling."
+    },
+    {
+      "name": "METADATA_SERVER",
+      "secret": false,
+      "units": ["frontend"],
+      "used_for": ["starts"],
+      "read_in": ["src/frontend/frontend.py:684"],
+      "required": false,
+      "default_in": "src/frontend/frontend.py:684",
+      "set_in": [],
+      "what": "Hostname of the GCE metadata server queried for cluster name and zone."
+    },
+    {
+      "name": "CLUSTER_NAME",
+      "secret": false,
+      "units": ["frontend"],
+      "used_for": ["starts"],
+      "read_in": ["src/frontend/frontend.py:689"],
+      "required": false,
+      "default_in": "src/frontend/frontend.py:689",
+      "set_in": [],
+      "what": "Fallback cluster name displayed in the footer and /whereami when metadata server is unreachable."
+    },
+    {
+      "name": "POD_ZONE",
+      "secret": false,
+      "units": ["frontend"],
+      "used_for": ["starts"],
+      "read_in": ["src/frontend/frontend.py:705"],
+      "required": false,
+      "default_in": "src/frontend/frontend.py:705",
+      "set_in": [],
+      "what": "Fallback zone name displayed in the footer and /whereami when metadata server is unreachable."
+    },
+    {
+      "name": "POLL_MS",
+      "secret": false,
+      "units": ["balancereader", "transactionhistory", "ledgermonolith"],
+      "used_for": ["starts"],
+      "read_in": [
+        "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/LedgerReader.java:52",
+        "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/LedgerReader.java:51",
+        "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerReader.java:52"
+      ],
+      "required": false,
+      "default_in": "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/LedgerReader.java:52",
+      "set_in": [
+        {"where": "deployment", "at": "kubernetes-manifests/balance-reader.yaml:76", "how": "literal"},
+        {"where": "deployment", "at": "kubernetes-manifests/transaction-history.yaml:76", "how": "literal"}
+      ],
+      "what": "Polling interval in milliseconds for background LedgerReader threads (default 100)."
+    },
+    {
+      "name": "CACHE_SIZE",
+      "secret": false,
+      "units": ["balancereader", "transactionhistory", "ledgermonolith"],
+      "used_for": ["starts"],
+      "read_in": [
+        "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceCache.java:54",
+        "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionCache.java:59",
+        "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerReaderCache.java:59"
+      ],
+      "required": false,
+      "default_in": "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceCache.java:54",
+      "set_in": [
+        {"where": "deployment", "at": "kubernetes-manifests/balance-reader.yaml:78", "how": "literal"},
+        {"where": "deployment", "at": "kubernetes-manifests/transaction-history.yaml:78", "how": "literal"}
+      ],
+      "what": "Maximum number of account entries held in Guava LoadingCache instances."
+    },
+    {
+      "name": "CACHE_MINUTES",
+      "secret": false,
+      "units": ["transactionhistory", "ledgermonolith"],
+      "used_for": ["starts"],
+      "read_in": [
+        "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionCache.java:60",
+        "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerReaderCache.java:60"
+      ],
+      "required": false,
+      "default_in": "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionCache.java:60",
+      "set_in": [
+        {"where": "deployment", "at": "kubernetes-manifests/transaction-history.yaml:80", "how": "literal"}
+      ],
+      "what": "Write expiration TTL in minutes for transaction history caches (default 60)."
+    },
+    {
+      "name": "HISTORY_LIMIT",
+      "secret": false,
+      "units": ["transactionhistory", "ledgermonolith"],
+      "used_for": ["starts"],
+      "read_in": [
+        "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryController.java:57",
+        "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java:68"
+      ],
+      "required": false,
+      "default_in": "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryController.java:57",
+      "set_in": [
+        {"where": "deployment", "at": "kubernetes-manifests/transaction-history.yaml:82", "how": "literal"}
+      ],
+      "what": "Maximum number of recent transactions retained and returned per account (default 100)."
+    },
+    {
+      "name": "EXTRA_LATENCY_MILLIS",
+      "secret": false,
+      "units": ["transactionhistory", "ledgermonolith"],
+      "used_for": ["starts"],
+      "read_in": [
+        "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryController.java:55",
+        "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java:66"
+      ],
+      "required": false,
+      "feature": "artificial response latency injection",
+      "default_in": "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryController.java:55",
+      "set_in": [],
+      "what": "Optional sleep duration in milliseconds injected into GET /transactions/{accountId}."
+    },
+    {
+      "name": "JVM_OPTS",
+      "secret": false,
+      "units": ["balancereader", "ledgerwriter", "transactionhistory", "ledgermonolith"],
+      "used_for": ["starts"],
+      "read_in": ["kubernetes-manifests/balance-reader.yaml:79"],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {"where": "deployment", "at": "kubernetes-manifests/balance-reader.yaml:80", "how": "literal"},
+        {"where": "deployment", "at": "kubernetes-manifests/ledger-writer.yaml:76", "how": "literal"},
+        {"where": "deployment", "at": "kubernetes-manifests/transaction-history.yaml:84", "how": "literal"},
+        {"where": "env file", "at": "src/ledgermonolith/init/ledgermonolith.env", "how": "literal"}
+      ],
+      "what": "JVM heap and GC flags configured on Java microservice containers and monolith."
+    },
+    {
+      "name": "NAMESPACE",
+      "secret": false,
+      "units": ["balancereader", "ledgerwriter", "transactionhistory"],
+      "used_for": ["starts", "builds", "tests"],
+      "read_in": [
+        "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderApplication.java:127",
+        "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterApplication.java:133",
+        "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryApplication.java:127",
+        ".github/cloudbuild/ci-pr.yaml:68"
+      ],
+      "required": false,
+      "feature": "Kubernetes namespace label on Stackdriver metrics and PR CI namespace",
+      "default_in": null,
+      "set_in": [
+        {"where": "deployment", "at": "kubernetes-manifests/balance-reader.yaml:83", "how": "reference"},
+        {"where": "deployment", "at": "kubernetes-manifests/ledger-writer.yaml:79", "how": "reference"},
+        {"where": "deployment", "at": "kubernetes-manifests/transaction-history.yaml:87", "how": "reference"},
+        {"where": "ci", "at": ".github/cloudbuild/ci-pr.yaml:93", "how": "variable"}
+      ],
+      "what": "Kubernetes pod namespace used for Stackdriver resource labels and ephemeral PR deployments."
+    },
+    {
+      "name": "HOSTNAME",
+      "secret": false,
+      "units": ["balancereader", "ledgerwriter", "transactionhistory"],
+      "used_for": ["starts"],
+      "read_in": [
+        "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderApplication.java:120",
+        "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterApplication.java:126",
+        "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryApplication.java:120"
+      ],
+      "required": false,
+      "feature": "Stackdriver metrics k8s_container resource labels",
+      "default_in": null,
+      "set_in": [],
+      "what": "Kubernetes pod name (expected to contain a hyphen) used by Java services to label Stackdriver metrics when ENABLE_METRICS is not false."
+    },
+    {
+      "name": "FRONTEND_ADDR",
+      "secret": false,
+      "units": ["loadgenerator"],
+      "used_for": ["starts"],
+      "read_in": ["src/loadgenerator/Dockerfile:49"],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {"where": "deployment", "at": "kubernetes-manifests/loadgenerator.yaml:44", "how": "literal"}
+      ],
+      "what": "Host and port of the frontend targeted by the Locust load generator."
+    },
+    {
+      "name": "USERS",
+      "secret": false,
+      "units": ["loadgenerator"],
+      "used_for": ["starts"],
+      "read_in": ["src/loadgenerator/Dockerfile:49"],
+      "required": false,
+      "default_in": "src/loadgenerator/Dockerfile:49",
+      "set_in": [
+        {"where": "deployment", "at": "kubernetes-manifests/loadgenerator.yaml:46", "how": "literal"}
+      ],
+      "what": "Number of concurrent simulated Locust users (default 10)."
+    },
+    {
+      "name": "CYPRESS_baseUrl",
+      "secret": false,
+      "units": [".github/workflows/ui-tests"],
+      "used_for": ["tests"],
+      "read_in": [".github/workflows/ui-tests/run_for_env.sh:20", ".github/workflows/ui-tests/run_for_env.sh:36"],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {"where": "ci", "at": ".github/cloudbuild/ci-pr.yaml:76", "how": "variable"},
+        {"where": "script", "at": "Makefile:84", "how": "reference"}
+      ],
+      "what": "Base URL of the deployed Bank of Anthos frontend under Cypress E2E testing."
+    },
+    {
+      "name": "ROLLOUT",
+      "secret": false,
+      "units": [".github/workflows/ui-tests"],
+      "used_for": ["tests"],
+      "read_in": [".github/workflows/ui-tests/run_for_env.sh:40"],
+      "required": false,
+      "feature": "GCS screenshot upload path on failure",
+      "default_in": null,
+      "set_in": [
+        {"where": "ci", "at": ".github/cloudbuild/ci-pr.yaml:82", "how": "variable"}
+      ],
+      "what": "Release/PR rollout identifier used when uploading failed Cypress screenshots."
+    },
+    {
+      "name": "ARTIFACTS_BUCKET_NAME",
+      "secret": false,
+      "units": [".github/workflows/ui-tests"],
+      "used_for": ["tests"],
+      "read_in": [".github/workflows/ui-tests/run_for_env.sh:40"],
+      "required": false,
+      "feature": "GCS screenshot upload on failure",
+      "default_in": null,
+      "set_in": [
+        {"where": "ci", "at": ".github/cloudbuild/ci-pr.yaml:83", "how": "variable"}
+      ],
+      "what": "Google Cloud Storage bucket URI where Cypress failure screenshots are uploaded."
+    },
+    {
+      "name": "ANTHOS_MEMBERSHIP",
+      "secret": false,
+      "units": [".github/workflows/ui-tests"],
+      "used_for": ["tests"],
+      "read_in": [".github/workflows/ui-tests/run_for_env.sh:22"],
+      "required": false,
+      "feature": "automatic staging/production frontend URL lookup in Cloud Deploy",
+      "default_in": null,
+      "set_in": [],
+      "what": "Anthos Fleet membership resource path used by run_for_env.sh to resolve CYPRESS_baseUrl when unset."
+    },
+    {
+      "name": "PIPELINE",
+      "secret": false,
+      "units": [".github/workflows/ui-tests"],
+      "used_for": ["tests"],
+      "read_in": [".github/workflows/ui-tests/run_for_env.sh:23"],
+      "required": false,
+      "feature": "automatic delivery artifacts bucket resolution in Cloud Deploy",
+      "default_in": null,
+      "set_in": [],
+      "what": "Cloud Deploy delivery pipeline name used to construct ARTIFACTS_BUCKET_NAME when CYPRESS_baseUrl is unset."
+    },
+    {
+      "name": "PROJECT",
+      "secret": false,
+      "units": [".github/workflows/ui-tests"],
+      "used_for": ["tests"],
+      "read_in": [".github/workflows/ui-tests/run_for_env.sh:23"],
+      "required": false,
+      "feature": "automatic delivery artifacts bucket resolution in Cloud Deploy",
+      "default_in": null,
+      "set_in": [],
+      "what": "GCP project ID used by run_for_env.sh to construct ARTIFACTS_BUCKET_NAME when CYPRESS_baseUrl is unset."
+    },
+    {
+      "name": "E2E_FLAGS",
+      "secret": false,
+      "units": [".github/workflows/ui-tests"],
+      "used_for": ["tests"],
+      "read_in": ["Makefile:84"],
+      "required": false,
+      "feature": "Cypress CLI flags for make test-e2e",
+      "default_in": null,
+      "set_in": [
+        {"where": "docs", "at": ".github/workflows/ui-tests/README.md:46", "how": "literal"}
+      ],
+      "what": "Optional extra arguments (such as --spec) passed to Cypress by make test-e2e."
+    },
+    {
+      "name": "PROJECT_ID",
+      "secret": false,
+      "units": ["bank-of-anthos", "ledgermonolith"],
+      "used_for": ["starts", "builds", "release"],
+      "read_in": ["Makefile:101", "src/ledgermonolith/scripts/build-artifacts.sh:21", "src/ledgermonolith/scripts/deploy-monolith.sh:19"],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {"where": "docs", "at": "docs/development.md:10", "how": "literal"}
+      ],
+      "what": "Google Cloud project ID for GKE deployment, Artifact Registry, and GCE monolith provisioning."
+    },
+    {
+      "name": "ZONE",
+      "secret": false,
+      "units": ["bank-of-anthos", "ledgermonolith"],
+      "used_for": ["starts", "release"],
+      "read_in": ["Makefile:103", "src/ledgermonolith/scripts/deploy-monolith.sh:22"],
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Google Cloud compute zone for GKE cluster operations and ledgermonolith VM creation."
+    },
+    {
+      "name": "GCS_BUCKET",
+      "secret": false,
+      "units": ["ledgermonolith"],
+      "used_for": ["builds", "starts", "release"],
+      "read_in": ["src/ledgermonolith/scripts/build-artifacts.sh:24", "src/ledgermonolith/scripts/deploy-monolith.sh:32"],
+      "required": false,
+      "default_in": "src/ledgermonolith/scripts/deploy-monolith.sh:34",
+      "set_in": [],
+      "what": "Google Cloud Storage bucket holding built ledgermonolith JAR and init artifacts."
+    },
+    {
+      "name": "CONTAINER_REGISTRY",
+      "secret": false,
+      "units": ["bank-of-anthos"],
+      "used_for": ["builds"],
+      "read_in": [".github/cloudbuild/ci-pr.yaml:46"],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {"where": "ci", "at": ".github/cloudbuild/ci-pr.yaml:96", "how": "variable"}
+      ],
+      "what": "Container registry repository passed to Skaffold during Cloud Build PR builds."
+    },
+    {
+      "name": "CACHE",
+      "secret": false,
+      "units": ["bank-of-anthos"],
+      "used_for": ["builds"],
+      "read_in": [".github/cloudbuild/ci-pr.yaml:46"],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {"where": "ci", "at": ".github/cloudbuild/ci-pr.yaml:97", "how": "variable"}
+      ],
+      "what": "Skaffold cache filename inside the Cloud Build workspace."
+    },
+    {
+      "name": "MAVEN_USER_HOME",
+      "secret": false,
+      "units": ["bank-of-anthos", "balancereader", "ledgerwriter", "transactionhistory"],
+      "used_for": ["builds", "tests"],
+      "read_in": [".github/cloudbuild/ci-pr.yaml:45", "src/ledger/cloudbuild.yaml:33"],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {"where": "ci", "at": ".github/cloudbuild/ci-pr.yaml:95", "how": "literal"},
+        {"where": "ci", "at": "src/ledger/cloudbuild.yaml:37", "how": "literal"}
+      ],
+      "what": "Custom Maven local repository path used during Cloud Build runs."
+    },
+    {
+      "name": "NEW_VERSION",
+      "secret": false,
+      "units": ["bank-of-anthos"],
+      "used_for": ["release"],
+      "read_in": ["docs/releasing/make-release.sh:29"],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {"where": "ci", "at": ".github/workflows/make-release.yaml:86", "how": "variable"}
+      ],
+      "what": "Semantic version tag (vX.Y.Z) for the release build and manifest rendering script."
+    },
+    {
+      "name": "REPO_PREFIX",
+      "secret": false,
+      "units": ["bank-of-anthos"],
+      "used_for": ["release"],
+      "read_in": ["docs/releasing/make-release.sh:19"],
+      "required": false,
+      "default_in": "docs/releasing/make-release.sh:19",
+      "set_in": [
+        {"where": "ci", "at": ".github/workflows/make-release.yaml:87", "how": "variable"}
+      ],
+      "what": "Artifact Registry prefix for tagged release images."
+    },
+    {
+      "name": "GCP_WORKLOAD_IDENTITY_PROVIDER",
+      "secret": true,
+      "units": ["bank-of-anthos"],
+      "used_for": ["release"],
+      "read_in": [".github/workflows/make-release.yaml:70"],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {"where": "ci", "at": ".github/workflows/make-release.yaml:70", "how": "secret"}
+      ],
+      "what": "Google Cloud Workload Identity Federation provider for GitHub Actions release builds."
+    },
+    {
+      "name": "GCP_SERVICE_ACCOUNT",
+      "secret": true,
+      "units": ["bank-of-anthos"],
+      "used_for": ["release"],
+      "read_in": [".github/workflows/make-release.yaml:71"],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {"where": "ci", "at": ".github/workflows/make-release.yaml:71", "how": "secret"}
+      ],
+      "what": "Google Cloud service account email impersonated during GitHub Actions releases."
+    },
+    {
+      "name": "GCP_CREDENTIALS_JSON",
+      "secret": true,
+      "units": ["bank-of-anthos"],
+      "used_for": ["release"],
+      "read_in": [".github/workflows/make-release.yaml:72"],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {"where": "ci", "at": ".github/workflows/make-release.yaml:72", "how": "secret"}
+      ],
+      "what": "Fallback service account JSON key for GitHub Actions release authentication."
+    },
+    {
+      "name": "RELEASE_PAT",
+      "secret": true,
+      "units": ["bank-of-anthos"],
+      "used_for": ["release"],
+      "read_in": [".github/workflows/make-release.yaml:44", ".github/workflows/make-release.yaml:97"],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {"where": "ci", "at": ".github/workflows/make-release.yaml:44", "how": "secret"}
+      ],
+      "what": "Optional GitHub personal access token for pushing release branches and creating PRs."
+    }
+  ],
+  "logins": [
+    {
+      "interface": "Sign-in screen",
+      "unit": "userservice",
+      "method": "form",
+      "at": "src/frontend/frontend.py:431",
+      "has": "@app.route('/login', methods=['POST'])",
+      "checked_at": "src/accounts/userservice/userservice.py:187",
+      "account": {
+        "from": "seed",
+        "user": "testuser",
+        "env": ["DEFAULT_USERNAME", "DEFAULT_PASSWORD"],
+        "at": "src/accounts/accounts-db/initdb/1-load-testdata.sh:64",
+        "documented_in": "kubernetes-manifests/config.yaml:40"
+      },
+      "needed_for": [
+        "tests of .github/workflows/ui-tests",
+        "Account overview display",
+        "Payment to a contact",
+        "External funds deposit",
+        "Customer sign-out",
+        "OAuth authorization and consent"
+      ],
+      "what": "Sign in via the web login form using the seeded demo customer account (testuser, alice, bob, or eve)."
+    },
+    {
+      "interface": "Sign-up screen",
+      "unit": "userservice",
+      "method": "form",
+      "at": "src/frontend/frontend.py:577",
+      "has": "@app.route(\"/signup\", methods=['POST'])",
+      "checked_at": "src/accounts/userservice/userservice.py:187",
+      "account": {
+        "from": "registration",
+        "env": [],
+        "at": "src/accounts/userservice/userservice.py:119"
+      },
+      "needed_for": [
+        "Customer registration",
+        "Customer sign-in",
+        "Synthetic load generation"
+      ],
+      "what": "Self-register a new bank customer account via /signup, which immediately signs in and sets the JWT token cookie."
+    },
+    {
+      "interface": null,
+      "unit": "contacts",
+      "method": "token",
+      "at": "src/accounts/contacts/contacts.py:64",
+      "has": "@app.route(\"/contacts/<username>\", methods=[\"GET\"])",
+      "checked_at": "src/accounts/contacts/contacts.py:77",
+      "account": {
+        "from": "seed",
+        "user": "testuser",
+        "env": ["PUB_KEY_PATH", "PRIV_KEY_PATH"],
+        "at": "src/accounts/userservice/userservice.py:200"
+      },
+      "needed_for": [
+        "Account overview display",
+        "Payment to a contact",
+        "External funds deposit"
+      ],
+      "what": "RS256 Bearer JWT issued by userservice GET /login, verified against PUB_KEY_PATH and matched to the path username."
+    },
+    {
+      "interface": null,
+      "unit": "balancereader",
+      "method": "token",
+      "at": "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderController.java:147",
+      "has": "@GetMapping(\"/balances/{accountId}\")",
+      "checked_at": "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderController.java:156",
+      "account": {
+        "from": "seed",
+        "user": "testuser",
+        "env": ["PUB_KEY_PATH", "PRIV_KEY_PATH"],
+        "at": "src/accounts/userservice/userservice.py:200"
+      },
+      "needed_for": [
+        "Account overview display",
+        "Payment to a contact"
+      ],
+      "what": "RS256 Bearer JWT verified by JWTVerifierGenerator and matched to the path accountId claim."
+    },
+    {
+      "interface": null,
+      "unit": "ledgerwriter",
+      "method": "token",
+      "at": "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterController.java:132",
+      "has": "@PostMapping(value = \"/transactions\", consumes = \"application/json\")",
+      "checked_at": "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterController.java:147",
+      "account": {
+        "from": "seed",
+        "user": "testuser",
+        "env": ["PUB_KEY_PATH", "PRIV_KEY_PATH"],
+        "at": "src/accounts/userservice/userservice.py:200"
+      },
+      "needed_for": [
+        "Payment to a contact",
+        "External funds deposit"
+      ],
+      "what": "RS256 Bearer JWT verified by JWTVerifierGenerator; internal transfers must originate from the JWT acct claim."
+    },
+    {
+      "interface": null,
+      "unit": "transactionhistory",
+      "method": "token",
+      "at": "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryController.java:166",
+      "has": "@GetMapping(\"/transactions/{accountId}\")",
+      "checked_at": "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryController.java:175",
+      "account": {
+        "from": "seed",
+        "user": "testuser",
+        "env": ["PUB_KEY_PATH", "PRIV_KEY_PATH"],
+        "at": "src/accounts/userservice/userservice.py:200"
+      },
+      "needed_for": [
+        "Account overview display"
+      ],
+      "what": "RS256 Bearer JWT verified by JWTVerifierGenerator and matched to the path accountId claim."
+    },
+    {
+      "interface": null,
+      "unit": "ledgermonolith",
+      "method": "token",
+      "at": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java:230",
+      "has": "@PostMapping(value = \"/transactions\", consumes = \"application/json\")",
+      "checked_at": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java:245",
+      "account": {
+        "from": "seed",
+        "user": "testuser",
+        "env": ["PUB_KEY_PATH", "PRIV_KEY_PATH"],
+        "at": "src/accounts/userservice/userservice.py:200"
+      },
+      "needed_for": [
+        "Monolith transaction submission",
+        "Monolith balance and history lookup"
+      ],
+      "what": "RS256 Bearer JWT verified by LedgerMonolithController for transactions, balances, and history endpoints."
+    }
+  ],
+  "gaps": [
+    {
+      "class": "not_started",
+      "unit": "bank-of-anthos",
+      "what": "Root Maven parent pom.xml is an aggregator module and is not started directly.",
+      "why": "pom.xml declares packaging=pom aggregating the four Java modules; the whole system is started via Skaffold or kubectl."
+    },
+    {
+      "class": "no_debug",
+      "unit": "bank-of-anthos",
+      "what": "No whole-system debug command is declared.",
+      "why": "Debug configurations are absent from Makefile, Skaffold configs, and repository dotfiles."
+    },
+    {
+      "class": "no_unit_tests",
+      "unit": "frontend",
+      "what": "frontend has no unit test suite.",
+      "why": "src/frontend contains no test directory or pytest dependency; only pylint style checks and external Cypress E2E UI tests exist."
+    },
+    {
+      "class": "port_not_declared",
+      "unit": "frontend",
+      "what": "Direct Flask startup (python frontend.py) does not declare a listening port in project files.",
+      "why": "src/frontend/frontend.py:771 calls FRONTEND.run() with no port argument, relying on Flask's default port 5000; port 8080 is only declared for Gunicorn via PORT in Kubernetes manifests."
+    },
+    {
+      "class": "no_ui_tests",
+      "unit": "frontend",
+      "what": "OAuth consent screen (/consent) has no UI test.",
+      "why": "The five Cypress E2E specs under .github/workflows/ui-tests/cypress/integration/ exercise home, login, signup, deposit, and transfer, but never visit /consent."
+    },
+    {
+      "class": "no_tests",
+      "unit": "accounts-db",
+      "what": "accounts-db has no automated test suite.",
+      "why": "src/accounts/accounts-db contains only Dockerfile, SQL/bash init scripts, and Kubernetes manifests."
+    },
+    {
+      "class": "no_debug",
+      "unit": "accounts-db",
+      "what": "accounts-db has no debug command.",
+      "why": "Standard PostgreSQL container image with no application debugger."
+    },
+    {
+      "class": "no_tests",
+      "unit": "ledger-db",
+      "what": "ledger-db has no automated test suite.",
+      "why": "src/ledger/ledger-db contains only Dockerfile, SQL/bash init scripts, and Kubernetes manifests."
+    },
+    {
+      "class": "no_debug",
+      "unit": "ledger-db",
+      "what": "ledger-db has no debug command.",
+      "why": "Standard PostgreSQL container image with no application debugger."
+    },
+    {
+      "class": "no_tests",
+      "unit": "ledgermonolith",
+      "what": "ledgermonolith has no test files.",
+      "why": "src/ledgermonolith/pom.xml declares junit-jupiter-engine and mockito-core, but src/ledgermonolith/src/test does not exist."
+    },
+    {
+      "class": "no_tests",
+      "unit": "loadgenerator",
+      "what": "loadgenerator has no automated test suite.",
+      "why": "src/loadgenerator contains only locustfile.py and container deployment files."
+    },
+    {
+      "class": "not_started",
+      "unit": ".github/workflows/ui-tests",
+      "what": "ui-tests is a Cypress test runner container, not a long-running service.",
+      "why": "Its Dockerfile ENTRYPOINT executes run_for_env.sh and exits after Cypress completes."
+    },
+    {
+      "class": "no_debug",
+      "unit": ".github/workflows/ui-tests",
+      "what": "No interactive or remote debug command is declared for Cypress UI tests.",
+      "why": "run_for_env.sh runs cypress run headlessly/headed for CI without cypress open."
+    },
+    {
+      "class": "other_kind",
+      "unit": "bank-of-anthos",
+      "what": "Non-test/build/start commands: make checkstyle, make cluster, make monolith-fw-rule, make upgrade-py-deps, docs/releasing/make-release.sh, addlicense check in ci-pr.yaml, terraform init/validate in terraform-validate-ci.yaml.",
+      "why": "Linting, dependency upgrades, infrastructure provisioning, Terraform validation, and release automation fall outside the five command kinds."
+    },
+    {
+      "class": "other_kind",
+      "unit": "frontend",
+      "what": "Lint command: uv run pylint --rcfile=../../.pylintrc *.py (src/frontend/skaffold.yaml:34, Makefile:78).",
+      "why": "Static code style check rather than unit/integration/UI test."
+    },
+    {
+      "class": "other_kind",
+      "unit": "userservice",
+      "what": "Lint command: uv run pylint --rcfile=../../../.pylintrc *.py (src/accounts/userservice/skaffold.yaml:37, Makefile:80).",
+      "why": "Static code style check rather than unit/integration/UI test."
+    },
+    {
+      "class": "other_kind",
+      "unit": "contacts",
+      "what": "Lint command: uv run pylint --rcfile=../../../.pylintrc *.py (src/accounts/contacts/skaffold.yaml:39, Makefile:79).",
+      "why": "Static code style check rather than unit/integration/UI test."
+    },
+    {
+      "class": "other_kind",
+      "unit": "balancereader",
+      "what": "Style and coverage commands: ../../../mvnw checkstyle:check and ../../../mvnw jacoco:report (src/ledger/balancereader/skaffold.yaml:39,50).",
+      "why": "Code style and coverage reporting commands fall outside the five command kinds."
+    },
+    {
+      "class": "other_kind",
+      "unit": "ledgerwriter",
+      "what": "Style and coverage commands: ../../../mvnw checkstyle:check and ../../../mvnw jacoco:report (src/ledger/ledgerwriter/skaffold.yaml:39,50).",
+      "why": "Code style and coverage reporting commands fall outside the five command kinds."
+    },
+    {
+      "class": "other_kind",
+      "unit": "transactionhistory",
+      "what": "Style and coverage commands: ../../../mvnw checkstyle:check and ../../../mvnw jacoco:report (src/ledger/transactionhistory/skaffold.yaml:39,50).",
+      "why": "Code style and coverage reporting commands fall outside the five command kinds."
+    },
+    {
+      "class": "other_kind",
+      "unit": "ledgermonolith",
+      "what": "Deployment and cleanup scripts: src/ledgermonolith/scripts/build-artifacts.sh, deploy-monolith.sh, delete-artifacts.sh, teardown-monolith.sh, and mvn checkstyle:check.",
+      "why": "GCS artifact upload, GCE VM provisioning/teardown, and code style checks fall outside the five command kinds."
+    },
+    {
+      "class": "environment_file",
+      "unit": "ledgermonolith",
+      "what": "Tracked environment file src/ledgermonolith/init/ledgermonolith.env.",
+      "why": "Only its 14 variable names were read; its values were intentionally not opened."
+    },
+    {
+      "class": "secret_in_source",
+      "unit": null,
+      "what": "Literal demo passwords and database credentials committed in kubernetes-manifests/config.yaml:42, kubernetes-manifests/accounts-db.yaml:17,19, kubernetes-manifests/ledger-db.yaml:18,20, src/ledgermonolith/config.yaml:45, src/loadgenerator/locustfile.py:28, and .github/workflows/ui-tests/cypress.config.js:51.",
+      "why": "Values are literal demo credentials in tracked configuration/test files and were masked and omitted."
+    },
+    {
+      "class": "secret_in_source",
+      "unit": null,
+      "what": "Sample RSA JWT keypair manifests in extras/jwt/jwt-secret.yaml, extras/cloudsql/kubernetes-manifests/jwt-secret.yaml, and iac/acm-multienv-cicd-anthos-autopilot/base/jwt-secret.yaml.",
+      "why": "Files contain key material and were not opened."
+    },
+    {
+      "class": "outside_repository",
+      "unit": "bank-of-anthos",
+      "what": "Cloud Deploy delivery pipelines, GKE cluster credentials, and optional Apigee OAuth authorization server.",
+      "why": "Referenced by cloudbuild.yaml, run_for_env.sh, and frontend OAuth configuration, but hosted in external GCP projects."
+    }
+  ]
+}

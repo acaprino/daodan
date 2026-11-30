@@ -39,7 +39,8 @@ from daodan.core.container_runner import IMAGE  # gcc for cgo, git, timeout
 NAME, VERSION, LANGUAGES = "dynamic-record-go", "1", ("go",)
 UNIT_KINDS = frozenset({"go-module"})
 RECORDER = Path(__file__).with_name("go_record.go")
-RUNNER, ARGV = "go test", ["go", "test", "-vet=off", "./..."]
+from daodan.core.test_runners import GO_RUNNER as RUNNER
+ARGV = ["go", "test", "-vet=off", "./..."]
 MEMORY = 4 * 2**30
 LIMIT = 1800  # the seconds one module's tests may take
 BUILD = 600  # the seconds the recorder's build and its rewrite may take

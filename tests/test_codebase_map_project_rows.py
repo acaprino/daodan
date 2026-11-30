@@ -266,3 +266,28 @@ def test_a_file_a_partial_analysis_did_not_read_stays_open_with_a_gap(tmp_path):
         assert gap["fields"]["subject_id"] == b and "non è stato letto" in gap["fields"]["description"]
         _again(db, {"a.py": PAYMENT})
         assert b not in project_file.state(db)  # read and gone: it ends
+
+
+def test_to_envelope_reconstructs_technologies_and_preserves_libraries(tmp_path):
+    given = envelope()
+    given["entities"].append(_entity("module:web", "module", "web", location="internal", status="confirmed",
+                                     technologies=["flask", "zod", "docker-compose"],
+                                     libraries=[{"ecosystem": "npm", "name": "zod", "id": "zod", "path": "web/package.json", "line": 7},
+                                                "my-helper"],
+                                     evidence=[{"path": "codebase-modules.json", "line": 2}]))
+    given["entities"].append(_entity("external:adobe.analytics", "external", "Adobe Analytics", location="external",
+                                     node_type="servizio o API", status="inferred", provenance="registry"))
+    rows = project_rows.assign(project_rows.from_envelope(given), {})
+    path = tmp_path / "stack.daodan"
+    project_file.create(path, name="demo", source={"tree_sha256": "0" * 64, "inventory_policy": "{}"},
+                        analysis={"daodan_version": "test", "config": {}}, rows=rows)
+    with closing(project_file.open_project(path)) as db:
+        rebuilt = project_rows.to_envelope(db)
+    by_ref = {item["ref"]: item for item in rebuilt["entities"]}
+    assert by_ref["module:web"]["technologies"] == ["flask", "zod", "docker-compose"]
+    assert len(by_ref["module:web"]["libraries"]) == 2
+    assert "mark" not in by_ref["external:adobe.analytics"]  # catalog entry without a logo omits `mark`
+    techs = {item["id"]: item for item in rebuilt["technologies"]}
+    assert techs["zod"]["category"] == "library" and techs["zod"]["evidence"] == [{"path": "web/package.json", "line": 7}]
+    assert techs["flask"]["category"] == "framework" and techs["docker-compose"]["category"] == "tool"
+    assert "adobe.analytics" in techs and "mark" not in techs["adobe.analytics"]

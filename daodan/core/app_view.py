@@ -552,18 +552,23 @@ def _node(item: dict, name: str, status: str | None = None) -> dict:
             **{key: True for key in ("manual", "conflict") if item.get(key)}}
 
 
+CODE_GROUPS = ("component", "build", "module", "group")  # code modules and «Tecnologie»; system-map nodes stay out of the code graph
+NON_SERVICE_EXTERNALS = ("attore", "dispositivo")  # actors and end-user devices belong to the system map, not external services
+
+
 def _top(envelope: dict) -> tuple[str, dict, list, dict, dict]:
     """How the graph groups files when it opens (`modules` or `directories`), the entities (with the directories it
-    groups by), the files, the groups as nodes with their files, and the group of each file. A framework, a library or
-    a tool is a node under «Tecnologie» (`group:technologies`), a group beside the others that does not choose the
-    grouping and opens into them; each group also carries the frameworks and libraries its files declare
-    (`projects`), with the declaring sites: the closed form of its arrows to them."""
+    groups by), the files, the groups as nodes with their files, and the group of each file. A framework or a tool
+    is a node under «Tecnologie» (`group:technologies`), a group beside the others that does not choose the grouping
+    and opens into them; each group also carries the frameworks and libraries its files declare (`projects`), with
+    the declaring sites: the closed form of its arrows to them."""
     entities = {item["ref"]: item for item in envelope["entities"]}
     files = sorted(ref for ref, item in entities.items() if item["type"] == "file")
-    # a virtual module is the tree no build names, not a group of its own: its files show by their directories;
-    # a store is a member of a node, not a group (the system map's «nodo»), and holds no file
-    # a technology is a member of the group «Tecnologie», not a group in itself
-    groups = [ref for ref, item in entities.items() if item["type"] not in (*STRUCTURE, "virtual", "store", "technology")]
+    # Only code modules, «Tecnologie», and external services/infra appear in the code graph; system-map nodes
+    # (screens, entities, features, actors, devices) stay in the system map and flows.
+    groups = [ref for ref, item in entities.items()
+              if item["type"] in CODE_GROUPS
+              or (item["type"] == "external" and item.get("node_type") not in NON_SERVICE_EXTERNALS)]
     # an external node holds no file, nor does «Tecnologie»: neither chooses the grouping, and both are drawn beside
     # the groups at either one
     outside = [ref for ref in groups if entities[ref].get("location") == "external" or entities[ref]["type"] == "group"]
@@ -578,12 +583,21 @@ def _top(envelope: dict) -> tuple[str, dict, list, dict, dict]:
                     owner[item["member"]] = item["group"]
     else:
         grouping = "directories"
+        sole_modules = [ref for ref in groups if ref not in outside]
         for ref in files:
             parent = PurePosixPath(entities[ref]["path"]).parent.as_posix()
             owner[ref] = f"directory:{parent}"
             if owner[ref] not in entities:
                 entities[owner[ref]] = {"ref": owner[ref], "type": "directory", "name": parent, "path": parent}
-        groups = sorted(set(owner.values())) + outside
+        dirs = sorted(set(owner.values()))
+        # Keep a sole module's `uses` edges (to «Tecnologie» and externals) and stack attached to its directory.
+        if len(sole_modules) == 1 and dirs:
+            sole = sole_modules[0]
+            target_dir = next((owner[f"file:{site['path']}"] for site in (entities[sole].get("evidence") or ())
+                               if site.get("path") and f"file:{site['path']}" in owner),
+                              "directory:." if "directory:." in dirs else min(dirs, key=lambda d: (d.count("/"), d)))
+            owner[sole] = target_dir
+        groups = dirs + outside
     nodes = {ref: _node(entities[ref], entities[ref]["name"] if ref in outside or grouping == "modules" else entities[ref]["path"],
                         "confirmed" if grouping == "directories" else None) for ref in groups}
     for ref in files:
@@ -619,14 +633,33 @@ def _stack(technologies: list, entities: dict, nodes: dict, owner: dict) -> None
                                                               "evidence": []})
                 if site not in found["evidence"]:
                     found["evidence"].append(site)
+    by_tile = {item["id"]: item for item in technologies if item["category"] in TILES}
+    for entity in entities.values():
+        ref = entity["ref"] if entity["ref"] in projects else owner.get(entity["ref"])
+        if ref not in projects:
+            continue
+        for ident in entity.get("technologies") or ():
+            if ident in by_tile and ident not in projects[ref]:
+                item = by_tile[ident]
+                projects[ref][ident] = {"id": item["id"], "name": item["name"], "kind": "project",
+                                        "category": item["category"], "mark": item["id"],
+                                        "evidence": list(entity.get("evidence") or ())}
     for entity in entities.values():
         for item in entity.get("libraries") or ():
-            ref = owner.get(f"file:{item['path']}")
-            if ref in projects and item.get("id") not in shown:
-                others[ref].add((item["ecosystem"], item["name"].casefold()))
+            if isinstance(item, str):
+                ref = entity["ref"] if entity["ref"] in projects else (
+                    owner.get(f"file:{entity['evidence'][0]['path']}") if entity.get("evidence") else None) or owner.get(entity["ref"])
+                if ref in projects and item not in shown:
+                    others[ref].add(("package", item.casefold()))
+            elif isinstance(item, dict):
+                ref = owner.get(f"file:{item['path']}") if item.get("path") else None
+                if ref is None:
+                    ref = entity["ref"] if entity["ref"] in projects else owner.get(entity["ref"])
+                if ref in projects and item.get("id") not in shown:
+                    others[ref].add((item.get("ecosystem", "package"), item["name"].casefold()))
     for ref, found in projects.items():
         for item in found.values():
-            item["evidence"].sort(key=lambda site: (site["path"], site["line"] or 0))
+            item["evidence"].sort(key=lambda site: (site["path"], site.get("line") or 0))
         nodes[ref]["projects"] = sorted(found.values(), key=lambda item: (item["name"].casefold(), item["id"]))
         nodes[ref]["other_dependencies"] = len(others[ref])
 

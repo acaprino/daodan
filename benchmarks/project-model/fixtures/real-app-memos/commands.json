@@ -1,0 +1,1783 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "app-memos",
+  "commit": "509e41bd1a1b2882404ad804ce2f2954cfad236a",
+  "made": "2026-11-29",
+  "commands": [
+    {
+      "kind": "tests",
+      "unit": "github.com/usememos/memos",
+      "root": ".",
+      "argv": [
+        "go",
+        "test",
+        "-v",
+        "-coverprofile=coverage.out",
+        "-covermode=atomic",
+        "./store/..."
+      ],
+      "env": {
+        "DRIVER": ""
+      },
+      "runner": "go test",
+      "scope": "integration",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/backend-tests.yml:64",
+      "has": "DRIVER= go test -v -coverprofile=coverage.out -covermode=atomic ./store/...",
+      "needs": {
+        "services": [
+          {
+            "name": "mysql",
+            "at": "store/test/containers.go:103"
+          },
+          {
+            "name": "postgres",
+            "at": "store/test/containers.go:205"
+          }
+        ],
+        "tools": [
+          {
+            "name": "go",
+            "at": ".github/workflows/backend-tests.yml:57"
+          },
+          {
+            "name": "docker",
+            "at": "store/test/containers.go:88"
+          }
+        ]
+      },
+      "what": "Tests the store on all three drivers: the line empties DRIVER, so the tests run on SQLite and then on MySQL and PostgreSQL in containers started by testcontainers.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/usememos/memos",
+      "root": ".",
+      "argv": [
+        "go",
+        "test",
+        "-v",
+        "-race",
+        "-coverprofile=coverage.out",
+        "-covermode=atomic",
+        "./server/..."
+      ],
+      "runner": "go test",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/backend-tests.yml:69",
+      "has": "go test -v -race -coverprofile=coverage.out -covermode=atomic ./server/...",
+      "needs": {
+        "env": [
+          {
+            "name": "DRIVER",
+            "at": ".github/workflows/backend-tests.yml:80"
+          }
+        ],
+        "tools": [
+          {
+            "name": "go",
+            "at": ".github/workflows/backend-tests.yml:57"
+          }
+        ]
+      },
+      "what": "Tests the server packages with the race detector: unit tests beside the code and service tests that boot the real server on SQLite (server/api/test, server/test).",
+      "note": "scope is omitted: the command runs unit and integration tests together.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/usememos/memos",
+      "root": ".",
+      "argv": [
+        "go",
+        "test",
+        "-v",
+        "-race",
+        "-coverprofile=coverage.out",
+        "-covermode=atomic",
+        "./internal/..."
+      ],
+      "runner": "go test",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/backend-tests.yml:72",
+      "has": "go test -v -race -coverprofile=coverage.out -covermode=atomic ./internal/...",
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": ".github/workflows/backend-tests.yml:57"
+          }
+        ]
+      },
+      "what": "Tests the internal packages with the race detector: no test opens a database or a container (one, internal/webhook, uses a fake HTTP server inside the process).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/usememos/memos",
+      "root": ".",
+      "argv": [
+        "go",
+        "test",
+        "-v",
+        "-race",
+        "-coverprofile=coverage.out",
+        "-covermode=atomic",
+        "./cmd/...",
+        "./core/...",
+        "./markdown/...",
+        "./filter/...",
+        "./provider/...",
+        "./proto/..."
+      ],
+      "runner": "go test",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/backend-tests.yml:76",
+      "has": "./cmd/... ./core/... ./markdown/... ./filter/... ./provider/... ./proto/...",
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": ".github/workflows/backend-tests.yml:57"
+          }
+        ]
+      },
+      "what": "Tests the other packages (cmd, core, markdown, filter, provider, proto) with the race detector.",
+      "note": "The command is on two lines of the workflow (75 and 76). scope is omitted: beside the unit tests some open a real SQLite store (cmd/memos/config_test.go, core/configuration/apply_test.go, core/memopayload/runner_test.go).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/usememos/memos",
+      "root": ".",
+      "argv": [
+        "go",
+        "test",
+        "-v",
+        "./scripts/..."
+      ],
+      "runner": "go test",
+      "scope": "integration",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/upgrade-smoke.yml:58",
+      "has": "go test -v ./scripts/...",
+      "needs": {
+        "tools": [
+          {
+            "name": "go",
+            "at": ".github/workflows/upgrade-smoke.yml:55"
+          }
+        ]
+      },
+      "what": "Tests the release, install and entrypoint scripts: the Go tests run them as processes, with fake commands on the PATH.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/usememos/memos",
+      "root": ".",
+      "argv": [
+        "go",
+        "test",
+        "-v",
+        "-timeout",
+        "30m",
+        "-run",
+        "'TestMigration|TestUpgrade|TestFreshInstall'",
+        "./store/test/..."
+      ],
+      "shell": true,
+      "runner": "go test",
+      "scope": "integration",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/upgrade-smoke.yml:64",
+      "has": "go test -v -timeout 30m -run 'TestMigration|TestUpgrade|TestFreshInstall' ./store/test/...",
+      "needs": {
+        "services": [
+          {
+            "name": "mysql",
+            "at": "store/test/containers.go:103"
+          },
+          {
+            "name": "postgres",
+            "at": "store/test/containers.go:205"
+          }
+        ],
+        "env": [
+          {
+            "name": "DRIVER",
+            "at": ".github/workflows/upgrade-smoke.yml:66"
+          }
+        ],
+        "tools": [
+          {
+            "name": "go",
+            "at": ".github/workflows/upgrade-smoke.yml:55"
+          },
+          {
+            "name": "docker",
+            "at": "store/test/containers.go:88"
+          }
+        ]
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "go",
+            "test",
+            "-v",
+            "./scripts/..."
+          ],
+          "declared_in": ".github/workflows/upgrade-smoke.yml:58"
+        }
+      ],
+      "what": "Tests migration, upgrade from the stable version and fresh install, once per driver (the matrix gives DRIVER: sqlite, mysql, postgres); testcontainers starts the containers.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/usememos/memos",
+      "root": ".",
+      "argv": [
+        "./scripts/release_smoke_test.sh"
+      ],
+      "runner": "sh",
+      "scope": "integration",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/upgrade-smoke.yml:83",
+      "has": "run: ./scripts/release_smoke_test.sh",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "scripts/release_smoke_test.sh:170"
+          },
+          {
+            "name": "pnpm",
+            "at": ".github/workflows/upgrade-smoke.yml:80"
+          }
+        ]
+      },
+      "what": "Tests the whole release: builds the front end and the candidate image, then checks a fresh install and the upgrade from the stable version through /healthz.",
+      "note": "It wants the full git history with the tags (fetch-depth: 0 at line 77 of the workflow), from which it derives the previous stable version.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/usememos/memos",
+      "root": ".",
+      "argv": [
+        "./scripts/entrypoint_test.sh"
+      ],
+      "runner": "sh",
+      "scope": "integration",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/upgrade-smoke.yml:93",
+      "has": "run: ./scripts/entrypoint_test.sh",
+      "what": "Tests how the image's entrypoint treats MEMOS_DSN and MEMOS_DSN_FILE.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "github.com/usememos/memos",
+      "root": ".",
+      "argv": [
+        "go",
+        "test",
+        "./..."
+      ],
+      "runner": "go test",
+      "source": "project",
+      "from_docs": true,
+      "grade": "dichiarato",
+      "declared_in": "AGENTS.md:41",
+      "has": "go test ./...",
+      "what": "Runs all the Go tests of the module.",
+      "note": "Only the repository's guide writes it; CI declares narrower commands, per group. scope is omitted: all the tests together, unit and integration.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "github.com/usememos/memos",
+      "root": ".",
+      "argv": [
+        "go",
+        "mod",
+        "download"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/Dockerfile:10",
+      "has": "go mod download",
+      "what": "Downloads the Go dependencies inside the build image, before the source is copied.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/usememos/memos",
+      "interface": "Web app",
+      "root": ".",
+      "argv": [
+        "go",
+        "run",
+        "-buildvcs=true",
+        "./cmd/memos",
+        "--port",
+        "8081"
+      ],
+      "source": "project",
+      "from_docs": true,
+      "grade": "dichiarato",
+      "declared_in": "AGENTS.md:39",
+      "has": "go run -buildvcs=true ./cmd/memos --port 8081",
+      "port": 8081,
+      "port_in": "AGENTS.md:39",
+      "surface": "web",
+      "needs": {
+        "commands": [
+          {
+            "name": "prepares of memos",
+            "at": "scripts/Dockerfile:15"
+          }
+        ],
+        "files": [
+          {
+            "name": "server/frontend/dist",
+            "at": "server/frontend/frontend.go:20"
+          }
+        ]
+      },
+      "what": "Starts the server from source on port 8081, with SQLite in the data directory; it also serves the web app, but only the one built into server/frontend/dist.",
+      "note": "In the repository server/frontend/dist holds a placeholder: without the release build of the front end the server answers but the web app is not there. The database migration runs by itself at start.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "github.com/usememos/memos",
+      "interface": "Web app",
+      "root": ".",
+      "argv": [
+        "/usr/local/memos/entrypoint.sh",
+        "/usr/local/memos/memos"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/Dockerfile:57",
+      "has": "ENTRYPOINT [\"/usr/local/memos/entrypoint.sh\", \"/usr/local/memos/memos\"]",
+      "port": 5230,
+      "port_in": "scripts/Dockerfile:53",
+      "surface": "web",
+      "needs": {
+        "commands": [
+          {
+            "name": "builds of github.com/usememos/memos",
+            "at": "scripts/Dockerfile:22"
+          },
+          {
+            "name": "prepares of memos",
+            "at": "scripts/Dockerfile:15"
+          }
+        ],
+        "tools": [
+          {
+            "name": "docker",
+            "at": "scripts/Dockerfile:1"
+          }
+        ]
+      },
+      "what": "Starts the binary inside the image: the entrypoint fixes the permissions of the data directory, drops to the non-root user and launches memos on port 5230.",
+      "note": "It runs inside the image built from scripts/Dockerfile, with working directory /var/opt/memos: root is not a folder of the project.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/usememos/memos",
+      "root": ".",
+      "argv": [
+        "go",
+        "build",
+        "-o",
+        "\"$OUTPUT\"",
+        "./cmd/memos"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/build.sh:28",
+      "has": "go build -o \"$OUTPUT\" ./cmd/memos",
+      "what": "Compiles the binary into build/memos (or memos.exe).",
+      "note": "It is a line of scripts/build.sh, which first moves to the root and prepares the caches; no file declares the command that launches the script.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/usememos/memos",
+      "root": ".",
+      "argv": [
+        "go",
+        "build",
+        "-trimpath",
+        "-ldflags=\"-s -w -X github.com/usememos/memos/internal/version.Version=${VERSION} -X github.com/usememos/memos/internal/version.Commit=${COMMIT} -extldflags '-static'\"",
+        "-tags",
+        "netgo,osusergo",
+        "-o",
+        "memos",
+        "./cmd/memos"
+      ],
+      "shell": true,
+      "env": {
+        "CGO_ENABLED": "0",
+        "GOOS": "$TARGETOS",
+        "GOARCH": "$TARGETARCH"
+      },
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/Dockerfile:25",
+      "has": "-tags netgo,osusergo",
+      "needs": {
+        "env": [
+          {
+            "name": "VERSION",
+            "at": "scripts/Dockerfile:20"
+          },
+          {
+            "name": "COMMIT",
+            "at": "scripts/Dockerfile:17"
+          }
+        ],
+        "commands": [
+          {
+            "name": "prepares of memos",
+            "at": "scripts/Dockerfile:15"
+          },
+          {
+            "name": "prepares of github.com/usememos/memos",
+            "at": "scripts/Dockerfile:10"
+          }
+        ]
+      },
+      "what": "Compiles the static binary inside the image.",
+      "note": "The command is on several lines of one RUN (20 to 27); VERSION and COMMIT are build arguments of the image, BuildKit gives TARGETOS and TARGETARCH.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/usememos/memos",
+      "root": ".",
+      "argv": [
+        "go",
+        "build",
+        "-trimpath",
+        "-ldflags=\"-s -w -X github.com/usememos/memos/internal/version.Version=${{ needs.prepare.outputs.version }} -X github.com/usememos/memos/internal/version.Commit=${{ github.sha }} -extldflags '-static'\"",
+        "-tags",
+        "netgo,osusergo",
+        "-o",
+        "\"build/${output_name}\"",
+        "./cmd/memos"
+      ],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:138",
+      "has": "-tags netgo,osusergo",
+      "needs": {
+        "commands": [
+          {
+            "name": "prepares of memos",
+            "at": ".github/workflows/release.yml:78"
+          }
+        ],
+        "tools": [
+          {
+            "name": "go",
+            "at": ".github/workflows/release.yml:113"
+          }
+        ],
+        "files": [
+          {
+            "name": "server/frontend/dist",
+            "at": ".github/workflows/release.yml:116"
+          }
+        ]
+      },
+      "what": "Compiles the binary of one platform in the release workflow, after downloading the built front end.",
+      "note": "The step sets GOOS, GOARCH, GOARM and CGO_ENABLED from the matrix (lines 123 to 126).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "github.com/usememos/memos",
+      "root": ".",
+      "argv": [
+        "docker",
+        "build",
+        "--file",
+        "\"$REPO_ROOT/scripts/Dockerfile\"",
+        "--build-arg",
+        "VERSION=\"$build_version\"",
+        "--build-arg",
+        "COMMIT=\"$commit_sha\"",
+        "--tag",
+        "\"$image_tag\"",
+        "\"$REPO_ROOT\""
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/release_smoke_test.sh:172",
+      "has": "--build-arg VERSION=\"$build_version\"",
+      "inside": "scripts/release_smoke_test.sh",
+      "needs": {
+        "commands": [
+          {
+            "name": "prepares of memos",
+            "at": "scripts/release_smoke_test.sh:166"
+          }
+        ],
+        "tools": [
+          {
+            "name": "docker",
+            "at": "scripts/release_smoke_test.sh:170"
+          }
+        ]
+      },
+      "what": "Builds the candidate image from scripts/Dockerfile, inside the release test.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": "github.com/usememos/memos",
+      "root": ".",
+      "argv": [
+        "dlv",
+        "debug",
+        "./cmd/memos",
+        "--",
+        "--port",
+        "8081"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "port": 8081,
+      "rests_on": [
+        "AGENTS.md:39",
+        "cmd/memos/main.go:246",
+        "cmd/memos/main.go:61",
+        "go.mod:3"
+      ],
+      "why": "The project declares no debugger: Delve is the debugger of Go, and the package to start and the port are those of the start command.",
+      "what": "Starts the server under the Delve debugger on port 8081.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "memos",
+      "root": "web",
+      "argv": [
+        "pnpm",
+        "install",
+        "--frozen-lockfile"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/actions/setup-web/action.yml:23",
+      "has": "run: pnpm install --frozen-lockfile",
+      "needs": {
+        "tools": [
+          {
+            "name": "pnpm",
+            "at": ".github/actions/setup-web/action.yml:8"
+          },
+          {
+            "name": "node",
+            "at": ".github/actions/setup-web/action.yml:14"
+          }
+        ]
+      },
+      "what": "Installs the dependencies of the web app from the lockfile; it is the step of the composite action every front-end workflow uses.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "memos",
+      "targets": [
+        "github.com/usememos/memos"
+      ],
+      "root": "web",
+      "argv": [
+        "vite",
+        "build",
+        "--mode",
+        "release",
+        "--outDir=../server/frontend/dist",
+        "--emptyOutDir"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "web/package.json:11",
+      "has": "\"release\": \"vite build --mode release --outDir=../server/frontend/dist --emptyOutDir\"",
+      "needs": {
+        "commands": [
+          {
+            "name": "prepares of memos",
+            "at": ".github/actions/setup-web/action.yml:23"
+          }
+        ]
+      },
+      "what": "The release script: builds the web app into server/frontend/dist, from which the Go binary embeds it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "memos",
+      "targets": [
+        "github.com/usememos/memos"
+      ],
+      "root": "web",
+      "argv": [
+        "pnpm",
+        "release"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-canary-image.yml:24",
+      "has": "run: pnpm release",
+      "also_in": [
+        ".github/workflows/release.yml:78"
+      ],
+      "before": [
+        {
+          "root": "web",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/actions/setup-web/action.yml:23"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "pnpm",
+            "at": ".github/workflows/build-canary-image.yml:21"
+          }
+        ]
+      },
+      "what": "The release build of the front end in CI, for the canary image and for the release: it fills server/frontend/dist, then handed as an artifact to whoever compiles the server.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "memos",
+      "targets": [
+        "github.com/usememos/memos"
+      ],
+      "root": "web",
+      "argv": [
+        "pnpm",
+        "release"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/release_smoke_test.sh:166",
+      "has": "pnpm release",
+      "inside": "scripts/release_smoke_test.sh",
+      "what": "The release build of the front end inside the release test, before the candidate image is built.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "memos",
+      "root": "web",
+      "argv": [
+        "pnpm",
+        "test"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/frontend-tests.yml:34",
+      "has": "run: pnpm test",
+      "before": [
+        {
+          "root": "web",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/actions/setup-web/action.yml:23"
+        },
+        {
+          "root": "web",
+          "argv": [
+            "pnpm",
+            "lint"
+          ],
+          "declared_in": ".github/workflows/frontend-tests.yml:30"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "pnpm",
+            "at": ".github/workflows/frontend-tests.yml:26"
+          }
+        ]
+      },
+      "what": "Runs the Vitest tests of the web app in jsdom, after the install and the lint.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "memos",
+      "root": "web",
+      "argv": [
+        "vitest",
+        "run"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "web/package.json:15",
+      "has": "\"test\": \"vitest run\"",
+      "configured_in": "web/vitest.config.mts:17",
+      "needs": {
+        "commands": [
+          {
+            "name": "prepares of memos",
+            "at": ".github/actions/setup-web/action.yml:23"
+          }
+        ]
+      },
+      "what": "The test script: one run of the Vitest tests (tests/**/*.test.ts and .tsx, jsdom environment).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "memos",
+      "root": "web",
+      "argv": [
+        "vitest"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "interactive": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "web/package.json:16",
+      "has": "\"test:watch\": \"vitest\"",
+      "configured_in": "web/vitest.config.mts:17",
+      "what": "The test:watch script: the Vitest tests watching for changes, until a person stops it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "memos",
+      "root": "web",
+      "argv": [
+        "vitest",
+        "run",
+        "--coverage"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "web/package.json:17",
+      "has": "\"test:coverage\": \"vitest run --coverage\"",
+      "configured_in": "web/vitest.config.mts:17",
+      "what": "The test:coverage script: the Vitest tests with coverage.",
+      "note": "No Vitest coverage provider is among the dependencies of web/package.json.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "memos",
+      "interface": "Web app",
+      "root": "web",
+      "argv": [
+        "vite"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "web/package.json:9",
+      "has": "\"dev\": \"vite\"",
+      "port": 3001,
+      "port_in": "web/vite.config.mts:18",
+      "surface": "web",
+      "needs": {
+        "commands": [
+          {
+            "name": "starts of github.com/usememos/memos",
+            "at": "web/vite.config.mts:7"
+          },
+          {
+            "name": "prepares of memos",
+            "at": ".github/actions/setup-web/action.yml:23"
+          }
+        ]
+      },
+      "what": "The Vite dev server on port 3001: it serves the web app and forwards /api, /memos.api and /file to the server on localhost:8081 (or to DEV_PROXY_SERVER).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "memos",
+      "root": "web",
+      "argv": [
+        "vite",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "web/package.json:10",
+      "has": "\"build\": \"vite build\"",
+      "what": "The build script: the production build into web/dist.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "memos",
+      "root": "web",
+      "argv": [
+        "pnpm",
+        "build"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/frontend-tests.yml:48",
+      "has": "run: pnpm build",
+      "before": [
+        {
+          "root": "web",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/actions/setup-web/action.yml:23"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "pnpm",
+            "at": ".github/workflows/frontend-tests.yml:44"
+          }
+        ]
+      },
+      "what": "The production build in the workflow of the front-end tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "proto",
+      "targets": [
+        "github.com/usememos/memos",
+        "memos"
+      ],
+      "root": "proto",
+      "argv": [
+        "buf",
+        "generate"
+      ],
+      "source": "project",
+      "from_docs": true,
+      "grade": "dichiarato",
+      "declared_in": "AGENTS.md:61",
+      "has": "cd proto && buf generate",
+      "configured_in": "proto/buf.gen.yaml:1",
+      "needs": {
+        "services": [
+          {
+            "name": "buf.build",
+            "at": "proto/buf.gen.yaml:11"
+          }
+        ],
+        "tools": [
+          {
+            "name": "buf",
+            "at": "AGENTS.md:61"
+          }
+        ]
+      },
+      "what": "Regenerates from the definitions the Go code, the gateway and the OpenAPI document in proto/gen and the TypeScript in web/src/types/proto.",
+      "note": "The plugins are remote: it needs the network towards Buf's registry. The generated code is already in the repository, so it is needed only after a change to the proto files.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web app",
+      "root": "scripts",
+      "argv": [
+        "docker",
+        "compose",
+        "up"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "scripts/compose.yaml:2",
+      "has": "memos:",
+      "port": 5230,
+      "port_in": "scripts/compose.yaml:8",
+      "surface": "web",
+      "needs": {
+        "tools": [
+          {
+            "name": "docker",
+            "at": "scripts/compose.yaml:3"
+          }
+        ]
+      },
+      "what": "Starts the whole of Memos from the compose file, with the folder ~/.memos as its data.",
+      "note": "It starts the published image neosmemo/memos:stable, not this source. The file has no command of its own: docker compose up is the tool's command for a compose file.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Web app",
+      "root": ".",
+      "argv": [
+        "go",
+        "run",
+        "-buildvcs=true",
+        "./cmd/memos",
+        "--port",
+        "8081"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "port": 8081,
+      "port_in": "AGENTS.md:39",
+      "surface": "web",
+      "before": [
+        {
+          "root": "web",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/actions/setup-web/action.yml:23"
+        },
+        {
+          "root": "web",
+          "argv": [
+            "pnpm",
+            "release"
+          ],
+          "declared_in": "web/package.json:11"
+        }
+      ],
+      "rests_on": [
+        "AGENTS.md:39",
+        "web/package.json:11",
+        "server/frontend/frontend.go:20",
+        "cmd/memos/main.go:61",
+        "scripts/Dockerfile:15"
+      ],
+      "why": "No file starts everything from source: the system is one process, because the Go binary embeds and serves the web app, so it is enough to build the front end into server/frontend/dist first and then start the server.",
+      "what": "Starts the whole of Memos from this source: installs and builds the web app into the server, then starts the server on port 8081.",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [
+    {
+      "name": "MEMOS_PORT",
+      "secret": false,
+      "units": [
+        "github.com/usememos/memos"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "cmd/memos/main.go:123",
+      "required": false,
+      "default_in": "cmd/memos/main.go:61",
+      "set_in": [
+        {
+          "where": "dockerfile",
+          "at": "scripts/Dockerfile:53",
+          "how": "literal"
+        }
+      ],
+      "what": "The port the server listens on (also --port); 8081 from the code, 5230 in the image."
+    },
+    {
+      "name": "MEMOS_ADDR",
+      "secret": false,
+      "units": [
+        "github.com/usememos/memos"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "cmd/memos/main.go:122",
+      "required": false,
+      "default_in": "cmd/memos/main.go:64",
+      "set_in": [],
+      "what": "The address the server listens on (also --addr); empty, every interface."
+    },
+    {
+      "name": "MEMOS_UNIX_SOCK",
+      "secret": false,
+      "units": [
+        "github.com/usememos/memos"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "cmd/memos/main.go:124",
+      "required": false,
+      "default_in": "cmd/memos/main.go:66",
+      "set_in": [],
+      "what": "The Unix socket to listen on instead of address and port (also --unix-sock)."
+    },
+    {
+      "name": "MEMOS_DATA",
+      "secret": false,
+      "units": [
+        "github.com/usememos/memos"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "cmd/memos/main.go:125",
+        "cmd/memos/config.go:213"
+      ],
+      "required": false,
+      "default_in": "internal/profile/profile.go:76",
+      "set_in": [],
+      "what": "The data directory of the instance (also --data): SQLite database, attachments, caches; without it the profile chooses one."
+    },
+    {
+      "name": "MEMOS_DRIVER",
+      "secret": false,
+      "units": [
+        "github.com/usememos/memos"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "cmd/memos/main.go:126",
+        "cmd/memos/config.go:214"
+      ],
+      "required": false,
+      "default_in": "cmd/memos/main.go:60",
+      "set_in": [],
+      "what": "The database driver (also --driver): sqlite, mysql or postgres."
+    },
+    {
+      "name": "MEMOS_DSN",
+      "secret": true,
+      "units": [
+        "github.com/usememos/memos"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "cmd/memos/main.go:127",
+        "cmd/memos/config.go:215"
+      ],
+      "required": false,
+      "default_in": "internal/profile/profile.go:120",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "scripts/entrypoint.sh:50",
+          "how": "reference"
+        }
+      ],
+      "what": "The connection string of the database (also --dsn), with the credentials for MySQL and PostgreSQL; without it, the SQLite file in the data directory."
+    },
+    {
+      "name": "MEMOS_DSN_FILE",
+      "secret": false,
+      "units": [
+        "github.com/usememos/memos"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "scripts/entrypoint.sh:50",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "In the image, the path of a file that holds the connection string: the entrypoint reads it and sets MEMOS_DSN."
+    },
+    {
+      "name": "MEMOS_UID",
+      "secret": false,
+      "units": [
+        "github.com/usememos/memos"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "scripts/entrypoint.sh:5",
+      "required": false,
+      "default_in": "scripts/entrypoint.sh:5",
+      "set_in": [],
+      "what": "In the image, the user the entrypoint drops to before it starts the server."
+    },
+    {
+      "name": "MEMOS_GID",
+      "secret": false,
+      "units": [
+        "github.com/usememos/memos"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "scripts/entrypoint.sh:6",
+      "required": false,
+      "default_in": "scripts/entrypoint.sh:6",
+      "set_in": [],
+      "what": "In the image, the group the entrypoint drops to before it starts the server."
+    },
+    {
+      "name": "MEMOS_DEMO",
+      "secret": false,
+      "units": [
+        "github.com/usememos/memos"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "cmd/memos/main.go:121",
+      "required": false,
+      "default_in": "cmd/memos/main.go:59",
+      "set_in": [],
+      "what": "Demo mode (also --demo): loads the sample content on SQLite and uses a fixed key for the tokens."
+    },
+    {
+      "name": "MEMOS_INSTANCE_URL",
+      "secret": false,
+      "units": [
+        "github.com/usememos/memos"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "cmd/memos/main.go:128",
+      "required": false,
+      "feature": "robots.txt, sitemap.xml and absolute links",
+      "default_in": "cmd/memos/main.go:70",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "scripts/release_smoke_test.sh:241",
+          "how": "literal"
+        }
+      ],
+      "what": "The public address of the instance (also --instance-url)."
+    },
+    {
+      "name": "MEMOS_RATE_LIMIT",
+      "secret": false,
+      "units": [
+        "github.com/usememos/memos"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "cmd/memos/main.go:129",
+      "required": false,
+      "default_in": "cmd/memos/main.go:74",
+      "set_in": [],
+      "what": "Turns the request rate limits on or off (also --rate-limit)."
+    },
+    {
+      "name": "MEMOS_TRUSTED_PROXIES",
+      "secret": false,
+      "units": [
+        "github.com/usememos/memos"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "cmd/memos/main.go:130",
+      "required": false,
+      "default_in": "cmd/memos/main.go:77",
+      "set_in": [],
+      "what": "The proxies whose headers with the client's address the server accepts (also --trusted-proxies)."
+    },
+    {
+      "name": "MEMOS_LOG_LEVEL",
+      "secret": false,
+      "units": [
+        "github.com/usememos/memos"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "cmd/memos/main.go:30",
+      "required": false,
+      "default_in": "cmd/memos/main.go:73",
+      "set_in": [],
+      "what": "The log level (also --log-level)."
+    },
+    {
+      "name": "MEMOS_CONFIG_DIR",
+      "secret": false,
+      "units": [
+        "github.com/usememos/memos"
+      ],
+      "used_for": [
+        "starts",
+        "prepares"
+      ],
+      "read_in": [
+        "cmd/memos/main.go:273",
+        "cmd/memos/config.go:42"
+      ],
+      "required": false,
+      "default_in": "core/configuration/configuration.go:26",
+      "set_in": [],
+      "what": "The directory of the declarative configuration files (also --config-dir)."
+    },
+    {
+      "name": "MEMOS_CONFIG_APPLY",
+      "secret": false,
+      "units": [
+        "github.com/usememos/memos"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "cmd/memos/main.go:266",
+      "required": false,
+      "default_in": "cmd/memos/main.go:76",
+      "set_in": [],
+      "what": "When to apply the declarative configuration: startup or off (also --config-apply)."
+    },
+    {
+      "name": "MEMOS_WEBHOOK_PRIVATE_NETWORK_ALLOWLIST",
+      "secret": false,
+      "units": [
+        "github.com/usememos/memos"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "cmd/memos/main.go:205",
+      "required": false,
+      "feature": "webhooks towards private networks",
+      "default_in": "cmd/memos/main.go:72",
+      "set_in": [],
+      "what": "The private destinations webhooks may reach (also --webhook-private-network-allowlist)."
+    },
+    {
+      "name": "MEMOS_ALLOW_PRIVATE_WEBHOOKS",
+      "secret": false,
+      "units": [
+        "github.com/usememos/memos"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "cmd/memos/main.go:135",
+      "required": false,
+      "default_in": "cmd/memos/main.go:71",
+      "set_in": [],
+      "what": "Deprecated option that removes the private-network protection of webhooks (also --allow-private-webhooks)."
+    },
+    {
+      "name": "ProgramData",
+      "secret": false,
+      "units": [
+        "github.com/usememos/memos"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "internal/profile/profile.go:78",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "On Windows, the system folder under which the server puts its data when MEMOS_DATA is missing."
+    },
+    {
+      "name": "DEV_PROXY_SERVER",
+      "secret": false,
+      "units": [
+        "memos"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "web/vite.config.mts:8",
+      "required": false,
+      "default_in": "web/vite.config.mts:7",
+      "set_in": [],
+      "what": "The address of the server to which the Vite dev server forwards /api, /memos.api and /file; without it, http://localhost:8081."
+    },
+    {
+      "name": "DRIVER",
+      "secret": false,
+      "units": [
+        "github.com/usememos/memos"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        "store/test/store.go:122",
+        "store/test/main_test.go:14"
+      ],
+      "required": false,
+      "default_in": "store/test/store.go:124",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/backend-tests.yml:64",
+          "how": "empty"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/backend-tests.yml:80",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/upgrade-smoke.yml:66",
+          "how": "reference"
+        }
+      ],
+      "what": "The database the store tests run on: sqlite, mysql or postgres; empty, all three for the store/test package."
+    },
+    {
+      "name": "SKIP_CONTAINER_TESTS",
+      "secret": false,
+      "units": [
+        "github.com/usememos/memos"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "store/test/containers.go:85",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "At 1, skips the store tests that want a container."
+    },
+    {
+      "name": "MEMOS_TEST_IMAGE_BUILT",
+      "secret": false,
+      "units": [
+        "github.com/usememos/memos"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "store/test/containers.go:330",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "At 1, tells the upgrade tests that the local image memos-test:local is already built."
+    },
+    {
+      "name": "MEMOS_SMOKE_CANDIDATE_IMAGE",
+      "secret": false,
+      "units": [
+        "github.com/usememos/memos"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "scripts/release_smoke_test.sh:13",
+      "required": false,
+      "default_in": "scripts/release_smoke_test.sh:13",
+      "set_in": [],
+      "what": "An already built candidate image to try in the release test; without it the script builds one."
+    },
+    {
+      "name": "MEMOS_SMOKE_PREVIOUS_IMAGE",
+      "secret": false,
+      "units": [
+        "github.com/usememos/memos"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "scripts/release_smoke_test.sh:14",
+      "required": false,
+      "default_in": "scripts/release_smoke_test.sh:14",
+      "set_in": [],
+      "what": "The image of the stable version to try the upgrade from; without it the script derives it from the tags."
+    },
+    {
+      "name": "MEMOS_SMOKE_KEEP_RESOURCES",
+      "secret": false,
+      "units": [
+        "github.com/usememos/memos"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "scripts/release_smoke_test.sh:15",
+      "required": false,
+      "default_in": "scripts/release_smoke_test.sh:15",
+      "set_in": [],
+      "what": "At 1, leaves the containers and volumes of the release test after the run."
+    },
+    {
+      "name": "VERSION",
+      "secret": false,
+      "units": [
+        "github.com/usememos/memos"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": "scripts/Dockerfile:20",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-canary-image.yml:88",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:144",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:280",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "scripts/release_smoke_test.sh:172",
+          "how": "reference"
+        }
+      ],
+      "what": "Build argument of the image: the version written into the binary; without it the image build stops."
+    },
+    {
+      "name": "COMMIT",
+      "secret": false,
+      "units": [
+        "github.com/usememos/memos"
+      ],
+      "used_for": [
+        "builds",
+        "release"
+      ],
+      "read_in": "scripts/Dockerfile:24",
+      "required": false,
+      "default_in": "scripts/Dockerfile:17",
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-canary-image.yml:89",
+          "how": "reference"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:281",
+          "how": "reference"
+        },
+        {
+          "where": "script",
+          "at": "scripts/release_smoke_test.sh:173",
+          "how": "reference"
+        }
+      ],
+      "what": "Build argument of the image: the commit written into the binary."
+    },
+    {
+      "name": "DOCKER_HUB_USERNAME",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/build-canary-image.yml:70",
+        ".github/workflows/build-canary-image.yml:140",
+        ".github/workflows/release.yml:262",
+        ".github/workflows/release.yml:325"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-canary-image.yml:70",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-canary-image.yml:140",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:262",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:325",
+          "how": "secret"
+        }
+      ],
+      "what": "The name of the Docker Hub account with which the workflows publish the image."
+    },
+    {
+      "name": "DOCKER_HUB_TOKEN",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": [
+        ".github/workflows/build-canary-image.yml:71",
+        ".github/workflows/build-canary-image.yml:141",
+        ".github/workflows/release.yml:263",
+        ".github/workflows/release.yml:326"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-canary-image.yml:71",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-canary-image.yml:141",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:263",
+          "how": "secret"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:326",
+          "how": "secret"
+        }
+      ],
+      "what": "The Docker Hub token with which the workflows publish the image."
+    },
+    {
+      "name": "RENDER_DEPLOY_HOOK",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/demo-deploy.yml:12",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/demo-deploy.yml:12",
+          "how": "secret"
+        }
+      ],
+      "what": "The address of the Render hook that starts the deploy of the demo."
+    }
+  ],
+  "logins": [
+    {
+      "interface": "Web app",
+      "unit": "github.com/usememos/memos",
+      "method": "form",
+      "at": "web/src/components/PasswordSignInForm.tsx:87",
+      "has": "onSubmit={handleFormSubmit}",
+      "checked_at": "server/api/auth_service.go:84",
+      "account": {
+        "from": "registration",
+        "env": [],
+        "at": "server/api/user_service.go:236"
+      },
+      "needed_for": [
+        "Access token refresh",
+        "Personal access token creation",
+        "Memo creation",
+        "Memo comment",
+        "Memo reaction",
+        "Share link creation",
+        "Attachment upload",
+        "Audio transcription",
+        "Live memo refresh",
+        "Space invitation",
+        "Memo export",
+        "Memo import",
+        "Webhook registration",
+        "In-app notifications",
+        "Instance email test",
+        "Instance settings update",
+        "Identity provider setup",
+        "User creation by the administrator"
+      ],
+      "what": "Username and password in the form of /auth; on a new instance the first user who registers (/auth/signup) becomes the administrator."
+    },
+    {
+      "interface": "Web app",
+      "unit": "github.com/usememos/memos",
+      "method": "external provider",
+      "external": "OAuth2 provider",
+      "at": "web/src/components/IdentityProviderButtons.tsx:89",
+      "has": "handleSignInWithIdentityProvider(identityProvider)",
+      "checked_at": "server/api/auth_service_sso.go:210",
+      "account": {
+        "from": "external",
+        "env": []
+      },
+      "needed_for": [
+        "SSO sign-in"
+      ],
+      "what": "Sign-in with an OAuth2 provider the administrator configured: the button is there only after that configuration, and the account belongs to the provider."
+    },
+    {
+      "interface": null,
+      "unit": "github.com/usememos/memos",
+      "method": "token",
+      "at": "server/api/api.go:162",
+      "has": "r.Header.Get(\"Authorization\")",
+      "checked_at": "server/auth/authenticator.go:134",
+      "account": {
+        "from": "registration",
+        "env": [],
+        "at": "server/api/user_service_access_tokens.go:101"
+      },
+      "needed_for": [
+        "MCP tool call"
+      ],
+      "what": "Personal token (prefix memos_pat_) in the Authorization header, for the REST API and for /mcp: a signed-in user creates it from the settings."
+    }
+  ],
+  "gaps": [
+    {
+      "class": "no_tests",
+      "unit": "proto",
+      "what": "the buf module has no tests",
+      "why": "it holds only .proto definitions and their configuration; in CI it has a lint (buf lint) and a format check, which are not tests"
+    },
+    {
+      "class": "not_started",
+      "unit": "proto",
+      "what": "the buf module is not started",
+      "why": "it is a schema from which code is generated"
+    },
+    {
+      "class": "no_ui_tests",
+      "unit": "memos",
+      "interface": "Web app",
+      "what": "no test drives the web app in a browser",
+      "why": "the 202 tests are Vitest in jsdom with Testing Library (web/vitest.config.mts:18): no Playwright, Cypress or the like among the dependencies of web/package.json"
+    },
+    {
+      "class": "no_debug",
+      "unit": "memos",
+      "interface": "Web app",
+      "what": "no debug command for the web app, declared or proposed",
+      "why": "there is no .vscode/launch.json and no script with --inspect; a React app in the browser is debugged with the browser's tools connected to the dev server, which is not a command to attach to"
+    },
+    {
+      "class": "secret_in_source",
+      "unit": "github.com/usememos/memos",
+      "what": "the key that signs the tokens in demo mode is written in the code",
+      "why": "server/server.go:78 assigns a fixed string as the signing secret when the profile is in demo mode; outside demo mode the key is generated at first start and kept in the instance settings"
+    },
+    {
+      "class": "no_test_account",
+      "unit": "github.com/usememos/memos",
+      "interface": "Web app",
+      "what": "no ready account for a local run",
+      "why": "the repository creates no user: the first one is registered by hand at /auth/signup (and becomes the administrator); the demo content (store/seed) attaches to users declared in a configuration directory the repository does not give"
+    },
+    {
+      "class": "not_established",
+      "unit": "github.com/usememos/memos",
+      "what": "omitted scope on three Go test commands: ./server/..., the other group and go test ./...",
+      "why": "each command runs unit tests together with tests that open a real store or boot the server; the closed list of scope (unit, integration, ui) has no value for a mixed command"
+    },
+    {
+      "class": "not_established",
+      "unit": "github.com/usememos/memos",
+      "what": "how scripts/build.sh is launched",
+      "why": "no file declares the command that runs the script (no Makefile or task runner): the builds entry cites the go build line inside the script, without inside because no entry calls it"
+    },
+    {
+      "class": "not_established",
+      "unit": "github.com/usememos/memos",
+      "what": "the build of the Docker image in CI is not a command",
+      "why": "build-canary-image.yml:82 and release.yml:274 use the action docker/build-push-action with file ./scripts/Dockerfile: no line writes docker build, except scripts/release_smoke_test.sh:170 for the test image"
+    },
+    {
+      "class": "other_kind",
+      "unit": "github.com/usememos/memos",
+      "what": "declared commands of the back end that are none of the five kinds",
+      "why": "lint and checks: go mod tidy with git diff --exit-code (backend-tests.yml:33), go fix -diff ./... (backend-tests.yml:37), golangci-lint through an action (backend-tests.yml:40); release: scripts/release_version.sh (build-canary-image.yml:52, release.yml:59), sha256sum of the binaries (release.yml:187), docker buildx imagetools for the tags (build-canary-image.yml:153), curl to the Render hook (demo-deploy.yml:12), scripts/install.sh for whoever installs"
+    },
+    {
+      "class": "other_kind",
+      "unit": "memos",
+      "what": "declared commands of the front end that are none of the five kinds",
+      "why": "lint and format: the scripts lint, lint:fix and format (web/package.json:12, 13, 14) and pnpm lint in CI (frontend-tests.yml:30)"
+    },
+    {
+      "class": "other_kind",
+      "unit": "proto",
+      "what": "declared commands of the buf module that are none of the five kinds",
+      "why": "lint and format: buf lint through an action (proto-linter.yml:29) and buf format -d (proto-linter.yml:35)"
+    },
+    {
+      "class": "not_established",
+      "unit": "github.com/usememos/memos",
+      "what": "what the server needs when started with mysql or postgres",
+      "why": "the driver and the DSN are options of the start (--driver, --dsn): no file of the project declares a database beside the server, except the containers of the tests"
+    },
+    {
+      "class": "not_established",
+      "unit": null,
+      "what": "the development start with two processes (server on 8081 and Vite on 3001) as one command",
+      "why": "no file starts them together: they are the two starts entries of the modules, with the front end's dependency on the server written in web/vite.config.mts:7"
+    },
+    {
+      "class": "not_established",
+      "unit": "github.com/usememos/memos",
+      "what": "the names of the MEMOS_* variables are derived, not written",
+      "why": "the server reads them with Viper (prefix memos, dash to underscore: cmd/memos/main.go:104-106): the code writes only the keys (port, dsn, ...); MEMOS_PORT and MEMOS_DSN appear in full in scripts/Dockerfile:53 and scripts/entrypoint.sh:50, the other names follow the same rule"
+    },
+    {
+      "class": "not_established",
+      "unit": "github.com/usememos/memos",
+      "what": "variables and credentials that are not in environment",
+      "why": "the declarative configuration files may name any variable with ${env:NAME} (core/configuration/decode.go:176): the names are in the operator's files, not in the repository; the credentials of SMTP, S3, the AI providers and the OAuth2 providers are not variables but instance settings in the database; the variables of scripts/install.sh serve whoever installs a release, not testing, starting or building the project"
+    }
+  ]
+}

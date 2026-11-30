@@ -1,0 +1,278 @@
+{
+ "schema": "daodan/real-commands-expected/v1",
+ "case": "stack-jellyfin-ios",
+ "commit": "38cf41817f46cda9d3c24b81e8b4538894b2e363",
+ "made": "2026-11-29",
+ "commands": [
+  {
+   "kind": "prepares", "unit": "jellyfin-ios", "targets": ["jellyfin-ios", "Jellyfin"], "root": ".", "argv": ["npm", "ci", "--no-audit"],
+   "source": "ci", "grade": "dichiarato",
+   "declared_in": ".github/workflows/code-quality.yml:30", "has": "npm ci --no-audit",
+   "also_in": [".github/workflows/code-quality.yml:51", ".github/workflows/code-quality.yml:72", ".github/workflows/code-quality.yml:93", ".github/workflows/bump-version.yml:34", ".github/workflows/publish-beta.yml:43"],
+   "needs": {"tools": [{"name": "node 20", "at": ".nvmrc:1"}]},
+   "what": "Installs the npm dependencies from the lockfile.",
+   "note": "It runs the script postinstall of package.json; the Podfile resolves its pods from the node_modules it makes (ios/Podfile:1).",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares", "unit": "jellyfin-ios", "root": ".", "argv": ["npm", "install"],
+   "source": "project", "grade": "dichiarato", "from_docs": true, "configured_in": "package.json:1",
+   "declared_in": "README.md:49", "has": "npm install",
+   "needs": {"tools": [{"name": "node >=20.0.0", "at": "package.json:126"}]},
+   "what": "Installs the npm dependencies.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares", "unit": "jellyfin-ios", "targets": ["Jellyfin"], "root": ".", "argv": ["git", "apply", "patches/boost1760.patch", "||", "true"], "shell": true,
+   "source": "project", "grade": "dichiarato",
+   "declared_in": "package.json:5", "has": "git apply patches/boost1760.patch || true",
+   "needs": {"files": [{"name": "patches/boost1760.patch", "at": "package.json:5"}], "tools": [{"name": "git", "at": "package.json:5"}]},
+   "what": "Corrects the download address of boost in the podspec of react-native, after the npm install.",
+   "note": "npm runs it as postinstall; a failure of the patch is ignored.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares", "unit": "jellyfin-ios", "targets": ["Jellyfin"], "root": ".", "argv": ["expo", "prebuild", "--platform", "ios"],
+   "source": "project", "grade": "dichiarato",
+   "declared_in": "package.json:9", "has": "expo prebuild --platform ios",
+   "before": [{"root": ".", "argv": ["npm", "ci", "--no-audit"], "declared_in": ".github/workflows/code-quality.yml:30"}],
+   "what": "Generates the native project ios/ from app.json.",
+   "note": "The script is named build, but it compiles nothing: it writes the native project.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares", "unit": "jellyfin-ios", "targets": ["Jellyfin"], "root": ".", "argv": ["npm", "run", "build", "--", "--no-install"],
+   "source": "ci", "grade": "dichiarato",
+   "declared_in": ".github/workflows/bump-version.yml:48", "has": "npm run build -- --no-install",
+   "before": [{"root": ".", "argv": ["npm", "ci", "--no-audit"], "declared_in": ".github/workflows/bump-version.yml:34"}],
+   "needs": {"tools": [{"name": "node 20", "at": ".github/workflows/bump-version.yml:29"}]},
+   "what": "Runs the prebuild without installing, to write the new version in Info.plist.",
+   "note": "The step before it on the same runner rewrites app.json with jq (.github/workflows/bump-version.yml:47).",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares", "unit": "jellyfin-ios", "targets": ["Jellyfin"], "root": ".", "argv": ["npm", "run", "build", "--", "--no-install"],
+   "source": "project", "grade": "dichiarato", "inside": "scripts/bump_version",
+   "declared_in": "scripts/bump_version:32", "has": "npm run build -- --no-install",
+   "what": "The same prebuild, as a line of the version script.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares", "unit": ".", "targets": [".", "Jellyfin"], "root": ".", "argv": ["bundle", "install"],
+   "source": "convention", "grade": "dichiarato",
+   "declared_in": "Gemfile:1", "has": "rubygems.org",
+   "needs": {"tools": [{"name": "ruby 3.1", "at": ".github/workflows/publish-beta.yml:32"}]},
+   "what": "Installs the gems: CocoaPods and fastlane.",
+   "note": "CI installs them through the step ruby/setup-ruby with bundler-cache, which writes no command.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares", "unit": "Jellyfin", "root": ".", "argv": [],
+   "launcher": {"tool": "fastlane", "type": "cocoapods", "request": "lane beta", "podfile": "ios", "deployment": true},
+   "source": "project", "grade": "dichiarato", "inside": "fastlane/Fastfile:22",
+   "declared_in": "fastlane/Fastfile:35", "has": "cocoapods(",
+   "before": [{"root": ".", "argv": ["npm", "ci", "--no-audit"], "declared_in": ".github/workflows/publish-beta.yml:43"}],
+   "needs": {"tools": [{"name": "cocoapods 1.15.2", "at": "Gemfile:3"}, {"name": "node", "at": "ios/Podfile:1"}], "files": [{"name": "node_modules", "at": "ios/Podfile:1"}]},
+   "what": "Installs the pods in deployment mode, as an action of the lane beta.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares", "unit": "Jellyfin", "root": "ios", "argv": ["pod", "install"],
+   "source": "convention", "grade": "dichiarato",
+   "declared_in": "ios/Podfile:12", "has": "target 'Jellyfin'",
+   "before": [{"root": ".", "argv": ["npm", "ci", "--no-audit"], "declared_in": ".github/workflows/code-quality.yml:30"}],
+   "needs": {"tools": [{"name": "cocoapods 1.15.2", "at": "Gemfile:3"}, {"name": "node", "at": "ios/Podfile:1"}], "files": [{"name": "node_modules", "at": "ios/Podfile:1"}]},
+   "what": "Installs the pods and makes the Pods project of the workspace.",
+   "note": "The Xcode phase that checks the lockfile names it in its error message (ios/Jellyfin.xcodeproj/project.pbxproj:245).",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests", "unit": "jellyfin-ios", "root": ".", "argv": ["npx", "jest", "--coverage"], "runner": "jest", "scope": "unit",
+   "source": "ci", "grade": "dichiarato",
+   "declared_in": ".github/workflows/code-quality.yml:96", "has": "npx jest --coverage",
+   "before": [{"root": ".", "argv": ["npm", "ci", "--no-audit"], "declared_in": ".github/workflows/code-quality.yml:93"}],
+   "needs": {"tools": [{"name": "node 20", "at": ".github/workflows/code-quality.yml:88"}]},
+   "evidence": "components/__tests__/VideoPlayer.test.js:12",
+   "what": "Runs the 38 Jest test files with coverage.",
+   "note": "Preset jest-expo (package.json:14), environment jsdom; native modules and fetch are mocked in jest.setup.js.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests", "unit": "jellyfin-ios", "root": ".", "argv": ["jest", "--watchAll"], "runner": "jest", "scope": "unit", "interactive": true,
+   "source": "project", "grade": "dichiarato",
+   "declared_in": "package.json:11", "has": "jest --watchAll",
+   "before": [{"root": ".", "argv": ["npm", "ci", "--no-audit"], "declared_in": ".github/workflows/code-quality.yml:30"}],
+   "what": "Runs every Jest test and runs them again at each change.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts", "unit": "jellyfin-ios", "interface": "Mobile app", "root": ".", "argv": ["expo", "start", "--dev-client"],
+   "source": "project", "grade": "dichiarato",
+   "declared_in": "package.json:6", "has": "expo start --dev-client",
+   "port": null,
+   "before": [{"root": ".", "argv": ["npm", "ci", "--no-audit"], "declared_in": ".github/workflows/code-quality.yml:30"}],
+   "needs": {"tools": [{"name": "node >=20.0.0", "at": "package.json:126"}]},
+   "what": "Starts the Metro bundler that serves the JavaScript to a native build of the app.",
+   "note": "It shows nothing by itself: a Debug build of the module Jellyfin on a simulator or a device loads the bundle from it. The app goes past its first screen only with the address of a running Jellyfin server.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts", "unit": null, "whole_system": true, "interface": "Mobile app", "root": ".", "argv": ["expo", "run:ios"],
+   "source": "project", "grade": "dichiarato",
+   "declared_in": "package.json:8", "has": "expo run:ios",
+   "port": null,
+   "before": [
+    {"root": ".", "argv": ["npm", "ci", "--no-audit"], "declared_in": ".github/workflows/code-quality.yml:30"},
+    {"root": "ios", "argv": ["pod", "install"], "declared_in": "ios/Podfile:12"}
+   ],
+   "needs": {"tools": [{"name": "Xcode", "at": "fastlane/Fastfile:33"}, {"name": "node >=20.0.0", "at": "package.json:126"}]},
+   "what": "Builds the native app, starts the bundler and opens the app on a simulator or a device.",
+   "note": "Only on macOS. The app goes past its first screen only with the address of a running Jellyfin server.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts", "unit": "jellyfin-ios", "root": ".", "argv": ["expo", "run:android"],
+   "source": "project", "grade": "dichiarato",
+   "declared_in": "package.json:7", "has": "expo run:android",
+   "port": null,
+   "what": "Builds and opens the app on Android.",
+   "note": "Declared, but app.json lists only the platform ios (app.json:7) and there is no android project.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts", "unit": "Jellyfin", "targets": ["jellyfin-ios"], "interface": "Mobile app", "root": "ios", "shell": true,
+   "argv": ["open", "`$NODE_BINARY --print \"require('path').dirname(require.resolve('react-native/package.json')) + '/scripts/launchPackager.command'\"`"],
+   "source": "project", "grade": "dichiarato",
+   "declared_in": "ios/Jellyfin.xcodeproj/project.pbxproj:284", "has": "launchPackager.command",
+   "port": 8081, "port_in": "ios/Jellyfin.xcodeproj/project.pbxproj:284",
+   "needs": {"env": [{"name": "NODE_BINARY", "at": "ios/Jellyfin.xcodeproj/project.pbxproj:284"}, {"name": "RCT_METRO_PORT", "at": "ios/Jellyfin.xcodeproj/project.pbxproj:284"}, {"name": "RCT_NO_LAUNCH_PACKAGER", "at": "ios/Jellyfin.xcodeproj/project.pbxproj:284"}], "files": [{"name": "node_modules", "at": "ios/Jellyfin.xcodeproj/project.pbxproj:284"}]},
+   "what": "The build phase Start Packager of Xcode: opens the React Native packager when none answers on its port.",
+   "note": "The quotes are those of the shell; the project file escapes them.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts", "unit": "Jellyfin", "interface": "Mobile app", "root": "ios", "argv": [],
+   "launcher": {"tool": "Xcode", "type": "LaunchAction", "request": "launch", "scheme": "Jellyfin", "buildConfiguration": "Debug"},
+   "source": "project", "grade": "dichiarato",
+   "declared_in": "ios/Jellyfin.xcodeproj/xcshareddata/xcschemes/Jellyfin.xcscheme:43", "has": "LaunchAction",
+   "port": null,
+   "before": [
+    {"root": ".", "argv": ["npm", "ci", "--no-audit"], "declared_in": ".github/workflows/code-quality.yml:30"},
+    {"root": "ios", "argv": ["pod", "install"], "declared_in": "ios/Podfile:12"}
+   ],
+   "needs": {"tools": [{"name": "Xcode", "at": "fastlane/Fastfile:33"}]},
+   "what": "The Run of the scheme Jellyfin: builds the Debug configuration and opens the app.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "debug", "unit": "Jellyfin", "interface": "Mobile app", "root": "ios", "argv": [],
+   "launcher": {"tool": "Xcode", "type": "LaunchAction", "request": "launch", "scheme": "Jellyfin", "buildConfiguration": "Debug", "selectedDebuggerIdentifier": "Xcode.DebuggerFoundation.Debugger.LLDB"},
+   "source": "project", "grade": "dichiarato",
+   "declared_in": "ios/Jellyfin.xcodeproj/xcshareddata/xcschemes/Jellyfin.xcscheme:45", "has": "Xcode.DebuggerFoundation.Debugger.LLDB",
+   "before": [
+    {"root": ".", "argv": ["npm", "ci", "--no-audit"], "declared_in": ".github/workflows/code-quality.yml:30"},
+    {"root": "ios", "argv": ["pod", "install"], "declared_in": "ios/Podfile:12"}
+   ],
+   "needs": {"tools": [{"name": "Xcode", "at": "fastlane/Fastfile:33"}]},
+   "what": "The Run of the scheme Jellyfin under LLDB, for the native code.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds", "unit": "jellyfin-ios", "root": ".", "argv": ["npx", "expo", "export", "--platform", "ios"],
+   "source": "ci", "grade": "dichiarato",
+   "declared_in": ".github/workflows/code-quality.yml:54", "has": "npx expo export --platform ios",
+   "before": [{"root": ".", "argv": ["npm", "ci", "--no-audit"], "declared_in": ".github/workflows/code-quality.yml:51"}],
+   "needs": {"tools": [{"name": "node 20", "at": ".github/workflows/code-quality.yml:46"}]},
+   "what": "Bundles the JavaScript and the assets for iOS with Metro.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds", "unit": "Jellyfin", "root": "ios", "shell": true,
+   "argv": ["`\"$NODE_BINARY\" --print \"require('path').dirname(require.resolve('react-native/package.json')) + '/scripts/react-native-xcode.sh'\"`"],
+   "source": "project", "grade": "dichiarato",
+   "declared_in": "ios/Jellyfin.xcodeproj/project.pbxproj:224", "has": "react-native-xcode.sh",
+   "needs": {"env": [{"name": "NODE_BINARY", "at": "ios/Jellyfin.xcodeproj/project.pbxproj:224"}], "files": [{"name": "node_modules", "at": "ios/Jellyfin.xcodeproj/project.pbxproj:224"}]},
+   "what": "The build phase Bundle React Native code and images of Xcode: puts the JavaScript bundle in the app; a Debug build skips it.",
+   "note": "The quotes are those of the shell; the project file escapes them.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds", "unit": ".", "targets": ["Jellyfin"], "root": ".", "argv": ["bundle", "exec", "fastlane", "beta", "upload:${{ github.event.inputs.upload }}"], "shell": true,
+   "source": "ci", "grade": "dichiarato",
+   "declared_in": ".github/workflows/publish-beta.yml:89", "has": "bundle exec fastlane beta",
+   "before": [{"root": ".", "argv": ["npm", "ci", "--no-audit"], "declared_in": ".github/workflows/publish-beta.yml:43"}],
+   "needs": {
+    "env": [
+     {"name": "APP_STORE_CONNECT_API_KEY_KEY_ID", "at": "fastlane/Fastfile:25"},
+     {"name": "APP_STORE_CONNECT_API_KEY_ISSUER_ID", "at": "fastlane/Fastfile:26"},
+     {"name": "APP_STORE_CONNECT_API_KEY_KEY", "at": "fastlane/Fastfile:27"},
+     {"name": "FL_CODE_SIGN_IDENTITY", "at": "fastlane/Fastfile:28"},
+     {"name": "FL_PROVISIONING_PROFILE_SPECIFIER", "at": "fastlane/Fastfile:29"},
+     {"name": "PILOT_CHANGELOG", "at": ".github/workflows/publish-beta.yml:87"},
+     {"name": "PILOT_NOTIFY_EXTERNAL_TESTERS", "at": ".github/workflows/publish-beta.yml:88"}
+    ],
+    "tools": [{"name": "ruby 3.1", "at": ".github/workflows/publish-beta.yml:32"}, {"name": "node 20", "at": ".github/workflows/publish-beta.yml:38"}, {"name": "Xcode 26.6", "at": "fastlane/Fastfile:33"}],
+    "services": [{"name": "App Store Connect", "at": "fastlane/Fastfile:40"}]
+   },
+   "what": "Runs the lane beta: pods, signing, Release build and, when upload is true, the upload to TestFlight.",
+   "note": "The steps before it also import the signing certificate and the provisioning profile (.github/workflows/publish-beta.yml:45). Only on macOS.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds", "unit": "Jellyfin", "root": ".", "argv": [],
+   "launcher": {"tool": "fastlane", "type": "build_app", "request": "lane beta", "scheme": "Jellyfin", "workspace": "ios/Jellyfin.xcworkspace", "configuration": "Release"},
+   "source": "project", "grade": "dichiarato", "inside": "fastlane/Fastfile:22",
+   "declared_in": "fastlane/Fastfile:51", "has": "build_app(",
+   "needs": {"env": [{"name": "FL_CODE_SIGN_IDENTITY", "at": "fastlane/Fastfile:28"}, {"name": "FL_PROVISIONING_PROFILE_SPECIFIER", "at": "fastlane/Fastfile:29"}], "tools": [{"name": "Xcode 26.6", "at": "fastlane/Fastfile:33"}]},
+   "what": "Builds the signed Release archive of the scheme Jellyfin, as an action of the lane beta.",
+   "in_daodan": "not measured"
+  }
+ ],
+ "environment": [
+  {"name": "NODE_BINARY", "secret": false, "units": ["Jellyfin"], "used_for": ["builds", "starts"], "read_in": ["ios/Jellyfin.xcodeproj/project.pbxproj:224", "ios/Jellyfin.xcodeproj/project.pbxproj:284"], "required": true, "default_in": null, "set_in": [{"where": "env file", "at": "ios/.xcode.env", "how": "literal"}], "what": "The node executable that the build phases of Xcode run."},
+  {"name": "RCT_METRO_PORT", "secret": false, "units": ["Jellyfin"], "used_for": ["starts"], "read_in": "ios/Jellyfin.xcodeproj/project.pbxproj:284", "required": false, "default_in": "ios/Jellyfin.xcodeproj/project.pbxproj:284", "set_in": [], "what": "The port of the packager that the phase Start Packager looks for."},
+  {"name": "RCT_NO_LAUNCH_PACKAGER", "secret": false, "units": ["Jellyfin"], "used_for": ["starts"], "read_in": "ios/Jellyfin.xcodeproj/project.pbxproj:284", "required": false, "feature": "automatic start of the packager, off when it is set", "default_in": null, "set_in": [], "what": "When set, the phase Start Packager does nothing."},
+  {"name": "APP_STORE_CONNECT_API_KEY_KEY_ID", "secret": false, "units": ["."], "used_for": ["builds", "release"], "read_in": "fastlane/Fastfile:25", "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/publish-beta.yml:84", "how": "secret"}], "what": "The identifier of the App Store Connect API key.", "note": "An identifier, which CI keeps as a secret."},
+  {"name": "APP_STORE_CONNECT_API_KEY_ISSUER_ID", "secret": false, "units": ["."], "used_for": ["builds", "release"], "read_in": "fastlane/Fastfile:26", "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/publish-beta.yml:85", "how": "secret"}], "what": "The issuer of the App Store Connect API key.", "note": "An identifier, which CI keeps as a secret."},
+  {"name": "APP_STORE_CONNECT_API_KEY_KEY", "secret": true, "units": ["."], "used_for": ["builds", "release"], "read_in": "fastlane/Fastfile:27", "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/publish-beta.yml:86", "how": "secret"}], "what": "The private key of the App Store Connect API, in base64."},
+  {"name": "FL_CODE_SIGN_IDENTITY", "secret": false, "units": [".", "Jellyfin"], "used_for": ["builds", "release"], "read_in": "fastlane/Fastfile:28", "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/publish-beta.yml:79", "how": "secret"}], "what": "The name of the code signing identity.", "note": "A name, which CI decodes from the secret CODE_SIGN_64."},
+  {"name": "FL_PROVISIONING_PROFILE_SPECIFIER", "secret": false, "units": [".", "Jellyfin"], "used_for": ["builds", "release"], "read_in": "fastlane/Fastfile:29", "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/publish-beta.yml:80", "how": "secret"}], "what": "The name of the provisioning profile.", "note": "A name, which CI decodes from the secret PROFILE_NAME_64_EXPO."},
+  {"name": "PILOT_CHANGELOG", "secret": false, "units": ["."], "used_for": ["release"], "read_in": ".github/workflows/publish-beta.yml:87", "required": false, "feature": "changelog of the TestFlight build", "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/publish-beta.yml:87", "how": "reference"}], "what": "The changelog shown to the testers, an input of the workflow that fastlane reads itself."},
+  {"name": "PILOT_NOTIFY_EXTERNAL_TESTERS", "secret": false, "units": ["."], "used_for": ["release"], "read_in": ".github/workflows/publish-beta.yml:88", "required": false, "feature": "notification of the external testers", "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/publish-beta.yml:88", "how": "reference"}], "what": "Whether the testers are notified, an input of the workflow that fastlane reads itself."},
+  {"name": "BUILD_CERTIFICATE_BASE64", "secret": true, "units": [], "used_for": ["release"], "read_in": ".github/workflows/publish-beta.yml:58", "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/publish-beta.yml:47", "how": "secret"}], "what": "The signing certificate with its private key, in base64."},
+  {"name": "BUILD_PROVISION_PROFILE_BASE64", "secret": false, "units": [], "used_for": ["release"], "read_in": ".github/workflows/publish-beta.yml:59", "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/publish-beta.yml:48", "how": "secret"}], "what": "The provisioning profile, in base64.", "note": "No credential in itself; CI keeps it as a secret."},
+  {"name": "KEYCHAIN_PASSWORD", "secret": true, "units": [], "used_for": ["release"], "read_in": [".github/workflows/publish-beta.yml:62", ".github/workflows/publish-beta.yml:64", ".github/workflows/publish-beta.yml:68"], "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/publish-beta.yml:49", "how": "literal"}], "what": "The password of the temporary keychain of the runner."},
+  {"name": "P12_PASSWORD", "secret": true, "units": [], "used_for": ["release"], "read_in": ".github/workflows/publish-beta.yml:67", "required": true, "default_in": null, "set_in": [{"where": "ci", "at": ".github/workflows/publish-beta.yml:50", "how": "secret"}], "what": "The password of the signing certificate."}
+ ],
+ "logins": [
+  {
+   "interface": "Home", "unit": null, "external": "Jellyfin Server", "method": "token",
+   "at": "components/NativeShellWebView.tsx:115", "has": "url.searchParams.get(AUTHORIZATION_PARAMETER)",
+   "account": {"from": "external", "env": [], "at": "features/downloads/hooks/useDownloadHandler.ts:122"},
+   "needed_for": ["File download", "Access token reuse for downloads"],
+   "what": "The app takes the session token of the web interface from a download URL and uses it for its own requests to the server."
+  }
+ ],
+ "gaps": [
+  {"class": "no_ui_tests", "unit": "jellyfin-ios", "what": "No test drives the interface Mobile app on a device or a simulator.", "why": "The only runner is Jest, with rendered components and mocked native modules; no Detox, Maestro or XCUITest file is tracked."},
+  {"class": "no_tests", "unit": "Jellyfin", "what": "No test of the native project.", "why": "The scheme names the test target JellyfinTests (ios/Jellyfin.xcodeproj/xcshareddata/xcschemes/Jellyfin.xcscheme:36), but the project has one native target, Jellyfin, and no test file."},
+  {"class": "no_tests", "unit": ".", "what": "No test of the module of the Gemfile.", "why": "It holds only fastlane and CocoaPods, with no test file."},
+  {"class": "not_started", "unit": ".", "what": "The module of the Gemfile is not started.", "why": "It gives the tools of the release: fastlane and CocoaPods."},
+  {"class": "no_debug", "unit": "jellyfin-ios", "what": "No debug command for the JavaScript.", "why": "No launch configuration is tracked (.vscode holds only settings and extensions), and attaching to the JavaScript goes through the developer menu of the app on the device, not through a command."},
+  {"class": "no_debug", "unit": ".", "what": "No debug command for the module of the Gemfile.", "why": "It is not started."},
+  {"class": "port_not_declared", "unit": "jellyfin-ios", "what": "The port of expo start and of expo run:ios.", "why": "The scripts write none and neither metro.config.js nor app.json sets it; 8081 is written only in the Xcode phase Start Packager (ios/Jellyfin.xcodeproj/project.pbxproj:284), for the packager it opens."},
+  {"class": "not_established", "unit": "jellyfin-ios", "what": "The surface of the starts and of the debug configuration of the interface Mobile app.", "why": "The app runs on iOS, which is not in Daodan's list of surfaces (web, webview, desktop, android, windows): they are written without surface."},
+  {"class": "not_established", "unit": "jellyfin-ios", "what": "The command that regenerates languages.ts.", "why": "languages.ts:8 says scripts/generate_langs.js makes it and the script names node as its interpreter (scripts/generate_langs.js:1), but no file writes the command; the generated file is committed."},
+  {"class": "not_established", "unit": "Jellyfin", "what": "The variables that Xcode gives its build phases (PODS_ROOT, PROJECT_DIR, CONFIGURATION and the like) and those of the CI runner (RUNNER_TEMP, GITHUB_ENV, the version of .github/workflows/bump-version.yml:40).", "why": "Xcode, GitHub Actions and the workflow itself set them: they are not in environment, since nobody gives them a value."},
+  {"class": "not_established", "unit": null, "what": "The variables of the SonarCloud scan (SONAR_TOKEN, GITHUB_TOKEN) and the secret JF_BOT_TOKEN of the housekeeping workflows and of the version pull request.", "why": "None is read when the project is tested, started, built, prepared or debugged (.github/workflows/sonarcloud.yml:36, .github/workflows/bump-version.yml:61): they are not in environment."},
+  {"class": "environment_file", "unit": "Jellyfin", "what": "ios/.xcode.env, a tracked shell file that exports NODE_BINARY.", "why": "Its name is listed in environment; the value is not copied."},
+  {"class": "secret_in_source", "unit": null, "what": "The password of the temporary keychain is a literal of the workflow: .github/workflows/publish-beta.yml:49.", "why": "It protects a keychain that lives as long as the runner."},
+  {"class": "external_account_required", "unit": ".", "what": "The lane beta needs an Apple developer account: an App Store Connect API key, a signing certificate and a provisioning profile.", "why": "fastlane/Fastfile:23 stops without the variables, and the values are secrets of the CI."},
+  {"class": "external_account_required", "unit": "jellyfin-ios", "what": "Past Add Server the app needs a running Jellyfin server, and an account on it to sign in to the web interface.", "why": "The address is typed by a person and checked against the server (utils/ServerValidator.js:82); no file of the project starts a server or names one for tests."},
+  {"class": "no_test_account", "unit": "jellyfin-ios", "what": "No account for the sign-in of the web interface shown in Home.", "why": "The accounts are those of the user's own server."},
+  {"class": "outside_repository", "unit": "jellyfin-ios", "what": "The sign-in of a person: where the form is and which methods it offers.", "why": "It is in the web interface that the server gives to the web view (components/NativeShellWebView.tsx:212); no page of the project asks for credentials, so no login of method form is written."},
+  {"class": "outside_repository", "unit": null, "what": "The Renovate preset github>jellyfin/.github//renovate-presets/nodejs.", "why": ".github/renovate.json:4 extends it from another repository."},
+  {"class": "other_kind", "unit": "jellyfin-ios", "what": "npm run lint (eslint \".\", package.json:10, .github/workflows/code-quality.yml:33), npx tsc --noEmit (.github/workflows/code-quality.yml:75), scripts/bump_version and the commands of the workflow Bump Version (jq on app.json, npm version, git add), the SonarCloud and CodeQL scans.", "why": "Lint, type check, release and analysis."},
+  {"class": "other_kind", "unit": ".", "what": "The release part of the lane beta (upload_to_testflight, fastlane/Fastfile:58) and the signing steps of the workflow (security create-keychain, security import and the others, .github/workflows/publish-beta.yml:61 to 75).", "why": "Release: they have no use in a local run or a test."}
+ ]
+}

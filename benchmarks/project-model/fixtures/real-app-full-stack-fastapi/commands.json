@@ -1,0 +1,792 @@
+{
+ "schema": "daodan/real-commands-expected/v1",
+ "case": "app-full-stack-fastapi",
+ "commit": "aabb90126964a164e02aff39e7c385bb0598236d",
+ "made": "2026-11-29",
+ "commands": [
+  {
+   "kind": "tests", "unit": "app", "root": "backend",
+   "argv": ["uv", "run", "bash", "scripts/tests-start.sh", "Coverage for ${{ github.sha }}"], "shell": true,
+   "runner": "pytest", "scope": "integration", "source": "ci", "grade": "dichiarato",
+   "declared_in": ".github/workflows/test-backend.yml:34", "has": "uv run bash scripts/tests-start.sh",
+   "needs": {
+    "services": [{"name": "postgres", "at": ".github/workflows/test-backend.yml:29"}, {"name": "mailpit", "at": ".github/workflows/test-backend.yml:29"}],
+    "env": [{"name": "PROJECT_NAME", "at": "backend/app/core/config.py:29"}, {"name": "SECRET_KEY", "at": "backend/app/core/config.py:23"}, {"name": "DATABASE_URL", "at": "backend/app/core/config.py:31"}, {"name": "FIRST_SUPERUSER", "at": "backend/app/core/config.py:65"}, {"name": "FIRST_SUPERUSER_PASSWORD", "at": "backend/app/core/config.py:66"}],
+    "tools": [{"name": "python (.python-version)", "at": ".github/workflows/test-backend.yml:23"}, {"name": "uv", "at": ".github/workflows/test-backend.yml:25"}, {"name": "docker compose", "at": ".github/workflows/test-backend.yml:29"}]
+   },
+   "before": [
+    {"root": ".", "argv": ["docker", "compose", "down", "-v", "--remove-orphans"], "declared_in": ".github/workflows/test-backend.yml:28"},
+    {"root": ".", "argv": ["docker", "compose", "up", "-d", "--wait", "db", "mailpit"], "declared_in": ".github/workflows/test-backend.yml:29"},
+    {"root": "backend", "argv": ["uv", "run", "bash", "scripts/prestart.sh"], "declared_in": ".github/workflows/test-backend.yml:31"}
+   ],
+   "what": "Runs the pytest tests of the backend with coverage, on the database started with Compose and already migrated.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests", "unit": "app", "root": "backend",
+   "argv": ["coverage", "run", "-m", "pytest", "tests/"], "env": {"FASTAPI_ENV": "development"},
+   "runner": "pytest", "scope": "integration", "source": "project", "grade": "dichiarato",
+   "declared_in": "backend/scripts/test.sh:6", "has": "coverage run -m pytest tests/", "inside": "backend/scripts/test.sh",
+   "needs": {
+    "services": [{"name": "postgres", "at": "backend/app/core/db.py:7"}],
+    "env": [{"name": "FASTAPI_ENV", "at": "backend/scripts/test.sh:6"}, {"name": "PROJECT_NAME", "at": "backend/app/core/config.py:29"}, {"name": "SECRET_KEY", "at": "backend/app/core/config.py:23"}, {"name": "DATABASE_URL", "at": "backend/app/core/config.py:31"}, {"name": "FIRST_SUPERUSER", "at": "backend/app/core/config.py:65"}, {"name": "FIRST_SUPERUSER_PASSWORD", "at": "backend/app/core/config.py:66"}],
+    "commands": [{"name": "bash scripts/prestart.sh", "at": "backend/scripts/prestart.sh:7"}]
+   },
+   "what": "The runner's own command, inside scripts/test.sh: pytest under coverage on the tests folder, with the private route on; the script then prints the report and writes htmlcov.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests", "unit": "app", "root": ".",
+   "argv": ["docker", "compose", "exec", "-T", "backend", "bash", "scripts/tests-start.sh", "$@"], "shell": true,
+   "runner": "pytest", "scope": "integration", "source": "project", "grade": "dichiarato",
+   "declared_in": "scripts/test.sh:11", "has": "docker compose exec -T backend bash scripts/tests-start.sh",
+   "needs": {
+    "env": [{"name": "PROJECT_NAME", "at": "compose.yml:56"}, {"name": "SECRET_KEY", "at": "compose.yml:57"}, {"name": "FIRST_SUPERUSER", "at": "compose.yml:58"}, {"name": "FIRST_SUPERUSER_PASSWORD", "at": "compose.yml:59"}, {"name": "POSTGRES_PASSWORD", "at": "compose.yml:31"}],
+    "tools": [{"name": "docker compose", "at": "scripts/test.sh:7"}]
+   },
+   "before": [
+    {"root": ".", "argv": ["docker", "compose", "build"], "declared_in": "scripts/test.sh:7"},
+    {"root": ".", "argv": ["docker", "compose", "down", "-v", "--remove-orphans"], "declared_in": "scripts/test.sh:8"},
+    {"root": ".", "argv": ["docker", "compose", "run", "--rm", "backend", "bash", "scripts/prestart.sh"], "declared_in": "scripts/test.sh:9"},
+    {"root": ".", "argv": ["docker", "compose", "up", "-d"], "declared_in": "scripts/test.sh:10"}
+   ],
+   "what": "The root script: builds the images, prepares the database, starts the stack and runs the backend tests inside the backend container.",
+   "note": "after the tests the script stops the stack and removes the volumes: docker compose down -v --remove-orphans (scripts/test.sh:12)",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests", "unit": "app", "root": ".",
+   "argv": ["docker-compose", "exec", "-T", "backend", "bash", "scripts/tests-start.sh", "$@"], "shell": true,
+   "runner": "pytest", "scope": "integration", "source": "project", "grade": "dichiarato",
+   "declared_in": "scripts/test-local.sh:16", "has": "docker-compose exec -T backend bash scripts/tests-start.sh",
+   "needs": {"tools": [{"name": "docker-compose", "at": "scripts/test-local.sh:13"}]},
+   "before": [
+    {"root": ".", "argv": ["docker-compose", "down", "-v", "--remove-orphans"], "declared_in": "scripts/test-local.sh:6"},
+    {"root": ".", "argv": ["sudo", "find", ".", "-type", "d", "-name", "__pycache__", "-exec", "rm", "-r", "{}", "\\+"], "declared_in": "scripts/test-local.sh:10"},
+    {"root": ".", "argv": ["docker-compose", "build"], "declared_in": "scripts/test-local.sh:13"},
+    {"root": ".", "argv": ["docker-compose", "run", "--rm", "backend", "bash", "scripts/prestart.sh"], "declared_in": "scripts/test-local.sh:14"},
+    {"root": ".", "argv": ["docker-compose", "up", "-d"], "declared_in": "scripts/test-local.sh:15"}
+   ],
+   "what": "The local variant of the same script, written with the old docker-compose command and without the final shutdown.",
+   "note": "the second step of before (sudo find ... rm) runs only when uname -s is Linux (scripts/test-local.sh:8)",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts", "unit": "app", "root": "backend",
+   "argv": ["fastapi", "run", "--workers", "4"],
+   "source": "project", "grade": "dichiarato",
+   "declared_in": "backend/Dockerfile:65", "has": "CMD [\"fastapi\", \"run\", \"--workers\", \"4\"]",
+   "port": 8000, "port_in": "compose.yml:81",
+   "needs": {
+    "services": [{"name": "postgres", "at": "compose.yml:52"}],
+    "env": [{"name": "PROJECT_NAME", "at": "compose.yml:56"}, {"name": "SECRET_KEY", "at": "compose.yml:57"}, {"name": "FIRST_SUPERUSER", "at": "compose.yml:58"}, {"name": "FIRST_SUPERUSER_PASSWORD", "at": "compose.yml:59"}, {"name": "DATABASE_URL", "at": "compose.yml:64"}],
+    "commands": [{"name": "bash scripts/prestart.sh", "at": "backend/scripts/prestart.sh:7"}]
+   },
+   "what": "The command of the image: starts the FastAPI backend with four workers; the app to start is app.main:app, written in pyproject.toml.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts", "unit": "app", "root": "backend",
+   "argv": ["uv", "run", "fastapi", "dev"],
+   "source": "project", "from_docs": true, "grade": "dichiarato",
+   "declared_in": "development.md:23", "has": "uv run fastapi dev",
+   "port": 8000, "port_in": "development.md:37",
+   "needs": {
+    "services": [{"name": "postgres", "at": "development.md:10"}, {"name": "mailpit", "at": "development.md:10"}],
+    "env": [{"name": "PROJECT_NAME", "at": "backend/app/core/config.py:29"}, {"name": "SECRET_KEY", "at": "backend/app/core/config.py:23"}, {"name": "DATABASE_URL", "at": "backend/app/core/config.py:31"}, {"name": "FIRST_SUPERUSER", "at": "backend/app/core/config.py:65"}, {"name": "FIRST_SUPERUSER_PASSWORD", "at": "backend/app/core/config.py:66"}]
+   },
+   "before": [
+    {"root": ".", "argv": ["docker", "compose", "up", "-d", "db", "mailpit"], "declared_in": "development.md:10"},
+    {"root": "backend", "argv": ["uv", "sync"], "declared_in": "development.md:16"},
+    {"root": "backend", "argv": ["uv", "run", "bash", "scripts/prestart.sh"], "declared_in": "development.md:17"}
+   ],
+   "what": "The start of the backend in development outside Docker, from the backend folder: only the documentation writes it; no file of code declares this command with uv.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts", "unit": "app", "root": "backend",
+   "argv": ["fastapi", "dev", "--host", "0.0.0.0"],
+   "source": "project", "grade": "dichiarato",
+   "declared_in": "compose.override.yml:42", "has": "- fastapi",
+   "port": 8000, "port_in": "compose.override.yml:36",
+   "needs": {
+    "services": [{"name": "postgres", "at": "compose.yml:52"}, {"name": "mailpit", "at": "compose.override.yml:67"}],
+    "env": [{"name": "FASTAPI_ENV", "at": "compose.override.yml:66"}, {"name": "SMTP_HOST", "at": "compose.override.yml:67"}, {"name": "SMTP_PORT", "at": "compose.override.yml:68"}, {"name": "SMTP_TLS", "at": "compose.override.yml:69"}, {"name": "PROJECT_NAME", "at": "compose.yml:56"}, {"name": "SECRET_KEY", "at": "compose.yml:57"}, {"name": "FIRST_SUPERUSER", "at": "compose.yml:58"}, {"name": "FIRST_SUPERUSER_PASSWORD", "at": "compose.yml:59"}, {"name": "DATABASE_URL", "at": "compose.yml:64"}],
+    "commands": [{"name": "bash scripts/prestart.sh", "at": "backend/scripts/prestart.sh:7"}]
+   },
+   "what": "The command of the backend service in the local stack: starts the backend in development mode, reloading when the code changes.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts", "unit": "app", "interface": "Frontend", "root": "backend",
+   "argv": ["fastapi", "run", "--workers", "4"],
+   "source": "project", "grade": "dichiarato",
+   "declared_in": "backend/Dockerfile:65", "has": "CMD [\"fastapi\", \"run\", \"--workers\", \"4\"]",
+   "port": 8000, "port_in": "compose.yml:81", "surface": "web",
+   "needs": {
+    "commands": [{"name": "builds of frontend", "at": "backend/Dockerfile:16"}, {"name": "bash scripts/prestart.sh", "at": "backend/scripts/prestart.sh:7"}],
+    "files": [{"name": "backend/app/frontend (the build of the frontend)", "at": "backend/app/main.py:36"}],
+    "services": [{"name": "postgres", "at": "compose.yml:52"}]
+   },
+   "what": "The interface as it runs in production and in the CI tests: the backend serves the built frontend at the root of the same port.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds", "unit": "app", "root": ".",
+   "argv": ["docker", "compose", "build"],
+   "source": "ci", "grade": "dichiarato",
+   "declared_in": ".github/workflows/test-docker-compose.yml:21", "has": "docker compose build", "also_in": [".github/workflows/playwright.yml:77"],
+   "needs": {"tools": [{"name": "docker compose", "at": ".github/workflows/test-docker-compose.yml:21"}]},
+   "what": "Builds the image of the backend, whose first stage also installs and builds the frontend.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds", "unit": "app", "root": ".",
+   "argv": ["docker", "compose", "build"],
+   "source": "project", "grade": "dichiarato",
+   "declared_in": "scripts/test.sh:7", "has": "docker compose build",
+   "needs": {"tools": [{"name": "docker compose", "at": "scripts/test.sh:7"}]},
+   "what": "The same command, first step of the root test script.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds", "unit": "app", "root": ".",
+   "argv": ["docker", "compose", "-f", "compose.yml", "-f", "compose.deploy.yml", "build"],
+   "source": "ci", "grade": "dichiarato",
+   "declared_in": ".github/workflows/deploy-docker-compose.yml:37", "has": "docker compose -f compose.yml -f compose.deploy.yml build",
+   "needs": {"env": [{"name": "DOMAIN", "at": ".github/workflows/deploy-docker-compose.yml:20"}, {"name": "PROJECT_NAME", "at": ".github/workflows/deploy-docker-compose.yml:21"}, {"name": "SECRET_KEY", "at": ".github/workflows/deploy-docker-compose.yml:22"}, {"name": "FIRST_SUPERUSER", "at": ".github/workflows/deploy-docker-compose.yml:23"}, {"name": "FIRST_SUPERUSER_PASSWORD", "at": ".github/workflows/deploy-docker-compose.yml:24"}, {"name": "POSTGRES_PASSWORD", "at": ".github/workflows/deploy-docker-compose.yml:29"}]},
+   "what": "Builds the images for the release on one's own server, with the production compose files.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "debug", "unit": "app", "root": "backend",
+   "argv": ["uvicorn", "app.main:app", "--reload"],
+   "launcher": {"tool": "vscode", "type": "debugpy", "request": "launch", "module": "uvicorn", "name": "Debug FastAPI Project backend: Python Debugger"},
+   "source": "project", "grade": "dichiarato",
+   "declared_in": ".vscode/launch.json:11", "has": "\"module\": \"uvicorn\"",
+   "port": null,
+   "needs": {"services": [{"name": "postgres", "at": "backend/app/core/db.py:7"}], "tools": [{"name": "debugpy (Python extension of VS Code)", "at": ".vscode/launch.json:9"}]},
+   "what": "The debug configuration of VS Code: starts uvicorn as a module under debugpy, from the backend folder, with the environment file of the root.",
+   "note": "the configuration writes no port: uvicorn's default stays",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests", "unit": "frontend", "interface": "Frontend", "root": ".",
+   "argv": ["docker", "compose", "run", "--rm", "playwright", "bunx", "playwright", "test", "--fail-on-flaky-tests", "--trace=retain-on-failure", "--shard=${{ matrix.shardIndex }}/${{ matrix.shardTotal }}"], "shell": true,
+   "runner": "playwright", "scope": "ui", "surface": "web", "source": "ci", "grade": "dichiarato",
+   "declared_in": ".github/workflows/playwright.yml:81", "has": "docker compose run --rm playwright bunx playwright test",
+   "port": 8000, "port_in": "compose.override.yml:90",
+   "needs": {
+    "services": [{"name": "backend", "at": "compose.override.yml:85"}, {"name": "mailpit", "at": "compose.override.yml:86"}, {"name": "postgres", "at": "compose.yml:52"}],
+    "env": [{"name": "FIRST_SUPERUSER", "at": "compose.override.yml:88"}, {"name": "FIRST_SUPERUSER_PASSWORD", "at": "compose.override.yml:89"}, {"name": "PLAYWRIGHT_BASE_URL", "at": "compose.override.yml:90"}, {"name": "VITE_API_URL", "at": "compose.override.yml:91"}, {"name": "MAILPIT_HOST", "at": "compose.override.yml:92"}],
+    "tools": [{"name": "bun 1.3.12", "at": ".github/workflows/playwright.yml:59"}, {"name": "python (.python-version)", "at": ".github/workflows/playwright.yml:62"}, {"name": "uv", "at": ".github/workflows/playwright.yml:69"}]
+   },
+   "before": [
+    {"root": "backend", "argv": ["uv", "sync"], "declared_in": ".github/workflows/playwright.yml:72"},
+    {"root": "frontend", "argv": ["bun", "ci"], "declared_in": ".github/workflows/playwright.yml:74"},
+    {"root": ".", "argv": ["bash", "scripts/generate-client.sh"], "declared_in": ".github/workflows/playwright.yml:76"},
+    {"root": ".", "argv": ["docker", "compose", "build"], "declared_in": ".github/workflows/playwright.yml:77"},
+    {"root": ".", "argv": ["docker", "compose", "down", "-v", "--remove-orphans"], "declared_in": ".github/workflows/playwright.yml:78"},
+    {"root": ".", "argv": ["docker", "compose", "run", "--rm", "backend", "bash", "scripts/prestart.sh"], "declared_in": ".github/workflows/playwright.yml:79"}
+   ],
+   "what": "Runs the Playwright tests in the playwright container, in four shards, against the backend that serves the built frontend.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests", "unit": "frontend", "interface": "Frontend", "root": "frontend",
+   "argv": ["bunx", "playwright", "test"],
+   "runner": "playwright", "scope": "ui", "surface": "web", "source": "project", "grade": "dichiarato",
+   "declared_in": "frontend/package.json:12", "has": "\"test\": \"bunx playwright test\"",
+   "port": 5173, "port_in": "frontend/playwright.config.ts:4",
+   "needs": {
+    "services": [{"name": "backend with FASTAPI_ENV development (private route)", "at": "frontend/tests/utils/privateApi.ts:17"}, {"name": "mailpit", "at": "frontend/tests/utils/mailpit.ts:20"}],
+    "env": [{"name": "FIRST_SUPERUSER", "at": "frontend/tests/config.ts:18"}, {"name": "FIRST_SUPERUSER_PASSWORD", "at": "frontend/tests/config.ts:19"}, {"name": "VITE_API_URL", "at": "frontend/tests/utils/privateApi.ts:7"}, {"name": "MAILPIT_HOST", "at": "frontend/tests/utils/mailpit.ts:20"}, {"name": "PLAYWRIGHT_BASE_URL", "at": "frontend/playwright.config.ts:4"}],
+    "commands": [{"name": "starts of frontend (Playwright starts it itself when PLAYWRIGHT_BASE_URL is missing)", "at": "frontend/playwright.config.ts:91"}],
+    "tools": [{"name": "the Playwright browsers (Chromium)", "at": "frontend/playwright.config.ts:42"}]
+   },
+   "what": "The test script of the frontend: runs the Playwright tests; without PLAYWRIGHT_BASE_URL it starts the Vite server on 5173 by itself.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests", "unit": "fastapi-full-stack-template", "interface": "Frontend", "root": ".",
+   "argv": ["bun", "run", "--filter", "frontend", "test"],
+   "runner": "playwright", "scope": "ui", "surface": "web", "source": "project", "grade": "dichiarato",
+   "declared_in": "package.json:11", "has": "\"test\": \"bun run --filter frontend test\"",
+   "what": "The test script of the root: forwards to the test script of the frontend.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests", "unit": "frontend", "interface": "Frontend", "root": "frontend",
+   "argv": ["bunx", "playwright", "test", "--ui"],
+   "runner": "playwright", "scope": "ui", "surface": "web", "source": "project", "grade": "dichiarato",
+   "declared_in": "frontend/package.json:13", "has": "\"test:ui\": \"bunx playwright test --ui\"",
+   "interactive": true,
+   "what": "The same tests in Playwright's interactive window: it needs a screen and a person.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests", "unit": "fastapi-full-stack-template", "interface": "Frontend", "root": ".",
+   "argv": ["bun", "run", "--filter", "frontend", "test:ui"],
+   "runner": "playwright", "scope": "ui", "surface": "web", "source": "project", "grade": "dichiarato",
+   "declared_in": "package.json:12", "has": "\"test:ui\": \"bun run --filter frontend test:ui\"",
+   "interactive": true,
+   "what": "The test:ui script of the root: forwards to the one of the frontend.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts", "unit": "frontend", "interface": "Frontend", "root": "frontend",
+   "argv": ["vite"],
+   "source": "project", "grade": "dichiarato",
+   "declared_in": "frontend/package.json:7", "has": "\"dev\": \"vite\"",
+   "port": 5173, "port_in": "frontend/playwright.config.ts:4", "surface": "web",
+   "needs": {
+    "services": [{"name": "backend", "at": "frontend/src/main.tsx:18"}],
+    "env": [{"name": "VITE_API_URL", "at": "frontend/src/main.tsx:18"}]
+   },
+   "what": "The Vite development server of the frontend; it calls the backend at the address of VITE_API_URL.",
+   "note": "5173 is Vite's default port: vite.config.ts does not write it; playwright.config.ts, launch.json and FRONTEND_HOST take it for granted",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts", "unit": "fastapi-full-stack-template", "interface": "Frontend", "root": ".",
+   "argv": ["bun", "run", "--filter", "frontend", "dev"],
+   "source": "project", "grade": "dichiarato",
+   "declared_in": "package.json:9", "has": "\"dev\": \"bun run --filter frontend dev\"",
+   "port": 5173, "port_in": "frontend/playwright.config.ts:4", "surface": "web",
+   "what": "The dev script of the root: forwards to the dev script of the frontend.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts", "unit": "frontend", "interface": "Frontend", "root": "frontend",
+   "argv": ["bun", "run", "dev"],
+   "source": "project", "grade": "dichiarato",
+   "declared_in": "frontend/playwright.config.ts:91", "has": "command: 'bun run dev'",
+   "port": 5173, "port_in": "frontend/playwright.config.ts:4", "surface": "web",
+   "what": "The server Playwright starts before the tests when PLAYWRIGHT_BASE_URL is missing: the dev script of the frontend.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts", "unit": "frontend", "interface": "Frontend", "root": "frontend",
+   "argv": ["vite", "preview"],
+   "source": "project", "grade": "dichiarato",
+   "declared_in": "frontend/package.json:10", "has": "\"preview\": \"vite preview\"",
+   "port": null, "surface": "web",
+   "needs": {"commands": [{"name": "builds of frontend", "at": "frontend/package.json:8"}]},
+   "what": "Serves the build of the frontend locally with Vite.",
+   "note": "no file says the port; the build goes to ../backend/app/frontend (vite.config.ts:10)",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds", "unit": "frontend", "root": "frontend",
+   "argv": ["tsc", "-p", "tsconfig.build.json", "&&", "vite", "build"], "shell": true,
+   "source": "project", "grade": "dichiarato",
+   "declared_in": "frontend/package.json:8", "has": "\"build\": \"tsc -p tsconfig.build.json && vite build\"",
+   "what": "Checks the types without the tests and builds the frontend into backend/app/frontend.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds", "unit": "frontend", "root": "frontend",
+   "argv": ["bun", "run", "build"],
+   "source": "project", "grade": "dichiarato",
+   "declared_in": "backend/Dockerfile:16", "has": "RUN bun run build",
+   "needs": {"env": [{"name": "VITE_API_URL", "at": "backend/Dockerfile:14"}]},
+   "before": [{"root": "frontend", "argv": ["bun", "install"], "declared_in": "backend/Dockerfile:10"}],
+   "what": "The build of the frontend inside the first stage of the backend Dockerfile, with VITE_API_URL defaulting to empty.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds", "unit": "frontend", "root": ".",
+   "argv": ["bun", "run", "--filter", "frontend", "build"],
+   "source": "ci", "grade": "dichiarato",
+   "declared_in": ".github/workflows/deploy.yml:33", "has": "bun run --filter frontend build",
+   "needs": {"env": [{"name": "VITE_API_URL", "at": ".github/workflows/deploy.yml:36"}], "tools": [{"name": "bun 1.3.12", "at": ".github/workflows/deploy.yml:29"}]},
+   "before": [{"root": ".", "argv": ["bun", "ci"], "declared_in": ".github/workflows/deploy.yml:31"}],
+   "what": "The build of the frontend in the release workflow, with an empty VITE_API_URL so that it uses the same origin as the API.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "debug", "unit": "frontend", "interface": "Frontend", "root": "frontend",
+   "argv": [],
+   "launcher": {"tool": "vscode", "type": "chrome", "request": "launch", "url": "http://localhost:5173", "name": "Debug Frontend: Launch Chrome against http://localhost:5173"},
+   "source": "project", "grade": "dichiarato",
+   "declared_in": ".vscode/launch.json:23", "has": "Debug Frontend: Launch Chrome against http://localhost:5173",
+   "port": 5173, "port_in": ".vscode/launch.json:24", "surface": "web",
+   "needs": {"commands": [{"name": "starts of frontend", "at": "frontend/package.json:7"}], "tools": [{"name": "Chrome", "at": ".vscode/launch.json:21"}]},
+   "what": "The debug configuration of VS Code: opens Chrome on the development server already started, with the frontend folder as the root of the sources.",
+   "note": "it is not a command: the configuration has no words to run, only the URL and the root",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts", "unit": "emails", "root": "packages/react-email",
+   "argv": ["email", "dev", "--port", "3333"],
+   "source": "project", "grade": "dichiarato",
+   "declared_in": "packages/react-email/package.json:7", "has": "\"dev\": \"email dev --port 3333\"",
+   "port": 3333, "port_in": "packages/react-email/package.json:7", "surface": "web",
+   "what": "The local preview of the email templates, by React Email.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts", "unit": "fastapi-full-stack-template", "root": ".",
+   "argv": ["bun", "run", "--filter", "emails", "dev"],
+   "source": "project", "grade": "dichiarato",
+   "declared_in": "package.json:13", "has": "\"email:dev\": \"bun run --filter emails dev\"",
+   "port": 3333, "port_in": "packages/react-email/package.json:7", "surface": "web",
+   "what": "The email:dev script of the root: forwards to the dev script of the emails package.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds", "unit": "emails", "root": "packages/react-email",
+   "argv": ["email", "build"],
+   "source": "project", "grade": "dichiarato",
+   "declared_in": "packages/react-email/package.json:6", "has": "\"build\": \"email build\"",
+   "what": "The build of the React Email preview.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares", "unit": "emails", "root": "packages/react-email",
+   "argv": ["email", "export", "--outDir", "../../backend/app/email-templates"],
+   "source": "project", "grade": "dichiarato",
+   "declared_in": "packages/react-email/package.json:9", "has": "\"export\": \"email export --outDir ../../backend/app/email-templates\"", "targets": ["app"],
+   "what": "Exports the templates to HTML into the folder the backend reads at every send.",
+   "note": "the three exported files are in the repository: it needs running again only when a template changes",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares", "unit": "fastapi-full-stack-template", "root": ".",
+   "argv": ["bun", "run", "--filter", "emails", "export"],
+   "source": "project", "grade": "dichiarato",
+   "declared_in": "package.json:14", "has": "\"email:export\": \"bun run --filter emails export\"", "targets": ["app"],
+   "what": "The email:export script of the root: forwards to the export of the emails package.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares", "unit": "app", "root": "backend",
+   "argv": ["uv", "run", "bash", "scripts/prestart.sh"],
+   "source": "ci", "grade": "dichiarato",
+   "declared_in": ".github/workflows/test-backend.yml:31", "has": "uv run bash scripts/prestart.sh",
+   "needs": {
+    "services": [{"name": "postgres", "at": ".github/workflows/test-backend.yml:29"}],
+    "env": [{"name": "PROJECT_NAME", "at": "backend/app/core/config.py:29"}, {"name": "SECRET_KEY", "at": "backend/app/core/config.py:23"}, {"name": "DATABASE_URL", "at": "backend/app/core/config.py:31"}, {"name": "FIRST_SUPERUSER", "at": "backend/app/core/config.py:65"}, {"name": "FIRST_SUPERUSER_PASSWORD", "at": "backend/app/core/config.py:66"}],
+    "tools": [{"name": "python (.python-version)", "at": ".github/workflows/test-backend.yml:23"}, {"name": "uv", "at": ".github/workflows/test-backend.yml:25"}]
+   },
+   "before": [
+    {"root": ".", "argv": ["docker", "compose", "down", "-v", "--remove-orphans"], "declared_in": ".github/workflows/test-backend.yml:28"},
+    {"root": ".", "argv": ["docker", "compose", "up", "-d", "--wait", "db", "mailpit"], "declared_in": ".github/workflows/test-backend.yml:29"}
+   ],
+   "what": "Prepares the database before the tests: applies the migrations and creates the first superuser.",
+   "also_in": [".github/workflows/deploy.yml:42"],
+   "note": "in the Deploy workflow the same command prepares the production database, with the variables taken from the secrets of the repository",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares", "unit": "app", "root": ".",
+   "argv": ["docker", "compose", "run", "--rm", "backend", "bash", "scripts/prestart.sh"],
+   "source": "ci", "grade": "dichiarato",
+   "declared_in": ".github/workflows/test-docker-compose.yml:23", "has": "docker compose run --rm backend bash scripts/prestart.sh",
+   "needs": {
+    "env": [{"name": "PROJECT_NAME", "at": "compose.yml:56"}, {"name": "SECRET_KEY", "at": "compose.yml:57"}, {"name": "FIRST_SUPERUSER", "at": "compose.yml:58"}, {"name": "FIRST_SUPERUSER_PASSWORD", "at": "compose.yml:59"}, {"name": "POSTGRES_PASSWORD", "at": "compose.yml:31"}],
+    "services": [{"name": "postgres", "at": "compose.yml:52"}]
+   },
+   "before": [
+    {"root": ".", "argv": ["docker", "compose", "build"], "declared_in": ".github/workflows/test-docker-compose.yml:21"},
+    {"root": ".", "argv": ["docker", "compose", "down", "-v", "--remove-orphans"], "declared_in": ".github/workflows/test-docker-compose.yml:22"}
+   ],
+   "what": "Prepares the database in a container of the backend, before starting the stack.",
+   "also_in": [".github/workflows/playwright.yml:79"],
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares", "unit": "app", "root": ".",
+   "argv": ["docker", "compose", "-f", "compose.yml", "-f", "compose.deploy.yml", "run", "--rm", "backend", "bash", "scripts/prestart.sh"],
+   "source": "ci", "grade": "dichiarato",
+   "declared_in": ".github/workflows/deploy-docker-compose.yml:39", "has": "run --rm backend bash scripts/prestart.sh",
+   "needs": {"env": [{"name": "DOMAIN", "at": ".github/workflows/deploy-docker-compose.yml:20"}, {"name": "PROJECT_NAME", "at": ".github/workflows/deploy-docker-compose.yml:21"}, {"name": "SECRET_KEY", "at": ".github/workflows/deploy-docker-compose.yml:22"}, {"name": "FIRST_SUPERUSER", "at": ".github/workflows/deploy-docker-compose.yml:23"}, {"name": "FIRST_SUPERUSER_PASSWORD", "at": ".github/workflows/deploy-docker-compose.yml:24"}, {"name": "POSTGRES_PASSWORD", "at": ".github/workflows/deploy-docker-compose.yml:29"}]},
+   "before": [{"root": ".", "argv": ["docker", "compose", "-f", "compose.yml", "-f", "compose.deploy.yml", "build"], "declared_in": ".github/workflows/deploy-docker-compose.yml:37"}],
+   "what": "Prepares the production database in the release on one's own server.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares", "unit": "app", "root": ".",
+   "argv": ["docker", "compose", "run", "--rm", "backend", "bash", "scripts/prestart.sh"],
+   "source": "project", "grade": "dichiarato",
+   "declared_in": "scripts/test.sh:9", "has": "docker compose run --rm backend bash scripts/prestart.sh",
+   "before": [
+    {"root": ".", "argv": ["docker", "compose", "build"], "declared_in": "scripts/test.sh:7"},
+    {"root": ".", "argv": ["docker", "compose", "down", "-v", "--remove-orphans"], "declared_in": "scripts/test.sh:8"}
+   ],
+   "what": "The same step, in the root test script.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares", "unit": "app", "root": "backend",
+   "argv": ["alembic", "upgrade", "head"],
+   "source": "project", "grade": "dichiarato",
+   "declared_in": "backend/scripts/prestart.sh:7", "has": "alembic upgrade head", "inside": "backend/scripts/prestart.sh",
+   "configured_in": "backend/alembic.ini:5",
+   "needs": {"services": [{"name": "postgres", "at": "backend/app/alembic/env.py:34"}], "env": [{"name": "DATABASE_URL", "at": "backend/app/core/config.py:31"}, {"name": "PROJECT_NAME", "at": "backend/app/core/config.py:29"}, {"name": "SECRET_KEY", "at": "backend/app/core/config.py:23"}, {"name": "FIRST_SUPERUSER", "at": "backend/app/core/config.py:65"}, {"name": "FIRST_SUPERUSER_PASSWORD", "at": "backend/app/core/config.py:66"}]},
+   "what": "The first command of prestart.sh: applies the Alembic migrations up to the last one.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares", "unit": "app", "root": "backend",
+   "argv": ["python", "app/initial_data.py"],
+   "source": "project", "grade": "dichiarato",
+   "declared_in": "backend/scripts/prestart.sh:10", "has": "python app/initial_data.py", "inside": "backend/scripts/prestart.sh",
+   "needs": {
+    "services": [{"name": "postgres", "at": "backend/app/core/db.py:7"}],
+    "env": [{"name": "DATABASE_URL", "at": "backend/app/core/db.py:7"}, {"name": "PROJECT_NAME", "at": "backend/app/core/config.py:29"}, {"name": "SECRET_KEY", "at": "backend/app/core/config.py:23"}, {"name": "FIRST_SUPERUSER", "at": "backend/app/core/db.py:29"}, {"name": "FIRST_SUPERUSER_PASSWORD", "at": "backend/app/core/db.py:30"}],
+    "commands": [{"name": "alembic upgrade head", "at": "backend/scripts/prestart.sh:7"}]
+   },
+   "what": "The second command of prestart.sh: creates the first superuser, if it is missing.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares", "unit": ".", "root": ".",
+   "argv": ["bash", "scripts/generate-client.sh"],
+   "source": "ci", "grade": "dichiarato",
+   "declared_in": ".github/workflows/playwright.yml:76", "has": "bash scripts/generate-client.sh", "targets": ["app", "frontend"],
+   "needs": {"tools": [{"name": "bun 1.3.12", "at": ".github/workflows/playwright.yml:59"}, {"name": "python (.python-version)", "at": ".github/workflows/playwright.yml:62"}, {"name": "uv", "at": ".github/workflows/playwright.yml:69"}]},
+   "before": [
+    {"root": "backend", "argv": ["uv", "sync"], "declared_in": ".github/workflows/playwright.yml:72"},
+    {"root": "frontend", "argv": ["bun", "ci"], "declared_in": ".github/workflows/playwright.yml:74"}
+   ],
+   "what": "Regenerates the API client of the frontend from the OpenAPI schema of the backend, before building the images for the Playwright tests.",
+   "note": "the script writes the schema to frontend/openapi.json, calls the generate-client script of the frontend and then bun run lint",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares", "unit": ".", "root": ".",
+   "argv": ["bash", "./scripts/generate-client.sh"],
+   "source": "project", "grade": "dichiarato",
+   "declared_in": ".pre-commit-config.yaml:64", "has": "entry: bash ./scripts/generate-client.sh", "targets": ["app", "frontend"],
+   "what": "The same script as the pre-commit hook generate-frontend-sdk, when the backend or the client configuration changes.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares", "unit": ".", "root": "backend",
+   "argv": ["uv", "run", "python", "-c", "import app.main; import json; print(json.dumps(app.main.app.openapi()))", ">", "../openapi.json"], "shell": true,
+   "env": {"FASTAPI_ENV": "development"},
+   "source": "project", "grade": "dichiarato",
+   "declared_in": "scripts/generate-client.sh:7", "has": "print(json.dumps(app.main.app.openapi()))", "inside": "scripts/generate-client.sh", "targets": ["app", "frontend"],
+   "needs": {"env": [{"name": "PROJECT_NAME", "at": "backend/app/core/config.py:29"}, {"name": "SECRET_KEY", "at": "backend/app/core/config.py:23"}, {"name": "DATABASE_URL", "at": "backend/app/core/config.py:31"}, {"name": "FIRST_SUPERUSER", "at": "backend/app/core/config.py:65"}, {"name": "FIRST_SUPERUSER_PASSWORD", "at": "backend/app/core/config.py:66"}]},
+   "what": "The command of the script that writes the OpenAPI schema: imports the app of the backend, with the private route on, without starting it.",
+   "note": "the script enters backend (line 6) and then moves the file to frontend (line 9)",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares", "unit": ".", "root": ".",
+   "argv": ["bun", "run", "--filter", "frontend", "generate-client"],
+   "source": "project", "grade": "dichiarato",
+   "declared_in": "scripts/generate-client.sh:10", "has": "bun run --filter frontend generate-client", "inside": "scripts/generate-client.sh", "targets": ["frontend"],
+   "needs": {"files": [{"name": "frontend/openapi.json", "at": "scripts/generate-client.sh:9"}]},
+   "what": "The command of the script that generates the client: calls the generate-client script of the frontend on the schema just written.",
+   "note": "afterwards the script formats the generated code with bun run lint (line 11)",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares", "unit": "app", "root": "backend",
+   "argv": ["uv", "sync"],
+   "source": "ci", "grade": "dichiarato",
+   "declared_in": ".github/workflows/playwright.yml:72", "has": "uv sync",
+   "needs": {"tools": [{"name": "python (.python-version)", "at": ".github/workflows/playwright.yml:62"}, {"name": "uv", "at": ".github/workflows/playwright.yml:69"}]},
+   "what": "Installs the Python dependencies of the backend into the environment of the uv workspace.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares", "unit": "app", "root": ".",
+   "argv": ["uv", "sync", "--frozen", "--no-install-workspace", "--package", "app"],
+   "source": "project", "grade": "dichiarato",
+   "declared_in": "backend/Dockerfile:46", "has": "uv sync --frozen --no-install-workspace --package app",
+   "what": "The first Python install step in the backend image: installs third-party dependencies from the lock file without installing the workspace package yet.",
+   "note": "runs inside RUN --mount with uv.lock and pyproject.toml of the root",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares", "unit": "app", "root": ".",
+   "argv": ["uv", "sync", "--frozen", "--package", "app"],
+   "source": "project", "grade": "dichiarato",
+   "declared_in": "backend/Dockerfile:61", "has": "uv sync --frozen --package app",
+   "what": "The second Python install step in the backend image: installs the backend workspace package itself from the lock file.",
+   "note": "runs inside RUN --mount with uv.lock and pyproject.toml of the root",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares", "unit": ".", "root": ".",
+   "argv": ["uv", "sync", "--all-packages"],
+   "source": "ci", "grade": "dichiarato",
+   "declared_in": ".github/workflows/pre-commit.yml:57", "has": "uv sync --all-packages", "targets": [".", "app"],
+   "needs": {"tools": [{"name": "python (.python-version)", "at": ".github/workflows/pre-commit.yml:47"}, {"name": "uv", "at": ".github/workflows/pre-commit.yml:49"}]},
+   "what": "Installs the dependencies of the whole uv workspace, root and backend, before the pre-commit hooks.",
+   "note": "the Smokeshow workflow installs only the group it needs: uv sync --all-packages --no-dev --group github-actions (.github/workflows/smokeshow.yml:33)",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares", "unit": "frontend", "root": "frontend",
+   "argv": ["bun", "ci"],
+   "source": "ci", "grade": "dichiarato",
+   "declared_in": ".github/workflows/playwright.yml:74", "has": "bun ci",
+   "needs": {"tools": [{"name": "bun 1.3.12", "at": ".github/workflows/playwright.yml:59"}]},
+   "what": "Installs the dependencies of the frontend from the lock file, from the frontend folder.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares", "unit": "fastapi-full-stack-template", "root": ".",
+   "argv": ["bun", "ci"],
+   "source": "ci", "grade": "dichiarato",
+   "declared_in": ".github/workflows/deploy.yml:31", "has": "bun ci", "targets": ["frontend", "emails"],
+   "also_in": [".github/workflows/pre-commit.yml:59", ".github/workflows/playwright.yml:108"],
+   "needs": {"tools": [{"name": "bun 1.3.12", "at": ".github/workflows/deploy.yml:29"}]},
+   "what": "Installs from the root the dependencies of the whole Bun workspace, from the lock file.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares", "unit": "frontend", "root": "frontend",
+   "argv": ["bun", "install"],
+   "source": "project", "grade": "dichiarato",
+   "declared_in": "frontend/Dockerfile.playwright:17", "has": "RUN bun install",
+   "also_in": ["backend/Dockerfile:10"],
+   "what": "The install of the frontend dependencies in the two images: the one of the Playwright tests and the first stage of the one of the backend.",
+   "note": "in both images it runs in /app/frontend, after copying package.json and bun.lock of the root and package.json of the frontend",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares", "unit": "frontend", "root": "frontend",
+   "argv": ["openapi-ts"],
+   "source": "project", "grade": "dichiarato",
+   "declared_in": "frontend/package.json:11", "has": "\"generate-client\": \"openapi-ts\"",
+   "configured_in": "frontend/openapi-ts.config.ts:4",
+   "needs": {"files": [{"name": "frontend/openapi.json", "at": "frontend/openapi-ts.config.ts:4"}], "commands": [{"name": "the OpenAPI schema written by scripts/generate-client.sh", "at": "scripts/generate-client.sh:7"}]},
+   "what": "The generate-client script of the frontend: generates frontend/src/client from openapi.json.",
+   "note": "the generated client is in the repository: it needs running again only when the routes or the models of the backend change",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts", "unit": null, "whole_system": true, "root": ".",
+   "argv": ["docker", "compose", "up", "-d", "--wait", "backend", "adminer"],
+   "source": "ci", "grade": "dichiarato",
+   "declared_in": ".github/workflows/test-docker-compose.yml:24", "has": "docker compose up -d --wait backend adminer",
+   "port": 8000, "port_in": "compose.override.yml:36",
+   "ports": [{"service": "backend", "port": 8000, "port_in": "compose.override.yml:36"}, {"service": "adminer", "port": 8080, "port_in": "compose.override.yml:32"}, {"service": "db", "port": 5432, "port_in": "compose.override.yml:28"}],
+   "needs": {
+    "env": [{"name": "PROJECT_NAME", "at": "compose.yml:56"}, {"name": "SECRET_KEY", "at": "compose.yml:57"}, {"name": "FIRST_SUPERUSER", "at": "compose.yml:58"}, {"name": "FIRST_SUPERUSER_PASSWORD", "at": "compose.yml:59"}, {"name": "POSTGRES_PASSWORD", "at": "compose.yml:31"}],
+    "tools": [{"name": "docker compose", "at": ".github/workflows/test-docker-compose.yml:21"}]
+   },
+   "before": [
+    {"root": ".", "argv": ["docker", "compose", "build"], "declared_in": ".github/workflows/test-docker-compose.yml:21"},
+    {"root": ".", "argv": ["docker", "compose", "down", "-v", "--remove-orphans"], "declared_in": ".github/workflows/test-docker-compose.yml:22"},
+    {"root": ".", "argv": ["docker", "compose", "run", "--rm", "backend", "bash", "scripts/prestart.sh"], "declared_in": ".github/workflows/test-docker-compose.yml:23"}
+   ],
+   "what": "Starts backend and Adminer, and with them the database, and waits until they are healthy: the backend serves API and frontend on 8000.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts", "unit": null, "whole_system": true, "root": ".",
+   "argv": ["docker", "compose", "up", "-d"],
+   "source": "project", "grade": "dichiarato",
+   "declared_in": "scripts/test.sh:10", "has": "docker compose up -d",
+   "port": 8000, "port_in": "compose.override.yml:36",
+   "ports": [{"service": "backend", "port": 8000, "port_in": "compose.override.yml:36"}, {"service": "proxy", "port": 80, "port_in": "compose.override.yml:6"}, {"service": "proxy (Traefik dashboard)", "port": 8090, "port_in": "compose.override.yml:7"}, {"service": "adminer", "port": 8080, "port_in": "compose.override.yml:32"}, {"service": "db", "port": 5432, "port_in": "compose.override.yml:28"}, {"service": "mailpit", "port": 8025, "port_in": "compose.override.yml:74"}, {"service": "mailpit (SMTP)", "port": 1025, "port_in": "compose.override.yml:75"}, {"service": "playwright (report)", "port": 9323, "port_in": "compose.override.yml:100"}],
+   "needs": {
+    "env": [{"name": "PROJECT_NAME", "at": "compose.yml:56"}, {"name": "SECRET_KEY", "at": "compose.yml:57"}, {"name": "FIRST_SUPERUSER", "at": "compose.yml:58"}, {"name": "FIRST_SUPERUSER_PASSWORD", "at": "compose.yml:59"}, {"name": "POSTGRES_PASSWORD", "at": "compose.yml:31"}],
+    "tools": [{"name": "docker compose", "at": "scripts/test.sh:7"}]
+   },
+   "before": [
+    {"root": ".", "argv": ["docker", "compose", "build"], "declared_in": "scripts/test.sh:7"},
+    {"root": ".", "argv": ["docker", "compose", "down", "-v", "--remove-orphans"], "declared_in": "scripts/test.sh:8"},
+    {"root": ".", "argv": ["docker", "compose", "run", "--rm", "backend", "bash", "scripts/prestart.sh"], "declared_in": "scripts/test.sh:9"}
+   ],
+   "what": "Starts all the services of the root compose files: proxy, db, adminer, backend, mailpit and playwright.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts", "unit": null, "whole_system": true, "root": ".",
+   "argv": ["docker", "compose", "-f", "compose.yml", "-f", "compose.deploy.yml", "up", "-d"],
+   "source": "ci", "grade": "dichiarato",
+   "declared_in": ".github/workflows/deploy-docker-compose.yml:41", "has": "docker compose -f compose.yml -f compose.deploy.yml up -d",
+   "port": 443, "port_in": "compose.deploy.yml:9",
+   "ports": [{"service": "proxy", "port": 80, "port_in": "compose.deploy.yml:7"}, {"service": "proxy", "port": 443, "port_in": "compose.deploy.yml:9"}],
+   "needs": {
+    "env": [{"name": "DOMAIN", "at": ".github/workflows/deploy-docker-compose.yml:20"}, {"name": "PROJECT_NAME", "at": ".github/workflows/deploy-docker-compose.yml:21"}, {"name": "SECRET_KEY", "at": ".github/workflows/deploy-docker-compose.yml:22"}, {"name": "FIRST_SUPERUSER", "at": ".github/workflows/deploy-docker-compose.yml:23"}, {"name": "FIRST_SUPERUSER_PASSWORD", "at": ".github/workflows/deploy-docker-compose.yml:24"}, {"name": "SMTP_HOST", "at": ".github/workflows/deploy-docker-compose.yml:25"}, {"name": "SMTP_USER", "at": ".github/workflows/deploy-docker-compose.yml:26"}, {"name": "SMTP_PASSWORD", "at": ".github/workflows/deploy-docker-compose.yml:27"}, {"name": "EMAILS_FROM_EMAIL", "at": ".github/workflows/deploy-docker-compose.yml:28"}, {"name": "POSTGRES_PASSWORD", "at": ".github/workflows/deploy-docker-compose.yml:29"}, {"name": "SENTRY_DSN", "at": ".github/workflows/deploy-docker-compose.yml:30"}]
+   },
+   "before": [
+    {"root": ".", "argv": ["docker", "compose", "-f", "compose.yml", "-f", "compose.deploy.yml", "build"], "declared_in": ".github/workflows/deploy-docker-compose.yml:37"},
+    {"root": ".", "argv": ["docker", "compose", "-f", "compose.yml", "-f", "compose.deploy.yml", "run", "--rm", "backend", "bash", "scripts/prestart.sh"], "declared_in": ".github/workflows/deploy-docker-compose.yml:39"}
+   ],
+   "what": "The production start on one's own server: proxy with HTTPS, db, adminer and backend, without the development services.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts", "unit": null, "whole_system": true, "root": ".",
+   "argv": ["docker", "compose", "watch"],
+   "source": "project", "from_docs": true, "grade": "dichiarato",
+   "declared_in": "development.md:61", "has": "docker compose watch",
+   "configured_in": "compose.override.yml:47",
+   "port": 8000, "port_in": "compose.override.yml:36",
+   "needs": {
+    "env": [{"name": "PROJECT_NAME", "at": "compose.yml:56"}, {"name": "SECRET_KEY", "at": "compose.yml:57"}, {"name": "FIRST_SUPERUSER", "at": "compose.yml:58"}, {"name": "FIRST_SUPERUSER_PASSWORD", "at": "compose.yml:59"}, {"name": "POSTGRES_PASSWORD", "at": "compose.yml:31"}]
+   },
+   "before": [{"root": ".", "argv": ["docker", "compose", "run", "--rm", "backend", "bash", "scripts/prestart.sh"], "declared_in": "development.md:60"}],
+   "what": "The local start with synchronisation, written only in the documentation: it uses the develop.watch section of compose.override.yml, which copies the sources of the backend into the container and rebuilds the image when frontend or dependencies change.",
+   "in_daodan": "not measured"
+  }
+ ],
+ "environment": [
+  {"name": "PROJECT_NAME", "secret": false, "units": ["app"], "used_for": ["tests", "starts", "prepares", "debug", "release"], "read_in": "backend/app/core/config.py:29", "required": true, "default_in": null,
+   "set_in": [{"where": "env file", "at": ".env", "how": "literal"}, {"where": "compose", "at": "compose.yml:56", "how": "reference"}, {"where": "ci", "at": ".github/workflows/deploy.yml:46", "how": "variable"}, {"where": "ci", "at": ".github/workflows/deploy-docker-compose.yml:21", "how": "variable"}],
+   "what": "The name of the project: title of the API, subject and sender of the emails.", "note": "the code has no default, but the .env file of the root, kept in the repository, gives it a value in every local run and in the CI tests; the value was not read"},
+  {"name": "SECRET_KEY", "secret": true, "units": ["app"], "used_for": ["tests", "starts", "prepares", "debug", "release"], "read_in": "backend/app/core/config.py:23", "required": true, "default_in": null,
+   "set_in": [{"where": "env file", "at": ".env", "how": "literal"}, {"where": "compose", "at": "compose.yml:57", "how": "reference"}, {"where": "ci", "at": ".github/workflows/deploy.yml:47", "how": "secret"}, {"where": "ci", "at": ".github/workflows/deploy-docker-compose.yml:22", "how": "secret"}],
+   "what": "The key that signs the access tokens and the password reset tokens; the placeholder value is refused outside development.", "note": "the code has no default, but the .env file of the root, kept in the repository, gives it a value in every local run and in the CI tests; the value was not read"},
+  {"name": "DATABASE_URL", "secret": true, "units": ["app"], "used_for": ["tests", "starts", "prepares", "debug", "release"], "read_in": "backend/app/core/config.py:31", "required": true, "default_in": null,
+   "set_in": [{"where": "env file", "at": ".env", "how": "literal"}, {"where": "compose", "at": "compose.yml:64", "how": "reference"}, {"where": "ci", "at": ".github/workflows/deploy.yml:45", "how": "secret"}],
+   "what": "The address of PostgreSQL with user and password; in Compose it is built from POSTGRES_PASSWORD and points at the db service.", "note": "the code has no default, but the .env file of the root, kept in the repository, gives it a value in every local run and in the CI tests; the value was not read"},
+  {"name": "POSTGRES_PASSWORD", "secret": true, "units": [], "used_for": ["tests", "starts", "prepares", "release"], "read_in": ["compose.yml:31", "compose.yml:64"], "required": true, "default_in": null,
+   "set_in": [{"where": "env file", "at": ".env", "how": "literal"}, {"where": "ci", "at": ".github/workflows/deploy-docker-compose.yml:29", "how": "secret"}],
+   "what": "The password of the postgres user of the db service: only the compose files read it, for the database container and for DATABASE_URL of the backend.", "note": "the code has no default, but the .env file of the root, kept in the repository, gives it a value in every local run and in the CI tests; the value was not read"},
+  {"name": "FIRST_SUPERUSER", "secret": false, "units": ["app", "frontend"], "used_for": ["tests", "starts", "prepares", "debug", "release"], "read_in": ["backend/app/core/config.py:65", "frontend/tests/config.ts:18"], "required": true, "default_in": null,
+   "set_in": [{"where": "env file", "at": ".env", "how": "literal"}, {"where": "compose", "at": "compose.yml:58", "how": "reference"}, {"where": "compose", "at": "compose.override.yml:88", "how": "reference"}, {"where": "ci", "at": ".github/workflows/deploy.yml:48", "how": "variable"}, {"where": "ci", "at": ".github/workflows/deploy-docker-compose.yml:23", "how": "variable"}],
+   "what": "The email of the first superuser, created by the database preparation; the backend tests and the Playwright tests use it to log in.", "note": "the code has no default, but the .env file of the root, kept in the repository, gives it a value in every local run and in the CI tests; the value was not read"},
+  {"name": "FIRST_SUPERUSER_PASSWORD", "secret": true, "units": ["app", "frontend"], "used_for": ["tests", "starts", "prepares", "debug", "release"], "read_in": ["backend/app/core/config.py:66", "frontend/tests/config.ts:19"], "required": true, "default_in": null,
+   "set_in": [{"where": "env file", "at": ".env", "how": "literal"}, {"where": "compose", "at": "compose.yml:59", "how": "reference"}, {"where": "compose", "at": "compose.override.yml:89", "how": "reference"}, {"where": "ci", "at": ".github/workflows/deploy.yml:49", "how": "secret"}, {"where": "ci", "at": ".github/workflows/deploy-docker-compose.yml:24", "how": "secret"}],
+   "what": "The password of the first superuser; the placeholder value is refused outside development.", "note": "the code has no default, but the .env file of the root, kept in the repository, gives it a value in every local run and in the CI tests; the value was not read"},
+  {"name": "FASTAPI_ENV", "secret": false, "units": ["app"], "used_for": ["tests", "starts", "prepares"], "read_in": "backend/app/core/config.py:27", "required": false, "default_in": "backend/app/core/config.py:27",
+   "set_in": [{"where": "env file", "at": ".env", "how": "literal"}, {"where": "compose", "at": "compose.override.yml:66", "how": "literal"}, {"where": "script", "at": "backend/scripts/test.sh:6", "how": "literal"}, {"where": "script", "at": "scripts/generate-client.sh:7", "how": "literal"}],
+   "what": "The environment: with development the private route is mounted, Sentry stays off and the placeholder secrets only give a warning.", "note": "the .env file of the root gives it a value, not read: on that value depends whether a local run mounts the private route"},
+  {"name": "API_V1_STR", "secret": false, "units": ["app"], "used_for": ["tests", "starts"], "read_in": "backend/app/core/config.py:22", "required": false, "default_in": "backend/app/core/config.py:22", "set_in": [],
+   "what": "The prefix of all the routes of the API."},
+  {"name": "ACCESS_TOKEN_EXPIRE_MINUTES", "secret": false, "units": ["app"], "used_for": ["starts"], "read_in": "backend/app/core/config.py:25", "required": false, "default_in": "backend/app/core/config.py:25", "set_in": [],
+   "what": "The lifetime of the access token."},
+  {"name": "FRONTEND_HOST", "secret": false, "units": ["app"], "used_for": ["starts", "release"], "read_in": "backend/app/core/config.py:26", "required": false, "default_in": "backend/app/core/config.py:26",
+   "set_in": [{"where": "compose", "at": "compose.deploy.yml:50", "how": "reference"}],
+   "what": "The origin of the frontend: allowed by CORS and put in the links of the emails."},
+  {"name": "SENTRY_DSN", "secret": false, "units": ["app"], "used_for": ["starts", "release"], "read_in": "backend/app/core/config.py:30", "required": false, "feature": "error reporting", "default_in": "backend/app/core/config.py:30",
+   "set_in": [{"where": "compose", "at": "compose.yml:65", "how": "reference"}, {"where": "ci", "at": ".github/workflows/deploy-docker-compose.yml:30", "how": "variable"}],
+   "what": "The address of the Sentry project: without it error reporting stays off and the backend starts all the same."},
+  {"name": "SMTP_HOST", "secret": false, "units": ["app"], "used_for": ["tests", "starts", "release"], "read_in": "backend/app/core/config.py:45", "required": false, "feature": "email sending", "default_in": "backend/app/core/config.py:45",
+   "set_in": [{"where": "env file", "at": ".env", "how": "literal"}, {"where": "compose", "at": "compose.yml:60", "how": "reference"}, {"where": "compose", "at": "compose.override.yml:67", "how": "literal"}, {"where": "ci", "at": ".github/workflows/deploy-docker-compose.yml:25", "how": "variable"}],
+   "what": "The host of the mail server: without it the emails stay off and the backend starts all the same; in the local stack it is Mailpit.", "note": "the .env file of the root gives it a value, not read; an empty value does not count, because the settings ignore empty variables (backend/app/core/config.py:19)"},
+  {"name": "SMTP_PORT", "secret": false, "units": ["app"], "used_for": ["tests", "starts"], "read_in": "backend/app/core/config.py:44", "required": false, "default_in": "backend/app/core/config.py:44",
+   "set_in": [{"where": "env file", "at": ".env", "how": "literal"}, {"where": "compose", "at": "compose.override.yml:68", "how": "literal"}],
+   "what": "The port of the mail server.", "note": "the .env file of the root gives it a value, not read; an empty value does not count, because the settings ignore empty variables (backend/app/core/config.py:19)"},
+  {"name": "SMTP_TLS", "secret": false, "units": ["app"], "used_for": ["tests", "starts"], "read_in": "backend/app/core/config.py:42", "required": false, "default_in": "backend/app/core/config.py:42",
+   "set_in": [{"where": "env file", "at": ".env", "how": "literal"}, {"where": "compose", "at": "compose.override.yml:69", "how": "literal"}],
+   "what": "Whether the mail goes out with TLS.", "note": "the .env file of the root gives it a value, not read; an empty value does not count, because the settings ignore empty variables (backend/app/core/config.py:19)"},
+  {"name": "SMTP_SSL", "secret": false, "units": ["app"], "used_for": ["starts"], "read_in": "backend/app/core/config.py:43", "required": false, "default_in": "backend/app/core/config.py:43", "set_in": [],
+   "what": "Whether the mail goes out with SSL, when TLS is off."},
+  {"name": "SMTP_USER", "secret": false, "units": ["app"], "used_for": ["starts", "release"], "read_in": "backend/app/core/config.py:46", "required": false, "default_in": "backend/app/core/config.py:46",
+   "set_in": [{"where": "compose", "at": "compose.yml:61", "how": "reference"}, {"where": "ci", "at": ".github/workflows/deploy-docker-compose.yml:26", "how": "variable"}],
+   "what": "The user of the mail server, if it asks for one."},
+  {"name": "SMTP_PASSWORD", "secret": true, "units": ["app"], "used_for": ["starts", "release"], "read_in": "backend/app/core/config.py:47", "required": false, "default_in": "backend/app/core/config.py:47",
+   "set_in": [{"where": "compose", "at": "compose.yml:62", "how": "reference"}, {"where": "ci", "at": ".github/workflows/deploy-docker-compose.yml:27", "how": "secret"}],
+   "what": "The password of the mail server, if it asks for one."},
+  {"name": "EMAILS_FROM_EMAIL", "secret": false, "units": ["app"], "used_for": ["tests", "starts", "release"], "read_in": "backend/app/core/config.py:48", "required": false, "feature": "email sending", "default_in": "backend/app/core/config.py:48",
+   "set_in": [{"where": "env file", "at": ".env", "how": "literal"}, {"where": "compose", "at": "compose.yml:63", "how": "reference"}, {"where": "ci", "at": ".github/workflows/deploy-docker-compose.yml:28", "how": "variable"}],
+   "what": "The address of the sender: without it the emails stay off even with SMTP_HOST.", "note": "the .env file of the root gives it a value, not read; an empty value does not count, because the settings ignore empty variables (backend/app/core/config.py:19)"},
+  {"name": "EMAILS_FROM_NAME", "secret": false, "units": ["app"], "used_for": ["starts"], "read_in": "backend/app/core/config.py:49", "required": false, "default_in": "backend/app/core/config.py:54", "set_in": [],
+   "what": "The name of the sender; when it is missing it is the name of the project."},
+  {"name": "EMAIL_RESET_TOKEN_EXPIRE_HOURS", "secret": false, "units": ["app"], "used_for": ["starts"], "read_in": "backend/app/core/config.py:57", "required": false, "default_in": "backend/app/core/config.py:57", "set_in": [],
+   "what": "The hours the password reset link is valid for."},
+  {"name": "EMAIL_TEST_USER", "secret": false, "units": ["app"], "used_for": ["tests"], "read_in": "backend/app/core/config.py:64", "required": false, "default_in": "backend/app/core/config.py:64", "set_in": [],
+   "what": "The email of the normal user the backend tests create and use."},
+  {"name": "DOMAIN", "secret": false, "units": [], "used_for": ["starts", "release"], "read_in": ["compose.yml:44", "compose.yml:84", "compose.deploy.yml:41", "compose.deploy.yml:50", "compose.deploy.yml:53"], "required": false, "default_in": "compose.yml:84",
+   "set_in": [{"where": "ci", "at": ".github/workflows/deploy-docker-compose.yml:20", "how": "variable"}],
+   "what": "The domain Traefik routes to the backend and, with adminer in front, to Adminer: only the compose files read it; compose.deploy.yml wants it set (compose.deploy.yml:41)."},
+  {"name": "VITE_API_URL", "secret": false, "units": ["frontend"], "used_for": ["tests", "starts", "builds", "release"], "read_in": ["frontend/src/main.tsx:18", "frontend/tests/utils/privateApi.ts:7"], "required": false, "default_in": "frontend/src/main.tsx:18",
+   "set_in": [{"where": "compose", "at": "compose.override.yml:91", "how": "literal"}, {"where": "ci", "at": ".github/workflows/deploy.yml:36", "how": "literal"}, {"where": "dockerfile", "at": "backend/Dockerfile:14", "how": "literal"}, {"where": "env file", "at": "frontend/.env", "how": "literal"}],
+   "what": "The base address of the API, fixed when Vite builds or serves the frontend; empty means the same origin as the page. The test helper for the private API reads it too (frontend/tests/utils/privateApi.ts:7).", "note": "the file frontend/.env, kept in the repository, gives it the local value, which Vite and the Playwright tests read; the value was not read"},
+  {"name": "PLAYWRIGHT_BASE_URL", "secret": false, "units": ["frontend"], "used_for": ["tests"], "read_in": "frontend/playwright.config.ts:4", "required": false, "default_in": "frontend/playwright.config.ts:4",
+   "set_in": [{"where": "compose", "at": "compose.override.yml:90", "how": "literal"}],
+   "what": "The page the Playwright tests open; when it is missing Playwright starts the Vite server and uses that."},
+  {"name": "MAILPIT_HOST", "secret": false, "units": ["frontend"], "used_for": ["tests"], "read_in": ["frontend/tests/utils/mailpit.ts:20", "frontend/tests/utils/mailpit.ts:30"], "required": true, "default_in": null,
+   "set_in": [{"where": "env file", "at": "frontend/.env", "how": "literal"}, {"where": "compose", "at": "compose.override.yml:92", "how": "literal"}],
+   "what": "The HTTP address of Mailpit for the Playwright tests that read the recovery email: without it those tests fail.", "note": "outside Compose only the file frontend/.env, kept in the repository, gives it a value: Playwright loads it with dotenv (frontend/playwright.config.ts:2); the value was not read"},
+  {"name": "CI", "secret": false, "units": ["frontend"], "used_for": ["tests"], "read_in": "frontend/playwright.config.ts:19", "required": false, "default_in": null,
+   "set_in": [{"where": "compose", "at": "compose.override.yml:95", "how": "reference"}],
+   "what": "Tells Playwright it runs in CI: forbids test.only, retries twice, one worker, blob report."},
+  {"name": "PLAYWRIGHT_HTML_HOST", "secret": false, "units": [], "used_for": ["tests"], "read_in": "compose.override.yml:94", "required": false, "default_in": null,
+   "set_in": [{"where": "compose", "at": "compose.override.yml:94", "how": "literal"}],
+   "what": "The address on which Playwright serves the HTML report from the container: Playwright reads it, no line of the project does."},
+  {"name": "FASTAPI_CLOUD_TOKEN", "secret": true, "units": [], "used_for": ["release"], "read_in": ".github/workflows/deploy.yml:53", "required": true, "default_in": null,
+   "set_in": [{"where": "ci", "at": ".github/workflows/deploy.yml:53", "how": "secret"}],
+   "what": "The token for the release to FastAPI Cloud: only the fastapi deploy command of the Deploy workflow needs it."},
+  {"name": "FASTAPI_CLOUD_APP_ID", "secret": true, "units": [], "used_for": ["release"], "read_in": ".github/workflows/deploy.yml:54", "required": true, "default_in": null,
+   "set_in": [{"where": "ci", "at": ".github/workflows/deploy.yml:54", "how": "secret"}],
+   "what": "The id of the app on FastAPI Cloud, kept among the secrets of the repository: only the release needs it."},
+  {"name": "SMOKESHOW_AUTH_KEY", "secret": true, "units": [], "used_for": ["release"], "read_in": ".github/workflows/smokeshow.yml:47", "required": true, "default_in": null,
+   "set_in": [{"where": "ci", "at": ".github/workflows/smokeshow.yml:47", "how": "secret"}],
+   "what": "The key to publish the coverage report on Smokeshow: only the Smokeshow workflow needs it."}
+ ],
+ "logins": [
+  {
+   "interface": "Frontend", "unit": "app", "method": "form",
+   "at": "frontend/src/routes/login.tsx:35", "has": "createFileRoute(\"/login\")",
+   "checked_at": "backend/app/api/routes/login.py:30",
+   "account": {"from": "seed", "env": ["FIRST_SUPERUSER", "FIRST_SUPERUSER_PASSWORD"], "at": "backend/app/core/db.py:33"},
+   "needed_for": ["tests of frontend", "Login with email and password", "Current user data", "Item list", "Item creation", "Item update", "Item deletion", "Theme choice", "Profile update", "Password change", "Logout", "User list", "User creation from the Admin page", "User update", "User deletion"],
+   "what": "The Log In page with email and password: the first superuser, created by the database preparation (python app/initial_data.py), is the account a local run always has.",
+   "note": "it is the only account that opens the Admin page; it cannot delete itself (users.py:137). The Playwright tests log in with it once and save the session (frontend/tests/auth.setup.ts:12)"
+  },
+  {
+   "interface": "Frontend", "unit": "app", "method": "form",
+   "at": "frontend/src/routes/login.tsx:35", "has": "createFileRoute(\"/login\")",
+   "checked_at": "backend/app/api/routes/login.py:30",
+   "account": {"from": "fixture", "env": [], "at": "frontend/tests/utils/privateApi.ts:17"},
+   "needed_for": ["tests of frontend", "Deletion of one's own account"],
+   "what": "The same page with a normal user the Playwright tests create through the private route, with random email and password.",
+   "note": "the private route exists only with FASTAPI_ENV development (backend/app/api/main.py:13); email and password are made in the test (frontend/tests/utils/random.ts), not in a variable"
+  },
+  {
+   "interface": "Frontend", "unit": "app", "method": "form",
+   "at": "frontend/src/routes/login.tsx:35", "has": "createFileRoute(\"/login\")",
+   "checked_at": "backend/app/api/routes/login.py:30",
+   "account": {"from": "registration", "env": [], "at": "backend/app/api/routes/users.py:158"},
+   "needed_for": ["Deletion of one's own account"],
+   "what": "The Log In page with a normal user created from the Sign Up page (frontend/src/routes/signup.tsx:42), without email confirmation.",
+   "note": "registration itself redirects to /login without signing the user in (frontend/src/hooks/useAuth.ts:33)"
+  },
+  {
+   "interface": null, "unit": "app", "method": "token",
+   "at": "backend/app/api/routes/login.py:23", "has": "@router.post(\"/login/access-token\")",
+   "checked_at": "backend/app/api/deps.py:32",
+   "account": {"from": "seed", "env": ["FIRST_SUPERUSER", "FIRST_SUPERUSER_PASSWORD"], "at": "backend/app/core/db.py:33"},
+   "needed_for": ["tests of app", "Token check on API requests", "Test email", "Preview of the recovery email"],
+   "what": "The API alone: email and password, as an OAuth2 form, give a JWT token to send as Bearer; the first superuser is the account that is always there.",
+   "note": "the backend tests take the token of the superuser this way (backend/tests/utils/utils.py:22); the two routes of the test email and of the preview ask for a superuser and have no page"
+  },
+  {
+   "interface": null, "unit": "app", "method": "token",
+   "at": "backend/app/api/deps.py:16", "has": "OAuth2PasswordBearer",
+   "checked_at": "backend/app/api/deps.py:32",
+   "account": {"from": "fixture", "env": ["EMAIL_TEST_USER"], "at": "backend/tests/utils/user.py:42"},
+   "needed_for": ["tests of app"],
+   "what": "The same token for the normal user of the backend tests, which create it with the email of EMAIL_TEST_USER and a random password."
+  },
+  {
+   "interface": "Adminer", "unit": null, "external": "Postgres", "method": "form",
+   "at": "compose.yml:35", "has": "image: adminer",
+   "account": {"from": "seed", "env": ["POSTGRES_PASSWORD"], "at": "compose.yml:31"},
+   "needed_for": ["Database inspection with Adminer"],
+   "what": "The login form of Adminer: it asks for server, user and password of the database, and PostgreSQL checks them.",
+   "note": "the user is postgres and the database is app (compose.yml:23 and 32), the server is the db service; the database container creates the user at its first start with the password of POSTGRES_PASSWORD. No line of the project verifies the login: checked_at is missing"
+  }
+ ],
+ "gaps": [
+  {"class": "no_tests", "unit": "emails", "what": "The emails package has no tests.", "why": "packages/react-email holds only the templates (emails) and their components (ui): no test file, no runner among the dependencies."},
+  {"class": "no_tests", "unit": ".", "what": "The root of the uv workspace (scripts) has no tests.", "why": "scripts/prepare_release.py and scripts/add_latest_release_date.py have no tests; backend/tests/scripts has only an empty __init__.py."},
+  {"class": "not_started", "unit": ".", "what": "The root of the uv workspace is not started.", "why": "It is a virtual root: it holds command-line scripts for the workflows and for the hooks (release, client generation, tests), not a service."},
+  {"class": "no_unit_tests", "unit": "frontend", "what": "The frontend has only interface tests.", "why": "frontend/tests are Playwright tests; package.json has neither vitest nor jest, and no test file is under frontend/src."},
+  {"class": "no_unit_tests", "unit": "fastapi-full-stack-template", "what": "The npm root has only interface tests, and not its own.", "why": "Its test and test:ui scripts forward to the Playwright tests of the frontend (package.json:11-12); the root has no sources."},
+  {"class": "no_debug", "unit": "emails", "what": "No debug command for the email preview, neither declared nor proposed.", "why": "The start is the email command of React Email: no file says which runtime it runs on nor how a debugger attaches to it, and a proposal would be guessed."},
+  {"class": "no_debug", "unit": "fastapi-full-stack-template", "what": "No debug command for the npm root.", "why": "Its starts forward to the frontend and to the emails: the declared debug is the one of the frontend (.vscode/launch.json)."},
+  {"class": "port_not_declared", "unit": "frontend", "what": "The port of vite preview is written nowhere: the entry has port null.", "why": "frontend/package.json:10 writes only vite preview, vite.config.ts has no preview section and no other file names the port: the tool's default stays."},
+  {"class": "port_not_declared", "unit": "app", "what": "The port of the debug configuration of the backend (uvicorn under debugpy) is not written: the entry has port null.", "why": ".vscode/launch.json:11-15 passes uvicorn only app.main:app and --reload: uvicorn's default port stays, which no file of the project ties to this start."},
+  {"class": "other_kind", "unit": "app", "what": "Check and formatting of the backend: mypy app, ty check app, ruff check app, ruff format app --check (backend/scripts/lint.sh:6-9); ruff check app scripts --fix, ruff format app scripts (backend/scripts/format.sh:4-5).", "why": "Lint and format: none of the five kinds."},
+  {"class": "other_kind", "unit": "frontend", "what": "Check and formatting of the frontend: the lint script, biome check --write --unsafe ... ./ (frontend/package.json:9).", "why": "Lint and format: none of the five kinds."},
+  {"class": "other_kind", "unit": "emails", "what": "Check and formatting of the emails: the lint script, biome check --write --unsafe ... ./ (packages/react-email/package.json:8).", "why": "Lint and format: none of the five kinds."},
+  {"class": "other_kind", "unit": "fastapi-full-stack-template", "what": "The lint script of the npm root, bun run --filter frontend lint (package.json:10); scripts/generate-client.sh:11 (bun run lint) and the pre-commit hook local-biome-check (npm run lint, .pre-commit-config.yaml:29) call it.", "why": "Lint and format: none of the five kinds."},
+  {"class": "other_kind", "unit": ".", "what": "Commands of the uv root for checks and release: uv run prek run ... (.github/workflows/pre-commit.yml:62) and the hooks of .pre-commit-config.yaml; uv run python scripts/prepare_release.py prepare, current-version and release-notes (.github/workflows/prepare-release.yml:48, create-draft-release.yml:39-40); uv run python scripts/add_latest_release_date.py (.pre-commit-config.yaml:72); uv run fastapi deploy (.github/workflows/deploy.yml:51); uv run smokeshow upload backend/htmlcov (.github/workflows/smokeshow.yml:40); uv run coverage report --fail-under=90, from the backend folder (.github/workflows/test-backend.yml:44).", "why": "Checks, release and publication of reports: none of the five kinds."},
+  {"class": "environment_file", "unit": "app", "what": "Of the .env file of the root the names of the variables were read, not the values: eleven names (FASTAPI_ENV, PROJECT_NAME, SECRET_KEY, FIRST_SUPERUSER, FIRST_SUPERUSER_PASSWORD, SMTP_HOST, EMAILS_FROM_EMAIL, SMTP_TLS, SMTP_PORT, POSTGRES_PASSWORD, DATABASE_URL), all in environment with set_in env file.", "why": "It is a file of values kept in the repository: the backend reads it as env_file (backend/app/core/config.py:18), the Playwright tests read it (frontend/tests/config.ts:8) and so does the debug configuration (.vscode/launch.json:18), and no test workflow sets those variables. The values are not in this reference: if they are placeholders, the backend starts only with FASTAPI_ENV=development (config.py:74-77), and which value FASTAPI_ENV has in that file was not read."},
+  {"class": "environment_file", "unit": "frontend", "what": "Of the file frontend/.env the names of the variables were read, not the values: two names (VITE_API_URL, MAILPIT_HOST), both in environment with set_in env file.", "why": "It is a file of values kept in the repository: Vite reads it for the development server and for the build, Playwright loads it with dotenv (frontend/playwright.config.ts:2); development.md:43 says it points the frontend at the local backend, and the Deploy workflow overrides VITE_API_URL with an empty value (.github/workflows/deploy.yml:35-36). The addresses written there are not in this reference."},
+  {"class": "not_established", "unit": "frontend", "what": "Whether bunx playwright test, run from the frontend folder without Compose, reaches backend and Mailpit with the addresses of frontend/.env.", "why": "playwright.config.ts starts only the Vite server; backend, database and Mailpit must already run, and outside compose.override.yml VITE_API_URL and MAILPIT_HOST come from frontend/.env, whose values were not read."}
+ ]
+}
