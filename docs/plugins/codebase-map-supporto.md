@@ -189,7 +189,7 @@ Lo step `stack` (`scripts/technologies.py`) dà a ogni unità `frameworks`, `lib
 
 Ognuna delle 576 voci `project` con una regola del fork ha la sua `category` scritta: nessuna è `framework` solo per il default.
 
-Riconoscimento dello stack sul corpus, giro del 29 novembre 2026 (`benchmarks/project-model/results/daodan_stack.json`), 184 fixture su 186 con record; per nome conta un nome una volta per fixture, per unità ogni unità che lo tiene.
+Riconoscimento dello stack sul corpus, giro del 29 novembre 2026 (`benchmarks/project-model/results/daodan_stack.json`), 186 fixture su 186 con record; per nome conta un nome una volta per fixture, per unità ogni unità che lo tiene.
 
 | Famiglia | Fixture | Framework per nome | Framework per unità | Servizi |
 | --- | --- | --- | --- | --- |
@@ -199,8 +199,8 @@ Riconoscimento dello stack sul corpus, giro del 29 novembre 2026 (`benchmarks/pr
 | sys | 25 | 2 / 2 (100,0 %) | 1 / 2 (50,0 %), 1 sbagliato | nessuno atteso, 0 in più |
 | mix | 30 | 29 / 31 (93,5 %) | 32 / 37 (86,5 %), 0 sbagliati | 12 / 33 (36,4 %), 12 in più |
 | real | 15 | 155 / 163 (95,1 %) | 279 / 312 (89,4 %), 14 sbagliati | 59 / 124 (47,6 %), 35 in più |
-| stack | 39 | 368 / 393 (93,6 %) | 626 / 757 (82,7 %), 53 sbagliati | 185 / 451 (41,0 %), 157 in più |
-| tutte | 184 | 609 / 645 (94,4 %) | 995 / 1.166 (85,3 %), 68 sbagliati | 261 / 614 (42,5 %), 205 in più |
+| stack | 41 | 382 / 414 (92,3 %) | 669 / 812 (82,4 %), 54 sbagliati | 190 / 474 (40,1 %), 163 in più |
+| tutte | 186 | 623 / 666 (93,5 %) | 1.038 / 1.221 (85,0 %), 69 sbagliati | 266 / 637 (41,8 %), 211 in più |
 
 Che cosa vuol dire «supportata» per una voce della tabella che segue, a livelli. Riconosciuta: il fork di stack-analyser ha una regola per la voce (la colonna «Regola del fork»: `sì` se la voce viene dal catalogo del suo rilascio, `no` se il registro la nomina e il fork non la riconosce) e la riconosce da ciò che il progetto mostra (un pacchetto, un'immagine, un file, un sorgente). Lettura propria: ciò che Daodan legge del framework oltre al suo linguaggio, e vale solo per 4 voci (Vue.js, Svelte, Astro, Tailwind). Rotte e collegamenti fra le parti vengono dalle regole di collegamento che un modello scrive per ogni progetto e che `scripts/flows.py` applica a chiamate, decoratori e attributi, per qualunque framework. Le rotte lette dallo strumento del framework, nel container, sono quelle di Next.js (`next typegen`), React Router e Remix (`routes --json`), le rotte del server e le pagine di Nuxt (`nuxt prepare`, `loadNuxt`) e i moduli delle rotte di SvelteKit (`svelte-kit sync`). Gli eventi dei template li legge il compilatore del framework: con il metodo che chiamano per Angular (`parseTemplate`), con la riga e la colonna ma senza la funzione per Astro (`parse`: il gestore è una stringa di JavaScript). Non sono lette le pagine di Astro (`sync()` dell'API le elenca con l'hook `astro:routes:resolved` senza avviare l'app: misurato, non scritto) né le pagine di SvelteKit che sono solo un componente: per queste la rotta dal posto di un file è un buco dichiarato.
 
@@ -219,7 +219,7 @@ Che cosa vuol dire «supportata» per una voce della tabella che segue, a livell
 | AngularJS | `angularjs` | framework | sì | — | 1 |
 | Api Platform | `apiplatform` | framework | sì | — | 0 |
 | Apollo Server | `apollo-server` | framework | sì | — | 1 |
-| ASP.NET Core | `aspnetcore` | framework | sì | — | 6 |
+| ASP.NET Core | `aspnetcore` | framework | sì | — | 7 |
 | Assemble | `assemble` | framework | sì | — | 0 |
 | Astro | `astro` | framework | sì | frontmatter e `<script>` nello snapshot (`languages/sfc.py`), del template solo gli eventi (`entry_points/astro.py`); stili con il compilatore del framework (`indexers/css_astro.py`) | 1 |
 | Avalonia | `avalonia` | framework | sì | — | 0 |
@@ -297,7 +297,7 @@ Che cosa vuol dire «supportata» per una voce della tabella che segue, a livell
 | Materialize | `materialize-css` | framework | sì | — | 1 |
 | Meteor | `meteorjs` | framework | sì | — | 0 |
 | Metro | `metro-kotlin` | framework | sì | — | 1 |
-| Micronaut | `micronaut` | framework | sì | — | 0 |
+| Micronaut | `micronaut` | framework | sì | — | 1 |
 | Middleman | `middleman` | framework | sì | — | 0 |
 | Mithril | `mithriljs` | framework | sì | — | 0 |
 | MkDocs | `mkdocs` | framework | sì | — | 2 |
@@ -431,7 +431,7 @@ Che cosa vuol dire «supportata» per una voce della tabella che segue, a livell
 | Element Plus | `element-plus` | library | sì | — | 1 |
 | ELK.js | `elkjs` | library | sì | — | 0 |
 | ent. | `goent` | library | sì | — | 0 |
-| Entity Framework Core | `entity-framework-core` | library | sì | — | 6 |
+| Entity Framework Core | `entity-framework-core` | library | sì | — | 7 |
 | Expo Router | `expo-router` | library | sì | — | 3 |
 | Exposed | `exposed` | library | sì | — | 1 |
 | Feather Icons | `feathericons` | library | sì | — | 0 |
@@ -449,7 +449,7 @@ Che cosa vuol dire «supportata» per una voce della tabella che segue, a livell
 | Hibernate Reactive | `hibernate-reactive` | library | sì | — | 1 |
 | Horologist | `horologist` | library | sì | — | 1 |
 | HTMX | `htmx` | library | sì | — | 4 |
-| HTTPX | `httpx` | library | sì | — | 5 |
+| HTTPX | `httpx` | library | sì | — | 6 |
 | HugeIcons | `hugeicons` | library | sì | — | 0 |
 | Hyper | `hyper-rust` | library | sì | — | 1 |
 | Imago | `imago` | library | sì | — | 0 |
@@ -458,17 +458,17 @@ Che cosa vuol dire «supportata» per una voce della tabella che segue, a livell
 | Jinja | `jinja` | library | sì | — | 9 |
 | JMS Serializer | `jms-serializer` | library | sì | — | 1 |
 | Joi | `joijs` | library | sì | — | 0 |
-| jOOQ | `jooq` | library | sì | — | 0 |
+| jOOQ | `jooq` | library | sì | — | 1 |
 | jQuery | `jquery` | library | sì | — | 4 |
 | jQuery UI | `jquery-ui` | library | sì | — | 0 |
 | JSON Schema | `jsonschema` | library | sì | — | 4 |
-| Json.NET | `json-net` | library | sì | — | 1 |
+| Json.NET | `json-net` | library | sì | — | 2 |
 | Juniper | `juniper` | library | sì | — | 1 |
 | Keras | `keras` | library | sì | — | 0 |
 | keyring | `keyring` | library | sì | — | 1 |
 | Knex | `knex` | library | sì | — | 0 |
 | Koin | `koin` | library | sì | — | 2 |
-| kotlinx.html | `kotlinx-html` | library | sì | — | 0 |
+| kotlinx.html | `kotlinx-html` | library | sì | — | 1 |
 | kotlinx.serialization | `kotlinx-serialization` | library | sì | — | 2 |
 | Kysely | `kysely` | library | sì | — | 1 |
 | LangChain | `langchain` | library | sì | — | 1 |
@@ -485,7 +485,7 @@ Che cosa vuol dire «supportata» per una voce della tabella che segue, a livell
 | marshmallow | `marshmallow` | library | sì | — | 1 |
 | Material Design Icons | `materialdesignicons` | library | sì | — | 0 |
 | Material UI | `materialui` | library | sì | — | 1 |
-| Matplotlib | `matplotlib` | library | sì | — | 1 |
+| Matplotlib | `matplotlib` | library | sì | — | 2 |
 | MessagePack | `messagepack-dotnet` | library | sì | — | 1 |
 | MiniJinja | `minijinja` | library | sì | — | 1 |
 | Mlflow | `mlflow` | library | sì | — | 0 |
@@ -507,7 +507,7 @@ Che cosa vuol dire «supportata» per una voce della tabella che segue, a livell
 | Panache | `panache` | library | sì | — | 1 |
 | pandas | `pandas` | library | sì | — | 2 |
 | Passport | `passport` | library | sì | — | 2 |
-| Pebble | `pebble` | library | sì | — | 0 |
+| Pebble | `pebble` | library | sì | — | 1 |
 | Phosphor Icons | `phosphoreicons` | library | sì | — | 0 |
 | picocli | `picocli` | library | sì | — | 1 |
 | Pillow | `pillow` | library | sì | — | 6 |
@@ -519,7 +519,7 @@ Che cosa vuol dire «supportata» per una voce della tabella che segue, a livell
 | Protocol Buffers | `protobuf` | library | sì | — | 7 |
 | Pydantic | `pydantic` | library | sì | — | 7 |
 | Pytorch | `pytorch` | library | sì | — | 0 |
-| PyYAML | `pyyaml` | library | sì | — | 5 |
+| PyYAML | `pyyaml` | library | sì | — | 6 |
 | Qmgo | `qmgo` | library | sì | — | 1 |
 | Qute | `qute` | library | sì | — | 1 |
 | Radix Icons | `radixicons` | library | sì | — | 0 |
@@ -604,7 +604,7 @@ Che cosa vuol dire «supportata» per una voce della tabella che segue, a livell
 | XState | `xstate` | library | sì | — | 1 |
 | YARP | `yarp` | library | sì | — | 1 |
 | Zod | `zod` | library | sì | — | 7 |
-| .NET SDK | `dotnet` | tool | sì | — | 9 |
+| .NET SDK | `dotnet` | tool | sì | — | 10 |
 | Ada | `ada` | tool | sì | — | 0 |
 | Alembic | `alembic` | tool | sì | — | 5 |
 | Ansible | `ansible` | tool | sì | — | 0 |
@@ -648,7 +648,7 @@ Che cosa vuol dire «supportata» per una voce della tabella che segue, a livell
 | dbt | `dbt` | tool | sì | — | 0 |
 | Deno | `deno` | tool | sì | — | 1 |
 | Detox | `detox` | tool | sì | — | 1 |
-| Docker | `docker` | tool | sì | — | 45 |
+| Docker | `docker` | tool | sì | — | 46 |
 | Elixir | `elixir` | tool | sì | — | 4 |
 | Esbuild | `esbuild` | tool | sì | — | 9 |
 | Eslint | `eslint` | tool | sì | — | 25 |
@@ -656,14 +656,14 @@ Che cosa vuol dire «supportata» per una voce della tabella che segue, a livell
 | fastlane | `fastlane` | tool | sì | — | 2 |
 | Fern | `builtwithfern` | tool | sì | — | 0 |
 | Flyway | `flyway` | tool | sì | — | 0 |
-| FsCheck | `fscheck` | tool | sì | — | 0 |
+| FsCheck | `fscheck` | tool | sì | — | 1 |
 | Gatling | `gatling` | tool | sì | — | 1 |
 | GLSL | `glsl` | tool | sì | — | 0 |
 | GNU Autotools | `autotools` | tool | sì | — | 0 |
 | goenv | `goenv` | tool | sì | — | 0 |
 | Golang | `golang` | tool | sì | — | 21 |
 | GolangCI Lint | `golangcilint` | tool | sì | — | 3 |
-| Gradle | `gradle` | tool | sì | — | 26 |
+| Gradle | `gradle` | tool | sì | — | 27 |
 | Grafana K6 | `k6` | tool | sì | — | 0 |
 | GraphiQL | `graphiql` | tool | sì | — | 1 |
 | Grunt | `grunt` | tool | sì | — | 0 |
@@ -671,7 +671,7 @@ Che cosa vuol dire «supportata» per una voce della tabella che segue, a livell
 | Gunicorn | `gunicorn` | tool | sì | — | 8 |
 | Haskell | `haskell` | tool | sì | — | 0 |
 | Hatchling | `hatchling` | tool | sì | — | 13 |
-| Helm | `helm` | tool | sì | — | 4 |
+| Helm | `helm` | tool | sì | — | 5 |
 | Java | `java` | tool | sì | — | 0 |
 | JavaScript | `javascript` | tool | sì | — | 0 |
 | Jest | `jest` | tool | sì | — | 10 |
@@ -680,7 +680,7 @@ Che cosa vuol dire «supportata» per una voce della tabella che segue, a livell
 | JUnit | `junit` | tool | sì | — | 22 |
 | JUnit Jupiter | `junit-jupiter` | tool | sì | — | 17 |
 | Jupyter | `jupyter` | tool | sì | — | 0 |
-| Kotest | `kotest` | tool | sì | — | 0 |
+| Kotest | `kotest` | tool | sì | — | 1 |
 | Kotlin | `kotlin` | tool | sì | — | 0 |
 | kotlin.test | `kotlin-test` | tool | sì | — | 6 |
 | Lego | `goacmelego` | tool | sì | — | 0 |
@@ -697,13 +697,13 @@ Che cosa vuol dire «supportata» per una voce della tabella che segue, a livell
 | Mix | `mix` | tool | sì | — | 4 |
 | Mocha | `mochajs` | tool | sì | — | 1 |
 | Mockito | `mockito` | tool | sì | — | 11 |
-| MockK | `mockk` | tool | sì | — | 1 |
-| MockServer | `mockserver` | tool | sì | — | 0 |
+| MockK | `mockk` | tool | sì | — | 2 |
+| MockServer | `mockserver` | tool | sì | — | 1 |
 | MSTest | `mstest` | tool | sì | — | 1 |
 | mypy | `mypy` | tool | sì | — | 6 |
-| NodeJS | `nodejs` | tool | sì | — | 66 |
+| NodeJS | `nodejs` | tool | sì | — | 67 |
 | npm | `npm` | tool | sì | — | 21 |
-| NuGet | `nuget` | tool | sì | — | 9 |
+| NuGet | `nuget` | tool | sì | — | 10 |
 | NUnit | `nunit` | tool | sì | — | 1 |
 | nvm | `nvm` | tool | sì | — | 0 |
 | NX | `nxjs` | tool | sì | — | 1 |
@@ -728,12 +728,12 @@ Che cosa vuol dire «supportata» per una voce della tabella che segue, a livell
 | Prettier | `prettier` | tool | sì | — | 16 |
 | Protractor | `protractor` | tool | sì | — | 0 |
 | Pulumi | `pulumi` | tool | sì | — | 0 |
-| pytest | `pytest` | tool | sì | — | 11 |
-| Python | `python` | tool | sì | — | 19 |
+| pytest | `pytest` | tool | sì | — | 12 |
+| Python | `python` | tool | sì | — | 21 |
 | Quinoa | `quinoa` | tool | sì | — | 1 |
 | R | `r` | tool | sì | — | 0 |
 | Read The Docs | `readthedocs` | tool | sì | — | 0 |
-| Renovate | `renovate` | tool | sì | — | 9 |
+| Renovate | `renovate` | tool | sì | — | 10 |
 | Reqnroll | `reqnroll` | tool | sì | — | 1 |
 | REST Assured | `rest-assured` | tool | sì | — | 1 |
 | Robolectric | `robolectric` | tool | sì | — | 2 |
@@ -751,7 +751,7 @@ Che cosa vuol dire «supportata» per una voce della tabella che segue, a livell
 | ScalaTest | `scalatest` | tool | sì | — | 1 |
 | SCSS | `scss` | tool | sì | — | 0 |
 | setuptools | `setuptools` | tool | sì | — | 10 |
-| SharpFuzz | `sharpfuzz` | tool | sì | — | 0 |
+| SharpFuzz | `sharpfuzz` | tool | sì | — | 1 |
 | SonarLint | `sonarlint` | tool | sì | — | 0 |
 | sqlc | `sqlc` | tool | sì | — | 1 |
 | SQLDelight | `sqldelight` | tool | sì | — | 1 |
@@ -762,7 +762,7 @@ Che cosa vuol dire «supportata» per una voce della tabella che segue, a livell
 | Swift | `swift` | tool | sì | — | 2 |
 | Terraform | `terraform` | tool | sì | — | 4 |
 | Terragrunt | `terragrunt` | tool | sì | — | 0 |
-| Testcontainers | `testcontainers` | tool | sì | — | 4 |
+| Testcontainers | `testcontainers` | tool | sì | — | 5 |
 | TestNG | `testng` | tool | sì | — | 1 |
 | TravisCI | `travisci` | tool | sì | — | 1 |
 | ts-node | `tsnode` | tool | sì | — | 3 |
@@ -782,7 +782,7 @@ Che cosa vuol dire «supportata» per una voce della tabella che segue, a livell
 | Webpack Encore | `webpack-encore` | tool | sì | — | 1 |
 | WireMock | `wiremock-java` | tool | sì | — | 1 |
 | XO | `xo` | tool | sì | — | 0 |
-| xUnit | `xunit` | tool | sì | — | 4 |
+| xUnit | `xunit` | tool | sì | — | 5 |
 | Yarn | `yarn` | tool | sì | — | 0 |
 | Zig | `zig` | tool | sì | — | 0 |
 
@@ -1003,7 +1003,7 @@ Le voci di servizio del catalogo: 833, 830 di `kind` `service` e 3 di `kind` `pr
 | Cockroach Labs | `cockroach-labs` | database | — | sì | 0 |
 | CockroachDB | `cockroachdb` | database | — | sì | 0 |
 | Code Climate | `codeclimate` | servizio o API | — | sì | 0 |
-| Codecov | `codecov` | servizio o API | — | sì | 5 |
+| Codecov | `codecov` | servizio o API | — | sì | 6 |
 | CodeSandbox | `codesandbox` | servizio o API | — | sì | 0 |
 | CodeSandboxCI | `codesandboxci` | servizio o API | — | no | 0 |
 | Cohere AI | `cohereai` | servizio o API | — | no | 0 |
@@ -1017,7 +1017,7 @@ Le voci di servizio del catalogo: 833, 830 di `kind` `service` e 3 di `kind` `pr
 | Contentful | `contentful` | servizio o API | — | sì | 0 |
 | Contentstack | `contentstack` | servizio o API | — | sì | 0 |
 | Convex | `convexdb` | database | — | sì | 0 |
-| CoreDNS | `coredns` | servizio o API | — | no | 0 |
+| CoreDNS | `coredns` | servizio o API | — | no | 1 |
 | Couchbase | `couchbase` | database | — | sì | 0 |
 | Coveralls | `coveralls` | servizio o API | — | sì | 1 |
 | Coze | `coze` | servizio o API | — | sì | 0 |
@@ -1038,7 +1038,7 @@ Le voci di servizio del catalogo: 833, 830 di `kind` `service` e 3 di `kind` `pr
 | Deepseek | `deepseek` | servizio o API | — | sì | 0 |
 | Deepsource | `deepsource` | servizio o API | — | no | 0 |
 | Deno Deploy | `denodeploy` | servizio o API | — | sì | 0 |
-| Dependabot | `dependabot` | servizio o API | — | sì | 24 |
+| Dependabot | `dependabot` | servizio o API | — | sì | 25 |
 | Depot.dev | `depotdev` | servizio o API | — | no | 2 |
 | diagrams.net | `diagrams-net` | servizio o API | `embed.diagrams.net` | sì | 0 |
 | DigitalOcean | `digitalocean` | servizio o API | — | sì | 0 |
@@ -1095,8 +1095,8 @@ Le voci di servizio del catalogo: 833, 830 di `kind` `service` e 3 di `kind` `pr
 | Gitea | `gitea` | servizio o API | — | sì | 0 |
 | GitGuardian | `gitguardian` | servizio o API | — | no | 0 |
 | GitHub | `github` | servizio o API | `api.github.com` | sì | 1 |
-| Github Actions | `github.actions` | servizio o API | — | sì | 57 |
-| GitHub CodeQL | `github.codeql` | servizio o API | — | no | 14 |
+| Github Actions | `github.actions` | servizio o API | — | sì | 59 |
+| GitHub CodeQL | `github.codeql` | servizio o API | — | no | 15 |
 | GitHub OAuth | `github.oauth` | autenticazione | — | no | 2 |
 | Github Pages | `github.pages` | servizio o API | — | sì | 7 |
 | Gitlab | `gitlab` | servizio o API | — | sì | 0 |
@@ -1131,7 +1131,7 @@ Le voci di servizio del catalogo: 833, 830 di `kind` `service` e 3 di `kind` `pr
 | Grafana | `grafana` | servizio o API | — | sì | 2 |
 | Grafana LGTM | `grafana.lgtm` | servizio o API | — | no | 0 |
 | Gravatar | `gravatar` | servizio o API | — | sì | 0 |
-| Graylog | `graylog` | servizio o API | — | sì | 0 |
+| Graylog | `graylog` | servizio o API | — | sì | 1 |
 | GreenMail | `greenmail` | servizio o API | — | no | 1 |
 | Groq | `groq` | servizio o API | — | sì | 0 |
 | H2 | `h2` | database | — | no | 3 |
@@ -1183,7 +1183,7 @@ Le voci di servizio del catalogo: 833, 830 di `kind` `service` e 3 di `kind` `pr
 | Kaggle | `kaggle` | servizio o API | — | sì | 0 |
 | Keeper | `keeper` | servizio o API | — | sì | 0 |
 | Kentico | `kentico` | servizio o API | — | sì | 0 |
-| Keycloak | `keycloak` | autenticazione | — | sì | 0 |
+| Keycloak | `keycloak` | autenticazione | — | sì | 1 |
 | Kibana | `kibana` | servizio o API | — | sì | 1 |
 | Kinde | `kinde` | autenticazione | — | no | 0 |
 | Klarna | `klarna` | gateway | — | sì | 0 |
@@ -1336,7 +1336,7 @@ Le voci di servizio del catalogo: 833, 830 di `kind` `service` e 3 di `kind` `pr
 | Poe | `poe` | servizio o API | — | sì | 0 |
 | Polar | `polarsh` | gateway | — | sì | 1 |
 | Polkadot | `polkadot` | servizio o API | — | sì | 0 |
-| Postgres | `postgresql` | database | — | sì | 39 |
+| Postgres | `postgresql` | database | — | sì | 40 |
 | Postgrest | `postgrest` | servizio o API | — | no | 0 |
 | PostHog | `posthog` | servizio o API | — | sì | 3 |
 | Postman | `postman` | servizio o API | — | sì | 0 |
@@ -1426,7 +1426,7 @@ Le voci di servizio del catalogo: 833, 830 di `kind` `service` e 3 di `kind` `pr
 | Split | `splitio` | servizio o API | — | no | 0 |
 | Splunk | `splunk` | servizio o API | — | sì | 0 |
 | Spotify | `spotify` | servizio o API | — | sì | 1 |
-| SQLite | `sqlite` | database | — | sì | 12 |
+| SQLite | `sqlite` | database | — | sì | 13 |
 | Sqreen | `sqreen` | servizio o API | — | no | 0 |
 | Square | `squareup` | gateway | — | sì | 0 |
 | Squarespace | `squarespace` | servizio o API | — | sì | 0 |
@@ -1461,7 +1461,7 @@ Le voci di servizio del catalogo: 833, 830 di `kind` `service` e 3 di `kind` `pr
 | Tika | `apachetika` | servizio o API | — | no | 1 |
 | TimescaleDB | `timescaledb` | database | — | no | 0 |
 | Tinybird | `tinybird` | servizio o API | — | no | 0 |
-| TMDb | `tmdb` | servizio o API | — | sì | 0 |
+| TMDb | `tmdb` | servizio o API | — | sì | 1 |
 | Todoist | `todoist` | servizio o API | — | sì | 0 |
 | Traefik | `traefik` | servizio o API | — | no | 1 |
 | Tray.ai | `trayio` | servizio o API | — | no | 0 |

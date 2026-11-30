@@ -310,6 +310,16 @@ class SnapshotStore:
             if folded is None or folded in rel.casefold() or folded in name.casefold():
                 yield {"path": rel, "name": name, **_unpack(payload)}
 
+    def iter_symbol_names(self) -> Iterator[tuple[str, str]]:
+        """Yield `(file, name)` for every stored symbol without unpacking payloads."""
+        self._open()
+        if self._json:
+            for rel, entry in self.iter_files(semantic=False):
+                for name in sorted(entry.get("symbols", ())):
+                    yield rel, name
+            return
+        yield from self.connection.execute("SELECT file,name FROM symbols ORDER BY file,name")
+
     def iter_records(self, kind: str, *, path: str):
         self._open()
         if kind not in FACT_KINDS:
