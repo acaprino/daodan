@@ -74,6 +74,7 @@ export type Snapshot = Readonly<{
   hostsReplying: { key: string; reply: Reply } | null;  // the answer being sent, and the group it is for (`groupKey`)
   project: Project | null; projectError: string;  // the project file's history and conflicts, read with the graph
   projectBusy: string;  // what is being sent to the project file: an edit, a resolution, a copy
+  projectDialog: 'open' | 'save' | null;  // the open/save project file dialog, null while closed
   commandDraft: CommandDraft | null;  // the form of the window of the commands, null while it is closed
   commandBusy: string;  // what is being sent about a command: `set`, the `workOf` a kept one, or the start of the list (`run`, `preselected`)
   commandPicks: Picks;  // what the person picked in the list of the commands to run, by slot, until it is started
@@ -82,7 +83,9 @@ export type Snapshot = Readonly<{
 type Run = Pick<Snapshot, 'server'>;
 const FINAL: readonly unknown[] = ['fresh', 'unavailable', 'failed', 'off'];
 export const ctx = (s: Run): Context | null => s.server?.context ?? null;
-export const slug = (c: Context | null) => (c ? `${c.repository.owner}/${c.repository.name}` : '');
+export const isOpenedFile = (s: Run) => Boolean(ctx(s)?.opened_file);
+export const slug = (c: Context | null) =>
+  (!c ? '' : c.repository.owner ? `${c.repository.owner}/${c.repository.name}` : c.name || c.repository.name);
 export const pass = (s: Run): Pass => s.server?.run?.pass ?? {};
 export const complete = (s: Run) => ctx(s) !== null && FINAL.includes(pass(s).state);  // the pipeline is over, well or not
 export const viewingPaths = (s: Pick<Snapshot, 'kept' | 'server'>) =>

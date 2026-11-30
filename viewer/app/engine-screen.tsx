@@ -5,7 +5,7 @@ import { Failed, Loading } from '../src/states.tsx';
 import { EngineForm } from './engine-form.tsx';
 import { askedWord, askFailed, askNote, askReason, isAsking, lastQuestion, mcpFacts, toolUse } from './engine.ts';
 import { ScreenPanel, useFrame } from './frame.tsx';
-import { ctx, slug } from './snapshot.ts';
+import { ctx, isOpenedFile, slug } from './snapshot.ts';
 import { model, useModel } from './use-model.ts';
 
 // Why the question waits, said once, beside the action.
@@ -28,10 +28,12 @@ export const engineActions = () => <EngineActions />;
 
 function Question() {
   const s = useModel();
-  const c = ctx(s);
+  const c = ctx(s), opened = isOpenedFile(s);
   return <Section title="Domanda sul repository" level={3} icon={<Icon name="threads" />} gap="lg">
-    <FormField label="Domanda" help={c ? `Il motore usa il run ${c.run_id} di ${slug(c)}.` : 'Seleziona prima una repository: il motore la legge dal suo run.'}>
-      <Textarea rows={4} placeholder="Dove viene firmato un token, e chi lo verifica?" disabled={!c} value={s.question}
+    <FormField label="Domanda" help={c && !opened ? `Il motore usa il run ${c.run_id} di ${slug(c)}.`
+      : opened ? 'File .daodan aperto: per fare domande al motore serve una repository analizzata.'
+      : 'Seleziona prima una repository: il motore la legge dal suo run.'}>
+      <Textarea rows={4} placeholder="Dove viene firmato un token, e chi lo verifica?" disabled={!c || opened} value={s.question}
         onChange={event => model.setQuestion(event.target.value)} />
     </FormField>
   </Section>;

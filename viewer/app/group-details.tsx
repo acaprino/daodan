@@ -29,7 +29,7 @@ function GroupFacts({ id }: { id: string }) {
   return <Column>
     {muted(`${s.graph?.grouping === 'modules' ? 'Modulo' : 'Directory'} del grafo di questo run.`)}
     <Text as="p">{responsibilityOf(n)}</Text>
-    <Text as="p" variant="note">{nodeFacts(n)} · commit {short(c.commit)}</Text>
+    <Text as="p" variant="note">{nodeFacts(n)}{c.commit ? ` · commit ${short(c.commit)}` : ''}</Text>
   </Column>;
 }
 

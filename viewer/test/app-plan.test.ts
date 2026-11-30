@@ -107,6 +107,10 @@ test('the analysis is made again when there is one and it is over, and why not o
   assert.equal(againOff(of(over, { pass: { state: 'fresh' } }, { mapped: { state: 'running' } })), 'L’analisi è in corso.');
   assert.equal(againOff(of(over, { pass: { state: 'fresh' } }, { links: { state: 'running' } })), 'L’analisi è in corso.');
   assert.equal(againOff(of(null, {}, { context: null })), 'Scegli prima una repository.');
+  const opened = of(null, {}, { context: { ...context, branch: '', run_id: 'file-1', opened_file: 'shop.daodan' }, run: null });
+  assert.equal(againOff(opened), 'File .daodan aperto senza analisi attiva.');
+  assert.equal(runningAnalysis(opened), false);
+  assert.deepEqual(statusOf(opened), { state: 'File aperto', tone: 'success', text: 'shop.daodan', percent: null });
 });
 
 test('the gaps are the plan\'s and the graph\'s, never the events\'', () => {

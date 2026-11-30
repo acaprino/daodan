@@ -2333,3 +2333,141 @@ def test_the_network_answers_of_a_received_file_wait_until_the_person_confirms_t
         app.close()
         server.shutdown()
         server.server_close()
+
+
+def _upload(port: int, path: str, data: bytes, token: str | None = "t", origin: str | None = None) -> tuple[int, dict]:
+    connection = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+    headers = {"Content-Type": "application/octet-stream", "Origin": origin or f"http://127.0.0.1:{port}"}
+    if token is not None:
+        headers["X-Daodan-Token"] = token
+    connection.request("POST", path, body=data, headers=headers)
+    response = connection.getresponse()
+    body = json.loads(response.read().decode("utf-8"))
+    connection.close()
+    return response.status, body
+
+
+def _sample_project_file(path: Path, *, repo_uri: str | None = "https://github.com/demo/shop") -> Path:
+    rows = project_rows.assign([
+        {"key": "module:api", "kind": "node", "provenance": "analysis", "evidence": [],
+         "fields": {"parent_id": None, "name": "api", "species": "modulo", "position": "interno",
+                    "status": "confermato", "abstraction": "concreto", "catalog_id": None,
+                    "attributes": {"identity": {"producer": "test", "key": "module:api"}, "description": "API server"}}},
+        {"key": "module:web", "kind": "node", "provenance": "analysis", "evidence": [],
+         "fields": {"parent_id": None, "name": "web", "species": "modulo", "position": "interno",
+                    "status": "confermato", "abstraction": "concreto", "catalog_id": None,
+                    "attributes": {"identity": {"producer": "test", "key": "module:web"}}}},
+        {"key": "directory:api", "kind": "node", "provenance": "analysis", "evidence": [],
+         "fields": {"parent_id": None, "name": "api", "species": "cartella", "position": "interno",
+                    "status": "confermato", "abstraction": "concreto", "catalog_id": None,
+                    "attributes": {"identity": {"producer": "test", "key": "directory:api"}}}},
+        {"key": "file:api/main.py", "kind": "node", "provenance": "analysis", "evidence": [],
+         "fields": {"parent_id": "directory:api", "name": "main.py", "species": "file", "position": "interno",
+                    "status": "confermato", "abstraction": "concreto", "catalog_id": None,
+                    "attributes": {"identity": {"producer": "test", "key": "file:api/main.py", "path": "api/main.py"}}}},
+        {"key": "external:postgres", "kind": "node", "provenance": "analysis", "evidence": [],
+         "fields": {"parent_id": None, "name": "PostgreSQL", "species": "database", "position": "esterno",
+                    "status": "confermato", "abstraction": "concreto", "catalog_id": "postgres",
+                    "attributes": {"identity": {"producer": "test", "key": "external:postgres"}}}},
+        {"key": "member:directory:api->module:api", "kind": "edge", "provenance": "analysis", "evidence": [],
+         "fields": {"source_id": "directory:api", "target_id": "module:api", "kind": "member",
+                    "grade": "confirmed", "profile": None,
+                    "attributes": {"identity": {"producer": "test", "key": "member:directory:api->module:api"}}}},
+        {"key": "edge:calls:module:web->module:api", "kind": "edge", "provenance": "analysis", "evidence": [],
+         "fields": {"source_id": "module:web", "target_id": "module:api", "kind": "calls",
+                    "grade": "confirmed", "profile": None,
+                    "attributes": {"identity": {"producer": "test", "key": "edge:calls:module:web->module:api"}}}},
+        {"key": "edge:uses:module:api->external:postgres", "kind": "edge", "provenance": "analysis", "evidence": [],
+         "fields": {"source_id": "module:api", "target_id": "external:postgres", "kind": "uses",
+                    "grade": "confirmed", "profile": None,
+                    "attributes": {"identity": {"producer": "test", "key": "edge:uses:module:api->external:postgres"}}}},
+        {"key": "flow:checkout", "kind": "flow", "provenance": "analysis", "evidence": [],
+         "fields": {"name": "Checkout", "feature_id": None,
+                    "attributes": {"identity": {"producer": "test", "key": "flow:checkout"}}}},
+        {"key": "flow:checkout#variant", "kind": "variant", "provenance": "analysis", "evidence": [],
+         "fields": {"flow_id": "flow:checkout", "name": "predefinita", "profile": None, "condition": None},
+         "endpoints": [{"role": "entry", "node_id": "module:web"}]},
+        {"key": "flow:checkout#step:0", "kind": "step", "provenance": "analysis", "evidence": [],
+         "fields": {"variant_id": "flow:checkout#variant", "display_order": 0, "label": "calls"},
+         "edges": ["edge:calls:module:web->module:api"], "transitions": []},
+    ], {})
+    project_file.create(
+        path, name="Shop", author="tester", rows=rows,
+        source={"repository_uri": repo_uri, "git_commit": "a" * 40, "git_committed_at": "2026-11-29T10:00:00+00:00"},
+        analysis={"daodan_version": "0.1.0", "config": {"run_id": "r1"}},
+    )
+    return path
+
+
+def test_opening_a_daodan_file_shows_its_graph_and_history_without_analysis(tmp_path):
+    """A `.daodan` file opened from the GUI (uploaded or by path) is shown directly without starting an analysis."""
+    sample = _sample_project_file(tmp_path / "shop.daodan")
+    local_only = _sample_project_file(tmp_path / "local.daodan", repo_uri=None)
+    app = launcher.App(tmp_path / "work")
+    server = app.serve(token="t")
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        port = server.server_address[1]
+        assert _upload(port, "/api/app/project/upload?name=shop.daodan", sample.read_bytes(), token=None)[0] == 403
+        assert _upload(port, "/api/app/project/upload?name=shop.daodan", sample.read_bytes(), origin="http://evil.test")[0] == 403
+        assert _upload(port, "/api/app/project/upload?name=shop.daodan", b"")[0] == 400
+        assert _upload(port, "/api/app/project/upload?name=shop.txt", sample.read_bytes())[0] == 400
+        assert _upload(port, "/api/app/project/upload?name=bad.daodan", b"not sqlite")[0] == 400
+
+        status, opened = _upload(port, "/api/app/project/upload?name=shop.daodan", sample.read_bytes())
+        assert status == 200 and opened["state"]["context"]["opened_file"] == "shop.daodan"
+        assert opened["state"]["run"] is None and opened["state"]["project"] == {"state": "done", "rev": 1, "cause": None}
+
+        g_status, graph = request(port, "/api/app/graph")
+        assert g_status == 200 and graph["grouping"] == "modules"
+        by_id = {node["id"]: node for node in graph["nodes"]}
+        assert {"module:api", "module:web", "external:postgres"} <= set(by_id)
+        assert by_id["module:api"]["files"] == ["api/main.py"]
+        assert {(edge["source"], edge["target"]) for edge in graph["edges"]} == {
+            ("module:web", "module:api"), ("module:api", "external:postgres"),
+        }
+
+        # Opening a module in place reveals its files, and manual edits persist and update the graph.
+        open_status, expanded = request(port, "/api/app/graph?open=" + quote(json.dumps(["module:api"])))
+        assert open_status == 200 and any(node["id"] == "file:api/main.py" for node in expanded["nodes"])
+        assert request(port, "/api/app/project/edit", {"ref": "module:api", "field": "name", "value": "Backend"}) == (200, {"rev": 2})
+        renamed = next(node for node in request(port, "/api/app/graph")[1]["nodes"] if node["id"] == "module:api")
+        assert renamed["name"] == "Backend" and renamed["manual"] is True
+        assert request(port, "/api/app/project/history")[1]["head"] == 2
+        assert request(port, "/api/app/project/conflicts")[1]["conflicts"] == []
+        assert request(port, "/api/app/project/network")[1] == {"answers": []}
+
+        # Explorer routes serve the opened file's envelope with component roots, file-only logical memberships and flows.
+        run_id = opened["state"]["context"]["run_id"]
+        assert request(port, "/api/runs") == (200, {"runs": [{"run_id": run_id, "readable": True}]})
+        env_status, env = request(port, f"/data/visual.json?run={run_id}")
+        assert env_status == 200 and env["schema"] == "daodan/visual@1" and len(env["flows"]) == 1
+        entities = {item["ref"]: item for item in env["entities"]}
+        assert entities["module:api"]["type"] == "component" and entities["module:web"]["type"] == "component"
+        logical_members = {(m["member"], m["group"]) for m in env["memberships"] if m["view"] == "logical"}
+        assert ("file:api/main.py", "module:api") in logical_members
+        assert ("directory:api", "module:api") not in logical_members
+
+        # A `.daodan` file without a repository URI and with a traversal-like project_uuid stays confined in `work/opened`.
+        with closing(project_file.open_project(local_only, write=True)) as db:
+            db.execute("UPDATE project SET project_uuid = ?", ("../../escape",))
+        p_status, local_opened = request(port, "/api/app/project/open", {"path": str(local_only)})
+        assert p_status == 200 and local_opened["state"]["context"]["opened_file"] == "local.daodan"
+        assert local_opened["state"]["context"]["name"] == "Shop"
+        opened_dir = (tmp_path / "work" / "opened").resolve()
+        assert Path(local_opened["project"]).resolve().is_relative_to(opened_dir)
+        assert not (tmp_path / "escape.daodan").exists()
+
+        # Opening a file while an analysis is actively following a run is refused.
+        with app._lock:
+            app._following = {"run_id": "busy"}
+        try:
+            assert _upload(port, "/api/app/project/upload?name=shop.daodan", sample.read_bytes())[0] == 400
+            assert request(port, "/api/app/project/open", {"path": str(sample)})[0] == 400
+        finally:
+            with app._lock:
+                app._following = None
+    finally:
+        app.close()
+        server.shutdown()
+        server.server_close()

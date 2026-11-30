@@ -155,7 +155,9 @@ function App() {
       <Text variant="strong" aria-hidden>{state.percent}%</Text>
     </>}
     {requests.length > 0 && <Text srOnly>{waiting}</Text>}
-    {c && <><Spacer /><Text data-selectable="">{tight ? slug(c) : `${slug(c)} · ${c.branch} · ${short(c.commit)} · run ${c.run_id}`}</Text></>}
+    {c && <><Spacer /><Text data-selectable="">{tight ? slug(c)
+      : c.opened_file ? [slug(c), c.commit && short(c.commit), c.opened_file].filter(Boolean).join(' · ')
+      : `${slug(c)} · ${c.branch} · ${short(c.commit)} · run ${c.run_id}`}</Text></>}
   </>;
   return <FrameContext value={frame}>
     <AppWindow views={PLACES} view={place.id} onView={screen => { leave(); model.navigate(screen); }} search={field && (() => find(field))}

@@ -69,6 +69,11 @@ test('the foot has the way back, one action, and why it waits or what comes afte
   assert.deepEqual(foot('list_files', done), ['repository', 'Continua', 'read_code', '', 'Poi: Lettura del codice']);
   assert.deepEqual(foot('link_calls', done), ['find_entry_points', 'Continua', 'run_and_observe', '', 'Poi: Esecuzione']);
   assert.deepEqual(foot('assemble_graph', done), ['run_and_observe', 'Apri il grafo', 'graph', '', 'Ultimo passo']);
+  // An opened `.daodan` file leads directly to the graph from Repository until another GitHub URL is typed.
+  const opened = { context: { ...context, branch: '', run_id: 'file-1', opened_file: 'shop.daodan' }, job: { state: 'ready' }, run: null };
+  assert.deepEqual(foot('repository', opened), [null, 'Apri il grafo', 'graph', '', 'File .daodan aperto']);
+  assert.equal(foot('repository', opened, {}, 'https://github.com/demo/altro')[2], 'verify');
+  assert.equal(pathRows(of(opened))[0].detail, 'shop.daodan');
 });
 
 test('the step kept is an id of the plan, and the stages of before are not read', () => {

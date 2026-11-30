@@ -8,20 +8,25 @@ import { MORE, plural } from '../src/words.ts';
 import { waitingHosts } from './egress.ts';
 import { useFrame } from './frame.tsx';
 import { permissions, planOf } from './plan.ts';
+import { OpenProjectDrop } from './project-screen.tsx';
 import { accessFeedback, accessible, isPreparing, preparation, repositoryContext, repositorySlug, RESTART, sameChoice, short } from './repository.ts';
-import { ctx } from './snapshot.ts';
+import { ctx, isOpenedFile } from './snapshot.ts';
 import { Step, STEP_FORM, useGoOn } from './step.tsx';
 import { model, useModel } from './use-model.ts';
 
-// The project in use: its repository, branch, commit and run, to read and copy.
+// The project in use: its repository, branch, commit and run (or opened `.daodan` file), to read and copy.
 function ProjectInUse() {
   const s = useModel();
-  const c = ctx(s);
+  const { go } = useFrame();
+  const c = ctx(s), opened = isOpenedFile(s);
   return <Card as="section" variant="quiet" aria-label="Progetto attivo">
-    <Section title="Progetto attivo" level={3} icon={<Icon name="branch" />} gap="lg" end={c && <Badge variant="secondary" tone="success">Pronto</Badge>}>
+    <Section title="Progetto attivo" level={3} icon={<Icon name="branch" />} gap="lg" end={c && <Badge variant="secondary" tone="success">{opened ? 'File aperto' : 'Pronto'}</Badge>}>
       {c ? <Column data-selectable="">
         <DescriptionList aria-label="Contesto attivo" items={repositoryContext(s).map(fact => ({ ...fact, code: true }))} />
-        <Text as="p" variant="note">Copia in sola lettura. Se cambi branch o repository l’analisi riparte e riusa i risultati ancora validi.</Text>
+        <Text as="p" variant="note">{opened
+          ? 'File di progetto aperto dal disco. Le modifiche a mano si salvano nella copia locale; usa i comandi per salvarne una copia.'
+          : 'Copia in sola lettura. Se cambi branch o repository l’analisi riparte e riusa i risultati ancora validi.'}</Text>
+        {opened && <Cluster><Button variant="outline" size="sm" onClick={() => go(model.showFullGraph)}><Icon name="graph" />Apri il grafo</Button></Cluster>}
       </Column> : <Text as="p" variant="muted">{isPreparing(s) ? 'Preparazione in corso: il progetto sarà pronto quando il branch è stato scaricato.'
         : 'Nessuna repository selezionata sul server.'}</Text>}
     </Section>
@@ -90,6 +95,12 @@ export function RepositoryScreen({ path }: { path: ReactNode }) {
         </Card>
         <ProjectInUse />
       </Grid>
+      <Card as="section" aria-label="Apri un file .daodan">
+        <Section title="Apri un file .daodan" level={3} icon={<Icon name="upload" />} gap="lg">
+          <Text as="p" variant="soft">Apri un file di progetto già esistente per vederne il contenuto nell’app, senza avviare una nuova analisi.</Text>
+          <OpenProjectDrop />
+        </Section>
+      </Card>
       {c && <Permissions />}
       <Grid min="lg" gap="lg">
         <Section title="Come funziona" level={3} icon={<Icon name="info" />}>

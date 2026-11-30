@@ -19,7 +19,7 @@ import { confirmAnswersBody, confirmedAnswersWords, editBody, pathError } from '
 import type { Conflict, Field, Keep, NetworkAnswer, Project, Revision } from './project.ts';
 import { createServer } from './server.ts';
 import type { AppState, Checked, Command, CommandKind, Cursors, Engine, EventsFrame, Host, HostGroup, RunEvent } from './server.ts';
-import { ctx, ORPHAN_WRITES, slug, viewingPaths } from './snapshot.ts';
+import { ctx, isOpenedFile, ORPHAN_WRITES, slug, viewingPaths } from './snapshot.ts';
 import type { Asked, EngineDraft, EngineWork, Entry, PathPage, PathResult, PremapFound, Snapshot, Symbols, Unlinked } from './snapshot.ts';
 import { readKept, STORAGE } from './storage.ts';
 import type { Kept, Place, Stage } from './storage.ts';
@@ -31,7 +31,7 @@ type Answer = { events: { kind: string; name?: string; arguments?: unknown }[]; 
 export type Model = ReturnType<typeof createModel>;
 
 export function createModel(host: Host) {
-  const { get, post, stream } = createServer(host);
+  const { get, post, upload, stream } = createServer(host);
   const stored = readKept(host.storage);
   let storageAvailable = stored.available;
   let now: Snapshot = {
@@ -41,7 +41,7 @@ export function createModel(host: Host) {
     graph: null, graphError: '', graphLoading: false, groupWanted: false,
     engineFromStep: false, pathPage: null, symbols: null, events: [],
     engineDraft: null, engineSaid: '', engineTone: '', engineBusy: [], question: '', asked: null,
-    hostsReplying: null, project: null, projectError: '', projectBusy: '', commandDraft: null, commandBusy: '',
+    hostsReplying: null, project: null, projectError: '', projectBusy: '', projectDialog: null, commandDraft: null, commandBusy: '',
     commandPicks: {},
   };
   const listeners = new Set<() => void>();
@@ -279,12 +279,45 @@ export function createModel(host: Host) {
     const body = confirmAnswersBody(now.project?.answers ?? [], all);
     if (await projectWork(all ? 'answers' : 'no answers', '/api/app/project/network', body, confirmedAnswersWords(all))) loadProject();
   }
-  // A file received from someone: it takes the place of the one of the repository it names, with its history.
+  const openProjectDialog = (which: 'open' | 'save' = 'open') => set({ projectDialog: which });
+  const closeProjectDialog = () => set({ projectDialog: null });
+  function applyOpened(answer: { state?: AppState } | undefined) {
+    graphRun = '';
+    graphAsked += 1;
+    set({ projectBusy: '', graphLoading: false });
+    if (answer?.state) applyState(answer.state);
+    if (isOpenedFile(now)) navigate('graph');
+    if (graphRun === '' && !now.graphLoading) loadGraph();
+  }
+  // A project file opened by path or chosen from the disk: always reload graph/history, and jump to the graph when opened directly.
   async function openProject(path: string): Promise<boolean> {
     if (pathError(path)) { say(pathError(path), 'error'); return false; }
-    const ok = await projectWork('open', '/api/app/project/open', { path: path.trim() }, 'File di progetto aperto: le sue modifiche sono nella cronologia.');
-    if (ok) reread();
-    return ok;
+    if (now.projectBusy) return false;
+    set({ projectBusy: 'open' });
+    try {
+      const answer = await post<{ state?: AppState }>('/api/app/project/open', { path: path.trim() });
+      applyOpened(answer);
+      say('File di progetto aperto: le sue modifiche sono nella cronologia.');
+      return true;
+    } catch (error) {
+      set({ projectBusy: '' });
+      say(causeOf(error), 'error');
+      return false;
+    }
+  }
+  async function uploadProject(file: File): Promise<boolean> {
+    if (now.projectBusy) return false;
+    set({ projectBusy: 'open' });
+    try {
+      const query = new URLSearchParams({ name: file.name });
+      const answer = await upload<{ state?: AppState }>(`/api/app/project/upload?${query}`, file);
+      applyOpened(answer);
+      say(`File di progetto aperto: ${file.name}.`);
+      return true;
+    } catch (error) {
+      set({ projectBusy: '' });
+      throw error;
+    }
   }
   async function saveProject(path: string): Promise<boolean> {
     if (pathError(path)) { say(pathError(path), 'error'); return false; }
@@ -566,6 +599,6 @@ export function createModel(host: Host) {
     editEngine, saveEngine, probeEngine, forgetKey, setQuestion: (question: string) => set({ question }), ask,
     replyHosts,
     showCommand, hideCommand, editCommand, setCommand, confirmCommand, removeCommand, pickCommand, runCommands,
-    changeNode, resolveConflict, openProject, saveProject, confirmAnswers,
+    changeNode, resolveConflict, openProject, uploadProject, saveProject, confirmAnswers, openProjectDialog, closeProjectDialog,
   };
 }

@@ -31,6 +31,8 @@ export function createHttp(fetch: Fetch, token: string) {
     get: <T>(path: string): Promise<T> => ask(path, { headers: auth, cache: 'no-store' }),
     post: <T>(path: string, body: unknown): Promise<T> =>
       ask(path, { method: 'POST', headers: { ...auth, 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
+    upload: <T>(path: string, body: Blob): Promise<T> =>
+      ask(path, { method: 'POST', headers: { ...auth, 'Content-Type': 'application/octet-stream' }, body }),
   };
 }
 

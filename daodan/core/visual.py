@@ -675,9 +675,13 @@ def mark_files(marks) -> dict:
     return {"/api/mark": lambda query: marks.file(query.get("id"))}
 
 
+MAX_UPLOAD = 64 * 1024 * 1024  # 64 MiB: `.daodan` project file sent from the GUI
+
+
 def make_server(export_dir: Path | None, assets_dir: Path, port: int = 0, routes: dict | None = None,
                 actions: dict | None = None, token: str | None = None,
-                stream: dict | None = None, mounts: dict | None = None, files: dict | None = None) -> ThreadingHTTPServer:
+                stream: dict | None = None, mounts: dict | None = None, files: dict | None = None,
+                uploads: dict | None = None) -> ThreadingHTTPServer:
     """A server on 127.0.0.1, read-only without `actions`: the viewer's files listed at start, and the export's envelope.
 
     `mounts` maps a name to a further folder of files, served under `/<name>/` by the same rules as the assets.
@@ -689,6 +693,8 @@ def make_server(export_dir: Path | None, assets_dir: Path, port: int = 0, routes
     for none (404); the token may come in the query, as for the stream: an image sends no header.
     `actions` maps an exact path to a function of a POSTed JSON object of at most 16 KiB;
     a POST from another origin, or one that is not JSON, is refused before it is read.
+    `uploads` maps an exact path to a function `(bytes, query)` of a POSTed `application/octet-stream` body of at most
+    `MAX_UPLOAD`, with the same origin and token checks.
     With `token`, every route and action also needs the `X-Daodan-Token` header: another
     local user who finds the port cannot read the project or queue requests.
 
@@ -709,7 +715,7 @@ def make_server(export_dir: Path | None, assets_dir: Path, port: int = 0, routes
             allowed[f"{prefix}/"] = allowed[f"{prefix}/index.html"]
     if export_dir is not None:
         allowed["/data/visual.json"] = Path(export_dir).resolve() / "visual.json"
-    routes, actions, stream, files = routes or {}, actions or {}, stream or {}, files or {}
+    routes, actions, stream, files, uploads = routes or {}, actions or {}, stream or {}, files or {}, uploads or {}
 
     class Handler(BaseHTTPRequestHandler):
         def do_GET(self):  # noqa: N802 - the stdlib names the method
@@ -752,11 +758,24 @@ def make_server(export_dir: Path | None, assets_dir: Path, port: int = 0, routes
         def do_POST(self):  # noqa: N802 - the stdlib names the method
             port = self.server.server_address[1]
             origins = (f"http://127.0.0.1:{port}", f"http://localhost:{port}")
-            action = actions.get(urlsplit(self.path).path)
+            address = urlsplit(self.path)
             if self.headers.get("Host") not in (origin[7:] for origin in origins):
                 return self._send(421, b"misdirected request", "text/plain; charset=utf-8")
             length = self.headers.get("Content-Length") or ""
             length = int(length) if length.isdigit() else 0
+            if address.path in uploads:
+                if (self.headers.get("Origin") not in origins
+                        or self.headers.get("Content-Type") != "application/octet-stream" or not self._authorized()):
+                    return self._json(403, {"error": "refused"})
+                if not 0 < length <= MAX_UPLOAD:
+                    return self._json(400, {"error": "il file è vuoto o supera il limite di 64 MB"})
+                try:
+                    return self._json(200, uploads[address.path](self.rfile.read(length), dict(parse_qsl(address.query))))
+                except confinement.ProjectBusy as error:
+                    return self._json(503, {"error": str(error)})
+                except (ValueError, KeyError, TypeError, OSError) as error:
+                    return self._json(400, {"error": str(error)})
+            action = actions.get(address.path)
             if (action is None or self.headers.get("Origin") not in origins or not 0 < length <= 16384
                     or self.headers.get("Content-Type") != "application/json" or not self._authorized()):
                 return self._json(403, {"error": "refused"})
