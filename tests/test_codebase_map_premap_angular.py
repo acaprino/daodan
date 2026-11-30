@@ -16,7 +16,7 @@ from unittest.mock import patch
 
 from test_codebase_map_container_runner import container, container_runner, manifest_of, entry_points, premap, recorder
 
-import preparation  # noqa: E402
+from daodan.core import preparation  # noqa: E402
 
 FIXTURE = Path(__file__).resolve().parents[1] / "benchmarks/angular-compiler/fixture"
 RECORDED = Path(__file__).parent / "fixtures/premap/angular"
@@ -33,7 +33,7 @@ def project_files(**changes) -> dict[str, str | None]:
 
 
 def commands_of(tmp_path, files):
-    from snapshot_store import open_snapshot
+    from daodan.core.snapshot_store import open_snapshot
     project, manifest = manifest_of(tmp_path, files)
     with open_snapshot(manifest) as store:
         return project, manifest, entry_points.angular.commands(premap.Context(manifest, store))
@@ -109,8 +109,8 @@ def test_the_range_the_real_compiler_got_for_the_fixture_s_first_inline_template
 
 
 def test_the_commands_run_daodans_script_on_the_projects_own_packages_without_network_and_the_setup_installs_no_package(tmp_path):
-    import preparation
-    from snapshot_store import open_snapshot
+    from daodan.core import preparation
+    from daodan.core.snapshot_store import open_snapshot
     project, manifest = manifest_of(tmp_path, project_files())
     with open_snapshot(manifest) as store:
         asked = entry_points.angular.commands(premap.Context(manifest, store))
@@ -140,7 +140,7 @@ def test_the_commands_run_daodans_script_on_the_projects_own_packages_without_ne
 
 
 def test_a_project_without_angular_or_without_components_runs_nothing(tmp_path):
-    from snapshot_store import open_snapshot
+    from daodan.core.snapshot_store import open_snapshot
     files = {"package.json": '{"dependencies": {"react": "19.3.1"}}\n', "web/package.json": "{",
              "tools/package.json": '["@angular/core"]\n', "src/app.component.ts": "export class A {}\n",
              "ng/package.json": '{"dependencies": {"@angular/core": "22.3.0"}}\n', "ng/src/plain.ts": "export const x = 1;\n"}
@@ -186,7 +186,7 @@ def column(files, file, line, text) -> int:
 
 def bound(record, manifest) -> dict:
     """The record with its Angular rows bound to the snapshot's declarations, as `entries.compiled` binds them when the links are made."""
-    from snapshot_store import open_snapshot
+    from daodan.core.snapshot_store import open_snapshot
     with open_snapshot(manifest) as store:
         return {**record, "framework_entries": entry_points.angular.bind(record["framework_entries"], store)}
 
@@ -303,7 +303,7 @@ def test_a_template_the_script_could_not_read_is_that_template_s_gap_and_the_oth
 def test_a_project_of_many_templates_gives_the_container_the_whole_list_as_a_file_and_no_gap(tmp_path):
     """The list does not travel in the command's argument (a command line has a limit): it is a file the container is given
     beside Daodan's script, and what the command names is that file's path."""
-    from snapshot_store import open_snapshot
+    from daodan.core.snapshot_store import open_snapshot
     files = {"package.json": '{"dependencies": {"@angular/core": "22.3.0"}}\n'}
     for number in range(400):
         files[f"src/features/feature-{number}/very-long-feature-name-{number}.component.ts"] = (
@@ -372,8 +372,8 @@ def test_a_premap_made_before_the_source_is_stale(tmp_path):
 def test_in_the_links_the_compilers_rows_replace_the_tree_readers_at_the_same_event_and_the_label_stays(tmp_path):
     """Both read `(click)="save()"` of a `.html`: the tree reader gives a gap (it cannot tell which class's method), the compiler
     the method. Where both read an event the links hold one row, the compiler's, with the label the tree reader read."""
-    import entries
-    import flows
+    from daodan.core import entries
+    from daodan.core import flows
     _, _, manifest = read(tmp_path)
     links = flows.cached_links(manifest, [])
     html = "src/app/app.component.html"
@@ -400,8 +400,8 @@ def test_in_the_links_the_compilers_rows_replace_the_tree_readers_at_the_same_ev
 
 
 def test_without_the_compilers_rows_the_tree_readers_stay_as_they_were(tmp_path):
-    import entries
-    import flows
+    from daodan.core import entries
+    from daodan.core import flows
     _, manifest = manifest_of(tmp_path, project_files())
     assert {r["site"] for r in entries._cached_rows(manifest)} >= {"src/app/app.component.html:2", "src/app/app.component.html:10"}
     before = flows.cached_links(manifest, [])
@@ -441,7 +441,7 @@ HEAD = "import { Component } from '@angular/core';\n"
 
 
 def _imports_the_decorator(context, rel: str) -> bool:
-    import entries
+    from daodan.core import entries
     source = context.inventory.text(rel).encode("utf-8")
     found = entries._matches(source, "typescript", "components", entries._parse(source, "typescript"))
     return bool(entry_points.angular._decorator_names(source, found))
@@ -451,7 +451,7 @@ def test_every_file_the_import_chooses_is_read_or_a_gap_that_names_its_site_or_a
     """A `Component` imported from `@angular/core` chooses a file. Each decorator it applies gives the components read or a gap
     with the file and line: an alias, an abstract class and a default export are read; `@Component(meta)`, an anonymous class
     and a `{ template }` that is no text are gaps."""
-    from snapshot_store import open_snapshot
+    from daodan.core.snapshot_store import open_snapshot
     angular = '{"dependencies": {"@angular/core": "22.3.0"}}\n'
     go = "<b (click)=\"go()\"></b>"
     files = {
@@ -503,7 +503,7 @@ def test_each_folder_has_a_command_that_parses_and_one_that_asks_the_type_checke
 
 
 def test_the_source_and_its_script_are_part_of_the_key_of_the_cached_links():
-    import flows
+    from daodan.core import flows
     from pathlib import Path as Reader
     seen = []
     with patch.object(Reader, "read_bytes", autospec=True, side_effect=lambda self: seen.append(self.name) or b""):
@@ -584,7 +584,7 @@ def test_a_declaration_the_type_checker_names_is_the_method_whose_lines_hold_its
 
 
 def test_a_label_gap_the_tree_reader_read_stays_with_the_compilers_row(tmp_path, monkeypatch):
-    import entries
+    from daodan.core import entries
     tree = [{"reader": "attributo", "shape": "(click)", "site": "a.html:1", "column": 3, "symbol": "a.html::<module>", "label_gap": "the key stays"}]
     row = {"reader": "attributo", "shape": "(click)", "site": "a.html:1", "column": 3, "symbol": "a.ts::A.go", "event": "click"}
     monkeypatch.setattr(entry_points.angular, "recorded", lambda manifest: [row])
@@ -596,8 +596,8 @@ def test_a_label_gap_the_tree_reader_read_stays_with_the_compilers_row(tmp_path,
 def test_the_names_the_source_looks_for_are_data_not_code(tmp_path, monkeypatch):
     """The module, the decorator and the properties a framework's component is written with are the data of `components` in
     `entry-queries.json`: another set of names reads another framework's decorator, with no change of code."""
-    import entries
-    from snapshot_store import open_snapshot
+    from daodan.core import entries
+    from daodan.core.snapshot_store import open_snapshot
     data = dict(entries.QUERIES["components"]["typescript"])
     assert {data["module"], data["decorator"], data["template"], data["url"]} == {"@angular/core", "Component", "template", "templateUrl"}
     monkeypatch.setitem(entries.QUERIES["components"], "typescript", {**data, "module": "@widgets/core", "decorator": "Widget",
@@ -612,7 +612,7 @@ def test_the_names_the_source_looks_for_are_data_not_code(tmp_path, monkeypatch)
 
 
 def test_the_activation_edge_of_an_event_starts_from_the_class_of_the_component_and_ends_on_its_handler(tmp_path):
-    import flows
+    from daodan.core import flows
     _, _, manifest = read(tmp_path)
     edges = {(e["site"], e["to"]): e for e in flows.cached_links(manifest, [])["edges"] if e["type"] == "attiva"}
     html = "src/app/app.component.html"
@@ -722,7 +722,7 @@ def workspace(tmp_path, answer: dict, files=None) -> dict:
 
 
 def test_each_folder_with_a_workspace_file_is_one_command_of_daodans_script_and_one_without_runs_nothing(tmp_path):
-    from snapshot_store import open_snapshot
+    from daodan.core.snapshot_store import open_snapshot
     _, manifest = manifest_of(tmp_path, {**WORKSPACE, "tools/.angular.json": '{"version": 1, "projects": {}}\n',
                                          "web/package.json": '{"name": "web"}\n'})
     with open_snapshot(manifest) as store:

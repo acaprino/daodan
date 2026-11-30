@@ -10,13 +10,13 @@ from pathlib import Path
 import re
 import tempfile
 
-import card_store
-import confinement
-import semantic_store
-import snapshot
-import source_reader
-from snapshot_store import artifact_digest, logical_digest, open_snapshot, _unpack
-from store_consumers import consumer_reader
+from daodan.core import card_store
+from daodan.core import confinement
+from daodan.core import semantic_store
+from daodan.core import snapshot
+from daodan.core import source_reader
+from daodan.core.snapshot_store import artifact_digest, logical_digest, open_snapshot, _unpack
+from daodan.core.store_consumers import consumer_reader
 
 SCHEMA = "daodan/semantic-map/v1"
 RENDERER_VERSION = 1

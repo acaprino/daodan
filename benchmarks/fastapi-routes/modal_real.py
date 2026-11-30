@@ -40,8 +40,8 @@ def _plan(folder: pathlib.Path) -> dict:
 
 
 if LOCAL:
-    sys.path.insert(0, str(REPO / "daodan/core"))
-    import container  # noqa: E402  (Daodan's own: the rewrite of the `.env` files the runner applies)
+    sys.path.insert(0, str(REPO))
+    from daodan.core import container  # noqa: E402  (Daodan's own: the rewrite of the `.env` files the runner applies)
 
     FOLDERS = {name: apps.fetch(name, pathlib.Path(os.environ.get("DAODAN_PROBE_TMP") or tempfile.gettempdir()) / "fastapi-apps") for name in apps.APPS}
     PLANS = {name: _plan(folder) for name, folder in FOLDERS.items()}

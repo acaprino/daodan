@@ -41,12 +41,12 @@ import re
 import shlex
 from pathlib import Path
 
-import dynamic
-import preparation
-from dynamic import callgrind
-from indexers import clang as index
-from premap import cmake as premap_cmake
-from container_runner import IMAGE  # Ubuntu 24.04: gcc, g++, make, dpkg, python3
+from daodan.core import dynamic
+from daodan.core import preparation
+from daodan.core.dynamic import callgrind
+from daodan.core.indexers import clang as index
+from daodan.core.premap import cmake as premap_cmake
+from daodan.core.container_runner import IMAGE  # Ubuntu 24.04: gcc, g++, make, dpkg, python3
 
 # The observer this module is (`dynamic.observers`): its entry, its recorder's version, the languages it observes.
 NAME, VERSION, LANGUAGES = "dynamic-callgrind-clang", f"{callgrind.VALGRIND_VERSION}+1", ("c", "cpp")
@@ -184,7 +184,7 @@ def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
     (the preparation or the engine failed: `cause`, `remedy`, and nothing of the run is kept). `facts` is what
     the readers say of themselves (`callgrind.read`)."""
     import shutil
-    import container
+    from daodan.core import container
     out_dir, runs = Path(out_dir), planned["runs"]
     if not runs:
         return {"state": "ran", "sites": [], "runs": [], "gaps": [], "facts": {}}  # the plan's gaps say why

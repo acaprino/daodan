@@ -9,12 +9,11 @@ from types import SimpleNamespace
 import pytest
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
-sys.path.insert(0, str(SCRIPTS))
 
-import premap  # noqa: E402
-from premap import cargo, go, module_graph, npm, renovate, tsc, uv  # noqa: E402
-import snapshot  # noqa: E402
-from snapshot_store import open_snapshot  # noqa: E402
+from daodan.core import premap  # noqa: E402
+from daodan.core.premap import cargo, go, module_graph, npm, renovate, tsc, uv  # noqa: E402
+from daodan.core import snapshot  # noqa: E402
+from daodan.core.snapshot_store import open_snapshot  # noqa: E402
 
 FIXTURES = Path(__file__).with_name("fixtures") / "premap"
 PROJECTS = json.loads((FIXTURES / "projects.json").read_text(encoding="utf-8"))
@@ -221,7 +220,7 @@ def test_an_unavailable_or_failing_source_is_a_gap_and_states_nothing(tmp_path):
 def test_no_source_of_the_premap_writes_the_rows_of_the_entry_points(tmp_path):
     """Noir and the frameworks' own tools are `find_entry_points`' (`entry_points.SOURCES`, `entry-points.json`): the pre-map has
     no facet for their rows, so a source of it that stated one fails as a source does, and the pre-map holds none."""
-    import entry_points
+    from daodan.core import entry_points
     rows = {"noir_entries", "framework_entries"}
     assert not rows & set(premap.IDENTITY) and set(entry_points.IDENTITY) == rows
     assert not set(premap.SOURCES) & set(entry_points.SOURCES)
@@ -267,7 +266,7 @@ def test_a_premap_whose_run_asked_the_user_about_a_host_is_stale_only_when_the_a
     the user's answer makes it stale, so the next analysis runs with it; a host refused for one analysis ("no") is
     stale once that analysis has ended (it asks again) and fresh again once blocked; an allowed host the proxy refused
     at a port other than 443 stays fresh. Without a runner it stays as it is."""
-    import egress
+    from daodan.core import egress
     monkeypatch.setenv("DAODAN_SHARED_DIR", str(tmp_path / "shared"))
     monkeypatch.setattr(egress, "project_file_of", lambda project: tmp_path / "project.daodan")  # the project's lists
     runner = lambda commands: []  # noqa: E731 - any runner
@@ -302,7 +301,7 @@ def test_a_premap_kept_with_a_request_that_waits_asks_it_again_in_the_next_analy
     """`egress.begin` empties the requests when an analysis starts, and a pre-map whose request still waits is kept as it
     is: `ensure` with a runner makes the request pending again, under the tool of the source that asked, so MCP and the
     app show it until the user answers."""
-    import egress
+    from daodan.core import egress
     monkeypatch.setenv("DAODAN_SHARED_DIR", str(tmp_path / "shared"))
     monkeypatch.setattr(egress, "resolve", lambda rows, *_: [{**row, "address": None, "network": False} for row in rows])
     gap = {"kind": "approval_required", "hosts": ["api.github.com"], "detail": "asked"}
@@ -322,7 +321,7 @@ def test_every_command_is_data_with_its_network():
     for source in (go, cargo, uv, renovate, tsc, npm):
         assert hasattr(source, "commands") and hasattr(source, "read")
     assert all(source.RANK == "model" for source in (go, cargo, uv, tsc, npm)) and renovate.RANK == "reader"
-    import resolve_edges as rx
+    from daodan.core import resolve_edges as rx
     assert (go.VERSION, cargo.VERSION) == (rx.GO_VERSION, rx.RUST_VERSION)
 
 
@@ -773,11 +772,11 @@ def test_writing_a_snapshot_derives_the_pre_map_before_anything_reads_the_projec
     for rel, text in PROJECTS["go_nested"].items():
         (project / rel).parent.mkdir(parents=True, exist_ok=True)
         (project / rel).write_text(text, encoding="utf-8", newline="\n")
-    scripts = Path(premap.__file__).resolve().parents[1]
+    package_root = Path(premap.__file__).resolve().parents[3]
     for name, options, expected in (("with", [], True), ("without", ["--no-modules"], False)):
         manifest = tmp_path / name / "manifest.sqlite"
-        done = subprocess.run([sys.executable, "-B", str(scripts / "snapshot.py"), "write", str(project), "--out",
-                               str(manifest), "--no-engine", "--no-index", *options], cwd=scripts,
+        done = subprocess.run([sys.executable, "-B", "-m", "daodan.core.snapshot", "write", str(project), "--out",
+                               str(manifest), "--no-engine", "--no-index", *options], cwd=package_root,
                               capture_output=True, text=True, timeout=300)
         assert done.returncode == 0, done.stderr
         assert premap.path(manifest).is_file() is expected
@@ -924,7 +923,7 @@ def test_an_image_tag_gives_the_version_renovates_docker_versioning_reads_and_on
     """mix-real-tududi's `FROM node:22-alpine`: Renovate's docker versioning reads a tag as a version, past a `v`, up
     to the first hyphen, and a compatibility suffix, the image's variant: Node 22 on Alpine. A tag whose first part
     is no version, or that looks like a commit hash, stays as the file writes it, which no preparation installs."""
-    import preparation
+    from daodan.core import preparation
 
     def image(name, tag):
         return {"depName": name, "currentValue": tag, "datasource": "docker", "depType": "final"}
@@ -1134,7 +1133,7 @@ def test_the_module_graph_gaps_are_kept_with_their_source(tmp_path):
 def test_a_unit_another_source_states_never_comes_back_as_a_fact_of_the_module_graph(tmp_path):
     """`modules.sync_with_premap` writes the pre-map's units into modules.json: the pre-map derived again states
     only what the manifests and its sources state, not what the previous pre-map put there."""
-    import modules
+    from daodan.core import modules
     stating = fake("model-units", "model", lambda _: {"facts": {"units": [unit("lib", "cargo-crate", "gen")]}})
     _, manifest, first = build(tmp_path, "mixed", sources=(module_graph, stating), extra={"lib/src/lib.rs": "pub fn a() {}\n"})
     assert ("lib", "cargo-crate") in {(u["root"], u["kind"]) for u in first["units"]}
@@ -1146,8 +1145,8 @@ def test_a_unit_another_source_states_never_comes_back_as_a_fact_of_the_module_g
 def test_the_build_units_come_from_the_snapshot_never_from_modules_json(tmp_path, monkeypatch):
     """The pre-map derives the build units in memory (`module_derive.build_graph`): the units and workspaces of
     the module graph, no `modules.json` read or written, and no gap of the declared or proposed modules."""
-    import module_derive
-    import modules
+    from daodan.core import module_derive
+    from daodan.core import modules
 
     def refused(*_, **__):
         raise AssertionError("the pre-map reads modules.json")
@@ -1244,8 +1243,8 @@ def test_the_unit_kinds_able_to_index_a_language_are_the_ones_its_analyzer_decla
     """The pre-map keeps no table of its own: a language is indexed by the unit kinds its analyzer declares, so a
     Java file whose only unit is of a kind no analyzer takes (sbt) is code outside the units; a language without
     an analyzer is no row (its gap is `no_analyzer`), nor is one whose analyzer takes no unit."""
-    import indexers
-    from premap import suffix_table
+    from daodan.core import indexers
+    from daodan.core.premap import suffix_table
     table = premap.indexed_by()
     for analyzer in indexers.analyzers():
         for language in analyzer.LANGUAGES:
@@ -1276,7 +1275,7 @@ def test_a_gradle_project_that_applies_spring_boot_or_application_starts_by_the_
     gives the task, run by the project's path in its own build (an included build's too) from the project's folder; a
     configure that failed states none. Written from the records the script prints, as the platform tests write them:
     `tests/fixtures/premap/versions/gradle/record.py` records them on Modal."""
-    from premap import gradle
+    from daodan.core.premap import gradle
     assert all(f"'{plugin}'" in gradle.INIT for plugin, _ in gradle.STARTS)
 
     def project(path, folder, applies, build=None):
@@ -1318,7 +1317,7 @@ NOT_A_BUILD_TOOL = {
 
 
 def test_build_tools_names_registry_tools_and_pre_map_sources_and_every_model_source_has_a_tool():
-    import service_registry
+    from daodan.core import service_registry
     tools = {e["id"] for e in service_registry.load()["entries"] if service_registry.entry_category(e) == "tool"}
     named = {name for names in premap.BUILD_TOOLS.values() for name in names}
     assert set(premap.BUILD_TOOLS) <= tools
@@ -1342,8 +1341,8 @@ def test_a_source_build_tools_names_runs_only_for_a_tool_the_stack_found():
 def test_the_pre_map_follows_the_build_tools_of_the_stack_record_of_its_inventory(tmp_path):
     """A stack record of this inventory chooses the sources, and the pre-map is stale once it names other tools; a
     record of another inventory chooses nothing."""
-    import stack_recognition
-    from snapshot_store import inventory_digest
+    from daodan.core import stack_recognition
+    from daodan.core.snapshot_store import inventory_digest
     _, manifest, everything = build(tmp_path, "npm_workspace")
     assert "npm-files" in {s["source"].partition("@")[0] for s in everything["sources"]}
     with open_snapshot(manifest) as store:

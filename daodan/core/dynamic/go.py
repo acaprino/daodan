@@ -31,9 +31,9 @@ import re
 import shlex
 from pathlib import Path
 
-import dynamic
-import preparation
-from container_runner import IMAGE  # gcc for cgo, git, timeout
+from daodan.core import dynamic
+from daodan.core import preparation
+from daodan.core.container_runner import IMAGE  # gcc for cgo, git, timeout
 
 # The observer this module is (`dynamic.observers`): its entry, its recorder's version, the languages it observes.
 NAME, VERSION, LANGUAGES = "dynamic-record-go", "1", ("go",)
@@ -203,7 +203,7 @@ def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
     (the preparation or the engine failed: `cause`, `remedy`, and nothing of the run is kept). `facts` is what
     the recorder says of itself (`read`)."""
     import shutil
-    import container
+    from daodan.core import container
     out_dir, runs = Path(out_dir), planned["runs"]
     if not runs:
         return {"state": "ran", "sites": [], "runs": [], "gaps": [], "facts": {}}  # the plan's gaps say why

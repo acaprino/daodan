@@ -108,13 +108,13 @@ const slotKey = (one: Pick<Alternative, 'kind' | 'root' | 'runner'>) =>
 const choiceKey = (one: Alternative) => JSON.stringify([one.kind, one.root, one.runner ?? null, one.source, one.declared_in ?? null]);
 export const NONE = 'none';  // no command in the slot; a command's value is a list, never this word
 
-// A command in its slot: its words (the runner or the script where the project gives none), where it comes from, and a start's port.
-const labelOf = (one: Alternative) => [one.argv?.join(' ') || one.runner || one.mode || 'comando dello strumento', sourceOf(one),
-  one.port ? `porta ${one.port}` : ''].filter(Boolean).join(' · ');
+// A command in its slot: its words (the runner or the script where the project gives none); and where it comes from, with a start's port.
+const labelOf = (one: Alternative) => one.argv?.join(' ') || one.runner || one.mode || 'comando dello strumento';
+const aboutOf = (one: Alternative) => [sourceOf(one), one.port ? `porta ${one.port}` : ''].filter(Boolean).join(' · ');
 
-export type Choice = { value: string; label: string; alternative: Alternative | null };
+export type Choice = { value: string; label: string; about: string; alternative: Alternative | null };
 export type Slot = { key: string; kind: 'tests' | 'starts'; root: string; runner: string | null; title: string; choices: Choice[]; pick: string };
-export type Group = { key: string; title: string; summary: string; slots: Slot[] };
+export type Group = { key: string; title: string; slots: Slot[] };
 // What the person picked in the slots, by slot, before it is sent.
 export type Picks = Readonly<Record<string, string>>;
 
@@ -133,8 +133,8 @@ export function commandList(plan: Plan | null | undefined, picked: Picks = {}): 
   }
   const groups = new Map<string, Group>();
   for (const [key, { one, all }] of slots) {
-    const choices: Choice[] = [...[...all].map(([value, alternative]) => ({ value, label: labelOf(alternative), alternative })),
-      { value: NONE, label: 'Nessuno', alternative: null }];
+    const choices: Choice[] = [...[...all].map(([value, alternative]) => ({ value, label: labelOf(alternative), about: aboutOf(alternative), alternative })),
+      { value: NONE, label: 'Nessuno', about: '', alternative: null }];
     const arrives = none.has(key) ? undefined
       : [...all].find(([, other]) => other.chosen) ?? [...all].find(([, other]) => other.preselected);
     const runner = one.kind === 'tests' ? one.runner ?? null : null;
@@ -142,20 +142,17 @@ export function commandList(plan: Plan | null | undefined, picked: Picks = {}): 
       pick: choices.some(choice => choice.value === picked[key]) ? picked[key] : arrives?.[0] ?? NONE };
     const group = one.unit ? `unit:${one.unit.id}` : `root:${one.root}`;
     const title = one.unit?.name ?? (one.root === '.' ? 'Radice del progetto' : one.root);
-    groups.set(group, { key: group, title, summary: '', slots: [...groups.get(group)?.slots ?? [], slot] });
+    groups.set(group, { key: group, title, slots: [...groups.get(group)?.slots ?? [], slot] });
   }
   const byTitle = <T extends { title: string }>(a: T, b: T) => a.title.localeCompare(b.title, 'it');
-  return [...groups.values()].sort(byTitle).map(group => ({ ...group, slots: group.slots.sort(byTitle),
-    summary: `${group.slots.filter(slot => slot.pick !== NONE).length} di ${group.slots.length} da eseguire` }));
+  return [...groups.values()].sort(byTitle).map(group => ({ ...group, slots: group.slots.sort(byTitle) }));
 }
+export const pickedCount = (groups: readonly Group[]) => groups.flatMap(group => group.slots).filter(slot => slot.pick !== NONE).length;
 
-// A monorepo has many: the groups open at first only when they are few.
-export const FEW_GROUPS = 3;
-export const openAtFirst = (groups: readonly Group[]) => groups.length <= FEW_GROUPS;
 // Up to five choices are radios, more a list that opens (Sigrid's `docs/design-laws.md`, «Recognition over recall»).
 export const FEW_PICKS = 5;
 
-// «Avvia i comandi scelti»: every slot with its pick, a slot with none with no source (`commands.choose`).
+// «Esegui i selezionati»: every slot with its pick, a slot with none with no source (`commands.choose`).
 export function runBody(groups: readonly Group[]) {
   return { choices: groups.flatMap(group => group.slots.map(slot => {
     const one = slot.choices.find(choice => choice.value === slot.pick)?.alternative ?? null;
@@ -163,7 +160,7 @@ export function runBody(groups: readonly Group[]) {
       declared_in: one?.declared_in ?? null, argv: one?.argv ?? null };
   })) };
 }
-// «Usa i preselezionati»: each slot with the command it arrives with, as the server knows it.
+// «Usa i consigliati»: each slot with the command it arrives with, as the server knows it.
 export const PRESELECTED = { preselected: true } as const;
 export const hasPreselection = (groups: readonly Group[]) =>
   groups.some(group => group.slots.some(slot => slot.choices.some(choice => choice.alternative?.preselected)));
@@ -185,4 +182,4 @@ export function offerNote(server: AppState | null | undefined): { tone: 'info' |
 }
 
 export const runWords = (preselected: boolean) =>
-  `${preselected ? 'Comandi preselezionati avviati' : 'Comandi scelti avviati'}: l’analisi riparte sulla mappa ed esegue solo questi, nel container.`;
+  `${preselected ? 'Comandi consigliati avviati' : 'Comandi selezionati avviati'}: l’analisi riparte ed esegue solo questi, nel container.`;

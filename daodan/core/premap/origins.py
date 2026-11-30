@@ -36,7 +36,7 @@ def found(text: str) -> set[str]:
 def disk_text(context, rel: str) -> str | None:
     """`rel`'s text, a file the snapshot does not hold (`yarn.lock`, `nuget.config`), read from disk in a folder the
     snapshot holds; None when there is no such file."""
-    import confinement
+    from daodan.core import confinement
     folder = rel.rsplit("/", 1)[0] if "/" in rel else "."
     path = Path(context.root) / rel
     if folder not in context.inventory.directories or not path.is_file():

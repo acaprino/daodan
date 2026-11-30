@@ -48,12 +48,19 @@ _RECORD_KINDS = {"struct_specifier": "struct", "union_specifier": "union", "clas
 _INCLUDE_RE = re.compile(r'^[ \t]*#[ \t]*include[ \t]*([<"])([^>"\n]+)[>"]', re.MULTILINE)
 _WORD_RE = re.compile(r"[A-Za-z_]\w*")
 
-_FS_RE = re.compile(r"\b(?:fopen|freopen|fread|fwrite|fclose|open|openat|creat|unlink|remove|rename|mkdir|"
-                    r"rmdir|opendir|readdir|stat|lstat|fstat)\s*\(")
-_NET_RE = re.compile(r"\b(?:socket|connect|bind|listen|accept|send|sendto|recv|recvfrom|getaddrinfo|"
-                     r"gethostbyname)\s*\(")
-_IPC_RE = re.compile(r"\b(?:fork|vfork|execl|execlp|execle|execv|execvp|execve|system|popen|pipe|kill|"
-                     r"signal|sigaction|CreateProcess\w*)\s*\(")
+_FS_CALLS = frozenset({
+    "fopen", "freopen", "fread", "fwrite", "fclose", "open", "openat", "creat",
+    "unlink", "remove", "rename", "mkdir", "rmdir", "opendir", "readdir",
+    "stat", "lstat", "fstat",
+})
+_NET_CALLS = frozenset({
+    "socket", "connect", "bind", "listen", "accept", "send", "sendto",
+    "recv", "recvfrom", "getaddrinfo", "gethostbyname",
+})
+_IPC_CALLS = frozenset({
+    "fork", "vfork", "execl", "execlp", "execle", "execv", "execvp", "execve",
+    "system", "popen", "pipe", "kill", "signal", "sigaction",
+})
 
 
 def blank_annotations(src: bytes) -> bytes:
@@ -67,6 +74,9 @@ def blank_annotations(src: bytes) -> bytes:
 # ---------------------------------------------------------------------------
 # What tree-sitter reads: the source with what the grammar cannot read and the source states is not code
 # replaced by spaces, so every position and line stays where it is.
+# Evaluated tree-sitter-c/cpp directly: they have no macro expander, misparse comments inside continued
+# `#define` directives, emit ERROR on null `#` directives and split `#ifdef __cplusplus` / `extern "C" {`
+# guards across declaration lists; these 14 pre-parse preprocessor regexes stay until `clang -E` runs.
 # ---------------------------------------------------------------------------
 
 _DEFINE_RE = re.compile(r"^[ \t]*#[ \t]*define[ \t]+([A-Za-z_]\w*)(\(?)((?:[^\n\\]|\\\n|\\.)*)", re.MULTILINE)
@@ -104,17 +114,18 @@ def macro_definitions(content: str) -> dict[str, list[Definition]]:
     return out
 
 
-def _shape(body: str) -> str:
-    """`empty`, `specifiers` (storage classes, qualifiers, `__attribute__((...))`, `__declspec(...)`), `words` (names
-    as well) or `expression` (a number, a string, an operator: never a decoration)."""
+def _shape_info(body: str) -> tuple[str, bool]:
+    """`(shape, has_static)` where shape is `empty`, `specifiers`, `words` or `expression`."""
     if not body:
-        return "empty"
-    kinds, depth, position, group = set(), 0, 0, False
+        return "empty", False
+    kinds, depth, position, group, has_static = set(), 0, 0, False, False
     while position < len(body):
         m = _TOKEN_RE.match(body, position)
         if m is None or m.end() == position:
             break
         position = m.end()
+        if m.group("word") == "static":
+            has_static = True
         if depth:
             depth += 1 if m.group("open") else -1 if m.group("close") else 0
             continue
@@ -125,8 +136,14 @@ def _shape(body: str) -> str:
         elif m.group("open") and group:
             depth, group = 1, False
         else:
-            return "expression"
-    return "specifiers" if kinds == {"specifier"} else "words"
+            return "expression", has_static
+    return ("specifiers" if kinds == {"specifier"} else "words"), has_static
+
+
+def _shape(body: str) -> str:
+    """`empty`, `specifiers` (storage classes, qualifiers, `__attribute__((...))`, `__declspec(...)`), `words` (names
+    as well) or `expression` (a number, a string, an operator: never a decoration)."""
+    return _shape_info(body)[0]
 
 
 def decorating(definitions: dict[str, list[Definition]]) -> tuple[set[str], set[str]]:
@@ -140,11 +157,12 @@ def decorating(definitions: dict[str, list[Definition]]) -> tuple[set[str], set[
     for name, bodies in definitions.items():
         if any(not isinstance(body, str) for body in bodies):
             continue
-        shapes = {_shape(body) for body in bodies}
+        parsed = [_shape_info(body) for body in bodies]
+        shapes = {shape for shape, _ in parsed}
         if "expression" in shapes or not shapes & {"empty", "specifiers"}:
             continue
         names.add(name)
-        if any(re.search(r"\bstatic\b", body) for body in bodies):
+        if any(has_static for _, has_static in parsed):
             statics.add(name)
     return names, statics
 
@@ -340,13 +358,31 @@ def _matching(src: bytes, opening: int) -> int | None:
     return None
 
 
+def _callee_ident(line: str) -> str:
+    head, sep, _ = line.partition("(")
+    if not sep:
+        return ""
+    head = head.strip()
+    if head.startswith("new "):
+        head = head[4:].strip()
+    for delim in ("::", "->", "."):
+        if delim in head:
+            head = head.rsplit(delim, 1)[-1]
+    return head.strip()
+
+
 def _scan_external_calls(content: str) -> list[ExternalCallInfo]:
     out: list[ExternalCallInfo] = []
     for i, line in enumerate(content.splitlines(), start=1):
-        for call_type, pattern, label in (("filesystem", _FS_RE, "fs-api"), ("network", _NET_RE, "net-api"),
-                                          ("ipc", _IPC_RE, "ipc-api")):
-            if pattern.search(line):
-                out.append(ExternalCallInfo(call_type, label, i, line.strip()[:100]))
+        ident = _callee_ident(line)
+        if not ident:
+            continue
+        if ident in _FS_CALLS:
+            out.append(ExternalCallInfo("filesystem", "fs-api", i, line.strip()[:100]))
+        if ident in _NET_CALLS:
+            out.append(ExternalCallInfo("network", "net-api", i, line.strip()[:100]))
+        if ident in _IPC_CALLS or (ident.startswith("CreateProcess") and ident.replace("_", "").isalnum()):
+            out.append(ExternalCallInfo("ipc", "ipc-api", i, line.strip()[:100]))
     return out
 
 

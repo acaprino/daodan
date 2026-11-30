@@ -12,15 +12,18 @@ import json
 import uuid
 from pathlib import Path
 
-from project_file import REFERENCES
+from daodan.core.project_file import REFERENCES
 
-__all__ = ["POLICY", "PRODUCER", "assign", "from_envelope", "inventory", "reconcile", "source", "tree_sha256"]
+__all__ = ["POLICY", "PRODUCER", "assign", "from_envelope", "inventory", "reconcile", "source", "to_envelope", "tree_sha256"]
 
 PRODUCER = "daodan/visual@1"
 POLICY = "daodan/inventory@1"
 TECHNOLOGIES = "group:technologies"  # visual.TECHNOLOGIES, not imported: visual reads snapshots and registries
 STATUS = {None: "confermato", "confirmed": "confermato", "inferred": "dedotto", "incomplete": "incompleto"}
+STATUS_BACK = {"confermato": "confirmed", "dedotto": "inferred", "incompleto": "incomplete"}
 POSITION = {None: "interno", "internal": "interno", "external": "esterno"}
+POSITION_BACK = {"interno": "internal", "esterno": "external", "non visto": "external"}
+GRADE_BACK = {"confermato": "confirmed", "dedotto": "inferred", "incerto": "uncertain", "osservato": "observed", "dichiarato": "confirmed"}
 DESCRIPTIVE = ("description", "languages", "technologies")
 FLOW_FIELDS = ("entry_kind", "site", "column", "event", "shape", "complete")
 STEP_FIELDS = ("site", "route", "origin", "resolver", "conflict")
@@ -180,7 +183,7 @@ def tree_sha256(hashes: dict[str, str]) -> str:
 
 
 def _listed(manifest: Path) -> tuple[dict[str, str], object]:
-    from snapshot_store import open_snapshot
+    from daodan.core.snapshot_store import open_snapshot
     with open_snapshot(Path(manifest)) as store:
         return {path: row["raw_hash"] for path, row in store.iter_listed()}, store.get("scope")
 
@@ -245,7 +248,7 @@ def reconcile(db, head: int, rows: list[dict], hashes: dict[str, str], unread=()
     rest of its signature are the same (Git's similarity has no part). The nodes of the files of `unread` (paths a
     partial analysis did not read) stay as they are, with a gap, and so does what they need; so do the open identity
     proposals. A new observation gets a new UUID."""
-    import project_file
+    from daodan.core import project_file
     old = project_file.state(db, head)
     old_nodes = {row["id"]: row for row in old.values() if row["kind"] == "node"}
     old_files = {}  # path -> (id, digest)
@@ -334,3 +337,289 @@ def reconcile(db, head: int, rows: list[dict], hashes: dict[str, str], unread=()
                         "fields": {"subject_id": object_id, "description": f"{path} non è stato letto in questa analisi",
                                    "cause": "analisi parziale", "remedy": None}})
     return project_file.keep_needed(old, out, kept)
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Reading a project file back into the envelope (`daodan/visual@1`) so the app and explorer show it without a run
+
+
+def _evidence_back(items) -> list[dict]:
+    return [{"path": item["locator"], **({"line": item["start_line"]} if item.get("start_line") else {})}
+            for item in items if item.get("kind") == "source" and item.get("locator")]
+
+
+def _site_back(items) -> str:
+    for item in items:
+        if item.get("kind") == "source" and item.get("locator"):
+            return f"{item['locator']}:{item['start_line']}" if item.get("start_line") else item["locator"]
+    return ""
+
+
+def _entity_kind(species: str, ref: str, location: str, attrs: dict) -> tuple[str, str | None]:
+    if species == "file":
+        return "file", None
+    if species == "cartella":
+        return "directory", None
+    if species == "simbolo":
+        return "symbol", None
+    if species == "tecnologia":
+        return "technology", None
+    if species == "gruppo":
+        return "group", None
+    if species == "store":
+        return "store", attrs.get("node_type") or "store"
+    if location == "external":
+        return "external", species
+    if species == "modulo":
+        prefix = ref.split(":", 1)[0]
+        return ("build" if prefix == "build" else "component"), None
+    if species == "funzionalità":
+        return "feature", species
+    return species, species
+
+
+def to_envelope(db) -> dict:
+    """The `daodan/visual@1` envelope reconstructed from the head revision of a `.daodan` project file, so the app
+    and explorer can view, search and edit a saved project file without a live checkout or analysis run."""
+    from daodan.core import project_file
+    head_rev = project_file.head(db)
+    project_uuid, project_name = db.execute("SELECT project_uuid, name FROM project").fetchone()
+    source = project_file.source_of(db)
+    daodan_version, config_json, started_at = db.execute(
+        "SELECT a.daodan_version, a.config_json, a.started_at FROM revisions AS r JOIN analyses AS a USING (analysis_id) WHERE r.rev = ?",
+        (head_rev,),
+    ).fetchone()
+    config = json.loads(config_json) if config_json else {}
+    rows = project_file.state(db, head_rev)
+    opened_conflicts = {item["object_id"] for item in project_file.conflicts(db, head_rev) if item["open"]}
+
+    ref_of: dict[str, str] = {}
+    used_refs: dict[str, set[str]] = {"node": set(), "flow": set()}
+    for oid, row in rows.items():
+        if row["kind"] not in used_refs:
+            continue
+        key = _key(row)
+        ref = key if key and key not in used_refs[row["kind"]] else f"{row['kind']}:{oid}"
+        used_refs[row["kind"]].add(ref)
+        ref_of[oid] = ref
+
+    entities: list[dict] = []
+    known: set[str] = set()
+    dir_files: dict[str, list[str]] = {}
+    for oid, row in rows.items():
+        if row["kind"] != "node":
+            continue
+        f = row["fields"]
+        attrs = f.get("attributes") or {}
+        identity = attrs.get("identity") or {}
+        ref = ref_of[oid]
+        species = f["species"]
+        location = POSITION_BACK.get(f["position"], "internal")
+        kind, node_type = _entity_kind(species, ref, location, attrs)
+        entity: dict = {
+            "ref": ref,
+            "type": kind,
+            "name": f["name"],
+            "technical": f["name"],
+            "description": attrs.get("description") or attrs.get("what") or "",
+            "species": species,
+            "location": location,
+            "status": STATUS_BACK.get(f["status"], f["status"]),
+            "concrete": f["abstraction"] == "concreto",
+            "provenance": row["provenance"],
+            "evidence": _evidence_back(row.get("evidence", ())),
+            "gaps": [],
+        }
+        if node_type is not None:
+            entity["node_type"] = node_type
+        if f.get("catalog_id"):
+            entity["mark"] = f["catalog_id"]
+        if kind == "file":
+            entity["path"] = identity.get("path") or ref.removeprefix("file:")
+        elif kind == "directory":
+            entity["path"] = ref.removeprefix("directory:")
+        for extra in ("languages", "technologies"):
+            if attrs.get(extra):
+                entity[extra] = attrs[extra]
+        if row["provenance"] == "manual":
+            entity["manual"] = True
+        if oid in opened_conflicts:
+            entity["conflict"] = True
+        entities.append(entity)
+        known.add(ref)
+
+        if species == "file":
+            anc = f.get("parent_id")
+            seen_anc: set[str] = set()
+            while anc and anc in rows and anc not in seen_anc:
+                seen_anc.add(anc)
+                parent_row = rows[anc]
+                if parent_row["kind"] != "node" or parent_row["fields"]["species"] != "cartella":
+                    break
+                dir_files.setdefault(anc, []).append(ref)
+                anc = parent_row["fields"].get("parent_id")
+
+    memberships: list[dict] = []
+    seen_members: set[tuple[str, str, str]] = set()
+
+    def add_membership(member: str, group: str, view: str) -> None:
+        pair = (member, group, view)
+        if member in known and group in known and pair not in seen_members:
+            seen_members.add(pair)
+            memberships.append({"member": member, "group": group, "view": view})
+
+    relations: list[dict] = []
+    for oid, row in rows.items():
+        if row["kind"] != "node":
+            continue
+        parent_id = row["fields"].get("parent_id")
+        if not parent_id or parent_id not in rows or parent_id not in ref_of:
+            continue
+        parent_species = rows[parent_id]["fields"]["species"]
+        ref, parent_ref = ref_of[oid], ref_of[parent_id]
+        if parent_species == "cartella":
+            add_membership(ref, parent_ref, "physical")
+            relations.append({"ref": f"contains:{parent_ref}->{ref}", "kind": "contains",
+                              "source": parent_ref, "target": ref, "status": "confirmed", "evidence": []})
+        elif parent_species == "gruppo":
+            add_membership(ref, parent_ref, "logical")
+
+    for oid, row in rows.items():
+        if row["kind"] != "edge":
+            continue
+        f = row["fields"]
+        src, dst = ref_of.get(f["source_id"]), ref_of.get(f["target_id"])
+        if not src or not dst or src not in known or dst not in known:
+            continue
+        if f["kind"] == "member":
+            descendants = dir_files.get(f["source_id"])
+            if descendants:
+                for file_ref in descendants:
+                    add_membership(file_ref, dst, "logical")
+            else:
+                add_membership(src, dst, "logical")
+            continue
+        edge_key = _key(row) or f"edge:{oid}"
+        if edge_key.startswith("step:"):
+            continue
+        attrs = f.get("attributes") or {}
+        rel: dict = {
+            "ref": edge_key,
+            "kind": f["kind"],
+            "source": src,
+            "target": dst,
+            "status": GRADE_BACK.get(f["grade"], f["grade"]),
+            "evidence": _evidence_back(row.get("evidence", ())),
+        }
+        for extra in ("counts", "link_type", "key", "conflict"):
+            if extra in attrs:
+                rel[extra] = attrs[extra]
+        relations.append(rel)
+
+    variants_by_flow: dict[str, list[dict]] = {}
+    steps_by_variant: dict[str, list[dict]] = {}
+    flow_gaps: dict[str, list[dict]] = {}
+    gaps: list[dict] = []
+    flow_ids = {oid for oid, row in rows.items() if row["kind"] == "flow"}
+    for row in rows.values():
+        if row["kind"] == "variant":
+            variants_by_flow.setdefault(row["fields"]["flow_id"], []).append(row)
+        elif row["kind"] == "step":
+            steps_by_variant.setdefault(row["fields"]["variant_id"], []).append(row)
+        elif row["kind"] == "gap":
+            subject = row["fields"].get("subject_id")
+            if subject in flow_ids:
+                flow_gaps.setdefault(subject, []).append(row)
+            else:
+                refs = [ref_of[subject]] if subject in ref_of and ref_of[subject] in known else []
+                gaps.append({"refs": refs, "reason": row["fields"]["description"]})
+
+    flows: list[dict] = []
+    for oid, row in rows.items():
+        if row["kind"] != "flow":
+            continue
+        f = row["fields"]
+        attrs = f.get("attributes") or {}
+        ref = ref_of[oid]
+        variants = variants_by_flow.get(oid, [])
+        variant = next((v for v in variants if v["fields"].get("profile") is None), variants[0] if variants else None)
+        entry_ref = None
+        if variant is not None:
+            for ep in variant.get("endpoints", ()):
+                if ep.get("role") == "entry" and ep.get("node_id") in ref_of:
+                    entry_ref = ref_of[ep["node_id"]]
+                    break
+        flow_steps: list[dict] = []
+        if variant is not None:
+            ordered = sorted(steps_by_variant.get(variant["id"], ()), key=lambda s: s["fields"]["display_order"])
+            for step in ordered:
+                edge_ids = step.get("edges") or ()
+                if not edge_ids or edge_ids[0] not in rows:
+                    continue
+                edge = rows[edge_ids[0]]
+                ef = edge["fields"]
+                esrc, edst = ref_of.get(ef["source_id"]), ref_of.get(ef["target_id"])
+                if not esrc or not edst or esrc not in known or edst not in known:
+                    continue
+                eattrs = ef.get("attributes") or {}
+                item: dict = {
+                    "source": esrc,
+                    "target": edst,
+                    "type": ef["kind"],
+                    "origin": eattrs.get("origin") or edge["provenance"],
+                    "site": eattrs.get("site") or _site_back(edge.get("evidence", ())),
+                    "confidence": GRADE_BACK.get(ef["grade"], ef["grade"]),
+                }
+                for extra in ("route", "resolver", "conflict"):
+                    if extra in eattrs:
+                        item[extra] = eattrs[extra]
+                flow_steps.append(item)
+        if entry_ref is None and flow_steps:
+            entry_ref = flow_steps[0]["source"]
+        if entry_ref is None or entry_ref not in known:
+            continue
+        nodes_seen: list[str] = [entry_ref]
+        for st in flow_steps:
+            for end in (st["source"], st["target"]):
+                if end not in nodes_seen:
+                    nodes_seen.append(end)
+        flow_dict: dict = {
+            "ref": ref,
+            "entry": entry_ref,
+            "entry_kind": attrs.get("entry_kind") or "azione",
+            "complete": bool(attrs.get("complete", True)),
+            "label": f["name"],
+            "nodes": nodes_seen,
+            "steps": flow_steps,
+            "gaps": [{"site": _site_back(g.get("evidence", ())), "reason": g["fields"]["description"]}
+                     for g in flow_gaps.get(oid, ())],
+        }
+        for extra in ("site", "column", "event", "shape"):
+            if extra in attrs:
+                flow_dict[extra] = attrs[extra]
+        if row["provenance"] == "manual":
+            flow_dict["manual"] = True
+        if oid in opened_conflicts:
+            flow_dict["conflict"] = True
+        flows.append(flow_dict)
+
+    return {
+        "schema": "daodan/visual@1",
+        "meta": {
+            "project_name": project_name,
+            "project_uuid": project_uuid,
+            "head_rev": head_rev,
+            "created_at": started_at,
+            "daodan_version": daodan_version,
+            "repository_uri": source.get("repository_uri"),
+            "git_commit": source.get("git_commit"),
+            "git_committed_at": source.get("git_committed_at"),
+            "snapshot_digest": source.get("tree_sha256") or (config.get("snapshot_digest") if isinstance(config, dict) else None),
+        },
+        "entities": entities,
+        "relations": relations,
+        "memberships": memberships,
+        "flows": flows,
+        "gaps": gaps,
+        "technologies": [],
+    }

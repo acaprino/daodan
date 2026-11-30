@@ -159,7 +159,7 @@ def test_each_file_is_owned_by_the_route_that_has_it_in_its_own_folder_and_the_t
     the file. It is the route whose id is the folder of the file (a route id is a path under the routes folder), checked here
     on the whole of what the tool printed."""
     import posixpath
-    from entry_points import sveltekit
+    from daodan.core.entry_points import sveltekit
     owner = sveltekit._files(listed())
     assert len(owner) == 18 and set(owner) == {f for files in listed().values() for f in files}
     for file, route in owner.items():
@@ -224,7 +224,7 @@ def test_a_file_the_tool_lists_and_the_snapshot_does_not_hold_is_a_gap_and_no_ro
 
 
 def test_a_file_whose_name_the_table_does_not_know_is_a_row_with_no_kind_and_a_gap_and_a_shape_to_classify(tmp_path):
-    import entries
+    from daodan.core import entries
     out = {**listed(), "/about": ["src/routes/about/+foo.ts"]}
     pair = [answers()[0], {**answers()[1], "stdout": json.dumps(out)}]
     record, _, _ = read(tmp_path, project(**{"src/routes/about/+foo.ts": "export const GET = () => 1;\n"}), pair=pair)
@@ -319,7 +319,7 @@ def test_a_sync_that_timeout_had_to_kill_is_a_gap_that_names_the_time_and_the_me
 
 
 def test_the_folders_share_the_time_and_none_has_less_than_ten_seconds_and_the_memory_is_the_runner_s(tmp_path):
-    from snapshot_store import open_snapshot
+    from daodan.core.snapshot_store import open_snapshot
 
     def seconds(count):
         files = {f"p{n}/package.json": '{"devDependencies": {"@sveltejs/kit": "2.70.4"}}\n' for n in range(count)}
@@ -357,7 +357,7 @@ def test_an_overloaded_method_is_not_dropped_without_a_gap(tmp_path):
 # ------------------------------------------------------------- what runs, and where
 
 def test_only_a_package_json_that_declares_the_kit_starts_the_command_one_run_per_folder(tmp_path):
-    from snapshot_store import open_snapshot
+    from daodan.core.snapshot_store import open_snapshot
     files = {"apps/a/package.json": '{"devDependencies": {"@sveltejs/kit": "2.70.4"}}\n',
              "apps/b/package.json": '{"dependencies": {"@sveltejs/kit": "2.70.4"}}\n',
              "apps/c/package.json": '{"dependencies": {"svelte": "5.59.1", "@sveltejs/adapter-auto": "6.1.1"}}\n',
@@ -385,8 +385,8 @@ def test_a_package_folder_is_read_against_its_own_files(tmp_path):
 
 
 def test_the_setup_installs_no_package_the_project_s_own_command_is_in_the_packages_the_restore_installs(tmp_path):
-    import preparation
-    from snapshot_store import open_snapshot
+    from daodan.core import preparation
+    from daodan.core.snapshot_store import open_snapshot
     project_dir, manifest = manifest_of(tmp_path, {"package.json": '{"devDependencies": {"@sveltejs/kit": "2.70.4"}}\n'})
     with open_snapshot(manifest) as store:
         asked = entry_points.sveltekit.commands(premap.Context(manifest, store))
@@ -511,7 +511,7 @@ def test_a_snapshot_with_no_package_json_declaring_the_kit_runs_nothing(tmp_path
 # --------------------------------------------------- the registry of the sources that give framework entries
 
 def test_the_source_is_one_name_of_the_registry_with_its_table_in_the_data_and_its_setup_in_the_runner():
-    import entries
+    from daodan.core import entries
     assert entry_points.sveltekit in entry_points.FRAMEWORK_SOURCES and entry_points.sveltekit in entry_points.SOURCES
     source = entry_points.sveltekit
     assert hasattr(source, "commands") and callable(source.from_record)
@@ -523,7 +523,7 @@ def test_the_source_is_one_name_of_the_registry_with_its_table_in_the_data_and_i
 
 
 def test_the_evidence_reads_the_rows_and_the_gaps_of_the_source_beside_the_others(tmp_path):
-    from entry_points.flow_entries import evidence
+    from daodan.core.entry_points.flow_entries import evidence
     _, manifest = manifest_of(tmp_path, project())
     entry_points.write(manifest, sources=(entry_points.sveltekit,), runner=runner_for(answers())[1])
     rows, gaps = evidence(manifest)
@@ -541,7 +541,7 @@ def test_a_premap_made_before_the_source_is_stale(tmp_path):
 
 
 def test_a_premap_where_the_source_was_not_needed_gives_the_evidence_no_row_and_no_gap(tmp_path):
-    from entry_points.flow_entries import evidence
+    from daodan.core.entry_points.flow_entries import evidence
     _, manifest = manifest_of(tmp_path, {"package.json": '{"dependencies": {"react": "19.3.1"}}\n'})
     entry_points.write(manifest, sources=(entry_points.sveltekit,), runner=lambda commands: 1 / 0)
     rows, gaps = evidence(manifest)
@@ -559,7 +559,7 @@ def made(tmp_path_factory):
 
 @pytest.fixture(scope="module")
 def links(made):
-    import flows
+    from daodan.core import flows
     return flows.cached_links(made, [])
 
 
@@ -581,15 +581,15 @@ def test_the_rows_the_snapshot_cannot_bind_are_gaps_of_the_links_with_what_was_l
 
 
 def test_a_layout_is_a_candidate_of_no_kind_that_starts_a_flow_and_so_no_entry(made, links):
-    from entry_points.flow_entries import evidence
+    from daodan.core.entry_points.flow_entries import evidence
     layouts = [r for r in evidence(made)[0] if r["shape"].startswith("+layout")]
     assert len(layouts) == 3 and {r["kind"] for r in layouts} == {LAST}
     assert not [e for e in links["entries"] if e["site"].split(":")[0] in {r["site"] for r in layouts}]
 
 
 def test_the_shapes_of_the_source_are_in_the_registry_so_no_question_is_asked_for_them(made):
-    import entries
-    from entry_points.flow_entries import evidence
+    from daodan.core import entries
+    from daodan.core.entry_points.flow_entries import evidence
     rows = [r for r in evidence(made)[0] if r["reader"] == "sveltekit"]
     assert {(r["shape"], r["entry"]) for r in entries.registry_rules(rows)} == {
         ("+server", "rotta"), ("+page.server", "rotta"), ("+page", "rotta"), ("+layout.server", LAST), ("+layout", LAST)}
@@ -612,7 +612,7 @@ def test_the_premap_the_whole_pipeline_wrote_on_modal_holds_the_rows_of_the_reco
 
 
 def test_a_source_that_a_fake_adds_to_the_tuple_is_read_with_no_other_line_than_the_name(tmp_path, monkeypatch):
-    from entry_points.flow_entries import evidence
+    from daodan.core.entry_points.flow_entries import evidence
     row = {"reader": "svelte-like", "shape": "page", "site": "src/routes/+page.svelte", "symbol": "src/routes/+page.svelte::<module>",
            "path": "/", "sources": ["svelte-like@v1"]}
     fake = types.SimpleNamespace(NAME="svelte-like", from_record=lambda report: ([row], []))
@@ -626,7 +626,7 @@ def test_a_source_that_a_fake_adds_to_the_tuple_is_read_with_no_other_line_than_
 def test_the_premap_rows_are_the_modules_with_their_exports_and_the_links_bind_them_to_the_functions(tmp_path):
     """No source binds a row (spec 8.13, point 2): the pre-map row is the module with its table's exports, and the links' binder
     puts each entry on the function the snapshot names."""
-    import flows
+    from daodan.core import flows
     _, manifest = manifest_of(tmp_path, project())
     record = entry_points.write(manifest, sources=(entry_points.sveltekit,), runner=runner_for(answers())[1])
     [pay] = [r for r in record["framework_entries"] if r["path"] == "/api/pay"]

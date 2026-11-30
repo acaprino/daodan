@@ -1,6 +1,6 @@
 # Accessi e credenziali
 
-**Stato:** proposta, 29 novembre 2026, allineata lo stesso giorno a `develop`. Applicato solo il riconoscimento web (`daodan/core/dynamic/login_wall.cjs`, lacuna `login_not_passed`, passo `T3.B.38` del [piano](../plans/refactoring.md)); i suoi test con il browser non sono ancora girati su Modal. Il resto è fuori dal piano attivo e non è un requisito dell'[architettura](architettura.md): la voce che lo tiene è nel [backlog](../backlog.md). Si innesta sull'esplorazione di `run_and_observe` e sul passo dinamico dei test, e cambia una regola decisa dell'architettura («solo dati e credenziali di prova già preparati dalla CI del progetto», «Superfici attive e regole comuni»): la cambia su richiesta del proprietario del 29 novembre (sezione 9), e la modifica va approvata.
+**Stato:** proposta, 29 novembre 2026, allineata a `develop`. Applicato e verificato su Modal il solo riconoscimento web (`daodan/core/dynamic/login_wall.cjs`, lacuna `login_not_passed`, passo `T3.B.38` del [piano](../plans/refactoring.md), 114/114 test verdi su `ap-bdqbknWNuypULbnk9Zv1Fo` e misura su progetti pubblici reali in `benchmarks/project-model/README.md`). Il resto è fuori dal piano attivo e non è un requisito dell'[architettura](architettura.md): la voce che lo tiene è nel [backlog](../backlog.md). Si innesta sull'esplorazione di `run_and_observe` e sul passo dinamico dei test, e cambia una regola decisa dell'architettura («solo dati e credenziali di prova già preparati dalla CI del progetto», «Superfici attive e regole comuni»): la cambia su richiesta del proprietario del 29 novembre (sezione 9), e la modifica va approvata.
 
 ## 1. Contesto
 
@@ -51,7 +51,7 @@ Gli accessi sono molti e diversi: utente e password, codice monouso (OTP, TOTP),
 
 | Pezzo | Dove | Stato |
 |---|---|---|
-| Riconoscimento dell'accesso web | `dynamic/login_wall.cjs` (`observe`, `judge`, `provider`) | Scritto (`T3.B.38`), test puro in `tests/login_wall.test.cjs` (12 casi); test col browser in `tests/test_codebase_map_dynamic_explore.py`, solo Modal, non ancora girati |
+| Riconoscimento dell'accesso web | `dynamic/login_wall.cjs` (`observe`, `judge`, `provider`) | Nel codice e verificato su Modal (`T3.B.38`, `ap-bdqbknWNuypULbnk9Zv1Fo`: 114/114 verdi; progetti pubblici reali `real-app-memos` e `real-stack-spring-petclinic`) |
 | Lacuna `login_not_passed` | `explore.cjs` | Scritta, stessi test |
 | Rotta che rinvia: non premuta, si esplora l'arrivo | `explore.cjs` | Scritto, stessi test |
 | Valori che la CI calcola | `dynamic.services`, `dynamic.ci_steps` (`computed`) | In uso, solo come nota di testo |

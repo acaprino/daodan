@@ -58,9 +58,9 @@ import re
 import shlex
 from pathlib import Path, PurePosixPath
 
-import dynamic
-import preparation
-from indexers import csharp, jvm
+from daodan.core import dynamic
+from daodan.core import preparation
+from daodan.core.indexers import csharp, jvm
 
 # The observer this module is (`dynamic.observers`): its entry, its recorder's version, the languages it observes.
 NAME, VERSION, LANGUAGES = "dynamic-record-dotnet", "1", ("csharp",)
@@ -287,8 +287,8 @@ def place(observed: dict, sources: list[str], text) -> tuple[list[dict], dict]:
     """The contract's sites from what the recorder saw (`read`), over the snapshot's C# `sources` (`text(rel)`
     their text), and what the placing says of itself: the sites `recorded`, `placed`, `ambiguous` (count and
     examples) and `unplaced` by cause (see the module docstring)."""
-    import languages
-    from edge_grading import callee_column
+    from daodan.core import languages
+    from daodan.core.edge_grading import callee_column
     files, parsed = set(sources), {}
     project = set(observed.get("assemblies") or ())
 
@@ -419,7 +419,7 @@ def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
     Daodan's projects could not be built: `cause`, `remedy`); a test project that did not build is a run
     `not_started` with its `tests_not_started` gap. `facts` is what the recorder and the placing say of
     themselves."""
-    import container
+    from daodan.core import container
     runs, out_dir = planned["runs"], Path(out_dir)
     if not runs:
         return {"state": "ran", "sites": [], "runs": [], "gaps": [], "facts": {}}  # the plan's gaps say why

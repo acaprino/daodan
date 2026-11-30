@@ -9,8 +9,8 @@ import os
 import sys
 from pathlib import Path
 
-import file_formats
-from languages import SUPPORTED_EXTENSIONS
+from daodan.core import file_formats
+from daodan.core.languages import SUPPORTED_EXTENSIONS
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 
@@ -91,18 +91,18 @@ def parser_profile(path: Path, language: str | None = _UNSET) -> dict:
     if language is _UNSET:
         language = SUPPORTED_EXTENSIONS.get(path.suffix.lower())
     if language in {"java", "javascript", "typescript", "rust", "go", "kotlin", "csharp", "vue", "svelte", "astro", "c", "cpp"}:
-        from languages._treesitter import get_parser
+        from daodan.core.languages._treesitter import get_parser
         grammar = "tsx" if path.suffix.lower() == ".tsx" else ("typescript" if language in {"vue", "svelte", "astro"} else language)
         loaded = get_parser(grammar)
         if not loaded:
             # A declared gap, never a weaker reading: the reason is part of the profile, so the file is read
             # again once its grammar is there.
-            from languages._treesitter import load_failure
+            from daodan.core.languages._treesitter import load_failure
             return {"language": language, "backend": "unavailable", "grammar": grammar,
                     "reason": load_failure(grammar) or "no tree-sitter grammar installed"}
         profile = {"language": language, "backend": "tree-sitter", "grammar": grammar, **_versions(loaded[1])}
         if language in {"vue", "svelte"}:  # the template's own grammar (`languages/sfc.py`)
-            from languages._treesitter import load_failure
+            from daodan.core.languages._treesitter import load_failure
             template = get_parser(language)
             profile["template"] = {"grammar": language, **(_versions(template[1]) if template else {
                 "reason": load_failure(language) or "no tree-sitter grammar installed"})}

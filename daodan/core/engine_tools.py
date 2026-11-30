@@ -16,7 +16,7 @@ import tempfile
 import time
 from pathlib import Path, PurePosixPath
 
-from embedding_worker import shared_cache_dir
+from daodan.core.embedding_worker import shared_cache_dir
 
 
 def shared_engine_dir(name: str) -> Path:

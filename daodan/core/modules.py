@@ -32,17 +32,15 @@ import sys
 import tempfile
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-if str(SCRIPT_DIR) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_DIR))
 
-from snapshot_store import inventory_digest, logical_digest, open_snapshot  # noqa: E402
-from module_inventory import (EMPTY_DIRECTORY, StaleSource, _Inventory, _digest, _inside, _join,  # noqa: E402,F401
+from daodan.core.snapshot_store import inventory_digest, logical_digest, open_snapshot  # noqa: E402
+from daodan.core.module_inventory import (EMPTY_DIRECTORY, StaleSource, _Inventory, _digest, _inside, _join,  # noqa: E402,F401
                               _json, _plain, _posix, slug)
-from build_units import ECOSYSTEMS, READERS, SUFFIX_READERS  # noqa: E402,F401
-from module_records import (DECLARED_FILE, DECLARED_SCHEMA, LEDGER_FILE, LEDGER_SCHEMA, LOCATIONS,  # noqa: E402,F401
+from daodan.core.build_units import ECOSYSTEMS, READERS, SUFFIX_READERS  # noqa: E402,F401
+from daodan.core.module_records import (DECLARED_FILE, DECLARED_SCHEMA, LEDGER_FILE, LEDGER_SCHEMA, LOCATIONS,  # noqa: E402,F401
                             MAX_MEMBERS, MAX_MODULES, MODULE_KINDS, ledger_name, load_ledger, resolve_evidence,
                             resolve_members, validate_module, validate_modules, write_ledger)
-from module_derive import (MAX_EDGE_EVIDENCE, NATURES, PHYSICAL, PROVENANCES, SCHEMA, STATUSES, status_counts,  # noqa: E402,F401
+from daodan.core.module_derive import (MAX_EDGE_EVIDENCE, NATURES, PHYSICAL, PROVENANCES, SCHEMA, STATUSES, status_counts,  # noqa: E402,F401
                            derive, enrich_with_premap, premap_digest)
 
 GRAPH_FILE = "modules.json"

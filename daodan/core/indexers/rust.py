@@ -32,9 +32,9 @@ import shlex
 import shutil
 from pathlib import Path, PurePosixPath
 
-import code_graph
-import preparation
-from container_runner import IMAGE  # Ubuntu 24.04: gcc and the linker the build scripts' builds need
+from daodan.core import code_graph
+from daodan.core import preparation
+from daodan.core.container_runner import IMAGE  # Ubuntu 24.04: gcc and the linker the build scripts' builds need
 
 # The analyzer this adapter is: the pass's entry, the languages it indexes, the unit kinds of the pre-map it takes
 # its structure from, and whether its build runs only in a container (`indexers.analyzers`).
@@ -340,8 +340,8 @@ def structure(record: dict) -> dict:
     """What `index` takes from the pre-map: the folders of the crates and workspaces (`roots`, for `missing`); the
     container's runs, each Cargo workspace's root and each crate outside one, as Cargo builds them (`boxes`), with
     the Rust a rustup file names (`toolchains`: a `rust-version` is a minimum, never installed)."""
-    import premap
-    from dynamic import rust as observer
+    from daodan.core import premap
+    from daodan.core.dynamic import rust as observer
     crates = sorted({observer._folder(unit["root"]) for unit in record.get("units", []) if unit["kind"] in UNIT_KINDS})
     homes = {observer._folder(member): observer._folder(item["root"]) for item in record.get("workspace") or []
              if item.get("tool") == "cargo" for member in item.get("members") or ()}
@@ -357,8 +357,8 @@ def scripts(boxes: list[str], toolchains: list[dict]) -> tuple[str, str, dict]:
     gaps, tools}`): Daodan's Rust (`tools`, installed as root before the preparation, which runs as
     `container.NOBODY`) with its standard library and sources, else the one a rustup file names with its
     sources; each root's crates fetched; then, in the execution, each root's check and index."""
-    import container
-    from dynamic import rust as observer
+    from daodan.core import container
+    from daodan.core.dynamic import rust as observer
     chains = preparation.toolchains(toolchains)
     needs = preparation.setup(["rust"])
     versions = [item["version"] for item in toolchains if item.get("tool") == "rust"][:1]
@@ -396,7 +396,7 @@ SAID = re.compile(r"(?i)\b(error|not found|failed|missing|could not|cannot|panic
 
 def _folder(source: str | None) -> str | None:
     """A source of the copy (`path+file:///work/x`, `/work/x`) as the project's folder, `.` for its root."""
-    import container
+    from daodan.core import container
     path = (source or "").removeprefix("path+file://").split("#")[0]
     if path != container.WORKDIR and not path.startswith(container.WORKDIR + "/"):
         return None
@@ -491,8 +491,8 @@ def _analyzer() -> Path:
     """The pinned rust-analyzer for Linux on the container's architecture, downloaded once into the shared
     directory and checked by its release's sha256."""
     import gzip
-    import container
-    import engine_tools
+    from daodan.core import container
+    from daodan.core import engine_tools
     architecture = container.architecture()
     asset, digest = engine_tools.RUST_ANALYZER_ASSETS[f"linux-{architecture}"]
     home = engine_tools.shared_engine_dir("rust-analyzer-linux") / engine_tools.RUST_ANALYZER_RELEASE
@@ -528,7 +528,7 @@ def _boxed(project_dir: Path, work_dir: Path, boxes: list[str], toolchains: list
            engine) -> dict:
     """One container run: each root's check and index (`scripts`), read back. `{runs, gaps, build}`, a run per root,
     with no index where rust-analyzer wrote none; without the container run, `{state, reason, gaps}`."""
-    import container
+    from daodan.core import container
     out = work_dir / "container"
     shutil.rmtree(out, ignore_errors=True)
     prepare, execute, needs = scripts(boxes, toolchains)
@@ -583,8 +583,8 @@ def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, *, 
     """The rust-analyzer index of each of `boxes` in Daodan's container, with the engine the pass found
     (`NEEDS_CONTAINER`) and the hosts the project declares (`declared`); `roots` the folders of the crates and
     workspaces as the pre-map names them (`structure`). Nothing of it runs on the host."""
-    import resolve_edges as rx
-    from indexers import runtime
+    from daodan.core import resolve_edges as rx
+    from daodan.core.indexers import runtime
     project_dir, work_dir = Path(project_dir).resolve(), Path(work_dir)
     work_dir.mkdir(parents=True, exist_ok=True)
     if not boxes:

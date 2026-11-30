@@ -47,11 +47,9 @@ import time
 from pathlib import Path
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-if str(SCRIPT_DIR) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_DIR))
 
-from embedding_worker import shared_cache_dir  # noqa: E402
-from run_store import _try_lock  # noqa: E402  the OS byte-range lock the store takes for its registry
+from daodan.core.embedding_worker import shared_cache_dir  # noqa: E402
+from daodan.core.run_store import _try_lock  # noqa: E402  the OS byte-range lock the store takes for its registry
 
 PENDING_FILE, SESSION_FILE, LOCK = "egress-pending.json", "egress-session.json", "egress.lock"
 LOCK_SECONDS = 5  # past it the file is read and written without the lock: a stuck holder must not stop an analysis
@@ -74,7 +72,7 @@ PROJECT = contextvars.ContextVar("egress_project", default="")  # the analysed p
 def project_of(manifest: Path) -> str:
     """The name of a snapshot's project: its store's root, whatever folder below it the snapshot targets. The analysis,
     its stages and the app name one project by it."""
-    from snapshot_store import open_snapshot
+    from daodan.core.snapshot_store import open_snapshot
     with open_snapshot(Path(manifest)) as store:
         return str(Path(store["root"]).resolve())
 
@@ -294,8 +292,8 @@ def project_file_of(project: str | None) -> Path | None:
     """The project file of the project, where its lists are: the `.daodan` of the app's checkout (`repository`), which
     may not exist yet; None for any other folder. Validates the `repositories/<owner>/<name>/<commit>/source` layout
     and rejects symlinks/junctions so an untrusted local repo cannot supply a forged `project.daodan`."""
-    import confinement
-    import repository
+    from daodan.core import confinement
+    from daodan.core import repository
     if not project:
         return None
     checkout = Path(project)
@@ -316,7 +314,7 @@ def project_file_of(project: str | None) -> Path | None:
 def load(project: str | None) -> dict:
     """The project's lists, `{"always": [<host>], "block": [<host>]}`: the rows of its project file that are `person`'s
     (`project_file.answers`). A project with no file, or one that cannot be read, has none: a run asks again."""
-    import project_file
+    from daodan.core import project_file
     path = project_file_of(project)
     if path is None or not path.exists():
         return {key: [] for key in EMPTY}
@@ -331,7 +329,7 @@ def load(project: str | None) -> dict:
 def keep(project: str, host: str, reply: str) -> None:
     """`person`'s `reply` ("always" or "block") about `host`, in the project file (`project_file.keep_answer`): a file
     with the schema alone where there is none yet, which the first analysis fills (`project_file.ensure`)."""
-    import project_file
+    from daodan.core import project_file
     path = project_file_of(project)
     if path is None:
         raise ValueError(f"{project} is no checkout of the app, so it has no project file to keep the answer in: "
@@ -344,7 +342,7 @@ def keep(project: str, host: str, reply: str) -> None:
 def decide(host: str, project: str, state: dict, session: dict | None = None) -> str:
     """"deny" for a host the project blocked or one refused in this analysis, "allow" for a canonical, an approved or
     a once-allowed host, "ask" for any other. `state` is the project's lists (`load(project)`)."""
-    from container import REGISTRIES  # here, not above: `container` will use this module to filter its proxy's hosts
+    from daodan.core.container import REGISTRIES  # here, not above: `container` will use this module to filter its proxy's hosts
     host, session = host.lower(), session or new_session()
     bare = host.removeprefix("http://")  # an apt archive is approved as its host is
     if bare in state["block"] or bare in session["deny"]:
@@ -422,7 +420,7 @@ def full(log: str, most: int) -> list[dict]:
 def private(address: str) -> bool:
     """Whether an address is non-public (private, loopback, link-local, CGNAT, multicast, NAT64, etc.): the user's
     own network, which a host must not reach unasked. Delegates to `network_guard.is_non_public_ip`."""
-    import network_guard
+    from daodan.core import network_guard
     return network_guard.is_non_public_ip(address)
 
 

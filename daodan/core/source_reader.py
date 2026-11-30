@@ -24,12 +24,10 @@ from collections import Counter, deque
 from pathlib import Path
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-if str(SCRIPT_DIR) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_DIR))
 
-import snapshot  # noqa: E402
-from snapshot_store import SnapshotStore, file_headers, open_snapshot  # noqa: E402
-from tree_scope import Perimeter  # noqa: E402
+from daodan.core import snapshot  # noqa: E402
+from daodan.core.snapshot_store import SnapshotStore, file_headers, open_snapshot  # noqa: E402
+from daodan.core.tree_scope import Perimeter  # noqa: E402
 
 __all__ = ["outline_manifest", "read_packet", "graph_packet"]
 
@@ -381,12 +379,12 @@ def graph_packet(manifest: dict, paths: list[str] | None = None,
     verified once through the existing index; this never parses or writes them.
     """
     if isinstance(manifest, SnapshotStore):
-        from semantic_store import query_graph
+        from daodan.core.semantic_store import query_graph
         return query_graph(manifest, paths, hops, limit, engine_store=engine_store)
     if engine_store is not None:
         raise ValueError("engine edges require a SQLite snapshot")
-    from dependency_graph import dependency_graph_metrics, transitive_importers
-    from semantic_index import build_semantic_index
+    from daodan.core.dependency_graph import dependency_graph_metrics, transitive_importers
+    from daodan.core.semantic_index import build_semantic_index
 
     files = _files(manifest)
     if type(hops) is not int or not 1 <= hops <= 3:

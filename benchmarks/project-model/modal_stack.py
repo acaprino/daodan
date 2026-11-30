@@ -60,7 +60,7 @@ APP, STORE, REAL_STORE = "daodan-pm-stack", "project-model/stack", "project-mode
 FAMILIES = ("js", "py", "jvm", "sys", "mix", "real")
 SCRIPTS, DATA = "daodan/core", "daodan/data"
 # what the container holds, each at its repository path under /repo; the data sit beside the scripts
-UPLOADED = ((REPO / SCRIPTS, SCRIPTS), (REPO / DATA, DATA),
+UPLOADED = ((REPO / "daodan/__init__.py", "daodan/__init__.py"), (REPO / SCRIPTS, SCRIPTS), (REPO / DATA, DATA),
             (HERE / "score.py", "benchmarks/project-model/score.py"),
             (HERE / "tools/premap_replay.py", "benchmarks/project-model/tools/premap_replay.py"),
             (HERE / "tools/daodan_modules.py", "benchmarks/project-model/tools/daodan_modules.py"),
@@ -188,7 +188,7 @@ def _recording(name: str) -> dict | None:
 
 def _image_tool() -> None:
     """The tool is the image's Node on the image's release, not an install of Daodan's own."""
-    import stack_analyser
+    from daodan.core import stack_analyser
     stack_analyser.node = lambda _project: Path(NODE_BIN)
     stack_analyser.cli = lambda: Path(CLI)
 
@@ -201,13 +201,13 @@ def _ran(answer: dict, scan: str) -> None:
 
 
 def _measure(name: str) -> dict:
-    import premap
+    from daodan.core import premap
     import premap_replay
-    import service_registry
-    import snapshot
-    import stack_analyser
-    import stack_recognition
-    import technologies
+    from daodan.core import service_registry
+    from daodan.core import snapshot
+    from daodan.core import stack_analyser
+    from daodan.core import stack_recognition
+    from daodan.core import technologies
     from fork_stack import figures
     _image_tool()
 
@@ -283,7 +283,7 @@ def bounded(seconds: int, function, *args, **keywords) -> dict:
 
 @app.function(cpu=1.0, memory=4096, timeout=TIMEOUT + FIXTURE_TIMEOUT + 300, volumes={"/results": volume})
 def run_batch(names: list[str]) -> dict:
-    sys.path[:0] = [f"/repo/{SCRIPTS}", "/repo/benchmarks/project-model", "/repo/benchmarks/project-model/tools"]
+    sys.path[:0] = ["/repo", "/repo/benchmarks/project-model", "/repo/benchmarks/project-model/tools"]
     import fork_stack
     code = code_hash(Path("/repo"))
     print("code", code, flush=True)
@@ -326,7 +326,7 @@ def fetch(names: list[str]) -> None:
     sys.path.insert(0, str(HERE))
     import fork_stack
     import score
-    import stack_analyser
+    from daodan.core import stack_analyser
     local = code_hash(REPO)
     out, codes = {}, set()
     for name in names:

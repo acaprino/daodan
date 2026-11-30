@@ -2907,7 +2907,8 @@
   {
    "id": "golang",
    "category": "tool",
-   "by": "catalog"
+   "by": "catalog",
+   "simple_icon": "go"
   },
   {
    "id": "golangcilint",
@@ -4209,7 +4210,8 @@
   {
    "id": "maven",
    "category": "tool",
-   "by": "catalog"
+   "by": "catalog",
+   "simple_icon": "apachemaven"
   },
   {
    "id": "maxmind",
@@ -6003,6 +6005,12 @@
    "by": "model"
   },
   {
+   "id": "scss",
+   "category": "tool",
+   "by": "catalog",
+   "simple_icon": "sass"
+  },
+  {
    "id": "sea-orm",
    "by": "catalog",
    "name": "SeaORM",
@@ -6754,7 +6762,8 @@
   {
    "id": "tailwind",
    "category": "library",
-   "by": "catalog"
+   "by": "catalog",
+   "simple_icon": "tailwindcss"
   },
   {
    "id": "tailwind",

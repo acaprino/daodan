@@ -10,8 +10,8 @@ import sqlite3
 from typing import Iterable, Iterator
 import zlib
 
-from json_snapshot import JsonSnapshot, MAX_RECORD_BYTES, DECODER
-from run_store import own_store, store_of
+from daodan.core.json_snapshot import JsonSnapshot, MAX_RECORD_BYTES, DECODER
+from daodan.core.run_store import own_store, store_of
 
 APPLICATION_ID = 0x444D4150
 STORAGE_VERSION = 1
@@ -310,6 +310,13 @@ class SnapshotStore:
             if folded is None or folded in rel.casefold() or folded in name.casefold():
                 yield {"path": rel, "name": name, **_unpack(payload)}
 
+    def symbol_counts(self) -> dict[str, int]:
+        """How many symbols each file holds; a file with none is not in it."""
+        self._open()
+        if self._json:
+            return {path: len(entry["symbols"]) for path, entry in self._json.iter_files(semantic=False) if entry.get("symbols")}
+        return dict(self.connection.execute("SELECT file,count(*) FROM symbols GROUP BY file"))
+
     def iter_symbol_names(self) -> Iterator[tuple[str, str]]:
         """Yield `(file, name)` for every stored symbol without unpacking payloads."""
         self._open()
@@ -430,7 +437,7 @@ class SnapshotWriter:
 
     def put_file(self, path: str, entry: dict) -> None:
         self._open()
-        from snapshot import validate_reuse_manifest
+        from daodan.core.snapshot import validate_reuse_manifest
         validate_reuse_manifest({"schema": 1, "root": ".", "target": ".", "files": {path: entry}})
         if not isinstance(path, str) or not path or path.startswith(("/", "\\")) or ".." in Path(path).parts:
             raise ValueError("invalid snapshot inventory path")

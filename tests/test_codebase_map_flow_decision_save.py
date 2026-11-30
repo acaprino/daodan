@@ -12,9 +12,9 @@ from unittest import mock
 
 from test_codebase_map_system_map import BENCH, flows
 
-import flow_paths
-import mcp_service
-import snapshot
+from daodan.core import flow_paths
+from daodan.core import mcp_service
+from daodan.core import snapshot
 
 
 class DecisionSaveTests(unittest.TestCase):

@@ -15,14 +15,14 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-for path in (str(ROOT / "daodan/core"), str(ROOT / "tests")):
+for path in (str(ROOT / "tests"),):
     if path not in sys.path:
         sys.path.insert(0, path)
 
-import code_graph  # noqa: E402
-import container  # noqa: E402
-import docker_build  # noqa: E402
-import preparation  # noqa: E402
+from daodan.core import code_graph  # noqa: E402
+from daodan.core import container  # noqa: E402
+from daodan.core import docker_build  # noqa: E402
+from daodan.core import preparation  # noqa: E402
 from test_codebase_map_code_graph import document, occurrence  # noqa: E402
 from test_codebase_map_indexers import _tools, sandbox  # noqa: E402,F401
 
@@ -378,7 +378,7 @@ def test_on_the_host_only_git_lists_the_checkout_and_no_project_file_or_run_inst
     instruction and the build reach only the scripts the engine runs in the container (`prepare`, the command).
     Each file here leaves a mark where it runs: a RUN instruction, the script the build runs, CMake's configure,
     `go generate`, and the core.fsmonitor hook of the checkout's Git, which Git runs where it reads the index."""
-    from indexers import clang, go
+    from daodan.core.indexers import clang, go
     marks = tmp_path / "marks"
     marks.mkdir()
     work = project(tmp_path, {"CMakeLists.txt": f"execute_process(COMMAND touch {marks}/cmake)\nproject(app CXX)\n",
@@ -445,7 +445,7 @@ def test_glibc_s_libraries_are_carried_where_only_its_loader_looks(tmp_path, mon
     each package checked by its sha256, give one tar to unpack at `/` there: the libraries in the multiarch folder
     Alpine does not use, the loader at /lib64 where a glibc program names it. Proved on alpine:3.24.3 (Modal,
     16 November 2026): scip-clang runs, and so do Alpine's own programs."""
-    import preparation as prep
+    from daodan.core import preparation as prep
     import tarfile
     packages = {
         "libc6.deb": {"usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2": b"loader",
@@ -511,7 +511,7 @@ def test_go_files_no_module_holds_are_indexed_in_the_stage_their_dockerfile_buil
     """dispatch: no go.mod in the checkout, the stage writes it. The preparation runs the stage's steps up to its
     `go install`, then builds scip-go with Daodan's Go; scip-go runs offline where the build would, and its
     documents name the checkout's files; go.mod, which the steps wrote, has none."""
-    from indexers import go
+    from daodan.core.indexers import go
     calls = []
 
     def run_in_container(project_dir, command, *, image, out_dir, prepare=None, outputs=(), registries=(),
@@ -560,7 +560,7 @@ def test_a_step_that_fails_in_the_preparation_names_its_line_and_the_host_it_cou
     """The stage's network is the preparation's, through the registries and the hosts its RUN lines name: a step
     that fails is a `restore_failed` gap naming the Dockerfile's line with the tool's first error, the reason of
     the files it would have built, and a host it says it could not reach is `host_unreachable`."""
-    from indexers import go
+    from daodan.core.indexers import go
 
     def run_in_container(project_dir, command, *, out_dir, **options):
         if (answer := probed(command, out_dir, BULLSEYE_SOURCES)) is not None:
@@ -590,7 +590,7 @@ def test_a_step_that_fails_in_the_preparation_names_its_line_and_the_host_it_cou
 
 
 def test_a_preparation_that_stops_after_the_stage_s_steps_says_its_last_line(sandbox, monkeypatch):
-    from indexers import go
+    from daodan.core.indexers import go
 
     def run_in_container(project_dir, command, *, out_dir, **options):
         if (answer := probed(command, out_dir, BULLSEYE_SOURCES)) is not None:
@@ -615,7 +615,7 @@ def test_a_preparation_that_stops_after_the_stage_s_steps_says_its_last_line(san
 def test_the_error_of_a_failed_go_get_is_its_own_line_not_the_go_command_s_progress():
     """dispatch's `go mod init dispatch && go get` on golang:1.17 today (Modal, 16 November 2026): `go get` takes
     the newest go-sensor, which imports `slices`, a package Go 1.17 does not have."""
-    from indexers import go
+    from daodan.core.indexers import go
     log = ("go: creating new go.mod: module dispatch\ngo: to add module requirements and sums:\n\tgo mod tidy\n"
            "go: downloading github.com/instana/go-sensor v1.79.0\ngo: downloading github.com/streadway/amqp v1.1.0\n"
            "dispatch imports\n\tgithub.com/instana/go-sensor imports\n"
@@ -627,7 +627,7 @@ def test_the_error_of_a_failed_go_get_is_its_own_line_not_the_go_command_s_progr
 
 
 def test_a_stage_it_cannot_reproduce_leaves_its_go_files_with_the_instruction_that_stops_it(sandbox, monkeypatch):
-    from indexers import go
+    from daodan.core.indexers import go
     monkeypatch.setattr(container, "run_in_container", lambda *a, **k: (_ for _ in ()).throw(AssertionError(k)))
     project = dispatch(sandbox)
     build = fact("robot-shop-dispatch.json", "dispatch/Dockerfile", "dispatch")
@@ -662,7 +662,7 @@ def currency(sandbox):
 def clang_runs(monkeypatch, docker, roots=("src/currency",)):
     """`container.run_in_container` for the C and C++ index: its own run, whose configure of each of `roots`
     fails as the finale's did (Protobuf's CMake package is not in Daodan's image), then `docker(out_dir)`."""
-    from indexers import clang
+    from daodan.core.indexers import clang
     calls = []
 
     def run_in_container(project_dir, command, *, image, out_dir, **options):
@@ -696,7 +696,7 @@ def test_a_cmake_unit_daodan_cannot_configure_is_built_and_indexed_in_its_docker
     loader looks when the base is musl (Alpine), and the execution, offline, runs the stage's own build with
     CMake writing its compilation database, gives each command the target of the compiler it names (clang finds
     Alpine's headers so) and runs scip-clang where the build runs; its documents name the checkout's files."""
-    from indexers import clang
+    from daodan.core.indexers import clang
 
     def docker(out_dir):
         out = out_dir / "out"
@@ -744,7 +744,7 @@ def test_the_compile_errors_scip_clang_reports_in_the_stage_are_on_record(sandbo
     the stage's compiles (`--show-compiler-diagnostics`, counted as `clang_run._diagnostics` counts them) is the
     indexer's `diagnostics` in the result, which the engine report keeps. currency on Alpine before clang's
     builtin headers: 204 errors from GCC's xmmintrin.h, and still "num errored TUs: 0"."""
-    from indexers import clang
+    from daodan.core.indexers import clang
     said = ("/usr/lib/gcc/x86_64-alpine-linux-musl/15.2.0/include/xmmintrin.h:1377:1: error: definition of builtin "
             "function '_mm_pause'\n/usr/lib/gcc/x86_64-alpine-linux-musl/15.2.0/include/emmintrin.h:1526:1: error: "
             "definition of builtin function '_mm_clflush'\n/currency/src/server.cpp:40:3: warning: unused variable\n"
@@ -767,7 +767,7 @@ def test_the_compile_errors_scip_clang_reports_in_the_stage_are_on_record(sandbo
 def test_two_units_one_stage_builds_are_built_once_and_take_that_run_s_state(sandbox, monkeypatch):
     """currency's genproto has a CMakeLists.txt of its own, which the stage copies too: the stage runs once (it
     builds opentelemetry-cpp), and each unit it builds takes that run's state."""
-    from indexers import clang
+    from daodan.core.indexers import clang
 
     def docker(out_dir):
         (out_dir / "out" / "index.scip").write_bytes(document("src/server.cpp", []))
@@ -786,7 +786,7 @@ def test_two_units_one_stage_builds_are_built_once_and_take_that_run_s_state(san
 
 def test_a_stage_build_that_writes_no_database_leaves_the_unit_with_its_line_and_the_build_s_words(sandbox,
                                                                                                     monkeypatch):
-    from indexers import clang
+    from daodan.core.indexers import clang
 
     def docker(out_dir):
         (out_dir / "execute.log").write_text(
@@ -809,7 +809,7 @@ def packages_in(root: Path, tmp_path: Path, owned: dict, database: str, versions
     """The stage's package map (`clang.PACKAGE_MAP`) run in a shell over `root`, standing for the stage's
     filesystem: `owned` maps each file to its package (None for one no package owns), `database` is apk's or
     dpkg's; the compilers' include paths are those GCC on Alpine prints, `..` included."""
-    from indexers import clang
+    from daodan.core.indexers import clang
     for rel in owned:
         (root / rel).parent.mkdir(parents=True, exist_ok=True)
         (root / rel).write_text("", encoding="utf-8")
@@ -904,7 +904,7 @@ def test_a_compiler_that_is_not_clang_reads_clang_s_builtin_headers(tmp_path):
     library's, where clang's own driver puts them (Linux.cpp of llvmorg-21.1.8:641-686): `-idirafter`. A clang
     keeps its own; a command that drops the builtin headers itself is left as it is. Each gets the target of its
     compiler."""
-    from indexers import clang
+    from daodan.core.indexers import clang
     include = tmp_path / "gcc/include"
     include.mkdir(parents=True)
     folder = bin_with(tmp_path, {
@@ -945,7 +945,7 @@ def test_on_a_debian_stage_dpkg_s_lists_name_the_folders(tmp_path):
 def test_a_stage_run_whose_index_does_not_come_back_says_the_engine_s_cause(sandbox, monkeypatch):
     """currency on Modal (16 November 2026): the stage built and scip-clang finished, and the run ended with no
     exit code and no outputs; the unit's cause carries what the engine said."""
-    from indexers import clang
+    from daodan.core.indexers import clang
 
     def docker(out_dir):
         (out_dir / "execute.log").write_text("DAODAN-BUILD-EXIT 0\nFinished indexing 5 translation units in 13.9s "
@@ -963,7 +963,7 @@ def test_a_stage_run_whose_index_does_not_come_back_says_the_engine_s_cause(sand
 
 
 def test_a_stage_it_cannot_reproduce_adds_its_line_to_the_unit_s_cause(sandbox, monkeypatch):
-    from indexers import clang
+    from daodan.core.indexers import clang
     calls = clang_runs(monkeypatch, lambda out_dir: (_ for _ in ()).throw(AssertionError(out_dir)))
     build = json.loads(json.dumps(CURRENCY))
     build["stages"][1]["commands"].insert(0, {"kind": "ARG", "line": 23, "end_line": 23, "original": "ARG TOKEN",
@@ -978,7 +978,7 @@ def test_a_stage_it_cannot_reproduce_adds_its_line_to_the_unit_s_cause(sandbox, 
 
 
 def test_the_pre_map_s_dockerfiles_reach_the_c_and_cpp_index():
-    from indexers import clang
+    from daodan.core.indexers import clang
     build = {"dockerfile": "src/currency/Dockerfile", "context": ".", "args": {}, "stages": []}
     assert clang.structure({"units": [], "docker_builds": [build]})["docker"] == [build]
     assert "docker" not in clang.structure({"units": []})

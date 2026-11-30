@@ -64,7 +64,8 @@ import modal
 HERE = Path(__file__).resolve().parent
 LOCAL = (HERE / "score.py").is_file()
 REPO = HERE.parents[1] if LOCAL else Path("/")
-REMOTE_SCRIPTS = "/daodan/map/core"  # container paths: POSIX strings, whatever runs the client
+REMOTE_REPO = "/daodan"  # container paths: POSIX strings, whatever runs the client
+REMOTE_SCRIPTS = "/daodan/daodan/core"
 REMOTE_PM = "/pm"
 REMOTE_FOLDER = "/folder"
 SCRATCH = "project-model/pipeline-scratch"  # on the volume: each run's copy, removed when the run ends
@@ -79,7 +80,7 @@ IN = "/mnt/daodan-in"  # where a sandbox sees its run's folder of the volume, an
 VM = {"vm_runtime": True}  # the `experimental_options` of a VM Sandbox (client 1.5: no `runtime` argument yet)
 
 SCRIPTS, DATA = "daodan/core", "daodan/data"
-REMOTE_DATA = "/daodan/map/data"  # the scripts read it beside their folder (`service_registry.REGISTRY`)
+REMOTE_DATA = "/daodan/daodan/data"  # the scripts read it beside their folder (`service_registry.REGISTRY`)
 # what a round uploads, each with its path in the repository: DAODAN_SCRIPTS names the tool's scripts to run when
 # not the checkout's (a committed copy while files are edited), with the data beside them; the driver itself goes
 # with its function
@@ -94,7 +95,8 @@ image = (modal.Image.debian_slim(python_version="3.13")
          .pip_install("uv", "tree-sitter==0.26.0", "tree-sitter-language-pack==1.13.5", "sqlglot>=30", "PyYAML>=6",
                        "protobuf==7.36.2", "pip-requirements-parser==32.0.1"))
 if LOCAL:
-    image = (image.add_local_dir(UPLOADED[0][0], REMOTE_SCRIPTS, ignore=["**/__pycache__/**"])
+    image = (image.add_local_file(_scripts.parent / "__init__.py", f"{REMOTE_REPO}/daodan/__init__.py")
+             .add_local_dir(UPLOADED[0][0], REMOTE_SCRIPTS, ignore=["**/__pycache__/**"])
              .add_local_dir(UPLOADED[1][0], REMOTE_DATA)
              .add_local_dir(UPLOADED[2][0], f"{REMOTE_PM}/fixtures")
              .add_local_file(UPLOADED[3][0], f"{REMOTE_PM}/score.py"))
@@ -265,7 +267,7 @@ def _dotenv(token: str, files: list, options: dict) -> tuple[dict, set]:
     """`container.dotenv_values` on Modal: `container.RESOLVE` in a Sandbox of Python's with no network, over the
     tracked files of this run's copy on the volume that `reader.list` names (the .env files and the others, where
     their values may stand)."""
-    import container
+    from daodan.core import container
     box = modal.Sandbox.create(image=modal.Image.debian_slim(python_version="3.13"), block_network=True,
                                app=options["app"], volumes=options["volumes"], timeout=600, cpu=0.25, memory=256)
     try:
@@ -283,14 +285,14 @@ def vm(command, services) -> bool:
     """Whether a run takes a VM Sandbox, with a Linux kernel of its own: with services (Docker runs only there), or
     when its execution starts Valgrind (the Rust and the C and C++ observers, `dynamic/callgrind.py`), which grows a
     program's stack only on Linux's SEGV_MAPERR, where gVisor reports SEGV_ACCERR."""
-    from dynamic import callgrind
+    from daodan.core.dynamic import callgrind
     return bool(services) or callgrind.VALGRIND_BIN in " ".join(command)
 
 
 def prepare_line(unpack: str, run: list[str], tools: dict | None) -> str:
     """The preparation sandbox's script: the copy unpacked, the recipes of `tools` (`container.tool_script`), when they
     are any, then `run`. A recipe that fails says so (`DAODAN-MISSING`) and the preparation goes on, as with Docker."""
-    import container
+    from daodan.core import container
     installed = f"sh -c {shlex.quote(container.tool_script(tools))} && " if tools and tools.get("lines") else ""
     return f"{unpack} && mkdir -p \"$HOME\" && {installed}exec {shlex.join(run)}"
 
@@ -308,7 +310,7 @@ def sandbox_run(project, command, *, image, out_dir, prepare=None, outputs=(), e
     one sandbox to the next, so a round on Modal does not measure the sharing. `tools`, the recipes of
     `preparation.NEEDS` that `container.tool_phase` installs as root before a restore, run first in the preparation's
     sandbox (`prepare_line`), so their log begins `prepare.log` as it does there."""
-    import container
+    from daodan.core import container
     out_dir = Path(out_dir).resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
     record = out_dir / container.RECORD_NAME
@@ -377,7 +379,7 @@ def sandbox_run(project, command, *, image, out_dir, prepare=None, outputs=(), e
             if open_gaps:
                 result["gaps"] = [*(result.get("gaps") or ()), *open_gaps]
             if node_restore:  # as `node_preparation._seed` and `clone`: the tools stay the restore's own
-                import preparation
+                from daodan.core import preparation
                 hidden = container.named() if blind and digest.get("dotenv") else ""
                 tools = "".join(f"{line}\n" for line in node_restore["tools"]["lines"])  # `container.tool_phase`'s
                 script = f'mkdir -p {preparation.T}/bin "$HOME"\n' + tools + hidden + node_restore["script"]
@@ -518,7 +520,7 @@ def engine_pass_on_modal(engine_pass) -> None:
 # --pass`): this `sitecustomize`, on its path, gives it the same engine, in `container` and in `engine_pass`.
 SITE = """import importlib.machinery, sys
 
-HOOKS = {"container": "engine_on_modal", "engine_pass": "engine_pass_on_modal"}
+HOOKS = {"daodan.core.container": "engine_on_modal", "daodan.core.engine_pass": "engine_pass_on_modal"}
 
 
 class Finder:
@@ -586,10 +588,10 @@ def _project(name: str) -> Path:
 
 def _engine():
     """The plugin's `container` with its runs on Modal Sandboxes, in this process and in each stage's."""
-    import container
+    from daodan.core import container
     engine_on_modal(container)
     os.environ.update(engine_environment())
-    import engine_pass
+    from daodan.core import engine_pass
     engine_pass_on_modal(engine_pass)
     return container
 
@@ -597,7 +599,7 @@ def _engine():
 def entry_sites(manifest: Path) -> dict:
     """`{entry_sites}`: the sites of the routes of the entry points' record beside `manifest` (`entry_points.rows`), each once
     and in order; with no record to read, none and the `entry_sites_cause`, so the case keeps its plan and its score."""
-    import entry_points
+    from daodan.core import entry_points
     try:
         routes = entry_points.rows(entry_points.read_record(manifest))[0]
     except (OSError, KeyError, TypeError, ValueError) as error:  # as `dynamic._app` reads the record
@@ -613,9 +615,9 @@ KEPT = ("manifest.sqlite", "engine-edges.sqlite", "engine-report.json", "premap.
 def run_folder(stop: str | None = None) -> dict:
     """The pipeline on the folder of `DAODAN_FOLDER`, through the step `stop` (default: all): the steps' results,
     the events, and the run's files (`KEPT`) as a tar.gz, for whoever reads the graph on the PC."""
-    sys.path[:0] = [REMOTE_SCRIPTS]
-    import pipeline
-    import snapshot
+    sys.path[:0] = [REMOTE_REPO]
+    from daodan.core import pipeline
+    from daodan.core import snapshot
     _engine()
     project, manifest = Path("/cases/folder"), Path("/runs/folder/manifest.sqlite")
     shutil.rmtree(project, ignore_errors=True)
@@ -644,13 +646,13 @@ def run_folder(stop: str | None = None) -> dict:
 def run_cases(names: list, approve: list = ()) -> dict:
     """The pipeline on each case; the hosts of `approve` approved for its project before it runs, as the app's
     "always" (`egress.respond`, in this function's own state), and the requests its run left in `egress`."""
-    sys.path[:0] = [REMOTE_SCRIPTS, REMOTE_PM]
-    import egress
-    import pipeline
-    import premap
+    sys.path[:0] = [REMOTE_REPO, REMOTE_PM]
+    from daodan.core import egress
+    from daodan.core import pipeline
+    from daodan.core import premap
     import score as scorer
-    import snapshot
-    from pipeline import plan
+    from daodan.core import snapshot
+    from daodan.core.pipeline import plan
     container = _engine()
     out = {}
     for name in names:

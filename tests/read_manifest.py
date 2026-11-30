@@ -10,9 +10,8 @@ import sys
 import tempfile
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "daodan/core"))
-import snapshot  # noqa: E402
-from snapshot_store import open_snapshot  # noqa: E402
+from daodan.core import snapshot  # noqa: E402
+from daodan.core.snapshot_store import open_snapshot  # noqa: E402
 
 
 def read_manifest(target, *, previous: dict | None = None, parse_results: dict | None = None,

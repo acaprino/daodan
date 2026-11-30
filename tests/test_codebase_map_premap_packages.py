@@ -8,17 +8,15 @@ import sys
 import pytest
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
-if str(SCRIPTS) not in sys.path:
-    sys.path.insert(0, str(SCRIPTS))
 
-import premap  # noqa: E402
-import modules  # noqa: E402
-from pipeline import Context, FindModules, RecognizeStack, events  # noqa: E402
-from premap import dotnet, gradle, jvm_files, maven, module_graph, project_files, renovate, requirements  # noqa: E402
-import service_registry  # noqa: E402
-import snapshot  # noqa: E402
-import technologies  # noqa: E402
-from snapshot_store import open_snapshot  # noqa: E402
+from daodan.core import premap  # noqa: E402
+from daodan.core import modules  # noqa: E402
+from daodan.core.pipeline import Context, FindModules, RecognizeStack, events  # noqa: E402
+from daodan.core.premap import dotnet, gradle, jvm_files, maven, module_graph, project_files, renovate, requirements  # noqa: E402
+from daodan.core import service_registry  # noqa: E402
+from daodan.core import snapshot  # noqa: E402
+from daodan.core import technologies  # noqa: E402
+from daodan.core.snapshot_store import open_snapshot  # noqa: E402
 
 
 def test_scan_and_stack_resolve_a_dependency_at_its_declaring_package(tmp_path):

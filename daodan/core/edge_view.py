@@ -22,14 +22,12 @@ from pathlib import Path
 import sys
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-if str(SCRIPT_DIR) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_DIR))
 
-import resolution  # noqa: E402
-import resolve_edges  # noqa: E402
-from edge_store import OBSERVED  # noqa: E402
-import semantic_store  # noqa: E402
-from snapshot_store import SnapshotStore, _unpack, logical_digest, open_snapshot  # noqa: E402
+from daodan.core import resolution  # noqa: E402
+from daodan.core import resolve_edges  # noqa: E402
+from daodan.core.edge_store import OBSERVED  # noqa: E402
+from daodan.core import semantic_store  # noqa: E402
+from daodan.core.snapshot_store import SnapshotStore, _unpack, logical_digest, open_snapshot  # noqa: E402
 
 __all__ = [
     "EDGE_VIEW_SCHEMA",
@@ -296,7 +294,7 @@ def load_edge_view(
                 coverage_status = "rejected_store"
                 gaps.append(reason or "engine edge store rejected")
             else:
-                import engine_pass as stages
+                from daodan.core import engine_pass as stages
                 entries = binding.get("languages") or {}
                 obsolete = stages.superseded_languages(entries) if engine_store is None else set()
                 if obsolete:

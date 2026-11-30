@@ -69,8 +69,8 @@ import posixpath
 import re
 import shlex  # only to write an argv back as a line (`shlex.join`)
 
-from premap import compose, npm_tests, shell
-from premap.module_graph import declared_image
+from daodan.core.premap import compose, npm_tests, shell
+from daodan.core.premap.module_graph import declared_image
 
 NAME, VERSION, RANK = "renovate", "44.239.1", "reader"  # it reads declared files and runs no project code
 NODE = "24.22.3"  # the Node release Renovate runs on (it needs `RegExp.escape`), installed with `--ignore-scripts`
@@ -246,7 +246,7 @@ def _yarn_refused(result: dict) -> list[dict]:
     `name@protocol:path`, less Berry's `::` parameters, from the lock's folder or from the workspace its `locator`
     parameter names (a query string, Yarn's `structUtils.makeRange`); a failed read is a `model_failed` gap."""
     from urllib.parse import parse_qs
-    import preparation
+    from daodan.core import preparation
     if result["returncode"] != 0:
         return [{"kind": "model_failed", "path": ".",
                  "detail": f"yarn.lock: {(result['stderr'] or result['stdout']).strip()[-400:]}"}]
@@ -422,7 +422,7 @@ def _starts(command: list[str], runner: str) -> bool:
 def _runners() -> list[str]:
     """The test runners the dynamic step's observers declare (`RUNNERS`, `RUNNER`), the longest first; a package
     manager is none: it runs a package's scripts."""
-    import dynamic
+    from daodan.core import dynamic
     names = {name for module in dynamic.observers()
              for name in (*getattr(module, "RUNNERS", ()), getattr(module, "RUNNER", None)) if isinstance(name, str)}
     return sorted((name for name in names if name.split()[0] not in PACKAGE_MANAGERS),

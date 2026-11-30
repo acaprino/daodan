@@ -10,9 +10,8 @@ from pathlib import Path
 import sys
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
-sys.path.insert(0, str(SCRIPTS))
 
-import observed_entries  # noqa: E402
+from daodan.core import observed_entries  # noqa: E402
 
 FILES = {"src/App.tsx", "src/lib/actions.ts"}
 
@@ -94,8 +93,8 @@ def test_the_rows_are_read_from_the_file_beside_the_manifest_and_none_without_it
 
 
 def test_the_public_candidates_carry_the_observed_rows_beside_the_static_ones(tmp_path):
-    import entries
-    import snapshot
+    from daodan.core import entries
+    from daodan.core import snapshot
     project = tmp_path / "proj"
     (project / "src/lib").mkdir(parents=True)
     (project / "src/lib/actions.ts").write_text("export function save(n: number) { return n + 1; }\n", encoding="utf-8")

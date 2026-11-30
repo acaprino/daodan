@@ -2,9 +2,8 @@
 from pathlib import Path
 import sys
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "daodan" / "core"))
 
-import app_view  # noqa: E402
+from daodan.core import app_view  # noqa: E402
 
 
 def _view(resolved):

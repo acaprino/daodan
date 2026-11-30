@@ -63,8 +63,8 @@ import tarfile
 import time
 from pathlib import Path
 
-import code_graph
-import preparation
+from daodan.core import code_graph
+from daodan.core import preparation
 
 VERSION = "v0.4.1"  # github.com/sourcegraph/scip-clang, released 2026-10-22, LLVM 21
 URL = f"https://github.com/sourcegraph/scip-clang/releases/download/{VERSION}/scip-clang-x86_64-linux"
@@ -156,7 +156,7 @@ def utf8_columns(index) -> int:
 
 def _declarations(index, snapshot) -> dict:
     """`{checkout rel: [(kind, (l0, c0, l1, c1), payload)]}`: the snapshot's callables in the indexed files."""
-    from snapshot_store import _unpack
+    from daodan.core.snapshot_store import _unpack
     out = collections.defaultdict(list)
     for rel, kind, l0, c0, l1, c1, blob in snapshot.connection.execute(
             "SELECT file, kind, l0, c0, l1, c1, payload FROM sem_declarations WHERE kind IN (?,?,?) "
@@ -205,7 +205,7 @@ def _tokens(index, rel: str) -> list[tuple[int, int, str, bytes]]:
     no name), so a name in them is no token here."""
     key = (rel, "tokens")
     if key not in index._trees:
-        from languages._treesitter import get_parser
+        from daodan.core.languages._treesitter import get_parser
         loaded = get_parser(_language(index, rel))
         try:
             source = (index.root / rel).read_bytes()
@@ -550,8 +550,8 @@ def _tree(index, rel: str):
     """The file's tree as the snapshot's reader parses it without an include context; None without a grammar."""
     key = (rel, "cfamily")
     if key not in index._trees:
-        from languages import cfamily
-        from languages._treesitter import get_parser
+        from daodan.core.languages import cfamily
+        from daodan.core.languages._treesitter import get_parser
         language = _language(index, rel)
         loaded = get_parser(language)
         try:
@@ -748,7 +748,7 @@ def _sha256(path: Path) -> str:
 def _carried(builds) -> list[tuple[str, str, str]]:
     """`(name, url, sha256)` of what the other `builds` run: Meson and Ninja, its backend; Bear for Make and cgo;
     the Go and Bazel pins, which a version the project states, installed by the preparation, replaces."""
-    from premap import bazel, meson
+    from daodan.core.premap import bazel, meson
     return [*((name, url, digest) for name, (url, digest) in zip(("meson.whl", "ninja.whl"), meson.DOWNLOAD)
               if "meson" in builds),
             *((f"bear/{posixpath.basename(url)}", url, digest) for url, digest in BEAR
@@ -780,8 +780,8 @@ def tools(builds=()) -> dict[str, Path]:
     """The container paths and host files the copy carries: CMake and scip-clang, downloaded once into the shared
     directory and checked by sha256 each time, clang's builtin headers (`clang_headers`), `clang_run.py`, and
     what the other `builds` run (`_carried`). A Gap when one cannot be downloaded and verified."""
-    import container
-    from resolve_edges import download, shared_engine_dir
+    from daodan.core import container
+    from daodan.core.resolve_edges import download, shared_engine_dir
     version, cmake_url, cmake_sha = CMAKE
     wanted = (("scip-clang", URL, SHA256, shared_engine_dir("scip-clang") / VERSION / "scip-clang-x86_64-linux"),
               ("cmake.tar.gz", cmake_url, cmake_sha, shared_engine_dir("cmake") / version / Path(cmake_url).name))
@@ -934,9 +934,9 @@ def restores(project_dir: Path, roots) -> dict[str, dict]:
     (`premap.cmake`; both declared, the one a configure preset's CMAKE_TOOLCHAIN_FILE names, else vcpkg):
     `{manager, line, init}`, the preparation's line installing the root's dependencies, its failure printed as
     `preparation.restore` prints one, and the initial cache it writes, which names the manager's toolchain file."""
-    import container
+    from daodan.core import container
     from types import SimpleNamespace
-    from premap import cmake as premap_cmake
+    from daodan.core.premap import cmake as premap_cmake
     project_dir = Path(project_dir)
     names = [*(mark for _name, marks, _line in premap_cmake.MANAGERS for mark in marks), premap_cmake.PRESETS]
     held = {posixpath.join(root, name).removeprefix("./") for root in roots for name in names
@@ -976,8 +976,8 @@ def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, *, 
     configures it in its preparation, FetchContent downloading through the proxy (`clang_run.py`, `fetch`). A CMake
     root not indexed here is built in the stage of the Dockerfile (`docker`, the pre-map's) that copies in its
     CMakeLists.txt (`_docker`)."""
-    import container
-    import egress
+    from daodan.core import container
+    from daodan.core import egress
     project_dir, work_dir = Path(project_dir).resolve(), Path(work_dir).resolve()
     work_dir.mkdir(parents=True, exist_ok=True)
     roots, _observed = configure_roots(units, workspace)  # its states are the dynamic step's: these builds run here
@@ -1015,8 +1015,8 @@ def _run(project_dir: Path, work_dir: Path, chosen: list[dict], restored: dict, 
     a restore, a download or a `fetch` configure (open to `hosts`) needs one, then the execution, behind the same
     proxy. The contract after the `states` of the units it does not run (`_contract`), and the gaps: what the preparation
     could not install, what the copy left out, the proxy's refusals (`egress`)."""
-    import container
-    import egress
+    from daodan.core import container
+    from daodan.core import egress
     work_dir.mkdir(parents=True, exist_ok=True)
     plan = work_dir / "units.json"
     plan.write_text(json.dumps(chosen, indent=1) + "\n", encoding="utf-8")
@@ -1033,7 +1033,7 @@ def _run(project_dir: Path, work_dir: Path, chosen: list[dict], restored: dict, 
              *(item["line"] for item in restored.values()),
              *([shlex.join(["python3", f"{TOOLS}/clang_run.py", "prepare", f"{TOOLS}/units.json", *mise]) + " || true"]
                if fetches or any(item.get("fetch") for item in chosen) else [])]
-    from container_runner import TOOLS as RUNNERS
+    from daodan.core.container_runner import TOOLS as RUNNERS
     command = ["python3", f"{TOOLS}/clang_run.py", f"{TOOLS}/units.json", OUT, str(cpus), *mise]
     options = {"prepare": ["sh", "-c", "\n".join([f"mkdir -p {preparation.T}/bin {preparation.ENV['HOME']}", *lines])],
                "registries": tuple(dict.fromkeys([*(container.REGISTRIES if needs["registries"] or fetches else ()),
@@ -1066,8 +1066,8 @@ def approved(states, project: str) -> tuple[dict[str, list[str]], list[dict]]:
     through the proxy. The others' gaps: `approval_required` for the hosts nobody decided, now pending
     (`egress.preflight`), `host_denied` for those the user refused. A unit with a URL the proxy cannot open
     (`clang_run.hosts`: git's scp form among them) is not run again, the URL in its cause."""
-    import egress
-    from indexers import clang_run
+    from daodan.core import egress
+    from daodan.core.indexers import clang_run
     state, answers = egress.load(project), egress.session(project)
     again, ask, deny = {}, [], []
     for unit in states:
@@ -1093,7 +1093,7 @@ def _again(contract: dict, again: dict, roots: set[str]) -> dict:
     """The contract with the units of `roots` that needed FetchContent's downloads as the run that configured them
     again with them gave them (`again`, its contract), their indexes, runs and compiled files beside the first
     run's. A run that gave no state of a unit leaves it as it was, with that run's cause."""
-    from indexers.clang_run import OUTSIDE
+    from daodan.core.indexers.clang_run import OUTSIDE
     given = {unit["root"]: unit for unit in again.get("units") or ()}
     units = [given.get(unit["root"]) or {**unit, "cause": f"{unit['cause']}; the configure with its downloads gave "
                                                           f"no state: {again.get('reason')}"}
@@ -1206,7 +1206,7 @@ def _docker(project_dir: Path, work_dir: Path, roots: list[str], contract: dict,
     named as the checkout's files. The unit's state is that run's, with the Dockerfile, the stage and the steps
     run (`docker`); a stage not reproduced or a step that fails is the unit's cause with its line. Also the gaps
     of the stages: `not_reproduced`, `restore_failed`, `host_unreachable`."""
-    import docker_build
+    from daodan.core import docker_build
     units = list(contract.get("units") or ())
     indexes, runs, gaps = list(contract.get("indexes") or ()), list(contract.get("runs") or ()), []
     compiled = collections.Counter((contract.get("configs") or {}).get("compiled") or {})
@@ -1249,8 +1249,8 @@ def _staged(project_dir: Path, work_dir: Path, build: dict, plan: dict, root: st
             compiled: collections.Counter, gaps: list, *, memory: int, cpus: int, engine, timeout: float) -> dict:
     """The run of `plan`'s stage for `root` (`_docker`): what the unit's state becomes; its index, run, compiled
     files and gaps added to the lists given."""
-    import docker_build
-    from indexers.clang_run import _diagnostics  # scip-clang's diagnostics, as the main route counts them
+    from daodan.core import docker_build
+    from daodan.core.indexers.clang_run import _diagnostics  # scip-clang's diagnostics, as the main route counts them
     out_dir, started = work_dir / f"docker-{len(runs)}", time.monotonic()
     result = docker_build.run(
         project_dir, out_dir, plan, ["sh", "-c", _stage_script(plan["build"]["argv"], cpus)],

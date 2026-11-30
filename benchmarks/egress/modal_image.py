@@ -37,8 +37,8 @@ def cases(name: str) -> dict:
     import hashlib, os, ssl, subprocess, sys, urllib.request  # noqa: E401
     import certifi
     sys.path[:0] = ["/daodan/map/core"]
-    import container
-    import preparation
+    from daodan.core import container
+    from daodan.core import preparation
     proxy = subprocess.Popen([sys.executable, "-I", "-c", container.PROXY_SCRIPT, "0", *container.REGISTRIES],
                              stdout=subprocess.PIPE, text=True)
     port = int(proxy.stdout.readline().split()[1])

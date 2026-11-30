@@ -16,13 +16,13 @@ def language_of(path: str, text: str) -> str | None:
     """The product's own answer: `sql`, `plsql`, or None for a file it does not read."""
     from pathlib import Path
 
-    from languages import detect_language
+    from daodan.core.languages import detect_language
     return detect_language(Path(path), text)
 
 
 def regex(language: str, text: str, path: str):
     """What `get_adapter(language).parse` finds, as objects: classes and functions, a first line and no last line."""
-    from languages import get_adapter
+    from daodan.core.languages import get_adapter
     start = time.perf_counter()
     result = get_adapter(language).parse(text, path)
     ms = (time.perf_counter() - start) * 1000
@@ -35,7 +35,7 @@ def tree_parser():
     """The pack's `sql` grammar, through Daodan's loader (the pinned release, verified by sha256), and whether the
     pack has `plsql`: (parser, plsql answer)."""
     import tree_sitter_language_pack as pack
-    from languages import _treesitter
+    from daodan.core.languages import _treesitter
     pair = _treesitter.get_parser("sql")
     if pair is None:
         raise RuntimeError(f"no sql grammar: {_treesitter.load_failure('sql')}")

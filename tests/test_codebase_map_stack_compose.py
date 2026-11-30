@@ -6,11 +6,10 @@ from pathlib import Path
 import sys
 from types import SimpleNamespace
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "daodan/core"))
-import premap
-from premap import compose
-import snapshot
-import technologies
+from daodan.core import premap
+from daodan.core.premap import compose
+from daodan.core import snapshot
+from daodan.core import technologies
 
 
 def test_stack_keeps_compose_declarations_local_even_without_a_catalog_entry(real_stack, tmp_path):

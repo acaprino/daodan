@@ -13,10 +13,9 @@ import sys
 from pathlib import Path
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
-sys.path.insert(0, str(SCRIPTS))
-import entry_points  # noqa: E402
-import premap  # noqa: E402
-from entry_points import frameworks  # noqa: E402
+from daodan.core import entry_points  # noqa: E402
+from daodan.core import premap  # noqa: E402
+from daodan.core.entry_points import frameworks  # noqa: E402
 
 
 class _Inventory:
@@ -102,7 +101,7 @@ def test_no_module_of_the_pre_map_takes_a_private_helper_of_a_framework_source()
 def test_the_reading_of_a_tools_output_is_in_its_adapter():
     """Spec 8.13 point 4: Noir's report, Nitro's routes file and Next.js's validator are read by the adapter of the
     tool that writes them, not by the tree reader of the entries."""
-    import entries
-    from entry_points import nextjs, noir, nuxt
+    from daodan.core import entries
+    from daodan.core.entry_points import nextjs, noir, nuxt
     assert not {"noir", "nitro_routes", "typegen"} & set(vars(entries))
     assert callable(noir.rows) and callable(nuxt.nitro_routes) and callable(nextjs.typegen)

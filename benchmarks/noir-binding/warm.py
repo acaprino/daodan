@@ -4,7 +4,7 @@ measurement call a file "not read" for a reason of the image, not of Daodan: the
 import sys
 
 sys.path.insert(0, "/daodan/core")
-from languages import _treesitter as t  # noqa: E402
+from daodan.core.languages import _treesitter as t  # noqa: E402
 
 LANGUAGES = ("python", "java", "javascript", "typescript", "tsx", "go", "csharp", "kotlin", "rust", "c", "cpp", "sql", "vue", "svelte")
 bad = {language: t.load_failure(language) for language in LANGUAGES if t.get_parser(language) is None}

@@ -38,6 +38,7 @@ from __future__ import annotations
 
 import argparse
 import getpass
+import hashlib
 import importlib.metadata
 import json
 import os
@@ -52,27 +53,26 @@ from contextlib import closing
 from pathlib import Path
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-if str(SCRIPT_DIR) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_DIR))
 
-import app_view  # noqa: E402
-import commands  # noqa: E402
-import confinement  # noqa: E402
-import egress  # noqa: E402
-import engines  # noqa: E402
-import llm_orchestrator  # noqa: E402
-import project_file  # noqa: E402
-import project_rows  # noqa: E402
-import repository  # noqa: E402
-import service_registry  # noqa: E402
-import snapshot  # noqa: E402
-import visual  # noqa: E402
-from llm_orchestrator import LINKS, MAP, ROUNDS, SYSTEM  # noqa: E402
-from mcp_service import EVENT_FILE, MapService  # noqa: E402
-from pipeline import events as pipeline_events  # noqa: E402
+from daodan.core import app_view  # noqa: E402
+from daodan.core import commands  # noqa: E402
+from daodan.core import confinement  # noqa: E402
+from daodan.core import egress  # noqa: E402
+from daodan.core import engines  # noqa: E402
+from daodan.core import llm_orchestrator  # noqa: E402
+from daodan.core import project_file  # noqa: E402
+from daodan.core import project_rows  # noqa: E402
+from daodan.core import repository  # noqa: E402
+from daodan.core import service_registry  # noqa: E402
+from daodan.core import snapshot  # noqa: E402
+from daodan.core import visual  # noqa: E402
+from daodan.core.llm_orchestrator import LINKS, MAP, ROUNDS, SYSTEM  # noqa: E402
+from daodan.core.mcp_service import EVENT_FILE, MapService  # noqa: E402
+from daodan.core.pipeline import events as pipeline_events  # noqa: E402
 
 PACKAGE = SCRIPT_DIR.parent
 VIEWER, PAGE = PACKAGE / "assets" / "viewer", PACKAGE / "assets" / "app"
+UNLINKED = 500  # how many calls joined to nothing the page is given, beside how many they are
 LINKED = {"routes": "routes", "stores": "store_count", "gaps": "gap_count"}  # what the state says of the links
 DRAWN = {"nodes": "nodes", "flows": "flows", "left": "coverage"}  # what the state says of the system map
 WRITING = "the engine is writing the link rules or the system map: wait for it"  # `link` and `map`: one at a time
@@ -278,8 +278,8 @@ class App:
         if launch is None:
             return
         try:
-            done = subprocess.run([launch["command"], *launch["args"][:-2], "--help"], capture_output=True, text=True,
-                                  timeout=300, stdin=subprocess.DEVNULL, check=False)
+            done = subprocess.run([launch["command"], *launch["args"][:-2], "--help"], cwd=SCRIPT_DIR.parents[1],
+                                  capture_output=True, text=True, timeout=300, stdin=subprocess.DEVNULL, check=False)
             ready = "ready" if done.returncode == 0 else f"not ready: {done.stderr.strip()[-300:]}"
         except (OSError, subprocess.TimeoutExpired) as error:
             ready = f"not ready: {type(error).__name__}: {error}"
@@ -290,9 +290,10 @@ class App:
         """How a command-line engine, or a session of the person's, starts Daodan's MCP server on the checkout."""
         with self._lock:
             context = self.context
-        if context is None:
+        if context is None or not context.get("path"):
             return None
-        return {"command": sys.executable, "args": [(SCRIPT_DIR / "mcp_server.py").as_posix(), "--project",
+        flags = ["-I"] if sys.flags.isolated else []
+        return {"command": sys.executable, "args": [*flags, "-m", "daodan.core.mcp_server", "--project",
                                                     Path(context["path"]).parent.as_posix()]}
 
     def _held(self) -> dict:
@@ -307,10 +308,12 @@ class App:
             recorded = dict(self.recorded)
             offered = dict(self.offered)
             engine = self.engine
-        mcp = ({"command": sys.executable, "args": [(SCRIPT_DIR / "mcp_server.py").as_posix(), "--project",
+        has_checkout = context is not None and bool(context.get("path"))
+        flags = ["-I"] if sys.flags.isolated else []
+        mcp = ({"command": sys.executable, "args": [*flags, "-m", "daodan.core.mcp_server", "--project",
                                                     Path(context["path"]).parent.as_posix()]}
-               if context is not None else None)
-        project = str(Path(context["path"]).resolve()) if context is not None else None
+               if has_checkout else None)
+        project = str(Path(context["path"]).resolve()) if has_checkout else None
         return {"job": job, "context": context, "engine": engines.described(engine), "mcp": mcp,
                 "mcp_ready": mcp_ready, "asked": asked, "links": linked, "mapped": mapped, "project": recorded,
                 "offer": offered,
@@ -321,7 +324,7 @@ class App:
         """The name `egress` knows the selected checkout by: its folder, the snapshot's root."""
         with self._lock:
             context = self.context
-        if context is None:
+        if context is None or not context.get("path"):
             raise ValueError("no repository is selected")
         return str(Path(context["path"]).resolve())
 
@@ -378,7 +381,7 @@ class App:
         self._idle("run the commands when it ends")
         choices = body.get("choices")
         if preselect:
-            import dynamic
+            from daodan.core import dynamic
             offered = service.offer(run_id, check=True)["offered"]
             choices = [one for alternatives in offered.values() for one in dynamic.preselected(alternatives)]
             if not choices:
@@ -441,7 +444,7 @@ class App:
                                      "pulse_after": pulse["next_cursor"]}
                     news = bool(found) and bool(events["events"] or events["pipeline"]["events"] or pulse["events"])
                     now = self._held()
-                    running = not shown or not shown["run"] or shown["run"]["pass"]["state"] not in FINAL
+                    running = service is not None and (not shown or not shown["run"] or shown["run"]["pass"]["state"] not in FINAL)
                     if now != held or news or (running and time.monotonic() - checked >= RECHECK):
                         state = self.state({})
                         held, checked = now, time.monotonic()
@@ -483,7 +486,17 @@ class App:
     def premap(self, query: dict) -> dict:
         """The pre-map as the page draws it: the stack's units and libraries beside the snapshot's files."""
         service, run = self._active()
-        return app_view.premap(service.stack(run), service.modules(run), app_view.headers(service.root / "runs" / run))
+        return app_view.premap(service.stack(run), service.modules(run), *app_view.reading(service.root / "runs" / run))
+
+    def entries(self, query: dict) -> dict:
+        """The entry points of the run, as the step that finds them wrote them."""
+        service, run = self._active()
+        return app_view.entries(service.root / "runs" / run)
+
+    def unlinked(self, query: dict) -> dict:
+        """The calls the link rules of the run join to nothing, with why; the page asks once the links are found."""
+        service, run = self._active()
+        return app_view.unlinked(service.flows(run, limit=UNLINKED))
 
     def graph(self, query: dict) -> dict:
         """The run's graph at the system map's `levels` (a JSON list; `app_view.levels`: the app builds codice and
@@ -516,9 +529,11 @@ class App:
         return self._kept(("symbols", file), lambda envelope, run_dir: app_view.symbols(
             envelope, file, self._file_symbols(run_dir)))
 
-    def _file_symbols(self, run_dir: Path):
+    def _file_symbols(self, run_dir: Path | None):
         """`visual.file_symbols`, read once per file and per state of the run's data, for an open file and for the
-        inspector alike; asked while `_kept` holds its lock."""
+        inspector alike; asked while `_kept` holds its lock. For an opened `.daodan` file without a run, empty."""
+        if run_dir is None:
+            return lambda path: {"entities": [], "declarations": {}, "calls": [], "gaps": []}
         answers = self._levels["answers"]
 
         def read(path: str) -> dict:
@@ -530,7 +545,7 @@ class App:
     def _built(self, run_dir: Path) -> dict:
         """The run's envelope without the files' symbols, built once per state of the data it reads
         (`visual.inputs_stamp`); a change of that data throws away all that was kept. Asked while `_graphing` is held."""
-        import store_graph
+        from daodan.core import store_graph
         stamp = (run_dir, visual.inputs_stamp(run_dir))
         if self._levels.get("stamp") != stamp or not store_graph.sources_unchanged(self._levels["sources"]):
             visual.settle(run_dir)  # the build writes what it derives: the stamp is of what it leaves
@@ -541,11 +556,32 @@ class App:
         return self._levels["envelope"]
 
     def _kept(self, key: tuple, compute):
-        """What `compute(envelope, run_dir)` answers for `key`, kept: the envelope (`_built`) with the choices of the
-        project file's head on it (`project_file.applied`), and each answer once on it and that head; at most LEVELS
-        answers stay. One is computed at a time: who asks meanwhile waits, and finds it kept."""
-        service, run = self._active()
-        run_dir = service.root / "runs" / run
+        """What `compute(envelope, run_dir)` answers for `key`, kept: the envelope (`_built`, or `project_rows.to_envelope`
+        when viewing an opened `.daodan` file without a run) with the choices of the project file's head on it
+        (`project_file.applied`), and each answer once on it and that head; at most LEVELS answers stay. One is
+        computed at a time: who asks meanwhile waits, and finds it kept."""
+        with self._lock:
+            service, context = self.service, self.context
+        if context is None:
+            raise ValueError("no repository is selected")
+        if service is None:
+            path = self._project_path()
+            with self._graphing:
+                with self._opened(path) as db:
+                    mark = (db.execute("SELECT project_uuid FROM project").fetchone(), project_file.head(db))
+                    stamp = ("file", path, mark)
+                    if self._levels.get("stamp") != stamp:
+                        envelope = project_rows.to_envelope(db)
+                        self._levels = {"stamp": stamp, "envelope": envelope, "applied": envelope,
+                                        "mark": mark, "answers": OrderedDict()}
+                answers, key = self._levels["answers"], (mark, *key)
+                if key not in answers:
+                    answers[key] = compute(self._levels["applied"], None)
+                    while len(answers) > LEVELS:
+                        answers.popitem(last=False)
+                answers.move_to_end(key)
+                return answers[key]
+        run_dir = service.root / "runs" / context["run_id"]
         with self._graphing:
             envelope = self._built(run_dir)
             path = self._project_path(required=False)
@@ -593,7 +629,7 @@ class App:
             run_dir = service.root / "runs" / run
             with self._graphing:
                 envelope = self._built(run_dir)
-            from snapshot_store import resolve_run_snapshot
+            from daodan.core.snapshot_store import resolve_run_snapshot
             manifest = resolve_run_snapshot(run_dir, json.loads((run_dir / "state.json").read_text(encoding="utf-8")))
             hashes = project_rows.inventory(manifest)
             found = context.get("repository") or {}
@@ -701,20 +737,92 @@ class App:
             project_file.adopt(db, hosts, egress.person())
             return {"answers": project_file.answers(db, egress.person())[1]}
 
-    def project_open(self, body: dict) -> dict:
-        """A project file received from someone (`{"path": ...}`): recognised, then copied with `backup` in place of
-        the file of the repository it names (its sources' address); its history stays, and what its revisions chose
-        is shown like any other choice."""
-        received = Path(body.get("path") or "")
-        confinement.reject_link_chain(received)
+    def _busy_locked(self) -> bool:
+        """Whether checkout, analysis pipeline, or engine work is currently active (caller holds `self._lock`)."""
+        return (
+            "running" in (self.asked["state"], self.linked["state"], self.mapped["state"])
+            or self.job["state"] == "preparing"
+            or self._following is not None
+        )
+
+    def _open_file(self, received: Path, display_name: str) -> dict:
+        """Validate `received` as a Daodan project file, copy it into `self.work` with `backup`, and activate it:
+        if the active live checkout already uses the same destination file, keep that run active; otherwise switch to
+        viewing the opened `.daodan` file directly without starting a checkout or analysis."""
+        with self._lock:
+            if self._busy_locked():
+                raise ValueError("work is in progress: wait for it, or stop the app")
         with closing(project_file.open_project(received)) as db:
-            address = project_file.source_of(db)["repository_uri"]
-        if not address:
-            raise ValueError("the project file names no repository")
-        found = repository.parse(address)
-        target = self.work / "repositories" / found["owner"] / found["name"] / repository.PROJECT
+            head_rev = project_file.head(db)
+            project_uuid, project_name = db.execute("SELECT project_uuid, name FROM project").fetchone()
+            source = project_file.source_of(db)
+        safe_id = hashlib.sha256(str(project_uuid).encode("utf-8")).hexdigest()[:32]
+        address = source.get("repository_uri") or ""
+        try:
+            found = repository.parse(address) if address else None
+        except ValueError:
+            found = None
+        if found is not None:
+            target = self.work / "repositories" / found["owner"] / found["name"] / repository.PROJECT
+        else:
+            found = {"owner": "", "name": project_name, "url": address}
+            opened_dir = (self.work / "opened").resolve()
+            target = (opened_dir / f"{safe_id}.daodan").resolve()
+            if not target.is_relative_to(opened_dir):
+                raise ValueError("invalid project destination")
         project_file.copy(received, target)
-        return {"project": str(target), "repository": found}
+        with self._lock:
+            if self._busy_locked():
+                raise ValueError("work is in progress: wait for it, or stop the app")
+            same_live = (self.service is not None and self.context is not None
+                         and self.context.get("project") and Path(self.context["project"]).resolve() == target.resolve())
+            if same_live:
+                self.recorded = {"state": "done", "rev": head_rev, "cause": None}
+            else:
+                self.service = None
+                self.context = {
+                    "repository": {"owner": found["owner"], "name": found["name"], "url": found["url"]},
+                    "branch": "",
+                    "commit": source.get("git_commit") or "",
+                    "committed_at": source.get("git_committed_at"),
+                    "run_id": f"file-{safe_id[:12]}",
+                    "project": str(target),
+                    "opened_file": display_name,
+                    "name": project_name,
+                }
+                self.job = {"state": "ready", "step": None, "detail": ""}
+                self.linked = {"state": "idle", "cause": None}
+                self.mapped = {"state": "idle", "cause": None}
+                self.recorded = {"state": "done", "rev": head_rev, "cause": None}
+                self.mcp_ready = "not prepared"
+                self._following = self._followed = None
+        with self._graphing:
+            self._levels = {}
+        return {"project": str(target), "repository": found, "state": self.state({})}
+
+    def project_open(self, body: dict) -> dict:
+        """Open a `.daodan` project file from a local path (`{"path": ...}`): recognised, copied into `self.work`,
+        and shown directly in the app (or applied to the active live checkout of the same repository)."""
+        raw = body.get("path")
+        if not isinstance(raw, str) or not raw.strip():
+            raise ValueError("serve il percorso di un file .daodan")
+        received = Path(raw).expanduser()
+        confinement.reject_link_chain(received)
+        return self._open_file(received, received.name)
+
+    def project_upload(self, data: bytes, query: dict) -> dict:
+        """Open a `.daodan` project file uploaded from the GUI (`application/octet-stream`), staged and validated."""
+        raw_name = Path(query.get("name") or "project.daodan").name
+        if not raw_name.lower().endswith(".daodan"):
+            raise ValueError("serve un file .daodan")
+        staging_dir = self.work / "uploads"
+        staging_dir.mkdir(parents=True, exist_ok=True)
+        staging = staging_dir / f".upload.{secrets.token_hex(8)}.daodan"
+        try:
+            staging.write_bytes(data)
+            return self._open_file(staging, raw_name)
+        finally:
+            staging.unlink(missing_ok=True)
 
     def project_save(self, body: dict) -> dict:
         """A copy of the selected repository's project file where the person chooses (`{"path": ...}`), with
@@ -745,7 +853,7 @@ class App:
         """The setting `body` asks for over the one in use: the engine and, for an endpoint, its address, model and
         key. A key left out stays as it is ONLY when `base_url` keeps the same origin (preventing stored-key
         exfiltration to an attacker-supplied endpoint); an empty key leaves the key a start would find without it."""
-        import network_guard
+        from daodan.core import network_guard
         chosen = {**self.engine, **{key: body[key] for key in ("engine", "base_url", "model") if key in body}}
         if "api_key" in body:
             chosen["api_key"] = body["api_key"] or engines.setting(self.environment)["api_key"]
@@ -760,7 +868,7 @@ class App:
     def configure(self, body: dict) -> dict:
         """Use the setting `body` asks for and keep it for the next start: the choice in the work folder, a key
         given here in the system's deposit, an empty one forgotten there (also forgotten on base_url origin change)."""
-        import network_guard
+        from daodan.core import network_guard
         with self._saving:
             origin_changed = (
                 "api_key" not in body
@@ -792,7 +900,7 @@ class App:
 
         def tool(name, description, properties, required, call):
             def checked(arguments):
-                import secret_mask
+                from daodan.core import secret_mask
                 try:
                     result = call(arguments)
                 except Exception as error:
@@ -955,7 +1063,7 @@ class App:
         refused = []
         running = {"state": "running", "cause": None}
 
-        from flow_questions import Review
+        from daodan.core.flow_questions import Review
         review = Review(service, run)
         budget = body.get("question_budget")
         if budget is not None and (type(budget) is not int or budget < 0):
@@ -1064,8 +1172,34 @@ class App:
                 return getattr(app.service, name)
 
         active = Active()
-        routes = {**visual.live_routes(active), "/api/app/state": self.state, "/api/app/answer": self.answer,
+        explorer_routes = visual.live_routes(active)
+
+        def runs_route(query: dict) -> dict:
+            with self._lock:
+                service, context = self.service, self.context
+            if service is None and context is not None:
+                return {"runs": [{"run_id": context["run_id"], "readable": True}]}
+            return explorer_routes["/api/runs"](query)
+
+        def events_route(query: dict) -> dict:
+            with self._lock:
+                service, context = self.service, self.context
+            if service is None and context is not None:
+                return {"run_id": context["run_id"], "events": [], "next_cursor": 0, "has_more": False,
+                        "pipeline": {"events": [], "next_cursor": 0}}
+            return explorer_routes["/api/events"](query)
+
+        def visual_route(query: dict) -> dict:
+            with self._lock:
+                service, context = self.service, self.context
+            if service is None and context is not None:
+                return self._kept(("envelope",), lambda envelope, _: envelope)
+            return explorer_routes["/data/visual.json"](query)
+
+        routes = {**explorer_routes, "/api/runs": runs_route, "/api/events": events_route,
+                  "/data/visual.json": visual_route, "/api/app/state": self.state, "/api/app/answer": self.answer,
                   "/api/app/paths": self.paths, "/api/app/premap": self.premap, "/api/app/graph": self.graph, "/api/app/symbols": self.symbols,
+                  "/api/app/entries": self.entries, "/api/app/unlinked": self.unlinked,
                   "/api/app/flow": self.flow, "/api/app/project/history": self.project_history,
                   "/api/app/project/conflicts": self.project_conflicts,
                   "/api/app/project/network": self.project_network}
@@ -1077,10 +1211,12 @@ class App:
                    "/api/app/project/resolve": self.project_resolve, "/api/app/project/confirm": self.project_confirm,
                    "/api/app/project/open": self.project_open, "/api/app/project/save": self.project_save,
                    "/api/app/project/network": self.network_confirm}
+        uploads = {"/api/app/project/upload": self.project_upload}
         stream = {"/api/stream": self.stream(visual.live_stream(active)["/api/stream"])}
         return visual.make_server(None, VIEWER, port, routes=routes, actions=actions, token=token, stream=stream,
                                   mounts={"app": PAGE},
-                                  files={**visual.mark_files(self.marks), "/api/app/mark": self.mark})
+                                  files={**visual.mark_files(self.marks), "/api/app/mark": self.mark},
+                                  uploads=uploads)
 
     def close(self) -> None:
         self._stop.set()

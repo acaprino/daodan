@@ -27,7 +27,7 @@ import os
 import subprocess
 from pathlib import Path, PurePosixPath
 
-from container import Gap
+from daodan.core.container import Gap
 
 VERSION = "14.0.1"
 # The release's own `secretlint-14.0.1-sha256sum.txt`, per platform key of `engine_tools._platform()`.
@@ -55,7 +55,7 @@ def _sha256(path: Path) -> str:
 def executable() -> Path:
     """The pinned Secretlint of this platform, downloaded on the first call into Daodan's shared tool folder and
     checked by its release's sha256 before its first start in this process."""
-    import engine_tools
+    from daodan.core import engine_tools
     platform = engine_tools._platform()
     if platform not in ASSETS:
         raise Gap(f"Secretlint {VERSION} publishes no executable for {platform}", "check the text elsewhere")

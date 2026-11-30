@@ -13,11 +13,10 @@ import shutil
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "daodan/core"))
 
-import premap  # noqa: E402
-from premap import gradle, jvm_files, project_files, renovate  # noqa: E402
-import snapshot  # noqa: E402
+from daodan.core import premap  # noqa: E402
+from daodan.core.premap import gradle, jvm_files, project_files, renovate  # noqa: E402
+from daodan.core import snapshot  # noqa: E402
 
 CORPUS = ROOT / "benchmarks/project-model/fixtures"
 RUNS = ROOT / "benchmarks/project-model/results/premap-runs"
@@ -313,7 +312,7 @@ def premap_of(tmp_path, name: str) -> dict:
 def test_the_c_and_cxx_standard_cmake_applies_is_a_toolchain_where_the_target_is_defined(tmp_path):
     """`set(CMAKE_C_STANDARD 90)` and `set(CMAKE_CXX_STANDARD 17)` at the top reach each target's compile group as
     `languageStandard`; CMake's backtrace names the CMakeLists.txt that defines the target."""
-    from premap import cmake
+    from daodan.core.premap import cmake
     record = build(tmp_path, "sys-c-macro-annotations", (cmake,), answers="../cmake/sys-c-macro-annotations")
     assert [(t["tool"], t["version"], t["declared_in"], t["line"]) for t in record["toolchains"]
             if t["tool"] in ("c", "c++")] == [("c", "90", "c/CMakeLists.txt#C_STANDARD", 1),
@@ -321,7 +320,7 @@ def test_the_c_and_cxx_standard_cmake_applies_is_a_toolchain_where_the_target_is
 
 
 def test_the_rust_edition_a_manifest_writes_is_a_toolchain_and_an_inherited_one_is_the_workspace_s(tmp_path):
-    from premap import cargo
+    from daodan.core.premap import cargo
     record = build(tmp_path, "sys-rust-workspace", (cargo,))
     assert toolchains(record, "rust-edition") == [("rust-edition", "2021", "Cargo.toml"),
                                                   ("rust-edition", "2021", "crates/experimental/Cargo.toml")]

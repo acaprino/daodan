@@ -18,7 +18,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import plugin_scripts  # noqa: E402,F401  (puts the plugin's scripts on the path)
-import code_graph as scip_graph  # noqa: E402
+from daodan.core import code_graph as scip_graph  # noqa: E402
 
 VERSION = "v0.52.0"  # golang.org/x/tools, 2026-10-10
 GO = Path(os.environ.get("DAODAN_GO_ROOT", "/opt/go"))
@@ -86,7 +86,7 @@ def patterns(project_dir: Path, roots: set[str]) -> list[str]:
 
 
 def analyze(project_dir: Path, work_dir: Path, roots: set[str]) -> dict:
-    import resolve_edges as rx
+    from daodan.core import resolve_edges as rx
     project_dir, work_dir = Path(project_dir).resolve(), Path(work_dir)
     work_dir.mkdir(parents=True, exist_ok=True)
     cache = rx.shared_cache_dir() / "go"

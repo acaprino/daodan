@@ -16,14 +16,14 @@ from functools import cache
 from graphlib import TopologicalSorter
 from pathlib import Path
 
-import confinement
-from edge_view import uncertainty as _uncertain
-import flows
-import semantic_store
-import snapshot
-import system_brief
-import system_map
-from snapshot_store import open_snapshot
+from daodan.core import confinement
+from daodan.core.edge_view import uncertainty as _uncertain
+from daodan.core import flows
+from daodan.core import semantic_store
+from daodan.core import snapshot
+from daodan.core import system_brief
+from daodan.core import system_map
+from daodan.core.snapshot_store import open_snapshot
 
 
 PENDING = "flow-decision-pending.json"
@@ -512,7 +512,7 @@ def _reviews(manifest, links, cards, revision):
                     reviews.setdefault(current, missing[old_id])
     saved = _artifact(manifest, system_map.FILE)
     if saved.is_file():
-        from store_graph import source_stamp
+        from daodan.core.store_graph import source_stamp
         stamp = source_stamp(saved)
         def accepted():
             # Recheck the saved map. A historical trace_verified flag is insufficient when rules or proofs changed.

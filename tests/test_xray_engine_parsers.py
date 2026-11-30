@@ -9,13 +9,11 @@ from pathlib import Path
 from unittest import mock
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
-if str(SCRIPTS) not in sys.path:
-    sys.path.insert(0, str(SCRIPTS))
 
-import snapshot
-from languages import javascript, typescript, java, rust, sql, plsql, python
-from languages import _treesitter as ts
-from languages.base import SIGNATURE_FIELDS
+from daodan.core import snapshot
+from daodan.core.languages import javascript, typescript, java, rust, sql, plsql, python
+from daodan.core.languages import _treesitter as ts
+from daodan.core.languages.base import SIGNATURE_FIELDS
 
 
 class SqlMaskTests(unittest.TestCase):

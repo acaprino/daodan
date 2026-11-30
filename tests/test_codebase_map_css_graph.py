@@ -24,9 +24,7 @@ import pytest
 
 HERE = Path(__file__).resolve().parent
 SCRIPTS = HERE.parent / "daodan/core"
-if str(SCRIPTS) not in sys.path:
-    sys.path.insert(0, str(SCRIPTS))
-from indexers import css  # noqa: E402
+from daodan.core.indexers import css  # noqa: E402
 
 FIXTURES = HERE / "fixtures/css-graph"
 RECORDED = FIXTURES / "recorded"
@@ -934,7 +932,7 @@ def test_a_unit_the_premap_states_proves_its_sheets_loaded(stated_pages_graph):
 
 # The edge store's rows.
 def test_rows_hold_every_arc_and_hole_under_one_label_with_its_end(graph, tmp_path):
-    import resolve_edges as rx
+    from daodan.core import resolve_edges as rx
     edges, holes, coverage = css.rows(graph, "stylesheet@test")
     assert len(edges) == len(graph["edges"]) and len(holes) == len(graph["holes"])
     assert {row["language"] for row in edges + holes} == {"stylesheet"}
@@ -997,7 +995,7 @@ def test_recorded_payloads_and_outputs_name_no_absolute_path():
 
 
 def test_an_engine_that_cannot_run_makes_the_graph_unavailable(tmp_path):
-    from indexers import runtime
+    from daodan.core.indexers import runtime
     project, _recording = project_copy("css-sass", tmp_path)
 
     def runner(script, payload):
@@ -1027,9 +1025,9 @@ def test_a_yarn_project_on_plug_n_play_lays_its_tailwind_out_in_node_modules_and
     restore lays the same lockfile out in node_modules (`typescript.node_modules`), and the stage's result says so
     with a `build_edited` gap; the dynamic step keeps the project's own linker."""
     from unittest import mock
-    import container
-    import preparation
-    from indexers import css_tailwind, runtime
+    from daodan.core import container
+    from daodan.core import preparation
+    from daodan.core.indexers import css_tailwind, runtime
     project = tmp_path / "proj"
     (project / "src").mkdir(parents=True)
     (project / "package.json").write_text(json.dumps({"packageManager": "yarn@4.9.1",
@@ -1069,10 +1067,10 @@ def test_the_projects_tailwind_runs_in_the_container_and_never_on_the_host(tmp_p
     with no network; nothing of it starts on the host. Without a container its run says why, and the rest of the
     graph goes on."""
     from unittest import mock
-    import code_graph
-    import container
-    import preparation
-    from indexers import css_tailwind
+    from daodan.core import code_graph
+    from daodan.core import container
+    from daodan.core import preparation
+    from daodan.core.indexers import css_tailwind
     project = tmp_path / "proj"
     (project / "src").mkdir(parents=True)
     (project / "package.json").write_text('{"devDependencies": {"tailwindcss": "^3.4.0"}}', encoding="utf-8")
@@ -1158,7 +1156,7 @@ def test_the_scripts_program_resolves_the_aliases_the_pre_map_states(tmp_path):
     """memos, full-stack-fastapi: `cn` is imported through `@/lib/utils`, an alias of `web/tsconfig.json`, and the
     root holds no tsconfig. The program extends the tsconfig the pre-map names and carries every unit's aliases,
     from the root, as the TypeScript analyzer's does."""
-    from indexers import css_typescript
+    from daodan.core.indexers import css_typescript
     record = {"units": [{"root": "web", "kind": "npm-package", "name": "web",
                          "config": {"tsconfig": ["web/tsconfig.json"], "paths": {"@/*": ["web/src/*"]}}}]}
     options = css.structure(record)
@@ -1214,7 +1212,7 @@ def test_the_engines_on_the_host_read_the_projects_files_and_run_none(tmp_path):
     run: every engine reads them, and no mark appears. Tailwind, which loads its config, and the scripts' program,
     on scip-typescript's TypeScript, run only in the container (off in the suites: a gap, no run, the scripts
     missing with its reason). Real engines: Node and the pinned engines are installed (on Modal)."""
-    from indexers import css_typescript
+    from daodan.core.indexers import css_typescript
     project = tmp_path / "project"
     for rel, text in MARKING.items():
         (project / rel).parent.mkdir(parents=True, exist_ok=True)
@@ -1233,8 +1231,8 @@ def test_the_engines_on_the_host_read_the_projects_files_and_run_none(tmp_path):
     assert sorted(path.name for path in (project / "marks").iterdir()) == []
     # The control: run as code, a marking file does leave its mark.
     import subprocess
-    import resolve_edges as rx
-    from indexers import runtime
+    from daodan.core import resolve_edges as rx
+    from daodan.core.indexers import runtime
     node = runtime.node(project) / rx.executable_name("node")
     subprocess.run([str(node), "less-plugin.js"], cwd=project, check=True)
     assert sorted(path.name for path in (project / "marks").iterdir()) == ["less-plugin"]
@@ -1288,8 +1286,8 @@ def test_a_sheet_tailwind_imports_from_a_package_is_found_as_its_build_finds_it(
     the script outside a container runs no project's code."""
     import os
     import subprocess
-    import resolve_edges as rx
-    from indexers import css_tailwind, runtime
+    from daodan.core import resolve_edges as rx
+    from daodan.core.indexers import css_tailwind, runtime
     project = tmp_path / "memos"
     modules = project / "web/node_modules"
 
@@ -1349,8 +1347,8 @@ def test_a_script_that_runs_only_in_the_container_parses(tmp_path, script):
     """No suite runs a container, so these scripts are parsed here (`node --check`, which runs nothing): a syntax
     error would otherwise reach only the real run."""
     import subprocess
-    import resolve_edges as rx
-    from indexers import css_tailwind, runtime
+    from daodan.core import resolve_edges as rx
+    from daodan.core.indexers import css_tailwind, runtime
     node = runtime.node(tmp_path) / rx.executable_name("node")
     done = subprocess.run([str(node), "--check", str(css_tailwind.SCRIPT.parent / script)], capture_output=True,
                           text=True)
@@ -1399,8 +1397,8 @@ def test_the_restores_package_sheets_come_back_where_the_graph_looks_for_them(tm
     runs (the package's index.js would leave a mark)."""
     import os
     import subprocess
-    import resolve_edges as rx
-    from indexers import css_tailwind, runtime
+    from daodan.core import resolve_edges as rx
+    from daodan.core.indexers import css_tailwind, runtime
     work = tmp_path / "work"
 
     def write(rel, text):
@@ -1495,8 +1493,8 @@ def test_tailwinds_run_brings_back_the_packages_sheets_after_the_same_restore(tm
     """One restore for both: the stage asks Tailwind's verdicts and the unserved packages' sheets in one container
     run, the scripts one after the other in its execution, and reads each one's answer."""
     from unittest import mock
-    import container
-    import preparation
+    from daodan.core import container
+    from daodan.core import preparation
     project = tmp_path / "web"
     (project / "src").mkdir(parents=True)
     (project / "package.json").write_text('{"dependencies": {"tailwindcss": "^4.0.0", "@acme/ui": "1.0.0"}}',
@@ -1539,9 +1537,9 @@ def test_the_scripts_program_runs_in_the_container_on_scip_typescripts_typescrip
     restore, on the TypeScript of scip-typescript, which its preparation installs as the TypeScript analyzer does
     (`typescript.INSTALL`, `typescript.INDEXER`); nothing of it runs on the host, and its version is the engine's."""
     from unittest import mock
-    import container
-    import preparation
-    from indexers import typescript
+    from daodan.core import container
+    from daodan.core import preparation
+    from daodan.core.indexers import typescript
     project = tmp_path / "web"
     (project / "src").mkdir(parents=True)
     (project / "package.json").write_text('{"dependencies": {"react": "^19.0.0"}}', encoding="utf-8")

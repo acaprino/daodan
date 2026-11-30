@@ -19,17 +19,16 @@ from unittest import mock
 import pytest
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
-sys.path.insert(0, str(SCRIPTS))
 
-import code_graph  # noqa: E402
-import container  # noqa: E402
-import dynamic  # noqa: E402
-import edge_view  # noqa: E402
-import pipeline  # noqa: E402
-import resolve_edges as rx  # noqa: E402
-import snapshot  # noqa: E402
-from dynamic import python as observer  # noqa: E402
-from indexers import python as python_indexer  # noqa: E402
+from daodan.core import code_graph  # noqa: E402
+from daodan.core import container  # noqa: E402
+from daodan.core import dynamic  # noqa: E402
+from daodan.core import edge_view  # noqa: E402
+from daodan.core import pipeline  # noqa: E402
+from daodan.core import resolve_edges as rx  # noqa: E402
+from daodan.core import snapshot  # noqa: E402
+from daodan.core.dynamic import python as observer  # noqa: E402
+from daodan.core.indexers import python as python_indexer  # noqa: E402
 
 LIB = '''import functools
 
@@ -453,11 +452,11 @@ def test_observed_edges_need_the_static_graph_they_answer(tmp_path):
 def test_off_or_with_nothing_chosen_the_step_runs_nothing_and_says_why(tmp_path, run_commands, said):
     """The step is off by default: no engine is asked, no container starts, nothing is explored, and the result says
     why and how to turn it on; `chosen` with no choice the person made is the same."""
-    from dynamic import app
+    from daodan.core.dynamic import app
     _project, manifest = write_project(tmp_path, {**FILES, **APP_FILES})
     static_store(manifest)
     with mock.patch.object(app, "explore", side_effect=AssertionError("the app was explored")), \
-            mock.patch("egress.preflight", side_effect=AssertionError("a host was asked for")):
+            mock.patch("daodan.core.egress.preflight", side_effect=AssertionError("a host was asked for")):
         result, seen, asked = step(manifest, run_commands=run_commands)
     assert asked.call_count == 0 and seen == []
     assert result["languages"] == {} and said in result["skipped"] and "the graph stays static" in result["skipped"]
@@ -473,7 +472,7 @@ APP_FILES = {"package.json": '{"scripts": {"dev": "vite --port 5173"}}', "src/ma
 
 
 def test_the_step_explores_the_app_the_project_declares_and_says_what_it_could_not(tmp_path):
-    from dynamic import app
+    from daodan.core.dynamic import app
     _project, manifest = write_project(tmp_path, APP_FILES)
     explored = mock.Mock(return_value={"state": "ran", "apps": [{}], "kept": 1,
                                        "gaps": [{"kind": "explore_cap", "detail": "stopped at 300 presses"}]})
@@ -488,7 +487,7 @@ def test_the_step_explores_the_app_the_project_declares_and_says_what_it_could_n
 
 
 def test_an_exploration_that_breaks_is_a_gap_and_the_rest_of_the_step_stays(tmp_path):
-    from dynamic import app
+    from daodan.core.dynamic import app
     _project, manifest = write_project(tmp_path, APP_FILES)
     with mock.patch.object(app, "explore", side_effect=RuntimeError("engine died")):
         result, seen, _asked = step(manifest)
@@ -500,7 +499,7 @@ def test_an_exploration_that_breaks_is_a_gap_and_the_rest_of_the_step_stays(tmp_
 
 
 def test_an_app_that_cannot_run_for_want_of_an_engine_is_unavailable_with_its_cause_and_remedy(tmp_path):
-    from dynamic import app
+    from daodan.core.dynamic import app
     _project, manifest = write_project(tmp_path, APP_FILES)
     refused = {"state": "gap", "cause": "no container engine answers", "remedy": "start Docker", "apps": [], "kept": 0,
                "gaps": []}
@@ -522,9 +521,9 @@ def test_a_project_with_no_app_to_start_says_so_and_starts_nothing(tmp_path):
 def test_the_app_starts_only_in_the_folders_chosen_and_with_none_chosen_nothing_is_explored(tmp_path):
     """The app's starts are offered beside the tests, even with `none` (`OFFERED` under `APP`); with `chosen`, none
     ticked explores nothing and says no gap, and the folder ticked is the one the exploration is given."""
-    import commands
-    import premap
-    from dynamic import app
+    from daodan.core import commands
+    from daodan.core import premap
+    from daodan.core.dynamic import app
     project, manifest = write_project(tmp_path, APP_FILES)
     starts = [{"root": root, "mode": "dev", "runner": "npm", "argv": ["npm", "run", "dev"], "surface": "web",
                "declared_in": f"{root}/package.json#scripts.dev", "port": None, "needs_build": False}
@@ -602,7 +601,7 @@ def test_a_report_says_why_a_run_observed_nothing(case):
 
 def test_the_runtime_coverage_of_a_run_is_one_shell_command(tmp_path, capsys):
     import json
-    import mcp_service
+    from daodan.core import mcp_service
     (tmp_path / "src").mkdir()
     (tmp_path / "src/one.py").write_text("def answer():\n    return 7\n", encoding="utf-8")
     mcp_service.MapService(tmp_path).create_run("src", "r", engine=False)
@@ -649,7 +648,7 @@ def test_retry_only_the_interrupted_suite_and_keep_its_earlier_edges(tmp_path, i
 
 
 def test_skipped_alternative_build_tool_is_reused_without_counting_another_test_run():
-    from dynamic import execution_cache
+    from daodan.core.dynamic import execution_cache
     planned = [{"root": "jvm", "tool": tool} for tool in ("gradle", "maven")]
     tests = [None, None]
     receipt = {"root": "jvm", "runner": "maven", "tool": "maven", "state": "ran", "exit_code": 0}
@@ -662,7 +661,7 @@ def test_skipped_alternative_build_tool_is_reused_without_counting_another_test_
 def test_one_rule_says_a_run_failed_for_the_environment_is_not_reused_and_a_gap_of_its_plan_does_not_count(kind):
     """The owner's decision (28 November 2026, T3.B.36), for the observers and the app alike: the next analysis tries
     the run again; a gap its plan said is said again by the same plan, which the key covers."""
-    from dynamic import execution_cache
+    from daodan.core.dynamic import execution_cache
     said, other = {"kind": kind, "detail": "the environment"}, {"kind": "explore_cap", "detail": "stopped"}
     assert not execution_cache.reusable([other, said]) and execution_cache.reusable([other])
     assert execution_cache.reusable([said, other], [said])
@@ -692,7 +691,7 @@ def test_any_observer_s_finished_run_that_asked_for_hosts_nobody_answered_is_the
     """The container's run went on past a refusal and the tests ended (`done`): `container.run_in_container` gives no
     `approval_required` then, and the step gives it for whichever observer ran, from the hosts its runs within
     `container.beside` asked (`Said.asked`): here Daodan's Python observer, whose run is not reused (T3.B.36)."""
-    import premap
+    from daodan.core import premap
     _, manifest = write_project(tmp_path, {"lib.py": BOX_LIB})
     static_store(manifest)
     asked = [{"host": "files.example.com", "port": "443", "declared_in": []}]
@@ -749,13 +748,13 @@ def test_runtime_reports_browser_actions_even_when_no_call_edge_was_placed(tmp_p
 
 @pytest.mark.parametrize("changed", ["static_adapter", "browser_recorder"])
 def test_a_completed_zero_edge_suite_runs_again_if_its_producer_changes(tmp_path, monkeypatch, changed):
-    import engine_pass
-    from dynamic import execution_cache
+    from daodan.core import engine_pass
+    from daodan.core.dynamic import execution_cache
     _, manifest = write_project(tmp_path, {"lib.py": BOX_LIB})
     static_store(manifest)
     run = {"root": ".", "runner": "playwright", "state": "ran", "exit_code": 0}
     stub = fake({"state": "ran", "sites": [], "runs": [run], "gaps": []})
-    stub.__name__ = "dynamic.javascript"
+    stub.__name__ = "daodan.core.dynamic.javascript"
     stub.observe = mock.Mock(wraps=stub.observe)
     with mock.patch.object(dynamic, "observers", return_value=[stub]):
         first, _, _ = step(manifest)
@@ -891,10 +890,10 @@ def test_every_observer_reaches_the_hosts_the_project_declares_and_one_that_did_
                 "runs": [{"root": ".", "runner": "pytest", "state": "ran"}]}
     module = fake(observed)
     module.observe = lambda project, given, out_dir, engine: planned.append(given) or observed
-    import egress
+    from daodan.core import egress
     egress.respond("pypi.corp.example", str(Path(_project).resolve()), "once")  # approved for this analysis
     with mock.patch.object(dynamic, "observers", return_value=[module]), \
-            mock.patch("preparation.declared", return_value=declared):
+            mock.patch("daodan.core.preparation.declared", return_value=declared):
         _result, seen, _asked = step(manifest)
     assert planned[0]["declared"] == declared
     assert egress.WHERE[str(Path(_project).resolve())] == declared["where"]  # the requests of its runs name the files
@@ -905,7 +904,7 @@ def test_every_observer_reaches_the_hosts_the_project_declares_and_one_that_did_
 def test_a_declared_host_nobody_decided_stops_the_observer_and_after_the_answer_it_runs(tmp_path, monkeypatch):
     """The preventive request: the observer does not start and the step says `approval_required`, naming the file that
     declares the host; the host waits in `egress.pending`; the same step, run again after the answer, observes."""
-    import egress
+    from daodan.core import egress
     monkeypatch.setenv("DAODAN_SHARED_DIR", str(tmp_path / "shared"))
     monkeypatch.setattr(egress.socket, "getaddrinfo", lambda host, *_, **__: [(0, 0, 0, "", ("93.184.216.34", 0))])
     project, manifest = write_project(tmp_path, {"lib.py": BOX_LIB})
@@ -917,7 +916,7 @@ def test_a_declared_host_nobody_decided_stops_the_observer_and_after_the_answer_
     module = fake(observed)
     module.observe = lambda project, given, out_dir, engine: started.append(given) or observed
     with mock.patch.object(dynamic, "observers", return_value=[module]), \
-            mock.patch("preparation.declared", return_value=declared):
+            mock.patch("daodan.core.preparation.declared", return_value=declared):
         _result, seen, _asked = step(manifest)
         assert started == []
         [gap] = gaps(seen, "approval_required")
@@ -963,7 +962,7 @@ PROJECT = {"root": "svc", "runner": "go test", "argv": ["go", "test", "-short", 
 def test_every_command_of_a_slot_is_an_alternative_with_its_source_and_a_record_with_none_costs_one_plan():
     """One `plan` per source of the record's `tests` and one for the tool's convention: each run they make is an
     alternative of its slot, once, with where it comes from and, for a stated command, who stated it."""
-    from dynamic import go
+    from daodan.core.dynamic import go
     module = SimpleNamespace(plan=mock.Mock(wraps=go.plan))
     found = dynamic.offered(module, go_record(USER, ASSISTANT, CI, PROJECT), GO_FILES, lambda rel: "")
     assert module.plan.call_count == len(dynamic.SOURCES)
@@ -987,7 +986,7 @@ def test_every_command_of_a_slot_is_an_alternative_with_its_source_and_a_record_
 def test_each_slot_arrives_with_the_user_s_then_the_ci_s_then_the_project_s_then_the_convention_never_a_proposto():
     """The preselection: per slot the first by `SOURCES` that is not the assistant's proposal; per folder, a start's
     `start` script before its `dev` one."""
-    from dynamic import go
+    from daodan.core.dynamic import go
     found = dynamic.offered(go, go_record(USER, ASSISTANT, CI, PROJECT), GO_FILES, lambda rel: "")
     assert sorted((one["root"], one["source"]) for one in dynamic.preselected(found)) == [
         (".", "ci"), ("lib", "convention"), ("svc", "user")]
@@ -1014,7 +1013,7 @@ def test_a_slot_is_the_folder_as_the_pre_map_names_it_and_the_runner_or_the_buil
 def chooser(tmp_path: Path) -> tuple[Path, str, SimpleNamespace, list]:
     """A project whose Go modules `.`, `lib` and `svc` each hold tests (`GO_FILES`), and an observer of its Python
     graph that plans them as the Go observer does and runs, finished, what it is given (`ran`, per container run)."""
-    from dynamic import go
+    from daodan.core.dynamic import go
     project, manifest = write_project(tmp_path, {"lib.py": BOX_LIB})
     static_store(manifest)
     ran: list = []
@@ -1033,9 +1032,9 @@ def test_the_step_offers_every_alternative_and_runs_only_the_chosen_slots_reusin
     """Planned always, run only what is chosen: nothing chosen runs nothing; one slot runs it alone; a second slot
     chosen later runs only itself, the first's finished run reused; a slot left out reuses too; a slot switched to
     another alternative changes the plan, and its observer's picked runs run again."""
-    import commands
-    import premap
-    from dynamic import go
+    from daodan.core import commands
+    from daodan.core import premap
+    from daodan.core.dynamic import go
     manifest, project, stub, ran = chooser(tmp_path)
     with mock.patch.object(premap, "ensure", return_value=go_record(CI, PROJECT)), \
             mock.patch.object(dynamic, "observers", return_value=[stub]):
@@ -1065,8 +1064,8 @@ def test_the_step_offers_every_alternative_and_runs_only_the_chosen_slots_reusin
 
 
 def test_a_chosen_command_the_project_no_longer_offers_is_a_gap_and_does_not_run(tmp_path):
-    import commands
-    import premap
+    from daodan.core import commands
+    from daodan.core import premap
     manifest, project, stub, ran = chooser(tmp_path)
     gone = {"kind": "tests", "root": "svc", "runner": "go test", "source": "ci", "argv": ["go", "test", "./..."],
             "declared_in": ".github/workflows/old.yml#jobs.test.steps.1"}
@@ -1086,7 +1085,7 @@ SCRIPT = {"root": ".", "runner": "./scripts/check.sh", "argv": ["./scripts/check
 
 def scripting(name: str):
     """An observer that records an arbitrary command, the units of a project of its language at the root, its files."""
-    from dynamic import clang, go, javascript, jvm, rust
+    from daodan.core.dynamic import clang, go, javascript, jvm, rust
     module, kind, files = {
         "python": (observer, "python-project", ["app.py"]), "javascript": (javascript, "npm-package", ["package.json"]),
         "go": (go, "go-module", ["go.mod"]), "rust": (rust, "cargo-crate", ["Cargo.toml"]),
@@ -1125,7 +1124,7 @@ def test_an_arbitrary_command_goes_to_the_observer_of_its_unit_with_its_source_a
 def test_a_command_of_a_folder_of_two_languages_is_one_choice_that_runs_once_per_observer():
     """A folder that is a Python and an npm unit: each language's observer takes the command, under its own recorder, and
     both offer the same alternative of the same slot, so the one choice, none included, holds for both."""
-    import commands
+    from daodan.core import commands
     first, record, _files = scripting("python")
     second, other, _files = scripting("javascript")
     both = {"units": [*record["units"], *other["units"]], "tests": [SCRIPT]}
@@ -1142,7 +1141,7 @@ def test_an_arbitrary_command_runs_as_written_under_the_recorder_of_its_environm
     """What the measure ran (`benchmarks/any-command`): Python's environment first on the path, Node's preload, Go's
     rewritten sources, Cargo's runner variable, CMake's emulator on the script's own configure, the JVM's agent; the
     words are the command's own, with none of the options the convention adds."""
-    from dynamic import callgrind, clang, go, javascript, jvm, rust
+    from daodan.core.dynamic import callgrind, clang, go, javascript, jvm, rust
     words = "./scripts/check.sh -q"
 
     def planned(name: str) -> dict:
@@ -1170,7 +1169,7 @@ def test_an_arbitrary_command_runs_as_written_under_the_recorder_of_its_environm
 
 def test_an_arbitrary_command_that_ends_well_ran_whatever_it_prints():
     """Its output is its own: exit code 0 is `ran`, where the convention with no line of its runner is `no_tests`."""
-    from dynamic import clang, go, jvm, rust
+    from daodan.core.dynamic import clang, go, jvm, rust
     run = {"root": ".", "runner": SCRIPT["runner"], "argv": SCRIPT["argv"], "tool": "maven"}
     for outcome in (lambda run: go._outcome(run, "0", "", "ended"), lambda run: rust._outcome(run, "0 1", "", "ended"),
                     lambda run: clang._outcome(run, "0 1", "", "ended"),
@@ -1185,7 +1184,7 @@ def test_an_arbitrary_command_that_ends_well_ran_whatever_it_prints():
 def test_an_arbitrary_command_no_observer_takes_is_a_gap_and_a_proposal_is_none(tmp_path):
     """The person's command in a folder no unit holds is `runner_not_observed`, naming it and its words: it was dropped
     with nothing said. A proposal runs nowhere until the person confirms it, so nothing is said of it."""
-    import premap
+    from daodan.core import premap
     manifest, _project, stub, _ran = chooser(tmp_path)
     record = {**go_record({**SCRIPT, "root": "tools"}, {**SCRIPT, "root": "etc", "by": "assistant", "grade": "proposto"}),
               "units": [{"kind": "go-module", "root": root, "name": root} for root in (".", "lib", "svc")]}
@@ -1200,7 +1199,7 @@ def test_a_proposed_command_put_in_the_place_of_the_chosen_one_is_not_chosen():
     """A choice names a command that is `proposto` by its words too: the assistant's, or another author's in a project
     file received from someone, put in the place of the one the person chose runs nothing until they choose again. The
     person's own, the CI's and the project's are named by their file, whatever their words become."""
-    import commands
+    from daodan.core import commands
     proposed = {"kind": "tests", **{key: ASSISTANT[key] for key in ("root", "runner", "argv", "declared_in", "by", "grade")},
                 "source": "assistant"}
     mine = {"kind": "tests", **{key: USER[key] for key in ("root", "runner", "argv", "declared_in", "by", "grade")},
@@ -1216,8 +1215,8 @@ def test_a_proposed_command_put_in_the_place_of_the_chosen_one_is_not_chosen():
 def test_of_the_person_s_and_the_project_s_pytest_for_one_folder_only_the_picked_one_runs(tmp_path):
     """The Python observer plans one run per `tests` entry: of the person's command and the project's for the same
     folder and runner, the step plans the picked one alone, the person's by the preselection."""
-    import commands
-    import premap
+    from daodan.core import commands
+    from daodan.core import premap
     project, manifest = write_project(tmp_path, {"lib.py": BOX_LIB})
     static_store(manifest)
     mine = {"root": ".", "runner": "pytest", "argv": ["pytest", "-k", "one"], "declared_in": "project.daodan",

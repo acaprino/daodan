@@ -11,11 +11,11 @@ import hashlib
 import json
 from pathlib import Path, PurePosixPath
 
-import snapshot
-from build_units import ECOSYSTEMS, _dependency_name, _family, _read_units
-from module_inventory import _Inventory, _digest, _dirname, _inside, _join, _line_of, slug
-from module_records import DECLARED_FILE, _evidence, _member, load_ledger, validate_modules
-from snapshot_store import logical_digest
+from daodan.core import snapshot
+from daodan.core.build_units import ECOSYSTEMS, _dependency_name, _family, _read_units
+from daodan.core.module_inventory import _Inventory, _digest, _dirname, _inside, _join, _line_of, slug
+from daodan.core.module_records import DECLARED_FILE, _evidence, _member, load_ledger, validate_modules
+from daodan.core.snapshot_store import logical_digest
 
 SCHEMA = "daodan/module-graph/v1"
 PROVENANCES = ("build", "declared", "proposed", "virtual")
@@ -178,7 +178,7 @@ def _review_paths(inventory: _Inventory, files: set[str]) -> list[str]:
 
 def _call_edges(store, symbol_owner: dict[str, dict[str, list[str]]], file_owner: dict[str, list[str]]) -> list[dict]:
     """Resolved calls between members of different modules, from the semantic store."""
-    from semantic_store import _ImpactIndex, install_edge_view, semantic_reader
+    from daodan.core.semantic_store import _ImpactIndex, install_edge_view, semantic_reader
 
     def owners(row):
         file, name = row[1], row[2]

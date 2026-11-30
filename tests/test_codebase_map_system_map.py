@@ -12,11 +12,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "daodan/core"
 BENCH = ROOT / "benchmarks/flow-model"
-if str(SCRIPTS) not in sys.path:
-    sys.path.insert(0, str(SCRIPTS))
-import flows  # noqa: E402
-import snapshot  # noqa: E402
-import system_map  # noqa: E402
+from daodan.core import flows  # noqa: E402
+from daodan.core import snapshot  # noqa: E402
+from daodan.core import system_map  # noqa: E402
 
 PRESENT = {"pagamenti e abbonamenti", "esercizio"}
 TEST_MAP = {
@@ -244,7 +242,7 @@ class VerifyTests(Fixture):
              "site": "web/badge.ts:4", "origin": "dedotto"}])
 
     def test_an_observed_call_keeps_its_confidence_and_conflict_in_the_map_and_its_code_view(self):
-        import system_levels
+        from daodan.core import system_levels
         links = copy.deepcopy(self.links)
         call = next(e for e in links["edges"] if e.get("route") and e["from"] == "web/checkout.ts::submitPayment")
         source = {"origin": "osservato", "confidence": "observed", "resolver": "test-recorder", "conflict": True}

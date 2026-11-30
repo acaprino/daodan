@@ -19,15 +19,15 @@ import pytest
 
 HERE = Path(__file__).resolve().parent
 SCRIPTS = HERE.parent / "daodan/core"
-for path in (str(SCRIPTS), str(HERE)):
+for path in (str(HERE),):
     if path not in sys.path:
         sys.path.insert(0, path)
 
-import code_graph  # noqa: E402
-import container  # noqa: E402
-import engine_tools  # noqa: E402
-import preparation  # noqa: E402
-from indexers import go  # noqa: E402
+from daodan.core import code_graph  # noqa: E402
+from daodan.core import container  # noqa: E402
+from daodan.core import engine_tools  # noqa: E402
+from daodan.core import preparation  # noqa: E402
+from daodan.core.indexers import go  # noqa: E402
 from test_codebase_map_code_graph import document, occurrence  # noqa: E402
 from test_codebase_map_indexers import FIXTURES, _graphs  # noqa: E402
 

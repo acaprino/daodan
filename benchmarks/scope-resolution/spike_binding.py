@@ -14,7 +14,7 @@ HERE = Path(__file__).resolve().parent
 SCRIPTS = HERE.parents[1] / "daodan" / "core"
 sys.path.insert(0, str(SCRIPTS))
 
-from mcp_service import MapService  # noqa: E402
+from daodan.core.mcp_service import MapService  # noqa: E402
 
 RUN_ID = "spike-1"
 TEMP_BASE = tempfile.gettempdir()

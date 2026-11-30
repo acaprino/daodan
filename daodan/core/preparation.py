@@ -21,7 +21,7 @@ import posixpath
 import re
 import shlex
 
-from tree_scope import Perimeter, workspace_glob
+from daodan.core.tree_scope import Perimeter, workspace_glob
 
 STATE = "/daodan/state"
 IN, T = f"{STATE}/in", f"{STATE}/tools"
@@ -779,7 +779,7 @@ def python_vcs(files, read) -> dict:
     the registries, as a CI fetches them. Each manifest is read by its own format's reader
     (`premap.requirements.vcs_requirements`: pip's parser, `packaging`, `tomllib`, `configparser`, `ast`)."""
     from urllib.parse import urlsplit
-    from premap.requirements import vcs_requirements
+    from daodan.core.premap.requirements import vcs_requirements
     names, hosts = set(), set()
     for rel in files:
         base = posixpath.basename(rel)
@@ -858,7 +858,7 @@ def _python_local(rel: str, text: str) -> list[tuple[str, str, str]]:
     and `pyproject.toml` by `premap.requirements.local_requirements`; `uv.lock`'s `directory`, `editable` and `path`
     sources and `poetry.lock`'s `directory` and `file` ones (`tomllib`, the formats uv and Poetry document)."""
     import tomllib
-    from premap.requirements import local_requirements
+    from daodan.core.premap.requirements import local_requirements
     name, folder = posixpath.basename(rel), _folder(rel)
     if name not in ("uv.lock", "poetry.lock"):
         return [(entry, folder, path) for entry, path in local_requirements(rel, text)]
@@ -1010,8 +1010,8 @@ def missing(stderr: str) -> list[dict]:
 
 def fetched(url: str, sha256: str, name: str) -> Path:
     """The file at `url`, downloaded once into the shared directory and checked by sha256."""
-    import container
-    from engine_tools import download, shared_engine_dir
+    from daodan.core import container
+    from daodan.core.engine_tools import download, shared_engine_dir
     target = shared_engine_dir("preparation") / sha256[:16] / posixpath.basename(url)
     try:
         if not target.is_file():

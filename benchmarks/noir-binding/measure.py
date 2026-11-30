@@ -64,13 +64,13 @@ def header_view(header: dict | None) -> dict | None:
 def run(name: str) -> dict:
     os.chdir("/")
     sys.path[:0] = ["/daodan/core"]
-    import binder
-    import flows
-    import premap
-    import semantic_store
-    import snapshot
-    from entry_points import noir
-    from snapshot_store import open_snapshot
+    from daodan.core import binder
+    from daodan.core import flows
+    from daodan.core import premap
+    from daodan.core import semantic_store
+    from daodan.core import snapshot
+    from daodan.core.entry_points import noir
+    from daodan.core.snapshot_store import open_snapshot
 
     before = listing(ROOT)
     out = {"name": name, "files": len(before), "python": sys.version.split()[0],

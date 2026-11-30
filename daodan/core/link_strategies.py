@@ -10,7 +10,7 @@ from dataclasses import dataclass, field
 import functools
 from typing import Any, Protocol, runtime_checkable
 
-from router import Router
+from daodan.core.router import Router
 
 
 @dataclass(frozen=True)
@@ -73,7 +73,7 @@ class IpcCommandAdapter:
         return "ipc_command"
 
     def match_ref(self, ref: dict, facts: Any, caller: str, site: str) -> tuple[LinkMatch | None, dict | None]:
-        import edge_view
+        from daodan.core import edge_view
         if "tauri_command" not in ref:
             return None, None
         command = ref["tauri_command"]

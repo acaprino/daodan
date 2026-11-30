@@ -1,5 +1,6 @@
 """`snapshot.py write` builds the lexical index; `index` repairs it; `search` ranks it and never raises on a gap."""
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -22,8 +23,9 @@ class IndexCliTests(unittest.TestCase):
         self.index = self.manifest.with_name("retrieval.sqlite")
 
     def run_cli(self, *arguments):
-        completed = subprocess.run([sys.executable, "-B", str(SNAPSHOT), *arguments],
-                                   capture_output=True, text=True, encoding="utf-8", cwd=self.root)
+        env = {**os.environ, "PYTHONPATH": str(REPO_ROOT)}
+        completed = subprocess.run([sys.executable, "-B", "-m", "daodan.core.snapshot", *arguments],
+                                   capture_output=True, text=True, encoding="utf-8", cwd=self.root, env=env)
         return completed.returncode, completed.stdout, completed.stderr
 
     def write(self, *extra):

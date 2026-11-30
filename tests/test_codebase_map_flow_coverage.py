@@ -3,9 +3,8 @@ import sys
 from pathlib import Path
 from unittest.mock import patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'daodan/core'))
-import flows
-import system_brief
+from daodan.core import flows
+from daodan.core import system_brief
 
 
 def test_logical_edges_keep_the_conflict_on_its_observation():
@@ -69,7 +68,7 @@ def test_reopened_brief_shows_gestures_and_keeps_the_handler_unknown(tmp_path):
     bus = system_brief.pipeline.events.Bus(manifest.with_name(system_brief.pipeline.events.JOURNAL))
     ui = [{'status': 'partial', 'documents': 1, 'observed': 2, 'pending': 3}]
     bus.emit('graph.ready', 'recorded container output', step='union', ui_controls=ui)
-    with patch('container.find_engine', side_effect=AssertionError('launched a new run')):
+    with patch('daodan.core.container.find_engine', side_effect=AssertionError('launched a new run')):
         for _ in range(2):
             value = system_brief.brief(manifest, [])
             assert value['steps']['dinamico'] and value['entries'] == 0

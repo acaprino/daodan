@@ -67,12 +67,12 @@ import posixpath
 import shlex
 from pathlib import Path
 
-import preparation
-from dynamic import javascript  # the archives of the browser's system libraries, as the observer reaches them
-from dynamic import jvm as jvm_tests  # the programs of the JVM's build tools and what compiles a Maven build
-from dynamic import rust  # the standard library Daodan's Rust compiles against, as the observer carries it
-from indexers import jvm  # the JDK, the build tools and the phases' head of the analyzer of the same languages
-from indexers import typescript  # the image and the restores of the analyzer of the same languages
+from daodan.core import preparation
+from daodan.core.dynamic import javascript  # the archives of the browser's system libraries, as the observer reaches them
+from daodan.core.dynamic import jvm as jvm_tests  # the programs of the JVM's build tools and what compiles a Maven build
+from daodan.core.dynamic import rust  # the standard library Daodan's Rust compiles against, as the observer carries it
+from daodan.core.indexers import jvm  # the JDK, the build tools and the phases' head of the analyzer of the same languages
+from daodan.core.indexers import typescript  # the image and the restores of the analyzer of the same languages
 
 DRIVER = Path(__file__).with_name("app.cjs").resolve()
 EXPLORER = Path(__file__).with_name("explore.cjs").resolve()
@@ -134,7 +134,7 @@ def family(entry: dict, record: dict) -> str | None:
         return "node"
     if runner in preparation.RESTORES:
         return preparation.RESTORES[runner].get("family", runner)
-    import premap
+    from daodan.core import premap
     folder = posixpath.normpath(entry.get("root") or ".")
     held = {posixpath.normpath(root or ".") for root in premap.roots(record, ("python-project",))}
     return "python" if any(root == "." or folder == root or folder.startswith(root + "/") for root in held) else None
@@ -144,8 +144,8 @@ def chosen(record: dict) -> dict[str, dict]:
     """The start the exploration runs in each folder of the `starts` of `record`: the user's command
     (`commands.merged`), then the project's (`dynamic.rank`); `start` before `dev`. A command that is `proposto`, the
     assistant's or another author's, never runs until the person confirms it."""
-    from commands import GRADES
-    from dynamic import rank
+    from daodan.core.commands import GRADES
+    from daodan.core.dynamic import rank
     found: dict[str, dict] = {}
     for entry in sorted((entry for entry in record.get("starts", []) if entry.get("grade") != GRADES["assistant"]),
                         key=lambda entry: (rank(entry), entry["mode"] != "start")):
@@ -170,7 +170,7 @@ def _unprepared(entry: dict, toolchains: list[dict], kind: str | None) -> str | 
 
 def _picked(record: dict, picked: list[dict]) -> dict[str, dict]:
     """The `starts` entry of each folder whose alternative (`dynamic.offered`) is among `picked`."""
-    from dynamic import _same, slot, source
+    from daodan.core.dynamic import _same, slot, source
     found: dict[str, dict] = {}
     for entry in record.get("starts", []):
         named = {"kind": "starts", "root": slot(entry)[0], "source": source(entry),
@@ -190,9 +190,9 @@ def plan(record: dict, explore: bool = False, seeds: tuple[str, ...] = (), pages
     (`entry_points`), give each app the pages it opens too; `units`, the physical modules of the stack record
     (`technologies.derive`), the technologies that decide the surface of a start stating none (`surface`) and whose
     surface may not be run yet. An app carries the surface it runs on."""
-    import premap
-    from commands import GRADES
-    from dynamic import rank  # the user's command, then the project's (`commands.merged`); a `proposto` one, never
+    from daodan.core import premap
+    from daodan.core.commands import GRADES
+    from daodan.core.dynamic import rank  # the user's command, then the project's (`commands.merged`); a `proposto` one, never
     builds: dict[str, dict] = {}
     for entry in sorted((entry for entry in record.get("builds", []) if entry.get("grade") != GRADES["assistant"]),
                         key=rank):
@@ -233,11 +233,12 @@ def plan(record: dict, explore: bool = False, seeds: tuple[str, ...] = (), pages
     gaps += [{key: value for key, value in gap.items() if key != "source"} for gap in record.get("gaps", [])
              if gap.get("kind") == "no_start_command"]
     # no gap of its modules where a start planned there states an active surface, nor for a folder left out that could
-    # start on one; a start on the active surface its module decides leaves the module's other surfaces their gaps
-    quiet = {posixpath.normpath(root or ".") for root, entry in starts.items() if entry.get("surface") in ACTIVE} | {
-        posixpath.normpath(root or ".") for root, entry in preselected.items()
-        if root not in starts and surface(entry, held) in ACTIVE}
-    gaps += _deferred(units, quiet)
+    # start on one; a start on the active surface its module decides leaves the module's other surfaces their gaps, and
+    # an explicitly declared deferred target (e.g. Tauri mobile) keeps its gap beside an active desktop/web start.
+    left_out = {posixpath.normpath(root or ".") for root, entry in preselected.items()
+                if root not in starts and surface(entry, held) in ACTIVE}
+    quiet = {posixpath.normpath(root or ".") for root, entry in starts.items() if entry.get("surface") in ACTIVE} | left_out
+    gaps += _deferred(units, quiet) + _declared_deferred(record, units, left_out)
     beside = _beside(record, apps)
     node = any(one["family"] == "node" for one in apps)  # the project's Node restore, only for a Node start
     return {"apps": apps, "gaps": [*gaps, *beside.pop("gaps")],
@@ -262,7 +263,7 @@ def _stated(record: dict, one: dict) -> list[dict]:
     the tool its restore needs (Go's, the .NET SDK, as their observers)."""
     stated = record.get("toolchains") or []
     if (crates := _crates(one)) is not None:
-        from dynamic import rust
+        from daodan.core.dynamic import rust
         return rust._toolchain(stated, crates)
     if one["family"] not in OWN:
         return []
@@ -276,7 +277,7 @@ def _beside(record: dict, apps: list[dict]) -> dict:
     them and of the test steps of those tests, and `steps`, those the jobs run before them (`dynamic.ci_steps`, for
     the pre-map's `tests` of the app's folder that a job of the CI runs: a `ci_steps` fact names them); `paths`, where
     each service is declared; `gaps`, what of it does not run as declared. Nothing without an app."""
-    from dynamic import _service_paths, ci_steps, services
+    from daodan.core.dynamic import _service_paths, ci_steps, services
     if not apps:
         return {"services": [], "env": {}, "steps": [], "paths": {}, "gaps": []}
     folders = {posixpath.normpath(one["root"] or ".") for one in apps}
@@ -291,7 +292,7 @@ def _beside(record: dict, apps: list[dict]) -> dict:
 def _surfaces() -> dict[str, list[str]]:
     """The surfaces of each technology whose registry entry decides some (`registry_build.SURFACES`: one, or the list of
     those it targets), read from the registry."""
-    import service_registry
+    from daodan.core import service_registry
     return {entry["id"]: [entry["surface"]] if isinstance(entry["surface"], str) else list(entry["surface"])
             for entry in service_registry.load()["entries"] if entry.get("surface")}
 
@@ -340,6 +341,29 @@ def _deferred(units: list[dict], started: set[str]) -> list[dict]:
                              "detail": f"the module {unit.get('name') or root} declares {ident} {where}, whose "
                                        f"{surface} surface the exploration does not run yet: its {surface} interface "
                                        "is not explored", "remedy": REMEDY})
+    return gaps
+
+
+def _declared_deferred(record: dict, units: list[dict], left_out: set[str]) -> list[dict]:
+    """The gap of each declared platform target (`record["targets"]`, e.g. Tauri mobile) whose surface is not `ACTIVE`,
+    unless its folder was explicitly left out (`left_out`): carries module when known, technology and declaring path."""
+    by_root = {unit_root(unit): unit for unit in units}
+    gaps = []
+    for target in record.get("targets") or ():
+        on = target.get("surface")
+        root = posixpath.normpath(target.get("root") or ".")
+        if not on or on in ACTIVE or root in left_out:
+            continue
+        unit = by_root.get(root) or {}
+        ident = target.get("technology") or "tauri"
+        path = target.get("declared_in")
+        where = f"in {path}" if path else "in its files"
+        gaps.append({"kind": f"{DEFERRED}:{on}", "root": root,
+                     **({"module": unit["id"]} if unit.get("id") else {}),
+                     "technology": ident, **({"path": path} if path else {}),
+                     "detail": f"the module {unit.get('name') or root} declares {ident} {where}, whose "
+                               f"{on} surface the exploration does not run yet: its {on} interface is not explored",
+                     "remedy": REMEDY})
     return gaps
 
 
@@ -626,7 +650,7 @@ def _examples(project: Path, apps: list[dict]) -> list[tuple[str, str]]:
     that Git tracks in an app's own folder, as `(\"*\", file)` for `container.run_in_container`. They are what the project
     publishes: no secret (D-291) and nothing of Daodan's own. A `.env` or `.env.development` is not one, and a project
     outside Git has none."""
-    import container
+    from daodan.core import container
     tracked = container.tracked(project)
     folders = {"" if one["root"] == "." else one["root"] for one in apps}
     return [("*", path) for path in sorted(tracked)
@@ -639,10 +663,10 @@ def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
     engine failed: `cause`, `remedy`). The run starts within `container.beside` with the plan's `beside`; a host the
     proxy refused that the user has yet to answer (mise's downloads: `egress`) is the
     `approval_required` gap, whatever the run's end."""
-    import container
-    import node_preparation
+    from daodan.core import container
+    from daodan.core import node_preparation
     import shutil
-    from dynamic import APP, _service_gaps, _step_gaps
+    from daodan.core.dynamic import APP, _service_gaps, _step_gaps
     project, out_dir = Path(project).resolve(), Path(out_dir)
     shutil.rmtree(out_dir / Path(OUT).name, ignore_errors=True)  # a former run's outputs are not this one's
     for phase in ("prepare", "execute"):
@@ -692,7 +716,7 @@ def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
     gaps = [*unrun, *chains["gaps"], *others["gaps"], *preparation.missing(prepared),
             *preparation.restore_gaps(prepared), *(result.get("gaps") or ())]
     if result.get("asked") and not any(gap.get("kind") == "approval_required" for gap in gaps):
-        import egress  # a preparation that went on past a refusal: the hosts the user has yet to answer are the cause
+        from daodan.core import egress  # a preparation that went on past a refusal: the hosts the user has yet to answer are the cause
         gaps += egress.approval_gap(result["asked"], "ran")
     if result["state"] == "failed":
         return {"state": "failed", "cause": result.get("cause") or "the container run failed",
@@ -715,7 +739,7 @@ def record(manifest: Path, planned: dict, out_dir: Path, digest: str) -> int:
     one app per folder (`root`) with the snapshot it saw (`digest`, the store's): the number of `planned` apps kept. A
     folder this run did not start keeps what an earlier run of the same snapshot saw there; one of another snapshot is
     taken away, and so is the file where no app is left. A file that does not change is not written again."""
-    import observed_entries
+    from daodan.core import observed_entries
     file = Path(manifest).with_name(observed_entries.FILE)
     try:
         held = json.loads(file.read_text(encoding="utf-8"))["apps"]
@@ -753,8 +777,8 @@ def explore(manifest: Path, project: Path, record_: dict, digest: str, folder: P
     environment (`execution_cache.reusable`, as an observer's: a host the user has yet to answer, a service or a step
     of the CI): the next analysis runs again."""
     import hashlib
-    import technologies
-    from dynamic import execution_cache
+    from daodan.core import technologies
+    from daodan.core.dynamic import execution_cache
     planned = plan(record_, explore=True, pages=pages, units=technologies.recorded(manifest).get("units") or (),
                    picked=picked)
     cache = Path(folder) / "explore.json"

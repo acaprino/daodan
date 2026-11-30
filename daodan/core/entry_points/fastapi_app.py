@@ -51,7 +51,7 @@ import json
 import posixpath
 from pathlib import PurePosixPath
 
-import preparation
+from daodan.core import preparation
 
 NAME, VERSION, RANK = "fastapi", "daodan/premap/v1", "scanner"
 SCRIPT = "fastapi_routes.py"  # beside this module, with `python_script.py` which it loads; `container_runner.TOOLS["fastapi"]` unpacks both at `T/`
@@ -81,7 +81,7 @@ def _python_folders(context) -> list[str]:
 
 
 def commands(context):
-    from container import WORKDIR
+    from daodan.core.container import WORKDIR
     folders = _python_folders(context)
     if not folders:
         return None
@@ -101,7 +101,7 @@ def commands(context):
 def _stopped(result: dict, command: dict) -> str:
     """Why the script did not give its answer: the limit that ended it, or what it wrote first; and the environment it ran in, for
     the Python is the nearest folder's above, not always the folder's own."""
-    from entry_points import frameworks
+    from daodan.core.entry_points import frameworks
     where = f" (the Python of the environment restored for {command['venv']!r})" if command.get("venv") is not None else ""
     return frameworks.stopped(result, SCRIPT, command["argv"][4], MEMORY_GB) + where
 
@@ -169,7 +169,7 @@ def _schema(route: dict) -> str | None:
     `path`): each argument whose convertor class says it holds one segment is a hole. None where the script gave no parts, or an argument may
     hold a `/` (`path`), or its convertor does not say (one of the project's: Starlette has no `part_isolating`): the route stands for several
     path schemas, a gap of the declared routes and never a join."""
-    import flows
+    from daodan.core import flows
     parts, arguments = route.get("parts"), route.get("arguments")
     if not parts or arguments is None:
         return None
@@ -190,7 +190,7 @@ def _list(items: list[tuple]) -> str:
 
 def _rules(context, folder: str, document: dict, kinds: dict) -> tuple[list[dict], list[dict]]:
     """The rows and the gaps of one folder's routes."""
-    import flows
+    from daodan.core import flows
     rows, gaps, shared = [], [], []
     for route in document["routes"]:
         handler, path = route["handler"], route["path"]
@@ -263,8 +263,8 @@ def _competing(document: dict) -> str | None:
 
 
 def read(context, commands, results):
-    import entries
-    from entry_points import frameworks
+    from daodan.core import entries
+    from daodan.core.entry_points import frameworks
     kinds = {"http": entries.QUERIES[NAME]["route"]["kind"], "websocket": entries.QUERIES[NAME]["websocket"]["kind"]}
     gaps, rows = [], []
     for command, result in zip(commands, results):

@@ -4,10 +4,8 @@ import sys
 from pathlib import Path
 
 CORE = Path(__file__).resolve().parents[1] / "daodan/core"
-if str(CORE) not in sys.path:
-    sys.path.insert(0, str(CORE))
-import snapshot  # noqa: E402
-import stack_recognition  # noqa: E402
+from daodan.core import snapshot  # noqa: E402
+from daodan.core import stack_recognition  # noqa: E402
 from test_codebase_map_stack_recognition import fact, package_signs, recognized  # noqa: E402
 
 

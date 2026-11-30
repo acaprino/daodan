@@ -10,21 +10,19 @@ from unittest import mock
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = REPO_ROOT / "daodan/core"
-if str(SCRIPTS) not in sys.path:
-    sys.path.insert(0, str(SCRIPTS))
 
-import import_resolution  # noqa: E402
-import semantic_index  # noqa: E402
-import semantic_store  # noqa: E402
-import snapshot  # noqa: E402
-from languages import (  # noqa: E402
+from daodan.core import import_resolution  # noqa: E402
+from daodan.core import semantic_index  # noqa: E402
+from daodan.core import semantic_store  # noqa: E402
+from daodan.core import snapshot  # noqa: E402
+from daodan.core.languages import (  # noqa: E402
     SUPPORTED_EXTENSIONS,
     SUPPORTED_LANGUAGES,
     _treesitter,
     detect_language,
     get_adapter,
 )
-from snapshot_store import open_snapshot  # noqa: E402
+from daodan.core.snapshot_store import open_snapshot  # noqa: E402
 from read_manifest import read_manifest  # noqa: E402
 
 
@@ -320,7 +318,7 @@ class SingleFileComponentTests(unittest.TestCase):
 
 class TauriCrossLanguageBridgeTests(unittest.TestCase):
     def test_reopened_button_card_stops_at_the_rust_command_without_an_effect(self):
-        import flow_paths
+        from daodan.core import flow_paths
 
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / "app"
@@ -352,8 +350,8 @@ class TauriCrossLanguageBridgeTests(unittest.TestCase):
             self.assertEqual(reopened["review"]["reason"], stop["reason"])
 
     def test_flow_links_keep_the_registered_command_and_locate_each_missing_proof(self):
-        import edge_store
-        import flows
+        from daodan.core import edge_store
+        from daodan.core import flows
 
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / "app"

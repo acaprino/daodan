@@ -42,7 +42,7 @@ class Probe:
             sys.path.insert(0, core_dir)
         import tree_sitter_language_pack as pack
         from tree_sitter import Query, QueryCursor
-        from languages import _treesitter, get_adapter
+        from daodan.core.languages import _treesitter, get_adapter
 
         self._cursor = QueryCursor
         self._adapter = get_adapter

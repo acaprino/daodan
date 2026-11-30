@@ -6,10 +6,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "daodan/core"))
 
-import preparation  # noqa: E402
-from dynamic import python as dynamic  # noqa: E402
+from daodan.core import preparation  # noqa: E402
+from daodan.core.dynamic import python as dynamic  # noqa: E402
 
 
 def held(files, locks=()):

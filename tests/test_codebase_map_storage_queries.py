@@ -8,11 +8,10 @@ import unittest
 from unittest import mock
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
-sys.path.insert(0, str(SCRIPTS))
-import snapshot
-import source_reader
-from resolution import LEXICAL_RESOLVER
-from snapshot_store import open_snapshot
+from daodan.core import snapshot
+from daodan.core import source_reader
+from daodan.core.resolution import LEXICAL_RESOLVER
+from daodan.core.snapshot_store import open_snapshot
 
 
 class StorageQueryTests(unittest.TestCase):
@@ -25,7 +24,7 @@ class StorageQueryTests(unittest.TestCase):
         (self.root / "unused.py").write_text("VALUE = 1\n", encoding="utf-8")
 
     def api(self):
-        self.assertIsNotNone(importlib.util.find_spec("semantic_store"), "persistent semantic query owner is required")
+        self.assertIsNotNone(importlib.util.find_spec("daodan.core.semantic_store"), "persistent semantic query owner is required")
 
     def write(self, format="sqlite"):
         out = self.root / ".daodan/map" / ("manifest." + format)
@@ -40,7 +39,7 @@ class StorageQueryTests(unittest.TestCase):
         sqlite = format == "sqlite"
         # The store's graph also follows recorded runtime destinations, which the lexical reader has none of: the
         # notes say what each traverses, so they are the store's own.
-        import store_graph
+        from daodan.core import store_graph
         expected["notes"] = list(store_graph.NOTES)
         expected["edge_view"] = {
             "schema": "daodan/edge-view/v1", "version": 1,
@@ -76,7 +75,7 @@ class StorageQueryTests(unittest.TestCase):
 
     def test_queries_do_not_call_global_semantic_builder(self):
         self.api()
-        import semantic_index
+        from daodan.core import semantic_index
         out = self.write()
         with open_snapshot(out) as store:
             with mock.patch.object(semantic_index, "build_semantic_index",
@@ -172,7 +171,7 @@ class StorageQueryTests(unittest.TestCase):
         self.api()
         from contextlib import closing
         import sqlite3
-        from snapshot_store import _pack, _unpack
+        from daodan.core.snapshot_store import _pack, _unpack
         out = self.write()
         with closing(sqlite3.connect(out)) as database:
             row = database.execute("SELECT ordinal,payload FROM facts WHERE file='b.py' AND kind='references' LIMIT 1").fetchone()
@@ -186,7 +185,7 @@ class StorageQueryTests(unittest.TestCase):
 
     def test_analysis_reuses_snapshot_without_rebuilding_inventory(self):
         self.api()
-        import analyze_file
+        from daodan.core import analyze_file
         import inspect
         self.assertIn("snapshot_path", inspect.signature(analyze_file.analyze_single_file).parameters)
         out = self.write()
@@ -196,7 +195,7 @@ class StorageQueryTests(unittest.TestCase):
         self.assertEqual(result["semantic_analysis"]["counts"]["incoming_calls"], 1)
 
     def test_bound_analysis_checks_perimeter_before_opening_source(self):
-        import analyze_file
+        from daodan.core import analyze_file
         import subprocess
         subprocess.run(["git", "init", "-q", str(self.root)], check=True, capture_output=True)
         out = self.write()
@@ -214,7 +213,7 @@ class StorageQueryTests(unittest.TestCase):
         self.api()
         import dataclasses
         import inspect
-        import usage_finder
+        from daodan.core import usage_finder
         self.assertIn("limit", inspect.signature(usage_finder.find_all_usages_batch).parameters)
         for number in range(12):
             (self.root / f"use{number}.py").write_text("from a import target\n\ndef invoke():\n    return target()\n")
@@ -235,8 +234,8 @@ class StorageQueryTests(unittest.TestCase):
         self.api()
         import sqlite3
         from contextlib import closing
-        from dependency_graph import dependency_graph_metrics
-        from store_graph_metrics import build_metrics, metric_metadata
+        from daodan.core.dependency_graph import dependency_graph_metrics
+        from daodan.core.store_graph_metrics import build_metrics, metric_metadata
         graph = {"a":["b","a"],"b":["c"],"c":["a"],"d":[],"\u00e9":["d"]}
         expected = dependency_graph_metrics(graph)
         with closing(sqlite3.connect(self.root / "diagnostics.sqlite")) as db:

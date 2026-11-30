@@ -48,18 +48,16 @@ from pathlib import Path, PurePosixPath
 from urllib.parse import parse_qsl, urlsplit, urlunsplit
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-if str(SCRIPT_DIR) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_DIR))
 
-import card_store  # noqa: E402
-import confinement  # noqa: E402
-import edge_view  # noqa: E402
-import modules  # noqa: E402
-import node_model  # noqa: E402
-import snapshot  # noqa: E402
-import semantic_store  # noqa: E402
-import source_reader  # noqa: E402
-from snapshot_store import logical_digest, open_snapshot, resolve_run_snapshot  # noqa: E402
+from daodan.core import card_store  # noqa: E402
+from daodan.core import confinement  # noqa: E402
+from daodan.core import edge_view  # noqa: E402
+from daodan.core import modules  # noqa: E402
+from daodan.core import node_model  # noqa: E402
+from daodan.core import snapshot  # noqa: E402
+from daodan.core import semantic_store  # noqa: E402
+from daodan.core import source_reader  # noqa: E402
+from daodan.core.snapshot_store import logical_digest, open_snapshot, resolve_run_snapshot  # noqa: E402
 
 SCHEMA = "daodan/visual@1"
 LIMIT = 1000  # the readers' maximum per list: larger inputs are split, never cut in silence
@@ -154,7 +152,7 @@ def _symbols(store, paths: list[str], cards_path: Path, entity, relation, gaps: 
 
 def _derived(manifest: Path) -> tuple[dict, dict]:
     """The module graph and the stack the envelope is built on, written first when they are not fresh."""
-    import technologies
+    from daodan.core import technologies
     built = modules.ensure_graph(manifest)
     if built.get("state") == "failed":
         raise ValueError(f"module graph not available: {built.get('reason')}")
@@ -170,7 +168,7 @@ def settle(run_dir: Path) -> None:
 def build_envelope(run_dir: Path, *, symbols: bool = True) -> dict:
     """The run's envelope; without `symbols`, no file's outline or cards are read and its symbols are only the ends
     of its flows (the app's graph reads a file's symbols when the file is opened: `file_symbols`)."""
-    import technologies
+    from daodan.core import technologies
     run_dir = Path(run_dir)
     state = json.loads((run_dir / "state.json").read_text(encoding="utf-8"))
     manifest = resolve_run_snapshot(run_dir, state)
@@ -262,7 +260,7 @@ def build_envelope(run_dir: Path, *, symbols: bool = True) -> dict:
 
     # Services the stack recognises (one it only saw mentioned is no module's, nor a node): external modules the
     # registry proposes, with type, site and mark, used by each file that shows them; a mention is an uncertain use.
-    import service_registry
+    from daodan.core import service_registry
     marked = service_registry.marked()
     for item in stack["technologies"]:
         if item["category"] != "service":
@@ -368,15 +366,15 @@ def file_symbols(run_dir: Path, path: str) -> dict:
 
 @lru_cache(maxsize=32)
 def _index_languages(manifest, snapshot_stamp):
-    import flows
+    from daodan.core import flows
     return tuple(flows._links_languages(manifest))
 
 
 def inputs_stamp(run_dir: Path) -> tuple:
     """The live graph depends on the same evidence and reader versions as its persisted links."""
-    import flows
-    from store_graph import source_stamp
-    import technologies
+    from daodan.core import flows
+    from daodan.core.store_graph import source_stamp
+    from daodan.core import technologies
     run_dir = Path(run_dir)
     manifest = run_dir / "snapshot" / "manifest.sqlite"
     inputs = flows._links_stamp(manifest)
@@ -465,8 +463,8 @@ def _flows(manifest: Path, entities: dict, by_id: dict, graph: dict, gaps: list,
     """The run's flows, one per entry point, and its links as relations: the static ones (entry points bound to their
     definitions, direct calls, HTTP calls to the declared routes, uses of the services) without a model, and what the
     link rules recorded beside its snapshot add."""
-    import flow_paths
-    import flows
+    from daodan.core import flow_paths
+    from daodan.core import flows
     rules_path = Path(manifest).with_name("flow-rules.json")
     links = flows.cached_links(Path(manifest), flows.load_rules(rules_path) if rules_path.is_file() else [])
     names = {module["name"]: by_id[module["id"]] for module in graph.get("modules", []) if module["id"] in by_id}
@@ -677,9 +675,13 @@ def mark_files(marks) -> dict:
     return {"/api/mark": lambda query: marks.file(query.get("id"))}
 
 
+MAX_UPLOAD = 64 * 1024 * 1024  # 64 MiB: `.daodan` project file sent from the GUI
+
+
 def make_server(export_dir: Path | None, assets_dir: Path, port: int = 0, routes: dict | None = None,
                 actions: dict | None = None, token: str | None = None,
-                stream: dict | None = None, mounts: dict | None = None, files: dict | None = None) -> ThreadingHTTPServer:
+                stream: dict | None = None, mounts: dict | None = None, files: dict | None = None,
+                uploads: dict | None = None) -> ThreadingHTTPServer:
     """A server on 127.0.0.1, read-only without `actions`: the viewer's files listed at start, and the export's envelope.
 
     `mounts` maps a name to a further folder of files, served under `/<name>/` by the same rules as the assets.
@@ -691,6 +693,8 @@ def make_server(export_dir: Path | None, assets_dir: Path, port: int = 0, routes
     for none (404); the token may come in the query, as for the stream: an image sends no header.
     `actions` maps an exact path to a function of a POSTed JSON object of at most 16 KiB;
     a POST from another origin, or one that is not JSON, is refused before it is read.
+    `uploads` maps an exact path to a function `(bytes, query)` of a POSTed `application/octet-stream` body of at most
+    `MAX_UPLOAD`, with the same origin and token checks.
     With `token`, every route and action also needs the `X-Daodan-Token` header: another
     local user who finds the port cannot read the project or queue requests.
 
@@ -711,7 +715,7 @@ def make_server(export_dir: Path | None, assets_dir: Path, port: int = 0, routes
             allowed[f"{prefix}/"] = allowed[f"{prefix}/index.html"]
     if export_dir is not None:
         allowed["/data/visual.json"] = Path(export_dir).resolve() / "visual.json"
-    routes, actions, stream, files = routes or {}, actions or {}, stream or {}, files or {}
+    routes, actions, stream, files, uploads = routes or {}, actions or {}, stream or {}, files or {}, uploads or {}
 
     class Handler(BaseHTTPRequestHandler):
         def do_GET(self):  # noqa: N802 - the stdlib names the method
@@ -754,11 +758,24 @@ def make_server(export_dir: Path | None, assets_dir: Path, port: int = 0, routes
         def do_POST(self):  # noqa: N802 - the stdlib names the method
             port = self.server.server_address[1]
             origins = (f"http://127.0.0.1:{port}", f"http://localhost:{port}")
-            action = actions.get(urlsplit(self.path).path)
+            address = urlsplit(self.path)
             if self.headers.get("Host") not in (origin[7:] for origin in origins):
                 return self._send(421, b"misdirected request", "text/plain; charset=utf-8")
             length = self.headers.get("Content-Length") or ""
             length = int(length) if length.isdigit() else 0
+            if address.path in uploads:
+                if (self.headers.get("Origin") not in origins
+                        or self.headers.get("Content-Type") != "application/octet-stream" or not self._authorized()):
+                    return self._json(403, {"error": "refused"})
+                if not 0 < length <= MAX_UPLOAD:
+                    return self._json(400, {"error": "il file è vuoto o supera il limite di 64 MB"})
+                try:
+                    return self._json(200, uploads[address.path](self.rfile.read(length), dict(parse_qsl(address.query))))
+                except confinement.ProjectBusy as error:
+                    return self._json(503, {"error": str(error)})
+                except (ValueError, KeyError, TypeError, OSError) as error:
+                    return self._json(400, {"error": str(error)})
+            action = actions.get(address.path)
             if (action is None or self.headers.get("Origin") not in origins or not 0 < length <= 16384
                     or self.headers.get("Content-Type") != "application/json" or not self._authorized()):
                 return self._json(403, {"error": "refused"})
@@ -844,7 +861,7 @@ def main(argv=None) -> int:
         run_dir = args.run_dir.resolve()
         print(export(run_dir, run_dir.parent.parent))
         return 0
-    import service_registry
+    from daodan.core import service_registry
     marks = service_registry.Marks()
     server = make_server(args.export_dir, args.assets, args.port, files=mark_files(marks))
     print(f"http://127.0.0.1:{server.server_address[1]}/", flush=True)

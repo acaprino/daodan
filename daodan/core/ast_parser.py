@@ -16,7 +16,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from languages import (
+from daodan.core.languages import (
     SUPPORTED_EXTENSIONS,
     ClassInfo,
     ExternalCallInfo,

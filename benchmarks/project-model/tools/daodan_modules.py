@@ -17,15 +17,15 @@ import native_common as common
 VERSION = "modules.py of the checkout (daodan/module-graph/v1)"
 COMMAND = "snapshot.py write <fixture> --out <work>/manifest.sqlite --no-engine --no-index; modules.json"
 SCRIPTS = next((p / "daodan/core" for p in Path(__file__).resolve().parents
-                if (p / "daodan/core").is_dir()), Path("/daodan/map/core"))
+                if (p / "daodan/core").is_dir()), Path("/daodan/daodan/core"))
 LAST: dict = {}
 
 
 def convert(graph: dict) -> dict:
     """The graph in the shared shape: the pre-map's own conversion (`premap/module_graph.py`), with the workspace
     as the schema writes it (one entry, a list of several, or none)."""
-    sys.path.insert(0, str(SCRIPTS))
-    from premap import module_graph
+    sys.path.insert(0, str(SCRIPTS.parents[1]))
+    from daodan.core.premap import module_graph
     facts = module_graph.facts(graph)
     workspaces = facts["workspace"]
     return {"units": facts["units"], "workspace": workspaces[0] if len(workspaces) == 1 else (workspaces or None),
@@ -36,8 +36,8 @@ def run(fixture_dir, work_dir) -> dict:
     work = Path(work_dir)
     manifest = work / "daodan" / "manifest.sqlite"
     manifest.parent.mkdir(parents=True, exist_ok=True)
-    done = common.run([sys.executable, "-I", str(SCRIPTS / "snapshot.py"), "write", str(fixture_dir), "--out",
-                       str(manifest), "--no-engine", "--no-index"], SCRIPTS, name="snapshot.py write (modules.py)")
+    done = common.run([sys.executable, "-B", "-m", "daodan.core.snapshot", "write", str(fixture_dir), "--out",
+                       str(manifest), "--no-engine", "--no-index"], SCRIPTS.parents[1], name="snapshot.py write (modules.py)")
     graph_file = manifest.with_name("modules.json")
     LAST.clear()
     LAST.update(rc=done.returncode, stderr=done.stderr[-1500:])

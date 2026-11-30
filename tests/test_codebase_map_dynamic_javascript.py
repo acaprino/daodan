@@ -26,16 +26,15 @@ import pytest
 
 HERE = Path(__file__).resolve().parent
 SCRIPTS = HERE.parent / "daodan/core"
-sys.path.insert(0, str(SCRIPTS))
 
-import code_graph  # noqa: E402
-import container  # noqa: E402
-import dynamic  # noqa: E402
-import premap  # noqa: E402
-import preparation  # noqa: E402
-import snapshot  # noqa: E402
-from dynamic import javascript as observer  # noqa: E402
-from premap import npm_tests  # noqa: E402
+from daodan.core import code_graph  # noqa: E402
+from daodan.core import container  # noqa: E402
+from daodan.core import dynamic  # noqa: E402
+from daodan.core import premap  # noqa: E402
+from daodan.core import preparation  # noqa: E402
+from daodan.core import snapshot  # noqa: E402
+from daodan.core.dynamic import javascript as observer  # noqa: E402
+from daodan.core.premap import npm_tests  # noqa: E402
 
 READERS = tuple(source for source in premap.SOURCES if not hasattr(source, "commands"))
 INDEX = '''const path = require("path");

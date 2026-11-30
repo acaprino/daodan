@@ -34,9 +34,9 @@ import shutil
 import time
 from pathlib import Path, PurePosixPath
 
-import code_graph
-import preparation
-from container_runner import IMAGE  # gcc for cgo, git, timeout
+from daodan.core import code_graph
+from daodan.core import preparation
+from daodan.core.container_runner import IMAGE  # gcc for cgo, git, timeout
 
 VERSION = "v0.2.9"  # github.com/scip-code/scip-go
 # The analyzer this adapter is: the pass's entry, the languages it indexes, the unit kinds of the pre-map it takes
@@ -328,7 +328,7 @@ def configuration(rel: str, text: str, target: tuple[str, str], cgo: bool) -> di
     CGO_ENABLED, tags}`, the build's own when it builds the file; `{"program": rel}` for a file only the `ignore`
     tag builds, a program `go run` names; None when none builds it. Nearest: the fewest of GOOS, GOARCH, cgo and
     the tags changed, then GOOS and GOARCH in the order of `GOOS_ORDER` and `GOARCH_ORDER`."""
-    import resolve_edges as rx
+    from daodan.core import resolve_edges as rx
     minor, line, named = int(rx.GO_VERSION.split(".")[1]), _constraint(text), _named(rel)
     expression = line[len("//go:build"):] if line else ""
     tree = _parse(expression) if line else None
@@ -389,49 +389,36 @@ def _patterns(prefix: str, rels: list[str], config: dict) -> list[str]:
     return sorted({f"./{posixpath.dirname(rel)}" if posixpath.dirname(rel) else "." for rel in inner})
 
 
-def _document_path(value: bytes) -> str:
-    return next((part.decode("utf-8", "replace").replace("\\", "/") for field, kind, part in code_graph._fields(value)
-                 if field == 1 and kind == 2), "")
-
-
 def _covered(runs: list[dict], project: Path) -> set[str]:
     """The files the runs' indexes hold a document of, named as `code_graph.Index.load` names them."""
+    from daodan.core import scip_pb2
     out = set()
     for run in runs:
         if run.get("index"):
-            for number, wire, value in code_graph._fields(Path(run["index"]).read_bytes()):
-                if number == 2 and wire == 2:
-                    rel, prefix = _document_path(value), run["prefix"]
-                    out.add(f"{prefix}/{rel}" if prefix and not (Path(project) / rel).is_file() else rel)
+            parsed = scip_pb2.Index.FromString(Path(run["index"]).read_bytes())
+            prefix = run["prefix"]
+            for document in parsed.documents:
+                rel = document.relative_path.replace("\\", "/")
+                out.add(f"{prefix}/{rel}" if prefix and not (Path(project) / rel).is_file() else rel)
     return out
-
-
-def _encoded(number: int, value: bytes) -> bytes:
-    """A length-delimited protobuf field."""
-    out = bytearray()
-    for item in (number << 3 | 2, len(value)):
-        while True:
-            byte, item = item & 0x7F, item >> 7
-            out.append(byte | 0x80 if item else byte)
-            if not item:
-                break
-    return bytes(out) + value
 
 
 def _keep(path: Path, names: set[str]) -> int:
     """Rewrite the SCIP index at `path` with only the documents named in `names`, its other fields as they are;
     the number of documents kept."""
-    out, kept = bytearray(), 0
-    for number, wire, value in code_graph._fields(path.read_bytes()):
-        if wire != 2:  # an index holds length-delimited fields only
-            continue
-        if number == 2:
-            if _document_path(value) not in names:
-                continue
-            kept += 1
-        out += _encoded(number, value)
-    path.write_bytes(bytes(out))
-    return kept
+    from daodan.core import scip_pb2
+    parsed = scip_pb2.Index.FromString(Path(path).read_bytes())
+    kept = []
+    for document in parsed.documents:
+        if document.relative_path.replace("\\", "/") in names:
+            copy = scip_pb2.Document()
+            copy.CopyFrom(document)
+            kept.append(copy)
+    del parsed.documents[:]
+    for copy in kept:
+        parsed.documents.add().CopyFrom(copy)
+    Path(path).write_bytes(parsed.SerializeToString())
+    return len(kept)
 
 
 def _planned(project: Path, files: list[str], roots: set[str]) -> tuple[dict, dict, dict]:
@@ -474,8 +461,8 @@ def scripts(runs: list[tuple], further: list[tuple]) -> tuple[str, str, dict]:
     then each of `further` (`(folder, variables, patterns, files)`), numbered after them: `go list` there under
     `variables`, its files as paths from the folder in `list-n.txt`, and scip-go when one of `files` is among
     them, for the first `PASSES` of them (`capped` after)."""
-    import container
-    import engine_tools
+    from daodan.core import container
+    from daodan.core import engine_tools
     needs = preparation.setup(["go"])
     build = (f"GOBIN={preparation.T}/bin GOPATH={preparation.STATE}/scip-go GOCACHE={preparation.STATE}/scip-go-cache"
              f" GOFLAGS= GOTOOLCHAIN=local {preparation.T}/go/bin/go install -p {engine_tools.go_jobs()}"
@@ -540,7 +527,7 @@ def _boxed(project_dir: Path, work_dir: Path, files: list[str], roots: set[str],
     holds a Go file, then the further runs made, each with no index where scip-go wrote none, and `{file: why}`
     for the files a build constraint, a file name or cgo left without a document; without the container run,
     `{state, reason, gaps}`."""
-    import container
+    from daodan.core import container
     out = work_dir / "container"
     shutil.rmtree(out, ignore_errors=True)
     held = collections.defaultdict(set)  # each module's folders that hold a Go file, from the module's
@@ -611,7 +598,7 @@ def _boxed(project_dir: Path, work_dir: Path, files: list[str], roots: set[str],
 def structure(record: dict) -> dict:
     """What `index` takes from the pre-map: the folders of its modules, where scip-go runs (a `go.work`'s folder
     is none: `./...` there names no module's packages), and the Dockerfiles as BuildKit reads them."""
-    import premap
+    from daodan.core import premap
     builds = record.get("docker_builds") or []
     return {"roots": premap.roots(record, UNIT_KINDS), **({"docker": builds} if builds else {})}
 
@@ -639,8 +626,8 @@ def _docker(project: Path, work_dir: Path, files: list[str], roots: set[str], bu
     its documents name the checkout's files. Each run carries the Dockerfile, the stage and the `go.mod` and
     `go.sum` the steps resolved (`go get` resolves at run time). Also `{file: why}` for the files whose stage is
     not reproduced or did not run, and the gaps of a step that failed."""
-    import docker_build
-    import preparation
+    from daodan.core import docker_build
+    from daodan.core import preparation
     outside = [rel for rel in files if code_graph.owner(rel, roots) is None]
     runs, reasons, gaps = [], {}, []
     for build in builds if outside else ():
@@ -703,7 +690,7 @@ def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, *, 
     engine the pass found (`NEEDS_CONTAINER`) and the hosts the project declares (`declared`): `roots` the folders
     of its modules as the pre-map names them, `docker` its Dockerfiles as BuildKit reads them (`_docker`); see the
     module's docstring. Nothing of it runs on the host."""
-    from indexers import runtime
+    from daodan.core.indexers import runtime
     project_dir, work_dir = Path(project_dir).resolve(), Path(work_dir)
     work_dir.mkdir(parents=True, exist_ok=True)
     if files is None:

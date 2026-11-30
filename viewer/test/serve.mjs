@@ -18,8 +18,8 @@ export const marksAsked = [];
 Object.assign(envelope.entities.find(entity => entity.ref === 'component:web'), { technologies: ['react'], evidence: parts.map((path, n) => ({ path, line: n + 1 })) });
 envelope.flows.push({ ...envelope.flows[1], ref: 'flow:lungo', label: 'Flusso lungo', complete: true, gaps: [], steps: Array(43).fill(envelope.flows[1].steps[0]) });
 // What the fixture server does next, so that a test can make a route fail or wait.
-export const engineRequests = [], askRequests = [], checkRequests = [], selectRequests = [], markRequests = [], commandRequests = [];
-export const mode = { graphStatus: 200, premapStatus: 200, premapDelay: 0, linkStatus: 200, checkDelay: 0, selectRefused: '', exportBroken: false, exportDelay: 0, exportBusy: 0, layoutLost: false, pathsBroken: false, pathsClassified: false, marks: false };
+export const engineRequests = [], askRequests = [], checkRequests = [], selectRequests = [], markRequests = [], commandRequests = [], hostRequests = [];
+export const mode = { graphStatus: 200, premapStatus: 200, premapDelay: 0, linkStatus: 200, checkDelay: 0, selectRefused: '', exportBroken: false, exportDelay: 0, exportBusy: 0, layoutLost: false, pathsBroken: false, pathsClassified: false, marks: false, egress: [] };
 export const run = { repository: { owner: 'demo', name: 'shop' }, branch: 'main', commit: '1'.repeat(40), run_id: 'demo' };
 export const groups = ['Client', 'Server'].map(name => ({
   id: name, name, mark: null, kind: 'directory', files: Array.from({ length: name === 'Server' ? 6 : 1 }, (_, n) => `${name}/file${n}.ts`), location: 'internal', status: 'confirmed', group: null, evidence: [],
@@ -68,6 +68,14 @@ export const respond = async route => {
     const kept = body.action === 'set' ? [{ ...body.command, by: 'user', grade: 'confermato' }] : [];
     return route.fulfill({ json: { ...fresh, commands: kept } });
   }
+  if (path === '/api/app/entries') return route.fulfill({ json: { entries: [
+    { kind: 'rotta', name: '/orders', method: 'POST', site: 'server/orders.ts:12', handler: 'save' }, { kind: 'comando', name: 'build', method: '', site: 'package.json', handler: '' }] } });
+  if (path === '/api/app/unlinked') return route.fulfill({ json: { count: 1, gaps: [{ site: 'web/api.ts:8', symbol: 'web/api.ts::load', reason: 'nessun modulo offre questa rotta' }] } });
+  // An answer to a group of hosts: the state that comes back no longer has it.
+  if (path === '/api/app/egress') {
+    hostRequests.push(route.request().postDataJSON());
+    return route.fulfill({ json: { ...fresh, egress: mode.egress } });
+  }
   if (path === '/api/app/symbols') return route.fulfill({ json: { file: 'child', symbols: [{ id: 'child::save', name: 'save', lines: [1, 5] }], calls: [] } });
   if (path === '/api/app/ask') {
     askRequests.push(1);
@@ -96,9 +104,12 @@ export const respond = async route => {
     await new Promise(resolve => setTimeout(resolve, mode.premapDelay));
     if (mode.premapStatus !== 200) return route.fulfill({ status: mode.premapStatus, json: { error: 'snapshot non leggibile' } });
     return route.fulfill({ json: {
-    files: ['README.md', 'src/lib/util.ts', 'src/main.ts'], languages: [{ name: 'TypeScript', files: 2 }],
-    technologies: [{ name: 'React', category: 'framework', state: 'recognized', source: 'package.json:12', mark: 'react' },
-      { name: 'node', category: 'toolchain', state: 'declared', version: '24', source: '.nvmrc' }],
+    files: [{ path: 'README.md', language: '', lines: 3, status: 'file-level', symbols: 0, imports: 0 },
+      { path: 'src/lib/util.ts', language: 'TypeScript', lines: 12, status: 'parsed', symbols: 2, imports: 1, mark: 'typescript' },
+      { path: 'src/main.ts', language: 'TypeScript', lines: 40, status: 'parsed', symbols: 0, imports: 0, mark: 'typescript' }],
+    excluded: [{ path: 'dist/', why: 'vendored' }, { path: '.env', why: 'forbidden' }], languages: [{ name: 'TypeScript', files: 2 }],
+    technologies: [{ name: 'React', category: 'framework', state: 'recognized', source: 'package.json:12', unit: '.', mark: 'react' },
+      { name: 'node', category: 'toolchain', state: 'declared', version: '24', source: '.nvmrc', unit: '.' }],
     units: [{ id: 'web', name: 'web', kind: 'npm', root: '.', manifest: 'package.json', status: 'confirmed', parent: null,
       dependencies: [{ name: 'left-pad', scope: 'runtime', state: 'declared', source: 'package.json', version: '^1.3.0', direct: true },
         { name: 'tiny', scope: 'npm', state: 'resolved', source: 'package-lock.json', resolved_version: '2.0.1', direct: false }] },

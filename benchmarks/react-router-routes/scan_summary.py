@@ -12,12 +12,12 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parents[1] / "daodan/core"))
+sys.path.insert(0, str(HERE.parents[1]))
 
-import binder  # noqa: E402
-import flows  # noqa: E402
-import semantic_store  # noqa: E402
-from snapshot_store import open_snapshot  # noqa: E402
+from daodan.core import binder  # noqa: E402
+from daodan.core import flows  # noqa: E402
+from daodan.core import semantic_store  # noqa: E402
+from daodan.core.snapshot_store import open_snapshot  # noqa: E402
 
 SOURCES = ("react-router", "noir", "tsc", "npm", "next", "angular")
 

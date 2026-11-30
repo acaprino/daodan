@@ -13,40 +13,99 @@ markup is read here: class attributes are usages, not symbols.
 
 from __future__ import annotations
 
-import re
 from collections import Counter
 
+from . import _treesitter
 from .base import ParseResult
 from .comments import CommentToken
 
 __all__ = ["adapter", "style_blocks", "style_symbols"]
 
 _LANGUAGE_NAME = "markup"
-_STYLE_RE = re.compile(r"<style\b(?P<attrs>[^>]*)>(?P<body>.*?)</style\s*>", re.IGNORECASE | re.DOTALL)
-_LANG_RE = re.compile(r"""\b(?:lang|type)\s*=\s*['"]?(?:text/)?([\w-]+)""", re.IGNORECASE)
 _DIALECTS = {"css": "css", "postcss": "css", "pcss": "css", "scss": "scss", "sass": "sass", "less": "less"}
 _UNREAD = {"stylus": "no Stylus reader in the product", "styl": "no Stylus reader in the product"}
 
 
-def style_blocks(content: str) -> list[tuple[str | None, int, str, str]]:
+def _tag_attrs(start_tag, raw: bytes) -> dict[str, str]:
+    """Read HTML/SFC `start_tag` attributes from the tree-sitter AST into lowercase keys."""
+    attrs: dict[str, str] = {}
+    if start_tag is None:
+        return attrs
+    for child in start_tag.children:
+        if child.type != "attribute":
+            continue
+        name_node = next((c for c in child.children if c.type == "attribute_name"), None)
+        if name_node is None:
+            continue
+        key = raw[name_node.start_byte:name_node.end_byte].decode("utf-8", errors="replace").strip().lower()
+        val_node = next(
+            (c for c in child.children if c.type in ("quoted_attribute_value", "attribute_value")),
+            None,
+        )
+        if val_node is None:
+            attrs[key] = ""
+        else:
+            inner = next((c for c in val_node.children if c.type == "attribute_value"), val_node)
+            val = raw[inner.start_byte:inner.end_byte].decode("utf-8", errors="replace").strip()
+            if len(val) >= 2 and val[0] == val[-1] and val[0] in ("'", '"'):
+                val = val[1:-1]
+            attrs[key] = val
+    return attrs
+
+
+def _iter_elements(root, element_type: str):
+    """Yield every node of `element_type` in document order without recursion depth limits."""
+    stack = [root]
+    while stack:
+        node = stack.pop()
+        if node.type == element_type:
+            yield node
+            continue
+        if node.children:
+            stack.extend(reversed(node.children))
+
+
+def _markup_parser(language: str | None = None):
+    candidates = (language, "html") if language and language != "html" else ("html",)
+    for name in candidates:
+        pair = _treesitter.get_parser(name)
+        if pair is not None:
+            return pair[0]
+    return None
+
+
+def style_blocks(content: str, language: str | None = None) -> list[tuple[str | None, int, str, str]]:
     """(dialect or None, first line, the file blanked outside the block, lang) for every `<style>` element."""
+    parser = _markup_parser(language)
+    if parser is None:
+        return []
+    raw = content.encode("utf-8")
+    tree = parser.parse(raw)
     blocks = []
-    for match in _STYLE_RE.finditer(content):
-        lang = _LANG_RE.search(match.group("attrs") or "")
-        name = lang.group(1).lower() if lang else "css"
-        start, end = match.span("body")
-        masked = "".join(ch if ch == "\n" else " " for ch in content[:start]) + content[start:end]
+    for element in _iter_elements(tree.root_node, "style_element"):
+        start_tag = next((c for c in element.children if c.type == "start_tag"), None)
+        attrs = _tag_attrs(start_tag, raw)
+        raw_lang = (attrs.get("lang") or attrs.get("type") or "").split(";", 1)[0].strip().lower()
+        if raw_lang.startswith("text/"):
+            raw_lang = raw_lang[5:]
+        name = raw_lang or "css"
+        body = next((c for c in element.children if c.type == "raw_text"), None)
+        if body is None:
+            masked = ""
+        else:
+            prefix = bytes(b if b in (0x0A, 0x0D) else 0x20 for b in raw[:body.start_byte])
+            masked = (prefix + raw[body.start_byte:body.end_byte]).decode("utf-8", errors="replace")
         blocks.append((_DIALECTS.get(name, "css" if name not in _UNREAD else None),
-                       content.count("\n", 0, match.start()) + 1, masked, name))
+                       raw.count(b"\n", 0, element.start_byte) + 1, masked, name))
     return blocks
 
 
-def style_symbols(content: str, result: ParseResult) -> None:
+def style_symbols(content: str, result: ParseResult, language: str | None = None) -> None:
     """Add the rules, variables and mixins of the file's style blocks to a parse result, with their notes."""
     from .stylesheet import adapter as sheets
 
     dialects = []
-    for dialect, line, masked, name in style_blocks(content):
+    for dialect, line, masked, name in style_blocks(content, language=language):
         if dialect is None:
             result.notes.append(f"style block at line {line} not read: {_UNREAD[name]}")
             continue

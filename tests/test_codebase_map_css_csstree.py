@@ -18,9 +18,7 @@ import pytest
 
 HERE = Path(__file__).resolve().parent
 SCRIPTS = HERE.parent / "daodan/core"
-if str(SCRIPTS) not in sys.path:
-    sys.path.insert(0, str(SCRIPTS))
-from indexers import css, css_csstree  # noqa: E402
+from daodan.core.indexers import css, css_csstree  # noqa: E402
 
 REL = "src/a.css"
 

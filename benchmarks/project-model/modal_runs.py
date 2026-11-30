@@ -101,13 +101,13 @@ def write_run(folder: Path, run: dict) -> None:
 @app.function(image=image, cpu=(2.0, 16.0), memory=(4096, 32768), timeout=3 * 3600, volumes={"/results": mp.volume})
 def three_runs(tag: str) -> dict:
     """The three runs, in this order, on one folder: each run's events, container records, expected links and times."""
-    sys.path[:0] = [mp.REMOTE_SCRIPTS, mp.REMOTE_PM]
+    sys.path[:0] = [mp.REMOTE_REPO, mp.REMOTE_PM]
     mp._engine()
-    import flows
-    import pipeline
-    import resolve_edges
-    import snapshot
-    from snapshot_store import open_snapshot
+    from daodan.core import flows
+    from daodan.core import pipeline
+    from daodan.core import resolve_edges
+    from daodan.core import snapshot
+    from daodan.core.snapshot_store import open_snapshot
     project = mp._project(CASE)
     manifest = Path("/runs") / CASE / "manifest.sqlite"
     shutil.rmtree(manifest.parent, ignore_errors=True)

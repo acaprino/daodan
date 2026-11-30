@@ -18,7 +18,7 @@ from unittest.mock import patch
 import pytest
 from test_codebase_map_container_runner import container, container_runner, manifest_of, entry_points, premap, recorder
 
-import preparation  # noqa: E402
+from daodan.core import preparation  # noqa: E402
 
 BENCHMARK = Path(__file__).resolve().parents[1] / "benchmarks/astro-compiler"
 FIXTURE = BENCHMARK / "fixture"
@@ -42,7 +42,7 @@ def project_files(version: str = "astro5", crlf: bool = False, **changes) -> dic
 
 
 def commands_of(tmp_path, files):
-    from snapshot_store import open_snapshot
+    from daodan.core.snapshot_store import open_snapshot
     project, manifest = manifest_of(tmp_path, files)
     with open_snapshot(manifest) as store:
         return project, manifest, entry_points.astro.commands(premap.Context(manifest, store))
@@ -90,14 +90,14 @@ def test_each_folder_that_declares_astro_is_one_command_given_its_astro_files_an
 
 
 def test_the_start_of_the_names_that_are_events_is_data_not_code(tmp_path, monkeypatch):
-    import entries
+    from daodan.core import entries
     monkeypatch.setitem(entries.QUERIES, "astro", {**entries.QUERIES["astro"], "event_prefix": "x-on", "jsx": "other.d.ts"})
     _, _, asked = commands_of(tmp_path, project_files())
     assert (listed(asked[0])["prefix"], listed(asked[0])["jsx"]) == ("x-on", "other.d.ts")
 
 
 def test_a_project_without_astro_runs_nothing_and_an_astro_file_no_folder_holds_is_a_gap(tmp_path):
-    from snapshot_store import open_snapshot
+    from daodan.core.snapshot_store import open_snapshot
     files = {"package.json": '{"dependencies": {"react": "19.3.1"}}\n', "web/package.json": "{", "tools/package.json": '["astro"]\n',
              "src/a.astro": "<p onclick=\"go()\">a</p>\n", "site/package.json": '{"dependencies": {"astro": "5.18.2"}}\n',
              "site/src/plain.ts": "export const x = 1;\n"}
@@ -125,8 +125,8 @@ def test_a_file_belongs_to_the_nearest_package_json_that_declares_astro(tmp_path
 
 
 def test_the_commands_run_daodans_script_on_the_projects_own_packages_without_network_and_the_setup_installs_no_package(tmp_path):
-    import preparation
-    from snapshot_store import open_snapshot
+    from daodan.core import preparation
+    from daodan.core.snapshot_store import open_snapshot
     project, manifest = manifest_of(tmp_path, project_files())
     with open_snapshot(manifest) as store:
         asked = entry_points.astro.commands(premap.Context(manifest, store))
@@ -202,7 +202,7 @@ def test_nothing_is_bound_by_name_though_the_snapshot_holds_functions_of_those_n
     """The snapshot reads the frontmatter and every `<script>` of an `.astro` file as one module, so it declares `fromFrontmatter`
     (server code), `fromProcessedScript` (a module) and `fromModuleScript`; a lookup by name would bind the handlers to them. No row
     is bound: nothing the compiler gives says which of them the page's global scope holds."""
-    from snapshot_store import open_snapshot
+    from daodan.core.snapshot_store import open_snapshot
     record, _, manifest = read(tmp_path, recorded(version), project_files(version))
     with open_snapshot(manifest) as store:
         declared = {row[0] for row in store.connection.execute("SELECT name FROM sem_declarations WHERE file=? AND kind='function'", (EDGE,))}
@@ -471,8 +471,8 @@ def test_a_premap_made_before_the_source_is_stale(tmp_path):
 
 
 def test_in_the_links_each_row_is_a_gap_at_its_site_and_the_gaps_of_the_compiler_are_told_with_them(tmp_path):
-    import entries
-    import flows
+    from daodan.core import entries
+    from daodan.core import flows
     _, _, manifest = read(tmp_path, recorded("astro7"), project_files("astro7"))
     links = flows.cached_links(manifest, [])
     assert (len(links["entries"]), len(links["gaps"])) == (0, 35)  # no function is known for any row; 37 rows, but the two events of line 22 of `index.astro`
@@ -484,7 +484,7 @@ def test_in_the_links_each_row_is_a_gap_at_its_site_and_the_gaps_of_the_compiler
 
 
 def test_without_the_compilers_rows_the_template_of_an_astro_file_gives_no_row(tmp_path):
-    import entries
+    from daodan.core import entries
     _, manifest = manifest_of(tmp_path, project_files())
     rows = [r for r in entries._cached_rows(manifest) if r["site"].partition(":")[0].endswith(".astro")]
     assert rows and not [r for r in rows if r["reader"] == "attributo"]  # the `<script>` blocks are JavaScript the language's reader has; no tree reader of the template
@@ -494,7 +494,7 @@ def test_the_source_is_part_of_the_key_of_the_cached_links_beside_the_other_sour
     """`flows._links_reader_digest` hashes the files of every source whose rows join the tree reader's (`entry_points.TEMPLATE_SOURCES`).
     Its script is not in it: the pre-map is fresh for the `NAME@VERSION` that made it, and the version goes with the script (the
     test of the recorded print)."""
-    import flows
+    from daodan.core import flows
     from pathlib import Path as Reader
     assert entry_points.TEMPLATE_SOURCES == (entry_points.angular, entry_points.astro)
     seen_files = []

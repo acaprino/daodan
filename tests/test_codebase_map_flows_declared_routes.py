@@ -6,10 +6,9 @@ from unittest import mock
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "daodan/core"))
-import flows
-import entry_points
-import premap
+from daodan.core import flows
+from daodan.core import entry_points
+from daodan.core import premap
 from test_codebase_map_manifest_entries import noir_route
 from test_codebase_map_container_runner import manifest_of
 from test_codebase_map_premap_nextjs import SHOP, VALIDATOR
@@ -74,7 +73,7 @@ TYPEGEN = (VALIDATOR + block("/api/orders/[id]", "app/api/orders/[id]/route.ts")
 
 @pytest.fixture(scope="module")
 def links(tmp_path_factory):
-    from entry_points import nextjs, noir
+    from daodan.core.entry_points import nextjs, noir
 
     def run(commands):
         if commands[0]["tool"] == "noir":
@@ -195,7 +194,7 @@ def test_what_was_linked_before_is_linked_after_and_the_counts_rise(links):
 
 def joined(tmp_path, source, files, run_source, endpoints):
     """The links of a project read by Noir and by a framework's source, each with its recorded or written answer."""
-    from entry_points import noir
+    from daodan.core.entry_points import noir
 
     def run(commands):
         if commands[0]["tool"] == "noir":
@@ -251,7 +250,7 @@ def test_noir_on_the_file_and_schema_of_a_nuxt_page_is_that_page(tmp_path):
 def row(reader, shape, method="GET", path="/x", symbol="a.py::f", kind="rotta", site="a.py:1", declares=True):
     """A row as its adapter writes it: the route's `schema` when the adapter declares a route (Noir's `http`, Next.js's
     route handler and page); the path spelled as the tool does becomes `REST`'s schema, None for a catch-all."""
-    from entry_points import nextjs
+    from daodan.core.entry_points import nextjs
     out = {"reader": reader, "shape": shape, "kind": kind, "symbol": symbol, "site": site, "method": method, "path": path}
     if declares:
         route = nextjs._next_path(path) if reader == "next" else path

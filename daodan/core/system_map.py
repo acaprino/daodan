@@ -25,14 +25,12 @@ import unicodedata
 from pathlib import Path
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-if str(SCRIPT_DIR) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_DIR))
 
-import flows  # noqa: E402
-from edge_view import uncertainty  # noqa: E402
-import modules  # noqa: E402
-import snapshot  # noqa: E402
-from snapshot_store import open_snapshot  # noqa: E402
+from daodan.core import flows  # noqa: E402
+from daodan.core.edge_view import uncertainty  # noqa: E402
+from daodan.core import modules  # noqa: E402
+from daodan.core import snapshot  # noqa: E402
+from daodan.core.snapshot_store import open_snapshot  # noqa: E402
 
 SCHEMA = "daodan/system-map/v1"
 NODE_TYPES = flows.NODE_TYPES + ("entità", "applicazione", "lavoro a orario")
@@ -117,7 +115,7 @@ def _node(record) -> dict:
 
 @functools.cache
 def _registry_names() -> dict[str, str]:
-    import service_registry
+    from daodan.core import service_registry
     return {entry["id"]: entry["name"] for entry in service_registry.load()["entries"]}
 
 
@@ -818,7 +816,7 @@ def trace_bindings(trace):
 def _bind_trace(flow, trace, previous):
     if not previous:
         return trace
-    from flow_paths import entry_id
+    from daodan.core.flow_paths import entry_id
     old = previous.get("trace") or previous.get("trace_review")
     if not old:
         raise ValueError("the name already identifies a different flow; choose a distinct name")
@@ -1023,7 +1021,7 @@ def _record_flows(manifest: Path, links: dict, headers: dict, state: dict, propo
                      {k: flow_records[target][k] for k in ("entries", "effects") if k in flow_records.get(target, {})})
         # Different, independently evidenced controls can share all the same implementation nodes.
         if "trace" in f:
-            from flow_paths import entry_id
+            from daodan.core.flow_paths import entry_id
             binding_ids = {entry_id(b["entry"]) for b in trace_bindings(f["trace"])}
         else:
             binding_ids = set()
@@ -1205,7 +1203,7 @@ def load(manifest: Path, rules: list[dict]) -> dict | None:
         return None
     if not any("trace" in f or "trace_review" in f for f in state["flows"].values()):
         return _evaluate(manifest, flows.cached_links(manifest, rules), state, headers)
-    import flow_paths
+    from daodan.core import flow_paths
     links, cards, _ = flow_paths._deck(manifest, rules)
     system = _evaluate(manifest, links, state, headers)
     flow_paths.rebind(links, cards, system["flows"])

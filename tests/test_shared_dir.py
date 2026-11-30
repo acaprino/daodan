@@ -14,16 +14,14 @@ from pathlib import Path
 import pytest
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
-if str(SCRIPTS) not in sys.path:
-    sys.path.insert(0, str(SCRIPTS))
 
-import container  # noqa: E402
-import embedding_worker  # noqa: E402
-import engine_pass  # noqa: E402
-import engine_tools  # noqa: E402
-import mcp_service  # noqa: E402
-from indexers import runtime  # noqa: E402
-from languages import _treesitter  # noqa: E402
+from daodan.core import container  # noqa: E402
+from daodan.core import embedding_worker  # noqa: E402
+from daodan.core import engine_pass  # noqa: E402
+from daodan.core import engine_tools  # noqa: E402
+from daodan.core import mcp_service  # noqa: E402
+from daodan.core.indexers import runtime  # noqa: E402
+from daodan.core.languages import _treesitter  # noqa: E402
 
 
 @pytest.fixture
@@ -80,9 +78,9 @@ def test_a_relative_folder_is_refused_with_the_settings_name(value, monkeypatch)
 
 def test_a_process_daodan_starts_for_a_node_tool_sees_the_folder(named):
     """`runtime.environment` is what a Node tool of Daodan's is started with; the child reads it as Daodan does."""
-    probe = ("import sys; sys.path.insert(0, sys.argv[1]); import embedding_worker; "
+    probe = ("from daodan.core import embedding_worker; "
              "print(embedding_worker.shared_cache_dir())")
-    done = subprocess.run([sys.executable, "-c", probe, str(SCRIPTS)], env=runtime.environment(), cwd=str(SCRIPTS),
+    done = subprocess.run([sys.executable, "-c", probe], env=runtime.environment(), cwd=str(SCRIPTS.parents[1]),
                           capture_output=True, text=True, timeout=120)
     assert done.returncode == 0, done.stderr
     assert Path(done.stdout.strip()) == named

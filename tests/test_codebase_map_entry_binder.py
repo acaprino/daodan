@@ -15,10 +15,9 @@ import types
 from pathlib import Path
 
 TESTS = Path(__file__).resolve().parent
-sys.path.insert(0, str(TESTS.parent / "daodan/core"))
 sys.path.insert(0, str(TESTS))
-import entry_points  # noqa: E402
-import premap  # noqa: E402
+from daodan.core import entry_points  # noqa: E402
+from daodan.core import premap  # noqa: E402
 from test_codebase_map_container_runner import manifest_of  # noqa: E402
 
 SOURCES = {
@@ -48,7 +47,7 @@ ROWS = [
 
 
 def _links(tmp_path, monkeypatch, rows=ROWS, rules=(), sources=SOURCES):
-    import flows
+    from daodan.core import flows
     _, manifest = manifest_of(tmp_path, sources)
     premap.write(manifest, sources=())
     entry_points.write(manifest, sources=())
@@ -102,8 +101,8 @@ def test_a_name_at_a_position_is_the_one_function_of_that_name_whose_lines_hold_
 
 def test_a_noir_endpoint_with_no_handler_name_is_a_row_at_its_position_that_the_binder_says_is_a_gap():
     """Noir's row always carries `handler`, the name or None, so the binder says what it could not bind."""
-    import binder
-    from entry_points import noir
+    from daodan.core import binder
+    from daodan.core.entry_points import noir
     report = {"endpoints": [{"method": "GET", "url": "/x", "protocol": "http",
                              "details": {"code_paths": [{"path": "/src/app.py", "line": 3}]}}]}
     [row] = noir.rows(report, "/src")
@@ -116,8 +115,8 @@ def test_a_noir_endpoint_with_no_handler_name_is_a_row_at_its_position_that_the_
 def test_a_method_noir_names_with_its_class_is_bound_by_the_snapshot_s_qualified_name():
     """Noir names a class view's method `Class.method` (measured on CTFd: `AudienceList.get`); the snapshot's simple name is
     `get`, its qualified name the same `Class.method`. Two classes of one file with a `get` each are told apart by the lines."""
-    import binder
-    from entry_points import noir
+    from daodan.core import binder
+    from daodan.core.entry_points import noir
     report = {"endpoints": [{"method": "GET", "url": url, "protocol": "http",
                              "handler": {"name": name, "path": "/src/api.py", "line": line}}
                             for url, name, line in (("/a", "AudienceList.get", 4), ("/b", "Other.get", 9), ("/c", "Other.get", 4))]}
@@ -133,7 +132,7 @@ def test_a_method_noir_names_with_its_class_is_bound_by_the_snapshot_s_qualified
 # ------------------------------------------- a handler Noir cites by its position: the cases that need no real snapshot (the rest: test_codebase_map_flows_noir_binding.py)
 
 def _row(name, line):
-    from entry_points import noir
+    from daodan.core.entry_points import noir
     place = {"path": "/src/api.js", "line": line}
     [row] = noir.rows({"endpoints": [{"method": "GET", "url": "/x", "protocol": "http",
                                       **({"handler": {"name": name, **place}} if name else {"handler": None, "details": {"code_paths": [place]}})}]}, "/src")
@@ -142,7 +141,7 @@ def _row(name, line):
 
 def test_a_row_with_no_handler_name_never_binds_where_a_function_starts_at_its_line():
     """Noir cites the registration, not a handler: the name is the datum that its place is the handler's (`noir.rows` reads it only there)."""
-    import binder
+    from daodan.core import binder
     facts = types.SimpleNamespace(functions={"api.js": [{"id": "api.js::route", "name": "route", "line": 2, "end": 4, "span": [2, 0, 4, 1]}]},
                                   node=lambda ident: ident)
     [gap] = binder.bind([_row(None, 2)], facts, resolver=None)
@@ -150,7 +149,7 @@ def test_a_row_with_no_handler_name_never_binds_where_a_function_starts_at_its_l
 
 
 def test_the_name_noir_gives_still_binds_first_and_a_function_that_starts_at_its_line_does_not_replace_it():
-    import binder
+    from daodan.core import binder
     functions = [{"id": "api.js::handle", "name": "handle", "line": 1, "end": 9, "span": [1, 0, 9, 1]},
                  {"id": "api.js::handle.inner", "name": "inner", "qualified_name": "handle.inner", "line": 3, "end": 4, "span": [3, 2, 4, 3]}]
     [row] = binder.bind([_row("handle", 3)], types.SimpleNamespace(functions={"api.js": functions}, node=lambda ident: ident), resolver=None)
@@ -159,7 +158,7 @@ def test_the_name_noir_gives_still_binds_first_and_a_function_that_starts_at_its
 
 def test_a_row_bound_to_a_function_with_no_node_is_a_gap_never_a_row_with_no_symbol():
     """A symbol None among the entries fails the links' sort (`TypeError: '<' not supported between NoneType and str`)."""
-    import binder
+    from daodan.core import binder
     functions = [{"id": "api.js::(anonymous)@3", "name": "(anonymous)", "qualified_name": "register.(anonymous)", "line": 3, "end": 5, "span": [3, 0, 5, 1]}]
     [gap] = binder.bind([_row("register.(anonymous)", 4)], types.SimpleNamespace(functions={"api.js": functions}, node=lambda ident: None), resolver=None)
     assert gap["symbol"] and "has no node" in gap["gap"] and "handler_source" not in gap
@@ -167,7 +166,7 @@ def test_a_row_bound_to_a_function_with_no_node_is_a_gap_never_a_row_with_no_sym
 
 def test_a_source_that_names_the_function_itself_binds_by_its_name_only():
     """Flask, Django and FastAPI give the function they introspect, with its place: a lambda or another function at that line is not it."""
-    import binder
+    from daodan.core import binder
     functions = [{"id": "app.py::(lambda)", "name": "(lambda)", "qualified_name": "(lambda)", "line": 3, "end": 3, "span": [3, 0, 3, 20]}]
     row = {"reader": "fastapi", "shape": "route", "site": "app.py:3", "symbol": "app.py::<module>", "path": "/lambda", "method": "GET", "kind": "rotta", "handler": "<lambda>"}
     [gap] = binder.bind([row], types.SimpleNamespace(functions={"app.py": functions}, node=lambda ident: ident), resolver=None)
@@ -218,7 +217,7 @@ def test_a_source_added_to_the_tuple_is_bound_joined_with_noir_and_offers_its_ro
 def test_the_pages_the_exploration_opens_are_the_rows_marked_page_whose_schema_has_no_parameter():
     """Any source's page (`page`), not one framework's shape; a pattern (`/items/{}`) or a route with no single schema
     is no page to open, and a route handler is no page."""
-    from dynamic import app
+    from daodan.core.dynamic import app
     record = {"framework_entries": [
         {"reader": "fake", "shape": "view", "page": True, "path": "/about", "schema": "/about", "site": "web/about.ts"},
         {"reader": "fake", "shape": "view", "page": True, "path": "/items/:id", "schema": "/items/{}", "site": "web/items.ts"},
@@ -234,10 +233,10 @@ def test_the_pages_the_exploration_opens_are_the_rows_marked_page_whose_schema_h
 def _rebound(manifest, routes, rules):
     """The routes as the links bound them before the step did: again, from their `handler` and `site`, with the rules given."""
     import json
-    import edge_view
-    import flows
-    import semantic_store
-    from snapshot_store import open_snapshot
+    from daodan.core import edge_view
+    from daodan.core import flows
+    from daodan.core import semantic_store
+    from daodan.core.snapshot_store import open_snapshot
     with open_snapshot(manifest) as store, semantic_store.semantic_reader(store) as db:
         view = edge_view.load_edge_view(store)
         return json.loads(json.dumps(flows.bind_declared(routes, flows.Facts(store, db, view), view, list(rules))))
@@ -249,8 +248,8 @@ def _noir_symbols(links):
 
 def test_the_step_binds_the_routes_as_the_links_did_and_the_links_take_its_binding_unless_a_rule_names_a_handler(tmp_path):
     from unittest import mock
-    import binder
-    import flows
+    from daodan.core import binder
+    from daodan.core import flows
     from test_codebase_map_flows_noir_binding import RULES, WORLD, WORLD_ANSWER, snapshot_of
     manifest = snapshot_of(tmp_path, WORLD_ANSWER, WORLD)  # a read snapshot: the step binds
     record = entry_points.read_record(manifest)
@@ -268,10 +267,10 @@ def test_the_step_binds_the_routes_as_the_links_did_and_the_links_take_its_bindi
 
 def test_a_step_that_ran_before_the_reading_binds_nothing_and_the_links_bind_the_routes_once_it_is_read(tmp_path):
     import json
-    import file_inventory
-    import flows
-    import snapshot
-    from entry_points import noir
+    from daodan.core import file_inventory
+    from daodan.core import flows
+    from daodan.core import snapshot
+    from daodan.core.entry_points import noir
     from test_codebase_map_flows_noir_binding import WORLD, WORLD_ANSWER
     root = tmp_path / "proj"
     for rel, text in WORLD.items():

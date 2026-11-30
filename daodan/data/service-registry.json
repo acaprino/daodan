@@ -12193,10 +12193,11 @@
    "kind": "project",
    "type": "altro",
    "site": "https://go.dev/",
-   "mark": null,
+   "mark": "marks/golang.svg",
    "from": [
     "additions",
     "cncf-landscape",
+    "simple-icons",
     "stack-analyser"
    ],
    "category": "tool",
@@ -19253,10 +19254,11 @@
    "kind": "project",
    "type": "altro",
    "site": "https://maven.apache.org/",
-   "mark": null,
+   "mark": "marks/maven.svg",
    "from": [
     "additions",
     "cncf-landscape",
+    "simple-icons",
     "stack-analyser"
    ],
    "category": "tool",
@@ -27704,8 +27706,10 @@
    "kind": "project",
    "type": "altro",
    "site": null,
-   "mark": null,
+   "mark": "marks/scss.svg",
    "from": [
+    "additions",
+    "simple-icons",
     "stack-analyser"
    ],
    "category": "tool",
@@ -30724,9 +30728,10 @@
    "kind": "project",
    "type": "schermata",
    "site": null,
-   "mark": null,
+   "mark": "marks/tailwind.svg",
    "from": [
     "additions",
+    "simple-icons",
     "stack-analyser"
    ],
    "category": "library",

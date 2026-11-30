@@ -14,15 +14,14 @@ from unittest import mock
 import pytest
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
-sys.path.insert(0, str(SCRIPTS))
 
-import container  # noqa: E402
-import entry_points  # noqa: E402
-import engine_pass  # noqa: E402
-import modules  # noqa: E402
-import pipeline  # noqa: E402
-import premap  # noqa: E402
-from entry_points import flow_entries  # noqa: E402
+from daodan.core import container  # noqa: E402
+from daodan.core import entry_points  # noqa: E402
+from daodan.core import engine_pass  # noqa: E402
+from daodan.core import modules  # noqa: E402
+from daodan.core import pipeline  # noqa: E402
+from daodan.core import premap  # noqa: E402
+from daodan.core.entry_points import flow_entries  # noqa: E402
 from test_codebase_map_container_runner import manifest_of  # noqa: E402
 
 FIXTURES = Path(__file__).with_name("fixtures") / "premap"
@@ -103,7 +102,7 @@ def test_with_no_container_every_fallback_says_where_its_data_comes_from(tmp_pat
     assert all(row["reader"] == "manifesto" and row["declared_in"] for row in rows)  # each with the file that declares it
     noir = [gap for gap in gaps if gap["source"].startswith("noir@") and gap["kind"] == "model_not_run"]
     assert noir and all(gap["cause"] == container.OFF_CAUSE and gap["remedy"] for gap in noir)
-    from pipeline import plan
+    from daodan.core.pipeline import plan
     actions = {action["id"]: action for action in plan.current(manifest)["actions"]}
     for source in deferred:  # the plan says it as well: the action cannot run here, with why and what to do
         action = actions[f"find_modules:{source['source']}"]

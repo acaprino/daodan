@@ -26,9 +26,9 @@ LOCAL = modal.is_local()
 sys.path.insert(0, str(HERE) if LOCAL else "/audit")
 import modal_scip  # noqa: E402  (puts the plugin's scripts on the path)
 import plugin_scripts  # noqa: E402
-import code_graph as scip_graph  # noqa: E402
+from daodan.core import code_graph as scip_graph  # noqa: E402
 from adapters import go_callgraph  # noqa: E402
-from indexers import go  # noqa: E402
+from daodan.core.indexers import go  # noqa: E402
 from modal_audit import CASES, _source  # noqa: E402
 
 TAG = "inference-audit"
@@ -307,7 +307,7 @@ def strong_case(label: str = "") -> dict:
     manifest.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(kept / "manifest.sqlite", manifest)
     indexers = modal_scip._kept_indexers(kept, json.loads((kept / "inputs.json").read_text(encoding="utf-8")))
-    import premap
+    from daodan.core import premap
     roots = go.structure(premap.ensure(manifest))["roots"]  # the module folders, as the engine pass gives them
     result = {"case": CASE, "commit": CASES[CASE]["commit"], "code": plugin_scripts.code_sha256()}
     begun = time.time()

@@ -14,11 +14,10 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "daodan/core"))
 
-import comment_rewriter  # noqa: E402
-from comment_rewriter import CommentClassification, CommentRewriter, CommentType  # noqa: E402
-from languages import _treesitter  # noqa: E402
+from daodan.core import comment_rewriter  # noqa: E402
+from daodan.core.comment_rewriter import CommentClassification, CommentRewriter, CommentType  # noqa: E402
+from daodan.core.languages import _treesitter  # noqa: E402
 
 
 def _write(tmp_path: Path, name: str, text: str) -> Path:

@@ -14,14 +14,12 @@ from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "daodan/core"
-if str(SCRIPTS) not in sys.path:
-    sys.path.insert(0, str(SCRIPTS))
-import card_store  # noqa: E402
-import mcp_service  # noqa: E402
-import node_model  # noqa: E402
-import semantic_store  # noqa: E402
-import visual  # noqa: E402
-from snapshot_store import open_snapshot, resolve_run_snapshot  # noqa: E402
+from daodan.core import card_store  # noqa: E402
+from daodan.core import mcp_service  # noqa: E402
+from daodan.core import node_model  # noqa: E402
+from daodan.core import semantic_store  # noqa: E402
+from daodan.core import visual  # noqa: E402
+from daodan.core.snapshot_store import open_snapshot, resolve_run_snapshot  # noqa: E402
 
 DECLARED = {"schema": "daodan/declared-modules/v1", "modules": [
     {"name": "runner", "kind": "component", "location": "internal", "responsibility": "Runs the job",
@@ -40,9 +38,9 @@ def git_project(project: Path) -> None:
 
 
 def test_payload_bytes_for_ten_distinct_inspectors_and_one_source_edit(tmp_path, monkeypatch):
-    import app as launcher
+    from daodan.core import app as launcher
     import pytest
-    import store_graph
+    from daodan.core import store_graph
     from collections import Counter
 
     project = tmp_path / "project"
@@ -214,7 +212,7 @@ class EnvelopeTests(unittest.TestCase):
         self.assertEqual(helper["freshness"], "stale_body")
 
     def test_inspecting_another_file_reuses_hashes_and_detects_a_changed_source(self):
-        import store_graph
+        from daodan.core import store_graph
         run = self.project / ".daodan/map/runs/r1"
         unrelated = self.project / "codebase-modules.json"
         visual.file_symbols(run, "src/app/a.py")
@@ -417,7 +415,7 @@ class ServiceNodeTests(unittest.TestCase):
         git_project(cls.project)
         mcp_service.MapService(cls.project).create_run(".", "services", engine=False)
         run = cls.project / ".daodan/map/runs/services"
-        import technologies
+        from daodan.core import technologies
         cls.stack = technologies.ensure(resolve_run_snapshot(run, json.loads((run / "state.json").read_text(encoding="utf-8"))))
         cls.envelope = visual.build_envelope(run)
         visual.validate_envelope(cls.envelope)
@@ -491,7 +489,7 @@ class ServiceNodeTests(unittest.TestCase):
 
 
 def visual_app_graph(envelope):
-    import app_view
+    from daodan.core import app_view
     return app_view.graph(envelope)
 
 
@@ -532,13 +530,13 @@ def test_without_flow_rules_the_envelope_has_flows_and_an_http_arc_between_two_m
     the call of the client in one module meets the route of the other, and the app's graph draws the arc between the
     two. The snapshot is the one of `fixtures/http-wrapper` with the index scip-typescript wrote for it, Noir's report
     written here."""
-    import app_view
-    import code_graph
-    import entry_points
-    import resolve_edges
-    from entry_points import noir
-    from indexers import typescript
-    from snapshot_store import STORAGE_VERSION
+    from daodan.core import app_view
+    from daodan.core import code_graph
+    from daodan.core import entry_points
+    from daodan.core import resolve_edges
+    from daodan.core.entry_points import noir
+    from daodan.core.indexers import typescript
+    from daodan.core.snapshot_store import STORAGE_VERSION
     sys.path.insert(0, str(ROOT / "tests"))
     from test_codebase_map_flows import read_project
     from test_codebase_map_flows_http_static import NOIR

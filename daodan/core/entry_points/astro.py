@@ -31,7 +31,7 @@ from __future__ import annotations
 import json
 import posixpath
 
-from entry_points import frameworks
+from daodan.core.entry_points import frameworks
 
 NAME, VERSION, RANK = "astro", "daodan/premap/v2", "scanner"
 SCRIPT = "daodan-astro"  # what `container_runner.TOOLS` installs: `astro_templates.mjs` run by the container's Node
@@ -50,7 +50,7 @@ def seconds(folders: int) -> int:
 
 def _table() -> dict:
     """What an Astro event attribute is written with and where Astro declares it, the data of `astro` in `entry-queries.json`."""
-    import entries
+    from daodan.core import entries
     return entries.QUERIES[NAME]
 
 
@@ -72,7 +72,7 @@ def commands(context):
     """For each folder with `.astro` files one command, under `timeout` (a project's own code may not end), given the list of them
     as a file (`inputs`, which `container_runner` carries to `preparation.IN`; a command line has a limit) and its path. The compiler
     is the project's own: the packages are restored first, and the command runs in the execution."""
-    import preparation
+    from daodan.core import preparation
     # shortcut: the prefix only keeps what the script prints small; which attributes are events is Astro's own list (`_declared`), so an
     # `on*` attribute Astro does not declare (`onend` of an SVG animation, which a browser may know) is not read, and an `astro` that
     # ships no `astro-jsx.d.ts` of that name (Astro 4 was not run) has no event read and a gap that says so; when one is met, read the
@@ -91,7 +91,7 @@ def commands(context):
 def _declared(text: str) -> set[str]:
     """The names of the members of the interface Astro declares its event attributes in, from the syntax tree of the declarations
     file it ships (`QUERIES["astro_events"]`, the interface's name in `astro`); empty when the text declares no such interface."""
-    import entries
+    from daodan.core import entries
     source = text.encode("utf-8")
     root = entries._parse(source, "typescript")
     if root is None:
@@ -105,7 +105,7 @@ def _calls(code: str) -> list[tuple[str, str | None]] | None:
     """What a string of JavaScript calls, each callee once, from the outermost and first written: `(text, kind)` with kind `None`
     for a name, `member_expression` for a call on an object and the node's own type for any other callee (it names no function);
     from its syntax tree and the query of `handlers` (data); None when the grammar did not load."""
-    import entries
+    from daodan.core import entries
     source = code.encode("utf-8")
     root = entries._parse(source, "javascript")
     if root is None:
@@ -121,7 +121,7 @@ def _calls(code: str) -> list[tuple[str, str | None]] | None:
 def _rows(context, path: str, event: dict, gaps: list[dict]) -> list[dict]:
     """The rows of one event: one for each callee its string calls, none when it calls none or holds nothing, one for a value that
     is not a string in place. Each is a gap that says why the function is not known."""
-    import entries
+    from daodan.core import entries
     name = event["name"]
     line = context.inventory.text(path).split("\n")[event["line"] - 1]
     base = {"reader": entries.ATTRIBUTE, "shape": name, "site": f"{path}:{event['line']}", "event": entries.QUERIES["events"].get(name, name),
@@ -197,7 +197,7 @@ def from_record(report):
 def recorded(manifest) -> list[dict]:
     """The rows persisted for a snapshot, none where there is no record of the entry points for it."""
     from pathlib import Path
-    from entry_points import read_record
+    from daodan.core.entry_points import read_record
     try:
         return from_record(read_record(Path(manifest)))[0]
     except (OSError, KeyError, TypeError, ValueError):

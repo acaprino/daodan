@@ -23,8 +23,8 @@ import re
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parents[1] / "daodan" / "core"))
-import languages  # noqa: E402
+sys.path.insert(0, str(HERE.parents[1]))
+from daodan.core import languages  # noqa: E402
 
 SOURCES = HERE / "fixture" / "src" / "main" / "java"
 KINDS = ("class", "interface", "enum", "record")

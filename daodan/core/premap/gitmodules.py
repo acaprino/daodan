@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import re
 
-import confinement
+from daodan.core import confinement
 
 NAME, VERSION, RANK = "gitmodules", "daodan/premap/v1", "reader"
 SECTION = re.compile(r'^\[\s*submodule\s+"((?:[^"\\]|\\.)*)"\s*\]$')

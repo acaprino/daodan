@@ -31,8 +31,8 @@ import posixpath
 import re
 from pathlib import PurePosixPath
 
-import preparation
-from premap import meson
+from daodan.core import preparation
+from daodan.core.premap import meson
 
 NAME, VERSION, RANK = "cmake", "4.4.5", "model"  # its codemodel (2.11) lists interface libraries too
 DOWNLOAD = (("https://github.com/Kitware/CMake/releases/download/v4.4.5/cmake-4.4.5-linux-x86_64.tar.gz",

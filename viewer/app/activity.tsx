@@ -1,10 +1,10 @@
-// The events of the journal, the chronicle of a step or of the run, behind their row: the newest first. Those in sight are announced as
-// they come; the others are drawn only while their row is open.
+// The events of the journal, the chronicle of a step or of the run: the newest first. Those in sight are announced as they come; the
+// others are drawn only while their row is open.
 import { useMemo } from 'react';
 import { Badge, Cluster, Column, Icon, Text } from '@acaprino/sigrid/primitives';
 import type { IconName } from '@acaprino/sigrid/primitives';
-import { Fold, LongFold } from '../src/listed.tsx';
-import { MORE, plural } from '../src/words.ts';
+import { LongFold } from '../src/listed.tsx';
+import { MORE } from '../src/words.ts';
 import { logItems } from './notices.ts';
 import type { LogItem } from './notices.ts';
 import type { RunEvent } from './server.ts';
@@ -30,11 +30,9 @@ export function Activity({ events }: { events: readonly RunEvent[] }) {
   const rows = items.map(row).reverse();
   const rest = rows.slice(FIRST);
   const more = MORE.events(rest.length);
-  return <Fold label="Eventi" summary={plural(items.length, 'evento', 'eventi')}>
-    <Column gap="md">
-      {!rows.length && <Text as="p" variant="muted">Nessun evento ancora.</Text>}
-      <Column as="ul" gap="md" aria-label="Ultimi eventi" aria-live="polite" aria-relevant="additions" data-selectable="">{rows.slice(0, FIRST)}</Column>
-      {rest.length > 0 && <LongFold label={more}><Column as="ul" gap="md" aria-label={more} data-selectable="">{rest}</Column></LongFold>}
-    </Column>
-  </Fold>;
+  return <Column gap="md">
+    {!rows.length && <Text as="p" variant="muted">Nessun evento ancora.</Text>}
+    <Column as="ul" gap="md" aria-label="Ultimi eventi" aria-live="polite" aria-relevant="additions" data-selectable="">{rows.slice(0, FIRST)}</Column>
+    {rest.length > 0 && <LongFold label={more}><Column as="ul" gap="md" aria-label={more} data-selectable="">{rest}</Column></LongFold>}
+  </Column>;
 }

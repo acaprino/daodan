@@ -69,8 +69,8 @@ def observe():
 
 
 def measure(manifest, output):
-    import pipeline
-    import premap
+    from daodan.core import pipeline
+    from daodan.core import premap
     events = []
     result = pipeline.run(manifest, listeners=[events.append], run_commands="preselected")
     assert list(result) == ["recognize_stack", "find_modules", "find_entry_points", "link_calls", "run_and_observe",
@@ -88,7 +88,7 @@ def measure(manifest, output):
 
 def main(container: bool = False):
     import shutil
-    import snapshot
+    from daodan.core import snapshot
     with tempfile.TemporaryDirectory() as work:
         tmp = Path(work).resolve()
         target = tmp / "target"

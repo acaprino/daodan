@@ -14,11 +14,10 @@ from contextlib import closing
 from pathlib import Path
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
-sys.path.insert(0, str(SCRIPTS))
-import mcp_service
-import semantic_store
-import snapshot
-from snapshot_store import open_snapshot
+from daodan.core import mcp_service
+from daodan.core import semantic_store
+from daodan.core import snapshot
+from daodan.core.snapshot_store import open_snapshot
 
 BASE_FILES = {
     "pkg/__init__.py": "",
@@ -176,14 +175,14 @@ class StaleCallersTests(unittest.TestCase):
         candidate = self.root / "candidate.sqlite"
         snapshot.read_project(self.root, candidate)
         program = (
-            "import sys; from pathlib import Path; sys.path.insert(0, sys.argv[1]); "
-            "from snapshot_store import open_snapshot; import semantic_store; "
-            "base=open_snapshot(Path(sys.argv[2])); candidate=open_snapshot(Path(sys.argv[3])); "
+            "import sys; from pathlib import Path; "
+            "from daodan.core.snapshot_store import open_snapshot; from daodan.core import semantic_store; "
+            "base=open_snapshot(Path(sys.argv[1])); candidate=open_snapshot(Path(sys.argv[2])); "
             "packet=semantic_store.build_stale_callers(base,candidate); "
             "assert any(c['cyclic'] for c in packet['components'])"
         )
-        result = subprocess.run([sys.executable, "-B", "-c", program, str(SCRIPTS),
-                                 str(self.base), str(candidate)], capture_output=True, text=True, timeout=15)
+        result = subprocess.run([sys.executable, "-B", "-c", program,
+                                 str(self.base), str(candidate)], cwd=SCRIPTS.parents[1], capture_output=True, text=True, timeout=15)
         self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_one_sided_engine_witness_survives_removed_target(self):
@@ -249,9 +248,9 @@ class StaleCallersTests(unittest.TestCase):
         write_files(project / "src", BASE_FILES)
         snapshot.read_project(project / "src", base)
         done = subprocess.run(
-            [sys.executable, "-B", str(SCRIPTS / "snapshot.py"), "stale-callers", str(candidate),
+            [sys.executable, "-B", "-m", "daodan.core.snapshot", "stale-callers", str(candidate),
              "--base", str(base)],
-            capture_output=True, text=True)
+            cwd=SCRIPTS.parents[1], capture_output=True, text=True)
         self.assertEqual(done.returncode, 0, done.stderr)
         self.assertEqual(json.loads(done.stdout)["schema"], semantic_store.STALE_CALLERS_SCHEMA)
 

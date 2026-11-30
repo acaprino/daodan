@@ -14,13 +14,11 @@ from unittest import mock
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = REPO_ROOT / "daodan/core"
-if str(SCRIPTS) not in sys.path:
-    sys.path.insert(0, str(SCRIPTS))
 
-import snapshot  # noqa: E402
-import source_reader  # noqa: E402
-from languages import SUPPORTED_EXTENSIONS, SUPPORTED_LANGUAGES, _treesitter, detect_language, get_adapter  # noqa: E402
-from languages import go as go_module  # noqa: E402
+from daodan.core import snapshot  # noqa: E402
+from daodan.core import source_reader  # noqa: E402
+from daodan.core.languages import SUPPORTED_EXTENSIONS, SUPPORTED_LANGUAGES, _treesitter, detect_language, get_adapter  # noqa: E402
+from daodan.core.languages import go as go_module  # noqa: E402
 from read_manifest import read_manifest  # noqa: E402
 
 HAS_GRAMMAR = _treesitter.get_parser("go") is not None

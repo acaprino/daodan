@@ -4,9 +4,9 @@
     daodan mcp --project DIR | --hook         the MCP server a harness starts, and its refresh hook
     daodan snapshot write PROJECT --out DIR   `core/snapshot.py`, as every other tool of `core/`
 
-The tools stay the files they are: this starts one as its own program, with `core/` first among the places
-Python imports from. A harness starts this in the analysed project's folder; an installed command does not import
-from the folder it is started in, so no file of the project is read as code.
+The tools stay the files they are: this runs one as a module of `daodan.core`. A harness starts this in the
+analysed project's folder; an installed command does not import from the folder it is started in, so no file of
+the project is read as code.
 """
 from __future__ import annotations
 
@@ -28,8 +28,7 @@ def main(argv: list[str] | None = None) -> None:
         print(__doc__, file=sys.stderr)
         raise SystemExit(0 if words and words[0] in ("-h", "--help") else 2)
     sys.argv = [str(script), *words[1:]]
-    sys.path.insert(0, str(CORE))
-    runpy.run_path(str(script), run_name="__main__")
+    runpy.run_module(f"daodan.core.{name}", run_name="__main__")
 
 
 if __name__ == "__main__":

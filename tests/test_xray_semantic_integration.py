@@ -11,12 +11,11 @@ import unittest
 from unittest import mock
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
-sys.path.insert(0, str(SCRIPTS))
 
-import snapshot
-from languages import python
-from analyze_file import analyze_single_file, format_as_markdown
-from semantic_index import build_semantic_index
+from daodan.core import snapshot
+from daodan.core.languages import python
+from daodan.core.analyze_file import analyze_single_file, format_as_markdown
+from daodan.core.semantic_index import build_semantic_index
 from read_manifest import read_manifest  # noqa: E402
 
 
@@ -163,7 +162,7 @@ class SemanticConsumerTests(unittest.TestCase):
                 self.assertTrue(all(ref["resolution"] != "resolved" for ref in calls))
 
     def test_unsupported_scope_direct_eval_mutation_blocks_ancestor_binding(self):
-        from languages._treesitter import get_parser
+        from daodan.core.languages._treesitter import get_parser
         if get_parser("javascript") is None:
             self.skipTest("JavaScript grammar unavailable")
         self.write("main.js", 'function save(){}; function mutate(){eval("save=()=>2")} mutate(); save();')

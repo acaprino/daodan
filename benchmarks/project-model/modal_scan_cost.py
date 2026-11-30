@@ -329,7 +329,7 @@ class Counted:
     bytes of the files it is given (their size in the inventory) and its seconds, in all and of each file."""
 
     def __init__(self):
-        from entry_points import angular
+        from daodan.core.entry_points import angular
         self.angular, self.original = angular, angular._components
         self.calls, self.bytes, self.seconds, self.by_file = 0, 0, 0.0, {}
 
@@ -368,8 +368,8 @@ def passes(project: Path, folder: Path) -> dict:
     whose cache is warm (the project has just been unpacked, and the inventory has just read it). The reading's store
     stays in `folder` as `manifest.sqlite`. The single pass (`snapshot.build_manifest`) is no longer measured: the product
     has no such pass since 24 November 2026, and the recorded runs keep its `pass` seconds."""
-    import file_inventory
-    import snapshot
+    from daodan.core import file_inventory
+    from daodan.core import snapshot
     folder.mkdir(parents=True)
     inventory, manifest = folder / "inventory.sqlite", folder / "manifest.sqlite"
     started = time.perf_counter()
@@ -411,8 +411,8 @@ def angular_facts(manifest: Path, store, headers: dict, before: list[str], recor
                   whole: Counted) -> dict | None:
     """Measure C for a project that declares Angular: the trees `commands` reads (on a Context of its own, nothing of the
     files cached), what the rule before 648efd2b7 chose (`before`), and the pre-map's own counts when it ran."""
-    import premap
-    from entry_points import angular, frameworks
+    from daodan.core import premap
+    from daodan.core.entry_points import angular, frameworks
     folders = frameworks.folders(premap.Context(manifest, store), angular.PACKAGES)
     if not folders:
         return None
@@ -432,8 +432,8 @@ def angular_facts(manifest: Path, store, headers: dict, before: list[str], recor
 def typescript_rhythm(manifest: Path, store, ts_files: list[str], before: list[str]) -> dict:
     """`_components` on each TypeScript file of the project, on a Context whose texts are not cached: its seconds hold the
     read of the bytes, the hash check, the decoding, the tree and the query."""
-    import premap
-    from entry_points import angular
+    from daodan.core import premap
+    from daodan.core.entry_points import angular
     context, gaps, errors = premap.Context(manifest, store), [], 0
     with Counted() as sweep:
         for file in ts_files:
@@ -459,10 +459,10 @@ def lay_out(name: str, work: Path) -> tuple[Path, bool]:
 
 def one(name: str, reps: int, work: Path) -> dict:
     """The three measures on one project of the corpus."""
-    import premap
+    from daodan.core import premap
     import premap_replay as replay
-    import snapshot
-    from snapshot_store import open_snapshot
+    from daodan.core import snapshot
+    from daodan.core.snapshot_store import open_snapshot
     started = time.perf_counter()
     project, real = lay_out(name, work)
     out = {"corpus": "real" if real else "miniature"}
@@ -520,7 +520,7 @@ def one(name: str, reps: int, work: Path) -> dict:
 
 @app.function(image=image, cpu=(CPU, CPU), memory=(MEMORY, MEMORY), timeout=TIMEOUT, volumes={"/results": mp.volume})
 def measure(names: list, reps: int = REPS) -> dict:
-    sys.path[:0] = [mp.REMOTE_SCRIPTS, mp.REMOTE_PM, f"{BENCH}/tools"]
+    sys.path[:0] = [mp.REMOTE_REPO, mp.REMOTE_PM, f"{BENCH}/tools"]
     answer = {"machine": machine(), "fixtures": {}}
     for name in names:
         work = Path(tempfile.mkdtemp(prefix=f"scan-cost-{name}-"))
@@ -537,10 +537,10 @@ def languages_one(name: str, work: Path, same: dict) -> dict:
     """Measures D and E on one project, from its inventory and the recorded answer of `daodan-enry .` alone: no snapshot, no
     pre-map. The exclusion entries are what `premap.enry.read` and `premap.gitmodules.run` state, in the pre-map's order (a
     reader's first), and the files they hold `excluded`."""
-    import file_inventory
+    from daodan.core import file_inventory
     import premap_replay as replay
-    from premap import enry, gitmodules
-    from snapshot_store import open_snapshot
+    from daodan.core.premap import enry, gitmodules
+    from daodan.core.snapshot_store import open_snapshot
     project, real = lay_out(name, work)
     out = {"corpus": "real" if real else "miniature", "recorded": False}
     recording = replay.RUNS / f"{name}.json.gz"
@@ -570,8 +570,8 @@ def languages_one(name: str, work: Path, same: dict) -> dict:
 
 @app.function(image=image, cpu=(CPU, CPU), memory=(MEMORY, MEMORY), timeout=3600, volumes={"/results": mp.volume})
 def inventory_languages(names: list) -> dict:
-    sys.path[:0] = [mp.REMOTE_SCRIPTS, mp.REMOTE_PM, f"{BENCH}/tools"]
-    from premap import ALSO, suffix_table
+    sys.path[:0] = [mp.REMOTE_REPO, mp.REMOTE_PM, f"{BENCH}/tools"]
+    from daodan.core.premap import ALSO, suffix_table
     same = equivalents(suffix_table.NAMES, ALSO)
     answer = {"machine": machine(), "equivalents": {key: sorted(value) for key, value in same.items()}, "fixtures": {}}
     for name in names:

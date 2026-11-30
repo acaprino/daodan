@@ -7,9 +7,8 @@ import unittest
 
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
-sys.path.insert(0, str(SCRIPTS))
 
-import dependency_graph
+from daodan.core import dependency_graph
 
 
 class DependencyGraphTests(unittest.TestCase):

@@ -16,7 +16,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Protocol, runtime_checkable
 
-from router import Router
+from daodan.core.router import Router
 
 
 @dataclass(frozen=True)
@@ -95,7 +95,7 @@ class ModuleIndexerAdapter:
 
     def __init__(self, indexer_name: str, module: Any | None = None):
         self._indexer_name = indexer_name
-        self._module = module if module is not None else importlib.import_module(f"indexers.{indexer_name}")
+        self._module = module if module is not None else importlib.import_module(f"daodan.core.indexers.{indexer_name}")
         emits = tuple(self._module.LANGUAGES)
         snapshot_langs = tuple(getattr(self._module, "SNAPSHOT_LANGUAGES", ()))
         reads = tuple(dict.fromkeys((*emits, *snapshot_langs)))
@@ -118,9 +118,9 @@ class ModuleIndexerAdapter:
         return self._descriptor
 
     def version(self) -> str | None:
-        import engine_tools
+        from daodan.core import engine_tools
         if self._indexer_name in ("java", "kotlin"):
-            from indexers import jvm
+            from daodan.core.indexers import jvm
             return str(jvm.VERSION)
         if self._indexer_name == "rust":
             return str(engine_tools.RUST_ANALYZER_RELEASE)
@@ -157,7 +157,7 @@ def adapter_for(indexer_name: str) -> ModuleIndexerAdapter:
 
 def build_analyzer_router() -> Router[str, CodeGraphStrategy]:
     """Build a `Router` mapping each emitted language to its owning `CodeGraphStrategy`."""
-    import indexers
+    from daodan.core import indexers
     router: Router[str, CodeGraphStrategy] = Router("analyzers")
     for module in indexers.analyzers():
         indexer_name = module.__name__.rsplit(".", 1)[-1]

@@ -18,22 +18,20 @@ from collections import Counter, defaultdict, deque
 from pathlib import Path, PurePosixPath
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-if str(SCRIPT_DIR) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_DIR))
 
-import confinement  # noqa: E402
-import entries  # noqa: E402
-import flows  # noqa: E402
-import modules  # noqa: E402
-import premap
-import pipeline  # noqa: E402
-import service_registry  # noqa: E402
-import technologies  # noqa: E402
-import system_map  # noqa: E402
-from premap.compose import is_compose_file  # noqa: E402
-from run_store import _write_json_atomic
-from store_graph import source_stamp
-from snapshot_store import open_snapshot  # noqa: E402
+from daodan.core import confinement  # noqa: E402
+from daodan.core import entries  # noqa: E402
+from daodan.core import flows  # noqa: E402
+from daodan.core import modules  # noqa: E402
+from daodan.core import premap
+from daodan.core import pipeline  # noqa: E402
+from daodan.core import service_registry  # noqa: E402
+from daodan.core import technologies  # noqa: E402
+from daodan.core import system_map  # noqa: E402
+from daodan.core.premap.compose import is_compose_file  # noqa: E402
+from daodan.core.run_store import _write_json_atomic
+from daodan.core.store_graph import source_stamp
+from daodan.core.snapshot_store import open_snapshot  # noqa: E402
 
 SCHEMA = "daodan/system-brief/v1"
 LIMIT = 31_800      # characters of an answer as JSON: on a private case a brief answer of 31.8 KB passed the host's

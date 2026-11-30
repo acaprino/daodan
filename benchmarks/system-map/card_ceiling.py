@@ -44,12 +44,12 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "daodan" / "core"))
-from edge_view import uncertainty  # noqa: E402
-import flow_paths  # noqa: E402
-import flows  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from daodan.core.edge_view import uncertainty  # noqa: E402
+from daodan.core import flow_paths  # noqa: E402
+from daodan.core import flows  # noqa: E402
 import possible  # noqa: E402
-import system_map  # noqa: E402
+from daodan.core import system_map  # noqa: E402
 
 BUCKETS = ("provata", "effetto non esprimibile", "nessuna scheda all'ingresso", "tagliata dalla scheda", "buco del grafo")
 key = system_map.key

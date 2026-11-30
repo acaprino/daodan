@@ -102,7 +102,7 @@ def _image(container):
 
 def from_yaml(rel: str, doc) -> dict:
     """The jobs of a workflow document as `premap/renovate.py` reads them."""
-    from premap import renovate
+    from daodan.core.premap import renovate
     jobs = {}
     top_dir, top_shell = renovate._directory(doc), renovate._shell(doc)
     services = {}

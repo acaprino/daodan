@@ -1,6 +1,6 @@
 // The engine and the questions, in words: the engines to choose from, the key, how a question goes, the tools its answer took.
 import type { AppState, Engine } from './server.ts';
-import { ctx } from './snapshot.ts';
+import { ctx, isOpenedFile } from './snapshot.ts';
 import type { Snapshot } from './snapshot.ts';
 
 export const NO_ENGINE = 'none';  // the choice of no engine: a select takes an empty value as no choice at all
@@ -23,7 +23,9 @@ export const askFailed = (state: string | undefined) => state !== undefined && s
 
 // Why a question cannot be asked now; empty when it can.
 export const askReason = (s: Pick<Snapshot, 'server'>) =>
-  (!ctx(s) ? 'Seleziona prima una repository.' : s.server?.engine?.engine ? '' : 'Scegli e salva prima un motore.');
+  (!ctx(s) ? 'Seleziona prima una repository.'
+    : isOpenedFile(s) ? 'Seleziona prima una repository: con un solo file .daodan il motore non legge i sorgenti.'
+    : s.server?.engine?.engine ? '' : 'Scegli e salva prima un motore.');
 export const isAsking = (s: Pick<Snapshot, 'server' | 'asked'>) => s.asked?.state === 'running' || s.server?.asked?.state === 'running';
 
 // What is said beside the button: that the engine is at work, or why it cannot be asked.

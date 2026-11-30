@@ -58,7 +58,7 @@ test('an edit carries the head it was made on; a path must be written; the state
 
 test('the network answers of a received file say host, answer, author and date, and are confirmed all or none', () => {
   assert.deepEqual(received.map(answerRow), [
-    { name: 'git.example.com', about: 'Sempre per questo progetto · bob · 2026-11-28 09:00:00 UTC' },  // the words of the answer
+    { name: 'git.example.com', about: 'Consenti sempre per il progetto · bob · 2026-11-28 09:00:00 UTC' },  // the words of the answer
     { name: 'bad.example.com', about: 'Blocca sempre · bob · 2026-11-27 18:30:00 UTC' },
   ]);
   assert.deepEqual(confirmAnswersBody(received, true), { hosts: ['git.example.com', 'bad.example.com'] });
@@ -121,4 +121,50 @@ test('the project is read with the graph, and a change made by hand is sent with
   assert.equal(asked('/api/app/project/network'), network + 2);
   assert.deepEqual(model.snapshot().project?.answers, []);
   assert.ok(notices.includes(confirmedAnswersWords(true)));
+});
+
+test('uploading a .daodan file activates its context, switches to the graph and loads its content', async () => {
+  const calls: { path: string; search: string; contentType: string | null }[] = [], sources: Source[] = [], notices: string[] = [];
+  const openedState = {
+    context: { repository: { owner: 'demo', name: 'shop' }, branch: '', commit: '1'.repeat(40), run_id: 'file-abc', opened_file: 'shop.daodan', name: 'Shop' },
+    job: { state: 'ready' }, run: null, engine: { engine: null, engines: [] }, project: { state: 'done', rev: 1 },
+  };
+  const answers: Record<string, unknown> = {
+    '/api/app/project/upload': { project: '/work/project.daodan', repository: { owner: 'demo', name: 'shop' }, state: openedState },
+    '/api/app/graph': { grouping: 'modules', nodes: [], open: [], edges: [], files: 1, unassigned: { count: 0 } },
+    '/api/app/project/history': { head: 1, revisions: [revision(1)] },
+    '/api/app/project/conflicts': { head: 1, conflicts: [] },
+    '/api/app/project/network': { answers: [] },
+  };
+  const model = createModel({
+    token: 't',
+    fetch: async (address, init) => {
+      const url = new URL(address, 'http://daodan.test');
+      const headers = (init?.headers ?? {}) as Record<string, string>;
+      calls.push({ path: url.pathname, search: url.search, contentType: headers['Content-Type'] ?? null });
+      return { status: 200, ok: true, json: async () => answers[url.pathname] ?? {} } as Response;
+    },
+    stream: () => { const source = new Source(); sources.push(source); return source as never; },
+    storage: () => ({ getItem: () => null, setItem() {} }),
+  });
+  model.start(text => { notices.push(text); });
+  sources[0].send('app', { context: null, job: { state: 'idle' }, run: null, engine: { engine: null, engines: [] } });
+  await turn();
+  const file = new File([new Uint8Array([1, 2, 3])], 'shop.daodan');
+  assert.equal(await model.uploadProject(file), true);
+  for (let i = 0; i < 5; i++) await turn();
+  const uploaded = calls.find(call => call.path === '/api/app/project/upload');
+  assert.deepEqual(uploaded, { path: '/api/app/project/upload', search: '?name=shop.daodan', contentType: 'application/octet-stream' });
+  assert.equal(model.snapshot().kept.screen, 'graph');
+  assert.equal(model.snapshot().server?.context?.opened_file, 'shop.daodan');
+  const graphsBefore = calls.filter(call => call.path === '/api/app/graph').length;
+  const historiesBefore = calls.filter(call => call.path === '/api/app/project/history').length;
+  assert.equal(graphsBefore, 1);
+  assert.equal(model.snapshot().project?.head, 1);
+  assert.ok(notices.includes('File di progetto aperto: shop.daodan.'));
+  // Re-uploading another copy with the same run_id and revision still reloads graph and history once.
+  assert.equal(await model.uploadProject(file), true);
+  for (let i = 0; i < 5; i++) await turn();
+  assert.equal(calls.filter(call => call.path === '/api/app/graph').length, graphsBefore + 1);
+  assert.equal(calls.filter(call => call.path === '/api/app/project/history').length, historiesBefore + 1);
 });

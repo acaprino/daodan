@@ -12,9 +12,8 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 CORPUS = ROOT / "benchmarks/project-model"
-sys.path.insert(0, str(ROOT / "daodan/core"))
-import service_registry  # noqa: E402
-import stack_analyser  # noqa: E402
+from daodan.core import service_registry  # noqa: E402
+from daodan.core import stack_analyser  # noqa: E402
 from test_codebase_map_stack_recognition import fact, package_signs, recognized  # noqa: E402
 
 

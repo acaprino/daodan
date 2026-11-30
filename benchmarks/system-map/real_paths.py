@@ -20,9 +20,9 @@ import tempfile
 import time
 
 REPO = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(REPO / "daodan" / "core"))
+sys.path.insert(0, str(REPO))
 
-from mcp_service import MapService  # noqa: E402
+from daodan.core.mcp_service import MapService  # noqa: E402
 
 RUN = "real-paths"
 HERE = Path(__file__).resolve().parent

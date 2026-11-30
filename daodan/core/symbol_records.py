@@ -2,7 +2,7 @@
 line spans, body hashes and declared signatures."""
 from __future__ import annotations
 
-from source_files import hash_text
+from daodan.core.source_files import hash_text
 
 
 # A signature value (an annotation, a default, a decorator) longer than this

@@ -15,12 +15,12 @@ import pytest
 
 HERE = Path(__file__).resolve().parent
 SCRIPTS = HERE.parent / "daodan/core"
-for path in (str(SCRIPTS), str(HERE)):
+for path in (str(HERE),):
     if path not in sys.path:
         sys.path.insert(0, path)
-import resolve_edges  # noqa: E402
-import snapshot  # noqa: E402
-from indexers import css, runtime  # noqa: E402
+from daodan.core import resolve_edges  # noqa: E402
+from daodan.core import snapshot  # noqa: E402
+from daodan.core.indexers import css, runtime  # noqa: E402
 from test_codebase_map_css_graph import project_copy, replayer  # noqa: E402
 
 SPEC = next(spec for spec in resolve_edges.ENGINES if spec.name == "stylesheet")

@@ -6,15 +6,15 @@ from pathlib import Path
 import sqlite3
 import tempfile
 
-from snapshot_store import open_snapshot, _pack, _unpack
-from semantic_store import semantic_reader, install_edge_view
-from store_graph_metrics import metric_metadata
+from daodan.core.snapshot_store import open_snapshot, _pack, _unpack
+from daodan.core.semantic_store import semantic_reader, install_edge_view
+from daodan.core.store_graph_metrics import metric_metadata
 
 
 @contextmanager
 def temporary_snapshot(target, *, parse_results=None):
     """Own one snapshot for a standalone operation; workflow callers pass their run snapshot."""
-    import snapshot
+    from daodan.core import snapshot
     with tempfile.TemporaryDirectory(prefix="map-analysis-") as temporary:
         path = Path(temporary) / "manifest.sqlite"
         snapshot.read_project(target, path, parse_results=parse_results)
@@ -25,7 +25,7 @@ def temporary_snapshot(target, *, parse_results=None):
 @contextmanager
 def consumer_reader(store, *, fresh=False, observations=None, engine_store=None):
     """Fresh means the snapshot was extracted by this very operation."""
-    from store_graph import _preflight
+    from daodan.core.store_graph import _preflight
     with ExitStack() as stack:
         db = stack.enter_context(semantic_reader(store))
         if fresh:
@@ -129,7 +129,7 @@ def file_analysis(store, db, rel, limit=100):
 
 def _importing_symbols(store, db, source_key, symbols, searched):
     """Apply the existing import-binding policy to indexed module targets."""
-    from snapshot import _python_module_candidates
+    from daodan.core.snapshot import _python_module_candidates
     root, source = Path(store["root"]), Path(store["root"]) / source_key
     target = root / store["target"]
     default_export = (store.get_file(source_key, semantic=False) or {}).get("default_export")
@@ -177,7 +177,7 @@ def _importing_symbols(store, db, source_key, symbols, searched):
 
 def find_usages(store, db, symbols, source_file, project_root, *, limit=None, observations=None):
     """Count complete matches on disk, then decode only the requested sample."""
-    from usage_finder import (UsageLocation, UsageResult, SEARCH_EXTENSIONS, SOURCE_EXTENSIONS,
+    from daodan.core.usage_finder import (UsageLocation, UsageResult, SEARCH_EXTENSIONS, SOURCE_EXTENSIONS,
                               DEFAULT_EXCLUDES, is_excluded, _is_same_file, _classify_usage,
                               _source_module_for, _import_patterns)
     root = Path(store["root"])

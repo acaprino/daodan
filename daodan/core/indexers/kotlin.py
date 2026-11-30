@@ -29,8 +29,8 @@ import json
 import re
 from pathlib import Path
 
-import code_graph
-from engine_tools import KOTLIN_ANALYSIS, KOTLIN_COMPILER, KOTLIN_OPT_INS, KOTLIN_RUNTIME
+from daodan.core import code_graph
+from daodan.core.engine_tools import KOTLIN_ANALYSIS, KOTLIN_COMPILER, KOTLIN_OPT_INS, KOTLIN_RUNTIME
 
 OVERLOAD = re.compile(r"^(.*[#/])([^#/().]+|`[^`]+`)\((?:\+\d+)?\)\.$")  # owner, name of a method symbol
 OPERATORS = {"indexed read": "get", "indexed assignment": "set", "for loop": "iterator",
@@ -272,7 +272,7 @@ fi
 def ask_inputs() -> dict[str, Path]:
     """What the session needs in the container: its source, the compiler's jars and the Analysis API's, each
     downloaded once on the host and checked with its pinned sha256 (`jvm.maven_jars`)."""
-    from indexers import jvm
+    from daodan.core.indexers import jvm
     return {f"{ASK}/KotlinAsk.kt": SOURCE, **jvm.maven_jars(f"{ASK}/compiler", KOTLIN_COMPILER),
             **jvm.maven_jars(f"{ASK}/runtime", (KOTLIN_ANALYSIS, *KOTLIN_RUNTIME))}
 
@@ -280,7 +280,7 @@ def ask_inputs() -> dict[str, Path]:
 def structure(record: dict) -> dict:
     """What `index` takes from the pre-map: the folder of each build with its tools, the JDKs it states and, for
     Maven, each module with the source folders Maven's own model gives it."""
-    from indexers import jvm
+    from daodan.core.indexers import jvm
     return {"roots": jvm.build_roots(record), "tools": jvm.build_tools(record), "toolchains": jvm.toolchains(record),
             "modules": jvm.modules(record), "other_builds": jvm.other_builds(record)}
 
@@ -301,7 +301,7 @@ def index(project_dir: Path, work_dir: Path, files: list[str] | None = None, *, 
     reaches the hosts the project declares (`declared`, `preparation.declared`). Without a container,
     `unavailable`; without an index, `failed`. When the Kotlin `files` are all the build's own (`build_logic`),
     which the pre-map reads through Gradle and no Kotlin compile task compiles, nothing is built: `unavailable`."""
-    from indexers import jvm
+    from daodan.core.indexers import jvm
     if files is not None and all(build_logic(rel) for rel in files):
         return jvm.unavailable(f"the build's own Kotlin only ({len(files)} Gradle scripts and buildSrc files): the "
                                "pre-map reads them through Gradle, and no Kotlin compile task compiles them",
@@ -332,7 +332,7 @@ def finish(work_dir: Path, result: dict, runs: list[dict], out: Path) -> dict:
     """The contract from what came back into `out`: the index as scip-java wrote it (`scip-java-0.scip`), its
     forward-only copy (`index-forward.scip`), `kotlin-configs/` and the Analysis API's `kotlin-answers.jsonl`,
     placed in `work_dir`. A session that failed is a gap: the edges it would settle stay uncertain."""
-    from indexers import jvm
+    from daodan.core.indexers import jvm
     if result["state"] == "gap":
         return jvm.unavailable(result["cause"], result["remedy"])
     written = jvm.place(out / "index.scip", Path(work_dir) / "scip-java-0.scip")
@@ -361,74 +361,32 @@ def finish(work_dir: Path, result: dict, runs: list[dict], out: Path) -> dict:
 
 # The aggregator's reverse relationships, dropped from a copy of the index.
 
-def _encode_varint(value: int) -> bytes:
-    out = bytearray()
-    while True:
-        byte, value = value & 0x7F, value >> 7
-        out.append(byte | 0x80 if value else byte)
-        if not value:
-            return bytes(out)
-
-
-def _spans(data: bytes):
-    """`(number, wire, value, start, end)` of each field, `start:end` its raw bytes."""
-    at = 0
-    while at < len(data):
-        start = at
-        tag, at = code_graph._varint(data, at)
-        number, wire = tag >> 3, tag & 7
-        if wire == 0:
-            value, at = code_graph._varint(data, at)
-        elif wire == 2:
-            length, at = code_graph._varint(data, at)
-            value, at = data[at:at + length], at + length
-        elif wire in (1, 5):
-            value, at = data[at:at + (8 if wire == 1 else 4)], at + (8 if wire == 1 else 4)
-        else:
-            raise ValueError(f"unsupported wire type {wire}")
-        yield number, wire, value, start, at
-
-
-def _rebuilt(data: bytes, keep) -> tuple[bytes, int]:
-    """`data` without the fields `keep(number, wire, value)` refuses, and how many it refused."""
-    out, dropped = bytearray(), 0
-    for number, wire, value, start, end in _spans(data):
-        if keep(number, wire, value):
-            out += data[start:end]
-        else:
+def _drop_reverse_relationships(symbol_info, scip_pb2) -> int:
+    """Drop relationships marking both reference and implementation; returns how many were dropped."""
+    kept, dropped = [], 0
+    for rel in symbol_info.relationships:
+        if rel.is_reference and rel.is_implementation:
             dropped += 1
-    return bytes(out), dropped
-
-
-def _information(data: bytes) -> tuple[bytes, int]:
-    def keep(number, wire, value):
-        if number != 4 or wire != 2:
-            return True
-        flags = {field: item for field, kind, item in code_graph._fields(value) if kind == 0}
-        return not (flags.get(2) and flags.get(3))  # is_reference and is_implementation: the reverse one
-    return _rebuilt(data, keep)
+        else:
+            copy = scip_pb2.Relationship()
+            copy.CopyFrom(rel)
+            kept.append(copy)
+    if dropped:
+        del symbol_info.relationships[:]
+        for copy in kept:
+            symbol_info.relationships.add().CopyFrom(copy)
+    return dropped
 
 
 def forward_only(source: Path, out: Path) -> int:
     """Write `source` without the aggregator's reverse relationships; returns how many were dropped."""
-    data, total, result = Path(source).read_bytes(), 0, bytearray()
-    for number, wire, value, start, end in _spans(data):
-        if wire == 2 and number in (2, 3):
-            if number == 2:  # Document: its SymbolInformation entries are field 3
-                parts, count = bytearray(), 0
-                for field, kind, item, begin, stop in _spans(value):
-                    if field == 3 and kind == 2:
-                        item, dropped = _information(item)
-                        count += dropped
-                        parts += _encode_varint(field << 3 | 2) + _encode_varint(len(item)) + item
-                    else:
-                        parts += value[begin:stop]
-                value = bytes(parts)
-            else:  # external SymbolInformation
-                value, count = _information(value)
-            total += count
-            result += _encode_varint(number << 3 | 2) + _encode_varint(len(value)) + value
-        else:
-            result += data[start:end]
-    Path(out).write_bytes(bytes(result))
+    from daodan.core import scip_pb2
+    parsed = scip_pb2.Index.FromString(Path(source).read_bytes())
+    total = 0
+    for document in parsed.documents:
+        for info in document.symbols:
+            total += _drop_reverse_relationships(info, scip_pb2)
+    for info in parsed.external_symbols:
+        total += _drop_reverse_relationships(info, scip_pb2)
+    Path(out).write_bytes(parsed.SerializeToString())
     return total

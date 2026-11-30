@@ -146,11 +146,11 @@ def _entries(found: list[dict]) -> dict:
 
 
 def _measure(name: str) -> dict:
-    import premap
+    from daodan.core import premap
     import premap_replay
-    import service_registry
-    import snapshot
-    import stack_recognition
+    from daodan.core import service_registry
+    from daodan.core import snapshot
+    from daodan.core import stack_recognition
     stack._image_tool()
     started = time.monotonic()
     project = stack._project(name)
@@ -188,7 +188,7 @@ def _measure(name: str) -> dict:
 @app.function(cpu=1.0, memory=4096, timeout=stack.TIMEOUT + stack.FIXTURE_TIMEOUT + 300,
               volumes={"/results": stack.volume})
 def run_batch(names: list[str]) -> dict:
-    sys.path[:0] = [f"/repo/{stack.SCRIPTS}", "/repo/benchmarks/project-model", "/repo/benchmarks/project-model/tools"]
+    sys.path[:0] = ["/repo", "/repo/benchmarks/project-model", "/repo/benchmarks/project-model/tools"]
     import fork_stack
     code = code_hash(Path("/repo"))
     print("code", code, flush=True)
@@ -218,10 +218,10 @@ def listing() -> dict[str, str]:
 
 
 def fetch(names: list[str]) -> None:
-    sys.path[:0] = [str(REPO / "benchmarks/project-model/tools"), str(REPO / stack.SCRIPTS)]
+    sys.path[:0] = [str(REPO / "benchmarks/project-model/tools"), str(REPO)]
     import fork_stack
-    import service_registry
-    import stack_analyser
+    from daodan.core import service_registry
+    from daodan.core import stack_analyser
     local, records, errors, codes, executed = code_hash(REPO), {}, {}, set(), {}
     for name in names:
         try:

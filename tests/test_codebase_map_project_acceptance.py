@@ -21,15 +21,13 @@ import pytest
 
 HERE = Path(__file__).resolve().parent
 SCRIPTS = HERE.parent / "daodan/core"
-if str(SCRIPTS) not in sys.path:
-    sys.path.insert(0, str(SCRIPTS))
 
-import app as launcher  # noqa: E402
-import mcp_service  # noqa: E402
-import node_model  # noqa: E402
-import project_file  # noqa: E402
-import repository  # noqa: E402
-from project_file import ProjectError  # noqa: E402
+from daodan.core import app as launcher  # noqa: E402
+from daodan.core import mcp_service  # noqa: E402
+from daodan.core import node_model  # noqa: E402
+from daodan.core import project_file  # noqa: E402
+from daodan.core import repository  # noqa: E402
+from daodan.core.project_file import ProjectError  # noqa: E402
 
 CLEAN = {"GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1", "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t",
          "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@t"}

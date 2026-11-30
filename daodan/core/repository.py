@@ -21,7 +21,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from tree_scope import GIT_OPTIONS, git_executable
+from daodan.core.tree_scope import GIT_OPTIONS, git_executable
 
 ADDRESS = re.compile(r"(?:https://)?github\.com/([A-Za-z0-9](?:[A-Za-z0-9-]{0,38}))/([A-Za-z0-9._-]{1,100}?)(?:\.git)?/?")
 BRANCH = re.compile(r"[A-Za-z0-9][A-Za-z0-9._/-]{0,199}")  # what a listed branch may be called to be asked for

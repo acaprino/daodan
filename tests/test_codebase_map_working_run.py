@@ -15,13 +15,11 @@ from pathlib import Path
 from unittest import mock
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
-if str(SCRIPTS) not in sys.path:
-    sys.path.insert(0, str(SCRIPTS))
-import mcp_service  # noqa: E402
-import modules  # noqa: E402
-import resolve_edges  # noqa: E402
-import retrieval  # noqa: E402
-import snapshot  # noqa: E402
+from daodan.core import mcp_service  # noqa: E402
+from daodan.core import modules  # noqa: E402
+from daodan.core import resolve_edges  # noqa: E402
+from daodan.core import retrieval  # noqa: E402
+from daodan.core import snapshot  # noqa: E402
 
 
 def run_bytes(run: Path) -> dict:
@@ -104,7 +102,7 @@ class WorkingRunTests(unittest.TestCase):
 
     def test_a_scan_step_that_stops_the_run_is_said_by_the_refresh(self):
         """The refresh reads the scan's result, the first step's: its failure is said."""
-        import pipeline
+        from daodan.core import pipeline
         self.edit("app.py", "def greet():\n    return 'hello'\n")
         stop = pipeline.StepFailed("the snapshot cannot be read: broken", "write the snapshot again")
         with mock.patch.object(pipeline.FindModules, "run", side_effect=stop):
@@ -154,8 +152,8 @@ class WorkingRunTests(unittest.TestCase):
     def test_the_first_refresh_keeps_the_signs_of_the_full_scan_sources_it_does_not_run(self):
         """A source the refresh does not run (here the host check) keeps its signs, with the full scan's `scan`, in the
         working run born from the published one."""
-        import stack_recognition
-        import technologies
+        from daodan.core import stack_recognition
+        from daodan.core import technologies
         hosts = {"sign": "host", "value": "redis", "path": "src/app.py", "line": 1, "strength": "declared",
                     "source": "registry_hosts"}
         redis = {"id": "redis", "name": "Redis", "kind": "service", "category": "service", "type": "altro",
@@ -184,15 +182,15 @@ class WorkingRunTests(unittest.TestCase):
         self.assertEqual(self.refresh()["status"], "fresh")
         self.edit("app.py", "def greet():\n    return 'queued'\n")
         active = snapshot._hold(self.working / ".refresh.lock", wait=True)
-        command = [sys.executable, "-B", str(SCRIPTS / "snapshot.py"), "refresh", str(self.project)]
-        waiting = subprocess.Popen(command, stdout=subprocess.PIPE, text=True)
+        command = [sys.executable, "-B", "-m", "daodan.core.snapshot", "refresh", str(self.project)]
+        waiting = subprocess.Popen(command, cwd=SCRIPTS.parents[1], stdout=subprocess.PIPE, text=True)
         try:
             deadline = time.monotonic() + 20
             while (probe := snapshot._hold(self.working / ".refresh-queue.lock", wait=False)) is not None:
                 probe.unlink()  # free: the child has not taken the queue slot yet
                 self.assertLess(time.monotonic(), deadline)
                 time.sleep(0.05)
-            dropped = subprocess.run(command, capture_output=True, text=True)
+            dropped = subprocess.run(command, cwd=SCRIPTS.parents[1], capture_output=True, text=True)
             self.assertEqual(json.loads(dropped.stdout)["status"], "queued")
             self.assertIsNone(waiting.poll())
         finally:
@@ -203,14 +201,14 @@ class WorkingRunTests(unittest.TestCase):
 
     def test_3_two_refreshes_at_once_leave_an_intact_snapshot(self):
         self.edit("app.py", "def greet():\n    return 'concurrent'\n")
-        command = [sys.executable, "-B", str(SCRIPTS / "snapshot.py"), "refresh", str(self.project)]
-        processes = [subprocess.Popen(command, stdout=subprocess.PIPE, text=True) for _ in range(2)]
+        command = [sys.executable, "-B", "-m", "daodan.core.snapshot", "refresh", str(self.project)]
+        processes = [subprocess.Popen(command, cwd=SCRIPTS.parents[1], stdout=subprocess.PIPE, text=True) for _ in range(2)]
         outcomes = sorted(json.loads(p.communicate(timeout=120)[0])["status"] for p in processes)
         self.assertEqual([p.returncode for p in processes], [0, 0])
         self.assertIn("fresh", outcomes)
         self.assertTrue(set(outcomes) <= {"fresh", "unchanged", "queued"}, outcomes)
         self.assertIsNone(self.gate())
-        from snapshot_store import open_snapshot
+        from daodan.core.snapshot_store import open_snapshot
         with open_snapshot(self.working / "snapshot/manifest.sqlite") as store:
             snapshot.validate_reuse_manifest(store)
             self.assertEqual(store.file_count, 11)
@@ -365,17 +363,17 @@ class WorkingRunTests(unittest.TestCase):
         self.refresh()
         self.edit("app.py", "def greet():\n    return 'cli'\n")
         manifest = self.working / "snapshot/manifest.sqlite"
-        for args in (["snapshot.py", "search", str(manifest), "--query", "greet"],
-                     ["source_reader.py", "read", str(manifest), "--path", "src/app.py", "--full"]):
+        for args in (["snapshot", "search", str(manifest), "--query", "greet"],
+                     ["source_reader", "read", str(manifest), "--path", "src/app.py", "--full"]):
             with self.subTest(args=args[:2]):
-                proc = subprocess.run([sys.executable, "-B", str(SCRIPTS / args[0]), *args[1:]],
-                                      capture_output=True, text=True)
+                proc = subprocess.run([sys.executable, "-B", "-m", f"daodan.core.{args[0]}", *args[1:]],
+                                      cwd=SCRIPTS.parents[1], capture_output=True, text=True)
                 self.assertEqual(proc.returncode, 1, proc.stderr)
                 self.assertEqual(json.loads(proc.stdout)["state"], "needs_refresh")
 
     def hook(self, payload):
-        return subprocess.run([sys.executable, "-B", str(SCRIPTS / "snapshot.py"), "hook"],
-                              input=json.dumps({"cwd": str(self.project), **payload}),
+        return subprocess.run([sys.executable, "-B", "-m", "daodan.core.snapshot", "hook"],
+                              cwd=SCRIPTS.parents[1], input=json.dumps({"cwd": str(self.project), **payload}),
                               capture_output=True, text=True)
 
     def test_5_hook_filters(self):
@@ -497,8 +495,8 @@ class WorkingRunTests(unittest.TestCase):
     def test_7_a_premap_that_comes_with_the_project_gives_the_container_no_command(self):
         """The pre-map carries what the container runs: the CI's steps before the tests. One the repository brings
         beside Daodan's own snapshot, fresh by its digest, is not read."""
-        import dynamic
-        import premap
+        from daodan.core import dynamic
+        from daodan.core import premap
         manifest = self.published / "snapshot/manifest.sqlite"
         step = {"declared_in": ".github/workflows/ci.yml.jobs.test.steps.0", "tests": "pyproject.toml", "cwd": ".",
                 "run": "touch /tmp/daodan-mark"}
@@ -510,7 +508,7 @@ class WorkingRunTests(unittest.TestCase):
         self.ship(".daodan/map/runs/base/snapshot/premap.json")
         with self.assertRaisesRegex(ValueError, "came with the project"):
             premap.ensure(manifest)
-        import pipeline
+        from daodan.core import pipeline
         with self.assertRaisesRegex(ValueError, "came with the project"):
             pipeline.run(manifest, stop="find_modules")
 
@@ -527,13 +525,13 @@ class WorkingRunTests(unittest.TestCase):
             with self.subTest(name), self.assertRaisesRegex(ValueError, "came with the project"):
                 call()
         manifest = self.published / "snapshot/manifest.sqlite"
-        proc = subprocess.run([sys.executable, "-B", str(SCRIPTS / "snapshot.py"), "search", str(manifest),
-                               "--query", "greet"], capture_output=True, text=True)
+        proc = subprocess.run([sys.executable, "-B", "-m", "daodan.core.snapshot", "search", str(manifest),
+                               "--query", "greet"], cwd=SCRIPTS.parents[1], capture_output=True, text=True)
         self.assertNotEqual(proc.returncode, 0)
         self.assertIn("came with the project", proc.stdout + proc.stderr)
         (self.root / "runs/next").mkdir()
-        proc = subprocess.run([sys.executable, "-B", str(SCRIPTS / "snapshot.py"), "carry", str(self.published),
-                               str(self.root / "runs/next")], capture_output=True, text=True)
+        proc = subprocess.run([sys.executable, "-B", "-m", "daodan.core.snapshot", "carry", str(self.published),
+                               str(self.root / "runs/next")], cwd=SCRIPTS.parents[1], capture_output=True, text=True)
         self.assertEqual((proc.returncode, "came with the project" in proc.stderr), (2, True), proc.stderr)
         self.assertEqual(list((self.root / "runs/next").iterdir()), [])
 
@@ -550,7 +548,7 @@ class WorkingRunTests(unittest.TestCase):
         self.assertEqual(self.service.create_run("src", "mine", engine=False)["run_id"], "mine")
 
     def test_7_a_repository_that_does_not_list_what_it_tracks_is_not_trusted(self):
-        import run_store
+        from daodan.core import run_store
         real = subprocess.run
 
         def git(command, **options):

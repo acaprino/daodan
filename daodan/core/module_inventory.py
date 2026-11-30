@@ -9,10 +9,10 @@ import os
 from pathlib import Path, PurePosixPath
 import re
 
-import confinement
-import snapshot
-import source_files
-from tree_scope import DEPENDENCY_DIRS, READ_DOT_DIRECTORIES, Perimeter, workspace_glob
+from daodan.core import confinement
+from daodan.core import snapshot
+from daodan.core import source_files
+from daodan.core.tree_scope import DEPENDENCY_DIRS, READ_DOT_DIRECTORIES, Perimeter, workspace_glob
 
 EMPTY_DIRECTORY = "directory holds no inventoried file"
 

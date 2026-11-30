@@ -37,8 +37,9 @@ LANGUAGE = "python"
 sys.path.insert(0, str(HERE) if LOCAL else "/audit")
 sys.path.insert(0, SCRIPTS)
 import plugin_scripts  # noqa: E402
-import code_graph as scip_graph  # noqa: E402
-import indexers.python  # noqa: E402
+from daodan.core import code_graph as scip_graph  # noqa: E402
+from daodan.core import indexers  # noqa: E402
+from daodan.core.indexers import python
 from modal_audit import _run, _source  # noqa: E402
 
 CASES = {
@@ -153,7 +154,7 @@ def local_manifest(folder: Path) -> Path:
     """A copy of the stored snapshot whose root is the snapshot's source extracted into `folder/snapshot-src`."""
     import shutil
     import sqlite3
-    from snapshot_store import _pack
+    from daodan.core.snapshot_store import _pack
     copy = folder / "snapshot/manifest-local.sqlite"
     shutil.copyfile(folder / "snapshot/manifest.sqlite", copy)
     with sqlite3.connect(copy) as connection:

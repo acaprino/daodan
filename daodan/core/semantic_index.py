@@ -11,8 +11,8 @@ import hashlib
 import json
 from pathlib import Path
 
-from tree_scope import Perimeter
-import resolution
+from daodan.core.tree_scope import Perimeter
+from daodan.core import resolution
 
 # One vocabulary with semantic_store: both owners of the source graph answer with
 # the same target kinds and the same reasons, because resolution.py holds the policy.
@@ -28,7 +28,7 @@ def _manifest_signature(manifest: dict) -> str:
 
 
 def _allowed(path: Path, rel: str, root: Path, target: Path, perimeter: Perimeter) -> bool:
-    from snapshot import is_forbidden
+    from daodan.core.snapshot import is_forbidden
 
     return (target.is_relative_to(root) and path.is_relative_to(target if target.is_dir() else target.parent)
             and (target.is_dir() or path == target) and perimeter.covers(path)
@@ -37,7 +37,7 @@ def _allowed(path: Path, rel: str, root: Path, target: Path, perimeter: Perimete
 
 def _index_reusable(index: dict | None, manifest: dict, observations: dict | None) -> bool:
     """Reuse only a complete observed-source operation in its current perimeter."""
-    from snapshot import parser_fingerprint
+    from daodan.core.snapshot import parser_fingerprint
 
     if (index is None or observations is None
             or index.get("parser_fingerprint") != parser_fingerprint()
@@ -138,7 +138,7 @@ def _validate(payload, data: bytes) -> str | None:
 
 
 def _source_entries(manifest: dict, observations: dict | None):
-    from snapshot import MAX_FILE_BYTES, parser_fingerprint
+    from daodan.core.snapshot import MAX_FILE_BYTES, parser_fingerprint
 
     root = Path(manifest.get("root") or ".").resolve()
     target = (root / (manifest.get("target") or ".")).resolve()
@@ -213,7 +213,7 @@ def build_semantic_index(manifest: dict, *, import_graph: dict | None = None,
     retained for snippets and bounded lexical fallback. Private underscore fields
     are operation-local caches and must be omitted from persisted/public views.
     """
-    from snapshot import resolved_imports
+    from daodan.core.snapshot import resolved_imports
 
     root, target, fingerprint, source_text, data_by_file, coverage, payloads = _source_entries(manifest, source_observations)
     graph = resolved_imports(manifest) if import_graph is None else import_graph

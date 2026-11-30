@@ -1,5 +1,5 @@
 // The repository, in words: its address, what the check found, how its preparation goes, and the facts of the run in view.
-import { ctx, slug } from './snapshot.ts';
+import { ctx, isOpenedFile, slug } from './snapshot.ts';
 import type { Snapshot } from './snapshot.ts';
 import type { Checked, Context, Job } from './server.ts';
 
@@ -26,7 +26,7 @@ export const accessible = (s: Pick<Snapshot, 'checked'>) => (s.checked?.state ==
 // another one.
 export function sameChoice(s: Pick<Snapshot, 'server' | 'kept' | 'checked' | 'branch'>): boolean {
   const c = ctx(s), url = s.kept.repositoryUrl, repo = accessible(s);
-  if (!c || (url.trim() && repositorySlug(url)?.toLowerCase() !== slug(c).toLowerCase())) return false;
+  if (!c || isOpenedFile(s) || (url.trim() && repositorySlug(url)?.toLowerCase() !== slug(c).toLowerCase())) return false;
   return !repo || (s.branch === c.branch && repo.branches.some(b => b.name === c.branch && b.commit === c.commit));
 }
 // What starts again when another repository or branch is chosen.
@@ -60,10 +60,18 @@ export const short = (commit: string) => commit.slice(0, 12);
 // The facts of the run in view, to read and copy.
 export function repositoryContext(s: Pick<Snapshot, 'server'>): { name: string; value: string }[] {
   const c: Context | null = ctx(s);
-  return c ? [
+  if (!c) return [];
+  if (c.opened_file) {
+    return [
+      { name: 'Progetto', value: slug(c) },
+      { name: 'File', value: c.opened_file },
+      ...(c.commit ? [{ name: 'Commit', value: short(c.commit) }] : []),
+    ];
+  }
+  return [
     { name: 'Repository', value: slug(c) },
     { name: 'Branch', value: c.branch },
     { name: 'Commit', value: short(c.commit) },
     { name: 'Run', value: c.run_id },
-  ] : [];
+  ];
 }

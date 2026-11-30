@@ -18,8 +18,8 @@ import re
 import tomllib
 import xml.etree.ElementTree as ET
 
-from build_units import pom_version
-import confinement
+from daodan.core.build_units import pom_version
+from daodan.core import confinement
 
 NAME, VERSION, RANK = "jvm-files", "daodan/premap/v5", "reader"
 DAEMON = "gradle/gradle-daemon-jvm.properties"  # what `updateDaemonJvm` writes: the JDK a Gradle build's daemon runs on

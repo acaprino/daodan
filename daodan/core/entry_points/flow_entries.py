@@ -7,8 +7,8 @@ from functools import lru_cache
 from pathlib import Path, PurePosixPath
 import posixpath
 
-import confinement
-from snapshot_store import open_snapshot
+from daodan.core import confinement
+from daodan.core.snapshot_store import open_snapshot
 
 
 def service_and_workflow_entries(report):
@@ -102,7 +102,7 @@ def declarations(units, store):
 
 
 def read_record(manifest):
-    import premap
+    from daodan.core import premap
     path = premap.path(manifest)
     confinement.reject_link_chain(path)
     report = json.loads(path.read_text(encoding="utf-8"))
@@ -113,9 +113,9 @@ def read_record(manifest):
 
 def evidence(manifest):
     """Load and validate the pre-map and the record of the entry points once for all of their flow-entry readers."""
-    import entry_points
-    from entry_points import FRAMEWORK_SOURCES, noir
-    from premap import module_graph, python_build, renovate
+    from daodan.core import entry_points
+    from daodan.core.entry_points import FRAMEWORK_SOURCES, noir
+    from daodan.core.premap import module_graph, python_build, renovate
     manifest = Path(manifest)
     try:
         report = read_record(manifest)

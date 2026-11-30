@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 import re
 
-from snapshot_store import SnapshotStore
+from daodan.core.snapshot_store import SnapshotStore
 
 
 SYMBOLS_AT_SCHEMA = "daodan/symbols-at/v1"

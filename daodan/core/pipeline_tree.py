@@ -28,8 +28,6 @@ import sys
 from pathlib import Path
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-if str(SCRIPT_DIR) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_DIR))
 
 OUT = SCRIPT_DIR.parents[1] / "viewer" / "pipeline" / "data.ts"
 HEAD = ("// Written by daodan/core/pipeline_tree.py from the code's declarations: not edited by hand. `python pipeline_tree.py build`\n"
@@ -46,21 +44,21 @@ def _is_release(value: str) -> bool:
 
 def declared() -> dict:
     """What the code declares: sources, analyzers, observers, languages, and the version of each tool by the name of its row."""
-    import container
-    import dynamic
-    import engine_tools
-    import entry_points
-    import file_formats
-    import format_catalog
-    import indexers
-    import languages
-    import premap
-    import preparation
-    import secret_mask
-    import stack_analyser
-    from dynamic import app as dynamic_app, callgrind
-    from indexers import components, jvm, python as scip_python, runtime
-    from languages import detect
+    from daodan.core import container
+    from daodan.core import dynamic
+    from daodan.core import engine_tools
+    from daodan.core import entry_points
+    from daodan.core import file_formats
+    from daodan.core import format_catalog
+    from daodan.core import indexers
+    from daodan.core import languages
+    from daodan.core import premap
+    from daodan.core import preparation
+    from daodan.core import secret_mask
+    from daodan.core import stack_analyser
+    from daodan.core.dynamic import app as dynamic_app, callgrind
+    from daodan.core.indexers import components, jvm, python as scip_python, runtime
+    from daodan.core.languages import detect
     sources = (*premap.SOURCES, *entry_points.SOURCES)
     versions = {source.NAME: str(source.VERSION) for source in sources if _is_release(str(source.VERSION))}
     analyzers = []
@@ -76,7 +74,7 @@ def declared() -> dict:
     for observer in observers:
         if "callgrind" in observer["name"]:
             versions[observer["name"]] = "Valgrind " + callgrind.VALGRIND_VERSION
-    readers = {language: importlib.import_module("languages." + module).__name__.replace(".", "/") + ".py"
+    readers = {language: importlib.import_module("daodan.core.languages." + module).__name__.removeprefix("daodan.core.").replace(".", "/") + ".py"
                for language, module in READERS.items()}
     read = [{"id": language, "extensions": [e for e, l in file_formats.SOURCES.items() if l == language], "reader_module": readers[language]}
             for language in languages.SUPPORTED_LANGUAGES if language in readers]
@@ -358,7 +356,7 @@ def check(decl: dict | None = None, written: str | None = None, ids: tuple[str, 
     their order (`pipeline.IDS`), which the numbered steps of the plan carry."""
     decl = declared() if decl is None else decl
     if ids is None:
-        import pipeline
+        from daodan.core import pipeline
         ids = pipeline.IDS
     data = tree(decl)
     rows, problems = data["rows"], []

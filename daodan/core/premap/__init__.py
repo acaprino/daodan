@@ -29,17 +29,15 @@ import tempfile
 import time
 
 SCRIPT_DIR = Path(__file__).resolve().parents[1]
-if str(SCRIPT_DIR) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_DIR))
 
-import confinement  # noqa: E402
-from build_units import normalize_pypi_name  # noqa: E402
-import module_derive  # noqa: E402
-import modules  # noqa: E402
-import preparation  # noqa: E402
-from snapshot_store import inventory_digest, open_snapshot  # noqa: E402
+from daodan.core import confinement  # noqa: E402
+from daodan.core.build_units import normalize_pypi_name  # noqa: E402
+from daodan.core import module_derive  # noqa: E402
+from daodan.core import modules  # noqa: E402
+from daodan.core import preparation  # noqa: E402
+from daodan.core.snapshot_store import inventory_digest, open_snapshot  # noqa: E402
 
-from premap import (angular_workspace, autotools, bazel, cargo, cmake, compose, dockerfile, dotnet,  # noqa: E402
+from daodan.core.premap import (angular_workspace, autotools, bazel, cargo, cmake, compose, dockerfile, dotnet,  # noqa: E402
                     gitmodules, go, gradle, jvm_files, make, maven, meson, module_graph, npm, npm_lock, npm_start,
                     npm_tests, project_files, python_build, python_tests, renovate, requirements, sbt, suffix_table, tsc,
                     uv)
@@ -66,6 +64,7 @@ IDENTITY = {  # the fields that make two entries one fact, from the strictest to
     # `dotnet`, `python_build`)
     "starts": (("root", "declared_in"),),
     "builds": (("root", "declared_in"),),  # how a module builds: what a start that reads compiled output needs
+    "targets": (("root", "surface"),),  # declared platform targets of an app whose surface may wait (e.g. Tauri mobile)
     "services": (("declared_in",),),  # a service container a CI job starts beside its steps: the dynamic step's too
     "configured_services": (("declared_in", "name"),),  # Compose declarations; not instructions to start containers
     "workflow_triggers": (("declared_in", "event"),),
@@ -301,8 +300,8 @@ def _run_facts(record: dict, context: Context) -> list[dict]:
 
 def _analyzers() -> list:
     """The analyzers' declarations (`indexers.analyzers`), loaded through the pass: an adapter imports it back."""
-    import engine_pass  # noqa: F401
-    import indexers
+    from daodan.core import engine_pass  # noqa: F401
+    from daodan.core import indexers
     return indexers.analyzers()
 
 
@@ -406,7 +405,7 @@ def python_runs(record: dict) -> list[dict]:
 # --------------------------------------------------------------- lifecycle
 
 def _snapshot_stamp(manifest: Path) -> list:
-    from store_graph import source_stamp
+    from daodan.core.store_graph import source_stamp
     wal = manifest.with_name(manifest.name + "-wal")
     try:
         wal_stamp = list(source_stamp(wal))
@@ -419,7 +418,7 @@ def binding_matches(manifest: Path, binding: dict) -> bool:
     """A persisted digest need not be recomputed when the manifest and its WAL have the same change clocks. A store
     that came with the project is refused first, as opening its snapshot refuses it (`open_snapshot`): the pre-map
     carries the commands the container runs."""
-    from run_store import own_store, store_of
+    from daodan.core.run_store import own_store, store_of
     held = store_of(manifest)
     if held is not None:
         own_store(held)
@@ -532,14 +531,14 @@ def _run(source, context: Context, runner, toolchains=(), refused=(),
 def _chosen(sources, tools) -> tuple:
     """`sources` without those `BUILD_TOOLS` names for no tool of `tools` (the registry ids the stack found): they run no
     command and state no gap. With `tools` None (no stack record of this inventory, or the tool did not run) all run."""
-    from router import CatalogRouter
+    from daodan.core.router import CatalogRouter
     sources = tuple(SOURCES if sources is None else sources)
     return CatalogRouter("premap.build_tools", BUILD_TOOLS, lambda source: source.NAME).select(sources, tools)
 
 
 def _tools(manifest: Path, digest: str):
     """The build tools the stack step found for the inventory of `digest` (`stack_recognition.named`)."""
-    import stack_recognition
+    from daodan.core import stack_recognition
     return stack_recognition.named(manifest, digest)
 
 
@@ -649,7 +648,7 @@ def egress_state(record: dict) -> dict:
     root = (record.get("binding") or {}).get("root")
     if not hosts or not root:
         return {}
-    import egress
+    from daodan.core import egress
     project = str(Path(root).resolve())  # `egress.project_of`: the store's root
     state, said = egress.load(project), egress.session(project)
     return {host: egress.decide(host, project, state, said) for host in hosts}
@@ -671,7 +670,7 @@ def ask_again(record: dict) -> None:
     root = (record.get("binding") or {}).get("root")
     if not root:
         return
-    import egress
+    from daodan.core import egress
     project = str(Path(root).resolve())
     tools = {status.get("source"): status.get("tools") or [""] for status in record.get("sources", ())}
     state, said = egress.load(project), egress.session(project)
@@ -690,7 +689,7 @@ def freshness(record: dict, runner) -> dict:
         return {"state": "stale", "reason": "the answer about a host a run asked for changed: it runs again with it"}
     unrun = [s for s in record.get("sources", []) if s.get("state") == "not_run"]
     if runner is not None and unrun:
-        from container import OFF_CAUSE
+        from daodan.core.container import OFF_CAUSE
         gaps = {g["source"]: g for g in record["gaps"] if g["kind"] == "model_not_run"}
         def disabled(source):
             gap = gaps.get(source["source"], {})

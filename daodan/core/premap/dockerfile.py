@@ -26,7 +26,7 @@ import posixpath
 import re
 import shlex
 
-from premap import compose
+from daodan.core.premap import compose
 
 NAME, VERSION, RANK = "buildkit", "v0.34.2", "model"  # github.com/moby/buildkit, released 2026-11-03
 TOOL = "daodan-dockerfile"

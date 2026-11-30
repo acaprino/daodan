@@ -13,8 +13,7 @@ import unittest
 from unittest import mock
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
-sys.path.insert(0, str(SCRIPTS))
-import snapshot
+from daodan.core import snapshot
 from read_manifest import read_manifest  # noqa: E402
 
 
@@ -27,7 +26,7 @@ class SnapshotStorageTests(unittest.TestCase):
 
     def api(self):
         self.assertTrue(hasattr(snapshot, "read_project"), "snapshot requires the streaming read_project API")
-        return importlib.import_module("snapshot_store")
+        return importlib.import_module("daodan.core.snapshot_store")
 
     def out(self, name="manifest.sqlite"):
         return self.root / ".daodan/map" / name
@@ -180,7 +179,7 @@ class SnapshotStorageTests(unittest.TestCase):
 
     def test_corrupt_record_shapes_raise_storage_errors(self):
         storage = self.api()
-        from snapshot_store import _pack
+        from daodan.core.snapshot_store import _pack
         snapshot.read_project(self.root, self.out())
         for column, value in (("header", []), ("semantic_header", {"header": [], "lists": ["references"]}),
                               ("semantic_header", {"header": {}, "lists": ["unknown"]})):
@@ -210,7 +209,7 @@ class SnapshotStorageTests(unittest.TestCase):
 
     def test_json_stream_handles_utf8_chunks_and_rejects_duplicates(self):
         storage = self.api()
-        import json_snapshot
+        from daodan.core import json_snapshot
         (self.root / "caf\u00e9.py").write_text("def caf\u00e9():\n    return '\u4e2d\U0001f600'\n", encoding="utf-8")
         value = read_manifest(self.root)
         self.out().parent.mkdir(parents=True, exist_ok=True)
@@ -225,7 +224,7 @@ class SnapshotStorageTests(unittest.TestCase):
 
     def test_json_numbers_across_every_decimal_and_exponent_chunk_boundary(self):
         storage = self.api()
-        import json_snapshot
+        from daodan.core import json_snapshot
         prefix = b'{"files":{},"schema":1,"root":".","target":".","score":'
         self.out().parent.mkdir(parents=True, exist_ok=True)
         path = self.out("numbers.json")
@@ -260,7 +259,7 @@ class SnapshotStorageTests(unittest.TestCase):
 
     def test_meta_code_says_so_when_the_snapshot_is_json(self):
         storage = self.api()
-        import semantic_store
+        from daodan.core import semantic_store
         legacy = self.out("legacy.json")
         snapshot.read_project(self.root, legacy, format="json")
 
@@ -274,9 +273,9 @@ class SnapshotStorageTests(unittest.TestCase):
 
     def test_writing_cards_never_touches_a_run_snapshot(self):
         storage = self.api()
-        import card_store
-        import semantic_store
-        from snapshot_store import artifact_digest
+        from daodan.core import card_store
+        from daodan.core import semantic_store
+        from daodan.core.snapshot_store import artifact_digest
         store_root = self.root / ".daodan/map"
         run = store_root / "runs" / "example"
         (run / "snapshot").mkdir(parents=True)
@@ -299,7 +298,7 @@ class SnapshotStorageTests(unittest.TestCase):
         """`source_files.git_info` leaves `dirty` unknown where the checkout declares a Git filter: the changeset
         history says None, never clean."""
         storage = self.api()
-        import semantic_store
+        from daodan.core import semantic_store
         (self.root / "pkg").mkdir(exist_ok=True)
         (self.root / "pkg/b.py").write_text("def helper(value):\n    return value + 1\n", encoding="utf-8")
         snap_path, cards_path = self.out(), self.out("cards.sqlite")
@@ -321,7 +320,7 @@ class SnapshotStorageTests(unittest.TestCase):
 
     def test_meta_code_triple_hash_cards_and_bounded_changesets(self):
         storage = self.api()
-        import semantic_store
+        from daodan.core import semantic_store
         (self.root / "pkg").mkdir(exist_ok=True)
         (self.root / "pkg/__init__.py").write_text("", encoding="utf-8")
         (self.root / "pkg/b.py").write_text(
@@ -428,7 +427,7 @@ class SnapshotStorageTests(unittest.TestCase):
         # A digest of parameter names alone called each of these a body-only
         # edit, and the decorator above the span no change at all.
         storage = self.api()
-        import semantic_store
+        from daodan.core import semantic_store
         base = "import functools\n\ndef helper(value, offset=1):\n    return value + offset\n"
         variants = {
             "default": base.replace("offset=1", "offset=2"),

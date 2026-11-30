@@ -63,16 +63,14 @@ from collections import defaultdict
 from pathlib import Path
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-if str(SCRIPT_DIR) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_DIR))
 
-import code_graph  # noqa: E402
-import edge_view  # noqa: E402
-import entries  # noqa: E402
-import flows  # noqa: E402
-import semantic_store  # noqa: E402
-from languages import semantic  # noqa: E402
-from snapshot_store import _unpack, open_snapshot  # noqa: E402
+from daodan.core import code_graph  # noqa: E402
+from daodan.core import edge_view  # noqa: E402
+from daodan.core import entries  # noqa: E402
+from daodan.core import flows  # noqa: E402
+from daodan.core import semantic_store  # noqa: E402
+from daodan.core.languages import semantic  # noqa: E402
+from daodan.core.snapshot_store import _unpack, open_snapshot  # noqa: E402
 
 CLIENTS = json.loads((SCRIPT_DIR.parent / "data" / "http-clients.json").read_text(encoding="utf-8"))["clients"]
 _TABLE = {(item["manager"], item["package"], item["descriptors"]): item for item in CLIENTS}

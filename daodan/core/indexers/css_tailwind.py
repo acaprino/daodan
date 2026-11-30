@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from tree_scope import DEPENDENCY_DIRS
+from daodan.core.tree_scope import DEPENDENCY_DIRS
 
 from .css_sass import failure
 

@@ -38,9 +38,13 @@ const WIDTHS = [340, 390, 620, 860, 1440], SHOT = [390, 620, 1440];
 const from = { screen: 'analysis', runId: 'demo', repositoryUrl: 'https://github.com/demo/shop' };
 const none = { context: null, job: { state: 'idle' } };
 // The plan of a run as the server gives it: some steps over, each with its time; the one under way began just now, or failed.
+const hosts = (tool, host, more) => ({ tool, project: '/p', requests: [{ host, port: 443, address: '93.184.216.34', network: false, declared_in: ['build.gradle'], ...more }] });
+const REQUESTS = { egress: [hosts('gradle', 'repo.example.com'), hosts('npm', 'nexus.azienda.local', { address: '192.168.1.20', network: true, declared_in: [] })],
+  commands: [{ kind: 'tests', root: '.', argv: ['pytest', '-q'], by: 'assistant', grade: 'proposto', author: 'ada', stated_at: '2026-11-28T10:00:00+00:00' }] };
 const planOf = how => {
   const at = second => new Date(Date.now() - 300_000 + second * 1000).toISOString();
-  return { ...plan, steps: plan.steps.map((step, n) => {
+  const over = how === 'done' && { actions: plan.actions.map(action => ({ ...action, state: 'done', hosts: undefined, cause: undefined, remedy: undefined })) };
+  return { ...plan, ...over, steps: plan.steps.map((step, n) => {
     if (n < 5 || how === 'done') return { ...step, state: 'done', started_at: at(n * 40), ended_at: at(n * 40 + 31 + n) };
     if (n > 5) return { ...step, state: 'pending' };
     return how === 'failed' ? { ...step, state: 'failed', cause: 'memoria esaurita', started_at: at(170), ended_at: at(260) }
@@ -55,14 +59,24 @@ const SCREENS = [
   ['analisi-1-errore', from, '1. Repository', { serve: { context: null, job: { state: 'failed', step: 'checkout', detail: 'il branch main non si scarica: rete assente' } } }],
   ['analisi-1-fatto', from, '1. Repository'],
   ['analisi-2-file', { ...from, analysisStage: 'list_files' }, '2. Elenco dei file'],
+  ['analisi-3-codice', { ...from, analysisStage: 'read_code' }, '3. Lettura del codice'],
   ['analisi-4-tecnologie', { ...from, analysisStage: 'recognize_stack' }, '4. Tecnologie'],
+  ['analisi-4-elenco', { ...from, analysisStage: 'recognize_stack', technologyLayout: 'list' }, '4. Tecnologie'],
   ['analisi-5-moduli', { ...from, analysisStage: 'find_modules' }, '5. Moduli'],
+  ['analisi-5-richieste', { ...from, analysisStage: 'find_modules' }, '5. Moduli', { serve: REQUESTS }],
   ['analisi-5-errore', { ...from, analysisStage: 'find_modules' }, '5. Moduli', { premapStatus: 500 }],
   ['analisi-7-in-corso', { ...from, analysisStage: 'link_calls' }, '7. Chiamate', { serve: { run: { pass: { state: 'running' }, progress: { step: 'link_calls', analyzer: 'pyright', done: 1, total: 4 }, plan: planOf('running') } } }],
   ['analisi-7-fallita', { ...from, analysisStage: 'link_calls' }, '7. Chiamate', { serve: { run: { pass: { state: 'failed', reason: 'memoria esaurita durante link_calls' }, plan: planOf('failed') } } }],
-  ['analisi-7-fatta', { ...from, analysisStage: 'link_calls' }, '7. Chiamate', { serve: { run: { pass: { state: 'fresh' }, plan: planOf('done') } } }],
+  ['analisi-7-fatta', { ...from, analysisStage: 'link_calls' }, '7. Chiamate', { serve: { run: { pass: { state: 'fresh' }, plan: planOf('done') }, links: { state: 'done', routes: { called: 3, offered: 4, linked: 2 }, gaps: 1 } } }],
+  ['analisi-6-ingressi', { ...from, analysisStage: 'find_entry_points' }, '6. Punti di ingresso'],
+  ['analisi-8-esecuzione', { ...from, analysisStage: 'run_and_observe' }, '8. Esecuzione'],
   ['analisi-9-grafo', { ...from, analysisStage: 'assemble_graph' }, '9. Grafo finale'],
+  ['analisi-9-percorsi', { ...from, analysisStage: 'assemble_graph', chosen: { assemble_graph: { tab: 'paths' } } }, '9. Grafo finale'],
+  ['analisi-9-manca', { ...from, analysisStage: 'assemble_graph', chosen: { assemble_graph: { tab: 'gaps' } } }, '9. Grafo finale'],
+  ['analisi-9-intero', { ...from, analysisStage: 'assemble_graph', graphWhole: true }, '9. Grafo finale', { whole: true }],
   ['grafo', { ...from, screen: 'graph' }, 'Grafo del codice'],
+  ['grafo-elenco', { ...from, screen: 'graph', graphList: true }, 'Grafo del codice'],
+  ['grafo-intero', { ...from, screen: 'graph', graphWhole: true }, 'Grafo del codice'],
   ['motore', { ...from, screen: 'engine' }, 'Motore e domande'],
 ];
 const MAPS = [
@@ -99,7 +113,7 @@ try {
           if (await where.locator(`[data-slot="${form}"] [data-slot="toolbar-tabs"]`).count() !== 1) wrong.push(`${label}: the views are not in ${form}`);
           if (await where.evaluate(() => document.documentElement.dataset.scheme) !== scheme) wrong.push(`${label}: not ${scheme}`);
           // The foot of the process never moves: the way back at the start, the action at the end.
-          if (name.startsWith('analisi-')) {
+          if (name.startsWith('analisi-') && name !== 'analisi-9-intero') {
             const foot = where.locator('[data-slot="app-shell-actions"]').getByRole('button');
             const [from, to] = [await foot.first().boundingBox(), await foot.last().boundingBox()];
             const at = JSON.stringify([from.x, from.y, to.x + to.width, to.y].map(Math.round));

@@ -15,14 +15,14 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPTS = ROOT / "daodan/core"
-sys.path.insert(0, str(SCRIPTS))
+sys.path.insert(0, str(ROOT))
 
-import mcp_service  # noqa: E402
+from daodan.core import mcp_service  # noqa: E402
 
-assert "visual" not in sys.modules, "MapService imported the UI transport"
+assert "daodan.core.visual" not in sys.modules and "visual" not in sys.modules, "MapService imported the UI transport"
 assert not any(name == "mcp" or name.startswith("mcp.") for name in sys.modules)
 
-import visual  # noqa: E402
+from daodan.core import visual  # noqa: E402
 
 
 def probe(requests):

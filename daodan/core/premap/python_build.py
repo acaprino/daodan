@@ -20,7 +20,7 @@ from pathlib import PurePosixPath
 import re
 import tomllib
 
-from premap.origins import origin, requirement
+from daodan.core.premap.origins import origin, requirement
 
 NAME, VERSION, RANK = "python-build", "daodan/premap/v4", "reader"
 SETUP_PY = re.compile(r"""package_dir\s*=\s*\{\s*['"]['"]\s*:\s*['"]([^'"]+)['"]""")

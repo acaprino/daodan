@@ -5,10 +5,8 @@ import unittest
 from pathlib import Path
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
-if str(SCRIPTS) not in sys.path:
-    sys.path.insert(0, str(SCRIPTS))
 
-from languages import sql, plsql
+from daodan.core.languages import sql, plsql
 
 
 class SqlLexicalTests(unittest.TestCase):

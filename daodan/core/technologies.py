@@ -31,17 +31,15 @@ import tempfile
 from pathlib import Path
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-if str(SCRIPT_DIR) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_DIR))
 
-from build_units import _family  # noqa: E402
-import confinement  # noqa: E402
-from module_derive import PREMAP_KIND_ECOSYSTEM  # noqa: E402
-import modules  # noqa: E402
-import premap  # noqa: E402
-import service_registry  # noqa: E402
-import stack_recognition  # noqa: E402
-from snapshot_store import inventory_digest, open_snapshot  # noqa: E402
+from daodan.core.build_units import _family  # noqa: E402
+from daodan.core import confinement  # noqa: E402
+from daodan.core.module_derive import PREMAP_KIND_ECOSYSTEM  # noqa: E402
+from daodan.core import modules  # noqa: E402
+from daodan.core import premap  # noqa: E402
+from daodan.core import service_registry  # noqa: E402
+from daodan.core import stack_recognition  # noqa: E402
+from daodan.core.snapshot_store import inventory_digest, open_snapshot  # noqa: E402
 
 SCHEMA, FILE = "daodan/technologies/v1", "technologies.json"
 MATCHER_VERSION = 5  # Cache identity for recognition and attribution changes within the v1 output format.

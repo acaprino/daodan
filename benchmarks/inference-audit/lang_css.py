@@ -40,8 +40,8 @@ RESULTS = HERE / "results"
 TAG = "inference-audit"
 sys.path.insert(0, str(HERE) if LOCAL else "/audit")
 sys.path.insert(0, SCRIPTS)
-import code_graph as scip_graph  # noqa: E402
-from indexers import css, typescript  # noqa: E402
+from daodan.core import code_graph as scip_graph  # noqa: E402
+from daodan.core.indexers import css, typescript  # noqa: E402
 from modal_audit import CASES, _source  # noqa: E402
 
 NODE = ("v22.23.4", "1805bcd35e6815559bd2eb97db438d3fdb0eb3a5e6a977b7c1badca76337e9ce")  # as modal_scip.py

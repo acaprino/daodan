@@ -50,7 +50,7 @@ import json
 import posixpath
 from pathlib import PurePosixPath
 
-import preparation
+from daodan.core import preparation
 
 NAME, VERSION, RANK = "flask", "daodan/premap/v3", "scanner"
 SCRIPT = "flask_routes.py"  # beside this module; `container_runner.TOOLS["flask"]` unpacks it at `T/SCRIPT`
@@ -84,7 +84,7 @@ def _python_folders(context) -> list[str]:
 
 
 def commands(context):
-    from container import WORKDIR
+    from daodan.core.container import WORKDIR
     folders = _python_folders(context)
     if not folders:
         return None
@@ -104,7 +104,7 @@ def commands(context):
 def _stopped(result: dict, command: dict) -> str:
     """Why the script did not give its answer: the limit that ended it, or what it wrote first; and the environment it ran in, for
     the Python is the nearest folder's above, not always the folder's own."""
-    from entry_points import frameworks
+    from daodan.core.entry_points import frameworks
     where = f" (the Python of the environment restored for {command['venv']!r})" if command.get("venv") is not None else ""
     if result["returncode"] == 4:  # the script's own: it could not write the answer to the descriptor it saved
         return f"{SCRIPT} could not write its answer (exit 4): {frameworks.excerpt(result)}{where}"
@@ -179,7 +179,7 @@ def _schema(route: dict) -> str | None:
     a `/` (`PathConverter`, or a converter with a `/` in its regex), or its converter does not say: the rule stands for several path
     schemas, a gap of the declared routes and never a join. The text of a rule that holds `{...}` or starts a segment with `:` is read
     by `path_schema` as a parameter."""
-    import flows
+    from daodan.core import flows
     parts, arguments = route.get("parts"), route.get("arguments")
     if not parts or arguments is None:
         return None
@@ -196,7 +196,7 @@ def _schema(route: dict) -> str | None:
 
 def _rules(context, folder: str, routes: list[dict], kind: str) -> tuple[list[dict], list[dict]]:
     """The rows and the gaps of one folder's rules."""
-    import flows
+    from daodan.core import flows
     rows, gaps, shared = [], [], []
     if not routes:
         return rows, [{"kind": "model_partial", "path": folder, "detail": "the application has no rule in its url_map"}]
@@ -262,8 +262,8 @@ def _dispatched(dispatch: dict) -> str:
 
 
 def read(context, commands, results):
-    import entries
-    from entry_points import frameworks
+    from daodan.core import entries
+    from daodan.core.entry_points import frameworks
     kind = entries.QUERIES[NAME]["route"]["kind"]
     gaps, rows = [], []
     for command, result in zip(commands, results):

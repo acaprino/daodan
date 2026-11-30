@@ -15,11 +15,9 @@ from unittest import mock
 
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
-if str(SCRIPTS) not in sys.path:
-    sys.path.insert(0, str(SCRIPTS))
 
-import mcp_service
-import snapshot
+from daodan.core import mcp_service
+from daodan.core import snapshot
 
 
 class MapServiceTests(unittest.TestCase):
@@ -40,9 +38,9 @@ class MapServiceTests(unittest.TestCase):
         return self.service.create_run("src", "example", **options)
 
     def test_first_rule_prompt_and_candidates_fit_even_with_one_oversized_item(self):
-        import entries
-        import system_brief
-        import technologies
+        from daodan.core import entries
+        from daodan.core import system_brief
+        from daodan.core import technologies
         self.create()
         long = "🌐" * 5000
         row = {"status": "candidate", "reader": "attributo", "shape": long, "site": long, "symbol": long,
@@ -71,7 +69,7 @@ class MapServiceTests(unittest.TestCase):
             self.assertIn("stripe", [e["id"] for e in answer["external"]], state)
 
     def test_run_creation_starts_the_engine_pass_and_status_reports_it(self):
-        import engine_pass
+        from daodan.core import engine_pass
         child = mock.Mock(pid=os.getpid())
         with mock.patch.object(engine_pass, "engine_command", return_value=["engine"]), \
                 mock.patch.object(engine_pass, "_spawn_detached", return_value=child):
@@ -83,7 +81,7 @@ class MapServiceTests(unittest.TestCase):
         self.assertEqual(self.service.status("example")["engine"]["state"], "running")
 
     def test_stopping_a_run_ends_its_engine_pass_and_keeps_it_stopped(self):
-        import engine_pass
+        from daodan.core import engine_pass
         child = mock.Mock(pid=4242)
         with mock.patch.object(engine_pass, "engine_command", return_value=["engine"]), \
                 mock.patch.object(engine_pass, "_spawn_detached", return_value=child), \
@@ -101,7 +99,7 @@ class MapServiceTests(unittest.TestCase):
         self.assertEqual((repaired["engine"]["state"], repaired["engine"]["action"]), ("stopped", "none"))
 
     def test_a_missing_engine_is_an_event_and_a_state_never_a_failed_run(self):
-        import engine_pass
+        from daodan.core import engine_pass
         with mock.patch.object(engine_pass, "stage_command", return_value=None),                 mock.patch.object(engine_pass, "_spawn_detached") as spawn:
             created = self.create(engine=True)
         spawn.assert_not_called()
@@ -113,7 +111,7 @@ class MapServiceTests(unittest.TestCase):
     def test_run_commands_reach_the_engine_pass_and_none_runs_by_default(self):
         """What the dynamic step runs is an argument of `create_run` and `index`, `none` unless asked; a value that
         is not one of `dynamic.RUN_COMMANDS` is refused before any snapshot, and `check` never runs anything."""
-        import resolve_edges
+        from daodan.core import resolve_edges
         with mock.patch.object(resolve_edges, "ensure_edges",
                                return_value={"state": "running", "action": "started", "pid": 1}) as ensure:
             self.create(engine=True)
@@ -135,7 +133,7 @@ class MapServiceTests(unittest.TestCase):
         self.assertFalse((self.project / ".daodan/map/runs/other").exists())
 
     def context_request(self):
-        from snapshot_store import open_snapshot
+        from daodan.core.snapshot_store import open_snapshot
         with open_snapshot(self.run_dir / 'snapshot/manifest.sqlite') as manifest:
             file = self.module.relative_to(Path(manifest['root'])).as_posix()
         return {'schema': 'daodan/context-request/v1', 'task_id': 'mcp-context',
@@ -185,7 +183,7 @@ class MapServiceTests(unittest.TestCase):
         self.assertIsNotNone(packet['engine_callee_drift'])
 
     def test_context_resume_has_same_input_through_cli_and_service(self):
-        from snapshot_store import open_snapshot
+        from daodan.core.snapshot_store import open_snapshot
         self.create()
         request = self.context_request()
         recipient = {'id': 'host', 'available_tokens': 100000, 'reserve_tokens': 1000,
@@ -198,18 +196,18 @@ class MapServiceTests(unittest.TestCase):
                          'read_boundary': [store['target']], 'write_boundary': []}
         for name, value in [('request', request), ('recipient', recipient), ('authority', authority)]:
             self.write('snapshot/' + name + '.json', json.dumps(value))
-        run = subprocess.run([sys.executable, '-B', str(SCRIPTS / 'snapshot.py'), 'context', str(manifest),
+        run = subprocess.run([sys.executable, '-B', '-m', 'daodan.core.snapshot', 'context', str(manifest),
             '--request', str(manifest.parent / 'request.json'), '--recipient', str(manifest.parent / 'recipient.json'),
             '--authority', str(manifest.parent / 'authority.json'), '--out', str(manifest.parent / 'cli-resume'),
-            '--cursor', first['cursor_path']], capture_output=True, text=True, encoding='utf8')
+            '--cursor', first['cursor_path']], cwd=SCRIPTS.parents[1], capture_output=True, text=True, encoding='utf8')
         self.assertEqual(run.returncode, 0, run.stderr)
         via_cli = json.loads(run.stdout)
         self.assertEqual(via_cli['sha256'], via_service['sha256'])
         self.assertEqual(via_cli['status'], via_service['status'])
 
     def test_context_git_subproject_cannot_read_sibling_source(self):
-        import retrieval
-        import source_reader
+        from daodan.core import retrieval
+        from daodan.core import source_reader
         subprocess.run(['git', 'init', str(self.project)], capture_output=True, check=True)
         (self.project / 'outside.py').write_bytes(b'OUTSIDE_PROJECT_SENTINEL = 999\n')
         self.create()
@@ -282,7 +280,7 @@ class MapServiceTests(unittest.TestCase):
         self.assertEqual(result["state"]["mode"], "classic")
         self.assertEqual(result["state"]["delivery"]["run_phases"], list(range(8)))
         self.assertFalse(result["check"]["complete"])
-        from snapshot_store import open_snapshot, resolve_run_snapshot
+        from daodan.core.snapshot_store import open_snapshot, resolve_run_snapshot
         self.assertEqual(result["state"]["snapshot"]["format"], "sqlite")
         with open_snapshot(resolve_run_snapshot(self.run_dir, result["state"])) as manifest:
             self.assertEqual(manifest.file_count, 1)
@@ -413,11 +411,11 @@ class MapServiceTests(unittest.TestCase):
 
     def test_events_replay_with_cursor_and_cross_process_serialization(self):
         self.create()
-        script = ("import sys;sys.path.insert(0,sys.argv[1]);from mcp_service import MapService;"
-                  "MapService(sys.argv[2]).checkpoint('example',1,'phase_started',sys.argv[3])")
+        script = ("import sys;from daodan.core.mcp_service import MapService;"
+                  "MapService(sys.argv[1]).checkpoint('example',1,'phase_started',sys.argv[2])")
         def invoke(index):
-            proc = subprocess.run([sys.executable, "-B", "-c", script, str(SCRIPTS),
-                                   str(self.project), str(index)], capture_output=True, text=True)
+            proc = subprocess.run([sys.executable, "-B", "-c", script,
+                                   str(self.project), str(index)], cwd=SCRIPTS.parents[1], capture_output=True, text=True)
             self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
         with ThreadPoolExecutor(max_workers=3) as pool:
             list(pool.map(invoke, range(6)))
@@ -440,7 +438,7 @@ class MapServiceTests(unittest.TestCase):
                 fresh.events("example", **values)
 
     def test_events_and_status_follow_the_analysis_pipeline_of_the_run(self):
-        from pipeline import events as pipeline_events
+        from daodan.core.pipeline import events as pipeline_events
         self.create()
         journal = self.service.root / "runs/example/snapshot" / pipeline_events.JOURNAL
         # The run's creation runs the stack, the scan and the entry points without the container (pipeline spec, section 6).
@@ -670,8 +668,8 @@ class MapServiceTests(unittest.TestCase):
         (which analyzer runs again, only where its inputs moved, is the stage's: `IndexerStageTests` of the
         resolve-edges tests); an unchanged one rewrites nothing; a path outside the run's target, or a symbol, is
         refused. A published run takes no targets: its snapshot stays as it was published."""
-        import engine_pass
-        from snapshot_store import file_headers, open_snapshot
+        from daodan.core import engine_pass
+        from daodan.core.snapshot_store import file_headers, open_snapshot
         child = mock.Mock(pid=4242)
         root = self.project / ".daodan/map"
         with mock.patch.object(engine_pass, "engine_command", return_value=["engine"]), \
@@ -720,7 +718,7 @@ class MapServiceTests(unittest.TestCase):
 
     def test_search_ranks_trimmed_records_without_reading_the_tree(self):
         self.create()
-        import retrieval
+        from daodan.core import retrieval
         with mock.patch.object(retrieval, "_verify_tree", side_effect=AssertionError("tree read")):
             result = self.service.search("example", "selected limit", limit=5)
         self.assertEqual((result["run_id"], result["index_state"]), ("example", "fresh"))
@@ -780,7 +778,7 @@ class MapServiceTests(unittest.TestCase):
             self.service.index("example", break_lock="yes")
 
     def test_create_run_keeps_the_run_when_the_index_fails(self):
-        import retrieval
+        from daodan.core import retrieval
         with mock.patch.object(retrieval, "ensure_index",
                                return_value={"state": "failed", "reason": "SQLite FTS5 unavailable; use a Python runtime with FTS5"}):
             status = self.create()
@@ -864,7 +862,7 @@ class MapServiceTests(unittest.TestCase):
         self.assertEqual(self.service.status("example")["project_root"], self.project.as_posix())
 
     def test_helpers_never_run_a_git_from_the_project_or_a_relative_path(self):
-        import tree_scope
+        from daodan.core import tree_scope
         fake = self.project / ("git.exe" if os.name == "nt" else "git")
         fake.write_text("planted", encoding="utf-8")
         with mock.patch.dict(os.environ, {"PATH": os.pathsep.join([".", str(self.project.name)])}):
@@ -911,7 +909,7 @@ class MapServiceTests(unittest.TestCase):
         except (OSError, NotImplementedError):
             self.skipTest("symlink creation unavailable")
         self.create()
-        from snapshot_store import open_snapshot
+        from daodan.core.snapshot_store import open_snapshot
         with open_snapshot(self.run_dir / "snapshot/manifest.sqlite") as store:
             paths = [row[0] for row in store.connection.execute("SELECT path FROM files")]
             scope = store["scope"]
@@ -980,9 +978,9 @@ class CustomStoreTests(unittest.TestCase):
     def test_standalone_cli_binds_the_custom_store_through_its_marker(self):
         self.service.create_run("src", "example", engine=False)
         self.deliver(1)
-        proc = subprocess.run([sys.executable, "-B", str(SCRIPTS / "snapshot.py"), "check",
+        proc = subprocess.run([sys.executable, "-B", "-m", "daodan.core.snapshot", "check",
                                str(self.run_dir), "--json"], capture_output=True, text=True,
-                              cwd=SCRIPTS)
+                              cwd=SCRIPTS.parents[1])
         self.assertEqual(json.loads(proc.stdout)["mode"], "classic", proc.stderr)
         _, root, _ = snapshot._run_context(self.run_dir)
         self.assertEqual(snapshot.store_project(root), self.project)
@@ -996,8 +994,8 @@ class CustomStoreTests(unittest.TestCase):
         _, root, _ = snapshot._run_context(self.run_dir)
         self.assertEqual(snapshot.store_project(root), self.project)
         self.deliver(1, 2, 3, 4, 5, 6, 7)
-        proc = subprocess.run([sys.executable, "-B", str(SCRIPTS / "snapshot.py"), "publish",
-                               str(self.run_dir)], capture_output=True, text=True, cwd=SCRIPTS)
+        proc = subprocess.run([sys.executable, "-B", "-m", "daodan.core.snapshot", "publish",
+                               str(self.run_dir)], capture_output=True, text=True, cwd=SCRIPTS.parents[1])
         self.assertEqual(proc.returncode, 0, proc.stderr)
         self.assertTrue((self.store / "07-final-report.md").is_file())
         self.assertTrue((self.project / ".app/settings.json").is_file())
@@ -1048,7 +1046,7 @@ class SystemMapServiceTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         sys.path.insert(0, str(Path(__file__).resolve().parent))
-        import system_brief
+        from daodan.core import system_brief
         from test_codebase_map_system_map import TEST_MAP
         bench = Path(__file__).resolve().parents[1] / "benchmarks/flow-model"
         cls.temporary = tempfile.TemporaryDirectory(prefix="map-mcp-system-")
@@ -1078,7 +1076,7 @@ class SystemMapServiceTests(unittest.TestCase):
         cls.temporary.cleanup()
 
     def test_brief_map_about_and_levels(self):
-        import system_map
+        from daodan.core import system_map
         self.assertEqual(self.before_rules["status"], "needs_rules")
         brief = self.service.flows("system", brief=True)
         self.assertEqual((brief["status"], brief["areas"]), ("ok", list(system_map.AREAS)))
@@ -1097,7 +1095,7 @@ class SystemMapServiceTests(unittest.TestCase):
                                             level="dati")["status"], "ok")
 
     def test_ast_candidates_are_inspectable_before_rules_and_do_not_count_as_covered_entries(self):
-        import entries
+        from daodan.core import entries
         from unittest.mock import patch
         brief = self.before_rules["brief"]
         self.assertIn("entry points 0", brief)
@@ -1116,7 +1114,7 @@ class SystemMapServiceTests(unittest.TestCase):
         self.assertTrue(all(row["reader"] != "residuo" for row in rows))
 
     def test_path_pages_and_shape_questions_are_bound_to_this_snapshot(self):
-        import flows
+        from daodan.core import flows
         from unittest.mock import patch
         page = self.service.flows("system", trace_offset=0, limit=1)
         self.assertEqual(len(page["cards"]), 1)
@@ -1207,7 +1205,7 @@ def test_no_mcp_tool_answers_a_host_request_and_the_status_lists_them_by_tool(tm
     import asyncio
     import importlib.util
     import inspect
-    import egress
+    from daodan.core import egress
     from test_codebase_map_reactive_server import _load_mcp_server  # the server, over a stub of `mcp` without it
 
     server = _load_mcp_server().create_server(tmp_path)
@@ -1237,7 +1235,7 @@ def test_no_mcp_tool_answers_a_host_request_and_the_status_lists_them_by_tool(tm
     assert service.status("r1")["egress"] == [{"tool": "gradle", "project": key, "requests": [
         {"host": "10.0.0.4", "port": "443", "address": "10.0.0.4", "network": True, "declared_in": ["build.gradle"]}]}]
     # the status carries the one plan, the same `plan.current` gives, in place of the older `pipeline`
-    from pipeline import plan as planning
+    from daodan.core.pipeline import plan as planning
     status = service.status("r1")
     assert status["plan"] == planning.current(service.root / "runs/r1/snapshot/manifest.sqlite")
     assert "pipeline" not in status
@@ -1249,8 +1247,8 @@ def test_the_assistant_s_command_from_mcp_is_proposto_and_no_tool_confirms_it(tm
     import asyncio
     import importlib.util
     import inspect
-    import commands
-    import egress
+    from daodan.core import commands
+    from daodan.core import egress
     from test_codebase_map_reactive_server import _load_mcp_server
 
     server = _load_mcp_server().create_server(tmp_path)
@@ -1279,7 +1277,7 @@ def test_the_assistant_s_command_from_mcp_is_proposto_and_no_tool_confirms_it(tm
         {"kind": "tests", "root": "src", "argv": ["pytest", "-m", "integration"], "by": "assistant", "grade": "proposto",
          "runner": "pytest", "author": egress.person()}]
     assert not egress.project_file_of(key) and commands.HELD[key]["commands"]  # no project file: for this run alone
-    import dynamic
+    from daodan.core import dynamic
     offered = service.root / "runs/r1/snapshot" / dynamic.RUNS / dynamic.OFFERED
     assert offered.is_file()  # the alternatives planned again with it, so the app lists it; nothing ran
     offered.unlink()

@@ -11,11 +11,9 @@ from unittest import mock
 
 REPO = Path(__file__).resolve().parents[1]
 PLUGIN = REPO / "daodan/review"  # the catalog, its roles and contracts
-if str(REPO / "daodan/core") not in sys.path:
-    sys.path.insert(0, str(REPO / "daodan/core"))
 
-import composition  # noqa: E402
-import review_experience as experience  # noqa: E402
+from daodan.core import composition  # noqa: E402
+from daodan.core import review_experience as experience  # noqa: E402
 
 MEMBER = "senior-review:accessible-navigation-auditor"
 TARGET = {"symbol_id": "navigation.py::navigate", "file": "navigation.py", "start": 1, "end": 10,

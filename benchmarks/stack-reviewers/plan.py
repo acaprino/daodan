@@ -16,8 +16,8 @@ from pathlib import Path
 CORE = Path(__file__).resolve().parents[2] / "daodan/core"
 sys.path.insert(0, str(CORE))
 
-import composition  # noqa: E402
-import review_roster  # noqa: E402
+from daodan.core import composition  # noqa: E402
+from daodan.core import review_roster  # noqa: E402
 
 
 def tool(script: str, *args: str) -> str:

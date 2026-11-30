@@ -23,13 +23,13 @@ import re
 import tempfile
 from pathlib import Path
 
-from languages import detect_language
-from languages.detect import linguist_name, linguist_type
-from snapshot_store import SnapshotWriter, _plain
-import format_catalog
-from source_files import (git_attributes, git_binary, git_info, is_inventory_path, iter_walked, MAX_FILE_BYTES,
+from daodan.core.languages import detect_language
+from daodan.core.languages.detect import linguist_name, linguist_type
+from daodan.core.snapshot_store import SnapshotWriter, _plain
+from daodan.core import format_catalog
+from daodan.core.source_files import (git_attributes, git_binary, git_info, is_inventory_path, iter_walked, MAX_FILE_BYTES,
                           relative_to_root, repo_root, scope_record)
-from tree_scope import READ_DOT_DIRECTORIES, Perimeter
+from daodan.core.tree_scope import READ_DOT_DIRECTORIES, Perimeter
 
 SCHEMA = 1  # the only header schema `SnapshotWriter.finish` accepts
 WHY = ("vendored", "generated", "documentation")  # the first that holds is the file's reason

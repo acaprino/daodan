@@ -10,10 +10,10 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path[:0] = [str(HERE), str(HERE.parents[1] / "daodan/core")]
+sys.path[:0] = [str(HERE), str(HERE.parents[1])]
 
 import modal_pipeline  # noqa: E402
-from dynamic import callgrind  # noqa: E402
+from daodan.core.dynamic import callgrind  # noqa: E402
 
 
 def test_a_run_that_starts_valgrind_or_services_takes_a_vm_sandbox():
@@ -31,8 +31,8 @@ def test_the_tools_a_restore_needs_install_first_in_the_preparations_sandbox():
     """`container.tool_phase` installs the recipes of `preparation.NEEDS` as root before a restore; on Modal they run
     first in the preparation's sandbox. Bank of Anthos, 28 November 2026: without them uv was missing and the Python
     tests' restore said `uv: not found`."""
-    import container
-    import preparation
+    from daodan.core import container
+    from daodan.core import preparation
     tools = preparation.setup({"uv"})
     line = modal_pipeline.prepare_line("cd /work", ["sh", "-c", "uv sync"], {"lines": tools["lines"], "caps": []})
     installed = line.index(preparation.UNPACK_UV.split(" && ")[0])
@@ -87,8 +87,8 @@ def test_a_round_uploads_the_data_its_scripts_read_beside_their_folder():
     """The scripts read the skill's `data` beside their own folder (`SCRIPT_DIR.parent / "data"`: the service
     registry the `stack` step reads, the registry build's inputs): a round uploads it from beside the scripts it
     runs, so its `code` covers it, to beside `REMOTE_SCRIPTS`."""
-    import registry_build
-    import service_registry
+    from daodan.core import registry_build
+    from daodan.core import service_registry
     uploaded = {rel: Path(local).resolve() for local, rel in modal_pipeline.UPLOADED}
     skill = posixpath.dirname(modal_pipeline.SCRIPTS)
     for read in (service_registry.REGISTRY, registry_build.DATA):
@@ -158,18 +158,20 @@ def test_a_child_process_gets_the_engine_in_container_and_in_engine_pass(tmp_pat
     `engine_environment` gives both modules the engine as each is imported, wherever the child starts from. The
     modules here are stand-ins that run nothing."""
     stand_ins = tmp_path / "plugin"
-    stand_ins.mkdir()
-    (stand_ins / "container.py").write_text(
+    (stand_ins / "daodan" / "core").mkdir(parents=True)
+    (stand_ins / "daodan" / "__init__.py").write_text("", encoding="utf-8")
+    (stand_ins / "daodan" / "core" / "__init__.py").write_text("", encoding="utf-8")
+    (stand_ins / "daodan" / "core" / "container.py").write_text(
         "class Engine:\n    def __init__(self, name, argv):\n        self.name = name\n"
         "def run_in_container(*args, **options):\n    return 'host'\n"
         "def find_engine(**options):\n    return Engine('docker', ())\n", encoding="utf-8")
-    (stand_ins / "engine_pass.py").write_text(
+    (stand_ins / "daodan" / "core" / "engine_pass.py").write_text(
         "def stage_command(*args, **options):\n    return ['uv', 'run', 'python']\n", encoding="utf-8")
     site = modal_pipeline.engine_environment(tmp_path / "site")
     environment = {**os.environ, "PYTHONPATH": os.pathsep.join([site["PYTHONPATH"], str(stand_ins)])}
     child = subprocess.run(
         [sys.executable, "-c",
-         "import container, engine_pass, modal_pipeline\n"
+         "from daodan.core import container, engine_pass\nimport modal_pipeline\n"
          "assert container.run_in_container is modal_pipeline.sandbox_run\n"
          "assert container.find_engine().name == 'modal'\n"
          "argv = engine_pass.stage_command()\n"
@@ -187,8 +189,8 @@ def test_a_child_process_reads_scip_with_the_products_protobuf_not_the_clients(t
     path = modal_pipeline.engine_environment(tmp_path / "site")["PYTHONPATH"].split(os.pathsep)
     client = str(Path(modal_pipeline.modal.__file__).resolve().parents[1])
     assert path.index(sysconfig.get_paths()["purelib"]) <= path.index(client)
-    environment = {**os.environ, "PYTHONPATH": os.pathsep.join([*path, str(HERE.parents[1] / "daodan/core")])}
-    child = subprocess.run([sys.executable, "-c", "import modal, scip_pb2\nprint('read')"],
+    environment = {**os.environ, "PYTHONPATH": os.pathsep.join([*path, str(HERE.parents[1])])}
+    child = subprocess.run([sys.executable, "-c", "import modal; from daodan.core import scip_pb2\nprint('read')"],
                            env=environment, cwd=tmp_path, capture_output=True, text=True, timeout=120)
     assert child.returncode == 0 and child.stdout.strip() == "read", child.stderr
 

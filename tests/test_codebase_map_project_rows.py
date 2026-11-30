@@ -13,10 +13,9 @@ from contextlib import closing
 from pathlib import Path
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
-sys.path.insert(0, str(SCRIPTS))
-import node_model
-import project_file
-import project_rows
+from daodan.core import node_model
+from daodan.core import project_file
+from daodan.core import project_rows
 
 A = hashlib.sha256(b"def run():\n    return helper()\n").hexdigest()
 B = hashlib.sha256(b"def helper():\n    return 1\n").hexdigest()

@@ -26,7 +26,7 @@ import posixpath
 from pathlib import PurePosixPath
 import xml.etree.ElementTree as ET
 
-from premap.origins import disk_text, origin
+from daodan.core.premap.origins import disk_text, origin
 
 NAME, VERSION, RANK = "dotnet", "10.0.404", "model"  # the .NET SDK Daodan carries
 DOWNLOAD = (("https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.404/dotnet-sdk-10.0.404-linux-x64.tar.gz",

@@ -8,11 +8,10 @@ from pathlib import Path
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "daodan/core"))
 
-import premap  # noqa: E402
-from premap import autotools, make  # noqa: E402
-import snapshot  # noqa: E402
+from daodan.core import premap  # noqa: E402
+from daodan.core.premap import autotools, make  # noqa: E402
+from daodan.core import snapshot  # noqa: E402
 
 # zlib's contrib/minizip at 51b7f2a, shortened: a GNU makefile of its own beside the Autotools build that also
 # compiles mztools.c, and iowin32.c only for Windows hosts.

@@ -8,12 +8,11 @@ import unittest
 import subprocess
 
 SCRIPTS = Path(__file__).resolve().parents[1] / 'daodan/core'
-sys.path.insert(0, str(SCRIPTS))
-import context_packet as packets
-import snapshot
-import scope_planner as scope
-import semantic_store
-from snapshot_store import open_snapshot
+from daodan.core import context_packet as packets
+from daodan.core import snapshot
+from daodan.core import scope_planner as scope
+from daodan.core import semantic_store
+from daodan.core.snapshot_store import open_snapshot
 
 
 def variant(identity, *, provides=(), requires=(), group=None, text='', features=None):
@@ -291,10 +290,10 @@ class ProjectPacketTests(unittest.TestCase):
         request.write_text(json.dumps(self.request), encoding='utf8')
         recipient.write_text(json.dumps(self.recipient), encoding='utf8')
         authority.write_text(json.dumps(self.authority), encoding='utf8')
-        run = subprocess.run([sys.executable, '-B', str(SCRIPTS / 'snapshot.py'), 'context',
+        run = subprocess.run([sys.executable, '-B', '-m', 'daodan.core.snapshot', 'context',
             str(self.manifest), '--request', str(request), '--recipient', str(recipient),
             '--authority', str(authority), '--out', str(self.manifest.parent / 'context')],
-            capture_output=True, text=True, encoding='utf8')
+            cwd=SCRIPTS.parents[1], capture_output=True, text=True, encoding='utf8')
         self.assertEqual(run.returncode, 0, run.stderr)
         result = json.loads(run.stdout)
         self.assertNotIn('blocks', result)

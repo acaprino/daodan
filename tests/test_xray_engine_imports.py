@@ -11,12 +11,11 @@ from unittest import mock
 
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
-sys.path.insert(0, str(SCRIPTS))
 
-import snapshot
-import usage_finder
-from languages import get_adapter
-from languages.base import FunctionInfo, ParseResult
+from daodan.core import snapshot
+from daodan.core import usage_finder
+from daodan.core.languages import get_adapter
+from daodan.core.languages.base import FunctionInfo, ParseResult
 from read_manifest import read_manifest  # noqa: E402
 
 
@@ -289,7 +288,7 @@ class EngineImportTests(unittest.TestCase):
         self.assertEqual(graph["main.ts"], ["engine.worker.ts"])
 
     def test_files_no_tree_was_read_from_have_no_importers_and_say_why(self):
-        from languages import javascript
+        from daodan.core.languages import javascript
 
         source = self.write("core.js", "export default class Engine {}\nexport class Other {}\n")
         self.write("cjs.cjs", "const { Engine: Renamed } = require('./core');\nnew Renamed();\n")

@@ -9,9 +9,8 @@ import sys
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "daodan/core"))
 
-from indexers import python  # noqa: E402
+from daodan.core.indexers import python  # noqa: E402
 
 
 def test_a_project_folded_into_the_checkout_run_keeps_its_folder_as_the_root_of_its_imports(tmp_path):
@@ -28,8 +27,8 @@ def test_a_project_folded_into_the_checkout_run_keeps_its_folder_as_the_root_of_
 # What scip-python names wrongly or leaves unnamed, read by the adapter (`classify`, `hops`, `unanswered`) from the
 # index and what its run left beside it: the environment, the Pyright configuration, the checker's pass.
 
-import code_graph  # noqa: E402
-from indexers import python_unbound  # noqa: E402
+from daodan.core import code_graph  # noqa: E402
+from daodan.core.indexers import python_unbound  # noqa: E402
 from test_codebase_map_code_graph import Snapshot, document, occurrence  # noqa: E402
 
 APP, STDLIB = "scip-python python app _ ", "scip-python python python-stdlib 3.11 "
@@ -267,7 +266,7 @@ def test_a_venv_the_project_s_pyright_configuration_names_is_read_and_never_star
                                   encoding="utf-8")
     (project / "app.py").write_text("import vpkg\nprint(vpkg.VALUE)\n", encoding="utf-8")
     environment = tmp_path / "environment"
-    import engine_tools
+    from daodan.core import engine_tools
     subprocess.run([str(engine_tools.uv_binary()), "venv", "-q", str(environment), "--python", sys.executable],
                    check=True)
     result = python.index(project, tmp_path / "work", environment=environment, units=[{"root": ""}])

@@ -25,18 +25,18 @@ import pytest
 
 HERE = Path(__file__).resolve().parent
 SCRIPTS = HERE.parent / "daodan/core"
-for path in (str(SCRIPTS), str(HERE)):
+for path in (str(HERE),):
     if path not in sys.path:
         sys.path.insert(0, path)
 
-import code_graph  # noqa: E402
-import container  # noqa: E402
-import egress  # noqa: E402
-import dynamic  # noqa: E402
-import preparation  # noqa: E402
-import snapshot  # noqa: E402
-from dynamic import callgrind, callgrind_sites  # noqa: E402
-from dynamic import rust as observer  # noqa: E402
+from daodan.core import code_graph  # noqa: E402
+from daodan.core import container  # noqa: E402
+from daodan.core import egress  # noqa: E402
+from daodan.core import dynamic  # noqa: E402
+from daodan.core import preparation  # noqa: E402
+from daodan.core import snapshot  # noqa: E402
+from daodan.core.dynamic import callgrind, callgrind_sites  # noqa: E402
+from daodan.core.dynamic import rust as observer  # noqa: E402
 from test_codebase_map_container import FAKE_CLI, tree_digest  # noqa: E402
 from test_codebase_map_indexers_jvm import PLAY  # noqa: E402
 

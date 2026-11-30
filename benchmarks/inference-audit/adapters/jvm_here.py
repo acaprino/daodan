@@ -30,8 +30,8 @@ def run(project_dir: Path, work_dir: Path, prepare: str, execute: str, *, prepar
         timeout: float = 600, inputs=None) -> tuple[dict, list[dict], Path]:
     """`(result, runs, out)` as `indexers.jvm.run` returns them, `result["refused"]` the hosts the proxy refused;
     `inputs` the analyzer's own, as `indexers.jvm.run` takes them."""
-    import container
-    from indexers import jvm
+    from daodan.core import container
+    from daodan.core.indexers import jvm
     work_dir = Path(work_dir)
     out_dir, copy = work_dir / "container", work_dir / "work"
     out = out_dir / Path(jvm.OUT).name

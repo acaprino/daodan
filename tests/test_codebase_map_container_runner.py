@@ -15,14 +15,13 @@ from unittest import mock
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "daodan/core"))
 
-import container  # noqa: E402
-import egress  # noqa: E402
-import entry_points  # noqa: E402
-import premap  # noqa: E402
-import container_runner  # noqa: E402
-import snapshot  # noqa: E402
+from daodan.core import container  # noqa: E402
+from daodan.core import egress  # noqa: E402
+from daodan.core import entry_points  # noqa: E402
+from daodan.core import premap  # noqa: E402
+from daodan.core import container_runner  # noqa: E402
+from daodan.core import snapshot  # noqa: E402
 
 
 def manifest_of(tmp_path, files):
@@ -39,7 +38,7 @@ def write_both(manifest, sources, runner=None) -> dict:
     """What `premap.write` gave for a tuple of the pre-map's readers and of the sources of the entry points: the pre-map of the
     first, then the record of the entry points of the others on it, which is returned."""
     def entry(source):
-        return source.__name__.startswith("entry_points.")
+        return source.__name__.startswith("daodan.core.entry_points.")
     premap.write(manifest, sources=tuple(source for source in sources if not entry(source)))
     return entry_points.write(manifest, sources=tuple(source for source in sources if entry(source)), runner=runner)
 
@@ -47,10 +46,10 @@ def write_both(manifest, sources, runner=None) -> dict:
 def bound(manifest, record) -> list[dict]:
     """The rows of the pre-map as the links bind them (`binder.bind`, as `flows.link_facts` calls it): the pre-map's rows are on
     the module with their `exports`, and the binder ties each to its function."""
-    import binder
-    import flows
-    import semantic_store
-    from snapshot_store import open_snapshot
+    from daodan.core import binder
+    from daodan.core import flows
+    from daodan.core import semantic_store
+    from daodan.core.snapshot_store import open_snapshot
     with open_snapshot(manifest) as store, semantic_store.semantic_reader(store) as db:
         return binder.bind(record.get("framework_entries", []), flows.Facts(store, db), semantic_store._Resolver(db))
 
@@ -144,8 +143,8 @@ def test_tsc_reads_the_tsconfigs_after_the_packages_are_restored_with_what_their
     """A tsconfig extends a file of an installed package, or one a framework generates when the packages are
     installed (SvelteKit's `.svelte-kit/tsconfig.json`): the setup restores each package folder of the snapshot the
     project's own way, its lifecycle scripts after with no network, before any `tsc --showConfig`; the commands stay tsc's own."""
-    import preparation
-    from snapshot_store import open_snapshot
+    from daodan.core import preparation
+    from daodan.core.snapshot_store import open_snapshot
     project, manifest = manifest_of(tmp_path, SVELTEKIT)
     with open_snapshot(manifest) as store:
         asked = premap.tsc.commands(premap.Context(manifest, store))
@@ -176,8 +175,8 @@ def test_a_package_with_only_its_manifest_is_installed_by_npm_with_its_lifecycle
     """js-sveltekit: a package.json with devDependencies, no lockfile, no `packageManager`. npm, the default
     manager, resolves and installs there without the lifecycle scripts, on the proxy's network; `npm rebuild` then
     runs them with no network (SvelteKit's writes the tsconfig the project's extends) before tsc reads it."""
-    import preparation
-    from snapshot_store import open_snapshot
+    from daodan.core import preparation
+    from daodan.core.snapshot_store import open_snapshot
     files = {path.relative_to(FIXTURE).as_posix(): path.read_text(encoding="utf-8")
              for path in sorted(FIXTURE.rglob("*")) if path.is_file() and path.name != "expected.json"}
     assert "package.json" in files and not {"package-lock.json", "yarn.lock", "pnpm-lock.yaml"} & set(files)
@@ -198,7 +197,7 @@ def test_a_package_with_only_its_manifest_is_installed_by_npm_with_its_lifecycle
 
 def test_each_nested_app_with_its_own_lockfile_is_restored_beside_the_root_and_no_gap_is_left(tmp_path, no_download):
     """A root and independent apps below, each with its own package.json and package-lock.json, no workspaces."""
-    import preparation
+    from daodan.core import preparation
     apps = ("admin-app", "landing-app")
     files = {"package.json": '{"name": "root", "dependencies": {"ms": "2.1.3"}}\n', "package-lock.json": "{}\n",
              "tsconfig.json": "{}\n"}
@@ -217,7 +216,7 @@ def test_each_nested_app_with_its_own_lockfile_is_restored_beside_the_root_and_n
 def test_a_folder_the_pre_map_refused_for_its_yarn_lock_is_not_restored(tmp_path, no_download):
     """The pre-map's `local_dependency_refused` gap of a `yarn.lock` entry outside the copy (`premap/renovate.py`),
     given as `refused`, keeps that folder's restore out of the setup; the other folder still restores."""
-    import preparation
+    from daodan.core import preparation
     files = {"tsconfig.json": "{}\n"}
     for app in ("ok", "out"):
         files[f"{app}/package.json"] = '{"name": "' + app + '", "dependencies": {"ms": "2.1.3"}}\n'
@@ -235,7 +234,7 @@ def test_a_folder_the_pre_map_refused_for_its_yarn_lock_is_not_restored(tmp_path
 
 def test_the_pre_map_gives_a_runner_the_yarn_lock_refusals_of_the_sources_before(tmp_path):
     """`premap.derive` passes each runner that takes `refused` the `yarn.lock` refusals stated so far."""
-    import preparation
+    from daodan.core import preparation
     seen = []
 
     def runner(commands, toolchains=(), refused=()):
@@ -388,7 +387,7 @@ def test_smoke_each_tool_runs_in_the_container_and_states_its_facts(tmp_path, to
 
 
 def test_the_stated_toolchains_are_installed_by_mise_at_their_version_and_the_rest_are_gaps():
-    import preparation
+    from daodan.core import preparation
     plan = preparation.toolchains([{"tool": "node", "version": "20.11.0"}, {"tool": "go", "version": "1.22"},
                                    {"tool": "node", "version": ">=20"}, {"tool": "fortran", "version": "2018"}])
     assert plan["files"] == [preparation.MISE]
@@ -407,7 +406,7 @@ def test_the_go_lines_are_minimums_and_the_highest_builds_every_module():
     highest of them builds every module, and a version a file pins runs only when it is newer still. sys-go-toolchain
     pins 1.22.5 in .tool-versions, its go.mod says go 1.23.4 and toolchain go1.24.1: Go itself runs 1.24.1. Any other
     statement keeps one version per tool per run."""
-    import preparation
+    from daodan.core import preparation
 
     def chosen(stated):
         plan = preparation.toolchains(stated)
@@ -459,7 +458,8 @@ def test_uv_reads_the_lock_on_no_python_of_the_project(tmp_path, no_download, un
     """`uv export --frozen` and `uv tree --frozen --universal` need no interpreter (measured on Modal, 28 November 2026:
     Bank of Anthos states Python 3.14, the image holds 3.12, both answer). The project's Python is not installed for
     them, and mise's hosts on GitHub, which ask the user, do not stop the source."""
-    import premap.uv
+    from daodan.core import premap
+    from daodan.core.premap import uv
     _, manifest = manifest_of(tmp_path, {"pyproject.toml": "[project]\nname = 'a'\n"})
     calls, fake = recorder()
     commands = [{"tool": "uv", "argv": argv, "cwd": ".", "env": premap.uv.ENV, "phase": "execute"}
@@ -501,7 +501,7 @@ def test_a_stated_version_that_is_a_range_is_a_gap_and_the_run_goes_on(tmp_path,
 
 
 def test_every_need_names_the_version_a_failed_install_reports():
-    import preparation
+    from daodan.core import preparation
     assert all(spec.get("version") for spec in preparation.NEEDS.values())
     lines = preparation.setup(set(preparation.NEEDS))["lines"]
     assert all("DAODAN-MISSING" in line for line in lines) and any("vcpkg@2026-10-29" in line for line in lines)
@@ -510,7 +510,7 @@ def test_every_need_names_the_version_a_failed_install_reports():
 def test_the_needs_install_as_root_before_the_setup_and_one_into_the_image_keeps_one_root_preparation():
     """`T3.A.6b`: the recipes of `NEEDS` are the tools `container.tool_phase` installs as root, out of the setup that
     then runs as 65532; apt's git installs into the image, which a phase apart would lose: none apart then."""
-    import preparation
+    from daodan.core import preparation
     first, *_, tools = container_runner.plan("cargo", [command("cargo", needs=["rust"])])
     assert tools == {"lines": preparation.setup(["rust"])["lines"], "caps": []}
     assert not any(line in first["argv"][-1] for line in tools["lines"])
@@ -524,7 +524,7 @@ def test_the_route_probes_install_uv_in_their_setup_before_the_restore_as_before
     """The probes of `benchmarks/<framework>-routes` build their image as root with the setup `plan.py` prints: uv, which the
     runner installs as root apart (`T3.A.6b`), stays in it ahead of the restore, so the measurement is the one the results hold."""
     import importlib.util
-    import preparation
+    from daodan.core import preparation
     monkeypatch.setattr(container_runner, "TOOLS", dict(container_runner.TOOLS))  # the probes add their entry: not for the other tests
     bench = ROOT / "benchmarks" / f"{framework}-routes"
     spec = importlib.util.spec_from_file_location(f"{framework}_routes_plan", bench / "plan.py")
@@ -534,7 +534,7 @@ def test_the_route_probes_install_uv_in_their_setup_before_the_restore_as_before
     assert preparation.UNPACK_UV in setup and setup.index(preparation.UNPACK_UV) < setup.index("uv venv")
 
 def test_cargo_runs_on_the_rust_the_project_states_behind_mise():
-    import preparation
+    from daodan.core import preparation
     first, *_ = container_runner.plan("cargo", [command("cargo")], [{"tool": "rust", "version": "1.80.0"}])
     assert "install rust@1.80.0" in first["argv"][-1] and first["phase"] == "prepare"
     [line] = [x for x in preparation.toolchains([{"tool": "rust", "version": "1.80.0"}])["lines"] if " install " in x]
@@ -555,7 +555,7 @@ def test_dotnet_runs_on_the_sdk_the_project_states(tmp_path, no_download):
 
 
 def test_the_jvm_build_tools_run_on_the_common_base_with_the_jdk_and_the_proxy_set_for_java(tmp_path, no_download):
-    import preparation
+    from daodan.core import preparation
     _, manifest = manifest_of(tmp_path, {"pom.xml": "<project/>\n"})
     calls, fake = recorder()
     with mock.patch.object(container, "run_commands", fake):
@@ -577,7 +577,7 @@ def test_the_jvm_build_tools_run_on_the_common_base_with_the_jdk_and_the_proxy_s
 
 
 def test_the_jdk_of_the_jvm_build_tools_is_temurin_s_checked_by_the_sha256_daodan_pins(tmp_path, monkeypatch):
-    import preparation
+    from daodan.core import preparation
     asked = []
     monkeypatch.setattr(container_runner, "fetched", lambda url, sha, name: asked.append((url, sha, name))
                         or Path("/host") / name)
@@ -626,7 +626,7 @@ def test_a_gradle_build_that_fails_runs_once_and_never_opens_the_repositories_it
     no registry. The settings record names it before the configure fails (`gradle.retry` lists it, for a preventive
     request), but the runner no longer runs again reaching it by itself: the host opens only once the user approved
     it (`egress`), and the build runs once, whatever its answer."""
-    from premap import gradle
+    from daodan.core.premap import gradle
     monkeypatch.setattr(egress.socket, "getaddrinfo", lambda host, *_, **__: [(0, 0, 0, "", ("93.184.216.34", 0))])
     monkeypatch.setenv("DAODAN_SHARED_DIR", str(tmp_path / "shared"))
     project, manifest = manifest_of(tmp_path, {"settings.gradle.kts": 'rootProject.name = "k"\n'})
@@ -660,7 +660,7 @@ def test_a_renovate_preset_on_a_host_is_asked_and_once_approved_the_one_run_reac
     execution behind the run's proxy that opens it (`container.start_proxy`, `T1.F.3`), runs once: no run again, even
     when its answer still names the host, and no request. Refused, nothing is asked and the extraction runs once:
     `host_denied`, and the reader's gap stays."""
-    from premap import renovate
+    from daodan.core.premap import renovate
     monkeypatch.setattr(egress.socket, "getaddrinfo", lambda host, *_, **__: [(0, 0, 0, "", ("140.82.121.6", 0))])
     ended = json.loads((ROOT / "tests/fixtures/premap/renovate/ended.json").read_text(encoding="utf-8"))
     ended = ended["preset"]["answer"]

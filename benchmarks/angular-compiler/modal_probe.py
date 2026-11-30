@@ -122,10 +122,10 @@ def commands() -> dict:
     import sys
 
     sys.path[:0] = ["/daodan/core"]
-    import entry_points
-    import premap
-    import snapshot
-    from snapshot_store import open_snapshot
+    from daodan.core import entry_points
+    from daodan.core import premap
+    from daodan.core import snapshot
+    from daodan.core.snapshot_store import open_snapshot
     from pathlib import Path
 
     project, manifest = Path(_copy("/work/project")), Path("/work/out/manifest.sqlite")
@@ -145,10 +145,10 @@ def measure(repo: str, commit: str) -> dict:
     from pathlib import Path
 
     sys.path[:0] = ["/daodan/core"]
-    import entry_points
-    import premap
-    import snapshot
-    from snapshot_store import open_snapshot
+    from daodan.core import entry_points
+    from daodan.core import premap
+    from daodan.core import snapshot
+    from daodan.core.snapshot_store import open_snapshot
 
     project, manifest = Path("/work/repo"), Path("/work/out/manifest.sqlite")
     subprocess.run(["git", "clone", "--quiet", repo, str(project)], check=True)

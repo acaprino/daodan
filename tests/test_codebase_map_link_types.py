@@ -11,10 +11,9 @@ import sys
 from pathlib import Path
 
 CORE = Path(__file__).resolve().parents[1] / "daodan/core"
-sys.path.insert(0, str(CORE))
-import entry_points  # noqa: E402
-import premap  # noqa: E402
-import service_registry  # noqa: E402
+from daodan.core import entry_points  # noqa: E402
+from daodan.core import premap  # noqa: E402
+from daodan.core import service_registry  # noqa: E402
 
 LINK_FUNCTIONS = ("link_facts", "_declared_routes", "_spec_routes")
 FIELD_READS = ("get", "setdefault", "pop")

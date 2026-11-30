@@ -12,11 +12,19 @@ export type Dependency = {
 export type Unit = {
   id: string; name: string; kind: string; root: string; manifest?: string; status: string; parent?: string; description?: string; dependencies: Dependency[];
 };
+// A file of the project and how it was read (`parsed`, or why it was only listed); and one left out, with why.
+export type FileFound = { path: string; language: string; lines: number | null; status: string; symbols: number; imports: number; mark?: string };
+export type Excluded = { path: string; why: string; mark?: string };
 export type PremapFound = {
-  files: string[]; languages: { name: string; files: number }[]; units: Unit[];
-  technologies: { name: string; category: string; state?: string; version?: string; source: string; mark?: string }[];
+  files: FileFound[]; excluded: Excluded[]; languages: { name: string; files: number }[]; units: Unit[];
+  technologies: { name: string; category: string; state?: string; version?: string; source: string; unit?: string; mark?: string }[];
 };
 export type Premap = PremapFound & { dependencies: (Dependency & { unit: string })[] };
+
+// An entry point: what starts it, where, and the function that answers.
+export type Entry = { kind: string; name: string; method: string; site: string; handler: string };
+// The calls the link rules join to nothing, the first of them, and how many they are.
+export type Unlinked = { gaps: { site: string; symbol: string; reason: string }[]; count: number };
 
 export const ORPHAN_WRITES = Symbol('orphan writes');  // a view of its own, never sent to the server as a card's id
 export type PathCard = {
@@ -53,18 +61,20 @@ export type Snapshot = Readonly<{
   checked: Checked | null; checkedUrl: string; branch: string; checking: boolean; checkError: string;
   selecting: boolean; selectError: string;
   premap: Premap | null; premapError: string;
+  entries: readonly Entry[] | null; entriesError: string;
+  unlinked: Unlinked | null; unlinkedError: string;
   graph: Graph | null; graphError: string; graphLoading: boolean;
-  groupWanted: boolean;  // the graph screen is to show the details of the group it is read from: the person came there, or chose it
+  groupWanted: boolean;  // the graph screen is to show the details of the group it is read from: the person chose it
   engineFromStep: boolean;  // a step of the analysis led to the engine, which leads back to it
   pathPage: PathPage | null;
   symbols: Symbols | null;
   events: readonly RunEvent[];
   engineDraft: EngineDraft | null; engineSaid: string; engineTone: '' | 'good' | 'bad'; engineBusy: readonly EngineWork[];
   question: string; asked: Asked | null;
-  hostsHidden: readonly string[];  // the groups of host requests the person put aside, by `groupKey`
-  hostsReplying: Reply | '';  // the answer to the group in view being sent
+  hostsReplying: { key: string; reply: Reply } | null;  // the answer being sent, and the group it is for (`groupKey`)
   project: Project | null; projectError: string;  // the project file's history and conflicts, read with the graph
   projectBusy: string;  // what is being sent to the project file: an edit, a resolution, a copy
+  projectDialog: 'open' | 'save' | null;  // the open/save project file dialog, null while closed
   commandDraft: CommandDraft | null;  // the form of the window of the commands, null while it is closed
   commandBusy: string;  // what is being sent about a command: `set`, the `workOf` a kept one, or the start of the list (`run`, `preselected`)
   commandPicks: Picks;  // what the person picked in the list of the commands to run, by slot, until it is started
@@ -73,7 +83,9 @@ export type Snapshot = Readonly<{
 type Run = Pick<Snapshot, 'server'>;
 const FINAL: readonly unknown[] = ['fresh', 'unavailable', 'failed', 'off'];
 export const ctx = (s: Run): Context | null => s.server?.context ?? null;
-export const slug = (c: Context | null) => (c ? `${c.repository.owner}/${c.repository.name}` : '');
+export const isOpenedFile = (s: Run) => Boolean(ctx(s)?.opened_file);
+export const slug = (c: Context | null) =>
+  (!c ? '' : c.repository.owner ? `${c.repository.owner}/${c.repository.name}` : c.name || c.repository.name);
 export const pass = (s: Run): Pass => s.server?.run?.pass ?? {};
 export const complete = (s: Run) => ctx(s) !== null && FINAL.includes(pass(s).state);  // the pipeline is over, well or not
 export const viewingPaths = (s: Pick<Snapshot, 'kept' | 'server'>) =>

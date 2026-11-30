@@ -32,7 +32,7 @@ def identify(rows: list[dict], facts) -> None:
 
 def importing(db, packages) -> set[str]:
     """The files of the snapshot that import one of `packages` (the snapshot's own import bindings)."""
-    import semantic_store
+    from daodan.core import semantic_store
     return {file for file, payload in db.execute("SELECT file, payload FROM sem_bindings WHERE kind='import'")
             if (semantic_store._unpack(payload) or {}).get("module") in packages}
 
@@ -45,15 +45,15 @@ def run(name: str, sections: tuple, rules: list[dict] = (), packages=None) -> di
 
     os.chdir("/")
     sys.path[:0] = ["/daodan/core", str(pathlib.Path(__file__).resolve().parent)]  # its own counts.py, beside it
-    import binder
-    import entry_points
-    import flows
-    import premap
-    import semantic_store
-    import snapshot
+    from daodan.core import binder
+    from daodan.core import entry_points
+    from daodan.core import flows
+    from daodan.core import premap
+    from daodan.core import semantic_store
+    from daodan.core import snapshot
     import counts
-    from entry_points import express, noir
-    from snapshot_store import open_snapshot
+    from daodan.core.entry_points import express, noir
+    from daodan.core.snapshot_store import open_snapshot
 
     root = pathlib.Path("/work")
     manifest = pathlib.Path("/tmp/express-routes/manifest.sqlite")
