@@ -373,7 +373,7 @@ def _entity_kind(species: str, ref: str, location: str, attrs: dict) -> tuple[st
     if species == "modulo":
         prefix = ref.split(":", 1)[0]
         return ("build" if prefix == "build" else "component"), None
-    if species == "funzionalità":
+    if species == "funzionalità" and ref.startswith("feature:"):
         return "feature", species
     return species, species
 
@@ -488,7 +488,7 @@ def to_envelope(db) -> dict:
             add_membership(ref, parent_ref, "physical")
             relations.append({"ref": f"contains:{parent_ref}->{ref}", "kind": "contains",
                               "source": parent_ref, "target": ref, "status": "confirmed", "evidence": []})
-        elif parent_species == "gruppo":
+        else:
             add_membership(ref, parent_ref, "logical")
 
     for oid, row in rows.items():
@@ -569,6 +569,7 @@ def to_envelope(db) -> dict:
                 if not esrc or not edst or esrc not in known or edst not in known:
                     continue
                 eattrs = ef.get("attributes") or {}
+                step_label = eattrs.get("data") or step["fields"].get("label")
                 item: dict = {
                     "source": esrc,
                     "target": edst,
@@ -576,6 +577,7 @@ def to_envelope(db) -> dict:
                     "origin": eattrs.get("origin") or edge["provenance"],
                     "site": eattrs.get("site") or _site_back(edge.get("evidence", ())),
                     "confidence": GRADE_BACK.get(ef["grade"], ef["grade"]),
+                    **({"label": step_label} if step_label and step_label != ef["kind"] else {}),
                 }
                 for extra in ("route", "resolver", "conflict"):
                     if extra in eattrs:

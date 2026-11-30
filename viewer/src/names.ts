@@ -34,9 +34,9 @@ export function stepMeta(step: FlowStep): string {
   return [step.route?.slice(1).join(' '), step.site, step.origin, proofLabel(step.confidence, step.conflict)].filter(Boolean).join(' · ');
 }
 
-// The folder of the project the export is of.
+// The name of the project file, or the folder of the project the export is of.
 export function projectName(envelope: Envelope): string {
-  return String(envelope.meta.project_root ?? '').split(/[\\/]/).filter(Boolean).pop() ?? '';
+  return String(envelope.meta.project_name ?? envelope.meta.project_root ?? '').split(/[\\/]/).filter(Boolean).pop() ?? '';
 }
 
 // What the inspector is about: its title, and the name it shows with its icon. With no element and no flow it is the project.

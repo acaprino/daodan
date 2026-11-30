@@ -7,14 +7,17 @@ export type NodeIcon = IconName | typeof NO_ICON;
 
 export const FLOW_ICON: IconName = 'branch';
 
-// The icon of a generic node type (the closed list of the flow model; `altro` says nothing), else of the entity type.
+// The icon of a generic node type (the closed list of the flow model; `filesystem` and `altro` keep the entity's,
+// `funzionalità` has none), else of the entity type.
 const BY_NODE_TYPE: Record<string, NodeIcon> = {
-  attore: 'account', schermata: 'layout', 'funzionalità': NO_ICON, 'servizio o API': 'service', gateway: 'gateway',
-  database: 'data', coda: 'listOrdered', autenticazione: 'key', dispositivo: 'device',
+  attore: 'account', applicazione: 'structure', schermata: 'layout', 'funzionalità': NO_ICON, 'servizio o API': 'service',
+  gateway: 'gateway', autenticazione: 'key', 'lavoro a orario': 'clock', 'entità': 'data', database: 'data',
+  coda: 'listOrdered', dispositivo: 'device', container: 'package', 'servizio in esecuzione': 'service', rete: 'globe',
 };
 const BY_TYPE: Record<string, NodeIcon> = {
   component: 'structure', feature: NO_ICON, external: 'globe', build: 'package', directory: 'folder', file: 'file',
-  symbol: 'code', store: 'data', group: 'folder',
+  symbol: 'code', store: 'data', group: 'folder', applicazione: 'structure', 'entità': 'data', 'lavoro a orario': 'clock',
+  filesystem: 'folder', container: 'package', 'servizio in esecuzione': 'service', rete: 'globe',
 };
 
 export function iconFor(node: { nodeType?: string; type: string }): NodeIcon {

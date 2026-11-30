@@ -113,3 +113,43 @@ test('the place is the way up from the scope, from the system down', () => {
   assert.deepEqual(placeOf(initialState(env)), ['Sistema']);
   assert.deepEqual(placeOf(after({ type: 'open', ref: 'component:web' }, { type: 'open', ref: 'file:web/checkout.tsx' })), ['Sistema', 'web', 'checkout.tsx']);
 });
+
+test('a system map opens its single root at start, expands containers for a chosen flow, and restores them when cleared', () => {
+  const entity = (ref: string, type: string, name: string, location: 'internal' | 'external' = 'internal') => ({
+    ref, type, name, technical: name, description: '', location, evidence: [], gaps: [],
+  });
+  const sys = parseEnvelope({
+    schema: 'daodan/visual@1', meta: {},
+    entities: [
+      entity('node:App', 'altro', 'App'), entity('node:Vote app', 'applicazione', 'Vote app'),
+      entity('node:Page', 'schermata', 'Page'), entity('node:Voter', 'external', 'Voter', 'external'),
+      entity('module:vote', 'component', 'vote'), entity('file:vote/page.html', 'file', 'page.html'),
+      entity('symbol:vote/page.html::render', 'symbol', 'render'),
+    ],
+    relations: [
+      { ref: 'e1', kind: 'attiva', source: 'node:Voter', target: 'node:Page', status: 'confirmed', evidence: [] },
+      { ref: 'd1', kind: 'defines', source: 'file:vote/page.html', target: 'symbol:vote/page.html::render', status: 'confirmed', evidence: [] },
+    ],
+    memberships: [
+      { member: 'node:Vote app', group: 'node:App', view: 'logical' },
+      { member: 'node:Page', group: 'node:Vote app', view: 'logical' },
+      { member: 'file:vote/page.html', group: 'module:vote', view: 'logical' },
+      { member: 'file:vote/page.html', group: 'node:Page', view: 'logical' },
+    ],
+    flows: [{
+      ref: 'flow:cast', entry: 'node:Voter', entry_kind: 'azione', complete: true,
+      nodes: ['node:Voter', 'node:Page'],
+      steps: [{ source: 'node:Voter', target: 'node:Page', type: 'attiva', origin: 'reference', site: 'vote/page.html:1' }],
+    }],
+  });
+  let state = initialState(sys);
+  assert.deepEqual(state.open, ['node:App']);
+  state = reduce(state, { type: 'flow', ref: 'flow:cast' });
+  assert.deepEqual(state.open, ['node:App', 'node:Vote app']);
+  state = reduce(state, { type: 'flow', ref: null });
+  assert.deepEqual(state.open, ['node:App']);
+  // Stepping up from a file in a system map returns to its system-map owner, not a code module.
+  const atFile = reduce(initialState(sys), { type: 'open', ref: 'file:vote/page.html' });
+  assert.deepEqual(placeOf(atFile), ['Sistema', 'App', 'Vote app', 'Page', 'page.html']);
+  assert.equal(reduce(atFile, { type: 'up' }).scope, 'node:Page');
+});

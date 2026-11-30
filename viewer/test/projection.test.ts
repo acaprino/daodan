@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { parseEnvelope } from '../src/envelope.ts';
-import { dataLinks, flowFocus, flowsThrough, keptBy, project, typesIn, UNASSIGNED } from '../src/projection.ts';
+import { childrenOf, dataLinks, defaultOpen, flowFocus, flowsThrough, keptBy, openForFlow, project, rootsOf, typesIn, UNASSIGNED } from '../src/projection.ts';
 
 const env = parseEnvelope(JSON.parse(readFileSync(new URL('./fixture.json', import.meta.url), 'utf8')));
 const SHARED = 'file:shared/money.ts';
@@ -160,4 +160,67 @@ test('the types to choose from are those of the scope, whatever the filters hide
   assert.deepEqual(typesIn(env, 'logical', null, ['component:web']), ['component', 'external', 'file', 'store']);
   assert.deepEqual(typesIn(env, 'logical', 'component:server'), ['file']);
   assert.deepEqual(typesIn(env, 'logical', 'component:server', [], 'component'), ['component', 'file']);
+});
+
+function systemMapEnvelope() {
+  const entity = (ref: string, type: string, name: string, location: 'internal' | 'external' = 'internal', node_type?: string) => ({
+    ref, type, name, technical: name, description: '', location, ...(node_type ? { node_type } : {}), evidence: [], gaps: [],
+  });
+  return parseEnvelope({
+    schema: 'daodan/visual@1', meta: { project_name: 'Example Voting App' },
+    entities: [
+      entity('node:App', 'altro', 'Example Voting App', 'internal', 'altro'),
+      entity('node:Vote app', 'applicazione', 'Vote app', 'internal', 'applicazione'),
+      entity('node:Cats vs Dogs!', 'schermata', 'Cats vs Dogs!', 'internal', 'schermata'),
+      entity('node:Vote routes', 'servizio o API', 'Vote routes', 'internal', 'servizio o API'),
+      entity('node:Votes queue', 'coda', 'Votes queue', 'internal', 'coda'),
+      entity('node:Voter', 'external', 'Voter', 'external', 'attore'),
+      entity('module:vote', 'component', 'vote', 'internal'),
+      entity('external:cdn', 'external', 'CDN', 'external', 'servizio o API'),
+      entity('file:vote/app.py', 'file', 'app.py', 'internal'),
+    ],
+    relations: [
+      { ref: 'e1', kind: 'attiva', source: 'node:Voter', target: 'node:Cats vs Dogs!', status: 'confirmed', evidence: [] },
+      { ref: 'e2', kind: 'scrive', source: 'node:Vote routes', target: 'node:Votes queue', status: 'confirmed', evidence: [] },
+      { ref: 'e3', kind: 'uses', source: 'module:vote', target: 'external:cdn', status: 'confirmed', evidence: [] },
+    ],
+    memberships: [
+      { member: 'node:Vote app', group: 'node:App', view: 'logical' },
+      { member: 'node:Votes queue', group: 'node:App', view: 'logical' },
+      { member: 'node:Cats vs Dogs!', group: 'node:Vote app', view: 'logical' },
+      { member: 'node:Vote routes', group: 'node:Vote app', view: 'logical' },
+      { member: 'file:vote/app.py', group: 'node:Vote app', view: 'logical' },
+      { member: 'file:vote/app.py', group: 'node:Vote routes', view: 'logical' },
+      { member: 'file:vote/app.py', group: 'module:vote', view: 'logical' },
+    ],
+    flows: [{
+      ref: 'flow:cast', entry: 'node:Voter', entry_kind: 'azione', complete: true, label: 'Cast a vote',
+      nodes: ['node:Voter', 'node:Cats vs Dogs!', 'node:Vote routes', 'node:Votes queue'],
+      steps: [
+        { source: 'node:Voter', target: 'node:Cats vs Dogs!', type: 'attiva', origin: 'reference', site: 'vote/app.py:1', label: 'chosen option' },
+        { source: 'node:Cats vs Dogs!', target: 'node:Vote routes', type: 'chiama', origin: 'reference', site: 'vote/app.py:2' },
+        { source: 'node:Vote routes', target: 'node:Votes queue', type: 'scrive', origin: 'reference', site: 'vote/app.py:3', label: 'the vote' },
+      ],
+    }],
+  });
+}
+
+test('a system map shows its hierarchy and connected actors, opens leaves onto files, and reveals flow steps', () => {
+  const sys = systemMapEnvelope();
+  assert.deepEqual(rootsOf(sys, 'logical'), ['node:App', 'node:Voter']);
+  assert.deepEqual(defaultOpen(sys, 'logical'), ['node:App']);
+  assert.deepEqual(defaultOpen(env, 'logical'), []);
+  // Opening a container shows its child system nodes, not raw code files; a leaf opens onto its realizing files.
+  assert.deepEqual(childrenOf(sys, 'node:Vote app', 'logical'), ['node:Cats vs Dogs!', 'node:Vote routes']);
+  assert.deepEqual(childrenOf(sys, 'node:Vote routes', 'logical'), ['file:vote/app.py']);
+  // At rest with the single root open, Voter connects to Vote app and writes already in relations are not duplicated by dataLinks.
+  const rest = project(sys, 'logical', null, {}, defaultOpen(sys, 'logical'));
+  assert.ok(rest.edges.some(edge => edge.source === 'node:Voter@root' && edge.target === 'node:Vote app@node:App@root' && edge.kinds.includes('attiva')));
+  assert.deepEqual(dataLinks(sys, rest), []);
+  // Selecting a flow opens its enclosing system-map containers so every step and its data label is visible.
+  const opened = openForFlow(sys, 'logical', null, 'flow:cast');
+  assert.deepEqual(opened, ['node:App', 'node:Vote app']);
+  const focus = flowFocus(sys, 'flow:cast', project(sys, 'logical', null, {}, opened));
+  assert.equal(focus.edges.length, 3);
+  assert.deepEqual(focus.edges.find(edge => edge.source === 'node:Voter@root')?.labels, ['chosen option']);
 });

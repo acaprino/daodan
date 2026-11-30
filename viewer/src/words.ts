@@ -98,8 +98,9 @@ export const CATEGORY_LABEL: Record<string, string> = { framework: 'framework', 
 
 // What a line does, from where it starts.
 export const LINK_LABEL: Record<string, string> = {
-  chiama: 'chiama', scrive: 'scrive', legge: 'legge', attiva: 'attiva', usa: 'usa',
-  imports: 'importa', calls: 'chiama', uses: 'usa', declares: 'dichiara', reads: 'legge',
+  chiama: 'chiama', scrive: 'scrive', legge: 'legge', attiva: 'attiva', usa: 'usa', trasferisce: 'trasferisce',
+  'stessa informazione': 'stessa informazione', on: 'gira su',
+  imports: 'importa', calls: 'chiama', uses: 'usa', declares: 'dichiara', reads: 'legge', writes: 'scrive', route: 'rotta',
 };
 // How many of each kind a relation counts: «2 chiamate, 1 import».
 const RELATIONS: Record<string, [string, string]> = {

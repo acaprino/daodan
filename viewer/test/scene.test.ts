@@ -119,6 +119,8 @@ test('a flow\'s lines, and no other, are its path: first, in the accent and with
   assert.ok(scene(drawing()).edges.every(item => item.path === false));
   const { tone, style, label, labelShown } = line(drawn, `flow:${WEB}->${SERVER}`)!;
   assert.deepEqual([tone, style, label, labelShown], ['accent', 'solid', 'chiama', 'always']);
+  const named: Flow = { ...PAY, steps: PAY.steps.map(step => ({ ...step, label: 'order payload' })) };
+  assert.equal(line(scene(drawing({ ...env, flows: [named] }, named)), `flow:${WEB}->${SERVER}`)?.label, 'chiama · order payload');
   const weak: Flow = { ...PAY, steps: PAY.steps.map(step => ({ ...step, conflict: true })) };
   const unsure = line(scene(drawing({ ...env, flows: [weak] }, weak)), `flow:${WEB}->${SERVER} uncertain`)!;
   assert.deepEqual([unsure.tone, unsure.style, unsure.label, unsure.labelShown, unsure.path], ['warning', 'dashed', 'chiama · prova insufficiente', 'always', true]);

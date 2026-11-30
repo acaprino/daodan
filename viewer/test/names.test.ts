@@ -29,6 +29,7 @@ test('the inspector is named by the element, else by the flow, else by the proje
   assert.deepEqual(headOf(env, web, flow), { title: 'Dettaglio', name: 'web', icon: 'structure' });
   assert.deepEqual(headOf(env, undefined, flow), { title: 'Flusso', name: 'pay', icon: 'branch' });
   assert.deepEqual(headOf(env), { title: 'Informazioni sul progetto', name: 'shop', icon: 'info' });
+  assert.equal(headOf({ ...env, meta: { project_name: 'Example Voting App' } }).name, 'Example Voting App');
   assert.equal(headOf({ ...env, meta: {} }).name, 'Progetto');
 });
 

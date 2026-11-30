@@ -66,7 +66,7 @@ function FlowDetails({ model, flow }: { model: Model; flow: Flow }) {
     ]} />
     {flow.steps.length > 0 && <Section title="Passi" level={3} icon={<Icon name="listOrdered" />}>
       <Listed ordered label="Passi del flusso" first={STEPS} more={MORE.steps} items={flow.steps.map((step, index) => <>
-        <Text pre>{index + 1}. {entityName(envelope, step.source)} <Text variant="strong">{LINK_LABEL[step.type] ?? step.type}</Text> {entityName(envelope, step.target)}</Text>
+        <Text pre>{index + 1}. {entityName(envelope, step.source)} <Text variant="strong">{LINK_LABEL[step.type] ?? step.type}</Text> {entityName(envelope, step.target)}{step.label ? ` · ${step.label}` : ''}</Text>
         <Text variant="note" pre>{stepMeta(step)}</Text>
       </>)} />
     </Section>}

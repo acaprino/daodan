@@ -1,6 +1,6 @@
 // The explorer's state and its transitions; the projection is computed from it, never stored.
 import type { Envelope, View } from './envelope.ts';
-import { childrenOf, indexOf, resolves } from './projection.ts';
+import { childrenOf, defaultOpen, hasSystemMap, indexOf, isSystemEntity, openForFlow, resolves } from './projection.ts';
 import type { Filters } from './projection.ts';
 
 export type ExplorerState = {
@@ -17,7 +17,7 @@ export type Action =
   | { type: 'load'; envelope: Envelope } | { type: 'info' } | { type: 'close' };
 
 export function initialState(envelope: Envelope): ExplorerState {
-  return { envelope, view: 'logical', scope: null, selected: null, filters: {}, open: [], flow: null, panel: null, warning: null };
+  return { envelope, view: 'logical', scope: null, selected: null, filters: {}, open: defaultOpen(envelope, 'logical', null), flow: null, panel: null, warning: null };
 }
 
 // What the inspector shows: the element chosen first, then the flow or the project.
@@ -29,8 +29,14 @@ export function shownDetails(state: ExplorerState): 'entity' | Panel {
 const underChoice = (panel: Panel): Panel => (panel === 'project' ? null : panel);
 
 function parentOf(state: ExplorerState, ref: string): string | null {
-  const groups = indexOf(state.envelope).groups[state.view].get(ref) ?? [];
-  if (groups.length) return groups[0];
+  const index = indexOf(state.envelope);
+  const groups = index.groups[state.view].get(ref) ?? [];
+  if (groups.length) {
+    if (state.view === 'logical' && index.hasSystemMap) {
+      return groups.find(group => isSystemEntity(index.byRef.get(group))) ?? groups[0];
+    }
+    return groups[0];
+  }
   const file = state.envelope.relations.find(relation => relation.kind === 'defines' && relation.target === ref);
   return file ? file.source : null;
 }
@@ -64,15 +70,17 @@ export function reduce(state: ExplorerState, action: Action): ExplorerState {
       return { ...state, selected: action.ref, panel: action.ref === null ? state.panel : underChoice(state.panel) };
     case 'open':
       return canEnter(state, action.ref) ? { ...state, scope: action.ref, selected: null, open: [] } : state;
-    case 'up':
-      return state.scope === null ? state
-        : { ...state, scope: parentOf(state, state.scope), selected: state.scope, panel: underChoice(state.panel), open: [] };
+    case 'up': {
+      if (state.scope === null) return state;
+      const scope = parentOf(state, state.scope);
+      return { ...state, scope, selected: state.scope, panel: underChoice(state.panel), open: defaultOpen(state.envelope, state.view, scope) };
+    }
     case 'root':
-      return { ...state, scope: null, selected: null, open: [] };
+      return { ...state, scope: null, selected: null, open: defaultOpen(state.envelope, state.view, null) };
     case 'view': {
       if (action.view === state.view) return state;
       const keep = state.selected !== null && resolves(state.envelope, state.selected, action.view);
-      return { ...state, view: action.view, scope: null, open: [], selected: keep ? state.selected : null };
+      return { ...state, view: action.view, scope: null, open: defaultOpen(state.envelope, action.view, null), selected: keep ? state.selected : null };
     }
     case 'filter':
       return { ...state, filters: { ...state.filters, ...action.filters } };
@@ -82,9 +90,19 @@ export function reduce(state: ExplorerState, action: Action): ExplorerState {
       return { ...state, open: state.open.includes(action.ref) ? state.open.filter(ref => ref !== action.ref) : [...state.open, action.ref] };
     case 'closeGroups':
       return { ...state, open: [] };
-    case 'flow':
-      if (action.ref === null) return { ...state, flow: null, panel: state.panel === 'flow' ? null : state.panel };
-      return state.envelope.flows.some(flow => flow.ref === action.ref) ? { ...state, flow: action.ref, panel: 'flow' } : state;
+    case 'flow': {
+      if (action.ref === null) {
+        return {
+          ...state, flow: null, panel: state.panel === 'flow' ? null : state.panel,
+          ...(hasSystemMap(state.envelope) ? { open: defaultOpen(state.envelope, state.view, state.scope) } : {}),
+        };
+      }
+      if (!state.envelope.flows.some(flow => flow.ref === action.ref)) return state;
+      return {
+        ...state, flow: action.ref, panel: 'flow',
+        ...(hasSystemMap(state.envelope) ? { open: openForFlow(state.envelope, state.view, state.scope, action.ref) } : {}),
+      };
+    }
     case 'info':
       return { ...state, selected: null, panel: 'project' };
     case 'close':  // the flow stays chosen: pressing its place shows its steps again

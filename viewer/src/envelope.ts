@@ -23,7 +23,7 @@ export type View = 'logical' | 'physical';
 export type Membership = { member: string; group: string; view: View };
 export type FlowStep = {
   source: string; target: string; type: string; origin: string; site: string;
-  route?: string[]; confidence?: string; conflict?: boolean;
+  label?: string; route?: string[]; confidence?: string; conflict?: boolean;
 };
 export type Flow = {
   ref: string; entry: string; entry_kind: string; complete: boolean; nodes: string[]; steps: FlowStep[];
