@@ -791,7 +791,7 @@ class DocReviewer:
                 # Find documented symbols in markdown prose
                 doc_classes = set(re.findall(r'`(\w+)`\s*(?:class|Class)', doc_content))
                 doc_classes.update(re.findall(r'###?\s*`?(\w+)`?\s*(?:\(class\)|Class)', doc_content))
-                doc_functions = set(re.findall(r'`(\w+)\(`', doc_content))
+                doc_functions = set(re.findall(r'`(\w+)\([^`]*`', doc_content))
 
                 # Verify classes
                 for cls in doc_classes:

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import asyncio
 import http.client
+import importlib
 import importlib.util
 import json
 import os
@@ -74,7 +75,6 @@ def _load_mcp_server():
         "mcp.server.mcpserver.exceptions": fake_exc,
         "mcp.types": fake_types,
     }):
-        import importlib
         import daodan.core as core_pkg
         sys.modules.pop("daodan.core.mcp_server", None)
         if hasattr(core_pkg, "mcp_server"):
