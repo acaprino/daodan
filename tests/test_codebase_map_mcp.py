@@ -1048,7 +1048,7 @@ class SystemMapServiceTests(unittest.TestCase):
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         from daodan.core import system_brief
         from test_codebase_map_system_map import TEST_MAP
-        bench = Path(__file__).resolve().parents[1] / "benchmarks/flow-model"
+        bench = Path(__file__).resolve().parents[1] / "tests/fixtures/benchmarks/flow-model"
         cls.temporary = tempfile.TemporaryDirectory(prefix="map-mcp-system-")
         project = Path(cls.temporary.name).resolve()
         shutil.copytree(bench / "app", project / "app")

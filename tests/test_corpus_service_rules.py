@@ -11,7 +11,7 @@ import pytest
 
 
 ROOT = Path(__file__).resolve().parents[1]
-CORPUS = ROOT / "benchmarks/project-model"
+CORPUS = ROOT / "tests/fixtures/benchmarks/project-model"
 from daodan.core import service_registry  # noqa: E402
 from daodan.core import stack_analyser  # noqa: E402
 from test_codebase_map_stack_recognition import fact, package_signs, recognized  # noqa: E402
@@ -34,6 +34,8 @@ class CorpusServiceRulesTests(unittest.TestCase):
             with self.subTest(fixture=fixture, signal=row["signal"]):
                 if fixture not in labels:
                     expected = CORPUS / "fixtures" / fixture / "expected.json"
+                    if not expected.is_file():
+                        expected = ROOT / "examples" / fixture.removeprefix("mix-real-").removeprefix("real-") / "expected.json"
                     labels[fixture] = {s["name"] for s in json.loads(expected.read_text(encoding="utf-8"))["services"]}
                 self.assertIn(row["expected_service"], labels[fixture])
                 self.assertGreater(int(row["line"]), 0)

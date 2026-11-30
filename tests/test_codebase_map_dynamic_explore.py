@@ -25,7 +25,7 @@ from test_codebase_map_dynamic_javascript import write  # noqa: E402
 
 pytestmark = pytest.mark.skipif(not os.environ.get("MODAL_TASK_ID"), reason="a browser and code: Modal only")
 PLAYWRIGHT = "1.64.1"
-FIXTURE = Path(__file__).resolve().parents[1] / "benchmarks/project-model/explore-fixtures/vite-react"  # a Vite and React app
+FIXTURE = Path(__file__).resolve().parents[1] / "tests/fixtures/benchmarks/project-model/explore-fixtures/vite-react"  # a Vite and React app
 
 SERVER = """const http = require('http');
 const fs = require('fs');

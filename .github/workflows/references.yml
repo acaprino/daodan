@@ -1,20 +1,13 @@
 name: Real references
 
-# Pure-Python checks of the real-project reference suite (`benchmarks/system-map/`):
+# Pure-Python checks of the real-project reference suite (`tests/references/`):
 # never executes any analysed project's code.
 on:
   push:
     branches: [develop]
     paths:
-      - 'benchmarks/system-map/reference.py'
-      - 'benchmarks/system-map/real_references.py'
-      - 'benchmarks/system-map/case_pages.py'
-      - 'benchmarks/system-map/project_files.py'
-      - 'benchmarks/system-map/test_reference.py'
-      - 'benchmarks/system-map/test_real_references.py'
-      - 'benchmarks/system-map/test_case_pages.py'
-      - 'benchmarks/system-map/test_project_files.py'
-      - 'benchmarks/project-model/fixtures/real-*/**'
+      - 'tests/references/**'
+      - 'examples/**'
       - 'daodan/core/node_model.py'
       - 'daodan/core/project_file.py'
       - 'daodan/core/project_rows.py'
@@ -27,8 +20,8 @@ on:
   pull_request:
     branches: [develop, main]
     paths:
-      - 'benchmarks/system-map/**'
-      - 'benchmarks/project-model/fixtures/real-*/**'
+      - 'tests/references/**'
+      - 'examples/**'
       - 'daodan/core/project_*.py'
       - 'daodan/core/project_schema.sql'
       - 'daodan/core/service_registry.py'
@@ -61,8 +54,8 @@ jobs:
       - name: Run reference test suites
         run: >-
           "$RUNNER_TEMP/venv/bin/pytest"
-          benchmarks/system-map/test_reference.py
-          benchmarks/system-map/test_real_references.py
-          benchmarks/system-map/test_case_pages.py
-          benchmarks/system-map/test_project_files.py
+          tests/references/test_reference.py
+          tests/references/test_real_references.py
+          tests/references/test_case_pages.py
+          tests/references/test_project_files.py
           -q

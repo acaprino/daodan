@@ -2121,7 +2121,7 @@ def the_driver():
     share none; its volume's `commit` sends what the test wrote there, and Docker's binaries (the driver's function
     holds the volume at /results, a test does not). The folder is removed afterwards; the binaries stay, as the
     driver keeps them."""
-    sys.path.insert(0, str(HERE.parent / "benchmarks/project-model"))
+    sys.path.insert(0, str(HERE.parent / "tests/fixtures/benchmarks/project-model"))
     import modal_pipeline
     volume, sent = modal_pipeline.volume, set()
     own = f"{modal_pipeline.SCRATCH}/test-{uuid.uuid4().hex[:12]}"

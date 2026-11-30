@@ -18,8 +18,8 @@ from daodan.core import premap  # noqa: E402
 from daodan.core.premap import gradle, jvm_files, project_files, renovate  # noqa: E402
 from daodan.core import snapshot  # noqa: E402
 
-CORPUS = ROOT / "benchmarks/project-model/fixtures"
-RUNS = ROOT / "benchmarks/project-model/results/premap-runs"
+CORPUS = ROOT / "tests/fixtures/benchmarks/project-model/fixtures"
+RUNS = ROOT / "tests/fixtures/benchmarks/project-model/results/premap-runs"
 ANSWERS = Path(__file__).with_name("fixtures") / "premap" / "versions"
 
 

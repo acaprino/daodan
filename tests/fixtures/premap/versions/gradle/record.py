@@ -30,7 +30,7 @@ import preparation  # noqa: E402
 from premap import gradle  # noqa: E402
 
 OPT = Path("/opt/daodan-record")
-CORPUS = REPO / "benchmarks/project-model/fixtures"
+CORPUS = REPO / "tests/fixtures/benchmarks/project-model/fixtures"
 
 
 def fetch(url: str, sha256: str) -> bytes:

@@ -858,7 +858,7 @@ def test_on_modal_an_app_that_ignores_sigterm_is_killed_and_nothing_is_left(tmp_
 def test_on_modal_the_vite_fixture_starts_with_its_declared_command_and_stops_clean(tmp_path):
     """`js-vite-react-ts` with its real dependencies (the restore's `npm install`, here with the network Modal's
     test container has): `npm run dev` prints its address, the driver takes it, and nothing of the app is left."""
-    fixture = SCRIPTS.parents[1] / "benchmarks/project-model/fixtures/js-vite-react-ts"
+    fixture = SCRIPTS.parents[1] / "tests/fixtures/benchmarks/project-model/fixtures/js-vite-react-ts"
     project = tmp_path / "proj"
     shutil.copytree(fixture, project, ignore=shutil.ignore_patterns("node_modules", "expected.json"))
     subprocess.run([shutil.which("npm"), "install", "--ignore-scripts", "--no-audit", "--no-fund"], cwd=project,

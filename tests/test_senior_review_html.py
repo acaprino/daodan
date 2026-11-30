@@ -19,7 +19,7 @@ SCRIPTS = REPO_ROOT / "daodan/core"
 
 from daodan.core import review_html  # noqa: E402
 
-FIXTURE = REPO_ROOT / "benchmarks/flow-model/app"
+FIXTURE = REPO_ROOT / "tests/fixtures/benchmarks/flow-model/app"
 LOW = {"file": "server/jobs.py", "line": 8, "severity": "Low", "confidence": 60, "premise": "low premise",
        "premise_provenance": "independent", "evidence": "db.find(...)"}
 HIGH = {"file": "server/orders.py", "line": 6, "severity": "High", "confidence": 90,

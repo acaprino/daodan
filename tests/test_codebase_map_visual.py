@@ -281,11 +281,11 @@ class FlowEnvelopeTests(unittest.TestCase):
     def test_flows_list_their_steps_and_nodes_carry_type_and_location(self):
         project = Path(tempfile.mkdtemp(prefix="map-visual-flows-")).resolve()
         self.addCleanup(shutil.rmtree, project, True)
-        shutil.copytree(ROOT / "benchmarks/flow-model/app", project, dirs_exist_ok=True)
+        shutil.copytree(ROOT / "tests/fixtures/benchmarks/flow-model/app", project, dirs_exist_ok=True)
         git_project(project)
         service = mcp_service.MapService(project)
         service.create_run(".", "flows", engine=False)
-        rules = json.loads((ROOT / "benchmarks/flow-model/rules.json").read_text(encoding="utf-8"))["rules"]
+        rules = json.loads((ROOT / "tests/fixtures/benchmarks/flow-model/rules.json").read_text(encoding="utf-8"))["rules"]
         rules = [{**rule, "node_type": "database"} if rule.get("store") == "db" else rule for rule in rules]
         service.flows("flows", rules=rules)
         envelope = visual.build_envelope(project / ".daodan/map/runs/flows")
@@ -314,7 +314,7 @@ class LinkRelationTests(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        pets = ROOT / "benchmarks/connection-points/fixtures/pets"
+        pets = ROOT / "tests/fixtures/benchmarks/connection-points/fixtures/pets"
         cls.project = Path(tempfile.mkdtemp(prefix="map-visual-links-")).resolve()
         shutil.copytree(pets / "app", cls.project, dirs_exist_ok=True)
         files = {"web/package.json": '{"name": "web", "version": "1.0.0"}\n',

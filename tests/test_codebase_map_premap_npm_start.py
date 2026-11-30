@@ -16,7 +16,7 @@ from daodan.core.premap import npm_start, shell  # noqa: E402
 from daodan.core import snapshot  # noqa: E402
 
 READERS = tuple(source for source in premap.SOURCES if not hasattr(source, "commands"))
-FIXTURES = Path(__file__).resolve().parents[1] / "benchmarks/project-model/fixtures"
+FIXTURES = Path(__file__).resolve().parents[1] / "tests/fixtures/benchmarks/project-model/fixtures"
 
 
 def premapped(tmp_path, files: dict) -> dict:

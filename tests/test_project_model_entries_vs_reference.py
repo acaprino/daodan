@@ -4,7 +4,7 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "benchmarks/project-model"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tests/fixtures/benchmarks/project-model"))
 
 import entries_vs_reference as compare  # noqa: E402
 

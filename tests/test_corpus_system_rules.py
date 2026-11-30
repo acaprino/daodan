@@ -14,7 +14,7 @@ from daodan.core import technologies  # noqa: E402
 from daodan.core.premap import renovate  # noqa: E402
 from test_codebase_map_stack_recognition import package_signs, recognized  # noqa: E402
 
-BENCH = CORE.parents[1] / "benchmarks/project-model"
+BENCH = CORE.parents[1] / "tests/fixtures/benchmarks/project-model"
 
 
 @pytest.mark.parametrize(("fixture", "ecosystem", "labels"), [

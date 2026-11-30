@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-SCORE = Path(__file__).resolve().parents[1] / "benchmarks/system-map/score.py"
+SCORE = Path(__file__).resolve().parents[1] / "tests/fixtures/benchmarks/system-map/score.py"
 spec = importlib.util.spec_from_file_location("system_map_score", SCORE)
 score = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(score)

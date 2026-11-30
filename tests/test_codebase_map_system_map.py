@@ -11,7 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "daodan/core"
-BENCH = ROOT / "benchmarks/flow-model"
+BENCH = ROOT / "tests/fixtures/benchmarks/flow-model"
 from daodan.core import flows  # noqa: E402
 from daodan.core import snapshot  # noqa: E402
 from daodan.core import system_map  # noqa: E402

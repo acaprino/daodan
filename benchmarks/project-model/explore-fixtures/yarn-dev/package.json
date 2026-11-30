@@ -1,1 +1,0 @@
-{"name": "yarn-dev", "private": true, "packageManager": "yarn@4.5.0", "scripts": {"dev": "node server.js"}}

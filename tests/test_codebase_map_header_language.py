@@ -181,6 +181,6 @@ def test_a_header_shaped_like_tinyxml2_is_cpp_and_one_like_zlib_is_c():
 def test_the_language_benchmark_image_has_the_grammars_this_rule_reads_with():
     """Without them every `.h` of the `lang` facet answers C (the suffix's answer); the pins are the product's."""
     pins = Path(__file__).resolve().parents[1].joinpath("pyproject.toml").read_text(encoding="utf-8")
-    image = Path(__file__).resolve().parents[1].joinpath("benchmarks/project-model/modal_lang.py").read_text(encoding="utf-8")
+    image = Path(__file__).resolve().parents[1].joinpath("tests/fixtures/benchmarks/project-model/modal_lang.py").read_text(encoding="utf-8")
     for pin in ("tree-sitter==0.26.0", "tree-sitter-language-pack==1.13.5"):
         assert pin in pins and pin in image

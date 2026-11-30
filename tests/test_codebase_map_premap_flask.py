@@ -23,7 +23,7 @@ from unittest.mock import patch
 
 from daodan.core.entry_points import flask_app
 
-BENCHMARK = Path(__file__).resolve().parents[1] / "benchmarks/flask-routes"
+BENCHMARK = Path(__file__).resolve().parents[1] / "tests/fixtures/benchmarks/flask-routes"
 FIXTURE = BENCHMARK / "fixture"
 LAYOUTS = BENCHMARK / "layouts"
 RECORDED = Path(__file__).parent / "fixtures/premap/flask"

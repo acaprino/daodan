@@ -16,7 +16,7 @@ SCRIPTS = HERE.parent / "daodan/core"
 from daodan.core.languages import _treesitter, get_adapter  # noqa: E402
 from read_manifest import read_manifest  # noqa: E402
 
-FIXTURES = HERE.parent / "benchmarks/project-model/fixtures"
+FIXTURES = HERE.parent / "tests/fixtures/benchmarks/project-model/fixtures"
 
 VUE = """<script setup lang="ts">
 const n = ref(0);

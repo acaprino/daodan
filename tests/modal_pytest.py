@@ -122,16 +122,13 @@ image = (modal.Image.debian_slim(python_version="3.13")
          .run_commands(f"mkdir -p {STACK_ANALYSER[2]}", FETCH_STACK_ANALYSER,
                        f"tar -xzf {STACK_ANALYSER[2]}/release.tgz -C {STACK_ANALYSER[2]}"))
 if LOCAL:
-    # The results stay: suites replay the recorded answers kept there. The explorer's probes are no suite's.
-    skipped = ["**/__pycache__/**", "**/node_modules/**", "**/.pytest_cache/**", "codebase-explorer/*-probe/**",
-               # private projects' reference maps and what was measured on them: out of git, and out of the container
-               "system-map/expected/*-system.json", "system-map/results/system/**"]
+    skipped = ["**/__pycache__/**", "**/node_modules/**", "**/.pytest_cache/**"]
     # The project-model fixtures go up as they are (mix-edge-vendored commits node_modules/ on purpose), in a
     # folder of their own: a "!" exception in `skipped` would stop Modal pruning the skipped folders.
-    fixtures = "project-model/fixtures"
-    for folder in ("daodan", "plugins", "tests", "benchmarks", "docs"):
+    fixtures = "fixtures/benchmarks/project-model/fixtures"
+    for folder in ("daodan", "plugins", "tests", "examples", "docs"):
         image = image.add_local_dir(REPO / folder, f"{REMOTE}/{folder}", ignore=[*skipped, fixtures])
-    image = image.add_local_dir(REPO / "benchmarks" / fixtures, f"{REMOTE}/benchmarks/{fixtures}")
+    image = image.add_local_dir(REPO / "tests" / fixtures, f"{REMOTE}/tests/{fixtures}")
     for file in ("AGENTS.md", "pyproject.toml", "README.md", "LICENSE", "viewer/pipeline/data.ts", "viewer/test/plan.json"):
         image = image.add_local_file(REPO / file, f"{REMOTE}/{file}")
 app = modal.App("daodan-tests", image=image)

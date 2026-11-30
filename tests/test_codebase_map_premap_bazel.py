@@ -17,7 +17,7 @@ from daodan.core import premap  # noqa: E402
 from daodan.core.premap import bazel  # noqa: E402
 from daodan.core import snapshot  # noqa: E402
 
-CORPUS = ROOT / "benchmarks/project-model/fixtures"
+CORPUS = ROOT / "tests/fixtures/benchmarks/project-model/fixtures"
 ANSWERS = Path(__file__).with_name("fixtures") / "premap" / "bazel"
 LABEL = "bazel@9.3.1"
 

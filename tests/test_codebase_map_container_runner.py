@@ -168,7 +168,7 @@ def test_tsc_reads_the_tsconfigs_after_the_packages_are_restored_with_what_their
     assert calls[0]["memory"] == 3 * 2**30
 
 
-FIXTURE = ROOT / "benchmarks/project-model/fixtures/js-sveltekit"
+FIXTURE = ROOT / "tests/fixtures/benchmarks/project-model/fixtures/js-sveltekit"
 
 
 def test_a_package_with_only_its_manifest_is_installed_by_npm_with_its_lifecycle_scripts(tmp_path, no_download):
@@ -338,12 +338,12 @@ def test_every_model_source_of_the_premap_has_a_setup():
 # ------------------------------------------------- smoke, on a real engine
 
 SMOKE = os.environ.get("DAODAN_PREMAP_SMOKE") == "1"
-CORPUS = ROOT / "benchmarks/project-model/fixtures"
+CORPUS = ROOT / "tests/fixtures/benchmarks/project-model/fixtures"
 CASES = {  # tool -> (corpus fixture, or the folder of one, the source), one project each
     "noir": ("js-nextjs", entry_points.noir),
-    "next": (ROOT / "benchmarks/system-map/real-paths/next-shop", entry_points.nextjs),  # js-nextjs is Next.js 14: no typegen
-    "react-router": (ROOT / "benchmarks/react-router-routes/fixture/framework", entry_points.react_router),
-    "nuxt": (ROOT / "benchmarks/nuxt-routes/fixture/nuxt3", entry_points.nuxt),
+    "next": (ROOT / "tests/fixtures/benchmarks/system-map/real-paths/next-shop", entry_points.nextjs),  # js-nextjs is Next.js 14: no typegen
+    "react-router": (ROOT / "tests/fixtures/benchmarks/react-router-routes/fixture/framework", entry_points.react_router),
+    "nuxt": (ROOT / "tests/fixtures/benchmarks/nuxt-routes/fixture/nuxt3", entry_points.nuxt),
     "go": ("sys-go-buildtags", premap.go), "cargo": ("sys-rust-features", premap.cargo),
     "uv": ("py-uv-workspace", premap.uv), "tsc": ("js-vite-react-ts", premap.tsc),
     "npm": ("js-npm-workspaces", premap.npm), "renovate": ("js-npm-single", premap.renovate),

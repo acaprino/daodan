@@ -34,7 +34,7 @@ from daodan.core.indexers import components, typescript  # noqa: E402
 from read_manifest import read_manifest  # noqa: E402
 
 FIXTURE = HERE / "fixtures/components"
-SVELTEKIT = HERE.parent / "benchmarks/project-model/fixtures/js-sveltekit"
+SVELTEKIT = HERE.parent / "tests/fixtures/benchmarks/project-model/fixtures/js-sveltekit"
 INDEXER = f"{preparation.T}/npm/lib/node_modules/@sourcegraph/scip-typescript"
 PACKAGES = Path("/opt/components")  # the runner image's: the packages the recording was made with
 LISTED = [{"rel": "src/App.vue", "kind": "vue", "ts": True}, {"rel": "src/Panel.svelte", "kind": "svelte", "ts": True}]

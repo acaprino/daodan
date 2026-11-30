@@ -11,7 +11,7 @@ from daodan.core.premap import cargo  # noqa: E402
 
 
 def workspace_answers():
-    path = ROOT / "benchmarks/project-model/results/premap-runs/sys-rust-workspace.json.gz"
+    path = ROOT / "tests/fixtures/benchmarks/project-model/results/premap-runs/sys-rust-workspace.json.gz"
     runs = json.loads(gzip.decompress(path.read_bytes()))["runs"]
     return [r for r in runs if r["command"]["tool"] == "cargo"]
 

@@ -32,7 +32,7 @@ from daodan.core import entries
 from daodan.core import preparation
 from daodan.core.entry_points import fastapi_app
 
-BENCHMARK = Path(__file__).resolve().parents[1] / "benchmarks/fastapi-routes"
+BENCHMARK = Path(__file__).resolve().parents[1] / "tests/fixtures/benchmarks/fastapi-routes"
 FIXTURE = BENCHMARK / "fixture"
 RECORDED = Path(__file__).parent / "fixtures/premap/fastapi"
 SOURCE = f"fastapi@{fastapi_app.VERSION}"

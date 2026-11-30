@@ -629,7 +629,7 @@ def levels(real_stack, tmp_path_factory):
     framework two of them declare, a service only mentioned by a host, a library the registry knows, a tool and a library it does not know, a deduced link between two units and a module with a
     directory whose files call each other, one holding a class with two methods."""
     from daodan.core import mcp_service
-    pets = HERE.parent / "benchmarks/connection-points/fixtures/pets"
+    pets = HERE.parent / "tests/fixtures/benchmarks/connection-points/fixtures/pets"
     project = tmp_path_factory.mktemp("levels") / "project"
     shutil.copytree(pets / "app", project)
     files = {"web/package.json": json.dumps({"name": "web", "version": "1.0.0", "dependencies": {

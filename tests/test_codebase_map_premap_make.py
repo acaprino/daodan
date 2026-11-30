@@ -18,7 +18,7 @@ from daodan.core.premap import make  # noqa: E402
 from daodan.core import snapshot  # noqa: E402
 from daodan.core import source_files  # noqa: E402
 
-CORPUS = ROOT / "benchmarks/project-model/fixtures"
+CORPUS = ROOT / "tests/fixtures/benchmarks/project-model/fixtures"
 ANSWERS = Path(__file__).with_name("fixtures") / "premap" / "make"
 LABEL = "make@4.3"
 

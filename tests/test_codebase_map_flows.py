@@ -13,7 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "daodan/core"
-BENCH = ROOT / "benchmarks/flow-model"
+BENCH = ROOT / "tests/fixtures/benchmarks/flow-model"
 from daodan.core import flows  # noqa: E402
 from daodan.core import snapshot  # noqa: E402
 
@@ -658,7 +658,7 @@ class TreeReadTests(unittest.TestCase):
 class RestSchemaTests(unittest.TestCase):
     """REST links by method and path schema, on the fixture in benchmarks/connection-points/fixtures/pets."""
 
-    CASE = ROOT / "benchmarks/connection-points/fixtures/pets"
+    CASE = ROOT / "tests/fixtures/benchmarks/connection-points/fixtures/pets"
 
     @classmethod
     def setUpClass(cls):

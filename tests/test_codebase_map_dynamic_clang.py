@@ -274,7 +274,7 @@ def test_tests_a_subfolder_adds_run_from_the_top_configure():
 
 def test_the_fixtures_tests_run_from_the_root_the_pre_map_names_by_the_empty_path():
     """sys-cpp-header-only: a header-only library at the root, named by the empty path, its test in tests/."""
-    fixture = HERE.parent / "benchmarks/project-model/fixtures/sys-cpp-header-only"
+    fixture = HERE.parent / "tests/fixtures/benchmarks/project-model/fixtures/sys-cpp-header-only"
     record = json.loads((fixture / "expected.json").read_text(encoding="utf-8"))
     assert [unit["root"] for unit in record["units"]] == ["", "tests"]
     files = sorted(path.relative_to(fixture).as_posix() for path in fixture.rglob("*") if path.is_file())
