@@ -204,7 +204,7 @@ Apache License
 
 ----------------
 
-@acaprino/sigrid 6.21.13 (MIT)
+@acaprino/sigrid 6.21.18 (MIT)
 
 MIT License
 
