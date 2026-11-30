@@ -134,11 +134,13 @@ RESTORE = ("--cap-drop", "ALL", "--user", NOBODY)
 SERVICE = ("--cap-drop", "ALL", *(word for cap in ("CHOWN", "DAC_OVERRIDE", "FOWNER", "SETGID", "SETUID")
                                   for word in ("--cap-add", cap)))
 # The run's network: no way out (`--internal`), no IPv6, and, where the engine has the option (Docker Engine
-# 28.0, API 1.48), no address of the host on its bridge, so the network's gateway is no way to the host's listeners
-# (`benchmarks/egress`). An older engine gets the network without it, and the run says so (`GATEWAY_OPEN`).
+# 28.0, API 1.48; Kiri 0.3.0+, API 1.47, identified by its `Kiri` server component), no address of the host on its
+# bridge, so the network's gateway is no way to the host's listeners (`benchmarks/egress`). An older engine gets the
+# network without it, and the run says so (`GATEWAY_OPEN`).
 INTERNAL_NETWORK = ("--internal", "--ipv6=false")
-NO_HOST_ON_BRIDGE = ("--opt", "com.docker.network.bridge.inhibit_ipv4=true")
+NO_HOST_ON_BRIDGE = ("--opt", "com.docker.network.bridge.gateway_mode_ipv4=isolated")
 INTERNAL_API = (1, 48)
+KIRI_ISOLATED = (0, 3, 0)
 SERVICE_WAIT = 600  # the seconds a service may stay `starting`: GitHub's runner waits as long as its health check
 SERVICE_STATE = "{{.State.Status}} {{if .State.Health}}{{.State.Health.Status}}{{end}}"
 BESIDE = contextvars.ContextVar("beside", default=None)  # `beside`'s services, variables, steps and `Said`
@@ -431,11 +433,11 @@ while True:
 PROXY_PIDS = 256
 ANSWER_DIR = "/tmp/daodan-answers"  # in the proxy's container: where `Asked` copies each answer (`PROXY_SCRIPT`)
 
-KIRI_VERSION = "0.2.0"
+KIRI_VERSION = "0.3.0"
 # The full package of the release, for the docker CLI that `kiri-lite` leaves out: (asset, sha256 of SHA256SUMS).
 KIRI_PACKAGES = {
-    "x64": ("kiri-0.2.0-1.x86_64.rpm", "3ad06c95fc7d5383fdea067599c594eae37d052828982ef8925973ed1248c067"),
-    "arm64": ("kiri-0.2.0-1.aarch64.rpm", "868c837a321df294826833e4496fa00127355936dac7d45c4c3dc67777632f96"),
+    "x64": ("kiri-0.3.0-1.x86_64.rpm", "6415525aeeec8a43649c1b807ece0618f0e64eccc00dfa69bcc5001828efabd1"),
+    "arm64": ("kiri-0.3.0-1.aarch64.rpm", "33713c2f78869b9fd96c5e18fc8a698c01f0db260318ac0a36dc65df6c5f5a39"),
 }
 KIRI_URL = "https://github.com/libracoder/kiri/releases/download/v" + KIRI_VERSION + "/{asset}"
 KIRI_FILES = {"usr/bin/kiri": "kiri", "usr/bin/kiri-init": "kiri-init", "usr/libexec/kiri/bin/docker": "docker"}
@@ -451,7 +453,7 @@ ALPINE = {
 INSTALL_PASTA = ("/sbin/apk", "add", "--no-cache", "passt")
 PASTA_RECORD = "pasta-version"  # in the distribution's folder: the version apk installed, written once it has
 DISTRO = "daodan-kiri"
-SOCKET = "unix:///root/.kiri/run/docker.sock"
+SOCKET = "unix:///run/kiri/docker.sock"
 # No Windows drives and no Windows programs inside Daodan's distribution.
 WSL_CONF = ("[boot]\nsystemd=false\n[automount]\nenabled=false\nmountFsTab=false\n"
             "[interop]\nenabled=false\nappendWindowsPath=false\n[user]\ndefault=root\n")
@@ -460,12 +462,14 @@ NETNS = "/run/daodan/net"  # Daodan's network namespace, bound on the distributi
 # namespace every WSL distribution shares. pasta gives it `eth0` with the VM's address and default route and carries its
 # traffic as sockets of the shared namespace, adding no interface, route, table or setting there; it forwards no port
 # and maps no address to the VM's loopback, and stays root (`--runas 0`) to join a namespace root made.
-# The routers move off 80 and 443, which WSL would forward to the user's localhost.
+# The routers move off 80 and 443, which WSL would forward to the user's localhost; KIRI_WSL_DIR keeps Kiri 0.3.0's
+# WSL socket integration off the shared /mnt/wsl/kiri tmpfs, which belongs to any Kiri the user runs.
 DAEMON = ("grep -qs ' /sys/fs/cgroup cgroup2 ' /proc/mounts || { echo 'daodan: no cgroup v2 at /sys/fs/cgroup'; exit 3; }; "
           f"mkdir -p /run/daodan && : > {NETNS} && unshare --net={NETNS} true && /usr/bin/pasta --config-net -q "
           f"-t none -u none -T none -U none --no-map-gw --runas 0 --netns {NETNS} "
           "|| { echo 'daodan: no network namespace of its own for the engine'; exit 4; }; "
-          f"export HOME=/root KIRI_HTTP_PORT=47080 KIRI_HTTPS_PORT=47443; exec nsenter --net={NETNS} /usr/bin/kiri daemon")
+          f"export HOME=/root KIRI_HTTP_PORT=47080 KIRI_HTTPS_PORT=47443 KIRI_WSL_DIR=/run/daodan/wsl; "
+          f"exec nsenter --net={NETNS} /usr/bin/kiri daemon")
 LXSS = r"Software\Microsoft\Windows\CurrentVersion\Lxss"
 # Engine, Alpine base, the import's temporary rootfs and the distribution's disk before any image.
 ENGINE_DISK_MIN = 2**30
@@ -1457,14 +1461,30 @@ def fetch(engine: Engine, box: str, path: str, out_dir: Path, budget: int) -> tu
 def internal_network(engine: Engine, network: str) -> list[dict]:
     """The run's `network` (`INTERNAL_NETWORK`): containers on it reach each other and the proxy by name, the
     engine's resolver, and the host only where the engine takes its address off the bridge (`NO_HOST_ON_BRIDGE`, from
-    Docker's 28.0). An engine whose API is older (Podman's, Kiri 0.2.0's, an older Docker's) would ignore or refuse
-    the option: the network is made without it and the preparation goes on, with a `gateway_open` gap that says the
-    host's listeners on every address are within the project's reach. The gaps to report: none, or that one."""
+    Docker's 28.0 or Kiri 0.3.0+, which speaks API 1.47 and is checked via its `Kiri` server component). An older
+    engine (Podman's, Kiri 0.2.x's, an older Docker's) would ignore or refuse the option: the network is made without
+    it and the preparation goes on, with a `gateway_open` gap that says the host's listeners on every address are
+    within the project's reach. The gaps to report: none, or that one."""
     said = cli(engine, "version", "--format", "{{.Server.APIVersion}}", timeout=30).stdout.decode("utf-8", "replace")
     # The engine's API version is two whole numbers (`1.48`): no grammar, nothing a version library would add.
     parts = said.strip().split(".")
     api = tuple(map(int, parts)) if len(parts) == 2 and all(p.isascii() and p.isdigit() for p in parts) else ()
     isolated = api >= INTERNAL_API
+    if not isolated:
+        # Kiri 0.3.0 reports API 1.47 and puts its Cargo semver in the `Kiri` server component
+        # (`container.py` is stdlib-only; pre-releases with `-` stay below the release).
+        components = cli(engine, "version", "--format",
+                         "{{range .Server.Components}}{{.Name}}={{.Version}}\n{{end}}", timeout=30)
+        if components.returncode == 0:
+            for line in components.stdout.decode("utf-8", "replace").splitlines():
+                name, sep, version = line.partition("=")
+                if not sep or name.strip() != "Kiri":
+                    continue
+                core = version.strip().split("+", 1)[0]
+                nums = core.split(".")
+                if len(nums) == 3 and all(p.isascii() and p.isdigit() for p in nums) and tuple(map(int, nums)) >= KIRI_ISOLATED:
+                    isolated = True
+                    break
     checked(cli(engine, "network", "create", *INTERNAL_NETWORK, *(NO_HOST_ON_BRIDGE if isolated else ()), network),
             "network create")
     return [] if isolated else [{
@@ -1472,7 +1492,7 @@ def internal_network(engine: Engine, network: str) -> list[dict]:
         "detail": f"{engine.name} (API {said.strip() or 'unknown'}) does not take the host's address off the "
                   "run's network: the services of the host that listen on every address are reachable from "
                   "the container through its gateway",
-        "remedy": "run the preparation with Docker Engine 28.0 or later, or with a Kiri that supports the option"}]
+        "remedy": "run the preparation with Docker Engine 28.0 or later, or Kiri 0.3.0 or later"}]
 
 
 def start_proxy(engine: Engine, box: str, network: str, registries: tuple[str, ...], project: str,

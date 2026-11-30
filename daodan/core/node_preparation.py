@@ -201,7 +201,7 @@ def _seed(engine, image, request, visibility, limits, timeout, out_dir, hide, sh
     try:
         for name in names:
             container.checked(container.cli(engine, "volume", "create", name), "Node seed volume create")
-        opened = container.internal_network(engine, network)  # a note of an engine older than Docker 28
+        opened = container.internal_network(engine, network)  # a note of an engine without bridge isolation
         interactive = egress.answerable()
         container.start_proxy(engine, proxy, network, tuple(request["hosts"]), project,
                               **({"ask": True} if interactive else {}))
@@ -269,4 +269,4 @@ def _seed(engine, image, request, visibility, limits, timeout, out_dir, hide, sh
                 container.cli(engine, *args)
             except (OSError, subprocess.TimeoutExpired):
                 pass
-    return names, gaps
+    return names, [*opened, *gaps]
