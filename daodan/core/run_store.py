@@ -191,7 +191,7 @@ def keep_local(root: Path) -> None:
 def within_own_store(project: Path, out_dir: Path) -> bool:
     """Whether `out_dir` lies below an untracked Daodan analysis store of `project` (`CANONICAL_STORE` or a custom
     store carrying `STORE_MARKER`), outside every directory the snapshot perimeter walks."""
-    from daodan.core.file_formats import READ_DOT_DIRECTORIES
+    from daodan.formats import READ_DOT_DIRECTORIES
     try:
         _reject_links(project)
         _reject_links(out_dir)
