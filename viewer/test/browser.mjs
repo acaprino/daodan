@@ -1687,10 +1687,13 @@ try {
   assert.deepEqual([await whole.isVisible(), await row(/^pay/).isVisible(), await elements.count()], [true, true, 0]);
   assert.ok(await fits());
   const ranks = async () => {
-    const [from, to] = await Promise.all(['server', 'card payment provider'].map(name => thing(name).boundingBox()));
-    return to.y > from.y + from.height ? 'down' : to.x > from.x + from.width ? 'right' : '';
+    const [from, ...targets] = await Promise.all(['server', 'db/orders', 'queue/receipts'].map(name => thing(name).boundingBox()));
+    if (!from || targets.some(box => !box)) return '';
+    if (targets.every(to => to.x > from.x + from.width)) return 'right';
+    if (targets.every(to => to.y > from.y + from.height)) return 'down';
+    return '';
   };
-  await thing('card payment provider').waitFor();
+  await thing('db/orders').waitFor();
   await until(async () => await ranks() === 'down', 'the ranks down');
   await page.setViewportSize({ width: 900, height: 820 });
   await until(async () => await ranks() === 'right', 'the ranks along');
