@@ -373,6 +373,49 @@ def _filter(nodes: dict, edges: list, frames: set, entities: dict, asked: list, 
     return shown, sorted(kept, key=lambda edge: edge["id"]), absent, lost
 
 
+def flows_list(envelope: dict, profile: str | None = None) -> dict:
+    """Summary list of the envelope's flows (for `/api/flow` and `/api/app/flow` without `id`): ref, display name,
+    entry ref, entry_kind, complete flag, step count, plus optional site, variants and divergence count."""
+    profile = _check_profile(profile)
+    entities = {item["ref"]: item for item in envelope.get("entities", [])}
+    rows = []
+    for item in envelope.get("flows", []):
+        entry = item["entry"]
+        entry_name = entities.get(entry, {}).get("name") or entry
+        site = f"{item['site']}:{item['column']}" if item.get("site") and item.get("column") is not None else item.get("site")
+        head = item.get("event") or item.get("shape") or entry_name
+        name = item.get("label") or " · ".join(part for part in (head, site) if part)
+        variants = item.get("variants") or []
+        selected_variant = (
+            next((v for v in variants if v.get("profile") == profile), None) if profile is not None else None
+        )
+        if selected_variant is not None:
+            step_count = len(selected_variant["steps"])
+            complete = selected_variant.get("complete", item["complete"])
+        elif profile is not None:
+            step_count = sum(1 for step in item["steps"] if step.get("profile") in (None, profile))
+            complete = item["complete"]
+        else:
+            step_count = len(item["steps"])
+            complete = item["complete"]
+        rows.append({
+            "ref": item["ref"],
+            "name": name,
+            "entry": entry,
+            "entry_kind": item["entry_kind"],
+            "complete": complete,
+            "steps": step_count,
+            **({"site": site} if site else {}),
+            **({"variants": [{"name": v["name"], "profile": v.get("profile"), "condition": v.get("condition")}
+                             for v in variants]} if variants else {}),
+            **({"divergences": len(item["divergences"])} if item.get("divergences") else {}),
+        })
+    profs = _envelope_profiles(envelope)
+    return {"flows": rows,
+            **({"profile": profile} if profile is not None else {}),
+            **({"profiles": profs} if profs else {})}
+
+
 def flow(envelope: dict, ref: str, groups: tuple = (), symbols_of=None, profile: str | None = None) -> dict:
     """The envelope's flow `ref` step by step with `groups` open in place (`_open`, as `view` opens them).
 

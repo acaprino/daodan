@@ -668,10 +668,41 @@ class _Server(ThreadingHTTPServer):
         self.close_request(request)
 
 
-def live_routes(service) -> dict:
+def live_routes(service, cache=None) -> dict:
     """The JSON routes of a live explorer over one MapService; a refused request raises ValueError."""
+    from daodan.core import app_view, view_cache
+    views = cache if cache is not None else view_cache.ViewCache()
+
+    def run_dir(query: dict) -> Path:
+        return service.root / "runs" / service.status(query["run"])["run_id"]
+
     def envelope(query: dict) -> dict:
-        return build_envelope(service.root / "runs" / service.status(query["run"])["run_id"])
+        return build_envelope(run_dir(query))
+
+    def view_route(query: dict) -> dict:
+        shown, groups, natures, mode, profile = view_cache.view_params(query)
+        return views.for_run(
+            run_dir(query), ("view", shown, groups, natures, mode, profile),
+            lambda env, symbols_of: app_view.view(
+                env, groups, shown, symbols_of, None if natures is None else list(natures), mode, profile=profile))
+
+    def flow_route(query: dict) -> dict:
+        groups = view_cache.opened(query)
+        profile = app_view._check_profile(query.get("profile") or None)
+        ref = query.get("id")
+        if ref is None or ref == "":
+            return views.for_run(
+                run_dir(query), ("flows", profile),
+                lambda env, _symbols_of: app_view.flows_list(env, profile=profile))
+        return views.for_run(
+            run_dir(query), ("flow", ref, groups, profile),
+            lambda env, symbols_of: app_view.flow(env, ref, groups, symbols_of, profile=profile))
+
+    def symbols_route(query: dict) -> dict:
+        file = query.get("file")
+        return views.for_run(
+            run_dir(query), ("symbols", file),
+            lambda env, symbols_of: app_view.symbols(env, file, symbols_of))
 
     return {"/api/runs": lambda query: service.runs(),
             "/api/events": lambda query: service.events(
@@ -686,6 +717,9 @@ def live_routes(service) -> dict:
             ),
             "/api/requests": lambda query: service.ui_requests(),
             "/api/findings": lambda query: service.ui_findings(),
+            "/api/view": view_route,
+            "/api/flow": flow_route,
+            "/api/symbols": symbols_route,
             "/data/visual.json": envelope}
 
 
