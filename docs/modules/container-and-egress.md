@@ -1,0 +1,47 @@
+# Cross-cutting module · Container isolation, egress firewall & secret protection
+
+> **Role:** Enforces Daodan's inviolable safety rule: analyzed project code runs only inside an isolated container behind a default-deny egress proxy, never on the host.  
+> **Guide:** [How Daodan Works](../how-daodan-works.md#container-isolation-firewall-and-post-pipeline-use) · **Module index:** [`docs/modules/README.md`](README.md) · **Standalone proxy spec:** [`docs/specs/egress-proxy.md`](../specs/egress-proxy.md)
+
+## Responsibility
+
+Provide one shared, auditable execution boundary (`container.run_in_container`) for every pipeline step that runs project code (Steps 4, 5, 6, and 7): a disposable copy without host mounts, pinned toolchain and dependency preparation, a default-deny outbound proxy with interactive user approval, CI pod services, and secret masking across container outputs and LLM prompts.
+
+## Source modules & data catalogs
+
+| File | Role | Status |
+|---|---|---|
+| [`daodan/core/egress_proxy.py`](../specs/egress-proxy.md) | Zero-dependency, zero-regex HTTP/HTTPS outbound firewall proxy (`EgressPolicy`, `EgressProxy`, `is_public_ip`, `is_apt_archive_path`, `DAODAN_ASK` hold protocol) | Standalone module (zero imports from `daodan.core`, zero default whitelist) |
+| [`daodan/core/container.py`](../../daodan/core/container.py) | Container lifecycle (`run_in_container`, `copy_perimeter`, `start_proxy`, `start_pod`, `start_services`, `dotenv_values`, `masker`), Windows Kiri WSL 2 engine (`KIRI_VERSION = "0.3.0"`), Linux/macOS Docker/Podman driver | In `daodan/core/` |
+| [`daodan/core/container_runner.py`](../../daodan/core/container_runner.py) | Shared command launcher for Step 4 (`find_modules`) and Step 5 (`find_entry_points`) model sources | In `daodan/core/` |
+| [`daodan/core/preparation.py`](../../daodan/core/preparation.py), `node_preparation.py`, `docker_build.py` | Per-analysis toolchain install (`mise`), package-manager restores with lifecycle scripts disabled, shared Node volume reuse, and BuildKit Dockerfile build-stage reproduction (`keep_root`) | In `daodan/core/` |
+| [`daodan/core/egress.py`](../../daodan/core/egress.py), `network_guard.py` | Loads canonical registries (`package-managers.json`) into `egress_proxy.EgressPolicy`, persists per-project `network_answers` in `.daodan`, manages session answers (`egress-session.json`), preflight checks (`egress.preflight`), and GUI-only approval flow | In `daodan/core/` |
+| [`daodan/core/secret_mask.py`](../../daodan/core/secret_mask.py) | Runs Secretlint (`14.0.1`) over every text/prompt leaving the machine or sent to an LLM (`app.py`, `mcp_server.py`) | In `daodan/core/` |
+| [`daodan/data/package-managers.json`](../../daodan/data/package-managers.json) | Canonical package-registry allowlist (and language toolchain download hosts) | Data catalog |
+
+## Guarantees
+
+1. Never executes or falls back to the host:
+   - Every Docker-compatible engine call uses `create`, `cp`, `start`, `rm`, `network`, and `volume`.
+   - On Windows, Daodan always uses its own pinned Kiri (`0.3.0`) inside an isolated WSL 2 distribution and dedicated network namespace (bridged via `pasta`), never the user's Docker/Podman/Kiri.
+   - On Linux/macOS, Daodan uses the user's `docker` (falling back to `podman`) as found.
+   - Without an available engine (or when `DAODAN_CONTAINER=off`), `container.Gap` is returned immediately with cause and remedy, never a host fallback.
+2. Copies only the perimeter into disposable volumes, with zero host mounts (`copy_perimeter`):
+   - Copies only perimeter files and Git-tracked files (dot-directories included, out-of-tree symlinks dropped as `link_outside`, forbidden non-`.env` files dropped as `file_withheld`) via `tar` over `cp -`.
+   - The analyzed repository on disk is never mounted or modified; outputs come back via `cp <container>:<path> -` into Daodan's store.
+   - Preparation passes only two named volumes (`/work` and `/daodan/state`) to execution, then removes them by recorded name (`daodan-(work|state)-<12 hex>`) and leaves no image layers behind.
+   - Runs with `--security-opt no-new-privileges`, explicit memory/swap/PID/time limits, and zero inherited host environment variables.
+3. Routes all outbound traffic through a default-deny egress firewall (`egress.py` + [`egress_proxy.py`](../specs/egress-proxy.md)):
+   - Every container phase (preparation, lifecycle scripts, execution, and CI service pod) sits on an internal network whose sole exit is `egress_proxy`.
+   - **Allowed without asking:** canonical registries from `daodan/data/package-managers.json` and hosts previously approved (`always`) by the current user in the project's `.daodan` file (`network_answers`).
+   - **Blacklisted (`block`):** refused immediately (`403 Forbidden`, zero DNS resolution) with a notification only.
+   - **Any other host** (including project-declared hosts, `git+` URLs, or tool downloads):
+     - In the App (`DAODAN_ANSWERS=app`), the proxy holds the TLS connection open (`DAODAN_ASK`) while the request appears in the App's Requests drawer (showing resolved IP and local-network warning), without counting wait time against the command timeout. The user chooses *Always for this project*, *Once for this analysis*, *No*, or *Block always*.
+     - Under MCP or CLI, the proxy refuses immediately (`approval_required` gap): agents can never self-approve network access.
+     - On a `.daodan` file received from another author, saved network answers are not applied automatically until the current user confirms them in the App.
+   - For full proxy forwarding rules (port 443 public-IP-only anti-DNS-rebinding, strict `apt` path allowlist, container wire protocol), see [`docs/specs/egress-proxy.md`](../specs/egress-proxy.md).
+4. Runs CI services in a shared pod network (`start_pod`, `start_services`): service containers declared by CI (e.g. Postgres, Redis) and the test/app container join a shared pod network namespace (`--network container:<pod>`) on the internal network, so tests reach services on `localhost` or service name while external traffic stays behind the proxy.
+5. Masks secrets across container outputs and LLM prompts (`dotenv_values`, `masker`, `secret_mask.py`):
+   - Git-tracked `.env` files are copied into the container (matching CI checkouts), read only inside a `--network none` Daodan container, and masked as `[<file>:<name>]` across logs, JSON outputs, and gap messages; any artifact (such as an index) still containing raw secret bytes is discarded (`output_withheld`) rather than patched. Example files (`.env.example`, `.env.sample`, `.env.template`, `.env.dist`) stay unmasked unless a value also appears in a real `.env`.
+   - Every text or prompt sent to an LLM passes through Secretlint (`secret_mask.py`).
+6. Appends `{command, image, engine, limits, copy_digest, duration, outcome}` to `container-runs.jsonl` for every container phase.
