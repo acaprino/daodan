@@ -31,7 +31,7 @@ could not have its snapshot written.
 A script may read less than the perimeter. None reads more: a usage found in a
 file the snapshot never recorded is a citation no phase file can carry.
 
-Standard library only, and Daodan's register of file formats (`file_formats.py`).
+Standard library only, and Daodan's register of file formats (`daodan.formats.register`).
 """
 
 from __future__ import annotations
@@ -43,7 +43,7 @@ import subprocess
 from pathlib import Path
 from typing import Iterator
 
-from daodan.core import file_formats
+from daodan.formats import register as file_formats
 
 __all__ = ["DEPENDENCY_DIRS", "GIT_OPTIONS", "Perimeter", "READ_DOT_DIRECTORIES", "git_executable", "work_tree", "workspace_glob"]
 

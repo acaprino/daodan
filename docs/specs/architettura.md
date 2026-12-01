@@ -294,15 +294,15 @@ La UI (solo componenti Sigrid nella shell Imago) legge il piano e i risultati de
 
 **Nel codice:** l'app legge `run.plan` dello stato (lo stesso piano di `codebase_map_status` e di `daodan snapshot plan`) con `viewer/app/plan.ts` (passi, azioni, azione in corso, lacune, riga di stato e politica, senza eventi); il percorso dell'Analisi è «Repository» più i passi del piano, nel suo ordine (`viewer/app/path.ts`), con le parole dei passi di `pipeline_tree.py` per `id`; ogni passo è `viewer/app/plan-step.tsx`, con la sua pagina (`docs/specs/2026-11-29-pagine-dei-passi.md`) e, dietro «Attività» (`step-tools.tsx`), le sue azioni e la cronaca del giornale; le viste si rileggono quando un passo del piano diventa `done` o `skipped`. Le richieste (`requests.ts`, `requests-drawer.tsx`) si aprono da sole accanto alla pagina, da un'azione `awaiting_approval`, dal pulsante della barra e dalla palette.
 
-## Le anagrafiche (`daodan/data/`)
+## Le anagrafiche (`daodan/formats/data/` e `daodan/data/`)
 
 Ogni anagrafica deve avere un controllo automatico di coerenza con il codice:
 
 | Anagrafica | Contenuto | Chi la usa | Stato |
 | --- | --- | --- | --- |
-| `file-formats.json` | Formati accettati, linguaggi, cartelle/nomi esclusi | `list_files` | Nel codice |
-| `linguist-catalog.json` | Nomi Linguist per ogni formato accettato | `list_files` | Nel codice |
-| `language-rules.toml` | Regole di disambiguazione estensioni condivise | `list_files` | Nel codice (manca il nome file) |
+| `formats/data/file-formats.json` | Formati accettati, linguaggi, cartelle/nomi esclusi (`daodan.formats`) | `list_files` | Nel modulo autonomo `daodan/formats/` |
+| `formats/data/linguist-catalog.json` | Nucleo statico di nomi/tipi e path `vendor`/`documentation` da Linguist (`daodan.formats`) | `list_files` | Nel modulo autonomo `daodan/formats/` |
+| `formats/data/language-rules.toml` | Regole di disambiguazione estensioni condivise (`daodan.formats`, con classi in `formats/rules/`) | `list_files` | Nel modulo autonomo `daodan/formats/` |
 | `service-registry.json`, `registry-additions.json`, `marks/` | Di ogni tecnologia nome, `kind` (`service`, `project`), tipo di nodo e sito; `support` (`full`, `partial`, `none`); dove ci sono, `category` (`framework`, `library`, `tool`, `service`), logo e `surface` (`registry_build.SURFACES`: solo sui framework e i toolkit che la decidono, una lista su chi per natura ne ha più d'una, come Capacitor `web` e `android`; un avvio che non la dichiara prende quella delle tecnologie del modulo della sua cartella, `web` dove nessuna la decide) | `recognize_stack`, il grafo, UI | Nel codice |
 | `build-tools.json` | Strumenti di build/toolchain -> adattatore | `find_modules` | Nel codice (CMake, Meson, Bazel, Make, autotools, sbt, .NET, Mix dopo il `.6` del fork) |
 | `package-managers.json` | Registri pacchetti consentiti nella preparazione | Preparazione container | Nel codice |

@@ -1,16 +1,14 @@
-"""A `.h` header is read as Objective-C, C++ or C from its syntax tree (`languages/detect/rules/header.py`, route R3dx of
+"""A `.h` header is read as Objective-C, C++ or C from its syntax tree (`daodan/formats/rules/header.py`, route R3dx of
 `benchmarks/header-language`): the Objective-C rule first, then a declaration only C++ has, then the grammar that errs less."""
-import sys
 import time
 from pathlib import Path
 
 import pytest
 
-SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
 from daodan.core.languages import _treesitter, detect_language  # noqa: E402
-from daodan.core.languages.detect.rules import header  # noqa: E402
-from daodan.core.languages import detect as languages_detect  # noqa: E402
 from daodan.core.source_files import MAX_PARSE_BYTES  # noqa: E402
+from daodan.formats import detection as languages_detect  # noqa: E402
+from daodan.formats.rules import header  # noqa: E402
 
 
 def read(text):

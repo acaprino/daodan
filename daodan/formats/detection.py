@@ -1,9 +1,9 @@
 """The language of a file: its extension, then the rules of that extension in their order, then the extension's own
 language, the declared fallback.
 
-Three fixed steps over three registers, all data (`daodan/data/`): `file-formats.json` (the extensions Daodan reads
-and their language), `linguist-catalog.json` (what Linguist calls each, the base this module started from) and
-`language-rules.toml` (the rules a literal comparison can ask). A rule that a literal comparison cannot ask is a
+Three fixed steps over three registers, all data (`daodan/formats/data/`): `file-formats.json` (the extensions Daodan
+reads and their language), `linguist-catalog.json` (what Linguist calls each, the initial base this module started from)
+and `language-rules.toml` (the rules a literal comparison can ask). A rule that a literal comparison cannot ask is a
 class in `rules/`. Rules answer in Linguist's names; the register joins a name to Daodan's language, and a name it
 joins to none is a file the snapshot does not read (`language` None).
 
@@ -12,27 +12,28 @@ rules and the catalogue disagree on.
 """
 from __future__ import annotations
 
-import json
-import tomllib
 from dataclasses import dataclass
+import functools
+import json
 from pathlib import Path
+import tomllib
 
-from daodan.core import file_formats
-
+from . import register
 from .rules import CLASSES
 
-RULES_PATH = file_formats.PATH.with_name("language-rules.toml")
-CATALOGUE_PATH = file_formats.PATH.with_name("linguist-catalog.json")
+RULES_PATH = register.DATA_DIR / "language-rules.toml"
+CATALOGUE_PATH = register.DATA_DIR / "linguist-catalog.json"
 TESTS = ("starts-with", "contains")
 FIELDS = {"id": str, "extensions": list, "language": str, "test": str, "texts": list, "why": str, "source": str,
           "yes": list, "no": list}
 OPTIONAL = {"ignore-case": bool}
-# The characters of a text a rule reads (`text[:MAX_CHARS]` cuts characters, not bytes; `source_files.MAX_PARSE_BYTES` counts bytes: a test holds the two numbers equal; that module imports this
-# package). Above it the snapshot parses no file, so no rule reads its text, and a rule costs in line with this bound.
+# The characters of a text a rule reads (`text[:MAX_CHARS]` cuts characters, not bytes; `source_files.MAX_PARSE_BYTES`
+# counts bytes: a test holds the two numbers equal). Above it the snapshot parses no file, so no rule reads its text,
+# and a rule costs in line with this bound.
 MAX_CHARS = 2_000_000
 EXTENSION = "extension"  # `decided_by` when no rule answered
 # Linguist's name to Daodan's language; a name absent here is not read.
-LANGUAGE_OF = {name: language for language, names in file_formats.LINGUIST_NAMES.items() for name in names}
+LANGUAGE_OF = {name: language for language, names in register.LINGUIST_NAMES.items() for name in names}
 
 
 @dataclass(frozen=True)
@@ -60,7 +61,7 @@ class LiteralRule:
                 raise ValueError(f"{name}: `{field}` holds something that is not a text")
         if card["test"] not in TESTS:
             raise ValueError(f"{name}: `test` is not one of {', '.join(TESTS)}")
-        unknown = [extension for extension in card["extensions"] if extension not in file_formats.SOURCES]
+        unknown = [extension for extension in card["extensions"] if extension not in register.SOURCES]
         if unknown:
             raise ValueError(f"{name}: `extensions` names {', '.join(unknown)}, which file-formats.json does not read")
         self.id, self.extensions, self.why, self.source = name, tuple(card["extensions"]), card["why"], card["source"]
@@ -94,26 +95,35 @@ with RULES_PATH.open("rb") as _handle:
     RULES = load(tomllib.load(_handle).get("rule", []))
 
 
-with CATALOGUE_PATH.open(encoding="utf-8") as _handle:
-    _CATALOGUE = json.load(_handle)
+@functools.cache
+def _catalogue() -> dict:
+    """Lazy-loaded `linguist-catalog.json`, so `build` can regenerate it even if missing or corrupt."""
+    with CATALOGUE_PATH.open(encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+def clear_catalogue_cache() -> None:
+    """Drop the cached `linguist-catalog.json` contents after rebuilding the file."""
+    _catalogue.cache_clear()
 
 
 def linguist_name(path: Path) -> list[str]:
     """What Linguist calls the file at `path`, from its catalogue alone: the file name, else the suffix. A suffix
     several languages list answers all of them, in Linguist's order: choosing one takes Linguist's heuristics, which
     are not applied here. An empty list is a name Linguist does not list."""
+    catalogue = _catalogue()
     for table in ("filenames", "unread_filenames"):
-        if _CATALOGUE[table].get(path.name):
-            return list(_CATALOGUE[table][path.name])
+        if catalogue[table].get(path.name):
+            return list(catalogue[table][path.name])
     for table in ("extensions", "unread_extensions"):
-        if _CATALOGUE[table].get(path.suffix.lower()):
-            return list(_CATALOGUE[table][path.suffix.lower()])
+        if catalogue[table].get(path.suffix.lower()):
+            return list(catalogue[table][path.suffix.lower()])
     return []
 
 
 def linguist_type(name: str) -> str:
     """The type Linguist gives a language (programming, data, markup, prose); `Unknown` for a name it does not give."""
-    return _CATALOGUE["types"].get(name) or "Unknown"
+    return _catalogue()["types"].get(name) or "Unknown"
 
 
 def detect(path: Path, text: str | None = None, rules: dict[str, tuple] | None = None) -> Detection:
@@ -124,7 +134,12 @@ def detect(path: Path, text: str | None = None, rules: dict[str, tuple] | None =
             name = rule.decide(text[:MAX_CHARS])
             if name is not None:
                 return Detection(LANGUAGE_OF.get(name), rule.id)
-    return Detection(file_formats.SOURCES.get(suffix), EXTENSION)
+    return Detection(register.SOURCES.get(suffix), EXTENSION)
+
+
+def detect_language(path: Path, content: str | None = None) -> str | None:
+    """The canonical language identifier of `path` (disambiguated on `content` when given), or None if unsupported."""
+    return detect(path, content).language
 
 
 def problems(rules: dict[str, tuple] | None = None, catalogue: dict | None = None) -> list[str]:
@@ -136,6 +151,9 @@ def problems(rules: dict[str, tuple] | None = None, catalogue: dict | None = Non
     for rule in {rule.id: rule for group in rules.values() for rule in group}.values():
         if not rule.yes or not rule.no:
             found.append(f"{rule.id}: needs a sample of each outcome, `yes` and `no`")
+        if hasattr(rule, "parser_available") and not rule.parser_available():
+            found.append(f"{rule.id}: no C/C++ parser bound; run `daodan formats check` or bind `header.PARSER`")
+            continue
         for text in rule.no:
             if rule.decide(text) is not None:
                 found.append(f"{rule.id}: answers a `no` sample: {text[:40]!r}")

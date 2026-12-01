@@ -13,9 +13,9 @@ import subprocess
 from pathlib import Path, PurePath, PurePosixPath
 from typing import Iterator
 
-from daodan.core import file_formats
 from daodan.core.languages import SUPPORTED_EXTENSIONS
 from daodan.core.tree_scope import GIT_OPTIONS, Perimeter, git_executable, work_tree
+from daodan.formats import register as file_formats
 
 
 # Hashed but never parsed above this size; recorded with no symbols.

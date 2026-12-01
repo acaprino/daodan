@@ -1,20 +1,33 @@
 """`.h`: Objective-C, C++ or C, read from the syntax tree (route R3dx of `benchmarks/header-language`).
 
 In order: Objective-C by its directives; C++ when its grammar finds a declaration C lacks outside a `__cplusplus` block;
-else the grammar that errs less, C on a tie. The text read is bounded by a count, never a clock: `detect.MAX_CHARS`
+else the grammar that errs less, C on a tie. The text read is bounded by a count, never a clock: `detection.MAX_CHARS`
 characters of it (not bytes: the cut is `text[:MAX_CHARS]`), cut before a comment that never closes (the grammars are quadratic on `/* /* /*`). A header whose first C++
 declaration lies further reads as C, the suffix's answer, as it does with no grammar. (`benchmarks/header-language`
 measures the bound: `results/product.json`.)
 
-Tool: the tree-sitter grammars of C and C++ (`languages._treesitter`), the official parsers of those languages. The few
-expressions left read text with no tree: comments and strings, and the directives of Objective-C, which the pack's
-Objective-C grammar takes C and C++ headers for.
+Tool: the tree-sitter grammars of C and C++, injected through `PARSER` (Daodan's sha256-pinned bundle loader) or loaded
+from already-installed per-grammar packages (`tree_sitter_c` / `tree_sitter_cpp`) outside the current working directory.
+Unverified `tree_sitter_language_pack` downloads are never invoked here. The few expressions left read text with no
+tree: comments and strings, and the directives of Objective-C, which the pack's Objective-C grammar takes C and C++
+headers for.
 """
 from __future__ import annotations
 
-import re
 from collections import deque
+from collections.abc import Callable
+import importlib.machinery
+import importlib.util
+from pathlib import Path
+import re
+import sys
+import threading
+from typing import Any
 
+
+# Optional parser provider `(language: str) -> (Parser, Any) | None`. `daodan.core.languages` binds its sha256-pinned
+# loader here; standalone callers fall back only to installed non-CWD `tree_sitter_c` / `tree_sitter_cpp` packages.
+PARSER: Callable[[str], Any] | None = None
 
 # The only expressions left, on text with no tree to read: comments and strings, and the directives of Objective-C,
 # which the pack's Objective-C grammar takes C and C++ headers for (R2o and R3 of the benchmark lose 525 symbols to it).
@@ -29,6 +42,11 @@ _CPP_DECLARATIONS = frozenset({
     "namespace_definition", "namespace_alias_definition", "template_declaration", "template_instantiation", "access_specifier",
     "using_declaration", "alias_declaration", "base_class_clause", "friend_declaration", "concept_definition"})
 _BLOCK_HEAD = {"preproc_if": "condition", "preproc_ifdef": "name"}  # where an `#if` block says what it is for
+_STANDALONE_MODULES = {"c": "tree_sitter_c", "cpp": "tree_sitter_cpp"}
+_LOAD_ERRORS = (ImportError, AttributeError, TypeError, ValueError, LookupError, OSError)
+_LANG_LOCK = threading.Lock()
+_LANGUAGES: dict[str, Any] = {}
+_LOCAL = threading.local()
 
 
 def _method(member) -> bool:
@@ -72,9 +90,75 @@ def _head(content: str) -> str:
     return head[:last[0].start()] if last and last[0].end() == len(head) and last[0].group().startswith("/*") else head
 
 
+def _safe_search_paths() -> list[str]:
+    """`sys.path` entries without `""` or the current working directory (never load project-owned code on the host)."""
+    try:
+        cwd = Path.cwd().resolve()
+    except OSError:
+        cwd = None
+    safe: list[str] = []
+    for entry in sys.path:
+        if not entry:
+            continue
+        try:
+            if cwd is not None and Path(entry).resolve() == cwd:
+                continue
+        except OSError:
+            continue
+        safe.append(entry)
+    return safe
+
+
+def _standalone_language(language: str):
+    """Load and cache an immutable `tree_sitter.Language` for `c` or `cpp` from an installed non-CWD package."""
+    if language in _LANGUAGES:
+        return _LANGUAGES[language]
+    with _LANG_LOCK:
+        if language in _LANGUAGES:
+            return _LANGUAGES[language]
+        module_name = _STANDALONE_MODULES.get(language)
+        if module_name is None:
+            _LANGUAGES[language] = None
+            return None
+        try:
+            spec = importlib.machinery.PathFinder.find_spec(module_name, _safe_search_paths())
+            if spec is None or spec.loader is None:
+                _LANGUAGES[language] = None
+                return None
+            from tree_sitter import Language  # type: ignore
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+            lang = Language(mod.language())
+        except _LOAD_ERRORS:
+            _LANGUAGES[language] = None
+            return None
+        _LANGUAGES[language] = lang
+        return lang
+
+
+def _standalone_parser(language: str):
+    """Per-thread cached `(Parser, Language)` for standalone use when `PARSER` is unbound."""
+    parsers = getattr(_LOCAL, "parsers", None)
+    if parsers is None:
+        parsers = {}
+        _LOCAL.parsers = parsers
+    if language in parsers:
+        return parsers[language]
+    lang = _standalone_language(language)
+    if lang is None:
+        parsers[language] = None
+        return None
+    try:
+        from tree_sitter import Parser  # type: ignore
+        pair = (Parser(lang), lang)
+    except _LOAD_ERRORS:
+        pair = None
+    parsers[language] = pair
+    return pair
+
+
 def _parse(language: str, source: bytes):
-    from ..._treesitter import get_parser  # imported here: a rule class stays independent of the parser until it asks
-    loaded = get_parser(language)
+    loaded = PARSER(language) if PARSER is not None else _standalone_parser(language)
     return loaded[0].parse(source).root_node if loaded else None
 
 
@@ -99,6 +183,9 @@ class HeaderLanguage:
     source = "Daodan, `languages/header.py` before T1.A.1 (route R3dx of `benchmarks/header-language`)."
     yes = (("namespace a { int x; }\n", "C++"), ("@interface X\n@end\n", "Objective-C"))
     no = ("int a;\n", "struct S { int a; int (*cb)(int); };\n", "")
+
+    def parser_available(self) -> bool:
+        return _parse("cpp", b"int a;") is not None and _parse("c", b"int a;") is not None
 
     def decide(self, text: str) -> str | None:
         if _OBJC_HEADER_RE.search(_C_NOISE_RE.sub(" ", text)):

@@ -16,8 +16,8 @@ import json
 from collections import Counter, defaultdict
 from pathlib import Path, PurePosixPath
 
-from daodan.core import file_formats
 from daodan.core import node_model
+from daodan.formats import CATALOGUE_PATH, register as file_formats
 from daodan.core.premap.suffix_table import NAMES
 from daodan.core.service_registry import load as load_registry, marked, package_key
 from daodan.core.snapshot_store import open_snapshot, resolve_run_snapshot
@@ -101,7 +101,7 @@ _LANGUAGE_ALIASES = {"go": "golang", "sass": "scss", "shell": "bash"}
 @functools.lru_cache(maxsize=4)
 def _linguist_single(path: Path) -> tuple[dict[str, str], dict[str, str]]:
     """Extensions and file names that Linguist names by one language alone (`linguist-catalog.json`)."""
-    catalog = json.loads(path.with_name("linguist-catalog.json").read_text(encoding="utf-8"))
+    catalog = json.loads(path.read_text(encoding="utf-8"))
     return ({key.casefold(): names[0] for key, names in (catalog.get("extensions") or {}).items() if len(names) == 1},
             {key.casefold(): names[0] for key, names in (catalog.get("filenames") or {}).items() if len(names) == 1})
 
@@ -142,7 +142,7 @@ def _file_mark(path: str, language: str | None, by_file: dict[str, str], by_name
         return by_file[path]
     pure = PurePosixPath(path)
     suffix, name = pure.suffix.casefold(), pure.name.casefold()
-    exts, names = _linguist_single(file_formats.PATH)
+    exts, names = _linguist_single(CATALOGUE_PATH)
     for candidate in (exts.get(suffix), names.get(name), NAMES.get(language or "", language or ""),
                       file_formats.STACK_SOURCES.get(suffix)):
         if candidate:

@@ -7,8 +7,8 @@ gives. A development tool: it reads the code's own declarations and runs nothing
 
 What is declared is read from the code (`declared`): the sources of the pre-map and of the entry points (`premap.SOURCES`,
 `entry_points.SOURCES`), the analyzers
-(`indexers.analyzers`), the observers (`dynamic.observers`), the languages and their rules (`file_formats`,
-`languages.detect`) and the pins of the tools. What each one is for is a line of Italian written here, by its name.
+(`indexers.analyzers`), the observers (`dynamic.observers`), the languages and their rules (`daodan.formats`) and the
+pins of the tools. What each one is for is a line of Italian written here, by its name.
 `check` says what the two disagree on: a source with no line, a line whose source is gone, a file a line names that is
 not there, and a page's data that is not what `build` writes. The page is `viewer/pipeline/` (Sigrid's `Steps` and `ItemList`),
 built by the Viewer workflow into `docs/pipeline/`.
@@ -48,8 +48,6 @@ def declared() -> dict:
     from daodan.core import dynamic
     from daodan.core import engine_tools
     from daodan.core import entry_points
-    from daodan.core import file_formats
-    from daodan.core import format_catalog
     from daodan.core import indexers
     from daodan.core import languages
     from daodan.core import premap
@@ -59,7 +57,7 @@ def declared() -> dict:
     from daodan.core import stack_analyser
     from daodan.core.dynamic import app as dynamic_app, callgrind
     from daodan.core.indexers import components, jvm, python as scip_python, runtime
-    from daodan.core.languages import detect
+    from daodan.formats import catalog as format_catalog, detection as detect, register as file_formats
     sources = (*premap.SOURCES, *entry_points.SOURCES)
     reader_paths = set(registry_build.READERS.values())
     gated = sorted(
@@ -89,7 +87,7 @@ def declared() -> dict:
                      "componenti": "Volar " + components.PIN.rsplit("@", 1)[1], "esplorazione": "Playwright " + dynamic_app.PLAYWRIGHT,
                      "mascheratura dei segreti": secret_mask.VERSION, "ambienti Python": engine_tools.UV_VERSION,
                      "Node di Daodan": runtime.NODE_VERSION, "motore di container": "Kiri " + container.KIRI_VERSION,
-                     "anagrafica dei formati": "Linguist " + format_catalog.VERSION, **({"toolchain del progetto": mise} if mise else {})})
+                     "catalogo base Linguist": "Linguist " + format_catalog.VERSION, **({"toolchain del progetto": mise} if mise else {})})
     return {"sources": [source.NAME for source in sources], "gated": gated, "analyzers": analyzers, "observers": observers,
             "languages": read, "supported": list(languages.SUPPORTED_LANGUAGES),
             "rules": sorted({rule.id for group in detect.RULES.values() for rule in group}), "versions": versions}
@@ -110,13 +108,16 @@ def tree(decl: dict) -> dict:
                      "does": does, "langs": list(langs), "fam": list(fam), "fw": list(fw), "all": all, "status": status, "declared": declared})
 
     # 1 elenco dei file
+    n_langs = len(decl["supported"])
+    n_exts = sum(len(item["extensions"]) for item in decl["languages"])
     row("s1", "p1", "perimetro", "tree_scope.py", "regola", "host", "Git: git ls-files --others --ignored", "Decide dove non entrare: ciò che Git ignora, cartelle con il punto, dipendenze e build, link.", all=True)
-    row("s1", "p1", "anagrafica dei formati", "data/file-formats.json", "dato", "host", "Dato nostro; nomi di Linguist in linguist-catalog.json", "Quali file si registrano, con quale linguaggio; quali nomi non si aprono mai.", all=True)
+    row("s1", "p1", "anagrafica dei formati", "formats/data/file-formats.json", "dato", "host", "Modulo autonomo daodan.formats (anagrafica nostra)", f"Quali file si registrano, con quale linguaggio ({n_langs} linguaggi, {n_exts} estensioni); quali nomi non si aprono mai.", all=True)
+    row("s1", "p1", "catalogo base Linguist", "formats/data/linguist-catalog.json", "dato", "host", "Estratto statico dai YAML di github-linguist (nessun codice eseguito)", "Nucleo iniziale delle anagrafiche: nomi e tipi per i file non letti (unread) ed espressioni vendor/documentation.", all=True)
     row("s1", "p1", "segreti", "source_files.py", "regola", "host", "Elenco di nomi, più entropia del contenuto (scritta a mano)", "Esclude .env, chiavi e file con valori generati prima di leggerli.", all=True)
-    row("s1", "p1", "ts.xml-document", "data/language-rules.toml", "regola", "host", "Confronto letterale sul testo", "Un .ts che inizia come XML è una traduzione Qt, non TypeScript: non si legge.", langs=["typescript"])
-    row("s1", "p1", "sql.oracle-words", "data/language-rules.toml", "regola", "host", "Confronto letterale sul testo", "Un .sql con parole solo di Oracle è PL/SQL.", langs=["sql", "plsql"])
-    row("s1", "p1", "sql.anchored-type", "languages/detect/rules/sql_rowtype.py", "regola", "host", "Classe con un'espressione regolare", "%TYPE e %ROWTYPE dopo un nome: PL/SQL.", langs=["sql", "plsql"])
-    row("s1", "p1", "h.syntax-tree", "languages/detect/rules/header.py", "regola", "host", "Albero sintattico C/C++ (tree-sitter); regex per Objective-C", "Un .h è C, C++ oppure Objective-C (che non si legge).", langs=["c", "cpp"])
+    row("s1", "p1", "ts.xml-document", "formats/data/language-rules.toml", "regola", "host", "Confronto letterale sul testo (daodan.formats)", "Un .ts che inizia come XML è una traduzione Qt, non TypeScript: non si legge.", langs=["typescript"])
+    row("s1", "p1", "sql.oracle-words", "formats/data/language-rules.toml", "regola", "host", "Confronto letterale sul testo (daodan.formats)", "Un .sql con parole solo di Oracle è PL/SQL.", langs=["sql", "plsql"])
+    row("s1", "p1", "sql.anchored-type", "formats/rules/sql_rowtype.py", "regola", "host", "Classe con un'espressione regolare (daodan.formats)", "%TYPE e %ROWTYPE dopo un nome: PL/SQL.", langs=["sql", "plsql"])
+    row("s1", "p1", "h.syntax-tree", "formats/rules/header.py", "regola", "host", "Albero sintattico C/C++ (tree-sitter); regex per Objective-C (daodan.formats)", "Un .h è C, C++ oppure Objective-C (che non si legge).", langs=["c", "cpp"])
 
     # 2 lettura del codice
     READ = {"python": ("ast della libreria standard di Python", "Classi, funzioni, import e chiamate."),
@@ -268,7 +269,7 @@ def tree(decl: dict) -> dict:
 
 
     ALWAYS = "sempre"
-    WHEN = {"perimetro": ALWAYS, "anagrafica dei formati": ALWAYS, "segreti": "per ogni file", "ts.xml-document": "per ogni file .ts",
+    WHEN = {"perimetro": ALWAYS, "anagrafica dei formati": ALWAYS, "catalogo base Linguist": ALWAYS, "segreti": "per ogni file", "ts.xml-document": "per ogni file .ts",
             "sql.oracle-words": "per ogni file .sql, .ddl, .dml", "sql.anchored-type": "per ogni file .sql, .ddl, .dml", "h.syntax-tree": "per ogni file .h",
             "Python più nuovo": "se un .py non si legge con il Python di Daodan", "collegamenti lessicali": ALWAYS,
             "lettori dei manifest": "per ogni manifest nell'elenco dei file", "python-build": "se c'è una configurazione di build Python",
@@ -405,7 +406,7 @@ def check(decl: dict | None = None, written: str | None = None, ids: tuple[str, 
             if row[mode] not in keys[mode]:
                 problems.append(f"{row['name']}: `{row[mode]}` is no step of `{mode}`")
         for part in row["file"].replace(" + ", ", ").split(", "):
-            base = SCRIPT_DIR.parent if part.startswith("data/") else SCRIPT_DIR
+            base = SCRIPT_DIR.parent if part.startswith(("data/", "formats/")) else SCRIPT_DIR
             if not (any(base.glob(part)) if "*" in part else (base / part).exists()):
                 problems.append(f"{row['name']}: names {part}, which is not there")
     for choice in data["choices"]:

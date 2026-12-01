@@ -13,17 +13,21 @@ import ast
 from pathlib import Path
 
 CORE = Path(__file__).resolve().parents[1] / "daodan" / "core"
+FORMATS = Path(__file__).resolve().parents[1] / "daodan" / "formats"
 USES = {"compile", "search", "match", "fullmatch", "finditer", "findall", "sub", "subn", "split"}
+FORMATS_ALLOWED = {
+    "catalog.py": 1, "register.py": 1, "rules/header.py": 2, "rules/sql_rowtype.py": 1,
+}
 ALLOWED = {
     "build_units.py": 41, "change_set.py": 4, "classifier.py": 1, "code_graph.py": 1,
     "comment_rewriter.py": 39, "container.py": 11, "doc_review.py": 18, "docker_build.py": 12,
     "dynamic/__init__.py": 2, "dynamic/callgrind.py": 4, "dynamic/clang.py": 3, "dynamic/dotnet.py": 6,
     "dynamic/go.py": 1, "dynamic/javascript.py": 5, "dynamic/jvm.py": 4, "dynamic/python.py": 9, "dynamic/rust.py": 2,
-    "engine_tools.py": 1, "file_formats.py": 1, "file_inventory.py": 2, "format_catalog.py": 1, "flows.py": 4, "import_resolution.py": 1, "link_types.py": 3, "indexers/clang.py": 12,
+    "engine_tools.py": 1, "file_inventory.py": 2, "flows.py": 4, "import_resolution.py": 1, "link_types.py": 3, "indexers/clang.py": 12,
     "indexers/clang_run.py": 6, "indexers/csharp.py": 8, "indexers/css.py": 58, "indexers/go.py": 7,
     "indexers/java.py": 6, "indexers/jvm.py": 10, "indexers/kotlin.py": 1, "indexers/python.py": 12,
     "indexers/python_unbound.py": 1, "indexers/rust.py": 8, "indexers/typescript.py": 6,
-    "languages/cfamily.py": 14, "languages/csharp.py": 5, "languages/detect/rules/header.py": 2, "languages/detect/rules/sql_rowtype.py": 1,
+    "languages/cfamily.py": 14, "languages/csharp.py": 5,
     "languages/go.py": 5, "languages/java.py": 5,
     "languages/javascript.py": 5, "languages/kotlin.py": 8, "languages/plsql.py": 9,
      "languages/rust.py": 8, "languages/sql.py": 19,
@@ -53,7 +57,13 @@ def test_no_file_of_the_core_has_more_regular_expressions_than_it_had():
     found = {path.relative_to(CORE).as_posix(): uses(path) for path in sorted(CORE.rglob("*.py"))}
     grown = {name: (count, ALLOWED.get(name, 0)) for name, count in found.items() if count > ALLOWED.get(name, 0)}
     assert grown == {}, f"more regular expressions than allowed (found, allowed): {grown}"
+    formats_found = {path.relative_to(FORMATS).as_posix(): uses(path) for path in sorted(FORMATS.rglob("*.py"))}
+    formats_grown = {name: (count, FORMATS_ALLOWED.get(name, 0)) for name, count in formats_found.items()
+                     if count > FORMATS_ALLOWED.get(name, 0)}
+    assert formats_grown == {}, f"more regular expressions in daodan/formats than allowed: {formats_grown}"
 
 
 def test_the_count_only_goes_down():
-    assert sum(ALLOWED.values()) <= 580  # 30 November 2026: -18 more (jvm_files 13->6, doc_review 23->18, build_units 45->41, npm_tests 11->9); 600 earlier on 30 Nov; 650 on 28 Nov
+    assert sum(ALLOWED.values()) <= 575
+    assert sum(FORMATS_ALLOWED.values()) <= 5
+    assert sum(ALLOWED.values()) + sum(FORMATS_ALLOWED.values()) <= 580
