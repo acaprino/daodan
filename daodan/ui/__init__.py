@@ -1,7 +1,8 @@
 """Standalone UI detection and start-command resolution module (`daodan.ui`).
 
 Takes the technology list recognized by `stack-analyser` (`stack.json`'s `found` list, a raw `stack-analyser`
-component tree, or technology entries) and identifies which UI targets exist, what kind and surface each has,
+component tree, or technology entries) and optionally a pre-Step-7 `ContextPacket` (module graph, edges, key
+paths, and trimmed manifest/config snippets) to identify which UI targets exist, what kind and surface each has,
 and the command required to start each one.
 
 Standard library only: zero dependencies on `daodan.core`.
@@ -10,7 +11,7 @@ returning `state="stub"`, no targets, and an explicit `ui_model_unavailable` gap
 
 CLI:
     daodan ui check
-    daodan ui detect <stack.json | -> [--root DIR]
+    daodan ui detect <stack-or-context.json | -> [--root DIR]
 """
 from __future__ import annotations
 
@@ -19,22 +20,39 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 import json
 from pathlib import Path
-import posixpath
 import sys
 from typing import Protocol, TextIO
 
+from .context import (
+    CONTEXT_SCHEMA,
+    MAX_SNIPPET_CHARS,
+    ContextPacket,
+    FileSnippet,
+    ModuleEdge,
+    ModuleNode,
+    nonempty_str,
+    relative_folder,
+)
+
 SCHEMA = "daodan/ui/v1"
 SURFACES = ("web", "webview", "desktop", "tui", "android", "ios", "windows")
+UI_KINDS = ("app", "docs", "workbench")
 STATES = ("ran", "stub")
 STUB_GAP_KIND = "ui_model_unavailable"
 MAX_INPUT_BYTES = 32 * 1024 * 1024
 _SIGN_OF = {"image": "package", "action": "package", "terraform": "package"}
 
 __all__ = [
+    "CONTEXT_SCHEMA",
+    "ContextPacket",
     "Detection",
+    "FileSnippet",
     "Gap",
     "MAX_INPUT_BYTES",
+    "MAX_SNIPPET_CHARS",
     "Model",
+    "ModuleEdge",
+    "ModuleNode",
     "SCHEMA",
     "STATES",
     "STUB_GAP_KIND",
@@ -42,36 +60,21 @@ __all__ = [
     "StackEntry",
     "StackSign",
     "StartCommand",
+    "UI_KINDS",
     "UITarget",
     "check",
     "detect",
     "main",
+    "normalize_context",
     "normalize_stack",
 ]
-
-
-def _nonempty_str(value: object, field: str) -> str:
-    if not isinstance(value, str) or not value.strip() or "\x00" in value:
-        raise ValueError(f"{field} must be a non-empty string without NUL bytes")
-    return value
-
-
-def _relative_folder(value: object, field: str) -> str:
-    text = _nonempty_str(value, field).strip()
-    has_drive = len(text) >= 2 and text[0].isascii() and text[0].isalpha() and text[1] == ":"
-    if has_drive or text.startswith(("/", "\\")):
-        raise ValueError(f"{field} must be a relative path inside the project: {value!r}")
-    normalized = posixpath.normpath(text.replace("\\", "/"))
-    if normalized == ".." or normalized.startswith("../"):
-        raise ValueError(f"{field} escapes the project root: {value!r}")
-    return normalized
 
 
 def _optional_rel_path(value: object, field: str) -> str | None:
     if value is None:
         return None
-    raw = _nonempty_str(value, field).strip().removeprefix("/")
-    return "." if not raw else _relative_folder(raw, field)
+    raw = nonempty_str(value, field).strip().removeprefix("/")
+    return "." if not raw else relative_folder(raw, field)
 
 
 def _positive_int(value: object, field: str, *, maximum: int | None = None) -> int:
@@ -92,8 +95,8 @@ class StackSign:
     line: int | None = None
 
     def __post_init__(self) -> None:
-        object.__setattr__(self, "sign", _nonempty_str(self.sign, "sign"))
-        object.__setattr__(self, "value", _nonempty_str(self.value, "value"))
+        object.__setattr__(self, "sign", nonempty_str(self.sign, "sign"))
+        object.__setattr__(self, "value", nonempty_str(self.value, "value"))
         object.__setattr__(self, "path", _optional_rel_path(self.path, "path"))
         if self.line is not None:
             object.__setattr__(self, "line", _positive_int(self.line, "line"))
@@ -115,7 +118,7 @@ class StackEntry:
     signs: tuple[StackSign, ...] = ()
 
     def __post_init__(self) -> None:
-        object.__setattr__(self, "id", _nonempty_str(self.id, "id"))
+        object.__setattr__(self, "id", nonempty_str(self.id, "id"))
         if isinstance(self.signs, (str, bytes)) or not isinstance(self.signs, Sequence):
             raise ValueError("signs must be a sequence of StackSign")
         items = tuple(s if isinstance(s, StackSign) else _sign_from_mapping(s) for s in self.signs)
@@ -136,9 +139,9 @@ class StartCommand:
     def __post_init__(self) -> None:
         if isinstance(self.argv, (str, bytes)) or not isinstance(self.argv, Sequence) or not self.argv:
             raise ValueError("argv must be a non-empty sequence of command words")
-        words = tuple(_nonempty_str(word, "argv item") for word in self.argv)
+        words = tuple(nonempty_str(word, "argv item") for word in self.argv)
         object.__setattr__(self, "argv", words)
-        object.__setattr__(self, "cwd", _relative_folder(self.cwd, "cwd"))
+        object.__setattr__(self, "cwd", relative_folder(self.cwd, "cwd"))
         if self.port is not None:
             object.__setattr__(self, "port", _positive_int(self.port, "port", maximum=65535))
 
@@ -158,18 +161,23 @@ class UITarget:
     surface: str
     root: str = "."
     command: StartCommand | None = None
+    name: str | None = None
 
     def __post_init__(self) -> None:
-        object.__setattr__(self, "technology", _nonempty_str(self.technology, "technology"))
-        object.__setattr__(self, "kind", _nonempty_str(self.kind, "kind"))
+        object.__setattr__(self, "technology", nonempty_str(self.technology, "technology"))
+        if self.kind not in UI_KINDS:
+            raise ValueError(f"kind must be one of {', '.join(UI_KINDS)}: {self.kind!r}")
         if self.surface not in SURFACES:
             raise ValueError(f"surface must be one of {', '.join(SURFACES)}: {self.surface!r}")
-        object.__setattr__(self, "root", _relative_folder(self.root, "root"))
+        object.__setattr__(self, "root", relative_folder(self.root, "root"))
         if self.command is not None and not isinstance(self.command, StartCommand):
             raise ValueError("command must be a StartCommand or None")
+        if self.name is not None:
+            object.__setattr__(self, "name", nonempty_str(self.name, "name"))
 
     def to_dict(self) -> dict[str, object]:
         out: dict[str, object] = {
+            **({"name": self.name} if self.name is not None else {}),
             "technology": self.technology,
             "kind": self.kind,
             "surface": self.surface,
@@ -188,10 +196,10 @@ class Gap:
     remedy: str | None = None
 
     def __post_init__(self) -> None:
-        object.__setattr__(self, "kind", _nonempty_str(self.kind, "kind"))
-        object.__setattr__(self, "detail", _nonempty_str(self.detail, "detail"))
+        object.__setattr__(self, "kind", nonempty_str(self.kind, "kind"))
+        object.__setattr__(self, "detail", nonempty_str(self.detail, "detail"))
         if self.remedy is not None:
-            object.__setattr__(self, "remedy", _nonempty_str(self.remedy, "remedy"))
+            object.__setattr__(self, "remedy", nonempty_str(self.remedy, "remedy"))
 
     def to_dict(self) -> dict[str, object]:
         out: dict[str, object] = {"kind": self.kind, "detail": self.detail}
@@ -239,6 +247,7 @@ class Model(Protocol):
         self,
         stack: tuple[StackEntry, ...],
         *,
+        context: ContextPacket | None = None,
         root: Path | None = None,
     ) -> tuple[Sequence[UITarget], Sequence[Gap]]: ...
 
@@ -280,7 +289,7 @@ def _signs_from_component_tree(payload: Mapping[str, object]) -> tuple[StackEntr
                 continue
             sign = _sign_from_mapping(raw)
             key = (sign.sign, sign.value, sign.path, sign.line)
-            grouped.setdefault(_nonempty_str(tech, "tech"), {})[key] = sign
+            grouped.setdefault(nonempty_str(tech, "tech"), {})[key] = sign
     return tuple(
         StackEntry(
             id=ident,
@@ -292,13 +301,17 @@ def _signs_from_component_tree(payload: Mapping[str, object]) -> tuple[StackEntr
 
 def normalize_stack(stack: object) -> tuple[StackEntry, ...]:
     """Normalize `stack.json`, a `stack-analyser` payload, or an entry list into sorted `StackEntry` items."""
+    if isinstance(stack, ContextPacket):
+        return normalize_stack(stack.stack)
     if isinstance(stack, Mapping):
         if "found" in stack:
             stack = stack["found"]
         elif "evidence" in stack or "childs" in stack:
             return _signs_from_component_tree(stack)
+        elif "stack" in stack:
+            stack = stack["stack"]
         else:
-            raise ValueError("stack mapping must hold 'found' or stack-analyser 'evidence'/'childs'")
+            raise ValueError("stack mapping must hold 'found', 'stack', or stack-analyser 'evidence'/'childs'")
     if isinstance(stack, (str, bytes)) or not isinstance(stack, Sequence):
         raise ValueError("stack must be a sequence of technologies or a stack record")
     merged: dict[str, dict[tuple[str, str, str | None, int | None], StackSign]] = {}
@@ -327,6 +340,43 @@ def normalize_stack(stack: object) -> tuple[StackEntry, ...]:
     )
 
 
+def normalize_context(raw: object) -> ContextPacket:
+    """Validate and normalize a `ContextPacket` or serialized `daodan/ui-context/v1` mapping."""
+    if isinstance(raw, ContextPacket):
+        return ContextPacket(
+            stack=normalize_stack(raw.stack),
+            modules=raw.modules,
+            edges=raw.edges,
+            paths=raw.paths,
+            files=raw.files,
+        )
+    if not isinstance(raw, Mapping):
+        raise ValueError("context must be a ContextPacket or mapping")
+    schema = raw.get("schema")
+    if schema is not None and schema != CONTEXT_SCHEMA:
+        raise ValueError(f"context schema must be {CONTEXT_SCHEMA}: {schema!r}")
+    raw_modules = raw.get("modules") or ()
+    raw_edges = raw.get("edges") or ()
+    raw_paths = raw.get("paths") or ()
+    raw_files = raw.get("files") or ()
+    for field_name, seq in (("modules", raw_modules), ("edges", raw_edges), ("paths", raw_paths), ("files", raw_files)):
+        if isinstance(seq, (str, bytes)) or not isinstance(seq, Sequence):
+            raise ValueError(f"context {field_name} must be a sequence")
+    return ContextPacket(
+        stack=normalize_stack(raw.get("stack") or ()),
+        modules=tuple(m if isinstance(m, ModuleNode) else ModuleNode.from_dict(m) for m in raw_modules),
+        edges=tuple(e if isinstance(e, ModuleEdge) else ModuleEdge.from_dict(e) for e in raw_edges),
+        paths=tuple(raw_paths),  # type: ignore[arg-type]
+        files=tuple(f if isinstance(f, FileSnippet) else FileSnippet.from_dict(f) for f in raw_files),
+    )
+
+
+def _is_context_mapping(value: object) -> bool:
+    return isinstance(value, Mapping) and (
+        value.get("schema") == CONTEXT_SCHEMA or ("modules" in value and "found" not in value)
+    )
+
+
 def _resolve_root(root: Path | str | None) -> Path | None:
     if root is None:
         return None
@@ -339,14 +389,22 @@ def _resolve_root(root: Path | str | None) -> Path | None:
 def detect(
     stack: object,
     *,
+    context: ContextPacket | Mapping[str, object] | None = None,
     root: Path | str | None = None,
     model: Model | None = None,
 ) -> Detection:
-    """Identify UIs and their start commands from `stack`.
+    """Identify UIs and their start commands from `stack` and optional pre-Step-7 `context`.
 
     When `model` is omitted, acts as a black-box stub until the dedicated small LLM is wired.
     """
-    entries = normalize_stack(stack)
+    packet: ContextPacket | None = None
+    if isinstance(stack, ContextPacket) or _is_context_mapping(stack):
+        packet = normalize_context(stack)
+        entries = normalize_stack(packet.stack)
+    else:
+        entries = normalize_stack(stack)
+        if context is not None:
+            packet = normalize_context(context)
     resolved_root = _resolve_root(root)
     if model is None:
         # shortcut: black-box stub returning no targets and ui_model_unavailable, upgrade when the trained small UI model is wired
@@ -356,7 +414,10 @@ def detect(
             remedy="set start commands in the project's commands list until the UI model is available",
         )
         return Detection(state="stub", stack=entries, targets=(), gaps=(gap,))
-    targets, gaps = model(entries, root=resolved_root)
+    if packet is not None:
+        targets, gaps = model(entries, context=packet, root=resolved_root)
+    else:
+        targets, gaps = model(entries, root=resolved_root)
     return Detection(state="ran", stack=entries, targets=tuple(targets), gaps=tuple(gaps))
 
 
@@ -403,8 +464,8 @@ def main(
     parser = argparse.ArgumentParser(prog=prog, description="Daodan standalone UI detection module.")
     subparsers = parser.add_subparsers(dest="command", required=True)
     subparsers.add_parser("check", help="Check daodan.ui contract invariants and stub readiness.")
-    detect_parser = subparsers.add_parser("detect", help="Run UI detection on a stack.json or stack-analyser file.")
-    detect_parser.add_argument("stack", help="Path to stack.json / stack-analyser JSON, or '-' for stdin.")
+    detect_parser = subparsers.add_parser("detect", help="Run UI detection on a stack.json or context packet JSON.")
+    detect_parser.add_argument("stack", help="Path to stack.json, context packet JSON, or '-' for stdin.")
     detect_parser.add_argument("--root", default=None, help="Optional project root directory.")
 
     args = parser.parse_args(list(sys.argv[1:] if argv is None else argv))

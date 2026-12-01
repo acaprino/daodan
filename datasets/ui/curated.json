@@ -1,0 +1,2186 @@
+{
+  "schema": "daodan/ui-curated/v1",
+  "cases": [
+    {
+      "id": "requests",
+      "repo": "https://github.com/psf/requests",
+      "commit": "3c7baaa05ab4aa49cc819ce3a819d260de19c157",
+      "modules": [
+        {
+          "name": "requests",
+          "root": ".",
+          "tool": "pip",
+          "manifest": "pyproject.toml",
+          "languages": [
+            "python"
+          ],
+          "technologies": [
+            "python"
+          ]
+        }
+      ],
+      "edges": [],
+      "stack": [
+        "python"
+      ],
+      "paths": [
+        "Makefile",
+        "README.md",
+        "docs/Makefile",
+        "docs/requirements.txt",
+        "pyproject.toml",
+        "setup.py",
+        "tests/certs/README.md"
+      ],
+      "targets": [],
+      "gaps": []
+    },
+    {
+      "id": "sqlmodel",
+      "repo": "https://github.com/fastapi/sqlmodel",
+      "commit": "8debceb2d5bf1574b92c0d86199767d5efe7028c",
+      "modules": [
+        {
+          "name": "sqlmodel",
+          "root": ".",
+          "tool": "uv",
+          "manifest": "pyproject.toml",
+          "languages": [
+            "python"
+          ],
+          "technologies": [
+            "python",
+            "sqlalchemy",
+            "pydantic"
+          ]
+        }
+      ],
+      "edges": [],
+      "stack": [
+        "python",
+        "sqlalchemy",
+        "pydantic"
+      ],
+      "paths": [
+        "README.md",
+        "compose.yml",
+        "pyproject.toml",
+        "sqlmodel/main.py"
+      ],
+      "targets": [],
+      "gaps": []
+    },
+    {
+      "id": "typer",
+      "repo": "https://github.com/fastapi/typer",
+      "commit": "6d6383fca42f7f451cc04c49b7bf828e18245a53",
+      "modules": [
+        {
+          "name": "typer",
+          "root": ".",
+          "tool": "uv",
+          "manifest": "pyproject.toml",
+          "languages": [
+            "python"
+          ],
+          "technologies": [
+            "python",
+            "click"
+          ]
+        }
+      ],
+      "edges": [],
+      "stack": [
+        "python"
+      ],
+      "paths": [
+        "README.md",
+        "pyproject.toml",
+        "scripts/docker/Dockerfile",
+        "typer/main.py"
+      ],
+      "targets": [],
+      "gaps": []
+    },
+    {
+      "id": "rich",
+      "repo": "https://github.com/Textualize/rich",
+      "commit": "3a109ccdffe5b2d0e30684a304fbd388e99ce57b",
+      "modules": [
+        {
+          "name": "rich",
+          "root": ".",
+          "tool": "poetry",
+          "manifest": "pyproject.toml",
+          "languages": [
+            "python"
+          ],
+          "technologies": [
+            "python",
+            "poetry"
+          ]
+        }
+      ],
+      "edges": [],
+      "stack": [
+        "python",
+        "poetry"
+      ],
+      "paths": [
+        "Makefile",
+        "README.md",
+        "benchmarks/README.md",
+        "docs/Makefile",
+        "docs/requirements.txt",
+        "examples/README.md",
+        "pyproject.toml",
+        "questions/README.md",
+        "tools/README.md"
+      ],
+      "targets": [],
+      "gaps": []
+    },
+    {
+      "id": "customtkinter-lib",
+      "repo": "https://github.com/TomSchimansky/CustomTkinter",
+      "commit": "33a77cb1dbe40a7d869d7d13567090e21e8846af",
+      "modules": [
+        {
+          "name": "customtkinter",
+          "root": ".",
+          "tool": "pip",
+          "manifest": "pyproject.toml",
+          "languages": [
+            "python"
+          ],
+          "technologies": [
+            "python",
+            "tkinter",
+            "customtkinter"
+          ]
+        }
+      ],
+      "edges": [],
+      "stack": [
+        "python",
+        "tkinter",
+        "customtkinter"
+      ],
+      "paths": [
+        "pyproject.toml",
+        "requirements.txt",
+        "setup.cfg"
+      ],
+      "targets": [],
+      "gaps": []
+    },
+    {
+      "id": "pywebview-lib",
+      "repo": "https://github.com/r0x0r/pywebview",
+      "commit": "dbc7ad94f3985ed689771bdf9a3c69f3a07e5316",
+      "modules": [
+        {
+          "name": "pywebview",
+          "root": ".",
+          "tool": "pip",
+          "manifest": "pyproject.toml",
+          "languages": [
+            "python"
+          ],
+          "technologies": [
+            "python",
+            "pywebview"
+          ]
+        }
+      ],
+      "edges": [],
+      "stack": [
+        "python",
+        "pywebview"
+      ],
+      "paths": [
+        "README.md",
+        "docs/README.md",
+        "docs/api/README.md",
+        "docs/blog/README.md",
+        "docs/contributing/README.md",
+        "docs/examples/README.md",
+        "docs/guide/README.md",
+        "docs/package.json",
+        "examples/flask_app/requirements.txt",
+        "examples/todos/README.md",
+        "examples/todos/main.py",
+        "pyproject.toml",
+        "tests/android/README.md",
+        "tests/android/main.py",
+        "tests/smoke_test/README.md",
+        "tests/smoke_test/main.py"
+      ],
+      "targets": [],
+      "gaps": []
+    },
+    {
+      "id": "express",
+      "repo": "https://github.com/expressjs/express",
+      "commit": "43fca52d28a422c8be48fd489cbd4f2d6152bab6",
+      "modules": [
+        {
+          "name": "express",
+          "root": ".",
+          "tool": "npm",
+          "manifest": "package.json",
+          "languages": [
+            "javascript"
+          ],
+          "technologies": [
+            "nodejs",
+            "express"
+          ]
+        }
+      ],
+      "edges": [],
+      "stack": [
+        "nodejs",
+        "express"
+      ],
+      "paths": [
+        "examples/README.md",
+        "package.json"
+      ],
+      "targets": [],
+      "gaps": []
+    },
+    {
+      "id": "koa",
+      "repo": "https://github.com/koajs/koa",
+      "commit": "22eb9fa6262c33a2083d64b5de0271aa6948bb92",
+      "modules": [
+        {
+          "name": "koa",
+          "root": ".",
+          "tool": "npm",
+          "manifest": "package.json",
+          "languages": [
+            "javascript"
+          ],
+          "technologies": [
+            "nodejs",
+            "koa"
+          ]
+        }
+      ],
+      "edges": [],
+      "stack": [
+        "nodejs",
+        "koa"
+      ],
+      "paths": [
+        "package.json",
+        "tests/proofs/README.md"
+      ],
+      "targets": [],
+      "gaps": []
+    },
+    {
+      "id": "got",
+      "repo": "https://github.com/sindresorhus/got",
+      "commit": "c196ad006b5c5c21717bafb93a384e68d2f33998",
+      "modules": [
+        {
+          "name": "got",
+          "root": ".",
+          "tool": "npm",
+          "manifest": "package.json",
+          "languages": [
+            "typescript"
+          ],
+          "technologies": [
+            "nodejs",
+            "typescript"
+          ]
+        }
+      ],
+      "edges": [],
+      "stack": [
+        "nodejs",
+        "typescript"
+      ],
+      "paths": [
+        "package.json"
+      ],
+      "targets": [],
+      "gaps": []
+    },
+    {
+      "id": "tailwind-merge",
+      "repo": "https://github.com/dcastil/tailwind-merge",
+      "commit": "583baa23a75e6ccd6bc3982379657bdf41668e53",
+      "modules": [
+        {
+          "name": "tailwind-merge",
+          "root": ".",
+          "tool": "npm",
+          "manifest": "package.json",
+          "languages": [
+            "typescript"
+          ],
+          "technologies": [
+            "nodejs",
+            "typescript",
+            "tailwind"
+          ]
+        }
+      ],
+      "edges": [],
+      "stack": [
+        "nodejs",
+        "typescript",
+        "tailwind"
+      ],
+      "paths": [
+        "README.md",
+        "package.json",
+        "packages/configurator/README.md",
+        "packages/configurator/package.json",
+        "packages/next/README.md",
+        "packages/next/package.json",
+        "packages/plugin-core/README.md",
+        "packages/plugin-core/package.json",
+        "packages/tailwind-merge/README.md",
+        "packages/tailwind-merge/package.json",
+        "packages/vite/README.md",
+        "packages/vite/package.json"
+      ],
+      "targets": [],
+      "gaps": []
+    },
+    {
+      "id": "zustand",
+      "repo": "https://github.com/pmndrs/zustand",
+      "commit": "5d66d53be80363b94491868b41325ea058fd16bb",
+      "modules": [
+        {
+          "name": "zustand",
+          "root": ".",
+          "tool": "pnpm",
+          "manifest": "package.json",
+          "languages": [
+            "typescript"
+          ],
+          "technologies": [
+            "nodejs",
+            "typescript",
+            "react"
+          ]
+        }
+      ],
+      "edges": [],
+      "stack": [
+        "nodejs",
+        "typescript",
+        "react"
+      ],
+      "paths": [
+        "README.md",
+        "examples/demo/package.json",
+        "examples/starter/README.md",
+        "examples/starter/package.json",
+        "package.json"
+      ],
+      "targets": [],
+      "gaps": []
+    },
+    {
+      "id": "gorm",
+      "repo": "https://github.com/go-gorm/gorm",
+      "commit": "ead4e04ba7c6a49654649131e587133b1d9f3eca",
+      "modules": [
+        {
+          "name": "gorm.io/gorm",
+          "root": ".",
+          "tool": "go",
+          "manifest": "go.mod",
+          "languages": [
+            "go"
+          ],
+          "technologies": [
+            "go",
+            "gorm"
+          ]
+        }
+      ],
+      "edges": [],
+      "stack": [
+        "go",
+        "gorm"
+      ],
+      "paths": [
+        "README.md",
+        "go.mod",
+        "tests/README.md",
+        "tests/compose.yml",
+        "tests/go.mod"
+      ],
+      "targets": [],
+      "gaps": []
+    },
+    {
+      "id": "echo",
+      "repo": "https://github.com/labstack/echo",
+      "commit": "59aacddc4a13904b8a80a76f1ec838c495b5feca",
+      "modules": [
+        {
+          "name": "github.com/labstack/echo/v4",
+          "root": ".",
+          "tool": "go",
+          "manifest": "go.mod",
+          "languages": [
+            "go"
+          ],
+          "technologies": [
+            "go",
+            "echo"
+          ]
+        }
+      ],
+      "edges": [],
+      "stack": [
+        "go",
+        "echo"
+      ],
+      "paths": [
+        "Makefile",
+        "README.md",
+        "_fixture/_fixture/README.md",
+        "_fixture/certs/README.md",
+        "go.mod"
+      ],
+      "targets": [],
+      "gaps": []
+    },
+    {
+      "id": "gum",
+      "repo": "https://github.com/charmbracelet/gum",
+      "commit": "b4a8eceee6552a61d683934ff736b998e3d4c80b",
+      "modules": [
+        {
+          "name": "github.com/charmbracelet/gum",
+          "root": ".",
+          "tool": "go",
+          "manifest": "go.mod",
+          "languages": [
+            "go"
+          ],
+          "technologies": [
+            "go",
+            "bubbletea"
+          ]
+        }
+      ],
+      "edges": [],
+      "stack": [
+        "go",
+        "bubbletea"
+      ],
+      "paths": [
+        "Dockerfile",
+        "README.md",
+        "examples/README.md",
+        "format/README.md",
+        "go.mod"
+      ],
+      "targets": [],
+      "gaps": []
+    },
+    {
+      "id": "fd",
+      "repo": "https://github.com/sharkdp/fd",
+      "commit": "c74413f5015d0f99006592321321e96521e5168b",
+      "modules": [
+        {
+          "name": "fd-find",
+          "root": ".",
+          "tool": "cargo",
+          "manifest": "Cargo.toml",
+          "languages": [
+            "rust"
+          ],
+          "technologies": [
+            "rust",
+            "cargo"
+          ]
+        }
+      ],
+      "edges": [],
+      "stack": [
+        "rust",
+        "cargo"
+      ],
+      "paths": [
+        "Cargo.toml",
+        "Makefile",
+        "README.md"
+      ],
+      "targets": [],
+      "gaps": []
+    },
+    {
+      "id": "ripgrep",
+      "repo": "https://github.com/BurntSushi/ripgrep",
+      "commit": "3e85c6c148fdce38a99ceeb9d2780dc7b03b4a4f",
+      "modules": [
+        {
+          "name": "ripgrep",
+          "root": ".",
+          "tool": "cargo",
+          "manifest": "Cargo.toml",
+          "languages": [
+            "rust"
+          ],
+          "technologies": [
+            "rust",
+            "cargo"
+          ]
+        }
+      ],
+      "edges": [],
+      "stack": [
+        "rust",
+        "cargo"
+      ],
+      "paths": [
+        "Cargo.toml",
+        "README.md",
+        "crates/cli/Cargo.toml",
+        "crates/cli/README.md",
+        "crates/core/README.md",
+        "crates/globset/Cargo.toml",
+        "crates/globset/README.md",
+        "crates/grep/Cargo.toml",
+        "crates/grep/README.md",
+        "crates/ignore/Cargo.toml",
+        "crates/ignore/README.md",
+        "crates/matcher/Cargo.toml",
+        "crates/matcher/README.md",
+        "crates/pcre2/Cargo.toml",
+        "crates/pcre2/README.md",
+        "crates/printer/Cargo.toml",
+        "crates/printer/README.md",
+        "crates/regex/Cargo.toml",
+        "crates/regex/README.md",
+        "crates/searcher/Cargo.toml",
+        "crates/searcher/README.md",
+        "fuzz/Cargo.toml",
+        "fuzz/README.md",
+        "pkg/windows/README.md"
+      ],
+      "targets": [],
+      "gaps": []
+    },
+    {
+      "id": "clap",
+      "repo": "https://github.com/clap-rs/clap",
+      "commit": "275db34ea9ac56b0f07bba784ab77a535bb492cc",
+      "modules": [
+        {
+          "name": "clap",
+          "root": ".",
+          "tool": "cargo",
+          "manifest": "Cargo.toml",
+          "languages": [
+            "rust"
+          ],
+          "technologies": [
+            "rust",
+            "cargo"
+          ]
+        }
+      ],
+      "edges": [],
+      "stack": [
+        "rust",
+        "cargo"
+      ],
+      "paths": [
+        "Cargo.toml",
+        "Makefile",
+        "README.md",
+        "clap_bench/Cargo.toml",
+        "clap_builder/Cargo.toml",
+        "clap_builder/README.md",
+        "clap_complete/Cargo.toml",
+        "clap_complete/README.md",
+        "clap_complete_nushell/Cargo.toml",
+        "clap_complete_nushell/README.md",
+        "clap_derive/Cargo.toml",
+        "clap_derive/README.md",
+        "clap_lex/Cargo.toml",
+        "clap_lex/README.md",
+        "clap_mangen/Cargo.toml",
+        "clap_mangen/README.md",
+        "examples/README.md"
+      ],
+      "targets": [],
+      "gaps": []
+    },
+    {
+      "id": "cjson",
+      "repo": "https://github.com/DaveGamble/cJSON",
+      "commit": "6d9f2443ab071f86e5d9b43025a40929ec41c46c",
+      "modules": [
+        {
+          "name": "cJSON",
+          "root": ".",
+          "tool": "cmake",
+          "manifest": "CMakeLists.txt",
+          "languages": [
+            "c"
+          ],
+          "technologies": [
+            "c",
+            "cmake"
+          ]
+        }
+      ],
+      "edges": [],
+      "stack": [
+        "c",
+        "cmake"
+      ],
+      "paths": [
+        "CMakeLists.txt",
+        "Makefile",
+        "README.md",
+        "fuzzing/CMakeLists.txt",
+        "tests/CMakeLists.txt",
+        "tests/json-patch-tests/README.md",
+        "tests/json-patch-tests/package.json",
+        "tests/unity/README.md"
+      ],
+      "targets": [],
+      "gaps": []
+    },
+    {
+      "id": "lazygit",
+      "repo": "https://github.com/jesseduffield/lazygit",
+      "commit": "509975043a0ac3965d1e72235a569063033e5703",
+      "modules": [
+        {
+          "name": "github.com/jesseduffield/lazygit",
+          "root": ".",
+          "tool": "go",
+          "manifest": "go.mod",
+          "languages": [
+            "go"
+          ],
+          "technologies": [
+            "go",
+            "gocui"
+          ]
+        }
+      ],
+      "edges": [],
+      "stack": [
+        "go",
+        "gocui"
+      ],
+      "paths": [
+        ".devcontainer/Dockerfile",
+        "Dockerfile",
+        "Makefile",
+        "README.md",
+        "demo/README.md",
+        "docs-master/README.md",
+        "docs-master/dev/README.md",
+        "docs/README.md",
+        "docs/dev/README.md",
+        "go.mod",
+        "justfile",
+        "pkg/gocui/README.md",
+        "pkg/integration/README.md",
+        "test/README.md"
+      ],
+      "targets": [
+        {
+          "name": "TUI",
+          "technology": "gocui",
+          "kind": "app",
+          "surface": "tui",
+          "root": ".",
+          "command": {
+            "argv": [
+              "make",
+              "run"
+            ],
+            "cwd": "."
+          }
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "id": "lazydocker",
+      "repo": "https://github.com/jesseduffield/lazydocker",
+      "commit": "596fd59df6b088bb1e38c5bb08cd4fbf28b3ebfb",
+      "modules": [
+        {
+          "name": "github.com/jesseduffield/lazydocker",
+          "root": ".",
+          "tool": "go",
+          "manifest": "go.mod",
+          "languages": [
+            "go"
+          ],
+          "technologies": [
+            "go",
+            "gocui",
+            "docker"
+          ]
+        }
+      ],
+      "edges": [],
+      "stack": [
+        "go",
+        "gocui",
+        "docker"
+      ],
+      "paths": [
+        ".devcontainer/Dockerfile",
+        "Dockerfile",
+        "README.md",
+        "docker-compose.yml",
+        "go.mod",
+        "test/Dockerfile",
+        "test/docker-compose.yml"
+      ],
+      "targets": [
+        {
+          "name": "TUI",
+          "technology": "gocui",
+          "kind": "app",
+          "surface": "tui",
+          "root": ".",
+          "command": {
+            "argv": [
+              "go",
+              "run",
+              "main.go"
+            ],
+            "cwd": "."
+          }
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "id": "gh-dash",
+      "repo": "https://github.com/dlvhdr/gh-dash",
+      "commit": "38fca36ba753805ad2df3598e68ea5f0790425b7",
+      "modules": [
+        {
+          "name": "github.com/dlvhdr/gh-dash/v4",
+          "root": ".",
+          "tool": "go",
+          "manifest": "go.mod",
+          "languages": [
+            "go"
+          ],
+          "technologies": [
+            "go",
+            "bubbletea"
+          ]
+        },
+        {
+          "name": "docs",
+          "root": "docs",
+          "tool": "npm",
+          "manifest": "docs/package.json",
+          "languages": [
+            "typescript"
+          ],
+          "technologies": [
+            "astro",
+            "nodejs"
+          ]
+        }
+      ],
+      "edges": [],
+      "stack": [
+        "go",
+        "bubbletea",
+        "astro",
+        "nodejs"
+      ],
+      "paths": [
+        "README.md",
+        "docs/Dockerfile",
+        "docs/package.json",
+        "go.mod"
+      ],
+      "targets": [
+        {
+          "name": "TUI dashboard",
+          "technology": "bubbletea",
+          "kind": "app",
+          "surface": "tui",
+          "root": ".",
+          "command": {
+            "argv": [
+              "go",
+              "run",
+              "."
+            ],
+            "cwd": "."
+          }
+        },
+        {
+          "name": "Documentation site",
+          "technology": "astro",
+          "kind": "docs",
+          "surface": "web",
+          "root": "docs",
+          "command": {
+            "argv": [
+              "astro",
+              "dev"
+            ],
+            "cwd": "docs"
+          }
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "id": "glow",
+      "repo": "https://github.com/charmbracelet/glow",
+      "commit": "6ede681f674bf55802295860dd53cd43cdbfb50e",
+      "modules": [
+        {
+          "name": "github.com/charmbracelet/glow/v2",
+          "root": ".",
+          "tool": "go",
+          "manifest": "go.mod",
+          "languages": [
+            "go"
+          ],
+          "technologies": [
+            "go",
+            "bubbletea"
+          ]
+        }
+      ],
+      "edges": [],
+      "stack": [
+        "go",
+        "bubbletea"
+      ],
+      "paths": [
+        "Dockerfile",
+        "README.md",
+        "go.mod"
+      ],
+      "targets": [
+        {
+          "name": "Markdown TUI",
+          "technology": "bubbletea",
+          "kind": "app",
+          "surface": "tui",
+          "root": ".",
+          "command": {
+            "argv": [
+              "go",
+              "run",
+              "."
+            ],
+            "cwd": "."
+          }
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "id": "bottom",
+      "repo": "https://github.com/ClementTsang/bottom",
+      "commit": "7f0faeb32da8b77de15c0e26680fb7ab20bc9485",
+      "modules": [
+        {
+          "name": "bottom",
+          "root": ".",
+          "tool": "cargo",
+          "manifest": "Cargo.toml",
+          "languages": [
+            "rust"
+          ],
+          "technologies": [
+            "rust",
+            "cargo",
+            "ratatui"
+          ]
+        }
+      ],
+      "edges": [],
+      "stack": [
+        "rust",
+        "cargo",
+        "ratatui"
+      ],
+      "paths": [
+        "Cargo.toml",
+        "README.md",
+        "docs/README.md",
+        "docs/requirements.txt",
+        "schema/README.md",
+        "scripts/hooks/README.md",
+        "scripts/schema/requirements.txt",
+        "scripts/schema_gen/Cargo.toml",
+        "scripts/schema_gen/README.md"
+      ],
+      "targets": [
+        {
+          "name": "System monitor TUI",
+          "technology": "ratatui",
+          "kind": "app",
+          "surface": "tui",
+          "root": ".",
+          "command": {
+            "argv": [
+              "cargo",
+              "run",
+              "--bin",
+              "btm"
+            ],
+            "cwd": "."
+          }
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "id": "gitui",
+      "repo": "https://github.com/extrawurst/gitui",
+      "commit": "d7214eccb3cac52ce3f8d9ca18f218671821eeee",
+      "modules": [
+        {
+          "name": "gitui",
+          "root": ".",
+          "tool": "cargo",
+          "manifest": "Cargo.toml",
+          "languages": [
+            "rust"
+          ],
+          "technologies": [
+            "rust",
+            "cargo",
+            "ratatui"
+          ]
+        },
+        {
+          "name": "asyncgit",
+          "root": "asyncgit",
+          "tool": "cargo",
+          "manifest": "asyncgit/Cargo.toml",
+          "languages": [
+            "rust"
+          ],
+          "technologies": [
+            "rust"
+          ]
+        }
+      ],
+      "edges": [
+        {
+          "source": "gitui",
+          "target": "asyncgit",
+          "kind": "workspace dependency"
+        }
+      ],
+      "stack": [
+        "rust",
+        "cargo",
+        "ratatui"
+      ],
+      "paths": [
+        "Cargo.toml",
+        "Makefile",
+        "README.md",
+        "asyncgit/Cargo.toml",
+        "asyncgit/README.md",
+        "filetreelist/Cargo.toml",
+        "filetreelist/README.md",
+        "git2-hooks/Cargo.toml",
+        "git2-hooks/README.md",
+        "git2-testing/Cargo.toml",
+        "git2-testing/README.md",
+        "invalidstring/Cargo.toml",
+        "invalidstring/README.md",
+        "scopetime/Cargo.toml",
+        "scopetime/README.md"
+      ],
+      "targets": [
+        {
+          "name": "Git TUI",
+          "technology": "ratatui",
+          "kind": "app",
+          "surface": "tui",
+          "root": ".",
+          "command": {
+            "argv": [
+              "cargo",
+              "run",
+              "--bin",
+              "gitui"
+            ],
+            "cwd": "."
+          }
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "id": "frogmouth",
+      "repo": "https://github.com/Textualize/frogmouth",
+      "commit": "15c3e85a6e84b2e4a6845723acf12beb54c81eb2",
+      "modules": [
+        {
+          "name": "frogmouth",
+          "root": ".",
+          "tool": "poetry",
+          "manifest": "pyproject.toml",
+          "languages": [
+            "python"
+          ],
+          "technologies": [
+            "python",
+            "poetry",
+            "textual"
+          ]
+        }
+      ],
+      "edges": [],
+      "stack": [
+        "python",
+        "poetry",
+        "textual"
+      ],
+      "paths": [
+        "Makefile",
+        "README.md",
+        "frogmouth/app/app.py",
+        "frogmouth/screens/main.py",
+        "pyproject.toml"
+      ],
+      "targets": [
+        {
+          "name": "Markdown TUI",
+          "technology": "textual",
+          "kind": "app",
+          "surface": "tui",
+          "root": ".",
+          "command": {
+            "argv": [
+              "frogmouth"
+            ],
+            "cwd": "."
+          }
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "id": "posting",
+      "repo": "https://github.com/darrenburns/posting",
+      "commit": "32c45669032342cf9b95d5758af47a0d93de0ad7",
+      "modules": [
+        {
+          "name": "posting",
+          "root": ".",
+          "tool": "uv",
+          "manifest": "pyproject.toml",
+          "languages": [
+            "python"
+          ],
+          "technologies": [
+            "python",
+            "textual"
+          ]
+        }
+      ],
+      "edges": [],
+      "stack": [
+        "python",
+        "textual"
+      ],
+      "paths": [
+        "Makefile",
+        "README.md",
+        "examples/grpc/README.md",
+        "go.mod",
+        "pyproject.toml",
+        "src/posting/app.py"
+      ],
+      "targets": [
+        {
+          "name": "HTTP client TUI",
+          "technology": "textual",
+          "kind": "app",
+          "surface": "tui",
+          "root": ".",
+          "command": {
+            "argv": [
+              "posting"
+            ],
+            "cwd": "."
+          }
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "id": "streamlit-uber-pickups",
+      "repo": "https://github.com/streamlit/demo-uber-nyc-pickups",
+      "commit": "62fa70f59da265450b97429e9bfae99b85bcacdd",
+      "modules": [
+        {
+          "name": "demo-uber-nyc-pickups",
+          "root": ".",
+          "tool": "pip",
+          "manifest": "requirements.txt",
+          "languages": [
+            "python"
+          ],
+          "technologies": [
+            "python",
+            "streamlit"
+          ]
+        }
+      ],
+      "edges": [],
+      "stack": [
+        "python",
+        "streamlit"
+      ],
+      "paths": [
+        "README.md",
+        "requirements.txt",
+        "streamlit_app.py"
+      ],
+      "targets": [
+        {
+          "name": "Streamlit app",
+          "technology": "streamlit",
+          "kind": "app",
+          "surface": "web",
+          "root": ".",
+          "command": {
+            "argv": [
+              "streamlit",
+              "run",
+              "streamlit_app.py"
+            ],
+            "cwd": "."
+          }
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "id": "reflex-chat",
+      "repo": "https://github.com/reflex-dev/reflex-chat",
+      "commit": "b5c02280292a5e9550974cc242a3096ba67099b0",
+      "modules": [
+        {
+          "name": "reflex-chat",
+          "root": ".",
+          "tool": "pip",
+          "manifest": "requirements.txt",
+          "languages": [
+            "python"
+          ],
+          "technologies": [
+            "python",
+            "reflex"
+          ]
+        }
+      ],
+      "edges": [],
+      "stack": [
+        "python",
+        "reflex"
+      ],
+      "paths": [
+        "README.md",
+        "requirements.txt",
+        "rxconfig.py"
+      ],
+      "targets": [
+        {
+          "name": "Web chat app",
+          "technology": "reflex",
+          "kind": "app",
+          "surface": "web",
+          "root": ".",
+          "command": {
+            "argv": [
+              "reflex",
+              "run"
+            ],
+            "cwd": "."
+          }
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "id": "kotaemon",
+      "repo": "https://github.com/Cinnamon/kotaemon",
+      "commit": "9ad3e4e49aa35b8acddd235918a5d9753c1cfdf9",
+      "modules": [
+        {
+          "name": "kotaemon-app",
+          "root": ".",
+          "tool": "pip",
+          "manifest": "pyproject.toml",
+          "languages": [
+            "python"
+          ],
+          "technologies": [
+            "python",
+            "gradio",
+            "docker"
+          ]
+        }
+      ],
+      "edges": [],
+      "stack": [
+        "python",
+        "gradio",
+        "docker"
+      ],
+      "paths": [
+        "Dockerfile",
+        "README.md",
+        "app.py",
+        "flowsettings.py",
+        "pyproject.toml",
+        "scripts/serve_local.py",
+        "sso_app.py",
+        "sso_app_demo.py"
+      ],
+      "targets": [
+        {
+          "name": "RAG web UI",
+          "technology": "gradio",
+          "kind": "app",
+          "surface": "web",
+          "root": ".",
+          "command": {
+            "argv": [
+              "python",
+              "app.py"
+            ],
+            "cwd": ".",
+            "port": 7860
+          }
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "id": "nicegui-fastapi-template",
+      "repo": "https://github.com/jaehyeon-kim/nicegui-fastapi-template",
+      "commit": "2fad9e80bd714dd44acbde2641f32e0ad6eb4612",
+      "modules": [
+        {
+          "name": "nicegui-fastapi-template",
+          "root": ".",
+          "tool": "pip",
+          "manifest": "requirements.txt",
+          "languages": [
+            "python"
+          ],
+          "technologies": [
+            "python",
+            "nicegui",
+            "fastapi"
+          ]
+        }
+      ],
+      "edges": [],
+      "stack": [
+        "python",
+        "nicegui",
+        "fastapi"
+      ],
+      "paths": [
+        "README.md",
+        "app.py",
+        "docker-compose.yml",
+        "requirements.txt"
+      ],
+      "targets": [
+        {
+          "name": "Web app",
+          "technology": "nicegui",
+          "kind": "app",
+          "surface": "web",
+          "root": ".",
+          "command": {
+            "argv": [
+              "python",
+              "app.py"
+            ],
+            "cwd": "."
+          }
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "id": "ctk-theme-builder",
+      "repo": "https://github.com/avalon60/ctk_theme_builder",
+      "commit": "c33cbaaf18b0d37b244c278d5f3583d79ad9cc5b",
+      "modules": [
+        {
+          "name": "ctk-theme-builder",
+          "root": ".",
+          "tool": "pip",
+          "manifest": "pyproject.toml",
+          "languages": [
+            "python"
+          ],
+          "technologies": [
+            "python",
+            "customtkinter",
+            "tkinter"
+          ]
+        }
+      ],
+      "edges": [],
+      "stack": [
+        "python",
+        "customtkinter",
+        "tkinter"
+      ],
+      "paths": [
+        "README.md",
+        "ctk_tb/__init__.py",
+        "ctk_tb/__main__.py",
+        "ctk_tb/paths.py",
+        "ctk_tb/runtime_init.py",
+        "get-pip.py",
+        "pyproject.toml",
+        "requirements.txt",
+        "tests/conftest.py",
+        "tests/test_icon_browser.py",
+        "tests/test_preferences.py",
+        "tests/test_utilities.py",
+        "theme_builder_setup.py"
+      ],
+      "targets": [
+        {
+          "name": "Theme editor",
+          "technology": "customtkinter",
+          "kind": "app",
+          "surface": "desktop",
+          "root": ".",
+          "command": {
+            "argv": [
+              "ctk-theme-builder"
+            ],
+            "cwd": "."
+          }
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "id": "normcap",
+      "repo": "https://github.com/dynobo/normcap",
+      "commit": "acaccb7604d548a56d80a91209647026ec1a9165",
+      "modules": [
+        {
+          "name": "normcap",
+          "root": ".",
+          "tool": "uv",
+          "manifest": "pyproject.toml",
+          "languages": [
+            "python"
+          ],
+          "technologies": [
+            "python",
+            "pyside6"
+          ]
+        }
+      ],
+      "edges": [],
+      "stack": [
+        "python",
+        "pyside6"
+      ],
+      "paths": [
+        "README.md",
+        "adr/README.md",
+        "assets/flatpak/README.md",
+        "assets/resources/README.md",
+        "assets/screencast/README.md",
+        "normcap/app.py",
+        "normcap/clipboard/main.py",
+        "normcap/notification/main.py",
+        "normcap/positioning/main.py",
+        "normcap/resources/README.md",
+        "normcap/screenshot/main.py",
+        "pyproject.toml"
+      ],
+      "targets": [
+        {
+          "name": "OCR desktop app",
+          "technology": "pyside6",
+          "kind": "app",
+          "surface": "desktop",
+          "root": ".",
+          "command": {
+            "argv": [
+              "normcap"
+            ],
+            "cwd": "."
+          }
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "id": "pyfa",
+      "repo": "https://github.com/pyfa-org/Pyfa",
+      "commit": "dd627f7988f7469086be9d2c3f8c841a1e6f61b3",
+      "modules": [
+        {
+          "name": "pyfa",
+          "root": ".",
+          "tool": "uv",
+          "manifest": "pyproject.toml",
+          "languages": [
+            "python"
+          ],
+          "technologies": [
+            "python",
+            "wxpython"
+          ]
+        }
+      ],
+      "edges": [],
+      "stack": [
+        "python",
+        "wxpython"
+      ],
+      "paths": [
+        "README.md",
+        "gui/app.py",
+        "locale/README.md",
+        "pyproject.toml"
+      ],
+      "targets": [
+        {
+          "name": "Desktop app",
+          "technology": "wxpython",
+          "kind": "app",
+          "surface": "desktop",
+          "root": ".",
+          "command": null
+        }
+      ],
+      "gaps": [
+        {
+          "kind": "no_start_command",
+          "detail": "pyfa declares wxPython desktop UI without a CLI entry script in pyproject.toml"
+        }
+      ]
+    },
+    {
+      "id": "electron-fiddle",
+      "repo": "https://github.com/electron/fiddle",
+      "commit": "3d6d12b2ee55b8e61a108d731adf25cde013d54f",
+      "modules": [
+        {
+          "name": "electron-fiddle-workspace",
+          "root": ".",
+          "tool": "yarn",
+          "manifest": "package.json",
+          "languages": [
+            "typescript"
+          ],
+          "technologies": [
+            "nodejs",
+            "yarn",
+            "typescript"
+          ]
+        },
+        {
+          "name": "electron-fiddle",
+          "root": "packages/app",
+          "tool": "yarn",
+          "manifest": "packages/app/package.json",
+          "languages": [
+            "typescript"
+          ],
+          "technologies": [
+            "electron",
+            "react",
+            "vite"
+          ]
+        },
+        {
+          "name": "@electron/fiddle-core",
+          "root": "packages/core",
+          "tool": "yarn",
+          "manifest": "packages/core/package.json",
+          "languages": [
+            "typescript"
+          ],
+          "technologies": [
+            "typescript"
+          ]
+        }
+      ],
+      "edges": [
+        {
+          "source": "electron-fiddle",
+          "target": "@electron/fiddle-core",
+          "kind": "workspace dependency"
+        }
+      ],
+      "stack": [
+        "nodejs",
+        "yarn",
+        "typescript",
+        "electron",
+        "react",
+        "vite"
+      ],
+      "paths": [
+        "README.md",
+        "package.json",
+        "packages/app/package.json",
+        "packages/core/README.md",
+        "packages/core/package.json"
+      ],
+      "targets": [
+        {
+          "name": "Desktop app",
+          "technology": "electron",
+          "kind": "app",
+          "surface": "webview",
+          "root": "packages/app",
+          "command": {
+            "argv": [
+              "sh",
+              "-c",
+              "node tools/generate.mjs && electron-forge start"
+            ],
+            "cwd": "packages/app"
+          }
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "id": "bruno",
+      "repo": "https://github.com/usebruno/bruno",
+      "commit": "ad05959d45893743d618b2c3c73b05a8d18566db",
+      "modules": [
+        {
+          "name": "bruno",
+          "root": ".",
+          "tool": "npm",
+          "manifest": "package.json",
+          "languages": [
+            "javascript"
+          ],
+          "technologies": [
+            "nodejs",
+            "npm"
+          ]
+        },
+        {
+          "name": "@usebruno/app",
+          "root": "packages/bruno-app",
+          "tool": "npm",
+          "manifest": "packages/bruno-app/package.json",
+          "languages": [
+            "javascript"
+          ],
+          "technologies": [
+            "react",
+            "storybook"
+          ]
+        },
+        {
+          "name": "@usebruno/electron",
+          "root": "packages/bruno-electron",
+          "tool": "npm",
+          "manifest": "packages/bruno-electron/package.json",
+          "languages": [
+            "javascript"
+          ],
+          "technologies": [
+            "electron"
+          ]
+        },
+        {
+          "name": "@usebruno/cli",
+          "root": "packages/bruno-cli",
+          "tool": "npm",
+          "manifest": "packages/bruno-cli/package.json",
+          "languages": [
+            "javascript"
+          ],
+          "technologies": [
+            "nodejs"
+          ]
+        }
+      ],
+      "edges": [
+        {
+          "source": "@usebruno/electron",
+          "target": "@usebruno/app",
+          "kind": "workspace dependency"
+        }
+      ],
+      "stack": [
+        "nodejs",
+        "npm",
+        "react",
+        "electron",
+        "storybook"
+      ],
+      "paths": [
+        ".claude/README.md",
+        "package.json",
+        "packages/bruno-app/package.json",
+        "packages/bruno-cli/package.json",
+        "packages/bruno-common/package.json",
+        "packages/bruno-converters/package.json",
+        "packages/bruno-docs/package.json",
+        "packages/bruno-electron/package.json",
+        "packages/bruno-filestore/README.md",
+        "packages/bruno-filestore/package.json",
+        "packages/bruno-graphql-docs/package.json",
+        "packages/bruno-io/README.md",
+        "packages/bruno-io/package.json",
+        "packages/bruno-js/package.json",
+        "packages/bruno-lang/package.json",
+        "packages/bruno-mock-server/package.json",
+        "packages/bruno-query/package.json",
+        "packages/bruno-requests/package.json",
+        "packages/bruno-schema-types/package.json",
+        "packages/bruno-schema/package.json",
+        "packages/bruno-sqlite/README.md",
+        "packages/bruno-sqlite/package.json",
+        "packages/bruno-tests/docker-compose.yml",
+        "packages/bruno-tests/package.json",
+        "packages/bruno-toml/package.json"
+      ],
+      "targets": [
+        {
+          "name": "Desktop app",
+          "technology": "electron",
+          "kind": "app",
+          "surface": "webview",
+          "root": "packages/bruno-electron",
+          "command": {
+            "argv": [
+              "electron",
+              "."
+            ],
+            "cwd": "packages/bruno-electron"
+          }
+        },
+        {
+          "name": "Web app",
+          "technology": "react",
+          "kind": "app",
+          "surface": "web",
+          "root": "packages/bruno-app",
+          "command": {
+            "argv": [
+              "rsbuild",
+              "dev"
+            ],
+            "cwd": "packages/bruno-app"
+          }
+        },
+        {
+          "name": "Storybook",
+          "technology": "storybook",
+          "kind": "workbench",
+          "surface": "web",
+          "root": "packages/bruno-app",
+          "command": {
+            "argv": [
+              "storybook",
+              "dev",
+              "-p",
+              "6006",
+              "--config-dir",
+              "storybook"
+            ],
+            "cwd": "packages/bruno-app",
+            "port": 6006
+          }
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "id": "pot-desktop",
+      "repo": "https://github.com/pot-app/pot-desktop",
+      "commit": "594d32ede96acd106b0256deaa8bb440ffcdff40",
+      "modules": [
+        {
+          "name": "pot-desktop",
+          "root": ".",
+          "tool": "pnpm",
+          "manifest": "package.json",
+          "languages": [
+            "javascript"
+          ],
+          "technologies": [
+            "react",
+            "vite",
+            "tauri",
+            "pnpm"
+          ]
+        },
+        {
+          "name": "pot",
+          "root": "src-tauri",
+          "tool": "cargo",
+          "manifest": "src-tauri/Cargo.toml",
+          "languages": [
+            "rust"
+          ],
+          "technologies": [
+            "rust",
+            "cargo",
+            "tauri"
+          ]
+        }
+      ],
+      "edges": [
+        {
+          "source": "pot-desktop",
+          "target": "pot",
+          "kind": "tauri backend"
+        }
+      ],
+      "stack": [
+        "react",
+        "vite",
+        "tauri",
+        "pnpm",
+        "rust",
+        "cargo"
+      ],
+      "paths": [
+        "README.md",
+        "package.json",
+        "src-tauri/Cargo.toml",
+        "src-tauri/tauri.conf.json"
+      ],
+      "targets": [
+        {
+          "name": "Desktop app",
+          "technology": "tauri",
+          "kind": "app",
+          "surface": "webview",
+          "root": ".",
+          "command": {
+            "argv": [
+              "pnpm",
+              "tauri",
+              "dev"
+            ],
+            "cwd": ".",
+            "port": 1420
+          }
+        },
+        {
+          "name": "Frontend dev server",
+          "technology": "react",
+          "kind": "app",
+          "surface": "web",
+          "root": ".",
+          "command": {
+            "argv": [
+              "vite"
+            ],
+            "cwd": ".",
+            "port": 1420
+          }
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "id": "pake",
+      "repo": "https://github.com/tw93/Pake",
+      "commit": "ba67529c1b3e8fa2de0ebde7b65fb107c8a9b8fd",
+      "modules": [
+        {
+          "name": "pake-cli",
+          "root": ".",
+          "tool": "pnpm",
+          "manifest": "package.json",
+          "languages": [
+            "typescript"
+          ],
+          "technologies": [
+            "nodejs",
+            "pnpm",
+            "tauri",
+            "typescript"
+          ]
+        },
+        {
+          "name": "pake",
+          "root": "src-tauri",
+          "tool": "cargo",
+          "manifest": "src-tauri/Cargo.toml",
+          "languages": [
+            "rust"
+          ],
+          "technologies": [
+            "rust",
+            "cargo",
+            "tauri"
+          ]
+        }
+      ],
+      "edges": [
+        {
+          "source": "pake-cli",
+          "target": "pake",
+          "kind": "tauri backend"
+        }
+      ],
+      "stack": [
+        "nodejs",
+        "pnpm",
+        "tauri",
+        "typescript",
+        "rust",
+        "cargo"
+      ],
+      "paths": [
+        "Dockerfile",
+        "README.md",
+        "docs/README.md",
+        "filters/README.md",
+        "gallery/README.md",
+        "package.json",
+        "src-tauri/Cargo.toml",
+        "src-tauri/tauri.conf.json"
+      ],
+      "targets": [
+        {
+          "name": "Desktop app",
+          "technology": "tauri",
+          "kind": "app",
+          "surface": "webview",
+          "root": ".",
+          "command": {
+            "argv": [
+              "pnpm",
+              "run",
+              "tauri",
+              "dev"
+            ],
+            "cwd": "."
+          }
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "id": "tiny-rdm",
+      "repo": "https://github.com/tiny-craft/tiny-rdm",
+      "commit": "c46b9934ff52cb82bc31bdd3738e77832520f1ea",
+      "modules": [
+        {
+          "name": "tinyrdm",
+          "root": ".",
+          "tool": "go",
+          "manifest": "go.mod",
+          "languages": [
+            "go"
+          ],
+          "technologies": [
+            "go",
+            "wails"
+          ]
+        },
+        {
+          "name": "frontend",
+          "root": "frontend",
+          "tool": "npm",
+          "manifest": "frontend/package.json",
+          "languages": [
+            "javascript"
+          ],
+          "technologies": [
+            "vue",
+            "vite"
+          ]
+        }
+      ],
+      "edges": [
+        {
+          "source": "tinyrdm",
+          "target": "frontend",
+          "kind": "wails frontend"
+        }
+      ],
+      "stack": [
+        "go",
+        "wails",
+        "vue",
+        "vite"
+      ],
+      "paths": [
+        "Dockerfile",
+        "README.md",
+        "build/README.md",
+        "docker-compose.yml",
+        "frontend/README.md",
+        "frontend/package.json",
+        "go.mod",
+        "wails.json"
+      ],
+      "targets": [
+        {
+          "name": "Desktop app",
+          "technology": "wails",
+          "kind": "app",
+          "surface": "webview",
+          "root": ".",
+          "command": {
+            "argv": [
+              "wails",
+              "dev"
+            ],
+            "cwd": "."
+          }
+        },
+        {
+          "name": "Frontend dev server",
+          "technology": "vue",
+          "kind": "app",
+          "surface": "web",
+          "root": "frontend",
+          "command": {
+            "argv": [
+              "vite"
+            ],
+            "cwd": "frontend"
+          }
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "id": "alacritty",
+      "repo": "https://github.com/alacritty/alacritty",
+      "commit": "791efff6d74c66bee390c259e322626ca93aadb6",
+      "modules": [
+        {
+          "name": "alacritty",
+          "root": "alacritty",
+          "tool": "cargo",
+          "manifest": "alacritty/Cargo.toml",
+          "languages": [
+            "rust"
+          ],
+          "technologies": [
+            "rust",
+            "cargo"
+          ]
+        },
+        {
+          "name": "alacritty_config",
+          "root": "alacritty_config",
+          "tool": "cargo",
+          "manifest": "alacritty_config/Cargo.toml",
+          "languages": [
+            "rust"
+          ],
+          "technologies": [
+            "rust"
+          ]
+        }
+      ],
+      "edges": [
+        {
+          "source": "alacritty",
+          "target": "alacritty_config",
+          "kind": "workspace dependency"
+        }
+      ],
+      "stack": [
+        "rust",
+        "cargo"
+      ],
+      "paths": [
+        "Cargo.toml",
+        "Makefile",
+        "README.md",
+        "alacritty/Cargo.toml",
+        "alacritty/README.md",
+        "alacritty_config/Cargo.toml",
+        "alacritty_config_derive/Cargo.toml",
+        "alacritty_terminal/Cargo.toml",
+        "scripts/README.md"
+      ],
+      "targets": [
+        {
+          "name": "Terminal emulator",
+          "technology": "rust",
+          "kind": "app",
+          "surface": "desktop",
+          "root": "alacritty",
+          "command": {
+            "argv": [
+              "cargo",
+              "run",
+              "--bin",
+              "alacritty"
+            ],
+            "cwd": "."
+          }
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "id": "neovide",
+      "repo": "https://github.com/neovide/neovide",
+      "commit": "89ef6d59254cd546e7f12ddf7ef75fe74575d095",
+      "modules": [
+        {
+          "name": "neovide",
+          "root": ".",
+          "tool": "cargo",
+          "manifest": "Cargo.toml",
+          "languages": [
+            "rust"
+          ],
+          "technologies": [
+            "rust",
+            "cargo"
+          ]
+        },
+        {
+          "name": "neovide-derive",
+          "root": "neovide-derive",
+          "tool": "cargo",
+          "manifest": "neovide-derive/Cargo.toml",
+          "languages": [
+            "rust"
+          ],
+          "technologies": [
+            "rust"
+          ]
+        }
+      ],
+      "edges": [
+        {
+          "source": "neovide",
+          "target": "neovide-derive",
+          "kind": "workspace dependency"
+        }
+      ],
+      "stack": [
+        "rust",
+        "cargo"
+      ],
+      "paths": [
+        "Cargo.toml",
+        "README.md",
+        "assets/README.md",
+        "assets/dmg-background/README.md",
+        "neovide-derive/Cargo.toml",
+        "neovide-derive/README.md",
+        "ubuntu-builder/Dockerfile",
+        "website/README.md"
+      ],
+      "targets": [
+        {
+          "name": "Neovim GUI",
+          "technology": "rust",
+          "kind": "app",
+          "surface": "desktop",
+          "root": ".",
+          "command": {
+            "argv": [
+              "cargo",
+              "run",
+              "--bin",
+              "neovide"
+            ],
+            "cwd": "."
+          }
+        }
+      ],
+      "gaps": []
+    },
+    {
+      "id": "supersonic",
+      "repo": "https://github.com/dweymouth/supersonic",
+      "commit": "f28980f8d79d0c6b43d43b512c99d84a66632e47",
+      "modules": [
+        {
+          "name": "github.com/dweymouth/supersonic",
+          "root": ".",
+          "tool": "go",
+          "manifest": "go.mod",
+          "languages": [
+            "go"
+          ],
+          "technologies": [
+            "go",
+            "fyne"
+          ]
+        }
+      ],
+      "edges": [],
+      "stack": [
+        "go",
+        "fyne"
+      ],
+      "paths": [
+        ".devcontainer/Dockerfile",
+        "Makefile",
+        "README.md",
+        "go.mod"
+      ],
+      "targets": [
+        {
+          "name": "Music player desktop app",
+          "technology": "fyne",
+          "kind": "app",
+          "surface": "desktop",
+          "root": ".",
+          "command": {
+            "argv": [
+              "go",
+              "run",
+              "-tags",
+              "migrated_fynedo",
+              "."
+            ],
+            "cwd": "."
+          }
+        }
+      ],
+      "gaps": []
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "schema": "daodan/ui-dataset/v1",
+  "projects": 104,
+  "no_ui_projects": 24,
+  "targets": 177,
+  "targets_without_command": 2,
+  "surfaces": {
+    "web": 127,
+    "android": 10,
+    "webview": 9,
+    "ios": 9,
+    "desktop": 9,
+    "tui": 9,
+    "windows": 4
+  },
+  "kinds": {
+    "app": 137,
+    "docs": 34,
+    "workbench": 6
+  },
+  "splits": {
+    "train": 70,
+    "val": 17,
+    "test": 17
+  },
+  "files_fetched_total": 970,
+  "commands_total": 175,
+  "commands_grounded": 175,
+  "grounding_pct": 100.0,
+  "est_tokens_p50": 2551,
+  "est_tokens_p90": 9520,
+  "est_tokens_max": 14008
+}

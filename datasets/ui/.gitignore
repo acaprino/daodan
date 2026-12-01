@@ -1,0 +1,2 @@
+# Local manifest download cache (re-fetched deterministically from examples/*/source.json)
+.cache/
