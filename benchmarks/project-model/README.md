@@ -14,8 +14,8 @@ Misura su container Docker reale (`docker 29.10.0` dentro una VM Sandbox di Moda
       --out benchmarks/project-model/results/explore/sveltekit-realworld.json
 
   modal run benchmarks/project-model/modal_engine.py --case sveltekit-realworld \
-      --commit e80873cac4e615c96b6b95c6dcbc19699934a188 \
-      --out benchmarks/project-model/results/explore/sveltekit-realworld-clean-lockfile.json
+      --commit ce36ca4f4c2484781514393de06d12502c4afd71 \
+      --out benchmarks/project-model/results/explore/sveltekit-realworld-ce36ca4f.json
   ```
 
 ### Risultati misurati (`sveltekit-realworld`, `pnpm@10.20.0`, 1 dicembre 2026)
@@ -23,12 +23,12 @@ Misura su container Docker reale (`docker 29.10.0` dentro una VM Sandbox di Moda
 | Caso | Commit | Corsa Modal | Durata | `starts` (`pnpm`) | `entry_points` | Pagine / Controlli premuti | `assemble_graph.routes.observed` | Frecce `observed` (`app_view`) | Lacune principali |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `sveltekit-realworld` (commit pinnato in `examples/sveltekit-realworld/source.json`) | `df79670804` | `ap-wR4UreMwWuSZMSrJ9vKBR7` | 119,7 s | `pnpm run dev` (`package.json#scripts.dev`) | `noir: 17`, `sveltekit`: `model_failed` | 0 / 0 | 0 | 0 | `restore_failed` (`ERR_PNPM_BROKEN_LOCKFILE`, chiave duplicata `devalue@5.8.1:` a riga 656:3 nel lockfile upstream introdotta da Dependabot PR #205 `ec8552fee0`), `app_not_started` (`vite: not found`), `file_withheld` (`.npmrc`) |
-| `sveltekit-realworld` (ultimo commit con `pnpm-lock.yaml` integro) | `e80873cac4` | `ap-feRTubPX49bQ0MtxH2A6pp` | 136,9 s | `pnpm run dev` (`package.json#scripts.dev`) | `noir: 17`, `sveltekit: 12` (`svelte-kit sync` verde) | 3 (`/`, `/login`, `/register`) / 16 premuti (21 totali, 0 falliti) | **2** (`* POST /login`, `* POST /register`) | **2** (`directory:src/routes -> directory:src/routes/login observed`, `directory:src/routes -> directory:src/routes/register observed`) | `approval_required` (`code.ionicframework.com:80`, `fonts.googleapis.com:80`, `demo.productionready.io:80`), API esterna `https://api.realworld.show/api` irraggiungibile (`[500]` `TypeError: fetch failed` in `src/lib/api.js:17`), `login_not_passed` (2/3 pagine), `calls_unmapped` (7 script Svelte), `file_withheld` (`.npmrc`) |
+| `sveltekit-realworld` (ultimo commit con `pnpm-lock.yaml` integro, 16 s prima del PR #205) | `ce36ca4f4c` | `ap-eiV5LEHWAkpq5PLEXXrQ53` | 150,8 s | `pnpm run dev` (`package.json#scripts.dev`) | `noir: 17`, `sveltekit: 12` (`svelte-kit sync` verde) | 3 (`/`, `/login`, `/register`) / 16 premuti (21 totali, 0 falliti) | **2** (`* POST /login`, `* POST /register`) | **2** (`directory:src/routes -> directory:src/routes/login observed`, `directory:src/routes -> directory:src/routes/register observed`) | `approval_required` (`code.ionicframework.com:80`, `fonts.googleapis.com:80`, `demo.productionready.io:80`), API esterna `https://api.realworld.show/api` irraggiungibile (`[500]` `TypeError: fetch failed` in `src/lib/api.js:17`), `login_not_passed` (2/3 pagine), `calls_unmapped` (7 script Svelte), `file_withheld` (`.npmrc`) |
 
-### Catena verificata su `e80873cac4` (`results/explore/sveltekit-realworld-clean-lockfile.json`)
+### Catena verificata su `ce36ca4f4c` (`results/explore/sveltekit-realworld-ce36ca4f.json`)
 
 1. **Riconoscimento e pre-mappa (`recognize_stack`, `find_modules`):** 9 tecnologie, 5 tool (`nodejs`, `pnpm`, `prettier`, `typescript`, `vite`); 1 unità (`realworld.svelte.dev`), toolchain `node 20` (`.nvmrc`) e `pnpm 10.20.0` (`package.json`); comando di avvio dichiarato `["pnpm", "run", "dev"]` in `package.json#scripts.dev`.
-2. **Ingressi e chiamate statiche (`find_entry_points`, `link_calls`):** `svelte-kit sync` nel container (con `node 20.20.2` via `mise` e `pnpm 10.20.0` via `corepack`) estrae 12 rotte SvelteKit accanto alle 17 di Noir; `stylesheet` indicizza 43/43 file, `scip-typescript` (`svelte2tsx@0.7.64`) indicizza 18/18 JS e 24/24 Svelte in 7,5 s.
+2. **Ingressi e chiamate statiche (`find_entry_points`, `link_calls`):** `svelte-kit sync` nel container (con `node 20.20.2` via `mise` e `pnpm 10.20.0` via `corepack`) estrae 12 rotte SvelteKit accanto alle 17 di Noir; `stylesheet` indicizza 43/43 file, `scip-typescript` (`svelte2tsx@0.7.64`) indicizza 18/18 JS e 24/24 Svelte in 8,8 s.
 3. **Esplorazione dell'app (`run_and_observe`):** `pnpm run dev` risponde su `http://localhost:5173/`; Playwright visita `/`, `/login` e `/register`, compila i form e preme `"Sign in"` (`POST /login`) e `"Sign up"` (`POST /register`).
 4. **Arco osservato in `assemble_graph` e nell'involucro (`visual.build_envelope`, `app_view.graph`):**
    - `links["routes"] == {"offered": 0, "called": 0, "linked": 0, "observed": 2}`.
