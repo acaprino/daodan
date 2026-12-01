@@ -711,3 +711,20 @@ def test_a_tool_whose_fixed_hosts_ask_does_not_start_and_says_approval_required(
     [gap] = [gap for gap in record["gaps"] if gap["kind"] == "approval_required"]
     assert "github.com" in gap["hosts"] and "did not start" in gap["detail"]
     assert "github.com" in [row["host"] for row in egress.pending(str(project.resolve()))]
+
+
+def test_premap_runner_accepts_manifest_inside_canonical_project_store(tmp_path, no_download, monkeypatch):
+    """`T3.C.2`: when the analysis archive lives inside `<project>/.daodan/map` (`MapService`), `premap-runs/` beside the
+    manifest is accepted by `container.run_commands` instead of raising `the output folder must be outside the project`."""
+    from daodan.core import mcp_service
+    project = tmp_path / "repo"
+    project.mkdir()
+    (project / "app.py").write_text("x = 1\n", encoding="utf-8")
+    service = mcp_service.MapService(project)
+    service.create_run(".", "r1", engine=False)
+    manifest = project / ".daodan/map/runs/r1/snapshot/manifest.sqlite"
+    monkeypatch.setattr(container, "find_engine", lambda: (_ for _ in ()).throw(container.Gap("no engine", "start one")))
+    monkeypatch.setattr(container, "free_memory", lambda: 64 * 2**30)
+    with pytest.raises(container.Gap, match="no engine"):
+        container_runner.runner(manifest)([command("noir")])
+    assert (manifest.parent / "premap-runs/noir/container-runs.jsonl").is_file()

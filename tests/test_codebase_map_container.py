@@ -383,6 +383,36 @@ class FakeEngineTest(unittest.TestCase):
                                        out_dir=self.project / "out", engine=self.engine)
         self.assertEqual(self.calls(), [])
 
+    def test_out_dir_inside_daodan_own_untracked_store_is_accepted_and_left_out_of_the_copy(self):
+        from daodan.core import run_store
+        for bad in (self.project / ".daodan/map", self.project / ".random/out", self.project / ".github/store/runs/r1/out"):
+            with self.assertRaises(ValueError):
+                container.run_in_container(self.project, ["exit", "0"], image="fake/runtime:1",
+                                           out_dir=bad, engine=self.engine)
+        canonical = self.project / ".daodan/map/runs/r1/snapshot/premap-runs/noir"
+        with mock.patch.object(container, "free_memory", return_value=64 * 2**30):
+            done = container.run_in_container(self.project, ["exit", "0"], image="fake/runtime:1",
+                                              out_dir=canonical, engine=self.engine)
+        self.assertEqual(done["state"], "done", done)
+        custom_root = self.project / ".my-store"
+        custom_root.mkdir()
+        (custom_root / run_store.STORE_MARKER).write_text(
+            json.dumps({"schema": run_store.STORE_SCHEMA, "store": ".my-store"}), encoding="utf-8")
+        with mock.patch.object(container, "free_memory", return_value=64 * 2**30):
+            done_custom = container.run_in_container(self.project, ["exit", "0"], image="fake/runtime:1",
+                                                     out_dir=custom_root / "runs/r1/out", engine=self.engine)
+        self.assertEqual(done_custom["state"], "done", done_custom)
+        _, kept, _, _ = container.carried(self.project)
+        self.assertFalse([rel for rel, _, _ in kept if rel.startswith((".daodan/", ".my-store/"))])
+        if self.git:
+            tracked_file = self.project / ".daodan/map/tracked.txt"
+            tracked_file.write_text("came with repo\n", encoding="utf-8")
+            subprocess.run([self.git, "-C", str(self.project), "add", "-f", ".daodan/map/tracked.txt"], check=True)
+            run_store._TRACKED.clear()
+            with self.assertRaises(ValueError):
+                container.run_in_container(self.project, ["exit", "0"], image="fake/runtime:1",
+                                           out_dir=canonical, engine=self.engine)
+
     # Guarantee 2: only the snapshot perimeter enters the copy.
     def test_copy_holds_the_perimeter_without_ignored_or_forbidden_files(self):
         if not self.git:
