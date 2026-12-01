@@ -35,6 +35,7 @@ import hashlib
 import hmac
 import json
 import os
+import posixpath
 import shutil
 import socket
 import sys
@@ -315,6 +316,7 @@ def build_envelope(run_dir: Path, *, symbols: bool = True) -> dict:
 
     envelope_flows, linked = _flows(manifest, entities, by_id, graph, gaps, entity)
     relations.update((item["ref"], item) for item in linked if item["source"] in entities and item["target"] in entities)
+    _ui_nodes(manifest, entities, memberships, graph, by_id, envelope_flows, entity, relation)
     for found in entities.values():
         if "address" in found:
             found["address"] = sanitize_address(found["address"])
@@ -375,6 +377,7 @@ def inputs_stamp(run_dir: Path) -> tuple:
     from daodan.core import flows
     from daodan.core.store_graph import source_stamp
     from daodan.core import technologies
+    from daodan.core import ui_context
     run_dir = Path(run_dir)
     manifest = run_dir / "snapshot" / "manifest.sqlite"
     inputs = flows._links_stamp(manifest)
@@ -384,7 +387,8 @@ def inputs_stamp(run_dir: Path) -> tuple:
         languages = _index_languages(manifest, tuple(inputs[:3])) if stable else flows._links_languages(manifest)
     stamp = [flows._links_key([], inputs, languages)]
     read = [run_dir / "state.json", manifest.with_suffix(".json"), technologies.path(manifest),
-            manifest.with_name("flow-rules.json"), card_store.default_cards_path(manifest)]
+            ui_context.path(manifest), manifest.with_name("flow-rules.json"),
+            card_store.default_cards_path(manifest)]
     for path in read:
         for item in (path, path.with_name(path.name + "-wal")):  # a SQLite store writes its log first
             try:
@@ -510,6 +514,184 @@ def _flows(manifest: Path, entities: dict, by_id: dict, graph: dict, gaps: list,
     for gap in links["gaps"]:
         gaps.append({"refs": [ref(gap["symbol"])] if gap.get("symbol") else [], "reason": f"flow: {gap['reason']} ({gap['site']})"})
     return out, _link_relations(links)
+
+
+_SURFACE_DEVICE: dict[str, tuple[str, str]] = {
+    "web": ("dispositivo:browser", "Browser"),
+    "webview": ("dispositivo:desktop", "Desktop"),
+    "desktop": ("dispositivo:desktop", "Desktop"),
+    "tui": ("dispositivo:terminale", "Terminale"),
+    "android": ("dispositivo:android", "Android"),
+    "ios": ("dispositivo:ios", "iOS"),
+    "windows": ("dispositivo:windows", "Windows"),
+}
+
+
+def _under_root(rel: str, root: str) -> bool:
+    clean = posixpath.normpath(rel.replace("\\", "/").lstrip("/") or ".")
+    return root in ("", ".") or clean == root or clean.startswith(f"{root}/")
+
+
+def _module_for_root(graph: dict, by_id: dict, root: str) -> str | None:
+    """Resolve the backing module entity ref for UI target folder `root`, preferring build/physical units."""
+    internal = [
+        m for m in graph.get("modules", [])
+        if m.get("id") in by_id and m.get("location", "internal") != "external"
+    ]
+    for provenance_check in (lambda m: m.get("provenance") in modules.PHYSICAL, lambda _m: True):
+        for mod in internal:
+            if not provenance_check(mod):
+                continue
+            members = [item.get("path") for item in mod.get("members") or () if isinstance(item, dict) and item.get("path")]
+            manifests = [posixpath.dirname(p) or "." for p in mod.get("manifests") or () if isinstance(p, str)]
+            candidates = {posixpath.normpath(p or ".") for p in (*members, *manifests)}
+            if root in candidates:
+                return by_id[mod["id"]]
+    for mod in internal:
+        if any(_under_root(path, root) for path in mod.get("files") or ()):
+            return by_id[mod["id"]]
+    return None
+
+
+def _collect_screens(
+    root: str,
+    entities: dict,
+    envelope_flows: list[dict],
+    framework_pages: list[dict],
+    observed_apps: list[dict],
+) -> dict[str, dict]:
+    """Group static routes, observed pages, and UI flows under `root` into screen entries (never `controllo` nodes)."""
+    screens: dict[str, dict] = {}
+
+    def bucket(key: str, name: str, status: str) -> dict:
+        return screens.setdefault(key, {"name": name, "status": status, "evidence": [], "flows": set(), "handlers": set()})
+
+    def add_evidence(scr: dict, item: dict) -> None:
+        if item.get("path") and item not in scr["evidence"]:
+            scr["evidence"].append(item)
+
+    for row in framework_pages:
+        site = _site(str(row.get("site") or ""))
+        if not row.get("page") or not site["path"] or not _under_root(site["path"], root):
+            continue
+        page_path = str(row.get("path") or site["path"])
+        scr = bucket(f"route:{page_path}", page_path, "confirmed")
+        add_evidence(scr, site)
+        handler = f"symbol:{row['handler']}" if row.get("handler") else None
+        if handler and handler in entities:
+            scr["handlers"].add(handler)
+
+    from daodan.core import observed_entries
+    for obs in observed_apps:
+        if posixpath.normpath(str(obs.get("root") or ".")) != root:
+            continue
+        for page in obs.get("pages") or ():
+            clean_url = sanitize_address(str(page.get("url") or "/"))
+            page_path = urlsplit(clean_url).path or "/"
+            scr = bucket(f"route:{page_path}", str(page.get("title") or page_path), "observed")
+            for control in observed_entries._walk(page.get("controls") or []):
+                handler_id = control.get("handler_id")
+                if isinstance(handler_id, str) and handler_id:
+                    sym_ref = handler_id if handler_id.startswith("symbol:") else f"symbol:{handler_id}"
+                    if sym_ref in entities:
+                        scr["handlers"].add(sym_ref)
+
+    for flow in envelope_flows:
+        entry_ref = flow.get("entry") or ""
+        entry_ent = entities.get(entry_ref, {})
+        site = _site(str(flow.get("site") or ""))
+        rel_path = site["path"] or entry_ent.get("path") or ""
+        is_ui = (
+            flow.get("entry_kind") == "controllo dell'interfaccia"
+            or entry_ent.get("node_type") == "schermata"
+            or any(step.get("type") == "attiva" for step in flow.get("steps") or ())
+        )
+        if not is_ui or not rel_path or not _under_root(rel_path, root):
+            continue
+        scr = bucket(f"file:{rel_path}", PurePosixPath(rel_path).stem or rel_path, "confirmed")
+        add_evidence(scr, site if site["path"] else {"path": rel_path, "line": None})
+        scr["flows"].add(flow["ref"])
+        if entry_ref in entities:
+            scr["handlers"].add(entry_ref)
+
+    for ent in list(entities.values()):
+        if ent.get("type") == "symbol" and ent.get("node_type") == "schermata" and ent.get("path") and _under_root(ent["path"], root):
+            scr = bucket(f"file:{ent['path']}", ent.get("name") or PurePosixPath(ent["path"]).stem, "confirmed")
+            add_evidence(scr, {"path": ent["path"], "line": (ent.get("lines") or [None])[0]})
+            scr["handlers"].add(ent["ref"])
+
+    return screens
+
+
+def _ui_nodes(
+    manifest: Path,
+    entities: dict,
+    memberships: list,
+    graph: dict,
+    by_id: dict,
+    envelope_flows: list[dict],
+    entity,
+    relation,
+) -> None:
+    """Materialize deterministic `dispositivo`, `applicazione`, and `schermata` nodes from cached `ui.json`."""
+    from daodan.core import entry_points, observed_entries, ui_context
+    ui_record = ui_context.recorded(manifest)
+    if ui_record.get("state") != "ran" or not ui_record.get("targets"):
+        return
+    try:
+        framework_pages = entry_points.read_record(manifest).get("framework_entries") or []
+    except (OSError, ValueError, KeyError, TypeError):
+        framework_pages = []
+    try:
+        observed_apps = json.loads(Path(manifest).with_name(observed_entries.FILE).read_text(encoding="utf-8")).get("apps") or []
+    except (OSError, ValueError, KeyError, TypeError):
+        observed_apps = []
+
+    ordered = sorted(
+        (t for t in ui_record["targets"] if isinstance(t, dict) and t.get("surface") and t.get("kind") and t.get("technology")),
+        key=lambda t: (posixpath.normpath(str(t.get("root") or ".")), str(t["surface"]), str(t["kind"]), str(t["technology"]), str(t.get("name") or "")),
+    )
+    for target in ordered:
+        root = posixpath.normpath(str(target.get("root") or "."))
+        surface, ui_kind, tech = str(target["surface"]), str(target["kind"]), str(target["technology"])
+        dev_ref, dev_name = _SURFACE_DEVICE.get(surface, (f"dispositivo:{modules.slug(surface)}", surface))
+        entity(dev_ref, "dispositivo", dev_name, location="external", node_type="dispositivo",
+               provenance="ui", status="inferred")
+
+        base_slug = modules.slug(f"{root if root != '.' else 'root'}-{surface}-{ui_kind}-{tech}") or "ui"
+        app_ref = f"applicazione:{base_slug}"
+        suffix = 2
+        while app_ref in entities:
+            app_ref = f"applicazione:{base_slug}-{suffix}"
+            suffix += 1
+        app_name = str(target.get("name") or (PurePosixPath(root).name if root != "." else f"{tech} ({surface})"))
+        entity(app_ref, "applicazione", app_name, location="internal", node_type="applicazione",
+               provenance="ui", status="inferred", surface=surface, ui_kind=ui_kind, technology=tech, root=root)
+        memberships.append({"member": app_ref, "group": dev_ref, "view": "logical"})
+        relation("contains", dev_ref, app_ref, "inferred")
+        if mod_ref := _module_for_root(graph, by_id, root):
+            relation("uses", app_ref, mod_ref, "confirmed")
+
+        screens = _collect_screens(root, entities, envelope_flows, framework_pages, observed_apps)
+        if not screens:
+            screens["main"] = {"name": f"{app_name} (principale)", "status": "inferred",
+                               "evidence": [], "flows": set(), "handlers": set()}
+        app_key = app_ref.split(":", 1)[1]
+        for scr_key, scr in sorted(screens.items()):
+            scr_slug = modules.slug(scr_key) or "main"
+            scr_ref = f"schermata:{app_key}/{scr_slug}"
+            scr_n = 2
+            while scr_ref in entities:
+                scr_ref = f"schermata:{app_key}/{scr_slug}-{scr_n}"
+                scr_n += 1
+            entity(scr_ref, "schermata", scr["name"], location="internal", node_type="schermata",
+                   provenance="ui", status=scr["status"], root=root, evidence=scr["evidence"][:20],
+                   flows=sorted(scr["flows"]) if scr["flows"] else None)
+            memberships.append({"member": scr_ref, "group": app_ref, "view": "logical"})
+            relation("contains", app_ref, scr_ref, scr["status"])
+            for handler_ref in sorted(scr["handlers"]):
+                if handler_ref in entities:
+                    relation("triggers", scr_ref, handler_ref, scr["status"])
 
 
 def validate_envelope(envelope: dict) -> None:

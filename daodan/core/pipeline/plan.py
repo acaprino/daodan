@@ -274,7 +274,7 @@ def _offers(manifest, project: str | None) -> tuple[dict, list[dict], list[dict]
             commands.chosen(project) if project else None)
 
 
-def _alternatives(offered: list[dict], units, choices: list[dict] | None) -> list[dict]:
+def _alternatives(offered: list[dict], units, choices: list[dict] | None, ui_record: dict | None = None) -> list[dict]:
     """The alternatives of an `observe` or `explore` action as `dynamic.offered` gives them (`{kind, root, runner,
     source, declared_in, argv, ...}`), each with the module of the map that holds its folder, by exact folder
     (`unit`, `{id, name}`, None where none does: `dynamic.app.unit_root`), whether it arrives chosen (`preselected`,
@@ -285,7 +285,7 @@ def _alternatives(offered: list[dict], units, choices: list[dict] | None) -> lis
     held: dict = {}
     for unit in units:
         held.setdefault(app.unit_root(unit), unit)
-    on = app.surfaces(units) if any(one.get("kind") == "starts" for one in offered) else {}
+    on = app.surfaces(units, ui_record=ui_record) if any(one.get("kind") == "starts" for one in offered) else {}
     first = {id(one) for one in dynamic.preselected(offered)}
     picks = {id(one) for one in dynamic.picked(offered, choices)} if choices is not None else set()
     shown = []
@@ -395,6 +395,7 @@ def _found(manifest, steps: dict, begun: dict, recorded: list[dict], asked, proj
     from daodan.core import entry_points
     from daodan.core import premap
     from daodan.core import stack_recognition
+    from daodan.core import ui_context
     from daodan.core import dynamic
     from daodan.core.dynamic import APP, app
     found = {}
@@ -420,23 +421,29 @@ def _found(manifest, steps: dict, begun: dict, recorded: list[dict], asked, proj
                 chosen = app.chosen(record)  # the start the exploration runs in each folder: its words and surface
                 waiting = {}  # the roots on a surface not run yet: never run, whatever the app's events say
                 offered, units, choices = offers or _offers(manifest, project)
-                held = app.surfaces(units)
-                for gap in app.plan(record, units=units)["gaps"]:  # a folder that starts on an active surface runs
+                ui_record = ui_context.recorded(manifest)
+                held = app.surfaces(units, ui_record=ui_record)
+                ui_roots = app.ui_roots(ui_record)
+                for gap in app.plan(record, units=units, ui_record=ui_record)["gaps"]:  # a folder that starts on an active surface runs
                     if gap["kind"].startswith(f"{app.DEFERRED}:") and (
                             gap["root"] not in chosen or app.surface(chosen[gap["root"]], held) not in app.ACTIVE):
                         waiting.setdefault(gap["root"], []).append(gap)
                 shown = _alternatives([one for ones in offered.values() for one in ones if one.get("kind") == "starts"]
-                                      or dynamic.offered(None, record), units, choices)
+                                      or dynamic.offered(None, record), units, choices, ui_record=ui_record)
                 # the hosts its run asked for (`dynamic._app`) first, then its events
                 state = asked({APP}) or _events(RUN_AND_OBSERVE, APP, begun, recorded)
                 ctx = {**env_ctx, "record": record} if env_ctx is not None else _env_context(manifest, project, record)
+                start_roots = {
+                    entry["root"] for entry in starts
+                    if ui_roots is None or posixpath.normpath(entry["root"] or ".") in ui_roots or entry.get("surface")
+                }
                 found["explore"] = [_action(f"{RUN_AND_OBSERVE}:{APP}:{root}", RUN_AND_OBSERVE, "explore",
                                             {"root": root, **_started(chosen.get(root), held)}, True, True,
                                             {**state, **{key: value for key, value in chosen.get(root, {}).items()
                                                          if key in ("by", "grade")}, **_deferred(waiting.get(root)),
                                              **_listed([one for one in shown
                                                         if one["root"] == posixpath.normpath(root or ".")], choices, ctx)})
-                                    for root in sorted({entry["root"] for entry in starts} | set(waiting))]
+                                    for root in sorted(start_roots | set(waiting))]
     except (OSError, ValueError, KeyError):  # a record that cannot be read: its step's own action says the step
         pass
     return found
