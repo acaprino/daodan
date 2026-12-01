@@ -1,0 +1,1272 @@
+{
+  "case": "sveltekit-realworld",
+  "source": "examples/sveltekit-realworld",
+  "mode": "case",
+  "engine": "docker",
+  "source_commit": "ce36ca4f4c2484781514393de06d12502c4afd71",
+  "source_repo": "https://github.com/sveltejs/realworld",
+  "pipeline": {
+    "recognize_stack": {
+      "technologies": 9,
+      "tools": [
+        "nodejs",
+        "pnpm",
+        "prettier",
+        "typescript",
+        "vite"
+      ],
+      "path": "/runs/case/snapshot/stack.json"
+    },
+    "find_modules": {
+      "modules": 1,
+      "graph": "/runs/case/snapshot/modules.json",
+      "action": "rebuilt",
+      "units": 1,
+      "gaps": 2,
+      "premap": "/runs/case/snapshot/premap.json",
+      "technologies": 9
+    },
+    "find_entry_points": {
+      "entry_points": "/runs/case/snapshot/entry-points.json",
+      "gaps": 2
+    },
+    "link_calls": {
+      "pass": true,
+      "manifest_digest": "9ceceb2196be5af322da7bf0e44f2e1b9386556525e8020f42094afa95d53879",
+      "languages": {
+        "stylesheet": {
+          "state": "fresh",
+          "engine": "stylesheet@aa36c45498cf"
+        },
+        "javascript": {
+          "state": "fresh",
+          "engine": "scip-typescript@0.6.2"
+        },
+        "svelte": {
+          "state": "fresh",
+          "engine": "scip-typescript@0.6.2"
+        }
+      },
+      "engines": {
+        "stylesheet": {
+          "engine": "stylesheet@aa36c45498cf",
+          "available": true,
+          "languages": {
+            "stylesheet": {
+              "state": "fresh"
+            }
+          },
+          "indexer": {
+            "name": "codebase-map stylesheet.py + @eslint/css-tree + svelte + @eslint/css-tree + typescript + tailwindcss",
+            "peak_mb": 68,
+            "seconds": 9.3,
+            "version": "aa36c45498cf",
+            "versions": "d3b60340f552 + 4.1.3 + 5.57.3 + 4.1.3 + 6.0.3 + None"
+          },
+          "seconds": 11.0
+        },
+        "scip-typescript": {
+          "engine": "scip-typescript@0.6.2",
+          "available": true,
+          "languages": {
+            "javascript": {
+              "state": "fresh"
+            },
+            "svelte": {
+              "state": "fresh"
+            }
+          },
+          "indexer": {
+            "frameworks": [
+              {
+                "from": "scip-typescript",
+                "tool": "svelte2tsx",
+                "version": "0.7.64"
+              }
+            ],
+            "name": "scip-typescript",
+            "peak_mb": 608,
+            "seconds": 8.8,
+            "types": [
+              "@types/node@20.19.43",
+              "@types/sanitize-html@2.16.2"
+            ],
+            "version": "0.6.2"
+          },
+          "gaps": [
+            {
+              "detail": ".npmrc is a file Daodan never reads (its name matches .npmrc) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing",
+              "kind": "file_withheld",
+              "path": ".npmrc"
+            }
+          ],
+          "seconds": 11.6
+        }
+      },
+      "started_at": "2026-12-01T08:33:22Z",
+      "pipeline_complete": true,
+      "available": true,
+      "finished_at": "2026-12-01T08:33:44Z"
+    },
+    "run_and_observe": {
+      "languages": {
+        "stylesheet": {
+          "state": "no-observer",
+          "reason": "no observer runs this language's tests"
+        },
+        "svelte": {
+          "state": "no-observer",
+          "reason": "no observer runs this language's tests"
+        },
+        "javascript": {
+          "state": "not-run",
+          "reason": "no package.json of the project declares a test script (`scripts.test`): nothing is observed"
+        }
+      },
+      "app": {
+        "state": "ran",
+        "apps": 1,
+        "kept": 1
+      }
+    },
+    "assemble_graph": {
+      "languages": {
+        "javascript": {
+          "state": "fresh",
+          "engine": "scip-typescript@0.6.2",
+          "coverage": {
+            "sites": 271,
+            "answered": {
+              "external": 62,
+              "project-callable": 6,
+              "project-value": 72
+            },
+            "holes": {
+              "a member of a value of type any: only execution knows it": {
+                "count": 125,
+                "examples": [
+                  "src/routes/+layout.server.js:4 user",
+                  "src/routes/+layout.server.js:5 username",
+                  "src/routes/+layout.server.js:6 email"
+                ]
+              },
+              "dangling-local": {
+                "count": 6,
+                "examples": [
+                  "src/routes/+page.server.js:14 page_size",
+                  "src/routes/+page.server.js:15 page_size",
+                  "src/routes/+page.server.js:25 page_size"
+                ]
+              }
+            },
+            "uncertain": 0,
+            "externals": {
+              "npm @sveltejs/kit@2.52.2": 31,
+              "npm typescript@6.0.3": 27,
+              "npm @types/node@20.19.43": 7,
+              "npm marked@16.4.1": 1,
+              "npm @types/sanitize-html@2.16.2": 1,
+              "npm @sveltejs/adapter-vercel@6.3.2": 1,
+              "npm vite@7.3.2": 1
+            },
+            "files": {
+              "snapshot": 18,
+              "indexed": 18,
+              "missing": []
+            },
+            "state": "lower-bound"
+          }
+        },
+        "stylesheet": {
+          "state": "fresh",
+          "engine": "stylesheet@aa36c45498cf",
+          "coverage": {
+            "sites": 259,
+            "answered": {
+              "external": 3,
+              "project-value": 5
+            },
+            "holes": {
+              "no-rule": {
+                "count": 251,
+                "examples": [
+                  "src/lib/ArticleList/ArticlePreview.svelte:13 .info",
+                  "src/lib/ArticleList/ArticlePreview.svelte:14 .author",
+                  "src/lib/ArticleList/ArticlePreview.svelte:15 .date"
+                ]
+              }
+            },
+            "uncertain": 0,
+            "externals": {
+              "cdn code.ionicframework.com@unknown": 1,
+              "cdn fonts.googleapis.com@unknown": 1,
+              "cdn demo.productionready.io@unknown": 1
+            },
+            "files": {
+              "snapshot": 43,
+              "indexed": 43,
+              "missing": []
+            },
+            "state": "lower-bound"
+          }
+        },
+        "svelte": {
+          "state": "fresh",
+          "engine": "scip-typescript@0.6.2",
+          "coverage": {
+            "sites": 229,
+            "answered": {
+              "external": 53,
+              "project-callable": 2,
+              "project-value": 70
+            },
+            "holes": {
+              "dangling-local": {
+                "count": 3,
+                "examples": [
+                  "src/lib/ArticleList/ArticlePreview.svelte:37 type",
+                  "src/routes/article/[slug]/CommentInput.svelte:15 placeholder",
+                  "src/routes/profile/@[user]/+layout.svelte:43 type"
+                ]
+              },
+              "no-occurrence": {
+                "count": 101,
+                "examples": [
+                  "src/lib/ArticleList/ArticlePreview.svelte:9 username",
+                  "src/lib/ArticleList/ArticlePreview.svelte:10 image",
+                  "src/lib/ArticleList/ArticlePreview.svelte:10 username"
+                ]
+              }
+            },
+            "uncertain": 0,
+            "externals": {
+              "npm svelte@5.53.5": 30,
+              "npm svelte@5.59.2": 30,
+              "npm typescript@6.0.3": 18,
+              "npm @sveltejs/kit@2.52.2": 4,
+              "npm @types/node@20.19.43": 2,
+              "npm vite@7.3.2": 1
+            },
+            "files": {
+              "snapshot": 24,
+              "indexed": 24,
+              "missing": []
+            },
+            "state": "lower-bound"
+          }
+        }
+      },
+      "routes": {
+        "offered": 0,
+        "called": 0,
+        "linked": 0,
+        "observed": 2
+      }
+    }
+  },
+  "starts": [
+    {
+      "argv": [
+        "pnpm",
+        "run",
+        "dev"
+      ],
+      "declared_in": "package.json#scripts.dev",
+      "mode": "dev",
+      "needs_build": false,
+      "port": null,
+      "root": ".",
+      "runner": "pnpm",
+      "sources": [
+        "npm-start@daodan/premap/v6"
+      ]
+    }
+  ],
+  "builds": [
+    {
+      "argv": [
+        "pnpm",
+        "run",
+        "build"
+      ],
+      "declared_in": "package.json#scripts.build",
+      "root": ".",
+      "runner": "pnpm",
+      "sources": [
+        "npm-start@daodan/premap/v6"
+      ]
+    }
+  ],
+  "toolchains": [
+    {
+      "declared_in": "package.json",
+      "sources": [
+        "renovate@44.239.1"
+      ],
+      "tool": "typescript",
+      "version": "^5.9.3"
+    },
+    {
+      "declared_in": "package.json",
+      "sources": [
+        "renovate@44.239.1"
+      ],
+      "tool": "pnpm",
+      "version": "10.20.0"
+    },
+    {
+      "declared_in": ".nvmrc",
+      "sources": [
+        "renovate@44.239.1"
+      ],
+      "tool": "node",
+      "version": "20"
+    }
+  ],
+  "entry_points": {
+    "by_reader": {
+      "noir": 17,
+      "sveltekit": 12
+    },
+    "routes_declared": [
+      {
+        "reader": "noir",
+        "shape": "http",
+        "path": "/",
+        "schema": "/",
+        "site": "src/routes/+page.svelte:1",
+        "symbol": "src/routes/+page.svelte::<module>"
+      },
+      {
+        "reader": "noir",
+        "shape": "http",
+        "path": "/article/{slug}",
+        "schema": "/article/{}",
+        "site": "src/routes/article/[slug]/+page.server.js:20",
+        "symbol": "src/routes/article/[slug]/+page.server.js::<module>"
+      },
+      {
+        "reader": "noir",
+        "shape": "http",
+        "path": "/article/{slug}",
+        "schema": "/article/{}",
+        "site": "src/routes/article/[slug]/+page.svelte:1",
+        "symbol": "src/routes/article/[slug]/+page.svelte::<module>"
+      },
+      {
+        "reader": "noir",
+        "shape": "http",
+        "path": "/editor",
+        "schema": "/editor",
+        "site": "src/routes/editor/+page.server.js:10",
+        "symbol": "src/routes/editor/+page.server.js::<module>"
+      },
+      {
+        "reader": "noir",
+        "shape": "http",
+        "path": "/editor",
+        "schema": "/editor",
+        "site": "src/routes/editor/+page.svelte:1",
+        "symbol": "src/routes/editor/+page.svelte::<module>"
+      },
+      {
+        "reader": "noir",
+        "shape": "http",
+        "path": "/editor/{slug}",
+        "schema": "/editor/{}",
+        "site": "src/routes/editor/[slug]/+page.server.js:12",
+        "symbol": "src/routes/editor/[slug]/+page.server.js::<module>"
+      },
+      {
+        "reader": "noir",
+        "shape": "http",
+        "path": "/editor/{slug}",
+        "schema": "/editor/{}",
+        "site": "src/routes/editor/[slug]/+page.svelte:1",
+        "symbol": "src/routes/editor/[slug]/+page.svelte::<module>"
+      },
+      {
+        "reader": "noir",
+        "shape": "http",
+        "path": "/login",
+        "schema": "/login",
+        "site": "src/routes/login/+page.server.js:10",
+        "symbol": "src/routes/login/+page.server.js::<module>"
+      },
+      {
+        "reader": "noir",
+        "shape": "http",
+        "path": "/login",
+        "schema": "/login",
+        "site": "src/routes/login/+page.svelte:1",
+        "symbol": "src/routes/login/+page.svelte::<module>"
+      },
+      {
+        "reader": "noir",
+        "shape": "http",
+        "path": "/profile",
+        "schema": "/profile",
+        "site": "src/routes/profile/+page.svelte:1",
+        "symbol": "src/routes/profile/+page.svelte::<module>"
+      },
+      {
+        "reader": "noir",
+        "shape": "http",
+        "path": "/profile/@{user}",
+        "schema": "/profile/@{}",
+        "site": "src/routes/profile/@[user]/+page.server.js:12",
+        "symbol": "src/routes/profile/@[user]/+page.server.js::<module>"
+      },
+      {
+        "reader": "noir",
+        "shape": "http",
+        "path": "/profile/@{user}",
+        "schema": "/profile/@{}",
+        "site": "src/routes/profile/@[user]/+page.svelte:1",
+        "symbol": "src/routes/profile/@[user]/+page.svelte::<module>"
+      },
+      {
+        "reader": "noir",
+        "shape": "http",
+        "path": "/profile/@{user}/favorites",
+        "schema": "/profile/@{}/favorites",
+        "site": "src/routes/profile/@[user]/favorites/+page.svelte:1",
+        "symbol": "src/routes/profile/@[user]/favorites/+page.svelte::<module>"
+      },
+      {
+        "reader": "noir",
+        "shape": "http",
+        "path": "/register",
+        "schema": "/register",
+        "site": "src/routes/register/+page.server.js:11",
+        "symbol": "src/routes/register/+page.server.js::<module>"
+      },
+      {
+        "reader": "noir",
+        "shape": "http",
+        "path": "/register",
+        "schema": "/register",
+        "site": "src/routes/register/+page.svelte:1",
+        "symbol": "src/routes/register/+page.svelte::<module>"
+      },
+      {
+        "reader": "noir",
+        "shape": "http",
+        "path": "/settings",
+        "schema": "/settings",
+        "site": "src/routes/settings/+page.server.js:9",
+        "symbol": "src/routes/settings/+page.server.js::<module>"
+      },
+      {
+        "reader": "noir",
+        "shape": "http",
+        "path": "/settings",
+        "schema": "/settings",
+        "site": "src/routes/settings/+page.svelte:1",
+        "symbol": "src/routes/settings/+page.svelte::<module>"
+      },
+      {
+        "reader": "sveltekit",
+        "shape": "+page.server",
+        "path": "/",
+        "schema": "/",
+        "site": "src/routes/+page.server.js",
+        "symbol": "src/routes/+page.server.js::<module>"
+      },
+      {
+        "reader": "sveltekit",
+        "shape": "+page.server",
+        "path": "/article/[slug]",
+        "schema": "/article/{}",
+        "site": "src/routes/article/[slug]/+page.server.js",
+        "symbol": "src/routes/article/[slug]/+page.server.js::<module>"
+      },
+      {
+        "reader": "sveltekit",
+        "shape": "+page.server",
+        "path": "/editor",
+        "schema": "/editor",
+        "site": "src/routes/editor/+page.server.js",
+        "symbol": "src/routes/editor/+page.server.js::<module>"
+      },
+      {
+        "reader": "sveltekit",
+        "shape": "+page.server",
+        "path": "/editor/[slug]",
+        "schema": "/editor/{}",
+        "site": "src/routes/editor/[slug]/+page.server.js",
+        "symbol": "src/routes/editor/[slug]/+page.server.js::<module>"
+      },
+      {
+        "reader": "sveltekit",
+        "shape": "+page.server",
+        "path": "/login",
+        "schema": "/login",
+        "site": "src/routes/login/+page.server.js",
+        "symbol": "src/routes/login/+page.server.js::<module>"
+      },
+      {
+        "reader": "sveltekit",
+        "shape": "+page",
+        "path": "/profile",
+        "schema": "/profile",
+        "site": "src/routes/profile/+page.js",
+        "symbol": "src/routes/profile/+page.js::<module>"
+      },
+      {
+        "reader": "sveltekit",
+        "shape": "+page.server",
+        "path": "/profile/@[user]",
+        "schema": "/profile/@{}",
+        "site": "src/routes/profile/@[user]/+page.server.js",
+        "symbol": "src/routes/profile/@[user]/+page.server.js::<module>"
+      },
+      {
+        "reader": "sveltekit",
+        "shape": "+page.server",
+        "path": "/profile/@[user]/favorites",
+        "schema": "/profile/@{}/favorites",
+        "site": "src/routes/profile/@[user]/favorites/+page.server.js",
+        "symbol": "src/routes/profile/@[user]/favorites/+page.server.js::<module>"
+      },
+      {
+        "reader": "sveltekit",
+        "shape": "+page.server",
+        "path": "/register",
+        "schema": "/register",
+        "site": "src/routes/register/+page.server.js",
+        "symbol": "src/routes/register/+page.server.js::<module>"
+      },
+      {
+        "reader": "sveltekit",
+        "shape": "+page.server",
+        "path": "/settings",
+        "schema": "/settings",
+        "site": "src/routes/settings/+page.server.js",
+        "symbol": "src/routes/settings/+page.server.js::<module>"
+      }
+    ],
+    "gaps": [
+      {
+        "detail": ".npmrc is a file Daodan never reads (its name matches .npmrc) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing",
+        "kind": "file_withheld",
+        "path": ".npmrc",
+        "source": "noir@1.5.0"
+      },
+      {
+        "detail": ".npmrc is a file Daodan never reads (its name matches .npmrc) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing",
+        "kind": "file_withheld",
+        "path": ".npmrc",
+        "source": "sveltekit@daodan/premap/v3"
+      }
+    ]
+  },
+  "explore_totals": {
+    "explore-0.json": {
+      "pages": 3,
+      "controls": 21,
+      "pressed": 16,
+      "skipped": 5,
+      "failed": 0
+    }
+  },
+  "explore_gaps": {
+    "explore-0.json": [
+      {
+        "kind": "calls_unmapped",
+        "files": 7,
+        "examples": [
+          "http://localhost:5173/src/routes/+page.svelte",
+          "http://localhost:5173/src/routes/Pagination.svelte",
+          "http://localhost:5173/src/lib/ArticleList/index.svelte",
+          "http://localhost:5173/src/lib/ArticleList/ArticlePreview.svelte",
+          "http://localhost:5173/src/routes/login/+page.svelte"
+        ],
+        "detail": "7 scripts of the app ran with no source map: their functions are named by script, not by file"
+      },
+      {
+        "kind": "login_not_passed",
+        "pages": 2,
+        "of": 3,
+        "unmarked": 2,
+        "redirected": 0,
+        "controls": 0,
+        "kinds": [
+          "form"
+        ],
+        "examples": [
+          "http://localhost:5173/login",
+          "http://localhost:5173/register"
+        ],
+        "detail": "2 of the 3 pages reached show a login (2 by one password field that no token marks as a sign-in: it may be another secret's), 0 routes are sent to one and 0 controls lead to an identity provider (form): no credential is given, so what only a signed-in user sees is not explored"
+      }
+    ]
+  },
+  "pages": [
+    {
+      "declared_in": "package.json#scripts.dev",
+      "url": "http://localhost:5173/",
+      "controls": 4
+    },
+    {
+      "declared_in": "package.json#scripts.dev",
+      "url": "http://localhost:5173/login",
+      "controls": 8,
+      "login": {
+        "kind": "form",
+        "asks": [
+          "password"
+        ],
+        "marked": false
+      }
+    },
+    {
+      "declared_in": "package.json#scripts.dev",
+      "url": "http://localhost:5173/register",
+      "controls": 9,
+      "login": {
+        "kind": "form",
+        "asks": [
+          "password"
+        ],
+        "marked": false
+      }
+    }
+  ],
+  "pressed_controls": [
+    {
+      "page": "http://localhost:5173/",
+      "role": "link",
+      "name": "conduit",
+      "requests": [
+        {
+          "method": "GET",
+          "url": "http://localhost:5173/__data.json?x-sveltekit-trailing-slash=1&x-sveltekit-invalidated=01",
+          "path": "/__data.json?x-sveltekit-trailing-slash=1&x-sveltekit-invalidated=01"
+        }
+      ],
+      "handler": null,
+      "calls": 34,
+      "server_sites": 0,
+      "joined": 3
+    },
+    {
+      "page": "http://localhost:5173/",
+      "role": "link",
+      "name": "Home",
+      "requests": [
+        {
+          "method": "GET",
+          "url": "http://localhost:5173/__data.json?x-sveltekit-trailing-slash=1&x-sveltekit-invalidated=01",
+          "path": "/__data.json?x-sveltekit-trailing-slash=1&x-sveltekit-invalidated=01"
+        }
+      ],
+      "handler": null,
+      "calls": 34,
+      "server_sites": 0,
+      "joined": 3
+    },
+    {
+      "page": "http://localhost:5173/",
+      "role": "link",
+      "name": "Sign in",
+      "requests": [
+        {
+          "method": "GET",
+          "url": "http://localhost:5173/login/__data.json?x-sveltekit-invalidated=01",
+          "path": "/login/__data.json?x-sveltekit-invalidated=01"
+        }
+      ],
+      "handler": null,
+      "calls": 47,
+      "server_sites": 0,
+      "joined": 3
+    },
+    {
+      "page": "http://localhost:5173/",
+      "role": "link",
+      "name": "Sign up",
+      "requests": [
+        {
+          "method": "GET",
+          "url": "http://localhost:5173/register/__data.json?x-sveltekit-invalidated=01",
+          "path": "/register/__data.json?x-sveltekit-invalidated=01"
+        }
+      ],
+      "handler": null,
+      "calls": 47,
+      "server_sites": 0,
+      "joined": 3
+    },
+    {
+      "page": "http://localhost:5173/login",
+      "role": "link",
+      "name": "conduit",
+      "requests": [
+        {
+          "method": "GET",
+          "url": "http://localhost:5173/__data.json?x-sveltekit-trailing-slash=1&x-sveltekit-invalidated=01",
+          "path": "/__data.json?x-sveltekit-trailing-slash=1&x-sveltekit-invalidated=01"
+        }
+      ],
+      "handler": null,
+      "calls": 45,
+      "server_sites": 0,
+      "joined": 3
+    },
+    {
+      "page": "http://localhost:5173/login",
+      "role": "link",
+      "name": "Home",
+      "requests": [
+        {
+          "method": "GET",
+          "url": "http://localhost:5173/__data.json?x-sveltekit-trailing-slash=1&x-sveltekit-invalidated=01",
+          "path": "/__data.json?x-sveltekit-trailing-slash=1&x-sveltekit-invalidated=01"
+        }
+      ],
+      "handler": null,
+      "calls": 45,
+      "server_sites": 0,
+      "joined": 3
+    },
+    {
+      "page": "http://localhost:5173/login",
+      "role": "link",
+      "name": "Sign in",
+      "requests": [],
+      "handler": null,
+      "calls": 28,
+      "server_sites": 0,
+      "joined": 3
+    },
+    {
+      "page": "http://localhost:5173/login",
+      "role": "link",
+      "name": "Sign up",
+      "requests": [
+        {
+          "method": "GET",
+          "url": "http://localhost:5173/register/__data.json?x-sveltekit-invalidated=01",
+          "path": "/register/__data.json?x-sveltekit-invalidated=01"
+        }
+      ],
+      "handler": null,
+      "calls": 46,
+      "server_sites": 0,
+      "joined": 3
+    },
+    {
+      "page": "http://localhost:5173/login",
+      "role": "link",
+      "name": "Need an account?",
+      "requests": [
+        {
+          "method": "GET",
+          "url": "http://localhost:5173/register/__data.json?x-sveltekit-invalidated=01",
+          "path": "/register/__data.json?x-sveltekit-invalidated=01"
+        }
+      ],
+      "handler": null,
+      "calls": 46,
+      "server_sites": 0,
+      "joined": 3
+    },
+    {
+      "page": "http://localhost:5173/login",
+      "role": "button",
+      "name": "Sign in",
+      "requests": [
+        {
+          "method": "POST",
+          "url": "http://localhost:5173/login",
+          "path": "/login"
+        }
+      ],
+      "handler": null,
+      "calls": 25,
+      "server_sites": 0,
+      "joined": 0
+    },
+    {
+      "page": "http://localhost:5173/register",
+      "role": "link",
+      "name": "conduit",
+      "requests": [
+        {
+          "method": "GET",
+          "url": "http://localhost:5173/__data.json?x-sveltekit-trailing-slash=1&x-sveltekit-invalidated=01",
+          "path": "/__data.json?x-sveltekit-trailing-slash=1&x-sveltekit-invalidated=01"
+        }
+      ],
+      "handler": null,
+      "calls": 45,
+      "server_sites": 0,
+      "joined": 3
+    },
+    {
+      "page": "http://localhost:5173/register",
+      "role": "link",
+      "name": "Home",
+      "requests": [
+        {
+          "method": "GET",
+          "url": "http://localhost:5173/__data.json?x-sveltekit-trailing-slash=1&x-sveltekit-invalidated=01",
+          "path": "/__data.json?x-sveltekit-trailing-slash=1&x-sveltekit-invalidated=01"
+        }
+      ],
+      "handler": null,
+      "calls": 45,
+      "server_sites": 0,
+      "joined": 3
+    },
+    {
+      "page": "http://localhost:5173/register",
+      "role": "link",
+      "name": "Sign in",
+      "requests": [
+        {
+          "method": "GET",
+          "url": "http://localhost:5173/login/__data.json?x-sveltekit-invalidated=01",
+          "path": "/login/__data.json?x-sveltekit-invalidated=01"
+        }
+      ],
+      "handler": null,
+      "calls": 46,
+      "server_sites": 0,
+      "joined": 3
+    },
+    {
+      "page": "http://localhost:5173/register",
+      "role": "link",
+      "name": "Sign up",
+      "requests": [],
+      "handler": null,
+      "calls": 28,
+      "server_sites": 0,
+      "joined": 3
+    },
+    {
+      "page": "http://localhost:5173/register",
+      "role": "link",
+      "name": "Have an account?",
+      "requests": [
+        {
+          "method": "GET",
+          "url": "http://localhost:5173/login/__data.json?x-sveltekit-invalidated=01",
+          "path": "/login/__data.json?x-sveltekit-invalidated=01"
+        }
+      ],
+      "handler": null,
+      "calls": 46,
+      "server_sites": 0,
+      "joined": 3
+    },
+    {
+      "page": "http://localhost:5173/register",
+      "role": "button",
+      "name": "Sign up",
+      "requests": [
+        {
+          "method": "POST",
+          "url": "http://localhost:5173/register",
+          "path": "/register"
+        }
+      ],
+      "handler": null,
+      "calls": 25,
+      "server_sites": 0,
+      "joined": 0
+    }
+  ],
+  "links_routes": {
+    "called": 0,
+    "linked": 0,
+    "observed": 2,
+    "offered": 0
+  },
+  "observed_route_edges": [
+    {
+      "confidence": "observed",
+      "from": "src/routes/+error.svelte::<module>",
+      "grades": [
+        "observed"
+      ],
+      "observed": {
+        "control": {
+          "name": "Sign in",
+          "page": "/login",
+          "role": "button"
+        },
+        "request": {
+          "method": "POST",
+          "path": "/login",
+          "url": "http://localhost:5173/login"
+        }
+      },
+      "offered": "src/routes/login/+page.server.js:5",
+      "origin": "osservato",
+      "route": [
+        "*",
+        "POST",
+        "/login"
+      ],
+      "site": "src/routes/+error.svelte:2",
+      "to": "src/routes/login/+page.server.js::load",
+      "type": "chiama"
+    },
+    {
+      "confidence": "observed",
+      "from": "src/routes/+error.svelte::<module>",
+      "grades": [
+        "observed"
+      ],
+      "observed": {
+        "control": {
+          "name": "Sign up",
+          "page": "/register",
+          "role": "button"
+        },
+        "request": {
+          "method": "POST",
+          "path": "/register",
+          "url": "http://localhost:5173/register"
+        }
+      },
+      "offered": "src/routes/register/+page.server.js:5",
+      "origin": "osservato",
+      "route": [
+        "*",
+        "POST",
+        "/register"
+      ],
+      "site": "src/routes/+error.svelte:2",
+      "to": "src/routes/register/+page.server.js::load",
+      "type": "chiama"
+    }
+  ],
+  "envelope": {
+    "validated": true,
+    "entities": 120,
+    "relations": 107,
+    "flows": 10,
+    "observed_route_relations": [
+      {
+        "ref": "calls:file:src/routes/+error.svelte->file:src/routes/login/+page.server.js rest * POST /login observed",
+        "kind": "calls",
+        "source": "file:src/routes/+error.svelte",
+        "target": "file:src/routes/login/+page.server.js",
+        "status": "observed",
+        "origin": "osservato",
+        "link_type": "rest",
+        "key": "* POST /login",
+        "counts": {
+          "calls": 1
+        },
+        "grades": [
+          "observed"
+        ],
+        "observed": {
+          "control": {
+            "name": "Sign in",
+            "page": "/login",
+            "role": "button"
+          },
+          "request": {
+            "method": "POST",
+            "path": "/login",
+            "url": "http://localhost:5173/login"
+          }
+        },
+        "evidence": [
+          {
+            "path": "src/routes/+error.svelte",
+            "line": 2
+          },
+          {
+            "path": "src/routes/login/+page.server.js",
+            "line": 5
+          }
+        ]
+      },
+      {
+        "ref": "calls:file:src/routes/+error.svelte->file:src/routes/register/+page.server.js rest * POST /register observed",
+        "kind": "calls",
+        "source": "file:src/routes/+error.svelte",
+        "target": "file:src/routes/register/+page.server.js",
+        "status": "observed",
+        "origin": "osservato",
+        "link_type": "rest",
+        "key": "* POST /register",
+        "counts": {
+          "calls": 1
+        },
+        "grades": [
+          "observed"
+        ],
+        "observed": {
+          "control": {
+            "name": "Sign up",
+            "page": "/register",
+            "role": "button"
+          },
+          "request": {
+            "method": "POST",
+            "path": "/register",
+            "url": "http://localhost:5173/register"
+          }
+        },
+        "evidence": [
+          {
+            "path": "src/routes/+error.svelte",
+            "line": 2
+          },
+          {
+            "path": "src/routes/register/+page.server.js",
+            "line": 5
+          }
+        ]
+      }
+    ],
+    "observed_flow_steps": [],
+    "app_view_grouping": "directories",
+    "app_view_observed_edges": [
+      {
+        "id": "directory:src/routes->directory:src/routes/login observed",
+        "source": "directory:src/routes",
+        "target": "directory:src/routes/login",
+        "counts": {
+          "calls": 1
+        },
+        "status": "observed",
+        "evidence": [
+          {
+            "kind": "calls",
+            "path": "src/routes/+error.svelte",
+            "line": 2,
+            "key": "* POST /login"
+          },
+          {
+            "kind": "calls",
+            "path": "src/routes/login/+page.server.js",
+            "line": 5,
+            "key": "* POST /login"
+          }
+        ],
+        "relations": [
+          "calls:file:src/routes/+error.svelte->file:src/routes/login/+page.server.js rest * POST /login observed"
+        ]
+      },
+      {
+        "id": "directory:src/routes->directory:src/routes/register observed",
+        "source": "directory:src/routes",
+        "target": "directory:src/routes/register",
+        "counts": {
+          "calls": 1
+        },
+        "status": "observed",
+        "evidence": [
+          {
+            "kind": "calls",
+            "path": "src/routes/+error.svelte",
+            "line": 2,
+            "key": "* POST /register"
+          },
+          {
+            "kind": "calls",
+            "path": "src/routes/register/+page.server.js",
+            "line": 5,
+            "key": "* POST /register"
+          }
+        ],
+        "relations": [
+          "calls:file:src/routes/+error.svelte->file:src/routes/register/+page.server.js rest * POST /register observed"
+        ]
+      }
+    ]
+  },
+  "egress_decisions": [
+    {
+      "host": "github.com",
+      "port": "443",
+      "tool": "npm",
+      "decision": "once"
+    },
+    {
+      "host": "codeload.github.com",
+      "port": "443",
+      "tool": "npm",
+      "decision": "once"
+    },
+    {
+      "host": "objects.githubusercontent.com",
+      "port": "443",
+      "tool": "npm",
+      "decision": "once"
+    },
+    {
+      "host": "release-assets.githubusercontent.com",
+      "port": "443",
+      "tool": "npm",
+      "decision": "once"
+    },
+    {
+      "host": "code.ionicframework.com",
+      "port": "80",
+      "tool": "app",
+      "decision": "no"
+    },
+    {
+      "host": "fonts.googleapis.com",
+      "port": "80",
+      "tool": "app",
+      "decision": "no"
+    },
+    {
+      "host": "demo.productionready.io",
+      "port": "80",
+      "tool": "app",
+      "decision": "no"
+    }
+  ],
+  "pipeline_gaps": [
+    {
+      "step": "find_modules",
+      "analyzer": null,
+      "detail": ".npmrc is a file Daodan never reads (its name matches .npmrc) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing",
+      "kind": "file_withheld",
+      "path": ".npmrc",
+      "source": "renovate@44.239.1"
+    },
+    {
+      "step": "find_modules",
+      "analyzer": null,
+      "detail": ".npmrc is a file Daodan never reads (its name matches .npmrc) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing",
+      "kind": "file_withheld",
+      "path": ".npmrc",
+      "source": "npm@10.8.2"
+    },
+    {
+      "step": "find_entry_points",
+      "analyzer": null,
+      "detail": ".npmrc is a file Daodan never reads (its name matches .npmrc) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing",
+      "kind": "file_withheld",
+      "path": ".npmrc",
+      "source": "noir@1.5.0"
+    },
+    {
+      "step": "find_entry_points",
+      "analyzer": null,
+      "detail": ".npmrc is a file Daodan never reads (its name matches .npmrc) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing",
+      "kind": "file_withheld",
+      "path": ".npmrc",
+      "source": "sveltekit@daodan/premap/v3"
+    },
+    {
+      "step": "link_calls",
+      "analyzer": "scip-typescript",
+      "detail": ".npmrc is a file Daodan never reads (its name matches .npmrc) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing",
+      "kind": "file_withheld",
+      "path": ".npmrc"
+    },
+    {
+      "step": "run_and_observe",
+      "analyzer": null,
+      "kind": "no-observer",
+      "language": "stylesheet",
+      "detail": "stylesheet: no observer runs its tests, so its graph holds no observed edge"
+    },
+    {
+      "step": "run_and_observe",
+      "analyzer": null,
+      "kind": "no-observer",
+      "language": "svelte",
+      "detail": "svelte: no observer runs its tests, so its graph holds no observed edge"
+    },
+    {
+      "step": "run_and_observe",
+      "analyzer": "dynamic-record-javascript",
+      "kind": "no_test_command",
+      "detail": "no package.json of the project declares a test script (`scripts.test`): nothing is observed"
+    },
+    {
+      "step": "run_and_observe",
+      "analyzer": "app",
+      "kind": "file_withheld",
+      "path": ".npmrc",
+      "detail": ".npmrc is a file Daodan never reads (its name matches .npmrc) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing"
+    },
+    {
+      "step": "run_and_observe",
+      "analyzer": "app",
+      "kind": "approval_required",
+      "hosts": [
+        "code.ionicframework.com",
+        "fonts.googleapis.com",
+        "demo.productionready.io"
+      ],
+      "detail": "the step ran without hosts the user has not approved: code.ionicframework.com:80, fonts.googleapis.com:80, demo.productionready.io:80; answer in the app, then analyze again"
+    },
+    {
+      "step": "run_and_observe",
+      "analyzer": "app",
+      "path": "package.json#scripts.dev",
+      "kind": "calls_unmapped",
+      "files": 7,
+      "examples": [
+        "http://localhost:5173/src/routes/+page.svelte",
+        "http://localhost:5173/src/routes/Pagination.svelte",
+        "http://localhost:5173/src/lib/ArticleList/index.svelte",
+        "http://localhost:5173/src/lib/ArticleList/ArticlePreview.svelte",
+        "http://localhost:5173/src/routes/login/+page.svelte"
+      ],
+      "detail": "7 scripts of the app ran with no source map: their functions are named by script, not by file"
+    },
+    {
+      "step": "run_and_observe",
+      "analyzer": "app",
+      "path": "package.json#scripts.dev",
+      "kind": "login_not_passed",
+      "pages": 2,
+      "of": 3,
+      "unmarked": 2,
+      "redirected": 0,
+      "controls": 0,
+      "kinds": [
+        "form"
+      ],
+      "examples": [
+        "http://localhost:5173/login",
+        "http://localhost:5173/register"
+      ],
+      "detail": "2 of the 3 pages reached show a login (2 by one password field that no token marks as a sign-in: it may be another secret's), 0 routes are sent to one and 0 controls lead to an identity provider (form): no credential is given, so what only a signed-in user sees is not explored"
+    },
+    {
+      "step": "assemble_graph",
+      "analyzer": null,
+      "kind": "not-observed",
+      "detail": "no edge observed in a run: no package.json of the project declares a test script (`scripts.test`): nothing is observed"
+    },
+    {
+      "step": "assemble_graph",
+      "analyzer": null,
+      "kind": "not-observed",
+      "detail": "no edge observed in a run: no observer runs this language's tests"
+    },
+    {
+      "step": "assemble_graph",
+      "analyzer": null,
+      "kind": "not-observed",
+      "detail": "no edge observed in a run: no observer runs this language's tests"
+    }
+  ],
+  "pipeline_errors": [],
+  "logs": {
+    "clone-node.log": "",
+    "execute.log": "DAODAN-APP 0 exit 0 41\n",
+    "prepare.log": "1build5) ...\nSetting up at-spi2-common (2.52.0-1build1) ...\nSetting up libxcb-randr0:amd64 (1.15-1ubuntu2) ...\nSetting up fonts-liberation (1:2.1.5-3) ...\nSetting up libxkbfile1:amd64 (1:1.1.0-1build4) ...\nSetting up libdrm-common (2.4.125-1ubuntu0.1~24.04.2) ...\nSetting up libxcomposite1:amd64 (1:0.4.5-1build3) ...\nSetting up libxfont2:amd64 (1:2.0.6-1+deb13u1build0.24.04.2) ...\nSetting up libxmuu1:amd64 (2:1.1.3-3build2) ...\nSetting up fonts-unifont (1:15.1.01-1build1) ...\nSetting up libxkbcommon0:amd64 (1.6.0-1build1) ...\nSetting up libatk1.0-0t64:amd64 (2.52.0-1build1) ...\nSetting up x11-xkb-utils (7.7+8build2) ...\nSetting up libavahi-common3:amd64 (0.8-13ubuntu6.2) ...\nSetting up libnss3:amd64 (2:3.98-1ubuntu0.3) ...\nSetting up xfonts-utils (1:7.7+6build3) ...\nSetting up libatspi2.0-0t64:amd64 (2.52.0-1build1) ...\nSetting up libdrm2:amd64 (2.4.125-1ubuntu0.1~24.04.2) ...\nSetting up xauth (1:1.1.2-1build1) ...\nSetting up xfonts-cyrillic (1:1.0.5+nmu1) ...\nSetting up xserver-common (2:21.1.12-1ubuntu1.9) ...\nSetting up libavahi-client3:amd64 (0.8-13ubuntu6.2) ...\nSetting up xfonts-scalable (1:1.0.3-1.3) ...\nSetting up libdrm-amdgpu1:amd64 (2.4.125-1ubuntu0.1~24.04.2) ...\nSetting up libatk-bridge2.0-0t64:amd64 (2.52.0-1build1) ...\nSetting up libdrm-intel1:amd64 (2.4.125-1ubuntu0.1~24.04.2) ...\nSetting up libcups2t64:amd64 (2.4.7-1.2ubuntu7.14) ...\nSetting up mesa-libgallium:amd64 (25.2.8-0ubuntu0.24.04.5) ...\nSetting up libgbm1:amd64 (25.2.8-0ubuntu0.24.04.5) ...\nSetting up libgl1-mesa-dri:amd64 (25.2.8-0ubuntu0.24.04.5) ...\nSetting up libglx-mesa0:amd64 (25.2.8-0ubuntu0.24.04.5) ...\nSetting up libglx0:amd64 (1.7.0-1build1) ...\nSetting up libgl1:amd64 (1.7.0-1build1) ...\nSetting up xvfb (2:21.1.12-1ubuntu1.9) ...\nProcessing triggers for fontconfig (2.15.0-1.1ubuntu2) ...\nProcessing triggers for libc-bin (2.39-0ubuntu8.9) ...\n\nadded 1 package in 222ms\nReshimming mise 20...\n/daodan/state/tools/mise/installs/node/20/bin/npm: line 111: mise: command not found\n10.20.0\n",
+    "app-0.log": "ksAndRejections (node:internal/process/task_queues:95:5)\n    at async send (src/lib/api.js:17:14)\n    at async Promise.all (index 0)\n    at async load (src/routes/+page.server.js:18:50)\n\n\u001b[1;31m[500] GET /\u001b[0m\nTypeError: fetch failed\n    at node:internal/deps/undici/undici:14976:13\n    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)\n    at async send (src/lib/api.js:17:14)\n    at async Promise.all (index 0)\n    at async load (src/routes/+page.server.js:18:50)\n\n\u001b[1;31m[500] GET /\u001b[0m\nTypeError: fetch failed\n    at node:internal/deps/undici/undici:14976:13\n    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)\n    at async send (src/lib/api.js:17:14)\n    at async Promise.all (index 0)\n    at async load (src/routes/+page.server.js:18:50)\n\n\u001b[1;31m[500] POST /login\u001b[0m\nTypeError: fetch failed\n    at node:internal/deps/undici/undici:14976:13\n    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)\n    at async send (src/lib/api.js:17:14)\n    at async default (src/routes/login/+page.server.js:14:16)\n\n\u001b[1;31m[500] GET /\u001b[0m\nTypeError: fetch failed\n    at node:internal/deps/undici/undici:14976:13\n    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)\n    at async send (src/lib/api.js:17:14)\n    at async Promise.all (index 0)\n    at async load (src/routes/+page.server.js:18:50)\n\n\u001b[1;31m[500] GET /\u001b[0m\nTypeError: fetch failed\n    at node:internal/deps/undici/undici:14976:13\n    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)\n    at async send (src/lib/api.js:17:14)\n    at async Promise.all (index 0)\n    at async load (src/routes/+page.server.js:18:50)\n\n\u001b[1;31m[500] POST /register\u001b[0m\nTypeError: fetch failed\n    at node:internal/deps/undici/undici:14976:13\n    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)\n    at async send (src/lib/api.js:17:14)\n    at async default (src/routes/register/+page.server.js:21:16)\n",
+    "driver-0.log": ""
+  },
+  "seconds": 150.8
+}
