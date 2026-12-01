@@ -379,6 +379,50 @@ class VerifyTests(Fixture):
         self.assertEqual(self.node("API pagamenti", report)["status"], "refused")
         self.assertIn("Fantasma", self.node("API pagamenti", report)["reason"])
 
+    def test_on_between_two_nodes_with_code_requires_a_cited_line_in_one_of_their_files(self):
+        for evidence, expected in ((None, "path:line"), (["server/payments.py"], "path:line"),
+                                   (["server/payments.py:9999"], "no such line"),
+                                   (["web/checkout.ts:1"], "not a file of an end with code")):
+            with self.subTest(evidence=evidence):
+                report = self.check(changed(lambda v, ev=evidence: node(v, "API pagamenti").update(
+                    on=["Riprova"], **({"evidence": ev} if ev is not None else {}))))
+                api = self.node("API pagamenti", report)
+                self.assertEqual(api["status"], "refused")
+                self.assertIn(expected, api["reason"])
+        ok = self.check(changed(lambda v: node(v, "API pagamenti").update(on=["Riprova"], evidence=["server/payments.py:1"])))
+        self.assertEqual(self.node("API pagamenti", ok)["status"], "accepted")
+
+    def test_a_flow_is_not_verified_until_every_effect_store_is_proved(self):
+        def retry_flow(members, kind="funzionalità"):
+            def apply(v):
+                node(v, "Riprova").update(members=members, type=kind)
+                v["flows"][1].update(entries=["Pagamento"], effects=["Riprova"])
+            return self.flow("Riprova dei pagamenti", self.check(changed(apply)))
+
+        self.assertEqual(retry_flow(["server/jobs.py"])["reachability"], "verified")
+        unlinked = retry_flow(["server/jobs.py", "store:db/refunds"])
+        self.assertEqual((unlinked["status"], unlinked["reachability"]), ("accepted", "unproved"))
+        self.assertEqual(retry_flow(["server/jobs.py"], kind="database")["reachability"], "unproved")
+
+        def unproved_store_via_file(v):
+            node(v, "Badge pagamento")["members"].append("store:db/payments")
+            v["flows"][0] = {"name": "Mostrare badge", "area": "pagamenti e abbonamenti", "types": ["funzionale"],
+                             "nodes": ["Checkout", "Badge pagamento"], "entries": ["Checkout"],
+                             "effects": ["Badge pagamento"],
+                             "arrows": [{"from": "Checkout", "to": "Badge pagamento", "data": "stato"}]}
+
+        via_file = self.flow("Mostrare badge", self.check(changed(unproved_store_via_file)))
+        self.assertEqual((via_file["status"], via_file["reachability"]), ("accepted", "unproved"))
+
+        def proved_store(v):
+            v["flows"][0] = {"name": "Registrare pagamento", "area": "pagamenti e abbonamenti", "types": ["funzionale"],
+                             "nodes": ["Cliente", "Checkout", "API pagamenti", "Pagamento"],
+                             "entries": ["Cliente"], "effects": ["Pagamento"],
+                             "arrows": [v["flows"][0]["arrows"][0], v["flows"][0]["arrows"][1], v["flows"][0]["arrows"][2]]}
+
+        proved = self.flow("Registrare pagamento", self.check(changed(proved_store)))
+        self.assertEqual((proved["status"], proved["reachability"]), ("accepted", "verified"))
+
     def test_inside_that_goes_round_in_a_circle_is_refused(self):
         report = self.check(changed(lambda v: (node(v, "Checkout").update(inside="Badge pagamento"),
                                                node(v, "Badge pagamento").update(inside="Checkout"),
@@ -743,6 +787,24 @@ class RecordTests(unittest.TestCase):
         refresh(self)
         cited = by_id(self.load(), "flows", "pagare-un-ordine")["arrows"][0]
         self.assertEqual((cited["fresh"], cited["changed_files"]), (False, ["web/checkout.ts"]))
+
+    def test_on_between_internal_nodes_tracks_cited_line_freshness_and_refuses_uncited_saved_map(self):
+        self.record(changed(lambda v: node(v, "Riprova").update(on=["API pagamenti"], evidence=["server/payments.py:1"])))
+        corr = next(c for c in self.load()["correspondences"] if (c["from"], c["to"]) == ("Riprova", "API pagamenti"))
+        self.assertEqual((corr["status"], corr["fresh"], corr["changed_files"]), ("declared", True, []))
+        with (self.project / "server/payments.py").open("a", encoding="utf-8") as stream:
+            stream.write("# edited\n")
+        refresh(self)
+        stale = next(c for c in self.load()["correspondences"] if (c["from"], c["to"]) == ("Riprova", "API pagamenti"))
+        self.assertEqual((stale["status"], stale["fresh"], stale["changed_files"]),
+                         ("declared", False, ["server/payments.py"]))
+        path = self.manifest.with_name(system_map.FILE)
+        saved = json.loads(path.read_text(encoding="utf-8"))
+        next(n for n in saved["nodes"] if n["id"] == "riprova")["evidence"] = []
+        path.write_text(json.dumps(saved), encoding="utf-8")
+        uncited = next(c for c in self.load()["correspondences"] if (c["from"], c["to"]) == ("Riprova", "API pagamenti"))
+        self.assertEqual((uncited["status"], uncited["fresh"]), ("refused", False))
+        self.assertIn("path:line", uncited["reason"])
 
 
 if __name__ == "__main__":
