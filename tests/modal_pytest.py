@@ -126,7 +126,7 @@ if LOCAL:
     # The project-model fixtures go up as they are (mix-edge-vendored commits node_modules/ on purpose), in a
     # folder of their own: a "!" exception in `skipped` would stop Modal pruning the skipped folders.
     fixtures = "fixtures/benchmarks/project-model/fixtures"
-    for folder in ("daodan", "plugins", "tests", "examples", "docs"):
+    for folder in ("daodan", "plugins", "tests", "examples", "benchmarks", "docs"):
         image = image.add_local_dir(REPO / folder, f"{REMOTE}/{folder}", ignore=[*skipped, fixtures])
     image = image.add_local_dir(REPO / "tests" / fixtures, f"{REMOTE}/tests/{fixtures}")
     for file in ("AGENTS.md", "pyproject.toml", "README.md", "LICENSE", "viewer/pipeline/data.ts", "viewer/test/plan.json"):

@@ -38,7 +38,7 @@ Linguaggi che il registro nomina e lo snapshot non legge: dart (1 scheda), elixi
 
 ## Analizzatori e passo dinamico, misurati
 
-Giro della pipeline del 16 novembre 2026 su 122 casi (`benchmarks/project-model/results/pipeline/2026-11-16-finale.report.json`; il passo dinamico da `benchmarks/project-model/results/pipeline/2026-11-16-finale.json`). Il linguaggio è quello del giro: `stylesheet` è il grafo dei fogli di stile, su CSS, markup, Vue e Svelte. Il registro dei difetti e il README del benchmark dicono che cosa è cambiato dopo il giro.
+Giro della pipeline del 16 novembre 2026 su 122 casi (`tests/fixtures/benchmarks/project-model/results/pipeline/2026-11-16-finale.report.json`; il passo dinamico da `tests/fixtures/benchmarks/project-model/results/pipeline/2026-11-16-finale.json`). Il linguaggio è quello del giro: `stylesheet` è il grafo dei fogli di stile, su CSS, markup, Vue e Svelte. Il registro dei difetti e il README del benchmark dicono che cosa è cambiato dopo il giro.
 
 | Linguaggio | Analizzatore | Esito | Copertura delle chiamate | File nell'indice | Passo dinamico: casi osservati, siti |
 | --- | --- | --- | --- | --- | --- |
@@ -64,7 +64,7 @@ La pre-mappa ha 28 fonti (`scripts/premap/`, `SOURCES`), i punti d'ingresso 7 (`
 
 ### Fonti della pre-mappa e dei punti d'ingresso
 
-Stati di ogni fonte nei casi del giro del 16 novembre 2026 (`benchmarks/project-model/results/pipeline/2026-11-16-finale.json`): `ran` ha girato, `not_needed` il caso non aveva i suoi file.
+Stati di ogni fonte nei casi del giro del 16 novembre 2026 (`tests/fixtures/benchmarks/project-model/results/pipeline/2026-11-16-finale.json`): `ran` ha girato, `not_needed` il caso non aveva i suoi file.
 
 | Fonte | Versione | Modo | Modulo | Casi per stato |
 | --- | --- | --- | --- | --- |
@@ -106,7 +106,7 @@ Stati di ogni fonte nei casi del giro del 16 novembre 2026 (`benchmarks/project-
 
 ### Pre-mappa per faccia
 
-Dallo stesso giro (`benchmarks/project-model/results/pipeline/2026-11-16-finale.report.json`, `premap`): ogni faccia contro `expected.json` dei casi che la danno.
+Dallo stesso giro (`tests/fixtures/benchmarks/project-model/results/pipeline/2026-11-16-finale.report.json`, `premap`): ogni faccia contro `expected.json` dei casi che la danno.
 
 | Faccia | Riconoscimento | In più | Sbagliati |
 | --- | --- | --- | --- |
@@ -189,7 +189,7 @@ Lo step `stack` (`scripts/technologies.py`) dà a ogni unità `frameworks`, `lib
 
 Ognuna delle 576 voci `project` con una regola del fork ha la sua `category` scritta: nessuna è `framework` solo per il default.
 
-Riconoscimento dello stack sul corpus, giro del 29 novembre 2026 (`benchmarks/project-model/results/daodan_stack.json`), 186 fixture su 186 con record; per nome conta un nome una volta per fixture, per unità ogni unità che lo tiene.
+Riconoscimento dello stack sul corpus, giro del 29 novembre 2026 (`tests/fixtures/benchmarks/project-model/results/daodan_stack.json`), 186 fixture su 186 con record; per nome conta un nome una volta per fixture, per unità ogni unità che lo tiene.
 
 | Famiglia | Fixture | Framework per nome | Framework per unità | Servizi |
 | --- | --- | --- | --- | --- |

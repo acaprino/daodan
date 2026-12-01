@@ -526,7 +526,7 @@ def test_the_route_probes_install_uv_in_their_setup_before_the_restore_as_before
     import importlib.util
     from daodan.core import preparation
     monkeypatch.setattr(container_runner, "TOOLS", dict(container_runner.TOOLS))  # the probes add their entry: not for the other tests
-    bench = ROOT / "benchmarks" / f"{framework}-routes"
+    bench = ROOT / "tests/fixtures/benchmarks" / f"{framework}-routes"
     spec = importlib.util.spec_from_file_location(f"{framework}_routes_plan", bench / "plan.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)

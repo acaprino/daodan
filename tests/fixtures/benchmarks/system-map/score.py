@@ -551,7 +551,7 @@ def whole(tag: Path, expected: Path = EXPECTED_FOLDER) -> dict:
 
 def _journal(folder: Path) -> list[dict]:
     """The events of the run in `folder`, each with its step's id, an old journal's too (`pipeline.events.read`)."""
-    core = str(Path(__file__).resolve().parents[2])
+    core = str(Path(__file__).resolve().parents[4])
     if core not in sys.path:
         sys.path.insert(0, core)
     from daodan.core.pipeline import events
