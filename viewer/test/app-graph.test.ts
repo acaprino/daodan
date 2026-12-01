@@ -35,10 +35,10 @@ test('a line that ends on an open group is in view with it', () => {
   assert.deepEqual([endName(opened, 'b'), endName(opened, 'b/x'), endName(opened, 'altro')], ['b', 'b/x', 'altro']);
 });
 
-test('a group that closes closes what is open inside it, and the groups are asked on the graph screen alone', () => {
+test('a group that closes closes what is open inside it and its more: blocks, and the groups are asked on the graph screen alone', () => {
   const opened: Graph = { ...graph, open: [{ id: 'a', name: 'a', parent: null }, { id: 'a/x', name: 'x', parent: 'a' }, { id: 'a/x/y', name: 'y', parent: 'a/x' }, { id: 'b', name: 'b', parent: null }] };
-  assert.deepEqual(openWithout(['a', 'a/x', 'a/x/y', 'b'], opened, 'a'), ['b']);
-  assert.deepEqual(openWithout(['a', 'b'], null, 'a'), ['b']);
+  assert.deepEqual(openWithout(['a', 'more:a#1', 'more:a#2', 'a/x', 'more:a/x#1', 'a/x/y', 'b', 'more:b#1'], opened, 'a'), ['b', 'more:b#1']);
+  assert.deepEqual(openWithout(['a', 'more:a#1', 'b'], null, 'a'), ['b']);
   const kept = { ...DEFAULTS, graphOpen: ['b', 'a'] };
   assert.deepEqual([shownOpen(kept), shownOpen({ ...kept, screen: 'graph' })], [[], ['a', 'b']]);
   assert.notEqual(graphKey('r1', kept), graphKey('r1', { ...kept, screen: 'graph' }));
@@ -72,8 +72,8 @@ test('the node the graph is read from is the one kept, else the one with most re
 
 test('nodes, lines and the whole graph are said in words', () => {
   assert.equal(nodeName({ kind: 'directory', name: '.' }), 'radice del repository');
-  assert.deepEqual([nodeFacts(node('a')), nodeFacts(node('r', { location: 'external', node_type: 'database' })), nodeFacts(node('s', { kind: 'symbol', lines: [1, 5], members: ['x', 'y'] }))],
-    ['1 file · confermato', 'database · esterno', 'righe 1–5 · 2 simboli']);
+  assert.deepEqual([nodeFacts(node('a')), nodeFacts(node('r', { location: 'external', node_type: 'database' })), nodeFacts(node('s', { kind: 'symbol', lines: [1, 5], members: ['x', 'y'] })), nodeFacts(node('more:t#1', { name: 'altri 4', kind: 'more', files: [], members: ['m1', 'm2', 'm3', 'm4'] }))],
+    ['1 file · confermato', 'database · esterno', 'righe 1–5 · 2 simboli', '4 elementi · confermato']);
   assert.deepEqual([proofLabel('observed'), proofLabel('observed', true), proofLabel('confirmed')], ['osservata in esecuzione', 'osservata in esecuzione · destinazioni in conflitto', '']);
   assert.deepEqual([relationWords({ counts: { calls: 2, imports: 1 }, status: 'observed' }), relationWords({ counts: { uses: 1 } })],
     ['2 chiamate, 1 import · osservata in esecuzione', '1 utilizzo']);

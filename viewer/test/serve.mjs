@@ -17,12 +17,13 @@ const REACT_PROJECT = {
 const LOGO = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><circle cx="8" cy="8" r="8" fill="#38a"/></svg>';
 export const marksAsked = [];
 export const viewRequests = [];
+export const graphRequests = [];
 export const visualJsonRequests = [];
 envelope.flows.push({ ...envelope.flows[1], ref: 'flow:lungo', label: 'Flusso lungo', complete: true, gaps: [], steps: Array(43).fill(envelope.flows[1].steps[0]) });
 
 // What the fixture server does next, so that a test can make a route fail or wait.
 export const engineRequests = [], askRequests = [], checkRequests = [], selectRequests = [], markRequests = [], commandRequests = [], hostRequests = [];
-export const mode = { graphStatus: 200, premapStatus: 200, premapDelay: 0, linkStatus: 200, checkDelay: 0, selectRefused: '', exportBroken: false, exportDelay: 0, exportBusy: 0, layoutLost: false, pathsBroken: false, pathsClassified: false, marks: false, egress: [] };
+export const mode = { graphStatus: 200, premapStatus: 200, premapDelay: 0, linkStatus: 200, checkDelay: 0, selectRefused: '', exportBroken: false, exportDelay: 0, exportBusy: 0, layoutLost: false, pathsBroken: false, pathsClassified: false, marks: false, bigGroup: false, egress: [] };
 export const run = { repository: { owner: 'demo', name: 'shop' }, branch: 'main', commit: '1'.repeat(40), run_id: 'demo' };
 export const groups = ['Client', 'Server'].map(name => ({
   id: name, name, mark: null, kind: 'directory', files: Array.from({ length: name === 'Server' ? 6 : 1 }, (_, n) => `${name}/file${n}.ts`), location: 'internal', status: 'confirmed', group: null, evidence: [],
@@ -140,6 +141,31 @@ function applyNatureFilter(nodes, open, edges, natures, mode) {
   return { nodes: nextNodes, open, edges: kept, natures, mode, absent };
 }
 
+const BLOCK = 300;
+const bigFiles = (prefix, count = 432) =>
+  Array.from({ length: count }, (_, n) => `${prefix}/file${String(n + 1).padStart(3, '0')}.ts`);
+
+function orphanBlock(open) {
+  const opened = new Set(open);
+  return open.find(id => id.startsWith('more:') && !opened.has(id.slice(5, id.lastIndexOf('#')))) ?? null;
+}
+
+function blockChildren(groupId, files, openSet) {
+  const all = files.map(path => ({
+    id: `file:${path}`, name: path.split('/').at(-1), kind: 'file', species: 'file',
+    files: [path], location: 'internal', status: 'confirmed', group: groupId, evidence: [],
+  }));
+  if (all.length <= BLOCK || openSet.has(`more:${groupId}#1`)) return all;
+  const left = all.slice(BLOCK);
+  return [
+    ...all.slice(0, BLOCK),
+    {
+      id: `more:${groupId}#1`, name: `altri ${left.length}`, kind: 'more', species: 'gruppo',
+      files: left.map(item => item.files[0]), location: 'internal', status: 'confirmed', group: groupId, evidence: [],
+    },
+  ];
+}
+
 function mapView(openIds, runParam, natures = null, filterMode = 'highlight') {
   const opened = new Set(openIds);
   const open = [];
@@ -178,12 +204,16 @@ function mapView(openIds, runParam, natures = null, filterMode = 'highlight') {
   if (opened.has('component:server')) {
     nodes = nodes.filter(n => n.id !== 'component:server');
     open.push({ id: 'component:server', name: 'server', kind: 'component', species: 'modulo', parent: null });
-    nodes.push(
-      { id: 'file:server/routes.ts', name: 'routes.ts', kind: 'file', species: 'file', files: ['server/routes.ts'], location: 'internal', status: 'confirmed', group: 'component:server', evidence: [] },
-      { id: 'file:server/auth.ts', name: 'auth.ts', kind: 'file', species: 'file', files: ['server/auth.ts'], location: 'internal', status: 'confirmed', group: 'component:server', evidence: [] },
-      { id: 'file:server/payments.ts', name: 'payments.ts', kind: 'file', species: 'file', files: ['server/payments.ts'], location: 'internal', status: 'confirmed', group: 'component:server', evidence: [] },
-      { id: 'file:server/jobs.ts', name: 'jobs.ts', kind: 'file', species: 'file', files: ['server/jobs.ts'], location: 'internal', status: 'confirmed', group: 'component:server', evidence: [] },
-    );
+    if (mode.bigGroup) {
+      nodes.push(...blockChildren('component:server', bigFiles('server'), opened));
+    } else {
+      nodes.push(
+        { id: 'file:server/routes.ts', name: 'routes.ts', kind: 'file', species: 'file', files: ['server/routes.ts'], location: 'internal', status: 'confirmed', group: 'component:server', evidence: [] },
+        { id: 'file:server/auth.ts', name: 'auth.ts', kind: 'file', species: 'file', files: ['server/auth.ts'], location: 'internal', status: 'confirmed', group: 'component:server', evidence: [] },
+        { id: 'file:server/payments.ts', name: 'payments.ts', kind: 'file', species: 'file', files: ['server/payments.ts'], location: 'internal', status: 'confirmed', group: 'component:server', evidence: [] },
+        { id: 'file:server/jobs.ts', name: 'jobs.ts', kind: 'file', species: 'file', files: ['server/jobs.ts'], location: 'internal', status: 'confirmed', group: 'component:server', evidence: [] },
+      );
+    }
   }
   const filtered = applyNatureFilter(nodes, open, edges, natures, filterMode);
   return {
@@ -309,10 +339,20 @@ export const respond = async route => {
   if (path === '/api/app/graph') {
     if (mode.graphStatus !== 200) return route.fulfill({ status: mode.graphStatus, json: { error: 'grafo non letto' } });
     const open = JSON.parse(url.searchParams.get('open') || '[]');
+    graphRequests.push({ open });
+    const bad = orphanBlock(open);
+    if (bad) return route.fulfill({ status: 400, json: { error: `the graph shows no group to open: ${JSON.stringify(bad)}` } });
     const natures = url.searchParams.has('natures') ? JSON.parse(url.searchParams.get('natures')) : null;
     const filterMode = url.searchParams.get('mode') || 'highlight';
-    const base = open.length ? { ...graph, open: [{ ...groups[0], parent: null }],
-      nodes: [{ ...groups[0], id: 'child', name: 'main.ts', kind: 'file', files: [], group: 'Client' }, groups[1]] } : graph;
+    const openSet = new Set(open);
+    let base = graph;
+    if (mode.bigGroup && openSet.has('Server')) {
+      const files = bigFiles('Server');
+      base = { ...graph, open: [{ ...groups[1], files, parent: null }], nodes: [groups[0], ...blockChildren('Server', files, openSet)] };
+    } else if (openSet.has('Client')) {
+      base = { ...graph, open: [{ ...groups[0], parent: null }],
+        nodes: [{ ...groups[0], id: 'child', name: 'main.ts', kind: 'file', files: [], group: 'Client' }, groups[1]] };
+    }
     return route.fulfill({ json: { ...base, ...applyNatureFilter(base.nodes, base.open, base.edges, natures, filterMode) } });
   }
   if (path === '/api/app/premap') {
@@ -336,6 +376,8 @@ export const respond = async route => {
     const natures = url.searchParams.has('natures') ? JSON.parse(url.searchParams.get('natures')) : null;
     const filterMode = url.searchParams.get('mode') || 'highlight';
     viewRequests.push({ run: url.searchParams.get('run') ?? '', open, natures, mode: filterMode });
+    const bad = orphanBlock(open);
+    if (bad) return route.fulfill({ status: 400, json: { error: `the graph shows no group to open: ${JSON.stringify(bad)}` } });
     await new Promise(resolve => setTimeout(resolve, mode.exportDelay));
     if (mode.exportBusy > 0) {
       mode.exportBusy -= 1;
@@ -400,7 +442,7 @@ const fakeWindow = () => {
 };
 
 // Nothing fails or waits.
-export const quiet = () => Object.assign(mode, { graphStatus: 200, premapStatus: 200, premapDelay: 0, exportBroken: false, exportDelay: 0, exportBusy: 0, layoutLost: false, pathsBroken: false, marks: true });
+export const quiet = () => Object.assign(mode, { graphStatus: 200, premapStatus: 200, premapDelay: 0, exportBroken: false, exportDelay: 0, exportBusy: 0, layoutLost: false, pathsBroken: false, marks: true, bigGroup: false });
 
 // A page of its own, with the choices it starts from.
 export const opened = async (browser, { width, scheme = 'dark', own = false }) => {

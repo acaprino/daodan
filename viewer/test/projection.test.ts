@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { flowDetailUrl, flowListUrl, viewUrl } from '../src/model.ts';
 import {
-  filterView, findNodeForFile, flowOverlay, openWithout, parseFlowDetail, parseFlowList, parseView, toggledGroup,
+  blockCount, blockGroupOf, filterView, findNodeForFile, flowOverlay, isMoreBlock, openWithout, parseFlowDetail, parseFlowList, parseView, toggledGroup,
 } from '../src/projection.ts';
 import type { FlowDetail, View } from '../src/projection.ts';
 
@@ -65,7 +65,7 @@ test('filterView filters visible nodes by text, keeps open-group frames around m
   assert.deepEqual([none.nodes.length, none.open.length, none.filtered], [0, 0, 4]);
 });
 
-test('openWithout removes nested open groups and toggledGroup reports the outermost change', () => {
+test('openWithout removes nested open groups, their more: blocks, and toggledGroup reports the outermost change', () => {
   const nested: View = {
     ...SAMPLE_VIEW,
     open: [
@@ -73,10 +73,34 @@ test('openWithout removes nested open groups and toggledGroup reports the outerm
       { id: 'file:web/checkout.tsx', name: 'checkout.tsx', parent: 'component:web' },
     ],
   };
-  assert.deepEqual(openWithout(['component:web', 'file:web/checkout.tsx', 'component:server'], nested, 'component:web'), ['component:server']);
+  assert.deepEqual(
+    openWithout(
+      ['component:web', 'more:component:web#1', 'file:web/checkout.tsx', 'more:file:web/checkout.tsx#1', 'component:server', 'more:component:server#1'],
+      nested,
+      'component:web',
+    ),
+    ['component:server', 'more:component:server#1'],
+  );
+  assert.deepEqual(openWithout(['component:web', 'more:component:web#1', 'component:server'], null, 'component:web'), ['component:server']);
   assert.equal(toggledGroup({ ...SAMPLE_VIEW, open: [] }, SAMPLE_VIEW), 'component:web');
   assert.equal(toggledGroup(SAMPLE_VIEW, { ...SAMPLE_VIEW, open: [] }), 'component:web');
   assert.equal(toggledGroup(SAMPLE_VIEW, SAMPLE_VIEW), null);
+});
+
+test('more: block helpers identify blocks, extract their owner group and read hidden counts', () => {
+  assert.equal(isMoreBlock({ id: 'more:component:big#1', kind: 'more' }), true);
+  assert.equal(isMoreBlock({ id: 'more:component:big#1' }), true);
+  assert.equal(isMoreBlock({ id: 'component:big', kind: 'component' }), false);
+  assert.equal(blockGroupOf('more:component:big#1'), 'component:big');
+  assert.equal(blockGroupOf('more:directory:src/a#b#2'), 'directory:src/a#b');
+  assert.equal(blockGroupOf('more:component:big'), null);
+  assert.equal(blockGroupOf('more:#1'), null);
+  assert.equal(blockGroupOf('more:component:big#x'), null);
+  assert.equal(blockGroupOf('component:big'), null);
+  // N comes from «altri N» even when directories inside hold more files than N; otherwise falls back to files/members.
+  assert.equal(blockCount({ id: 'more:g#1', kind: 'more', name: 'altri 132', files: Array(250).fill('a.ts') }), 132);
+  assert.equal(blockCount({ id: 'more:g#1', kind: 'more', name: 'blocco', files: [], members: ['s1', 's2'] }), 2);
+  assert.equal(blockCount({ id: 'component:big', kind: 'component', name: 'big', files: ['a.ts'] }), undefined);
 });
 
 test('findNodeForFile resolves visible files directly, closed groups by member files, and respects meta.target', () => {

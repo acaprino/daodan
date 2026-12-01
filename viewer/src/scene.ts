@@ -5,7 +5,7 @@ import { legendOf, LINES } from './lines.ts';
 import type { LineKind } from './lines.ts';
 import { nodeMeta, nodeName, thingIcon } from './names.ts';
 import { isViaEdge, litLabel, viaLabel } from './natures.ts';
-import { flowOverlay, isOpenGroup, markOf, opens, outside } from './projection.ts';
+import { blockCount, flowOverlay, isMoreBlock, isOpenGroup, markOf, opens, outside } from './projection.ts';
 import type { FlowDetail, FlowEdge, OpenGroup, Thing, ViewEdge, ViewNode } from './projection.ts';
 import { viewEdgeId } from './state.ts';
 import { LINK_LABEL, proofLabel, relationCounts } from './words.ts';
@@ -89,6 +89,7 @@ export function graphOf({ nodes, open, edges, flow }: Drawing): LayoutGraph {
 }
 
 function hiddenCountOf(node: ViewNode): number | undefined {
+  if (isMoreBlock(node)) return blockCount(node);
   if (!opens(node) || node.kind === 'file') return undefined;
   const count = node.files.length || (node.members?.length ?? 0);
   return count > 0 ? count : undefined;

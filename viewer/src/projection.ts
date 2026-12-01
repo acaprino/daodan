@@ -115,21 +115,56 @@ export function parseFlowDetail(json: unknown): FlowDetail {
 export const isOpenGroup = (thing: Thing): thing is OpenGroup => 'parent' in thing;
 export const outside = (n: { location?: string }): number => Number(n.location === 'external');
 export const opens = (n: ViewNode): boolean => n.files.length > 0 || (n.members ?? []).length > 0;
+export const isMoreBlock = (node: { id: string; kind?: string }): boolean => node.kind === 'more' || node.id.startsWith('more:');
+
+// Synthetic block identifier `more:<group>#<k>` (`app_view._block`); regex matches only the numeric block suffix (no grammar).
+const BLOCK_SUFFIX = /^\d+$/;
+export function blockGroupOf(id: string): string | null {
+  if (!id.startsWith('more:')) return null;
+  const hash = id.lastIndexOf('#');
+  if (hash <= 5 || !BLOCK_SUFFIX.test(id.slice(hash + 1))) return null;
+  return id.slice(5, hash);
+}
+
+// Hidden item count on a `more:` block («altri N»): reads N from the server's label, falling back to held files or members.
+export function blockCount(node: { id: string; kind?: string; name: string; files: readonly string[]; members?: readonly string[] }): number | undefined {
+  if (!isMoreBlock(node)) return undefined;
+  if (node.name.startsWith('altri ')) {
+    const parsed = Number(node.name.slice('altri '.length).trim());
+    if (Number.isInteger(parsed) && parsed > 0) return parsed;
+  }
+  const count = node.files.length || (node.members?.length ?? 0);
+  return count > 0 ? count : undefined;
+}
+
 export const thingById = (view: View | null, id: string | null): Thing | undefined =>
   (id === null ? undefined : view?.nodes.find(n => n.id === id) ?? view?.open.find(g => g.id === id));
 export const markOf = (thing: Thing): string | undefined =>
   (isOpenGroup(thing) ? null : thing.mark) ?? frameworkMark(thing.projects ?? []);
 
-// The groups left open when `id` closes: any open group nested inside `id` closes too.
-export function openWithout(open: readonly string[], view: View | null, id: string): string[] {
+type OpenHierarchy = { open: readonly { id: string; parent: string | null }[] };
+
+// The groups left open when `id` closes: nested open groups and any `more:<group>#<k>` blocks belonging to them close too.
+export function openWithout(open: readonly string[], view: OpenHierarchy | null, id: string): string[] {
   const gone = closedSet(view, id);
-  return open.filter(item => !gone.has(item));
+  return open.filter(item => {
+    if (gone.has(item)) return false;
+    const owner = blockGroupOf(item);
+    return owner === null || !gone.has(owner);
+  });
 }
 
-export function closedSet(view: View | null, id: string): Set<string> {
+export function closedSet(view: OpenHierarchy | null, id: string): Set<string> {
   const gone = new Set([id]);
-  for (const group of view?.open ?? []) {
-    if (group.parent !== null && gone.has(group.parent)) gone.add(group.id);
+  const groups = view?.open ?? [];
+  for (let grew = true; grew;) {
+    grew = false;
+    for (const group of groups) {
+      if (group.parent !== null && gone.has(group.parent) && !gone.has(group.id)) {
+        gone.add(group.id);
+        grew = true;
+      }
+    }
   }
   return gone;
 }

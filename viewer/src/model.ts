@@ -92,8 +92,16 @@ export function useExplorer(run: string, enabled: boolean, version: number, read
       })
       .catch(reason => {
         if (!wanted()) return;
+        const cause = causeOf(reason);
+        // Server refusal for an open id (`app_view._open`): drop that id and keep the rest of the map open.
+        const refused = openIds.length > 0 && /to open: (".*")$/.exec(cause);
+        if (refused) {
+          setViewLoading(false);
+          dispatch({ type: 'dropOpen', id: JSON.parse(refused[1]) as string, reason: cause });
+          return;
+        }
         setViewLoading(false);
-        setFailure(causeOf(reason));
+        setFailure(cause);
       });
     return () => { viewAsk.current += 1; };
   }, [enabled, run, settledRun, openKey, natureQuery, version, reload]);

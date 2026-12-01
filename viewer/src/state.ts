@@ -108,7 +108,7 @@ export function reduce(state: ExplorerState, action: Action): ExplorerState {
     case 'dropOpen':
       return {
         ...state,
-        open: state.open.filter(item => item !== action.id),
+        open: openWithout(state.open, null, action.id),
         warning: action.reason ?? null,
       };
     case 'syncView': {

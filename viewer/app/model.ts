@@ -3,6 +3,7 @@
 import type { Notify } from '@acaprino/imago';
 import { causeOf, whenFree } from '../src/http.ts';
 import { markAddress } from '../src/marks.ts';
+import { blockGroupOf } from '../src/projection.ts';
 import { FAILURE } from '../src/words.ts';
 import {
   commandList, confirmBody, confirmedWords, draftOf, ENV_NAME_RE, ENV_NONE, ENV_USER, isReady, PRESELECTED, removeBody, removedWords, runBody,
@@ -423,7 +424,10 @@ export function createModel(host: Host) {
   // A group chosen on the graph screen, which shows its details.
   const chosen = (graphRoot: string, graphOpen = now.kept.graphOpen) => set({ kept: { ...now.kept, graphRoot, graphOpen }, groupWanted: true });
   function openGroup(id: string) {
-    chosen(id, [...new Set([...now.kept.graphOpen, id])]);
+    const nextOpen = [...new Set([...now.kept.graphOpen, id])];
+    // Expanding a `more:` block adds children inside the already-open parent group without changing root or opening an inspector.
+    if (blockGroupOf(id) !== null) keep({ graphOpen: nextOpen });
+    else chosen(id, nextOpen);
     loadGraph();
   }
   function closeGroup(id: string) {  // the group closed is chosen again

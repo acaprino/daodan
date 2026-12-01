@@ -7,6 +7,7 @@ import type { Layout, LayoutGraph } from '../src/layoutClient.ts';
 import { legendOf, LINES } from '../src/lines.ts';
 import type { LineKind } from '../src/lines.ts';
 import { isViaEdge, litLabel } from '../src/natures.ts';
+import { blockCount, isMoreBlock } from '../src/projection.ts';
 import type { ImageOf } from '../src/scene.ts';
 import { graphEdgeId, isOpenGroup, markOf, nodeFacts, nodeName, opens, outside, relationWords } from './graph.ts';
 import type { Graph, GraphEdge, GraphNode, OpenGroup, Thing } from './graph.ts';
@@ -49,10 +50,12 @@ function drawn(thing: Thing, imageOf: ImageOf, layout?: Layout, natures?: readon
   const external = thing.location === 'external';
   const baseDetail = external ? thing.node_type || undefined : nodeFacts(thing);  // «esterno» is the canvas's own word
   const lit = litLabel(thing.lit, natures);
+  const hiddenCount = isMoreBlock(thing) ? blockCount(thing) : undefined;
   return {
     ...place, ...face,
     external, detail: [lit, baseDetail].filter(Boolean).join(' · ') || undefined,
     open: opens(thing) ? false : undefined, group: thing.group ?? undefined,
+    ...(hiddenCount !== undefined ? { hiddenCount } : {}),
     ...(thing.dim ? { dimmed: true } : {}),
   };
 }

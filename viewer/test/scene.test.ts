@@ -180,3 +180,14 @@ test('nature filter sets dimmed on non-matching nodes, lit count on closed group
   assert.equal(via.label, 'attraverso 1 · 1 utilizzo');
   assert.equal(via.labelShown, 'always');
 });
+
+test('a more: block draws as a closed group with its «altri N» name, hiddenCount N and gruppo label', () => {
+  const open: OpenGroup[] = [{ id: 'component:web', name: 'web', kind: 'component', species: 'modulo', parent: null }];
+  const block: ViewNode = {
+    id: 'more:component:web#1', name: 'altri 132', kind: 'more', species: 'gruppo',
+    files: Array.from({ length: 200 }, (_, n) => `web/f${n}.ts`), location: 'internal', status: 'confirmed', group: 'component:web',
+  };
+  const drawn = scene(drawing({ nodes: [block], open, edges: [] }));
+  const item = node(drawn, 'more:component:web#1')!;
+  assert.deepEqual([item.label, item.open, item.group, item.hiddenCount, item.icon, item.detail], ['altri 132', false, 'component:web', 132, 'layers', 'gruppo']);
+});

@@ -6,7 +6,7 @@ import type { Symbols } from './snapshot.ts';
 
 export type Row = { name: string; about: string };  // a line of a list, and the note under it
 
-const KIND: Record<string, string> = { directory: 'Directory selezionata', file: 'File selezionato', symbol: 'Simbolo selezionato' };
+const KIND: Record<string, string> = { directory: 'Directory selezionata', file: 'File selezionato', symbol: 'Simbolo selezionato', more: 'Gruppo selezionato' };
 export const whatIs = (thing: Thing) =>
   (!isOpenGroup(thing) && thing.location === 'external' ? 'Nodo esterno selezionato' : KIND[thing.kind ?? ''] ?? 'Modulo selezionato');
 export function stateOf(thing: Thing): string {

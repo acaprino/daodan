@@ -114,3 +114,15 @@ test('nature filter dims non-matching nodes, labels lit closed groups and keeps 
   assert.equal(drawn.edges[0].label, 'attraverso 1 · 1 chiamata');
   assert.equal(drawn.edges[0].labelShown, 'always');
 });
+
+test('a more: block renders as a closed group with its «altri N» name and hiddenCount N inside its parent frame', () => {
+  const open: OpenGroup[] = [{ id: 'Server', name: 'Server', kind: 'directory', parent: null }];
+  const block = node('more:Server#1', {
+    name: 'altri 132', kind: 'more', species: 'gruppo', group: 'Server',
+    files: Array.from({ length: 132 }, (_, n) => `Server/f${n}.ts`),
+  });
+  const drawn = sceneOf({ nodes: [node('Client'), block], open, edges: [] });
+  const item = drawn.nodes.find(n => n.id === 'more:Server#1')!;
+  assert.deepEqual([item.label, item.open, item.group, item.hiddenCount, item.icon, item.detail], ['altri 132', false, 'Server', 132, 'layers', '132 file · confermato']);
+  assert.equal(drawn.nodes.find(n => n.id === 'Client')?.hiddenCount, undefined);
+});

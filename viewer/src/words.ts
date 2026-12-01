@@ -82,7 +82,7 @@ export const MORE = {
 
 export const TYPE_LABEL: Record<string, string> = {
   component: 'componente', feature: 'funzionalità', external: 'esterno', build: 'unità di build', directory: 'cartella',
-  file: 'file', symbol: 'simbolo', store: 'dato', group: 'gruppo', virtual: 'fuori dalle unità di build',
+  file: 'file', symbol: 'simbolo', store: 'dato', group: 'gruppo', more: 'gruppo', virtual: 'fuori dalle unità di build',
 };
 export const STATUS_LABEL: Record<string, string> = { confirmed: 'confermato', inferred: 'inferito', incomplete: 'incompleto', proposed: 'proposto' };
 export const FRESHNESS_LABEL: Record<string, string> = {

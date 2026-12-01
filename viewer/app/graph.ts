@@ -2,6 +2,7 @@
 import { frameworkMark } from '../src/marks.ts';
 import { natureParams, normalizeNatures, viaLabel } from '../src/natures.ts';
 import type { Nature } from '../src/natures.ts';
+import { isMoreBlock, openWithout as openWithoutShared } from '../src/projection.ts';
 import { number, plural, proofLabel, relationCounts, STATUS_LABEL } from '../src/words.ts';
 import type { Kept } from './storage.ts';
 
@@ -51,12 +52,9 @@ export const thingById = (graph: Graph | null, id: string): Thing | undefined =>
   graph?.nodes.find(n => n.id === id) ?? graph?.open.find(group => group.id === id);
 export const nodeById = (graph: Graph, id: string): GraphNode | undefined => graph.nodes.find(n => n.id === id) ?? graph.nodes[0];
 
-// The groups left open when `id` closes: those open inside it close too.
-export function openWithout(graphOpen: string[], graph: Graph | null, id: string): string[] {
-  const gone = new Set([id]);
-  for (const group of graph?.open ?? []) if (group.parent !== null && gone.has(group.parent)) gone.add(group.id);
-  return graphOpen.filter(item => !gone.has(item));
-}
+// The groups left open when `id` closes: nested open groups and any `more:<group>#<k>` blocks belonging to them close too.
+export const openWithout = (graphOpen: string[], graph: Graph | null, id: string): string[] =>
+  openWithoutShared(graphOpen, graph, id);
 
 // The group opened or closed from one reading of the graph to the next, the outermost of them: what closes closes what is inside it.
 export function toggledGroup(before: Graph | null, after: Graph | null): string | null {
@@ -106,6 +104,7 @@ export const nodeName = (n: { kind?: string; name: string }) => (n.kind === 'dir
 export const nodeState = (n: GraphNode) => (n.location === 'external' ? 'esterno' : STATUS_LABEL[n.status ?? ''] || n.status || 'senza stato');
 export function nodeFacts(n: GraphNode): string {
   if (n.location === 'external') return [n.node_type, 'esterno'].filter(Boolean).join(' · ');
+  if (isMoreBlock(n) && n.files.length === 0 && (n.members?.length ?? 0) > 0) return `${n.members!.length} elementi · ${nodeState(n)}`;
   return n.kind === 'symbol' ? ['righe ' + (n.lines ?? []).join('–'), n.members ? `${n.members.length} simboli` : '', n.node_type].filter(Boolean).join(' · ')
     : `${n.files.length} file · ${nodeState(n)}`;
 }

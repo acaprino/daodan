@@ -5,6 +5,7 @@ import { DescriptionList } from '@acaprino/sigrid/components';
 import { EdgeDetailsContent } from '../src/edge-details.tsx';
 import { Fold, FoldedList, List, Listed } from '../src/listed.tsx';
 import { Mark } from '../src/mark.tsx';
+import { isMoreBlock } from '../src/projection.ts';
 import { Failed, Loading } from '../src/states.tsx';
 import { CATEGORY_LABEL, MORE, number } from '../src/words.ts';
 import type { Detail } from './frame.tsx';
@@ -116,7 +117,7 @@ function GroupDetails({ id }: { id: string }) {
       {proven.length > 0
         && <FoldedList label={`Prove delle chiamate (${number(proven.length)})`} items={proven.map(edge => line(proofRow(graph, edge)))} />}
     </Section>
-    {n && <NodeProject id={n.id} name={n.name} description={n.responsibility ?? ''} />}
+    {n && !isMoreBlock(n) && <NodeProject id={n.id} name={n.name} description={n.responsibility ?? ''} />}
     {thing.projects && <Stack projects={thing.projects} others={thing.other_dependencies} />}
     {thing.kind === 'file' && <FileSymbols file={id} />}
     {n && <Section title="Evidenze" level={3} icon={<Icon name="quote" />}>

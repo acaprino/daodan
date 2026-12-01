@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import {
-  askRequests, checkRequests, commandRequests, engineRequests, errors, fresh, graph, groups, hostRequests, markRequests, marksAsked, mode, opened, plan, planDone, quiet,
+  askRequests, checkRequests, commandRequests, engineRequests, errors, fresh, graph, graphRequests, groups, hostRequests, markRequests, marksAsked, mode, opened, plan, planDone, quiet,
   respond, run, selectRequests, stream, viewRequests, visualJsonRequests,
 } from './serve.mjs';
 
@@ -1092,6 +1092,23 @@ try {
     await thing('Client').locator('svg').waitFor({ state: 'detached' });
     assert.ok(await thing('Client').locator('img').evaluate(img => img.naturalWidth > 0));
     mode.marks = false;
+    // Large group blocks (T2.D.8): a 432-file group opens as 300 files + «altri 132», opening the block loads all 432,
+    // and closing the parent group drops its block id from graphOpen with no refusal notice.
+    mode.bigGroup = true;
+    const beforeBigApp = graphRequests.length;
+    await button(canvas, 'Apri Server').click();
+    await panel.getByText(/^Codice · 302 \/ 302 nodi/).waitFor();
+    await canvas.getByRole('button', { name: 'altri 132, contiene 132 elementi, 132 file · confermato', exact: true }).waitFor();
+    await button(canvas, 'Apri altri 132').click();
+    await panel.getByText(/^Codice · 433 \/ 433 nodi/).waitFor();
+    await button(canvas, 'Apri altri 132').waitFor({ state: 'detached' });
+    mode.bigGroup = false;
+    await button(canvas, 'Chiudi Server').click();
+    await panel.getByText(/^Codice · 2 \/ 2 nodi/).waitFor();
+    await thing('Server').waitFor();
+    assert.equal(await page.getByText(/non si può più aprire/).count(), 0);
+    assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('daodan-app-v3')).graphOpen), []);
+    assert.deepEqual(graphRequests.slice(beforeBigApp).map(r => r.open), [['Server'], ['Server', 'more:Server#1'], []]);
     // The things move, by the keys too, and one button puts them back.
     await thing('Server').focus();
     await page.keyboard.press('Alt+ArrowDown');
@@ -1582,6 +1599,25 @@ try {
   await main.getByRole('button', { name: 'Azzera filtri (0 nascosti)' }).click();
   await natureBtn('Evidenzia').click();
   await panel.getByText('Codice · Fisico · 8 nodi · 7 relazioni visibili', { exact: true }).waitFor();
+  await fitAll();
+  // Large group blocks on the map (T2.D.8): 432 files open as 300 + «altri 132», expanding the block loads all 432,
+  // and closing the parent group clears the block id from open with no server refusal or warning.
+  mode.bigGroup = true;
+  const beforeBigMap = viewRequests.length;
+  await opens('server').click();
+  await frame('server').waitFor();
+  await panel.getByText('Codice · Fisico · 308 nodi · 7 relazioni visibili', { exact: true }).waitFor();
+  await canvas.getByRole('button', { name: 'altri 132, contiene 132 elementi, gruppo', exact: true }).waitFor();
+  await opens('altri 132').click();
+  await panel.getByText('Codice · Fisico · 439 nodi · 7 relazioni visibili', { exact: true }).waitFor();
+  await opens('altri 132').waitFor({ state: 'detached' });
+  mode.bigGroup = false;
+  await closes('server').click();
+  await frame('server').waitFor({ state: 'detached' });
+  await panel.getByText('Codice · Fisico · 8 nodi · 7 relazioni visibili', { exact: true }).waitFor();
+  assert.equal(await main.getByRole('alert').count(), 0);
+  assert.equal(await main.getByText(/no group to open/).count(), 0);
+  assert.deepEqual(viewRequests.slice(beforeBigMap).map(r => r.open), [['component:server'], ['component:server', 'more:component:server#1'], []]);
   await fitAll();
   // A thing moves from the keyboard, and Riordina puts it back.
   await thing('Cliente').waitFor();

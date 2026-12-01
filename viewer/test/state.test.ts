@@ -38,6 +38,16 @@ test('toggleGroup opens and closes in place, closing nested open groups and lift
   // Closing the outer module also removes its open child file and lifts selection to the outer module.
   const webClosed = reduce(state, { type: 'toggleGroup', id: 'component:web', view: VIEW });
   assert.deepEqual([webClosed.open, webClosed.selected], [[], 'component:web']);
+  // Opening a more: block keeps it in open, and closing the parent group or dropOpen clears its blocks too.
+  const withBlocks = after(
+    { type: 'toggleGroup', id: 'component:web' },
+    { type: 'toggleGroup', id: 'more:component:web#1' },
+    { type: 'toggleGroup', id: 'file:web/checkout.tsx' },
+    { type: 'toggleGroup', id: 'more:file:web/checkout.tsx#1' },
+    { type: 'toggleGroup', id: 'component:server' },
+  );
+  assert.deepEqual(reduce(withBlocks, { type: 'toggleGroup', id: 'component:web', view: VIEW }).open, ['component:server']);
+  assert.deepEqual(reduce(withBlocks, { type: 'dropOpen', id: 'component:web' }).open, ['file:web/checkout.tsx', 'more:file:web/checkout.tsx#1', 'component:server']);
   assert.deepEqual(reduce(state, { type: 'closeGroups' }).open, []);
 });
 
