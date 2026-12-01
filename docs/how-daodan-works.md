@@ -105,7 +105,7 @@ Files and syntax trees are saved, while the ecosystems `shop/` uses are still un
 - **Output:** `stack.json` (`found` technologies with file and line evidence signs, plus the `tools` build-tool list).
 - **On failure:** Logs `checker_failed` with a remedy and continues.
 
-1. Run [`acaprino/stack-analyzer-daodan`](https://github.com/acaprino/stack-analyzer-daodan) (`1.27.6-daodan.8`, an expanded fork of Specfy's `stack-analyser` verified by SHA-256) in a clean temporary folder outside the project.
+1. Run [`acaprino/stack-analyzer-daodan`](https://github.com/acaprino/stack-analyzer-daodan) (`1.27.6-daodan.9`, an expanded fork of Specfy's `stack-analyser` verified by SHA-256) in a clean temporary folder outside the project.
 2. Scan URLs in syntax trees (`registry_hosts.py`) to mark referenced external service hosts as `mentioned` (never `declared`).
 3. Map IDs against pure-data metadata in `service-registry.json` (names, categories, marks, and UI surfaces, with no detection `if`s in Python).
 

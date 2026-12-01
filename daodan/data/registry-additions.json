@@ -1680,6 +1680,12 @@
    "type": "schermata"
   },
   {
+   "id": "customtkinter",
+   "surface": "desktop",
+   "site": "https://customtkinter.tomschimansky.com",
+   "by": "catalog"
+  },
+  {
    "id": "cypressci",
    "category": "tool",
    "by": "catalog",
@@ -1730,6 +1736,12 @@
    "category": "framework",
    "type": "altro",
    "site": "https://pub.dev/packages/test"
+  },
+  {
+   "id": "dash",
+   "type": "schermata",
+   "site": "https://dash.plotly.com",
+   "by": "catalog"
   },
   {
    "id": "dask",
@@ -3374,6 +3386,12 @@
    "type": "schermata"
   },
   {
+   "id": "ink",
+   "surface": "tui",
+   "site": "https://github.com/vadimdemedes/ink",
+   "by": "catalog"
+  },
+  {
    "id": "instana",
    "category": "service",
    "by": "catalog"
@@ -4576,6 +4594,11 @@
    "by": "model"
   },
   {
+   "id": "nicegui",
+   "site": "https://nicegui.io",
+   "by": "catalog"
+  },
+  {
    "id": "nodejs",
    "category": "tool",
    "by": "catalog"
@@ -4864,6 +4887,11 @@
    "type": "altro",
    "site": "https://pandas.pydata.org",
    "by": "model"
+  },
+  {
+   "id": "panel",
+   "site": "https://panel.holoviz.org",
+   "by": "catalog"
   },
   {
    "id": "papercut-smtp",
@@ -5354,6 +5382,13 @@
    "by": "catalog"
   },
   {
+   "id": "pywebview",
+   "surface": "webview",
+   "type": "dispositivo",
+   "site": "https://pywebview.flowrl.com",
+   "by": "catalog"
+  },
+  {
    "id": "pyyaml",
    "by": "corpus",
    "name": "PyYAML",
@@ -5501,12 +5536,13 @@
   },
   {
    "id": "ratatui",
-   "by": "catalog",
    "name": "Ratatui",
    "kind": "project",
    "category": "library",
    "type": "altro",
-   "site": "https://crates.io/crates/ratatui"
+   "site": "https://crates.io/crates/ratatui",
+   "surface": "tui",
+   "by": "catalog"
   },
   {
    "id": "ratatui",
@@ -5678,6 +5714,11 @@
    "id": "refinedev",
    "by": "model",
    "type": "schermata"
+  },
+  {
+   "id": "reflex",
+   "site": "https://reflex.dev",
+   "by": "catalog"
   },
   {
    "id": "rekaui",
@@ -6098,6 +6139,11 @@
    "kind": "project",
    "type": "altro",
    "category": "tool"
+  },
+  {
+   "id": "shiny",
+   "site": "https://shiny.posit.co/py/",
+   "by": "catalog"
   },
   {
    "id": "shopify.hydrogen",
@@ -6869,6 +6915,12 @@
    "by": "catalog"
   },
   {
+   "id": "textual",
+   "surface": "tui",
+   "site": "https://textual.textualize.io",
+   "by": "catalog"
+  },
+  {
    "id": "thirdweb",
    "name": "thirdweb",
    "kind": "service",
@@ -6943,6 +6995,12 @@
    "by": "model"
   },
   {
+   "id": "toga",
+   "surface": "desktop",
+   "site": "https://toga.beeware.org",
+   "by": "catalog"
+  },
+  {
    "id": "tokio",
    "category": "library",
    "by": "catalog"
@@ -7005,6 +7063,12 @@
    "id": "ts-rest",
    "by": "model",
    "type": "servizio o API"
+  },
+  {
+   "id": "tui-rs",
+   "surface": "tui",
+   "site": "https://github.com/fdehau/tui-rs",
+   "by": "catalog"
   },
   {
    "id": "turborepo",
@@ -7479,6 +7543,12 @@
    "type": "schermata",
    "site": "https://learn.microsoft.com/dotnet/desktop/wpf/",
    "surface": "windows",
+   "by": "catalog"
+  },
+  {
+   "id": "wxpython",
+   "surface": "desktop",
+   "site": "https://wxpython.org",
    "by": "catalog"
   },
   {

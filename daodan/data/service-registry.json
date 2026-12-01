@@ -1,7 +1,7 @@
 {
  "schema": "daodan/service-registry/v1",
  "versions": {
-  "stack-analyser": "1.27.6-daodan.8",
+  "stack-analyser": "1.27.6-daodan.9",
   "simple-icons": "16.37.0",
   "rune-brands": "0.1.0",
   "cncf-landscape": "75b47639d132b3a7afa31ecc84a90f61b8072dd6"
@@ -4449,6 +4449,7 @@
    "site": null,
    "mark": null,
    "from": [
+    "additions",
     "stack-analyser"
    ],
    "category": "framework",
@@ -4762,7 +4763,7 @@
    "id": "bulma",
    "name": "Bulma",
    "kind": "project",
-   "type": "altro",
+   "type": "schermata",
    "site": null,
    "mark": "marks/bulma.svg",
    "from": [
@@ -5556,7 +5557,7 @@
    "id": "chartjs",
    "name": "Chart.js",
    "kind": "project",
-   "type": "altro",
+   "type": "schermata",
    "site": "https://www.chartjs.org",
    "mark": "marks/chartjs.svg",
    "from": [
@@ -6763,7 +6764,7 @@
    "id": "compass",
    "name": "Compass",
    "kind": "project",
-   "type": "altro",
+   "type": "schermata",
    "site": null,
    "mark": null,
    "from": [
@@ -6900,6 +6901,7 @@
    "site": null,
    "mark": null,
    "from": [
+    "additions",
     "stack-analyser"
    ],
    "category": "framework",
@@ -7590,6 +7592,21 @@
    "support": "none"
   },
   {
+   "id": "customtkinter",
+   "name": "CustomTkinter",
+   "kind": "project",
+   "type": "schermata",
+   "site": "https://customtkinter.tomschimansky.com",
+   "mark": null,
+   "from": [
+    "additions",
+    "stack-analyser"
+   ],
+   "category": "framework",
+   "surface": "desktop",
+   "support": "partial"
+  },
+  {
    "id": "cyberark-conjur",
    "name": "CyberArk Conjur",
    "kind": "project",
@@ -7798,10 +7815,11 @@
    "id": "dash",
    "name": "Dash",
    "kind": "project",
-   "type": "altro",
-   "site": null,
+   "type": "schermata",
+   "site": "https://dash.plotly.com",
    "mark": "marks/dash.svg",
    "from": [
+    "additions",
     "simple-icons",
     "stack-analyser"
    ],
@@ -9325,7 +9343,7 @@
    "id": "egui",
    "name": "egui",
    "kind": "project",
-   "type": "altro",
+   "type": "schermata",
    "site": null,
    "mark": null,
    "from": [
@@ -9512,7 +9530,7 @@
    "id": "element-ui",
    "name": "Element UI",
    "kind": "project",
-   "type": "altro",
+   "type": "schermata",
    "site": null,
    "mark": null,
    "from": [
@@ -12049,6 +12067,7 @@
    "site": null,
    "mark": null,
    "from": [
+    "additions",
     "stack-analyser"
    ],
    "category": "framework",
@@ -12182,6 +12201,7 @@
    "site": null,
    "mark": null,
    "from": [
+    "additions",
     "stack-analyser"
    ],
    "category": "framework",
@@ -14506,13 +14526,15 @@
    "id": "ink",
    "name": "Ink",
    "kind": "project",
-   "type": "altro",
-   "site": null,
+   "type": "schermata",
+   "site": "https://github.com/vadimdemedes/ink",
    "mark": null,
    "from": [
+    "additions",
     "stack-analyser"
    ],
    "category": "framework",
+   "surface": "tui",
    "support": "partial"
   },
   {
@@ -14828,6 +14850,7 @@
    "site": null,
    "mark": "marks/iris.svg",
    "from": [
+    "additions",
     "simple-icons",
     "stack-analyser"
    ],
@@ -15071,6 +15094,7 @@
    "site": null,
    "mark": null,
    "from": [
+    "additions",
     "stack-analyser"
    ],
    "category": "framework",
@@ -15299,7 +15323,7 @@
    "id": "jquery",
    "name": "jQuery",
    "kind": "project",
-   "type": "altro",
+   "type": "schermata",
    "site": "https://jquery.com",
    "mark": "marks/jquery.svg",
    "from": [
@@ -15314,7 +15338,7 @@
    "id": "jquery-ui",
    "name": "jQuery UI",
    "kind": "project",
-   "type": "altro",
+   "type": "schermata",
    "site": null,
    "mark": null,
    "from": [
@@ -16185,7 +16209,7 @@
    "id": "knockout",
    "name": "Knockout",
    "kind": "project",
-   "type": "altro",
+   "type": "schermata",
    "site": null,
    "mark": null,
    "from": [
@@ -18204,6 +18228,7 @@
    "site": null,
    "mark": "marks/livewire.svg",
    "from": [
+    "additions",
     "simple-icons",
     "stack-analyser"
    ],
@@ -19089,6 +19114,7 @@
    "site": null,
    "mark": null,
    "from": [
+    "additions",
     "stack-analyser"
    ],
    "category": "framework",
@@ -20975,6 +21001,7 @@
    "site": null,
    "mark": null,
    "from": [
+    "additions",
     "stack-analyser"
    ],
    "category": "framework",
@@ -21091,7 +21118,7 @@
    "id": "ng-bootstrap",
    "name": "ng-bootstrap",
    "kind": "project",
-   "type": "altro",
+   "type": "schermata",
    "site": null,
    "mark": null,
    "from": [
@@ -21166,6 +21193,20 @@
    ],
    "category": "service",
    "support": "full"
+  },
+  {
+   "id": "nicegui",
+   "name": "NiceGUI",
+   "kind": "project",
+   "type": "schermata",
+   "site": "https://nicegui.io",
+   "mark": null,
+   "from": [
+    "additions",
+    "stack-analyser"
+   ],
+   "category": "framework",
+   "support": "partial"
   },
   {
    "id": "nightingale",
@@ -23391,6 +23432,20 @@
    "support": "none"
   },
   {
+   "id": "panel",
+   "name": "Panel",
+   "kind": "project",
+   "type": "schermata",
+   "site": "https://panel.holoviz.org",
+   "mark": null,
+   "from": [
+    "additions",
+    "stack-analyser"
+   ],
+   "category": "framework",
+   "support": "partial"
+  },
+  {
    "id": "panweidb",
    "name": "PanWeiDB",
    "kind": "project",
@@ -24618,6 +24673,7 @@
    "site": null,
    "mark": null,
    "from": [
+    "additions",
     "stack-analyser"
    ],
    "category": "service",
@@ -25274,6 +25330,21 @@
    "support": "none"
   },
   {
+   "id": "pywebview",
+   "name": "pywebview",
+   "kind": "project",
+   "type": "dispositivo",
+   "site": "https://pywebview.flowrl.com",
+   "mark": null,
+   "from": [
+    "additions",
+    "stack-analyser"
+   ],
+   "category": "framework",
+   "surface": "webview",
+   "support": "partial"
+  },
+  {
    "id": "pyyaml",
    "name": "PyYAML",
    "kind": "project",
@@ -25873,6 +25944,7 @@
     "stack-analyser"
    ],
    "category": "library",
+   "surface": "tui",
    "support": "partial"
   },
   {
@@ -25985,7 +26057,7 @@
    "id": "react-bootstrap",
    "name": "React Bootstrap",
    "kind": "project",
-   "type": "altro",
+   "type": "schermata",
    "site": null,
    "mark": "marks/react-bootstrap.svg",
    "from": [
@@ -26142,7 +26214,7 @@
    "id": "reactstrap",
    "name": "Reactstrap",
    "kind": "project",
-   "type": "altro",
+   "type": "schermata",
    "site": null,
    "mark": null,
    "from": [
@@ -26339,6 +26411,21 @@
    "from": [
     "additions",
     "rune-brands",
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "framework",
+   "support": "partial"
+  },
+  {
+   "id": "reflex",
+   "name": "Reflex",
+   "kind": "project",
+   "type": "schermata",
+   "site": "https://reflex.dev",
+   "mark": "marks/reflex.svg",
+   "from": [
+    "additions",
     "simple-icons",
     "stack-analyser"
    ],
@@ -26769,6 +26856,7 @@
    "site": null,
    "mark": "marks/rocket.svg",
    "from": [
+    "additions",
     "simple-icons",
     "stack-analyser"
    ],
@@ -28249,6 +28337,7 @@
    "site": null,
    "mark": null,
    "from": [
+    "additions",
     "stack-analyser"
    ],
    "category": "framework",
@@ -28265,6 +28354,20 @@
     "cncf-landscape"
    ],
    "support": "none"
+  },
+  {
+   "id": "shiny",
+   "name": "Shiny",
+   "kind": "project",
+   "type": "schermata",
+   "site": "https://shiny.posit.co/py/",
+   "mark": null,
+   "from": [
+    "additions",
+    "stack-analyser"
+   ],
+   "category": "framework",
+   "support": "partial"
   },
   {
    "id": "shipwright",
@@ -28491,6 +28594,7 @@
    "site": null,
    "mark": null,
    "from": [
+    "additions",
     "stack-analyser"
    ],
    "category": "framework",
@@ -29934,6 +30038,7 @@
    "site": null,
    "mark": null,
    "from": [
+    "additions",
     "stack-analyser"
    ],
    "category": "framework",
@@ -30233,7 +30338,7 @@
    "id": "styled-components",
    "name": "styled-components",
    "kind": "project",
-   "type": "altro",
+   "type": "schermata",
    "site": "https://styled-components.com/",
    "mark": "marks/styled-components.svg",
    "from": [
@@ -31379,6 +31484,22 @@
    "support": "none"
   },
   {
+   "id": "textual",
+   "name": "Textual",
+   "kind": "project",
+   "type": "schermata",
+   "site": "https://textual.textualize.io",
+   "mark": "marks/textual.svg",
+   "from": [
+    "additions",
+    "simple-icons",
+    "stack-analyser"
+   ],
+   "category": "framework",
+   "surface": "tui",
+   "support": "partial"
+  },
+  {
    "id": "thanos",
    "name": "Thanos",
    "kind": "project",
@@ -31689,6 +31810,21 @@
    "support": "full"
   },
   {
+   "id": "toga",
+   "name": "Toga",
+   "kind": "project",
+   "type": "schermata",
+   "site": "https://toga.beeware.org",
+   "mark": null,
+   "from": [
+    "additions",
+    "stack-analyser"
+   ],
+   "category": "framework",
+   "surface": "desktop",
+   "support": "partial"
+  },
+  {
    "id": "tokenetes",
    "name": "Tokenetes",
    "kind": "project",
@@ -31759,6 +31895,7 @@
    "site": null,
    "mark": null,
    "from": [
+    "additions",
     "stack-analyser"
    ],
    "category": "framework",
@@ -32095,13 +32232,15 @@
    "id": "tui-rs",
    "name": "tui-rs",
    "kind": "project",
-   "type": "altro",
-   "site": null,
+   "type": "schermata",
+   "site": "https://github.com/fdehau/tui-rs",
    "mark": null,
    "from": [
+    "additions",
     "stack-analyser"
    ],
    "category": "framework",
+   "surface": "tui",
    "support": "partial"
   },
   {
@@ -32201,6 +32340,7 @@
    "site": null,
    "mark": null,
    "from": [
+    "additions",
     "stack-analyser"
    ],
    "category": "framework",
@@ -32734,7 +32874,7 @@
    "id": "uwp",
    "name": "UWP",
    "kind": "project",
-   "type": "altro",
+   "type": "schermata",
    "site": null,
    "mark": null,
    "from": [
@@ -33710,6 +33850,7 @@
    "site": "https://www.warp.dev/",
    "mark": "marks/warp.svg",
    "from": [
+    "additions",
     "rune-brands",
     "simple-icons",
     "stack-analyser"
@@ -34486,6 +34627,21 @@
     "cncf-landscape"
    ],
    "support": "none"
+  },
+  {
+   "id": "wxpython",
+   "name": "wxPython",
+   "kind": "project",
+   "type": "schermata",
+   "site": "https://wxpython.org",
+   "mark": null,
+   "from": [
+    "additions",
+    "stack-analyser"
+   ],
+   "category": "framework",
+   "surface": "desktop",
+   "support": "partial"
   },
   {
    "id": "xai",

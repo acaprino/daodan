@@ -28,13 +28,13 @@ Identify every framework, library, build tool, toolchain, and external service e
 | [`daodan/core/service_registry.py`](../../daodan/core/service_registry.py) | Pure-data lookup over `service-registry.json` (`load`, `entry_category`), with zero detection rules | In `daodan/core/` |
 | [`daodan/core/registry_build.py`](../../daodan/core/registry_build.py) | Generates `service-registry.json` from the fork's catalogue + `registry-additions.json` + marks (Simple Icons / Rune Brands / CNCF Landscape), computes `support` (`full` / `partial` / `none`) and holds `READERS` | In `daodan/core/` |
 | [`daodan/core/technologies.py`](../../daodan/core/technologies.py) | Downstream attribution (`technologies.json`, run at the end of Step 4): merges signs by source rules (`merge`) and assigns declared technologies to each module (`derive`, `ensure`) | In `daodan/core/` |
-| `daodan/data/service-registry.json`, `registry-additions.json`, `marks/` | Pure-data catalog: canonical ID, name, `kind`, `category` (`framework`/`library`/`tool`/`service`), node type, site, SVG mark, UI `surface`, and computed `support` | Data catalog |
+| `daodan/data/service-registry.json`, `registry-additions.json`, `marks/` | Pure-data catalog: canonical ID, name, `kind`, `category` (`framework`/`library`/`tool`/`service`), node type, site, SVG mark, UI `surface` (including `tui`), and computed `support` | Data catalog |
 
 ## The expanded `stack-analyser` fork
 
 Daodan never maintains ad-hoc regexes in Python to guess frameworks or libraries. All technology recognition is delegated to [`acaprino/stack-analyzer-daodan`](https://github.com/acaprino/stack-analyzer-daodan), a fork of Specfy's `stack-analyser` expanded with Daodan's additional rules, build-tool coverage, and perimeter controls:
 
-- `stack_analyser.VERSION = "1.27.6-daodan.8"` is pinned and verified by `SHA256` on first download into `<shared_engine_dir>/stack-analyser/<VERSION>/`.
+- `stack_analyser.VERSION = "1.27.6-daodan.9"` is pinned and verified by `SHA256` on first download into `<shared_engine_dir>/stack-analyser/<VERSION>/`.
 - `package/dist/cli.mjs` runs on Daodan's pinned Node (`runtime.NODE_VERSION = "v22.23.4"`, verified via `SHASUMS256.txt` and requiring ≥ 1 GiB free disk) inside a temporary working directory outside every project, with all `NODE_*` environment variables stripped so caller `NODE_OPTIONS` or `NODE_PATH` cannot inject code.
 - Before invoking the fork, `stack_recognition.perimeter` writes a perimeter file listing `skipDirs` (folders containing no snapshot files) and `ignore` (symlinks, Step 1 `excluded` paths, and forbidden/secret files). The fork never opens ignored or secret paths.
 

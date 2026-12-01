@@ -592,3 +592,18 @@ def test_without_the_tool_no_build_tool_is_named_and_every_source_runs(tmp_path,
     monkeypatch.setattr(stack_analyser, "run", broken)
     record = stack_recognition.ensure(manifest, registry(PYTHON))
     assert record["tools"] is None and record["ran"] == ["registry_hosts"]
+
+
+def test_the_real_tool_recognizes_the_python_ui_frameworks(real_stack, tmp_path):
+    pyproject = (
+        '[project]\nname = "ui-suite"\ndependencies = [\n'
+        '  "customtkinter", "nicegui", "panel", "pywebview", "shiny", "textual", "toga", "wxPython"\n'
+        ']\n'
+    )
+    answer = recognized(tmp_path, {"pyproject.toml": pyproject, "rxconfig.py": "import reflex as rx\n"})
+    by_id = {e["id"]: e for e in answer["found"]}
+    for ident in ("customtkinter", "nicegui", "panel", "pywebview", "reflex", "shiny", "textual", "toga", "wxpython"):
+        assert ident in by_id, ident
+        assert by_id[ident]["category"] == "framework"
+        assert "subcategory" not in by_id[ident]
+

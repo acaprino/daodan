@@ -1,0 +1,427 @@
+"""Standalone UI detection and start-command resolution module (`daodan.ui`).
+
+Takes the technology list recognized by `stack-analyser` (`stack.json`'s `found` list, a raw `stack-analyser`
+component tree, or technology entries) and identifies which UI targets exist, what kind and surface each has,
+and the command required to start each one.
+
+Standard library only: zero dependencies on `daodan.core`.
+Until the dedicated small LLM is trained and wired in, `detect` runs as a deterministic black-box stub
+returning `state="stub"`, no targets, and an explicit `ui_model_unavailable` gap.
+
+CLI:
+    daodan ui check
+    daodan ui detect <stack.json | -> [--root DIR]
+"""
+from __future__ import annotations
+
+import argparse
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
+import json
+from pathlib import Path
+import posixpath
+import sys
+from typing import Protocol, TextIO
+
+SCHEMA = "daodan/ui/v1"
+SURFACES = ("web", "webview", "desktop", "tui", "android", "ios", "windows")
+STATES = ("ran", "stub")
+STUB_GAP_KIND = "ui_model_unavailable"
+MAX_INPUT_BYTES = 32 * 1024 * 1024
+_SIGN_OF = {"image": "package", "action": "package", "terraform": "package"}
+
+__all__ = [
+    "Detection",
+    "Gap",
+    "MAX_INPUT_BYTES",
+    "Model",
+    "SCHEMA",
+    "STATES",
+    "STUB_GAP_KIND",
+    "SURFACES",
+    "StackEntry",
+    "StackSign",
+    "StartCommand",
+    "UITarget",
+    "check",
+    "detect",
+    "main",
+    "normalize_stack",
+]
+
+
+def _nonempty_str(value: object, field: str) -> str:
+    if not isinstance(value, str) or not value.strip() or "\x00" in value:
+        raise ValueError(f"{field} must be a non-empty string without NUL bytes")
+    return value
+
+
+def _relative_folder(value: object, field: str) -> str:
+    text = _nonempty_str(value, field).strip()
+    has_drive = len(text) >= 2 and text[0].isascii() and text[0].isalpha() and text[1] == ":"
+    if has_drive or text.startswith(("/", "\\")):
+        raise ValueError(f"{field} must be a relative path inside the project: {value!r}")
+    normalized = posixpath.normpath(text.replace("\\", "/"))
+    if normalized == ".." or normalized.startswith("../"):
+        raise ValueError(f"{field} escapes the project root: {value!r}")
+    return normalized
+
+
+def _optional_rel_path(value: object, field: str) -> str | None:
+    if value is None:
+        return None
+    raw = _nonempty_str(value, field).strip().removeprefix("/")
+    return "." if not raw else _relative_folder(raw, field)
+
+
+def _positive_int(value: object, field: str, *, maximum: int | None = None) -> int:
+    if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+        raise ValueError(f"{field} must be a positive integer: {value!r}")
+    if maximum is not None and value > maximum:
+        raise ValueError(f"{field} must be at most {maximum}: {value!r}")
+    return value
+
+
+@dataclass(frozen=True, slots=True)
+class StackSign:
+    """One piece of evidence reported for a recognized technology."""
+
+    sign: str
+    value: str
+    path: str | None = None
+    line: int | None = None
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "sign", _nonempty_str(self.sign, "sign"))
+        object.__setattr__(self, "value", _nonempty_str(self.value, "value"))
+        object.__setattr__(self, "path", _optional_rel_path(self.path, "path"))
+        if self.line is not None:
+            object.__setattr__(self, "line", _positive_int(self.line, "line"))
+
+    def to_dict(self) -> dict[str, object]:
+        out: dict[str, object] = {"sign": self.sign, "value": self.value}
+        if self.path is not None:
+            out["path"] = self.path
+        if self.line is not None:
+            out["line"] = self.line
+        return out
+
+
+@dataclass(frozen=True, slots=True)
+class StackEntry:
+    """One recognized technology passed to `daodan.ui` from `stack-analyser`."""
+
+    id: str
+    signs: tuple[StackSign, ...] = ()
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "id", _nonempty_str(self.id, "id"))
+        if isinstance(self.signs, (str, bytes)) or not isinstance(self.signs, Sequence):
+            raise ValueError("signs must be a sequence of StackSign")
+        items = tuple(s if isinstance(s, StackSign) else _sign_from_mapping(s) for s in self.signs)
+        object.__setattr__(self, "signs", items)
+
+    def to_dict(self) -> dict[str, object]:
+        return {"id": self.id, "signs": [sign.to_dict() for sign in self.signs]}
+
+
+@dataclass(frozen=True, slots=True)
+class StartCommand:
+    """The command identified by `daodan.ui` to launch one UI target."""
+
+    argv: tuple[str, ...]
+    cwd: str = "."
+    port: int | None = None
+
+    def __post_init__(self) -> None:
+        if isinstance(self.argv, (str, bytes)) or not isinstance(self.argv, Sequence) or not self.argv:
+            raise ValueError("argv must be a non-empty sequence of command words")
+        words = tuple(_nonempty_str(word, "argv item") for word in self.argv)
+        object.__setattr__(self, "argv", words)
+        object.__setattr__(self, "cwd", _relative_folder(self.cwd, "cwd"))
+        if self.port is not None:
+            object.__setattr__(self, "port", _positive_int(self.port, "port", maximum=65535))
+
+    def to_dict(self) -> dict[str, object]:
+        out: dict[str, object] = {"argv": list(self.argv), "cwd": self.cwd}
+        if self.port is not None:
+            out["port"] = self.port
+        return out
+
+
+@dataclass(frozen=True, slots=True)
+class UITarget:
+    """A UI identified by `daodan.ui`, with its surface and start command."""
+
+    technology: str
+    kind: str
+    surface: str
+    root: str = "."
+    command: StartCommand | None = None
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "technology", _nonempty_str(self.technology, "technology"))
+        object.__setattr__(self, "kind", _nonempty_str(self.kind, "kind"))
+        if self.surface not in SURFACES:
+            raise ValueError(f"surface must be one of {', '.join(SURFACES)}: {self.surface!r}")
+        object.__setattr__(self, "root", _relative_folder(self.root, "root"))
+        if self.command is not None and not isinstance(self.command, StartCommand):
+            raise ValueError("command must be a StartCommand or None")
+
+    def to_dict(self) -> dict[str, object]:
+        out: dict[str, object] = {
+            "technology": self.technology,
+            "kind": self.kind,
+            "surface": self.surface,
+            "root": self.root,
+            "command": None if self.command is None else self.command.to_dict(),
+        }
+        return out
+
+
+@dataclass(frozen=True, slots=True)
+class Gap:
+    """Explicit gap emitted when `daodan.ui` cannot classify or start a UI."""
+
+    kind: str
+    detail: str
+    remedy: str | None = None
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "kind", _nonempty_str(self.kind, "kind"))
+        object.__setattr__(self, "detail", _nonempty_str(self.detail, "detail"))
+        if self.remedy is not None:
+            object.__setattr__(self, "remedy", _nonempty_str(self.remedy, "remedy"))
+
+    def to_dict(self) -> dict[str, object]:
+        out: dict[str, object] = {"kind": self.kind, "detail": self.detail}
+        if self.remedy is not None:
+            out["remedy"] = self.remedy
+        return out
+
+
+@dataclass(frozen=True, slots=True)
+class Detection:
+    """Complete immutable output of `daodan.ui.detect`."""
+
+    state: str
+    stack: tuple[StackEntry, ...]
+    targets: tuple[UITarget, ...] = ()
+    gaps: tuple[Gap, ...] = ()
+
+    def __post_init__(self) -> None:
+        if self.state not in STATES:
+            raise ValueError(f"state must be one of {', '.join(STATES)}: {self.state!r}")
+        object.__setattr__(self, "stack", tuple(self.stack))
+        object.__setattr__(self, "targets", tuple(self.targets))
+        object.__setattr__(self, "gaps", tuple(self.gaps))
+        if not all(isinstance(e, StackEntry) for e in self.stack):
+            raise ValueError("stack must contain StackEntry items")
+        if not all(isinstance(t, UITarget) for t in self.targets):
+            raise ValueError("targets must contain UITarget items")
+        if not all(isinstance(g, Gap) for g in self.gaps):
+            raise ValueError("gaps must contain Gap items")
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "schema": SCHEMA,
+            "state": self.state,
+            "stack": [entry.to_dict() for entry in self.stack],
+            "targets": [target.to_dict() for target in self.targets],
+            "gaps": [gap.to_dict() for gap in self.gaps],
+        }
+
+
+class Model(Protocol):
+    """Callable boundary for the small LLM backing `daodan.ui`."""
+
+    def __call__(
+        self,
+        stack: tuple[StackEntry, ...],
+        *,
+        root: Path | None = None,
+    ) -> tuple[Sequence[UITarget], Sequence[Gap]]: ...
+
+
+def _sign_from_mapping(item: object) -> StackSign:
+    if not isinstance(item, Mapping):
+        raise ValueError("sign must be a mapping or StackSign")
+    raw_kind = item.get("sign") or item.get("kind")
+    sign = _SIGN_OF.get(str(raw_kind), raw_kind)
+    line = item.get("line")
+    return StackSign(
+        sign=sign,  # type: ignore[arg-type]
+        value=item.get("value"),  # type: ignore[arg-type]
+        path=item.get("path"),  # type: ignore[arg-type]
+        line=None if line == 0 else line,  # type: ignore[arg-type]
+    )
+
+
+def _signs_from_component_tree(payload: Mapping[str, object]) -> tuple[StackEntry, ...]:
+    grouped: dict[str, dict[tuple[str, str, str | None, int | None], StackSign]] = {}
+    pending: list[object] = [payload]
+    while pending:
+        node = pending.pop()
+        if not isinstance(node, Mapping):
+            raise ValueError("stack-analyser component must be an object")
+        children = node.get("childs") or ()
+        evidence = node.get("evidence") or ()
+        if isinstance(children, (str, bytes)) or not isinstance(children, Sequence):
+            raise ValueError("component childs must be a list")
+        if isinstance(evidence, (str, bytes)) or not isinstance(evidence, Sequence):
+            raise ValueError("component evidence must be a list")
+        pending.extend(children)
+        for raw in evidence:
+            if not isinstance(raw, Mapping):
+                raise ValueError("evidence item must be an object")
+            tech = raw.get("tech")
+            kind = raw.get("kind")
+            if not tech or kind == "extension":
+                continue
+            sign = _sign_from_mapping(raw)
+            key = (sign.sign, sign.value, sign.path, sign.line)
+            grouped.setdefault(_nonempty_str(tech, "tech"), {})[key] = sign
+    return tuple(
+        StackEntry(
+            id=ident,
+            signs=tuple(sorted(signs.values(), key=lambda s: (s.sign, s.path or "", s.line or 0, s.value))),
+        )
+        for ident, signs in sorted(grouped.items())
+    )
+
+
+def normalize_stack(stack: object) -> tuple[StackEntry, ...]:
+    """Normalize `stack.json`, a `stack-analyser` payload, or an entry list into sorted `StackEntry` items."""
+    if isinstance(stack, Mapping):
+        if "found" in stack:
+            stack = stack["found"]
+        elif "evidence" in stack or "childs" in stack:
+            return _signs_from_component_tree(stack)
+        else:
+            raise ValueError("stack mapping must hold 'found' or stack-analyser 'evidence'/'childs'")
+    if isinstance(stack, (str, bytes)) or not isinstance(stack, Sequence):
+        raise ValueError("stack must be a sequence of technologies or a stack record")
+    merged: dict[str, dict[tuple[str, str, str | None, int | None], StackSign]] = {}
+    for item in stack:
+        if isinstance(item, StackEntry):
+            entry = item
+        elif isinstance(item, str):
+            entry = StackEntry(id=item)
+        elif isinstance(item, Mapping):
+            ident = item.get("id") if "id" in item else item.get("tech")
+            raw_signs = item.get("signs") or ()
+            if isinstance(raw_signs, (str, bytes)) or not isinstance(raw_signs, Sequence):
+                raise ValueError("entry signs must be a sequence")
+            entry = StackEntry(id=ident, signs=tuple(_sign_from_mapping(s) for s in raw_signs))  # type: ignore[arg-type]
+        else:
+            raise ValueError("each stack item must be a StackEntry, technology id string, or mapping")
+        bucket = merged.setdefault(entry.id, {})
+        for sign in entry.signs:
+            bucket[(sign.sign, sign.value, sign.path, sign.line)] = sign
+    return tuple(
+        StackEntry(
+            id=ident,
+            signs=tuple(sorted(signs.values(), key=lambda s: (s.sign, s.path or "", s.line or 0, s.value))),
+        )
+        for ident, signs in sorted(merged.items())
+    )
+
+
+def _resolve_root(root: Path | str | None) -> Path | None:
+    if root is None:
+        return None
+    text = str(root)
+    if not text.strip() or "\x00" in text:
+        raise ValueError("root must be a valid directory path")
+    return Path(root).resolve()
+
+
+def detect(
+    stack: object,
+    *,
+    root: Path | str | None = None,
+    model: Model | None = None,
+) -> Detection:
+    """Identify UIs and their start commands from `stack`.
+
+    When `model` is omitted, acts as a black-box stub until the dedicated small LLM is wired.
+    """
+    entries = normalize_stack(stack)
+    resolved_root = _resolve_root(root)
+    if model is None:
+        # shortcut: black-box stub returning no targets and ui_model_unavailable, upgrade when the trained small UI model is wired
+        gap = Gap(
+            kind=STUB_GAP_KIND,
+            detail="daodan.ui runs as a black-box stub until the small UI model is trained and wired",
+            remedy="set start commands in the project's commands list until the UI model is available",
+        )
+        return Detection(state="stub", stack=entries, targets=(), gaps=(gap,))
+    targets, gaps = model(entries, root=resolved_root)
+    return Detection(state="ran", stack=entries, targets=tuple(targets), gaps=tuple(gaps))
+
+
+def check() -> list[str]:
+    """Verify `daodan.ui` contract invariants; empty when healthy."""
+    sample = detect(())
+    problems: list[str] = []
+    if sample.state not in STATES:
+        problems.append(f"unexpected state: {sample.state!r}")
+    if sample.to_dict().get("schema") != SCHEMA:
+        problems.append(f"schema is not {SCHEMA}")
+    return problems
+
+
+def _read_input_bytes(source: str, stdin: TextIO) -> bytes:
+    if source == "-":
+        text = stdin.read(MAX_INPUT_BYTES + 1)
+        data = text.encode("utf-8")
+        if len(data) > MAX_INPUT_BYTES:
+            raise ValueError(f"stdin exceeds {MAX_INPUT_BYTES} bytes")
+        return data
+    if "\x00" in source:
+        raise ValueError("input file path contains NUL byte")
+    path = Path(source)
+    size = path.stat().st_size
+    if size > MAX_INPUT_BYTES:
+        raise ValueError(f"{path}: exceeds {MAX_INPUT_BYTES} bytes")
+    return path.read_bytes()
+
+
+def main(
+    argv: Sequence[str] | None = None,
+    *,
+    prog: str = "python -m daodan.ui",
+    stdin: TextIO | None = None,
+    stdout: TextIO | None = None,
+    stderr: TextIO | None = None,
+) -> int:
+    """CLI entry point for `daodan ui`."""
+    in_stream = sys.stdin if stdin is None else stdin
+    out_stream = sys.stdout if stdout is None else stdout
+    err_stream = sys.stderr if stderr is None else stderr
+
+    parser = argparse.ArgumentParser(prog=prog, description="Daodan standalone UI detection module.")
+    subparsers = parser.add_subparsers(dest="command", required=True)
+    subparsers.add_parser("check", help="Check daodan.ui contract invariants and stub readiness.")
+    detect_parser = subparsers.add_parser("detect", help="Run UI detection on a stack.json or stack-analyser file.")
+    detect_parser.add_argument("stack", help="Path to stack.json / stack-analyser JSON, or '-' for stdin.")
+    detect_parser.add_argument("--root", default=None, help="Optional project root directory.")
+
+    args = parser.parse_args(list(sys.argv[1:] if argv is None else argv))
+    if args.command == "check":
+        problems = check()
+        if problems:
+            for line in problems:
+                err_stream.write(f"{line}\n")
+            return 1
+        out_stream.write("ok (stub: small UI model not wired)\n")
+        return 0
+
+    try:
+        payload = json.loads(_read_input_bytes(args.stack, in_stream).decode("utf-8"))
+        result = detect(payload, root=args.root)
+    except (OSError, UnicodeDecodeError, ValueError) as error:
+        err_stream.write(f"{prog}: {error}\n")
+        return 2
+    out_stream.write(json.dumps(result.to_dict(), ensure_ascii=False, indent=2) + "\n")
+    return 0
