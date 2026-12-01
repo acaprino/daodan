@@ -229,7 +229,7 @@ def graph(envelope: dict) -> dict:
 
 
 def levels(names: list | None) -> tuple:
-    """The natures a request names (`system_levels.natures_asked`, which still takes the old names), in their order,
+    """The natures a request names (`system_levels.natures_asked`), in their order,
     both of BUILT when it names none: another one of the list is not built in the app yet, and is refused rather than
     served as the code's; `fisico` (the external nodes and their uses) is built only beside `codice`, which gives it
     the groups that use them."""

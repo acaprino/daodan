@@ -1093,6 +1093,10 @@ class SystemMapServiceTests(unittest.TestCase):
         self.assertEqual({n["name"] for n in people["nodes"]}, {"Cliente", "Checkout", "Badge pagamento"})
         self.assertEqual(self.service.flows("system", start="app/web/badge.ts::renderBadge", direction="to",
                                             level="dati")["status"], "ok")
+        with self.assertRaisesRegex(ValueError, "'logico' ora si chiama 'moduli'"):
+            self.service.flows("system", start="app/web/badge.ts::renderBadge", direction="to", level="logico")
+        with self.assertRaisesRegex(ValueError, "'infrastruttura' ora si chiama 'fisico'"):
+            self.service.flows("system", about="Pagare un ordine", levels=["infrastruttura"])
 
     def test_ast_candidates_are_inspectable_before_rules_and_do_not_count_as_covered_entries(self):
         from daodan.core import entries

@@ -880,18 +880,18 @@ def test_a_file_a_symbol_a_node_the_run_does_not_show_or_a_path_is_refused_as_a_
     for file in ("../server/app.py", "server/app.py", "symbol:server/store/db.py::save", server, "file:nowhere.py"):
         with pytest.raises(ValueError):
             app.symbols({"file": file})
-    # the graph is the natures codice and fisico (the old name infrastruttura still taken); codice alone has no
-    # external node nor its arrows;
-    # a level the app does not build is refused, never served as the code's
+    # the graph is the natures codice and fisico; codice alone has no
+    # external node nor its arrows; old names and unbuilt levels are refused, never served as the code's
     both = app.graph({"levels": json.dumps(["fisico", "codice"])})
     assert both == app.graph({}) and both["levels"] == ["codice", "fisico"]
-    assert app.graph({"levels": json.dumps(["infrastruttura", "codice"])}) == both
     code = app.graph({"levels": json.dumps(["codice"])})
     assert code["levels"] == ["codice"] and {node["level"] for node in code["nodes"]} == {"codice"}
     assert not any(end.startswith("external:") for edge in code["edges"] for end in (edge["source"], edge["target"]))
     assert {node["id"] for node in code["nodes"]} == {node["id"] for node in both["nodes"]} - {
         "external:stripe", "external:lemonsqueezy"}
-    for asked, why in ((["logico"], "'logico' is not built in the app yet"), (["funzioni"], "'logico' is not built"),
+    for asked, why in ((["logico"], "'logico' is not built in the app yet"),
+                       (["funzioni"], "'funzioni' ora si chiama 'logico'"),
+                       (["infrastruttura", "codice"], "'infrastruttura' ora si chiama 'fisico'"),
                        (["Funzionale"], "no level 'Funzionale'"), (["fisico"], "only beside 'codice'"), ([], "a JSON list of levels"),
                        ("codice", "a JSON list of levels")):
         with pytest.raises(ValueError, match=why):

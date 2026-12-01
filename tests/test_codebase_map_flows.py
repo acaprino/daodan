@@ -131,7 +131,9 @@ class FlowFixtureTests(unittest.TestCase):
         modules_of = flows.file_modules(self.manifest)
         self.assertEqual(modules_of["server/payments.py"], "payment")
         logical = flows.at_level(flow, "moduli", modules_of)
-        self.assertEqual(flows.at_level(flow, "logico", modules_of), logical)  # the old name, taken until T2.D
+        for old, new in (("fisico", "codice"), ("logico", "moduli"), ("ux", "persone")):
+            with self.assertRaisesRegex(ValueError, f"'{old}' ora si chiama '{new}'"):
+                flows.at_level(flow, old, modules_of)
         self.assertIn("module:payment", logical["nodes"])
         self.assertNotIn("server/payments.py::charge_order", logical["nodes"])
         # A symbol whose file belongs to no module stays a symbol.

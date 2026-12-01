@@ -1980,12 +1980,13 @@ def _trace_path(links, start, direction, boundary, max_edges, outgoing, incoming
 # ---------------------------------------------------------------- levels
 
 LEVELS = ("codice", "moduli", "dati", "persone")
-RENAMED = {"fisico": "codice", "logico": "moduli", "ux": "persone"}  # the old names, still taken until T2.D
+RENAMED = {"fisico": "codice", "logico": "moduli", "ux": "persone"}  # old names, refused with their new names (`T2.D.2`)
 
 
 def level_name(level: str) -> str:
-    """A flow's level as LEVELS names it; an old name (`RENAMED`) is taken as its new one."""
-    level = RENAMED.get(level, level)
+    """A flow's level as LEVELS names it; an old name (`RENAMED`) is refused, naming its new one."""
+    if level in RENAMED:
+        raise ValueError(f"{level!r} ora si chiama {RENAMED[level]!r}: level must be one of {', '.join(LEVELS)}")
     if level not in LEVELS:
         raise ValueError(f"level must be one of {', '.join(LEVELS)}")
     return level
@@ -2254,7 +2255,7 @@ def main(argv=None) -> int:
     group.add_argument("--to", dest="start_to")
     group.add_argument("--through", dest="start_through")
     trace_parser.add_argument("--boundary", action="append", default=None)
-    trace_parser.add_argument("--level", choices=LEVELS + tuple(RENAMED), default="codice")
+    trace_parser.add_argument("--level", choices=LEVELS, default="codice")
     args = parser.parse_args(argv)
     manifest = args.manifest.resolve()
     from daodan.core.run_store import store_of
