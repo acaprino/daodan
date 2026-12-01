@@ -35,11 +35,28 @@ def test_data_that_is_behind_the_code_is_named():
 
 def test_the_numbered_steps_of_the_plan_carry_the_pipeline_s_ids_in_order_and_one_out_of_order_or_missing_is_named():
     from daodan.core import pipeline
-    plan = [step for step in pipeline_tree.tree(pipeline_tree.declared())["steps"]["plan"] if "id" in step]
+    steps = pipeline_tree.tree(pipeline_tree.declared())["steps"]
+    plan = [step for step in steps["plan"] if "id" in step]
+    today = [step for step in steps["today"] if step["key"].startswith("s") and step["key"][1:].isdigit()]
     assert [step["id"] for step in plan] == list(pipeline.IDS)
     assert [step["key"] for step in plan] == [f"p{number}" for number in range(1, 9)]
+    assert [step["code"] for step in today] == list(pipeline.IDS)
+    assert [step["key"] for step in today] == [f"s{number}" for number in range(1, 9)]
     ids = pipeline.IDS
     swapped = (*ids[:3], ids[4], ids[3], *ids[5:])
     assert any(line.startswith("plan: the numbered steps carry") for line in pipeline_tree.check(ids=swapped))
+    assert any(line.startswith("today: the numbered steps carry") for line in pipeline_tree.check(ids=swapped))
     assert any(line.startswith("plan: the numbered steps carry") for line in pipeline_tree.check(ids=(*ids, "publish")))
-    assert not any(line.startswith("plan:") for line in pipeline_tree.check())
+    assert any(line.startswith("today: the numbered steps carry") for line in pipeline_tree.check(ids=(*ids, "publish")))
+    assert not any(line.startswith(("plan:", "today:")) for line in pipeline_tree.check())
+
+
+def test_gated_sources_say_step_three_today_while_ungated_sources_keep_their_manifest_trigger():
+    rows = {row["name"]: row for row in pipeline_tree.tree(pipeline_tree.declared())["rows"]}
+    assert rows["next"]["today"] == "s5"
+    assert rows["next"]["when"] == "se il passo 3 ha trovato Next.js"
+    assert rows["cargo"]["today"] == "s4"
+    assert rows["cargo"]["when"] == "se il passo 3 ha trovato Cargo"
+    assert rows["cmake"]["today"] == "s4"
+    assert rows["cmake"]["when"] == "se c'è CMakeLists.txt"
+    assert rows["cmake"]["when_plan"] == "se il passo 3 ha trovato CMake"
