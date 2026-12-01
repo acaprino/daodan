@@ -59,6 +59,8 @@ function App() {
 
   const sayBusy = useCallback(() => notify(FAILURE.retried, { id: BUSY }), [notify]);
   const read = useCallback(<T,>(url: string, wanted?: () => boolean) => whenFree(() => get<T>(url), sayBusy, wanted), [sayBusy]);
+  const readRef = useRef(read);
+  readRef.current = read;
 
   const enabled = standalone || (runs !== null && run !== '');
   const model = useExplorer(standalone ? '' : run, enabled, version, read);
@@ -73,13 +75,13 @@ function App() {
   useCommand({ id: 'daodan.details.close', label: 'Chiudi dettaglio', group: 'Viste', keys: 'Escape', icon: <Icon name="close" />, when: detailsOpen, run: close });
   useEffect(() => window_.setTitle(document.title), [window_]);
 
-  const listRuns = useCallback((wanted?: string) => read<{ runs: Run[] }>('./api/runs').then(json => {
+  const listRuns = useCallback((wanted?: string) => readRef.current<{ runs: Run[] }>('./api/runs').then(json => {
     if (!json) return;
     const ids = json.runs.filter(item => item.readable).map(item => item.run_id);
     setStandalone(false);
     setRuns(ids);
     setRun(current => [wanted, current].find(id => id && ids.includes(id)) ?? ids[ids.length - 1] ?? '');
-  }), [read]);
+  }), []);
 
   useEffect(() => {
     listRuns().catch(() => setStandalone(true));

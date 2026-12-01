@@ -1701,7 +1701,18 @@ try {
   await closeIn(overlay);
   await overlay.waitFor({ state: 'detached' });
   const sheet = page.getByRole('dialog', { name: 'Dettaglio' });
-  await thing('web').waitFor();
+  await thing('web').waitFor().catch(async err => {
+    const diag = await page.evaluate(() => ({
+      mainText: document.querySelector('main')?.innerText?.slice(0, 300),
+      canvasBtns: [...document.querySelectorAll('[aria-label="Naviga il grafo"] button')].map(b => b.getAttribute('aria-label') || b.textContent),
+      dialogs: [...document.querySelectorAll('[role="dialog"]')].map(d => d.getAttribute('aria-label')),
+      ariaHidden: document.querySelector('main')?.getAttribute('aria-hidden'),
+      inert: document.querySelector('main')?.hasAttribute('inert'),
+      canvasBox: document.querySelector('[aria-label="Naviga il grafo"]')?.getBoundingClientRect(),
+    }));
+    console.error('DIAG@1704:', JSON.stringify(diag));
+    throw err;
+  });
   await busy.waitFor({ state: 'detached' });
   await thing('web').click();
   await sheet.waitFor();
