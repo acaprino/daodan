@@ -254,3 +254,157 @@ def test_no_frontiers_gap_without_services_or_without_exploration(tmp_path):
          mock.patch("daodan.core.preparation.fetched", side_effect=lambda u, d, n: Path(n)):
         seen_no_exp = app.observe(project, planned_no_explore, tmp_path / "out2")
     assert not any(g["kind"] == app.FRONTIERS_GAP for g in seen_no_exp["gaps"])
+
+
+# --- Observed route edges in assemble_graph (T3.B.20) ---------------------------------------------------------
+
+def _write_noir(manifest: Path, endpoints: list[dict]) -> None:
+    from daodan.core import entry_points
+    from daodan.core.entry_points import noir
+    entry_points.write(manifest, sources=(noir,), runner=lambda commands: [
+        {"root": "/work", "returncode": 0, "stdout": json.dumps({"endpoints": endpoints}), "stderr": ""}])
+
+
+def test_an_observed_request_joins_a_declared_route_with_control_request_and_server_calls(tmp_path):
+    """An HTTP request captured when pressing a control joins the declared route via `link_types.REST`,
+    producing a new observed edge carrying control, sanitized request and server call tree."""
+    from test_codebase_map_manifest_entries import noir_route
+    files = {
+        "web/client.ts": "export function buy() {\n  return 1;\n}\n",
+        "api/orders.ts": "export function createOrder() {\n  return {};\n}\n",
+    }
+    manifest = snapshot_of(tmp_path, files)
+    _write_noir(manifest, [noir_route("/api/orders/:id", "POST", "api/orders.ts", "createOrder", 1)])
+    control = {
+        "role": "button", "name": "Buy now", "url": None, "occurrence": 0, "state": "pressed",
+        "handler": {"name": "buy", "url": "/assets/index.js", "source": "/web/client.ts", "line": 2},
+        "handler_id": "api/orders.ts::createOrder",
+        "calls": [{"url": "/web/client.ts", "source": "web/client.ts", "line": 1, "name": "buy", "count": 1}],
+        "requests": [{"method": "POST", "url": "http://localhost:5173/api/orders/7?token=secret", "path": "/api/orders/7"}],
+        "joined": [{"caller": "api/orders.ts::createOrder", "callee": "api/db.ts::insertOrder",
+                    "reference_id": 11, "file": "api/orders.ts", "line": 2}],
+    }
+    observed_entries.write(manifest, [{"declared_in": "package.json#scripts.dev",
+                                       "pages": [{"url": "http://localhost:5173/shop", "controls": [control]}]}])
+    links = flows.cached_links(manifest, [])
+    assert links["routes"] == {"offered": 1, "called": 0, "linked": 0, "observed": 1}
+    [edge] = [e for e in links["edges"] if e.get("route")]
+    assert (edge["from"], edge["to"], edge["origin"], edge["confidence"], edge["grades"]) == (
+        "web/client.ts::buy", "api/orders.ts::createOrder", "osservato", "observed", ["observed"])
+    assert edge["route"] == ["*", "POST", "/api/orders/{}"]
+    assert edge["offered"] == "api/orders.ts:1"
+    assert edge["observed"]["control"] == {"name": "Buy now", "role": "button", "page": "/shop"}
+    assert edge["observed"]["request"] == {
+        "method": "POST", "url": "http://localhost:5173/api/orders/7", "path": "/api/orders/7"}
+    assert edge["observed"]["server_calls"] == [{
+        "caller": "api/orders.ts::createOrder", "callee": "api/db.ts::insertOrder",
+        "reference_id": 11, "file": "api/orders.ts", "line": 2,
+    }]
+
+
+def test_a_statically_proven_and_observed_route_stays_one_edge_with_both_grades(tmp_path):
+    """When a link is both statically proven and observed at runtime, `assemble_graph` keeps ONE edge
+    carrying both grades (`confirmed`, `observed`) instead of duplicating it."""
+    from test_codebase_map_manifest_entries import noir_route
+    files = {
+        "web/client.ts": (
+            "declare function apiPost(url: string): void;\n"
+            "export function buy(id: string) {\n  apiPost(`/api/orders/${id}`);\n}\n"
+        ),
+        "api/orders.ts": "export function createOrder() {\n  return {};\n}\n",
+    }
+    rules = [{"written": "apiPost", "in": ["web"], "link": "rotta",
+              "route": {"service": "api", "method": "POST", "path": "arg0"}}]
+    manifest = snapshot_of(tmp_path, files)
+    _write_noir(manifest, [noir_route("/api/orders/:id", "POST", "api/orders.ts", "createOrder", 1)])
+    control = {
+        "role": "button", "name": "Buy now", "url": None, "occurrence": 0, "state": "pressed",
+        "handler": {"name": "buy", "url": "/assets/index.js", "source": "/web/client.ts", "line": 3},
+        "calls": [],
+        "requests": [{"method": "POST", "url": "http://localhost:5173/api/orders/42", "path": "/api/orders/42"}],
+    }
+    observed_entries.write(manifest, [{"declared_in": "package.json#scripts.dev",
+                                       "pages": [{"url": "http://localhost:5173/shop", "controls": [control]}]}])
+    links = flows.cached_links(manifest, rules)
+    assert links["routes"] == {"offered": 1, "called": 1, "linked": 1, "observed": 1}
+    route_edges = [e for e in links["edges"] if e.get("route")]
+    assert len(route_edges) == 1
+    [edge] = route_edges
+    assert (edge["from"], edge["to"], edge["origin"], edge["confidence"], edge["grades"]) == (
+        "web/client.ts::buy", "api/orders.ts::createOrder", "dedotto", "observed", ["confirmed", "observed"])
+    assert edge["observed"]["control"]["name"] == "Buy now"
+    assert edge["observed"]["request"]["path"] == "/api/orders/42"
+
+
+def test_a_methodless_declared_server_route_meets_an_observed_request_while_explicit_method_wins():
+    """`link_types.REST` accepts `ANY_METHOD` on an offered route only behind an explicit method, while keeping
+    `ANY_SERVICE` forbidden on the asking side; a page control posting to a method-less server route joins cleanly."""
+    from daodan.core.link_types import ANY_METHOD, ANY_SERVICE, REST
+    assert REST.meet(("web", "POST", "/login"), (ANY_SERVICE, ANY_METHOD, "/login")) is not None
+    assert (REST.meet(("web", "POST", "/login"), (ANY_SERVICE, "POST", "/login"))
+            > REST.meet(("web", "POST", "/login"), (ANY_SERVICE, ANY_METHOD, "/login")))
+    assert REST.meet((ANY_SERVICE, "GET", "/y"), ("api", "GET", "/y")) is None
+
+
+def test_a_page_control_posting_to_a_methodless_server_route_links_page_to_server_route(tmp_path):
+    """On a real SvelteKit project read via `entry_points.sveltekit` (where routes have `method: None` and `offered: 0`),
+    an observed `POST /blog/hello` meets `+page.server.ts::load` via `ANY_METHOD` without self-loop, and `POST /api/pay`
+    meets `+server.ts::POST` (not `+server.ts::GET`) via its RFC 9110 export name."""
+    from daodan.core import entry_points
+    import test_codebase_map_premap_sveltekit as sk
+    _, manifest = sk.manifest_of(tmp_path, sk.project())
+    entry_points.write(manifest, sources=(entry_points.sveltekit,), runner=sk.runner_for(sk.answers())[1])
+    post_blog = {
+        "role": "button", "name": "Comment", "url": None, "occurrence": 0, "state": "pressed",
+        "calls": [],
+        "requests": [{"method": "POST", "url": "http://localhost:5173/blog/hello", "path": "/blog/hello"}],
+    }
+    post_pay = {
+        "role": "button", "name": "Pay", "url": None, "occurrence": 0, "state": "pressed",
+        "calls": [],
+        "requests": [{"method": "POST", "url": "http://localhost:5173/api/pay", "path": "/api/pay"}],
+    }
+    observed_entries.write(manifest, [{"declared_in": "package.json#scripts.dev", "pages": [
+        {"url": "http://localhost:5173/blog/hello", "controls": [post_blog]},
+        {"url": "http://localhost:5173/", "controls": [post_pay]},
+    ]}])
+    links = flows.cached_links(manifest, [])
+    assert links["routes"] == {"offered": 0, "called": 0, "linked": 0, "observed": 2}
+    found = {(e["to"], tuple(e["route"]), e["origin"], tuple(e["grades"])): e["from"]
+             for e in links["edges"] if e.get("route")}
+    assert ("src/routes/blog/[slug]/+page.server.ts::load", ("*", "POST", "/blog/{}"), "osservato", ("observed",)) in found
+    assert found[("src/routes/blog/[slug]/+page.server.ts::load", ("*", "POST", "/blog/{}"), "osservato", ("observed",))] != (
+        "src/routes/blog/[slug]/+page.server.ts::load")
+    assert ("src/routes/api/pay/+server.ts::POST", ("*", "POST", "/api/pay"), "osservato", ("observed",)) in found
+
+
+def test_ambiguous_observed_route_is_a_gap_and_unmatched_external_request_stays_quiet(tmp_path):
+    """Two handlers answering the same observed request produce a gap and no edge; an unmatched external URL
+    neither creates an edge nor inflates `routes.called`."""
+    from test_codebase_map_manifest_entries import noir_route
+    files = {
+        "web/client.ts": "export function go() {\n  return 1;\n}\n",
+        "api/a.ts": "export function first() {\n  return 1;\n}\n",
+        "api/b.ts": "export function second() {\n  return 2;\n}\n",
+    }
+    manifest = snapshot_of(tmp_path, files)
+    _write_noir(manifest, [
+        noir_route("/api/twin", "GET", "api/a.ts", "first", 1),
+        noir_route("/api/twin", "GET", "api/b.ts", "second", 1),
+    ])
+    control = {
+        "role": "button", "name": "Go", "url": None, "occurrence": 0, "state": "pressed",
+        "handler": {"name": "go", "url": "/assets/index.js", "source": "/web/client.ts", "line": 2},
+        "calls": [],
+        "requests": [
+            {"method": "GET", "url": "http://localhost:5173/api/twin", "path": "/api/twin"},
+            {"method": "GET", "url": "https://cdn.example.test/logo.png", "path": "/logo.png"},
+        ],
+    }
+    observed_entries.write(manifest, [{"declared_in": "package.json#scripts.dev",
+                                       "pages": [{"url": "http://localhost:5173/", "controls": [control]}]}])
+    links = flows.cached_links(manifest, [])
+    assert links["routes"] == {"offered": 1, "called": 0, "linked": 0, "observed": 0}
+    assert not [e for e in links["edges"] if e.get("route")]
+    [gap] = [g for g in links["gaps"] if "observed route" in g["reason"]]
+    assert gap["candidates"] == ["api/a.ts::first", "api/b.ts::second"]

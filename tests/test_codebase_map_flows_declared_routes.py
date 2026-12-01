@@ -187,7 +187,7 @@ def test_what_was_linked_before_is_linked_after_and_the_counts_rise(links):
         ("loadItem", "app/api/items/[id]/route.ts::GET", ("*", "GET", "/api/items/{}")),
         ("searchX", "server/routes.js::byId", ("api", "GET", "/x/{}")),
         ("legacyCall", "server/routes.js::legacy", ("api", "POST", "/legacy"))}  # the two a rule gave before
-    assert links["routes"] == {"offered": 8, "called": 13, "linked": 6}
+    assert links["routes"] == {"offered": 8, "called": 13, "linked": 6, "observed": 0}
 
 
 # ------------------------------------------- one route, one entry: Noir and React Router, SvelteKit, Nuxt

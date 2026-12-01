@@ -455,7 +455,7 @@ def test_a_spring_method_noir_names_with_its_class_is_an_offered_route_that_a_ca
     answer = [endpoint("/api/v1/checkout", "POST", "api/ShopController.kt", "ShopController.checkout", 3)]
     rules = [{"written": "post", "in": ["web"], "link": "rotta", "route": {"service": "api", "method": "POST", "path": "arg0"}}]
     links = links_of(tmp_path, answer, files, rules)
-    assert links["routes"] == {"offered": 1, "called": 1, "linked": 1}
+    assert links["routes"] == {"offered": 1, "called": 1, "linked": 1, "observed": 0}
     assert {(e["from"], e["to"], tuple(e["route"])) for e in links["edges"] if e.get("route")} == {
         ("web/client.ts::pay", "api/ShopController.kt::ShopController.checkout", ("*", "POST", "/api/v1/checkout"))}
     assert entry_of(links, "POST", "/api/v1/checkout")["symbol"] == "api/ShopController.kt::ShopController.checkout"
@@ -479,7 +479,7 @@ def test_a_route_only_a_specification_declares_is_offered_at_its_file_for_a_call
     contract's own node, and the edge says so (`spec`); the row is no gap."""
     links = links_of(tmp_path, [spec_row("/logout", "POST", "api/openapi.yaml", 4)],
                      {"api/openapi.yaml": CONTRACT, "web/client.ts": LEAVE}, POST_CALL)
-    assert links["routes"] == {"offered": 1, "called": 1, "linked": 1}
+    assert links["routes"] == {"offered": 1, "called": 1, "linked": 1, "observed": 0}
     [edge] = [e for e in links["edges"] if e.get("route")]
     assert (edge["from"], edge["to"], edge["spec"], tuple(edge["route"])) == (
         "web/client.ts::leave", "api/openapi.yaml::<module>", True, ("*", "POST", "/logout"))
@@ -492,7 +492,7 @@ def test_a_route_a_specification_declares_and_a_function_offers_is_offered_once_
              "api/Shop.kt": source("class Shop {", '    @PostMapping("/logout")', "    fun leave() = 1", "}")}
     answer = [endpoint("/logout", "POST", "api/Shop.kt", "Shop.leave", 3), spec_row("/logout", "POST", "api/openapi.yaml", 4)]
     links = links_of(tmp_path, answer, files, POST_CALL)
-    assert links["routes"] == {"offered": 1, "called": 1, "linked": 1}
+    assert links["routes"] == {"offered": 1, "called": 1, "linked": 1, "observed": 0}
     [edge] = [e for e in links["edges"] if e.get("route")]
     assert edge["to"] == "api/Shop.kt::Shop.leave" and "spec" not in edge
 
@@ -501,5 +501,5 @@ def test_a_row_without_a_handler_that_noir_does_not_tag_spec_only_stays_a_gap(tm
     """Only what the official tool says is a contract is offered as one: an untagged row with no handler is a gap as before."""
     links = links_of(tmp_path, [without_handler("/logout", "POST", "api/openapi.yaml", 4)],
                      {"api/openapi.yaml": CONTRACT, "web/client.ts": LEAVE}, POST_CALL)
-    assert links["routes"] == {"offered": 0, "called": 1, "linked": 0}
+    assert links["routes"] == {"offered": 0, "called": 1, "linked": 0, "observed": 0}
     assert any("without a unique snapshot handler" in str(g.get("reason")) for g in links["gaps"])

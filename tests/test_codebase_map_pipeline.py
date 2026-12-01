@@ -387,7 +387,7 @@ def test_the_union_counts_the_routes_of_the_static_links_and_says_the_calls_no_r
     seen = []
     with mock.patch.object(flows, "cached_links", side_effect=links):
         result = pipeline.run(manifest, listeners=[seen.append], start="assemble_graph")
-    assert asked == [[]] and result["assemble_graph"]["routes"] == {"offered": 2, "called": 3, "linked": 1}
+    assert asked == [[]] and result["assemble_graph"]["routes"] == {"offered": 2, "called": 3, "linked": 1, "observed": 0}
     [gap] = [e["data"]["gap"] for e in seen if e["kind"] == "gap" and e["data"]["gap"]["kind"] == "routes-not-joined"]
     assert (gap["calls"], gap["called"], gap["offered"]) == (2, 3, 2)
     assert "2 of 3 HTTP calls are linked to no route" in gap["detail"]
@@ -399,6 +399,21 @@ def test_the_union_counts_the_routes_of_the_static_links_and_says_the_calls_no_r
     assert said["step"] == "assemble_graph" and "ValueError" in said["data"]["cause"] and said["data"]["remedy"]
     assert seen[-1] == {**seen[-1], "kind": "step.finished", "step": "assemble_graph"}
     assert any(e["kind"] == "graph.ready" for e in seen)
+
+
+def test_the_union_reports_observed_route_count_beside_static_counts(tmp_path):
+    """`AssembleGraph.routes` keeps `observed` beside `offered`, `called` and `linked` (`T3.B.20`)."""
+    from daodan.core import flows
+    manifest = tmp_path / "out" / "manifest.sqlite"
+    (tmp_path / "p").mkdir()
+    (tmp_path / "p" / "a.py").write_text("x = 1\n", encoding="utf-8")
+    snapshot.read_project(tmp_path / "p", manifest)
+    seen = []
+    with mock.patch.object(flows, "cached_links",
+                           return_value={"routes": {"offered": 1, "called": 0, "linked": 0, "observed": 1}}):
+        result = pipeline.run(manifest, listeners=[seen.append], start="assemble_graph")
+    assert result["assemble_graph"]["routes"] == {"offered": 1, "called": 0, "linked": 0, "observed": 1}
+    assert not [e for e in seen if e["kind"] == "gap" and e["data"]["gap"]["kind"] == "routes-not-joined"]
 
 
 def test_an_interrupted_step_says_it_ends_before_the_interruption_leaves(tmp_path):

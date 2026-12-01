@@ -418,22 +418,33 @@ def _link_relations(links: dict) -> list[dict]:
     the store key it reads. Evidence: the asking sites, then the offering ones. A single side is no relation."""
     found: dict[tuple, dict] = {}
 
-    def add(kind, link_type, key, status, asking, offering):
+    def add(kind, link_type, key, status, asking, offering, *, origin="dedotto", grades=None, observed=None):
         source, target = _site(asking)["path"], _site(offering[0])["path"]
         if source == target:
             return
-        ref = f"{kind}:file:{source}->file:{target} {link_type} {key}" + (" uncertain" if status == "uncertain" else "")
+        suffix = f" {status}" if status in ("uncertain", edge_view.OBSERVED) else ""
+        ref = f"{kind}:file:{source}->file:{target} {link_type} {key}{suffix}"
         item = found.setdefault(ref, {"ref": ref, "kind": kind, "source": f"file:{source}", "target": f"file:{target}",
-                                      "status": status, "origin": "dedotto", "link_type": link_type, "key": key,
+                                      "status": status, "origin": origin, "link_type": link_type, "key": key,
                                       "counts": {kind: 0}, "asking": [], "offering": []})
+        if grades and "grades" not in item:
+            item["grades"] = list(grades)
+        if observed and "observed" not in item:
+            item["observed"] = observed
         item["counts"][kind] += 1
         item["asking"] += [asking] if asking not in item["asking"] else []
         item["offering"] += [site for site in offering if site not in item["offering"]]
 
     for edge in links["edges"]:
         if edge.get("route") and edge.get("offered"):
-            status = "uncertain" if edge_view.uncertainty(edge) else "confirmed"
-            add("calls", "rest", " ".join(edge["route"]), status, edge["site"], [edge["offered"]])
+            if edge_view.uncertainty(edge):
+                status, origin = "uncertain", edge.get("origin") or "dedotto"
+            elif edge.get("confidence") == edge_view.OBSERVED or edge.get("origin") == "osservato":
+                status, origin = edge_view.OBSERVED, edge.get("origin") or "osservato"
+            else:
+                status, origin = "confirmed", edge.get("origin") or "dedotto"
+            add("calls", "rest", " ".join(edge["route"]), status, edge["site"], [edge["offered"]],
+                origin=origin, grades=edge.get("grades"), observed=edge.get("observed"))
     for gap in links["gaps"]:
         by_file = defaultdict(list)
         for site in gap.get("offered", []):
@@ -497,7 +508,8 @@ def _flows(manifest: Path, entities: dict, by_id: dict, graph: dict, gaps: list,
             flow = flows.trace(links, entry["symbol"], "from")
         steps = [{"source": ref(edge["from"]), "target": ref(edge["to"]), "type": edge["type"],
                   "origin": edge["origin"], "site": edge["site"],
-                  **{key: edge[key] for key in ("route", "confidence", "resolver", "conflict") if key in edge}}
+                  **{key: edge[key] for key in ("route", "confidence", "resolver", "conflict", "grades", "observed")
+                     if key in edge}}
                  for edge in flow["edges"]]
         out.append({"ref": f"flow:{flow_paths.entry_id(entry)}", "entry": ref(entry["symbol"]), "entry_kind": entry["kind"],
                     **{k: entry[k] for k in ("site", "column", "label", "event", "shape") if k in entry},
