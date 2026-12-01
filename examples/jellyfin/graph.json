@@ -1,6 +1,6 @@
 {
  "schema": "daodan/real-graph-expected/v1",
- "case": "stack-jellyfin",
+ "case": "jellyfin",
  "modules": [
   {"name": "Emby.Naming", "root": "Emby.Naming", "tool": "dotnet", "manifest": "Emby.Naming/Emby.Naming.csproj", "lockfile": null, "languages": ["csharp"], "toolchains": [{"tool": "dotnet", "version": "net10.0", "declared_in": "Emby.Naming/Emby.Naming.csproj:9"}, {"tool": "dotnet-sdk", "version": "10.0.0", "declared_in": "global.json:3"}], "technologies": ["dotnet"], "package_id": "Jellyfin.Naming"},
   {"name": "Emby.Photos", "root": "Emby.Photos", "tool": "dotnet", "manifest": "Emby.Photos/Emby.Photos.csproj", "lockfile": null, "languages": ["csharp"], "toolchains": [{"tool": "dotnet", "version": "net10.0", "declared_in": "Emby.Photos/Emby.Photos.csproj:22"}, {"tool": "dotnet-sdk", "version": "10.0.0", "declared_in": "global.json:3"}], "technologies": ["dotnet", "taglibsharp"]},

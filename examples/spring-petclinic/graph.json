@@ -1,6 +1,6 @@
 {
  "schema": "daodan/real-graph-expected/v1",
- "case": "stack-spring-petclinic",
+ "case": "spring-petclinic",
  "modules": [
   {"name": "spring-petclinic", "root": ".", "tool": "maven", "manifest": "pom.xml", "lockfile": null, "parent": "org.springframework.boot:spring-boot-starter-parent:4.1.0",
    "build_tools": [

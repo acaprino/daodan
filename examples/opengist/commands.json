@@ -1,6 +1,6 @@
 {
  "schema": "daodan/real-commands-expected/v1",
- "case": "stack-opengist",
+ "case": "opengist",
  "commit": "2acf3dae87f9c3d536e0a870787941bbd06d0b46",
  "made": "2026-11-29",
  "commands": [

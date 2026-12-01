@@ -1,5 +1,5 @@
 {
- "case": "svc-petclinic-microservices",
+ "case": "petclinic-microservices",
  "root": "svc-petclinic-microservices-e8b747ab",
  "scope": "sistema",
  "commit": "e8b747ab522721076cacb5cf688eb8a54ba8c5c9",

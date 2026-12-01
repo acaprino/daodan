@@ -3,8 +3,8 @@
     modal run tests/modal_pytest.py --command "python tests/fixtures/premap/versions/gradle/record.py <case>" \
         --fetch tests/fixtures/premap/versions/gradle/<case>.json
 
-The case is `tests/fixtures/premap/versions/<case>/`, else the corpus fixture `benchmarks/project-model/fixtures/<case>/`
-(a real one, `source.json` alone, cloned at its commit); it is copied to `/work/<case>` and each command of
+The case is `tests/fixtures/premap/versions/<case>/`, else the corpus fixture `tests/fixtures/benchmarks/project-model/fixtures/<case>/`
+or `examples/<case>/` (a real one, `source.json` alone, cloned at its commit); it is copied to `/work/<case>` and each command of
 `gradle.commands` runs in its folder there, with the Gradle `premap.gradle` names (`DOWNLOAD`) on Temurin's JDK 17
 (`preparation.TEMURIN`), each checked by its sha256.
 """
@@ -31,6 +31,7 @@ from premap import gradle  # noqa: E402
 
 OPT = Path("/opt/daodan-record")
 CORPUS = REPO / "tests/fixtures/benchmarks/project-model/fixtures"
+EXAMPLES = REPO / "examples"
 
 
 def fetch(url: str, sha256: str) -> bytes:
@@ -40,7 +41,8 @@ def fetch(url: str, sha256: str) -> bytes:
 
 
 def project(case: str, work: Path) -> None:
-    own, corpus = HERE.parent / case, CORPUS / case
+    own = HERE.parent / case
+    corpus = CORPUS / case if (CORPUS / case).is_dir() else EXAMPLES / case
     source = corpus / "source.json"
     if own.is_dir() or not source.is_file() or {p.name for p in corpus.iterdir()} - {"source.json", "expected.json"}:
         shutil.copytree(own if own.is_dir() else corpus, work, ignore=shutil.ignore_patterns("expected.json"))

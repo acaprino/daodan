@@ -1,6 +1,6 @@
 {
  "schema": "daodan/real-graph-expected/v1",
- "case": "stack-astro-paper",
+ "case": "astro-paper",
  "modules": [
   {
    "name": "astro-paper-v6",

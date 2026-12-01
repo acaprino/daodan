@@ -71,7 +71,7 @@ def test_pytest_among_the_declared_dependencies_declares_it(tmp_path):
 
 
 def test_the_tests_dependencies_are_those_of_the_tox_environment_that_runs_them(tmp_path):
-    """mix-real-python-semver: .pytest.ini configures pytest (its addopts need pytest-cov) and the CI runs the
+    """python-semver: .pytest.ini configures pytest (its addopts need pytest-cov) and the CI runs the
     tests through tox, whose [testenv] declares their dependencies; the `test` group names pytest too, and tox's
     environment is the one that runs. A named environment falls back to [testenv] for what it does not set;
     `{toxinidir}` is the folder of tox.ini, where the install runs."""

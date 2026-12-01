@@ -55,7 +55,7 @@ def test_dockerfile_and_compose_keep_the_original_registry_and_owning_publisher(
 def test_saved_packages_ci_service_images_and_docker_builds_share_exact_match_semantics(real_stack, tmp_path):
     """The catalogue's rule for an image name, whatever file names it: each image is given to the release as a
     declaration (`recognized`), as `step1_packages` keeps it."""
-    leaf = "gcr.io/distroless/nodejs24-debian13"  # real-svc-otel-demo, src/frontend/Dockerfile
+    leaf = "gcr.io/distroless/nodejs24-debian13"  # otel-demo, src/frontend/Dockerfile
     facts = {
         "packages": [{"ecosystem": "docker", "name": "index.docker.io/library/postgres", "declared_in": "compose.yaml#L8",
                       "sources": ["renovate@1"]},

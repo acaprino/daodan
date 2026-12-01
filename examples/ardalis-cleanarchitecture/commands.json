@@ -1,6 +1,6 @@
 {
  "schema": "daodan/real-commands-expected/v1",
- "case": "stack-ardalis-cleanarchitecture",
+ "case": "ardalis-cleanarchitecture",
  "commit": "ecf2f4df89199e5d9e101484c990a6652bcf9065",
  "made": "2026-11-29",
  "commands": [

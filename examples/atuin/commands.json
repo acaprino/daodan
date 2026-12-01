@@ -1,6 +1,6 @@
 {
   "schema": "daodan/real-commands-expected/v1",
-  "case": "stack-atuin",
+  "case": "atuin",
   "commit": "fd95859eb5caf78850914493641c56f1f7481312",
   "made": "2026-11-29",
   "commands": [

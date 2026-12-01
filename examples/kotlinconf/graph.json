@@ -1,6 +1,6 @@
 {
   "schema": "daodan/real-graph-expected/v1",
-  "case": "app-kotlinconf",
+  "case": "kotlinconf",
   "modules": [
     {
       "name": ":",

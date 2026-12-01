@@ -1,6 +1,6 @@
 {
   "schema": "daodan/real-graph-expected/v1",
-  "case": "stack-ardalis-cleanarchitecture",
+  "case": "ardalis-cleanarchitecture",
   "modules": [
     {
       "name": "Clean.Architecture",

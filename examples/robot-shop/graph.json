@@ -1,6 +1,6 @@
 {
  "schema": "daodan/real-graph-expected/v1",
- "case": "svc-robot-shop",
+ "case": "robot-shop",
  "modules": [
   {"name": "cart", "root": "cart", "tool": "npm", "manifest": "cart/package.json", "lockfile": null, "languages": ["javascript"], "toolchains": [{"tool": "node", "version": "14", "declared_in": "cart/Dockerfile"}], "technologies": ["nodejs", "express", "redis", "request", "pino", "prom-client", "instana", "npm", "docker"], "start": {"command": "node server.js", "declared_in": "cart/Dockerfile", "port": 8080}, "test": null},
   {"name": "catalogue", "root": "catalogue", "tool": "npm", "manifest": "catalogue/package.json", "lockfile": null, "languages": ["javascript"], "toolchains": [{"tool": "node", "version": "14", "declared_in": "catalogue/Dockerfile"}], "technologies": ["nodejs", "express", "mongodb", "pino", "instana", "npm", "docker"], "start": {"command": "node server.js", "declared_in": "catalogue/Dockerfile", "port": 8080}, "test": null},

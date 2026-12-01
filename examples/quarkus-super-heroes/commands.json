@@ -1,6 +1,6 @@
 {
  "schema": "daodan/real-commands-expected/v1",
- "case": "stack-quarkus-super-heroes",
+ "case": "quarkus-super-heroes",
  "commit": "f2404b0510d03d26238f476fe755e297040ba1c2",
  "made": "2026-11-29",
  "commands": [

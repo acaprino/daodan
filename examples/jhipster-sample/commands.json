@@ -1,6 +1,6 @@
 {
   "schema": "daodan/real-commands-expected/v1",
-  "case": "app-jhipster-sample",
+  "case": "jhipster-sample",
   "commit": "6b000b5d23a36c45e01472471b84a44fa2464044",
   "made": "2026-11-29",
   "commands": [

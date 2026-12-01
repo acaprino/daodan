@@ -1,6 +1,6 @@
 {
  "schema": "daodan/real-graph-expected/v1",
- "case": "svc-eshop",
+ "case": "eshop",
  "modules": [
   {"name": "eShop.AppHost", "root": "src/eShop.AppHost", "tool": "dotnet", "manifest": "src/eShop.AppHost/eShop.AppHost.csproj", "lockfile": null, "sdk": "Aspire.AppHost.Sdk/13.6.0", "languages": ["csharp"], "toolchains": [{"tool": "dotnet", "version": "10.0.302", "declared_in": "global.json"}], "technologies": ["dotnet-aspire", "yarp", "postgresql", "redis", "rabbitmq", "azure.containerapps", "azure.openai", "ollama"]},
   {"name": "Basket.API", "root": "src/Basket.API", "tool": "dotnet", "manifest": "src/Basket.API/Basket.API.csproj", "lockfile": null, "sdk": "Microsoft.NET.Sdk.Web", "languages": ["csharp", "protobuf"], "toolchains": [{"tool": "dotnet", "version": "10.0.302", "declared_in": "global.json"}], "technologies": ["aspnetcore", "grpc", "protobuf", "redis", "rabbitmq", "jwt-bearer", "dotnet-aspire"]},

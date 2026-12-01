@@ -1,6 +1,6 @@
 {
  "schema": "daodan/real-commands-expected/v1",
- "case": "stack-astro-paper",
+ "case": "astro-paper",
  "commit": "4bc2dafac5405c6c4f06d1daba275e836e656097",
  "made": "2026-11-29",
  "commands": [

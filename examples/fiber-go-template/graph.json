@@ -1,6 +1,6 @@
 {
  "schema": "daodan/real-graph-expected/v1",
- "case": "stack-fiber-go-template",
+ "case": "fiber-go-template",
  "modules": [
   {"name": "github.com/create-go-app/fiber-go-template", "root": ".", "tool": "go", "manifest": "go.mod", "lockfile": "go.sum", "languages": ["go", "sql"],
    "toolchains": [{"tool": "go", "version": "1.24.0", "declared_in": "go.mod:3"}, {"tool": "go", "version": "go1.24.1", "declared_in": "go.mod:5"}, {"tool": "go", "version": "golang:1.23-alpine", "declared_in": "Dockerfile:1"}],

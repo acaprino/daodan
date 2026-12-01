@@ -1,6 +1,6 @@
 {
   "schema": "daodan/real-commands-expected/v1",
-  "case": "stack-peopleinspace",
+  "case": "peopleinspace",
   "commit": "2db46a039837989b3a9337a56bab832318c05fa4",
   "made": "2026-11-29",
   "commands": [

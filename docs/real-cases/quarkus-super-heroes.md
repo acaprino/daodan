@@ -1,6 +1,6 @@
-# Quarkus Super Heroes (`stack-quarkus-super-heroes`)
+# Quarkus Super Heroes (`quarkus-super-heroes`)
 
-Written by `python benchmarks/system-map/case_pages.py` from the references in `benchmarks/project-model/fixtures/real-stack-quarkus-super-heroes/`: never edited by hand. It is what Daodan should give for this project, written by reading the source at the commit below, without running it and without Daodan.
+Written by `python tests/references/case_pages.py` from the references in `examples/quarkus-super-heroes/`: never edited by hand. It is what Daodan should give for this project, written by reading the source at the commit below, without running it and without Daodan.
 
 ## 1. Source
 

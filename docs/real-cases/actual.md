@@ -1,6 +1,6 @@
-# Actual (`stack-actual`)
+# Actual (`actual`)
 
-Written by `python benchmarks/system-map/case_pages.py` from the references in `benchmarks/project-model/fixtures/real-stack-actual/`: never edited by hand. It is what Daodan should give for this project, written by reading the source at the commit below, without running it and without Daodan.
+Written by `python tests/references/case_pages.py` from the references in `examples/actual/`: never edited by hand. It is what Daodan should give for this project, written by reading the source at the commit below, without running it and without Daodan.
 
 ## 1. Source
 

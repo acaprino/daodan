@@ -1,6 +1,6 @@
 {
  "schema": "daodan/real-commands-expected/v1",
- "case": "stack-kuvasz",
+ "case": "kuvasz",
  "commit": "16c87cb4467bbdb0259ee8f14db3ae0445ca24c0",
  "made": "2026-11-29",
  "commands": [

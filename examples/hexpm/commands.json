@@ -1,6 +1,6 @@
 {
  "schema": "daodan/real-commands-expected/v1",
- "case": "stack-hexpm",
+ "case": "hexpm",
  "commit": "92147c5982cfdf4fe34f742efbf9ae5ecf069beb",
  "made": "2026-11-29",
  "commands": [

@@ -1,6 +1,6 @@
 {
  "schema": "daodan/real-commands-expected/v1",
- "case": "app-kotlinconf",
+ "case": "kotlinconf",
  "commit": "146e891c150cd1062c6f6c78847ea0aa17fb379d",
  "made": "2026-11-29",
  "commands": [

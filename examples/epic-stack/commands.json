@@ -1,4 +1,4 @@
-{"schema": "daodan/real-commands-expected/v1", "case": "stack-epic-stack", "commit": "893610db76127fb5a5f1ffa786bee6b050637429", "made": "2026-11-29",
+{"schema": "daodan/real-commands-expected/v1", "case": "epic-stack", "commit": "893610db76127fb5a5f1ffa786bee6b050637429", "made": "2026-11-29",
  "commands": [
   {"kind": "tests", "unit": "epic-stack-template", "root": ".", "argv": ["npm", "run", "test", "--", "--coverage"], "runner": "vitest", "scope": "unit", "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/deploy.yml:91", "has": "npm run test -- --coverage",
    "needs": {"tools": [{"name": "node 22", "at": ".github/workflows/deploy.yml:79"}, {"name": "dependencies installed by bahmutov/npm-install", "at": ".github/workflows/deploy.yml:82"}], "files": [{"name": ".env", "at": ".github/workflows/deploy.yml:85"}], "env": [{"name": "DATABASE_URL", "at": "prisma/schema.prisma:11"}, {"name": "SESSION_SECRET", "at": "app/utils/session.server.ts:9"}, {"name": "HONEYPOT_SECRET", "at": "app/utils/honeypot.server.ts:5"}]},

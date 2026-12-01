@@ -1,5 +1,5 @@
 {
- "case": "stack-lldap",
+ "case": "lldap",
  "root": "stack-lldap-99c510a7",
  "scope": "sistema",
  "commit": "99c510a7a603df1cdaca00a9ffff95ec73b296eb",

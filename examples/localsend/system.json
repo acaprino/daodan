@@ -1,5 +1,5 @@
 {
- "case": "stack-localsend",
+ "case": "localsend",
  "root": "stack-localsend-d1e6198f",
  "scope": "sistema",
  "commit": "d1e6198f401939a9b76854f406f7dbb27d67a808",

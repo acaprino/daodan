@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Write the page of every real case that has its references, one template for all.
 
-    python case_pages.py        # docs/real-cases/<case>.md for every case, and the index README.md
+    python tests/references/case_pages.py        # docs/real-cases/<case>.md for every case, and the index README.md
 
 A page is the whole of `source.json`, `system.json`, `graph.json` and `commands.json` of
-`benchmarks/project-model/fixtures/real-<case>/` (`case-brief.md`), nothing added and nothing left out: the same
+`examples/<case>/`, nothing added and nothing left out: the same
 sections in the same order for every case, an empty one saying «None.», and every table with the reference's own
 field names as its columns, so that a row reads back as the record it came from. It is what a person reads and what
 a training set is generated from; the JSON files stay the source, and a page is never edited by hand.
@@ -78,8 +78,8 @@ def page(case: str) -> str:
               "of which secret": sum(one["secret"] for one in commands.get("environment", [])),
               "logins": len(commands.get("logins", []))}
     lines = [f"# {title} (`{case}`)", "",
-             f"Written by `python benchmarks/system-map/case_pages.py` from the references in "
-             f"`benchmarks/project-model/fixtures/real-{case}/`: never edited by hand. It is what Daodan should give for "
+             f"Written by `python tests/references/case_pages.py` from the references in "
+             f"`examples/{case}/`: never edited by hand. It is what Daodan should give for "
              f"this project, written by reading the source at the commit below, without running it and without Daodan.", "",
              "## 1. Source", "",
              *real_references._table(["field", "value"], [[key, _cell(value)] for key, value in source.items()]
@@ -125,10 +125,8 @@ def index(pages: dict[str, str]) -> str:
         rows.append([f"[`{case}`]({case}.md)", source["repo"], source["commit"][:8],
                      "yes" if (folder / "commands.json").is_file() else "no", source["why"]])
     return "\n".join(["# Real cases of the corpus", "",
-                      "Written by `python benchmarks/system-map/case_pages.py`: never edited by hand. One page per case, all "
-                      "with the same 18 sections, from the references in `benchmarks/project-model/fixtures/real-<case>/` "
-                      "([`case-brief.md`](../../benchmarks/system-map/case-brief.md)). The register of the commands of every "
-                      "case is [`COMMANDS.md`](../../benchmarks/project-model/COMMANDS.md).", "",
+                      "Written by `python tests/references/case_pages.py`: never edited by hand. One page per case, all "
+                      "with the same 18 sections, from the references in `examples/<case>/`.", "",
                       *real_references._table(["Case", "Repository", "Commit", "Commands", "What it proves"], rows)])
 
 

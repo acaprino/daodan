@@ -1,6 +1,6 @@
 {
   "schema": "daodan/real-commands-expected/v1",
-  "case": "stack-wger",
+  "case": "wger",
   "commit": "d4cc7d7769e6d77354242510a08cac89e8704c69",
   "made": "2026-11-29",
   "commands": [

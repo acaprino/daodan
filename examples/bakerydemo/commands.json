@@ -1,6 +1,6 @@
 {
  "schema": "daodan/real-commands-expected/v1",
- "case": "stack-bakerydemo",
+ "case": "bakerydemo",
  "commit": "890285b95dcf980215ab9e9942d64ed2b47c48c3",
  "made": "2026-11-29",
  "commands": [

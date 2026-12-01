@@ -1,6 +1,6 @@
 {
   "schema": "daodan/real-commands-expected/v1",
-  "case": "stack-lldap",
+  "case": "lldap",
   "commit": "99c510a7a603df1cdaca00a9ffff95ec73b296eb",
   "made": "2026-11-29",
   "commands": [

@@ -1,6 +1,6 @@
 {
  "schema": "daodan/real-commands-expected/v1",
- "case": "svc-robot-shop",
+ "case": "robot-shop",
  "commit": "55292e2199f2fb00a165b1f7d3045fe7f8922038",
  "made": "2026-11-29",
  "commands": [

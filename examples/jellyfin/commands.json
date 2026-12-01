@@ -1,6 +1,6 @@
 {
   "schema": "daodan/real-commands-expected/v1",
-  "case": "stack-jellyfin",
+  "case": "jellyfin",
   "commit": "07bcec2e1f4e835bc3a667c856dd444ec46b4611",
   "made": "2026-11-29",
   "commands": [

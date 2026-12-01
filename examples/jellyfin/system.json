@@ -1,5 +1,5 @@
 {
- "case": "stack-jellyfin",
+ "case": "jellyfin",
  "root": "stack-jellyfin-07bcec2e",
  "scope": "sistema",
  "commit": "07bcec2e1f4e835bc3a667c856dd444ec46b4611",

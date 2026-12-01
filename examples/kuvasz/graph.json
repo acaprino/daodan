@@ -1,6 +1,6 @@
 {
  "schema": "daodan/real-graph-expected/v1",
- "case": "stack-kuvasz",
+ "case": "kuvasz",
  "modules": [
   {"name": "kuvasz", "root": ".", "tool": "gradle", "manifest": "settings.gradle.kts", "lockfile": null, "languages": ["kotlin"], "toolchains": [{"tool": "java", "version": "25", "declared_in": "build.gradle.kts"}, {"tool": "gradle", "version": "9.9.1", "declared_in": "gradle/wrapper/gradle-wrapper.properties"}, {"tool": "kotlin", "version": "2.4.21", "declared_in": "gradle/libs.versions.toml"}], "technologies": ["gradle", "kotlin", "detekt", "kover", "github-actions", "docker", "bats"]},
   {"name": ":app", "root": "app", "tool": "gradle", "manifest": "app/build.gradle.kts", "lockfile": null, "languages": ["kotlin", "yaml", "shell"], "toolchains": [{"tool": "java", "version": "25", "declared_in": "app/build.gradle.kts"}, {"tool": "java", "version": "25 (eclipse-temurin:25-jre-alpine)", "declared_in": "app/docker/Dockerfile"}], "technologies": ["micronaut", "jooq", "flyway", "postgresql", "jackson", "pebble", "micrometer", "mcp", "simple-java-mail", "dnsjava", "caffeine", "kotest", "mockk", "testcontainers", "mockserver", "playwright", "detekt", "kover", "shadow", "docker"]},

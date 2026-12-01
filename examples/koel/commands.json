@@ -1,6 +1,6 @@
 {
   "schema": "daodan/real-commands-expected/v1",
-  "case": "stack-koel",
+  "case": "koel",
   "commit": "9ec40db3ca9b01a0822d11ad24591b70cc6aca63",
   "made": "2026-11-29",
   "commands": [

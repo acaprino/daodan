@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Write the project file (`.daodan`) of every real case that has its references.
 
-    python project_files.py [CASE ...]     # fixtures/real-<case>/<case>.daodan; every case with commands.json without CASE
+    python tests/references/project_files.py [CASE ...]     # examples/<case>/<case>.daodan; every case with commands.json without CASE
 
 The file is written from `source.json`, `system.json`, `graph.json` and `commands.json` (`case-brief.md`) with Daodan's own
 writer of the format (`daodan/core/project_file.py`), never by an analysis of Daodan; the JSON files stay the source, and a
@@ -372,7 +372,7 @@ def main(argv: list[str]) -> int:
     checkouts = HERE.parents[2] / "daodan-cases"
     for case in cases:
         commit = json.loads((real_references.FIXTURES / case / "source.json").read_text(encoding="utf-8"))["commit"][:8]
-        checkout = next((root for name in (f"{case}-{commit}-git", f"{case}-{commit}", f"{case.removeprefix('app-')}-{commit}")
+        checkout = next((root for name in (f"{case}-{commit}-git", f"{case}-{commit}")
                          if (root := checkouts / name).is_dir()),
                         None)
         if checkout is None:

@@ -51,7 +51,7 @@ Gli accessi sono molti e diversi: utente e password, codice monouso (OTP, TOTP),
 
 | Pezzo | Dove | Stato |
 |---|---|---|
-| Riconoscimento dell'accesso web | `dynamic/login_wall.cjs` (`observe`, `judge`, `provider`) | Nel codice e verificato su Modal (`T3.B.38`, `ap-bdqbknWNuypULbnk9Zv1Fo`: 114/114 verdi; progetti pubblici reali `real-app-memos` e `real-stack-spring-petclinic`) |
+| Riconoscimento dell'accesso web | `dynamic/login_wall.cjs` (`observe`, `judge`, `provider`) | Nel codice e verificato su Modal (`T3.B.38`, `ap-bdqbknWNuypULbnk9Zv1Fo`: 114/114 verdi; progetti pubblici reali `memos` e `spring-petclinic`) |
 | Lacuna `login_not_passed` | `explore.cjs` | Scritta, stessi test |
 | Rotta che rinvia: non premuta, si esplora l'arrivo | `explore.cjs` | Scritto, stessi test |
 | Valori che la CI calcola | `dynamic.services`, `dynamic.ci_steps` (`computed`) | In uso, solo come nota di testo |

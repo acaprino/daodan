@@ -1,5 +1,5 @@
 {
- "schema": "daodan/real-commands-expected/v1", "case": "stack-owncast", "commit": "b2c4e69553f87884c856a1a71147fe8138d21cc3", "made": "2026-11-29",
+ "schema": "daodan/real-commands-expected/v1", "case": "owncast", "commit": "b2c4e69553f87884c856a1a71147fe8138d21cc3", "made": "2026-11-29",
  "commands": [
   {"kind": "tests", "unit": "github.com/owncast/owncast", "root": ".", "argv": ["go", "test", "./..."], "runner": "go test", "scope": "unit", "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/go-tests.yaml:73", "has": "go test ./...", "also_in": [".github/workflows/go-tests.yaml:118", ".github/workflows/go-tests.yaml:137"], "needs": {"tools": [{"name": "go", "at": ".github/workflows/go-tests.yaml:63"}]}, "what": "Runs the Go tests on macOS, Windows, FreeBSD and OpenBSD.", "in_daodan": "not measured"},
   {"kind": "tests", "unit": "github.com/owncast/owncast", "root": ".", "argv": ["go", "test", "-race", "-json", "./...", ">", "go-test-report.json"], "shell": true, "runner": "go test", "scope": "unit", "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/go-tests.yaml:77", "has": "go test -race -json", "needs": {"tools": [{"name": "go", "at": ".github/workflows/go-tests.yaml:63"}]}, "what": "Runs the Go tests on Linux with the race detector and a JSON report.", "in_daodan": "not measured"},

@@ -1,6 +1,6 @@
 {
   "schema": "daodan/real-commands-expected/v1",
-  "case": "svc-petclinic-microservices",
+  "case": "petclinic-microservices",
   "commit": "e8b747ab522721076cacb5cf688eb8a54ba8c5c9",
   "made": "2026-11-29",
   "commands": [

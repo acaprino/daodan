@@ -1,6 +1,6 @@
 {
  "schema": "daodan/real-graph-expected/v1",
- "case": "stack-healthchecks",
+ "case": "healthchecks",
  "modules": [
   {"name": null, "root": ".", "tool": "pip", "manifest": "requirements.txt", "lockfile": null, "languages": ["python", "markup", "css", "javascript", "less"], "toolchains": [{"tool": "python", "version": "3.14.10", "declared_in": "docker/Dockerfile"}, {"tool": "python", "version": "3.12", "declared_in": ".github/workflows/coverage.yml"}, {"tool": "python", "version": "3.12, 3.13, 3.14, 3.15", "declared_in": ".github/workflows/tests.yml"}], "technologies": ["django", "pydantic", "bootstrap", "gunicorn", "docker", "docker-compose", "less", "django-compressor", "whitenoise", "psycopg", "mysqlclient", "pycurl", "pyjwt", "pyotp", "fido2", "minismtpd", "cronsim", "oncalendar", "statsd", "minio", "apprise", "jquery", "mypy"], "dev_manifest": "requirements-dev.txt", "start": {"command": "/opt/healthchecks/run.sh", "declared_in": "docker/Dockerfile", "port": 8000}, "test": {"command": "python manage.py test", "declared_in": ".github/workflows/tests.yml"}, "lint": {"command": "mypy --strict --show-traceback hc", "declared_in": ".github/workflows/mypy.yml"}}
  ],

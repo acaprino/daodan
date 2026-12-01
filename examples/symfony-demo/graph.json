@@ -1,6 +1,6 @@
 {
  "schema": "daodan/real-graph-expected/v1",
- "case": "stack-symfony-demo",
+ "case": "symfony-demo",
  "modules": [
   {
    "name": "symfony/symfony-demo",

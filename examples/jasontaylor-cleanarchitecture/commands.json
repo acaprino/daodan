@@ -1,6 +1,6 @@
 {
  "schema": "daodan/real-commands-expected/v1",
- "case": "stack-jasontaylor-cleanarchitecture",
+ "case": "jasontaylor-cleanarchitecture",
  "commit": "57c9d5d4a61aa44bdc6471bac9c7ddb03b4497d8",
  "made": "2026-11-29",
  "commands": [

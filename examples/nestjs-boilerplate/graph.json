@@ -1,6 +1,6 @@
 {
  "schema": "daodan/real-graph-expected/v1",
- "case": "stack-nestjs-boilerplate",
+ "case": "nestjs-boilerplate",
  "modules": [
   {
    "name": "nestjs-boilerplate",

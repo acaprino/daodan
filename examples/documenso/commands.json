@@ -1,4 +1,4 @@
-{"schema": "daodan/real-commands-expected/v1", "case": "stack-documenso", "commit": "209d454491eb30f1b91e01ae6a48316a81716257", "made": "2026-11-29",
+{"schema": "daodan/real-commands-expected/v1", "case": "documenso", "commit": "209d454491eb30f1b91e01ae6a48316a81716257", "made": "2026-11-29",
 "commands": [
 {"kind": "prepares", "unit": "@documenso/root", "root": ".", "argv": ["cp", ".env.example", ".env"], "source": "ci", "grade": "dichiarato", "declared_in": ".github/workflows/ci.yml:28", "has": "cp .env.example .env", "also_in": [".github/workflows/e2e-tests.yml:21", ".github/workflows/e2e-tests.yml:64", ".github/workflows/codeql-analysis.yml:30"], "what": "Makes the environment file from the template.", "in_daodan": "not measured"},
 {"kind": "prepares", "unit": "@documenso/root", "root": ".", "argv": ["cp", ".env.example", ".env"], "source": "project", "grade": "dichiarato", "declared_in": ".devcontainer/on-create.sh:7", "has": "cp .env.example .env", "what": "Makes the environment file in the development container.", "in_daodan": "not measured"},

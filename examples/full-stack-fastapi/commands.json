@@ -1,6 +1,6 @@
 {
  "schema": "daodan/real-commands-expected/v1",
- "case": "app-full-stack-fastapi",
+ "case": "full-stack-fastapi",
  "commit": "aabb90126964a164e02aff39e7c385bb0598236d",
  "made": "2026-11-29",
  "commands": [

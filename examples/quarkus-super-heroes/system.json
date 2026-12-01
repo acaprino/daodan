@@ -1,5 +1,5 @@
 {
-  "case": "stack-quarkus-super-heroes",
+  "case": "quarkus-super-heroes",
   "root": "stack-quarkus-super-heroes-f2404b05",
   "commit": "f2404b0510d03d26238f476fe755e297040ba1c2",
   "scope": "sistema",

@@ -1,6 +1,6 @@
 {
  "schema": "daodan/real-graph-expected/v1",
- "case": "stack-owncast",
+ "case": "owncast",
  "modules": [
   {"name": "github.com/owncast/owncast", "root": ".", "tool": "go", "manifest": "go.mod", "lockfile": "go.sum", "languages": ["go", "sql", "yaml", "shell", "markup"], "toolchains": [{"tool": "go", "version": "1.26.2", "declared_in": "go.mod"}, {"tool": "go", "version": "1.26.5", "declared_in": ".github/workflows/go-tests.yaml"}, {"tool": "go", "version": "alpine", "declared_in": "Dockerfile"}], "technologies": ["chi", "oapi-codegen", "openapi", "sqlite", "goose", "sqlc", "extism", "wazero", "testify", "aws.s3", "prometheus", "ffmpeg", "docker", "earthly", "gorilla websocket", "go-fed activity (superseriousbusiness)", "httpsig", "webpush-go", "joy5 (rtmp)", "geoip2", "tstorage", "logrus", "goldmark", "bluemonday", "gopsutil", "lefthook", "golangcilint"], "start": {"command": "go run main.go", "declared_in": "README.md", "port": 8080}, "test": {"command": "go test ./...", "declared_in": "Makefile"}},
   {"name": "github.com/owncast/owncast/tools", "root": "tools", "tool": "go", "manifest": "tools/go.mod", "lockfile": "tools/go.sum", "languages": ["go"], "toolchains": [{"tool": "go", "version": "1.26.6", "declared_in": "tools/go.mod"}], "technologies": ["oapi-codegen", "sqlc", "golangcilint", "lefthook", "gofumpt", "shellcheck"], "start": null, "test": null},

@@ -1,6 +1,6 @@
 {
  "schema": "daodan/real-graph-expected/v1",
- "case": "stack-hexpm",
+ "case": "hexpm",
  "modules": [
   {"name": "hexpm", "root": ".", "tool": "mix", "manifest": "mix.exs", "lockfile": "mix.lock", "languages": ["elixir", "javascript", "heex", "eex", "css", "markdown", "sql", "shell"], "toolchains": [{"tool": "elixir", "version": "~> 1.20", "declared_in": "mix.exs:8"}, {"tool": "elixir", "version": "1.20.4", "declared_in": "Dockerfile:1"}, {"tool": "elixir", "version": "1.20.4", "declared_in": ".github/workflows/main.yml:25"}, {"tool": "erlang", "version": "29.1.1", "declared_in": "Dockerfile:2"}, {"tool": "erlang", "version": "29.1", "declared_in": ".github/workflows/main.yml:24"}, {"tool": "esbuild", "version": "0.25.0", "declared_in": "config/config.exs:184"}, {"tool": "tailwind", "version": "4.1.11", "declared_in": "config/config.exs:193"}], "technologies": ["phoenix", "phoenix-liveview", "ecto", "oban", "broadway", "bandit", "tailwind", "esbuild", "swoosh", "ueberauth", "oidcc", "prom_ex", "exunit", "docker"], "start": {"command": "mix phx.server", "declared_in": "README.md:82", "port": 4000}, "test": {"command": "mix test", "declared_in": ".github/workflows/main.yml:141"}}
  ],

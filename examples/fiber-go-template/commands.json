@@ -1,6 +1,6 @@
 {
  "schema": "daodan/real-commands-expected/v1",
- "case": "stack-fiber-go-template",
+ "case": "fiber-go-template",
  "commit": "286d0d84d3373668634fcc30a3cec60740a8f4dc",
  "made": "2026-11-29",
  "commands": [

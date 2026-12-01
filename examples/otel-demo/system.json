@@ -1,5 +1,5 @@
 {
- "case": "svc-otel-demo",
+ "case": "otel-demo",
  "root": "svc-otel-demo-b825c7c2",
  "scope": "sistema",
  "commit": "b825c7c257268081dcfeff52d0f053fce1ef2561",

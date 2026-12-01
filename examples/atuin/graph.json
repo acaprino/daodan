@@ -1,6 +1,6 @@
 {
   "schema": "daodan/real-graph-expected/v1",
-  "case": "stack-atuin",
+  "case": "atuin",
   "modules": [
     {
       "name": null,

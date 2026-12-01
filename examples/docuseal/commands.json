@@ -1,6 +1,6 @@
 {
   "schema": "daodan/real-commands-expected/v1",
-  "case": "stack-docuseal",
+  "case": "docuseal",
   "commit": "0dac1abe842798633aac85ff975ec719c39e85dd",
   "made": "2026-11-29",
   "commands": [

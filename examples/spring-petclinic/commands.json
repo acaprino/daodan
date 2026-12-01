@@ -1,6 +1,6 @@
 {
  "schema": "daodan/real-commands-expected/v1",
- "case": "stack-spring-petclinic",
+ "case": "spring-petclinic",
  "commit": "500158f732419217507c7656904b8e6aa1bcc0d6",
  "made": "2026-11-29",
  "commands": [

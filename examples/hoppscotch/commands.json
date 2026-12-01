@@ -1,6 +1,6 @@
 {
   "schema": "daodan/real-commands-expected/v1",
-  "case": "app-hoppscotch",
+  "case": "hoppscotch",
   "commit": "55908a76a1d0555c9bbb5d74244c14173df95b06",
   "made": "2026-11-29",
   "commands": [

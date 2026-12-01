@@ -1,6 +1,6 @@
 {
   "schema": "daodan/real-commands-expected/v1",
-  "case": "stack-localsend",
+  "case": "localsend",
   "commit": "d1e6198f401939a9b76854f406f7dbb27d67a808",
   "made": "2026-11-29",
   "commands": [

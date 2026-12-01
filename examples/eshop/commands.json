@@ -1,6 +1,6 @@
 {
  "schema": "daodan/real-commands-expected/v1",
- "case": "svc-eshop",
+ "case": "eshop",
  "commit": "913acea66708a59595351174cee9b29f37179d29",
  "made": "2026-11-29",
  "commands": [

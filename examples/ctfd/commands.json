@@ -1,6 +1,6 @@
 {
  "schema": "daodan/real-commands-expected/v1",
- "case": "stack-ctfd",
+ "case": "ctfd",
  "commit": "485d59e7bff790424f093be80ea9f6031b631f2d",
  "made": "2026-11-29",
  "commands": [

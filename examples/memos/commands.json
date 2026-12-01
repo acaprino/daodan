@@ -1,6 +1,6 @@
 {
   "schema": "daodan/real-commands-expected/v1",
-  "case": "app-memos",
+  "case": "memos",
   "commit": "509e41bd1a1b2882404ad804ce2f2954cfad236a",
   "made": "2026-11-29",
   "commands": [

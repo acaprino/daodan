@@ -1,6 +1,6 @@
 {
  "schema": "daodan/real-graph-expected/v1",
- "case": "stack-bakerydemo",
+ "case": "bakerydemo",
  "modules": [
   {"name": null, "root": ".", "tool": "pip", "manifest": "requirements.txt", "lockfile": null,
    "requirement_files": ["requirements/production.txt", "requirements/base.txt", "requirements/development.txt"],

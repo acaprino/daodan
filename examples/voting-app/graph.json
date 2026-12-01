@@ -1,6 +1,6 @@
 {
  "schema": "daodan/real-graph-expected/v1",
- "case": "svc-voting-app",
+ "case": "voting-app",
  "modules": [
   {"name": "result", "root": "result", "tool": "npm", "manifest": "result/package.json", "lockfile": "result/package-lock.json",
    "dockerfile": "result/Dockerfile",

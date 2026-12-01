@@ -1,6 +1,6 @@
 {
   "schema": "daodan/real-graph-expected/v1",
-  "case": "stack-documenso",
+  "case": "documenso",
   "modules": [
     {
       "name": "@documenso/root",

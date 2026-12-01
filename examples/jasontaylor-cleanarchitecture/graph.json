@@ -1,6 +1,6 @@
 {
  "schema": "daodan/real-graph-expected/v1",
- "case": "stack-jasontaylor-cleanarchitecture",
+ "case": "jasontaylor-cleanarchitecture",
  "modules": [
   {"name": "Clean.Architecture.Solution.Template", "root": ".", "tool": "nuget", "manifest": "CleanArchitecture.nuspec", "lockfile": null, "languages": ["csharp", "powershell"], "toolchains": [{"tool": "dotnet", "version": "10.0.x", "declared_in": ".github/workflows/release.yml:67"}], "technologies": ["dotnet", "nuget"], "what": "the NuGet package of the dotnet new templates ca-sln (.template.config/template.json) and ca-usecase (templates/ca-use-case); no build of its own beyond the packing"},
   {"name": "CleanArchitecture", "root": ".", "tool": "dotnet", "manifest": "CleanArchitecture.slnx", "lockfile": null, "languages": [], "toolchains": [{"tool": "dotnet", "version": "10.0.100, rollForward latestMajor", "declared_in": "global.json"}, {"tool": "dotnet", "version": "net10.0", "declared_in": "Directory.Build.props:4"}, {"tool": "node", "version": "26.x", "declared_in": ".github/workflows/build.yml:44"}], "technologies": ["dotnet"], "what": "virtual root: the solution of the thirteen .NET projects, with central package versions in Directory.Packages.props"},

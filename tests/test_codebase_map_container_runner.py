@@ -400,7 +400,7 @@ def test_the_stated_toolchains_are_installed_by_mise_at_their_version_and_the_re
 
 
 def test_the_go_lines_are_minimums_and_the_highest_builds_every_module():
-    """mix-real-chi states go 1.24 in go.mod, 1.22 and 1.16 in two example modules. A go line is the least Go its
+    """chi states go 1.24 in go.mod, 1.22 and 1.16 in two example modules. A go line is the least Go its
     module or workspace needs, a toolchain line (goV) the toolchain it prefers, and the go command runs its own
     toolchain when that is at least as new as both, else the newer one they name (go.dev/doc/toolchain): the
     highest of them builds every module, and a version a file pins runs only when it is newer still. sys-go-toolchain
@@ -591,7 +591,7 @@ def test_the_jdk_of_the_jvm_build_tools_is_temurin_s_checked_by_the_sha256_daoda
 
 def test_a_gradle_build_that_asks_for_a_newer_jvm_runs_again_on_the_jdk_the_project_states_or_gradle_names(
         tmp_path, no_download):
-    """real-app-kotlinconf: a plugin of the build needs JVM 21 and Gradle runs on the image's 17. The model runs
+    """kotlinconf: a plugin of the build needs JVM 21 and Gradle runs on the image's 17. The model runs
     again on the JDK the project states at or above 21 (its devcontainer's), else on the 21 Gradle's error names,
     which is a gap; the second run installs it with mise and Gradle runs on it (JAVA_HOME)."""
     _, manifest = manifest_of(tmp_path, {"settings.gradle.kts": 'rootProject.name = "k"\n'})
@@ -622,7 +622,7 @@ def test_a_gradle_build_that_asks_for_a_newer_jvm_runs_again_on_the_jdk_the_proj
 def test_a_gradle_build_that_fails_runs_once_and_never_opens_the_repositories_its_settings_declare(tmp_path,
                                                                                                     no_download,
                                                                                                     monkeypatch):
-    """real-app-kotlinconf: a plugin of `pluginManagement` comes from a repository the settings declare, which is
+    """kotlinconf: a plugin of `pluginManagement` comes from a repository the settings declare, which is
     no registry. The settings record names it before the configure fails (`gradle.retry` lists it, for a preventive
     request), but the runner no longer runs again reaching it by itself: the host opens only once the user approved
     it (`egress`), and the build runs once, whatever its answer."""

@@ -1,5 +1,5 @@
 {
- "source": "mix-real-klaxon: gradle 9.9.1 on Temurin 17.0.21, Modal's image (tests/modal_pytest.py), recorded by record.py",
+ "source": "klaxon: gradle 9.9.1 on Temurin 17.0.21, Modal's image (tests/modal_pytest.py), recorded by record.py",
  "runs": [
   {
    "command": {

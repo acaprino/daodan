@@ -1,6 +1,6 @@
 {
  "schema": "daodan/real-graph-expected/v1",
- "case": "stack-epic-stack",
+ "case": "epic-stack",
  "modules": [
   {"name": "epic-stack-template", "root": ".", "tool": "npm", "manifest": "package.json", "lockfile": "package-lock.json", "languages": ["typescript", "css", "sql", "markup", "javascript"],
    "toolchains": [{"tool": "node", "version": "^22.18.0", "declared_in": "package.json:157"}, {"tool": "node", "version": "22", "declared_in": ".github/workflows/deploy.yml:28"}, {"tool": "node", "version": "22-bookworm-slim", "declared_in": "other/Dockerfile:4"}, {"tool": "typescript", "version": "^5.9.3", "declared_in": "package.json:151"}],

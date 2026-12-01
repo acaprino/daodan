@@ -1,6 +1,6 @@
 {
   "schema": "daodan/real-commands-expected/v1",
-  "case": "stack-mattermost-mobile",
+  "case": "mattermost-mobile",
   "commit": "b8b7310b5f88ffb924ae9321a8450127b8b1599d",
   "made": "2026-11-29",
   "commands": [

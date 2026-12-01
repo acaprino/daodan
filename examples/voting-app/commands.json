@@ -1,6 +1,6 @@
 {
  "schema": "daodan/real-commands-expected/v1",
- "case": "svc-voting-app",
+ "case": "voting-app",
  "commit": "63e9150ca17af4ed05880d4245e486481f73fcb4",
  "made": "2026-11-29",
  "commands": [

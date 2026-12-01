@@ -1,6 +1,6 @@
 {
  "schema": "daodan/real-commands-expected/v1",
- "case": "stack-nestjs-boilerplate",
+ "case": "nestjs-boilerplate",
  "commit": "9620f159eefe38f47747d02ab162852367c5472c",
  "made": "2026-11-29",
  "commands": [

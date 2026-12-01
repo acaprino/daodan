@@ -1,6 +1,6 @@
 {
  "schema": "daodan/real-graph-expected/v1",
- "case": "stack-jellyfin-ios",
+ "case": "jellyfin-ios",
  "modules": [
   {
    "name": "jellyfin-ios",

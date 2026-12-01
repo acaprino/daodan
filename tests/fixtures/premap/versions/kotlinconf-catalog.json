@@ -1,5 +1,5 @@
 {
- "source": "real-app-kotlinconf: Renovate 44.239.1's recorded report, only gradle/libs.versions.toml",
+ "source": "kotlinconf: Renovate 44.239.1's recorded report, only gradle/libs.versions.toml",
  "runs": [
   {
    "command": {

@@ -1,6 +1,6 @@
 {
   "schema": "daodan/real-graph-expected/v1",
-  "case": "stack-paperless-ngx",
+  "case": "paperless-ngx",
   "modules": [
     {
       "name": "paperless-ngx",

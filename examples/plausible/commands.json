@@ -1,6 +1,6 @@
 {
   "schema": "daodan/real-commands-expected/v1",
-  "case": "stack-plausible",
+  "case": "plausible",
   "commit": "012522e4e6a4fe69b61a9d66c622be751aafd480",
   "made": "2026-11-29",
   "commands": [

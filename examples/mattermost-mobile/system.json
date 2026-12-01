@@ -1,5 +1,5 @@
 {
-  "case": "stack-mattermost-mobile",
+  "case": "mattermost-mobile",
   "root": "stack-mattermost-mobile-b8b7310b",
   "scope": "sistema",
   "commit": "b8b7310b5f88ffb924ae9321a8450127b8b1599d",

@@ -1,6 +1,6 @@
 {
  "schema": "daodan/real-graph-expected/v1",
- "case": "stack-openbudgeteer",
+ "case": "openbudgeteer",
  "modules": [
   {"name": "OpenBudgeteer.Blazor", "root": "OpenBudgeteer.Blazor", "tool": "dotnet", "manifest": "OpenBudgeteer.Blazor/OpenBudgeteer.Blazor.csproj", "lockfile": null, "solution": "OpenBudgeteer.sln", "assembly": "OpenBudgeteer", "languages": ["csharp", "razor", "css", "javascript"], "toolchains": [{"tool": "dotnet", "version": "net10.0", "declared_in": "OpenBudgeteer.Blazor/OpenBudgeteer.Blazor.csproj:4"}, {"tool": "csharp", "version": "13", "declared_in": "OpenBudgeteer.Blazor/OpenBudgeteer.Blazor.csproj:10"}, {"tool": "dotnet", "version": "10.0", "declared_in": "Dockerfile:8"}, {"tool": "dotnet", "version": "10.0.x", "declared_in": ".github/workflows/test.yml:12"}], "technologies": ["aspnetcore", "blazor", "mudblazor", "blazor-apexcharts", "dotnetenv", "entity-framework-core", "redis", "docker"]},
   {"name": "OpenBudgeteer.API", "root": "OpenBudgeteer.API", "tool": "dotnet", "manifest": "OpenBudgeteer.API/OpenBudgeteer.API.csproj", "lockfile": null, "solution": "OpenBudgeteer.sln", "languages": ["csharp"], "toolchains": [{"tool": "dotnet", "version": "net10.0", "declared_in": "OpenBudgeteer.API/OpenBudgeteer.API.csproj:4"}, {"tool": "csharp", "version": "13", "declared_in": "OpenBudgeteer.API/OpenBudgeteer.API.csproj:8"}, {"tool": "dotnet", "version": "10.0", "declared_in": "API.Dockerfile:8"}], "technologies": ["aspnetcore", "openapi", "scalar", "aspnet-api-versioning", "entity-framework-core", "docker"]},

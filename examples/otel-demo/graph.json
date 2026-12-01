@@ -1,6 +1,6 @@
 {
   "schema": "daodan/real-graph-expected/v1",
-  "case": "svc-otel-demo",
+  "case": "otel-demo",
   "modules": [
     {
       "name": "opentelemetry-demo",

@@ -1,6 +1,6 @@
 {
   "schema": "daodan/real-graph-expected/v1",
-  "case": "stack-quarkus-super-heroes",
+  "case": "quarkus-super-heroes",
   "modules": [
     {
       "name": "io.quarkus.sample:super-heroes",

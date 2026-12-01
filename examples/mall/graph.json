@@ -1,6 +1,6 @@
 {
  "schema": "daodan/real-graph-expected/v1",
- "case": "stack-mall",
+ "case": "mall",
  "modules": [
   {"name": "com.macro.mall:mall", "root": ".", "tool": "maven", "manifest": "pom.xml", "lockfile": null, "packaging": "pom", "parent": "org.springframework.boot:spring-boot-starter-parent:3.5.14", "aggregates": ["com.macro.mall:mall-common", "com.macro.mall:mall-mbg", "com.macro.mall:mall-security", "com.macro.mall:mall-demo", "com.macro.mall:mall-admin", "com.macro.mall:mall-search", "com.macro.mall:mall-portal"], "languages": [], "toolchains": [{"tool": "java", "version": "17", "declared_in": "pom.xml"}], "technologies": ["maven", "spring-boot", "lombok", "junit-jupiter", "mockito", "docker"], "start": null, "test": null},
   {"name": "com.macro.mall:mall-common", "root": "mall-common", "tool": "maven", "manifest": "mall-common/pom.xml", "lockfile": null, "packaging": "jar", "parent": "com.macro.mall:mall:1.0-SNAPSHOT", "aggregator": "pom.xml", "languages": ["java", "xml"], "toolchains": [{"tool": "java", "version": "17", "declared_in": "pom.xml"}], "technologies": ["spring-mvc", "spring-data-redis", "logback", "springdoc", "pagehelper"], "start": null, "test": null},

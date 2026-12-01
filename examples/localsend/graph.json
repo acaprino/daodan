@@ -1,6 +1,6 @@
 {
  "schema": "daodan/real-graph-expected/v1",
- "case": "stack-localsend",
+ "case": "localsend",
  "modules": [
   {"name": "_localsend_workspace", "root": ".", "tool": "pub", "manifest": "pubspec.yaml", "lockfile": "pubspec.lock", "workspace_members": ["app", "packages/localsend_isolates", "packages/typed_isolates"], "languages": [], "toolchains": [{"tool": "dart", "version": "^3.11.0", "declared_in": "pubspec.yaml"}, {"tool": "flutter", "version": "3.41.9", "declared_in": ".fvmrc"}], "technologies": ["pub", "fvm"], "start": null, "test": null},
   {"name": null, "root": ".", "tool": "cargo", "manifest": "Cargo.toml", "lockfile": "Cargo.lock", "workspace_members": ["cli", "packages/core", "packages/localsend_isolates/rust", "server"], "languages": [], "toolchains": [{"tool": "rust", "version": "1.97.1", "declared_in": "rust-toolchain.toml"}], "technologies": ["cargo", "rust"], "start": null, "test": null},

@@ -1,6 +1,6 @@
 {
   "schema": "daodan/real-commands-expected/v1",
-  "case": "svc-otel-demo",
+  "case": "otel-demo",
   "commit": "b825c7c257268081dcfeff52d0f053fce1ef2561",
   "made": "2026-11-29",
   "commands": [

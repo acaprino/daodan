@@ -57,13 +57,13 @@
 ### 5c. Lacune dei framework sotto la soglia (misurate in `T1.C.14`, 28 novembre 2026)
 
 *Usate da meno di 3 progetti del corpus (`benchmarks/project-model/README.md`, «Le lacune dei framework sul corpus», Modal `ap-qp05LDKvpZZjl0xxLrffh8`). I casi di API e di `pages/` sono contati sulle 122 fixture con i file: «non misurate» sono le clonate che dichiarano il framework. Si riprende quando una misura le porta a 3, prima di tutto clonando quelle fixture su Modal.*
-- **Next.js senza `typegen`** (prima della 15.5): 2 (`js-nextjs`, `real-next-subscriptions`). Fonte ufficiale per quelle versioni: da valutare.
+- **Next.js senza `typegen`** (prima della 15.5): 2 (`js-nextjs`, `next-subscriptions`). Fonte ufficiale per quelle versioni: da valutare.
 - **Next.js `pages/`**: 0; non misurate 6. Fonte da provare: ciò che `next typegen` scrive per `pages/` (non misurato).
 - **React Router `createBrowserRouter`** e **`basename`**: 0 e 0; non misurate 7 (5 senza `@react-router/dev`, che hanno già la lacuna `model_partial` di `react_router`). Fonte: per `basename` il modulo `virtual:react-router/server-build`; per le rotte scritte nel codice nessun comando, l'esplorazione.
-- **SvelteKit 1**: 0. **SvelteKit `actions`**: 0; non misurata 1 (`real-sveltekit-realworld`). Nessun file di `svelte-kit sync` nomina le azioni (`benchmarks/sveltekit-routes`): fonte da valutare.
+- **SvelteKit 1**: 0. **SvelteKit `actions`**: 0; non misurata 1 (`sveltekit-realworld`). Nessun file di `svelte-kit sync` nomina le azioni (`benchmarks/sveltekit-routes`): fonte da valutare.
 - **Nuxt 2**: 0 (il corpus ha solo Nuxt 4).
 - **Angular `@HostListener` e `host`**: 0; non misurate 3. Fonte: `getHostElement` del controllore dei template (`benchmarks/angular-compiler`).
-- **Astro, `astro:routes:resolved`**: 1 (`real-stack-astro-paper`). Fonte: `sync()` dell'API con l'hook (`benchmarks/astro-compiler`).
+- **Astro, `astro:routes:resolved`**: 1 (`astro-paper`). Fonte: `sync()` dell'API con l'hook (`benchmarks/astro-compiler`).
 - **Go senza framework (`net/http`)**: 0; non misurate 11 con l'id `golang`. Fonte: go/types o scip-go sull'ultimo argomento della registrazione.
 - **Wrapper HTTP, client sotto soglia**: `httpx` 1 (`mix-edge-submodules`), `axios` 1 (`mix-php-laravel`): un progetto ciascuno, nessuna riga in `daodan/data/http-clients.json` (`T1.C.15` ha messo solo `requests`, 6). Fonte quando una misura li porta a 3: il simbolo che scip-python scrive per le funzioni di `httpx` e scip-typescript per `AxiosInstance` (`index.d.ts`), letto da un indice registrato come per `requests`.
 - **Wrapper HTTP, parti aperte**: il wrapper di un wrapper (serve la prova del wrapper che chiama); i client di altri linguaggi; in Python l'URL passato per nome (`requests.request(method="POST", url=url)`: una lacuna, perché `flows._value` legge gli argomenti per posto; scip-python nomina già il parametro di ogni parola chiave, `request().(url)`), una funzione decorata (una lacuna: il decoratore decide che cosa passa la chiamata) e i metodi di `requests.Session` (non misurati).

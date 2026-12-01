@@ -1,6 +1,6 @@
 {
  "schema": "daodan/real-graph-expected/v1",
- "case": "stack-docuseal",
+ "case": "docuseal",
  "modules": [
   {"name": null, "root": ".", "tool": "bundler", "manifest": "Gemfile", "lockfile": "Gemfile.lock", "languages": ["ruby", "markup"], "toolchains": [{"tool": "ruby", "version": "4.0.9", "declared_in": "Gemfile:5"}, {"tool": "ruby", "version": "4.0.9", "declared_in": "Dockerfile:1"}, {"tool": "bundler", "version": "4.0.3", "declared_in": "Gemfile.lock"}], "technologies": ["rails", "sidekiq", "puma", "devise", "cancancan", "hexapdf", "ruby-vips", "onnxruntime", "turbo-rails", "shakapacker", "rspec", "capybara", "cuprite", "rubocop", "erb_lint", "brakeman", "docker"], "start": {"command": "bundle exec puma -C /app/config/puma.rb --dir /app", "declared_in": "Dockerfile:108", "port": 3000}, "test": {"command": "bundle exec rspec", "declared_in": ".github/workflows/ci.yml:169"}},
   {"name": "docuseal", "root": ".", "tool": "yarn", "manifest": "package.json", "lockfile": "yarn.lock", "languages": ["javascript", "vue", "css"], "toolchains": [{"tool": "yarn", "version": "1.22.22", "declared_in": "package.json"}, {"tool": "node", "version": "20.19.0", "declared_in": ".github/workflows/ci.yml:65"}], "technologies": ["vue", "hotwire-turbo", "github-catalyst", "tailwind", "daisyui", "webpack", "shakapacker", "babel", "sass", "tiptap", "codemirror", "chart.js", "eslint"], "start": {"command": "bundle exec ./bin/shakapacker-dev-server", "declared_in": "Procfile.dev:2", "port": 3035}, "test": null}

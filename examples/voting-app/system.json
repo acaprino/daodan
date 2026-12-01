@@ -1,5 +1,5 @@
 {
- "case": "svc-voting-app",
+ "case": "voting-app",
  "root": "svc-voting-app-63e9150c",
  "scope": "sistema",
  "commit": "63e9150ca17af4ed05880d4245e486481f73fcb4",

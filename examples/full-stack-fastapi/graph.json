@@ -1,6 +1,6 @@
 {
  "schema": "daodan/real-graph-expected/v1",
- "case": "app-full-stack-fastapi",
+ "case": "full-stack-fastapi",
  "modules": [
   {
    "name": "fastapi-full-stack-template",

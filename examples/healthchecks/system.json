@@ -1,5 +1,5 @@
 {
- "case": "stack-healthchecks",
+ "case": "healthchecks",
  "root": "stack-healthchecks-6c05a7ad",
  "scope": "sistema",
  "commit": "6c05a7adf266efb70f9517727bef9ea8b2bbf52f",

@@ -1,6 +1,6 @@
 {
  "schema": "daodan/real-commands-expected/v1",
- "case": "stack-symfony-demo",
+ "case": "symfony-demo",
  "commit": "f42980c690b4bf335fa41bbafdb075bb67b719c2",
  "made": "2026-11-29",
  "commands": [

@@ -1,6 +1,6 @@
 {
   "schema": "daodan/real-graph-expected/v1",
-  "case": "app-jhipster-sample",
+  "case": "jhipster-sample",
   "modules": [
     {
       "name": "jhipster-sample-application",

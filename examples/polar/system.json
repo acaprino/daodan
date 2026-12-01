@@ -1,4 +1,4 @@
-{"case": "stack-polar", "root": "stack-polar-ee8e1c01", "scope": "sistema", "made": "2026-11-29", "commit": "ee8e1c01492eeeb6bd773d35a51a01ed53e613dc",
+{"case": "polar", "root": "stack-polar-ee8e1c01", "scope": "sistema", "made": "2026-11-29", "commit": "ee8e1c01492eeeb6bd773d35a51a01ed53e613dc",
 "nodes": [
 {"name": "Polar", "type": "altro", "members": ["."], "what": "Billing platform and merchant of record: merchants sell products and usage, customers buy and manage them, Polar collects, pays taxes and pays out.", "proof": [{"at": "server/pyproject.toml:2", "has": "name = \"polar\""}]},
 

@@ -1,5 +1,5 @@
 {
- "source": "real-svc-otel-demo: gradle 9.9.1 on Temurin 17.0.21, Modal's image (tests/modal_pytest.py), recorded by record.py",
+ "source": "otel-demo: gradle 9.9.1 on Temurin 17.0.21, Modal's image (tests/modal_pytest.py), recorded by record.py",
  "runs": [
   {
    "command": {

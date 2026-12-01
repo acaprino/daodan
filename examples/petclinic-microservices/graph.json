@@ -1,6 +1,6 @@
 {
 "schema": "daodan/real-graph-expected/v1",
-"case": "svc-petclinic-microservices",
+"case": "petclinic-microservices",
 "modules": [
 {"name": "org.springframework.samples:spring-petclinic-microservices", "root": ".", "tool": "maven", "manifest": "pom.xml", "lockfile": null, "kind": "aggregator and parent pom, packaging pom, no source", "languages": ["shell", "yaml", "dockerfile"], "toolchains": [{"tool": "java", "version": "17", "declared_in": "pom.xml:30"}, {"tool": "maven", "version": "3.9.8", "declared_in": ".mvn/wrapper/maven-wrapper.properties:17"}, {"tool": "java", "version": "17", "declared_in": "docker/Dockerfile:1"}, {"tool": "java", "version": "17", "declared_in": ".github/workflows/maven-build.yml:18"}, {"tool": "java", "version": "17", "declared_in": ".devcontainer/devcontainer.json:4"}], "technologies": ["maven", "spring-boot", "spring-cloud", "docker", "docker-compose", "github.actions", "prometheus", "grafana", "zipkin"]},
 {"name": "org.springframework.samples.petclinic.admin:spring-petclinic-admin-server", "root": "spring-petclinic-admin-server", "tool": "maven", "manifest": "spring-petclinic-admin-server/pom.xml", "lockfile": null, "languages": ["java", "yaml"], "toolchains": [{"tool": "java", "version": "17", "declared_in": "pom.xml:30"}], "technologies": ["spring-boot", "spring-boot-admin", "spring-cloud-config", "spring-cloud-netflix", "netflix-eureka", "caffeine", "jolokia"]},

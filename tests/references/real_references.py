@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Check the graph references written by hand for real projects (`graph.json` of a `real-*` fixture of the corpus).
+"""Check the graph references written by hand for real projects (`graph.json` of a fixture in `examples/`).
 
-    python real_references.py                 # the shape of every graph reference, no checkout needed
-    python real_references.py CASE CHECKOUT   # also every path, symbol and line it cites, in a checkout of the case
+    python tests/references/real_references.py                 # the shape of every graph reference, no checkout needed
+    python tests/references/real_references.py CASE CHECKOUT   # also every path, symbol and line it cites, in a checkout of the case
                                               # at the commit its `source.json` names
-    python real_references.py registry        # write ../project-model/COMMANDS.md from every `commands.json`
+    python tests/references/real_references.py registry        # write docs/real-cases/COMMANDS.md from every `commands.json`
 
-A real case that measures the whole of Daodan is one folder, `benchmarks/project-model/fixtures/real-CASE/`:
+A real case that measures the whole of Daodan is one folder, `examples/CASE/`:
 `source.json` (repository and commit), `expected.json` (the pre-map: `project-model/SCHEMA.md`), `system.json` (the
 system map with its flows, checked by `reference.py`) and `graph.json`. The graph (`daodan/real-graph-expected/v1`)
 is what the eight steps should give below the map: modules, technologies, entry points, the routes with their

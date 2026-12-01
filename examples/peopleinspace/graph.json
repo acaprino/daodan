@@ -1,6 +1,6 @@
 {
  "schema": "daodan/real-graph-expected/v1",
- "case": "stack-peopleinspace",
+ "case": "peopleinspace",
  "modules": [
   {"name": "PeopleInSpace", "root": ".", "tool": "gradle", "manifest": "settings.gradle.kts", "lockfile": "kotlin-js-store/wasm/yarn.lock", "aggregates": [":app", ":wearApp", ":compose-desktop", ":compose-web", ":common", ":db", ":ios-export", ":backend", ":mcp-server"], "languages": ["kotlin"], "toolchains": [{"tool": "gradle", "version": "9.6.1", "declared_in": "gradle/wrapper/gradle-wrapper.properties"}, {"tool": "kotlin", "version": "2.5.0-Beta2", "declared_in": "gradle/libs.versions.toml"}, {"tool": "android gradle plugin", "version": "9.5.1", "declared_in": "gradle/libs.versions.toml"}], "technologies": ["gradle", "yarn"], "start": null, "test": null},
   {"name": ":app", "root": "app", "tool": "gradle", "manifest": "app/build.gradle.kts", "lockfile": null, "languages": ["kotlin", "markup"], "toolchains": [{"tool": "java", "version": "17", "declared_in": "app/build.gradle.kts"}, {"tool": "android sdk", "version": "compileSdk 37, minSdk 24, targetSdk 36", "declared_in": "gradle/libs.versions.toml"}], "technologies": ["android", "jetpack-compose", "material3", "androidx-navigation-compose", "androidx-lifecycle", "glance", "remote-compose", "osmdroid", "kotlinx-serialization", "koin", "coil", "ktor", "junit4", "robolectric", "maestro", "gradle"], "start": {"command": "./gradlew :app:installDebug", "declared_in": "README.md"}, "test": {"command": "./gradlew :app:test", "declared_in": ".github/workflows/android.yml"}},
