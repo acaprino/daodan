@@ -80,8 +80,8 @@ const SCREENS = [
   ['motore', { ...from, screen: 'engine' }, 'Motore e domande'],
 ];
 const MAPS = [
-  ['mappa-logica', 'Vista logica', null], ['mappa-fisica', 'Vista fisica', null],
-  ['mappa-logica-progetto', 'Vista logica', 'Informazioni sul progetto'],
+  ['mappa', null, null],
+  ['mappa-progetto', null, 'Informazioni sul progetto'],
 ];
 const wrong = [];
 quiet();

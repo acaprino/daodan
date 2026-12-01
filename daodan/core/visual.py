@@ -723,6 +723,38 @@ def live_routes(service, cache=None) -> dict:
             "/data/visual.json": envelope}
 
 
+def export_routes(export_dir: Path) -> dict:
+    """View and flow routes over one static `visual.json` export, for `visual.py serve`."""
+    from daodan.core import app_view, view_cache
+    envelope_path = Path(export_dir).resolve() / "visual.json"
+    loaded: list[dict] = []
+
+    def envelope() -> dict:
+        if not loaded:
+            loaded.append(json.loads(envelope_path.read_text(encoding="utf-8")))
+        return loaded[0]
+
+    def symbols_of(path: str) -> dict:
+        env = envelope()
+        return {"entities": [e for e in env.get("entities", []) if e.get("type") == "symbol" and e.get("path") == path],
+                "declarations": {}, "calls": [], "gaps": []}
+
+    def view_route(query: dict) -> dict:
+        shown, groups, natures, mode, profile = view_cache.view_params(query)
+        return app_view.view(
+            envelope(), groups, shown, symbols_of, None if natures is None else list(natures), mode, profile=profile)
+
+    def flow_route(query: dict) -> dict:
+        groups = view_cache.opened(query)
+        profile = app_view._check_profile(query.get("profile") or None)
+        ref = query.get("id")
+        if ref is None or ref == "":
+            return app_view.flows_list(envelope(), profile=profile)
+        return app_view.flow(envelope(), ref, groups, symbols_of, profile=profile)
+
+    return {"/api/view": view_route, "/api/flow": flow_route}
+
+
 def live_stream(service):
     """Generator of SSE frames `(event_name, payload_dict)` for `/api/stream`."""
     def frames(query: dict, should_stop):
@@ -969,7 +1001,8 @@ def main(argv=None) -> int:
         return 0
     from daodan.core import service_registry
     marks = service_registry.Marks()
-    server = make_server(args.export_dir, args.assets, args.port, files=mark_files(marks))
+    server = make_server(args.export_dir, args.assets, args.port,
+                         routes=export_routes(args.export_dir), files=mark_files(marks))
     print(f"http://127.0.0.1:{server.server_address[1]}/", flush=True)
     try:
         server.serve_forever()

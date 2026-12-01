@@ -10,13 +10,16 @@ export const planDone = { ...plan, steps: plan.steps.map(step => ({ ...step, sta
   actions: plan.actions.map(action => ({ ...action, state: 'done', hosts: undefined, cause: undefined, remedy: undefined })) };
 // What the fixture lacks for the details: evidence as the server writes it, and lists longer than what is in sight at first.
 const parts = Array.from({ length: 9 }, (_, n) => `web/part${n}.tsx`);
-envelope.technologies = [{ id: 'react', name: 'React', type: 'framework', category: 'framework', mark: 'react', paths: ['web/checkout.tsx', ...parts] }];
-// The logos the server has, and one it has not.
-for (const [ref, mark] of [['external:card payment provider', 'stripe'], ['external:api gateway', 'gone']]) envelope.entities.find(entity => entity.ref === ref).mark = mark;
+const REACT_PROJECT = {
+  mark: 'react', name: 'React', category: 'framework',
+  evidence: [{ path: 'web/checkout.tsx' }, ...parts.map(path => ({ path }))],
+};
 const LOGO = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><circle cx="8" cy="8" r="8" fill="#38a"/></svg>';
 export const marksAsked = [];
-Object.assign(envelope.entities.find(entity => entity.ref === 'component:web'), { technologies: ['react'], evidence: parts.map((path, n) => ({ path, line: n + 1 })) });
+export const viewRequests = [];
+export const visualJsonRequests = [];
 envelope.flows.push({ ...envelope.flows[1], ref: 'flow:lungo', label: 'Flusso lungo', complete: true, gaps: [], steps: Array(43).fill(envelope.flows[1].steps[0]) });
+
 // What the fixture server does next, so that a test can make a route fail or wait.
 export const engineRequests = [], askRequests = [], checkRequests = [], selectRequests = [], markRequests = [], commandRequests = [], hostRequests = [];
 export const mode = { graphStatus: 200, premapStatus: 200, premapDelay: 0, linkStatus: 200, checkDelay: 0, selectRefused: '', exportBroken: false, exportDelay: 0, exportBusy: 0, layoutLost: false, pathsBroken: false, pathsClassified: false, marks: false, egress: [] };
@@ -31,6 +34,154 @@ export const graph = { grouping: 'directories', nodes: groups, open: [], edges: 
   })).concat({source: 'Client', target: 'Server', counts: { calls: 1 }, status: 'observed', conflict: true, evidence: []}),
   gaps: [], files: 2, levels: ['codice'], meta: {}, unassigned: { count: 0 } };
 export const errors = [];  // what the pages threw
+
+// Server view fixture for `/api/view` and `/api/flow` matching `app_view.view` / `app_view.flow`.
+const MAP_TOP_NODES = [
+  {
+    id: 'component:web', name: 'web', kind: 'component', species: 'modulo', responsibility: 'Schermate del negozio',
+    files: ['web/checkout.tsx', 'web/api.ts', 'shared/money.ts'], location: 'internal', status: 'confirmed', provenance: 'declared',
+    group: null, projects: [REACT_PROJECT], evidence: parts.map((path, n) => ({ path, line: n + 1 })),
+  },
+  {
+    id: 'component:server', name: 'server', kind: 'component', species: 'modulo', responsibility: 'Servizio shop',
+    files: ['server/routes.ts', 'server/auth.ts', 'server/payments.ts', 'server/jobs.ts', 'shared/money.ts'], location: 'internal',
+    status: 'confirmed', provenance: 'declared', group: null, evidence: [{ path: 'codebase-modules.json' }],
+  },
+  {
+    id: 'store:db/orders', name: 'db/orders', kind: 'store', species: 'database', node_type: 'database',
+    files: [], location: 'internal', status: 'confirmed', group: null, evidence: [{ path: 'server/payments.ts', line: 20 }],
+  },
+  {
+    id: 'store:queue/receipts', name: 'queue/receipts', kind: 'store', species: 'coda', node_type: 'coda',
+    files: [], location: 'internal', status: 'confirmed', group: null, evidence: [{ path: 'server/payments.ts', line: 34 }],
+  },
+  {
+    id: 'external:card payment provider', name: 'card payment provider', kind: 'external', species: 'servizio o API',
+    node_type: 'servizio o API', mark: 'stripe', files: [], location: 'external', status: 'confirmed', group: null,
+    evidence: [{ path: 'server/payments.ts' }],
+  },
+  {
+    id: 'external:api gateway', name: 'API gateway', kind: 'external', species: 'gateway', node_type: 'gateway',
+    mark: 'gone', files: [], location: 'external', status: 'incomplete', group: null, evidence: [],
+  },
+  {
+    id: 'external:customer', name: 'Cliente', kind: 'external', species: 'attore', node_type: 'attore',
+    files: [], location: 'external', status: 'confirmed', group: null, evidence: [{ path: 'codebase-modules.json' }],
+  },
+  {
+    id: 'external:pos terminal', name: 'Terminale POS', kind: 'external', species: 'dispositivo', node_type: 'dispositivo',
+    files: [], location: 'external', status: 'confirmed', group: null, evidence: [{ path: 'codebase-modules.json' }],
+  },
+];
+
+const MAP_GAPS = [
+  { refs: ['file:shared/money.ts', 'component:web', 'component:server'], reason: 'shared_member' },
+  { refs: ['external:api gateway'], reason: 'esterno senza evidenza risolta' },
+];
+
+function mapView(openIds, runParam) {
+  const opened = new Set(openIds);
+  const open = [];
+  let nodes = [...MAP_TOP_NODES];
+  const edges = [
+    { id: 'e:web->server', source: 'component:web', target: 'component:server', counts: { imports: 1 }, status: 'confirmed', evidence: [] },
+    { id: 'e:web->gw', source: 'component:web', target: 'external:api gateway', counts: { uses: 1 }, status: 'incomplete', evidence: [] },
+    { id: 'e:server->stripe', source: 'component:server', target: 'external:card payment provider', counts: { uses: 1 }, status: 'confirmed', evidence: [] },
+    { id: 'e:customer->web', source: 'external:customer', target: 'component:web', counts: { uses: 1 }, status: 'confirmed', evidence: [] },
+    { id: 'e:pos->server', source: 'external:pos terminal', target: 'component:server', counts: { uses: 1 }, status: 'confirmed', evidence: [] },
+    { id: 'e:server->orders', source: 'component:server', target: 'store:db/orders', counts: { reads: 1 }, status: 'observed', evidence: [] },
+  ];
+  if (opened.has('component:web')) {
+    nodes = nodes.filter(n => n.id !== 'component:web');
+    open.push({ id: 'component:web', name: 'web', kind: 'component', species: 'modulo', parent: null, projects: [REACT_PROJECT] });
+    const webFiles = [
+      { id: 'file:web/checkout.tsx', name: 'checkout.tsx', kind: 'file', species: 'file', files: ['web/checkout.tsx'], location: 'internal', status: 'confirmed', group: 'component:web', evidence: [] },
+      { id: 'file:web/api.ts', name: 'api.ts', kind: 'file', species: 'file', files: ['web/api.ts'], location: 'internal', status: 'confirmed', group: 'component:web', evidence: [] },
+      { id: 'file:shared/money.ts', name: 'money.ts', kind: 'file', species: 'file', files: ['shared/money.ts'], location: 'internal', status: 'confirmed', group: 'component:web', evidence: [] },
+    ];
+    if (opened.has('file:web/checkout.tsx')) {
+      open.push({ id: 'file:web/checkout.tsx', name: 'checkout.tsx', kind: 'file', species: 'file', parent: 'component:web' });
+      nodes.push(
+        { id: 'symbol:web/checkout.tsx::pay', name: 'pay', kind: 'symbol', species: 'simbolo', files: ['web/checkout.tsx'], lines: [11, 15], location: 'internal', status: 'confirmed', group: 'file:web/checkout.tsx', evidence: [] },
+        ...webFiles.filter(f => f.id !== 'file:web/checkout.tsx'),
+      );
+    } else {
+      nodes.push(...webFiles);
+    }
+    edges.push(
+      { id: 'e:checkout->api', source: opened.has('file:web/checkout.tsx') ? 'symbol:web/checkout.tsx::pay' : 'file:web/checkout.tsx', target: 'file:web/api.ts', counts: { calls: 1 }, status: 'confirmed', evidence: [] },
+      { id: 'e:api->server', source: 'file:web/api.ts', target: 'component:server', counts: { calls: 1 }, status: 'confirmed', evidence: [] },
+    );
+  }
+  if (opened.has('component:server')) {
+    nodes = nodes.filter(n => n.id !== 'component:server');
+    open.push({ id: 'component:server', name: 'server', kind: 'component', species: 'modulo', parent: null });
+    nodes.push(
+      { id: 'file:server/routes.ts', name: 'routes.ts', kind: 'file', species: 'file', files: ['server/routes.ts'], location: 'internal', status: 'confirmed', group: 'component:server', evidence: [] },
+      { id: 'file:server/auth.ts', name: 'auth.ts', kind: 'file', species: 'file', files: ['server/auth.ts'], location: 'internal', status: 'confirmed', group: 'component:server', evidence: [] },
+      { id: 'file:server/payments.ts', name: 'payments.ts', kind: 'file', species: 'file', files: ['server/payments.ts'], location: 'internal', status: 'confirmed', group: 'component:server', evidence: [] },
+      { id: 'file:server/jobs.ts', name: 'jobs.ts', kind: 'file', species: 'file', files: ['server/jobs.ts'], location: 'internal', status: 'confirmed', group: 'component:server', evidence: [] },
+    );
+  }
+  return {
+    levels: ['codice', 'fisico'],
+    grouping: 'modules',
+    open,
+    nodes,
+    edges,
+    files: 7,
+    unassigned: { count: 0 },
+    gaps: MAP_GAPS,
+    meta: { project_root: 'shop', run_id: runParam || 'fixture', target: '.' },
+  };
+}
+
+function mapFlowsList() {
+  return {
+    flows: envelope.flows.map(flow => ({
+      ref: flow.ref,
+      name: flow.label || flow.entry.split('::').at(-1) || flow.entry,
+      entry: flow.entry,
+      entry_kind: flow.entry_kind,
+      complete: flow.complete,
+      steps: flow.steps.length,
+    })),
+  };
+}
+
+function mapFlowDetail(id, openIds) {
+  const found = envelope.flows.find(item => item.ref === id);
+  if (!found) return null;
+  const opened = new Set(openIds);
+  const seen = ref => {
+    if (ref.startsWith('symbol:web/checkout.tsx::')) {
+      return opened.has('file:web/checkout.tsx') ? ref : opened.has('component:web') ? 'file:web/checkout.tsx' : 'component:web';
+    }
+    if (ref.startsWith('symbol:web/')) {
+      return opened.has('component:web') ? `file:${ref.slice('symbol:'.length).split('::')[0]}` : 'component:web';
+    }
+    if (ref.startsWith('symbol:server/')) {
+      return opened.has('component:server') ? `file:${ref.slice('symbol:'.length).split('::')[0]}` : 'component:server';
+    }
+    return ref;
+  };
+  return {
+    flow: found.ref,
+    entry: seen(found.entry),
+    complete: found.complete,
+    steps: found.steps.map((step, index) => ({
+      n: index + 1,
+      parent: index === 0 ? null : index,
+      source: seen(step.source),
+      target: seen(step.target),
+      relation: step,
+      proof: step.site ? [{ path: step.site.split(':')[0], line: Number(step.site.split(':')[1]) || undefined }] : [],
+    })),
+    groups: [],
+    to_prove: [],
+    gaps: found.gaps ?? [],
+  };
+}
 
 export const respond = async route => {
   const url = new URL(route.request().url()), path = url.pathname;
@@ -116,13 +267,26 @@ export const respond = async route => {
     { id: 'api', name: 'api', kind: 'npm', root: 'server', manifest: null, status: 'inferred', parent: 'web', dependencies: [] }],
     } });
   }
-  if (path === '/data/visual.json') {
+  if (path === '/api/view') {
+    const open = JSON.parse(url.searchParams.get('open') || '[]');
+    viewRequests.push({ run: url.searchParams.get('run') ?? '', open });
     await new Promise(resolve => setTimeout(resolve, mode.exportDelay));
     if (mode.exportBusy > 0) {
       mode.exportBusy -= 1;
       return route.fulfill({ status: 503, json: { error: 'project lock is held by another helper' } });
     }
-    return route.fulfill(mode.exportBroken ? { body: 'not json', contentType: 'text/plain' } : { json: envelope });
+    return route.fulfill(mode.exportBroken ? { json: {} } : { json: mapView(open, url.searchParams.get('run') ?? '') });
+  }
+  if (path === '/api/flow') {
+    const id = url.searchParams.get('id');
+    if (!id) return route.fulfill({ json: mapFlowsList() });
+    const open = JSON.parse(url.searchParams.get('open') || '[]');
+    const detail = mapFlowDetail(id, open);
+    return route.fulfill(detail ? { json: detail } : { status: 400, json: { error: `unknown flow ${id}` } });
+  }
+  if (path === '/data/visual.json') {
+    visualJsonRequests.push(url.search);
+    return route.fulfill({ json: envelope });
   }
   if (path === '/api/mark') {
     marksAsked.push(url.search);

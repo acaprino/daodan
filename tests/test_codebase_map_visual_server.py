@@ -412,6 +412,20 @@ class LiveTests(unittest.TestCase):
         expected_flow = app_view.flow(refreshed, row["ref"], (group_id,), lambda p: visual.file_symbols(flow_run_dir, p))
         self.assertEqual(detail, expected_flow)
 
+    def test_export_routes_serve_view_and_flow_from_static_export(self):
+        from daodan.core import app_view
+        run_dir = self.service.root / "runs" / "example"
+        exported = visual.export(run_dir, self.service.root)
+        routes = visual.export_routes(exported)
+        shown = routes["/api/view"]({})
+        expected = app_view.view(visual.build_envelope(run_dir, symbols=False), (), app_view.BUILT,
+                                 lambda _p: {"entities": [], "declarations": {}, "calls": [], "gaps": []})
+        self.assertEqual(
+            {k: shown[k] for k in ("grouping", "levels", "open", "nodes", "edges", "files", "unassigned")},
+            {k: expected[k] for k in ("grouping", "levels", "open", "nodes", "edges", "files", "unassigned")},
+        )
+        self.assertEqual(routes["/api/flow"]({}), {"flows": []})
+
 
 if __name__ == "__main__":
     unittest.main()
