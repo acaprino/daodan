@@ -131,9 +131,9 @@
     :root[data-theme-swap] *::before,
     :root[data-theme-swap] *::after { transition: none !important; }
 
-    /* Sticky TitleBar only at >=860px (single row 46px), matching scroll-padding-block-start */
+    /* Sticky TitleBar (single 46px row >= 620px), matching scroll-padding-block-start */
     html { scroll-padding-block-start: 0; }
-    @media (min-width: 860px) {
+    @media (min-width: 620px) {
       html { scroll-padding-block-start: 56px; }
     }
     html, body {
@@ -200,10 +200,10 @@
       outline-offset: 2px;
     }
     :focus:not(:focus-visible) { outline: none; }
+    #main-content:focus-visible { outline-offset: -2px; }
 
     /* ========================================================================
-       SIGRID AppShell frame="sheet" (3-region frame: TitleBar + Sheet + Footer)
-       Shared 1320px alignment rails across TitleBar, Condition Strip, Main, Footer.
+       SIGRID AppShell frame="sheet" (Full-width responsive: TitleBar + Vertical Sidebar + Sheet)
        ======================================================================== */
     .app-shell {
       min-height: 100dvh;
@@ -216,23 +216,25 @@
     .title-bar {
       position: static;
       z-index: 40;
-      padding-inline: 16px;
+      padding-inline: 12px;
       background: var(--color-sidebar-paper);
     }
-    @media (min-width: 860px) {
+    @media (min-width: 620px) {
       .title-bar {
         position: sticky;
         inset-block-start: 0;
       }
     }
+    @media (min-width: 860px) {
+      .title-bar { padding-inline: 16px; }
+    }
     .title-bar-inner {
-      max-width: 1320px;
-      margin-inline: auto;
+      width: 100%;
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       align-items: center;
       justify-content: space-between;
-      gap: 0 12px;
+      gap: 8px;
     }
     .title-start {
       display: flex;
@@ -249,96 +251,227 @@
       flex-shrink: 0;
     }
 
+    .sidebar-drawer-btn { display: inline-flex; flex-shrink: 0; }
+    @media (min-width: 860px) {
+      .sidebar-drawer-btn { display: none; }
+    }
+
     .brand {
       display: inline-flex;
       align-items: center;
       gap: 8px;
       min-width: 0;
-      flex-shrink: 0;
+      flex-shrink: 1;
     }
+    .brand svg { flex-shrink: 0; }
     .brand-name {
       font-size: 14px;
       font-weight: 600;
       color: var(--color-ink);
       white-space: nowrap;
     }
-    .brand-sep { color: var(--color-ink-mute); font-size: 13px; }
-    .brand-page {
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--color-ink-soft);
-      white-space: nowrap;
+    .brand-sep {
+      color: var(--color-ink-mute);
+      display: inline-flex;
+      align-items: center;
+      flex-shrink: 0;
     }
-    @media (max-width: 619px) {
-      .brand-sep, .brand-page { display: none; }
+    .brand-page {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--color-ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    /* Sigrid ToolbarBrand narrow rule: app name gives way, active place stays */
+    @media (max-width: 519px) {
+      .brand-name, .brand-sep { display: none; }
     }
 
-    /* Sigrid ToolbarTabs (data-tabs="bold": steady bold 700 width, wash-free active, DOM==visual) */
-    .toolbar-tabs {
+    /* Shell Body: Sticky vertical left menu on ground + full-width rounded Work Sheet */
+    .shell-body {
+      flex: 1 1 auto;
+      width: 100%;
+      min-height: 0;
       display: flex;
-      flex-wrap: wrap;
       align-items: stretch;
-      gap: 4px;
-      min-height: 40px;
-      min-width: 0;
+    }
+
+    .sidebar {
+      width: 204px;
+      flex-shrink: 0;
+      padding: 10px 10px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: var(--color-sidebar-paper);
     }
     @media (min-width: 860px) {
-      .toolbar-tabs {
-        min-height: 46px;
-        margin-inline-start: 16px;
-        margin-inline-end: auto;
+      .sidebar {
+        position: sticky;
+        inset-block-start: 46px;
+        align-self: flex-start;
+        max-height: calc(100dvh - 46px);
+        overflow-y: auto;
       }
     }
-    .toolbar-tab {
-      position: relative;
-      display: inline-flex;
-      flex-direction: column;
+    @media (min-width: 1600px) {
+      .sidebar { width: 224px; padding: 12px 12px 16px; }
+    }
+
+    .drawer-head {
+      display: none;
       align-items: center;
-      justify-content: center;
-      padding: 0 10px;
-      border: 0;
-      border-radius: var(--radius-sm);
-      background: transparent;
+      justify-content: space-between;
+      padding-block: 4px 8px;
+      padding-inline: 8px 4px;
+      border-block-end: 1px solid var(--color-line);
+    }
+    .drawer-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--color-ink);
+    }
+
+    .sidebar-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 55;
+      background: color-mix(in srgb, var(--color-drop) 40%, transparent);
+      touch-action: none;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity var(--motion-fast) var(--motion-ease-move),
+                  visibility 0s linear var(--motion-fast);
+    }
+    .sidebar-backdrop.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transition: opacity var(--motion-fast) var(--motion-ease-move),
+                  visibility 0s;
+    }
+    @media (min-width: 860px) {
+      .sidebar-backdrop { display: none; }
+    }
+
+    @media (max-width: 859px) {
+      .drawer-head { display: flex; }
+      .sidebar {
+        position: fixed;
+        inset-block: 0;
+        inset-inline-start: 0;
+        z-index: 60;
+        width: min(264px, 84%);
+        box-shadow: var(--elevation-lg);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        transform: translateX(-100%);
+        visibility: hidden;
+        transition: transform var(--motion-fast) var(--motion-ease-leave),
+                    visibility 0s linear var(--motion-fast);
+      }
+      [dir="rtl"] .sidebar { transform: translateX(100%); }
+      .sidebar.open,
+      [dir="rtl"] .sidebar.open {
+        transform: translateX(0);
+        visibility: visible;
+        transition: transform var(--motion-normal) var(--motion-ease-enter),
+                    visibility 0s;
+      }
+    }
+
+    .nav-group-label {
+      padding: 4px 10px;
+      margin: 0 0 4px;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
       color: var(--color-ink-mute);
+    }
+
+    /* Sigrid Vertical NavList & NavItem (R1 16px accent bar, R5 count pill, R6 24x24 icons) */
+    .nav-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .nav-item {
+      position: relative;
+      width: 100%;
+      min-height: var(--control-md);
+      padding: 5px 9px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-md);
+      background: transparent;
+      color: var(--color-ink-soft);
       font-family: var(--font-sans);
       font-size: 14px;
       font-weight: 500;
-      white-space: nowrap;
+      text-align: start;
       cursor: pointer;
-      transition: color var(--motion-faster) var(--motion-ease-move);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: background-color var(--motion-faster) var(--motion-ease-move),
+                  color var(--motion-faster) var(--motion-ease-move);
     }
-    @media (min-width: 620px) {
-      .toolbar-tab { padding: 0 12px; }
+    .nav-item:focus-visible { outline-offset: -2px; }
+    .nav-item-lead {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
     }
-    .toolbar-tab::before {
-      content: attr(data-label);
-      font-weight: 700;
-      height: 0;
-      visibility: hidden;
-      overflow: hidden;
-      pointer-events: none;
-    }
-    .toolbar-tab::after {
-      content: "";
-      position: absolute;
-      inset-inline: 10px;
-      inset-block-end: 3px;
-      height: 2px;
-      background: var(--color-primary);
-      transform: scaleX(0);
-      transition: transform var(--motion-normal) var(--motion-ease-enter);
+    .nav-item-lead svg { flex-shrink: 0; }
+    .nav-item-meta {
+      min-width: 20px;
+      padding: 1px 7px;
+      border-radius: 9999px;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      background: color-mix(in srgb, var(--color-ink) 12%, transparent);
+      color: var(--color-ink);
+      flex-shrink: 0;
     }
     @media (hover: hover) and (pointer: fine) {
-      .toolbar-tab:hover { color: var(--color-ink); }
+      .nav-item:hover {
+        background: color-mix(in srgb, var(--color-selected) 45%, transparent);
+        color: var(--color-ink);
+      }
     }
-    .toolbar-tab[aria-current="page"] {
-      color: var(--color-ink);
-      font-weight: 700;
+    .nav-item:active { background: var(--active-wash); }
+    .nav-item[aria-current="page"] {
+      background: var(--color-selected);
+      color: var(--color-selected-ink);
+      font-weight: 600;
     }
-    .toolbar-tab[aria-current="page"]::after { transform: scaleX(1); }
-    .toolbar-tab:focus-visible { outline-offset: -2px; }
+    .nav-item[aria-current="page"] .nav-item-meta {
+      background: var(--color-primary);
+      color: var(--color-primary-foreground);
+    }
+    .nav-item[aria-current="page"]::before {
+      content: "";
+      position: absolute;
+      inset-inline-start: 0;
+      inset-block-start: 50%;
+      width: 3px;
+      height: 16px;
+      transform: translateY(-50%);
+      border-radius: 9999px;
+      background: var(--color-accent);
+    }
 
-    /* Work Sheet */
+    /* Full-width Rounded Work Sheet (overflow: clip preserves crisp 10px start-start corner) */
     .work-sheet {
       flex: 1 1 auto;
       min-width: 0;
@@ -346,17 +479,28 @@
       flex-direction: column;
       background: var(--color-paper);
       border-block-start: 1px solid var(--color-line);
+      overflow: clip;
+    }
+    @media (min-width: 860px) {
+      .work-sheet {
+        border-inline-start: 1px solid var(--color-line);
+        border-start-start-radius: var(--radius-lg);
+      }
     }
 
-    /* Shared Condition Strip (R14: stays put across views; stable right button + full-width extra row) */
+    /* Shared Condition Strip (transparent bg inherits Sheet curve; full sheet width) */
     .cond-strip {
       border-block-end: 1px solid var(--color-line);
-      background: var(--color-paper);
       padding: 6px 16px;
     }
+    @media (min-width: 860px) {
+      .cond-strip { padding-inline: 20px; }
+    }
+    @media (min-width: 1600px) {
+      .cond-strip { padding-inline: 28px; }
+    }
     .cond-strip-inner {
-      max-width: 1320px;
-      margin-inline: auto;
+      width: 100%;
       display: flex;
       flex-direction: column;
       gap: 0;
@@ -517,6 +661,10 @@
       border-color: transparent;
       color: var(--color-ink-soft);
     }
+    .btn-icon[aria-expanded="true"] {
+      background: var(--color-selected);
+      color: var(--color-selected-ink);
+    }
     @media (hover: hover) and (pointer: fine) {
       .btn:hover:not(:disabled):not([aria-disabled="true"]) {
         background: var(--hover-wash);
@@ -535,14 +683,34 @@
     .btn-ghost:disabled { border-color: transparent; }
     .btn[aria-disabled="true"] { cursor: progress; }
 
-    /* One solid primary CTA per view (Sigrid R3; steady width so #btn-scheme never shifts per R14) */
+    /* One solid primary CTA per view (Sigrid R3; font-independent SwapLabel reserve + icon-only < 480px) */
     .btn-primary {
       background: var(--color-primary);
       border-color: transparent;
       color: var(--color-primary-foreground);
       font-weight: 500;
     }
-    #btn-play { min-width: 158px; }
+    .play-label-slot {
+      display: inline-grid;
+      align-items: center;
+      justify-items: start;
+    }
+    .play-label-ghost,
+    #play-label { grid-area: 1 / 1; }
+    .play-label-ghost {
+      height: 0;
+      visibility: hidden;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    @media (max-width: 479px) {
+      .play-label-slot { display: none; }
+      #btn-play {
+        width: var(--control-md);
+        min-width: var(--control-md);
+        padding: 0;
+      }
+    }
     @media (hover: hover) and (pointer: fine) {
       .btn-primary:hover:not(:disabled):not([aria-disabled="true"]) {
         background: var(--color-accent-hover);
@@ -611,13 +779,17 @@
     .dot-gap { background: var(--color-destructive); }
     .dot-idle { background: var(--color-input); }
 
-    /* Main Sheet Body: 1352px border-box (1320px content + 32px inline padding) aligns flush with TitleBar/CondStrip/Footer */
+    /* Full-width responsive Main Sheet Body (takes full available viewport width cleanly) */
     .sheet-main {
       flex: 1 1 auto;
       width: 100%;
-      max-width: 1352px;
-      margin-inline: auto;
       padding: 16px 16px 24px;
+    }
+    @media (min-width: 860px) {
+      .sheet-main { padding: 16px 20px 24px; }
+    }
+    @media (min-width: 1600px) {
+      .sheet-main { padding: 20px 28px 28px; }
     }
 
     /* Sigrid Type Scale (H1 20px -> H2 18px -> Section 13px) */
@@ -652,12 +824,15 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      overflow-wrap: anywhere;
     }
 
     /* ========================================================================
-       VIEW 1: SIMULAZIONE (Header + Progress + 2-Pane Split: Flow | Inspector)
+       VIEW 1: SIMULAZIONE (Full width on <=1920px; balanced 1680px ceiling on 2560px)
        ======================================================================== */
     .sim-view {
+      width: 100%;
+      max-width: 1680px;
       display: flex;
       flex-direction: column;
       gap: 16px;
@@ -765,18 +940,21 @@
     [dir="rtl"] .run-progress-fill { transform-origin: right center; }
     .run-progress-fill.instant { transition: none; }
 
-    /* 2-Pane Split: top-aligned Flow (>=712px) | Docked Step Inspector (392px >= 1160px) */
+    /* 2-Pane Responsive Split: docks >= 1360px so .pipeline-board stays >= 712px (zero 4-across drop-back) */
     .sim-split {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
       gap: 24px;
       align-items: start;
     }
-    @media (min-width: 1160px) {
+    @media (min-width: 1360px) {
       .sim-split {
-        grid-template-columns: minmax(0, 1fr) 392px;
+        grid-template-columns: minmax(0, 1fr) clamp(350px, 27vw, 520px);
         gap: 24px;
       }
+    }
+    @media (min-width: 1600px) {
+      .sim-split { gap: 28px; }
     }
 
     .flow-column {
@@ -1034,6 +1212,7 @@
       flex-shrink: 1;
       text-align: center;
     }
+    .bridge-pill svg { flex-shrink: 0; }
     .lane-bridge[data-state="gap"] .bridge-pill {
       background: var(--color-destructive-soft);
       color: var(--color-destructive);
@@ -1048,23 +1227,23 @@
       color: var(--color-ink);
     }
 
-    /* Final Host Output row: proportional Step 8 card (max 264px) + borderless raised run-facts <dl> */
+    /* Final Host Output row: Step 8 (1/3) + borderless raised run-facts <dl> (2/3) matching Tier 1 rhythm */
     .output-row {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
       gap: 10px;
       align-items: stretch;
     }
-    @container board (min-width: 560px) {
-      .output-row { grid-template-columns: minmax(200px, 264px) minmax(0, 1fr); }
+    @container board (min-width: 580px) {
+      .output-row { grid-template-columns: minmax(200px, 1fr) minmax(300px, 2fr); }
     }
     .run-facts {
       margin: 0;
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px 16px;
-      align-items: center;
-      padding: 10px 14px;
+      gap: 8px 10px;
+      align-items: start;
+      padding: 10px 12px;
       border-radius: var(--radius-md);
       background: var(--color-raised);
       box-shadow: var(--elevation-xs);
@@ -1147,7 +1326,7 @@
     .finish-bar[data-tone="warn"] .finish-copy strong { color: var(--color-warning); }
 
     /* ========================================================================
-       RIGHT STEP INSPECTOR (Docked >= 1160px, flat hairline lists, zero boxed clutter)
+       RIGHT STEP INSPECTOR (Docked >= 1360px; 2-col child grid when stacked >= 640px)
        ======================================================================== */
     .step-inspector {
       width: 100%;
@@ -1156,17 +1335,29 @@
       container-name: inspector;
       padding-block-start: 20px;
       border-block-start: 1px solid var(--color-line);
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
     }
-    @media (min-width: 1160px) {
+    @media (min-width: 1360px) {
       .step-inspector {
         padding-block-start: 0;
         padding-inline-start: 24px;
         border-block-start: 0;
         border-inline-start: 1px solid var(--color-line);
       }
+    }
+    .inspector-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px 24px;
+      align-items: start;
+    }
+    @container inspector (min-width: 640px) {
+      .inspector-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .ins-col {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
     }
 
     .step-meta-row {
@@ -1292,17 +1483,19 @@
     pre code { background: none; padding: 0; overflow-wrap: normal; }
 
     /* ========================================================================
-       VIEW 2: TRACCIA FILE & VIEW 3: TRE MOTORI (Flush-left readable 920px rail)
+       VIEW 2: TRACCIA FILE & VIEW 3: TRE MOTORI (Responsive width with ultrawide reading cap)
        ======================================================================== */
-    .narrow-view {
-      max-width: 920px;
-      margin-inline: 0;
+    .view-stack {
+      width: 100%;
+      max-width: 1480px;
       display: flex;
       flex-direction: column;
       gap: 24px;
     }
 
     .tracer-controls {
+      width: 100%;
+      max-width: 820px;
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -1397,11 +1590,14 @@
     .tracer-result {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
-      gap: 10px;
+      gap: 12px;
       transition: opacity var(--motion-faster) var(--motion-ease-move);
     }
     @media (min-width: 640px) {
       .tracer-result { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (min-width: 1320px) {
+      .tracer-result { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     }
     .tracer-result[aria-busy="true"] { opacity: 0.78; }
     .io-tile {
@@ -1436,13 +1632,13 @@
       font-size: 13px;
     }
 
-    /* 3-Engine Contrast view */
+    /* 3-Engine Contrast view (3-col >= 1040px avoids 860px sidebar squeeze) */
     .engines-grid {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
-      gap: 12px;
+      gap: 16px;
     }
-    @media (min-width: 780px) {
+    @media (min-width: 1040px) {
       .engines-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
     .engine-card {
@@ -1475,6 +1671,7 @@
 
     .table-wrap {
       width: 100%;
+      max-width: 1120px;
       overflow-x: auto;
       border: 1px solid var(--color-line);
       border-radius: var(--radius-md);
@@ -1502,19 +1699,24 @@
       color: var(--color-ink);
     }
     @media (min-width: 520px) {
-      .rules-table tbody th { white-space: nowrap; }
+      .rules-table tbody th { width: 220px; white-space: nowrap; }
     }
 
-    /* Footer: runtime stays visible at all widths; key hints show only on fine pointer & Simulazione */
+    /* Footer: full sheet width; runtime visible at all widths; key hints fine pointer + Simulazione */
     .sheet-footer {
       border-block-start: 1px solid var(--color-line);
       padding: 6px 16px;
       font-size: 12px;
       color: var(--color-ink-mute);
     }
+    @media (min-width: 860px) {
+      .sheet-footer { padding-inline: 20px; }
+    }
+    @media (min-width: 1600px) {
+      .sheet-footer { padding-inline: 28px; }
+    }
     .sheet-footer-inner {
-      max-width: 1320px;
-      margin-inline: auto;
+      width: 100%;
       min-height: 24px;
       display: flex;
       flex-wrap: wrap;
@@ -1586,19 +1788,25 @@
                   transform var(--motion-normal) var(--motion-ease-enter);
     }
 
-    /* Coarse touch targets >= 44x44px across ALL controls including text-input & step-card */
+    /* Coarse touch targets >= 44x44px across ALL controls including nav-item, text-input & step-card */
     @media (pointer: coarse) {
+      .title-bar { padding-block: 6px; }
       .btn, .switch-btn, .stack-opt, .chip-btn, .text-input, .step-card,
-      .toolbar-tab, details.sig-disclosure summary { min-height: var(--touch-target); }
+      .nav-item, details.sig-disclosure summary { min-height: var(--touch-target); }
       .btn-icon { width: var(--touch-target); min-width: var(--touch-target); }
       .btn-sm { min-width: var(--touch-target); }
+    }
+    @media (pointer: coarse) and (max-width: 479px) {
+      #btn-play { width: var(--touch-target); min-width: var(--touch-target); }
     }
 
     @media (forced-colors: active) {
       :focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
       .dot, .switch-thumb, .run-progress, .stack-group, .btn-primary, .badge,
       .bridge-pill, .note-strip, .gap-item, .finish-bar, .toast, .engine-card,
-      .run-facts, .skip-link { border: 1px solid CanvasText; }
+      .run-facts, .nav-item-meta, .skip-link { border: 1px solid CanvasText; }
+      .btn-icon { border-color: ButtonBorder; }
+      .btn-icon[aria-expanded="true"] { border-color: Highlight; }
       .switch-track { border: 1px solid ButtonBorder; }
       .switch-btn[aria-checked="true"] .switch-track {
         background: Highlight;
@@ -1611,7 +1819,9 @@
         forced-color-adjust: none;
       }
       .run-progress-fill { background: Highlight; forced-color-adjust: none; }
-      .toolbar-tab[aria-current="page"]::after { background: Highlight; }
+      .nav-item[aria-current="page"] { border-color: Highlight; }
+      .nav-item[aria-current="page"]::before { background: Highlight; forced-color-adjust: none; }
+      .sidebar.open { border-inline-end: 1px solid CanvasText; }
       .step-card[aria-current="step"] { border: 2px solid Highlight; }
       .stack-opt[aria-checked="true"],
       .chip-btn[aria-current="true"] { border: 2px solid Highlight; }
@@ -1637,6 +1847,12 @@
     <header class="title-bar">
       <div class="title-bar-inner">
         <div class="title-start">
+          <button type="button" class="btn btn-icon sidebar-drawer-btn" id="btn-sidebar" aria-controls="sidebar" aria-label="Apri menu di navigazione" aria-expanded="false">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 3.5v17M3 9.4c0-2.24 0-3.36.436-4.216a4 4 0 0 1 1.748-1.748C6.04 3 7.16 3 9.4 3h5.2c2.24 0 3.36 0 4.216.436a4 4 0 0 1 1.748 1.748C21 6.04 21 7.16 21 9.4v5.2c0 2.24 0 3.36-.436 4.216a4 4 0 0 1-1.748 1.748C17.96 21 16.84 21 14.6 21H9.4c-2.24 0-3.36 0-4.216-.436a4 4 0 0 1-1.748-1.748C3 17.96 3 16.84 3 14.6z" />
+            </svg>
+          </button>
+
           <div class="brand">
             <svg width="24" height="24" viewBox="0 0 256 256" aria-hidden="true">
               <rect width="256" height="256" rx="70" fill="#6ED0FF" />
@@ -1644,15 +1860,9 @@
             </svg>
             <span class="brand-name">Daodan</span>
             <span class="brand-sep" aria-hidden="true">›</span>
-            <span class="brand-page">Pipeline di analisi</span>
+            <span class="brand-page" id="brand-page">Simulazione</span>
           </div>
         </div>
-
-        <nav class="toolbar-tabs" aria-label="Viste della pipeline">
-          <button type="button" class="toolbar-tab" data-view="sim" data-label="Simulazione" aria-current="page">Simulazione</button>
-          <button type="button" class="toolbar-tab" data-view="tracer" data-label="Traccia file">Traccia file</button>
-          <button type="button" class="toolbar-tab" data-view="engines" data-label="Tre motori">Tre motori</button>
-        </nav>
 
         <div class="title-end">
           <button type="button" class="btn btn-primary" id="btn-play">
@@ -1671,8 +1881,61 @@
       </div>
     </header>
 
-    <!-- SIGRID Sheet -->
-    <div class="work-sheet">
+    <div class="shell-body">
+      <div class="sidebar-backdrop" id="sidebar-backdrop" aria-hidden="true"></div>
+
+      <!-- SIGRID Vertical Sidebar Menu on window ground -->
+      <aside class="sidebar" id="sidebar" aria-label="Menu di navigazione">
+        <div class="drawer-head">
+          <span class="drawer-title">Menu</span>
+          <button type="button" class="btn btn-icon" id="btn-drawer-close" aria-label="Chiudi menu">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 6 6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <nav aria-label="Viste della pipeline">
+          <div class="nav-group-label">Pipeline di analisi</div>
+          <ul class="nav-list">
+            <li>
+              <button type="button" class="nav-item" data-view="sim" aria-current="page">
+                <span class="nav-item-lead">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M6 15a3 3 0 1 1 0 6 3 3 0 0 1 0-6" />
+                    <path d="M18 9a3 3 0 1 1 0-6 3 3 0 0 1 0 6m0 0a9 9 0 0 1-9 9m-3-3V3" />
+                  </svg>
+                  <span>Simulazione</span>
+                </span>
+                <span class="nav-item-meta">8 step</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="nav-item" data-view="tracer">
+                <span class="nav-item-lead">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M9.478 3H7.25A2.25 2.25 0 0 0 5 5.25v13.5A2.25 2.25 0 0 0 7.25 21h9a2.25 2.25 0 0 0 2.25-2.25V12M9.478 3c1.243 0 2.272 1.007 2.272 2.25V7.5A2.25 2.25 0 0 0 14 9.75h2.25A2.25 2.25 0 0 1 18.5 12M9.478 3c3.69 0 9.022 5.36 9.022 9M9 16.5h6m-6-3h4" />
+                  </svg>
+                  <span>Traccia file</span>
+                </span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="nav-item" data-view="engines">
+                <span class="nav-item-lead">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m21 12-9 4-9-4m18 4-9 4-9-4m18-8-9 4-9-4 9-4z" />
+                  </svg>
+                  <span>Tre motori</span>
+                </span>
+              </button>
+            </li>
+          </ul>
+        </nav>
+      </aside>
+
+      <!-- SIGRID Full-Width Rounded Sheet -->
+      <div class="work-sheet" id="work-sheet">
       <!-- Shared Condition Strip (stable right trigger + full-width expandable row below) -->
       <div class="cond-strip" role="region" aria-label="Condizioni dell'analisi">
         <div class="cond-strip-inner">
@@ -1872,46 +2135,50 @@
               </div>
             </div>
 
-            <!-- Right: Docked Step Inspector (<section> inside <main> per ARIA landmark rules) -->
+            <!-- Right: Docked Step Inspector (<section> inside <main>; 2-col when stacked >= 640px) -->
             <section class="step-inspector" id="step-stage" aria-labelledby="ins-title">
-              <div>
-                <div class="step-meta-row">
-                  <span class="badge badge-success" id="ins-badge">Step 01 · HOST</span>
-                  <span class="badge badge-neutral" id="ins-fail">Se fallisce: Ferma la corsa</span>
+              <div class="ins-col">
+                <div>
+                  <div class="step-meta-row">
+                    <span class="badge badge-success" id="ins-badge">Step 01 · HOST</span>
+                    <span class="badge badge-neutral" id="ins-fail">Se fallisce: Ferma la corsa</span>
+                  </div>
+                  <h2 class="step-title" id="ins-title" tabindex="-1">list_files</h2>
+                  <p class="page-desc" id="ins-question"></p>
                 </div>
-                <h2 class="step-title" id="ins-title" tabindex="-1">list_files</h2>
-                <p class="page-desc" id="ins-question"></p>
+
+                <dl class="kv-list">
+                  <div class="kv-row"><dt>Ingresso</dt><dd id="ins-in"></dd></div>
+                  <div class="kv-row"><dt>Azione</dt><dd id="ins-do"></dd></div>
+                  <div class="kv-row"><dt>Artefatto</dt><dd><code id="ins-out"></code></dd></div>
+                </dl>
+
+                <div class="note-strip" id="ins-banner">
+                  <span class="dot dot-host" id="ins-banner-dot" aria-hidden="true"></span>
+                  <span id="ins-banner-text"></span>
+                </div>
               </div>
 
-              <dl class="kv-list">
-                <div class="kv-row"><dt>Ingresso</dt><dd id="ins-in"></dd></div>
-                <div class="kv-row"><dt>Azione</dt><dd id="ins-do"></dd></div>
-                <div class="kv-row"><dt>Artefatto</dt><dd><code id="ins-out"></code></dd></div>
-              </dl>
+              <div class="ins-col">
+                <div>
+                  <h3 class="section-heading"><span>Strumenti in questo step</span></h3>
+                  <ul class="tool-list" id="ins-tools"></ul>
+                </div>
 
-              <div class="note-strip" id="ins-banner">
-                <span class="dot dot-host" id="ins-banner-dot" aria-hidden="true"></span>
-                <span id="ins-banner-text"></span>
+                <details class="sig-disclosure code-fold" id="code-fold">
+                  <summary>
+                    <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+                    <span>Codice · <code id="ins-ref"></code> (<span id="ins-sym"></span>)</span>
+                  </summary>
+                  <pre tabindex="0" role="region" aria-label="Estratto sorgente Daodan"><code id="ins-code"></code></pre>
+                </details>
               </div>
-
-              <div>
-                <h3 class="section-heading"><span>Strumenti in questo step</span></h3>
-                <ul class="tool-list" id="ins-tools"></ul>
-              </div>
-
-              <details class="sig-disclosure code-fold" id="code-fold">
-                <summary>
-                  <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
-                  <span>Codice · <code id="ins-ref"></code> (<span id="ins-sym"></span>)</span>
-                </summary>
-                <pre tabindex="0" role="region" aria-label="Estratto sorgente Daodan"><code id="ins-code"></code></pre>
-              </details>
             </section>
           </div>
         </div>
 
         <!-- VIEW 2: TRACCIA FILE -->
-        <div class="narrow-view" id="view-tracer" hidden>
+        <div class="view-stack" id="view-tracer" hidden>
           <div>
             <h1 class="page-title">Traccia un singolo file lungo la pipeline</h1>
             <p class="page-desc">Inserisci un percorso reale: l'esito reagisce live agli switch Container, Step 7, RAM bassa e OS host nella barra in alto.</p>
@@ -1950,7 +2217,7 @@
         </div>
 
         <!-- VIEW 3: TRE MOTORI E CONFINE DI ISOLAMENTO -->
-        <div class="narrow-view" id="view-engines" hidden>
+        <div class="view-stack" id="view-engines" hidden>
           <div>
             <h1 class="page-title">Perché servono tre livelli di analisi e un container isolato</h1>
             <p class="page-desc">Daodan separa lettura sintattica sull'host, indicizzazione SCIP ordinata per RAM libera e osservazione runtime opzionale.</p>
@@ -2027,6 +2294,7 @@
           </span>
         </div>
       </footer>
+      </div>
     </div>
   </div>
 
@@ -2594,8 +2862,68 @@
         tracer: 'Daodan · Traccia singolo file',
         engines: 'Daodan · Tre motori e isolamento'
       };
+      const VIEW_LABELS = {
+        sim: 'Simulazione',
+        tracer: 'Traccia file',
+        engines: 'Tre motori'
+      };
 
       const stepCards = Array.from(document.querySelectorAll('.step-card[data-step]'));
+
+      // Accessible mobile vertical-menu drawer (< 860px) with inert background & resize sync
+      const sidebarEl = document.getElementById('sidebar');
+      const workSheetEl = document.getElementById('work-sheet');
+      const backdropEl = document.getElementById('sidebar-backdrop');
+      const sidebarBtn = document.getElementById('btn-sidebar');
+      const drawerCloseBtn = document.getElementById('btn-drawer-close');
+      const mobileDrawerQuery = window.matchMedia && window.matchMedia('(max-width: 859px)');
+      const isMobileDrawer = () => Boolean(mobileDrawerQuery && mobileDrawerQuery.matches);
+
+      function syncDrawerLayout() {
+        const mobile = isMobileDrawer();
+        const isOpen = sidebarEl.classList.contains('open');
+        if (!mobile) {
+          sidebarEl.classList.remove('open');
+          backdropEl.classList.remove('open');
+          sidebarEl.inert = false;
+          workSheetEl.inert = false;
+          sidebarEl.removeAttribute('role');
+          sidebarEl.removeAttribute('aria-modal');
+          sidebarBtn.setAttribute('aria-expanded', 'false');
+          sidebarBtn.setAttribute('aria-label', 'Apri menu di navigazione');
+        } else {
+          sidebarEl.inert = !isOpen;
+          workSheetEl.inert = isOpen;
+          if (isOpen) {
+            sidebarEl.setAttribute('role', 'dialog');
+            sidebarEl.setAttribute('aria-modal', 'true');
+          } else {
+            sidebarEl.removeAttribute('role');
+            sidebarEl.removeAttribute('aria-modal');
+          }
+        }
+      }
+
+      function setSidebarOpen(open, returnFocusEl) {
+        if (!isMobileDrawer()) return;
+        sidebarEl.classList.toggle('open', open);
+        backdropEl.classList.toggle('open', open);
+        sidebarBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        sidebarBtn.setAttribute('aria-label', open ? 'Chiudi menu di navigazione' : 'Apri menu di navigazione');
+        syncDrawerLayout();
+        if (open) {
+          drawerCloseBtn.focus();
+        } else if (returnFocusEl) {
+          returnFocusEl.focus();
+        }
+      }
+
+      sidebarBtn.addEventListener('click', () => setSidebarOpen(!sidebarEl.classList.contains('open'), sidebarBtn));
+      drawerCloseBtn.addEventListener('click', () => setSidebarOpen(false, sidebarBtn));
+      backdropEl.addEventListener('click', () => setSidebarOpen(false, sidebarBtn));
+      if (mobileDrawerQuery && mobileDrawerQuery.addEventListener) {
+        mobileDrawerQuery.addEventListener('change', syncDrawerLayout);
+      }
 
       // Stable disclosure toggle for Guasti e OS host
       const condMoreBtn = document.getElementById('cond-more-btn');
@@ -2615,12 +2943,13 @@
         const activeEl = document.activeElement;
 
         document.title = VIEW_TITLES[state.view] || 'Daodan · Pipeline di analisi';
+        document.getElementById('brand-page').textContent = VIEW_LABELS[state.view] || 'Pipeline di analisi';
 
-        // Sync TitleBar view tabs, view panels, CTA prominence & footer key hints
-        document.querySelectorAll('.toolbar-tab[data-view]').forEach(tab => {
-          const active = tab.dataset.view === state.view;
-          if (active) tab.setAttribute('aria-current', 'page');
-          else tab.removeAttribute('aria-current');
+        // Sync vertical sidebar menu, view panels, CTA prominence & footer key hints
+        document.querySelectorAll('.nav-item[data-view]').forEach(item => {
+          const active = item.dataset.view === state.view;
+          if (active) item.setAttribute('aria-current', 'page');
+          else item.removeAttribute('aria-current');
         });
         document.getElementById('view-sim').hidden = state.view !== 'sim';
         document.getElementById('view-tracer').hidden = state.view !== 'tracer';
@@ -2873,32 +3202,37 @@
         }
       }
 
-      // View tabs switching (with Home/End support)
-      const viewTabs = Array.from(document.querySelectorAll('.toolbar-tab[data-view]'));
-      function activateView(viewId, focusTab) {
-        if (state.view === viewId) return;
-        stopPlay();
-        cancelPendingTrace(true);
-        state.view = viewId;
-        saveState();
-        render({ instant: true });
-        if (focusTab) focusTab.focus();
-        announce(`Vista ${VIEW_TITLES[viewId]}.`);
+      // Vertical sidebar menu switching (ArrowDown / ArrowUp / Home / End + closes mobile drawer)
+      const viewNavItems = Array.from(document.querySelectorAll('.nav-item[data-view]'));
+      function activateView(viewId, focusItem, closeDrawer) {
+        if (state.view !== viewId) {
+          stopPlay();
+          cancelPendingTrace(true);
+          state.view = viewId;
+          saveState();
+          render({ instant: true });
+          announce(`Vista ${VIEW_TITLES[viewId]}.`);
+        }
+        if (closeDrawer && isMobileDrawer()) {
+          setSidebarOpen(false, document.getElementById('main-content'));
+        } else if (focusItem) {
+          focusItem.focus();
+        }
       }
 
-      viewTabs.forEach((tab, idx) => {
-        tab.addEventListener('click', () => activateView(tab.dataset.view, null));
-        tab.addEventListener('keydown', (e) => {
+      viewNavItems.forEach((item, idx) => {
+        item.addEventListener('click', () => activateView(item.dataset.view, null, true));
+        item.addEventListener('keydown', (e) => {
           let nextIdx = null;
-          if (e.key === 'ArrowRight') nextIdx = (idx + 1) % viewTabs.length;
-          else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + viewTabs.length) % viewTabs.length;
+          if (e.key === 'ArrowDown') nextIdx = (idx + 1) % viewNavItems.length;
+          else if (e.key === 'ArrowUp') nextIdx = (idx - 1 + viewNavItems.length) % viewNavItems.length;
           else if (e.key === 'Home') nextIdx = 0;
-          else if (e.key === 'End') nextIdx = viewTabs.length - 1;
+          else if (e.key === 'End') nextIdx = viewNavItems.length - 1;
           if (nextIdx !== null) {
             e.preventDefault();
             e.stopPropagation();
-            const target = viewTabs[nextIdx];
-            activateView(target.dataset.view, target);
+            const target = viewNavItems[nextIdx];
+            activateView(target.dataset.view, target, false);
           }
         });
       });
@@ -2987,7 +3321,7 @@
           state.step = Number(card.dataset.step);
           saveState();
           render({ announceStep: true });
-          if (window.innerWidth < 1160) {
+          if (window.innerWidth < 1260) {
             const ins = document.getElementById('step-stage');
             if (ins && typeof ins.scrollIntoView === 'function') {
               ins.scrollIntoView({ behavior: 'auto', block: 'nearest' });
@@ -3081,12 +3415,17 @@
         announce(state.scheme === 'dark' ? 'Tema scuro attivato.' : 'Tema chiaro attivato.');
       });
 
-      // Keyboard navigation (focus-synced on step-cards, ignores switches/summaries/scrollable regions, Esc pauses or dismisses toasts)
+      // Keyboard navigation (focus-synced on step-cards, ignores nav-list/switches/summaries/scrollable regions, Esc closes drawer / pauses / dismisses toasts)
       window.addEventListener('keydown', (e) => {
         if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
         const t = e.target;
         const tag = (t && t.tagName) || '';
         if (e.key === 'Escape') {
+          if (sidebarEl.classList.contains('open')) {
+            e.preventDefault();
+            setSidebarOpen(false, sidebarBtn);
+            return;
+          }
           if (playing && tag !== 'INPUT' && tag !== 'TEXTAREA') {
             stopPlay(); render(); announce('Simulazione in pausa.');
             return;
@@ -3097,7 +3436,7 @@
           }
         }
         if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-        const inBlocked = Boolean(t && t.closest && t.closest('[role="radiogroup"], .toolbar-tabs, [role="switch"], summary, .table-wrap, pre'));
+        const inBlocked = Boolean(t && t.closest && t.closest('[role="radiogroup"], .nav-list, [role="switch"], summary, .table-wrap, pre'));
         if (inBlocked) return;
 
         if (state.view === 'sim') {
@@ -3348,6 +3687,7 @@
 
       // Boot
       applyScheme(true);
+      syncDrawerLayout();
       fileInput.value = state.fileQuery;
       renderTrace(state.fileQuery);
       render({ instant: true });
