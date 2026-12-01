@@ -17,7 +17,8 @@ const NESTED: LayoutGraph = {
 };
 const PARENTS = new Map(NESTED.nodes.map(node => [node.id, node.parent]));
 const FLAT: LayoutGraph = { nodes: ['a', 'b', 'c'].map(id => box(id)), edges: [{ id: 'ab', source: 'a', target: 'b' }] };
-const laidOut = async (graph: LayoutGraph, direction: 'RIGHT' | 'DOWN') => layoutOf(await new ELK().layout(elkGraphOf(graph, direction)));
+const laidOut = async (graph: LayoutGraph, direction: 'RIGHT' | 'DOWN', before?: Layout) =>
+  layoutOf(await new ELK().layout(elkGraphOf(graph, direction, before)));
 
 // The place of a node from the corner of the drawing: its groups' corners and its own.
 function cornerOf(layout: Layout, id: string): Point {
@@ -83,4 +84,110 @@ test('a line between an open group and what it holds does not stop the layout', 
   const graph: LayoutGraph = { ...NESTED, edges: [...NESTED.edges, { id: 'down', source: 'web', target: 'page' }, { id: 'up', source: 'deep', target: 'web' }] };
   const layout = await laidOut(graph, 'RIGHT');
   assert.deepEqual(Object.keys(layout.nodes).sort(), graph.nodes.map(node => node.id).sort());
+});
+
+test('interactive ELK options pass surviving positions and keep newly opened children free', async () => {
+  const closed: LayoutGraph = {
+    nodes: ['keepA', 'keepB', 'lead', 'group'].map(id => box(id)),
+    edges: [{ id: 'k', source: 'keepA', target: 'keepB' }, { id: 'l', source: 'lead', target: 'group' }],
+  };
+  const initial = await laidOut(closed, 'RIGHT');
+  const openedGraph: LayoutGraph = {
+    nodes: [...closed.nodes, box('c1', 'group'), box('c2', 'group')],
+    edges: [{ id: 'k', source: 'keepA', target: 'keepB' }, { id: 'l', source: 'lead', target: 'c1' }, { id: 'in', source: 'c1', target: 'c2' }],
+  };
+  const asked = elkGraphOf(openedGraph, 'RIGHT', initial);
+  assert.equal(asked.layoutOptions!['elk.layered.cycleBreaking.strategy'], 'INTERACTIVE');
+  assert.equal(asked.layoutOptions!['elk.layered.layering.strategy'], 'INTERACTIVE');
+  assert.equal(asked.layoutOptions!['elk.layered.crossingMinimization.semiInteractive'], 'true');
+  assert.equal(asked.layoutOptions!['elk.separateConnectedComponents'], 'false');
+  const groupNode = asked.children!.find(node => node.id === 'group')!;
+  assert.equal(groupNode.x, initial.nodes.group.x);
+  assert.equal(groupNode.y, initial.nodes.group.y);
+  assert.equal(groupNode.layoutOptions!['elk.position'], `(${initial.nodes.group.x},${initial.nodes.group.y})`);
+  assert.equal(groupNode.layoutOptions!['elk.layered.layering.strategy'], undefined);
+  assert.equal(groupNode.children![0].layoutOptions, undefined);
+});
+
+test('with free space, opening and closing a group preserves order and exact positions of a disjoint branch', async () => {
+  const closed: LayoutGraph = {
+    nodes: ['keepA', 'keepB', 'lead', 'target'].map(id => box(id)),
+    edges: [{ id: 'k', source: 'keepA', target: 'keepB' }, { id: 'l', source: 'lead', target: 'target' }],
+  };
+  const initial = await laidOut(closed, 'RIGHT');
+  // Identify whichever branch ELK placed on top (disjoint kept branch) and open the tail of the lower branch (free space right & below).
+  const keepOnTop = initial.nodes.keepA.y < initial.nodes.lead.y;
+  const [topA, topB, botHead, botTail] = keepOnTop ? ['keepA', 'keepB', 'lead', 'target'] : ['lead', 'target', 'keepA', 'keepB'];
+  assert.ok(initial.nodes[topA].x < initial.nodes[topB].x);
+  assert.ok(initial.nodes[topA].y < initial.nodes[botHead].y);
+
+  const openedGraph: LayoutGraph = {
+    nodes: [...closed.nodes, box('c1', botTail), box('c2', botTail)],
+    edges: [
+      { id: 'top', source: topA, target: topB },
+      { id: 'bot', source: botHead, target: 'c1' },
+      { id: 'in', source: 'c1', target: 'c2' },
+    ],
+  };
+  const opened = await laidOut(openedGraph, 'RIGHT', initial);
+  const reclosed = await laidOut(closed, 'RIGHT', opened);
+
+  for (const state of [opened, reclosed]) {
+    assert.ok(state.nodes[topA].x < state.nodes[topB].x);
+    assert.equal(state.nodes[topA].y, state.nodes[topB].y);
+    assert.ok(state.nodes[topA].y < state.nodes[botHead].y);
+    assert.ok(state.nodes[topB].y < state.nodes[botTail].y);
+    assert.deepEqual(
+      { x: state.nodes[topA].x, y: state.nodes[topA].y },
+      { x: initial.nodes[topA].x, y: initial.nodes[topA].y },
+    );
+    assert.deepEqual(
+      { x: state.nodes[topB].x, y: state.nodes[topB].y },
+      { x: initial.nodes[topB].x, y: initial.nodes[topB].y },
+    );
+  }
+});
+
+test('when space is needed, external nodes shift without overlap, keep relative order, and displacement is bounded', async () => {
+  const closed: LayoutGraph = {
+    nodes: ['topA', 'topB', 'botA', 'botB'].map(id => box(id)),
+    edges: [{ id: 't', source: 'topA', target: 'topB' }, { id: 'b', source: 'botA', target: 'botB' }],
+  };
+  const initial = await laidOut(closed, 'RIGHT');
+  const firstOnTop = initial.nodes.topA.y < initial.nodes.botA.y;
+  const [groupId, rightId, otherA, otherB] = firstOnTop ? ['topA', 'topB', 'botA', 'botB'] : ['botA', 'botB', 'topA', 'topB'];
+
+  const expandedGraph: LayoutGraph = {
+    nodes: [...closed.nodes, box('g1', groupId), box('g2', groupId)],
+    edges: [
+      { id: 'in', source: 'g1', target: 'g2' },
+      { id: 'out', source: 'g2', target: rightId },
+      { id: 'other', source: otherA, target: otherB },
+    ],
+  };
+  const expanded = await laidOut(expandedGraph, 'RIGHT', initial);
+  const groupBox = expanded.nodes[groupId];
+  const extraWidth = groupBox.width - initial.nodes[groupId].width;
+  const extraHeight = groupBox.height - initial.nodes[groupId].height;
+  assert.ok(extraWidth > 0 && extraHeight > 0);
+
+  // Relative order and non-overlap of the external branch are preserved.
+  assert.ok(expanded.nodes[groupId].x < expanded.nodes[rightId].x);
+  assert.ok(expanded.nodes[otherA].x < expanded.nodes[otherB].x);
+  assert.equal(expanded.nodes[otherA].y, expanded.nodes[otherB].y);
+  assert.ok(groupBox.y + groupBox.height < expanded.nodes[otherA].y);
+
+  // Measured displacement of external nodes stays within the extra space the opened group requires.
+  const otherADx = Math.abs(expanded.nodes[otherA].x - initial.nodes[otherA].x);
+  const otherADy = expanded.nodes[otherA].y - initial.nodes[otherA].y;
+  const rightDx = expanded.nodes[rightId].x - initial.nodes[rightId].x;
+  assert.equal(otherADx, 0);
+  assert.ok(otherADy > 0 && otherADy <= extraHeight, `otherA dy=${otherADy}, extraHeight=${extraHeight}`);
+  assert.ok(rightDx > 0 && rightDx <= extraWidth, `right dx=${rightDx}, extraWidth=${extraWidth}`);
+
+  // Closing the group back preserves relative order of every node.
+  const reclosed = await laidOut(closed, 'RIGHT', expanded);
+  assert.ok(reclosed.nodes[groupId].x < reclosed.nodes[rightId].x);
+  assert.ok(reclosed.nodes[otherA].x < reclosed.nodes[otherB].x);
+  assert.ok(reclosed.nodes[groupId].y < reclosed.nodes[otherA].y);
 });

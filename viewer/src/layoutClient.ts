@@ -54,7 +54,7 @@ export function createLayoutClient(make: () => WorkerLike, timeoutMs = 5000) {
   };
 
   return {
-    request(graph: LayoutGraph, direction: 'RIGHT' | 'DOWN'): Promise<Layout> {
+    request(graph: LayoutGraph, direction: 'RIGHT' | 'DOWN', before?: Layout): Promise<Layout> {
       supersede();
       const id = ++sequence;
       return new Promise<Layout>((resolve, reject) => {
@@ -66,7 +66,7 @@ export function createLayoutClient(make: () => WorkerLike, timeoutMs = 5000) {
           reject(new LayoutError('timeout', FAILURE.layoutSlow(timeoutMs)));
         }, timeoutMs);
         pending = { id, resolve, reject, timer };
-        ensure().postMessage({ id, graph, direction });
+        ensure().postMessage({ id, graph, direction, before });
       });
     },
     dispose(): void {

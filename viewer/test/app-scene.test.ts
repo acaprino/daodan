@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { GraphEdge, GraphNode, OpenGroup } from '../app/graph.ts';
-import { iconOf, sceneOf as drawnOf } from '../app/scene.ts';
+import { graphOf, iconOf, sceneOf as drawnOf } from '../app/scene.ts';
+import type { Layout } from '../src/layoutClient.ts';
 
 const sceneOf = (graph: Parameters<typeof drawnOf>[0]) => drawnOf(graph, mark => mark && `/mark/${mark}`);
 const bare = { image: undefined, open: undefined, group: undefined };
@@ -72,4 +73,31 @@ test('the name of a layout changes with its things and its lines alone', () => {
   assert.equal(key(two, [edge('confirmed')]), key([node('a', { files: [] }), node('b')], [edge('observed')]));
   assert.notEqual(key(two, []), key(two, [edge('confirmed')]));
   assert.notEqual(key(two, []), key([...two, node('c')], []));
+});
+
+test('graphOf builds the ELK graph with nested open groups and sceneOf applies ELK positions and routes', () => {
+  const open: OpenGroup[] = [{ id: 'web', name: 'web', kind: 'directory', parent: null }];
+  const slice = {
+    nodes: [node('api'), node('web/main.ts', { name: 'main.ts', kind: 'file', group: 'web' })],
+    edges: [edge('confirmed', { id: 'api->web/main.ts', source: 'api', target: 'web/main.ts' })],
+    open,
+  };
+  const asked = graphOf(slice);
+  assert.deepEqual(asked.nodes.map(n => [n.id, n.parent, n.width, n.height]), [
+    ['api', undefined, 256, 64], ['web', undefined, 256, 64], ['web/main.ts', 'web', 256, 64],
+  ]);
+  assert.deepEqual(asked.edges, [{ id: 'api->web/main.ts', source: 'api', target: 'web/main.ts' }]);
+  const layout: Layout = {
+    nodes: {
+      api: { x: 28, y: 28, width: 256, height: 64 },
+      web: { x: 364, y: 28, width: 288, height: 140 },
+      'web/main.ts': { x: 16, y: 60, width: 256, height: 64 },
+    },
+    edges: { 'api->web/main.ts': [{ x: 284, y: 60 }, { x: 380, y: 120 }] },
+  };
+  const drawn = drawnOf(slice, () => undefined, layout);
+  assert.deepEqual(drawn.nodes.find(n => n.id === 'web'), {
+    id: 'web', label: 'web', icon: 'folder', image: undefined, open: true, group: undefined, x: 364, y: 28, width: 288, height: 140,
+  });
+  assert.deepEqual(drawn.edges[0].points, [{ x: 284, y: 60 }, { x: 380, y: 120 }]);
 });

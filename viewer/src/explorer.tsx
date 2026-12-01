@@ -1,6 +1,6 @@
 // The content: one panel, with where the person is, its controls and filters, and the canvas as its body. The controls are
 // there in every state and never move: those that do nothing now are disabled (R14).
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import type { ReactNode, RefObject } from 'react';
 import { Button, Cluster, Column, Icon, Progress, Select, Text } from '@acaprino/sigrid/primitives';
 import { Empty, Note, SearchField } from '@acaprino/sigrid/components';
@@ -8,9 +8,6 @@ import { Panel, useAppShell } from '@acaprino/sigrid/layout';
 import { useMedia } from '@acaprino/sigrid';
 import { GraphCanvas, GraphLegend } from '@acaprino/sigrid/graph';
 import type { GraphCanvasHandle } from '@acaprino/sigrid/graph';
-import { causeOf } from './http.ts';
-import { createLayoutClient } from './layoutClient.ts';
-import type { Layout } from './layoutClient.ts';
 import type { Model, Shown } from './model.ts';
 import { typesIn } from './projection.ts';
 import { chosenIn, graphOf, layoutKeyOf, sceneOf } from './scene.ts';
@@ -19,6 +16,7 @@ import { imageOf } from './server.ts';
 import { inSight, onceDrawn } from './sight.ts';
 import { placeOf, shownDetails } from './state.ts';
 import { Failed } from './states.tsx';
+import { useLayout } from './useLayout.ts';
 import { plural, TYPE_LABEL } from './words.ts';
 
 const CANVAS = 'Naviga il grafo';
@@ -33,36 +31,6 @@ type ExplorerProps = {
   children: ReactNode;             // over the canvas, or in its place
 };
 
-// The places of what is in view, from ELK in its worker. A drawing is of one layout: until the answer for a new one comes, the
-// last one stays on the canvas, with the flow it was drawn for.
-function useLayout(drawing: Drawing, ready: boolean) {
-  const [placed, setPlaced] = useState<{ key: string; drawing: Drawing; layout: Layout } | null>(null);
-  const [failure, setFailure] = useState<string | null>(null);
-  const [attempt, setAttempt] = useState(0);
-  const client = useRef<ReturnType<typeof createLayoutClient> | null>(null);
-  const key = layoutKeyOf(drawing);
-  const wanted = ready && drawing.projection.nodes.length > 0;
-  const current = placed?.key === key;
-  useEffect(() => {
-    client.current = createLayoutClient(() => new Worker(new URL('./layout.worker.ts', import.meta.url), { type: 'module' }) as never);
-    return () => client.current?.dispose();
-  }, []);
-  useEffect(() => {
-    setFailure(null);
-    if (!ready) setPlaced(null);  // another run starts with nothing of the last one
-    if (!wanted || current) return;
-    let left = false;
-    client.current!.request(graphOf(drawing), drawing.direction === 'down' ? 'DOWN' : 'RIGHT')
-      .then(layout => { if (!left) setPlaced({ key, drawing, layout }); })
-      .catch(reason => { if (!left) setFailure(causeOf(reason)); });
-    return () => { left = true; };
-  }, [key, ready, attempt]);
-  return {
-    layout: placed?.layout, drawing: placed && !current ? placed.drawing : drawing, drawn: current,
-    waiting: wanted && !current && failure === null, failure, retry: () => setAttempt(count => count + 1),
-  };
-}
-
 export function Explorer({ model, title, search, toShow, show, ready, runs, openOther, children }: ExplorerProps) {
   const { state, dispatch, projection, edges } = model;
   const { envelope, view, scope, open } = state;
@@ -72,7 +40,9 @@ export function Explorer({ model, title, search, toShow, show, ready, runs, open
   // Where the sidebar is not whole the content is a column, and the ranks go down it.
   const direction = useAppShell().sidebar === 'full' ? 'right' : 'down';
   const flow = envelope.flows.find(item => item.ref === state.flow);
-  const graph = useLayout(useMemo<Drawing>(() => ({ projection, edges, direction, flow }), [projection, edges, direction, flow]), ready);
+  const drawing = useMemo<Drawing>(() => ({ projection, edges, direction, flow }), [projection, edges, direction, flow]);
+  const graph = useLayout(drawing, layoutKeyOf(drawing), direction === 'down' ? 'DOWN' : 'RIGHT', ready,
+    drawing.projection.nodes.length > 0, graphOf);
   const scene = useMemo(() => graph.layout && sceneOf(graph.drawing, graph.layout, imageOf), [graph.drawing, graph.layout]);
   const selected = chosenIn(graph.drawing.projection, state.selected);
   // What was asked for outside the canvas (an element, the nodes of a flow) is brought into its view once, when the canvas draws it,

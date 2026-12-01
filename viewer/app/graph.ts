@@ -12,7 +12,7 @@ export type GraphNode = {
   evidence?: Evidence[]; projects?: Technology[]; other_dependencies?: number;
   manual?: boolean; conflict?: boolean;  // a name or a description chosen by hand in the project file, and an open conflict on it
 };
-export type GraphEdge = { source: string; target: string; counts: Record<string, number>; status?: string; conflict?: boolean; evidence: EdgeEvidence[] };
+export type GraphEdge = { id?: string; source: string; target: string; counts: Record<string, number>; status?: string; conflict?: boolean; evidence: EdgeEvidence[] };
 // A group open in place: `parent` is the open group that holds it, which comes before it.
 export type OpenGroup = { id: string; name: string; kind?: string; species?: string; parent: string | null; projects?: Technology[]; other_dependencies?: number };
 export type Graph = {
