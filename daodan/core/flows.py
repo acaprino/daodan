@@ -1336,6 +1336,15 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
         observed_offered = _observed_route_targets(entries, routes_offered)
         external = _external_nodes(manifest, module_graph)
         ties = _package_services(manifest)
+        from daodan.core import profile_flows
+        declared_profiles = profile_flows.load_profiles(manifest)
+        modules_of = _file_modules_from(manifest, module_graph) if declared_profiles else {}
+        caller_literals: dict[str, frozenset[str]] = {}
+        if declared_profiles and route_calls:
+            for call in route_calls:
+                caller_file = call["site"].rsplit(":", 1)[0]
+                if caller_file not in caller_literals:
+                    caller_literals[caller_file] = profile_flows.file_string_literals(facts, caller_file)
         symbols_by_file = defaultdict(set)
         for declaration in facts.declarations.values():
             if declaration["kind"] in ("function", "method", "class"):
@@ -1352,6 +1361,14 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
                       **{k: access[k] for k in ("site", "confidence", "resolver", "conflict") if k in access}})
     route_edges: list[dict] = []
     for call, found in join(REST, route_calls, routes_offered):
+        if len(found) > 1 and declared_profiles:
+            caller_file = call["site"].rsplit(":", 1)[0]
+            prof_edges = profile_flows.resolve_route_by_profiles(
+                call, found, declared_profiles, modules_of, caller_literals.get(caller_file, frozenset())
+            )
+            if prof_edges:
+                route_edges.extend(prof_edges)
+                continue
         if len(found) != 1:
             gap = {"site": call["site"], "symbol": call["symbol"],
                    "reason": f"route {' '.join(part for part in call['key'] if part)}: "
@@ -1379,6 +1396,22 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
                 edges.append({"from": symbol, "to": f"module:{module['name']}", "type": "usa", "origin": "dichiarato",
                               "site": file, "status": module["status"]})
     edges += uses
+    exclusive = profile_flows.exclusive_unit_profiles(declared_profiles) if declared_profiles else {}
+    if exclusive:
+        scoped_edges: list[dict] = []
+        for edge in edges:
+            scoped = profile_flows.edge_exclusive_profiles(edge, exclusive, modules_of)
+            if not scoped:
+                scoped_edges.append(edge)
+                continue
+            for prof, decl, unit_name in scoped:
+                scoped_edges.append({
+                    **edge,
+                    "profile": prof,
+                    **({"profile_site": decl} if decl else {}),
+                    "condition": f"unit {unit_name} active in {prof}",
+                })
+        edges = scoped_edges
     stores = defaultdict(lambda: {"writes": set(), "reads": set()})
     for access in accesses:
         stores[f"{access['store']}/{access['key']}"]["writes" if access["link"] == "scrive" else "reads"].add(access["symbol"])
@@ -1387,7 +1420,7 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
         unique.setdefault((edge["from"], edge["to"], edge["type"], edge["site"], edge["origin"],
                            edge.get("confidence"), edge.get("resolver"), edge.get("column"),
                            edge.get("handler_confidence"), bool(edge.get("conflict")),
-                           tuple(edge.get("route") or ())), edge)
+                           tuple(edge.get("route") or ()), edge.get("profile")), edge)
     return {"schema": LINKS_SCHEMA, "manifest": str(manifest),
             "symbol_coverage": _symbol_coverage(symbols_by_file, entries, unique.values()),
             "stores": {name: {"writes": sorted(v["writes"]), "reads": sorted(v["reads"])} for name, v in sorted(stores.items())},
@@ -1398,7 +1431,7 @@ def link_facts(manifest: Path, rules: list[dict], *, module_graph=None) -> dict:
                               key=lambda e: (e["kind"], e["symbol"], e["site"], e.get("column", 0), e.get("method") or "",
                                              e.get("path") or "")),
             "source_gaps": source_gaps,
-            "edges": sorted(unique.values(), key=lambda e: (e["from"], e["to"], e["type"], e["site"])),
+            "edges": sorted(unique.values(), key=lambda e: (e["from"], e["to"], e["type"], e["site"], e.get("profile") or "")),
             "store_types": {rule["store"]: rule["node_type"] for rule in rules if rule.get("node_type")},
             "routes": {"offered": len({o["key"] for o in routes_offered}),
                        "called": len(route_calls),
@@ -1447,7 +1480,8 @@ def _links_reader_digest() -> str:
                  SCRIPT_DIR / "entry_points" / "angular_templates.mjs", SCRIPT_DIR / "technologies.py",
                  SCRIPT_DIR / "premap" / "python_build.py", SCRIPT_DIR / "languages" / "rust.py",
                  SCRIPT_DIR / "engine_pass.py", SCRIPT_DIR.parent / "data" / "entry-queries.json",
-                 SCRIPT_DIR / "http_wrappers.py", SCRIPT_DIR.parent / "data" / "http-clients.json"):
+                 SCRIPT_DIR / "http_wrappers.py", SCRIPT_DIR / "profile_flows.py",
+                 SCRIPT_DIR.parent / "data" / "http-clients.json"):
         digest.update(path.name.encode() + b"\0" + path.read_bytes().replace(b"\r\n", b"\n"))
     return digest.hexdigest()
 
@@ -1853,16 +1887,19 @@ def _service_uses(called: dict, ties: dict, external: list[dict], added: set[str
 # ---------------------------------------------------------------- flows
 
 def trace(links: dict, start: str, direction: str, boundary: list[str] | None = None,
-          max_edges: int = MAX_EDGES) -> dict:
+          max_edges: int = MAX_EDGES, profile: str | None = None) -> dict:
     """Follow links from a node, each once, until nothing is left, a boundary or the budget stops it.
 
     `from` follows what the node causes: calls, activations, writes and the readers of
     what was written. `to` follows where the node's data comes from: the stores it
     reads, their writers and what those call. `through` lists the entry points whose
-    `from` flow contains the node.
+    `from` flow contains the node. With `profile`, only edges active in that profile
+    (`profile` None or equal to `profile`) are followed.
     """
     outgoing, incoming = defaultdict(list), defaultdict(list)
     for edge in links["edges"]:
+        if profile is not None and edge.get("profile") not in (None, profile):
+            continue
         outgoing[edge["from"]].append(edge)
         incoming[edge["to"]].append(edge)
     if direction == "through":
@@ -1954,12 +1991,12 @@ def level_name(level: str) -> str:
     return level
 
 
-def file_modules(manifest: Path) -> dict[str, str]:
-    """The module each file belongs to: the smallest module of the module graph that holds it. The implicit
-    `source-tree` holds the code no module holds: a file only there belongs to no module."""
+def _file_modules_from(manifest: Path, module_graph=None) -> dict[str, str]:
+    """The module each file belongs to, reusing `module_graph` when already ensured."""
     from daodan.core import modules
     try:
-        graph = json.loads(Path(modules.ensure_graph(manifest)["graph"]).read_text(encoding="utf-8"))
+        ensured = module_graph if module_graph is not None else modules.ensure_graph(manifest)
+        graph = json.loads(Path(ensured["graph"]).read_text(encoding="utf-8"))
     except (OSError, ValueError, KeyError):
         return {}
     out: dict[str, tuple[int, str]] = {}
@@ -1969,6 +2006,12 @@ def file_modules(manifest: Path) -> dict[str, str]:
             if file not in out or len(files) < out[file][0]:
                 out[file] = (len(files), module["name"])
     return {file: name for file, (_size, name) in out.items()}
+
+
+def file_modules(manifest: Path) -> dict[str, str]:
+    """The module each file belongs to: the smallest module of the module graph that holds it. The implicit
+    `source-tree` holds the code no module holds: a file only there belongs to no module."""
+    return _file_modules_from(manifest)
 
 
 def at_level(flow: dict, level: str, modules_of: dict[str, str]) -> dict:
@@ -2000,7 +2043,7 @@ def at_level(flow: dict, level: str, modules_of: dict[str, str]) -> dict:
         if source == target:
             continue
         key = (source, target, edge["type"], edge.get("origin"), edge.get("confidence"),
-               edge.get("resolver"), bool(edge.get("conflict")))
+               edge.get("resolver"), bool(edge.get("conflict")), edge.get("profile"))
         kept = merged.setdefault(key, {**edge, "from": source, "to": target, "links": 0})
         kept["links"] += 1
     reached = {seen_as(node) for node in flow["nodes"]}

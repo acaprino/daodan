@@ -28,7 +28,7 @@ STRUCTURE = ("file", "directory", "symbol")
 EVIDENCE = 20  # sites kept per relation, as the envelope keeps
 BUILT = ("codice", "fisico")  # the natures the app builds: files and groups, external nodes
 MODES = ("highlight", "hide")  # what the filter by nature does to the other nodes: dims them, or hides them
-GRADES = ("uncertain", "observed", "inferred", "confirmed")  # a relation's statuses, weakest first
+GRADES = ("uncertain", "declared", "observed", "inferred", "confirmed")  # a relation's statuses, weakest first
 BLOCK = 300  # the children a view shows of an open group at once, the view of the spec's measure
 
 
@@ -246,8 +246,26 @@ def levels(names: list | None) -> tuple:
     return tuple(name for name in NATURES if name in asked)
 
 
+def _envelope_profiles(envelope: dict) -> list[str]:
+    """Sorted distinct profile names declared or referenced in `envelope`."""
+    names = {item["profile"] for item in (envelope.get("profiles") or ()) if isinstance(item, dict) and item.get("profile")}
+    names.update(item["profile"] for item in (envelope.get("relations") or ()) if item.get("profile"))
+    for fl in envelope.get("flows") or ():
+        names.update(v["profile"] for v in (fl.get("variants") or ()) if v.get("profile"))
+        names.update(s["profile"] for s in (fl.get("steps") or ()) if s.get("profile"))
+    return sorted(names)
+
+
+def _check_profile(profile: str | None) -> str | None:
+    if profile is None:
+        return None
+    if not isinstance(profile, str) or not profile.strip():
+        raise ValueError("profile is a non-empty name")
+    return profile
+
+
 def view(envelope: dict, groups: tuple = (), shown: tuple = BUILT, symbols_of=None, natures: list | None = None,
-         mode: str = "highlight") -> dict:
+         mode: str = "highlight", profile: str | None = None) -> dict:
     """The graph at the levels `shown` (`levels`) with `groups` open in place: the first grouping's nodes, each open
     group replaced by what it holds (a module or a directory its directories and files, `_contents`; a file its
     outermost symbols, read for that file only by `symbols_of(path)`, and a symbol those its lines hold, `_nested`),
@@ -262,9 +280,13 @@ def view(envelope: dict, groups: tuple = (), shown: tuple = BUILT, symbols_of=No
 
     `natures` (`system_levels.natures_asked`) filters the same view, computed with the opening and never opening a
     group (`_filter`): `mode` `highlight` keeps every node and dims the others, `hide` keeps only those of the
-    natures and contracts the arrows through the hidden ones; a nature no node has is `absent`."""
+    natures and contracts the arrows through the hidden ones; a nature no node has is `absent`.
+
+    With `profile`, only relations common to all profiles (`profile` absent/None) or matching `profile` enter the view;
+    without `profile`, every profile's relations remain visible, kept distinct per profile."""
     if mode not in MODES:
         raise ValueError(f"mode is one of {', '.join(MODES)}")
+    profile = _check_profile(profile)
     asked = None if natures is None else natures_asked(natures)
     grouping, entities, files, nodes, owner, holder, opened, read = _open(envelope, groups, symbols_of)
     unassigned = _unassigned(entities, files, owner)
@@ -275,6 +297,8 @@ def view(envelope: dict, groups: tuple = (), shown: tuple = BUILT, symbols_of=No
     files_read = {f"file:{path}" for path in read}  # their calls between files are read again by symbol
     relations = [item for item in envelope["relations"] if not (item["kind"] == "calls" and "origin" not in item and (
         item["source"] in files_read or item["target"] in files_read))] + _calls(read)
+    if profile is not None:
+        relations = [item for item in relations if item.get("profile") in (None, profile)]
     edges = _edges(relations, ends, owner)
     gaps = [*envelope.get("gaps", []), *(gap for found in read.values() for gap in found["gaps"])]
     filtered = {}
@@ -282,7 +306,11 @@ def view(envelope: dict, groups: tuple = (), shown: tuple = BUILT, symbols_of=No
         nodes, edges, absent, lost = _filter(nodes, edges, {group["id"] for group in opened}, entities, asked, mode)
         gaps += lost
         filtered = {"natures": asked, "mode": mode, "absent": absent}
-    return {"levels": list(shown), **filtered, "grouping": grouping, "open": opened,
+    profs = _envelope_profiles(envelope)
+    return {"levels": list(shown), **filtered,
+            **({"profile": profile} if profile is not None else {}),
+            **({"profiles": profs} if profs else {}),
+            "grouping": grouping, "open": opened,
             "nodes": sorted(nodes.values(), key=lambda item: item["name"]),
             "edges": edges, "files": len(files), "unassigned": unassigned, "gaps": gaps,
             "meta": envelope.get("meta", {})}
@@ -345,20 +373,22 @@ def _filter(nodes: dict, edges: list, frames: set, entities: dict, asked: list, 
     return shown, sorted(kept, key=lambda edge: edge["id"]), absent, lost
 
 
-def flow(envelope: dict, ref: str, groups: tuple = (), symbols_of=None) -> dict:
+def flow(envelope: dict, ref: str, groups: tuple = (), symbols_of=None, profile: str | None = None) -> dict:
     """The envelope's flow `ref` step by step with `groups` open in place (`_open`, as `view` opens them).
 
     Each step, in the order the flow was followed (`n`), goes from `source` to `target` as the graph shows its ends
     now (a symbol's file, a file's closed group; the same node at both ends is a step inside it), names the step that
     reached its source (`parent`, none from the entry), and keeps the arc it was (`relation`: ends, type, origin,
-    site) and its site (`proof`). A step has a condition or a profile only where a source gives one; none of the
-    flow's steps has a source for them yet (the profiles of Compose are of services, which no step names), so the
-    keys are absent. Each closed node the flow crosses (`groups`) lists where it enters (`entries`) and leaves
-    (`exits`): the step and its end inside. A closed group summarises its arrows, and reads as a path from what
+    site) and its site (`proof`, plus any profile configuration site). A step carries `profile` and `condition` only
+    where a profile source establishes them; common steps omit both keys. With `profile`, selects the matching profile
+    variant (or filters steps to common + `profile`); without `profile`, returns all profiles' steps together with any
+    `variants` and `divergences`. Each closed node the flow crosses (`groups`) lists where it enters (`entries`) and
+    leaves (`exits`): the step and its end inside. A closed group summarises its arrows, and reads as a path from what
     enters it to what it reaches: `to_prove` lists each such path (a step of the flow into the group, then an arc of
     the envelope's flows out of it) where no arc inside the group joins the end entered to the end that leaves, the
     rule of `system_levels._close`; with one such arc the flow follows it and the path is its steps."""
     from daodan.core.visual import _site
+    profile = _check_profile(profile)
     found = next((item for item in envelope.get("flows", []) if item["ref"] == ref), None)
     if found is None:
         raise ValueError(f"the run has no flow {json.dumps(ref, ensure_ascii=False)}")
@@ -370,19 +400,44 @@ def flow(envelope: dict, ref: str, groups: tuple = (), symbols_of=None) -> dict:
         file = "file:" + end[len("symbol:"):].split("::", 1)[0]
         return owner.get(file, file)
 
+    variants = found.get("variants") or []
+    selected_variant = (
+        next((v for v in variants if v.get("profile") == profile), None) if profile is not None else None
+    )
+    if selected_variant is not None:
+        raw_steps = selected_variant["steps"]
+        complete = selected_variant.get("complete", found["complete"])
+        flow_gaps = selected_variant.get("gaps", found["gaps"])
+    elif profile is not None:
+        raw_steps = [step for step in found["steps"] if step.get("profile") in (None, profile)]
+        complete = found["complete"]
+        flow_gaps = found["gaps"]
+    else:
+        raw_steps = found["steps"]
+        complete = found["complete"]
+        flow_gaps = found["gaps"]
+
     steps, reached, crossed = [], {}, {}
-    for n, step in enumerate(found["steps"], 1):
+    for n, step in enumerate(raw_steps, 1):
         source, target = seen(step["source"]), seen(step["target"])
+        proof = [_site(step["site"])]
+        if step.get("profile_site"):
+            cfg_site = _site(step["profile_site"])
+            if cfg_site not in proof:
+                proof.append(cfg_site)
         steps.append({"n": n, "parent": reached.get(step["source"]), "source": source, "target": target,
-                      "relation": step, "proof": [_site(step["site"])]})
+                      "relation": step, "proof": proof,
+                      **({"profile": step["profile"]} if step.get("profile") else {}),
+                      **({"condition": step["condition"]} if step.get("condition") else {})})
         reached.setdefault(step["target"], n)
         if source != target:
             for end, side, held in ((target, "entries", step["target"]), (source, "exits", step["source"])):
                 if end in nodes and end != held:
                     crossed.setdefault(end, {"id": end, "name": nodes[end]["name"], "entries": [], "exits": []})[side].append(
                         {"step": n, "end": held})
-    pool = list({(item["source"], item["target"], item["type"], item["site"]): item
-                 for other in envelope.get("flows", []) for item in other["steps"]}.values())
+    pool = list({(item["source"], item["target"], item["type"], item["site"], item.get("profile")): item
+                 for other in envelope.get("flows", []) for item in other["steps"]
+                 if profile is None or item.get("profile") in (None, profile)}.values())
     to_prove = []
     for group in sorted(crossed):
         inner = {end for item in pool for end in (item["source"], item["target"]) if seen(end) == group}
@@ -404,8 +459,24 @@ def flow(envelope: dict, ref: str, groups: tuple = (), symbols_of=None) -> dict:
                       "leaves": sorted(path["leaves"]),
                       "reason": f"no arc inside {group} joins what enters it to what leaves it"}
                      for (start, stop), path in sorted(paths.items()) if not path["joined"]]
-    return {"flow": ref, "entry": seen(found["entry"]), "complete": found["complete"], "steps": steps,
-            "groups": [crossed[group] for group in sorted(crossed)], "to_prove": to_prove, "gaps": found["gaps"]}
+    shown_divergences = [
+        {
+            "node": div["node"],
+            "shown_node": seen(div["node"]),
+            "site": div["site"],
+            "branches": [
+                {**branch, "shown_target": seen(branch["target"])}
+                for branch in div["branches"]
+            ],
+        }
+        for div in (found.get("divergences") or ())
+    ]
+    return {"flow": ref, "entry": seen(found["entry"]), "complete": complete, "steps": steps,
+            **({"profile": profile} if profile is not None else {}),
+            **({"variants": [{"name": v["name"], "profile": v.get("profile"), "condition": v.get("condition")}
+                             for v in variants]} if variants else {}),
+            **({"divergences": shown_divergences} if shown_divergences else {}),
+            "groups": [crossed[group] for group in sorted(crossed)], "to_prove": to_prove, "gaps": flow_gaps}
 
 
 def _block(group: str, block: int, children: dict, rest: dict) -> dict:
@@ -691,12 +762,18 @@ def _edges(relations: list, nodes: dict, owner: dict) -> list:
         counts = {relation["kind"]: 1} if pair else relation.get("counts") or {relation["kind"]: 1}
         site = {"path": relation["source"].removeprefix("file:"), "line": None,
                 "target": relation["target"].removeprefix("file:")} if pair else None
-        separate = status if status in ("uncertain", "observed") else ""
+        separate = status if status in ("uncertain", "observed", "declared") else ""
         if conflict:
             separate = status + " conflict"
-        edge = edges.setdefault((source, target, separate), {
-            "id": f"{source}->{target}" + (f" {separate}" if separate else ""), "source": source, "target": target,
+        rel_profile = relation.get("profile")
+        edge_id = (f"{source}->{target}"
+                   + (f" {separate}" if separate else "")
+                   + (f" @{rel_profile}" if rel_profile else ""))
+        edge = edges.setdefault((source, target, separate, rel_profile), {
+            "id": edge_id, "source": source, "target": target,
             "counts": {}, "status": relation["status"], "evidence": [], "relations": [],
+            **({"profile": rel_profile} if rel_profile else {}),
+            **({"condition": relation["condition"]} if relation.get("condition") else {}),
             **({"conflict": True} if conflict else {})})
         if relation.get("ref") and relation["ref"] not in edge["relations"]:
             edge["relations"].append(relation["ref"])
