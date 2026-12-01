@@ -1,0 +1,6398 @@
+{
+ "schema": "daodan/real-commands-expected/v1",
+ "case": "geolibre",
+ "commit": "70348afb6b27bf8a1fb7f5d634d7ff1d6d389b7b",
+ "made": "2026-12-01",
+ "commands": [
+  {
+   "kind": "starts",
+   "unit": null,
+   "whole_system": true,
+   "interface": "Web app",
+   "root": ".",
+   "argv": [
+    "docker",
+    "compose",
+    "up",
+    "--build"
+   ],
+   "source": "convention",
+   "grade": "dichiarato",
+   "declared_in": "docker-compose.yml:1",
+   "has": "name: geolibre",
+   "ports": [
+    {
+     "service": "geolibre-web",
+     "port": 8080,
+     "port_in": "docker-compose.yml:10"
+    },
+    {
+     "service": "geolibre-server",
+     "port": 8000,
+     "port_in": "docker-compose.yml:35"
+    },
+    {
+     "service": "geolibre-collab",
+     "port": 8787,
+     "port_in": "docker-compose.yml:94"
+    }
+   ],
+   "surface": "web",
+   "needs": {
+    "tools": [
+     {
+      "name": "docker",
+      "at": "docker-compose.yml:1"
+     }
+    ],
+    "env": [
+     {
+      "name": "POSTGRES_PASSWORD",
+      "at": "docker-compose.yml:44"
+     },
+     {
+      "name": "GEOLIBRE_DATABASE_URL",
+      "at": "docker-compose.yml:44"
+     }
+    ]
+   },
+   "what": "Starts the full self-hosted GeoLibre stack (web/sidecar Nginx container, Projects and identity API, Node collab relay, and PostgreSQL 17).",
+   "note": "docker-compose.yml requires POSTGRES_PASSWORD (no default) and builds geolibre-web, geolibre-server, and geolibre-collab locally alongside postgres:17-alpine.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": null,
+   "whole_system": true,
+   "root": ".",
+   "argv": [
+    "npm",
+    "run",
+    "ci"
+   ],
+   "runner": "composite",
+   "scope": "integration",
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "package.json:57",
+   "has": "\"ci\": \"npm run lint",
+   "what": "Runs the full local CI suite (lint, shared deps, frontend build + coverage + workers, backend + server-api + docker pytest, Rust checks).",
+   "note": "Composite root script invoking eslint, frontend/worker tests, Python backend/docker pytest suites, and Rust checks.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": null,
+   "whole_system": true,
+   "root": ".",
+   "argv": [
+    "npm",
+    "run",
+    "ci:web"
+   ],
+   "runner": "composite",
+   "scope": "unit",
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "package.json:56",
+   "has": "\"ci:web\":",
+   "what": "Runs the fast web-only verification gate (lint, shared deps, generated-file checks, fast typecheck, and frontend unit tests).",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": null,
+   "whole_system": true,
+   "root": ".",
+   "argv": [
+    "npm",
+    "run",
+    "ci:frontend"
+   ],
+   "runner": "composite",
+   "scope": "unit",
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/ci.yml:318",
+   "has": "run: npm run ci:frontend",
+   "before": [
+    {
+     "root": ".",
+     "argv": [
+      "npm",
+      "ci"
+     ],
+     "declared_in": ".github/workflows/ci.yml:315"
+    }
+   ],
+   "what": "Runs the CI frontend gate (generated catalogs, production build, frontend coverage, untested-modules check, and worker tests/typechecks).",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": null,
+   "whole_system": true,
+   "root": ".",
+   "argv": [
+    "npm",
+    "run",
+    "ci:frontend"
+   ],
+   "runner": "composite",
+   "scope": "unit",
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "package.json:58",
+   "has": "\"ci:frontend\":",
+   "what": "Runs the frontend CI gate locally (generated checks, build, frontend coverage, untested modules, worker tests).",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": null,
+   "whole_system": true,
+   "root": ".",
+   "argv": [
+    "npm",
+    "run",
+    "ci:backend"
+   ],
+   "runner": "pytest",
+   "scope": "unit",
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/ci.yml:412",
+   "has": "run: npm run ci:backend",
+   "before": [
+    {
+     "root": ".",
+     "argv": [
+      "python",
+      "-m",
+      "pip",
+      "install",
+      "-e",
+      "backend/geolibre_server[test]"
+     ],
+     "declared_in": ".github/workflows/ci.yml:373"
+    },
+    {
+     "root": ".",
+     "argv": [
+      "python",
+      "-m",
+      "pip",
+      "install",
+      "-e",
+      "backend/geolibre_server_api[test]"
+     ],
+     "declared_in": ".github/workflows/ci.yml:374"
+    }
+   ],
+   "what": "Runs the CI backend gate (processing sidecar pytest + coverage, projects-and-identity API pytest + coverage, and docker policy pytest).",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": null,
+   "whole_system": true,
+   "root": ".",
+   "argv": [
+    "npm",
+    "run",
+    "ci:backend"
+   ],
+   "runner": "pytest",
+   "scope": "unit",
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "package.json:59",
+   "has": "\"ci:backend\":",
+   "what": "Runs the backend CI gate locally (sidecar coverage, server-api coverage, docker pytest).",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "geolibre",
+   "targets": [
+    "geolibre",
+    "geolibre-desktop",
+    "geolibre-mcp-app",
+    "@geolibre/collab-core",
+    "@geolibre/core",
+    "@geolibre/embed",
+    "@geolibre/layer-limiter",
+    "@geolibre/map",
+    "@geolibre/plugins",
+    "@geolibre/processing",
+    "@geolibre/ui",
+    "geolibre-ai-proxy-worker",
+    "geolibre-collab-worker",
+    "geolibre-collab-node",
+    "geolibre-tiles-worker",
+    "geolibre-viewer-worker"
+   ],
+   "root": ".",
+   "argv": [
+    "npm",
+    "ci"
+   ],
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/ci.yml:140",
+   "has": "run: npm ci",
+   "also_in": [
+    "Dockerfile:38",
+    ".github/workflows/pages.yml:54",
+    ".github/workflows/release.yml:37"
+   ],
+   "needs": {
+    "files": [
+     {
+      "name": "package-lock.json",
+      "at": "Dockerfile:27"
+     }
+    ]
+   },
+   "what": "Installs all npm workspace dependencies and executes postinstall dependency patches.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "geolibre",
+   "root": ".",
+   "argv": [
+    "node",
+    "scripts/apply-dependency-patches.mjs"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "package.json:12",
+   "has": "\"postinstall\":",
+   "what": "Applies tracked patches from patches/ to installed node_modules during npm postinstall.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "geolibre",
+   "root": ".",
+   "argv": [
+    "npx",
+    "playwright",
+    "install",
+    "--with-deps",
+    "chromium"
+   ],
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/ci.yml:220",
+   "has": "npx playwright install --with-deps chromium",
+   "also_in": [
+    ".github/workflows/e2e-full.yml:84",
+    ".github/workflows/pr-preview-deploy.yml:244"
+   ],
+   "what": "Installs Playwright's Chromium browser and OS dependencies for E2E tests.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "geolibre",
+   "root": ".",
+   "argv": [
+    "python",
+    "-m",
+    "pip",
+    "install",
+    "-r",
+    "requirements-docs.txt"
+   ],
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/pages.yml:38",
+   "has": "run: python -m pip install -r requirements-docs.txt",
+   "also_in": [
+    ".github/workflows/pr-preview.yml:105"
+   ],
+   "what": "Installs Zensical and mkdocstrings-python for building the documentation site.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "geolibre",
+   "root": ".",
+   "argv": [
+    "node",
+    "--import",
+    "tsx",
+    "scripts/gen-processing-i18n-catalog.mjs"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "package.json:48",
+   "has": "\"i18n:tools\":",
+   "what": "Regenerates the processing algorithm i18n translation catalog.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "geolibre",
+   "root": ".",
+   "argv": [
+    "node",
+    "scripts/gen-demo-gallery.mjs"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "package.json:50",
+   "has": "\"gallery\":",
+   "what": "Regenerates the built-in demo gallery catalog.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "geolibre",
+   "root": ".",
+   "argv": [
+    "node",
+    "scripts/gen-plugin-reference.mjs"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "package.json:52",
+   "has": "\"plugins:docs\":",
+   "what": "Regenerates the built-in plugin reference catalog.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "geolibre",
+   "root": ".",
+   "argv": [
+    "node",
+    "scripts/gen-planetary-computer-collections.mjs"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "package.json:47",
+   "has": "\"gen:planetary-computer-collections\":",
+   "what": "Refreshes the Microsoft Planetary Computer STAC collection metadata file.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "geolibre",
+   "interface": "Web app",
+   "root": ".",
+   "argv": [
+    "npm",
+    "run",
+    "dev",
+    "-w",
+    "geolibre-desktop"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "package.json:13",
+   "has": "\"dev\": \"npm run dev -w geolibre-desktop\"",
+   "port": 5173,
+   "port_in": "apps/geolibre-desktop/vite.config.ts:1154",
+   "surface": "web",
+   "what": "Starts the GeoLibre web application Vite dev server from the workspace root.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "geolibre",
+   "interface": "Desktop and mobile shell",
+   "root": ".",
+   "argv": [
+    "npm",
+    "run",
+    "tauri",
+    "dev",
+    "-w",
+    "geolibre-desktop"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "package.json:61",
+   "has": "\"tauri:dev\":",
+   "port": 5173,
+   "port_in": "apps/geolibre-desktop/src-tauri/tauri.conf.json:8",
+   "surface": "desktop",
+   "what": "Starts the Tauri desktop shell and its Vite frontend dev server from the workspace root.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "geolibre",
+   "root": ".",
+   "argv": [
+    "npm",
+    "run",
+    "build",
+    "-w",
+    "geolibre-desktop"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "package.json:14",
+   "has": "\"build\": \"npm run build -w geolibre-desktop\"",
+   "also_in": [
+    "Dockerfile:116"
+   ],
+   "what": "Builds the GeoLibre web app bundle (TypeScript + Vite + embed + JupyterLite).",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "geolibre",
+   "root": ".",
+   "argv": [
+    "node",
+    "scripts/lite-build.mjs"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "package.json:15",
+   "has": "\"lite:build\":",
+   "what": "Builds the lean web bundle without heavy optional engines.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "geolibre",
+   "root": ".",
+   "argv": [
+    "node",
+    "scripts/build-jupyterlite.mjs"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "package.json:16",
+   "has": "\"build:jupyterlite\":",
+   "needs": {
+    "commands": [
+     {
+      "name": "pip install -r apps/geolibre-desktop/jupyterlite/requirements.txt",
+      "at": "Dockerfile:42"
+     }
+    ]
+   },
+   "what": "Builds the self-hosted JupyterLite WASM notebook static site into apps/geolibre-desktop/public/jupyterlite.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "geolibre",
+   "root": ".",
+   "argv": [
+    "node",
+    "scripts/build-embed.mjs"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "package.json:17",
+   "has": "\"build:embed\":",
+   "what": "Builds the compact GeoLibre embed viewer into python/src/geolibre/static/.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "geolibre",
+   "root": ".",
+   "argv": [
+    "node",
+    "scripts/build-mcp-app.mjs"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "package.json:18",
+   "has": "\"build:mcp-app\":",
+   "what": "Builds the single-file MCP map preview HTML into python/src/geolibre/static/.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "geolibre",
+   "root": ".",
+   "argv": [
+    "node",
+    "scripts/tauri-build.mjs"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "package.json:62",
+   "has": "\"tauri:build\":",
+   "also_in": [
+    ".github/workflows/msix-store.yml:44"
+   ],
+   "what": "Builds the native Tauri desktop installer.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "geolibre",
+   "root": ".",
+   "argv": [
+    "node",
+    "scripts/tauri-build.mjs",
+    "--native-duckdb"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "package.json:63",
+   "has": "\"tauri:build:native-duckdb\":",
+   "what": "Builds the native Tauri desktop app with the native-duckdb Rust feature enabled.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "geolibre",
+   "root": ".",
+   "argv": [
+    "node",
+    "scripts/tauri-build.mjs",
+    "--mas"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "package.json:64",
+   "has": "\"tauri:build:mas\":",
+   "what": "Builds the Mac App Store Tauri bundle using tauri.mas.conf.json.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "geolibre",
+   "root": ".",
+   "argv": [
+    "npm",
+    "run",
+    "tauri:build:mas",
+    "--",
+    "--target",
+    "universal-apple-darwin"
+   ],
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/mas-store.yml:231",
+   "has": "npm run tauri:build:mas -- --target universal-apple-darwin",
+   "before": [
+    {
+     "root": ".",
+     "argv": [
+      "python",
+      "-m",
+      "pip",
+      "install",
+      "-r",
+      "apps/geolibre-desktop/jupyterlite/requirements.txt"
+     ],
+     "declared_in": ".github/workflows/mas-store.yml:168"
+    },
+    {
+     "root": ".",
+     "argv": [
+      "npm",
+      "ci"
+     ],
+     "declared_in": ".github/workflows/mas-store.yml:195"
+    }
+   ],
+   "what": "Builds the universal macOS Mac App Store bundle in CI.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "geolibre",
+   "root": ".",
+   "argv": [
+    "pwsh",
+    "-NoProfile",
+    "-ExecutionPolicy",
+    "Bypass",
+    "-File",
+    "packaging/msix/build-msix.ps1"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "package.json:65",
+   "has": "\"msix:build\":",
+   "also_in": [
+    ".github/workflows/release.yml:187",
+    ".github/workflows/msix-store.yml:49"
+   ],
+   "what": "Packages the built Windows Tauri binary as a Microsoft Store MSIX package.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "geolibre",
+   "root": ".",
+   "argv": [
+    "pwsh",
+    "-NoProfile",
+    "-ExecutionPolicy",
+    "Bypass",
+    "-File",
+    "packaging/portable/build-portable.ps1"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "package.json:66",
+   "has": "\"portable:build\":",
+   "also_in": [
+    ".github/workflows/release.yml:205"
+   ],
+   "what": "Packages the built Windows Tauri binary as a portable archive.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "geolibre",
+   "root": ".",
+   "argv": [
+    "zensical",
+    "build",
+    "--strict"
+   ],
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/pages.yml:146",
+   "has": "zensical build --strict",
+   "also_in": [
+    ".github/workflows/pr-preview.yml:150"
+   ],
+   "before": [
+    {
+     "root": ".",
+     "argv": [
+      "python",
+      "-m",
+      "pip",
+      "install",
+      "-r",
+      "requirements-docs.txt"
+     ],
+     "declared_in": ".github/workflows/pages.yml:38"
+    }
+   ],
+   "what": "Builds the GeoLibre documentation static site with strict link/config validation.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "geolibre",
+   "root": ".",
+   "argv": [
+    "node",
+    "--import",
+    "tsx",
+    "--test",
+    "tests/*.test.ts"
+   ],
+   "runner": "node:test",
+   "scope": "unit",
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "package.json:25",
+   "has": "\"test:frontend\":",
+   "what": "Runs the 1,170 Node built-in unit tests covering the desktop app, workspace packages, plugins, workers, and Chrome extension.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "geolibre",
+   "root": ".",
+   "argv": [
+    "node",
+    "scripts/coverage-check.mjs"
+   ],
+   "runner": "node:test",
+   "scope": "unit",
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "package.json:26",
+   "has": "\"test:frontend:coverage\":",
+   "what": "Runs the frontend unit test suite with V8 coverage enforcement.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "geolibre",
+   "interface": "Web app",
+   "root": ".",
+   "argv": [
+    "playwright",
+    "test"
+   ],
+   "runner": "playwright",
+   "scope": "ui",
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "package.json:35",
+   "has": "\"test:e2e\":",
+   "configured_in": "playwright.config.ts:77",
+   "port": 4173,
+   "port_in": "playwright.config.ts:6",
+   "surface": "web",
+   "what": "Runs the default Playwright browser E2E test projects (core, core-engines, features) against Vite preview on port 4173.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "geolibre",
+   "interface": "Web app",
+   "root": ".",
+   "argv": [
+    "playwright",
+    "test",
+    "--project=core",
+    "--project=core-engines"
+   ],
+   "runner": "playwright",
+   "scope": "ui",
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "package.json:36",
+   "has": "\"test:e2e:core\":",
+   "configured_in": "playwright.config.ts:122",
+   "port": 4173,
+   "port_in": "playwright.config.ts:6",
+   "surface": "web",
+   "what": "Runs the per-commit Playwright core and multi-engine smoke specs.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "geolibre",
+   "interface": "Web app",
+   "root": ".",
+   "argv": [
+    "npm",
+    "run",
+    "test:e2e:core"
+   ],
+   "runner": "playwright",
+   "scope": "ui",
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/ci.yml:227",
+   "has": "npm run test:e2e:core",
+   "port": 4173,
+   "port_in": "playwright.config.ts:6",
+   "surface": "web",
+   "before": [
+    {
+     "root": ".",
+     "argv": [
+      "npm",
+      "ci"
+     ],
+     "declared_in": ".github/workflows/ci.yml:205"
+    },
+    {
+     "root": ".",
+     "argv": [
+      "npx",
+      "playwright",
+      "install",
+      "--with-deps",
+      "chromium"
+     ],
+     "declared_in": ".github/workflows/ci.yml:220"
+    }
+   ],
+   "what": "Runs the Playwright core and core-engines E2E gate in GitHub Actions.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "geolibre",
+   "interface": "Web app",
+   "root": ".",
+   "argv": [
+    "playwright",
+    "test",
+    "--project=features"
+   ],
+   "runner": "playwright",
+   "scope": "ui",
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "package.json:37",
+   "has": "\"test:e2e:features\":",
+   "configured_in": "playwright.config.ts:135",
+   "port": 4173,
+   "port_in": "playwright.config.ts:6",
+   "surface": "web",
+   "what": "Runs the extended Playwright feature regression E2E specs.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "geolibre",
+   "interface": "Web app",
+   "root": ".",
+   "argv": [
+    "npm",
+    "run",
+    "test:e2e",
+    "--",
+    "--project=features",
+    "--shard=${{ matrix.shard }}/4",
+    "--workers=1"
+   ],
+   "shell": true,
+   "runner": "playwright",
+   "scope": "ui",
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/e2e-full.yml:101",
+   "has": "npm run test:e2e -- --project=features",
+   "port": 4173,
+   "port_in": "playwright.config.ts:6",
+   "surface": "web",
+   "before": [
+    {
+     "root": ".",
+     "argv": [
+      "npm",
+      "ci"
+     ],
+     "declared_in": ".github/workflows/e2e-full.yml:69"
+    },
+    {
+     "root": ".",
+     "argv": [
+      "npx",
+      "playwright",
+      "install",
+      "--with-deps",
+      "chromium"
+     ],
+     "declared_in": ".github/workflows/e2e-full.yml:84"
+    }
+   ],
+   "what": "Runs sharded nightly Playwright feature E2E specs in GitHub Actions.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "geolibre",
+   "interface": "Web app",
+   "root": ".",
+   "argv": [
+    "playwright",
+    "test",
+    "-c",
+    "e2e/enterprise-sso/playwright.config.ts"
+   ],
+   "runner": "playwright",
+   "scope": "ui",
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "package.json:38",
+   "has": "\"test:e2e:sso\":",
+   "configured_in": "e2e/enterprise-sso/playwright.config.ts:31",
+   "port": 4173,
+   "port_in": "e2e/enterprise-sso/playwright.config.ts:11",
+   "surface": "web",
+   "needs": {
+    "services": [
+     {
+      "name": "geolibre-server-api",
+      "at": "e2e/enterprise-sso/playwright.config.ts:78"
+     },
+     {
+      "name": "keycloak",
+      "at": "e2e/enterprise-sso/playwright.config.ts:19"
+     }
+    ]
+   },
+   "what": "Runs the enterprise OIDC SSO browser E2E spec against local geolibre-server-api (port 8000) and Keycloak (port 8443).",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "geolibre",
+   "interface": "Web app",
+   "root": ".",
+   "argv": [
+    "npm",
+    "run",
+    "test:e2e:sso"
+   ],
+   "runner": "playwright",
+   "scope": "ui",
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/e2e-full.yml:200",
+   "has": "npm run test:e2e:sso",
+   "port": 4173,
+   "port_in": "e2e/enterprise-sso/playwright.config.ts:11",
+   "surface": "web",
+   "before": [
+    {
+     "root": ".",
+     "argv": [
+      "npm",
+      "ci"
+     ],
+     "declared_in": ".github/workflows/e2e-full.yml:143"
+    },
+    {
+     "root": ".",
+     "argv": [
+      "python",
+      "-m",
+      "pip",
+      "install",
+      "-e",
+      "backend/geolibre_server_api[test]"
+     ],
+     "declared_in": ".github/workflows/e2e-full.yml:170"
+    }
+   ],
+   "what": "Runs the nightly enterprise OIDC SSO Playwright test after starting Keycloak and geolibre-server-api.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "geolibre",
+   "interface": "Web app",
+   "root": ".",
+   "argv": [
+    "playwright",
+    "test",
+    "-c",
+    "e2e/preview/playwright.config.ts"
+   ],
+   "runner": "playwright",
+   "scope": "ui",
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "package.json:39",
+   "has": "\"test:e2e:preview\":",
+   "configured_in": "e2e/preview/playwright.config.ts:27",
+   "surface": "web",
+   "needs": {
+    "env": [
+     {
+      "name": "PREVIEW_URL",
+      "at": "e2e/preview/playwright.config.ts:19"
+     }
+    ]
+   },
+   "what": "Runs the Playwright smoke test against an already-deployed web app URL in PREVIEW_URL.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "geolibre",
+   "interface": "Web app",
+   "root": ".",
+   "argv": [
+    "npm",
+    "run",
+    "test:e2e:preview"
+   ],
+   "runner": "playwright",
+   "scope": "ui",
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/pr-preview-deploy.yml:251",
+   "has": "npm run test:e2e:preview",
+   "surface": "web",
+   "needs": {
+    "env": [
+     {
+      "name": "PREVIEW_URL",
+      "at": "e2e/preview/playwright.config.ts:19"
+     }
+    ]
+   },
+   "what": "Runs the deployed PR preview Playwright smoke test in Cloudflare preview workflow.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "geolibre",
+   "root": ".",
+   "argv": [
+    "npm",
+    "run",
+    "typecheck",
+    "-w",
+    "geolibre-viewer-worker",
+    "&&",
+    "npm",
+    "run",
+    "typecheck",
+    "-w",
+    "geolibre-collab-worker",
+    "&&",
+    "npm",
+    "run",
+    "typecheck",
+    "-w",
+    "geolibre-collab-node",
+    "&&",
+    "npm",
+    "test",
+    "-w",
+    "geolibre-collab-node",
+    "&&",
+    "npm",
+    "run",
+    "typecheck",
+    "-w",
+    "geolibre-tiles-worker",
+    "&&",
+    "npm",
+    "run",
+    "typecheck",
+    "-w",
+    "geolibre-ai-proxy-worker"
+   ],
+   "shell": true,
+   "runner": "node:test",
+   "scope": "unit",
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "package.json:34",
+   "has": "\"test:worker\":",
+   "what": "Type-checks all five workers and runs geolibre-collab-node unit tests.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "geolibre-desktop",
+   "root": "apps/geolibre-desktop",
+   "argv": [
+    "npm",
+    "run",
+    "build",
+    "-w",
+    "@geolibre/embed",
+    "&&",
+    "node",
+    "../../scripts/build-jupyterlite.mjs",
+    "--if-missing"
+   ],
+   "shell": true,
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "apps/geolibre-desktop/package.json:8",
+   "has": "\"predev\":",
+   "what": "Builds @geolibre/embed and ensures JupyterLite assets exist before starting Vite dev.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "geolibre-desktop",
+   "root": "apps/geolibre-desktop",
+   "argv": [
+    "npm",
+    "run",
+    "build",
+    "-w",
+    "@geolibre/embed",
+    "&&",
+    "node",
+    "../../scripts/build-jupyterlite.mjs"
+   ],
+   "shell": true,
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "apps/geolibre-desktop/package.json:9",
+   "has": "\"prebuild\":",
+   "what": "Builds @geolibre/embed and regenerates JupyterLite assets before building the web app.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "geolibre-desktop",
+   "interface": "Web app",
+   "root": "apps/geolibre-desktop",
+   "argv": [
+    "vite"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "apps/geolibre-desktop/package.json:7",
+   "has": "\"dev\": \"vite\"",
+   "port": 5173,
+   "port_in": "apps/geolibre-desktop/vite.config.ts:1154",
+   "surface": "web",
+   "what": "Starts the Vite development server for the GeoLibre web app on 127.0.0.1:5173.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "geolibre-desktop",
+   "interface": "Web app",
+   "root": "apps/geolibre-desktop",
+   "argv": [
+    "vite",
+    "preview"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "apps/geolibre-desktop/package.json:11",
+   "has": "\"preview\": \"vite preview\"",
+   "port": 4173,
+   "port_in": "playwright.config.ts:6",
+   "surface": "web",
+   "what": "Serves the built production web bundle locally via Vite preview (default port 4173).",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "geolibre-desktop",
+   "interface": "Desktop and mobile shell",
+   "root": "apps/geolibre-desktop",
+   "argv": [
+    "tauri",
+    "dev"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "apps/geolibre-desktop/package.json:13",
+   "has": "\"tauri:dev\": \"tauri dev\"",
+   "port": 5173,
+   "port_in": "apps/geolibre-desktop/src-tauri/tauri.conf.json:8",
+   "surface": "desktop",
+   "what": "Starts the Tauri desktop window loading the local Vite dev server at http://localhost:5173.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "geolibre-desktop",
+   "interface": "Desktop and mobile shell",
+   "root": "apps/geolibre-desktop",
+   "argv": [
+    "npx",
+    "tauri",
+    "android",
+    "dev"
+   ],
+   "source": "proposal",
+   "grade": "proposto",
+   "port": 5173,
+   "port_in": "apps/geolibre-desktop/src-tauri/tauri.conf.json:8",
+   "surface": "android",
+   "before": [
+    {
+     "root": "apps/geolibre-desktop",
+     "argv": [
+      "npx",
+      "tauri",
+      "android",
+      "init"
+     ],
+     "declared_in": ".github/workflows/android.yml:123"
+    }
+   ],
+   "rests_on": [
+    ".github/workflows/android.yml:123",
+    "apps/geolibre-desktop/src-tauri/tauri.android.conf.json:1"
+   ],
+   "why": "Android builds use npx tauri android init and build; no script declares android dev, so npx tauri android dev is Tauri v2's matching local dev command.",
+   "what": "Starts the GeoLibre Android app in Tauri dev mode against a connected device or emulator.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "geolibre-desktop",
+   "interface": "Desktop and mobile shell",
+   "root": "apps/geolibre-desktop",
+   "argv": [
+    "npx",
+    "tauri",
+    "ios",
+    "dev"
+   ],
+   "source": "proposal",
+   "grade": "proposto",
+   "port": 5173,
+   "port_in": "apps/geolibre-desktop/src-tauri/tauri.conf.json:8",
+   "surface": "ios",
+   "before": [
+    {
+     "root": "apps/geolibre-desktop",
+     "argv": [
+      "npx",
+      "tauri",
+      "ios",
+      "init"
+     ],
+     "declared_in": ".github/workflows/ios.yml:177"
+    }
+   ],
+   "rests_on": [
+    ".github/workflows/ios.yml:177",
+    "apps/geolibre-desktop/src-tauri/tauri.ios.conf.json:1"
+   ],
+   "why": "iOS builds use npx tauri ios init and build; no script declares ios dev, so npx tauri ios dev is Tauri v2's matching local dev command.",
+   "what": "Starts the GeoLibre iOS app in Tauri dev mode on macOS against an iOS simulator or device.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "geolibre-desktop",
+   "root": "apps/geolibre-desktop",
+   "argv": [
+    "tsc",
+    "-b",
+    "&&",
+    "vite",
+    "build"
+   ],
+   "shell": true,
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "apps/geolibre-desktop/package.json:10",
+   "has": "\"build\": \"tsc -b && vite build\"",
+   "what": "Type-checks TypeScript project references and builds the production Vite bundle for geolibre-desktop.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "geolibre-desktop",
+   "root": ".",
+   "argv": [
+    "npm",
+    "run",
+    "build",
+    "-w",
+    "geolibre-desktop"
+   ],
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/pages.yml:106",
+   "has": "npm run build -w geolibre-desktop",
+   "also_in": [
+    ".github/workflows/web-deploy.yml:102",
+    ".github/workflows/studio-deploy.yml:83",
+    ".github/workflows/pr-preview.yml:125"
+   ],
+   "what": "Builds the production geolibre-desktop web app for GitHub Pages and hosted deployments.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "geolibre-desktop",
+   "root": "apps/geolibre-desktop",
+   "argv": [
+    "npx",
+    "tauri",
+    "android",
+    "init"
+   ],
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/android.yml:123",
+   "has": "npx tauri android init",
+   "what": "Generates the Android Gradle scaffold under src-tauri/gen/android.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "geolibre-desktop",
+   "root": "apps/geolibre-desktop",
+   "argv": [
+    "node",
+    "../../scripts/pin-android-sdk.mjs"
+   ],
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/android.yml:127",
+   "has": "node ../../scripts/pin-android-sdk.mjs",
+   "what": "Pins compileSdk/targetSdk/minSdk versions in the generated Android project.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "geolibre-desktop",
+   "root": "apps/geolibre-desktop",
+   "argv": [
+    "npx",
+    "tauri",
+    "android",
+    "build",
+    "--apk",
+    "--split-per-abi"
+   ],
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/android.yml:179",
+   "has": "npx tauri android build --apk --split-per-abi",
+   "before": [
+    {
+     "root": "apps/geolibre-desktop",
+     "argv": [
+      "npx",
+      "tauri",
+      "android",
+      "init"
+     ],
+     "declared_in": ".github/workflows/android.yml:123"
+    },
+    {
+     "root": "apps/geolibre-desktop",
+     "argv": [
+      "node",
+      "../../scripts/pin-android-sdk.mjs"
+     ],
+     "declared_in": ".github/workflows/android.yml:127"
+    }
+   ],
+   "what": "Builds per-ABI Android APKs for GeoLibre mobile.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "geolibre-desktop",
+   "root": "apps/geolibre-desktop",
+   "argv": [
+    "npx",
+    "tauri",
+    "android",
+    "build",
+    "--aab"
+   ],
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/android.yml:254",
+   "has": "npx tauri android build --aab",
+   "what": "Builds the Android App Bundle (.aab) for Play Store distribution.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "geolibre-desktop",
+   "root": "apps/geolibre-desktop",
+   "argv": [
+    "npx",
+    "tauri",
+    "ios",
+    "init"
+   ],
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/ios.yml:177",
+   "has": "npx tauri ios init",
+   "what": "Generates the iOS XcodeGen/Xcode scaffold under src-tauri/gen/apple.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "geolibre-desktop",
+   "root": "apps/geolibre-desktop",
+   "argv": [
+    "npx",
+    "tauri",
+    "ios",
+    "build",
+    "--no-sign"
+   ],
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/ios.yml:392",
+   "has": "npx tauri ios build --no-sign",
+   "before": [
+    {
+     "root": "apps/geolibre-desktop",
+     "argv": [
+      "npx",
+      "tauri",
+      "ios",
+      "init"
+     ],
+     "declared_in": ".github/workflows/ios.yml:177"
+    }
+   ],
+   "what": "Builds the unsigned iOS application archive for GeoLibre mobile.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "debug",
+   "unit": "geolibre-desktop",
+   "interface": "Web app",
+   "root": "apps/geolibre-desktop",
+   "argv": [
+    "node",
+    "--inspect",
+    "../../node_modules/vite/bin/vite.js"
+   ],
+   "source": "proposal",
+   "grade": "proposto",
+   "surface": "web",
+   "rests_on": [
+    "apps/geolibre-desktop/package.json:7",
+    "apps/geolibre-desktop/vite.config.ts:1154"
+   ],
+   "why": "No debug configuration exists; node --inspect is Node.js's standard convention for attaching a debugger to Vite.",
+   "what": "Starts the Vite dev server under the Node.js inspector for debugging Vite plugins and SSR/config hooks.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "geolibre-desktop",
+   "root": ".",
+   "argv": [
+    "cargo",
+    "check",
+    "--manifest-path",
+    "apps/geolibre-desktop/src-tauri/Cargo.toml"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "package.json:40",
+   "has": "cargo check --manifest-path apps/geolibre-desktop/src-tauri/Cargo.toml",
+   "also_in": [
+    ".github/workflows/ci.yml:415"
+   ],
+   "what": "Type-checks the Rust Tauri desktop crate without producing a full binary.",
+   "note": "Runs against apps/geolibre-desktop/src-tauri/Cargo.toml (Rust crate sharing the name geolibre-desktop).",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "geolibre-desktop",
+   "root": ".",
+   "argv": [
+    "cargo",
+    "build",
+    "--manifest-path",
+    "apps/geolibre-desktop/src-tauri/Cargo.toml",
+    "--features",
+    "tauri/custom-protocol"
+   ],
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/ci.yml:476",
+   "has": "cargo build --manifest-path apps/geolibre-desktop/src-tauri/Cargo.toml --features tauri/custom-protocol",
+   "what": "Builds the native Tauri desktop binary with custom-protocol assets embedded for startup smoke verification.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "geolibre-desktop",
+   "root": "apps/geolibre-desktop/src-tauri",
+   "argv": [
+    "cargo",
+    "build",
+    "--lib",
+    "--release",
+    "--target",
+    "aarch64-apple-ios"
+   ],
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/ios.yml:308",
+   "has": "cargo build --lib --release --target aarch64-apple-ios",
+   "what": "Compiles the Rust Tauri static library for iOS arm64.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "geolibre-desktop",
+   "root": ".",
+   "argv": [
+    "cargo",
+    "test",
+    "--manifest-path",
+    "apps/geolibre-desktop/src-tauri/Cargo.toml",
+    "--lib"
+   ],
+   "runner": "cargo test",
+   "scope": "unit",
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/ci.yml:462",
+   "has": "cargo test --manifest-path apps/geolibre-desktop/src-tauri/Cargo.toml --lib",
+   "what": "Runs the Rust library unit tests inside apps/geolibre-desktop/src-tauri/src/.",
+   "note": "Targets the Rust crate at apps/geolibre-desktop/src-tauri.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "geolibre-desktop",
+   "interface": "Desktop and mobile shell",
+   "root": ".",
+   "argv": [
+    "xvfb-run",
+    "-a",
+    "scripts/desktop-launch-smoke.sh",
+    "apps/geolibre-desktop/src-tauri/target/debug/geolibre-desktop",
+    "20"
+   ],
+   "runner": "bash",
+   "scope": "ui",
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/ci.yml:479",
+   "has": "xvfb-run -a scripts/desktop-launch-smoke.sh",
+   "surface": "desktop",
+   "before": [
+    {
+     "root": ".",
+     "argv": [
+      "cargo",
+      "build",
+      "--manifest-path",
+      "apps/geolibre-desktop/src-tauri/Cargo.toml",
+      "--features",
+      "tauri/custom-protocol"
+     ],
+     "declared_in": ".github/workflows/ci.yml:476"
+    }
+   ],
+   "what": "Launches the built Tauri desktop binary under Xvfb and verifies it stays alive without startup crashes for 20 seconds.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "geolibre-mcp-app",
+   "root": "apps/geolibre-mcp-app",
+   "argv": [
+    "node",
+    "scripts/bundle-maplibre-worker.mjs"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "apps/geolibre-mcp-app/package.json:6",
+   "has": "\"prebuild\":",
+   "what": "Pre-bundles the MapLibre Web Worker inline for the single-file MCP preview HTML.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "geolibre-mcp-app",
+   "root": "apps/geolibre-mcp-app",
+   "argv": [
+    "tsc",
+    "--noEmit",
+    "-p",
+    ".",
+    "&&",
+    "vite",
+    "build"
+   ],
+   "shell": true,
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "apps/geolibre-mcp-app/package.json:7",
+   "has": "\"build\": \"tsc --noEmit -p . && vite build\"",
+   "what": "Type-checks and builds the single-file MCP map preview HTML (show-map.html).",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "geolibre-mcp-app",
+   "interface": "MCP map preview",
+   "root": "apps/geolibre-mcp-app",
+   "argv": [
+    "npx",
+    "vite"
+   ],
+   "source": "proposal",
+   "grade": "proposto",
+   "surface": "webview",
+   "rests_on": [
+    "apps/geolibre-mcp-app/vite.config.ts:1",
+    "apps/geolibre-mcp-app/package.json:7"
+   ],
+   "why": "geolibre-mcp-app uses Vite to build show-map.html and declares no dev script; npx vite serves it locally.",
+   "what": "Starts Vite dev server for local preview of the MCP map preview UI.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "@geolibre/core",
+   "root": "packages/core",
+   "argv": [
+    "tsdown",
+    "src/index.ts",
+    "src/worker-safe.ts",
+    "src/geodesic.ts",
+    "--format",
+    "esm",
+    "--dts"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "packages/core/package.json:53",
+   "has": "\"build\": \"tsdown",
+   "what": "Builds ESM and TypeScript declaration bundles for @geolibre/core.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "@geolibre/embed",
+   "root": "packages/embed",
+   "argv": [
+    "tsc",
+    "-p",
+    "tsconfig.build.json"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "packages/embed/package.json:41",
+   "has": "\"build\": \"tsc -p tsconfig.build.json\"",
+   "what": "Compiles the @geolibre/embed SDK TypeScript package.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "@geolibre/map",
+   "root": "packages/map",
+   "argv": [
+    "tsdown",
+    "src/headless.ts",
+    "src/globe-fit-bounds.ts",
+    "src/derived-geometry.ts",
+    "src/pmtiles-layer.ts",
+    "src/style-import.ts",
+    "src/mapbox-style-export.ts",
+    "src/style-layer-ids.ts",
+    "src/tile-request-headers.ts",
+    "src/layer-labels.ts",
+    "src/map-capture.ts",
+    "src/arcgis-sdk.ts",
+    "src/arcgis-control-adapters.ts",
+    "src/zarr-source.ts",
+    "src/kerchunk-reference-store.ts",
+    "src/epsg-proj4.ts",
+    "src/geojson-source-data.ts",
+    "--format",
+    "esm",
+    "--dts"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "packages/map/package.json:124",
+   "has": "\"build\": \"tsdown",
+   "what": "Builds headless ESM and declaration outputs for @geolibre/map.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "@geolibre/core",
+   "root": ".",
+   "argv": [
+    "npm",
+    "run",
+    "build",
+    "-w",
+    "@geolibre/core",
+    "-w",
+    "@geolibre/map"
+   ],
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/publish-packages.yml:40",
+   "has": "npm run build -w @geolibre/core -w @geolibre/map",
+   "what": "Builds @geolibre/core and @geolibre/map before npm publishing.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "geolibre-ai-proxy-worker",
+   "root": "workers/ai-proxy",
+   "argv": [
+    "wrangler",
+    "types"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "workers/ai-proxy/package.json:7",
+   "has": "\"types\": \"wrangler types\"",
+   "what": "Generates Cloudflare Worker Env TypeScript definitions from wrangler.jsonc.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "geolibre-ai-proxy-worker",
+   "root": "workers/ai-proxy",
+   "argv": [
+    "wrangler",
+    "deploy",
+    "--dry-run"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "workers/ai-proxy/package.json:8",
+   "has": "\"deploy:dry-run\":",
+   "what": "Bundles and validates the AI proxy Cloudflare Worker without deploying.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "geolibre-ai-proxy-worker",
+   "root": "workers/ai-proxy",
+   "argv": [
+    "npx",
+    "wrangler",
+    "dev"
+   ],
+   "source": "proposal",
+   "grade": "proposto",
+   "rests_on": [
+    "workers/ai-proxy/wrangler.jsonc:1",
+    "workers/ai-proxy/package.json:8"
+   ],
+   "why": "workers/ai-proxy is a Wrangler Cloudflare Worker with no dev script; npx wrangler dev is Wrangler's local start command.",
+   "what": "Runs the AI proxy Cloudflare Worker locally via Wrangler.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "geolibre-collab-worker",
+   "root": "workers/collab",
+   "argv": [
+    "wrangler",
+    "dev"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "workers/collab/package.json:8",
+   "has": "\"dev\": \"wrangler dev\"",
+   "port": null,
+   "what": "Runs the Cloudflare Durable Objects collaboration worker locally via Wrangler.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "geolibre-collab-node",
+   "root": "workers/collab-node",
+   "argv": [
+    "esbuild",
+    "src/server.ts",
+    "--bundle",
+    "--platform=node",
+    "--format=esm",
+    "--target=node22",
+    "--external:ws",
+    "--outfile=dist/server.js"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "workers/collab-node/package.json:7",
+   "has": "\"build\": \"esbuild",
+   "also_in": [
+    "workers/collab-node/Dockerfile:11"
+   ],
+   "what": "Bundles the self-hosted Node.js collaboration relay into dist/server.js.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "geolibre-collab-node",
+   "root": ".",
+   "argv": [
+    "docker",
+    "build",
+    "-f",
+    "workers/collab-node/Dockerfile",
+    "-t",
+    "geolibre-collab:ci",
+    "."
+   ],
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/ci.yml:266",
+   "has": "docker build -f workers/collab-node/Dockerfile -t geolibre-collab:ci .",
+   "what": "Builds the self-hosted Node.js collaboration relay Docker image in CI.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "geolibre-collab-node",
+   "root": "workers/collab-node",
+   "argv": [
+    "node",
+    "--import",
+    "tsx",
+    "--test",
+    "test/*.test.ts"
+   ],
+   "runner": "node:test",
+   "scope": "unit",
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "workers/collab-node/package.json:9",
+   "has": "\"test\": \"node --import tsx --test test/*.test.ts\"",
+   "what": "Runs the Node collaboration server and SQLite session store unit tests.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "geolibre-collab-node",
+   "root": ".",
+   "argv": [
+    "node",
+    "workers/collab-node/scripts/smoke.mjs",
+    "http://127.0.0.1:8787"
+   ],
+   "runner": "node",
+   "scope": "integration",
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/ci.yml:272",
+   "has": "node workers/collab-node/scripts/smoke.mjs http://127.0.0.1:8787",
+   "before": [
+    {
+     "root": ".",
+     "argv": [
+      "docker",
+      "build",
+      "-f",
+      "workers/collab-node/Dockerfile",
+      "-t",
+      "geolibre-collab:ci",
+      "."
+     ],
+     "declared_in": ".github/workflows/ci.yml:266"
+    },
+    {
+     "root": ".",
+     "argv": [
+      "docker",
+      "run",
+      "-d",
+      "--name",
+      "collab",
+      "-p",
+      "8787:8787",
+      "geolibre-collab:ci"
+     ],
+     "declared_in": ".github/workflows/ci.yml:269"
+    }
+   ],
+   "what": "Runs the container smoke test against a live geolibre-collab-node container on port 8787.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "geolibre-collab-node",
+   "root": "workers/collab-node",
+   "argv": [
+    "node",
+    "dist/server.js"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "workers/collab-node/package.json:10",
+   "has": "\"start\": \"node dist/server.js\"",
+   "also_in": [
+    "workers/collab-node/Dockerfile:61"
+   ],
+   "port": 8787,
+   "port_in": "workers/collab-node/Dockerfile:47",
+   "before": [
+    {
+     "root": "workers/collab-node",
+     "argv": [
+      "npm",
+      "run",
+      "build"
+     ],
+     "declared_in": "workers/collab-node/package.json:7"
+    }
+   ],
+   "what": "Starts the self-hosted Node.js collaboration WebSocket relay on port 8787.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "geolibre-collab-node",
+   "root": ".",
+   "argv": [
+    "docker",
+    "run",
+    "-d",
+    "--name",
+    "collab",
+    "-p",
+    "8787:8787",
+    "geolibre-collab:ci"
+   ],
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/ci.yml:269",
+   "has": "docker run -d --name collab -p 8787:8787 geolibre-collab:ci",
+   "port": 8787,
+   "port_in": ".github/workflows/ci.yml:269",
+   "what": "Starts the built geolibre-collab-node container on port 8787 for smoke verification.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "debug",
+   "unit": "geolibre-collab-node",
+   "root": "workers/collab-node",
+   "argv": [
+    "node",
+    "--inspect",
+    "dist/server.js"
+   ],
+   "source": "proposal",
+   "grade": "proposto",
+   "rests_on": [
+    "workers/collab-node/package.json:10"
+   ],
+   "why": "node --inspect is Node.js's standard convention for attaching a debugger to node dist/server.js.",
+   "what": "Starts the self-hosted Node.js collaboration relay with the Node.js inspector enabled.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "geolibre-tiles-worker",
+   "root": "workers/tiles",
+   "argv": [
+    "wrangler",
+    "dev"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "workers/tiles/package.json:7",
+   "has": "\"dev\": \"wrangler dev\"",
+   "port": null,
+   "what": "Runs the geospatial tile, Overpass, Earthdata, catalog, and live-feed relay Cloudflare Worker locally.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "geolibre-viewer-worker",
+   "root": "workers/viewer",
+   "argv": [
+    "npx",
+    "wrangler",
+    "dev"
+   ],
+   "source": "proposal",
+   "grade": "proposto",
+   "rests_on": [
+    "workers/viewer/wrangler.toml:1",
+    "workers/viewer/package.json:1"
+   ],
+   "why": "workers/viewer is a Wrangler Cloudflare Worker without a dev script; npx wrangler dev is Wrangler's local start command.",
+   "what": "Runs the legacy viewer.geolibre.app proxy Cloudflare Worker locally via Wrangler.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "@tauri-apps/plugin-geolocation",
+   "root": "apps/geolibre-desktop/src-tauri/vendor/tauri-plugin-geolocation",
+   "argv": [
+    "rollup",
+    "-c"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "apps/geolibre-desktop/src-tauri/vendor/tauri-plugin-geolocation/package.json:21",
+   "has": "\"build\": \"rollup -c\"",
+   "what": "Builds the vendored JS bindings of tauri-plugin-geolocation (unused by root workspace).",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "laz-encoder",
+   "root": "packages/plugins/src/plugins/point-cloud-annotation/laz-encoder/crate",
+   "argv": [
+    "wasm-pack",
+    "build",
+    "--target",
+    "web",
+    "--release",
+    "--out-dir",
+    "../pkg-build"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "packages/plugins/src/plugins/point-cloud-annotation/laz-encoder/README.md:19",
+   "has": "wasm-pack build --target web --release --out-dir ../pkg-build",
+   "from_docs": true,
+   "what": "Compiles the Rust laz-encoder crate into WebAssembly for the point-cloud-annotation plugin.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "geolibre-native-document-copy-tests",
+   "root": ".",
+   "argv": [
+    "cargo",
+    "test",
+    "--locked",
+    "--manifest-path",
+    "tests/native-document-copy/Cargo.toml"
+   ],
+   "runner": "cargo test",
+   "scope": "unit",
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "package.json:41",
+   "has": "\"test:native-document-copy\":",
+   "also_in": [
+    ".github/workflows/ci.yml:415"
+   ],
+   "what": "Runs the Linux Cargo unit tests exercising vendor/tauri-plugin-dialog/src/ios_data_copy.rs.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "apps/geolibre-desktop/src-tauri/plugins/tauri-plugin-gnss-bluetooth/android",
+   "root": "apps/geolibre-desktop/src-tauri/gen/android",
+   "argv": [
+    "./gradlew",
+    ":tauri-plugin-gnss-bluetooth:testDebugUnitTest"
+   ],
+   "runner": "gradle",
+   "scope": "unit",
+   "source": "convention",
+   "grade": "dichiarato",
+   "declared_in": "apps/geolibre-desktop/src-tauri/plugins/tauri-plugin-gnss-bluetooth/android/build.gradle.kts:26",
+   "has": "testImplementation(\"junit:junit:4.13.2\")",
+   "evidence": "apps/geolibre-desktop/src-tauri/plugins/tauri-plugin-gnss-bluetooth/android/src/test/java/NtripClientTest.kt",
+   "before": [
+    {
+     "root": "apps/geolibre-desktop",
+     "argv": [
+      "npx",
+      "tauri",
+      "android",
+      "init"
+     ],
+     "declared_in": ".github/workflows/android.yml:123"
+    }
+   ],
+   "what": "Runs the Android JUnit tests for tauri-plugin-gnss-bluetooth (NtripClientTest).",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "apps/geolibre-desktop/src-tauri/vendor/tauri-plugin-dialog/android",
+   "root": "apps/geolibre-desktop/src-tauri/gen/android",
+   "argv": [
+    "./gradlew",
+    ":tauri-plugin-dialog:testDebugUnitTest",
+    "--tests",
+    "app.tauri.dialog.DocumentCopyBatchTest"
+   ],
+   "runner": "gradle",
+   "scope": "unit",
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/android.yml:185",
+   "has": "./gradlew :tauri-plugin-dialog:testDebugUnitTest --tests app.tauri.dialog.DocumentCopyBatchTest",
+   "before": [
+    {
+     "root": "apps/geolibre-desktop",
+     "argv": [
+      "npx",
+      "tauri",
+      "android",
+      "init"
+     ],
+     "declared_in": ".github/workflows/android.yml:123"
+    }
+   ],
+   "what": "Runs the Android JUnit test for patched tauri-plugin-dialog document copy batching.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "tauri-plugin-dialog",
+   "root": ".",
+   "argv": [
+    "bash",
+    "scripts/test-ios-picker-policy.sh"
+   ],
+   "runner": "swiftc",
+   "scope": "unit",
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/ci.yml:494",
+   "has": "bash scripts/test-ios-picker-policy.sh",
+   "also_in": [
+    ".github/workflows/ios.yml:124"
+   ],
+   "what": "Compiles and executes Swift unit tests for FilePickerPolicy.swift in patched tauri-plugin-dialog/ios.",
+   "note": "Targets the SwiftPM package at apps/geolibre-desktop/src-tauri/vendor/tauri-plugin-dialog/ios.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "tauri-plugin-dialog",
+   "root": ".",
+   "argv": [
+    "bash",
+    "scripts/test-ios-picker-policy.sh"
+   ],
+   "runner": "swiftc",
+   "scope": "unit",
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "package.json:42",
+   "has": "\"test:ios-picker-policy\":",
+   "what": "Compiles and runs the iOS dialog file-picker policy Swift tests locally.",
+   "note": "Targets the SwiftPM package at apps/geolibre-desktop/src-tauri/vendor/tauri-plugin-dialog/ios.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "extensions/geolibre-chrome",
+   "root": ".",
+   "argv": [
+    "node",
+    "scripts/package-chrome-extension.mjs"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "package.json:19",
+   "has": "\"build:chrome-extension\":",
+   "what": "Packages the MV3 Chrome browser extension archive into dist/.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "extensions/geolibre-chrome",
+   "root": ".",
+   "argv": [
+    "npm",
+    "run",
+    "build:chrome-extension"
+   ],
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/release.yml:40",
+   "has": "npm run build:chrome-extension",
+   "what": "Packages the Chrome browser extension zip during release workflows.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "extensions/geolibre-chrome",
+   "root": ".",
+   "argv": [
+    "node",
+    "scripts/package-chrome-extension.mjs",
+    "--target=firefox"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "package.json:20",
+   "has": "\"build:firefox-extension\":",
+   "what": "Packages the Firefox-compatible WebExtension archive into dist/.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "geolibre-server",
+   "root": ".",
+   "argv": [
+    "python",
+    "-m",
+    "pip",
+    "install",
+    "-e",
+    "backend/geolibre_server[test]"
+   ],
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/ci.yml:373",
+   "has": "python -m pip install -e \"backend/geolibre_server[test]\"",
+   "what": "Installs the processing sidecar in editable mode with all optional geospatial/ML test extras.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "geolibre-server",
+   "root": ".",
+   "argv": [
+    "python",
+    "-m",
+    "pip",
+    "install",
+    "-e",
+    "backend/geolibre_server[dev,mssql]"
+   ],
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/ci.yml:536",
+   "has": "python -m pip install -e \"backend/geolibre_server[dev,mssql]\"",
+   "what": "Installs the processing sidecar with SQL Server pyodbc/azure-identity extras for MSSQL integration tests.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "geolibre-server",
+   "root": ".",
+   "argv": [
+    "uv",
+    "lock",
+    "--check",
+    "--project",
+    "backend/geolibre_server"
+   ],
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/ci.yml:386",
+   "has": "uv lock --check --project backend/geolibre_server",
+   "what": "Verifies backend/geolibre_server/uv.lock matches pyproject.toml for bundled desktop installs.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "geolibre-server",
+   "root": ".",
+   "argv": [
+    "pip",
+    "install",
+    "--no-cache-dir",
+    "/opt/geolibre_server"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "Dockerfile:146",
+   "has": "pip install --no-cache-dir /opt/geolibre_server",
+   "what": "Installs geolibre-server inside the self-hosted runtime Docker image.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "geolibre-server",
+   "root": ".",
+   "argv": [
+    "python",
+    "-m",
+    "pytest",
+    "backend/geolibre_server/tests"
+   ],
+   "runner": "pytest",
+   "scope": "unit",
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "package.json:27",
+   "has": "\"test:backend\":",
+   "what": "Runs the 29 processing sidecar pytest modules.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "geolibre-server",
+   "root": ".",
+   "argv": [
+    "python",
+    "-m",
+    "pytest",
+    "backend/geolibre_server/tests",
+    "--cov=geolibre_server",
+    "--cov-report=term-missing",
+    "--cov-fail-under=76"
+   ],
+   "runner": "pytest",
+   "scope": "unit",
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "package.json:28",
+   "has": "\"test:backend:coverage\":",
+   "what": "Runs the processing sidecar pytest suite with a 76% coverage floor.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "geolibre-server",
+   "root": ".",
+   "argv": [
+    "python",
+    "-m",
+    "pytest",
+    "backend/geolibre_server/tests/test_mssql.py",
+    "-rs"
+   ],
+   "runner": "pytest",
+   "scope": "integration",
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/ci.yml:545",
+   "has": "python -m pytest backend/geolibre_server/tests/test_mssql.py -rs",
+   "needs": {
+    "services": [
+     {
+      "name": "mssql",
+      "at": ".github/workflows/ci.yml:504"
+     }
+    ],
+    "env": [
+     {
+      "name": "GEOLIBRE_TEST_MSSQL_SERVER",
+      "at": ".github/workflows/ci.yml:539"
+     },
+     {
+      "name": "GEOLIBRE_TEST_MSSQL_DATABASE",
+      "at": ".github/workflows/ci.yml:540"
+     },
+     {
+      "name": "GEOLIBRE_TEST_MSSQL_USER",
+      "at": ".github/workflows/ci.yml:541"
+     },
+     {
+      "name": "GEOLIBRE_TEST_MSSQL_PASSWORD",
+      "at": ".github/workflows/ci.yml:542"
+     },
+     {
+      "name": "GEOLIBRE_TEST_MSSQL_REQUIRED",
+      "at": ".github/workflows/ci.yml:543"
+     },
+     {
+      "name": "GEOLIBRE_MSSQL_HOSTS",
+      "at": ".github/workflows/ci.yml:544"
+     }
+    ]
+   },
+   "before": [
+    {
+     "root": ".",
+     "argv": [
+      "python",
+      "-m",
+      "pip",
+      "install",
+      "-e",
+      "backend/geolibre_server[dev,mssql]"
+     ],
+     "declared_in": ".github/workflows/ci.yml:536"
+    }
+   ],
+   "what": "Runs the live Microsoft SQL Server 2022 spatial bridge integration tests.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "geolibre-server",
+   "root": "backend/geolibre_server",
+   "argv": [
+    "geolibre-server"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "backend/geolibre_server/pyproject.toml:77",
+   "has": "geolibre-server = \"geolibre_server.app.main:run\"",
+   "port": 8765,
+   "port_in": "backend/geolibre_server/geolibre_server/app/main.py:208",
+   "what": "Starts the FastAPI processing sidecar on 127.0.0.1:8765 with reload enabled.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "geolibre-server",
+   "root": "backend/geolibre_server",
+   "argv": [
+    "python",
+    "-m",
+    "uvicorn",
+    "geolibre_server.app.main:app",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "8765"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "docker/entrypoint.sh:664",
+   "has": "python -m uvicorn geolibre_server.app.main:app",
+   "inside": "docker/entrypoint.sh",
+   "port": 8765,
+   "port_in": "docker/entrypoint.sh:665",
+   "what": "Starts the processing sidecar behind Nginx inside the Docker runtime container.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "debug",
+   "unit": "geolibre-server",
+   "root": "backend/geolibre_server",
+   "argv": [
+    "python",
+    "-m",
+    "debugpy",
+    "--listen",
+    "5678",
+    "-m",
+    "uvicorn",
+    "geolibre_server.app.main:app",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "8765"
+   ],
+   "source": "proposal",
+   "grade": "proposto",
+   "rests_on": [
+    "backend/geolibre_server/geolibre_server/app/main.py:208",
+    "backend/geolibre_server/pyproject.toml:7"
+   ],
+   "why": "debugpy is the documented Python convention for attaching a debugger to a Uvicorn FastAPI app.",
+   "what": "Starts the processing sidecar under debugpy without reload so a debugger can attach.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "geolibre-server-api",
+   "root": "backend/geolibre_server_api",
+   "argv": [
+    "pip",
+    "install",
+    "--no-cache-dir",
+    ".[postgres,s3,migrations]"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "backend/geolibre_server_api/Dockerfile:7",
+   "has": "pip install --no-cache-dir \".[postgres,s3,migrations]\"",
+   "what": "Installs geolibre-server-api with PostgreSQL, S3, and Alembic migration extras.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "geolibre-server-api",
+   "root": ".",
+   "argv": [
+    "python",
+    "-m",
+    "pip",
+    "install",
+    "-e",
+    "backend/geolibre_server_api[test]"
+   ],
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/ci.yml:374",
+   "has": "python -m pip install -e \"backend/geolibre_server_api[test]\"",
+   "also_in": [
+    ".github/workflows/e2e-full.yml:170"
+   ],
+   "what": "Installs geolibre-server-api in editable mode with test extras.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "geolibre-server-api",
+   "root": ".",
+   "argv": [
+    "python",
+    "-m",
+    "pip",
+    "install",
+    "-e",
+    "backend/geolibre_server_api[test,postgres]"
+   ],
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/ci.yml:581",
+   "has": "python -m pip install -e \"backend/geolibre_server_api[test,postgres]\"",
+   "what": "Installs geolibre-server-api with PostgreSQL psycopg extras for concurrency integration tests.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "geolibre-server-api",
+   "root": "backend/geolibre_server_api",
+   "argv": [
+    "alembic",
+    "upgrade",
+    "head"
+   ],
+   "source": "convention",
+   "grade": "dichiarato",
+   "declared_in": "backend/geolibre_server_api/alembic.ini:2",
+   "has": "script_location = %(here)s/alembic",
+   "what": "Applies Alembic schema migrations to the database configured in GEOLIBRE_DATABASE_URL or alembic.ini.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "geolibre-server-api",
+   "root": "backend/geolibre_server_api",
+   "argv": [
+    "docker",
+    "build",
+    "."
+   ],
+   "source": "convention",
+   "grade": "dichiarato",
+   "declared_in": "backend/geolibre_server_api/Dockerfile:1",
+   "has": "FROM python:3.13-slim",
+   "what": "Builds the geolibre-server-api Docker container image.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "geolibre-server-api",
+   "root": ".",
+   "argv": [
+    "python",
+    "-m",
+    "pytest",
+    "backend/geolibre_server_api/tests"
+   ],
+   "runner": "pytest",
+   "scope": "unit",
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "package.json:29",
+   "has": "\"test:server-api\":",
+   "configured_in": "backend/geolibre_server_api/pyproject.toml:32",
+   "what": "Runs the 27 projects-and-identity API pytest modules (excluding postgres and oidc_interop markers).",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "geolibre-server-api",
+   "root": ".",
+   "argv": [
+    "python",
+    "-m",
+    "pytest",
+    "backend/geolibre_server_api/tests",
+    "--cov=geolibre_server_api",
+    "--cov-report=term-missing",
+    "--cov-fail-under=87"
+   ],
+   "runner": "pytest",
+   "scope": "unit",
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "package.json:30",
+   "has": "\"test:server-api:coverage\":",
+   "what": "Runs the projects-and-identity API pytest suite with an 87% coverage floor.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "geolibre-server-api",
+   "root": ".",
+   "argv": [
+    "python",
+    "-m",
+    "pytest",
+    "backend/geolibre_server_api/tests",
+    "-m",
+    "postgres"
+   ],
+   "runner": "pytest",
+   "scope": "integration",
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/ci.yml:589",
+   "has": "python -m pytest backend/geolibre_server_api/tests -m postgres",
+   "needs": {
+    "services": [
+     {
+      "name": "postgres",
+      "at": ".github/workflows/ci.yml:557"
+     }
+    ],
+    "env": [
+     {
+      "name": "GEOLIBRE_TEST_POSTGRES_URL",
+      "at": ".github/workflows/ci.yml:588"
+     }
+    ]
+   },
+   "before": [
+    {
+     "root": ".",
+     "argv": [
+      "python",
+      "-m",
+      "pip",
+      "install",
+      "-e",
+      "backend/geolibre_server_api[test,postgres]"
+     ],
+     "declared_in": ".github/workflows/ci.yml:581"
+    }
+   ],
+   "what": "Runs the PostgreSQL row-locking and identity concurrency integration tests.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "geolibre-server-api",
+   "root": ".",
+   "argv": [
+    "python",
+    "-m",
+    "pytest",
+    "backend/geolibre_server_api/tests",
+    "-m",
+    "oidc_interop"
+   ],
+   "runner": "pytest",
+   "scope": "integration",
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/ci.yml:618",
+   "has": "python -m pytest backend/geolibre_server_api/tests -m oidc_interop",
+   "needs": {
+    "services": [
+     {
+      "name": "mock-idp",
+      "at": ".github/workflows/ci.yml:608"
+     }
+    ],
+    "env": [
+     {
+      "name": "GEOLIBRE_TEST_OIDC_ISSUER",
+      "at": ".github/workflows/ci.yml:614"
+     },
+     {
+      "name": "GEOLIBRE_OIDC_CA_BUNDLE",
+      "at": ".github/workflows/ci.yml:615"
+     },
+     {
+      "name": "GEOLIBRE_OIDC_ALLOWED_NETWORKS",
+      "at": ".github/workflows/ci.yml:617"
+     }
+    ]
+   },
+   "what": "Runs OIDC discovery, JWKS, and token exchange interoperability tests against a local TLS mock OIDC IdP.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "geolibre-server-api",
+   "root": "backend/geolibre_server_api",
+   "argv": [
+    "geolibre-server-api"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "backend/geolibre_server_api/Dockerfile:25",
+   "has": "CMD [\"geolibre-server-api\"]",
+   "also_in": [
+    "backend/geolibre_server_api/pyproject.toml:23",
+    ".github/workflows/e2e-full.yml:196"
+   ],
+   "port": 8000,
+   "port_in": "backend/geolibre_server_api/geolibre_server_api/main.py:4313",
+   "what": "Starts the FastAPI projects, gallery, OAuth2/PKCE, OIDC SSO, and SCIM 2.0 API on port 8000.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "debug",
+   "unit": "geolibre-server-api",
+   "root": "backend/geolibre_server_api",
+   "argv": [
+    "python",
+    "-m",
+    "debugpy",
+    "--listen",
+    "5679",
+    "-m",
+    "uvicorn",
+    "geolibre_server_api.main:create_app",
+    "--factory",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "8000"
+   ],
+   "source": "proposal",
+   "grade": "proposto",
+   "rests_on": [
+    "backend/geolibre_server_api/geolibre_server_api/main.py:4311",
+    "backend/geolibre_server_api/pyproject.toml:13"
+   ],
+   "why": "debugpy is the documented Python convention for attaching a debugger to a Uvicorn factory app.",
+   "what": "Starts geolibre-server-api under debugpy for interactive debugging.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "geolibre",
+   "root": ".",
+   "argv": [
+    "python",
+    "-m",
+    "pip",
+    "install",
+    "anywidget",
+    "traitlets",
+    "pytest",
+    "pytest-cov",
+    "mcp>=2.0",
+    "httpcore[asyncio]>=1.0.9,<2",
+    "dash>=2.16",
+    "laspy[lazrs]>=2.5",
+    "numpy>=1.24",
+    "h5py>=3.8",
+    "jupyter-server"
+   ],
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/publish-python.yml:57",
+   "has": "python -m pip install anywidget traitlets pytest pytest-cov",
+   "what": "Installs runtime and optional test dependencies for the geolibre Python package in CI.",
+   "note": "Targets the Python package under python/ (sharing manifest name geolibre).",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "geolibre",
+   "root": ".",
+   "argv": [
+    "python",
+    "-m",
+    "pip",
+    "install",
+    "build"
+   ],
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/publish-python.yml:99",
+   "has": "python -m pip install build",
+   "what": "Installs PyPA build before building the Python wheel and sdist.",
+   "note": "Targets the Python package under python/.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "geolibre",
+   "root": "python",
+   "argv": [
+    "python",
+    "-m",
+    "build"
+   ],
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/publish-python.yml:103",
+   "has": "run: python -m build",
+   "before": [
+    {
+     "root": ".",
+     "argv": [
+      "npm",
+      "ci"
+     ],
+     "declared_in": ".github/workflows/publish-python.yml:96"
+    },
+    {
+     "root": ".",
+     "argv": [
+      "python",
+      "-m",
+      "pip",
+      "install",
+      "build"
+     ],
+     "declared_in": ".github/workflows/publish-python.yml:99"
+    }
+   ],
+   "what": "Builds the geolibre Python sdist and wheel, triggering hatch_build.py to embed web and MCP preview assets.",
+   "note": "Targets the Python package under python/.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "geolibre",
+   "root": ".",
+   "argv": [
+    "python",
+    "-m",
+    "pytest",
+    "python/tests"
+   ],
+   "runner": "pytest",
+   "scope": "unit",
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "package.json:31",
+   "has": "\"test:python\":",
+   "configured_in": "python/pyproject.toml:98",
+   "what": "Runs the 34 pytest modules of the geolibre Python package (Jupyter widget, Dash, HTML export, MCP tools).",
+   "note": "Targets the Python package under python/.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "geolibre",
+   "root": ".",
+   "argv": [
+    "python",
+    "-m",
+    "pytest",
+    "python/tests",
+    "--cov=geolibre",
+    "--cov-config=python/pyproject.toml",
+    "--cov-report=term-missing"
+   ],
+   "runner": "pytest",
+   "scope": "unit",
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/publish-python.yml:63",
+   "has": "python -m pytest python/tests --cov=geolibre",
+   "also_in": [
+    "package.json:32"
+   ],
+   "what": "Runs the geolibre Python package tests with an 88% coverage floor in CI.",
+   "note": "Targets the Python package under python/.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "geolibre",
+   "interface": "Python package",
+   "root": "python",
+   "argv": [
+    "geolibre-mcp"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "python/pyproject.toml:57",
+   "has": "geolibre-mcp = \"geolibre.mcp:main\"",
+   "port": null,
+   "what": "Starts the GeoLibre MCP server over stdio (or HTTP when configured) exposing 104 map authoring and live desktop control tools.",
+   "note": "Targets the Python package under python/. Runs as an MCP stdio server without a fixed listening port.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "debug",
+   "unit": "geolibre",
+   "root": "python",
+   "argv": [
+    "python",
+    "-m",
+    "debugpy",
+    "--listen",
+    "5680",
+    "-m",
+    "geolibre.mcp"
+   ],
+   "source": "proposal",
+   "grade": "proposto",
+   "rests_on": [
+    "python/pyproject.toml:57",
+    "python/src/geolibre/mcp/__main__.py:1"
+   ],
+   "why": "debugpy is the documented Python convention for attaching a debugger to a Python module entrypoint.",
+   "what": "Starts the GeoLibre MCP server under debugpy for interactive debugging.",
+   "note": "Targets the Python package under python/.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "apps/geolibre-desktop/jupyterlite",
+   "root": ".",
+   "argv": [
+    "pip",
+    "install",
+    "--no-cache-dir",
+    "-r",
+    "apps/geolibre-desktop/jupyterlite/requirements.txt"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "Dockerfile:43",
+   "has": "pip install --no-cache-dir -r apps/geolibre-desktop/jupyterlite/requirements.txt",
+   "also_in": [
+    ".github/workflows/pages.yml:35",
+    ".github/workflows/web-deploy.yml:53",
+    ".github/workflows/studio-deploy.yml:77"
+   ],
+   "what": "Installs jupyterlite-core and jupyterlite-pyodide-kernel required to build the embedded JupyterLite site.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "docker",
+   "root": ".",
+   "argv": [
+    "docker",
+    "build",
+    "."
+   ],
+   "source": "convention",
+   "grade": "dichiarato",
+   "declared_in": "Dockerfile:5",
+   "has": "FROM --platform=$BUILDPLATFORM node:22-bookworm-slim AS build",
+   "what": "Builds the multi-stage self-hosted GeoLibre web + Nginx + processing sidecar container image.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "docker",
+   "interface": "Web app",
+   "root": ".",
+   "argv": [
+    "/usr/local/bin/entrypoint.sh"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "Dockerfile:210",
+   "has": "CMD [\"/usr/local/bin/entrypoint.sh\"]",
+   "port": 80,
+   "port_in": "Dockerfile:203",
+   "surface": "web",
+   "what": "Container entrypoint generating deployment.json, runtime config, optional Basic Auth, and starting the sidecar and Nginx on port 80.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "docker",
+   "interface": "Web app",
+   "root": ".",
+   "argv": [
+    "exec",
+    "nginx",
+    "-g",
+    "daemon off;"
+   ],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "docker/entrypoint.sh:670",
+   "has": "exec nginx -g 'daemon off;'",
+   "inside": "docker/entrypoint.sh",
+   "port": 80,
+   "port_in": "docker/nginx.conf:30",
+   "surface": "web",
+   "what": "Starts Nginx in the foreground inside the self-hosted container serving the SPA and proxying /sidecar/ and /ai/.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "docker",
+   "root": ".",
+   "argv": [
+    "python",
+    "-m",
+    "pytest",
+    "docker/tests"
+   ],
+   "runner": "pytest",
+   "scope": "unit",
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "package.json:33",
+   "has": "\"test:docker\":",
+   "what": "Runs the Python unit tests for Docker deployment and sidecar policy validators.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "docker",
+   "root": ".",
+   "argv": [
+    "bash",
+    "scripts/test-entrypoint.sh"
+   ],
+   "runner": "bash",
+   "scope": "integration",
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/ci.yml:286",
+   "has": "bash scripts/test-entrypoint.sh",
+   "needs": {
+    "tools": [
+     {
+      "name": "docker",
+      "at": "scripts/test-entrypoint.sh:11"
+     }
+    ]
+   },
+   "what": "Runs end-to-end Docker container tests verifying entrypoint.sh, Nginx config, deployment.json, and Basic Auth guards.",
+   "in_daodan": "not measured"
+  }
+ ],
+ "environment": [
+  {
+   "name": "VITE_AMAZON_LOCATION_API_KEY",
+   "secret": true,
+   "units": [
+    "geolibre-desktop"
+   ],
+   "used_for": [
+    "builds",
+    "starts"
+   ],
+   "read_in": "apps/geolibre-desktop/vite.config.ts:255",
+   "required": false,
+   "feature": "Amazon Location Service basemaps and geocoding",
+   "default_in": null,
+   "set_in": [],
+   "what": "Build-time Vite variable configuring Amazon Location Service basemaps and geocoding."
+  },
+  {
+   "name": "VITE_AMAZON_LOCATION_AWS_REGION",
+   "secret": false,
+   "units": [
+    "geolibre-desktop"
+   ],
+   "used_for": [
+    "builds",
+    "starts"
+   ],
+   "read_in": "apps/geolibre-desktop/vite.config.ts:256",
+   "required": false,
+   "feature": "Amazon Location Service AWS region",
+   "default_in": null,
+   "set_in": [],
+   "what": "Build-time Vite variable configuring Amazon Location Service AWS region."
+  },
+  {
+   "name": "VITE_CESIUM_TOKEN",
+   "secret": true,
+   "units": [
+    "geolibre-desktop"
+   ],
+   "used_for": [
+    "builds",
+    "starts"
+   ],
+   "read_in": "apps/geolibre-desktop/vite.config.ts:257",
+   "required": false,
+   "feature": "Cesium ion 3D terrain and assets",
+   "default_in": null,
+   "set_in": [],
+   "what": "Build-time Vite variable configuring Cesium ion 3D terrain and assets."
+  },
+  {
+   "name": "VITE_DUCKDB_SPATIAL_EXTENSION_PATH",
+   "secret": false,
+   "units": [
+    "geolibre-desktop"
+   ],
+   "used_for": [
+    "builds",
+    "starts"
+   ],
+   "read_in": "apps/geolibre-desktop/vite.config.ts:258",
+   "required": false,
+   "feature": "local DuckDB spatial extension path",
+   "default_in": null,
+   "set_in": [],
+   "what": "Build-time Vite variable configuring local DuckDB spatial extension path."
+  },
+  {
+   "name": "VITE_GEE_OAUTH_CLIENT_ID",
+   "secret": false,
+   "units": [
+    "geolibre-desktop"
+   ],
+   "used_for": [
+    "builds",
+    "starts"
+   ],
+   "read_in": "apps/geolibre-desktop/vite.config.ts:259",
+   "required": false,
+   "feature": "Google Earth Engine OAuth sign-in",
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "dockerfile",
+     "at": "Dockerfile:48",
+     "how": "empty"
+    }
+   ],
+   "what": "Build-time Vite variable configuring Google Earth Engine OAuth sign-in."
+  },
+  {
+   "name": "VITE_GEE_PROJECT_ID",
+   "secret": false,
+   "units": [
+    "geolibre-desktop"
+   ],
+   "used_for": [
+    "builds",
+    "starts"
+   ],
+   "read_in": "apps/geolibre-desktop/vite.config.ts:260",
+   "required": false,
+   "feature": "default Google Earth Engine cloud project",
+   "default_in": null,
+   "set_in": [],
+   "what": "Build-time Vite variable configuring default Google Earth Engine cloud project."
+  },
+  {
+   "name": "VITE_GEOCODER_API_KEY",
+   "secret": true,
+   "units": [
+    "geolibre-desktop"
+   ],
+   "used_for": [
+    "builds",
+    "starts"
+   ],
+   "read_in": "apps/geolibre-desktop/vite.config.ts:261",
+   "required": false,
+   "feature": "configured geocoder API authentication",
+   "default_in": null,
+   "set_in": [],
+   "what": "Build-time Vite variable configuring configured geocoder API authentication."
+  },
+  {
+   "name": "VITE_GEOCODER_EMAIL",
+   "secret": false,
+   "units": [
+    "geolibre-desktop"
+   ],
+   "used_for": [
+    "builds",
+    "starts"
+   ],
+   "read_in": "apps/geolibre-desktop/vite.config.ts:262",
+   "required": false,
+   "feature": "Nominatim/geocoder contact email header",
+   "default_in": null,
+   "set_in": [],
+   "what": "Build-time Vite variable configuring Nominatim/geocoder contact email header."
+  },
+  {
+   "name": "VITE_GEOCODER_ENDPOINT",
+   "secret": false,
+   "units": [
+    "geolibre-desktop"
+   ],
+   "used_for": [
+    "builds",
+    "starts"
+   ],
+   "read_in": "apps/geolibre-desktop/vite.config.ts:263",
+   "required": false,
+   "feature": "custom forward geocoder endpoint",
+   "default_in": null,
+   "set_in": [],
+   "what": "Build-time Vite variable configuring custom forward geocoder endpoint."
+  },
+  {
+   "name": "VITE_GEOCODER_PROVIDER",
+   "secret": false,
+   "units": [
+    "geolibre-desktop"
+   ],
+   "used_for": [
+    "builds",
+    "starts"
+   ],
+   "read_in": "apps/geolibre-desktop/vite.config.ts:264",
+   "required": false,
+   "feature": "custom geocoder provider selection",
+   "default_in": null,
+   "set_in": [],
+   "what": "Build-time Vite variable configuring custom geocoder provider selection."
+  },
+  {
+   "name": "VITE_GEOCODER_REVERSE_ENDPOINT",
+   "secret": false,
+   "units": [
+    "geolibre-desktop"
+   ],
+   "used_for": [
+    "builds",
+    "starts"
+   ],
+   "read_in": "apps/geolibre-desktop/vite.config.ts:265",
+   "required": false,
+   "feature": "custom reverse geocoder endpoint",
+   "default_in": null,
+   "set_in": [],
+   "what": "Build-time Vite variable configuring custom reverse geocoder endpoint."
+  },
+  {
+   "name": "VITE_GEOLENS_DEFAULT_URL",
+   "secret": false,
+   "units": [
+    "geolibre-desktop"
+   ],
+   "used_for": [
+    "builds",
+    "starts"
+   ],
+   "read_in": "apps/geolibre-desktop/vite.config.ts:266",
+   "required": false,
+   "feature": "default GeoLens service endpoint",
+   "default_in": "Dockerfile:78",
+   "set_in": [
+    {
+     "where": "dockerfile",
+     "at": "Dockerfile:78",
+     "how": "literal"
+    }
+   ],
+   "what": "Build-time Vite variable configuring default GeoLens service endpoint."
+  },
+  {
+   "name": "VITE_GEOLIBRE_AI_MODEL",
+   "secret": false,
+   "units": [
+    "geolibre-desktop"
+   ],
+   "used_for": [
+    "builds",
+    "starts"
+   ],
+   "read_in": "apps/geolibre-desktop/vite.config.ts:267",
+   "required": false,
+   "feature": "default managed AI proxy model",
+   "default_in": null,
+   "set_in": [],
+   "what": "Build-time Vite variable configuring default managed AI proxy model."
+  },
+  {
+   "name": "VITE_GEOLIBRE_AI_URL",
+   "secret": false,
+   "units": [
+    "geolibre-desktop"
+   ],
+   "used_for": [
+    "builds",
+    "starts"
+   ],
+   "read_in": "apps/geolibre-desktop/vite.config.ts:268",
+   "required": false,
+   "feature": "managed AI assistant proxy URL",
+   "default_in": null,
+   "set_in": [],
+   "what": "Build-time Vite variable configuring managed AI assistant proxy URL."
+  },
+  {
+   "name": "VITE_GEOLIBRE_AUTH0_CLIENT_ID",
+   "secret": false,
+   "units": [
+    "geolibre-desktop"
+   ],
+   "used_for": [
+    "builds",
+    "starts"
+   ],
+   "read_in": "apps/geolibre-desktop/vite.config.ts:269",
+   "required": false,
+   "feature": "Auth0 whole-app web sign-in gate",
+   "default_in": null,
+   "set_in": [],
+   "what": "Build-time Vite variable configuring Auth0 whole-app web sign-in gate."
+  },
+  {
+   "name": "VITE_GEOLIBRE_AUTH0_DOMAIN",
+   "secret": false,
+   "units": [
+    "geolibre-desktop"
+   ],
+   "used_for": [
+    "builds",
+    "starts"
+   ],
+   "read_in": "apps/geolibre-desktop/vite.config.ts:270",
+   "required": false,
+   "feature": "Auth0 whole-app web sign-in gate",
+   "default_in": null,
+   "set_in": [],
+   "what": "Build-time Vite variable configuring Auth0 whole-app web sign-in gate."
+  },
+  {
+   "name": "VITE_GEOLIBRE_CAPABILITIES",
+   "secret": false,
+   "units": [
+    "geolibre-desktop"
+   ],
+   "used_for": [
+    "builds",
+    "starts"
+   ],
+   "read_in": "apps/geolibre-desktop/vite.config.ts:271",
+   "required": false,
+   "feature": "feature capability flags override",
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "dockerfile",
+     "at": "Dockerfile:92",
+     "how": "empty"
+    }
+   ],
+   "what": "Build-time Vite variable configuring feature capability flags override."
+  },
+  {
+   "name": "VITE_GEOLIBRE_CLERK_PUBLISHABLE_KEY",
+   "secret": false,
+   "units": [
+    "geolibre-desktop"
+   ],
+   "used_for": [
+    "builds",
+    "starts"
+   ],
+   "read_in": "apps/geolibre-desktop/vite.config.ts:272",
+   "required": false,
+   "feature": "Clerk whole-app web sign-in gate",
+   "default_in": null,
+   "set_in": [],
+   "what": "Build-time Vite variable configuring Clerk whole-app web sign-in gate."
+  },
+  {
+   "name": "VITE_GEOLIBRE_CLERK_WAITLIST",
+   "secret": false,
+   "units": [
+    "geolibre-desktop"
+   ],
+   "used_for": [
+    "builds",
+    "starts"
+   ],
+   "read_in": "apps/geolibre-desktop/vite.config.ts:273",
+   "required": false,
+   "feature": "Clerk waitlist sign-up mode",
+   "default_in": null,
+   "set_in": [],
+   "what": "Build-time Vite variable configuring Clerk waitlist sign-up mode."
+  },
+  {
+   "name": "VITE_ARCGIS_API_KEY",
+   "secret": true,
+   "units": [
+    "geolibre-desktop"
+   ],
+   "used_for": [
+    "builds",
+    "starts"
+   ],
+   "read_in": "apps/geolibre-desktop/vite.config.ts:274",
+   "required": false,
+   "feature": "ArcGIS basemaps, geocoding, and feature services",
+   "default_in": null,
+   "set_in": [],
+   "what": "Build-time Vite variable configuring ArcGIS basemaps, geocoding, and feature services."
+  },
+  {
+   "name": "VITE_ARCGIS_OAUTH_CLIENT_ID",
+   "secret": false,
+   "units": [
+    "geolibre-desktop"
+   ],
+   "used_for": [
+    "builds",
+    "starts"
+   ],
+   "read_in": "apps/geolibre-desktop/vite.config.ts:275",
+   "required": false,
+   "feature": "ArcGIS OAuth sign-in",
+   "default_in": null,
+   "set_in": [],
+   "what": "Build-time Vite variable configuring ArcGIS OAuth sign-in."
+  },
+  {
+   "name": "VITE_GEOLIBRE_APP_NAME",
+   "secret": false,
+   "units": [
+    "geolibre-desktop"
+   ],
+   "used_for": [
+    "builds",
+    "starts"
+   ],
+   "read_in": "apps/geolibre-desktop/vite.config.ts:276",
+   "required": false,
+   "feature": "custom application branding name",
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "dockerfile",
+     "at": "Dockerfile:70",
+     "how": "empty"
+    }
+   ],
+   "what": "Build-time Vite variable configuring custom application branding name."
+  },
+  {
+   "name": "VITE_GEOLIBRE_COLLAB_URL",
+   "secret": false,
+   "units": [
+    "geolibre-desktop"
+   ],
+   "used_for": [
+    "builds",
+    "starts"
+   ],
+   "read_in": "apps/geolibre-desktop/vite.config.ts:277",
+   "required": false,
+   "feature": "real-time collaboration WebSocket relay URL",
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "dockerfile",
+     "at": "Dockerfile:67",
+     "how": "empty"
+    }
+   ],
+   "what": "Build-time Vite variable configuring real-time collaboration WebSocket relay URL."
+  },
+  {
+   "name": "VITE_GEOLIBRE_DISABLE_REGIONAL_BASEMAPS",
+   "secret": false,
+   "units": [
+    "geolibre-desktop"
+   ],
+   "used_for": [
+    "builds",
+    "starts"
+   ],
+   "read_in": "apps/geolibre-desktop/vite.config.ts:278",
+   "required": false,
+   "feature": "disabling regional basemap providers",
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "dockerfile",
+     "at": "Dockerfile:75",
+     "how": "empty"
+    }
+   ],
+   "what": "Build-time Vite variable configuring disabling regional basemap providers."
+  },
+  {
+   "name": "VITE_GEOLIBRE_EMBED_ORIGINS",
+   "secret": false,
+   "units": [
+    "geolibre-desktop"
+   ],
+   "used_for": [
+    "builds",
+    "starts"
+   ],
+   "read_in": "apps/geolibre-desktop/vite.config.ts:279",
+   "required": false,
+   "feature": "allowed parent origins for iframe embedding",
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "dockerfile",
+     "at": "Dockerfile:56",
+     "how": "empty"
+    }
+   ],
+   "what": "Build-time Vite variable configuring allowed parent origins for iframe embedding."
+  },
+  {
+   "name": "VITE_GEOLIBRE_GA_MEASUREMENT_ID",
+   "secret": false,
+   "units": [
+    "geolibre-desktop"
+   ],
+   "used_for": [
+    "builds",
+    "starts"
+   ],
+   "read_in": "apps/geolibre-desktop/vite.config.ts:280",
+   "required": false,
+   "feature": "Google Analytics reporting on hosted web builds",
+   "default_in": null,
+   "set_in": [],
+   "what": "Build-time Vite variable configuring Google Analytics reporting on hosted web builds."
+  },
+  {
+   "name": "VITE_GEOLIBRE_OVERPASS_URL",
+   "secret": false,
+   "units": [
+    "geolibre-desktop"
+   ],
+   "used_for": [
+    "builds",
+    "starts"
+   ],
+   "read_in": "apps/geolibre-desktop/vite.config.ts:281",
+   "required": false,
+   "feature": "custom Overpass API endpoint for OSM downloads",
+   "default_in": null,
+   "set_in": [],
+   "what": "Build-time Vite variable configuring custom Overpass API endpoint for OSM downloads."
+  },
+  {
+   "name": "VITE_GEOLIBRE_PLUGIN_REGISTRY_URL",
+   "secret": false,
+   "units": [
+    "geolibre-desktop"
+   ],
+   "used_for": [
+    "builds",
+    "starts"
+   ],
+   "read_in": "apps/geolibre-desktop/vite.config.ts:282",
+   "required": false,
+   "feature": "custom external plugin registry manifest URL",
+   "default_in": null,
+   "set_in": [],
+   "what": "Build-time Vite variable configuring custom external plugin registry manifest URL."
+  },
+  {
+   "name": "VITE_GEOLIBRE_PROJECT_STORAGE",
+   "secret": false,
+   "units": [
+    "geolibre-desktop"
+   ],
+   "used_for": [
+    "builds",
+    "starts"
+   ],
+   "read_in": "apps/geolibre-desktop/vite.config.ts:283",
+   "required": false,
+   "feature": "default project storage backend selection",
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "dockerfile",
+     "at": "Dockerfile:59",
+     "how": "empty"
+    }
+   ],
+   "what": "Build-time Vite variable configuring default project storage backend selection."
+  },
+  {
+   "name": "VITE_GEOLIBRE_SHARE_URL",
+   "secret": false,
+   "units": [
+    "geolibre-desktop"
+   ],
+   "used_for": [
+    "builds",
+    "starts"
+   ],
+   "read_in": "apps/geolibre-desktop/vite.config.ts:284",
+   "required": false,
+   "feature": "Projects and identity API origin for sharing and Gallery",
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "dockerfile",
+     "at": "Dockerfile:64",
+     "how": "empty"
+    },
+    {
+     "where": "script",
+     "at": "e2e/enterprise-sso/playwright.config.ts:78",
+     "how": "literal"
+    }
+   ],
+   "what": "Build-time Vite variable configuring Projects and identity API origin for sharing and Gallery."
+  },
+  {
+   "name": "VITE_GEOLIBRE_VIEWER_URL",
+   "secret": false,
+   "units": [
+    "geolibre-desktop"
+   ],
+   "used_for": [
+    "builds",
+    "starts"
+   ],
+   "read_in": "apps/geolibre-desktop/vite.config.ts:285",
+   "required": false,
+   "feature": "viewer origin used in shared project links",
+   "default_in": null,
+   "set_in": [],
+   "what": "Build-time Vite variable configuring viewer origin used in shared project links."
+  },
+  {
+   "name": "VITE_GOOGLE_MAPS_API_KEY",
+   "secret": true,
+   "units": [
+    "geolibre-desktop"
+   ],
+   "used_for": [
+    "builds",
+    "starts"
+   ],
+   "read_in": "apps/geolibre-desktop/vite.config.ts:286",
+   "required": false,
+   "feature": "Google Maps tile/basemap layers",
+   "default_in": null,
+   "set_in": [],
+   "what": "Build-time Vite variable configuring Google Maps tile/basemap layers."
+  },
+  {
+   "name": "VITE_HERE_API_KEY",
+   "secret": true,
+   "units": [
+    "geolibre-desktop"
+   ],
+   "used_for": [
+    "builds",
+    "starts"
+   ],
+   "read_in": "apps/geolibre-desktop/vite.config.ts:287",
+   "required": false,
+   "feature": "HERE Maps basemaps and routing",
+   "default_in": null,
+   "set_in": [],
+   "what": "Build-time Vite variable configuring HERE Maps basemaps and routing."
+  },
+  {
+   "name": "VITE_LANGUAGE_PACK_BASE_URL",
+   "secret": false,
+   "units": [
+    "geolibre-desktop"
+   ],
+   "used_for": [
+    "builds",
+    "starts"
+   ],
+   "read_in": "apps/geolibre-desktop/vite.config.ts:288",
+   "required": false,
+   "feature": "external URL for lazy-loaded translation packs",
+   "default_in": null,
+   "set_in": [],
+   "what": "Build-time Vite variable configuring external URL for lazy-loaded translation packs."
+  },
+  {
+   "name": "VITE_MAPBOX_ACCESS_TOKEN",
+   "secret": true,
+   "units": [
+    "geolibre-desktop"
+   ],
+   "used_for": [
+    "builds",
+    "starts"
+   ],
+   "read_in": "apps/geolibre-desktop/vite.config.ts:289",
+   "required": false,
+   "feature": "Mapbox GL JS engine and basemaps",
+   "default_in": null,
+   "set_in": [],
+   "what": "Build-time Vite variable configuring Mapbox GL JS engine and basemaps."
+  },
+  {
+   "name": "VITE_MAPILLARY_ACCESS_TOKEN",
+   "secret": true,
+   "units": [
+    "geolibre-desktop"
+   ],
+   "used_for": [
+    "builds",
+    "starts"
+   ],
+   "read_in": "apps/geolibre-desktop/vite.config.ts:290",
+   "required": false,
+   "feature": "Mapillary street-level imagery plugin",
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "dockerfile",
+     "at": "Dockerfile:49",
+     "how": "empty"
+    }
+   ],
+   "what": "Build-time Vite variable configuring Mapillary street-level imagery plugin."
+  },
+  {
+   "name": "VITE_PROTOMAPS_API_KEY",
+   "secret": true,
+   "units": [
+    "geolibre-desktop"
+   ],
+   "used_for": [
+    "builds",
+    "starts"
+   ],
+   "read_in": "apps/geolibre-desktop/vite.config.ts:291",
+   "required": false,
+   "feature": "Protomaps hosted vector basemaps",
+   "default_in": null,
+   "set_in": [],
+   "what": "Build-time Vite variable configuring Protomaps hosted vector basemaps."
+  },
+  {
+   "name": "VITE_PYODIDE_INDEX_URL",
+   "secret": false,
+   "units": [
+    "geolibre-desktop"
+   ],
+   "used_for": [
+    "builds",
+    "starts"
+   ],
+   "read_in": "apps/geolibre-desktop/vite.config.ts:292",
+   "required": false,
+   "feature": "custom Pyodide WASM CDN index URL",
+   "default_in": null,
+   "set_in": [],
+   "what": "Build-time Vite variable configuring custom Pyodide WASM CDN index URL."
+  },
+  {
+   "name": "VITE_ROUTING_ENDPOINT",
+   "secret": false,
+   "units": [
+    "geolibre-desktop"
+   ],
+   "used_for": [
+    "builds",
+    "starts"
+   ],
+   "read_in": "apps/geolibre-desktop/vite.config.ts:293",
+   "required": false,
+   "feature": "custom routing engine endpoint",
+   "default_in": null,
+   "set_in": [],
+   "what": "Build-time Vite variable configuring custom routing engine endpoint."
+  },
+  {
+   "name": "VITE_SIDECAR_URL",
+   "secret": false,
+   "units": [
+    "geolibre-desktop"
+   ],
+   "used_for": [
+    "builds",
+    "starts"
+   ],
+   "read_in": "apps/geolibre-desktop/vite.config.ts:294",
+   "required": false,
+   "feature": "custom Python processing sidecar URL",
+   "default_in": null,
+   "set_in": [],
+   "what": "Build-time Vite variable configuring custom Python processing sidecar URL."
+  },
+  {
+   "name": "VITE_STADIA_API_KEY",
+   "secret": true,
+   "units": [
+    "geolibre-desktop"
+   ],
+   "used_for": [
+    "builds",
+    "starts"
+   ],
+   "read_in": "apps/geolibre-desktop/vite.config.ts:295",
+   "required": false,
+   "feature": "Stadia Maps vector and raster basemaps",
+   "default_in": null,
+   "set_in": [],
+   "what": "Build-time Vite variable configuring Stadia Maps vector and raster basemaps."
+  },
+  {
+   "name": "VITE_TIANDITU_API_KEY",
+   "secret": true,
+   "units": [
+    "geolibre-desktop"
+   ],
+   "used_for": [
+    "builds",
+    "starts"
+   ],
+   "read_in": "apps/geolibre-desktop/vite.config.ts:296",
+   "required": false,
+   "feature": "Tianditu regional basemaps",
+   "default_in": null,
+   "set_in": [],
+   "what": "Build-time Vite variable configuring Tianditu regional basemaps."
+  },
+  {
+   "name": "VITE_TOMTOM_API_KEY",
+   "secret": true,
+   "units": [
+    "geolibre-desktop"
+   ],
+   "used_for": [
+    "builds",
+    "starts"
+   ],
+   "read_in": "apps/geolibre-desktop/vite.config.ts:297",
+   "required": false,
+   "feature": "TomTom basemaps and traffic layers",
+   "default_in": null,
+   "set_in": [],
+   "what": "Build-time Vite variable configuring TomTom basemaps and traffic layers."
+  },
+  {
+   "name": "VITE_WELCOME_DISABLED",
+   "secret": false,
+   "units": [
+    "geolibre-desktop"
+   ],
+   "used_for": [
+    "builds",
+    "starts"
+   ],
+   "read_in": "apps/geolibre-desktop/vite.config.ts:298",
+   "required": false,
+   "feature": "suppressing the first-run welcome modal",
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "dockerfile",
+     "at": "Dockerfile:52",
+     "how": "empty"
+    }
+   ],
+   "what": "Build-time Vite variable configuring suppressing the first-run welcome modal."
+  },
+  {
+   "name": "GEOLIBRE_APP_BASE",
+   "secret": false,
+   "units": [
+    "geolibre-desktop"
+   ],
+   "used_for": [
+    "builds"
+   ],
+   "read_in": "apps/geolibre-desktop/vite.config.ts:22",
+   "required": false,
+   "feature": "subpath web deployment",
+   "default_in": "Dockerfile:47",
+   "set_in": [
+    {
+     "where": "dockerfile",
+     "at": "Dockerfile:47",
+     "how": "literal"
+    }
+   ],
+   "what": "Base URL path prefix for the built web application."
+  },
+  {
+   "name": "GEOLIBRE_NO_EXTERNAL_CDN",
+   "secret": false,
+   "units": [
+    "geolibre-desktop"
+   ],
+   "used_for": [
+    "builds"
+   ],
+   "read_in": "apps/geolibre-desktop/vite.config.ts:140",
+   "required": false,
+   "feature": "self-contained offline bundle",
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "dockerfile",
+     "at": "Dockerfile:84",
+     "how": "empty"
+    }
+   ],
+   "what": "Disables external jsDelivr CDN loading for offline/air-gapped web builds."
+  },
+  {
+   "name": "GEOLIBRE_JUPYTERLITE_REQUIRED",
+   "secret": false,
+   "units": [
+    "geolibre",
+    "geolibre-desktop"
+   ],
+   "used_for": [
+    "builds"
+   ],
+   "read_in": "scripts/build-jupyterlite.mjs:53",
+   "required": false,
+   "feature": "strict JupyterLite build check",
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "dockerfile",
+     "at": "Dockerfile:114",
+     "how": "literal"
+    }
+   ],
+   "what": "Fails the build if JupyterLite cannot be generated instead of silently skipping it."
+  },
+  {
+   "name": "E2E_PORT",
+   "secret": false,
+   "units": [
+    "geolibre"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": "playwright.config.ts:6",
+   "required": false,
+   "feature": "custom Playwright preview port",
+   "default_in": "playwright.config.ts:6",
+   "set_in": [],
+   "what": "Overrides the local Vite preview port (default 4173) used by Playwright E2E suites."
+  },
+  {
+   "name": "PREVIEW_URL",
+   "secret": false,
+   "units": [
+    "geolibre"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": "e2e/preview/playwright.config.ts:19",
+   "required": true,
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/pr-preview-deploy.yml:255",
+     "how": "variable"
+    }
+   ],
+   "what": "Target deployed web app URL required by npm run test:e2e:preview."
+  },
+  {
+   "name": "GEOLIBRE_ASSISTANT_PROVIDER",
+   "secret": false,
+   "units": [
+    "geolibre-desktop"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "apps/geolibre-desktop/src-tauri/src/lib.rs:584",
+   "required": false,
+   "feature": "default AI assistant provider",
+   "default_in": null,
+   "set_in": [],
+   "what": "Allowlisted OS environment variable exposed to the desktop AI assistant for default AI assistant provider."
+  },
+  {
+   "name": "GEOLIBRE_ASSISTANT_MODEL",
+   "secret": false,
+   "units": [
+    "geolibre-desktop"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "apps/geolibre-desktop/src-tauri/src/lib.rs:585",
+   "required": false,
+   "feature": "default AI assistant model",
+   "default_in": null,
+   "set_in": [],
+   "what": "Allowlisted OS environment variable exposed to the desktop AI assistant for default AI assistant model."
+  },
+  {
+   "name": "GEMINI_API_KEY",
+   "secret": true,
+   "units": [
+    "geolibre-desktop"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "apps/geolibre-desktop/src-tauri/src/lib.rs:586",
+   "required": false,
+   "feature": "Google Gemini AI assistant provider",
+   "default_in": null,
+   "set_in": [],
+   "what": "Allowlisted OS environment variable exposed to the desktop AI assistant for Google Gemini AI assistant provider."
+  },
+  {
+   "name": "GOOGLE_API_KEY",
+   "secret": true,
+   "units": [
+    "geolibre-desktop"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "apps/geolibre-desktop/src-tauri/src/lib.rs:587",
+   "required": false,
+   "feature": "Google Gemini AI assistant provider (alias)",
+   "default_in": null,
+   "set_in": [],
+   "what": "Allowlisted OS environment variable exposed to the desktop AI assistant for Google Gemini AI assistant provider (alias)."
+  },
+  {
+   "name": "GOOGLE_GENAI_API_KEY",
+   "secret": true,
+   "units": [
+    "geolibre-desktop"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "apps/geolibre-desktop/src-tauri/src/lib.rs:588",
+   "required": false,
+   "feature": "Google Gemini AI assistant provider (alias)",
+   "default_in": null,
+   "set_in": [],
+   "what": "Allowlisted OS environment variable exposed to the desktop AI assistant for Google Gemini AI assistant provider (alias)."
+  },
+  {
+   "name": "ANTHROPIC_API_KEY",
+   "secret": true,
+   "units": [
+    "geolibre-desktop"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "apps/geolibre-desktop/src-tauri/src/lib.rs:589",
+   "required": false,
+   "feature": "Anthropic Claude AI assistant provider",
+   "default_in": null,
+   "set_in": [],
+   "what": "Allowlisted OS environment variable exposed to the desktop AI assistant for Anthropic Claude AI assistant provider."
+  },
+  {
+   "name": "OPENAI_API_KEY",
+   "secret": true,
+   "units": [
+    "geolibre-desktop"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "apps/geolibre-desktop/src-tauri/src/lib.rs:590",
+   "required": false,
+   "feature": "OpenAI AI assistant provider",
+   "default_in": null,
+   "set_in": [],
+   "what": "Allowlisted OS environment variable exposed to the desktop AI assistant for OpenAI AI assistant provider."
+  },
+  {
+   "name": "OPENROUTER_API_KEY",
+   "secret": true,
+   "units": [
+    "geolibre-desktop"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "apps/geolibre-desktop/src-tauri/src/lib.rs:591",
+   "required": false,
+   "feature": "OpenRouter AI assistant provider",
+   "default_in": null,
+   "set_in": [],
+   "what": "Allowlisted OS environment variable exposed to the desktop AI assistant for OpenRouter AI assistant provider."
+  },
+  {
+   "name": "OPENROUTER_MODEL",
+   "secret": false,
+   "units": [
+    "geolibre-desktop"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "apps/geolibre-desktop/src-tauri/src/lib.rs:592",
+   "required": false,
+   "feature": "OpenRouter default model",
+   "default_in": null,
+   "set_in": [],
+   "what": "Allowlisted OS environment variable exposed to the desktop AI assistant for OpenRouter default model."
+  },
+  {
+   "name": "AI_GATEWAY_API_KEY",
+   "secret": true,
+   "units": [
+    "geolibre-desktop"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "apps/geolibre-desktop/src-tauri/src/lib.rs:593",
+   "required": false,
+   "feature": "Vercel AI Gateway provider",
+   "default_in": null,
+   "set_in": [],
+   "what": "Allowlisted OS environment variable exposed to the desktop AI assistant for Vercel AI Gateway provider."
+  },
+  {
+   "name": "AI_GATEWAY_MODEL",
+   "secret": false,
+   "units": [
+    "geolibre-desktop"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "apps/geolibre-desktop/src-tauri/src/lib.rs:594",
+   "required": false,
+   "feature": "Vercel AI Gateway default model",
+   "default_in": null,
+   "set_in": [],
+   "what": "Allowlisted OS environment variable exposed to the desktop AI assistant for Vercel AI Gateway default model."
+  },
+  {
+   "name": "TRUSTEDROUTER_API_KEY",
+   "secret": true,
+   "units": [
+    "geolibre-desktop"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "apps/geolibre-desktop/src-tauri/src/lib.rs:595",
+   "required": false,
+   "feature": "TrustedRouter AI provider",
+   "default_in": null,
+   "set_in": [],
+   "what": "Allowlisted OS environment variable exposed to the desktop AI assistant for TrustedRouter AI provider."
+  },
+  {
+   "name": "TRUSTEDROUTER_MODEL",
+   "secret": false,
+   "units": [
+    "geolibre-desktop"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "apps/geolibre-desktop/src-tauri/src/lib.rs:596",
+   "required": false,
+   "feature": "TrustedRouter default model",
+   "default_in": null,
+   "set_in": [],
+   "what": "Allowlisted OS environment variable exposed to the desktop AI assistant for TrustedRouter default model."
+  },
+  {
+   "name": "OLLAMA_BASE_URL",
+   "secret": false,
+   "units": [
+    "geolibre-desktop"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "apps/geolibre-desktop/src-tauri/src/lib.rs:597",
+   "required": false,
+   "feature": "local Ollama AI provider endpoint",
+   "default_in": null,
+   "set_in": [],
+   "what": "Allowlisted OS environment variable exposed to the desktop AI assistant for local Ollama AI provider endpoint."
+  },
+  {
+   "name": "OLLAMA_MODEL",
+   "secret": false,
+   "units": [
+    "geolibre-desktop"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "apps/geolibre-desktop/src-tauri/src/lib.rs:598",
+   "required": false,
+   "feature": "local Ollama default model",
+   "default_in": null,
+   "set_in": [],
+   "what": "Allowlisted OS environment variable exposed to the desktop AI assistant for local Ollama default model."
+  },
+  {
+   "name": "OPENAI_COMPATIBLE_BASE_URL",
+   "secret": false,
+   "units": [
+    "geolibre-desktop"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "apps/geolibre-desktop/src-tauri/src/lib.rs:599",
+   "required": false,
+   "feature": "custom OpenAI-compatible AI endpoint",
+   "default_in": null,
+   "set_in": [],
+   "what": "Allowlisted OS environment variable exposed to the desktop AI assistant for custom OpenAI-compatible AI endpoint."
+  },
+  {
+   "name": "OPENAI_COMPATIBLE_API_KEY",
+   "secret": true,
+   "units": [
+    "geolibre-desktop"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "apps/geolibre-desktop/src-tauri/src/lib.rs:600",
+   "required": false,
+   "feature": "custom OpenAI-compatible AI API key",
+   "default_in": null,
+   "set_in": [],
+   "what": "Allowlisted OS environment variable exposed to the desktop AI assistant for custom OpenAI-compatible AI API key."
+  },
+  {
+   "name": "OPENAI_COMPATIBLE_MODEL",
+   "secret": false,
+   "units": [
+    "geolibre-desktop"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "apps/geolibre-desktop/src-tauri/src/lib.rs:601",
+   "required": false,
+   "feature": "custom OpenAI-compatible default model",
+   "default_in": null,
+   "set_in": [],
+   "what": "Allowlisted OS environment variable exposed to the desktop AI assistant for custom OpenAI-compatible default model."
+  },
+  {
+   "name": "TAVILY_API_KEY",
+   "secret": true,
+   "units": [
+    "geolibre-desktop",
+    "geolibre-ai-proxy-worker"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": [
+    "apps/geolibre-desktop/src-tauri/src/lib.rs:602",
+    "workers/ai-proxy/src/index.ts:29"
+   ],
+   "required": false,
+   "feature": "Tavily web search for AI assistant and AI proxy",
+   "default_in": null,
+   "set_in": [],
+   "what": "Allowlisted OS environment variable exposed to the desktop AI assistant for Tavily web search for AI assistant and AI proxy."
+  },
+  {
+   "name": "JEV_API_KEY",
+   "secret": true,
+   "units": [
+    "geolibre-desktop",
+    "geolibre-ai-proxy-worker"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": [
+    "apps/geolibre-desktop/src-tauri/src/lib.rs:603",
+    "workers/ai-proxy/src/index.ts:31"
+   ],
+   "required": false,
+   "feature": "Typesafe System One geospatial AI search",
+   "default_in": null,
+   "set_in": [],
+   "what": "Allowlisted OS environment variable exposed to the desktop AI assistant for Typesafe System One geospatial AI search."
+  },
+  {
+   "name": "GEOLIBRE_SIDECAR_PROJECT_DIR",
+   "secret": false,
+   "units": [
+    "geolibre-desktop"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "apps/geolibre-desktop/src-tauri/src/sidecar.rs:557",
+   "required": false,
+   "feature": "custom sidecar path",
+   "default_in": null,
+   "set_in": [],
+   "what": "Overrides the local path to backend/geolibre_server when launching the desktop sidecar."
+  },
+  {
+   "name": "GEOLIBRE_UV",
+   "secret": false,
+   "units": [
+    "geolibre-desktop",
+    "geolibre-server"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": [
+    "apps/geolibre-desktop/src-tauri/src/sidecar.rs:259",
+    "backend/geolibre_server/geolibre_server/app/runtime.py:374"
+   ],
+   "required": false,
+   "feature": "custom uv binary path",
+   "default_in": null,
+   "set_in": [],
+   "what": "Explicit path to the uv executable used to bootstrap sidecar Python environments."
+  },
+  {
+   "name": "GEOLIBRE_DUCKDB_SPATIAL_EXTENSION_PATH",
+   "secret": false,
+   "units": [
+    "geolibre-desktop"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "apps/geolibre-desktop/src-tauri/src/native_duckdb.rs:559",
+   "required": false,
+   "feature": "offline native DuckDB spatial extension",
+   "default_in": null,
+   "set_in": [],
+   "what": "Path to a pre-installed native DuckDB spatial extension file."
+  },
+  {
+   "name": "GEOLIBRE_SIDECAR_TOKEN",
+   "secret": true,
+   "units": [
+    "geolibre-server",
+    "docker"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": [
+    "backend/geolibre_server/geolibre_server/app/main.py:56",
+    "docker/entrypoint.sh:13"
+   ],
+   "required": false,
+   "feature": "sidecar token authentication",
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "script",
+     "at": "docker/entrypoint.sh:13",
+     "how": "reference"
+    }
+   ],
+   "what": "Shared bearer/header token (X-GeoLibre-Token) protecting processing sidecar endpoints."
+  },
+  {
+   "name": "GEOLIBRE_DISABLE_SHUTDOWN",
+   "secret": false,
+   "units": [
+    "geolibre-server"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "backend/geolibre_server/geolibre_server/app/main.py:174",
+   "required": false,
+   "feature": "disabling remote sidecar shutdown",
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "dockerfile",
+     "at": "Dockerfile:169",
+     "how": "literal"
+    }
+   ],
+   "what": "Disables POST /shutdown in shared/containerized deployments."
+  },
+  {
+   "name": "GEOLIBRE_CONVERSION_ROOTS",
+   "secret": false,
+   "units": [
+    "geolibre-server"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "backend/geolibre_server/geolibre_server/app/conversion.py:139",
+   "required": false,
+   "feature": "sidecar filesystem confinement",
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "dockerfile",
+     "at": "Dockerfile:168",
+     "how": "literal"
+    }
+   ],
+   "what": "Allowlisted filesystem root directories for sidecar conversion inputs/outputs."
+  },
+  {
+   "name": "GEOLIBRE_CONVERSION_PYTHON",
+   "secret": false,
+   "units": [
+    "geolibre-server"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "backend/geolibre_server/geolibre_server/app/conversion.py:378",
+   "required": false,
+   "feature": "custom conversion interpreter",
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "dockerfile",
+     "at": "Dockerfile:166",
+     "how": "literal"
+    }
+   ],
+   "what": "Python interpreter used by sidecar format conversion workers."
+  },
+  {
+   "name": "WBW_EXTERNAL_PYTHON",
+   "secret": false,
+   "units": [
+    "geolibre-server"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "backend/geolibre_server/geolibre_server/app/whitebox.py:149",
+   "required": false,
+   "feature": "custom Whitebox interpreter",
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "dockerfile",
+     "at": "Dockerfile:167",
+     "how": "literal"
+    }
+   ],
+   "what": "Python interpreter hosting whitebox-workflows for Whitebox tools."
+  },
+  {
+   "name": "DUCKDB_EXTENSION_DIRECTORY",
+   "secret": false,
+   "units": [
+    "geolibre-server"
+   ],
+   "used_for": [
+    "starts",
+    "prepares"
+   ],
+   "read_in": "backend/geolibre_server/geolibre_server/workers/conversion_vector.py:32",
+   "required": false,
+   "feature": "pre-installed DuckDB extensions",
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "dockerfile",
+     "at": "Dockerfile:145",
+     "how": "literal"
+    }
+   ],
+   "what": "Pre-baked DuckDB extension cache directory inside the container."
+  },
+  {
+   "name": "GEOLIBRE_ML_SAMGEO_URL",
+   "secret": false,
+   "units": [
+    "geolibre-server"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "backend/geolibre_server/geolibre_server/app/ml.py:18",
+   "required": false,
+   "feature": "SamGeo ML segmentation",
+   "default_in": null,
+   "set_in": [],
+   "what": "Base URL of the external SamGeo API server for /ml/segment/* requests."
+  },
+  {
+   "name": "GEOLIBRE_ML_SAMGEO_CMD",
+   "secret": false,
+   "units": [
+    "geolibre-server"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "backend/geolibre_server/geolibre_server/app/ml.py:21",
+   "required": false,
+   "feature": "on-demand local SamGeo launch",
+   "default_in": null,
+   "set_in": [],
+   "what": "Command used by the sidecar to spawn a local SamGeo API server on demand."
+  },
+  {
+   "name": "GEOLIBRE_ML_DEFAULT_MODEL",
+   "secret": false,
+   "units": [
+    "geolibre-server"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "backend/geolibre_server/geolibre_server/app/ml.py:23",
+   "required": false,
+   "feature": "default SamGeo model",
+   "default_in": null,
+   "set_in": [],
+   "what": "Default SAM segmentation model identifier."
+  },
+  {
+   "name": "GEOLIBRE_POSTGIS_HOSTS",
+   "secret": false,
+   "units": [
+    "geolibre-server"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "backend/geolibre_server/geolibre_server/app/postgis.py:54",
+   "required": false,
+   "feature": "PostGIS spatial bridge",
+   "default_in": null,
+   "set_in": [],
+   "what": "Comma-separated allowlist of PostGIS hosts the sidecar /postgis endpoints may connect to (or * for any host)."
+  },
+  {
+   "name": "GEOLIBRE_MSSQL_HOSTS",
+   "secret": false,
+   "units": [
+    "geolibre-server"
+   ],
+   "used_for": [
+    "starts",
+    "tests"
+   ],
+   "read_in": "backend/geolibre_server/geolibre_server/app/mssql.py:45",
+   "required": false,
+   "feature": "SQL Server spatial bridge",
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yml:544",
+     "how": "literal"
+    }
+   ],
+   "what": "Allowlisted SQL Server host:port targets for /mssql/* routes."
+  },
+  {
+   "name": "GEOLIBRE_TEST_MSSQL_SERVER",
+   "secret": false,
+   "units": [
+    "geolibre-server"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": "backend/geolibre_server/tests/test_mssql.py:30",
+   "required": false,
+   "feature": "live MSSQL integration tests",
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yml:539",
+     "how": "literal"
+    }
+   ],
+   "what": "SQL Server host used by test_mssql.py live integration tests."
+  },
+  {
+   "name": "GEOLIBRE_TEST_MSSQL_DATABASE",
+   "secret": false,
+   "units": [
+    "geolibre-server"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": "backend/geolibre_server/tests/test_mssql.py:1061",
+   "required": false,
+   "feature": "live MSSQL integration tests",
+   "default_in": "backend/geolibre_server/tests/test_mssql.py:1061",
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yml:540",
+     "how": "literal"
+    }
+   ],
+   "what": "SQL Server database name used by test_mssql.py."
+  },
+  {
+   "name": "GEOLIBRE_TEST_MSSQL_USER",
+   "secret": false,
+   "units": [
+    "geolibre-server"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": "backend/geolibre_server/tests/test_mssql.py:1062",
+   "required": false,
+   "feature": "live MSSQL integration tests",
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yml:541",
+     "how": "literal"
+    }
+   ],
+   "what": "SQL Server login username used by test_mssql.py."
+  },
+  {
+   "name": "GEOLIBRE_TEST_MSSQL_PASSWORD",
+   "secret": true,
+   "units": [
+    "geolibre-server"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": "backend/geolibre_server/tests/test_mssql.py:1063",
+   "required": false,
+   "feature": "live MSSQL integration tests",
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yml:542",
+     "how": "literal"
+    }
+   ],
+   "what": "SQL Server login password used by test_mssql.py."
+  },
+  {
+   "name": "GEOLIBRE_TEST_MSSQL_REQUIRED",
+   "secret": false,
+   "units": [
+    "geolibre-server"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": "backend/geolibre_server/tests/test_mssql.py:34",
+   "required": false,
+   "feature": "strict MSSQL test gating",
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yml:543",
+     "how": "literal"
+    }
+   ],
+   "what": "Fails test_mssql.py instead of skipping if SQL Server is unreachable."
+  },
+  {
+   "name": "GEOLIBRE_MULTI_TENANT",
+   "secret": false,
+   "units": [
+    "geolibre-server"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "backend/geolibre_server/geolibre_server/app/tenant.py:4",
+   "required": false,
+   "feature": "multi-tenant sidecar isolation",
+   "default_in": null,
+   "set_in": [],
+   "what": "Enables per-tenant workspace isolation inside the processing sidecar."
+  },
+  {
+   "name": "GEOLIBRE_TENANT_WORKSPACES_ROOT",
+   "secret": false,
+   "units": [
+    "geolibre-server"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "backend/geolibre_server/geolibre_server/app/tenant.py:5",
+   "required": false,
+   "feature": "multi-tenant sidecar isolation",
+   "default_in": null,
+   "set_in": [],
+   "what": "Root directory holding isolated per-tenant sidecar workspaces."
+  },
+  {
+   "name": "GEOLIBRE_RUNTIME_DIR",
+   "secret": false,
+   "units": [
+    "geolibre-server"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "backend/geolibre_server/geolibre_server/app/runtime.py:145",
+   "required": false,
+   "feature": "custom sidecar runtime directory",
+   "default_in": null,
+   "set_in": [],
+   "what": "Overrides the cache directory for uv-managed sidecar helper virtualenvs."
+  },
+  {
+   "name": "GEOLIBRE_DATABASE_URL",
+   "secret": true,
+   "units": [
+    "geolibre-server-api"
+   ],
+   "used_for": [
+    "starts",
+    "prepares"
+   ],
+   "read_in": "backend/geolibre_server_api/geolibre_server_api/main.py:925",
+   "required": false,
+   "feature": "PostgreSQL persistence",
+   "default_in": "backend/geolibre_server_api/Dockerfile:22",
+   "set_in": [
+    {
+     "where": "compose",
+     "at": "docker-compose.yml:44",
+     "how": "reference"
+    },
+    {
+     "where": "dockerfile",
+     "at": "backend/geolibre_server_api/Dockerfile:22",
+     "how": "literal"
+    }
+   ],
+   "what": "SQLAlchemy database URL (PostgreSQL in Compose/production, SQLite locally)."
+  },
+  {
+   "name": "GEOLIBRE_STORAGE",
+   "secret": false,
+   "units": [
+    "geolibre-server-api"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "backend/geolibre_server_api/geolibre_server_api/main.py:401",
+   "required": false,
+   "feature": "S3 object storage",
+   "default_in": "backend/geolibre_server_api/geolibre_server_api/main.py:401",
+   "set_in": [],
+   "what": "Selects object storage backend (file or s3) for project snapshots and thumbnails."
+  },
+  {
+   "name": "GEOLIBRE_STORAGE_PATH",
+   "secret": false,
+   "units": [
+    "geolibre-server-api"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "backend/geolibre_server_api/geolibre_server_api/main.py:406",
+   "required": false,
+   "feature": "custom local object storage path",
+   "default_in": "backend/geolibre_server_api/geolibre_server_api/main.py:406",
+   "set_in": [
+    {
+     "where": "compose",
+     "at": "docker-compose.yml:45",
+     "how": "literal"
+    },
+    {
+     "where": "dockerfile",
+     "at": "backend/geolibre_server_api/Dockerfile:23",
+     "how": "literal"
+    }
+   ],
+   "what": "Local filesystem root directory for FileStorage project snapshots."
+  },
+  {
+   "name": "GEOLIBRE_S3_BUCKET",
+   "secret": false,
+   "units": [
+    "geolibre-server-api"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "backend/geolibre_server_api/geolibre_server_api/main.py:402",
+   "required": false,
+   "feature": "S3 project storage",
+   "default_in": null,
+   "set_in": [],
+   "what": "S3 bucket name when GEOLIBRE_STORAGE=s3."
+  },
+  {
+   "name": "GEOLIBRE_S3_ENDPOINT",
+   "secret": false,
+   "units": [
+    "geolibre-server-api"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "backend/geolibre_server_api/geolibre_server_api/main.py:405",
+   "required": false,
+   "feature": "S3-compatible endpoint",
+   "default_in": null,
+   "set_in": [],
+   "what": "Custom S3-compatible endpoint URL."
+  },
+  {
+   "name": "GEOLIBRE_S3_REGION",
+   "secret": false,
+   "units": [
+    "geolibre-server-api"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "backend/geolibre_server_api/geolibre_server_api/main.py:405",
+   "required": false,
+   "feature": "S3 region",
+   "default_in": null,
+   "set_in": [],
+   "what": "AWS/S3 region name for S3Storage."
+  },
+  {
+   "name": "GEOLIBRE_PUBLIC_URL",
+   "secret": false,
+   "units": [
+    "geolibre-server-api"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "backend/geolibre_server_api/geolibre_server_api/main.py:1025",
+   "required": false,
+   "feature": "public share and OAuth issuer URL",
+   "default_in": "backend/geolibre_server_api/geolibre_server_api/main.py:1025",
+   "set_in": [
+    {
+     "where": "compose",
+     "at": "docker-compose.yml:46",
+     "how": "reference"
+    }
+   ],
+   "what": "Public issuer and base URL of geolibre-server-api."
+  },
+  {
+   "name": "GEOLIBRE_VIEWER_URL",
+   "secret": false,
+   "units": [
+    "geolibre-server-api"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "backend/geolibre_server_api/geolibre_server_api/main.py:1028",
+   "required": false,
+   "feature": "custom viewer link target",
+   "default_in": "backend/geolibre_server_api/geolibre_server_api/main.py:1028",
+   "set_in": [
+    {
+     "where": "compose",
+     "at": "docker-compose.yml:47",
+     "how": "reference"
+    }
+   ],
+   "what": "GeoLibre web app URL linked from shared project landing pages."
+  },
+  {
+   "name": "GEOLIBRE_CORS_ORIGINS",
+   "secret": false,
+   "units": [
+    "geolibre-server-api"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "backend/geolibre_server_api/geolibre_server_api/main.py:774",
+   "required": false,
+   "feature": "browser CORS access",
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "compose",
+     "at": "docker-compose.yml:48",
+     "how": "reference"
+    }
+   ],
+   "what": "Comma-separated browser origins allowed by PathCORSMiddleware."
+  },
+  {
+   "name": "GEOLIBRE_HOST",
+   "secret": false,
+   "units": [
+    "geolibre-server-api"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "backend/geolibre_server_api/geolibre_server_api/main.py:4312",
+   "required": false,
+   "feature": "custom bind host",
+   "default_in": "backend/geolibre_server_api/geolibre_server_api/main.py:4312",
+   "set_in": [],
+   "what": "Bind host address for geolibre-server-api Uvicorn server."
+  },
+  {
+   "name": "GEOLIBRE_PORT",
+   "secret": false,
+   "units": [
+    "geolibre-server-api"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "backend/geolibre_server_api/geolibre_server_api/main.py:4313",
+   "required": false,
+   "feature": "custom bind port",
+   "default_in": "backend/geolibre_server_api/geolibre_server_api/main.py:4313",
+   "set_in": [],
+   "what": "Listening port for geolibre-server-api (default 8000)."
+  },
+  {
+   "name": "GEOLIBRE_OAUTH_CLIENTS",
+   "secret": false,
+   "units": [
+    "geolibre-server-api"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "backend/geolibre_server_api/geolibre_server_api/auth.py:295",
+   "required": false,
+   "feature": "OAuth2 PKCE clients",
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "compose",
+     "at": "docker-compose.yml:49",
+     "how": "reference"
+    }
+   ],
+   "what": "JSON list of registered OAuth2/PKCE client IDs and redirect URIs."
+  },
+  {
+   "name": "GEOLIBRE_SECRET_KEYS",
+   "secret": true,
+   "units": [
+    "geolibre-server-api"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "backend/geolibre_server_api/geolibre_server_api/secret_crypto.py:5",
+   "required": false,
+   "feature": "at-rest secret encryption",
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "compose",
+     "at": "docker-compose.yml:61",
+     "how": "reference"
+    }
+   ],
+   "what": "Fernet keyset encrypting stored OIDC client secrets and MFA TOTP seeds at rest."
+  },
+  {
+   "name": "GEOLIBRE_ALLOW_PLAINTEXT_SECRETS",
+   "secret": false,
+   "units": [
+    "geolibre-server-api"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "backend/geolibre_server_api/geolibre_server_api/secret_crypto.py:32",
+   "required": false,
+   "feature": "dev plaintext secret fallback",
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "compose",
+     "at": "docker-compose.yml:65",
+     "how": "reference"
+    }
+   ],
+   "what": "Permits unencrypted secret columns in local development when GEOLIBRE_SECRET_KEYS is unset."
+  },
+  {
+   "name": "GEOLIBRE_COLLAB_IDENTITY_SECRET",
+   "secret": true,
+   "units": [
+    "geolibre-server-api"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "backend/geolibre_server_api/geolibre_server_api/collab_identity.py:16",
+   "required": false,
+   "feature": "authenticated collaboration sessions",
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "compose",
+     "at": "docker-compose.yml:63",
+     "how": "reference"
+    }
+   ],
+   "what": "HMAC signing secret for minting short-lived collaboration identity tokens."
+  },
+  {
+   "name": "GEOLIBRE_OIDC_CA_BUNDLE",
+   "secret": false,
+   "units": [
+    "geolibre-server-api"
+   ],
+   "used_for": [
+    "starts",
+    "tests"
+   ],
+   "read_in": "backend/geolibre_server_api/geolibre_server_api/oidc.py:75",
+   "required": false,
+   "feature": "private CA OIDC IdPs",
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "compose",
+     "at": "docker-compose.yml:57",
+     "how": "reference"
+    },
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yml:615",
+     "how": "literal"
+    }
+   ],
+   "what": "Custom PEM CA bundle trusted when calling enterprise OIDC identity providers."
+  },
+  {
+   "name": "GEOLIBRE_OIDC_ALLOWED_NETWORKS",
+   "secret": false,
+   "units": [
+    "geolibre-server-api"
+   ],
+   "used_for": [
+    "starts",
+    "tests"
+   ],
+   "read_in": "backend/geolibre_server_api/geolibre_server_api/oidc.py:77",
+   "required": false,
+   "feature": "private network OIDC IdPs",
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "compose",
+     "at": "docker-compose.yml:58",
+     "how": "reference"
+    },
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yml:617",
+     "how": "literal"
+    }
+   ],
+   "what": "CIDR allowlist exempting private/loopback OIDC IdPs from the SSRF egress guard."
+  },
+  {
+   "name": "GEOLIBRE_TRUSTED_PROXIES",
+   "secret": false,
+   "units": [
+    "geolibre-server-api",
+    "docker"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": [
+    "backend/geolibre_server_api/geolibre_server_api/proxy_identity.py:49",
+    "docker/entrypoint.sh:101"
+   ],
+   "required": false,
+   "feature": "reverse-proxy identity trust",
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "compose",
+     "at": "docker-compose.yml:53",
+     "how": "reference"
+    }
+   ],
+   "what": "Trusted reverse-proxy CIDRs for forwarded identity and client IP headers."
+  },
+  {
+   "name": "GEOLIBRE_PROXY_AUTH",
+   "secret": false,
+   "units": [
+    "geolibre-server-api"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "backend/geolibre_server_api/geolibre_server_api/proxy_identity.py:49",
+   "required": false,
+   "feature": "reverse-proxy header SSO",
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "compose",
+     "at": "docker-compose.yml:54",
+     "how": "reference"
+    }
+   ],
+   "what": "Enables trusted reverse-proxy header authentication (e.g. Authelia/Authentik)."
+  },
+  {
+   "name": "GEOLIBRE_PROXY_USER_HEADER",
+   "secret": false,
+   "units": [
+    "geolibre-server-api"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "backend/geolibre_server_api/geolibre_server_api/proxy_identity.py:54",
+   "required": false,
+   "feature": "reverse-proxy header SSO",
+   "default_in": "docker-compose.yml:55",
+   "set_in": [
+    {
+     "where": "compose",
+     "at": "docker-compose.yml:55",
+     "how": "reference"
+    }
+   ],
+   "what": "HTTP header carrying the authenticated username from a trusted proxy."
+  },
+  {
+   "name": "GEOLIBRE_PROXY_EMAIL_HEADER",
+   "secret": false,
+   "units": [
+    "geolibre-server-api"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "backend/geolibre_server_api/geolibre_server_api/proxy_identity.py:55",
+   "required": false,
+   "feature": "reverse-proxy header SSO",
+   "default_in": "docker-compose.yml:56",
+   "set_in": [
+    {
+     "where": "compose",
+     "at": "docker-compose.yml:56",
+     "how": "reference"
+    }
+   ],
+   "what": "HTTP header carrying the authenticated email from a trusted proxy."
+  },
+  {
+   "name": "GEOLIBRE_SSO_ONLY",
+   "secret": false,
+   "units": [
+    "geolibre-server-api"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "backend/geolibre_server_api/geolibre_server_api/main.py:1031",
+   "required": false,
+   "feature": "SSO-only login enforcement",
+   "default_in": "backend/geolibre_server_api/geolibre_server_api/main.py:1031",
+   "set_in": [],
+   "what": "Disables password login and self-registration in favor of enterprise SSO."
+  },
+  {
+   "name": "GEOLIBRE_ALLOW_SELF_REGISTRATION",
+   "secret": false,
+   "units": [
+    "geolibre-server-api"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "backend/geolibre_server_api/geolibre_server_api/main.py:1035",
+   "required": false,
+   "feature": "public account registration toggle",
+   "default_in": null,
+   "set_in": [],
+   "what": "Controls whether public POST /api/accounts registration is open."
+  },
+  {
+   "name": "GEOLIBRE_TEST_POSTGRES_URL",
+   "secret": true,
+   "units": [
+    "geolibre-server-api"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": "backend/geolibre_server_api/tests/conftest.py:128",
+   "required": false,
+   "feature": "PostgreSQL concurrency tests",
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yml:588",
+     "how": "literal"
+    }
+   ],
+   "what": "PostgreSQL connection URL required by pytest -m postgres concurrency tests."
+  },
+  {
+   "name": "GEOLIBRE_TEST_OIDC_ISSUER",
+   "secret": false,
+   "units": [
+    "geolibre-server-api"
+   ],
+   "used_for": [
+    "tests"
+   ],
+   "read_in": "backend/geolibre_server_api/tests/test_oidc_interop.py:4",
+   "required": false,
+   "feature": "OIDC interop tests",
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yml:614",
+     "how": "literal"
+    }
+   ],
+   "what": "Mock OIDC issuer URL required by pytest -m oidc_interop tests."
+  },
+  {
+   "name": "POSTGRES_USER",
+   "secret": false,
+   "units": [],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "docker-compose.yml:44",
+   "required": false,
+   "feature": "custom Postgres username",
+   "default_in": "docker-compose.yml:44",
+   "set_in": [
+    {
+     "where": "compose",
+     "at": "docker-compose.yml:44",
+     "how": "reference"
+    },
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yml:560",
+     "how": "literal"
+    }
+   ],
+   "what": "PostgreSQL superuser name for the Compose database container."
+  },
+  {
+   "name": "POSTGRES_PASSWORD",
+   "secret": true,
+   "units": [],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "docker-compose.yml:44",
+   "required": true,
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "compose",
+     "at": "docker-compose.yml:44",
+     "how": "reference"
+    },
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yml:561",
+     "how": "literal"
+    }
+   ],
+   "what": "Required PostgreSQL password for docker-compose.yml (no default value)."
+  },
+  {
+   "name": "POSTGRES_DB",
+   "secret": false,
+   "units": [],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "docker-compose.yml:44",
+   "required": false,
+   "feature": "custom Postgres database name",
+   "default_in": "docker-compose.yml:44",
+   "set_in": [
+    {
+     "where": "compose",
+     "at": "docker-compose.yml:44",
+     "how": "reference"
+    },
+    {
+     "where": "ci",
+     "at": ".github/workflows/ci.yml:559",
+     "how": "literal"
+    }
+   ],
+   "what": "PostgreSQL database name for the Compose database container."
+  },
+  {
+   "name": "GEOLIBRE_WEB_PORT",
+   "secret": false,
+   "units": [
+    "docker"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "docker-compose.yml:10",
+   "required": false,
+   "feature": "custom Compose web port",
+   "default_in": "docker-compose.yml:10",
+   "set_in": [
+    {
+     "where": "compose",
+     "at": "docker-compose.yml:10",
+     "how": "reference"
+    }
+   ],
+   "what": "Host port mapped to the geolibre-web Nginx container (default 8080)."
+  },
+  {
+   "name": "GEOLIBRE_SERVER_PORT",
+   "secret": false,
+   "units": [
+    "docker"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "docker-compose.yml:35",
+   "required": false,
+   "feature": "custom Compose API port",
+   "default_in": "docker-compose.yml:35",
+   "set_in": [
+    {
+     "where": "compose",
+     "at": "docker-compose.yml:35",
+     "how": "reference"
+    }
+   ],
+   "what": "Host loopback port mapped to geolibre-server-api in Compose (default 8000)."
+  },
+  {
+   "name": "GEOLIBRE_COLLAB_PORT",
+   "secret": false,
+   "units": [
+    "docker"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "docker-compose.yml:94",
+   "required": false,
+   "feature": "custom Compose collab port",
+   "default_in": "docker-compose.yml:94",
+   "set_in": [
+    {
+     "where": "compose",
+     "at": "docker-compose.yml:94",
+     "how": "reference"
+    }
+   ],
+   "what": "Host port mapped to geolibre-collab in Compose (default 8787)."
+  },
+  {
+   "name": "GEOLIBRE_AUTH_USER",
+   "secret": false,
+   "units": [
+    "docker"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "docker/entrypoint.sh:608",
+   "required": false,
+   "feature": "Nginx HTTP Basic Auth",
+   "default_in": null,
+   "set_in": [],
+   "what": "Username enabling optional HTTP Basic Auth in the Nginx container."
+  },
+  {
+   "name": "GEOLIBRE_AUTH_PASSWORD",
+   "secret": true,
+   "units": [
+    "docker"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "docker/entrypoint.sh:609",
+   "required": false,
+   "feature": "Nginx HTTP Basic Auth",
+   "default_in": null,
+   "set_in": [],
+   "what": "Password enabling optional HTTP Basic Auth in the Nginx container (must be set with GEOLIBRE_AUTH_USER)."
+  },
+  {
+   "name": "GEOLIBRE_DEPLOYMENT_FILE",
+   "secret": false,
+   "units": [
+    "docker"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "docker/deployment_policy.py:4",
+   "required": false,
+   "feature": "operator deployment policy file",
+   "default_in": null,
+   "set_in": [],
+   "what": "Path to an operator deployment policy YAML/JSON file rendered to /deployment.json at boot."
+  },
+  {
+   "name": "GEOLIBRE_DISABLE_SIDECAR",
+   "secret": false,
+   "units": [
+    "docker"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "docker/sidecar_policy.py:70",
+   "required": false,
+   "feature": "disabling containerized sidecar",
+   "default_in": null,
+   "set_in": [],
+   "what": "Disables launching the bundled Python processing sidecar inside the web container."
+  },
+  {
+   "name": "GEOLIBRE_SHARE_URL",
+   "secret": false,
+   "units": [
+    "docker"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "docker/deployment_policy.py:326",
+   "required": false,
+   "feature": "runtime share server URL",
+   "default_in": "docker-compose.yml:14",
+   "set_in": [
+    {
+     "where": "compose",
+     "at": "docker-compose.yml:14",
+     "how": "reference"
+    }
+   ],
+   "what": "Runtime Share/Gallery server URL injected into /geolibre-runtime-config.js and /deployment.json."
+  },
+  {
+   "name": "GEOLIBRE_COLLAB_URL",
+   "secret": false,
+   "units": [
+    "docker"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "docker/deployment_policy.py:341",
+   "required": false,
+   "feature": "runtime collaboration relay URL",
+   "default_in": "docker-compose.yml:16",
+   "set_in": [
+    {
+     "where": "compose",
+     "at": "docker-compose.yml:16",
+     "how": "reference"
+    }
+   ],
+   "what": "Runtime collaboration WebSocket URL injected into /geolibre-runtime-config.js."
+  },
+  {
+   "name": "GEOLIBRE_CLERK_PUBLISHABLE_KEY",
+   "secret": false,
+   "units": [
+    "docker"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "docker/entrypoint.sh:222",
+   "required": false,
+   "feature": "Docker Clerk sign-in gate",
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "compose",
+     "at": "docker-compose.yml:18",
+     "how": "reference"
+    }
+   ],
+   "what": "Runtime Clerk publishable key enabling the Clerk sign-in gate in Docker deployments."
+  },
+  {
+   "name": "GEOLIBRE_AUTH0_DOMAIN",
+   "secret": false,
+   "units": [
+    "docker"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "docker/entrypoint.sh:265",
+   "required": false,
+   "feature": "Docker Auth0 sign-in gate",
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "compose",
+     "at": "docker-compose.yml:20",
+     "how": "reference"
+    }
+   ],
+   "what": "Runtime Auth0 domain enabling the Auth0 sign-in gate in Docker deployments."
+  },
+  {
+   "name": "GEOLIBRE_AUTH0_CLIENT_ID",
+   "secret": false,
+   "units": [
+    "docker"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "docker/entrypoint.sh:266",
+   "required": false,
+   "feature": "Docker Auth0 sign-in gate",
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "compose",
+     "at": "docker-compose.yml:21",
+     "how": "reference"
+    }
+   ],
+   "what": "Runtime Auth0 client ID enabling the Auth0 sign-in gate in Docker deployments."
+  },
+  {
+   "name": "GEOLIBRE_AI_URL",
+   "secret": false,
+   "units": [
+    "docker"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "docker/entrypoint.sh:48",
+   "required": false,
+   "feature": "Nginx /ai/ reverse proxy",
+   "default_in": null,
+   "set_in": [],
+   "what": "Upstream AI proxy URL configured behind Nginx /ai/ in self-hosted Docker deployments."
+  },
+  {
+   "name": "GEOLIBRE_AI_PROXY_URL",
+   "secret": false,
+   "units": [
+    "docker"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "docker/entrypoint.sh:48",
+   "required": false,
+   "feature": "Nginx /ai/ reverse proxy",
+   "default_in": null,
+   "set_in": [],
+   "what": "Alias/upstream URL for the Docker Nginx /ai/ reverse proxy."
+  },
+  {
+   "name": "GEOLIBRE_AI_PROXY_TOKEN",
+   "secret": true,
+   "units": [
+    "geolibre-ai-proxy-worker",
+    "docker"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": [
+    "workers/ai-proxy/src/index.ts:104",
+    "docker/entrypoint.sh:48"
+   ],
+   "required": true,
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "deployment",
+     "at": "workers/ai-proxy/wrangler.jsonc:17",
+     "how": "secret"
+    }
+   ],
+   "what": "Shared secret token required in X-GeoLibre-Instance-Token header by workers/ai-proxy."
+  },
+  {
+   "name": "CLOUDFLARE_ACCOUNT_ID",
+   "secret": false,
+   "units": [
+    "geolibre-ai-proxy-worker"
+   ],
+   "used_for": [
+    "starts",
+    "release"
+   ],
+   "read_in": "workers/ai-proxy/src/index.ts:435",
+   "required": true,
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "deployment",
+     "at": "workers/ai-proxy/wrangler.jsonc:16",
+     "how": "secret"
+    }
+   ],
+   "what": "Cloudflare account ID used to address Cloudflare AI Gateway from workers/ai-proxy."
+  },
+  {
+   "name": "CF_AI_GATEWAY_TOKEN",
+   "secret": true,
+   "units": [
+    "geolibre-ai-proxy-worker"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "workers/ai-proxy/src/index.ts:447",
+   "required": true,
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "deployment",
+     "at": "workers/ai-proxy/wrangler.jsonc:15",
+     "how": "secret"
+    }
+   ],
+   "what": "Cloudflare AI Gateway bearer token authenticating upstream LLM calls in workers/ai-proxy."
+  },
+  {
+   "name": "SEARCH_MESSAGES_URL",
+   "secret": false,
+   "units": [
+    "geolibre-ai-proxy-worker"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "workers/ai-proxy/src/index.ts:670",
+   "required": false,
+   "feature": "AI proxy /search and /parallel routes",
+   "default_in": null,
+   "set_in": [],
+   "what": "Base URL of an Anthropic-messages-compatible upstream used by workers/ai-proxy /search and /parallel routes."
+  },
+  {
+   "name": "SEARCH_MESSAGES_API_KEY",
+   "secret": true,
+   "units": [
+    "geolibre-ai-proxy-worker"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "workers/ai-proxy/src/index.ts:671",
+   "required": false,
+   "feature": "AI proxy /search and /parallel routes",
+   "default_in": null,
+   "set_in": [],
+   "what": "API key authenticating workers/ai-proxy /search and /parallel requests to SEARCH_MESSAGES_URL."
+  },
+  {
+   "name": "SEARCH_MESSAGES_MODEL",
+   "secret": false,
+   "units": [
+    "geolibre-ai-proxy-worker"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "workers/ai-proxy/src/index.ts:701",
+   "required": false,
+   "feature": "AI proxy /search model override",
+   "default_in": "workers/ai-proxy/src/index.ts:26",
+   "set_in": [],
+   "what": "Optional model override for workers/ai-proxy /search and /parallel routes."
+  },
+  {
+   "name": "JEV_MODEL",
+   "secret": false,
+   "units": [
+    "geolibre-ai-proxy-worker"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "workers/ai-proxy/src/index.ts:621",
+   "required": false,
+   "feature": "AI proxy /systemone model override",
+   "default_in": "workers/ai-proxy/src/index.ts:42",
+   "set_in": [],
+   "what": "Optional model override for the workers/ai-proxy /systemone route (defaults to jev-latest)."
+  },
+  {
+   "name": "AI_GATEWAY_ID",
+   "secret": false,
+   "units": [
+    "geolibre-ai-proxy-worker"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "workers/ai-proxy/src/index.ts:448",
+   "required": false,
+   "feature": "custom AI Gateway name",
+   "default_in": "workers/ai-proxy/wrangler.jsonc:24",
+   "set_in": [
+    {
+     "where": "deployment",
+     "at": "workers/ai-proxy/wrangler.jsonc:24",
+     "how": "literal"
+    }
+   ],
+   "what": "Cloudflare AI Gateway identifier (default 'default')."
+  },
+  {
+   "name": "ALLOWED_ORIGINS",
+   "secret": false,
+   "units": [
+    "geolibre-ai-proxy-worker",
+    "geolibre-collab-worker",
+    "geolibre-collab-node"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": [
+    "workers/ai-proxy/src/index.ts:94",
+    "workers/collab/src/index.ts:65",
+    "workers/collab-node/src/server.ts:969"
+   ],
+   "required": false,
+   "feature": "origin allowlist",
+   "default_in": "workers/ai-proxy/wrangler.jsonc:21",
+   "set_in": [
+    {
+     "where": "deployment",
+     "at": "workers/ai-proxy/wrangler.jsonc:21",
+     "how": "literal"
+    }
+   ],
+   "what": "Comma-separated browser origins allowed by AI proxy and collaboration relays."
+  },
+  {
+   "name": "COLLAB_IDENTITY_SECRET",
+   "secret": true,
+   "units": [
+    "geolibre-collab-worker",
+    "geolibre-collab-node"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": [
+    "workers/collab/src/index.ts:92",
+    "workers/collab-node/src/server.ts:108"
+   ],
+   "required": false,
+   "feature": "signed-in collaboration identity enforcement",
+   "default_in": null,
+   "set_in": [
+    {
+     "where": "compose",
+     "at": "docker-compose.yml:101",
+     "how": "reference"
+    }
+   ],
+   "what": "Shared HMAC secret verifying collaboration identity tokens issued by geolibre-server-api."
+  },
+  {
+   "name": "COLLAB_DB_PATH",
+   "secret": false,
+   "units": [
+    "geolibre-collab-node"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "workers/collab-node/src/server.ts:175",
+   "required": false,
+   "feature": "persistent collab snapshots",
+   "default_in": "workers/collab-node/Dockerfile:47",
+   "set_in": [
+    {
+     "where": "dockerfile",
+     "at": "workers/collab-node/Dockerfile:47",
+     "how": "literal"
+    },
+    {
+     "where": "compose",
+     "at": "docker-compose.yml:97",
+     "how": "literal"
+    }
+   ],
+   "what": "SQLite file path for persisting self-hosted collaboration snapshots."
+  },
+  {
+   "name": "PORT",
+   "secret": false,
+   "units": [
+    "geolibre-collab-node"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "workers/collab-node/src/server.ts:1186",
+   "required": false,
+   "feature": "custom collab server port",
+   "default_in": "workers/collab-node/Dockerfile:47",
+   "set_in": [
+    {
+     "where": "dockerfile",
+     "at": "workers/collab-node/Dockerfile:47",
+     "how": "literal"
+    },
+    {
+     "where": "compose",
+     "at": "docker-compose.yml:96",
+     "how": "literal"
+    }
+   ],
+   "what": "Listening port of geolibre-collab-node (default 8787)."
+  },
+  {
+   "name": "HOST",
+   "secret": false,
+   "units": [
+    "geolibre-collab-node"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "workers/collab-node/src/server.ts:1187",
+   "required": false,
+   "feature": "custom collab bind host",
+   "default_in": "workers/collab-node/src/server.ts:1187",
+   "set_in": [],
+   "what": "Listening host interface of geolibre-collab-node."
+  },
+  {
+   "name": "GEOLIBRE_RELAY_URL",
+   "secret": false,
+   "units": [
+    "geolibre"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "python/src/geolibre/mcp/live.py:21",
+   "required": false,
+   "feature": "MCP live desktop control",
+   "default_in": null,
+   "set_in": [],
+   "what": "Loopback URL of the Tauri desktop live-control relay used by geolibre-mcp live_* tools."
+  },
+  {
+   "name": "GEOLIBRE_RELAY_TOKEN",
+   "secret": true,
+   "units": [
+    "geolibre"
+   ],
+   "used_for": [
+    "starts"
+   ],
+   "read_in": "python/src/geolibre/mcp/live.py:320",
+   "required": false,
+   "feature": "MCP live desktop control",
+   "default_in": null,
+   "set_in": [],
+   "what": "Shared token authenticating geolibre-mcp live_* commands against the desktop relay."
+  },
+  {
+   "name": "GEOLIBRE_FORCE_JS_BUILD",
+   "secret": false,
+   "units": [
+    "geolibre"
+   ],
+   "used_for": [
+    "builds"
+   ],
+   "read_in": "python/hatch_build.py:8",
+   "required": false,
+   "feature": "forced JS rebuild during Python wheel build",
+   "default_in": null,
+   "set_in": [],
+   "what": "Forces hatch_build.py to rebuild JS embed and MCP preview bundles even when static assets exist."
+  }
+ ],
+ "logins": [
+  {
+   "interface": "Web app",
+   "unit": null,
+   "external": "Clerk",
+   "method": "external provider",
+   "at": "apps/geolibre-desktop/src/components/auth/ClerkGate.tsx:123",
+   "has": "<SignIn",
+   "checked_at": "apps/geolibre-desktop/src/components/auth/ClerkGate.tsx:84",
+   "account": {
+    "from": "external",
+    "env": [
+     "VITE_GEOLIBRE_CLERK_PUBLISHABLE_KEY"
+    ]
+   },
+   "needed_for": [
+    "Whole-app web sign-in gate"
+   ],
+   "what": "Optional hosted-web whole-app sign-in gate enforced by Clerk when VITE_GEOLIBRE_CLERK_PUBLISHABLE_KEY or GEOLIBRE_CLERK_PUBLISHABLE_KEY is configured; off by default."
+  },
+  {
+   "interface": "Web app",
+   "unit": null,
+   "external": "Auth0",
+   "method": "external provider",
+   "at": "apps/geolibre-desktop/src/components/auth/Auth0Gate.tsx:133",
+   "has": "loginWithRedirect(",
+   "checked_at": "apps/geolibre-desktop/src/components/auth/Auth0Gate.tsx:211",
+   "account": {
+    "from": "external",
+    "env": [
+     "VITE_GEOLIBRE_AUTH0_DOMAIN",
+     "VITE_GEOLIBRE_AUTH0_CLIENT_ID"
+    ]
+   },
+   "needed_for": [
+    "Whole-app web sign-in gate"
+   ],
+   "what": "Optional hosted-web whole-app sign-in gate enforced by Auth0 when Auth0 domain and client ID are configured; off by default."
+  },
+  {
+   "interface": "Web app",
+   "unit": "docker",
+   "method": "basic",
+   "at": "docker/entrypoint.sh:651",
+   "has": "auth_basic \"GeoLibre\";",
+   "checked_at": "docker/entrypoint.sh:652",
+   "account": {
+    "from": "seed",
+    "env": [
+     "GEOLIBRE_AUTH_USER",
+     "GEOLIBRE_AUTH_PASSWORD"
+    ],
+    "at": "docker/entrypoint.sh:608"
+   },
+   "needed_for": [
+    "Self-hosted deployment policy startup"
+   ],
+   "what": "Optional Nginx HTTP Basic Auth protecting the self-hosted Docker container when GEOLIBRE_AUTH_USER and GEOLIBRE_AUTH_PASSWORD are set together."
+  },
+  {
+   "interface": "Project gallery and sharing",
+   "unit": "geolibre-server-api",
+   "method": "form",
+   "at": "backend/geolibre_server_api/geolibre_server_api/auth.py:1361",
+   "has": "\"/api/auth/token\"",
+   "checked_at": "backend/geolibre_server_api/geolibre_server_api/auth.py:535",
+   "account": {
+    "from": "registration",
+    "env": [],
+    "at": "backend/geolibre_server_api/geolibre_server_api/auth.py:1306"
+   },
+   "needed_for": [
+    "Share account and enterprise OIDC sign-in",
+    "Project publication and Gallery browsing"
+   ],
+   "what": "Username and password sign-in (with optional TOTP MFA) to geolibre-server-api via POST /api/auth/token or GET/POST /oauth/authorize; anyone can register via POST /api/accounts unless disabled."
+  },
+  {
+   "interface": null,
+   "unit": "geolibre-server-api",
+   "method": "token",
+   "at": "backend/geolibre_server_api/geolibre_server_api/auth.py:789",
+   "has": "def required_principal(",
+   "checked_at": "backend/geolibre_server_api/geolibre_server_api/auth.py:596",
+   "account": {
+    "from": "registration",
+    "env": [],
+    "at": "backend/geolibre_server_api/geolibre_server_api/auth.py:1361"
+   },
+   "needed_for": [
+    "Project publication and Gallery browsing",
+    "Organization SSO and security policy configuration"
+   ],
+   "what": "Bearer Personal Access Token (PAT) or OAuth2/PKCE access token authenticating API calls to geolibre-server-api."
+  },
+  {
+   "interface": "Project gallery and sharing",
+   "unit": "geolibre-server-api",
+   "external": "External OIDC provider",
+   "method": "external provider",
+   "at": "backend/geolibre_server_api/geolibre_server_api/auth.py:2364",
+   "has": "\"/oauth/sso/callback\"",
+   "checked_at": "backend/geolibre_server_api/geolibre_server_api/auth.py:2365",
+   "account": {
+    "from": "fixture",
+    "user": "grace",
+    "env": [],
+    "at": "e2e/enterprise-sso/geolibre-realm.json:7"
+   },
+   "needed_for": [
+    "tests of geolibre (test:e2e:sso)",
+    "Share account and enterprise OIDC sign-in"
+   ],
+   "what": "Organization enterprise OIDC SSO federation; the E2E suite seeds a local Keycloak realm with test user 'grace' (e2e/enterprise-sso/geolibre-realm.json)."
+  },
+  {
+   "interface": null,
+   "unit": "geolibre-server-api",
+   "method": "token",
+   "at": "backend/geolibre_server_api/geolibre_server_api/scim.py:107",
+   "has": "def scim_organization(",
+   "checked_at": "backend/geolibre_server_api/geolibre_server_api/scim.py:114",
+   "account": {
+    "from": "registration",
+    "env": [],
+    "at": "backend/geolibre_server_api/geolibre_server_api/enterprise_admin.py:518"
+   },
+   "needed_for": [
+    "Enterprise SCIM directory provisioning"
+   ],
+   "what": "Organization-scoped Bearer SCIM token authenticating SCIM 2.0 directory sync calls under /scim/v2/{organization_id}/*."
+  },
+  {
+   "interface": null,
+   "unit": "geolibre-server",
+   "method": "token",
+   "at": "backend/geolibre_server/geolibre_server/app/main.py:56",
+   "has": "GEOLIBRE_SIDECAR_TOKEN",
+   "checked_at": "backend/geolibre_server/geolibre_server/app/main.py:93",
+   "account": {
+    "from": "seed",
+    "env": [
+     "GEOLIBRE_SIDECAR_TOKEN"
+    ],
+    "at": "docker/entrypoint.sh:13"
+   },
+   "needed_for": [
+    "Sidecar geoprocessing and AI segmentation"
+   ],
+   "what": "Optional shared token sent in X-GeoLibre-Token (or Authorization: Bearer) when GEOLIBRE_SIDECAR_TOKEN is set."
+  },
+  {
+   "interface": null,
+   "unit": "geolibre-ai-proxy-worker",
+   "method": "token",
+   "at": "workers/ai-proxy/src/index.ts:104",
+   "has": "env.GEOLIBRE_AI_PROXY_TOKEN",
+   "checked_at": "workers/ai-proxy/src/index.ts:114",
+   "account": {
+    "from": "external",
+    "env": [
+     "GEOLIBRE_AI_PROXY_TOKEN"
+    ]
+   },
+   "needed_for": [
+    "AI assistant map automation"
+   ],
+   "what": "Shared secret header X-GeoLibre-Instance-Token required by workers/ai-proxy to forward chat and search requests."
+  }
+ ],
+ "gaps": [
+  {
+   "class": "not_started",
+   "unit": "@geolibre/collab-core",
+   "what": "library package is not started directly",
+   "why": "consumed as a workspace library by geolibre-desktop, geolibre-collab-worker, and geolibre-collab-node"
+  },
+  {
+   "class": "not_started",
+   "unit": "@geolibre/core",
+   "what": "library package is not started directly",
+   "why": "shared state store and schema library bundled into apps and packages"
+  },
+  {
+   "class": "not_started",
+   "unit": "@geolibre/embed",
+   "what": "library package is not started directly",
+   "why": "embed SDK library imported by host pages and geolibre-desktop"
+  },
+  {
+   "class": "not_started",
+   "unit": "@geolibre/layer-limiter",
+   "what": "library package is not started directly",
+   "why": "MapLibre layer limiter helper library"
+  },
+  {
+   "class": "not_started",
+   "unit": "@geolibre/map",
+   "what": "library package is not started directly",
+   "why": "rendering engine library imported by geolibre-desktop and geolibre-mcp-app"
+  },
+  {
+   "class": "not_started",
+   "unit": "@geolibre/plugins",
+   "what": "library package is not started directly",
+   "why": "built-in plugin collection imported by geolibre-desktop"
+  },
+  {
+   "class": "not_started",
+   "unit": "@geolibre/processing",
+   "what": "library package is not started directly",
+   "why": "geoprocessing library and sidecar HTTP client imported by geolibre-desktop"
+  },
+  {
+   "class": "not_started",
+   "unit": "@geolibre/ui",
+   "what": "library package is not started directly",
+   "why": "Radix UI primitive library imported by geolibre-desktop and geolibre-mcp-app"
+  },
+  {
+   "class": "not_started",
+   "unit": "tauri-plugin-gnss-bluetooth",
+   "what": "Tauri Rust plugin crate is not started standalone",
+   "why": "compiled into apps/geolibre-desktop/src-tauri via Cargo path dependency"
+  },
+  {
+   "class": "not_started",
+   "unit": "tauri-plugin-dialog",
+   "what": "Tauri dialog plugin (Cargo and iOS SwiftPM) is not started standalone",
+   "why": "compiled into apps/geolibre-desktop/src-tauri"
+  },
+  {
+   "class": "not_started",
+   "unit": "tauri-plugin-geolocation",
+   "what": "Tauri geolocation plugin (Cargo and iOS SwiftPM) is not started standalone",
+   "why": "compiled into apps/geolibre-desktop/src-tauri"
+  },
+  {
+   "class": "not_started",
+   "unit": "@tauri-apps/plugin-geolocation",
+   "what": "vendored JS plugin bindings package is not started",
+   "why": "vendored package excluded from root workspaces"
+  },
+  {
+   "class": "not_started",
+   "unit": "laz-encoder",
+   "what": "Rust/WASM library crate is not started standalone",
+   "why": "compiled to laz_encoder_bg.wasm loaded inside the browser"
+  },
+  {
+   "class": "not_started",
+   "unit": "geolibre-native-document-copy-tests",
+   "what": "test-only Cargo crate is not started",
+   "why": "exists solely to run cargo test on ios_data_copy.rs on Linux"
+  },
+  {
+   "class": "not_started",
+   "unit": "apps/geolibre-desktop/src-tauri/plugins/tauri-plugin-gnss-bluetooth/android",
+   "what": "Android Gradle plugin module is not started standalone",
+   "why": "linked into the Tauri Android app during tauri android build"
+  },
+  {
+   "class": "not_started",
+   "unit": "apps/geolibre-desktop/src-tauri/vendor/tauri-plugin-dialog/android",
+   "what": "Android Gradle plugin module is not started standalone",
+   "why": "linked into the Tauri Android app during tauri android build"
+  },
+  {
+   "class": "not_started",
+   "unit": "apps/geolibre-desktop/src-tauri/vendor/tauri-plugin-geolocation/android",
+   "what": "Android Gradle plugin module is not started standalone",
+   "why": "linked into the Tauri Android app during tauri android build"
+  },
+  {
+   "class": "not_started",
+   "unit": "apps/geolibre-desktop/jupyterlite",
+   "what": "JupyterLite build-time requirements folder is not started directly",
+   "why": "used by scripts/build-jupyterlite.mjs to build static assets served by geolibre-desktop"
+  },
+  {
+   "class": "not_started",
+   "unit": "extensions/geolibre-chrome",
+   "what": "browser extension has no local server start command",
+   "why": "loaded unpacked in Chrome or Firefox via manifest.json"
+  },
+  {
+   "class": "no_tests",
+   "unit": "apps/geolibre-desktop/jupyterlite",
+   "what": "no standalone test suite for JupyterLite requirements",
+   "why": "verified indirectly by build checks in Dockerfile:120 and Playwright specs"
+  },
+  {
+   "class": "no_tests",
+   "unit": "tauri-plugin-gnss-bluetooth",
+   "what": "no Cargo unit tests in tauri-plugin-gnss-bluetooth",
+   "why": "plugin delegates to Android Bluetooth SPP APIs; JS-side NMEA parsing is tested under root tests/"
+  },
+  {
+   "class": "no_tests",
+   "unit": "tauri-plugin-geolocation",
+   "what": "no Cargo or Swift unit tests in vendored tauri-plugin-geolocation",
+   "why": "vendored upstream plugin carries no test suite"
+  },
+  {
+   "class": "no_tests",
+   "unit": "@tauri-apps/plugin-geolocation",
+   "what": "no test script in vendored @tauri-apps/plugin-geolocation package.json",
+   "why": "only build (rollup -c) is declared"
+  },
+  {
+   "class": "no_tests",
+   "unit": "apps/geolibre-desktop/src-tauri/vendor/tauri-plugin-geolocation/android",
+   "what": "no Android JUnit tests in vendored tauri-plugin-geolocation/android",
+   "why": "vendored upstream plugin carries no Android unit test directory"
+  },
+  {
+   "class": "no_tests",
+   "unit": "laz-encoder",
+   "what": "no Rust cargo test suite inside laz-encoder/crate",
+   "why": "round-trip LAZ compression is tested from Node in root tests/point-cloud-annotation.test.ts"
+  },
+  {
+   "class": "no_ui_tests",
+   "unit": "geolibre-mcp-app",
+   "what": "no browser UI E2E suite driving show-map.html directly",
+   "why": "tested via Node unit tests under root tests/ and Python MCP tests"
+  },
+  {
+   "class": "no_ui_tests",
+   "unit": "extensions/geolibre-chrome",
+   "what": "no browser extension UI E2E tests",
+   "why": "extension URL/scanner helpers are covered only by Node unit tests under root tests/"
+  },
+  {
+   "class": "port_not_declared",
+   "unit": "geolibre-ai-proxy-worker",
+   "what": "local port of npx wrangler dev",
+   "why": "workers/ai-proxy/wrangler.jsonc declares no dev.port; Wrangler defaults decide"
+  },
+  {
+   "class": "port_not_declared",
+   "unit": "geolibre-collab-worker",
+   "what": "local port of wrangler dev",
+   "why": "workers/collab/wrangler.toml declares no dev.port; Wrangler defaults decide"
+  },
+  {
+   "class": "port_not_declared",
+   "unit": "geolibre-tiles-worker",
+   "what": "local port of wrangler dev",
+   "why": "workers/tiles/wrangler.toml declares no dev.port; Wrangler defaults decide"
+  },
+  {
+   "class": "port_not_declared",
+   "unit": "geolibre-viewer-worker",
+   "what": "local port of npx wrangler dev",
+   "why": "workers/viewer/wrangler.toml declares no dev.port; Wrangler defaults decide"
+  },
+  {
+   "class": "no_debug",
+   "unit": "geolibre-desktop",
+   "what": "no debug configuration for the Tauri Rust desktop or Android/iOS shells",
+   "why": "no .vscode/launch.json or native debugger command is declared for src-tauri"
+  },
+  {
+   "class": "no_debug",
+   "unit": "geolibre-mcp-app",
+   "what": "no debug command for the single-file MCP preview app",
+   "why": "no launch configuration is declared"
+  },
+  {
+   "class": "no_debug",
+   "unit": "geolibre-ai-proxy-worker",
+   "what": "no debug command declared for workers/ai-proxy",
+   "why": "runs inside Wrangler/workerd runtime with no inspector script declared"
+  },
+  {
+   "class": "no_debug",
+   "unit": "geolibre-collab-worker",
+   "what": "no debug command declared for workers/collab",
+   "why": "runs inside Wrangler/workerd Durable Object runtime with no inspector script declared"
+  },
+  {
+   "class": "no_debug",
+   "unit": "geolibre-tiles-worker",
+   "what": "no debug command declared for workers/tiles",
+   "why": "runs inside Wrangler/workerd runtime with no inspector script declared"
+  },
+  {
+   "class": "no_debug",
+   "unit": "geolibre-viewer-worker",
+   "what": "no debug command declared for workers/viewer",
+   "why": "runs inside Wrangler/workerd runtime with no inspector script declared"
+  },
+  {
+   "class": "no_debug",
+   "unit": "docker",
+   "what": "no debug command for the Nginx container",
+   "why": "container runs Nginx and Python sidecar via entrypoint.sh without a debug entrypoint"
+  },
+  {
+   "class": "secret_in_source",
+   "unit": "geolibre-server",
+   "what": "hardcoded test SQL Server SA password in .github/workflows/ci.yml:507, :511, and :542",
+   "why": "CI service container and test_mssql.py job set a literal test password in the workflow file; value not copied"
+  },
+  {
+   "class": "secret_in_source",
+   "unit": "geolibre-server-api",
+   "what": "hardcoded test PostgreSQL password and DSN in .github/workflows/ci.yml:561 and :588, plus PKCS12 keystore password at :605",
+   "why": "CI identity-integration job writes literal test credentials in the workflow file; values not copied"
+  },
+  {
+   "class": "secret_in_source",
+   "unit": "geolibre",
+   "what": "hardcoded Keycloak test user password, client secret, and test account password in e2e/enterprise-sso/geolibre-realm.json:13, :24 and e2e/enterprise-sso/sso-sign-in.spec.ts:16, :42, :86",
+   "why": "Enterprise SSO E2E fixtures embed disposable test credentials in source; values not copied"
+  },
+  {
+   "class": "external_account_required",
+   "unit": "geolibre-desktop",
+   "what": "optional whole-app Clerk/Auth0 gates and third-party tile/AI providers (Mapbox, Cesium ion, ArcGIS, Google Earth Engine, OpenAI, Anthropic, Gemini, Bedrock, Tavily)",
+   "why": "core map workspace runs without accounts, but gated web deployments and proprietary provider features require operator/user third-party credentials"
+  },
+  {
+   "class": "external_account_required",
+   "unit": "geolibre-ai-proxy-worker",
+   "what": "Cloudflare AI Gateway, Tavily, and Typesafe System One API keys",
+   "why": "workers/ai-proxy requires CF_AI_GATEWAY_TOKEN, CLOUDFLARE_ACCOUNT_ID, and GEOLIBRE_AI_PROXY_TOKEN secrets to forward requests"
+  },
+  {
+   "class": "other_kind",
+   "unit": "geolibre",
+   "what": "lint, lint:syntax, lint:typed, typecheck, typecheck:fast, typecheck:tests, check:shared-deps, check:untested-modules, check:gis-portals, audit:ci, bundle:report, i18n:tools:check, gallery:check, plugins:docs:check (package.json:21-68) and release/publish workflows",
+   "why": "linting, type-checking, auditing, and release publishing are outside the five command kinds"
+  },
+  {
+   "class": "other_kind",
+   "unit": "@geolibre/collab-core",
+   "what": "typecheck (packages/collab-core/package.json:14)",
+   "why": "type-checking only; outside the five command kinds"
+  },
+  {
+   "class": "other_kind",
+   "unit": "@geolibre/layer-limiter",
+   "what": "typecheck (packages/geolibre-layer-limiter/package.json:24)",
+   "why": "type-checking only; outside the five command kinds"
+  },
+  {
+   "class": "other_kind",
+   "unit": "geolibre-ai-proxy-worker",
+   "what": "typecheck (workers/ai-proxy/package.json:6)",
+   "why": "type-checking only; outside the five command kinds"
+  },
+  {
+   "class": "other_kind",
+   "unit": "geolibre-collab-worker",
+   "what": "typecheck and deploy (workers/collab/package.json:7, :9)",
+   "why": "type-checking and Cloudflare deployment are outside the five command kinds"
+  },
+  {
+   "class": "other_kind",
+   "unit": "geolibre-collab-node",
+   "what": "typecheck (workers/collab-node/package.json:8)",
+   "why": "type-checking only; outside the five command kinds"
+  },
+  {
+   "class": "other_kind",
+   "unit": "geolibre-tiles-worker",
+   "what": "typecheck and deploy (workers/tiles/package.json:6, :8)",
+   "why": "type-checking and Cloudflare deployment are outside the five command kinds"
+  },
+  {
+   "class": "other_kind",
+   "unit": "geolibre-viewer-worker",
+   "what": "typecheck (workers/viewer/package.json:6)",
+   "why": "type-checking only; outside the five command kinds"
+  },
+  {
+   "class": "outside_repository",
+   "unit": "geolibre-server",
+   "what": "SamGeo API segmentation server (GEOLIBRE_ML_SAMGEO_URL / GEOLIBRE_ML_SAMGEO_CMD)",
+   "why": "the external samgeo-api server proxied by /ml/segment/* lives outside this repository"
+  },
+  {
+   "class": "outside_repository",
+   "unit": "geolibre",
+   "what": "GitHub Pages hosting repositories for web.geolibre.app (opengeos/geolibre-web) and studio.geolibre.app",
+   "why": "web-deploy.yml and studio-deploy.yml force-push built bundles to external GitHub repositories"
+  },
+  {
+   "class": "not_established",
+   "unit": "geolibre-desktop",
+   "what": "automated UI test coverage for Android and iOS builds",
+   "why": "android.yml and ios.yml run unit/policy tests and build artifacts, but no mobile UI emulator test harness is declared"
+  }
+ ]
+}

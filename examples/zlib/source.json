@@ -1,1 +1,6 @@
-{"repo": "https://github.com/madler/zlib.git", "commit": "51b7f2abdade71cd9bb0e7a373ef2610ec6f9daf", "licence": "Zlib"}
+{
+  "repo": "https://github.com/madler/zlib.git",
+  "commit": "51b7f2abdade71cd9bb0e7a373ef2610ec6f9daf",
+  "licence": "Zlib",
+  "why": "Pure C compression library with dual root build systems (configure/Makefile.in and CMakeLists.txt), generated headers (zconf.h), multi-platform legacy makefiles, multi-language contrib subprojects (minizip, untgz, blast, puff, DotZLib, Ada, Delphi/Pascal, Visual Studio, NuGet), and no network services or runtime environment variables."
+}

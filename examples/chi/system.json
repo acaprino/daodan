@@ -1,0 +1,865 @@
+{
+ "case": "chi",
+ "root": "chi-c64ed7d6-git",
+ "scope": "sistema",
+ "commit": "c64ed7d6635f33a8b2feaff7dcfa55677023ac7d",
+ "made": "2026-12-01",
+ "nodes": [
+  {
+   "name": "chi",
+   "type": "altro",
+   "members": ["."],
+   "what": "Zero-dependency Go HTTP router library (github.com/go-chi/chi/v5) with a standard net/http middleware subpackage, standalone example servers (including two nested Go modules), unit tests and CI automation.",
+   "proof": [
+    {"at": "go.mod:1", "has": "module github.com/go-chi/chi/v5"},
+    {"at": "chi.go:1", "has": "Package chi is a small, idiomatic and composable router"}
+   ]
+  },
+
+  {
+   "name": "Core router",
+   "type": "funzionalità",
+   "inside": "chi",
+   "members": ["chi.go", "mux.go", "tree.go", "context.go", "chain.go"],
+   "what": "The root Go package implementing the chi Router and Routes interfaces, radix-trie HTTP multiplexer, pooled routing context and middleware chaining.",
+   "proof": [
+    {"at": "chi.go:68", "has": "type Router interface"},
+    {"at": "mux.go:21", "has": "type Mux struct"}
+   ]
+  },
+  {
+   "name": "Route multiplexer and radix tree",
+   "type": "funzionalità",
+   "inside": "Core router",
+   "members": ["chi.go", "mux.go", "tree.go"],
+   "what": "HTTP route registration, subrouter mounting, Patricia radix-trie path and regexp matching, custom HTTP method registration and Walk traversal.",
+   "proof": [
+    {"at": "mux.go:63", "has": "func (mx *Mux) ServeHTTP"},
+    {"at": "tree.go:70", "has": "func RegisterMethod"},
+    {"at": "tree.go:882", "has": "func Walk("}
+   ]
+  },
+  {
+   "name": "Routing context and middleware chain",
+   "type": "funzionalità",
+   "inside": "Core router",
+   "members": ["context.go", "chain.go"],
+   "what": "Pooled per-request routing Context tracking URL parameters and matched route patterns, plus Chain and ChainHandler middleware composition.",
+   "proof": [
+    {"at": "context.go:45", "has": "type Context struct"},
+    {"at": "chain.go:6", "has": "func Chain("}
+   ]
+  },
+
+  {
+   "name": "Middleware library",
+   "type": "funzionalità",
+   "inside": "chi",
+   "members": [
+    "middleware/basic_auth.go", "middleware/clean_path.go", "middleware/client_ip.go",
+    "middleware/compress.go", "middleware/content_charset.go", "middleware/content_encoding.go",
+    "middleware/content_type.go", "middleware/deprecation.go", "middleware/get_head.go",
+    "middleware/heartbeat.go", "middleware/logger.go", "middleware/maybe.go",
+    "middleware/middleware.go", "middleware/nocache.go", "middleware/page_route.go",
+    "middleware/path_rewrite.go", "middleware/profiler.go", "middleware/realip.go",
+    "middleware/recoverer.go", "middleware/request_id.go", "middleware/request_size.go",
+    "middleware/route_headers.go", "middleware/strip.go", "middleware/sunset.go",
+    "middleware/supress_notfound.go", "middleware/terminal.go", "middleware/throttle.go",
+    "middleware/timeout.go", "middleware/url_format.go", "middleware/value.go",
+    "middleware/wrap_writer.go"
+   ],
+   "what": "Optional net/http middleware subpackage (github.com/go-chi/chi/v5/middleware) for logging, recovery, authentication, compression, throttling, timeouts, client IP resolution, path manipulation and runtime profiling.",
+   "proof": [
+    {"at": "middleware/middleware.go:1", "has": "package middleware"},
+    {"at": "middleware/logger.go:39", "has": "func Logger("}
+   ]
+  },
+  {
+   "name": "HTTP Basic authentication",
+   "type": "autenticazione",
+   "inside": "Middleware library",
+   "members": ["middleware/basic_auth.go"],
+   "what": "Middleware verifying HTTP Basic credentials against a map using constant-time password comparison and replying 401 with WWW-Authenticate on failure.",
+   "proof": [
+    {"at": "middleware/basic_auth.go:10", "has": "func BasicAuth("},
+    {"at": "middleware/basic_auth.go:20", "has": "subtle.ConstantTimeCompare"}
+   ]
+  },
+  {
+   "name": "Profiler subrouter",
+   "type": "servizio o API",
+   "inside": "Middleware library",
+   "members": ["middleware/profiler.go"],
+   "routes": [
+    "GET /", "* /pprof", "* /pprof/*", "* /pprof/cmdline", "* /pprof/profile",
+    "* /pprof/symbol", "* /pprof/trace", "* /vars", "* /pprof/goroutine",
+    "* /pprof/threadcreate", "* /pprof/mutex", "* /pprof/heap", "* /pprof/block",
+    "* /pprof/allocs"
+   ],
+   "what": "Mountable subrouter exposing Go net/http/pprof profiling endpoints and expvar variables with NoCache applied; excluded on tinygo builds.",
+   "proof": [
+    {"at": "middleware/profiler.go:1", "has": "//go:build !tinygo"},
+    {"at": "middleware/profiler.go:22", "has": "func Profiler() http.Handler"}
+   ]
+  },
+  {
+   "name": "Request logging and recovery",
+   "type": "funzionalità",
+   "inside": "Middleware library",
+   "members": [
+    "middleware/logger.go", "middleware/recoverer.go", "middleware/request_id.go",
+    "middleware/terminal.go", "middleware/wrap_writer.go"
+   ],
+   "what": "Request ID injection, wrapped ResponseWriter byte and status capture, ANSI-aware stdout request logging, and panic recovery with stack trace printing to stderr.",
+   "proof": [
+    {"at": "middleware/request_id.go:67", "has": "func RequestID("},
+    {"at": "middleware/logger.go:44", "has": "func RequestLogger("},
+    {"at": "middleware/recoverer.go:22", "has": "func Recoverer("}
+   ]
+  },
+  {
+   "name": "Client IP and request guards",
+   "type": "funzionalità",
+   "inside": "Middleware library",
+   "members": [
+    "middleware/client_ip.go", "middleware/content_charset.go", "middleware/content_encoding.go",
+    "middleware/content_type.go", "middleware/deprecation.go", "middleware/nocache.go",
+    "middleware/realip.go", "middleware/request_size.go", "middleware/sunset.go",
+    "middleware/throttle.go", "middleware/timeout.go"
+   ],
+   "what": "Trusted client IP extraction, concurrency throttling with backlog, request deadlines, body-size limits, content header whitelists, NoCache, and RFC Deprecation and Sunset headers.",
+   "proof": [
+    {"at": "middleware/client_ip.go:60", "has": "func ClientIPFromHeader("},
+    {"at": "middleware/throttle.go:35", "has": "func Throttle("},
+    {"at": "middleware/timeout.go:32", "has": "func Timeout("}
+   ]
+  },
+  {
+   "name": "Path, compression and routing helpers",
+   "type": "funzionalità",
+   "inside": "Middleware library",
+   "members": [
+    "middleware/clean_path.go", "middleware/compress.go", "middleware/get_head.go",
+    "middleware/heartbeat.go", "middleware/maybe.go", "middleware/middleware.go",
+    "middleware/page_route.go", "middleware/path_rewrite.go", "middleware/route_headers.go",
+    "middleware/strip.go", "middleware/supress_notfound.go", "middleware/url_format.go",
+    "middleware/value.go"
+   ],
+   "what": "Response compression, path cleaning and slash redirection, URL format suffixes, heartbeat health checks, header-based routing, GET-to-HEAD routing, conditional middleware and context value helpers.",
+   "proof": [
+    {"at": "middleware/compress.go:45", "has": "func Compress("},
+    {"at": "middleware/heartbeat.go:12", "has": "func Heartbeat("},
+    {"at": "middleware/route_headers.go:42", "has": "func RouteHeaders()"}
+   ]
+  },
+
+  {
+   "name": "REST example API",
+   "type": "servizio o API",
+   "inside": "chi",
+   "members": ["_examples/rest"],
+   "what": "Standalone nested Go module (rest-example) demonstrating a JSON REST API for articles and admin endpoints on port 3333 with chi, render and docgen.",
+   "proof": [
+    {"at": "_examples/rest/go.mod:1", "has": "module rest-example"},
+    {"at": "_examples/rest/main.go:111", "has": "http.ListenAndServe(\":3333\", r)"}
+   ]
+  },
+  {
+   "name": "REST example: server",
+   "type": "servizio o API",
+   "inside": "REST example API",
+   "members": ["_examples/rest/main.go::main", "_examples/rest/main.go::init"],
+   "routes": ["GET /", "GET /ping", "GET /panic"],
+   "what": "Server entry point configuring middleware, JSON content type, error responder, root utility routes, -routes docgen CLI mode and port 3333 listener.",
+   "proof": [
+    {"at": "_examples/rest/main.go:55", "has": "func main()"},
+    {"at": "_examples/rest/main.go:70", "has": "r.Get(\"/ping\""}
+   ]
+  },
+  {
+   "name": "REST example: article routes",
+   "type": "servizio o API",
+   "inside": "REST example API",
+   "members": [
+    "_examples/rest/main.go::ListArticles", "_examples/rest/main.go::CreateArticle",
+    "_examples/rest/main.go::SearchArticles", "_examples/rest/main.go::ArticleCtx",
+    "_examples/rest/main.go::GetArticle", "_examples/rest/main.go::UpdateArticle",
+    "_examples/rest/main.go::DeleteArticle", "_examples/rest/main.go::paginate"
+   ],
+   "routes": [
+    "GET /articles", "POST /articles", "GET /articles/search",
+    "GET /articles/{articleID}", "PUT /articles/{articleID}", "DELETE /articles/{articleID}",
+    "GET /articles/{articleSlug:[a-z-]+}"
+   ],
+   "what": "CRUD and search handlers for articles under /articles, with ArticleCtx loading an article by ID or slug onto the request context.",
+   "proof": [
+    {"at": "_examples/rest/main.go:79", "has": "r.Route(\"/articles\""},
+    {"at": "_examples/rest/main.go:124", "has": "func ArticleCtx("}
+   ]
+  },
+  {
+   "name": "REST example: admin routes",
+   "type": "servizio o API",
+   "inside": "REST example API",
+   "members": ["_examples/rest/main.go::adminRouter", "_examples/rest/main.go::AdminOnly"],
+   "routes": ["GET /admin", "GET /admin/accounts", "GET /admin/users/{userId}"],
+   "what": "Mounted /admin subrouter guarded by the AdminOnly context check returning 403 Forbidden unless acl.admin is true.",
+   "proof": [
+    {"at": "_examples/rest/main.go:97", "has": "r.Mount(\"/admin\", adminRouter())"},
+    {"at": "_examples/rest/main.go:235", "has": "func AdminOnly("}
+   ]
+  },
+  {
+   "name": "REST example: in-memory store",
+   "type": "database",
+   "inside": "REST example API",
+   "members": [
+    "_examples/rest/main.go::dbNewArticle", "_examples/rest/main.go::dbGetArticle",
+    "_examples/rest/main.go::dbGetArticleBySlug", "_examples/rest/main.go::dbUpdateArticle",
+    "_examples/rest/main.go::dbRemoveArticle", "_examples/rest/main.go::dbGetUser"
+   ],
+   "what": "In-memory mock persistence functions operating on package-level fixture slices of articles and users.",
+   "proof": [
+    {"at": "_examples/rest/main.go:469", "has": "func dbNewArticle("},
+    {"at": "_examples/rest/main.go:513", "has": "func dbGetUser("}
+   ]
+  },
+  {
+   "name": "REST example: Article",
+   "type": "entità",
+   "inside": "REST example API",
+   "on": ["REST example: in-memory store"],
+   "members": [
+    "_examples/rest/main.go::Article",
+    "_examples/rest/main.go::articles",
+    "store:rest-example memory/articles"
+   ],
+   "what": "Article domain struct and mutable in-memory fixture slice seeded with five entries.",
+   "proof": [
+    {"at": "_examples/rest/main.go:447", "has": "type Article struct"},
+    {"at": "_examples/rest/main.go:455", "has": "var articles = []*Article{"}
+   ]
+  },
+  {
+   "name": "REST example: User",
+   "type": "entità",
+   "inside": "REST example API",
+   "on": ["REST example: in-memory store"],
+   "members": [
+    "_examples/rest/main.go::User",
+    "_examples/rest/main.go::users",
+    "store:rest-example memory/users"
+   ],
+   "what": "User domain struct and read-only in-memory fixture slice used to embed author details into ArticleResponse payloads.",
+   "proof": [
+    {"at": "_examples/rest/main.go:440", "has": "type User struct"},
+    {"at": "_examples/rest/main.go:464", "has": "var users = []*User{"}
+   ]
+  },
+  {
+   "name": "REST example: generated route docs",
+   "type": "filesystem",
+   "inside": "REST example API",
+   "members": ["_examples/rest/routes.json", "_examples/rest/routes.md"],
+   "what": "Generated JSON and Markdown route documentation snapshots produced by docgen when running the REST example with -routes.",
+   "proof": [
+    {"at": "_examples/rest/main.go:4", "has": "Also check routes.json for the generated docs"},
+    {"at": "_examples/rest/routes.md:3", "has": "Welcome to the chi/_examples/rest generated docs."}
+   ]
+  },
+
+  {
+   "name": "Versioned API example",
+   "type": "servizio o API",
+   "inside": "chi",
+   "members": ["_examples/versions"],
+   "what": "Standalone nested Go module (versions) demonstrating multi-version API routing (/v1, /v2, /v3), streaming lists and per-version presenters on port 3333.",
+   "proof": [
+    {"at": "_examples/versions/go.mod:1", "has": "module versions"},
+    {"at": "_examples/versions/main.go:48", "has": "http.ListenAndServe(\":3333\", r)"}
+   ]
+  },
+  {
+   "name": "Versioned API: routes",
+   "type": "servizio o API",
+   "inside": "Versioned API example",
+   "members": ["_examples/versions/main.go"],
+   "routes": [
+    "GET /v3/articles", "GET /v3/articles/{articleID}",
+    "GET /v2/articles", "GET /v2/articles/{articleID}",
+    "GET /v1/articles", "GET /v1/articles/{articleID}"
+   ],
+   "what": "HTTP server mounting the shared articleRouter under /v3, /v2 and /v1 with version context middleware, simulated v1 random errors and channel-based article streaming.",
+   "proof": [
+    {"at": "_examples/versions/main.go:30", "has": "r.Route(\"/v3\""},
+    {"at": "_examples/versions/main.go:60", "has": "func articleRouter()"}
+   ]
+  },
+  {
+   "name": "Versioned API: Article",
+   "type": "entità",
+   "inside": "Versioned API example",
+   "members": ["_examples/versions/data/article.go", "_examples/versions/data/errors.go"],
+   "what": "Shared Article data model and domain error definitions used across API versions v1, v2 and v3.",
+   "proof": [
+    {"at": "_examples/versions/data/article.go:4", "has": "type Article struct"},
+    {"at": "_examples/versions/data/errors.go:11", "has": "ErrUnauthorized"}
+   ]
+  },
+  {
+   "name": "Versioned API: version presenters",
+   "type": "funzionalità",
+   "inside": "Versioned API example",
+   "members": [
+    "_examples/versions/presenter/v1/article.go",
+    "_examples/versions/presenter/v2/article.go",
+    "_examples/versions/presenter/v3/article.go"
+   ],
+   "what": "Version-specific render.Renderer presenters shaping Article payloads for v1, v2 and v3, including auth-gated custom_data in v3.",
+   "proof": [
+    {"at": "_examples/versions/presenter/v1/article.go:10", "has": "type Article struct"},
+    {"at": "_examples/versions/presenter/v3/article.go:30", "has": "r.Context().Value(\"auth\")"}
+   ]
+  },
+
+  {
+   "name": "Root-module examples",
+   "type": "altro",
+   "inside": "chi",
+   "members": [
+    "_examples/custom-handler", "_examples/custom-method", "_examples/fileserver",
+    "_examples/graceful", "_examples/hello-world", "_examples/limits",
+    "_examples/logging", "_examples/pathvalue", "_examples/router-walk",
+    "_examples/todos-resource"
+   ],
+   "what": "Ten standalone example main packages under _examples/ belonging to the root module (skipped by ./... because of the leading underscore).",
+   "proof": [
+    {"at": "_examples/README.md:1", "has": "chi examples"},
+    {"at": "_examples/hello-world/main.go:10", "has": "func main()"}
+   ]
+  },
+  {
+   "name": "Hello world example",
+   "type": "servizio o API",
+   "inside": "Root-module examples",
+   "members": ["_examples/hello-world/main.go"],
+   "routes": ["GET /"],
+   "what": "Minimal HTTP server using RequestID, Logger and Recoverer on port 3333.",
+   "proof": [
+    {"at": "_examples/hello-world/main.go:16", "has": "r.Get(\"/\""},
+    {"at": "_examples/hello-world/main.go:20", "has": "http.ListenAndServe(\":3333\", r)"}
+   ]
+  },
+  {
+   "name": "Custom handler example",
+   "type": "servizio o API",
+   "inside": "Root-module examples",
+   "members": ["_examples/custom-handler/main.go"],
+   "routes": ["GET /"],
+   "what": "Example HTTP server wrapping an error-returning handler type that responds 503 on error.",
+   "proof": [
+    {"at": "_examples/custom-handler/main.go:10", "has": "type Handler func("},
+    {"at": "_examples/custom-handler/main.go:22", "has": "r.Method(\"GET\", \"/\""}
+   ]
+  },
+  {
+   "name": "Custom HTTP method example",
+   "type": "servizio o API",
+   "inside": "Root-module examples",
+   "members": ["_examples/custom-method/main.go"],
+   "routes": ["GET /", "LINK /link", "WOOHOO /woo", "* /everything"],
+   "what": "Example HTTP server registering custom HTTP methods LINK, UNLINK and WOOHOO via chi.RegisterMethod on port 3333.",
+   "proof": [
+    {"at": "_examples/custom-method/main.go:11", "has": "chi.RegisterMethod(\"LINK\")"},
+    {"at": "_examples/custom-method/main.go:23", "has": "r.MethodFunc(\"LINK\", \"/link\""}
+   ]
+  },
+  {
+   "name": "File server example",
+   "type": "servizio o API",
+   "inside": "Root-module examples",
+   "members": ["_examples/fileserver/main.go"],
+   "routes": ["GET /", "GET /files", "GET /files/*"],
+   "what": "Example HTTP server serving static files from the ./data directory under /files on port 3333.",
+   "proof": [
+    {"at": "_examples/fileserver/main.go:41", "has": "FileServer(r, \"/files\", filesDir)"},
+    {"at": "_examples/fileserver/main.go:48", "has": "func FileServer("}
+   ]
+  },
+  {
+   "name": "File server static data",
+   "type": "filesystem",
+   "inside": "File server example",
+   "members": ["_examples/fileserver/data"],
+   "what": "Local data directory containing notes.txt served over HTTP by the fileserver example.",
+   "proof": [
+    {"at": "_examples/fileserver/main.go:40", "has": "filepath.Join(workDir, \"data\")"},
+    {"at": "_examples/fileserver/data/notes.txt:1", "has": "Notessszzz"}
+   ]
+  },
+  {
+   "name": "Graceful shutdown example",
+   "type": "servizio o API",
+   "inside": "Root-module examples",
+   "members": ["_examples/graceful/main.go"],
+   "routes": ["GET /", "GET /slow"],
+   "what": "Example HTTP server on 0.0.0.0:3333 listening for SIGINT and SIGTERM and draining active requests with a 30-second shutdown timeout.",
+   "proof": [
+    {"at": "_examples/graceful/main.go:19", "has": "0.0.0.0:3333"},
+    {"at": "_examples/graceful/main.go:22", "has": "signal.NotifyContext"}
+   ]
+  },
+  {
+   "name": "Limits example",
+   "type": "servizio o API",
+   "inside": "Root-module examples",
+   "members": ["_examples/limits/main.go"],
+   "routes": ["GET /", "GET /ping", "GET /panic", "GET /slow", "GET /throttled"],
+   "what": "Example HTTP server on port 3333 demonstrating Timeout (2.5s and 30s) and Throttle(1) middleware groups.",
+   "proof": [
+    {"at": "_examples/limits/main.go:43", "has": "middleware.Timeout(2500 * time.Millisecond)"},
+    {"at": "_examples/limits/main.go:69", "has": "middleware.Throttle(1)"}
+   ]
+  },
+  {
+   "name": "PathValue example",
+   "type": "servizio o API",
+   "inside": "Root-module examples",
+   "members": ["_examples/pathvalue/main.go"],
+   "routes": ["GET /users/{userID}"],
+   "what": "Example HTTP server on port 3333 reading chi URL parameters via Go 1.22+ http.Request.PathValue.",
+   "proof": [
+    {"at": "_examples/pathvalue/main.go:14", "has": "r.Get(\"/users/{userID}\""},
+    {"at": "_examples/pathvalue/main.go:21", "has": "r.PathValue(\"userID\")"}
+   ]
+  },
+  {
+   "name": "Todos resource example",
+   "type": "servizio o API",
+   "inside": "Root-module examples",
+   "members": ["_examples/todos-resource"],
+   "routes": [
+    "GET /",
+    "GET /users", "POST /users", "PUT /users", "GET /users/{id}", "PUT /users/{id}", "DELETE /users/{id}",
+    "GET /todos", "POST /todos", "PUT /todos", "GET /todos/{id}", "PUT /todos/{id}", "DELETE /todos/{id}", "GET /todos/{id}/sync"
+   ],
+   "what": "Example HTTP server on port 3333 organizing /users and /todos subrouters as struct resource types.",
+   "proof": [
+    {"at": "_examples/todos-resource/main.go:26", "has": "r.Mount(\"/users\""},
+    {"at": "_examples/todos-resource/main.go:27", "has": "r.Mount(\"/todos\""}
+   ]
+  },
+  {
+   "name": "Router walk CLI example",
+   "type": "funzionalità",
+   "inside": "Root-module examples",
+   "members": ["_examples/router-walk/main.go"],
+   "routes": ["GET /", "GET /road/left", "POST /road/right", "PUT /ping"],
+   "what": "Command-line program that registers sample routes and prints them to stdout via chi.Walk without starting an HTTP server.",
+   "proof": [
+    {"at": "_examples/router-walk/main.go:34", "has": "chi.Walk(r, walkFunc)"}
+   ]
+  },
+  {
+   "name": "Logging example stub",
+   "type": "altro",
+   "inside": "Root-module examples",
+   "members": ["_examples/logging/main.go"],
+   "what": "Empty main function redirecting readers to the external github.com/go-chi/httplog repository.",
+   "proof": [
+    {"at": "_examples/logging/main.go:3", "has": "https://github.com/go-chi/httplog"}
+   ]
+  },
+
+  {
+   "name": "Test suite",
+   "type": "altro",
+   "inside": "chi",
+   "members": [
+    "context_test.go", "mux_test.go", "path_value_test.go", "pattern_test.go", "tree_test.go",
+    "middleware/basic_auth_test.go", "middleware/clean_path_test.go",
+    "middleware/client_ip_bench_test.go", "middleware/client_ip_example_test.go",
+    "middleware/client_ip_test.go", "middleware/compress_test.go",
+    "middleware/content_charset_test.go", "middleware/content_encoding_test.go",
+    "middleware/content_type_test.go", "middleware/deprecation_test.go",
+    "middleware/get_head_test.go", "middleware/heartbeat_test.go",
+    "middleware/logger_test.go", "middleware/maybe_test.go",
+    "middleware/middleware_test.go", "middleware/path_rewrite_test.go",
+    "middleware/realip_test.go", "middleware/recoverer_test.go",
+    "middleware/request_id_test.go", "middleware/request_size_test.go",
+    "middleware/route_headers_test.go", "middleware/strip_test.go",
+    "middleware/sunset_test.go", "middleware/supress_notfound_test.go",
+    "middleware/terminal_test.go", "middleware/throttle_test.go",
+    "middleware/url_format_test.go", "middleware/value_test.go",
+    "middleware/wrap_writer_readfrom_test.go", "middleware/wrap_writer_test.go",
+    "testdata"
+   ],
+   "what": "Go testing suite covering the root router package and middleware subpackage with unit tests, benchmarks, testable examples and a local HTTP/2 TLS test.",
+   "proof": [
+    {"at": "mux_test.go:16", "has": "func TestMuxBasic("},
+    {"at": "middleware/middleware_test.go:81", "has": "func TestWrapWriterHTTP2("}
+   ]
+  },
+  {
+   "name": "Test TLS certificates",
+   "type": "filesystem",
+   "inside": "Test suite",
+   "members": ["testdata"],
+   "what": "Self-signed TLS certificate and key directory read by TestWrapWriterHTTP2 to serve an HTTP/2 test listener on port 7072.",
+   "proof": [
+    {"at": "middleware/middleware_test.go:22", "has": "testdataDir = path.Join("},
+    {"at": "middleware/middleware_test.go:117", "has": "server.ListenAndServeTLS"}
+   ]
+  },
+
+  {
+   "name": "Build and CI automation",
+   "type": "altro",
+   "inside": "chi",
+   "members": [".github", "Makefile"],
+   "what": "Makefile targets, GitHub Actions CI matrix workflow and repository sponsorship configuration.",
+   "proof": [
+    {"at": ".github/workflows/ci.yml:11", "has": "name: Test"},
+    {"at": "Makefile:9", "has": "test:"}
+   ]
+  },
+  {
+   "name": "CI workflow",
+   "type": "altro",
+   "inside": "Build and CI automation",
+   "on": ["Github Actions"],
+   "members": [".github/workflows/ci.yml"],
+   "what": "GitHub Actions test workflow running go get -d -t ./... and make test across Go 1.24.x through 1.27.x on Ubuntu and Windows.",
+   "proof": [
+    {"at": ".github/workflows/ci.yml:23", "has": "go-version: [1.24.x, 1.25.x, 1.26.x, 1.27.x]"},
+    {"at": ".github/workflows/ci.yml:42", "has": "make test"}
+   ]
+  },
+  {
+   "name": "Makefile",
+   "type": "altro",
+   "inside": "Build and CI automation",
+   "members": ["Makefile"],
+   "what": "Build and task file defining test, test-router, test-middleware, docs (docsify-cli over missing ./docs) and banner targets.",
+   "proof": [
+    {"at": "Makefile:14", "has": "go test -race -v ."},
+    {"at": "Makefile:22", "has": "npx docsify-cli serve ./docs"}
+   ]
+  },
+  {
+   "name": "Funding settings",
+   "type": "altro",
+   "inside": "Build and CI automation",
+   "members": [".github/FUNDING.yml"],
+   "what": "GitHub Sponsors metadata declaring maintainer funding target pkieltyka.",
+   "proof": [
+    {"at": ".github/FUNDING.yml:3", "has": "github: [pkieltyka]"}
+   ]
+  },
+
+  {
+   "name": "Developer",
+   "type": "attore",
+   "position": "external",
+   "evidence": ["CONTRIBUTING.md:20", "_examples/README.md:22", ".github/workflows/ci.yml:2"],
+   "what": "Software engineer integrating chi into a Go service, running tests or examples locally, inspecting pprof diagnostics or pushing repository changes.",
+   "proof": [
+    {"at": "CONTRIBUTING.md:20", "has": "Run `go test`"},
+    {"at": "_examples/README.md:22", "has": "go run *.go"}
+   ]
+  },
+  {
+   "name": "API consumer",
+   "type": "attore",
+   "position": "external",
+   "evidence": ["_examples/README.md:24", "_examples/rest/main.go:13", "_examples/fileserver/main.go:9"],
+   "what": "Person or HTTP client sending requests (such as curl calls) to a chi-powered server or example API.",
+   "proof": [
+    {"at": "_examples/README.md:24", "has": "curl -v http://localhost:3333/"},
+    {"at": "_examples/rest/main.go:16", "has": "curl http://localhost:3333/articles"}
+   ]
+  },
+  {
+   "name": "Github Actions",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "github.actions",
+   "family": "provider",
+   "role": "continuous integration runner",
+   "mode": "workflow file triggered on push and pull request events",
+   "evidence": [".github/workflows/ci.yml:11", ".github/workflows/ci.yml:26"],
+   "what": "Hosted CI service executing the Ubuntu and Windows Go test matrix on pushes and pull requests.",
+   "proof": [
+    {"at": ".github/workflows/ci.yml:26", "has": "runs-on: ${{ matrix.os }}"}
+   ]
+  }
+ ],
+ "flows": [
+  {
+   "name": "HTTP request routing and middleware dispatch",
+   "area": "funzioni principali",
+   "types": ["funzionale", "tecnico"],
+   "nodes": ["API consumer", "Route multiplexer and radix tree", "Routing context and middleware chain"],
+   "arrows": [
+    {"from": "API consumer", "to": "Route multiplexer and radix tree", "data": "incoming HTTP request", "kind": "attiva", "cite": "mux.go:63", "has": "func (mx *Mux) ServeHTTP"},
+    {"from": "Route multiplexer and radix tree", "to": "Routing context and middleware chain", "data": "pooled routing context acquisition and reset", "kind": "chiama", "cite": "mux.go:81", "has": "rctx = mx.pool.Get().(*Context)"},
+    {"from": "Route multiplexer and radix tree", "to": "Routing context and middleware chain", "data": "middleware stack wrapping routeHTTP", "kind": "chiama", "cite": "mux.go:526", "has": "mx.handler = chain(mx.middlewares"},
+    {"from": "Routing context and middleware chain", "to": "Route multiplexer and radix tree", "data": "matched URL parameters and route pattern", "kind": "legge", "cite": "mux.go:485", "has": "rctx.URLParams.Keys"},
+    {"from": "Route multiplexer and radix tree", "to": "API consumer", "data": "endpoint handler response or 404/405 status", "kind": "trasferisce", "cite": "mux.go:491", "has": "h.ServeHTTP(w, r)"}
+   ],
+   "entries": [{"node": "Route multiplexer and radix tree", "kind": "rotta", "what": "Mux.ServeHTTP invoked for any HTTP request"}],
+   "effects": [{"node": "API consumer", "kind": "returned value", "what": "response from matched handler, 404 Not Found, or 405 Method Not Allowed with Allow header"}]
+  },
+  {
+   "name": "HTTP Basic authentication check",
+   "area": "accesso e identità",
+   "types": ["funzionale", "tecnico"],
+   "nodes": ["API consumer", "HTTP Basic authentication", "Route multiplexer and radix tree"],
+   "arrows": [
+    {"from": "API consumer", "to": "HTTP Basic authentication", "data": "Authorization Basic credentials header", "kind": "attiva", "cite": "middleware/basic_auth.go:13", "has": "r.BasicAuth()"},
+    {"from": "HTTP Basic authentication", "to": "Route multiplexer and radix tree", "data": "authenticated HTTP request passed to next handler", "kind": "chiama", "cite": "middleware/basic_auth.go:25", "has": "next.ServeHTTP(w, r)"},
+    {"from": "HTTP Basic authentication", "to": "API consumer", "data": "401 Unauthorized with WWW-Authenticate realm challenge", "kind": "trasferisce", "cite": "middleware/basic_auth.go:31", "has": "WWW-Authenticate"}
+   ],
+   "entries": [{"node": "HTTP Basic authentication", "kind": "rotta", "what": "HTTP request passing through middleware.BasicAuth"}],
+   "effects": [
+    {"node": "Route multiplexer and radix tree", "kind": "state change", "what": "authorized request continues down the handler chain"},
+    {"node": "API consumer", "kind": "returned value", "what": "401 Unauthorized response when credentials are missing or invalid"}
+   ]
+  },
+  {
+   "name": "Request logging, tracing and panic recovery",
+   "area": "esercizio",
+   "types": ["tecnico"],
+   "nodes": ["API consumer", "Request logging and recovery", "Route multiplexer and radix tree"],
+   "arrows": [
+    {"from": "API consumer", "to": "Request logging and recovery", "data": "incoming HTTP request and optional X-Request-Id header", "kind": "attiva", "cite": "middleware/request_id.go:70", "has": "r.Header.Get(RequestIDHeader)"},
+    {"from": "Request logging and recovery", "to": "Route multiplexer and radix tree", "data": "request with ID and LogEntry plus wrapped ResponseWriter", "kind": "chiama", "cite": "middleware/logger.go:55", "has": "next.ServeHTTP(ww, WithLogEntry(r, entry))"},
+    {"from": "Request logging and recovery", "to": "API consumer", "data": "HTTP 500 response when a downstream handler panics", "kind": "trasferisce", "cite": "middleware/recoverer.go:40", "has": "http.StatusInternalServerError"}
+   ],
+   "entries": [{"node": "Request logging and recovery", "kind": "rotta", "what": "HTTP request wrapped by RequestID, Logger and Recoverer"}],
+   "effects": [
+    {"node": "Request logging and recovery", "kind": "returned value", "what": "formatted request log line written to stdout and panic stack trace written to stderr"},
+    {"node": "API consumer", "kind": "returned value", "what": "normal response or 500 Internal Server Error on recovered panic"}
+   ]
+  },
+  {
+   "name": "Runtime profiling and variable inspection",
+   "area": "amministrazione",
+   "types": ["tecnico", "operativo"],
+   "nodes": ["Developer", "Profiler subrouter", "Route multiplexer and radix tree", "Client IP and request guards"],
+   "arrows": [
+    {"from": "Developer", "to": "Profiler subrouter", "data": "request to /pprof/* or /vars", "kind": "attiva", "cite": "middleware/profiler.go:33", "has": "pprof.Index"},
+    {"from": "Profiler subrouter", "to": "Route multiplexer and radix tree", "data": "subrouter registration of pprof and expvar handlers", "kind": "usa", "cite": "middleware/profiler.go:23", "has": "chi.NewRouter()"},
+    {"from": "Profiler subrouter", "to": "Client IP and request guards", "data": "NoCache middleware applied to diagnostic responses", "kind": "chiama", "cite": "middleware/profiler.go:24", "has": "r.Use(NoCache)"},
+    {"from": "Profiler subrouter", "to": "Developer", "data": "CPU/heap/goroutine profiles, trace data or expvar JSON", "kind": "trasferisce", "cite": "middleware/profiler.go:38", "has": "expvar.Handler()"}
+   ],
+   "entries": [{"node": "Profiler subrouter", "kind": "rotta", "what": "GET / and /pprof/*, /vars on mounted middleware.Profiler()"}],
+   "effects": [{"node": "Developer", "kind": "returned value", "what": "pprof diagnostic output or expvar metrics with no-cache headers"}]
+  },
+  {
+   "name": "Article CRUD in the REST example",
+   "area": "funzioni principali",
+   "types": ["funzionale"],
+   "nodes": [
+    "API consumer", "REST example: server", "REST example: article routes",
+    "REST example: in-memory store", "REST example: Article", "REST example: User"
+   ],
+   "arrows": [
+    {"from": "API consumer", "to": "REST example: server", "data": "HTTP request to /articles endpoints on port 3333", "kind": "attiva", "cite": "_examples/rest/main.go:111", "has": "http.ListenAndServe(\":3333\", r)"},
+    {"from": "REST example: server", "to": "REST example: article routes", "data": "dispatched /articles request", "kind": "chiama", "cite": "_examples/rest/main.go:79", "has": "r.Route(\"/articles\""},
+    {"from": "REST example: article routes", "to": "REST example: in-memory store", "data": "article lookup by ID or slug", "kind": "chiama", "cite": "_examples/rest/main.go:130", "has": "dbGetArticle(articleID)"},
+    {"from": "REST example: article routes", "to": "REST example: in-memory store", "data": "article creation, update or deletion", "kind": "chiama", "cite": "_examples/rest/main.go:163", "has": "dbNewArticle(article)"},
+    {"from": "REST example: in-memory store", "to": "REST example: Article", "data": "created, updated or removed article record", "kind": "scrive", "cite": "_examples/rest/main.go:471", "has": "articles = append(articles, article)"},
+    {"from": "REST example: Article", "to": "REST example: in-memory store", "data": "stored articles for listing, search and lookup", "kind": "legge", "cite": "_examples/rest/main.go:476", "has": "for _, a := range articles"},
+    {"from": "REST example: User", "to": "REST example: in-memory store", "data": "author user fixture by UserID", "kind": "legge", "cite": "_examples/rest/main.go:514", "has": "for _, u := range users"},
+    {"from": "REST example: in-memory store", "to": "REST example: article routes", "data": "article and author user data for response rendering", "kind": "trasferisce", "cite": "_examples/rest/main.go:364", "has": "dbGetUser(resp.UserID)"},
+    {"from": "REST example: article routes", "to": "API consumer", "data": "JSON article or article list response, or 400/404/422 error payload", "kind": "trasferisce", "cite": "_examples/rest/main.go:179", "has": "NewArticleResponse(article)"}
+   ],
+   "entries": [{"node": "REST example: article routes", "kind": "rotta", "what": "GET/POST /articles, GET /articles/search, GET/PUT/DELETE /articles/{articleID}, GET /articles/{articleSlug}"}],
+   "effects": [
+    {"node": "REST example: Article", "kind": "state change", "what": "in-memory articles slice updated on create, update or delete"},
+    {"node": "API consumer", "kind": "returned value", "what": "JSON representation of articles with embedded user role and elapsed field"}
+   ]
+  },
+  {
+   "name": "Administrator route access in the REST example",
+   "area": "amministrazione",
+   "types": ["funzionale"],
+   "nodes": ["API consumer", "REST example: server", "REST example: admin routes"],
+   "arrows": [
+    {"from": "API consumer", "to": "REST example: server", "data": "GET request under /admin", "kind": "attiva", "cite": "_examples/rest/main.go:97", "has": "r.Mount(\"/admin\", adminRouter())"},
+    {"from": "REST example: server", "to": "REST example: admin routes", "data": "mounted subrouter dispatch", "kind": "chiama", "cite": "_examples/rest/main.go:221", "has": "r.Use(AdminOnly)"},
+    {"from": "REST example: admin routes", "to": "API consumer", "data": "403 Forbidden when acl.admin is absent, or admin text response", "kind": "trasferisce", "cite": "_examples/rest/main.go:239", "has": "http.StatusForbidden"}
+   ],
+   "entries": [{"node": "REST example: admin routes", "kind": "rotta", "what": "GET /admin, GET /admin/accounts, GET /admin/users/{userId}"}],
+   "effects": [{"node": "API consumer", "kind": "returned value", "what": "403 Forbidden (no middleware sets acl.admin) or admin index/accounts/user text"}]
+  },
+  {
+   "name": "Route documentation generation in the REST example",
+   "area": "esercizio",
+   "types": ["devops"],
+   "nodes": ["Developer", "REST example: server"],
+   "arrows": [
+    {"from": "Developer", "to": "REST example: server", "data": "-routes command-line flag", "kind": "attiva", "cite": "_examples/rest/main.go:53", "has": "flag.Bool(\"routes\""},
+    {"from": "REST example: server", "to": "Developer", "data": "Markdown route tree printed to stdout via docgen", "kind": "trasferisce", "cite": "_examples/rest/main.go:104", "has": "docgen.MarkdownRoutesDoc"}
+   ],
+   "entries": [{"node": "REST example: server", "kind": "comando", "what": "go run . -routes"}],
+   "effects": [{"node": "Developer", "kind": "returned value", "what": "generated Markdown route documentation printed to stdout and process exits without starting the server"}]
+  },
+  {
+   "name": "Versioned article rendering and streaming",
+   "area": "funzioni principali",
+   "types": ["funzionale"],
+   "nodes": ["API consumer", "Versioned API: routes", "Versioned API: Article", "Versioned API: version presenters"],
+   "arrows": [
+    {"from": "API consumer", "to": "Versioned API: routes", "data": "GET request to /v1, /v2 or /v3 articles endpoints", "kind": "attiva", "cite": "_examples/versions/main.go:30", "has": "r.Route(\"/v3\""},
+    {"from": "Versioned API: routes", "to": "Versioned API: Article", "data": "in-memory article construction", "kind": "usa", "cite": "_examples/versions/main.go:77", "has": "&data.Article{"},
+    {"from": "Versioned API: routes", "to": "Versioned API: version presenters", "data": "article wrapped in v1, v2 or v3 presenter", "kind": "chiama", "cite": "_examples/versions/main.go:91", "has": "v3.NewArticleResponse(article)"},
+    {"from": "Versioned API: version presenters", "to": "Versioned API: Article", "data": "embedded base article fields", "kind": "usa", "cite": "_examples/versions/presenter/v3/article.go:13", "has": "*data.Article"},
+    {"from": "Versioned API: routes", "to": "API consumer", "data": "streamed channel list or single versioned JSON/XML article", "kind": "trasferisce", "cite": "_examples/versions/main.go:100", "has": "render.Respond(w, r, articles)"}
+   ],
+   "entries": [{"node": "Versioned API: routes", "kind": "rotta", "what": "GET /v{1,2,3}/articles and GET /v{1,2,3}/articles/{articleID}"}],
+   "effects": [{"node": "API consumer", "kind": "returned value", "what": "version-shaped article payload, streamed list, or simulated random error on v1"}]
+  },
+  {
+   "name": "Authenticated field visibility in API v3",
+   "area": "accesso e identità",
+   "types": ["funzionale"],
+   "nodes": ["API consumer", "Versioned API: routes", "Versioned API: version presenters"],
+   "arrows": [
+    {"from": "API consumer", "to": "Versioned API: routes", "data": "GET /v3/articles/1 with optional ?auth query flag", "kind": "attiva", "cite": "_examples/versions/main.go:119", "has": "r.URL.Query().Get(\"auth\")"},
+    {"from": "Versioned API: routes", "to": "Versioned API: version presenters", "data": "request context carrying auth boolean", "kind": "chiama", "cite": "_examples/versions/main.go:139", "has": "render.Render(w, r, payload)"},
+    {"from": "Versioned API: version presenters", "to": "API consumer", "data": "custom_data included only when auth context key is present", "kind": "trasferisce", "cite": "_examples/versions/presenter/v3/article.go:30", "has": "r.Context().Value(\"auth\")"}
+   ],
+   "entries": [{"node": "Versioned API: routes", "kind": "rotta", "what": "GET /v3/articles/{articleID}?auth=true"}],
+   "effects": [{"node": "API consumer", "kind": "returned value", "what": "v3 Article JSON/XML exposing custom_data only when ?auth is non-empty"}]
+  },
+  {
+   "name": "Static file serving in the fileserver example",
+   "area": "funzioni principali",
+   "types": ["funzionale"],
+   "nodes": ["API consumer", "File server example", "File server static data"],
+   "arrows": [
+    {"from": "API consumer", "to": "File server example", "data": "GET request for /files or /files/*", "kind": "attiva", "cite": "_examples/fileserver/main.go:41", "has": "FileServer(r, \"/files\", filesDir)"},
+    {"from": "File server static data", "to": "File server example", "data": "directory listing and notes.txt file contents from ./data", "kind": "legge", "cite": "_examples/fileserver/main.go:40", "has": "filepath.Join(workDir, \"data\")"},
+    {"from": "File server example", "to": "API consumer", "data": "301 redirect from /files to /files/ or static file bytes", "kind": "trasferisce", "cite": "_examples/fileserver/main.go:62", "has": "http.FileServer(root)"}
+   ],
+   "entries": [{"node": "File server example", "kind": "rotta", "what": "GET /files and GET /files/*"}],
+   "effects": [{"node": "API consumer", "kind": "returned value", "what": "directory listing or contents of _examples/fileserver/data/notes.txt"}]
+  },
+  {
+   "name": "Request timeout and concurrency throttling in the limits example",
+   "area": "esercizio",
+   "types": ["tecnico"],
+   "nodes": ["API consumer", "Limits example", "Client IP and request guards"],
+   "arrows": [
+    {"from": "API consumer", "to": "Limits example", "data": "GET request to /slow or /throttled", "kind": "attiva", "cite": "_examples/limits/main.go:91", "has": "http.ListenAndServe(\":3333\", r)"},
+    {"from": "Limits example", "to": "Client IP and request guards", "data": "2.5s and 30s deadline enforcement via Timeout", "kind": "chiama", "cite": "_examples/limits/main.go:43", "has": "middleware.Timeout(2500 * time.Millisecond)"},
+    {"from": "Limits example", "to": "Client IP and request guards", "data": "single in-flight request ceiling via Throttle(1)", "kind": "chiama", "cite": "_examples/limits/main.go:69", "has": "middleware.Throttle(1)"},
+    {"from": "Limits example", "to": "API consumer", "data": "200 processed output, 429 Too Many Requests or 504 Gateway Timeout", "kind": "trasferisce", "cite": "_examples/limits/main.go:76", "has": "w.WriteHeader(504)"}
+   ],
+   "entries": [{"node": "Limits example", "kind": "rotta", "what": "GET /slow and GET /throttled"}],
+   "effects": [{"node": "API consumer", "kind": "returned value", "what": "processed response, 504 on deadline exceeded, or throttle rejection"}]
+  },
+  {
+   "name": "Graceful server shutdown on OS signals",
+   "area": "esercizio",
+   "types": ["operativo", "tecnico"],
+   "nodes": ["Developer", "Graceful shutdown example", "Route multiplexer and radix tree"],
+   "arrows": [
+    {"from": "Developer", "to": "Graceful shutdown example", "data": "SIGINT or SIGTERM process signal", "kind": "attiva", "cite": "_examples/graceful/main.go:22", "has": "signal.NotifyContext"},
+    {"from": "Graceful shutdown example", "to": "Route multiplexer and radix tree", "data": "in-flight request routing on / and /slow", "kind": "chiama", "cite": "_examples/graceful/main.go:46", "has": "chi.NewRouter()"},
+    {"from": "Graceful shutdown example", "to": "Developer", "data": "graceful server drain with 30-second timeout", "kind": "trasferisce", "cite": "_examples/graceful/main.go:40", "has": "server.Shutdown(shutdownCtx)"}
+   ],
+   "entries": [{"node": "Graceful shutdown example", "kind": "evento del sistema operativo", "what": "SIGINT or SIGTERM delivered to the server process"}],
+   "effects": [{"node": "Graceful shutdown example", "kind": "state change", "what": "HTTP server stops accepting new connections and drains in-flight requests up to 30 seconds"}]
+  },
+  {
+   "name": "Todos and users resource routing",
+   "area": "funzioni principali",
+   "types": ["funzionale"],
+   "nodes": ["API consumer", "Todos resource example", "Route multiplexer and radix tree"],
+   "arrows": [
+    {"from": "API consumer", "to": "Todos resource example", "data": "HTTP requests under /users and /todos", "kind": "attiva", "cite": "_examples/todos-resource/main.go:29", "has": "http.ListenAndServe(\":3333\", r)"},
+    {"from": "Todos resource example", "to": "Route multiplexer and radix tree", "data": "subrouter mounting of usersResource and todosResource", "kind": "chiama", "cite": "_examples/todos-resource/main.go:27", "has": "r.Mount(\"/todos\""},
+    {"from": "Todos resource example", "to": "API consumer", "data": "stub plain-text resource response", "kind": "trasferisce", "cite": "_examples/todos-resource/todos.go:32", "has": "todos list of stuff.."}
+   ],
+   "entries": [{"node": "Todos resource example", "kind": "rotta", "what": "HTTP requests to /users/* and /todos/*"}],
+   "effects": [{"node": "API consumer", "kind": "returned value", "what": "plain-text stub response from resource method handlers"}]
+  },
+  {
+   "name": "Custom HTTP method registration and dispatch",
+   "area": "funzioni principali",
+   "types": ["funzionale"],
+   "nodes": ["API consumer", "Custom HTTP method example", "Route multiplexer and radix tree"],
+   "arrows": [
+    {"from": "Custom HTTP method example", "to": "Route multiplexer and radix tree", "data": "LINK, UNLINK and WOOHOO method registration at init", "kind": "chiama", "cite": "_examples/custom-method/main.go:11", "has": "chi.RegisterMethod(\"LINK\")"},
+    {"from": "API consumer", "to": "Custom HTTP method example", "data": "LINK /link, WOOHOO /woo or /everything HTTP request", "kind": "attiva", "cite": "_examples/custom-method/main.go:23", "has": "r.MethodFunc(\"LINK\", \"/link\""},
+    {"from": "Custom HTTP method example", "to": "API consumer", "data": "custom method response text", "kind": "trasferisce", "cite": "_examples/custom-method/main.go:24", "has": "custom link method"}
+   ],
+   "entries": [
+    {"node": "Custom HTTP method example", "kind": "avvio di un processo", "what": "package init registering LINK, UNLINK and WOOHOO"},
+    {"node": "Custom HTTP method example", "kind": "rotta", "what": "LINK /link, WOOHOO /woo, GET / and * /everything"}
+   ],
+   "effects": [{"node": "API consumer", "kind": "returned value", "what": "200 response for registered custom HTTP methods"}]
+  },
+  {
+   "name": "Route tree walk and printout",
+   "area": "funzioni principali",
+   "types": ["funzionale", "tecnico"],
+   "nodes": ["Developer", "Router walk CLI example", "Route multiplexer and radix tree"],
+   "arrows": [
+    {"from": "Developer", "to": "Router walk CLI example", "data": "CLI invocation of router-walk example", "kind": "attiva", "cite": "_examples/router-walk/main.go:11", "has": "func main()"},
+    {"from": "Router walk CLI example", "to": "Route multiplexer and radix tree", "data": "recursive route tree walk via chi.Walk", "kind": "chiama", "cite": "_examples/router-walk/main.go:34", "has": "chi.Walk(r, walkFunc)"},
+    {"from": "Router walk CLI example", "to": "Developer", "data": "method and normalized path printed to stdout", "kind": "trasferisce", "cite": "_examples/router-walk/main.go:30", "has": "fmt.Printf(\"%s %s\\n\", method, route)"}
+   ],
+   "entries": [{"node": "Router walk CLI example", "kind": "comando", "what": "go run main.go in _examples/router-walk"}],
+   "effects": [{"node": "Developer", "kind": "returned value", "what": "registered routes printed line by line to stdout"}]
+  },
+  {
+   "name": "Automated test matrix in CI",
+   "area": "esercizio",
+   "types": ["devops"],
+   "nodes": [
+    "Developer", "Github Actions", "CI workflow", "Makefile",
+    "Test suite", "Test TLS certificates", "Core router", "Middleware library"
+   ],
+   "arrows": [
+    {"from": "Developer", "to": "Github Actions", "data": "git push or pull request outside docs/**", "kind": "attiva", "cite": ".github/workflows/ci.yml:2", "has": "push:"},
+    {"from": "Github Actions", "to": "CI workflow", "data": "matrix job across Go 1.24.x-1.27.x and Ubuntu/Windows", "kind": "attiva", "cite": ".github/workflows/ci.yml:23", "has": "go-version: [1.24.x, 1.25.x, 1.26.x, 1.27.x]"},
+    {"from": "CI workflow", "to": "Makefile", "data": "make test invocation after go get -d -t ./...", "kind": "attiva", "cite": ".github/workflows/ci.yml:42", "has": "make test"},
+    {"from": "Makefile", "to": "Test suite", "data": "go test -race -v . and ./middleware after clearing test cache", "kind": "attiva", "cite": "Makefile:14", "has": "go test -race -v ."},
+    {"from": "Test suite", "to": "Core router", "data": "router, tree, context and pattern assertions", "kind": "chiama", "cite": "mux_test.go:99", "has": "m := NewRouter()"},
+    {"from": "Test suite", "to": "Middleware library", "data": "middleware unit, benchmark and example assertions", "kind": "chiama", "cite": "middleware/middleware_test.go:43", "has": "r.Use(New(&customMiddleware{}))"},
+    {"from": "Test TLS certificates", "to": "Test suite", "data": "self-signed certificate and key for HTTP/2 WrapResponseWriter test", "kind": "legge", "cite": "middleware/middleware_test.go:117", "has": "server.ListenAndServeTLS"}
+   ],
+   "entries": [{"node": "CI workflow", "kind": "evento del repository", "what": "push or pull_request on any branch outside docs/**"}],
+   "effects": [{"node": "CI workflow", "kind": "returned value", "what": "pass or fail status across 8 Go-version and OS matrix jobs"}]
+  }
+ ],
+ "areas": [
+  {"name": "accesso e identità", "present": true},
+  {"name": "funzioni principali", "present": true},
+  {"name": "pagamenti e abbonamenti", "present": false},
+  {"name": "dati dell'utente", "present": false},
+  {"name": "integrazioni esterne", "present": false},
+  {"name": "comunicazioni", "present": false},
+  {"name": "amministrazione", "present": true},
+  {"name": "esercizio", "present": true}
+ ],
+ "packages": [
+  {"path": ".", "manifest": "go.mod", "kind": "go-module"},
+  {"path": "_examples/rest", "manifest": "_examples/rest/go.mod", "kind": "go-module"},
+  {"path": "_examples/versions", "manifest": "_examples/versions/go.mod", "kind": "go-module"}
+ ],
+ "gaps": [
+  {"what": "Root documentation and repository files (README.md, CHANGELOG.md, CONTRIBUTING.md, LICENSE, SECURITY.md, .gitignore) and _examples/README.md and _examples/chi.svg have no node of their own.", "why": "Documentation, licence, logo asset and git settings."},
+  {"what": "Nested example modules _examples/rest and _examples/versions have no arrow to Core router or Middleware library in this checkout.", "why": "Their go.mod files pin published releases github.com/go-chi/chi/v5 v5.2.4 and v5.1.0 with no replace directive, so Go builds them against the published module proxy copy rather than the local root package."},
+  {"what": "The Go module proxy and npm registry are not external nodes.", "why": "go get -d -t ./... in CI and npx docsify-cli in Makefile:22 rely on tool defaults; no file of the project names a registry host."},
+  {"what": "Makefile:22 (docs target: npx docsify-cli serve ./docs) has no flow or docs node.", "why": "The ./docs directory does not exist at this commit and no Node/npm manifest is present."},
+  {"what": "REST example: generated route docs (_examples/rest/routes.json and routes.md) are not written directly to disk by Go code.", "why": "_examples/rest/main.go:104 prints MarkdownRoutesDoc to stdout (with JSONRoutesDoc commented out at line 103); writing the files requires manual shell redirection."},
+  {"what": "Test TLS certificates under testdata/ were not opened.", "why": "The directory contains .pem certificate and key files used by TestWrapWriterHTTP2; only the test code referencing testdataDir was read."},
+  {"what": "None of the ten root-module examples under _examples/ or the two nested modules are compiled or tested by CI.", "why": "Makefile:10 runs tests only on . and ./middleware, and Go's ./... pattern skips directories whose names start with an underscore."},
+  {"what": "Versioned API example's internal imports do not match its declared module path.", "why": "_examples/versions/go.mod:1 declares module versions, whereas _examples/versions/main.go:14-17 and presenter/v1..v3/article.go import github.com/go-chi/chi/v5/_examples/versions/..."}
+ ]
+}

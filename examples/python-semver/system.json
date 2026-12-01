@@ -1,0 +1,544 @@
+{
+ "case": "python-semver",
+ "root": "python-semver-b6e83e3e-git",
+ "scope": "sistema",
+ "commit": "b6e83e3e40d3a7570386e8d694ae8011477a55c1",
+ "made": "2026-12-01",
+ "nodes": [
+  {
+   "name": "python-semver",
+   "type": "altro",
+   "members": ["src", "tests", "docs", "changelog.d", ".github", "pyproject.toml", "uv.lock", "tox.ini", ".readthedocs.yaml"],
+   "what": "Pure-Python Semantic Versioning 2.0.0 library (semver) and pysemver command-line tool, with optional CPython native parsing backend, pytest/doctest suite, Sphinx documentation, and CI/release automation.",
+   "proof": [{"at": "pyproject.toml:18", "has": "name = \"semver\""}, {"at": "README.rst:6", "has": "semantic versioning"}]
+  },
+
+  {
+   "name": "Semver library",
+   "type": "funzionalità",
+   "inside": "python-semver",
+   "members": ["src/semver/__init__.py", "src/semver/version.py", "src/semver/_deprecated.py", "src/semver/_types.py", "src/semver/__about__.py", "src/semver/py.typed"],
+   "what": "The installable Python package semver providing immutable SemVer 2.0.0 version parsing, comparison, matching, compatibility checks, bumping, legacy v2 wrappers, and package metadata.",
+   "proof": [{"at": "src/semver/__init__.py:4", "has": "A Python module for semantic versioning"}, {"at": "pyproject.toml:111", "has": "package-dir = {\"\" = \"src\"}"}]
+  },
+  {
+   "name": "pysemver CLI",
+   "type": "applicazione",
+   "inside": "python-semver",
+   "members": ["src/semver/cli.py", "src/semver/__main__.py"],
+   "on": ["Command-line shell"],
+   "what": "Command-line interface exposed as the pysemver console script and python3 -m semver, offering bump, check, compare, nextver, and --version subcommands over argv, stdout, stderr, and exit codes.",
+   "proof": [{"at": "pyproject.toml:62", "has": "pysemver = \"semver.cli:main\""}, {"at": "src/semver/cli.py:155", "has": "def main("}, {"at": "src/semver/__main__.py:20", "has": "def main("}]
+  },
+  {
+   "name": "Test suite",
+   "type": "altro",
+   "inside": "python-semver",
+   "members": ["tests", ".pytest.ini", ".coveragerc"],
+   "what": "Pytest suite covering library unit behavior, CLI parsing and handlers, deprecation warnings, docstrings, optional native backend fallback, and Sphinx/docstring doctests with branch coverage.",
+   "proof": [{"at": ".pytest.ini:3", "has": "testpaths = tests docs"}, {"at": ".coveragerc:4", "has": "source = semver"}]
+  },
+  {
+   "name": "Documentation",
+   "type": "altro",
+   "inside": "python-semver",
+   "members": ["docs", ".readthedocs.yaml", "README.rst", "CHANGELOG.rst", "CONTRIBUTING.rst"],
+   "what": "Sphinx HTML and manpage documentation, user and migration guides with doctests, runnable example modules, and Read the Docs build configuration.",
+   "proof": [{"at": "docs/conf.py:80", "has": "project = \"python-semver\""}, {"at": ".readthedocs.yaml:25", "has": "configuration: docs/conf.py"}]
+  },
+  {
+   "name": "Packaging and release",
+   "type": "altro",
+   "inside": "python-semver",
+   "members": ["pyproject.toml", "uv.lock", "tox.ini", "setup.cfg", "MANIFEST.in", "Makefile", ".ruff.toml", "changelog.d", "release-procedure.md"],
+   "what": "Setuptools build metadata, uv lockfile, tox task environments, ruff/mypy/pycodestyle configuration, Towncrier changelog fragments, and release checklist.",
+   "proof": [{"at": "pyproject.toml:13", "has": "build-backend = \"setuptools.build_meta\""}, {"at": "tox.ini:1", "has": "[tox]"}]
+  },
+  {
+   "name": "Repository automation",
+   "type": "altro",
+   "inside": "python-semver",
+   "members": [".github"],
+   "what": "GitHub Actions workflows for testing/linting and CodeQL scanning, Dependabot configuration, and GitHub issue templates.",
+   "proof": [{"at": ".github/workflows/python-testing.yml:2", "has": "name: Python"}, {"at": ".github/workflows/codeql-analysis.yml:12", "has": "name: \"CodeQL\""}]
+  },
+
+  {
+   "name": "Version API",
+   "type": "servizio o API",
+   "inside": "Semver library",
+   "members": ["src/semver/version.py", "src/semver/_types.py"],
+   "what": "Immutable Version (and VersionInfo alias) class implementing SemVer 2.0.0 parsing (with optional CPython fast-semver-rs-backend acceleration and pure-Python fallback), validation, ordering, expression matching, compatibility checks, bumping, next_version, replacement, and finalization.",
+   "proof": [{"at": "src/semver/version.py:78", "has": "class Version:"}, {"at": "src/semver/version.py:33", "has": "fast_semver_rs_backend"}]
+  },
+  {
+   "name": "Deprecated compatibility API",
+   "type": "servizio o API",
+   "inside": "Semver library",
+   "members": ["src/semver/_deprecated.py", "src/semver/__init__.py"],
+   "what": "Top-level legacy semver 2.x functions and CLI re-exports wrapped with @deprecated to emit DeprecationWarning or PendingDeprecationWarning and forward calls to Version and semver.cli.",
+   "proof": [{"at": "src/semver/_deprecated.py:18", "has": "def deprecated("}, {"at": "src/semver/__init__.py:7", "has": "from ._deprecated import ("}]
+  },
+  {
+   "name": "Package metadata",
+   "type": "altro",
+   "inside": "Semver library",
+   "members": ["src/semver/__about__.py", "src/semver/py.typed"],
+   "what": "Single source of __version__, SEMVER_SPEC_VERSION, author/maintainer metadata, and PEP 561 py.typed marker read by setuptools, Sphinx, and pysemver --version.",
+   "proof": [{"at": "src/semver/__about__.py:19", "has": "__version__ = \"3.1.1\""}, {"at": "src/semver/__about__.py:37", "has": "SEMVER_SPEC_VERSION = \"2.0.0\""}]
+  },
+
+  {
+   "name": "Sphinx documentation build",
+   "type": "altro",
+   "inside": "Documentation",
+   "members": ["docs/conf.py", "docs/Makefile", "docs/make.bat", "docs/requirements.txt", ".readthedocs.yaml", "docs/_templates", "docs/_static"],
+   "on": ["Read The Docs"],
+   "what": "Sphinx build pipeline and Alabaster theme customization generating HTML docs and the pysemver manpage, extracting version metadata from src/semver/__about__.py and API docs via autodoc.",
+   "proof": [{"at": "docs/conf.py:55", "has": "extensions = ["}, {"at": "docs/Makefile:26", "has": "$(SPHINXBUILD) -M $@"}]
+  },
+  {
+   "name": "Documentation sources and examples",
+   "type": "altro",
+   "inside": "Documentation",
+   "members": ["docs/index.rst", "docs/api.rst", "docs/pysemver.rst", "docs/build-semver.rst", "docs/install.rst", "docs/readme.rst", "docs/changelog.rst", "docs/changelog-semver3-devel.rst", "docs/version-policy.rst", "docs/usage", "docs/advanced", "docs/contribute", "docs/migration", "docs/inventories", "README.rst", "CHANGELOG.rst", "CONTRIBUTING.rst"],
+   "what": "ReStructuredText user, migration, CLI, API, and contributor guides (21 docs/ files collected as pytest doctests, plus README.rst), runnable example modules (coerce.py, semverwithvprefix.py), and local fallback intersphinx inventories.",
+   "proof": [{"at": "docs/index.rst:1", "has": "Semver |version| -- Semantic Versioning"}, {"at": "docs/api.rst:88", "has": ".. autoclass:: semver.version.Version"}]
+  },
+
+  {
+   "name": "Package build and distribution",
+   "type": "altro",
+   "inside": "Packaging and release",
+   "members": ["pyproject.toml", "uv.lock", "MANIFEST.in", "Makefile", "release-procedure.md"],
+   "what": "Setuptools build definition, dynamic version hook, optional native extra, PEP 735 dependency groups, uv lockfile, sdist manifest, legacy Makefile, and TestPyPI/PyPI release procedure.",
+   "proof": [{"at": "pyproject.toml:123", "has": "semver.__about__.__version__"}, {"at": "release-procedure.md:107", "has": "uvx tox r -e prepare-dist"}]
+  },
+  {
+   "name": "Tox task runner",
+   "type": "altro",
+   "inside": "Packaging and release",
+   "members": ["tox.ini", "setup.cfg", ".ruff.toml"],
+   "what": "Tox environments for Python 3.10-3.15 pytest runs, ruff linting, mypy type checking, docformatter checks, Sphinx HTML/manpage builds, distribution packaging/verification, and Towncrier changelog generation.",
+   "proof": [{"at": "tox.ini:21", "has": "commands = pytest {posargs:}"}, {"at": ".ruff.toml:22", "has": "select = ["}]
+  },
+  {
+   "name": "Changelog fragments",
+   "type": "altro",
+   "inside": "Packaging and release",
+   "members": ["changelog.d"],
+   "what": "Towncrier newsfragment directory and Jinja2 template compiled into CHANGELOG.rst during releases.",
+   "proof": [{"at": "pyproject.toml:159", "has": "directory = \"changelog.d/\""}, {"at": "changelog.d/_template.rst:1", "has": "{% for section, _ in sections.items() %}"}]
+  },
+
+  {
+   "name": "Python testing workflow",
+   "type": "altro",
+   "inside": "Repository automation",
+   "members": [".github/workflows/python-testing.yml"],
+   "on": ["Github Actions"],
+   "what": "CI workflow gating runs on changed Python/TOML/setup.cfg/workflow files, running ruff checks on Python 3.10, and running tox pytest suites across Python 3.10-3.15 on Ubuntu and macOS.",
+   "proof": [{"at": ".github/workflows/python-testing.yml:96", "has": "uv run tox run -e checks"}, {"at": ".github/workflows/python-testing.yml:130", "has": "uv run tox run -e"}]
+  },
+  {
+   "name": "CodeQL analysis",
+   "type": "lavoro a orario",
+   "inside": "Repository automation",
+   "members": [".github/workflows/codeql-analysis.yml"],
+   "on": ["Github Actions"],
+   "what": "Scheduled Friday security analysis and branch/PR workflow running GitHub CodeQL on Python source code.",
+   "proof": [{"at": ".github/workflows/codeql-analysis.yml:21", "has": "cron: '50 16 * * 5'"}, {"at": ".github/workflows/codeql-analysis.yml:67", "has": "github/codeql-action/analyze@v4"}]
+  },
+  {
+   "name": "Dependency update settings",
+   "type": "altro",
+   "inside": "Repository automation",
+   "members": [".github/dependabot.yml"],
+   "what": "Dependabot schedule checking pip dependencies at the repository root every Friday with up to five open pull requests.",
+   "proof": [{"at": ".github/dependabot.yml:8", "has": "package-ecosystem: \"pip\""}]
+  },
+
+  {
+   "name": "Library user",
+   "type": "attore",
+   "position": "external",
+   "evidence": ["README.rst:25", "src/semver/__init__.py:4"],
+   "what": "A developer or Python application importing semver to parse, validate, compare, match, or manipulate semantic versions.",
+   "proof": [{"at": "README.rst:25", "has": ">>> import semver"}]
+  },
+  {
+   "name": "CLI user",
+   "type": "attore",
+   "position": "external",
+   "evidence": ["docs/pysemver.rst:17", "src/semver/cli.py:2"],
+   "what": "A developer or shell script invoking pysemver or python3 -m semver.",
+   "proof": [{"at": "docs/pysemver.rst:17", "has": "pysemver <COMMAND> <OPTION>..."}]
+  },
+  {
+   "name": "Maintainer",
+   "type": "attore",
+   "position": "external",
+   "evidence": ["release-procedure.md:1", "CONTRIBUTING.rst:6"],
+   "what": "A contributor or release manager pushing changes, running tests, building documentation, compiling the changelog, and publishing releases.",
+   "proof": [{"at": "release-procedure.md:1", "has": "# Release Procedure"}]
+  },
+  {
+   "name": "Command-line shell",
+   "type": "dispositivo",
+   "position": "external",
+   "evidence": ["pyproject.toml:62", "docs/pysemver.rst:24", "src/semver/__main__.py:5"],
+   "what": "Terminal or shell environment that executes pysemver or python3 -m semver and consumes stdout, stderr, and exit codes.",
+   "proof": [{"at": "docs/pysemver.rst:24", "has": "accessible for shell"}]
+  },
+  {
+   "name": "Browser",
+   "type": "dispositivo",
+   "position": "external",
+   "evidence": ["docs/_templates/layout.html:4", "docs/_static/css/custom.css:6"],
+   "what": "Web browser displaying the rendered Sphinx HTML documentation hosted on Read the Docs.",
+   "proof": [{"at": "docs/_static/css/custom.css:6", "has": "@import url("}]
+  },
+  {
+   "name": "Github Actions",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "github.actions",
+   "family": "provider",
+   "role": "CI and scheduled workflow runner",
+   "mode": "workflow YAML files triggered by pushes, pull requests, and cron schedule",
+   "evidence": [".github/workflows/python-testing.yml:2", ".github/workflows/codeql-analysis.yml:12"],
+   "what": "Executes the Python lint/test matrix on Ubuntu and macOS runners and the CodeQL security scan.",
+   "proof": [{"at": ".github/workflows/python-testing.yml:113", "has": "os: [\"ubuntu-latest\", \"macos-latest\"]"}]
+  },
+  {
+   "name": "GitHub CodeQL",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "github.codeql",
+   "family": "provider",
+   "role": "static security scanner",
+   "mode": "GitHub Actions codeql-action init, autobuild, and analyze steps",
+   "evidence": [".github/workflows/codeql-analysis.yml:42", ".github/workflows/codeql-analysis.yml:67"],
+   "what": "Analyzes Python code for security vulnerabilities and reports alerts in GitHub Security.",
+   "proof": [{"at": ".github/workflows/codeql-analysis.yml:42", "has": "github/codeql-action/init@v4"}]
+  },
+  {
+   "name": "Dependabot",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "dependabot",
+   "family": "provider",
+   "role": "automated dependency update bot",
+   "mode": "settings file read weekly by GitHub Dependabot",
+   "evidence": [".github/dependabot.yml:8"],
+   "what": "Checks Python pip dependencies every Friday and opens update pull requests.",
+   "proof": [{"at": ".github/dependabot.yml:11", "has": "interval: \"weekly\""}]
+  },
+  {
+   "name": "Read The Docs",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "readthedocs",
+   "family": "provider",
+   "role": "documentation build and hosting platform",
+   "mode": "YAML build specification exporting docs dependencies and running Sphinx",
+   "evidence": [".readthedocs.yaml:6", "docs/conf.py:218"],
+   "what": "Builds and serves python-semver Sphinx documentation and supplies READTHEDOCS_CANONICAL_URL.",
+   "proof": [{"at": ".readthedocs.yaml:10", "has": "os: ubuntu-22.04"}, {"at": "docs/conf.py:218", "has": "READTHEDOCS_CANONICAL_URL"}]
+  },
+  {
+   "name": "PyPI",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "Python package index for dependency downloads and release publication",
+   "mode": "HTTPS package resolution by uv/pip and release upload via twine",
+   "evidence": ["uv.lock:14", "release-procedure.md:126", "docs/contribute/release-procedure.rst:123"],
+   "what": "Hosts locked development/test/docs/native packages downloaded by uv and pip, and receives published semver wheels and source tarballs.",
+   "proof": [{"at": "uv.lock:14", "has": "https://pypi.org/simple"}, {"at": "release-procedure.md:126", "has": "twine upload --verbose --repository semver dist/*"}]
+  },
+  {
+   "name": "TestPyPI",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "staging Python package index for pre-release checks",
+   "mode": "HTTPS wheel and sdist upload via twine",
+   "evidence": ["release-procedure.md:10", "release-procedure.md:111", "docs/contribute/release-procedure.rst:103"],
+   "what": "Receives release candidate sdist and wheel uploads for verification prior to PyPI publication.",
+   "proof": [{"at": "release-procedure.md:111", "has": "twine upload --verbose --repository test-semver dist/*"}]
+  },
+  {
+   "name": "GitHub",
+   "type": "servizio o API",
+   "position": "external",
+   "registry": "github",
+   "family": "provider",
+   "role": "Git repository host, GitHub Releases platform, and external git dependency source",
+   "mode": "git push of release tags, GitHub Release creation, and git clone of twisted/towncrier in tox",
+   "evidence": ["pyproject.toml:49", "tox.ini:96", "release-procedure.md:138"],
+   "what": "Hosts the python-semver repository, release tags, GitHub Releases, issue/PR links, and the twisted/towncrier git repository installed by tox.",
+   "proof": [{"at": "tox.ini:96", "has": "git+https://github.com/twisted/towncrier.git"}, {"at": "release-procedure.md:138", "has": "git push origin x.y.z"}]
+  },
+  {
+   "name": "Python documentation",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "intersphinx cross-reference inventory for Python 3",
+   "mode": "HTTPS objects.inv fetch during Sphinx build with local fallback inventory",
+   "evidence": ["docs/conf.py:123"],
+   "what": "docs.python.org/3 intersphinx mapping resolved when building API documentation.",
+   "proof": [{"at": "docs/conf.py:123", "has": "https://docs.python.org/3"}]
+  },
+  {
+   "name": "Pydantic documentation",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "intersphinx cross-reference inventory for Pydantic",
+   "mode": "HTTPS objects.inv fetch during Sphinx build with local fallback inventory",
+   "evidence": ["docs/conf.py:126"],
+   "what": "docs.pydantic.dev/latest/ intersphinx mapping resolved when building advanced Pydantic integration docs.",
+   "proof": [{"at": "docs/conf.py:126", "has": "https://docs.pydantic.dev/latest/"}]
+  },
+  {
+   "name": "Google Fonts",
+   "type": "servizio o API",
+   "position": "external",
+   "family": "provider",
+   "role": "web font stylesheet CDN for documentation pages",
+   "mode": "CSS @import loaded by browsers viewing rendered HTML docs",
+   "evidence": ["docs/_static/css/custom.css:6"],
+   "what": "Serves Roboto, Roboto Slab, and Roboto Mono fonts imported by docs/_static/css/custom.css.",
+   "proof": [{"at": "docs/_static/css/custom.css:6", "has": "fonts.googleapis.com"}]
+  }
+ ],
+ "flows": [
+  {
+   "name": "CLI version bump",
+   "area": "funzioni principali",
+   "types": ["funzionale"],
+   "nodes": ["CLI user", "pysemver CLI", "Version API"],
+   "arrows": [
+    {"from": "CLI user", "to": "pysemver CLI", "data": "bump subcommand with target part (major, minor, patch, prerelease, or build) and version string", "kind": "attiva", "cite": "src/semver/cli.py:106", "has": "add_parser(\"bump\""},
+    {"from": "pysemver CLI", "to": "Version API", "data": "version string parsed into a Version instance and bumped via the mapped method", "kind": "chiama", "cite": "src/semver/cli.py:43", "has": "Version.parse(args.version)"},
+    {"from": "Version API", "to": "pysemver CLI", "data": "new bumped Version object formatted as a string, or ValueError on invalid input", "kind": "trasferisce", "cite": "src/semver/cli.py:46", "has": "return str(func())"},
+    {"from": "pysemver CLI", "to": "CLI user", "data": "bumped version string on stdout (exit code 0) or error message on stderr (exit code 2)", "kind": "trasferisce", "cite": "src/semver/cli.py:169", "has": "print(result)"}
+   ],
+   "entries": [{"node": "pysemver CLI", "kind": "comando", "what": "pysemver bump <PART> <VERSION> or python3 -m semver bump <PART> <VERSION>"}],
+   "effects": [{"node": "pysemver CLI", "kind": "returned value", "what": "bumped version printed to stdout with exit 0, or stderr error with exit 2"}]
+  },
+  {
+   "name": "CLI version validation",
+   "area": "funzioni principali",
+   "types": ["funzionale"],
+   "nodes": ["CLI user", "pysemver CLI", "Version API"],
+   "arrows": [
+    {"from": "CLI user", "to": "pysemver CLI", "data": "check subcommand with version string", "kind": "attiva", "cite": "src/semver/cli.py:122", "has": "\"check\""},
+    {"from": "pysemver CLI", "to": "Version API", "data": "version string validated against the SemVer 2.0.0 grammar", "kind": "chiama", "cite": "src/semver/cli.py:57", "has": "Version.is_valid(args.version)"},
+    {"from": "Version API", "to": "pysemver CLI", "data": "boolean validity outcome", "kind": "trasferisce", "cite": "src/semver/version.py:834", "has": "return True"},
+    {"from": "pysemver CLI", "to": "CLI user", "data": "empty stdout with exit code 0 when valid, or error message on stderr with exit code 2", "kind": "trasferisce", "cite": "src/semver/cli.py:59", "has": "Invalid version"}
+   ],
+   "entries": [{"node": "pysemver CLI", "kind": "comando", "what": "pysemver check <VERSION> or python3 -m semver check <VERSION>"}],
+   "effects": [{"node": "pysemver CLI", "kind": "returned value", "what": "exit code 0 if valid, or stderr error and exit code 2 if invalid"}]
+  },
+  {
+   "name": "CLI version comparison",
+   "area": "funzioni principali",
+   "types": ["funzionale"],
+   "nodes": ["CLI user", "pysemver CLI", "Version API"],
+   "arrows": [
+    {"from": "CLI user", "to": "pysemver CLI", "data": "compare subcommand with two version strings", "kind": "attiva", "cite": "src/semver/cli.py:100", "has": "add_parser(\"compare\""},
+    {"from": "pysemver CLI", "to": "Version API", "data": "first version parsed and compared against the second version", "kind": "chiama", "cite": "src/semver/cli.py:70", "has": "Version.parse(args.version1)"},
+    {"from": "Version API", "to": "pysemver CLI", "data": "ordering integer (-1, 0, or 1), or ValueError on invalid version", "kind": "trasferisce", "cite": "src/semver/cli.py:71", "has": "ver1.compare(args.version2)"},
+    {"from": "pysemver CLI", "to": "CLI user", "data": "comparison result on stdout (exit code 0) or error message on stderr (exit code 2)", "kind": "trasferisce", "cite": "src/semver/cli.py:169", "has": "print(result)"}
+   ],
+   "entries": [{"node": "pysemver CLI", "kind": "comando", "what": "pysemver compare <VERSION1> <VERSION2> or python3 -m semver compare <VERSION1> <VERSION2>"}],
+   "effects": [{"node": "pysemver CLI", "kind": "returned value", "what": "-1, 0, or 1 printed to stdout with exit 0, or stderr error with exit 2"}]
+  },
+  {
+   "name": "CLI next version calculation",
+   "area": "funzioni principali",
+   "types": ["funzionale"],
+   "nodes": ["CLI user", "pysemver CLI", "Version API"],
+   "arrows": [
+    {"from": "CLI user", "to": "pysemver CLI", "data": "nextver subcommand with version string and target part", "kind": "attiva", "cite": "src/semver/cli.py:129", "has": "\"nextver\""},
+    {"from": "pysemver CLI", "to": "Version API", "data": "parsed version and requested part passed to next_version", "kind": "chiama", "cite": "src/semver/cli.py:83", "has": "version.next_version(args.part)"},
+    {"from": "Version API", "to": "pysemver CLI", "data": "next monotonic Version formatted as a string, or ValueError on invalid version or part", "kind": "trasferisce", "cite": "src/semver/version.py:556", "has": "getattr(version, \"bump_\" + part)()"},
+    {"from": "pysemver CLI", "to": "CLI user", "data": "next version string on stdout (exit code 0) or error message on stderr (exit code 2)", "kind": "trasferisce", "cite": "src/semver/cli.py:169", "has": "print(result)"}
+   ],
+   "entries": [{"node": "pysemver CLI", "kind": "comando", "what": "pysemver nextver <VERSION> <PART> or python3 -m semver nextver <VERSION> <PART>"}],
+   "effects": [{"node": "pysemver CLI", "kind": "returned value", "what": "next version printed to stdout with exit 0, or stderr error with exit 2"}]
+  },
+  {
+   "name": "CLI version display",
+   "area": "funzioni principali",
+   "types": ["funzionale"],
+   "nodes": ["CLI user", "pysemver CLI", "Package metadata"],
+   "arrows": [
+    {"from": "CLI user", "to": "pysemver CLI", "data": "--version option", "kind": "attiva", "cite": "src/semver/cli.py:95", "has": "\"--version\""},
+    {"from": "Package metadata", "to": "pysemver CLI", "data": "package __version__ string", "kind": "legge", "cite": "src/semver/cli.py:18", "has": "from .__about__ import __version__"},
+    {"from": "pysemver CLI", "to": "CLI user", "data": "program name and version string on stdout", "kind": "trasferisce", "cite": "src/semver/cli.py:95", "has": "\"%(prog)s \" + __version__"}
+   ],
+   "entries": [{"node": "pysemver CLI", "kind": "comando", "what": "pysemver --version or python3 -m semver --version"}],
+   "effects": [{"node": "pysemver CLI", "kind": "returned value", "what": "package name and version printed to stdout with exit 0"}]
+  },
+  {
+   "name": "Library version parsing, comparison, and manipulation",
+   "area": "funzioni principali",
+   "types": ["funzionale"],
+   "nodes": ["Library user", "Version API"],
+   "arrows": [
+    {"from": "Library user", "to": "Version API", "data": "version strings, bytes, numeric parts, match expressions, or comparison operands", "kind": "chiama", "cite": "src/semver/version.py:736", "has": "def parse("},
+    {"from": "Version API", "to": "Library user", "data": "immutable Version instances, tuples/dicts, comparison integers, match/compatibility booleans, or ValueError/TypeError", "kind": "trasferisce", "cite": "src/semver/version.py:788", "has": "return cls(**matched_version_parts)"}
+   ],
+   "entries": [{"node": "Version API", "kind": "comando", "what": "Python calls to semver.Version (or VersionInfo) methods"}],
+   "effects": [{"node": "Version API", "kind": "returned value", "what": "parsed, compared, matched, bumped, replaced, or finalized Version result"}]
+  },
+  {
+   "name": "Deprecated module-level API call",
+   "area": "funzioni principali",
+   "types": ["funzionale"],
+   "nodes": ["Library user", "Deprecated compatibility API", "Version API", "pysemver CLI"],
+   "arrows": [
+    {"from": "Library user", "to": "Deprecated compatibility API", "data": "legacy semver 2.x top-level function or CLI wrapper invocation", "kind": "chiama", "cite": "src/semver/__init__.py:7", "has": "from ._deprecated import ("},
+    {"from": "Deprecated compatibility API", "to": "Library user", "data": "DeprecationWarning or PendingDeprecationWarning emitted at caller frame, plus return value", "kind": "trasferisce", "cite": "src/semver/_deprecated.py:71", "has": "warnings.warn_explicit("},
+    {"from": "Deprecated compatibility API", "to": "Version API", "data": "forwarded Version parse, compare, match, bump, replace, or finalize call", "kind": "chiama", "cite": "src/semver/_deprecated.py:113", "has": "Version.parse(ver1).compare(ver2)"},
+    {"from": "Deprecated compatibility API", "to": "pysemver CLI", "data": "forwarded CLI helper call (cmd_*, createparser, process, main)", "kind": "chiama", "cite": "src/semver/_deprecated.py:399", "has": "cmd_bump = deprecated(cli.cmd_bump"},
+    {"from": "Version API", "to": "Deprecated compatibility API", "data": "computed version string, dict, int, or bool", "kind": "trasferisce", "cite": "src/semver/_deprecated.py:142", "has": "Version.parse(version).to_dict()"},
+    {"from": "pysemver CLI", "to": "Deprecated compatibility API", "data": "CLI parser, subcommand output, or exit code", "kind": "trasferisce", "cite": "src/semver/_deprecated.py:411", "has": "main = deprecated(cli.main"}
+   ],
+   "entries": [{"node": "Deprecated compatibility API", "kind": "comando", "what": "calls to deprecated top-level functions re-exported in semver.__init__"}],
+   "effects": [{"node": "Deprecated compatibility API", "kind": "returned value", "what": "warning emitted and legacy result returned"}]
+  },
+
+  {
+   "name": "Continuous integration test and lint run",
+   "area": "esercizio",
+   "types": ["devops"],
+   "nodes": ["Maintainer", "Github Actions", "Python testing workflow", "PyPI", "Tox task runner", "Test suite", "Semver library", "pysemver CLI", "Documentation sources and examples"],
+   "arrows": [
+    {"from": "Maintainer", "to": "Github Actions", "data": "push or pull request on master/main modifying Python, TOML, setup.cfg, or workflow files", "kind": "attiva", "cite": ".github/workflows/python-testing.yml:7", "has": "branches: [ \"master\", \"main\" ]"},
+    {"from": "Github Actions", "to": "Python testing workflow", "data": "check-files gate, Python 3.10 checks job, and 12-job Python 3.10-3.15 Ubuntu/macOS test matrix", "kind": "attiva", "cite": ".github/workflows/python-testing.yml:106", "has": "python-version: [\"3.10\","},
+    {"from": "Python testing workflow", "to": "PyPI", "data": "locked development, test, optional native extra, and tox packages downloaded via uv", "kind": "usa", "cite": ".github/workflows/python-testing.yml:92", "has": "uv sync --all-extras --group gh-action"},
+    {"from": "Python testing workflow", "to": "Tox task runner", "data": "tox checks (ruff) and per-Python-version test runs", "kind": "attiva", "cite": ".github/workflows/python-testing.yml:130", "has": "uv run tox run -e"},
+    {"from": "Tox task runner", "to": "Test suite", "data": "pytest invocation with coverage and doctests", "kind": "attiva", "cite": "tox.ini:21", "has": "commands = pytest {posargs:}"},
+    {"from": "Test suite", "to": "Semver library", "data": "unit, optional native backend, deprecation, and docstring checks", "kind": "chiama", "cite": "tests/test_semver.py:3", "has": "from semver import Version"},
+    {"from": "Test suite", "to": "pysemver CLI", "data": "CLI argument parser, subcommand, main, and __main__ tests", "kind": "chiama", "cite": "tests/test_pysemver-cli.py:13", "has": "main,"},
+    {"from": "Documentation sources and examples", "to": "Test suite", "data": "21 ReStructuredText doctest files and symlinked example modules (coerce.py, semverwithvprefix.py)", "kind": "legge", "cite": ".pytest.ini:3", "has": "testpaths = tests docs"}
+   ],
+   "entries": [{"node": "Python testing workflow", "kind": "evento del repository", "what": "push or pull_request to master or main changing pyproject.toml, setup.cfg, *.py, or .github/workflows/*.yml"}],
+   "effects": [{"node": "Python testing workflow", "kind": "returned value", "what": "pass or fail status of lint checks and 12 OS/Python test matrix jobs"}]
+  },
+  {
+   "name": "CodeQL security scan",
+   "area": "esercizio",
+   "types": ["devops", "operativo"],
+   "nodes": ["Github Actions", "CodeQL analysis", "GitHub CodeQL", "Semver library", "pysemver CLI"],
+   "arrows": [
+    {"from": "Github Actions", "to": "CodeQL analysis", "data": "weekly Friday 16:50 UTC cron schedule, push to maint/v2 or release/*, or pull request to master", "kind": "attiva", "cite": ".github/workflows/codeql-analysis.yml:21", "has": "cron: '50 16 * * 5'"},
+    {"from": "Semver library", "to": "CodeQL analysis", "data": "library Python source files scanned by CodeQL", "kind": "legge", "cite": ".github/workflows/codeql-analysis.yml:31", "has": "language: [ 'python' ]"},
+    {"from": "pysemver CLI", "to": "CodeQL analysis", "data": "CLI Python source files scanned by CodeQL", "kind": "legge", "cite": ".github/workflows/codeql-analysis.yml:31", "has": "language: [ 'python' ]"},
+    {"from": "CodeQL analysis", "to": "GitHub CodeQL", "data": "CodeQL Python database initialization, autobuild, and analysis upload", "kind": "usa", "cite": ".github/workflows/codeql-analysis.yml:67", "has": "github/codeql-action/analyze@v4"}
+   ],
+   "entries": [{"node": "CodeQL analysis", "kind": "orario", "what": "16:50 UTC every Friday"}, {"node": "CodeQL analysis", "kind": "evento del repository", "what": "push to maint/v2 or release/*, or pull request to master"}],
+   "effects": [{"node": "GitHub CodeQL", "kind": "state change", "what": "CodeQL security scanning results uploaded to GitHub"}]
+  },
+  {
+   "name": "Weekly Python dependency updates",
+   "area": "esercizio",
+   "types": ["devops", "operativo"],
+   "nodes": ["Dependabot", "Dependency update settings", "Package build and distribution", "PyPI"],
+   "arrows": [
+    {"from": "Dependency update settings", "to": "Dependabot", "data": "weekly Friday pip ecosystem schedule, labels, and PR limit", "kind": "legge", "cite": ".github/dependabot.yml:8", "has": "package-ecosystem: \"pip\""},
+    {"from": "Package build and distribution", "to": "Dependabot", "data": "dependency manifests and constraints in /", "kind": "legge", "cite": ".github/dependabot.yml:9", "has": "directory: \"/\""},
+    {"from": "PyPI", "to": "Dependabot", "data": "latest available package versions", "kind": "legge", "cite": ".github/dependabot.yml:11", "has": "interval: \"weekly\""}
+   ],
+   "entries": [{"node": "Dependabot", "kind": "orario", "what": "weekly on Friday"}],
+   "effects": [{"node": "Dependabot", "kind": "emitted event", "what": "up to 5 open pull requests proposing pip dependency updates"}]
+  },
+  {
+   "name": "Documentation build and hosting",
+   "area": "esercizio",
+   "types": ["devops"],
+   "nodes": ["Maintainer", "Read The Docs", "Sphinx documentation build", "Package build and distribution", "Package metadata", "Semver library", "pysemver CLI", "Documentation sources and examples", "PyPI", "Python documentation", "Pydantic documentation", "Google Fonts", "Browser"],
+   "arrows": [
+    {"from": "Maintainer", "to": "Read The Docs", "data": "repository update triggering documentation build", "kind": "attiva", "cite": ".readthedocs.yaml:6", "has": "version: 2"},
+    {"from": "Read The Docs", "to": "Sphinx documentation build", "data": "pre_install/post_install/pre_build jobs and Sphinx HTML build with READTHEDOCS_CANONICAL_URL", "kind": "attiva", "cite": ".readthedocs.yaml:21", "has": "make -C docs html"},
+    {"from": "Package build and distribution", "to": "Sphinx documentation build", "data": "docs dependency group exported via uv export --only-group docs", "kind": "legge", "cite": ".readthedocs.yaml:17", "has": "uv export --only-group docs"},
+    {"from": "Sphinx documentation build", "to": "PyPI", "data": "uv and Sphinx documentation packages installed with pip", "kind": "usa", "cite": ".readthedocs.yaml:16", "has": "pip install uv"},
+    {"from": "Package metadata", "to": "Sphinx documentation build", "data": "__version__ extracted from src/semver/__about__.py", "kind": "legge", "cite": "docs/conf.py:89", "has": "find_version(SRC_DIR / \"semver/__about__.py\")"},
+    {"from": "Semver library", "to": "Sphinx documentation build", "data": "docstrings and type annotations extracted via sphinx.ext.autodoc", "kind": "legge", "cite": "docs/api.rst:84", "has": ".. automodule:: semver.version"},
+    {"from": "pysemver CLI", "to": "Sphinx documentation build", "data": "CLI module docstrings extracted via sphinx.ext.autodoc", "kind": "legge", "cite": "docs/api.rst:59", "has": ".. automodule:: semver.cli"},
+    {"from": "Documentation sources and examples", "to": "Sphinx documentation build", "data": "ReStructuredText pages, API stubs, README/CHANGELOG includes, and fallback intersphinx inventories", "kind": "legge", "cite": "docs/conf.py:77", "has": "master_doc = \"index\""},
+    {"from": "Python documentation", "to": "Sphinx documentation build", "data": "Python 3 intersphinx object inventory", "kind": "legge", "cite": "docs/conf.py:123", "has": "https://docs.python.org/3"},
+    {"from": "Pydantic documentation", "to": "Sphinx documentation build", "data": "Pydantic intersphinx object inventory", "kind": "legge", "cite": "docs/conf.py:126", "has": "https://docs.pydantic.dev/latest/"},
+    {"from": "Sphinx documentation build", "to": "Read The Docs", "data": "rendered HTML documentation site", "kind": "trasferisce", "cite": ".readthedocs.yaml:25", "has": "configuration: docs/conf.py"},
+    {"from": "Read The Docs", "to": "Browser", "data": "hosted HTML documentation pages and custom.css", "kind": "trasferisce", "cite": "docs/conf.py:205", "has": "html_css_files = [\"css/custom.css\"]"},
+    {"from": "Browser", "to": "Google Fonts", "data": "Roboto, Roboto Slab, and Roboto Mono CSS font import", "kind": "usa", "cite": "docs/_static/css/custom.css:6", "has": "fonts.googleapis.com"}
+   ],
+   "entries": [{"node": "Sphinx documentation build", "kind": "evento del repository", "what": "Read the Docs build triggered on repository changes, or local tox -e docs / make -C docs html"}],
+   "effects": [
+    {"node": "Read The Docs", "kind": "state change", "what": "updated HTML documentation published at python-semver.readthedocs.io"},
+    {"node": "Browser", "kind": "shown value", "what": "rendered Sphinx HTML documentation pages styled with Google Fonts"}
+   ]
+  },
+  {
+   "name": "Changelog compilation",
+   "area": "esercizio",
+   "types": ["devops"],
+   "nodes": ["Maintainer", "Tox task runner", "Changelog fragments", "Documentation sources and examples", "GitHub"],
+   "arrows": [
+    {"from": "Maintainer", "to": "Tox task runner", "data": "tox changelog draft or build command", "kind": "attiva", "cite": "release-procedure.md:81", "has": "uvx tox r -e changelog -- build"},
+    {"from": "Tox task runner", "to": "GitHub", "data": "towncrier installed from twisted/towncrier.git", "kind": "usa", "cite": "tox.ini:96", "has": "git+https://github.com/twisted/towncrier.git"},
+    {"from": "Changelog fragments", "to": "Tox task runner", "data": "ReStructuredText newsfragments and _template.rst from changelog.d/", "kind": "legge", "cite": "pyproject.toml:159", "has": "directory = \"changelog.d/\""},
+    {"from": "Tox task runner", "to": "Documentation sources and examples", "data": "compiled release notes prepended to CHANGELOG.rst", "kind": "scrive", "cite": "pyproject.toml:158", "has": "filename = \"CHANGELOG.rst\""}
+   ],
+   "entries": [{"node": "Tox task runner", "kind": "comando", "what": "uvx tox r -e changelog or uvx tox r -e changelog -- build"}],
+   "effects": [{"node": "Documentation sources and examples", "kind": "state change", "what": "CHANGELOG.rst updated and consumed newsfragments removed from changelog.d/"}]
+  },
+  {
+   "name": "Package build and release",
+   "area": "esercizio",
+   "types": ["devops"],
+   "nodes": ["Maintainer", "Tox task runner", "Package build and distribution", "Package metadata", "TestPyPI", "PyPI", "GitHub"],
+   "arrows": [
+    {"from": "Maintainer", "to": "Tox task runner", "data": "prepare-dist command to build and validate distributions", "kind": "attiva", "cite": "release-procedure.md:107", "has": "uvx tox r -e prepare-dist"},
+    {"from": "Package metadata", "to": "Package build and distribution", "data": "dynamic package version semver.__about__.__version__", "kind": "legge", "cite": "pyproject.toml:123", "has": "semver.__about__.__version__"},
+    {"from": "Tox task runner", "to": "Package build and distribution", "data": "pyproject-build and twine check dist/*", "kind": "attiva", "cite": "tox.ini:87", "has": "pyproject-build"},
+    {"from": "Package build and distribution", "to": "TestPyPI", "data": "staging source tarball and wheel uploaded with twine", "kind": "trasferisce", "cite": "release-procedure.md:111", "has": "twine upload --verbose --repository test-semver dist/*"},
+    {"from": "Package build and distribution", "to": "PyPI", "data": "verified source tarball and wheel published with twine", "kind": "trasferisce", "cite": "release-procedure.md:126", "has": "twine upload --verbose --repository semver dist/*"},
+    {"from": "Maintainer", "to": "GitHub", "data": "annotated release git tag and GitHub Release notes", "kind": "trasferisce", "cite": "release-procedure.md:138", "has": "git push origin x.y.z"}
+   ],
+   "entries": [{"node": "Tox task runner", "kind": "comando", "what": "uvx tox r -e prepare-dist (or uv build), followed by twine upload and git tag push"}],
+   "effects": [
+    {"node": "TestPyPI", "kind": "state change", "what": "staging wheel and sdist uploaded for verification"},
+    {"node": "PyPI", "kind": "state change", "what": "release wheel and sdist published"},
+    {"node": "GitHub", "kind": "state change", "what": "annotated release tag pushed and GitHub Release created"}
+   ]
+  }
+ ],
+ "areas": [
+  {"name": "accesso e identità", "present": false},
+  {"name": "funzioni principali", "present": true},
+  {"name": "pagamenti e abbonamenti", "present": false},
+  {"name": "dati dell'utente", "present": false},
+  {"name": "integrazioni esterne", "present": false},
+  {"name": "comunicazioni", "present": false},
+  {"name": "amministrazione", "present": false},
+  {"name": "esercizio", "present": true}
+ ],
+ "packages": [
+  {"path": ".", "manifest": "pyproject.toml", "kind": "python-package"}
+ ],
+ "gaps": [
+  {"what": "Optional native Rust backend fast-semver-rs-backend is not a node.", "why": "It is an optional CPython package dependency (pyproject.toml:57, src/semver/version.py:33) outside the repository; Version.parse falls back to pure Python when it is absent, when optional_minor_and_patch=True, or on ValueError."},
+  {"what": "No runtime network integrations, databases, queues, or runtime filesystem stores exist.", "why": "The semver library and pysemver CLI run purely in memory over Python inputs or argv/stdout/stderr; external services appear only in CI, documentation hosting, and package release workflows under esercizio."},
+  {"what": "Root Makefile sdist target (Makefile:2) is broken.", "why": "It invokes python setup.py sdist bdist_wheel --universal, but setup.py does not exist in the repository (replaced by pyproject.toml, as docs/build-semver.rst:14 notes)."},
+  {"what": "Release checklists mention .git/workflows/pythonpackage.yml (release-procedure.md:51, docs/contribute/release-procedure.rst:35).", "why": "That workflow file does not exist in the checkout; active CI runs from .github/workflows/python-testing.yml."},
+  {"what": "Badge and sidebar hosts in README.rst and docs/conf.py (img.shields.io, badges.gitter.im, isitmaintained.com, libraries.io) are not modeled as external service nodes.", "why": "They are static documentation badges and navigation links rather than programmatic calls of the library or build pipeline."},
+  {"what": "Root metadata and repository files (LICENSE.txt, CITATION.cff, CONTRIBUTORS, SUPPORT.md, .editorconfig, .gitignore) and .github/ISSUE_TEMPLATE/ have no dedicated functional nodes.", "why": "They are licensing, citation, support, editor, and GitHub issue-form metadata; .github/ISSUE_TEMPLATE/ is covered under Repository automation."},
+  {"what": "tests/coerce.py and tests/semverwithvprefix.py are symlinks into docs/advanced/.", "why": "Documentation example code is reused as pytest doctest fixtures via tests/conftest.py:7-8 rather than shipped as part of the semver package."}
+ ]
+}

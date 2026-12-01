@@ -1,1 +1,6 @@
-{"repo": "https://github.com/chrisvel/tududi.git", "commit": "71da9d7b34dfd1600657e9c5ddf40420206fd263", "licence": "MIT"}
+{
+  "repo": "https://github.com/chrisvel/tududi.git",
+  "commit": "71da9d7b34dfd1600657e9c5ddf40420206fd263",
+  "licence": "MIT",
+  "why": "Full-stack self-hosted and hosted task, project, note, and habit manager packaged as a single npm root (React/TypeScript/Webpack SPA with PWA offline queue, Express + Sequelize/PostgreSQL API, server-rendered EJS marketing site, CalDAV server and remote sync, HTTP and stdio MCP server, 17+ scheduled jobs, Telegram polling, OIDC/MFA auth, and Stripe/Paddle/Lemon Squeezy hosted billing) with Jest and Playwright suites."
+}

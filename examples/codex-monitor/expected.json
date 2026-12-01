@@ -1,0 +1,1211 @@
+{
+ "languages": [
+  {
+   "path": "src/services/tauri.ts",
+   "language": "TypeScript"
+  },
+  {
+   "path": "src/App.tsx",
+   "language": "TSX"
+  },
+  {
+   "path": "scripts/doctor.mjs",
+   "language": "JavaScript"
+  },
+  {
+   "path": ".eslintrc.cjs",
+   "language": "JavaScript"
+  },
+  {
+   "path": "src-tauri/src/lib.rs",
+   "language": "Rust"
+  },
+  {
+   "path": "src-tauri/gen/apple/Sources/codex-monitor/main.mm",
+   "language": "Objective-C++"
+  },
+  {
+   "path": "src-tauri/gen/apple/Sources/codex-monitor/bindings/bindings.h",
+   "language": "C++"
+  },
+  {
+   "path": "index.html",
+   "language": "HTML"
+  },
+  {
+   "path": "docs/changelog.html",
+   "language": "HTML"
+  },
+  {
+   "path": "src/styles/base.css",
+   "language": "CSS"
+  },
+  {
+   "path": "scripts/build_run_ios.sh",
+   "language": "Shell"
+  },
+  {
+   "path": "flake.nix",
+   "language": "Nix"
+  },
+  {
+   "path": "src-tauri/gen/apple/Podfile",
+   "language": "Ruby"
+  },
+  {
+   "path": "src-tauri/Info.plist",
+   "language": "XML Property List"
+  },
+  {
+   "path": "src-tauri/icons/android/mipmap-anydpi-v26/ic_launcher.xml",
+   "language": "XML"
+  }
+ ],
+ "excluded": [
+  {
+   "path": ".codex/environments/environment.toml",
+   "why": "generated"
+  },
+  {
+   "path": "README.md",
+   "why": "documentation"
+  },
+  {
+   "path": "LICENSE",
+   "why": "documentation"
+  },
+  {
+   "path": "AGENTS.md",
+   "why": "documentation"
+  },
+  {
+   "path": "REMOTE_BACKEND_POC.md",
+   "why": "documentation"
+  },
+  {
+   "path": "docs/app-server-events.md",
+   "why": "documentation"
+  },
+  {
+   "path": "docs/codebase-map.md",
+   "why": "documentation"
+  },
+  {
+   "path": "docs/mobile-ios-tailscale-blueprint.md",
+   "why": "documentation"
+  },
+  {
+   "path": "docs/multi-agent-sync-runbook.md",
+   "why": "documentation"
+  },
+  {
+   "path": ".codex/skills/",
+   "why": "documentation"
+  },
+  {
+   "path": "docs/assets/",
+   "why": "binary"
+  },
+  {
+   "path": "docs/screenshots/",
+   "why": "binary"
+  },
+  {
+   "path": "src/assets/app-icons/",
+   "why": "binary"
+  },
+  {
+   "path": "src-tauri/icons/ios/",
+   "why": "binary"
+  },
+  {
+   "path": "src-tauri/icons/android/mipmap-hdpi/",
+   "why": "binary"
+  },
+  {
+   "path": "src-tauri/icons/android/mipmap-mdpi/",
+   "why": "binary"
+  },
+  {
+   "path": "src-tauri/icons/android/mipmap-xhdpi/",
+   "why": "binary"
+  },
+  {
+   "path": "src-tauri/icons/android/mipmap-xxhdpi/",
+   "why": "binary"
+  },
+  {
+   "path": "src-tauri/icons/android/mipmap-xxxhdpi/",
+   "why": "binary"
+  },
+  {
+   "path": "icon.png",
+   "why": "binary"
+  },
+  {
+   "path": "public/app-icon.png",
+   "why": "binary"
+  },
+  {
+   "path": "screenshot.png",
+   "why": "binary"
+  },
+  {
+   "path": "src-tauri/gen/apple/Assets.xcassets/AppIcon.appiconset/AppIcon-20x20@1x.png",
+   "why": "binary"
+  },
+  {
+   "path": "src-tauri/gen/apple/Assets.xcassets/AppIcon.appiconset/AppIcon-20x20@2x-1.png",
+   "why": "binary"
+  },
+  {
+   "path": "src-tauri/gen/apple/Assets.xcassets/AppIcon.appiconset/AppIcon-20x20@2x.png",
+   "why": "binary"
+  },
+  {
+   "path": "src-tauri/gen/apple/Assets.xcassets/AppIcon.appiconset/AppIcon-20x20@3x.png",
+   "why": "binary"
+  },
+  {
+   "path": "src-tauri/gen/apple/Assets.xcassets/AppIcon.appiconset/AppIcon-29x29@1x.png",
+   "why": "binary"
+  },
+  {
+   "path": "src-tauri/gen/apple/Assets.xcassets/AppIcon.appiconset/AppIcon-29x29@2x-1.png",
+   "why": "binary"
+  },
+  {
+   "path": "src-tauri/gen/apple/Assets.xcassets/AppIcon.appiconset/AppIcon-29x29@2x.png",
+   "why": "binary"
+  },
+  {
+   "path": "src-tauri/gen/apple/Assets.xcassets/AppIcon.appiconset/AppIcon-29x29@3x.png",
+   "why": "binary"
+  },
+  {
+   "path": "src-tauri/gen/apple/Assets.xcassets/AppIcon.appiconset/AppIcon-40x40@1x.png",
+   "why": "binary"
+  },
+  {
+   "path": "src-tauri/gen/apple/Assets.xcassets/AppIcon.appiconset/AppIcon-40x40@2x-1.png",
+   "why": "binary"
+  },
+  {
+   "path": "src-tauri/gen/apple/Assets.xcassets/AppIcon.appiconset/AppIcon-40x40@2x.png",
+   "why": "binary"
+  },
+  {
+   "path": "src-tauri/gen/apple/Assets.xcassets/AppIcon.appiconset/AppIcon-40x40@3x.png",
+   "why": "binary"
+  },
+  {
+   "path": "src-tauri/gen/apple/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png",
+   "why": "binary"
+  },
+  {
+   "path": "src-tauri/gen/apple/Assets.xcassets/AppIcon.appiconset/AppIcon-60x60@2x.png",
+   "why": "binary"
+  },
+  {
+   "path": "src-tauri/gen/apple/Assets.xcassets/AppIcon.appiconset/AppIcon-60x60@3x.png",
+   "why": "binary"
+  },
+  {
+   "path": "src-tauri/gen/apple/Assets.xcassets/AppIcon.appiconset/AppIcon-76x76@1x.png",
+   "why": "binary"
+  },
+  {
+   "path": "src-tauri/gen/apple/Assets.xcassets/AppIcon.appiconset/AppIcon-76x76@2x.png",
+   "why": "binary"
+  },
+  {
+   "path": "src-tauri/gen/apple/Assets.xcassets/AppIcon.appiconset/AppIcon-83.5x83.5@2x.png",
+   "why": "binary"
+  },
+  {
+   "path": "src-tauri/icons/128x128.png",
+   "why": "binary"
+  },
+  {
+   "path": "src-tauri/icons/128x128@2x.png",
+   "why": "binary"
+  },
+  {
+   "path": "src-tauri/icons/32x32.png",
+   "why": "binary"
+  },
+  {
+   "path": "src-tauri/icons/64x64.png",
+   "why": "binary"
+  },
+  {
+   "path": "src-tauri/icons/Square107x107Logo.png",
+   "why": "binary"
+  },
+  {
+   "path": "src-tauri/icons/Square142x142Logo.png",
+   "why": "binary"
+  },
+  {
+   "path": "src-tauri/icons/Square150x150Logo.png",
+   "why": "binary"
+  },
+  {
+   "path": "src-tauri/icons/Square284x284Logo.png",
+   "why": "binary"
+  },
+  {
+   "path": "src-tauri/icons/Square30x30Logo.png",
+   "why": "binary"
+  },
+  {
+   "path": "src-tauri/icons/Square310x310Logo.png",
+   "why": "binary"
+  },
+  {
+   "path": "src-tauri/icons/Square44x44Logo.png",
+   "why": "binary"
+  },
+  {
+   "path": "src-tauri/icons/Square71x71Logo.png",
+   "why": "binary"
+  },
+  {
+   "path": "src-tauri/icons/Square89x89Logo.png",
+   "why": "binary"
+  },
+  {
+   "path": "src-tauri/icons/StoreLogo.png",
+   "why": "binary"
+  },
+  {
+   "path": "src-tauri/icons/icon.icns",
+   "why": "binary"
+  },
+  {
+   "path": "src-tauri/icons/icon.ico",
+   "why": "binary"
+  },
+  {
+   "path": "src-tauri/icons/icon.png",
+   "why": "binary"
+  },
+  {
+   "path": "src-tauri/icons/tray-icon.png",
+   "why": "binary"
+  },
+  {
+   "path": "src/assets/error-notification.mp3",
+   "why": "binary"
+  },
+  {
+   "path": "src/assets/success-notification.mp3",
+   "why": "binary"
+  }
+ ],
+ "units": [
+  {
+   "name": "codex-monitor",
+   "kind": "npm-package",
+   "root": ".",
+   "manifest": "package.json",
+   "source_roots": [
+    "src",
+    "scripts"
+   ],
+   "depends_on": [],
+   "config": {
+    "tsconfig": [
+     "tsconfig.json",
+     "tsconfig.node.json"
+    ],
+    "paths": {
+     "@/*": [
+      "src/*"
+     ],
+     "@app/*": [
+      "src/features/app/*"
+     ],
+     "@settings/*": [
+      "src/features/settings/*"
+     ],
+     "@threads/*": [
+      "src/features/threads/*"
+     ],
+     "@services/*": [
+      "src/services/*"
+     ],
+     "@utils/*": [
+      "src/utils/*"
+     ]
+    },
+    "entry_files": [
+     "index.html",
+     "src/main.tsx"
+    ]
+   }
+  },
+  {
+   "name": "codex-monitor",
+   "kind": "cargo-crate",
+   "root": "src-tauri",
+   "manifest": "src-tauri/Cargo.toml",
+   "source_roots": [
+    "src-tauri/src"
+   ],
+   "depends_on": [],
+   "config": {
+    "build_tags": [
+     "custom-protocol"
+    ],
+    "entry_files": [
+     "src-tauri/src/main.rs",
+     "src-tauri/src/lib.rs",
+     "src-tauri/src/bin/codex_monitor_daemon.rs",
+     "src-tauri/src/bin/codex_monitor_daemonctl.rs"
+    ]
+   }
+  },
+  {
+   "name": "codex-monitor_iOS",
+   "kind": "xcode-target",
+   "root": "src-tauri/gen/apple",
+   "manifest": "src-tauri/gen/apple/codex-monitor.xcodeproj/project.pbxproj",
+   "source_roots": [
+    "src-tauri/gen/apple/Sources"
+   ],
+   "depends_on": [
+    "src-tauri"
+   ],
+   "config": {
+    "entry_files": [
+     "src-tauri/gen/apple/Sources/codex-monitor/main.mm"
+    ],
+    "include_dirs": [
+     "src-tauri/gen/apple/Sources/codex-monitor/bindings"
+    ]
+   }
+  },
+  {
+   "name": null,
+   "kind": "source-tree",
+   "root": "docs",
+   "manifest": null,
+   "source_roots": [
+    "docs"
+   ],
+   "depends_on": [],
+   "config": {
+    "entry_files": [
+     "docs/index.html",
+     "docs/changelog.html"
+    ]
+   }
+  }
+ ],
+ "workspace": null,
+ "toolchains": [
+  {
+   "tool": "node",
+   "version": "20",
+   "declared_in": ".github/workflows/ci.yml#jobs.lint.steps"
+  },
+  {
+   "tool": "node",
+   "version": "20",
+   "declared_in": ".github/workflows/release.yml#jobs.build_macos.steps"
+  },
+  {
+   "tool": "node",
+   "version": "lts/*",
+   "declared_in": ".github/workflows/release.yml#jobs.build_linux.steps"
+  },
+  {
+   "tool": "node",
+   "version": "lts/*",
+   "declared_in": ".github/workflows/release.yml#jobs.build_windows.steps"
+  },
+  {
+   "tool": "node",
+   "version": "nodejs_20",
+   "declared_in": "flake.nix#frontend"
+  },
+  {
+   "tool": "rust",
+   "version": "stable",
+   "declared_in": ".github/workflows/ci.yml#jobs.test-tauri.steps"
+  },
+  {
+   "tool": "rust",
+   "version": "stable",
+   "declared_in": ".github/workflows/release.yml#jobs.build_macos.steps"
+  },
+  {
+   "tool": "ios",
+   "version": "14.0",
+   "declared_in": "src-tauri/gen/apple/project.yml#options.deploymentTarget.iOS"
+  },
+  {
+   "tool": "ios",
+   "version": "14.0",
+   "declared_in": "src-tauri/gen/apple/Podfile#codex-monitor_iOS"
+  },
+  {
+   "tool": "macos",
+   "version": "11.0",
+   "declared_in": "src-tauri/gen/apple/Podfile#codex-monitor_macOS"
+  }
+ ],
+ "dependencies": [
+  {
+   "unit": ".",
+   "name": "@pierre/diffs",
+   "declared": "^1.0.6",
+   "resolved": "1.0.6",
+   "scope": "runtime",
+   "declared_in": "package.json#dependencies"
+  },
+  {
+   "unit": ".",
+   "name": "@sentry/react",
+   "declared": "^10.36.0",
+   "resolved": "10.38.0",
+   "scope": "runtime",
+   "declared_in": "package.json#dependencies"
+  },
+  {
+   "unit": ".",
+   "name": "@tanstack/react-virtual",
+   "declared": "^3.13.18",
+   "resolved": "3.13.18",
+   "scope": "runtime",
+   "declared_in": "package.json#dependencies"
+  },
+  {
+   "unit": ".",
+   "name": "@tauri-apps/api",
+   "declared": "^2.10.1",
+   "resolved": "2.10.1",
+   "scope": "runtime",
+   "declared_in": "package.json#dependencies"
+  },
+  {
+   "unit": ".",
+   "name": "@tauri-apps/plugin-dialog",
+   "declared": "^2.6.0",
+   "resolved": "2.6.0",
+   "scope": "runtime",
+   "declared_in": "package.json#dependencies"
+  },
+  {
+   "unit": ".",
+   "name": "@tauri-apps/plugin-notification",
+   "declared": "^2.3.3",
+   "resolved": "2.3.3",
+   "scope": "runtime",
+   "declared_in": "package.json#dependencies"
+  },
+  {
+   "unit": ".",
+   "name": "@tauri-apps/plugin-opener",
+   "declared": "^2.5.3",
+   "resolved": "2.5.3",
+   "scope": "runtime",
+   "declared_in": "package.json#dependencies"
+  },
+  {
+   "unit": ".",
+   "name": "@tauri-apps/plugin-process",
+   "declared": "^2.3.1",
+   "resolved": "2.3.1",
+   "scope": "runtime",
+   "declared_in": "package.json#dependencies"
+  },
+  {
+   "unit": ".",
+   "name": "@tauri-apps/plugin-updater",
+   "declared": "^2.10.0",
+   "resolved": "2.10.0",
+   "scope": "runtime",
+   "declared_in": "package.json#dependencies"
+  },
+  {
+   "unit": ".",
+   "name": "@xterm/addon-fit",
+   "declared": "^0.10.0",
+   "resolved": "0.10.0",
+   "scope": "runtime",
+   "declared_in": "package.json#dependencies"
+  },
+  {
+   "unit": ".",
+   "name": "@xterm/xterm",
+   "declared": "^5.5.0",
+   "resolved": "5.5.0",
+   "scope": "runtime",
+   "declared_in": "package.json#dependencies"
+  },
+  {
+   "unit": ".",
+   "name": "lucide-react",
+   "declared": "^0.562.0",
+   "resolved": "0.562.0",
+   "scope": "runtime",
+   "declared_in": "package.json#dependencies"
+  },
+  {
+   "unit": ".",
+   "name": "prismjs",
+   "declared": "^1.30.0",
+   "resolved": "1.30.0",
+   "scope": "runtime",
+   "declared_in": "package.json#dependencies"
+  },
+  {
+   "unit": ".",
+   "name": "react",
+   "declared": "^19.1.0",
+   "resolved": "19.2.3",
+   "scope": "runtime",
+   "declared_in": "package.json#dependencies"
+  },
+  {
+   "unit": ".",
+   "name": "react-dom",
+   "declared": "^19.1.0",
+   "resolved": "19.2.3",
+   "scope": "runtime",
+   "declared_in": "package.json#dependencies"
+  },
+  {
+   "unit": ".",
+   "name": "react-markdown",
+   "declared": "^10.1.0",
+   "resolved": "10.1.0",
+   "scope": "runtime",
+   "declared_in": "package.json#dependencies"
+  },
+  {
+   "unit": ".",
+   "name": "remark-gfm",
+   "declared": "^4.0.1",
+   "resolved": "4.0.1",
+   "scope": "runtime",
+   "declared_in": "package.json#dependencies"
+  },
+  {
+   "unit": ".",
+   "name": "tauri-plugin-liquid-glass-api",
+   "declared": "^0.1.6",
+   "resolved": "0.1.6",
+   "scope": "runtime",
+   "declared_in": "package.json#dependencies"
+  },
+  {
+   "unit": ".",
+   "name": "vscode-material-icons",
+   "declared": "^0.1.1",
+   "resolved": "0.1.1",
+   "scope": "runtime",
+   "declared_in": "package.json#dependencies"
+  },
+  {
+   "unit": ".",
+   "name": "@tauri-apps/cli",
+   "declared": "^2.10.1",
+   "resolved": "2.10.1",
+   "scope": "dev",
+   "declared_in": "package.json#devDependencies"
+  },
+  {
+   "unit": ".",
+   "name": "@testing-library/react",
+   "declared": "^16.3.2",
+   "resolved": "16.3.2",
+   "scope": "dev",
+   "declared_in": "package.json#devDependencies"
+  },
+  {
+   "unit": ".",
+   "name": "@types/prismjs",
+   "declared": "^1.26.5",
+   "resolved": "1.26.5",
+   "scope": "dev",
+   "declared_in": "package.json#devDependencies"
+  },
+  {
+   "unit": ".",
+   "name": "@types/react",
+   "declared": "^19.1.8",
+   "resolved": "19.2.8",
+   "scope": "dev",
+   "declared_in": "package.json#devDependencies"
+  },
+  {
+   "unit": ".",
+   "name": "@types/react-dom",
+   "declared": "^19.1.6",
+   "resolved": "19.2.3",
+   "scope": "dev",
+   "declared_in": "package.json#devDependencies"
+  },
+  {
+   "unit": ".",
+   "name": "@typescript-eslint/eslint-plugin",
+   "declared": "^7.18.0",
+   "resolved": "7.18.0",
+   "scope": "dev",
+   "declared_in": "package.json#devDependencies"
+  },
+  {
+   "unit": ".",
+   "name": "@typescript-eslint/parser",
+   "declared": "^7.18.0",
+   "resolved": "7.18.0",
+   "scope": "dev",
+   "declared_in": "package.json#devDependencies"
+  },
+  {
+   "unit": ".",
+   "name": "@vitejs/plugin-react",
+   "declared": "^4.6.0",
+   "resolved": "4.7.0",
+   "scope": "dev",
+   "declared_in": "package.json#devDependencies"
+  },
+  {
+   "unit": ".",
+   "name": "eslint",
+   "declared": "^8.57.0",
+   "resolved": "8.57.1",
+   "scope": "dev",
+   "declared_in": "package.json#devDependencies"
+  },
+  {
+   "unit": ".",
+   "name": "eslint-plugin-react",
+   "declared": "^7.36.1",
+   "resolved": "7.37.5",
+   "scope": "dev",
+   "declared_in": "package.json#devDependencies"
+  },
+  {
+   "unit": ".",
+   "name": "eslint-plugin-react-hooks",
+   "declared": "^4.6.2",
+   "resolved": "4.6.2",
+   "scope": "dev",
+   "declared_in": "package.json#devDependencies"
+  },
+  {
+   "unit": ".",
+   "name": "jsdom",
+   "declared": "^27.0.1",
+   "resolved": "27.0.1",
+   "scope": "dev",
+   "declared_in": "package.json#devDependencies"
+  },
+  {
+   "unit": ".",
+   "name": "typescript",
+   "declared": "~5.8.3",
+   "resolved": "5.8.3",
+   "scope": "dev",
+   "declared_in": "package.json#devDependencies"
+  },
+  {
+   "unit": ".",
+   "name": "vite",
+   "declared": "^7.0.4",
+   "resolved": "7.3.1",
+   "scope": "dev",
+   "declared_in": "package.json#devDependencies"
+  },
+  {
+   "unit": ".",
+   "name": "vitest",
+   "declared": "^3.2.4",
+   "resolved": "3.2.4",
+   "scope": "dev",
+   "declared_in": "package.json#devDependencies"
+  },
+  {
+   "unit": "src-tauri",
+   "name": "tauri-build",
+   "declared": "2.5.6",
+   "resolved": "2.5.6",
+   "scope": "build",
+   "declared_in": "src-tauri/Cargo.toml#build-dependencies"
+  },
+  {
+   "unit": "src-tauri",
+   "name": "tauri",
+   "declared": "2.10.3",
+   "resolved": "2.10.3",
+   "scope": "runtime",
+   "declared_in": "src-tauri/Cargo.toml#dependencies"
+  },
+  {
+   "unit": "src-tauri",
+   "name": "tauri-plugin-liquid-glass",
+   "declared": "0.1",
+   "resolved": "0.1.6",
+   "scope": "runtime",
+   "declared_in": "src-tauri/Cargo.toml#dependencies"
+  },
+  {
+   "unit": "src-tauri",
+   "name": "tauri-plugin-notification",
+   "declared": "2",
+   "resolved": "2.3.3",
+   "scope": "runtime",
+   "declared_in": "src-tauri/Cargo.toml#dependencies"
+  },
+  {
+   "unit": "src-tauri",
+   "name": "tauri-plugin-opener",
+   "declared": "2",
+   "resolved": "2.5.3",
+   "scope": "runtime",
+   "declared_in": "src-tauri/Cargo.toml#dependencies"
+  },
+  {
+   "unit": "src-tauri",
+   "name": "tauri-plugin-process",
+   "declared": "2",
+   "resolved": "2.3.1",
+   "scope": "runtime",
+   "declared_in": "src-tauri/Cargo.toml#dependencies"
+  },
+  {
+   "unit": "src-tauri",
+   "name": "serde",
+   "declared": "1",
+   "resolved": "1.0.228",
+   "scope": "runtime",
+   "declared_in": "src-tauri/Cargo.toml#dependencies"
+  },
+  {
+   "unit": "src-tauri",
+   "name": "serde_json",
+   "declared": "1",
+   "resolved": "1.0.149",
+   "scope": "runtime",
+   "declared_in": "src-tauri/Cargo.toml#dependencies"
+  },
+  {
+   "unit": "src-tauri",
+   "name": "tokio",
+   "declared": "1",
+   "resolved": "1.49.0",
+   "scope": "runtime",
+   "declared_in": "src-tauri/Cargo.toml#dependencies"
+  },
+  {
+   "unit": "src-tauri",
+   "name": "futures-util",
+   "declared": "0.3",
+   "resolved": "0.3.31",
+   "scope": "runtime",
+   "declared_in": "src-tauri/Cargo.toml#dependencies"
+  },
+  {
+   "unit": "src-tauri",
+   "name": "tokio-tungstenite",
+   "declared": "0.24",
+   "resolved": "0.24.0",
+   "scope": "runtime",
+   "declared_in": "src-tauri/Cargo.toml#dependencies"
+  },
+  {
+   "unit": "src-tauri",
+   "name": "uuid",
+   "declared": "1",
+   "resolved": "1.20.0",
+   "scope": "runtime",
+   "declared_in": "src-tauri/Cargo.toml#dependencies"
+  },
+  {
+   "unit": "src-tauri",
+   "name": "tauri-plugin-dialog",
+   "declared": "2",
+   "resolved": "2.6.0",
+   "scope": "runtime",
+   "declared_in": "src-tauri/Cargo.toml#dependencies"
+  },
+  {
+   "unit": "src-tauri",
+   "name": "git2",
+   "declared": "0.20.3",
+   "resolved": "0.20.3",
+   "scope": "runtime",
+   "declared_in": "src-tauri/Cargo.toml#dependencies"
+  },
+  {
+   "unit": "src-tauri",
+   "name": "base64",
+   "declared": "0.22",
+   "resolved": "0.22.1",
+   "scope": "runtime",
+   "declared_in": "src-tauri/Cargo.toml#dependencies"
+  },
+  {
+   "unit": "src-tauri",
+   "name": "fix-path-env",
+   "declared": null,
+   "resolved": "0.0.0",
+   "scope": "runtime",
+   "declared_in": "src-tauri/Cargo.toml#dependencies"
+  },
+  {
+   "unit": "src-tauri",
+   "name": "ignore",
+   "declared": "0.4.25",
+   "resolved": "0.4.25",
+   "scope": "runtime",
+   "declared_in": "src-tauri/Cargo.toml#dependencies"
+  },
+  {
+   "unit": "src-tauri",
+   "name": "reqwest",
+   "declared": "0.12",
+   "resolved": "0.12.28",
+   "scope": "runtime",
+   "declared_in": "src-tauri/Cargo.toml#dependencies"
+  },
+  {
+   "unit": "src-tauri",
+   "name": "libc",
+   "declared": "0.2",
+   "resolved": "0.2.180",
+   "scope": "runtime",
+   "declared_in": "src-tauri/Cargo.toml#dependencies"
+  },
+  {
+   "unit": "src-tauri",
+   "name": "chrono",
+   "declared": "0.4",
+   "resolved": "0.4.43",
+   "scope": "runtime",
+   "declared_in": "src-tauri/Cargo.toml#dependencies"
+  },
+  {
+   "unit": "src-tauri",
+   "name": "shell-words",
+   "declared": "1.1",
+   "resolved": "1.1.1",
+   "scope": "runtime",
+   "declared_in": "src-tauri/Cargo.toml#dependencies"
+  },
+  {
+   "unit": "src-tauri",
+   "name": "toml_edit",
+   "declared": "0.20.2",
+   "resolved": "0.20.2",
+   "scope": "runtime",
+   "declared_in": "src-tauri/Cargo.toml#dependencies"
+  },
+  {
+   "unit": "src-tauri",
+   "name": "tauri-plugin-updater",
+   "declared": "2.10.0",
+   "resolved": "2.10.0",
+   "scope": "runtime",
+   "declared_in": "src-tauri/Cargo.toml#target.cfg(not(any(target_os = \"android\", target_os = \"ios\"))).dependencies"
+  },
+  {
+   "unit": "src-tauri",
+   "name": "tauri-plugin-window-state",
+   "declared": "2",
+   "resolved": "2.4.1",
+   "scope": "runtime",
+   "declared_in": "src-tauri/Cargo.toml#target.cfg(not(any(target_os = \"android\", target_os = \"ios\"))).dependencies"
+  },
+  {
+   "unit": "src-tauri",
+   "name": "cpal",
+   "declared": "0.15",
+   "resolved": "0.15.3",
+   "scope": "runtime",
+   "declared_in": "src-tauri/Cargo.toml#target.cfg(not(any(target_os = \"android\", target_os = \"ios\"))).dependencies"
+  },
+  {
+   "unit": "src-tauri",
+   "name": "whisper-rs",
+   "declared": "0.12",
+   "resolved": "0.12.0",
+   "scope": "runtime",
+   "declared_in": "src-tauri/Cargo.toml#target.cfg(not(any(target_os = \"android\", target_os = \"ios\"))).dependencies"
+  },
+  {
+   "unit": "src-tauri",
+   "name": "sha2",
+   "declared": "0.10",
+   "resolved": "0.10.9",
+   "scope": "runtime",
+   "declared_in": "src-tauri/Cargo.toml#target.cfg(not(any(target_os = \"android\", target_os = \"ios\"))).dependencies"
+  },
+  {
+   "unit": "src-tauri",
+   "name": "portable-pty",
+   "declared": "0.8",
+   "resolved": "0.8.1",
+   "scope": "runtime",
+   "declared_in": "src-tauri/Cargo.toml#target.cfg(not(any(target_os = \"android\", target_os = \"ios\"))).dependencies"
+  },
+  {
+   "unit": "src-tauri",
+   "name": "objc2",
+   "declared": "0.6",
+   "resolved": "0.6.3",
+   "scope": "runtime",
+   "declared_in": "src-tauri/Cargo.toml#target.cfg(target_os = \"macos\").dependencies"
+  },
+  {
+   "unit": "src-tauri",
+   "name": "objc2-app-kit",
+   "declared": "0.3",
+   "resolved": "0.3.2",
+   "scope": "runtime",
+   "declared_in": "src-tauri/Cargo.toml#target.cfg(target_os = \"macos\").dependencies"
+  },
+  {
+   "unit": "src-tauri",
+   "name": "objc2-foundation",
+   "declared": "0.3",
+   "resolved": "0.3.2",
+   "scope": "runtime",
+   "declared_in": "src-tauri/Cargo.toml#target.cfg(target_os = \"macos\").dependencies"
+  },
+  {
+   "unit": "src-tauri",
+   "name": "objc2-av-foundation",
+   "declared": "0.3",
+   "resolved": "0.3.2",
+   "scope": "runtime",
+   "declared_in": "src-tauri/Cargo.toml#target.cfg(target_os = \"macos\").dependencies"
+  },
+  {
+   "unit": "src-tauri",
+   "name": "block2",
+   "declared": "0.6",
+   "resolved": "0.6.2",
+   "scope": "runtime",
+   "declared_in": "src-tauri/Cargo.toml#target.cfg(target_os = \"macos\").dependencies"
+  },
+  {
+   "unit": "src-tauri",
+   "name": "objc2",
+   "declared": "0.6",
+   "resolved": "0.6.3",
+   "scope": "runtime",
+   "declared_in": "src-tauri/Cargo.toml#target.cfg(target_os = \"ios\").dependencies"
+  }
+ ],
+ "frameworks": [
+  {
+   "name": "React",
+   "unit": ".",
+   "evidence": "package.json#L52"
+  },
+  {
+   "name": "Vite",
+   "unit": ".",
+   "evidence": "package.json#L73"
+  },
+  {
+   "name": "Vitest",
+   "unit": ".",
+   "evidence": "package.json#L74"
+  },
+  {
+   "name": "Tauri",
+   "unit": ".",
+   "evidence": "package.json#L42"
+  },
+  {
+   "name": "Tauri",
+   "unit": "src-tauri",
+   "evidence": "src-tauri/tauri.conf.json#L2"
+  },
+  {
+   "name": "Tokio",
+   "unit": "src-tauri",
+   "evidence": "src-tauri/Cargo.toml#L32"
+  },
+  {
+   "name": "Serde",
+   "unit": "src-tauri",
+   "evidence": "src-tauri/Cargo.toml#L30"
+  },
+  {
+   "name": "Tauri",
+   "unit": "codex-monitor_iOS",
+   "evidence": "src-tauri/gen/apple/project.yml#L87"
+  }
+ ],
+ "services": [
+  {
+   "name": "Sentry",
+   "kind": "monitoring",
+   "evidence": "src/main.tsx#L3"
+  },
+  {
+   "name": "GitHub",
+   "kind": "api",
+   "evidence": "src/features/update/utils/postUpdateRelease.ts#L4"
+  },
+  {
+   "name": "Hugging Face",
+   "kind": "storage",
+   "evidence": "src-tauri/src/dictation/real.rs#L125"
+  },
+  {
+   "name": "OpenAI",
+   "kind": "api",
+   "evidence": "src-tauri/src/shared/account.rs#L76"
+  },
+  {
+   "name": "Tailscale",
+   "kind": "networking",
+   "evidence": "src-tauri/src/tailscale/mod.rs#L99"
+  },
+  {
+   "name": "App Store Connect",
+   "kind": "hosting",
+   "evidence": "scripts/release_testflight_ios.sh#L248"
+  },
+  {
+   "name": "GitHub Pages",
+   "kind": "hosting",
+   "evidence": "docs/CNAME#L1"
+  },
+  {
+   "name": "Google Fonts",
+   "kind": "cdn",
+   "evidence": "docs/index.html#L26"
+  }
+ ],
+ "needs": {
+  "container": true,
+  "reason": "npm postinstall runs scripts/sync-material-icons.mjs; src-tauri/build.rs invokes tauri_build::build(), depends on the GitHub git crate fix-path-env, and compiles whisper-rs with CMake (and LLVM/Clang on Windows); the iOS Xcode target runs npm run -- tauri ios xcode-script as a pre-build phase."
+ },
+ "connections": [
+  {
+   "kind": "static-assets",
+   "key": "dist",
+   "provided_by": [
+    "."
+   ],
+   "used_by": [
+    "src-tauri"
+   ],
+   "evidence": [
+    "vite.config.ts",
+    "src-tauri/tauri.conf.json"
+   ]
+  },
+  {
+   "kind": "native-library",
+   "key": "libapp.a",
+   "provided_by": [
+    "src-tauri"
+   ],
+   "used_by": [
+    "codex-monitor_iOS"
+   ],
+   "evidence": [
+    "src-tauri/Cargo.toml",
+    "src-tauri/gen/apple/project.yml",
+    "src-tauri/gen/apple/Sources/codex-monitor/main.mm"
+   ]
+  },
+  {
+   "kind": "ipc-command",
+   "key": "tauri-ipc-commands (125 commands in generate_handler![])",
+   "provided_by": [
+    "src-tauri"
+   ],
+   "used_by": [
+    "."
+   ],
+   "evidence": [
+    "src-tauri/src/lib.rs",
+    "src/services/tauri.ts"
+   ]
+  },
+  {
+   "kind": "event",
+   "key": "app-server-event, terminal-output, terminal-exit, dictation-event, dictation-download, updater-check, tray-open-thread, menu-*",
+   "provided_by": [
+    "src-tauri"
+   ],
+   "used_by": [
+    "."
+   ],
+   "evidence": [
+    "src-tauri/src/event_sink.rs",
+    "src-tauri/src/menu.rs",
+    "src-tauri/src/tray.rs",
+    "src-tauri/src/dictation/real.rs",
+    "src/services/events.ts"
+   ]
+  },
+  {
+   "kind": "rpc",
+   "key": "codex-monitor-daemon TCP JSON-RPC (127.0.0.1:4732 / 0.0.0.0:4732)",
+   "provided_by": [
+    "src-tauri"
+   ],
+   "used_by": [
+    "src-tauri"
+   ],
+   "evidence": [
+    "src-tauri/src/bin/codex_monitor_daemon.rs",
+    "src-tauri/src/remote_backend/tcp_transport.rs",
+    "src-tauri/src/bin/codex_monitor_daemonctl.rs"
+   ]
+  }
+ ],
+ "traps": [
+  "the root npm package (package.json) and the Rust crate (src-tauri/Cargo.toml) share the exact name 'codex-monitor'; references in dependencies, frameworks and connections disambiguate them by root ('.' and 'src-tauri')",
+  "there is no npm workspace and no Cargo workspace: package.json, src-tauri/Cargo.toml, src-tauri/gen/apple/codex-monitor.xcodeproj and the static website in docs/ are four independent units",
+  "src-tauri/Cargo.toml produces a library (codex_monitor_lib, staticlib/cdylib/rlib) plus three binaries: default codex-monitor (src/main.rs), codex_monitor_daemon (src/bin/codex_monitor_daemon.rs), and codex_monitor_daemonctl (src/bin/codex_monitor_daemonctl.rs)",
+  "src-tauri/Cargo.toml declares objc2 twice under separate cfg(target_os = \"macos\") and cfg(target_os = \"ios\") dependency tables, and declares desktop-only crates (whisper-rs, cpal, portable-pty, tauri-plugin-updater, tauri-plugin-window-state) under cfg(not(any(target_os = \"android\", target_os = \"ios\")))",
+  "fix-path-env in src-tauri/Cargo.toml is a git dependency with no declared version range, locked to version 0.0.0 at commit c4c45d503ea115a839aae718d02f79e7c7f0f673 in src-tauri/Cargo.lock",
+  "tokio-tungstenite is declared in src-tauri/Cargo.toml but unused in src-tauri/src: remote backend communication uses raw newline-delimited JSON-RPC over TCP (TcpStream/TcpListener)",
+  "src-tauri/gen/apple/Podfile is an extensionless Ruby file with empty iOS/macOS targets and no Podfile.lock; CocoaPods installs no pods",
+  "src-tauri/gen/apple/Sources/codex-monitor/bindings/bindings.h uses a .h extension for C++ (namespace ffi) included by Objective-C++ main.mm",
+  "docs/ mixes Markdown documentation (excluded), PNG screenshots/assets (excluded), and a live static website (docs/index.html, docs/changelog.html, docs/styles.css, docs/CNAME) whose changelog page fetches GitHub Releases API at runtime",
+  "Node versions disagree across CI and Nix: Node 20 in ci.yml, release.yml (macOS) and flake.nix (nodejs_20), vs lts/* in release.yml (Linux and Windows)",
+  "package.json postinstall runs scripts/sync-material-icons.mjs to copy vscode-material-icons SVGs into git-ignored public/assets/material-icons",
+  "src/main.tsx reads VITE_SENTRY_DSN with a hardcoded fallback Sentry DSN literal",
+  "src-tauri/tauri.conf.json is overlaid by platform configs tauri.ios.conf.json, tauri.linux.conf.json, and tauri.windows.conf.json (plus optional gitignored tauri.ios.local.conf.json)"
+ ],
+ "cases": [
+  "shared-name",
+  "no-build-file",
+  "unit-no-name",
+  "generated-file",
+  "documentation-tree",
+  "binary-file",
+  "build-only-dependency",
+  "needs-build",
+  "undeclared-connections",
+  "nested-module",
+  "independent-units",
+  "path-alias",
+  "locked-versions",
+  "git-dependency",
+  "install-scripts",
+  "saas-service",
+  "service-from-config",
+  "framework-per-unit",
+  "test-only-framework",
+  "targets-as-units",
+  "ambiguous-extension",
+  "version-disagree",
+  "dot-folder-facts",
+  "build-variants"
+ ]
+}

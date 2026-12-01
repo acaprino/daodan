@@ -1,0 +1,749 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "tinyxml2",
+  "commit": "9148bdf719e997d1f474be6bcc7943881046dba1",
+  "made": "2026-12-01",
+  "commands": [
+    {
+      "kind": "prepares",
+      "unit": "tinyxml2",
+      "root": ".",
+      "argv": ["cmake", "-G", "Ninja", "-S", ".", "-B", "build-static-dbg", "-DCMAKE_BUILD_TYPE=Debug", "-DCMAKE_DEBUG_POSTFIX=d${{matrix.static_postfix}}"],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:43",
+      "has": "cmake -G Ninja -S . -B build-static-dbg",
+      "configured_in": "CMakeLists.txt:1",
+      "needs": {
+        "env": [{"name": "CXX", "at": ".github/workflows/test.yml:29"}, {"name": "CC", "at": ".github/workflows/test.yml:30"}],
+        "tools": [{"name": "cmake", "at": ".github/workflows/test.yml:37"}, {"name": "ninja", "at": ".github/workflows/test.yml:36"}]
+      },
+      "what": "Configures the static Debug CMake build with Ninja.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "tinyxml2",
+      "root": ".",
+      "argv": ["cmake", "--build", "build-static-dbg"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:45",
+      "has": "cmake --build build-static-dbg",
+      "before": [
+        {"root": ".", "argv": ["cmake", "-G", "Ninja", "-S", ".", "-B", "build-static-dbg", "-DCMAKE_BUILD_TYPE=Debug", "-DCMAKE_DEBUG_POSTFIX=d${{matrix.static_postfix}}"], "declared_in": ".github/workflows/test.yml:43"}
+      ],
+      "needs": {
+        "tools": [{"name": "cmake", "at": ".github/workflows/test.yml:37"}, {"name": "ninja", "at": ".github/workflows/test.yml:36"}]
+      },
+      "what": "Builds the static Debug tinyxml2 library and xmltest executable.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "tinyxml2",
+      "root": "build-static-dbg",
+      "argv": ["ctest", "--output-on-failure"],
+      "runner": "ctest",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:47",
+      "has": "ctest --output-on-failure",
+      "configured_in": "CMakeLists.txt:49",
+      "before": [
+        {"root": ".", "argv": ["cmake", "-G", "Ninja", "-S", ".", "-B", "build-static-dbg", "-DCMAKE_BUILD_TYPE=Debug", "-DCMAKE_DEBUG_POSTFIX=d${{matrix.static_postfix}}"], "declared_in": ".github/workflows/test.yml:43"},
+        {"root": ".", "argv": ["cmake", "--build", "build-static-dbg"], "declared_in": ".github/workflows/test.yml:45"}
+      ],
+      "needs": {
+        "tools": [{"name": "ctest", "at": ".github/workflows/test.yml:47"}]
+      },
+      "what": "Runs the xmltest suite against the static Debug CMake build.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "tinyxml2",
+      "root": ".",
+      "argv": ["cmake", "-G", "Ninja", "-S", ".", "-B", "build-shared-dbg", "-DCMAKE_BUILD_TYPE=Debug", "-DCMAKE_DEBUG_POSTFIX=d", "-DBUILD_SHARED_LIBS=ON"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:52",
+      "has": "cmake -G Ninja -S . -B build-shared-dbg",
+      "configured_in": "CMakeLists.txt:1",
+      "needs": {
+        "env": [{"name": "CXX", "at": ".github/workflows/test.yml:29"}, {"name": "CC", "at": ".github/workflows/test.yml:30"}],
+        "tools": [{"name": "cmake", "at": ".github/workflows/test.yml:37"}, {"name": "ninja", "at": ".github/workflows/test.yml:36"}]
+      },
+      "what": "Configures the shared Debug CMake build with Ninja.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "tinyxml2",
+      "root": ".",
+      "argv": ["cmake", "--build", "build-shared-dbg"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:54",
+      "has": "cmake --build build-shared-dbg",
+      "before": [
+        {"root": ".", "argv": ["cmake", "-G", "Ninja", "-S", ".", "-B", "build-shared-dbg", "-DCMAKE_BUILD_TYPE=Debug", "-DCMAKE_DEBUG_POSTFIX=d", "-DBUILD_SHARED_LIBS=ON"], "declared_in": ".github/workflows/test.yml:52"}
+      ],
+      "needs": {
+        "tools": [{"name": "cmake", "at": ".github/workflows/test.yml:37"}, {"name": "ninja", "at": ".github/workflows/test.yml:36"}]
+      },
+      "what": "Builds the shared Debug tinyxml2 library and xmltest executable.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "tinyxml2",
+      "root": "build-shared-dbg",
+      "argv": ["ctest", "--output-on-failure"],
+      "runner": "ctest",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:56",
+      "has": "ctest --output-on-failure",
+      "configured_in": "CMakeLists.txt:49",
+      "before": [
+        {"root": ".", "argv": ["cmake", "-G", "Ninja", "-S", ".", "-B", "build-shared-dbg", "-DCMAKE_BUILD_TYPE=Debug", "-DCMAKE_DEBUG_POSTFIX=d", "-DBUILD_SHARED_LIBS=ON"], "declared_in": ".github/workflows/test.yml:52"},
+        {"root": ".", "argv": ["cmake", "--build", "build-shared-dbg"], "declared_in": ".github/workflows/test.yml:54"}
+      ],
+      "needs": {
+        "tools": [{"name": "ctest", "at": ".github/workflows/test.yml:56"}]
+      },
+      "what": "Runs the xmltest suite against the shared Debug CMake build.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "tinyxml2",
+      "root": ".",
+      "argv": ["cmake", "-G", "Ninja", "-S", ".", "-B", "build-static-rel", "-DCMAKE_BUILD_TYPE=Release", "-DCMAKE_RELEASE_POSTFIX=${{matrix.static_postfix}}"],
+      "shell": true,
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:61",
+      "has": "cmake -G Ninja -S . -B build-static-rel",
+      "configured_in": "CMakeLists.txt:1",
+      "needs": {
+        "env": [{"name": "CXX", "at": ".github/workflows/test.yml:29"}, {"name": "CC", "at": ".github/workflows/test.yml:30"}],
+        "tools": [{"name": "cmake", "at": ".github/workflows/test.yml:37"}, {"name": "ninja", "at": ".github/workflows/test.yml:36"}]
+      },
+      "what": "Configures the static Release CMake build with Ninja.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "tinyxml2",
+      "root": ".",
+      "argv": ["cmake", "--build", "build-static-rel"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:63",
+      "has": "cmake --build build-static-rel",
+      "before": [
+        {"root": ".", "argv": ["cmake", "-G", "Ninja", "-S", ".", "-B", "build-static-rel", "-DCMAKE_BUILD_TYPE=Release", "-DCMAKE_RELEASE_POSTFIX=${{matrix.static_postfix}}"], "declared_in": ".github/workflows/test.yml:61"}
+      ],
+      "needs": {
+        "tools": [{"name": "cmake", "at": ".github/workflows/test.yml:37"}, {"name": "ninja", "at": ".github/workflows/test.yml:36"}]
+      },
+      "what": "Builds the static Release tinyxml2 library and xmltest executable.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "tinyxml2",
+      "root": "build-static-rel",
+      "argv": ["ctest", "--output-on-failure"],
+      "runner": "ctest",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:65",
+      "has": "ctest --output-on-failure",
+      "configured_in": "CMakeLists.txt:49",
+      "before": [
+        {"root": ".", "argv": ["cmake", "-G", "Ninja", "-S", ".", "-B", "build-static-rel", "-DCMAKE_BUILD_TYPE=Release", "-DCMAKE_RELEASE_POSTFIX=${{matrix.static_postfix}}"], "declared_in": ".github/workflows/test.yml:61"},
+        {"root": ".", "argv": ["cmake", "--build", "build-static-rel"], "declared_in": ".github/workflows/test.yml:63"}
+      ],
+      "needs": {
+        "tools": [{"name": "ctest", "at": ".github/workflows/test.yml:65"}]
+      },
+      "what": "Runs the xmltest suite against the static Release CMake build.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "tinyxml2",
+      "root": ".",
+      "argv": ["cmake", "-G", "Ninja", "-S", ".", "-B", "build-shared-rel", "-DCMAKE_BUILD_TYPE=Release", "-DBUILD_SHARED_LIBS=ON"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:70",
+      "has": "cmake -G Ninja -S . -B build-shared-rel",
+      "configured_in": "CMakeLists.txt:1",
+      "needs": {
+        "env": [{"name": "CXX", "at": ".github/workflows/test.yml:29"}, {"name": "CC", "at": ".github/workflows/test.yml:30"}],
+        "tools": [{"name": "cmake", "at": ".github/workflows/test.yml:37"}, {"name": "ninja", "at": ".github/workflows/test.yml:36"}]
+      },
+      "what": "Configures the shared Release CMake build with Ninja.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "tinyxml2",
+      "root": ".",
+      "argv": ["cmake", "--build", "build-shared-rel"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:72",
+      "has": "cmake --build build-shared-rel",
+      "before": [
+        {"root": ".", "argv": ["cmake", "-G", "Ninja", "-S", ".", "-B", "build-shared-rel", "-DCMAKE_BUILD_TYPE=Release", "-DBUILD_SHARED_LIBS=ON"], "declared_in": ".github/workflows/test.yml:70"}
+      ],
+      "needs": {
+        "tools": [{"name": "cmake", "at": ".github/workflows/test.yml:37"}, {"name": "ninja", "at": ".github/workflows/test.yml:36"}]
+      },
+      "what": "Builds the shared Release tinyxml2 library and xmltest executable.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "tinyxml2",
+      "root": "build-shared-rel",
+      "argv": ["ctest", "--output-on-failure"],
+      "runner": "ctest",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:74",
+      "has": "ctest --output-on-failure",
+      "configured_in": "CMakeLists.txt:49",
+      "before": [
+        {"root": ".", "argv": ["cmake", "-G", "Ninja", "-S", ".", "-B", "build-shared-rel", "-DCMAKE_BUILD_TYPE=Release", "-DBUILD_SHARED_LIBS=ON"], "declared_in": ".github/workflows/test.yml:70"},
+        {"root": ".", "argv": ["cmake", "--build", "build-shared-rel"], "declared_in": ".github/workflows/test.yml:72"}
+      ],
+      "needs": {
+        "tools": [{"name": "ctest", "at": ".github/workflows/test.yml:74"}]
+      },
+      "what": "Runs the xmltest suite against the shared Release CMake build.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "tinyxml2",
+      "targets": ["tinyxml2-test"],
+      "root": ".",
+      "argv": ["cmake", "--install", "build-shared-dbg", "--prefix", "install"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:80",
+      "has": "cmake --install build-shared-dbg --prefix install",
+      "before": [
+        {"root": ".", "argv": ["cmake", "-G", "Ninja", "-S", ".", "-B", "build-shared-dbg", "-DCMAKE_BUILD_TYPE=Debug", "-DCMAKE_DEBUG_POSTFIX=d", "-DBUILD_SHARED_LIBS=ON"], "declared_in": ".github/workflows/test.yml:52"},
+        {"root": ".", "argv": ["cmake", "--build", "build-shared-dbg"], "declared_in": ".github/workflows/test.yml:54"}
+      ],
+      "needs": {
+        "tools": [{"name": "cmake", "at": ".github/workflows/test.yml:37"}]
+      },
+      "what": "Installs the shared Debug tinyxml2 library, header, CMake config, and pkg-config file into install/.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "tinyxml2",
+      "targets": ["tinyxml2-test"],
+      "root": ".",
+      "argv": ["cmake", "--install", "build-static-dbg", "--prefix", "install"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:81",
+      "has": "cmake --install build-static-dbg --prefix install",
+      "before": [
+        {"root": ".", "argv": ["cmake", "-G", "Ninja", "-S", ".", "-B", "build-static-dbg", "-DCMAKE_BUILD_TYPE=Debug", "-DCMAKE_DEBUG_POSTFIX=d${{matrix.static_postfix}}"], "declared_in": ".github/workflows/test.yml:43"},
+        {"root": ".", "argv": ["cmake", "--build", "build-static-dbg"], "declared_in": ".github/workflows/test.yml:45"}
+      ],
+      "needs": {
+        "tools": [{"name": "cmake", "at": ".github/workflows/test.yml:37"}]
+      },
+      "what": "Installs the static Debug tinyxml2 library and CMake export targets into install/.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "tinyxml2",
+      "targets": ["tinyxml2-test"],
+      "root": ".",
+      "argv": ["cmake", "--install", "build-shared-rel", "--prefix", "install"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:82",
+      "has": "cmake --install build-shared-rel --prefix install",
+      "before": [
+        {"root": ".", "argv": ["cmake", "-G", "Ninja", "-S", ".", "-B", "build-shared-rel", "-DCMAKE_BUILD_TYPE=Release", "-DBUILD_SHARED_LIBS=ON"], "declared_in": ".github/workflows/test.yml:70"},
+        {"root": ".", "argv": ["cmake", "--build", "build-shared-rel"], "declared_in": ".github/workflows/test.yml:72"}
+      ],
+      "needs": {
+        "tools": [{"name": "cmake", "at": ".github/workflows/test.yml:37"}]
+      },
+      "what": "Installs the shared Release tinyxml2 library and CMake export targets into install/.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "tinyxml2",
+      "targets": ["tinyxml2-test"],
+      "root": ".",
+      "argv": ["cmake", "--install", "build-static-rel", "--prefix", "install"],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:83",
+      "has": "cmake --install build-static-rel --prefix install",
+      "before": [
+        {"root": ".", "argv": ["cmake", "-G", "Ninja", "-S", ".", "-B", "build-static-rel", "-DCMAKE_BUILD_TYPE=Release", "-DCMAKE_RELEASE_POSTFIX=${{matrix.static_postfix}}"], "declared_in": ".github/workflows/test.yml:61"},
+        {"root": ".", "argv": ["cmake", "--build", "build-static-rel"], "declared_in": ".github/workflows/test.yml:63"}
+      ],
+      "needs": {
+        "tools": [{"name": "cmake", "at": ".github/workflows/test.yml:37"}]
+      },
+      "what": "Installs the static Release tinyxml2 library and CMake export targets into install/.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "tinyxml2-test",
+      "root": ".",
+      "argv": ["ctest", "--build-and-test", "test", "test-static-dbg", "--build-generator", "Ninja", "--build-options", "-DCMAKE_BUILD_TYPE=Debug", "-Dtinyxml2_SHARED_LIBS=NO", "-DCMAKE_PREFIX_PATH=${{github.workspace}}/install", "--test-command", "ctest", "--output-on-failure"],
+      "shell": true,
+      "runner": "ctest",
+      "scope": "integration",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:90",
+      "has": "ctest --build-and-test test test-static-dbg",
+      "configured_in": "test/CMakeLists.txt:11",
+      "before": [
+        {"root": ".", "argv": ["cmake", "-G", "Ninja", "-S", ".", "-B", "build-static-dbg", "-DCMAKE_BUILD_TYPE=Debug", "-DCMAKE_DEBUG_POSTFIX=d${{matrix.static_postfix}}"], "declared_in": ".github/workflows/test.yml:43"},
+        {"root": ".", "argv": ["cmake", "--build", "build-static-dbg"], "declared_in": ".github/workflows/test.yml:45"},
+        {"root": ".", "argv": ["cmake", "--install", "build-static-dbg", "--prefix", "install"], "declared_in": ".github/workflows/test.yml:81"}
+      ],
+      "needs": {
+        "env": [{"name": "PATH", "at": "test/CMakeLists.txt:20"}],
+        "tools": [{"name": "cmake", "at": ".github/workflows/test.yml:37"}, {"name": "ninja", "at": ".github/workflows/test.yml:36"}]
+      },
+      "what": "Configures, builds, and tests test/ via find_package against the installed static Debug tinyxml2 package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "tinyxml2-test",
+      "root": ".",
+      "argv": ["ctest", "--build-and-test", "test", "test-static-rel", "--build-generator", "Ninja", "--build-options", "-DCMAKE_BUILD_TYPE=Release", "-Dtinyxml2_SHARED_LIBS=NO", "-DCMAKE_PREFIX_PATH=${{github.workspace}}/install", "--test-command", "ctest", "--output-on-failure"],
+      "shell": true,
+      "runner": "ctest",
+      "scope": "integration",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:96",
+      "has": "ctest --build-and-test test test-static-rel",
+      "configured_in": "test/CMakeLists.txt:11",
+      "before": [
+        {"root": ".", "argv": ["cmake", "-G", "Ninja", "-S", ".", "-B", "build-static-rel", "-DCMAKE_BUILD_TYPE=Release", "-DCMAKE_RELEASE_POSTFIX=${{matrix.static_postfix}}"], "declared_in": ".github/workflows/test.yml:61"},
+        {"root": ".", "argv": ["cmake", "--build", "build-static-rel"], "declared_in": ".github/workflows/test.yml:63"},
+        {"root": ".", "argv": ["cmake", "--install", "build-static-rel", "--prefix", "install"], "declared_in": ".github/workflows/test.yml:83"}
+      ],
+      "needs": {
+        "env": [{"name": "PATH", "at": "test/CMakeLists.txt:20"}],
+        "tools": [{"name": "cmake", "at": ".github/workflows/test.yml:37"}, {"name": "ninja", "at": ".github/workflows/test.yml:36"}]
+      },
+      "what": "Configures, builds, and tests test/ via find_package against the installed static Release tinyxml2 package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "tinyxml2-test",
+      "root": ".",
+      "argv": ["ctest", "--build-and-test", "test", "test-shared-dbg", "--build-generator", "Ninja", "--build-options", "-DCMAKE_BUILD_TYPE=Debug", "-Dtinyxml2_SHARED_LIBS=YES", "-DCMAKE_PREFIX_PATH=${{github.workspace}}/install", "--test-command", "ctest", "--output-on-failure"],
+      "shell": true,
+      "runner": "ctest",
+      "scope": "integration",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:102",
+      "has": "ctest --build-and-test test test-shared-dbg",
+      "configured_in": "test/CMakeLists.txt:11",
+      "before": [
+        {"root": ".", "argv": ["cmake", "-G", "Ninja", "-S", ".", "-B", "build-shared-dbg", "-DCMAKE_BUILD_TYPE=Debug", "-DCMAKE_DEBUG_POSTFIX=d", "-DBUILD_SHARED_LIBS=ON"], "declared_in": ".github/workflows/test.yml:52"},
+        {"root": ".", "argv": ["cmake", "--build", "build-shared-dbg"], "declared_in": ".github/workflows/test.yml:54"},
+        {"root": ".", "argv": ["cmake", "--install", "build-shared-dbg", "--prefix", "install"], "declared_in": ".github/workflows/test.yml:80"}
+      ],
+      "needs": {
+        "env": [{"name": "PATH", "at": "test/CMakeLists.txt:20"}],
+        "tools": [{"name": "cmake", "at": ".github/workflows/test.yml:37"}, {"name": "ninja", "at": ".github/workflows/test.yml:36"}]
+      },
+      "what": "Configures, builds, and tests test/ via find_package against the installed shared Debug tinyxml2 package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "tinyxml2-test",
+      "root": ".",
+      "argv": ["ctest", "--build-and-test", "test", "test-shared-rel", "--build-generator", "Ninja", "--build-options", "-DCMAKE_BUILD_TYPE=Release", "-Dtinyxml2_SHARED_LIBS=YES", "-DCMAKE_PREFIX_PATH=${{github.workspace}}/install", "--test-command", "ctest", "--output-on-failure"],
+      "shell": true,
+      "runner": "ctest",
+      "scope": "integration",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test.yml:108",
+      "has": "ctest --build-and-test test test-shared-rel",
+      "configured_in": "test/CMakeLists.txt:11",
+      "before": [
+        {"root": ".", "argv": ["cmake", "-G", "Ninja", "-S", ".", "-B", "build-shared-rel", "-DCMAKE_BUILD_TYPE=Release", "-DBUILD_SHARED_LIBS=ON"], "declared_in": ".github/workflows/test.yml:70"},
+        {"root": ".", "argv": ["cmake", "--build", "build-shared-rel"], "declared_in": ".github/workflows/test.yml:72"},
+        {"root": ".", "argv": ["cmake", "--install", "build-shared-rel", "--prefix", "install"], "declared_in": ".github/workflows/test.yml:82"}
+      ],
+      "needs": {
+        "env": [{"name": "PATH", "at": "test/CMakeLists.txt:20"}],
+        "tools": [{"name": "cmake", "at": ".github/workflows/test.yml:37"}, {"name": "ninja", "at": ".github/workflows/test.yml:36"}]
+      },
+      "what": "Configures, builds, and tests test/ via find_package against the installed shared Release tinyxml2 package.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "tinyxml2",
+      "root": ".",
+      "argv": ["meson", "setup", "builddir"],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "meson.build:22",
+      "has": "project(",
+      "configured_in": "meson_options.txt:22",
+      "needs": {
+        "tools": [{"name": "meson", "at": "meson.build:26"}]
+      },
+      "what": "Configures the Meson build directory for tinyxml2 and xmltest.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "tinyxml2",
+      "root": ".",
+      "argv": ["meson", "compile", "-C", "builddir"],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "meson.build:44",
+      "has": "lib_tinyxml2 = library(",
+      "before": [
+        {"root": ".", "argv": ["meson", "setup", "builddir"], "declared_in": "meson.build:22"}
+      ],
+      "needs": {
+        "tools": [{"name": "meson", "at": "meson.build:26"}]
+      },
+      "what": "Compiles the tinyxml2 library and xmltest executable with Meson.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "tinyxml2",
+      "root": ".",
+      "argv": ["meson", "test", "-C", "builddir"],
+      "runner": "meson test",
+      "scope": "unit",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "meson.build:65",
+      "has": "test(",
+      "evidence": ["xmltest.cpp:300"],
+      "before": [
+        {"root": ".", "argv": ["meson", "setup", "builddir"], "declared_in": "meson.build:22"},
+        {"root": ".", "argv": ["meson", "compile", "-C", "builddir"], "declared_in": "meson.build:44"}
+      ],
+      "needs": {
+        "tools": [{"name": "meson", "at": "meson.build:26"}]
+      },
+      "what": "Runs the xmltest suite via Meson test with the repository root as working directory.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "tinyxml2",
+      "root": ".",
+      "argv": ["make", "all"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:24",
+      "has": "all: xmltest staticlib",
+      "needs": {
+        "tools": [{"name": "make", "at": "Makefile:1"}]
+      },
+      "what": "Builds libtinyxml2.a and xmltest using GNU Make.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "tinyxml2",
+      "root": ".",
+      "argv": ["make", "staticlib"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:51",
+      "has": "staticlib: libtinyxml2.a",
+      "needs": {
+        "tools": [{"name": "make", "at": "Makefile:1"}, {"name": "ar", "at": "Makefile:8"}, {"name": "ranlib", "at": "Makefile:11"}]
+      },
+      "what": "Builds the static library archive libtinyxml2.a from tinyxml2.o.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "tinyxml2",
+      "root": ".",
+      "argv": ["make", "xmltest"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:28",
+      "has": "xmltest: xmltest.cpp libtinyxml2.a",
+      "needs": {
+        "tools": [{"name": "make", "at": "Makefile:1"}]
+      },
+      "what": "Builds the xmltest executable linked against libtinyxml2.a.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "tinyxml2",
+      "root": ".",
+      "argv": ["make", "rebuild"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:26",
+      "has": "rebuild: clean all",
+      "needs": {
+        "tools": [{"name": "make", "at": "Makefile:1"}]
+      },
+      "what": "Cleans build outputs and rebuilds xmltest and libtinyxml2.a.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "tinyxml2",
+      "root": ".",
+      "argv": ["make", "effc"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:30",
+      "has": "effc:",
+      "needs": {
+        "tools": [{"name": "make", "at": "Makefile:1"}, {"name": "gcc", "at": "Makefile:31"}]
+      },
+      "what": "Compiles xmltest.cpp and tinyxml2.cpp with strict GCC warnings including -Werror and -Weffc++.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "tinyxml2",
+      "root": ".",
+      "argv": ["gcc", "-Werror", "-Wall", "-Wextra", "-Wshadow", "-Wpedantic", "-Wformat-nonliteral", "-Wformat-security", "-Wswitch-default", "-Wuninitialized", "-Wundef", "-Wpointer-arith", "-Woverloaded-virtual", "-Wctor-dtor-privacy", "-Wnon-virtual-dtor", "-Woverloaded-virtual", "-Wsign-promo", "-Wno-unused-parameter", "-Weffc++", "xmltest.cpp", "tinyxml2.cpp", "-o", "xmltest"],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:31",
+      "has": "gcc -Werror -Wall -Wextra -Wshadow -Wpedantic",
+      "inside": "Makefile",
+      "needs": {
+        "tools": [{"name": "gcc", "at": "Makefile:31"}]
+      },
+      "what": "Strict warning-checked GCC compilation step inside the Makefile effc target.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "tinyxml2",
+      "root": ".",
+      "argv": ["make", "test"],
+      "runner": "xmltest",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:44",
+      "has": "test: xmltest",
+      "needs": {
+        "tools": [{"name": "make", "at": "Makefile:1"}]
+      },
+      "what": "Builds xmltest if needed and runs ./xmltest via the Makefile test target.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "tinyxml2",
+      "root": ".",
+      "argv": ["make", "check"],
+      "runner": "xmltest",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:48",
+      "has": "check: xmltest",
+      "needs": {
+        "tools": [{"name": "make", "at": "Makefile:1"}]
+      },
+      "what": "Builds xmltest if needed and runs ./xmltest via the GNU standard check target.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "tinyxml2",
+      "root": ".",
+      "argv": ["./xmltest"],
+      "runner": "xmltest",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "Makefile:45",
+      "also_in": ["Makefile:49"],
+      "has": "./xmltest",
+      "inside": "Makefile",
+      "needs": {
+        "commands": [{"name": "make xmltest", "at": "Makefile:28"}],
+        "files": [{"name": "resources/dream.xml", "at": "xmltest.cpp:334"}]
+      },
+      "what": "Runs the compiled xmltest suite binary from the repository root.",
+      "note": "Requires the repository root as working directory so resources/dream.xml and resources/out/ resolve; passing a file path runs single-file load timing instead (xmltest.cpp:316).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "tinyxml2",
+      "root": ".",
+      "argv": ["g++", "-Wall", "-DTINYXML2_DEBUG", "tinyxml2.cpp", "xmltest.cpp", "-o", "gccxmltest.exe"],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "tinyxml2.h:47",
+      "also_in": ["setversion.py:136"],
+      "has": "g++ -Wall -DTINYXML2_DEBUG tinyxml2.cpp xmltest.cpp -o gccxmltest.exe",
+      "needs": {
+        "tools": [{"name": "g++", "at": "tinyxml2.h:47"}]
+      },
+      "what": "Single-command debug g++ build of tinyxml2.cpp and xmltest.cpp documented in tinyxml2.h and setversion.py.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "tinyxml2",
+      "root": ".",
+      "argv": ["g++", "-Wall", "-O2", "contrib/html5-printer.cpp", "-o", "html5-printer", "-ltinyxml2"],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "contrib/html5-printer.cpp:1",
+      "has": "g++ -Wall -O2 contrib/html5-printer.cpp -o html5-printer -ltinyxml2",
+      "needs": {
+        "tools": [{"name": "g++", "at": "contrib/html5-printer.cpp:1"}]
+      },
+      "what": "Compiles the standalone HTML5 printer example against an installed tinyxml2 library.",
+      "note": "Not wired into CMake, Meson, Makefile, or CI.",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [
+    {
+      "name": "CXX",
+      "secret": false,
+      "units": ["tinyxml2", "tinyxml2-test"],
+      "used_for": ["prepares", "builds", "tests"],
+      "read_in": [".github/workflows/test.yml:29", "Makefile:28"],
+      "required": false,
+      "feature": "selecting the C++ compiler (required for CMake 3.15 MSVC detection on Windows)",
+      "default_in": null,
+      "set_in": [{"where": "ci", "at": ".github/workflows/test.yml:29", "how": "variable"}],
+      "what": "C++ compiler command passed to CMake/Ninja in CI (set to cl on windows-2019) and used by GNU Make's implicit C++ rules."
+    },
+    {
+      "name": "CC",
+      "secret": false,
+      "units": ["tinyxml2", "tinyxml2-test"],
+      "used_for": ["prepares", "builds", "tests"],
+      "read_in": ".github/workflows/test.yml:30",
+      "required": false,
+      "feature": "selecting the C compiler for CMake 3.15 MSVC detection on Windows",
+      "default_in": null,
+      "set_in": [{"where": "ci", "at": ".github/workflows/test.yml:30", "how": "variable"}],
+      "what": "C compiler command set alongside CXX in CI so CMake 3.15 detects Visual Studio on Windows."
+    },
+    {
+      "name": "PATH",
+      "secret": false,
+      "units": ["tinyxml2-test"],
+      "used_for": ["tests"],
+      "read_in": "test/CMakeLists.txt:20",
+      "required": false,
+      "feature": "locating the installed shared tinyxml2 library at xmltest runtime on Windows",
+      "default_in": "test/CMakeLists.txt:20",
+      "set_in": [{"where": "script", "at": "test/CMakeLists.txt:20", "how": "reference"}],
+      "what": "Overridden by CTest test properties in test/CMakeLists.txt to include $<TARGET_FILE_DIR:tinyxml2::tinyxml2>."
+    },
+    {
+      "name": "DESTDIR",
+      "secret": false,
+      "units": ["tinyxml2"],
+      "used_for": ["prepares", "release"],
+      "read_in": ["Makefile:60", "Makefile:67", "Makefile:68", "Makefile:69", "Makefile:73"],
+      "required": false,
+      "feature": "staged installation prefix for make install and make uninstall",
+      "default_in": null,
+      "set_in": [],
+      "what": "Optional staging root prepended to prefix/bindir/libdir/includedir by Makefile install and uninstall targets."
+    }
+  ],
+  "logins": [],
+  "gaps": [
+    {
+      "class": "not_started",
+      "unit": "tinyxml2",
+      "what": "tinyxml2 (CMake, Meson, and Makefile builds) has no start command",
+      "why": "TinyXML-2 is a reusable C++ library with a run-to-completion test binary (xmltest), not a server, daemon, or UI application"
+    },
+    {
+      "class": "not_started",
+      "unit": "tinyxml2-test",
+      "what": "tinyxml2-test has no start command",
+      "why": "test/CMakeLists.txt builds only the find_package integration test executable xmltest"
+    },
+    {
+      "class": "no_debug",
+      "unit": "tinyxml2",
+      "what": "no debug launcher or attach command is declared for tinyxml2",
+      "why": "no IDE, debugger configuration, or Makefile debug target exists; Debug builds (-DCMAKE_BUILD_TYPE=Debug / TINYXML2_DEBUG) only enable assertions and MSVC heap leak checks"
+    },
+    {
+      "class": "no_debug",
+      "unit": "tinyxml2-test",
+      "what": "no debug command is declared for tinyxml2-test",
+      "why": "test/CMakeLists.txt only defines a CTest target"
+    },
+    {
+      "class": "no_login",
+      "unit": null,
+      "what": "the system has no authentication or login flow",
+      "why": "TinyXML-2 is a local C++ library and test suite with no user accounts, network endpoints, or interfaces"
+    },
+    {
+      "class": "other_kind",
+      "unit": "tinyxml2",
+      "what": "make clean (Makefile:37), make distclean (Makefile:41), make directories (Makefile:59), make install (Makefile:66), make uninstall (Makefile:72), AStyle.exe code formatting (tinyxml2.h:50), python3 setversion.py release version bumping (setversion.py:33), Doxygen generation from dox (dox:35), vcpkg installation instructions (readme.md:281-285), and CI install tree listing (.github/workflows/test.yml:85)",
+      "why": "cleanup, system installation/uninstallation, formatting, release preparation, documentation generation, third-party package manager install, and diagnostic listing are none of the five command kinds"
+    },
+    {
+      "class": "not_established",
+      "unit": "tinyxml2",
+      "what": "whether meson.build, Makefile, or contrib/html5-printer.cpp currently pass with a C++ compiler",
+      "why": "none of meson.build, Makefile, or contrib/html5-printer.cpp is run by .github/workflows/test.yml (and contrib/html5-printer.cpp:66 declares CloseElement() without bool compactMode from tinyxml2.h:2267), and no project code was executed"
+    }
+  ]
+}

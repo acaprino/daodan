@@ -1,0 +1,1364 @@
+{
+ "schema": "daodan/real-commands-expected/v1",
+ "case": "codex-monitor",
+ "commit": "dd61b9abd37de5ded86e82b9fe8a83fd49d46fa5",
+ "made": "2026-12-01",
+ "commands": [
+  {
+   "kind": "tests",
+   "unit": "codex-monitor",
+   "root": ".",
+   "argv": ["npm", "run", "test"],
+   "runner": "vitest",
+   "scope": "unit",
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/ci.yml:45",
+   "has": "run: npm run test",
+   "also_in": [".codex/environments/environment.toml:14"],
+   "configured_in": "vite.config.ts:85",
+   "before": [
+    {"root": ".", "argv": ["npm", "ci"], "declared_in": ".github/workflows/ci.yml:43"}
+   ],
+   "needs": {
+    "tools": [{"name": "node 20", "at": ".github/workflows/ci.yml:16"}]
+   },
+   "what": "Runs the 138 TypeScript/React Vitest unit and jsdom tests in CI.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "codex-monitor",
+   "root": ".",
+   "argv": ["vitest", "run"],
+   "runner": "vitest",
+   "scope": "unit",
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "package.json:24",
+   "has": "\"test\": \"vitest run\"",
+   "configured_in": "vite.config.ts:85",
+   "before": [
+    {"root": ".", "argv": ["npm", "install"], "declared_in": ".codex/environments/environment.toml:6"}
+   ],
+   "what": "Runs the frontend Vitest test suite once without watch mode.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "codex-monitor",
+   "root": ".",
+   "argv": ["vitest"],
+   "runner": "vitest",
+   "scope": "unit",
+   "interactive": true,
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "package.json:25",
+   "has": "\"test:watch\": \"vitest\"",
+   "configured_in": "vite.config.ts:85",
+   "what": "Runs Vitest in interactive watch mode for frontend development.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "codex-monitor",
+   "root": "src-tauri",
+   "argv": ["cargo", "test"],
+   "runner": "cargo test",
+   "scope": "unit",
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/ci.yml:97",
+   "has": "run: cargo test",
+   "needs": {
+    "tools": [
+     {"name": "rust stable", "at": ".github/workflows/ci.yml:62"},
+     {"name": "cmake", "at": ".github/workflows/ci.yml:75"},
+     {"name": "llvm (Windows)", "at": ".github/workflows/ci.yml:90"},
+     {"name": "libwebkit2gtk-4.1-dev and libasound2-dev (Linux)", "at": ".github/workflows/ci.yml:82"}
+    ],
+    "env": [
+     {"name": "LIBCLANG_PATH", "at": ".github/workflows/ci.yml:94"}
+    ]
+   },
+   "what": "Runs the Rust unit and integration test suite across 35 Rust test files in src-tauri.",
+   "note": "CI runs this on macOS, Linux, and Windows; whisper-rs and Tauri system libraries are required to compile the test binaries.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "tests",
+   "unit": "codex-monitor",
+   "root": "src-tauri",
+   "argv": ["cargo", "test"],
+   "runner": "cargo test",
+   "scope": "unit",
+   "source": "convention",
+   "grade": "dichiarato",
+   "declared_in": "src-tauri/Cargo.toml:1",
+   "has": "[package]",
+   "evidence": ["src-tauri/tests/tauri_config.rs:6", "src-tauri/src/storage.rs:239"],
+   "what": "Runs the Rust Cargo crate tests by Cargo convention.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "codex-monitor",
+   "root": ".",
+   "argv": ["npm", "ci"],
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/ci.yml:19",
+   "has": "run: npm ci",
+   "also_in": [
+    ".github/workflows/ci.yml:31",
+    ".github/workflows/ci.yml:43",
+    ".github/workflows/ci.yml:162",
+    ".github/workflows/release.yml:45",
+    ".github/workflows/release.yml:207",
+    ".github/workflows/release.yml:276"
+   ],
+   "needs": {
+    "files": [{"name": "package-lock.json", "at": ".github/workflows/ci.yml:19"}],
+    "tools": [{"name": "node 20", "at": ".github/workflows/ci.yml:16"}]
+   },
+   "what": "Installs locked npm dependencies and runs postinstall icon sync.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "codex-monitor",
+   "root": ".",
+   "argv": ["npm", "install"],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": ".codex/environments/environment.toml:6",
+   "has": "script = \"npm install\"",
+   "what": "Installs npm dependencies locally and triggers postinstall sync:material-icons.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "codex-monitor",
+   "root": ".",
+   "argv": ["node", "scripts/sync-material-icons.mjs"],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "package.json:7",
+   "has": "\"sync:material-icons\": \"node scripts/sync-material-icons.mjs\"",
+   "what": "Copies vscode-material-icons SVGs into public/assets/material-icons before dev, build, and postinstall.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "codex-monitor",
+   "root": ".",
+   "argv": ["sh", "scripts/doctor.sh"],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "package.json:14",
+   "has": "\"doctor\": \"sh scripts/doctor.sh\"",
+   "what": "Checks whether CMake is installed on Unix systems (advisory).",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "codex-monitor",
+   "root": ".",
+   "argv": ["sh", "scripts/doctor.sh", "--strict"],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "package.json:15",
+   "has": "\"doctor:strict\": \"sh scripts/doctor.sh --strict\"",
+   "what": "Fails if CMake is missing before desktop Tauri dev or build on Unix.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "codex-monitor",
+   "root": ".",
+   "argv": ["node", "scripts/doctor.mjs", "--strict"],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "package.json:16",
+   "has": "\"doctor:win\": \"node scripts/doctor.mjs --strict\"",
+   "what": "Fails if CMake or LLVM/Clang is missing before Windows Tauri dev or build.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "codex-monitor",
+   "root": ".",
+   "argv": ["npm", "run", "doctor:win"],
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/ci.yml:165",
+   "has": "run: npm run doctor:win",
+   "what": "Verifies Windows CMake and LLVM prerequisites in CI before the Tauri debug build.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "prepares",
+   "unit": "codex-monitor_iOS",
+   "targets": ["codex-monitor", "codex-monitor_iOS"],
+   "root": ".",
+   "argv": ["rustup", "target", "add", "aarch64-apple-ios", "aarch64-apple-ios-sim"],
+   "source": "project",
+   "grade": "dichiarato",
+   "from_docs": true,
+   "declared_in": "README.md:147",
+   "has": "rustup target add aarch64-apple-ios aarch64-apple-ios-sim",
+   "needs": {
+    "tools": [{"name": "rustup", "at": "README.md:147"}]
+   },
+   "what": "Installs the Rust cross-compilation targets required for iOS device and simulator builds.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "codex-monitor",
+   "root": ".",
+   "argv": ["tsc", "&&", "vite", "build"],
+   "shell": true,
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "package.json:12",
+   "has": "\"build\": \"tsc && vite build\"",
+   "configured_in": "vite.config.ts:64",
+   "before": [
+    {"root": ".", "argv": ["npm", "run", "sync:material-icons"], "declared_in": "package.json:11"}
+   ],
+   "what": "Type-checks TypeScript and builds the Vite production webview bundle into dist/.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "codex-monitor",
+   "root": ".",
+   "argv": ["npm", "run", "tauri", "--", "build", "--debug", "--no-bundle"],
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/ci.yml:114",
+   "has": "npm run tauri -- build --debug --no-bundle",
+   "also_in": [".github/workflows/ci.yml:117"],
+   "before": [
+    {"root": ".", "argv": ["npm", "ci"], "declared_in": ".github/workflows/ci.yml:162"}
+   ],
+   "what": "Builds the frontend and debug Tauri binary on macOS and Linux CI without packaging installers.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "codex-monitor",
+   "root": ".",
+   "argv": ["npm", "run", "tauri", "--", "build", "--debug", "--no-bundle", "--config", "src-tauri/tauri.windows.conf.json"],
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/ci.yml:120",
+   "has": "build --debug --no-bundle --config src-tauri/tauri.windows.conf.json",
+   "before": [
+    {"root": ".", "argv": ["npm", "ci"], "declared_in": ".github/workflows/ci.yml:162"},
+    {"root": ".", "argv": ["npm", "run", "doctor:win"], "declared_in": ".github/workflows/ci.yml:165"}
+   ],
+   "needs": {
+    "env": [{"name": "LIBCLANG_PATH", "at": ".github/workflows/ci.yml:159"}]
+   },
+   "what": "Builds the Windows debug Tauri binary in CI using the Windows config overlay.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "codex-monitor",
+   "root": ".",
+   "argv": ["npm", "run", "tauri", "--", "build", "--bundles", "app"],
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/release.yml:91",
+   "has": "npm run tauri -- build --bundles app",
+   "needs": {
+    "env": [
+     {"name": "TAURI_SIGNING_PRIVATE_KEY", "at": ".github/workflows/release.yml:90"},
+     {"name": "TAURI_SIGNING_PRIVATE_KEY_PASSWORD", "at": ".github/workflows/release.yml:18"}
+    ]
+   },
+   "what": "Builds the signed macOS .app bundle and updater archive in the Release workflow.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "codex-monitor",
+   "root": ".",
+   "argv": ["npm", "run", "tauri", "--", "build", "--bundles", "appimage,rpm"],
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/release.yml:220",
+   "has": "npm run tauri -- build --bundles appimage,rpm",
+   "needs": {
+    "env": [
+     {"name": "TAURI_SIGNING_PRIVATE_KEY", "at": ".github/workflows/release.yml:219"},
+     {"name": "TAURI_SIGNING_PRIVATE_KEY_PASSWORD", "at": ".github/workflows/release.yml:174"}
+    ]
+   },
+   "what": "Builds signed Linux AppImage and RPM bundles on x86_64 and aarch64 in the Release workflow.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "codex-monitor",
+   "root": ".",
+   "argv": ["npm", "run", "tauri:build:win"],
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/release.yml:300",
+   "has": "npm run tauri:build:win",
+   "needs": {
+    "env": [
+     {"name": "LIBCLANG_PATH", "at": ".github/workflows/release.yml:272"},
+     {"name": "TAURI_SIGNING_PRIVATE_KEY", "at": ".github/workflows/release.yml:299"},
+     {"name": "TAURI_SIGNING_PRIVATE_KEY_PASSWORD", "at": ".github/workflows/release.yml:248"}
+    ]
+   },
+   "what": "Builds signed Windows NSIS and MSI release bundles in the Release workflow.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "codex-monitor",
+   "root": ".",
+   "argv": ["npm", "run", "doctor:strict", "&&", "tauri", "build"],
+   "shell": true,
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "package.json:32",
+   "has": "\"tauri:build\": \"npm run doctor:strict && tauri build\"",
+   "before": [
+    {"root": ".", "argv": ["npm", "run", "sync:material-icons"], "declared_in": "package.json:31"}
+   ],
+   "what": "Checks CMake and builds the production desktop Tauri bundles.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "codex-monitor",
+   "root": ".",
+   "argv": ["npm", "run", "doctor:win", "&&", "tauri", "build", "--config", "src-tauri/tauri.windows.conf.json"],
+   "shell": true,
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "package.json:36",
+   "has": "\"tauri:build:win\": \"npm run doctor:win && tauri build --config src-tauri/tauri.windows.conf.json\"",
+   "before": [
+    {"root": ".", "argv": ["npm", "run", "sync:material-icons"], "declared_in": "package.json:35"}
+   ],
+   "what": "Checks Windows prerequisites and builds Windows NSIS/MSI Tauri bundles.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "codex-monitor",
+   "root": ".",
+   "argv": ["tauri", "build", "--bundles", "appimage"],
+   "env": {"NO_STRIP": "1"},
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "package.json:13",
+   "has": "\"build:appimage\": \"NO_STRIP=1 tauri build --bundles appimage\"",
+   "needs": {
+    "env": [{"name": "NO_STRIP", "at": "package.json:13"}]
+   },
+   "what": "Builds a Linux AppImage bundle with binary stripping disabled.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "codex-monitor",
+   "root": "src-tauri",
+   "argv": ["cargo", "build", "--release", "--bin", "codex_monitor_daemon", "--bin", "codex_monitor_daemonctl"],
+   "source": "ci",
+   "grade": "dichiarato",
+   "declared_in": ".github/workflows/release.yml:97",
+   "has": "cargo build --release --bin codex_monitor_daemon --bin codex_monitor_daemonctl",
+   "what": "Builds release binaries for the headless remote daemon and its CLI controller.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "codex-monitor",
+   "root": "src-tauri",
+   "argv": ["cargo", "build", "--bin", "codex_monitor_daemon", "--bin", "codex_monitor_daemonctl"],
+   "source": "project",
+   "grade": "dichiarato",
+   "from_docs": true,
+   "declared_in": "README.md:114",
+   "has": "cargo build --bin codex_monitor_daemon --bin codex_monitor_daemonctl",
+   "what": "Builds debug binaries for codex_monitor_daemon and codex_monitor_daemonctl.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "codex-monitor",
+   "root": ".",
+   "argv": ["nix", "build"],
+   "source": "convention",
+   "grade": "dichiarato",
+   "declared_in": "flake.nix:122",
+   "has": "packages.default = appPackage;",
+   "needs": {
+    "tools": [{"name": "nix", "at": "flake.nix:1"}]
+   },
+   "what": "Builds the frontend and Rust Tauri binary reproducibly via the Nix flake.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "codex-monitor_iOS",
+   "root": "src-tauri/gen/apple",
+   "argv": ["npm", "run", "--", "tauri", "ios", "xcode-script", "-v", "--platform", "${PLATFORM_DISPLAY_NAME:?}", "--sdk-root", "${SDKROOT:?}", "--framework-search-paths", "${FRAMEWORK_SEARCH_PATHS:?}", "--header-search-paths", "${HEADER_SEARCH_PATHS:?}", "--gcc-preprocessor-definitions", "${GCC_PREPROCESSOR_DEFINITIONS:-}", "--configuration", "${CONFIGURATION:?}", "${FORCE_COLOR}", "${ARCHS:?}"],
+   "shell": true,
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "src-tauri/gen/apple/project.yml:87",
+   "has": "npm run -- tauri ios xcode-script -v",
+   "also_in": ["src-tauri/gen/apple/codex-monitor.xcodeproj/project.pbxproj:440"],
+   "what": "Xcode pre-build phase compiling the Rust crate into libapp.a for the iOS target.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "codex-monitor_iOS",
+   "root": ".",
+   "argv": ["$NPM_BIN", "run", "tauri", "--", "ios", "build", "-d", "-t", "$TARGET", "${TAURI_CONFIG_ARGS[@]}", "--ci"],
+   "shell": true,
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "scripts/build_run_ios.sh:160",
+   "has": "run tauri -- ios build -d -t",
+   "inside": "scripts/build_run_ios.sh",
+   "needs": {
+    "tools": [{"name": "xcode", "at": "scripts/build_run_ios.sh:177"}],
+    "env": [{"name": "TARGET", "at": "scripts/build_run_ios.sh:8"}]
+   },
+   "what": "Builds the debug iOS simulator .app bundle via Tauri iOS CLI.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "builds",
+   "unit": "codex-monitor_iOS",
+   "root": ".",
+   "argv": ["$NPM_BIN", "run", "tauri", "--", "ios", "build", "--target", "$TARGET", "${TAURI_CONFIG_ARGS[@]}", "--export-method", "app-store-connect", "--build-number", "$BUILD_NUMBER", "--ci"],
+   "shell": true,
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "scripts/release_testflight_ios.sh:265",
+   "has": "run tauri -- ios build --target",
+   "inside": "scripts/release_testflight_ios.sh",
+   "needs": {
+    "tools": [{"name": "xcode", "at": "scripts/release_testflight_ios.sh:265"}],
+    "env": [
+     {"name": "TARGET", "at": "scripts/release_testflight_ios.sh:16"},
+     {"name": "BUILD_NUMBER", "at": "scripts/release_testflight_ios.sh:20"}
+    ]
+   },
+   "what": "Archives the release iOS build and exports an App Store Connect IPA.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "codex-monitor",
+   "interface": "Web UI",
+   "root": ".",
+   "argv": ["vite"],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "package.json:10",
+   "has": "\"dev\": \"vite\"",
+   "port": 1420,
+   "port_in": "vite.config.ts:97",
+   "surface": "web",
+   "before": [
+    {"root": ".", "argv": ["npm", "run", "sync:material-icons"], "declared_in": "package.json:9"}
+   ],
+   "what": "Starts the Vite development server for the React webview UI on port 1420.",
+   "note": "In a standalone browser without the Tauri runtime, IPC invoke calls are unavailable; Tauri dev starts this automatically via beforeDevCommand.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "codex-monitor",
+   "interface": "Web UI",
+   "root": ".",
+   "argv": ["vite", "preview"],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "package.json:27",
+   "has": "\"preview\": \"vite preview\"",
+   "port": null,
+   "surface": "web",
+   "before": [
+    {"root": ".", "argv": ["npm", "run", "build"], "declared_in": "package.json:12"}
+   ],
+   "what": "Serves the built dist/ frontend locally with Vite preview.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "codex-monitor",
+   "interface": "Tauri shell",
+   "root": ".",
+   "argv": ["npm", "run", "doctor:strict", "&&", "tauri", "dev"],
+   "shell": true,
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "package.json:30",
+   "has": "\"tauri:dev\": \"npm run doctor:strict && tauri dev\"",
+   "port": 1420,
+   "port_in": "src-tauri/tauri.conf.json:8",
+   "surface": "desktop",
+   "before": [
+    {"root": ".", "argv": ["npm", "run", "sync:material-icons"], "declared_in": "package.json:29"}
+   ],
+   "needs": {
+    "tools": [
+     {"name": "cmake", "at": "scripts/doctor.sh:10"},
+     {"name": "codex", "at": "README.md:55"}
+    ]
+   },
+   "what": "Checks CMake and launches the desktop Tauri app in development mode with Vite on port 1420.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "codex-monitor",
+   "interface": "Tauri shell",
+   "root": ".",
+   "argv": ["npm", "run", "doctor:win", "&&", "tauri", "dev", "--config", "src-tauri/tauri.windows.conf.json"],
+   "shell": true,
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "package.json:34",
+   "has": "\"tauri:dev:win\": \"npm run doctor:win && tauri dev --config src-tauri/tauri.windows.conf.json\"",
+   "port": 1420,
+   "port_in": "src-tauri/tauri.conf.json:8",
+   "surface": "windows",
+   "before": [
+    {"root": ".", "argv": ["npm", "run", "sync:material-icons"], "declared_in": "package.json:33"}
+   ],
+   "needs": {
+    "tools": [
+     {"name": "cmake", "at": "scripts/doctor.mjs:46"},
+     {"name": "llvm", "at": "scripts/doctor.mjs:47"},
+     {"name": "codex", "at": "README.md:55"}
+    ]
+   },
+   "what": "Checks Windows prerequisites and launches the Windows desktop Tauri app in development mode.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": null,
+   "whole_system": true,
+   "interface": "Tauri shell",
+   "root": ".",
+   "argv": ["npm", "run", "tauri", "dev"],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": ".codex/environments/environment.toml:21",
+   "has": "command = \"npm run tauri dev\"",
+   "port": 1420,
+   "port_in": "src-tauri/tauri.conf.json:8",
+   "surface": "desktop",
+   "before": [
+    {"root": ".", "argv": ["npm", "install"], "declared_in": ".codex/environments/environment.toml:6"}
+   ],
+   "needs": {
+    "tools": [
+     {"name": "codex", "at": "README.md:55"},
+     {"name": "git", "at": "README.md:56"}
+    ]
+   },
+   "what": "Starts the whole desktop application (Vite webview on port 1420 plus Tauri Rust host).",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "codex-monitor_iOS",
+   "interface": "Tauri shell",
+   "root": ".",
+   "argv": ["./scripts/build_run_ios.sh"],
+   "source": "project",
+   "grade": "dichiarato",
+   "declared_in": "scripts/build_run_ios.sh:18",
+   "has": "Usage: scripts/build_run_ios.sh",
+   "also_in": ["README.md:161"],
+   "port": null,
+   "surface": "ios",
+   "needs": {
+    "tools": [{"name": "xcode", "at": "scripts/build_run_ios.sh:177"}],
+    "env": [
+     {"name": "SIMULATOR_NAME", "at": "scripts/build_run_ios.sh:7"},
+     {"name": "TARGET", "at": "scripts/build_run_ios.sh:8"},
+     {"name": "BUNDLE_ID", "at": "scripts/build_run_ios.sh:9"}
+    ]
+   },
+   "what": "Builds, installs, and launches Codex Monitor on a macOS iOS Simulator.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "codex-monitor_iOS",
+   "interface": "Tauri shell",
+   "root": ".",
+   "argv": ["./scripts/build_run_ios_device.sh", "--device", "<device name or identifier>", "--team", "<TEAM_ID>"],
+   "source": "project",
+   "grade": "dichiarato",
+   "from_docs": true,
+   "declared_in": "README.md:182",
+   "has": "./scripts/build_run_ios_device.sh --device",
+   "port": null,
+   "surface": "ios",
+   "needs": {
+    "tools": [{"name": "xcode", "at": "scripts/build_run_ios_device.sh:156"}],
+    "env": [
+     {"name": "APPLE_DEVELOPMENT_TEAM", "at": "scripts/build_run_ios_device.sh:10"},
+     {"name": "TARGET", "at": "scripts/build_run_ios_device.sh:8"},
+     {"name": "BUNDLE_ID", "at": "scripts/build_run_ios_device.sh:9"}
+    ]
+   },
+   "what": "Builds, installs, and launches Codex Monitor on a USB-connected iPhone or iPad.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "codex-monitor",
+   "interface": "Remote daemon",
+   "root": "src-tauri",
+   "argv": ["./target/debug/codex_monitor_daemonctl", "start"],
+   "source": "project",
+   "grade": "dichiarato",
+   "from_docs": true,
+   "declared_in": "README.md:124",
+   "has": "./target/debug/codex_monitor_daemonctl start",
+   "port": 4732,
+   "port_in": "src-tauri/src/bin/codex_monitor_daemonctl.rs:28",
+   "before": [
+    {"root": "src-tauri", "argv": ["cargo", "build", "--bin", "codex_monitor_daemon", "--bin", "codex_monitor_daemonctl"], "declared_in": "README.md:114"}
+   ],
+   "needs": {
+    "env": [
+     {"name": "CODEX_MONITOR_DAEMON_TOKEN", "at": "src-tauri/src/bin/codex_monitor_daemonctl.rs:317"},
+     {"name": "CODEX_MONITOR_DAEMON_PATH", "at": "src-tauri/src/daemon_binary.rs:49"}
+    ]
+   },
+   "what": "Starts the headless TCP remote daemon on port 4732 via codex_monitor_daemonctl.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "codex-monitor",
+   "interface": "Remote daemon",
+   "root": "src-tauri",
+   "argv": ["cargo", "run", "--bin", "codex_monitor_daemon", "--", "--insecure-no-auth"],
+   "source": "proposal",
+   "grade": "proposto",
+   "port": 4732,
+   "port_in": "src-tauri/src/bin/codex_monitor_daemon.rs:95",
+   "rests_on": ["src-tauri/Cargo.toml:2", "src-tauri/src/bin/codex_monitor_daemon.rs:1502", "src-tauri/src/bin/codex_monitor_daemon.rs:1545", "src-tauri/src/bin/codex_monitor_daemon.rs:1935"],
+   "why": "codex_monitor_daemon is a Cargo binary target supporting --insecure-no-auth for local development without requiring a pre-configured token.",
+   "what": "Runs the headless TCP JSON-RPC daemon directly on port 4732 for local development.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "starts",
+   "unit": "docs",
+   "interface": "Website",
+   "root": "docs",
+   "argv": ["python3", "-m", "http.server"],
+   "source": "proposal",
+   "grade": "proposto",
+   "port": null,
+   "surface": "web",
+   "rests_on": ["docs/index.html:1", "docs/changelog.html:1", "docs/CNAME:1"],
+   "why": "docs/ is a static HTML/CSS/JS GitHub Pages website with no local dev server declared in the repository.",
+   "what": "Serves the static marketing website and changelog locally over HTTP.",
+   "in_daodan": "not measured"
+  },
+  {
+   "kind": "debug",
+   "unit": "codex-monitor",
+   "interface": "Web UI",
+   "root": ".",
+   "argv": ["node", "--inspect", "./node_modules/vite/bin/vite.js"],
+   "source": "proposal",
+   "grade": "proposto",
+   "surface": "web",
+   "before": [
+    {"root": ".", "argv": ["npm", "run", "sync:material-icons"], "declared_in": "package.json:9"}
+   ],
+   "rests_on": ["package.json:10", "vite.config.ts:97"],
+   "why": "Node --inspect is the standard runtime debugger attach flag for the Vite dev server; Tauri windows also enable webview devtools in src-tauri/tauri.conf.json:29.",
+   "what": "Starts the Vite dev server with Node inspector debugging enabled.",
+   "in_daodan": "not measured"
+  }
+ ],
+ "environment": [
+  {
+   "name": "VITE_SENTRY_DSN",
+   "secret": true,
+   "units": ["codex-monitor"],
+   "used_for": ["starts", "builds"],
+   "read_in": "src/main.tsx:8",
+   "required": false,
+   "feature": "custom Sentry DSN (falls back to built-in DSN)",
+   "default_in": "src/main.tsx:9",
+   "set_in": [],
+   "what": "Sentry DSN used by @sentry/react to report frontend errors and usage metrics."
+  },
+  {
+   "name": "TAURI_DEV_HOST",
+   "secret": false,
+   "units": ["codex-monitor"],
+   "used_for": ["starts"],
+   "read_in": "vite.config.ts:8",
+   "required": false,
+   "feature": "remote Vite dev server and HMR host (used for mobile dev)",
+   "default_in": null,
+   "set_in": [],
+   "what": "Host IP/name Vite binds and advertises for WebSocket HMR on port 1421."
+  },
+  {
+   "name": "CODEX_HOME",
+   "secret": false,
+   "units": ["codex-monitor"],
+   "used_for": ["starts", "tests"],
+   "read_in": ["src-tauri/src/codex/home.rs:14", "src-tauri/src/codex/home.rs:204"],
+   "required": false,
+   "feature": "custom Codex CLI home directory",
+   "default_in": "src-tauri/src/codex/home.rs:19",
+   "set_in": [],
+   "what": "Directory containing Codex config.toml, auth.json, agents/, prompts/, rules/, and sessions/."
+  },
+  {
+   "name": "CODEX_MONITOR_DAEMON_TOKEN",
+   "secret": true,
+   "units": ["codex-monitor"],
+   "used_for": ["starts"],
+   "read_in": ["src-tauri/src/bin/codex_monitor_daemon.rs:1511", "src-tauri/src/bin/codex_monitor_daemonctl.rs:317"],
+   "required": false,
+   "feature": "TCP remote daemon shared-secret authentication",
+   "default_in": null,
+   "set_in": [],
+   "what": "Shared authentication token required by TCP clients connecting to codex_monitor_daemon."
+  },
+  {
+   "name": "CODEX_MONITOR_DAEMON_PATH",
+   "secret": false,
+   "units": ["codex-monitor"],
+   "used_for": ["starts"],
+   "read_in": "src-tauri/src/daemon_binary.rs:49",
+   "required": false,
+   "feature": "explicit path to codex_monitor_daemon executable",
+   "default_in": null,
+   "set_in": [],
+   "what": "Overrides automatic discovery of the codex_monitor_daemon binary."
+  },
+  {
+   "name": "NO_STRIP",
+   "secret": false,
+   "units": ["codex-monitor"],
+   "used_for": ["builds"],
+   "read_in": "package.json:13",
+   "required": false,
+   "feature": "disable binary stripping during Linux AppImage bundling",
+   "default_in": null,
+   "set_in": [{"where": "script", "at": "package.json:13", "how": "literal"}],
+   "what": "Tells linuxdeploy not to strip binaries when packaging the AppImage."
+  },
+  {
+   "name": "LIBCLANG_PATH",
+   "secret": false,
+   "units": ["codex-monitor"],
+   "used_for": ["builds", "tests", "release"],
+   "read_in": [".github/workflows/ci.yml:94", ".github/workflows/release.yml:272", "flake.nix:74", "flake.nix:114"],
+   "required": false,
+   "feature": "LLVM libclang lookup for bindgen/whisper-rs on Windows and Nix",
+   "default_in": null,
+   "set_in": [
+    {"where": "ci", "at": ".github/workflows/ci.yml:94", "how": "literal"},
+    {"where": "ci", "at": ".github/workflows/ci.yml:159", "how": "literal"},
+    {"where": "ci", "at": ".github/workflows/release.yml:272", "how": "literal"},
+    {"where": "script", "at": "flake.nix:74", "how": "reference"},
+    {"where": "script", "at": "flake.nix:114", "how": "reference"}
+   ],
+   "what": "Directory containing libclang used by bindgen when compiling whisper-rs."
+  },
+  {
+   "name": "SOURCE_DATE_EPOCH",
+   "secret": false,
+   "units": ["codex-monitor"],
+   "used_for": ["builds"],
+   "read_in": "vite.config.ts:30",
+   "required": false,
+   "feature": "reproducible build timestamp",
+   "default_in": "vite.config.ts:37",
+   "set_in": [],
+   "what": "Unix timestamp used to stamp __APP_BUILD_DATE__ deterministically."
+  },
+  {
+   "name": "GIT_COMMIT",
+   "secret": false,
+   "units": ["codex-monitor"],
+   "used_for": ["builds"],
+   "read_in": "vite.config.ts:18",
+   "required": false,
+   "feature": "override embedded build commit hash",
+   "default_in": "vite.config.ts:23",
+   "set_in": [],
+   "what": "Commit hash embedded into __APP_COMMIT_HASH__ instead of running git rev-parse."
+  },
+  {
+   "name": "CI_COMMIT_SHA",
+   "secret": false,
+   "units": ["codex-monitor"],
+   "used_for": ["builds"],
+   "read_in": "vite.config.ts:18",
+   "required": false,
+   "feature": "CI fallback commit hash",
+   "default_in": "vite.config.ts:23",
+   "set_in": [],
+   "what": "Fallback CI commit SHA read by vite.config.ts for __APP_COMMIT_HASH__."
+  },
+  {
+   "name": "GIT_BRANCH",
+   "secret": false,
+   "units": ["codex-monitor"],
+   "used_for": ["builds"],
+   "read_in": "vite.config.ts:42",
+   "required": false,
+   "feature": "override embedded build git branch",
+   "default_in": "vite.config.ts:47",
+   "set_in": [],
+   "what": "Branch name embedded into __APP_GIT_BRANCH__ instead of running git rev-parse."
+  },
+  {
+   "name": "CI_COMMIT_REF_NAME",
+   "secret": false,
+   "units": ["codex-monitor"],
+   "used_for": ["builds"],
+   "read_in": "vite.config.ts:42",
+   "required": false,
+   "feature": "CI fallback git branch",
+   "default_in": "vite.config.ts:47",
+   "set_in": [],
+   "what": "Fallback CI branch name read by vite.config.ts for __APP_GIT_BRANCH__."
+  },
+  {
+   "name": "__NV_PRIME_RENDER_OFFLOAD",
+   "secret": false,
+   "units": ["codex-monitor"],
+   "used_for": ["starts"],
+   "read_in": "src-tauri/src/lib.rs:74",
+   "required": false,
+   "feature": "NVIDIA PRIME WebKitGTK rendering workaround on Linux",
+   "default_in": "src-tauri/src/lib.rs:75",
+   "set_in": [],
+   "what": "Controls NVIDIA PRIME render offload on Linux; defaults to 1 if unset."
+  },
+  {
+   "name": "WEBKIT_DISABLE_DMABUF_RENDERER",
+   "secret": false,
+   "units": ["codex-monitor"],
+   "used_for": ["starts"],
+   "read_in": "src-tauri/src/lib.rs:82",
+   "required": false,
+   "feature": "Wayland + NVIDIA WebKitGTK DMA-BUF workaround on Linux",
+   "default_in": "src-tauri/src/lib.rs:84",
+   "set_in": [],
+   "what": "Disables WebKitGTK DMA-BUF renderer on Wayland NVIDIA systems when unset."
+  },
+  {
+   "name": "WEBKIT_DISABLE_COMPOSITING_MODE",
+   "secret": false,
+   "units": ["codex-monitor"],
+   "used_for": ["starts"],
+   "read_in": "src-tauri/src/lib.rs:89",
+   "required": false,
+   "feature": "X11 WebKitGTK blank-render workaround on Linux",
+   "default_in": "src-tauri/src/lib.rs:90",
+   "set_in": [],
+   "what": "Disables WebKitGTK compositing mode on X11 when unset."
+  },
+  {
+   "name": "RUST_BACKTRACE",
+   "secret": false,
+   "units": ["codex-monitor_iOS"],
+   "used_for": ["starts", "debug"],
+   "read_in": "src-tauri/gen/apple/project.yml:22",
+   "required": false,
+   "default_in": "src-tauri/gen/apple/project.yml:22",
+   "set_in": [{"where": "script", "at": "src-tauri/gen/apple/project.yml:22", "how": "literal"}],
+   "what": "Enables full Rust panic backtraces in the iOS Xcode run scheme."
+  },
+  {
+   "name": "RUST_LOG",
+   "secret": false,
+   "units": ["codex-monitor_iOS"],
+   "used_for": ["starts", "debug"],
+   "read_in": "src-tauri/gen/apple/project.yml:23",
+   "required": false,
+   "default_in": "src-tauri/gen/apple/project.yml:23",
+   "set_in": [{"where": "script", "at": "src-tauri/gen/apple/project.yml:23", "how": "literal"}],
+   "what": "Sets the Rust log verbosity level in the iOS Xcode run scheme."
+  },
+  {
+   "name": "TAURI_SIGNING_PRIVATE_KEY",
+   "secret": true,
+   "units": ["codex-monitor"],
+   "used_for": ["release"],
+   "read_in": [".github/workflows/release.yml:90", ".github/workflows/release.yml:219", ".github/workflows/release.yml:299"],
+   "required": true,
+   "default_in": null,
+   "set_in": [{"where": "ci", "at": ".github/workflows/release.yml:90", "how": "reference"}],
+   "what": "Tauri updater signing private key decoded from TAURI_SIGNING_PRIVATE_KEY_B64 during release builds."
+  },
+  {
+   "name": "TAURI_SIGNING_PRIVATE_KEY_B64",
+   "secret": true,
+   "units": ["codex-monitor"],
+   "used_for": ["release"],
+   "read_in": [".github/workflows/release.yml:19", ".github/workflows/release.yml:175", ".github/workflows/release.yml:249"],
+   "required": true,
+   "default_in": null,
+   "set_in": [{"where": "ci", "at": ".github/workflows/release.yml:19", "how": "secret"}],
+   "what": "Base64-encoded Tauri updater private key supplied via GitHub Actions secret."
+  },
+  {
+   "name": "TAURI_SIGNING_PRIVATE_KEY_PASSWORD",
+   "secret": true,
+   "units": ["codex-monitor"],
+   "used_for": ["release"],
+   "read_in": [".github/workflows/release.yml:18", ".github/workflows/release.yml:174", ".github/workflows/release.yml:248"],
+   "required": true,
+   "default_in": null,
+   "set_in": [{"where": "ci", "at": ".github/workflows/release.yml:18", "how": "secret"}],
+   "what": "Passphrase unlocking the Tauri updater signing key during release builds."
+  },
+  {
+   "name": "APPLE_CERTIFICATE_P12",
+   "secret": true,
+   "units": ["codex-monitor"],
+   "used_for": ["release"],
+   "read_in": ".github/workflows/release.yml:49",
+   "required": true,
+   "default_in": null,
+   "set_in": [{"where": "ci", "at": ".github/workflows/release.yml:49", "how": "secret"}],
+   "what": "Base64-encoded Apple Developer ID PKCS#12 certificate for macOS code signing."
+  },
+  {
+   "name": "APPLE_CERTIFICATE_PASSWORD",
+   "secret": true,
+   "units": ["codex-monitor"],
+   "used_for": ["release"],
+   "read_in": ".github/workflows/release.yml:50",
+   "required": true,
+   "default_in": null,
+   "set_in": [{"where": "ci", "at": ".github/workflows/release.yml:50", "how": "secret"}],
+   "what": "Password for importing the Apple Developer ID PKCS#12 certificate."
+  },
+  {
+   "name": "APPLE_API_KEY_ID",
+   "secret": true,
+   "units": ["codex-monitor"],
+   "used_for": ["release"],
+   "read_in": ".github/workflows/release.yml:68",
+   "required": true,
+   "default_in": null,
+   "set_in": [{"where": "ci", "at": ".github/workflows/release.yml:68", "how": "secret"}],
+   "what": "App Store Connect API Key ID used by xcrun notarytool for macOS notarization."
+  },
+  {
+   "name": "APPLE_API_ISSUER_ID",
+   "secret": false,
+   "units": ["codex-monitor"],
+   "used_for": ["release"],
+   "read_in": ".github/workflows/release.yml:69",
+   "required": true,
+   "default_in": null,
+   "set_in": [{"where": "ci", "at": ".github/workflows/release.yml:69", "how": "secret"}],
+   "what": "App Store Connect API Issuer UUID for macOS notarization."
+  },
+  {
+   "name": "APPLE_API_PRIVATE_KEY_B64",
+   "secret": true,
+   "units": ["codex-monitor"],
+   "used_for": ["release"],
+   "read_in": ".github/workflows/release.yml:70",
+   "required": true,
+   "default_in": null,
+   "set_in": [{"where": "ci", "at": ".github/workflows/release.yml:70", "how": "secret"}],
+   "what": "Base64-encoded App Store Connect .p8 private key for macOS notarization."
+  },
+  {
+   "name": "CODESIGN_IDENTITY",
+   "secret": false,
+   "units": ["codex-monitor"],
+   "used_for": ["release"],
+   "read_in": ["scripts/macos-fix-openssl.sh:5", ".github/workflows/release.yml:102"],
+   "required": true,
+   "default_in": null,
+   "set_in": [{"where": "ci", "at": ".github/workflows/release.yml:15", "how": "variable"}],
+   "what": "macOS Developer ID Application signing identity passed to codesign."
+  },
+  {
+   "name": "NOTARY_PROFILE_NAME",
+   "secret": false,
+   "units": ["codex-monitor"],
+   "used_for": ["release"],
+   "read_in": [".github/workflows/release.yml:75", ".github/workflows/release.yml:113"],
+   "required": true,
+   "default_in": null,
+   "set_in": [{"where": "ci", "at": ".github/workflows/release.yml:16", "how": "variable"}],
+   "what": "Keychain profile name stored and used by xcrun notarytool during macOS release notarization."
+  },
+  {
+   "name": "APPLE_TEAM_ID",
+   "secret": false,
+   "units": ["codex-monitor"],
+   "used_for": ["release"],
+   "read_in": ".github/workflows/release.yml:17",
+   "required": false,
+   "feature": "macOS release job Apple Developer Team ID variable",
+   "default_in": null,
+   "set_in": [{"where": "ci", "at": ".github/workflows/release.yml:17", "how": "variable"}],
+   "what": "Apple Developer Team ID exported on the macOS build_macos release job."
+  },
+  {
+   "name": "ENTITLEMENTS_PATH",
+   "secret": false,
+   "units": ["codex-monitor"],
+   "used_for": ["release"],
+   "read_in": "scripts/macos-fix-openssl.sh:6",
+   "required": false,
+   "default_in": "scripts/macos-fix-openssl.sh:6",
+   "set_in": [],
+   "what": "Path to macOS Entitlements.plist passed to codesign when rebundling OpenSSL."
+  },
+  {
+   "name": "DAEMON_BINARY_PATH",
+   "secret": false,
+   "units": ["codex-monitor"],
+   "used_for": ["release"],
+   "read_in": "scripts/macos-fix-openssl.sh:50",
+   "required": false,
+   "default_in": "scripts/macos-fix-openssl.sh:50",
+   "set_in": [],
+   "what": "Path to the compiled codex_monitor_daemon binary embedded into the macOS .app bundle."
+  },
+  {
+   "name": "DAEMONCTL_BINARY_PATH",
+   "secret": false,
+   "units": ["codex-monitor"],
+   "used_for": ["release"],
+   "read_in": "scripts/macos-fix-openssl.sh:51",
+   "required": false,
+   "default_in": "scripts/macos-fix-openssl.sh:51",
+   "set_in": [],
+   "what": "Path to the compiled codex_monitor_daemonctl binary embedded into the macOS .app bundle."
+  },
+  {
+   "name": "APPLE_DEVELOPMENT_TEAM",
+   "secret": false,
+   "units": ["codex-monitor_iOS"],
+   "used_for": ["starts", "builds"],
+   "read_in": "scripts/build_run_ios_device.sh:10",
+   "required": false,
+   "feature": "override Apple Development Team ID for physical iOS device signing",
+   "default_in": "src-tauri/tauri.ios.conf.json:6",
+   "set_in": [],
+   "what": "Apple Team ID used to sign iOS device builds when overriding tauri.ios.conf.json."
+  },
+  {
+   "name": "SIMULATOR_NAME",
+   "secret": false,
+   "units": ["codex-monitor_iOS"],
+   "used_for": ["starts"],
+   "read_in": "scripts/build_run_ios.sh:7",
+   "required": false,
+   "default_in": "scripts/build_run_ios.sh:7",
+   "set_in": [],
+   "what": "iOS Simulator device name booted by scripts/build_run_ios.sh (default iPhone Air)."
+  },
+  {
+   "name": "TARGET",
+   "secret": false,
+   "units": ["codex-monitor_iOS"],
+   "used_for": ["starts", "builds", "release"],
+   "read_in": ["scripts/build_run_ios.sh:8", "scripts/build_run_ios_device.sh:8", "scripts/release_testflight_ios.sh:16"],
+   "required": false,
+   "default_in": "scripts/build_run_ios.sh:8",
+   "set_in": [],
+   "what": "Tauri iOS architecture target (aarch64-sim, x86_64-sim, or aarch64)."
+  },
+  {
+   "name": "BUNDLE_ID",
+   "secret": false,
+   "units": ["codex-monitor_iOS"],
+   "used_for": ["starts", "release"],
+   "read_in": ["scripts/build_run_ios.sh:9", "scripts/build_run_ios_device.sh:9", "scripts/release_testflight_ios.sh:17"],
+   "required": false,
+   "default_in": "src-tauri/tauri.ios.conf.json:3",
+   "set_in": [{"where": "template", "at": ".testflight.local.env.example:5", "how": "literal"}],
+   "what": "iOS bundle identifier launched on simulator/device or uploaded to TestFlight."
+  },
+  {
+   "name": "TESTFLIGHT_ENV_FILE",
+   "secret": false,
+   "units": ["codex-monitor_iOS"],
+   "used_for": ["release"],
+   "read_in": "scripts/release_testflight_ios.sh:8",
+   "required": false,
+   "default_in": "scripts/release_testflight_ios.sh:7",
+   "set_in": [],
+   "what": "Path to the local TestFlight release metadata env file (default .testflight.local.env)."
+  },
+  {
+   "name": "APP_ID",
+   "secret": false,
+   "units": ["codex-monitor_iOS"],
+   "used_for": ["release"],
+   "read_in": "scripts/release_testflight_ios.sh:18",
+   "required": false,
+   "default_in": null,
+   "set_in": [{"where": "template", "at": ".testflight.local.env.example:4", "how": "empty"}],
+   "what": "App Store Connect numeric app ID (auto-resolved from BUNDLE_ID if unset)."
+  },
+  {
+   "name": "BUILD_NUMBER",
+   "secret": false,
+   "units": ["codex-monitor_iOS"],
+   "used_for": ["builds", "release"],
+   "read_in": "scripts/release_testflight_ios.sh:20",
+   "required": false,
+   "default_in": "scripts/release_testflight_ios.sh:260",
+   "set_in": [],
+   "what": "Numeric iOS archive build number (defaults to current Unix timestamp)."
+  },
+  {
+   "name": "BETA_GROUP_NAME",
+   "secret": false,
+   "units": ["codex-monitor_iOS"],
+   "used_for": ["release"],
+   "read_in": "scripts/release_testflight_ios.sh:22",
+   "required": false,
+   "default_in": "scripts/release_testflight_ios.sh:22",
+   "set_in": [{"where": "template", "at": ".testflight.local.env.example:6", "how": "literal"}],
+   "what": "TestFlight external beta group name receiving the uploaded build."
+  },
+  {
+   "name": "LOCALE",
+   "secret": false,
+   "units": ["codex-monitor_iOS"],
+   "used_for": ["release"],
+   "read_in": "scripts/release_testflight_ios.sh:21",
+   "required": false,
+   "default_in": "scripts/release_testflight_ios.sh:21",
+   "set_in": [{"where": "template", "at": ".testflight.local.env.example:7", "how": "literal"}],
+   "what": "Localization locale for TestFlight beta app metadata."
+  },
+  {
+   "name": "REVIEW_FIRST_NAME",
+   "secret": false,
+   "units": ["codex-monitor_iOS"],
+   "used_for": ["release"],
+   "read_in": "scripts/release_testflight_ios.sh:25",
+   "required": false,
+   "feature": "TestFlight external beta review contact metadata",
+   "default_in": null,
+   "set_in": [{"where": "template", "at": ".testflight.local.env.example:9", "how": "empty"}],
+   "what": "Contact first name for App Store Connect TestFlight beta review."
+  },
+  {
+   "name": "REVIEW_LAST_NAME",
+   "secret": false,
+   "units": ["codex-monitor_iOS"],
+   "used_for": ["release"],
+   "read_in": "scripts/release_testflight_ios.sh:26",
+   "required": false,
+   "feature": "TestFlight external beta review contact metadata",
+   "default_in": null,
+   "set_in": [{"where": "template", "at": ".testflight.local.env.example:10", "how": "empty"}],
+   "what": "Contact last name for App Store Connect TestFlight beta review."
+  },
+  {
+   "name": "REVIEW_CONTACT_EMAIL",
+   "secret": false,
+   "units": ["codex-monitor_iOS"],
+   "used_for": ["release"],
+   "read_in": "scripts/release_testflight_ios.sh:27",
+   "required": false,
+   "feature": "TestFlight external beta review contact metadata",
+   "default_in": null,
+   "set_in": [{"where": "template", "at": ".testflight.local.env.example:11", "how": "empty"}],
+   "what": "Contact email for App Store Connect TestFlight beta review."
+  },
+  {
+   "name": "REVIEW_CONTACT_PHONE",
+   "secret": false,
+   "units": ["codex-monitor_iOS"],
+   "used_for": ["release"],
+   "read_in": "scripts/release_testflight_ios.sh:28",
+   "required": false,
+   "feature": "TestFlight external beta review contact metadata",
+   "default_in": null,
+   "set_in": [{"where": "template", "at": ".testflight.local.env.example:12", "how": "empty"}],
+   "what": "Contact phone number for App Store Connect TestFlight beta review."
+  },
+  {
+   "name": "FEEDBACK_EMAIL",
+   "secret": false,
+   "units": ["codex-monitor_iOS"],
+   "used_for": ["release"],
+   "read_in": "scripts/release_testflight_ios.sh:24",
+   "required": false,
+   "default_in": "scripts/release_testflight_ios.sh:338",
+   "set_in": [{"where": "template", "at": ".testflight.local.env.example:13", "how": "empty"}],
+   "what": "Beta feedback email address displayed in TestFlight."
+  },
+  {
+   "name": "BETA_DESCRIPTION",
+   "secret": false,
+   "units": ["codex-monitor_iOS"],
+   "used_for": ["release"],
+   "read_in": "scripts/release_testflight_ios.sh:23",
+   "required": false,
+   "default_in": "scripts/release_testflight_ios.sh:23",
+   "set_in": [{"where": "template", "at": ".testflight.local.env.example:15", "how": "literal"}],
+   "what": "TestFlight beta app description text."
+  },
+  {
+   "name": "REVIEW_NOTES",
+   "secret": false,
+   "units": ["codex-monitor_iOS"],
+   "used_for": ["release"],
+   "read_in": "scripts/release_testflight_ios.sh:29",
+   "required": false,
+   "default_in": "scripts/release_testflight_ios.sh:29",
+   "set_in": [{"where": "template", "at": ".testflight.local.env.example:16", "how": "literal"}],
+   "what": "Beta review notes submitted to App Store Connect."
+  },
+  {
+   "name": "IPA_PATH",
+   "secret": false,
+   "units": ["codex-monitor_iOS"],
+   "used_for": ["release"],
+   "read_in": "scripts/release_testflight_ios.sh:19",
+   "required": false,
+   "default_in": "scripts/release_testflight_ios.sh:269",
+   "set_in": [],
+   "what": "Override path to the exported iOS .ipa archive uploaded to App Store Connect."
+  }
+ ],
+ "logins": [
+  {
+   "interface": "Workspace sidebar",
+   "unit": null,
+   "external": "OpenAI Codex CLI",
+   "method": "external provider",
+   "at": "src/features/app/hooks/useAccountSwitching.ts:155",
+   "has": "runCodexLogin(workspaceId)",
+   "checked_at": "src-tauri/src/shared/codex_core.rs:681",
+   "account": {"from": "external", "env": []},
+   "needed_for": ["Codex account sign-in", "Agent conversation turn and streaming output", "Local token usage analytics snapshot"],
+   "what": "Delegates OpenAI/ChatGPT OAuth sign-in to codex app-server (account/login/start), opening authUrl in the browser and caching tokens in ~/.codex/auth.json."
+  },
+  {
+   "interface": "Mobile server setup",
+   "unit": "codex-monitor",
+   "method": "token",
+   "at": "src/features/mobile/components/MobileServerSetupWizard.tsx:71",
+   "has": "id=\"mobile-setup-token\"",
+   "checked_at": "src-tauri/src/bin/codex_monitor_daemon/transport.rs:68",
+   "account": {"from": "none", "env": ["CODEX_MONITOR_DAEMON_TOKEN"]},
+   "needed_for": ["Remote daemon token authentication", "Remote Codex orchestration over Tailscale daemon"],
+   "what": "Authenticates TCP JSON-RPC clients (iOS or remote desktop) against codex_monitor_daemon using a user-configured shared token (bypassable locally only with --insecure-no-auth)."
+  },
+  {
+   "interface": "Settings",
+   "unit": "codex-monitor",
+   "method": "token",
+   "at": "src/features/settings/components/sections/SettingsServerSection.tsx:376",
+   "has": "placeholder=\"Token (required)\"",
+   "checked_at": "src-tauri/src/bin/codex_monitor_daemon/transport.rs:68",
+   "account": {"from": "none", "env": ["CODEX_MONITOR_DAEMON_TOKEN"]},
+   "needed_for": ["Remote daemon token authentication", "Remote Codex orchestration over Tailscale daemon"],
+   "what": "Configures the remote backend shared token in Settings > Server for desktop remote mode or mobile clients authenticating against codex_monitor_daemon."
+  }
+ ],
+ "gaps": [
+  {
+   "class": "no_tests",
+   "unit": "codex-monitor_iOS",
+   "what": "iOS Xcode target has no XCTest or XCUITest suite",
+   "why": "src-tauri/gen/apple/project.yml and project.pbxproj declare only the application target codex-monitor_iOS"
+  },
+  {
+   "class": "no_tests",
+   "unit": "docs",
+   "what": "static website in docs/ has no automated tests",
+   "why": "docs/ contains only standalone HTML, CSS, inline JS, and static images"
+  },
+  {
+   "class": "no_ui_tests",
+   "unit": "codex-monitor",
+   "what": "no end-to-end browser, Tauri WebDriver, or iOS UI test suite",
+   "why": "src/ tests run in Vitest node/jsdom and src-tauri tests run via cargo test; neither drives a live Tauri webview or iOS Simulator"
+  },
+  {
+   "class": "no_debug",
+   "unit": "codex-monitor",
+   "what": "no declared debug launch configuration for the Rust Tauri host, daemon, or daemonctl",
+   "why": "the repository has no .vscode/launch.json or cargo/lldb debug script; webview devtools are enabled in src-tauri/tauri.conf.json:29"
+  },
+  {
+   "class": "no_debug",
+   "unit": "codex-monitor_iOS",
+   "what": "no declared CLI debug command for the iOS target",
+   "why": "iOS debugging is performed interactively inside Xcode (opened via scripts/build_run_ios_device.sh --open-xcode)"
+  },
+  {
+   "class": "no_debug",
+   "unit": "docs",
+   "what": "no debug command for the static website",
+   "why": "docs/ is plain static HTML/CSS/JS served directly by a browser"
+  },
+  {
+   "class": "port_not_declared",
+   "unit": "codex-monitor",
+   "what": "port of vite preview",
+   "why": "package.json:27 and vite.config.ts configure server.port 1420 for dev only and declare no preview.port"
+  },
+  {
+   "class": "port_not_declared",
+   "unit": "docs",
+   "what": "local port of the proposed static server for docs/",
+   "why": "no file in the repository declares a local HTTP server or port for docs/"
+  },
+  {
+   "class": "secret_in_source",
+   "unit": "codex-monitor",
+   "what": "a default fallback Sentry DSN is written at src/main.tsx:9",
+   "why": "used when VITE_SENTRY_DSN is unset; its literal value was not copied"
+  },
+  {
+   "class": "external_account_required",
+   "unit": "codex-monitor",
+   "what": "external accounts required for full runtime and release flows",
+   "why": "running Codex agents requires an authenticated OpenAI/ChatGPT Codex CLI account; GitHub Issues/PRs require gh CLI authentication; mobile remote mode requires Tailscale; macOS notarization and TestFlight release require Apple Developer and App Store Connect credentials"
+  },
+  {
+   "class": "other_kind",
+   "unit": "codex-monitor",
+   "what": "lint, lint:ds, typecheck, codemod:modal-shell, codemod:panel-shell, codemod:toast-shell, codemod:ds:dry, codemod:ds, tauri passthrough (package.json:17-28), cargo check (.codex/environments/environment.toml:15), scripts/macos-fix-openssl.sh, scripts/release_testflight_ios.sh release upload, and codex_monitor_daemonctl status/stop/command-preview (README.md:121-130)",
+   "why": "linting, typechecking, codemods, release signing/uploading, and daemon inspection/shutdown are outside the five command kinds"
+  }
+ ]
+}
