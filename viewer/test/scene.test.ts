@@ -142,7 +142,7 @@ test('view edges and flow overlay edges keep distinct tones, styles, labels and 
     'external:stripe': [3],
   });
   assert.deepEqual(withFlow.legend.map(entry => [entry.label, entry.count]), [
-    ['Relazioni', 1], ['Osservate in esecuzione', 1], ['Linee del flusso', 2], ['Prova insufficiente', 1],
+    ['Relazioni', 1], ['Linee del flusso', 2], ['Osservata in esecuzione', 1], ['Prova insufficiente', 1],
   ]);
 });
 

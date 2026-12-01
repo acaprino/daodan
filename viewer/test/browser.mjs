@@ -1385,7 +1385,7 @@ try {
   for (const name of ['Ingrandisci', 'Riduci', 'Inquadra tutto']) await canvas.getByRole('button', { name, exact: true }).waitFor();
   await canvas.getByRole('button', { name: 'web, contiene 3 elementi, componente', exact: true }).waitFor();
   assert.equal(await canvas.getByRole('button', { name: /^Entra in / }).count(), 0);
-  assert.match(await kinds.innerText(), /Relazioni\s*5[\s\S]*Osservate in esecuzione\s*1/);
+  assert.match(await kinds.innerText(), /Relazioni\s*5[\s\S]*Osservata in esecuzione\s*1/);
   // Logos on nodes and sidebar rows; missing logo falls back to species icon.
   await until(() => logoIn(thing('card payment provider')), 'the logo on its node');
   await until(() => logoIn(row(/^card payment provider/)), 'the logo on its row');
