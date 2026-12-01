@@ -65,10 +65,11 @@ test('the foot has the way back, one action, and why it waits or what comes afte
   assert.equal(foot('repository', done, {}, 'https://github.com/demo/altro')[2], 'verify');
   assert.equal(sameChoice(at('repository', done, {}, 'https://github.com/Demo/Shop')), true);
   assert.deepEqual(foot('repository', { context, job: { state: 'ready' }, run: null }), [null, 'Continua', 'repository', 'off', 'In attesa del piano dell’analisi.']);
-  // The steps go on in the plan's order, and the last opens the graph.
+  // The steps go on in the plan's order, and the last opens the graph once the analysis is over.
   assert.deepEqual(foot('list_files', done), ['repository', 'Continua', 'read_code', '', 'Poi: Lettura del codice']);
   assert.deepEqual(foot('link_calls', done), ['find_entry_points', 'Continua', 'run_and_observe', '', 'Poi: Esecuzione']);
   assert.deepEqual(foot('assemble_graph', done), ['run_and_observe', 'Apri il grafo', 'graph', '', 'Ultimo passo']);
+  assert.deepEqual(foot('assemble_graph', ready(PLAN, 'running')), ['run_and_observe', 'Apri il grafo', 'graph', 'off', 'Analisi in corso.']);
   // An opened `.daodan` file leads directly to the graph from Repository until another GitHub URL is typed.
   const opened = { context: { ...context, branch: '', run_id: 'file-1', opened_file: 'shop.daodan' }, job: { state: 'ready' }, run: null };
   assert.deepEqual(foot('repository', opened), [null, 'Apri il grafo', 'graph', '', 'File .daodan aperto']);

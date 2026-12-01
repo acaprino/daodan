@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useFocusKept } from '@acaprino/imago';
 import { Cell, Column } from '@acaprino/sigrid/primitives';
 import { Steps } from '@acaprino/sigrid/components';
-import { ContentSplit } from '@acaprino/sigrid/layout';
+import { SplitPane } from '@acaprino/sigrid/layout';
 import { Fold } from '../src/listed.tsx';
 import { Loading } from '../src/states.tsx';
 import { ScreenPanel } from './frame.tsx';
@@ -47,7 +47,8 @@ export function AnalysisScreen() {
   const rows = pathRows(s), where = `Passo ${rows.findIndex(step => step.id === stage) + 1} di ${rows.length}`;
   const path = panes === 1 && <Cell grow><Fold label="Percorso" summary={where}><Path /></Fold></Cell>;
   if (wholeGraph(s)) return <PlanStepScreen path={false} />;
-  return <ContentSplit aside={<Column pad="lg"><Path /></Column>} asideLabel="Percorso" width="sm" show="main" step={720} onPanesChange={setPanes}>
+  return <SplitPane start={<Column pad="md"><Path /></Column>} startLabel="Percorso" endLabel="Passo attivo" label="Ridimensiona: percorso"
+    defaultSize={288} minStart={220} minEnd={494} show="end" storageKey="daodan.split.path" onPanesChange={setPanes}>
     {stage === REPOSITORY ? <RepositoryScreen path={path} /> : <PlanStepScreen path={path} />}
-  </ContentSplit>;
+  </SplitPane>;
 }

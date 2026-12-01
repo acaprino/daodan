@@ -130,9 +130,9 @@ function GroupDetails({ id }: { id: string }) {
 
 // Opens the group in place, or closes it: one button, which keeps the focus.
 function GroupToggle({ id }: { id: string }) {
-  const graph = useModelSlice(s => s.graph), thing = thingById(graph, id);
+  const graph = useModelSlice(s => s.graph), loading = useModelSlice(s => s.graphLoading), thing = thingById(graph, id);
   const open = thing !== undefined && isOpenGroup(thing);
-  return <Button size="sm" variant={open ? 'outline' : 'default'} disabled={!thing} onClick={() => model.toggleGroup(id)}>
+  return <Button size="sm" variant={open ? 'outline' : 'default'} loading={loading} disabled={!thing} onClick={() => model.toggleGroup(id)}>
     <Icon name="layers" />{open ? 'Chiudi il gruppo' : 'Apri sul posto'}
   </Button>;
 }

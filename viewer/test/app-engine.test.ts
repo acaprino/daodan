@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { askedWord, askFailed, askNote, engineOptions, hasKey, keyHelp, lastQuestion, mcpFacts, needsEndpoint, NO_ENGINE, toolUse } from '../app/engine.ts';
+import {
+  askedWord, askFailed, askNote, engineDirty, engineLabel, engineOptions, hasKey, keyHelp, lastQuestion, mcpFacts, needsEndpoint, NO_ENGINE, toolUse,
+} from '../app/engine.ts';
 
 const context = { repository: { owner: 'demo', name: 'shop' }, branch: 'main', commit: '1'.repeat(40), run_id: 'r1' };
 
@@ -13,6 +15,13 @@ test('the engines are in words, after the choice of none; only an endpoint has a
   assert.deepEqual([hasKey({ api_key: 'set' }), hasKey({ api_key: 'missing' }), hasKey(undefined)], [true, false, false]);
   assert.equal(keyHelp({ api_key: 'set' }), 'Chiave impostata: lasciare vuoto per tenerla.');
   assert.equal(keyHelp(undefined), 'Va nel deposito delle credenziali del sistema.');
+  assert.deepEqual([engineLabel('claude'), engineLabel('openai'), engineLabel(null), engineLabel(NO_ENGINE)], [
+    'Claude Code (riga di comando)', 'Endpoint compatibile OpenAI', 'Non scelto', 'Non scelto',
+  ]);
+  const saved = { engine: 'openai', engines: ['openai', 'claude'], api_key: 'set' as const, base_url: 'https://api.test/v1', model: 'm' };
+  assert.equal(engineDirty(saved, { engine: 'openai', base_url: ' https://api.test/v1 ', model: 'm', api_key: '' }), false);
+  assert.equal(engineDirty(saved, { engine: 'claude', base_url: 'https://api.test/v1', model: 'm', api_key: '' }), true);
+  assert.equal(engineDirty(saved, { engine: 'openai', base_url: 'https://api.test/v1', model: 'm', api_key: 'nuova' }), true);
 });
 
 test('how a question goes is in words, and why another cannot be asked', () => {
@@ -21,6 +30,8 @@ test('how a question goes is in words, and why another cannot be asked', () => {
   assert.deepEqual([undefined, 'running', 'done', 'failed', 'cancelled'].map(askFailed), [false, false, false, true, true]);
   const ready = { context, engine: { engine: 'claude', engines: ['claude'] } };
   assert.equal(askNote({ server: ready, asked: null }), '');
+  assert.equal(askNote({ server: ready, asked: null, question: '   ' }), 'Scrivi una domanda.');
+  assert.equal(askNote({ server: ready, asked: null, question: 'Dove?' }), '');
   assert.equal(askNote({ server: { context }, asked: null }), 'Scegli e salva prima un motore.');
   assert.equal(askNote({ server: null, asked: null }), 'Seleziona prima una repository.');
   assert.equal(askNote({ server: { ...ready, asked: { state: 'running' } }, asked: null }), 'Il motore sta rispondendo.');

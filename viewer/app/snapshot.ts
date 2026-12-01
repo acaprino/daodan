@@ -59,7 +59,7 @@ export type Snapshot = Readonly<{
   kept: Kept;
   server: AppState | null; serverError: string;
   checked: Checked | null; checkedUrl: string; branch: string; checking: boolean; checkError: string;
-  selecting: boolean; selectError: string;
+  selecting: boolean; selectError: string; retrying: boolean;
   premap: Premap | null; premapError: string;
   entries: readonly Entry[] | null; entriesError: string;
   unlinked: Unlinked | null; unlinkedError: string;

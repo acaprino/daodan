@@ -81,7 +81,7 @@ export function RepositoryScreen({ path }: { path: ReactNode }) {
               </Column>
             </form>
             {same && !repo && repositorySlug(s.kept.repositoryUrl) !== null && <Cluster>
-              <Button variant="outline" loading={s.checking} onClick={() => { model.verifyRepositoryUrl(); }}>Cambia branch</Button>
+              <Button variant="outline" loading={s.checking} disabled={busy} onClick={() => { model.verifyRepositoryUrl(); }}>Cambia branch</Button>
             </Cluster>}
             {feedback && <Note tone={feedback.tone} title={feedback.title}>{feedback.message}</Note>}
             {c && !same && <Note title="Che cosa riparte">{RESTART}</Note>}

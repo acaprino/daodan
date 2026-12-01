@@ -21,16 +21,16 @@ export function useColumns<Column extends { id: string }>(columns: readonly Colu
 }
 
 // The relations of the graph as a list, and back to the drawing.
-export function ListButton() {
+export function ListButton({ disabled = false }: { disabled?: boolean } = {}) {
   const list = useModelSlice(s => s.kept.graphList);
-  return <Button variant="ghost" size="icon-sm" aria-label="Elenco dei collegamenti" aria-pressed={list} onClick={() => model.keep({ graphList: !list })}>
+  return <Button variant="ghost" size="icon-sm" disabled={disabled} aria-label="Elenco dei collegamenti" aria-pressed={list} onClick={() => model.keep({ graphList: !list })}>
     <Icon name="bulletList" /></Button>;
 }
 // The graph alone in the window, and back.
 export const toggleWhole = () => model.keep({ graphWhole: !model.snapshot().kept.graphWhole });
-export function WholeButton() {
+export function WholeButton({ disabled = false }: { disabled?: boolean } = {}) {
   const whole = useModelSlice(s => s.kept.graphWhole);
-  return <Button variant="ghost" size="icon-sm" aria-label="Grafo a tutta finestra" aria-pressed={whole} onClick={toggleWhole}>
+  return <Button variant="ghost" size="icon-sm" disabled={disabled} aria-label="Grafo a tutta finestra" aria-pressed={whole} onClick={toggleWhole}>
     <Icon name={whole ? 'windowRestore' : 'windowMaximize'} /></Button>;
 }
 
@@ -50,7 +50,7 @@ export function Board({ name, start, startLabel, endLabel, size, first, children
   }
   return <Cell grow>
     <SplitPane start={<Column gap="xl" pad="sm">{start}</Column>} startLabel={startLabel} endLabel={endLabel} label={`Ridimensiona: ${startLabel.toLowerCase()}`}
-      defaultSize={size} minStart={180} minEnd={280} show="end" storageKey={`daodan.split.${name}`}><Column fill gap="md" pad="sm">{children}</Column></SplitPane>
+      defaultSize={size} minStart={220} minEnd={280} show="end" storageKey={`daodan.split.${name}`}><Column fill gap="md" pad="sm">{children}</Column></SplitPane>
   </Cell>;
 }
 

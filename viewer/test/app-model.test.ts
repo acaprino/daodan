@@ -164,11 +164,21 @@ test('what the person looks at is kept, and a storage that refuses it is said on
 });
 
 test('a result takes the place of the same one, and an error never does', async () => {
-  const { model, notices } = setup({ '/api/app/retry': () => fails(500, 'caduto') });
+  let release = () => {};
+  let pending = true;
+  const { model, notices, now, asked } = setup({
+    '/api/app/retry': () => (pending ? new Promise<unknown>(resolve => { release = () => resolve(fails(500, 'caduto')); }) : fails(500, 'caduto')),
+  });
   model.start();
   model.clearGraphFilters();
   model.clearGraphFilters();
-  await model.analyseAgain();
+  const first = model.analyseAgain();
+  void model.analyseAgain();  // a retry in flight is not sent twice
+  assert.deepEqual([now().retrying, asked('/api/app/retry').length], [true, 1]);
+  pending = false;
+  release();
+  await first;
+  assert.equal(now().retrying, false);
   await model.analyseAgain();
   const cleared = 'Filtri azzerati: tutti i gruppi del grafo sono visibili.';
   assert.deepEqual(notices, [{ id: cleared, text: cleared }, { kind: 'error', text: 'caduto' }, { kind: 'error', text: 'caduto' }]);

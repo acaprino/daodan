@@ -84,11 +84,15 @@ const WHOLE: readonly { detail: Detail; icon: 'history' | 'file'; label: string 
   { detail: PROJECT_HISTORY, icon: 'history', label: 'Cronologia' }, { detail: PROVENANCE, icon: 'file', label: 'Provenienza' },
 ];
 function GraphActions({ ready }: { ready: boolean }) {
-  const { show } = useFrame();
+  const { detail: active, show, close, asking } = useFrame();
+  const whole = useModelSlice(s => s.kept.graphWhole);
   const narrow = useMedia('(width < 620px)'), menu = useRef<HTMLButtonElement>(null);
-  if (!narrow) return <>{WHOLE.map(({ detail, icon, label }) =>
-    <Button key={detail.id} variant="ghost" size="sm" disabled={!ready} onClick={() => show(detail)}><Icon name={icon} />{label}</Button>)}
-    {ready && <><ListButton /><ExplorerLink small /><WholeButton /></>}</>;
+  if (!narrow) return <>{WHOLE.map(({ detail, icon, label }) => {
+    const shown = active?.id === detail.id && !asking;
+    return <Button key={detail.id} variant="ghost" size="sm" disabled={!ready} aria-pressed={shown}
+      onClick={() => (shown ? close() : show(detail))}><Icon name={icon} />{label}</Button>;
+  })}
+    <ListButton disabled={!ready} /><ExplorerLink small disabled={!ready} /><WholeButton disabled={!ready && !whole} /></>;
   return <DropdownMenu>
     <DropdownMenuTrigger asChild><Button ref={menu} variant="ghost" size="sm" disabled={!ready}><Icon name="more" />Altro</Button></DropdownMenuTrigger>
     <DropdownMenuContent align="end">

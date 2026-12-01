@@ -37,7 +37,7 @@ export function createModel(host: Host) {
   let storageAvailable = stored.available;
   let now: Snapshot = {
     kept: stored.kept, server: null, serverError: '',
-    checked: null, checkedUrl: '', branch: '', checking: false, checkError: '', selecting: false, selectError: '',
+    checked: null, checkedUrl: '', branch: '', checking: false, checkError: '', selecting: false, selectError: '', retrying: false,
     premap: null, premapError: '', entries: null, entriesError: '', unlinked: null, unlinkedError: '',
     graph: null, graphError: '', graphLoading: false, groupWanted: false,
     engineFromStep: false, pathPage: null, symbols: null, events: [],
@@ -606,6 +606,11 @@ export function createModel(host: Host) {
 
   // The server's answer to these is its new state.
   const act = (path: string) => post<AppState>(path, {}).then(applyState).catch(error => say(causeOf(error), 'error'));
+  async function analyseAgain(): Promise<void> {
+    if (now.retrying) return;
+    set({ retrying: true });
+    try { await act('/api/app/retry'); } finally { set({ retrying: false }); }
+  }
 
   return {
     subscribe(listener: () => void) { listeners.add(listener); return () => { listeners.delete(listener); }; },
@@ -628,7 +633,7 @@ export function createModel(host: Host) {
     showNode, showFullGraph, clearGraphFilters,
     loadSymbols, retrySymbols: askSymbols,
     openPaths, nextPaths, previousPaths, listPaths, retryPaths,
-    analyseAgain: () => act('/api/app/retry'), findLinks: () => act('/api/app/link'),
+    analyseAgain, findLinks: () => act('/api/app/link'),
     editEngine, saveEngine, probeEngine, forgetKey, setQuestion: (question: string) => set({ question }), ask,
     replyHosts,
     showCommand, hideCommand, editCommand, setCommand, confirmCommand, removeCommand, pickCommand,

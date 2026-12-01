@@ -113,7 +113,8 @@ export function AgainCommand() {
 export function StepTools({ stage, name, advice = [] }: { stage: Stage; name: string; advice?: readonly Advice[] }) {
   const warnings = advice.filter(isWarning).length;
   const { shown, toggle } = useActivity(stage, name);
-  const off = useModelSlice(againOff) !== '', none = useModelSlice(s => ctx(s) === null);
+  const whyOff = useModelSlice(againOff), off = whyOff !== '', retrying = useModelSlice(s => s.retrying);
+  const none = useModelSlice(s => ctx(s) === null);
   const narrow = useNarrow(), menu = useRef<HTMLButtonElement>(null);
   useFocusKept(off);  // a button that goes off loses the focus
   if (narrow) {
@@ -121,13 +122,13 @@ export function StepTools({ stage, name, advice = [] }: { stage: Stage; name: st
       <DropdownMenuTrigger asChild><Button ref={menu} variant="ghost" size="sm" aria-label={warnings ? `Altre azioni, ${plural(warnings, 'avviso', 'avvisi')}` : 'Altre azioni'}>{warnings > 0 && <Icon name="alert" />}<Icon name="more" /></Button></DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuItem disabled={none} onSelect={() => toggle(menu.current)}><Icon name={warnings ? 'alert' : 'tasks'} />Attività{warnings > 0 && ` (${warnings})`}</DropdownMenuItem>
-        <DropdownMenuItem disabled={off} onSelect={again}><Icon name="refresh" />{AGAIN}</DropdownMenuItem>
+        <DropdownMenuItem disabled={off || retrying} onSelect={again}><Icon name="refresh" />{AGAIN}</DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>;
   }
   return <>
     <Button variant="ghost" size="sm" disabled={none} aria-pressed={shown} onClick={() => toggle()}>
       <Icon name={warnings ? 'alert' : 'tasks'} />Attività{warnings > 0 && <Text tone="warning">{plural(warnings, 'avviso', 'avvisi')}</Text>}</Button>
-    <Button variant="ghost" size="sm" disabled={off} onClick={again}><Icon name="refresh" />{AGAIN}</Button>
+    <Button variant="ghost" size="sm" loading={retrying} disabled={off} title={whyOff || undefined} onClick={again}><Icon name="refresh" />{AGAIN}</Button>
   </>;
 }

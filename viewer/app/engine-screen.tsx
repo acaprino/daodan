@@ -28,12 +28,19 @@ export const engineActions = () => <EngineActions />;
 
 function Question() {
   const s = useModel();
-  const c = ctx(s), opened = isOpenedFile(s);
+  const c = ctx(s), opened = isOpenedFile(s), asking = isAsking(s);
+  const canAsk = !asking && askReason(s) === '' && s.question.trim() !== '';
   return <Section title="Domanda sul repository" level={3} icon={<Icon name="threads" />} gap="lg">
     <FormField label="Domanda" help={c && !opened ? `Il motore usa il run ${c.run_id} di ${slug(c)}.`
       : opened ? 'File .daodan aperto: per fare domande al motore serve una repository analizzata.'
       : 'Seleziona prima una repository: il motore la legge dal suo run.'}>
-      <Textarea rows={4} placeholder="Dove viene firmato un token, e chi lo verifica?" disabled={!c || opened} value={s.question}
+      <Textarea rows={4} placeholder="Dove viene firmato un token, e chi lo verifica?" disabled={!c || opened || asking} value={s.question}
+        onKeyDown={event => {
+          if (event.key === 'Enter' && (event.ctrlKey || event.metaKey) && canAsk) {
+            event.preventDefault();
+            model.ask();
+          }
+        }}
         onChange={event => model.setQuestion(event.target.value)} />
     </FormField>
   </Section>;

@@ -5,10 +5,12 @@ import { Button, Icon } from '@acaprino/sigrid/primitives';
 import { model } from './use-model.ts';
 
 // `small`: the icon alone, in a header.
-export function ExplorerLink({ small = false }: { small?: boolean }) {
+export function ExplorerLink({ small = false, disabled = false }: { small?: boolean; disabled?: boolean }) {
   const { own } = useWindow();
   const word = small ? null : 'Apri l’esploratore', label = small ? 'Apri l’esploratore' : undefined;
+  const icon = <Icon name={own ? 'graph' : 'external'} />;
+  if (disabled) return <Button variant={small ? 'ghost' : 'outline'} size={small ? 'icon-sm' : undefined} disabled aria-label={label}>{icon}{word}</Button>;
   return <Button variant={small ? 'ghost' : 'outline'} size={small ? 'icon-sm' : undefined} asChild>{own
-    ? <a href={model.explorerUrl()} aria-label={label}><Icon name="graph" />{word}</a>
-    : <a href={model.explorerUrl()} target="_blank" rel="noopener" aria-label={label}><Icon name="external" />{word}</a>}</Button>;
+    ? <a href={model.explorerUrl()} aria-label={label}>{icon}{word}</a>
+    : <a href={model.explorerUrl()} target="_blank" rel="noopener noreferrer" aria-label={label}>{icon}{word}</a>}</Button>;
 }
