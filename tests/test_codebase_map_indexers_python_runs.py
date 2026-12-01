@@ -58,7 +58,7 @@ def ends(index, key, hops=None):
 
 
 def test_a_name_a_distribution_re_exports_is_that_distributions_and_a_module_attribute_the_interpreters(tmp_path):
-    """real-app-full-stack-fastapi: `sa.UUID` (`import sqlalchemy as sa`), `typer.Typer`, `pytest.fail` reach a
+    """full-stack-fastapi: `sa.UUID` (`import sqlalchemy as sa`), `typer.Typer`, `pytest.fail` reach a
     name the package's `__init__` re-exports; scip-python 0.6.8 names it by the module that declares it and labels it
     with the project's package, which defines it nowhere (`undefined-project-symbol`). That module is a file of an
     installed distribution, the one the run's environment lists: the symbol is that distribution's. `__name__`,
@@ -76,7 +76,7 @@ def test_a_name_a_distribution_re_exports_is_that_distributions_and_a_module_att
 
 
 def test_a_module_imported_through_a_source_root_is_the_one_defined_under_it(tmp_path):
-    """mix-real-python-semver: its package lies in `src`, which the run tells Pyright as a root; scip-python names
+    """python-semver: its package lies in `src`, which the run tells Pyright as a root; scip-python names
     the module by its path where it is defined (`src.semver`) and by its import where it is imported (`semver`)."""
     defined, imported = APP + "`src.semver`/__init__:", APP + "semver/__init__:"
     index = run(tmp_path, {"src/semver/__init__.py": "", "tests/conftest.py": "import semver\n"}, [
@@ -102,7 +102,7 @@ def test_a_member_the_index_names_nowhere_carries_what_the_checker_says_of_it(tm
 
 
 def test_a_type_after_the_first_of_a_python_3_14_except_clause_carries_why_the_index_names_nothing(tmp_path):
-    """real-app-full-stack-fastapi, backend/app/api/deps.py:36: `except InvalidTokenError, ValidationError:` (PEP
+    """full-stack-fastapi, backend/app/api/deps.py:36: `except InvalidTokenError, ValidationError:` (PEP
     758, Python 3.14), which the snapshot reads with the Python the project states; scip-python's parser predates
     3.14 and gives the types after the first no occurrence. A parenthesized clause is any Python's."""
     source = ("try:\n    pass\nexcept InvalidTokenError, ValidationError:\n    pass\n"
@@ -124,7 +124,7 @@ def test_the_checker_pass_reads_the_hover_at_each_member_s_name():
 
 
 def test_a_name_an_annotation_reads_before_its_definition_is_the_module_s_one_definition(tmp_path):
-    """real-app-full-stack-fastapi: `items: list[Item]` in `User`, `Item` defined below it. Python 3.14 evaluates an
+    """full-stack-fastapi: `items: list[Item]` in `User`, `Item` defined below it. Python 3.14 evaluates an
     annotation when it is read (PEP 649), and scip-python 0.6.8, whose Pyright predates 3.14, gives `Item` a local
     it defines nowhere: the name is the module's one top-level definition of it. A name outside an annotation is
     evaluated where it is written and keeps no hop."""
@@ -142,7 +142,7 @@ def test_a_name_an_annotation_reads_before_its_definition_is_the_module_s_one_de
 
 
 def test_each_run_takes_the_python_its_folder_states_first_as_uv_reads_it():
-    """real-app-full-stack-fastapi: the workspace's `.python-version` states 3.14 before its member's requires-python;
+    """full-stack-fastapi: the workspace's `.python-version` states 3.14 before its member's requires-python;
     without it, the member's requires-python. The image a Dockerfile names is not what uv reads."""
     record = {"units": [{"kind": "python-project", "root": "backend", "manifest": "backend/pyproject.toml",
                          "sources": [], "name": "app"}],

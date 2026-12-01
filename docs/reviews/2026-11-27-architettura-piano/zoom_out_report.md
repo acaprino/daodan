@@ -39,7 +39,7 @@
 
 **ZO-5. «Profilo» regge il Cancello T2 ma non ha definizione né step che lo produca.**
 - *Ambito:* spec r. 155-157, 202-203, 257, colonne `profile` (r. 364, 380), r. 183; piano Cancello T2 (r. 196), punto 5 di T2 (r. 184).
-- *Motivazione:* «profilo» non è in «Termini», nessuno degli otto step lo produce, nessun punto del piano lo costruisce, la fixture `real-bank-of-anthos/system.json` non ha un campo profilo. Le varianti stanno in `T3.C`, dopo il cancello che le chiede. Processi e varianti li identifica il mapper (`benchmarks/system-map/README.md:266`), che non compare negli step né nei servizi comuni.
+- *Motivazione:* «profilo» non è in «Termini», nessuno degli otto step lo produce, nessun punto del piano lo costruisce, la fixture `bank-of-anthos/system.json` non ha un campo profilo. Le varianti stanno in `T3.C`, dopo il cancello che le chiede. Processi e varianti li identifica il mapper (`benchmarks/system-map/README.md:266`), che non compare negli step né nei servizi comuni.
 - *Proposta:* dire chi produce flussi, varianti e profili; spostare il caso dei due profili nel cancello della tranche che li consegna.
 
 **ZO-6. `T0.C` costruisce l'approvazione dentro un proxy che `T3.A` può sostituire.**

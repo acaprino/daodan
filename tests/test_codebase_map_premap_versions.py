@@ -1,7 +1,7 @@
 """The language versions of the pre-map: Renovate's packages that are the language or its build tool, the files that
 declare the language version as data (Package.swift, .csproj), and Gradle's model of the Java and Kotlin targets.
 
-Renovate's answers are the recorded ones of the corpus (`benchmarks/project-model/results/premap-runs/`), Gradle's
+Renovate's answers are the recorded ones of the corpus (`tests/fixtures/benchmarks/project-model/results/premap-runs/`), Gradle's
 are recorded on Modal by `tests/fixtures/premap/versions/gradle/record.py` (`<fixture>.json` beside it).
 """
 from __future__ import annotations
@@ -229,7 +229,7 @@ def test_a_failed_configure_keeps_the_projects_and_states_no_target(tmp_path):
     (project / "buildSrc/build.gradle.kts").write_text("repositories {\n    jcenter()\n}\n", encoding="utf-8")
     manifest = tmp_path / "out" / "manifest.sqlite"
     snapshot.read_project(project, manifest)
-    record = premap.write(manifest, sources=(gradle,), runner=replay("gradle/mix-real-klaxon"))
+    record = premap.write(manifest, sources=(gradle,), runner=replay("gradle/klaxon"))
     assert "toolchains" not in record
     gaps = [g for g in record["gaps"] if g["kind"].startswith("model_")]
     assert [(g["kind"], g["path"]) for g in gaps] == [("model_partial", ".")] and "jcenter" in gaps[0]["detail"]

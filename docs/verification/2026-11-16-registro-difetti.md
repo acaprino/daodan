@@ -431,7 +431,7 @@ Convenzioni:
 | D-277 | Gli errori di compilazione di uno stadio del Dockerfile si perdevano | otel-demo currency (`b825c7c25726`) | risolto | `fcfb04338` | c, cpp · analizzatore · completezza · commit · scip-clang, Docker |
 | D-278 | C++: una chiamata esplicita a un distruttore e un membro di un tipo dipendente | tinyxml2 (`9148bdf719e9`) | risolto per le chiamate ai distruttori | `2ac9cdc69` | cpp · analizzatore · completezza · commit · scip-clang |
 | D-288 | La versione di SvelteKit registrata era quella di npm | js-sveltekit | risolto | `710460616` | svelte · analizzatore · correttezza · corsa su un progetto · npx, svelte-kit |
-| D-289 | Lo strumento Vue 1.x di un progetto non ha il plugin del linguaggio | real-app-hoppscotch | risolto | `710460616` | vue · analizzatore · completezza · corsa su un progetto · @vue/language-core |
+| D-289 | Lo strumento Vue 1.x di un progetto non ha il plugin del linguaggio | hoppscotch | risolto | `710460616` | vue · analizzatore · completezza · corsa su un progetto · @vue/language-core |
 | D-290 | Vue: l'import di un componente e una lettura del template senza definizione | js-vue-pnpm | risolto | `b5a2fceb4`, `fc650d77f`, `3027d663f`, `55257959a` | vue, typescript · analizzatore · completezza · corsa su un progetto · scip-typescript, @vue/language-core |
 | D-294 | Lo step `stack` non legge Maven, NuGet, Pub, Hex né Swift: JVM 0/42 e nessun framework .NET | scan/stack | aperto | `3b961646a` | java, kotlin, scala, csharp · analizzatore · completezza · benchmark · Modal |
 | D-295 | Il `kind` `service` del registro fa servizi dei framework e degli strumenti di test | scan/stack | aperto | — | tutti · analizzatore · completezza · benchmark · Modal |
@@ -1131,24 +1131,24 @@ Le nominano tutte insieme (`jvm-ver-*`): rivelate D-102, D-103, D-104, D-179, D-
 
 | Progetto | Repository e commit | Casi | Rivelate | Citate |
 | --- | --- | ---: | --- | --- |
-| mix-real-chi | github.com/go-chi/chi `c64ed7d6635f` | 6 | D-149 | D-275, D-280 |
-| mix-real-javapoet | github.com/square/javapoet `b9017a9503b7` | 6 | D-016, D-054, D-099, D-100, D-178, D-220 | D-275 |
-| mix-real-klaxon | github.com/cbeust/klaxon `1173bdc568a6` | 10 | D-098 | D-275 |
-| mix-real-python-semver | github.com/python-semver/python-semver `b6e83e3e40d3` | 10 | D-031, D-088, D-183, D-206, D-248 | — |
-| mix-real-semver | github.com/dtolnay/semver `280ebcb6edac` | 8 | D-143, D-209, D-238 | D-176, D-230, D-275 |
-| mix-real-tinyxml2 | github.com/leethomason/tinyxml2 `9148bdf719e9` | 11 | D-043, D-137, D-209, D-236, D-266, D-271, D-272, D-278 | D-230, D-255, D-265, D-275 |
-| mix-real-tududi | github.com/chrisvel/tududi `71da9d7b34df` | 9 | D-145, D-146, D-147, D-182, D-185, D-186, D-187, D-270, D-274 | D-189, D-213, D-240, D-251 |
-| mix-real-zlib | github.com/madler/zlib `51b7f2abdade` | 15 | D-043, D-113, D-130, D-133, D-134, D-136, D-209, D-220, D-267, D-268, D-271 | D-010, D-065, D-230, D-275 |
-| real-app-full-stack-fastapi | github.com/fastapi/full-stack-fastapi-template `aabb90126964` | 21 | D-056, D-088, D-188, D-195, D-197, D-240, D-246, D-248, D-252, D-254, D-260 | D-162, D-171, D-213, D-251, D-253, D-270 |
-| real-app-hoppscotch | github.com/hoppscotch/hoppscotch `55908a76a1d0` | 20 | D-143, D-144, D-159, D-160, D-163, D-237, D-289, D-291 | D-080, D-162, D-239 |
-| real-app-jhipster-sample | github.com/jhipster/jhipster-sample-app `6b000b5d23a3` | 17 | D-111, D-194 | D-275 |
-| real-app-kotlinconf | github.com/JetBrains/kotlinconf-app `146e891c150c` | 18 | D-055, D-057, D-058, D-110, D-158 | D-275 |
-| real-app-memos | github.com/usememos/memos `509e41bd1a1b` | 10 | D-160 | D-162, D-163, D-275 |
-| real-svc-eshop | github.com/dotnet/eShop `913acea66708` | 16 | D-018, D-059, D-113, D-114, D-116, D-118, D-119, D-120, D-198, D-241, D-249 | — |
-| real-svc-otel-demo | github.com/open-telemetry/opentelemetry-demo `b825c7c25726` | 26 | D-059, D-094, D-105, D-106, D-107, D-114, D-132, D-135, D-240, D-255, D-259, D-272, D-277 | D-071 |
-| real-svc-petclinic-microservices | github.com/spring-petclinic/spring-petclinic-microservices `e8b747ab5227` | 17 | — | — |
-| real-svc-robot-shop | github.com/instana/robot-shop `55292e2199f2` | 14 | D-094, D-140, D-141 | — |
-| real-svc-voting-app | github.com/dockersamples/example-voting-app `63e9150ca17a` | 12 | D-114 | — |
+| chi | github.com/go-chi/chi `c64ed7d6635f` | 6 | D-149 | D-275, D-280 |
+| javapoet | github.com/square/javapoet `b9017a9503b7` | 6 | D-016, D-054, D-099, D-100, D-178, D-220 | D-275 |
+| klaxon | github.com/cbeust/klaxon `1173bdc568a6` | 10 | D-098 | D-275 |
+| python-semver | github.com/python-semver/python-semver `b6e83e3e40d3` | 10 | D-031, D-088, D-183, D-206, D-248 | — |
+| semver | github.com/dtolnay/semver `280ebcb6edac` | 8 | D-143, D-209, D-238 | D-176, D-230, D-275 |
+| tinyxml2 | github.com/leethomason/tinyxml2 `9148bdf719e9` | 11 | D-043, D-137, D-209, D-236, D-266, D-271, D-272, D-278 | D-230, D-255, D-265, D-275 |
+| tududi | github.com/chrisvel/tududi `71da9d7b34df` | 9 | D-145, D-146, D-147, D-182, D-185, D-186, D-187, D-270, D-274 | D-189, D-213, D-240, D-251 |
+| zlib | github.com/madler/zlib `51b7f2abdade` | 15 | D-043, D-113, D-130, D-133, D-134, D-136, D-209, D-220, D-267, D-268, D-271 | D-010, D-065, D-230, D-275 |
+| full-stack-fastapi | github.com/fastapi/full-stack-fastapi-template `aabb90126964` | 21 | D-056, D-088, D-188, D-195, D-197, D-240, D-246, D-248, D-252, D-254, D-260 | D-162, D-171, D-213, D-251, D-253, D-270 |
+| hoppscotch | github.com/hoppscotch/hoppscotch `55908a76a1d0` | 20 | D-143, D-144, D-159, D-160, D-163, D-237, D-289, D-291 | D-080, D-162, D-239 |
+| jhipster-sample | github.com/jhipster/jhipster-sample-app `6b000b5d23a3` | 17 | D-111, D-194 | D-275 |
+| kotlinconf | github.com/JetBrains/kotlinconf-app `146e891c150c` | 18 | D-055, D-057, D-058, D-110, D-158 | D-275 |
+| memos | github.com/usememos/memos `509e41bd1a1b` | 10 | D-160 | D-162, D-163, D-275 |
+| eshop | github.com/dotnet/eShop `913acea66708` | 16 | D-018, D-059, D-113, D-114, D-116, D-118, D-119, D-120, D-198, D-241, D-249 | — |
+| otel-demo | github.com/open-telemetry/opentelemetry-demo `b825c7c25726` | 26 | D-059, D-094, D-105, D-106, D-107, D-114, D-132, D-135, D-240, D-255, D-259, D-272, D-277 | D-071 |
+| petclinic-microservices | github.com/spring-petclinic/spring-petclinic-microservices `e8b747ab5227` | 17 | — | — |
+| robot-shop | github.com/instana/robot-shop `55292e2199f2` | 14 | D-094, D-140, D-141 | — |
+| voting-app | github.com/dockersamples/example-voting-app `63e9150ca17a` | 12 | D-114 | — |
 
 ### Altri progetti di prova
 
@@ -3476,12 +3476,12 @@ Le schede della pre-mappa, degli analizzatori e del passo dinamico, salvo quelle
 
 #### D-294 Lo step `stack` non legge Maven, NuGet, Pub, Hex né Swift: JVM 0/42 e nessun framework .NET
 - **Tag:** lingua java, kotlin, scala, csharp · area analizzatore · tipo completezza · origine benchmark · strumento Modal
-- **Descrizione:** su 34 fixture JVM e sui progetti .NET del corpus lo step non trova nessuno dei 42 framework attesi nel gruppo `jvm` (per nome 0/42), né i framework .NET di `mix-dotnet-central` e `real-svc-eshop`. Perduti: JUnit (20 fixture), JUnit Jupiter (10), Spring Boot (5), Spring MVC, Spring Data JPA e Hibernate (4 ciascuno), Spring Cloud Config, Netflix, Gateway, Spring WebFlux, Spring Security, Spring AI e Spring Boot Admin (`real-svc-petclinic-microservices`, `real-app-jhipster-sample`), Jackson (3), MapStruct (2), Lombok, picocli, TestNG, ScalaTest, Cats, Testcontainers (2), Thymeleaf, ArchUnit, Gatling, Resilience4j, Liquibase, Kotlin Multiplatform, Compose Multiplatform, Ktor, Exposed, Koin, kotlinx.serialization, Android, ASP.NET Core (3), Entity Framework Core (3), Blazor, .NET Aspire, .NET MAUI, xUnit, MSTest, NUnit, YARP, Duende IdentityServer e gRPC (NuGet). I servizi che ne vengono: PostgreSQL in `jvm-spring-boot-managed` e in `mix-dotnet-central`, H2 e HSQLDB (`real-app-jhipster-sample`, `real-app-kotlinconf`, `real-svc-petclinic-microservices`). 62 delle 140 fixture hanno `technologies` vuote (17 non hanno nemmeno un'unità di build).
+- **Descrizione:** su 34 fixture JVM e sui progetti .NET del corpus lo step non trova nessuno dei 42 framework attesi nel gruppo `jvm` (per nome 0/42), né i framework .NET di `mix-dotnet-central` e `eshop`. Perduti: JUnit (20 fixture), JUnit Jupiter (10), Spring Boot (5), Spring MVC, Spring Data JPA e Hibernate (4 ciascuno), Spring Cloud Config, Netflix, Gateway, Spring WebFlux, Spring Security, Spring AI e Spring Boot Admin (`petclinic-microservices`, `jhipster-sample`), Jackson (3), MapStruct (2), Lombok, picocli, TestNG, ScalaTest, Cats, Testcontainers (2), Thymeleaf, ArchUnit, Gatling, Resilience4j, Liquibase, Kotlin Multiplatform, Compose Multiplatform, Ktor, Exposed, Koin, kotlinx.serialization, Android, ASP.NET Core (3), Entity Framework Core (3), Blazor, .NET Aspire, .NET MAUI, xUnit, MSTest, NUnit, YARP, Duende IdentityServer e gRPC (NuGet). I servizi che ne vengono: PostgreSQL in `jvm-spring-boot-managed` e in `mix-dotnet-central`, H2 e HSQLDB (`jhipster-sample`, `kotlinconf`, `petclinic-microservices`). 62 delle 140 fixture hanno `technologies` vuote (17 non hanno nemmeno un'unità di build).
 - **Spiegazione:**
   - `service_registry.ECOSYSTEMS` (`scripts/service_registry.py:34-36`) traduce gli ecosistemi del grafo dei moduli nei soli `npm`, `pypi`, `crates`, `go`, `composer`, `rubygems` e `terraform`; una dipendenza `maven`, `nuget` o `pub` di un'unità non è un segno;
   - `data/service-registry.json` non ha nemmeno un segno per quegli ecosistemi: le sue chiavi di `signs.packages` sono `npm` (459 voci), `pypi` (264), `go` (202), `rubygems` (190), `composer` (169), `crates` (129), `docker`, `github-actions`, `terraform-resource` e `terraform`. Le sue regole vengono da stack-analyser (`data/REGISTRY-NOTICES.md`) e dal CNCF Landscape, che non hanno coordinate Maven;
   - nessun framework o libreria JVM o .NET ha dunque una voce con un segno: `junit`, `spring-boot`, `hibernate`, `aspnetcore` non sono nel registro (verificato per id e nome).
-- **Progetto e caso:** il gruppo `jvm` (34 fixture), `mix-dotnet-central`, `real-svc-eshop`, `real-svc-petclinic-microservices`, `real-app-jhipster-sample`, `real-app-kotlinconf`; giro del 17 novembre 2026.
+- **Progetto e caso:** il gruppo `jvm` (34 fixture), `mix-dotnet-central`, `eshop`, `petclinic-microservices`, `jhipster-sample`, `kotlinconf`; giro del 17 novembre 2026.
 - **Rimedio:** `3b961646a` (17 novembre, la mappa dei moduli e lo stack decisi quel giorno, ora nella spec della pipeline di analisi, sezione 1, con jcode): il registro copre `maven`, `nuget`, `pub`, `hex` e `swiftpm` con `category`, e la pre-mappa tiene i nomi dei pacchetti dichiarati (`packages`).
 - **Verifica:** `benchmarks/project-model/results/daodan_stack.json`, `frameworks_by_name` del gruppo `jvm`: 0/42 prima; il giro del 17 novembre sul codice `107d16779072c4cd`, dopo `3b961646a`: 36/42, e per unità 2/43 con 35 sbagliati (D-303).
 - **Stato:** aperto: restano 6 framework JVM su 42 per nome, e l'unità a cui vanno (D-303).
@@ -3489,7 +3489,7 @@ Le schede della pre-mappa, degli analizzatori e del passo dinamico, salvo quelle
 
 #### D-295 Il `kind` `service` del registro fa servizi dei framework e degli strumenti di test
 - **Tag:** lingua tutti · area analizzatore · tipo completezza · origine benchmark · strumento Modal
-- **Descrizione:** una voce `service` entra in `technologies.json` come servizio anche quando è un framework, un SDK o un test runner. Persi come framework e comparsi come servizio: Playwright (framework atteso in `mix-real-tududi`, `real-app-full-stack-fastapi`, `real-svc-eshop`, `real-svc-otel-demo`; servizio in più nelle prime tre), Firebase (`mix-poly-firebase`, `jvm-android-app-lib`, `real-app-kotlinconf`; servizio in più in `mix-poly-firebase`), OpenTelemetry (`real-svc-eshop`; servizio in più in `real-svc-eshop` e `real-svc-otel-demo`), CypressCI per Cypress (`real-app-jhipster-sample`, `real-svc-otel-demo`).
+- **Descrizione:** una voce `service` entra in `technologies.json` come servizio anche quando è un framework, un SDK o un test runner. Persi come framework e comparsi come servizio: Playwright (framework atteso in `tududi`, `full-stack-fastapi`, `eshop`, `otel-demo`; servizio in più nelle prime tre), Firebase (`mix-poly-firebase`, `jvm-android-app-lib`, `kotlinconf`; servizio in più in `mix-poly-firebase`), OpenTelemetry (`eshop`; servizio in più in `eshop` e `otel-demo`), CypressCI per Cypress (`jhipster-sample`, `otel-demo`).
 - **Spiegazione:**
   - le voci `playwright`, `firebase`, `opentelemetry` e `cypressci` hanno `kind: service` nel registro (`data/service-registry.json`), con segni `npm` e `docker` che un progetto usa come libreria o strumento;
   - `technologies.derive` copia il `kind` dell'entry nel record (`scripts/technologies.py:49-50`) e non ha altra classe: chi legge il record non distingue un database da un test runner.
@@ -3497,31 +3497,31 @@ Le schede della pre-mappa, degli analizzatori e del passo dinamico, salvo quelle
 - **Rimedio:** una classe per voce (servizio esterno, framework, strumento) nel registro o nel record; il confronto con `expected.json` ne ha bisogno, perché lì i framework e i servizi sono due elenchi.
 - **Verifica:** `results/daodan_stack.json`: `frameworks_by_name.missed` contiene `playwright` (4), `firebase` (3), `cypress` (2), `opentelemetry` (1); `services.extra` contiene `playwright` (3), `cypressci` (2), `opentelemetry` (2), `firebase` (1).
 - **Stato:** aperto.
-- **Casi sulle 180 fixture (17 novembre):** Celery (`real-stack-paperless-ngx` e `real-stack-wger`, `pyproject.toml`), Puppeteer e CypressCI (`real-stack-owncast`, `web/package.json`, `test/automated/browser/package.json`), Upstash (`real-stack-elk`, `package.json`), Playwright in 7 fixture `real-stack-*` (`actual`, `documenso`, `epic-stack` e altre) e, come framework atteso, in 4 (`playwright` in `frameworks_by_name.missed`).
+- **Casi sulle 180 fixture (17 novembre):** Celery (`paperless-ngx` e `wger`, `pyproject.toml`), Puppeteer e CypressCI (`owncast`, `web/package.json`, `test/automated/browser/package.json`), Upstash (`elk`, `package.json`), Playwright in 7 fixture `real-stack-*` (`actual`, `documenso`, `epic-stack` e altre) e, come framework atteso, in 4 (`playwright` in `frameworks_by_name.missed`).
 
 #### D-296 Segni da prefisso di variabile o di pacchetto danno servizi che il progetto non usa
 - **Tag:** lingua tutti · area analizzatore · tipo completezza · origine benchmark · strumento Modal
 - **Descrizione:** servizi in più che nessun servizio spiega:
-  - Zoom: `ZOOM_STEP` (`real-app-memos`, `web/src/components/PreviewImageDialog.tsx:161`) e `ZOOM_KEY` (`mix-real-tududi`, `frontend/components/Project/Timeline/ProjectTimeline.tsx`) sono costanti di zoom dell'interfaccia;
-  - Ghost: `GHOST_CLASS` (`real-app-memos`, `AttachmentListEditor.tsx:628`) è una classe di stile;
-  - GCP: il pacchetto `passport-google-oauth20` (`real-app-hoppscotch`, `packages/hoppscotch-backend/package.json:70`) è il login con Google, non Google Cloud;
+  - Zoom: `ZOOM_STEP` (`memos`, `web/src/components/PreviewImageDialog.tsx:161`) e `ZOOM_KEY` (`tududi`, `frontend/components/Project/Timeline/ProjectTimeline.tsx`) sono costanti di zoom dell'interfaccia;
+  - Ghost: `GHOST_CLASS` (`memos`, `AttachmentListEditor.tsx:628`) è una classe di stile;
+  - GCP: il pacchetto `passport-google-oauth20` (`hoppscotch`, `packages/hoppscotch-backend/package.json:70`) è il login con Google, non Google Cloud;
   - AWS: `aws4fetch` (`hoppscotch-common/package.json:61`, `hoppscotch-cli`) firma richieste a un S3 compatibile;
   - Postman: `postman-collection` (`hoppscotch-common/package.json:92`) legge un formato di file;
-  - Discord: `DISCORD_INVITE_CODE` (`mix-real-tududi`, `backend/modules/landing/stats.js:11`); `expected.json` non lo conta;
-  - Prometheus: `prom-client` (`real-svc-robot-shop`, `cart/package.json:20`); `expected.json` non lo conta.
+  - Discord: `DISCORD_INVITE_CODE` (`tududi`, `backend/modules/landing/stats.js:11`); `expected.json` non lo conta;
+  - Prometheus: `prom-client` (`robot-shop`, `cart/package.json:20`); `expected.json` non lo conta.
 - **Spiegazione:** `service_registry.recognize` cerca ogni prefisso di variabile d'ambiente di ogni voce con `\b(prefisso)[A-Z0-9_]*\b` su ogni riga di ogni file, e confronta i pacchetti con i modelli (`patterns`) delle voci; una costante che comincia con `ZOOM_` o `GHOST_` e un pacchetto che nomina un'azienda sono segni. Il segno non dice dove sta l'uso: un test su `env`/`pattern` richiede la voce e il file.
-- **Progetto e caso:** `real-app-memos`, `mix-real-tududi`, `real-app-hoppscotch`, `real-svc-robot-shop`, 17 novembre 2026.
+- **Progetto e caso:** `memos`, `tududi`, `hoppscotch`, `robot-shop`, 17 novembre 2026.
 - **Rimedio:** da decidere; i prefissi corti (`ZOOM_`, `GHOST_`) e i modelli da nome d'azienda sono le sorgenti dei casi; l'etichetta di fiducia per segno (`env`, `package`) è già nel record.
 - **Verifica:** `results/daodan_stack.json`, `services.extra`: `zoom`, `ghost`, `gcp`, `aws`, `postman`, `discord`, `prometheus`.
 - **Stato:** aperto.
 - **Note:** `aws`, `discord` e `prometheus` sono discutibili: il progetto può usare davvero un servizio; la parola è del proprietario del corpus.
-- **Casi sulle 180 fixture (17 novembre):** Zoom da `ZoomAnimator.kt` (`real-stack-mattermost-mobile`) e da `signature-pad-upload.tsx` (`real-stack-documenso`); Segment da `segments.ts` (`real-stack-plausible`) e da `harnesstools/fork/tests.rs` (`real-stack-atuin`); Linear da `test/setup.ts` (`real-stack-mattermost-mobile`); Facebook da `test_recipe_create_from_ai.py` (`real-stack-mealie`); Square da `generate-content-alignment-test-pdf.mjs` (`real-stack-documenso`); Plausible da `tracker/test/support/…` (`real-stack-plausible`, il progetto stesso); GCP, AWS, Datadog, Vertex AI, Cloud KMS e Secret Manager da `package.json` di `real-stack-documenso` e `real-stack-nestjs-boilerplate`.
+- **Casi sulle 180 fixture (17 novembre):** Zoom da `ZoomAnimator.kt` (`mattermost-mobile`) e da `signature-pad-upload.tsx` (`documenso`); Segment da `segments.ts` (`plausible`) e da `harnesstools/fork/tests.rs` (`atuin`); Linear da `test/setup.ts` (`mattermost-mobile`); Facebook da `test_recipe_create_from_ai.py` (`mealie`); Square da `generate-content-alignment-test-pdf.mjs` (`documenso`); Plausible da `tracker/test/support/…` (`plausible`, il progetto stesso); GCP, AWS, Datadog, Vertex AI, Cloud KMS e Secret Manager da `package.json` di `documenso` e `nestjs-boilerplate`.
 
 #### D-297 File di CI e di strumenti, ed esempi sotto la documentazione, contati come servizi
 - **Tag:** lingua tutti · area analizzatore · tipo completezza · origine benchmark · strumento Modal
-- **Descrizione:** `renovate.json` (`mix-real-javapoet`) dà Renovate, `.travis.yml` (`mix-real-klaxon`) TravisCI, la CI di `mix-real-tinyxml2` GitHub Pages; in `mix-real-tududi` Caddy e Kubernetes vengono da `docs/examples/docker-compose.hosted.yml:17` e da `docs/examples/kubernetes/kustomization.yaml`, esempi di distribuzione sotto la documentazione che `expected.json` esclude (`traps` di corpus-mix).
-- **Spiegazione:** `service_registry.recognize` applica `excluded` della pre-mappa solo ai segni di variabile d'ambiente e di host (`scripts/service_registry.py:153-158`, il giro sulle righe); i segni di pacchetto, di immagine dei file compose e di nome di file (`:140-148`) valgono in ogni percorso, anche in un albero che il corpus conta come documentazione. Per `mix-real-tududi` la pre-mappa ha le risposte registrate di `modal_premap.py`, con l'elenco `excluded` che quelle danno.
-- **Progetto e caso:** `mix-real-javapoet`, `mix-real-klaxon`, `mix-real-tinyxml2`, `mix-real-tududi`.
+- **Descrizione:** `renovate.json` (`javapoet`) dà Renovate, `.travis.yml` (`klaxon`) TravisCI, la CI di `tinyxml2` GitHub Pages; in `tududi` Caddy e Kubernetes vengono da `docs/examples/docker-compose.hosted.yml:17` e da `docs/examples/kubernetes/kustomization.yaml`, esempi di distribuzione sotto la documentazione che `expected.json` esclude (`traps` di corpus-mix).
+- **Spiegazione:** `service_registry.recognize` applica `excluded` della pre-mappa solo ai segni di variabile d'ambiente e di host (`scripts/service_registry.py:153-158`, il giro sulle righe); i segni di pacchetto, di immagine dei file compose e di nome di file (`:140-148`) valgono in ogni percorso, anche in un albero che il corpus conta come documentazione. Per `tududi` la pre-mappa ha le risposte registrate di `modal_premap.py`, con l'elenco `excluded` che quelle danno.
+- **Progetto e caso:** `javapoet`, `klaxon`, `tinyxml2`, `tududi`.
 - **Rimedio:** applicare `excluded` ai segni; tenere i servizi di CI fuori dai servizi del progetto.
 - **Verifica:** `results/daodan_stack.json`, `services.extra`: `renovate`, `travisci`, `githubpages`, `caddy`, `kubernetes`.
 - **Stato:** aperto.
@@ -3529,7 +3529,7 @@ Le schede della pre-mappa, degli analizzatori e del passo dinamico, salvo quelle
 
 #### D-298 Servizi che nessun segno del registro raggiunge: 79 su 123 attesi
 - **Tag:** lingua tutti · area analizzatore · tipo completezza · origine benchmark · strumento Modal
-- **Descrizione:** 44 servizi su 123 trovati (js 1/1, py 2/3, jvm 1/2, mix 14/33, real 26/84). I 79 persi hanno 59 nomi; 33 non hanno una voce nel registro (41 casi): SMTP (6 fixture), Cloud Firestore, Firebase Hosting, Firebase Authentication, Cloud Functions for Firebase, Firebase Analytics e Cloud Messaging, H2, HSQLDB, Azure Blob Storage, Azure Container Apps, OpenID Connect provider, Web Push, Apprise, Mailpit, Let's Encrypt, FastAPI Cloud, GitHub, Google e Microsoft OAuth, OAuth2, JHipster Control Center, Sessionize, Google Gemini, OpenAI API, flagd, OpenTelemetry Collector, OpAMP server, eBPF profiler, Instana EUM, OpenShift, DC/OS. Gli altri 26 hanno la voce, ma nessun segno nei file del progetto: PostgreSQL (7: `mix-dotnet-central`, `mix-edge-sql`, `mix-infra-k8s-helm`, `mix-infra-tool-versions`, `real-app-kotlinconf`, `real-app-memos`, `real-svc-eshop`), Redis (3: `mix-php-laravel`, `mix-ruby-rails`, `real-svc-eshop`), SQLite (2: `py-django`, `real-app-memos`), MySQL (2), RabbitMQ, Elasticsearch, Kafka, Envoy, Jaeger, OpenSearch, Grafana (2), Prometheus (2: `real-app-jhipster-sample`, `real-svc-otel-demo`), SonarQube, Heroku, Kubernetes, Istio, Docker Swarm, PayPal, Ollama, Azure OpenAI, Google Maps, Oracle Database, Microsoft SQL Server, Fluentd, Instana.
+- **Descrizione:** 44 servizi su 123 trovati (js 1/1, py 2/3, jvm 1/2, mix 14/33, real 26/84). I 79 persi hanno 59 nomi; 33 non hanno una voce nel registro (41 casi): SMTP (6 fixture), Cloud Firestore, Firebase Hosting, Firebase Authentication, Cloud Functions for Firebase, Firebase Analytics e Cloud Messaging, H2, HSQLDB, Azure Blob Storage, Azure Container Apps, OpenID Connect provider, Web Push, Apprise, Mailpit, Let's Encrypt, FastAPI Cloud, GitHub, Google e Microsoft OAuth, OAuth2, JHipster Control Center, Sessionize, Google Gemini, OpenAI API, flagd, OpenTelemetry Collector, OpAMP server, eBPF profiler, Instana EUM, OpenShift, DC/OS. Gli altri 26 hanno la voce, ma nessun segno nei file del progetto: PostgreSQL (7: `mix-dotnet-central`, `mix-edge-sql`, `mix-infra-k8s-helm`, `mix-infra-tool-versions`, `kotlinconf`, `memos`, `eshop`), Redis (3: `mix-php-laravel`, `mix-ruby-rails`, `eshop`), SQLite (2: `py-django`, `memos`), MySQL (2), RabbitMQ, Elasticsearch, Kafka, Envoy, Jaeger, OpenSearch, Grafana (2), Prometheus (2: `jhipster-sample`, `otel-demo`), SonarQube, Heroku, Kubernetes, Istio, Docker Swarm, PayPal, Ollama, Azure OpenAI, Google Maps, Oracle Database, Microsoft SQL Server, Fluentd, Instana.
 - **Spiegazione:**
   - nessuna delle due parti (voce e segno) esiste per i 33; il registro nasce da stack-analyser e dal CNCF Landscape, che non nominano SMTP o Web Push;
   - per gli altri il segno sta in un file che il registro non legge: una Helm `values.yaml`, un file `.sql`, una stringa di connessione, un driver Maven o NuGet (D-294), la libreria standard di Python.
@@ -3542,25 +3542,25 @@ Le schede della pre-mappa, degli analizzatori e del passo dinamico, salvo quelle
 #### D-299 Framework che il registro non ha o non cerca nel manifest dell'ecosistema
 - **Tag:** lingua tutti · area analizzatore · tipo completezza · origine benchmark · strumento Modal
 - **Descrizione:** per nome js e py non perdono nessun framework (10/10 e 4/4), sys ne perde uno (Chi, 1/2), mix 14 (17/31) e real 88 (39/127), JVM e .NET compresi (D-294); oltre a quelli:
-  - nessuna voce nel registro: Chi (`mix-real-chi`, `sys-go-single`), Flutter (`mix-dart-flutter`), Sidekiq, Sinatra, Phoenix e Phoenix LiveView, Slim, SQLModel, Passport, Apollo Server, urql, Vue Router, AngularJS (2), Locust (2), React Native, FastMCP;
-  - la voce c'è, il segno no: Rails (`mix-ruby-rails`: la voce `rails` ha solo il pacchetto `npm`, il Gemfile ha `gem "rails"`), Symfony (`real-svc-robot-shop`: lo mostra `ratings/html/src/Kernel.php`, non un `composer.json`), React Email (`real-app-full-stack-fastapi`);
-  - Vue (`real-svc-petclinic-microservices`: i file statici dell'API gateway), Bootstrap (lì, un `pom.xml`).
+  - nessuna voce nel registro: Chi (`chi`, `sys-go-single`), Flutter (`mix-dart-flutter`), Sidekiq, Sinatra, Phoenix e Phoenix LiveView, Slim, SQLModel, Passport, Apollo Server, urql, Vue Router, AngularJS (2), Locust (2), React Native, FastMCP;
+  - la voce c'è, il segno no: Rails (`mix-ruby-rails`: la voce `rails` ha solo il pacchetto `npm`, il Gemfile ha `gem "rails"`), Symfony (`robot-shop`: lo mostra `ratings/html/src/Kernel.php`, non un `composer.json`), React Email (`full-stack-fastapi`);
+  - Vue (`petclinic-microservices`: i file statici dell'API gateway), Bootstrap (lì, un `pom.xml`).
 - **Spiegazione:** il registro nasce da stack-analyser (D-294, D-298) e per un framework che non ha voce non c'è alternativa; un pacchetto cercato solo nell'ecosistema che la voce nomina (`rails` solo in `npm`) non si trova nel Gemfile.
 - **Progetto e caso:** i progetti nominati, `results/daodan_stack.json`, `frameworks_by_name.missed`.
 - **Rimedio:** voci e segni per gli ecosistemi della voce; per i framework che un file mostra e un manifest no (Symfony, Vue), nessun rimedio dal registro.
 - **Verifica:** `frameworks_by_name.missed` per fixture; ricerca di id e nome nel registro.
 - **Stato:** aperto.
-- **Note:** «Tailwind» del registro e «Tailwind CSS» di `expected.json` (6 fixture: `mix-php-laravel`, `mix-real-tududi`, `real-app-full-stack-fastapi`, `real-app-hoppscotch`, `real-app-memos`, `real-svc-otel-demo`) non è un difetto dello step: la tecnologia c'è, lo spazio e la parola differiscono; l'alias `tailwind` → `tailwindcss` è per `score.py`, chiesto a pm-core.
+- **Note:** «Tailwind» del registro e «Tailwind CSS» di `expected.json` (6 fixture: `mix-php-laravel`, `tududi`, `full-stack-fastapi`, `hoppscotch`, `memos`, `otel-demo`) non è un difetto dello step: la tecnologia c'è, lo spazio e la parola differiscono; l'alias `tailwind` → `tailwindcss` è per `score.py`, chiesto a pm-core.
 - **Casi sulle 180 fixture (17 novembre):** sulle 38 `real-stack-*` i servizi senza voce sono 189 casi (SMTP in 17, OpenID Connect 7, Amazon S3 7, LDAP 4, Google OAuth 3, Google Cloud Storage 3) e i framework senza voce 181 casi (Testify 4, Mockito 3, JUnit Jupiter 3, Entity Framework Core 3, Django REST framework 3, ASP.NET Core 3, Android 3, clap 3).
 
 #### D-300 Un segno del registro nomina solo il pacchetto della voce, non i suoi componenti
 - **Tag:** lingua tutti · area analizzatore · tipo completezza · origine benchmark · strumento Modal
 - **Descrizione:** il framework c'è e il registro lo conosce, ma lo step non lo trova perché il progetto dichiara un componente del framework, non il pacchetto che la voce nomina:
-  - Symfony: `real-stack-wallabag` (`composer.json:138`, `symfony/framework-bundle`) e `real-stack-symfony-demo` (`composer.json:25`); la voce `symfony` ha il solo segno `symfony/symfony`;
-  - React Email: `real-stack-epic-stack` (`package.json:60`, `@react-email/components`); la voce `reactemail` ha `react-email`;
-  - Express: `real-stack-nestjs-boilerplate` (`package.json:67`, `@nestjs/platform-express`); la voce `express` ha `express`;
-  - Vite: `real-stack-mealie` (`frontend/package.json:52`, `@vitejs/plugin-vue`); la voce `vite` ha `vite`;
-  - Protocol Buffers: `real-stack-atuin` (`crates/atuin-client/Cargo.toml:53`, il crate `prost`); la voce `protobuf` ha per `crates` il solo `protobuf`.
+  - Symfony: `wallabag` (`composer.json:138`, `symfony/framework-bundle`) e `symfony-demo` (`composer.json:25`); la voce `symfony` ha il solo segno `symfony/symfony`;
+  - React Email: `epic-stack` (`package.json:60`, `@react-email/components`); la voce `reactemail` ha `react-email`;
+  - Express: `nestjs-boilerplate` (`package.json:67`, `@nestjs/platform-express`); la voce `express` ha `express`;
+  - Vite: `mealie` (`frontend/package.json:52`, `@vitejs/plugin-vue`); la voce `vite` ha `vite`;
+  - Protocol Buffers: `atuin` (`crates/atuin-client/Cargo.toml:53`, il crate `prost`); la voce `protobuf` ha per `crates` il solo `protobuf`.
 - **Spiegazione:** `service_registry.recognize` confronta il nome di ogni dipendenza dichiarata con i `packages` della voce per uguaglianza (`by_package.get((ecosistema, nome.lower()))`, `scripts/service_registry.py:142`) e con i `patterns`, che nelle cinque voci nominate sono vuoti. Un componente (`symfony/*`, `@react-email/*`, `@nestjs/platform-*`, `@vitejs/*`) non è mai uguale al pacchetto della voce.
 - **Progetto e caso:** i progetti nominati, `results/daodan_stack.json`, `frameworks_by_name.missed`; giro del 17 novembre 2026. Le righe di `package.json` e `composer.json` sono lette dalla revisione fissata in `source.json` (raw di GitHub).
 - **Rimedio:** da decidere: `patterns` per i prefissi di componente (`^symfony/`, `^@react-email/`, `^@nestjs/platform-express$`) nelle voci che ne hanno bisogno; la fonte delle regole (stack-analyser) non ha queste voci con i componenti.
@@ -3569,21 +3569,21 @@ Le schede della pre-mappa, degli analizzatori e del passo dinamico, salvo quelle
 
 #### D-301 I requisiti Python si leggono solo da un file il cui nome comincia con `requirements`
 - **Tag:** lingua python · area analizzatore · tipo completezza · origine benchmark · strumento Modal
-- **Descrizione:** `real-stack-bakerydemo` dichiara Django in `requirements/base.txt:1` (`Django>=6.0,<6.1`) e lo step non lo trova: `django` non è fra i suoi `ids`, mentre la voce `django` del registro ha il pacchetto `pypi` `django`.
+- **Descrizione:** `bakerydemo` dichiara Django in `requirements/base.txt:1` (`Django>=6.0,<6.1`) e lo step non lo trova: `django` non è fra i suoi `ids`, mentre la voce `django` del registro ha il pacchetto `pypi` `django`.
 - **Spiegazione:** `_text_signs` (`scripts/service_registry.py:84`) legge come requisiti i file con `name.startswith("requirements") and name.endswith(".txt")`, dove `name` è il nome del file: `base.txt` dentro la cartella `requirements/` non lo è. Il lettore dei moduli non ha un'unità Python che nomini Django (`bakerydemo` non ha `pyproject.toml` con le dipendenze).
-- **Progetto e caso:** `real-stack-bakerydemo` (`wagtail/bakerydemo` `890285b95dcf`), 17 novembre 2026.
+- **Progetto e caso:** `bakerydemo` (`wagtail/bakerydemo` `890285b95dcf`), 17 novembre 2026.
 - **Rimedio:** da decidere: leggere anche i file sotto una cartella `requirements/` (e le inclusioni `-r`).
-- **Verifica:** `results/daodan_stack.json`, `real-stack-bakerydemo`: `django` in `frameworks_by_name.missed`; `requirements/base.txt:1` letto dalla revisione fissata.
+- **Verifica:** `results/daodan_stack.json`, `bakerydemo`: `django` in `frameworks_by_name.missed`; `requirements/base.txt:1` letto dalla revisione fissata.
 - **Stato:** aperto.
 - **Note:** non ho cercato quante altre fixture hanno i requisiti in un file con un altro nome.
 
 #### D-302 La snapshot di jellyfin e di kuvasz non finisce in 900 secondi: la risoluzione degli import scorre ogni file
 - **Tag:** lingua kotlin, csharp · area snapshot · tipo prestazioni · origine benchmark · strumento Modal
-- **Descrizione:** `real-stack-jellyfin` (C#, 2.662 file) e `real-stack-kuvasz` (Kotlin, 1.709 file) non finiscono la snapshot in 900 secondi (1 CPU, 3 GB); le altre 178 fixture, fino a 354 s (`real-stack-owncast`), sì. Lo stesso ha fatto scadere i 2.400 secondi della funzione di `modal_premap.py` per le due (nessuna registrazione dei comandi di modello), e i 1.800 della funzione di `modal_stack.py` in due gruppi di fixture, con la perdita dei record dell'intero gruppo.
+- **Descrizione:** `jellyfin` (C#, 2.662 file) e `kuvasz` (Kotlin, 1.709 file) non finiscono la snapshot in 900 secondi (1 CPU, 3 GB); le altre 178 fixture, fino a 354 s (`owncast`), sì. Lo stesso ha fatto scadere i 2.400 secondi della funzione di `modal_premap.py` per le due (nessuna registrazione dei comandi di modello), e i 1.800 della funzione di `modal_stack.py` in due gruppi di fixture, con la perdita dei record dell'intero gruppo.
 - **Spiegazione:** la pila dove le due stavano ferme a 720 secondi, nel record di `results/daodan_stack.json`: `snapshot_store.py:60 in _unpack` e `:184 in get_file`, chiamati da `import_resolution.py:460 in declaring`, `:494 in by_module_name`, `:530 in resolve`, `:570 in iter_resolved_imports` (la funzione comincia a `:547`). `by_module_name` chiama `declaring` per ogni import `.kt`, `.kts` o `.cs` che non ha dato un file (`scripts/import_resolution.py:492-496`), e `declaring` scorre tutti i file consentiti e ne decodifica la scheda dalla snapshot a ogni chiamata (`self.files.get(rel)`, `:456-463`): imports non risolti per file che li hanno (namespace del framework, `System.*`, `kotlin.*`) per il numero dei file, ciascuno con una decodifica. Non è misurato quante chiamate fanno i due progetti.
-- **Progetto e caso:** `real-stack-jellyfin` (`jellyfin/jellyfin` `07bcec2e1f4e`) e `real-stack-kuvasz` (`kuvasz-uptime/kuvasz` `16c87cb4467b`), 17 novembre 2026.
+- **Progetto e caso:** `jellyfin` (`jellyfin/jellyfin` `07bcec2e1f4e`) e `kuvasz` (`kuvasz-uptime/kuvasz` `16c87cb4467b`), 17 novembre 2026.
 - **Rimedio:** da decidere: un indice dei nomi dichiarati costruito una volta (nome → file) al posto della scansione.
-- **Verifica:** `results/daodan_stack.json`: `real-stack-jellyfin` e `real-stack-kuvasz` hanno `error: "no answer in 900 s; stood at: ..."` con la pila.
+- **Verifica:** `results/daodan_stack.json`: `jellyfin` e `kuvasz` hanno `error: "no answer in 900 s; stood at: ..."` con la pila.
 - **Stato:** aperto.
 
 Casi che il giro aggiunge alle schede esistenti (da accodare alla loro «Descrizione»):
@@ -3602,7 +3602,7 @@ Casi che il giro aggiunge alle schede esistenti (da accodare alla loro «Descriz
 
 #### D-304 Un servizio che ha come sola prova una variabile d'ambiente non è più un servizio del modulo
 - **Tag:** lingua tutti · area analizzatore · tipo completezza · origine benchmark · strumento Modal
-- **Descrizione:** il giro dello stack del 17 novembre dopo `136cd87ca` (codice `d96bc1ec3246636d`, 180 fixture): servizi trovati da 159 a 137 su 518, in più da 77 a 62. I 22 persi: PostgreSQL (real-stack-atuin, real-stack-fiber-go-template, real-stack-quarkus-super-heroes), MySQL (real-app-memos), Sentry (real-app-full-stack-fastapi, real-stack-epic-stack, real-stack-netbox), Redis (mix-infra-k8s-helm, real-stack-lobsters), Valkey (real-svc-otel-demo), OpenAI (real-stack-quarkus-super-heroes, real-svc-petclinic-microservices), Resend (real-stack-epic-stack), Discord, Slack, Telegram e Twilio (real-stack-healthchecks), Discord (real-stack-owncast), Google Analytics (real-stack-plausible), Lemon Squeezy, Paddle e Telegram (mix-real-tududi). Fra i framework per nome si perde OpenTelemetry di real-svc-eshop.
+- **Descrizione:** il giro dello stack del 17 novembre dopo `136cd87ca` (codice `d96bc1ec3246636d`, 180 fixture): servizi trovati da 159 a 137 su 518, in più da 77 a 62. I 22 persi: PostgreSQL (atuin, fiber-go-template, quarkus-super-heroes), MySQL (memos), Sentry (full-stack-fastapi, epic-stack, netbox), Redis (mix-infra-k8s-helm, lobsters), Valkey (otel-demo), OpenAI (quarkus-super-heroes, petclinic-microservices), Resend (epic-stack), Discord, Slack, Telegram e Twilio (healthchecks), Discord (owncast), Google Analytics (plausible), Lemon Squeezy, Paddle e Telegram (tududi). Fra i framework per nome si perde OpenTelemetry di eshop.
 - **Spiegazione:** con `136cd87ca` un segno da variabile d'ambiente ha `strength: mentioned`, e una voce senza segni `declared` va sotto `mentioned` e in nessun modulo. Toglie i servizi inventati da un prefisso o da un identificatore (Discord, Segment, Facebook, Square, Railway: 15), ma anche quelli veri la cui sola prova è una variabile che li nomina per intero (`DATABASE_URL`, `SENTRY_DSN`, `TELEGRAM_TOKEN`, `TWILIO_*`).
 - **Progetto e caso:** il corpus — giro dello stack del 17 novembre, `benchmarks/project-model/results/daodan_stack.json`.
 - **Rimedio:** —

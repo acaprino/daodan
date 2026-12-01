@@ -1,0 +1,2975 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "quarkus-super-heroes",
+  "modules": [
+    {
+      "name": "io.quarkus.sample:super-heroes",
+      "root": ".",
+      "tool": "maven",
+      "manifest": "pom.xml",
+      "lockfile": null,
+      "languages": [
+        "java",
+        "bash"
+      ],
+      "toolchains": [
+        {
+          "tool": "java",
+          "version": "25.0.3-tem",
+          "declared_in": ".sdkmanrc"
+        },
+        {
+          "tool": "maven",
+          "version": "3.10.1",
+          "declared_in": ".mvn/wrapper/maven-wrapper.properties"
+        }
+      ],
+      "technologies": [
+        "maven",
+        "github.actions",
+        "docker",
+        "docker-compose",
+        "kubernetes",
+        "minikube",
+        "red-hat-openshift",
+        "knative",
+        "helm",
+        "jbang",
+        "sonarcloud"
+      ]
+    },
+    {
+      "name": "io.quarkus.sample.super-heroes:event-statistics",
+      "root": "event-statistics",
+      "tool": "maven",
+      "manifest": "event-statistics/pom.xml",
+      "lockfile": null,
+      "languages": [
+        "java",
+        "markup",
+        "javascript"
+      ],
+      "toolchains": [
+        {
+          "tool": "java",
+          "version": "25",
+          "declared_in": "event-statistics/pom.xml"
+        },
+        {
+          "tool": "maven",
+          "version": "3.10.1",
+          "declared_in": "event-statistics/.mvn/wrapper/maven-wrapper.properties"
+        },
+        {
+          "tool": "java",
+          "version": "25",
+          "declared_in": "event-statistics/src/main/docker/Dockerfile.jvm"
+        }
+      ],
+      "technologies": [
+        "quarkus",
+        "quarkus-rest",
+        "jackson",
+        "quarkus-websockets-next",
+        "smallrye-reactive-messaging",
+        "apache_kafka",
+        "apicurio-registry",
+        "strimzi",
+        "avro",
+        "jquery",
+        "bootstrap",
+        "patternfly",
+        "c3",
+        "d3",
+        "opentelemetry",
+        "micrometer",
+        "smallrye-health",
+        "junit-jupiter",
+        "mockito",
+        "assertj",
+        "awaitility",
+        "jacoco",
+        "docker",
+        "docker-compose",
+        "kubernetes",
+        "minikube",
+        "red-hat-openshift",
+        "knative",
+        "helm"
+      ]
+    },
+    {
+      "name": "io.quarkus.sample.super-heroes:grpc-locations",
+      "root": "grpc-locations",
+      "tool": "maven",
+      "manifest": "grpc-locations/pom.xml",
+      "lockfile": null,
+      "languages": [
+        "kotlin",
+        "protobuf",
+        "sql"
+      ],
+      "toolchains": [
+        {
+          "tool": "java",
+          "version": "25",
+          "declared_in": "grpc-locations/pom.xml"
+        },
+        {
+          "tool": "kotlin",
+          "version": "2.4.21",
+          "declared_in": "grpc-locations/pom.xml"
+        },
+        {
+          "tool": "maven",
+          "version": "3.10.1",
+          "declared_in": "grpc-locations/.mvn/wrapper/maven-wrapper.properties"
+        },
+        {
+          "tool": "java",
+          "version": "25",
+          "declared_in": "grpc-locations/src/main/docker/Dockerfile.jvm"
+        }
+      ],
+      "technologies": [
+        "quarkus",
+        "grpc",
+        "protobuf",
+        "kotlin",
+        "mariadb",
+        "hibernate",
+        "panache",
+        "hibernate-validator",
+        "opentelemetry",
+        "micrometer",
+        "smallrye-health",
+        "junit-jupiter",
+        "mockk",
+        "assertj",
+        "pact",
+        "jacoco",
+        "docker",
+        "docker-compose",
+        "kubernetes",
+        "minikube",
+        "red-hat-openshift",
+        "knative",
+        "helm"
+      ]
+    },
+    {
+      "name": "io.quarkus.sample.super-heroes:rest-fights",
+      "root": "rest-fights",
+      "tool": "maven",
+      "manifest": "rest-fights/pom.xml",
+      "lockfile": null,
+      "languages": [
+        "java",
+        "protobuf",
+        "bash",
+        "javascript"
+      ],
+      "toolchains": [
+        {
+          "tool": "java",
+          "version": "25",
+          "declared_in": "rest-fights/pom.xml"
+        },
+        {
+          "tool": "maven",
+          "version": "3.10.1",
+          "declared_in": "rest-fights/.mvn/wrapper/maven-wrapper.properties"
+        },
+        {
+          "tool": "java",
+          "version": "25",
+          "declared_in": "rest-fights/src/main/docker/Dockerfile.jvm"
+        }
+      ],
+      "technologies": [
+        "quarkus",
+        "quarkus-rest",
+        "quarkus-rest-client",
+        "jackson",
+        "openapi",
+        "mongodb",
+        "smallrye-reactive-messaging",
+        "apache_kafka",
+        "apicurio-registry",
+        "strimzi",
+        "avro",
+        "panache",
+        "liquibase",
+        "mapstruct",
+        "grpc",
+        "protobuf",
+        "stork",
+        "hibernate-validator",
+        "smallrye-fault-tolerance",
+        "microcks",
+        "hyperfoil",
+        "opentelemetry",
+        "micrometer",
+        "smallrye-health",
+        "junit-jupiter",
+        "rest-assured",
+        "assertj",
+        "wiremock-java",
+        "pact",
+        "jacoco",
+        "docker",
+        "docker-compose",
+        "kubernetes",
+        "minikube",
+        "red-hat-openshift",
+        "knative",
+        "helm"
+      ]
+    },
+    {
+      "name": "io.quarkus.sample.super-heroes:rest-heroes",
+      "root": "rest-heroes",
+      "tool": "maven",
+      "manifest": "rest-heroes/pom.xml",
+      "lockfile": null,
+      "languages": [
+        "java",
+        "markup",
+        "css",
+        "javascript",
+        "sql"
+      ],
+      "toolchains": [
+        {
+          "tool": "java",
+          "version": "25",
+          "declared_in": "rest-heroes/pom.xml"
+        },
+        {
+          "tool": "maven",
+          "version": "3.10.1",
+          "declared_in": "rest-heroes/.mvn/wrapper/maven-wrapper.properties"
+        },
+        {
+          "tool": "java",
+          "version": "25",
+          "declared_in": "rest-heroes/src/main/docker/Dockerfile.jvm"
+        }
+      ],
+      "technologies": [
+        "quarkus",
+        "quarkus-rest",
+        "jackson",
+        "openapi",
+        "postgresql",
+        "hibernate-reactive",
+        "panache",
+        "hibernate-validator",
+        "qute",
+        "jquery",
+        "patternfly",
+        "mapstruct",
+        "hyperfoil",
+        "opentelemetry",
+        "micrometer",
+        "smallrye-health",
+        "junit-jupiter",
+        "mockito",
+        "rest-assured",
+        "assertj",
+        "pact",
+        "playwright",
+        "jacoco",
+        "docker",
+        "docker-compose",
+        "kubernetes",
+        "minikube",
+        "red-hat-openshift",
+        "knative",
+        "helm"
+      ]
+    },
+    {
+      "name": "io.quarkus.sample.super-heroes:rest-narration",
+      "root": "rest-narration",
+      "tool": "maven",
+      "manifest": "rest-narration/pom.xml",
+      "lockfile": null,
+      "languages": [
+        "java",
+        "bash"
+      ],
+      "toolchains": [
+        {
+          "tool": "java",
+          "version": "25",
+          "declared_in": "rest-narration/pom.xml"
+        },
+        {
+          "tool": "maven",
+          "version": "3.10.1",
+          "declared_in": "rest-narration/.mvn/wrapper/maven-wrapper.properties"
+        },
+        {
+          "tool": "java",
+          "version": "25",
+          "declared_in": "rest-narration/src/main/docker/Dockerfile.jvm"
+        }
+      ],
+      "technologies": [
+        "quarkus",
+        "quarkus-rest",
+        "jackson",
+        "openapi",
+        "langchain4j",
+        "openai",
+        "mapstruct",
+        "hibernate-validator",
+        "smallrye-fault-tolerance",
+        "opentelemetry",
+        "micrometer",
+        "smallrye-health",
+        "junit-jupiter",
+        "mockito",
+        "rest-assured",
+        "assertj",
+        "wiremock-java",
+        "pact",
+        "jacoco",
+        "docker",
+        "docker-compose",
+        "kubernetes",
+        "minikube",
+        "red-hat-openshift",
+        "knative",
+        "helm"
+      ]
+    },
+    {
+      "name": "io.quarkus.sample.super-heroes:rest-villains",
+      "root": "rest-villains",
+      "tool": "maven",
+      "manifest": "rest-villains/pom.xml",
+      "lockfile": null,
+      "languages": [
+        "java",
+        "markup",
+        "css",
+        "javascript",
+        "sql"
+      ],
+      "toolchains": [
+        {
+          "tool": "java",
+          "version": "25",
+          "declared_in": "rest-villains/pom.xml"
+        },
+        {
+          "tool": "maven",
+          "version": "3.10.1",
+          "declared_in": "rest-villains/.mvn/wrapper/maven-wrapper.properties"
+        },
+        {
+          "tool": "java",
+          "version": "25",
+          "declared_in": "rest-villains/src/main/docker/Dockerfile.jvm"
+        }
+      ],
+      "technologies": [
+        "quarkus",
+        "quarkus-rest",
+        "jackson",
+        "openapi",
+        "postgresql",
+        "hibernate",
+        "panache",
+        "hibernate-validator",
+        "qute",
+        "jquery",
+        "patternfly",
+        "mapstruct",
+        "hyperfoil",
+        "opentelemetry",
+        "micrometer",
+        "smallrye-health",
+        "junit-jupiter",
+        "mockito",
+        "rest-assured",
+        "assertj",
+        "pact",
+        "playwright",
+        "jacoco",
+        "docker",
+        "docker-compose",
+        "kubernetes",
+        "minikube",
+        "red-hat-openshift",
+        "knative",
+        "helm"
+      ]
+    },
+    {
+      "name": "io.quarkus.sample.super-heroes:ui-super-heroes",
+      "root": "ui-super-heroes",
+      "tool": "maven",
+      "manifest": "ui-super-heroes/pom.xml",
+      "lockfile": null,
+      "languages": [
+        "java"
+      ],
+      "toolchains": [
+        {
+          "tool": "java",
+          "version": "25",
+          "declared_in": "ui-super-heroes/pom.xml"
+        },
+        {
+          "tool": "maven",
+          "version": "3.10.1",
+          "declared_in": "ui-super-heroes/.mvn/wrapper/maven-wrapper.properties"
+        },
+        {
+          "tool": "node",
+          "version": "24.14.0",
+          "declared_in": "ui-super-heroes/src/main/resources/application.properties"
+        },
+        {
+          "tool": "npm",
+          "version": "11.9.0",
+          "declared_in": "ui-super-heroes/src/main/resources/application.properties"
+        },
+        {
+          "tool": "java",
+          "version": "25",
+          "declared_in": "ui-super-heroes/src/main/docker/Dockerfile.jvm"
+        }
+      ],
+      "technologies": [
+        "quarkus",
+        "quarkus-rest",
+        "jackson",
+        "quinoa",
+        "microcks",
+        "opentelemetry",
+        "micrometer",
+        "smallrye-health",
+        "junit-jupiter",
+        "rest-assured",
+        "assertj",
+        "playwright",
+        "jacoco",
+        "docker",
+        "docker-compose",
+        "kubernetes",
+        "minikube",
+        "red-hat-openshift",
+        "knative",
+        "helm"
+      ]
+    },
+    {
+      "name": "Quarkus Sample :: Super-Heroes :: User Interface :: React Frontend",
+      "root": "ui-super-heroes/src/main/webui",
+      "tool": "npm",
+      "manifest": "ui-super-heroes/src/main/webui/package.json",
+      "lockfile": "ui-super-heroes/src/main/webui/package-lock.json",
+      "languages": [
+        "javascript",
+        "markup",
+        "css"
+      ],
+      "toolchains": [
+        {
+          "tool": "node",
+          "version": "24.14.0",
+          "declared_in": "ui-super-heroes/src/main/resources/application.properties"
+        },
+        {
+          "tool": "npm",
+          "version": "11.9.0",
+          "declared_in": "ui-super-heroes/src/main/resources/application.properties"
+        }
+      ],
+      "technologies": [
+        "npm",
+        "react",
+        "create-react-app",
+        "axios",
+        "react-promise-tracker",
+        "patternfly",
+        "fontawesome",
+        "babel",
+        "eslint",
+        "jest",
+        "testing-library"
+      ]
+    },
+    {
+      "name": "io.quarkus.sample.super-heroes:jmeter-scripts",
+      "root": "scripts/jmeter",
+      "tool": "maven",
+      "manifest": "scripts/jmeter/pom.xml",
+      "lockfile": null,
+      "languages": [
+        "xml"
+      ],
+      "toolchains": [
+        {
+          "tool": "maven",
+          "version": "3.10.1",
+          "declared_in": "scripts/jmeter/.mvn/wrapper/maven-wrapper.properties"
+        }
+      ],
+      "technologies": [
+        "jmeter"
+      ]
+    },
+    {
+      "name": "io.quarkus.sample.super-heroes:docs",
+      "root": "docs",
+      "tool": "maven",
+      "manifest": "docs/pom.xml",
+      "lockfile": null,
+      "languages": [
+        "markdown",
+        "css"
+      ],
+      "toolchains": [
+        {
+          "tool": "java",
+          "version": "25",
+          "declared_in": "docs/pom.xml"
+        },
+        {
+          "tool": "maven",
+          "version": "3.10.1",
+          "declared_in": "docs/.mvn/wrapper/maven-wrapper.properties"
+        }
+      ],
+      "technologies": [
+        "maven",
+        "quarkus",
+        "roq"
+      ]
+    }
+  ],
+  "module_edges": [
+    {
+      "from": "io.quarkus.sample:super-heroes",
+      "to": "io.quarkus.sample.super-heroes:event-statistics",
+      "kind": "maven module",
+      "at": "pom.xml:11"
+    },
+    {
+      "from": "io.quarkus.sample:super-heroes",
+      "to": "io.quarkus.sample.super-heroes:grpc-locations",
+      "kind": "maven module",
+      "at": "pom.xml:12"
+    },
+    {
+      "from": "io.quarkus.sample:super-heroes",
+      "to": "io.quarkus.sample.super-heroes:rest-fights",
+      "kind": "maven module",
+      "at": "pom.xml:13"
+    },
+    {
+      "from": "io.quarkus.sample:super-heroes",
+      "to": "io.quarkus.sample.super-heroes:rest-heroes",
+      "kind": "maven module",
+      "at": "pom.xml:14"
+    },
+    {
+      "from": "io.quarkus.sample:super-heroes",
+      "to": "io.quarkus.sample.super-heroes:rest-narration",
+      "kind": "maven module",
+      "at": "pom.xml:15"
+    },
+    {
+      "from": "io.quarkus.sample:super-heroes",
+      "to": "io.quarkus.sample.super-heroes:rest-villains",
+      "kind": "maven module",
+      "at": "pom.xml:16"
+    },
+    {
+      "from": "io.quarkus.sample:super-heroes",
+      "to": "io.quarkus.sample.super-heroes:ui-super-heroes",
+      "kind": "maven module",
+      "at": "pom.xml:17"
+    },
+    {
+      "from": "io.quarkus.sample:super-heroes",
+      "to": "io.quarkus.sample.super-heroes:jmeter-scripts",
+      "kind": "maven module",
+      "at": "pom.xml:18"
+    },
+    {
+      "from": "io.quarkus.sample:super-heroes",
+      "to": "io.quarkus.sample.super-heroes:docs",
+      "kind": "maven module",
+      "at": "pom.xml:19"
+    },
+    {
+      "from": "io.quarkus.sample.super-heroes:ui-super-heroes",
+      "to": "Quarkus Sample :: Super-Heroes :: User Interface :: React Frontend",
+      "kind": "builds and serves",
+      "at": "ui-super-heroes/pom.xml:42",
+      "via": "quarkus-quinoa, which takes src/main/webui"
+    },
+    {
+      "from": "Quarkus Sample :: Super-Heroes :: User Interface :: React Frontend",
+      "to": "io.quarkus.sample.super-heroes:ui-super-heroes",
+      "kind": "http",
+      "at": "ui-super-heroes/src/main/webui/public/index.html:20",
+      "via": "env.js on the same origin"
+    },
+    {
+      "from": "Quarkus Sample :: Super-Heroes :: User Interface :: React Frontend",
+      "to": "io.quarkus.sample.super-heroes:rest-fights",
+      "kind": "http",
+      "at": "ui-super-heroes/src/main/webui/src/app/shared/api/fight-service.js:11",
+      "via": "window.APP_CONFIG.API_BASE_URL",
+      "declared_in": [
+        "ui-super-heroes/src/main/resources/application.properties:12",
+        "deploy/docker-compose/java25.yml:261"
+      ]
+    },
+    {
+      "from": "io.quarkus.sample.super-heroes:rest-fights",
+      "to": "io.quarkus.sample.super-heroes:rest-heroes",
+      "kind": "http",
+      "at": "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/client/HeroRestClient.java:22",
+      "via": "stork://hero-service",
+      "declared_in": [
+        "rest-fights/src/main/resources/application.properties:29",
+        "rest-fights/src/main/resources/application.properties:50",
+        "deploy/docker-compose/java25.yml:64"
+      ]
+    },
+    {
+      "from": "io.quarkus.sample.super-heroes:rest-fights",
+      "to": "io.quarkus.sample.super-heroes:rest-villains",
+      "kind": "http",
+      "at": "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/client/VillainClient.java:38",
+      "via": "stork://villain-service",
+      "declared_in": [
+        "rest-fights/src/main/resources/application.properties:32",
+        "rest-fights/src/main/resources/application.properties:53",
+        "deploy/docker-compose/java25.yml:65"
+      ]
+    },
+    {
+      "from": "io.quarkus.sample.super-heroes:rest-fights",
+      "to": "io.quarkus.sample.super-heroes:rest-narration",
+      "kind": "http",
+      "at": "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/client/NarrationClient.java:27",
+      "via": "stork://narration-service",
+      "declared_in": [
+        "rest-fights/src/main/resources/application.properties:30",
+        "rest-fights/src/main/resources/application.properties:56",
+        "deploy/docker-compose/java25.yml:66"
+      ]
+    },
+    {
+      "from": "io.quarkus.sample.super-heroes:rest-fights",
+      "to": "io.quarkus.sample.super-heroes:grpc-locations",
+      "kind": "grpc",
+      "at": "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/client/LocationClient.java:34",
+      "via": "quarkus.grpc.clients.locations",
+      "declared_in": [
+        "rest-fights/src/main/resources/application.properties:41",
+        "rest-fights/src/main/resources/application.properties:42",
+        "deploy/docker-compose/java25.yml:67"
+      ]
+    },
+    {
+      "from": "io.quarkus.sample.super-heroes:rest-fights",
+      "to": "io.quarkus.sample.super-heroes:event-statistics",
+      "kind": "message",
+      "at": "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/service/FightService.java:305",
+      "via": "Kafka topic fights",
+      "declared_in": [
+        "rest-fights/src/main/resources/application.properties:83",
+        "event-statistics/src/main/resources/application.properties:12"
+      ]
+    },
+    {
+      "from": "io.quarkus.sample.super-heroes:rest-fights",
+      "to": "io.quarkus.sample.super-heroes:rest-narration",
+      "kind": "file, dev mode only",
+      "at": "rest-fights/src/main/resources/application.properties:63",
+      "via": "the contract loaded into Microcks"
+    },
+    {
+      "from": "io.quarkus.sample.super-heroes:rest-fights",
+      "to": "io.quarkus.sample.super-heroes:rest-heroes",
+      "kind": "file, dev mode only",
+      "at": "rest-fights/src/main/resources/application.properties:63",
+      "via": "the contract loaded into Microcks"
+    },
+    {
+      "from": "io.quarkus.sample.super-heroes:rest-fights",
+      "to": "io.quarkus.sample.super-heroes:rest-villains",
+      "kind": "file, dev mode only",
+      "at": "rest-fights/src/main/resources/application.properties:63",
+      "via": "the contract loaded into Microcks"
+    },
+    {
+      "from": "io.quarkus.sample.super-heroes:rest-fights",
+      "to": "io.quarkus.sample.super-heroes:grpc-locations",
+      "kind": "file, dev mode only",
+      "at": "rest-fights/src/main/resources/application.properties:64",
+      "via": "the Postman collection loaded into Microcks"
+    },
+    {
+      "from": "io.quarkus.sample.super-heroes:ui-super-heroes",
+      "to": "io.quarkus.sample.super-heroes:rest-fights",
+      "kind": "file, dev mode and tests",
+      "at": "ui-super-heroes/src/main/resources/application.properties:19",
+      "via": "the contract loaded into Microcks"
+    },
+    {
+      "from": "io.quarkus.sample.super-heroes:jmeter-scripts",
+      "to": "io.quarkus.sample.super-heroes:rest-fights",
+      "kind": "http",
+      "at": "scripts/jmeter/src/test/jmeter/fight.jmx:354",
+      "via": "FIGHT_HOST and FIGHT_PORT",
+      "declared_in": [
+        "scripts/jmeter/src/test/jmeter/user.properties:7",
+        "scripts/jmeter/src/test/jmeter/user.properties:8"
+      ]
+    }
+  ],
+  "externals": [
+    {
+      "registry": "mongodb",
+      "type": "database",
+      "declared_in": [
+        "rest-fights/src/main/docker-compose/infra.yml:3",
+        "deploy/docker-compose/java25.yml:9",
+        "rest-fights/pom.xml:125"
+      ],
+      "used_by": [
+        "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/Fight.java::Fight"
+      ]
+    },
+    {
+      "registry": "postgresql",
+      "type": "database",
+      "declared_in": [
+        "rest-heroes/src/main/docker-compose/infra.yml:3",
+        "rest-villains/src/main/docker-compose/infra.yml:3",
+        "deploy/docker-compose/java25.yml:86",
+        "deploy/docker-compose/java25.yml:98",
+        "rest-heroes/pom.xml:60",
+        "rest-villains/pom.xml:59"
+      ],
+      "used_by": [
+        "rest-heroes/src/main/java/io/quarkus/sample/superheroes/hero/repository/HeroRepository.java::HeroRepository",
+        "rest-villains/src/main/java/io/quarkus/sample/superheroes/villain/Villain.java::Villain"
+      ]
+    },
+    {
+      "registry": "mariadb",
+      "type": "database",
+      "declared_in": [
+        "grpc-locations/src/main/docker-compose/infra.yml:3",
+        "deploy/docker-compose/java25.yml:110",
+        "grpc-locations/pom.xml:50",
+        "grpc-locations/src/main/resources/application.yml:27"
+      ],
+      "used_by": [
+        "grpc-locations/src/main/kotlin/io/quarkus/sample/superheroes/location/repository/LocationRepository.kt::LocationRepository"
+      ]
+    },
+    {
+      "registry": "apache_kafka",
+      "type": "coda",
+      "declared_in": [
+        "rest-fights/src/main/docker-compose/infra.yml:24",
+        "event-statistics/src/main/docker-compose/infra.yml:12",
+        "deploy/docker-compose/java25.yml:30",
+        "rest-fights/pom.xml:59",
+        "event-statistics/pom.xml:41"
+      ],
+      "used_by": [
+        "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/service/FightService.java::FightService.persistFight",
+        "event-statistics/src/main/java/io/quarkus/sample/superheroes/statistics/listener/SuperStats.java::SuperStats.processFight"
+      ]
+    },
+    {
+      "registry": "apicurio-registry",
+      "type": "servizio o API",
+      "declared_in": [
+        "rest-fights/src/main/docker-compose/infra.yml:15",
+        "event-statistics/src/main/docker-compose/infra.yml:3",
+        "deploy/docker-compose/java25.yml:21",
+        "rest-fights/pom.xml:113",
+        "event-statistics/pom.xml:86",
+        "rest-fights/src/main/resources/application.properties:84"
+      ],
+      "used_by": []
+    },
+    {
+      "registry": "openai",
+      "type": "servizio o API",
+      "declared_in": [
+        "rest-narration/pom.xml:51",
+        "rest-narration/src/main/resources/application.properties:5",
+        "rest-narration/src/main/resources/application.properties:30"
+      ],
+      "used_by": [
+        "rest-narration/src/main/java/io/quarkus/sample/superheroes/narration/service/NarrationService.java::NarrationService",
+        "rest-narration/src/main/java/io/quarkus/sample/superheroes/narration/service/ImageGenerationService.java::ImageGenerationService"
+      ]
+    },
+    {
+      "registry": "grafana.lgtm",
+      "type": "servizio o API",
+      "declared_in": [
+        "monitoring/docker-compose/monitoring.yml:4",
+        "monitoring/k8s/base.yml:57",
+        "deploy/docker-compose/monitoring.yml:4",
+        "event-statistics/pom.xml:102",
+        "grpc-locations/pom.xml:107",
+        "rest-fights/pom.xml:181",
+        "rest-heroes/pom.xml:118",
+        "rest-narration/pom.xml:118",
+        "rest-villains/pom.xml:114",
+        "ui-super-heroes/pom.xml:92"
+      ],
+      "used_by": []
+    },
+    {
+      "registry": "kubernetes",
+      "type": "servizio o API",
+      "declared_in": [
+        "rest-fights/src/main/kubernetes/kubernetes.yml",
+        "ui-super-heroes/src/main/kubernetes/kubernetes.yml",
+        "deploy/k8s",
+        "deploy/helm",
+        "rest-fights/pom.xml:141"
+      ],
+      "used_by": []
+    },
+    {
+      "registry": "red-hat-openshift",
+      "type": "altro",
+      "declared_in": [
+        "rest-fights/src/main/kubernetes/openshift.yml:38",
+        "rest-fights/src/main/resources/application.properties:132",
+        "event-statistics/src/main/resources/application.properties:48"
+      ],
+      "used_by": []
+    },
+    {
+      "registry": "knative",
+      "type": "altro",
+      "declared_in": [
+        "rest-fights/src/main/kubernetes/knative.yml:13",
+        "rest-fights/src/main/resources/application.properties:149"
+      ],
+      "used_by": []
+    },
+    {
+      "registry": "quay",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/build-push-container-images.yml:4",
+        "deploy/docker-compose/java25.yml:50",
+        "rest-fights/src/main/resources/application.properties:113"
+      ],
+      "used_by": []
+    },
+    {
+      "registry": "github",
+      "type": "servizio o API",
+      "declared_in": [
+        "rest-fights/src/main/resources/db/changeLog.xml:14",
+        "monitoring/k8s/base.yml:14",
+        ".github/workflows/create-deploy-resources.yml:95"
+      ],
+      "used_by": []
+    },
+    {
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/simple-build-test.yml",
+        ".github/workflows/build-push-container-images.yml",
+        ".github/workflows/create-deploy-resources.yml",
+        ".github/workflows/deploy-docs-site.yml",
+        ".github/workflows/sonar-scan.yml",
+        ".github/workflows/quarkus-snapshot.yaml",
+        ".github/workflows/dependabot-automerge.yml",
+        ".github/workflows/delete-artifacts.yml",
+        ".github/workflows/azure-static-web-apps-orange-rock-0d20a680f.yml"
+      ],
+      "used_by": []
+    },
+    {
+      "registry": "github.pages",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/deploy-docs-site.yml:67"
+      ],
+      "used_by": []
+    },
+    {
+      "registry": "sonarcloud",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/sonar-scan.yml:6"
+      ],
+      "used_by": []
+    },
+    {
+      "registry": "azure.staticwebapps",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/azure-static-web-apps-orange-rock-0d20a680f.yml:17"
+      ],
+      "used_by": []
+    },
+    {
+      "registry": "microcks",
+      "type": "servizio o API",
+      "declared_in": [
+        "rest-fights/src/main/resources/application.properties:62",
+        "ui-super-heroes/src/main/resources/application.properties:18",
+        "rest-fights/pom.xml:198",
+        "ui-super-heroes/pom.xml:101"
+      ],
+      "used_by": []
+    },
+    {
+      "registry": "fontawesome",
+      "type": "servizio o API",
+      "declared_in": [
+        "ui-super-heroes/src/main/webui/public/index.html:14"
+      ],
+      "used_by": []
+    },
+    {
+      "name": "cdnjs",
+      "type": "servizio o API",
+      "declared_in": [
+        "ui-super-heroes/src/main/webui/public/index.html:10",
+        "event-statistics/src/main/resources/META-INF/resources/index.html:7"
+      ],
+      "used_by": []
+    },
+    {
+      "name": "jQuery CDN",
+      "type": "servizio o API",
+      "declared_in": [
+        "rest-heroes/src/main/resources/templates/UIResource/index.html:6",
+        "rest-villains/src/main/resources/templates/UIResource/index.html:6"
+      ],
+      "used_by": []
+    },
+    {
+      "name": "dummyimage.com",
+      "type": "servizio o API",
+      "declared_in": [
+        "rest-fights/src/main/resources/application.properties:68",
+        "rest-fights/src/main/resources/application.properties:72",
+        "rest-fights/src/main/resources/application.properties:76",
+        "rest-fights/src/main/resources/application.properties:79"
+      ],
+      "used_by": []
+    }
+  ],
+  "entry_points": {
+    "route": [
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-fights",
+        "method": "GET",
+        "path": "/api/fights",
+        "handler": "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/rest/FightResource.java::FightResource.getAllFights",
+        "at": "rest-fights/src/main/resources/openapi/openapi.yml:14",
+        "declared_in": "rest-fights/src/main/resources/openapi/openapi.yml:19"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-fights",
+        "method": "POST",
+        "path": "/api/fights",
+        "handler": "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/rest/FightResource.java::FightResource.performFight",
+        "at": "rest-fights/src/main/resources/openapi/openapi.yml:14",
+        "declared_in": "rest-fights/src/main/resources/openapi/openapi.yml:88"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-fights",
+        "method": "GET",
+        "path": "/api/fights/hello",
+        "handler": "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/rest/HelloFightResource.java::HelloFightResource.hello",
+        "at": "rest-fights/src/main/resources/openapi/openapi.yml:140",
+        "declared_in": "rest-fights/src/main/resources/openapi/openapi.yml:145"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-fights",
+        "method": "GET",
+        "path": "/api/fights/hello/heroes",
+        "handler": "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/rest/HelloFightResource.java::HelloFightResource.helloHeroes",
+        "at": "rest-fights/src/main/resources/openapi/openapi.yml:156",
+        "declared_in": "rest-fights/src/main/resources/openapi/openapi.yml:161"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-fights",
+        "method": "GET",
+        "path": "/api/fights/hello/locations",
+        "handler": "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/rest/HelloFightResource.java::HelloFightResource.helloLocations",
+        "at": "rest-fights/src/main/resources/openapi/openapi.yml:172",
+        "declared_in": "rest-fights/src/main/resources/openapi/openapi.yml:177"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-fights",
+        "method": "GET",
+        "path": "/api/fights/hello/narration",
+        "handler": "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/rest/HelloFightResource.java::HelloFightResource.helloNarration",
+        "at": "rest-fights/src/main/resources/openapi/openapi.yml:188",
+        "declared_in": "rest-fights/src/main/resources/openapi/openapi.yml:193"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-fights",
+        "method": "GET",
+        "path": "/api/fights/hello/villains",
+        "handler": "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/rest/HelloFightResource.java::HelloFightResource.helloVillains",
+        "at": "rest-fights/src/main/resources/openapi/openapi.yml:204",
+        "declared_in": "rest-fights/src/main/resources/openapi/openapi.yml:209"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-fights",
+        "method": "POST",
+        "path": "/api/fights/narrate",
+        "handler": "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/rest/FightResource.java::FightResource.narrateFight",
+        "at": "rest-fights/src/main/resources/openapi/openapi.yml:220",
+        "declared_in": "rest-fights/src/main/resources/openapi/openapi.yml:225"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-fights",
+        "method": "POST",
+        "path": "/api/fights/narrate/image",
+        "handler": "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/rest/FightResource.java::FightResource.generateImageFromNarration",
+        "at": "rest-fights/src/main/resources/openapi/openapi.yml:263",
+        "declared_in": "rest-fights/src/main/resources/openapi/openapi.yml:268"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-fights",
+        "method": "GET",
+        "path": "/api/fights/randomfighters",
+        "handler": "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/rest/FightResource.java::FightResource.getRandomFighters",
+        "at": "rest-fights/src/main/resources/openapi/openapi.yml:295",
+        "declared_in": "rest-fights/src/main/resources/openapi/openapi.yml:300"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-fights",
+        "method": "GET",
+        "path": "/api/fights/randomlocation",
+        "handler": "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/rest/FightResource.java::FightResource.getRandomLocation",
+        "at": "rest-fights/src/main/resources/openapi/openapi.yml:321",
+        "declared_in": "rest-fights/src/main/resources/openapi/openapi.yml:326"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-fights",
+        "method": "GET",
+        "path": "/api/fights/{id}",
+        "handler": "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/rest/FightResource.java::FightResource.getFight",
+        "at": "rest-fights/src/main/resources/openapi/openapi.yml:340",
+        "declared_in": "rest-fights/src/main/resources/openapi/openapi.yml:345"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-heroes",
+        "method": "GET",
+        "path": "/",
+        "handler": "rest-heroes/src/main/java/io/quarkus/sample/superheroes/hero/rest/UIResource.java::UIResource.get",
+        "at": "rest-heroes/src/main/java/io/quarkus/sample/superheroes/hero/rest/UIResource.java:20"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-heroes",
+        "method": "GET",
+        "path": "/api/heroes",
+        "handler": "rest-heroes/src/main/java/io/quarkus/sample/superheroes/hero/rest/HeroResource.java::HeroResource.getAllHeroes",
+        "at": "rest-heroes/src/main/resources/openapi/openapi.yml:14",
+        "declared_in": "rest-heroes/src/main/resources/openapi/openapi.yml:19"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-heroes",
+        "method": "PUT",
+        "path": "/api/heroes",
+        "handler": "rest-heroes/src/main/java/io/quarkus/sample/superheroes/hero/rest/HeroResource.java::HeroResource.replaceAllHeroes",
+        "at": "rest-heroes/src/main/resources/openapi/openapi.yml:14",
+        "declared_in": "rest-heroes/src/main/resources/openapi/openapi.yml:48"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-heroes",
+        "method": "POST",
+        "path": "/api/heroes",
+        "handler": "rest-heroes/src/main/java/io/quarkus/sample/superheroes/hero/rest/HeroResource.java::HeroResource.createHero",
+        "at": "rest-heroes/src/main/resources/openapi/openapi.yml:14",
+        "declared_in": "rest-heroes/src/main/resources/openapi/openapi.yml:81"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-heroes",
+        "method": "DELETE",
+        "path": "/api/heroes",
+        "handler": "rest-heroes/src/main/java/io/quarkus/sample/superheroes/hero/rest/HeroResource.java::HeroResource.deleteAllHeroes",
+        "at": "rest-heroes/src/main/resources/openapi/openapi.yml:14",
+        "declared_in": "rest-heroes/src/main/resources/openapi/openapi.yml:111"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-heroes",
+        "method": "GET",
+        "path": "/api/heroes/hello",
+        "handler": "rest-heroes/src/main/java/io/quarkus/sample/superheroes/hero/rest/HelloHeroResource.java::HelloHeroResource.hello",
+        "at": "rest-heroes/src/main/resources/openapi/openapi.yml:115",
+        "declared_in": "rest-heroes/src/main/resources/openapi/openapi.yml:120"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-heroes",
+        "method": "GET",
+        "path": "/api/heroes/random",
+        "handler": "rest-heroes/src/main/java/io/quarkus/sample/superheroes/hero/rest/HeroResource.java::HeroResource.getRandomHero",
+        "at": "rest-heroes/src/main/resources/openapi/openapi.yml:131",
+        "declared_in": "rest-heroes/src/main/resources/openapi/openapi.yml:136"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-heroes",
+        "method": "GET",
+        "path": "/api/heroes/{id}",
+        "handler": "rest-heroes/src/main/java/io/quarkus/sample/superheroes/hero/rest/HeroResource.java::HeroResource.getHero",
+        "at": "rest-heroes/src/main/resources/openapi/openapi.yml:155",
+        "declared_in": "rest-heroes/src/main/resources/openapi/openapi.yml:160"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-heroes",
+        "method": "PUT",
+        "path": "/api/heroes/{id}",
+        "handler": "rest-heroes/src/main/java/io/quarkus/sample/superheroes/hero/rest/HeroResource.java::HeroResource.fullyUpdateHero",
+        "at": "rest-heroes/src/main/resources/openapi/openapi.yml:155",
+        "declared_in": "rest-heroes/src/main/resources/openapi/openapi.yml:191"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-heroes",
+        "method": "DELETE",
+        "path": "/api/heroes/{id}",
+        "handler": "rest-heroes/src/main/java/io/quarkus/sample/superheroes/hero/rest/HeroResource.java::HeroResource.deleteHero",
+        "at": "rest-heroes/src/main/resources/openapi/openapi.yml:155",
+        "declared_in": "rest-heroes/src/main/resources/openapi/openapi.yml:225"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-heroes",
+        "method": "PATCH",
+        "path": "/api/heroes/{id}",
+        "handler": "rest-heroes/src/main/java/io/quarkus/sample/superheroes/hero/rest/HeroResource.java::HeroResource.partiallyUpdateHero",
+        "at": "rest-heroes/src/main/resources/openapi/openapi.yml:155",
+        "declared_in": "rest-heroes/src/main/resources/openapi/openapi.yml:240"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-villains",
+        "method": "GET",
+        "path": "/",
+        "handler": "rest-villains/src/main/java/io/quarkus/sample/superheroes/villain/rest/UIResource.java::UIResource.get",
+        "at": "rest-villains/src/main/java/io/quarkus/sample/superheroes/villain/rest/UIResource.java:21"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-villains",
+        "method": "GET",
+        "path": "/api/villains",
+        "handler": "rest-villains/src/main/java/io/quarkus/sample/superheroes/villain/rest/VillainResource.java::VillainResource.getAllVillains",
+        "at": "rest-villains/src/main/resources/openapi/openapi.yml:14",
+        "declared_in": "rest-villains/src/main/resources/openapi/openapi.yml:19"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-villains",
+        "method": "PUT",
+        "path": "/api/villains",
+        "handler": "rest-villains/src/main/java/io/quarkus/sample/superheroes/villain/rest/VillainResource.java::VillainResource.replaceAllVillains",
+        "at": "rest-villains/src/main/resources/openapi/openapi.yml:14",
+        "declared_in": "rest-villains/src/main/resources/openapi/openapi.yml:48"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-villains",
+        "method": "POST",
+        "path": "/api/villains",
+        "handler": "rest-villains/src/main/java/io/quarkus/sample/superheroes/villain/rest/VillainResource.java::VillainResource.createVillain",
+        "at": "rest-villains/src/main/resources/openapi/openapi.yml:14",
+        "declared_in": "rest-villains/src/main/resources/openapi/openapi.yml:81"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-villains",
+        "method": "DELETE",
+        "path": "/api/villains",
+        "handler": "rest-villains/src/main/java/io/quarkus/sample/superheroes/villain/rest/VillainResource.java::VillainResource.deleteAllVillains",
+        "at": "rest-villains/src/main/resources/openapi/openapi.yml:14",
+        "declared_in": "rest-villains/src/main/resources/openapi/openapi.yml:111"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-villains",
+        "method": "GET",
+        "path": "/api/villains/hello",
+        "handler": "rest-villains/src/main/java/io/quarkus/sample/superheroes/villain/rest/HelloVillainResource.java::HelloVillainResource.hello",
+        "at": "rest-villains/src/main/resources/openapi/openapi.yml:115",
+        "declared_in": "rest-villains/src/main/resources/openapi/openapi.yml:120"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-villains",
+        "method": "GET",
+        "path": "/api/villains/random",
+        "handler": "rest-villains/src/main/java/io/quarkus/sample/superheroes/villain/rest/VillainResource.java::VillainResource.getRandomVillain",
+        "at": "rest-villains/src/main/resources/openapi/openapi.yml:131",
+        "declared_in": "rest-villains/src/main/resources/openapi/openapi.yml:136"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-villains",
+        "method": "GET",
+        "path": "/api/villains/{id}",
+        "handler": "rest-villains/src/main/java/io/quarkus/sample/superheroes/villain/rest/VillainResource.java::VillainResource.getVillain",
+        "at": "rest-villains/src/main/resources/openapi/openapi.yml:155",
+        "declared_in": "rest-villains/src/main/resources/openapi/openapi.yml:160"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-villains",
+        "method": "PUT",
+        "path": "/api/villains/{id}",
+        "handler": "rest-villains/src/main/java/io/quarkus/sample/superheroes/villain/rest/VillainResource.java::VillainResource.fullyUpdateVillain",
+        "at": "rest-villains/src/main/resources/openapi/openapi.yml:155",
+        "declared_in": "rest-villains/src/main/resources/openapi/openapi.yml:191"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-villains",
+        "method": "DELETE",
+        "path": "/api/villains/{id}",
+        "handler": "rest-villains/src/main/java/io/quarkus/sample/superheroes/villain/rest/VillainResource.java::VillainResource.deleteVillain",
+        "at": "rest-villains/src/main/resources/openapi/openapi.yml:155",
+        "declared_in": "rest-villains/src/main/resources/openapi/openapi.yml:225"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-villains",
+        "method": "PATCH",
+        "path": "/api/villains/{id}",
+        "handler": "rest-villains/src/main/java/io/quarkus/sample/superheroes/villain/rest/VillainResource.java::VillainResource.partiallyUpdateVillain",
+        "at": "rest-villains/src/main/resources/openapi/openapi.yml:155",
+        "declared_in": "rest-villains/src/main/resources/openapi/openapi.yml:240"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-narration",
+        "method": "POST",
+        "path": "/api/narration",
+        "handler": "rest-narration/src/main/java/io/quarkus/sample/superheroes/narration/rest/NarrationResource.java::NarrationResource.narrate",
+        "at": "rest-narration/src/main/resources/openapi/openapi.yml:14",
+        "declared_in": "rest-narration/src/main/resources/openapi/openapi.yml:19"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-narration",
+        "method": "GET",
+        "path": "/api/narration/hello",
+        "handler": "rest-narration/src/main/java/io/quarkus/sample/superheroes/narration/rest/HelloNarrationResource.java::HelloNarrationResource.hello",
+        "at": "rest-narration/src/main/resources/openapi/openapi.yml:60",
+        "declared_in": "rest-narration/src/main/resources/openapi/openapi.yml:65"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-narration",
+        "method": "POST",
+        "path": "/api/narration/image",
+        "handler": "rest-narration/src/main/java/io/quarkus/sample/superheroes/narration/rest/NarrationResource.java::NarrationResource.generateImageFromNarration",
+        "at": "rest-narration/src/main/resources/openapi/openapi.yml:76",
+        "declared_in": "rest-narration/src/main/resources/openapi/openapi.yml:81"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:ui-super-heroes",
+        "method": "GET",
+        "path": "/env.js",
+        "handler": "ui-super-heroes/src/main/java/io/quarkus/sample/superheroes/ui/EnvResource.java::EnvResource.getConfig",
+        "at": "ui-super-heroes/src/main/java/io/quarkus/sample/superheroes/ui/EnvResource.java:19"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:event-statistics",
+        "method": "WS",
+        "path": "/stats/team",
+        "handler": "event-statistics/src/main/java/io/quarkus/sample/superheroes/statistics/endpoint/EventStatsWebSocket.java::EventStatsWebSocket.onOpen",
+        "at": "event-statistics/src/main/java/io/quarkus/sample/superheroes/statistics/endpoint/TeamStatsWebSocket.java:18",
+        "declared_in": "event-statistics/src/main/java/io/quarkus/sample/superheroes/statistics/endpoint/TeamStatsWebSocket.java::TeamStatsWebSocket"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:event-statistics",
+        "method": "WS",
+        "path": "/stats/winners",
+        "handler": "event-statistics/src/main/java/io/quarkus/sample/superheroes/statistics/endpoint/EventStatsWebSocket.java::EventStatsWebSocket.onOpen",
+        "at": "event-statistics/src/main/java/io/quarkus/sample/superheroes/statistics/endpoint/TopWinnerWebSocket.java:16",
+        "declared_in": "event-statistics/src/main/java/io/quarkus/sample/superheroes/statistics/endpoint/TopWinnerWebSocket.java::TopWinnerWebSocket"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:grpc-locations",
+        "method": "GRPC",
+        "path": "/Locations/GetRandomLocation",
+        "literal": "GetRandomLocation",
+        "handler": "grpc-locations/src/main/kotlin/io/quarkus/sample/superheroes/location/grpc/LocationGrpcService.kt::LocationGrpcService.getRandomLocation",
+        "at": "grpc-locations/src/main/proto/locationservice-v1.proto:48"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:grpc-locations",
+        "method": "GRPC",
+        "path": "/Locations/GetAllLocations",
+        "literal": "GetAllLocations",
+        "handler": "grpc-locations/src/main/kotlin/io/quarkus/sample/superheroes/location/grpc/LocationGrpcService.kt::LocationGrpcService.getAllLocations",
+        "at": "grpc-locations/src/main/proto/locationservice-v1.proto:49"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:grpc-locations",
+        "method": "GRPC",
+        "path": "/Locations/DeleteAllLocations",
+        "literal": "DeleteAllLocations",
+        "handler": "grpc-locations/src/main/kotlin/io/quarkus/sample/superheroes/location/grpc/LocationGrpcService.kt::LocationGrpcService.deleteAllLocations",
+        "at": "grpc-locations/src/main/proto/locationservice-v1.proto:50"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:grpc-locations",
+        "method": "GRPC",
+        "path": "/Locations/GetLocationByName",
+        "literal": "GetLocationByName",
+        "handler": "grpc-locations/src/main/kotlin/io/quarkus/sample/superheroes/location/grpc/LocationGrpcService.kt::LocationGrpcService.getLocationByName",
+        "at": "grpc-locations/src/main/proto/locationservice-v1.proto:51"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:grpc-locations",
+        "method": "GRPC",
+        "path": "/Locations/ReplaceAllLocations",
+        "literal": "ReplaceAllLocations",
+        "handler": "grpc-locations/src/main/kotlin/io/quarkus/sample/superheroes/location/grpc/LocationGrpcService.kt::LocationGrpcService.replaceAllLocations",
+        "at": "grpc-locations/src/main/proto/locationservice-v1.proto:52"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:grpc-locations",
+        "method": "GRPC",
+        "path": "/Locations/Hello",
+        "literal": "Hello",
+        "handler": "grpc-locations/src/main/kotlin/io/quarkus/sample/superheroes/location/grpc/LocationGrpcService.kt::LocationGrpcService.hello",
+        "at": "grpc-locations/src/main/proto/locationservice-v1.proto:53"
+      }
+    ],
+    "page": [
+      {
+        "module": "Quarkus Sample :: Super-Heroes :: User Interface :: React Frontend",
+        "template": "ui-super-heroes/src/main/webui/public/index.html",
+        "title": "SuperHeroes",
+        "rendered_by": "ui-super-heroes/src/main/webui/src/app/App.js::App",
+        "at": "ui-super-heroes/src/main/webui/src/index.js:24",
+        "route": "/",
+        "includes": [
+          "ui-super-heroes/src/main/webui/src/app/fight/Fight.js",
+          "ui-super-heroes/src/main/webui/src/app/fight-list/FightList.js"
+        ]
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-heroes",
+        "template": "rest-heroes/src/main/resources/templates/UIResource/index.html",
+        "title": "Heroes List",
+        "rendered_by": "rest-heroes/src/main/java/io/quarkus/sample/superheroes/hero/rest/UIResource.java::UIResource.get",
+        "at": "rest-heroes/src/main/java/io/quarkus/sample/superheroes/hero/rest/UIResource.java:30",
+        "route": "/"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-villains",
+        "template": "rest-villains/src/main/resources/templates/UIResource/index.html",
+        "title": "Villains List",
+        "rendered_by": "rest-villains/src/main/java/io/quarkus/sample/superheroes/villain/rest/UIResource.java::UIResource.get",
+        "at": "rest-villains/src/main/java/io/quarkus/sample/superheroes/villain/rest/UIResource.java:28",
+        "route": "/"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:event-statistics",
+        "template": "event-statistics/src/main/resources/META-INF/resources/index.html",
+        "title": "Super Battle Stats",
+        "at": "event-statistics/src/main/resources/META-INF/resources/index.html:5",
+        "route": "/",
+        "static": true
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:docs",
+        "template": "docs/src/main/resources/content/index.md",
+        "title": "Home",
+        "at": "docs/src/main/resources/data/menu.yml:3",
+        "route": "/"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:docs",
+        "template": "docs/src/main/resources/content/rest-heroes.md",
+        "title": "Hero REST API",
+        "at": "docs/src/main/resources/data/menu.yml:6",
+        "route": "/rest-heroes"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:docs",
+        "template": "docs/src/main/resources/content/rest-villains.md",
+        "title": "Villain REST API",
+        "at": "docs/src/main/resources/data/menu.yml:9",
+        "route": "/rest-villains"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:docs",
+        "template": "docs/src/main/resources/content/rest-fights.md",
+        "title": "Fight REST API",
+        "at": "docs/src/main/resources/data/menu.yml:12",
+        "route": "/rest-fights"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:docs",
+        "template": "docs/src/main/resources/content/rest-narration.md",
+        "title": "Narration REST API",
+        "at": "docs/src/main/resources/data/menu.yml:15",
+        "route": "/rest-narration"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:docs",
+        "template": "docs/src/main/resources/content/grpc-locations.md",
+        "title": "Location gRPC API",
+        "at": "docs/src/main/resources/data/menu.yml:18",
+        "route": "/grpc-locations"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:docs",
+        "template": "docs/src/main/resources/content/event-statistics.md",
+        "title": "Event Statistics",
+        "at": "docs/src/main/resources/data/menu.yml:21",
+        "route": "/event-statistics"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:docs",
+        "template": "docs/src/main/resources/content/ui-super-heroes.md",
+        "title": "Battle UI",
+        "at": "docs/src/main/resources/data/menu.yml:24",
+        "route": "/ui-super-heroes"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:docs",
+        "template": "docs/src/main/resources/content/running-locally.md",
+        "title": "Running Locally",
+        "at": "docs/src/main/resources/data/menu.yml:27",
+        "route": "/running-locally"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:docs",
+        "template": "docs/src/main/resources/content/deploying.md",
+        "title": "Deploying to Kubernetes",
+        "at": "docs/src/main/resources/data/menu.yml:30",
+        "route": "/deploying"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:docs",
+        "template": "docs/src/main/resources/content/automation.md",
+        "title": "CI/CD Automation",
+        "at": "docs/src/main/resources/data/menu.yml:33",
+        "route": "/automation"
+      }
+    ],
+    "action": [
+      {
+        "label": "NEW FIGHTERS",
+        "in": "ui-super-heroes/src/main/webui/src/app/fight/Fight.js",
+        "at": "ui-super-heroes/src/main/webui/src/app/fight/Fight.js:116",
+        "does": "GET /api/fights/randomfighters",
+        "handler": "ui-super-heroes/src/main/webui/src/app/fight/Fight.js::newFighters"
+      },
+      {
+        "label": "NEW LOCATION",
+        "in": "ui-super-heroes/src/main/webui/src/app/fight/Fight.js",
+        "at": "ui-super-heroes/src/main/webui/src/app/fight/Fight.js:119",
+        "does": "GET /api/fights/randomlocation",
+        "handler": "ui-super-heroes/src/main/webui/src/app/fight/Fight.js::newLocation"
+      },
+      {
+        "label": "FIGHT !",
+        "in": "ui-super-heroes/src/main/webui/src/app/fight/Fight.js",
+        "at": "ui-super-heroes/src/main/webui/src/app/fight/Fight.js:154",
+        "does": "POST /api/fights, then the list is reloaded",
+        "handler": "ui-super-heroes/src/main/webui/src/app/fight/Fight.js::fight"
+      },
+      {
+        "label": "NARRATE THE FIGHT",
+        "in": "ui-super-heroes/src/main/webui/src/app/fight/Fight.js",
+        "at": "ui-super-heroes/src/main/webui/src/app/fight/Fight.js:162",
+        "does": "POST /api/fights/narrate",
+        "handler": "ui-super-heroes/src/main/webui/src/app/fight/Fight.js::narrate"
+      },
+      {
+        "label": "GENERATE NARRATION IMAGE",
+        "in": "ui-super-heroes/src/main/webui/src/app/fight/Fight.js",
+        "at": "ui-super-heroes/src/main/webui/src/app/fight/Fight.js:167",
+        "does": "POST /api/fights/narrate/image",
+        "handler": "ui-super-heroes/src/main/webui/src/app/fight/Fight.js::createImage"
+      },
+      {
+        "label": "Hero card (Click for more info)",
+        "in": "ui-super-heroes/src/main/webui/src/app/fight/Fight.js",
+        "at": "ui-super-heroes/src/main/webui/src/app/fight/Fight.js:80",
+        "does": "flips the card",
+        "handler": "ui-super-heroes/src/main/webui/src/app/shared/card-flip.js::flipCard"
+      },
+      {
+        "label": "Location card",
+        "in": "ui-super-heroes/src/main/webui/src/app/fight/Fight.js",
+        "at": "ui-super-heroes/src/main/webui/src/app/fight/Fight.js:123",
+        "does": "flips the card",
+        "handler": "ui-super-heroes/src/main/webui/src/app/shared/card-flip.js::flipCard"
+      },
+      {
+        "label": "Narration card",
+        "in": "ui-super-heroes/src/main/webui/src/app/fight/Fight.js",
+        "at": "ui-super-heroes/src/main/webui/src/app/fight/Fight.js:170",
+        "does": "flips the card",
+        "handler": "ui-super-heroes/src/main/webui/src/app/shared/card-flip.js::flipCard"
+      },
+      {
+        "label": "Villain card (Click for more info)",
+        "in": "ui-super-heroes/src/main/webui/src/app/fight/Fight.js",
+        "at": "ui-super-heroes/src/main/webui/src/app/fight/Fight.js:184",
+        "does": "flips the card",
+        "handler": "ui-super-heroes/src/main/webui/src/app/shared/card-flip.js::flipCard"
+      },
+      {
+        "label": "Previous",
+        "in": "ui-super-heroes/src/main/webui/src/app/App.js",
+        "at": "ui-super-heroes/src/main/webui/src/app/App.js:47",
+        "does": "GET /api/fights with the previous page"
+      },
+      {
+        "label": "Next",
+        "in": "ui-super-heroes/src/main/webui/src/app/App.js",
+        "at": "ui-super-heroes/src/main/webui/src/app/App.js:59",
+        "does": "GET /api/fights with the next page"
+      },
+      {
+        "label": "{location name}",
+        "in": "ui-super-heroes/src/main/webui/src/app/fight-list/FightList.js",
+        "at": "ui-super-heroes/src/main/webui/src/app/fight-list/FightList.js:21",
+        "does": "opens the picture of the location"
+      },
+      {
+        "label": "Filter Heroes",
+        "in": "rest-heroes/src/main/resources/templates/UIResource/index.html",
+        "at": "rest-heroes/src/main/resources/templates/UIResource/index.html:89",
+        "does": "GET /?name_filter={text}",
+        "handler": "rest-heroes/src/main/resources/templates/UIResource/index.html::performSearch"
+      },
+      {
+        "label": "Filter by name (Enter)",
+        "in": "rest-heroes/src/main/resources/templates/UIResource/index.html",
+        "at": "rest-heroes/src/main/resources/templates/UIResource/index.html:22",
+        "does": "clicks Filter Heroes"
+      },
+      {
+        "label": "Show less, Show more",
+        "in": "rest-heroes/src/main/resources/templates/UIResource/index.html",
+        "at": "rest-heroes/src/main/resources/templates/UIResource/index.html:131",
+        "does": "hides or shows the powers",
+        "handler": "rest-heroes/src/main/resources/templates/UIResource/index.html::togglePowersExpandCollapse"
+      },
+      {
+        "label": "{hero picture}",
+        "in": "rest-heroes/src/main/resources/templates/UIResource/index.html",
+        "at": "rest-heroes/src/main/resources/templates/UIResource/index.html:119",
+        "does": "opens the picture in a new tab"
+      },
+      {
+        "label": "Filter Villains",
+        "in": "rest-villains/src/main/resources/templates/UIResource/index.html",
+        "at": "rest-villains/src/main/resources/templates/UIResource/index.html:89",
+        "does": "GET /?name_filter={text}",
+        "handler": "rest-villains/src/main/resources/templates/UIResource/index.html::performSearch"
+      },
+      {
+        "label": "Filter by name (Enter)",
+        "in": "rest-villains/src/main/resources/templates/UIResource/index.html",
+        "at": "rest-villains/src/main/resources/templates/UIResource/index.html:22",
+        "does": "clicks Filter Villains"
+      },
+      {
+        "label": "Show less, Show more",
+        "in": "rest-villains/src/main/resources/templates/UIResource/index.html",
+        "at": "rest-villains/src/main/resources/templates/UIResource/index.html:131",
+        "does": "hides or shows the powers",
+        "handler": "rest-villains/src/main/resources/templates/UIResource/index.html::togglePowersExpandCollapse"
+      },
+      {
+        "label": "{villain picture}",
+        "in": "rest-villains/src/main/resources/templates/UIResource/index.html",
+        "at": "rest-villains/src/main/resources/templates/UIResource/index.html:119",
+        "does": "opens the picture in a new tab"
+      }
+    ],
+    "main": [
+      {
+        "module": "Quarkus Sample :: Super-Heroes :: User Interface :: React Frontend",
+        "symbol": "ui-super-heroes/src/main/webui/src/index.js",
+        "how": "entry of react-scripts; renders App into #root"
+      },
+      {
+        "module": "io.quarkus.sample:super-heroes",
+        "symbol": ".github/calculateModules.java::calculateModules.main",
+        "how": "run with jbang by the image workflow, on a schedule",
+        "at": ".github/workflows/build-push-container-images.yml:101"
+      }
+    ],
+    "hook": [
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-villains",
+        "symbol": "rest-villains/src/main/java/io/quarkus/sample/superheroes/villain/VillainApplicationLifeCycle.java::VillainApplicationLifeCycle.onStart",
+        "at": "rest-villains/src/main/java/io/quarkus/sample/superheroes/villain/VillainApplicationLifeCycle.java:16",
+        "runs": "at the start of the application; it only logs"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-villains",
+        "symbol": "rest-villains/src/main/java/io/quarkus/sample/superheroes/villain/VillainApplicationLifeCycle.java::VillainApplicationLifeCycle.onStop",
+        "at": "rest-villains/src/main/java/io/quarkus/sample/superheroes/villain/VillainApplicationLifeCycle.java:25",
+        "runs": "at the stop of the application; it only logs"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-fights",
+        "symbol": "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/health/PingFightResourceHealthCheck.java::PingFightResourceHealthCheck.call",
+        "at": "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/health/PingFightResourceHealthCheck.java:14",
+        "runs": "at every liveness request of the health extension"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-heroes",
+        "symbol": "rest-heroes/src/main/java/io/quarkus/sample/superheroes/hero/health/PingHeroResourceHealthCheck.java::PingHeroResourceHealthCheck.call",
+        "at": "rest-heroes/src/main/java/io/quarkus/sample/superheroes/hero/health/PingHeroResourceHealthCheck.java:12",
+        "runs": "at every liveness request of the health extension"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-villains",
+        "symbol": "rest-villains/src/main/java/io/quarkus/sample/superheroes/villain/health/PingVillainResourceHealthCheck.java::PingVillainResourceHealthCheck.call",
+        "at": "rest-villains/src/main/java/io/quarkus/sample/superheroes/villain/health/PingVillainResourceHealthCheck.java:14",
+        "runs": "at every liveness request of the health extension"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-fights",
+        "symbol": "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/rest/NotFoundExceptionMapper.java::NotFoundExceptionMapper",
+        "at": "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/rest/NotFoundExceptionMapper.java::NotFoundExceptionMapper",
+        "runs": "when a route throws NotFoundException"
+      }
+    ],
+    "scheduled": [
+      {
+        "module": "io.quarkus.sample:super-heroes",
+        "what": "Build and Push Container images",
+        "symbol": ".github/workflows/build-push-container-images.yml",
+        "at": ".github/workflows/build-push-container-images.yml:12",
+        "every": "day at 00:00 UTC"
+      }
+    ],
+    "event": [
+      {
+        "module": "io.quarkus.sample.super-heroes:event-statistics",
+        "what": "a fight on the Kafka topic fights",
+        "at": "event-statistics/src/main/java/io/quarkus/sample/superheroes/statistics/listener/SuperStats.java:59",
+        "handler": "event-statistics/src/main/java/io/quarkus/sample/superheroes/statistics/listener/SuperStats.java::SuperStats.processFight"
+      },
+      {
+        "what": "Basic build and test, on a push to main, a pull request, a merge group or by hand",
+        "at": ".github/workflows/simple-build-test.yml:3",
+        "runs_in": "Github Actions"
+      },
+      {
+        "what": "Build and Push Container images, by hand",
+        "at": ".github/workflows/build-push-container-images.yml:10",
+        "runs_in": "Github Actions"
+      },
+      {
+        "what": "Create deploy resources, called by the image workflow or by hand",
+        "at": ".github/workflows/create-deploy-resources.yml:7",
+        "runs_in": "Github Actions"
+      },
+      {
+        "what": "Deploy documentation site, after a run of Basic build and test on main, or by hand",
+        "at": ".github/workflows/deploy-docs-site.yml:4",
+        "runs_in": "Github Actions"
+      },
+      {
+        "what": "Sonar scan, after a run of Basic build and test on main, or by hand",
+        "at": ".github/workflows/sonar-scan.yml:9",
+        "runs_in": "Github Actions"
+      },
+      {
+        "what": "Quarkus ecosystem CI, by hand or when the repository is starred",
+        "at": ".github/workflows/quarkus-snapshot.yaml:2",
+        "runs_in": "Github Actions"
+      },
+      {
+        "what": "Dependabot auto-merge, on a pull request to main",
+        "at": ".github/workflows/dependabot-automerge.yml:4",
+        "runs_in": "Github Actions"
+      },
+      {
+        "what": "Delete Calling job's artifacts, on a repository dispatch",
+        "at": ".github/workflows/delete-artifacts.yml:3",
+        "runs_in": "Github Actions"
+      },
+      {
+        "what": "Azure Static Web Apps CI/CD, by hand; the conditions of its jobs never hold",
+        "at": ".github/workflows/azure-static-web-apps-orange-rock-0d20a680f.yml:4",
+        "runs_in": "Github Actions"
+      }
+    ],
+    "test": [
+      {
+        "module": "io.quarkus.sample.super-heroes:event-statistics",
+        "at": "event-statistics/src/test/java/io/quarkus/sample/superheroes/statistics/endpoint/WebSocketsIT.java:70",
+        "runner": "maven-failsafe",
+        "needs": "the packaged application, Kafka and Apicurio from Dev Services"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:event-statistics",
+        "at": "event-statistics/src/test/java/io/quarkus/sample/superheroes/statistics/endpoint/WebSocketsTests.java:45",
+        "runner": "maven-surefire"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:event-statistics",
+        "at": "event-statistics/src/test/java/io/quarkus/sample/superheroes/statistics/listener/RankingTests.java:12",
+        "runner": "maven-surefire"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:event-statistics",
+        "at": "event-statistics/src/test/java/io/quarkus/sample/superheroes/statistics/listener/SuperStatsTests.java:35",
+        "runner": "maven-surefire"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:event-statistics",
+        "at": "event-statistics/src/test/java/io/quarkus/sample/superheroes/statistics/listener/TeamStatsTests.java:15",
+        "runner": "maven-surefire"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:grpc-locations",
+        "at": "grpc-locations/src/test/kotlin/io/quarkus/sample/superheroes/location/ContractVerificationTests.kt:27",
+        "runner": "maven-surefire"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:grpc-locations",
+        "at": "grpc-locations/src/test/kotlin/io/quarkus/sample/superheroes/location/LocationTypeTests.kt:8",
+        "runner": "maven-surefire"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:grpc-locations",
+        "at": "grpc-locations/src/test/kotlin/io/quarkus/sample/superheroes/location/grpc/LocationGrpcServiceIT.kt:24",
+        "runner": "maven-failsafe"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:grpc-locations",
+        "at": "grpc-locations/src/test/kotlin/io/quarkus/sample/superheroes/location/grpc/LocationGrpcServiceTests.kt:22",
+        "runner": "maven-surefire"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:grpc-locations",
+        "at": "grpc-locations/src/test/kotlin/io/quarkus/sample/superheroes/location/mapping/LocationMapperTests.kt:9",
+        "runner": "maven-surefire"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:grpc-locations",
+        "at": "grpc-locations/src/test/kotlin/io/quarkus/sample/superheroes/location/repository/LocationRepositoryTests.kt:13",
+        "runner": "maven-surefire"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:grpc-locations",
+        "at": "grpc-locations/src/test/kotlin/io/quarkus/sample/superheroes/location/service/LocationServiceTests.kt:16",
+        "runner": "maven-surefire"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-fights",
+        "at": "rest-fights/src/test/java/io/quarkus/sample/superheroes/fight/ContractVerificationTests.java:39",
+        "runner": "maven-surefire"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-fights",
+        "at": "rest-fights/src/test/java/io/quarkus/sample/superheroes/fight/client/HeaderPropagationTests.java:38",
+        "runner": "maven-surefire"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-fights",
+        "at": "rest-fights/src/test/java/io/quarkus/sample/superheroes/fight/client/HeroClientTests.java:38",
+        "runner": "maven-surefire"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-fights",
+        "at": "rest-fights/src/test/java/io/quarkus/sample/superheroes/fight/client/LocationClientTests.java:36",
+        "runner": "maven-surefire"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-fights",
+        "at": "rest-fights/src/test/java/io/quarkus/sample/superheroes/fight/client/VillainClientTests.java:38",
+        "runner": "maven-surefire"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-fights",
+        "at": "rest-fights/src/test/java/io/quarkus/sample/superheroes/fight/mapping/FightMapperTests.java:14",
+        "runner": "maven-surefire"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-fights",
+        "at": "rest-fights/src/test/java/io/quarkus/sample/superheroes/fight/mapping/ImageGenerationRequestMapperTests.java:11",
+        "runner": "maven-surefire"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-fights",
+        "at": "rest-fights/src/test/java/io/quarkus/sample/superheroes/fight/mapping/LocationMapperTests.java:11",
+        "runner": "maven-surefire"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-fights",
+        "at": "rest-fights/src/test/java/io/quarkus/sample/superheroes/fight/rest/FightResourceIT.java:102",
+        "runner": "maven-failsafe"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-fights",
+        "at": "rest-fights/src/test/java/io/quarkus/sample/superheroes/fight/rest/FightResourceTests.java:42",
+        "runner": "maven-surefire"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-fights",
+        "at": "rest-fights/src/test/java/io/quarkus/sample/superheroes/fight/service/FightServiceConsumerContractTests.java:83",
+        "runner": "maven-surefire"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-fights",
+        "at": "rest-fights/src/test/java/io/quarkus/sample/superheroes/fight/service/FightServiceTests.java:60",
+        "runner": "maven-surefire"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-heroes",
+        "at": "rest-heroes/src/test/java/io/quarkus/sample/superheroes/hero/ContractVerificationTests.java:36",
+        "runner": "maven-surefire"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-heroes",
+        "at": "rest-heroes/src/test/java/io/quarkus/sample/superheroes/hero/mapping/HeroMapperTests.java:16",
+        "runner": "maven-surefire"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-heroes",
+        "at": "rest-heroes/src/test/java/io/quarkus/sample/superheroes/hero/repository/HeroRepositoryTests.java:20",
+        "runner": "maven-surefire"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-heroes",
+        "at": "rest-heroes/src/test/java/io/quarkus/sample/superheroes/hero/rest/HeroResourceIT.java:29",
+        "runner": "maven-failsafe"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-heroes",
+        "at": "rest-heroes/src/test/java/io/quarkus/sample/superheroes/hero/rest/HeroResourceTests.java:34",
+        "runner": "maven-surefire"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-heroes",
+        "at": "rest-heroes/src/test/java/io/quarkus/sample/superheroes/hero/rest/UIResourceIT.java:6",
+        "runner": "maven-failsafe",
+        "drives": "Playwright"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-heroes",
+        "at": "rest-heroes/src/test/java/io/quarkus/sample/superheroes/hero/rest/UIResourceTests.java:30",
+        "runner": "maven-surefire",
+        "drives": "Playwright"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-heroes",
+        "at": "rest-heroes/src/test/java/io/quarkus/sample/superheroes/hero/service/HeroServiceTests.java:34",
+        "runner": "maven-surefire"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-narration",
+        "at": "rest-narration/src/test/java/io/quarkus/sample/superheroes/narration/ContractVerificationTests.java:26",
+        "runner": "maven-surefire"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-narration",
+        "at": "rest-narration/src/test/java/io/quarkus/sample/superheroes/narration/mapping/NarrationMapperTests.java:15",
+        "runner": "maven-surefire"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-narration",
+        "at": "rest-narration/src/test/java/io/quarkus/sample/superheroes/narration/rest/NarrationResourceIT.java:39",
+        "runner": "maven-failsafe"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-narration",
+        "at": "rest-narration/src/test/java/io/quarkus/sample/superheroes/narration/rest/NarrationResourceTest.java:28",
+        "runner": "maven-surefire"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-narration",
+        "at": "rest-narration/src/test/java/io/quarkus/sample/superheroes/narration/service/ImageGenerationServiceTests.java:21",
+        "runner": "maven-surefire"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-narration",
+        "at": "rest-narration/src/test/java/io/quarkus/sample/superheroes/narration/service/NarrationServiceDisabledTests.java:21",
+        "runner": "maven-surefire"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-narration",
+        "at": "rest-narration/src/test/java/io/quarkus/sample/superheroes/narration/service/NarrationServiceTests.java:29",
+        "runner": "maven-surefire"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-villains",
+        "at": "rest-villains/src/test/java/io/quarkus/sample/superheroes/villain/ContractVerificationTests.java:33",
+        "runner": "maven-surefire"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-villains",
+        "at": "rest-villains/src/test/java/io/quarkus/sample/superheroes/villain/VillainTests.java:17",
+        "runner": "maven-surefire"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-villains",
+        "at": "rest-villains/src/test/java/io/quarkus/sample/superheroes/villain/mapping/VillainMapperTests.java:16",
+        "runner": "maven-surefire"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-villains",
+        "at": "rest-villains/src/test/java/io/quarkus/sample/superheroes/villain/rest/UIResourceIT.java:6",
+        "runner": "maven-failsafe",
+        "drives": "Playwright"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-villains",
+        "at": "rest-villains/src/test/java/io/quarkus/sample/superheroes/villain/rest/UIResourceTests.java:34",
+        "runner": "maven-surefire",
+        "drives": "Playwright"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-villains",
+        "at": "rest-villains/src/test/java/io/quarkus/sample/superheroes/villain/rest/VillainResourceIT.java:30",
+        "runner": "maven-failsafe"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-villains",
+        "at": "rest-villains/src/test/java/io/quarkus/sample/superheroes/villain/rest/VillainResourceTests.java:37",
+        "runner": "maven-surefire"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-villains",
+        "at": "rest-villains/src/test/java/io/quarkus/sample/superheroes/villain/service/VillainServiceTests.java:36",
+        "runner": "maven-surefire"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:ui-super-heroes",
+        "at": "ui-super-heroes/src/test/java/io/quarkus/sample/superheroes/ui/AllWebUITest.java:12",
+        "runner": "maven-surefire",
+        "drives": "the test script of the front end, through Quinoa"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:ui-super-heroes",
+        "at": "ui-super-heroes/src/test/java/io/quarkus/sample/superheroes/ui/EnvResourceIT.java:11",
+        "runner": "maven-failsafe"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:ui-super-heroes",
+        "at": "ui-super-heroes/src/test/java/io/quarkus/sample/superheroes/ui/EnvResourceTests.java:19",
+        "runner": "maven-surefire"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:ui-super-heroes",
+        "at": "ui-super-heroes/src/test/java/io/quarkus/sample/superheroes/ui/WebUIIT.java:11",
+        "runner": "maven-failsafe",
+        "drives": "Playwright"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:ui-super-heroes",
+        "at": "ui-super-heroes/src/test/java/io/quarkus/sample/superheroes/ui/WebUITests.java:44",
+        "runner": "maven-surefire",
+        "drives": "Playwright"
+      },
+      {
+        "module": "Quarkus Sample :: Super-Heroes :: User Interface :: React Frontend",
+        "at": "ui-super-heroes/src/main/webui/src/app/App.test.js:47",
+        "runner": "jest"
+      },
+      {
+        "module": "Quarkus Sample :: Super-Heroes :: User Interface :: React Frontend",
+        "at": "ui-super-heroes/src/main/webui/src/app/fight/Fight.test.js:53",
+        "runner": "jest"
+      },
+      {
+        "module": "Quarkus Sample :: Super-Heroes :: User Interface :: React Frontend",
+        "at": "ui-super-heroes/src/main/webui/src/app/fight-list/FightList.test.js:28",
+        "runner": "jest"
+      },
+      {
+        "module": "Quarkus Sample :: Super-Heroes :: User Interface :: React Frontend",
+        "at": "ui-super-heroes/src/main/webui/src/app/shared/api/fight-service.test.js:100",
+        "runner": "jest"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:jmeter-scripts",
+        "at": "scripts/jmeter/src/test/jmeter/fight.jmx:4",
+        "runner": "jmeter"
+      }
+    ],
+    "load_test": [
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-fights",
+        "at": "rest-fights/hyperfoil/get-fights.hf.yml:12",
+        "runner": "hyperfoil"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-fights",
+        "at": "rest-fights/hyperfoil/get-random-fighters.hf.yml:12",
+        "runner": "hyperfoil"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-fights",
+        "at": "rest-fights/hyperfoil/get-random-location.hf.yml:12",
+        "runner": "hyperfoil"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-fights",
+        "at": "rest-fights/hyperfoil/narrate-fight.hf.yml:20",
+        "runner": "hyperfoil"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-fights",
+        "at": "rest-fights/hyperfoil/perform-fight.hf.yml:18",
+        "runner": "hyperfoil"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-heroes",
+        "at": "rest-heroes/hyperfoil/get-all-heroes.hf.yml:12",
+        "runner": "hyperfoil"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-heroes",
+        "at": "rest-heroes/hyperfoil/get-random-hero.hf.yml:12",
+        "runner": "hyperfoil"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-villains",
+        "at": "rest-villains/hyperfoil/get-all-villains.hf.yml:12",
+        "runner": "hyperfoil"
+      },
+      {
+        "module": "io.quarkus.sample.super-heroes:rest-villains",
+        "at": "rest-villains/hyperfoil/get-random-villain.hf.yml:12",
+        "runner": "hyperfoil"
+      }
+    ]
+  },
+  "routes": [
+    {
+      "caller": "ui-super-heroes/src/main/webui/src/app/shared/api/fight-service.js:41",
+      "module": "io.quarkus.sample.super-heroes:rest-fights",
+      "method": "GET",
+      "path": "/api/fights",
+      "handler": "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/rest/FightResource.java::FightResource.getAllFights",
+      "from": "Quarkus Sample :: Super-Heroes :: User Interface :: React Frontend",
+      "address": "${basePath}/api/fights",
+      "called_from": "ui-super-heroes/src/main/webui/src/app/App.js:13"
+    },
+    {
+      "caller": "ui-super-heroes/src/main/webui/src/app/shared/api/fight-service.js:57",
+      "module": "io.quarkus.sample.super-heroes:rest-fights",
+      "method": "POST",
+      "path": "/api/fights",
+      "handler": "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/rest/FightResource.java::FightResource.performFight",
+      "from": "Quarkus Sample :: Super-Heroes :: User Interface :: React Frontend",
+      "address": "${basePath}/api/fights",
+      "called_from": "ui-super-heroes/src/main/webui/src/app/fight/Fight.js:58"
+    },
+    {
+      "caller": "ui-super-heroes/src/main/webui/src/app/shared/api/fight-service.js:71",
+      "module": "io.quarkus.sample.super-heroes:rest-fights",
+      "method": "GET",
+      "path": "/api/fights/randomlocation",
+      "handler": "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/rest/FightResource.java::FightResource.getRandomLocation",
+      "from": "Quarkus Sample :: Super-Heroes :: User Interface :: React Frontend",
+      "address": "${basePath}/api/fights/randomlocation",
+      "called_from": "ui-super-heroes/src/main/webui/src/app/fight/Fight.js:40"
+    },
+    {
+      "caller": "ui-super-heroes/src/main/webui/src/app/shared/api/fight-service.js:90",
+      "module": "io.quarkus.sample.super-heroes:rest-fights",
+      "method": "GET",
+      "path": "/api/fights/randomfighters",
+      "handler": "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/rest/FightResource.java::FightResource.getRandomFighters",
+      "from": "Quarkus Sample :: Super-Heroes :: User Interface :: React Frontend",
+      "address": "${basePath}/api/fights/randomfighters",
+      "called_from": "ui-super-heroes/src/main/webui/src/app/fight/Fight.js:17"
+    },
+    {
+      "caller": "ui-super-heroes/src/main/webui/src/app/shared/api/fight-service.js:114",
+      "module": "io.quarkus.sample.super-heroes:rest-fights",
+      "method": "POST",
+      "path": "/api/fights/narrate",
+      "handler": "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/rest/FightResource.java::FightResource.narrateFight",
+      "from": "Quarkus Sample :: Super-Heroes :: User Interface :: React Frontend",
+      "address": "${basePath}/api/fights/narrate",
+      "called_from": "ui-super-heroes/src/main/webui/src/app/fight/Fight.js:26"
+    },
+    {
+      "caller": "ui-super-heroes/src/main/webui/src/app/shared/api/fight-service.js:141",
+      "module": "io.quarkus.sample.super-heroes:rest-fights",
+      "method": "POST",
+      "path": "/api/fights/narrate/image",
+      "handler": "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/rest/FightResource.java::FightResource.generateImageFromNarration",
+      "from": "Quarkus Sample :: Super-Heroes :: User Interface :: React Frontend",
+      "address": "${basePath}/api/fights/narrate/image",
+      "called_from": "ui-super-heroes/src/main/webui/src/app/fight/Fight.js:32"
+    },
+    {
+      "caller": "ui-super-heroes/src/main/webui/public/index.html:20",
+      "module": "io.quarkus.sample.super-heroes:ui-super-heroes",
+      "method": "GET",
+      "path": "/env.js",
+      "handler": "ui-super-heroes/src/main/java/io/quarkus/sample/superheroes/ui/EnvResource.java::EnvResource.getConfig",
+      "from": "Quarkus Sample :: Super-Heroes :: User Interface :: React Frontend",
+      "address": "env.js"
+    },
+    {
+      "caller": "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/client/HeroClient.java:41",
+      "module": "io.quarkus.sample.super-heroes:rest-heroes",
+      "method": "GET",
+      "path": "/api/heroes/random",
+      "handler": "rest-heroes/src/main/java/io/quarkus/sample/superheroes/hero/rest/HeroResource.java::HeroResource.getRandomHero",
+      "from": "io.quarkus.sample.super-heroes:rest-fights",
+      "address": "stork://hero-service/api/heroes/random",
+      "resolves_to": "rest-heroes:8083",
+      "built_at": "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/client/HeroRestClient.java:31"
+    },
+    {
+      "caller": "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/client/HeroClient.java:52",
+      "module": "io.quarkus.sample.super-heroes:rest-heroes",
+      "method": "GET",
+      "path": "/api/heroes/hello",
+      "handler": "rest-heroes/src/main/java/io/quarkus/sample/superheroes/hero/rest/HelloHeroResource.java::HelloHeroResource.hello",
+      "from": "io.quarkus.sample.super-heroes:rest-fights",
+      "address": "stork://hero-service/api/heroes/hello",
+      "resolves_to": "rest-heroes:8083",
+      "built_at": "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/client/HeroRestClient.java:39"
+    },
+    {
+      "caller": "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/client/VillainClient.java:53",
+      "module": "io.quarkus.sample.super-heroes:rest-villains",
+      "method": "GET",
+      "path": "/api/villains/random",
+      "handler": "rest-villains/src/main/java/io/quarkus/sample/superheroes/villain/rest/VillainResource.java::VillainResource.getRandomVillain",
+      "from": "io.quarkus.sample.super-heroes:rest-fights",
+      "address": "stork://villain-service/api/villains/random",
+      "resolves_to": "rest-villains:8084",
+      "built_at": "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/client/VillainClient.java:39"
+    },
+    {
+      "caller": "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/client/VillainClient.java:70",
+      "module": "io.quarkus.sample.super-heroes:rest-villains",
+      "method": "GET",
+      "path": "/api/villains/hello",
+      "handler": "rest-villains/src/main/java/io/quarkus/sample/superheroes/villain/rest/HelloVillainResource.java::HelloVillainResource.hello",
+      "from": "io.quarkus.sample.super-heroes:rest-fights",
+      "address": "stork://villain-service/api/villains/hello",
+      "resolves_to": "rest-villains:8084",
+      "built_at": "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/client/VillainClient.java:39"
+    },
+    {
+      "caller": "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/service/FightService.java:285",
+      "module": "io.quarkus.sample.super-heroes:rest-narration",
+      "method": "POST",
+      "path": "/api/narration",
+      "handler": "rest-narration/src/main/java/io/quarkus/sample/superheroes/narration/rest/NarrationResource.java::NarrationResource.narrate",
+      "from": "io.quarkus.sample.super-heroes:rest-fights",
+      "address": "stork://narration-service/api/narration",
+      "resolves_to": "rest-narration:8087",
+      "built_at": "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/client/NarrationClient.java:24"
+    },
+    {
+      "caller": "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/service/FightService.java:296",
+      "module": "io.quarkus.sample.super-heroes:rest-narration",
+      "method": "POST",
+      "path": "/api/narration/image",
+      "handler": "rest-narration/src/main/java/io/quarkus/sample/superheroes/narration/rest/NarrationResource.java::NarrationResource.generateImageFromNarration",
+      "from": "io.quarkus.sample.super-heroes:rest-fights",
+      "address": "stork://narration-service/api/narration/image",
+      "resolves_to": "rest-narration:8087",
+      "built_at": "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/client/NarrationClient.java:40"
+    },
+    {
+      "caller": "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/service/FightService.java:169",
+      "module": "io.quarkus.sample.super-heroes:rest-narration",
+      "method": "GET",
+      "path": "/api/narration/hello",
+      "handler": "rest-narration/src/main/java/io/quarkus/sample/superheroes/narration/rest/HelloNarrationResource.java::HelloNarrationResource.hello",
+      "from": "io.quarkus.sample.super-heroes:rest-fights",
+      "address": "stork://narration-service/api/narration/hello",
+      "resolves_to": "rest-narration:8087",
+      "built_at": "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/client/NarrationClient.java:51"
+    },
+    {
+      "caller": "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/client/LocationClient.java:46",
+      "module": "io.quarkus.sample.super-heroes:grpc-locations",
+      "method": "GRPC",
+      "path": "/Locations/GetRandomLocation",
+      "handler": "grpc-locations/src/main/kotlin/io/quarkus/sample/superheroes/location/grpc/LocationGrpcService.kt::LocationGrpcService.getRandomLocation",
+      "from": "io.quarkus.sample.super-heroes:rest-fights",
+      "address": "quarkus.grpc.clients.locations",
+      "resolves_to": "grpc-locations:8089",
+      "built_at": "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/client/LocationClient.java:34"
+    },
+    {
+      "caller": "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/client/LocationClient.java:56",
+      "module": "io.quarkus.sample.super-heroes:grpc-locations",
+      "method": "GRPC",
+      "path": "/Locations/Hello",
+      "handler": "grpc-locations/src/main/kotlin/io/quarkus/sample/superheroes/location/grpc/LocationGrpcService.kt::LocationGrpcService.hello",
+      "from": "io.quarkus.sample.super-heroes:rest-fights",
+      "address": "quarkus.grpc.clients.locations",
+      "resolves_to": "grpc-locations:8089",
+      "built_at": "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/client/LocationClient.java:34"
+    },
+    {
+      "caller": "event-statistics/src/main/resources/META-INF/resources/index.html:84",
+      "module": "io.quarkus.sample.super-heroes:event-statistics",
+      "method": "WS",
+      "path": "/stats/winners",
+      "handler": "event-statistics/src/main/java/io/quarkus/sample/superheroes/statistics/endpoint/EventStatsWebSocket.java::EventStatsWebSocket.onOpen",
+      "from": "io.quarkus.sample.super-heroes:event-statistics"
+    },
+    {
+      "caller": "event-statistics/src/main/resources/META-INF/resources/index.html:89",
+      "module": "io.quarkus.sample.super-heroes:event-statistics",
+      "method": "WS",
+      "path": "/stats/team",
+      "handler": "event-statistics/src/main/java/io/quarkus/sample/superheroes/statistics/endpoint/EventStatsWebSocket.java::EventStatsWebSocket.onOpen",
+      "from": "io.quarkus.sample.super-heroes:event-statistics"
+    },
+    {
+      "caller": "rest-heroes/src/main/resources/templates/UIResource/index.html:34",
+      "module": "io.quarkus.sample.super-heroes:rest-heroes",
+      "method": "GET",
+      "path": "/",
+      "handler": "rest-heroes/src/main/java/io/quarkus/sample/superheroes/hero/rest/UIResource.java::UIResource.get",
+      "from": "io.quarkus.sample.super-heroes:rest-heroes"
+    },
+    {
+      "caller": "rest-villains/src/main/resources/templates/UIResource/index.html:34",
+      "module": "io.quarkus.sample.super-heroes:rest-villains",
+      "method": "GET",
+      "path": "/",
+      "handler": "rest-villains/src/main/java/io/quarkus/sample/superheroes/villain/rest/UIResource.java::UIResource.get",
+      "from": "io.quarkus.sample.super-heroes:rest-villains"
+    },
+    {
+      "caller": "scripts/jmeter/src/test/jmeter/fight.jmx:39",
+      "module": "io.quarkus.sample.super-heroes:rest-fights",
+      "method": "GET",
+      "path": "/api/fights/randomfighters",
+      "handler": "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/rest/FightResource.java::FightResource.getRandomFighters",
+      "from": "io.quarkus.sample.super-heroes:jmeter-scripts",
+      "also_at": [
+        "scripts/jmeter/src/test/jmeter/fight.jmx:100",
+        "scripts/jmeter/src/test/jmeter/fight.jmx:161",
+        "scripts/jmeter/src/test/jmeter/fight.jmx:222",
+        "scripts/jmeter/src/test/jmeter/fight.jmx:283"
+      ]
+    },
+    {
+      "caller": "scripts/jmeter/src/test/jmeter/fight.jmx:354",
+      "module": "io.quarkus.sample.super-heroes:rest-fights",
+      "method": "POST",
+      "path": "/api/fights",
+      "handler": "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/rest/FightResource.java::FightResource.performFight",
+      "from": "io.quarkus.sample.super-heroes:jmeter-scripts"
+    },
+    {
+      "caller": "rest-fights/hyperfoil/get-fights.hf.yml:30",
+      "module": "io.quarkus.sample.super-heroes:rest-fights",
+      "method": "GET",
+      "path": "/api/fights",
+      "handler": "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/rest/FightResource.java::FightResource.getAllFights",
+      "from": "io.quarkus.sample.super-heroes:rest-fights"
+    },
+    {
+      "caller": "rest-fights/hyperfoil/get-random-fighters.hf.yml:30",
+      "module": "io.quarkus.sample.super-heroes:rest-fights",
+      "method": "GET",
+      "path": "/api/fights/randomfighters",
+      "handler": "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/rest/FightResource.java::FightResource.getRandomFighters",
+      "from": "io.quarkus.sample.super-heroes:rest-fights"
+    },
+    {
+      "caller": "rest-fights/hyperfoil/get-random-location.hf.yml:30",
+      "module": "io.quarkus.sample.super-heroes:rest-fights",
+      "method": "GET",
+      "path": "/api/fights/randomlocation",
+      "handler": "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/rest/FightResource.java::FightResource.getRandomLocation",
+      "from": "io.quarkus.sample.super-heroes:rest-fights"
+    },
+    {
+      "caller": "rest-fights/hyperfoil/perform-fight.hf.yml:37",
+      "module": "io.quarkus.sample.super-heroes:rest-fights",
+      "method": "GET",
+      "path": "/api/fights/randomfighters",
+      "handler": "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/rest/FightResource.java::FightResource.getRandomFighters",
+      "from": "io.quarkus.sample.super-heroes:rest-fights",
+      "also_at": "rest-fights/hyperfoil/perform-fight.hf.yml:92"
+    },
+    {
+      "caller": "rest-fights/hyperfoil/perform-fight.hf.yml:58",
+      "module": "io.quarkus.sample.super-heroes:rest-fights",
+      "method": "GET",
+      "path": "/api/fights/randomlocation",
+      "handler": "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/rest/FightResource.java::FightResource.getRandomLocation",
+      "from": "io.quarkus.sample.super-heroes:rest-fights",
+      "also_at": "rest-fights/hyperfoil/perform-fight.hf.yml:97"
+    },
+    {
+      "caller": "rest-fights/hyperfoil/perform-fight.hf.yml:77",
+      "module": "io.quarkus.sample.super-heroes:rest-fights",
+      "method": "POST",
+      "path": "/api/fights",
+      "handler": "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/rest/FightResource.java::FightResource.performFight",
+      "from": "io.quarkus.sample.super-heroes:rest-fights"
+    },
+    {
+      "caller": "rest-fights/hyperfoil/narrate-fight.hf.yml:39",
+      "module": "io.quarkus.sample.super-heroes:rest-fights",
+      "method": "GET",
+      "path": "/api/fights/randomfighters",
+      "handler": "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/rest/FightResource.java::FightResource.getRandomFighters",
+      "from": "io.quarkus.sample.super-heroes:rest-fights",
+      "also_at": "rest-fights/hyperfoil/narrate-fight.hf.yml:114"
+    },
+    {
+      "caller": "rest-fights/hyperfoil/narrate-fight.hf.yml:60",
+      "module": "io.quarkus.sample.super-heroes:rest-fights",
+      "method": "GET",
+      "path": "/api/fights/randomlocation",
+      "handler": "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/rest/FightResource.java::FightResource.getRandomLocation",
+      "from": "io.quarkus.sample.super-heroes:rest-fights",
+      "also_at": "rest-fights/hyperfoil/narrate-fight.hf.yml:119"
+    },
+    {
+      "caller": "rest-fights/hyperfoil/narrate-fight.hf.yml:79",
+      "module": "io.quarkus.sample.super-heroes:rest-fights",
+      "method": "POST",
+      "path": "/api/fights",
+      "handler": "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/rest/FightResource.java::FightResource.performFight",
+      "from": "io.quarkus.sample.super-heroes:rest-fights"
+    },
+    {
+      "caller": "rest-fights/hyperfoil/narrate-fight.hf.yml:99",
+      "module": "io.quarkus.sample.super-heroes:rest-fights",
+      "method": "POST",
+      "path": "/api/fights/narrate",
+      "handler": "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/rest/FightResource.java::FightResource.narrateFight",
+      "from": "io.quarkus.sample.super-heroes:rest-fights"
+    },
+    {
+      "caller": "rest-heroes/hyperfoil/get-all-heroes.hf.yml:30",
+      "module": "io.quarkus.sample.super-heroes:rest-heroes",
+      "method": "GET",
+      "path": "/api/heroes",
+      "handler": "rest-heroes/src/main/java/io/quarkus/sample/superheroes/hero/rest/HeroResource.java::HeroResource.getAllHeroes",
+      "from": "io.quarkus.sample.super-heroes:rest-heroes"
+    },
+    {
+      "caller": "rest-heroes/hyperfoil/get-random-hero.hf.yml:30",
+      "module": "io.quarkus.sample.super-heroes:rest-heroes",
+      "method": "GET",
+      "path": "/api/heroes/random",
+      "handler": "rest-heroes/src/main/java/io/quarkus/sample/superheroes/hero/rest/HeroResource.java::HeroResource.getRandomHero",
+      "from": "io.quarkus.sample.super-heroes:rest-heroes"
+    },
+    {
+      "caller": "rest-villains/hyperfoil/get-all-villains.hf.yml:30",
+      "module": "io.quarkus.sample.super-heroes:rest-villains",
+      "method": "GET",
+      "path": "/api/villains",
+      "handler": "rest-villains/src/main/java/io/quarkus/sample/superheroes/villain/rest/VillainResource.java::VillainResource.getAllVillains",
+      "from": "io.quarkus.sample.super-heroes:rest-villains"
+    },
+    {
+      "caller": "rest-villains/hyperfoil/get-random-villain.hf.yml:30",
+      "module": "io.quarkus.sample.super-heroes:rest-villains",
+      "method": "GET",
+      "path": "/api/villains/random",
+      "handler": "rest-villains/src/main/java/io/quarkus/sample/superheroes/villain/rest/VillainResource.java::VillainResource.getRandomVillain",
+      "from": "io.quarkus.sample.super-heroes:rest-villains"
+    }
+  ],
+  "external_calls": [
+    {
+      "caller": "rest-narration/src/main/java/io/quarkus/sample/superheroes/narration/service/NarrationService.java:68",
+      "to": "openai",
+      "what": "chat completion with the prompt of the fight, where quarkus.langchain4j.openai.enable-integration is on; sent by the LangChain4j extension"
+    },
+    {
+      "caller": "rest-narration/src/main/java/io/quarkus/sample/superheroes/narration/service/ImageGenerationService.java:39",
+      "to": "openai",
+      "what": "image generation with the narration and the two picture addresses, where the integration is on; sent by the LangChain4j extension"
+    },
+    {
+      "caller": "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/service/FightService.java:305",
+      "to": "apache_kafka",
+      "what": "message on the topic fights"
+    },
+    {
+      "caller": "event-statistics/src/main/java/io/quarkus/sample/superheroes/statistics/listener/SuperStats.java:59",
+      "to": "apache_kafka",
+      "what": "reads the topic fights, from the earliest message"
+    },
+    {
+      "caller": "rest-fights/src/main/resources/application.properties:84",
+      "to": "apicurio-registry",
+      "what": "registration of the schema of the fight event by the Avro serializer"
+    },
+    {
+      "caller": "event-statistics/src/main/docker-compose/java25.yml:12",
+      "to": "apicurio-registry",
+      "what": "lookup of the schema of the fight event by the Avro deserializer"
+    },
+    {
+      "caller": "rest-fights/src/main/resources/application.properties:96",
+      "to": "grafana.lgtm",
+      "what": "metrics, logs and traces over OTLP HTTP; the endpoint comes from QUARKUS_OTEL_EXPORTER_OTLP_ENDPOINT"
+    },
+    {
+      "caller": "rest-heroes/src/main/resources/application.yml:19",
+      "to": "grafana.lgtm",
+      "what": "metrics, logs and traces over OTLP HTTP"
+    },
+    {
+      "caller": "rest-villains/src/main/resources/application.properties:26",
+      "to": "grafana.lgtm",
+      "what": "metrics, logs and traces over OTLP HTTP"
+    },
+    {
+      "caller": "rest-narration/src/main/resources/application.properties:52",
+      "to": "grafana.lgtm",
+      "what": "metrics, logs and traces over OTLP HTTP"
+    },
+    {
+      "caller": "grpc-locations/src/main/resources/application.yml:33",
+      "to": "grafana.lgtm",
+      "what": "metrics, logs and traces over OTLP HTTP"
+    },
+    {
+      "caller": "event-statistics/src/main/resources/application.properties:26",
+      "to": "grafana.lgtm",
+      "what": "metrics, logs and traces over OTLP HTTP"
+    },
+    {
+      "caller": "ui-super-heroes/src/main/resources/application.properties:27",
+      "to": "grafana.lgtm",
+      "what": "metrics, logs and traces over OTLP HTTP; no Compose file gives it an endpoint"
+    },
+    {
+      "caller": "rest-fights/src/main/kubernetes/kubernetes.yml:13",
+      "to": "kubernetes",
+      "what": "discovery of rest-heroes by Stork; the villain and narration services the same way at lines 17 and 21"
+    },
+    {
+      "caller": "ui-super-heroes/src/main/webui/src/app/fight/Fight.js:88",
+      "to": "github",
+      "what": "picture of the hero, at the address stored with the hero"
+    },
+    {
+      "caller": "ui-super-heroes/src/main/webui/src/app/fight/Fight.js:127",
+      "to": "github",
+      "what": "picture of the location, at the address stored with the location"
+    },
+    {
+      "caller": "ui-super-heroes/src/main/webui/src/app/fight/Fight.js:192",
+      "to": "github",
+      "what": "picture of the villain, at the address stored with the villain"
+    },
+    {
+      "caller": "rest-heroes/src/main/resources/templates/UIResource/index.html:119",
+      "to": "github",
+      "what": "pictures of the heroes"
+    },
+    {
+      "caller": "rest-villains/src/main/resources/templates/UIResource/index.html:119",
+      "to": "github",
+      "what": "pictures of the villains"
+    },
+    {
+      "caller": "monitoring/k8s/base.yml:14",
+      "to": "github",
+      "what": "the dashboard files, fetched by the init container"
+    },
+    {
+      "caller": "ui-super-heroes/src/main/webui/public/index.html:10",
+      "to": "cdnjs",
+      "what": "PatternFly styles"
+    },
+    {
+      "caller": "ui-super-heroes/src/main/webui/public/index.html:14",
+      "to": "fontawesome",
+      "what": "icon kit script"
+    },
+    {
+      "caller": "event-statistics/src/main/resources/META-INF/resources/index.html:73",
+      "to": "cdnjs",
+      "what": "jQuery, Bootstrap, PatternFly, C3 and D3"
+    },
+    {
+      "caller": "rest-heroes/src/main/resources/templates/UIResource/index.html:6",
+      "to": "jQuery CDN",
+      "what": "jQuery"
+    },
+    {
+      "caller": "rest-villains/src/main/resources/templates/UIResource/index.html:6",
+      "to": "jQuery CDN",
+      "what": "jQuery"
+    },
+    {
+      "caller": ".github/workflows/build-push-container-images.yml:286",
+      "to": "quay",
+      "what": "push of the images"
+    },
+    {
+      "caller": ".github/workflows/build-push-container-images.yml:326",
+      "to": "quay",
+      "what": "push of the multi-architecture manifests"
+    },
+    {
+      "caller": ".github/workflows/sonar-scan.yml:57",
+      "to": "sonarcloud",
+      "what": "analysis of a service"
+    },
+    {
+      "caller": ".github/workflows/sonar-scan.yml:74",
+      "to": "sonarcloud",
+      "what": "analysis of the front end"
+    },
+    {
+      "caller": ".github/workflows/deploy-docs-site.yml:67",
+      "to": "github.pages",
+      "what": "deployment of the documentation"
+    },
+    {
+      "caller": ".github/workflows/build-push-container-images.yml:353",
+      "to": "github",
+      "what": "repository dispatch delete_all_artifacts after publishing images"
+    },
+    {
+      "caller": ".github/workflows/create-deploy-resources.yml:95",
+      "to": "github",
+      "what": "pull request with regenerated deployment files"
+    },
+    {
+      "caller": ".github/workflows/dependabot-automerge.yml:26",
+      "to": "github",
+      "what": "automatic approval and squash merge of Dependabot pull requests"
+    },
+    {
+      "caller": ".github/workflows/delete-artifacts.yml:20",
+      "to": "github",
+      "what": "deletion of build artifacts of the completed workflow run"
+    }
+  ],
+  "stores": {
+    "fights/Fights": {
+      "node_type": "entità",
+      "kind": "MongoDB collection",
+      "declared_in": [
+        "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/Fight.java:17",
+        "rest-fights/src/main/resources/db/changeLog.xml:9"
+      ],
+      "writes": [
+        "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/service/FightService.java::FightService.persistFight",
+        "rest-fights/src/main/resources/db/changeLog.xml:11"
+      ],
+      "reads": [
+        "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/service/FightService.java::FightService.findAllFights",
+        "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/service/FightService.java::FightService.findFights",
+        "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/service/FightService.java::FightService.findFightById"
+      ]
+    },
+    "heroes_database/Hero": {
+      "node_type": "entità",
+      "kind": "PostgreSQL table",
+      "declared_in": [
+        "rest-heroes/src/main/java/io/quarkus/sample/superheroes/hero/Hero.java:16",
+        "rest-heroes/deploy/db-init/initialize-tables.sql:6"
+      ],
+      "writes": [
+        "rest-heroes/src/main/java/io/quarkus/sample/superheroes/hero/service/HeroService.java::HeroService.persistHero",
+        "rest-heroes/src/main/java/io/quarkus/sample/superheroes/hero/service/HeroService.java::HeroService.replaceHero",
+        "rest-heroes/src/main/java/io/quarkus/sample/superheroes/hero/service/HeroService.java::HeroService.partialUpdateHero",
+        "rest-heroes/src/main/java/io/quarkus/sample/superheroes/hero/service/HeroService.java::HeroService.replaceAllHeroes",
+        "rest-heroes/src/main/java/io/quarkus/sample/superheroes/hero/service/HeroService.java::HeroService.deleteAllHeroes",
+        "rest-heroes/src/main/java/io/quarkus/sample/superheroes/hero/service/HeroService.java::HeroService.deleteHero",
+        "rest-heroes/src/main/resources/import.sql",
+        "rest-heroes/deploy/db-init/initialize-tables.sql"
+      ],
+      "reads": [
+        "rest-heroes/src/main/java/io/quarkus/sample/superheroes/hero/repository/HeroRepository.java::HeroRepository.findRandom",
+        "rest-heroes/src/main/java/io/quarkus/sample/superheroes/hero/repository/HeroRepository.java::HeroRepository.listAllWhereNameLike",
+        "rest-heroes/src/main/java/io/quarkus/sample/superheroes/hero/service/HeroService.java::HeroService.findAllHeroes",
+        "rest-heroes/src/main/java/io/quarkus/sample/superheroes/hero/service/HeroService.java::HeroService.findHeroById"
+      ]
+    },
+    "villains_database/Villain": {
+      "node_type": "entità",
+      "kind": "PostgreSQL table",
+      "declared_in": [
+        "rest-villains/src/main/java/io/quarkus/sample/superheroes/villain/Villain.java:19",
+        "rest-villains/deploy/db-init/initialize-tables.sql:6"
+      ],
+      "writes": [
+        "rest-villains/src/main/java/io/quarkus/sample/superheroes/villain/service/VillainService.java::VillainService.persistVillain",
+        "rest-villains/src/main/java/io/quarkus/sample/superheroes/villain/service/VillainService.java::VillainService.replaceVillain",
+        "rest-villains/src/main/java/io/quarkus/sample/superheroes/villain/service/VillainService.java::VillainService.partialUpdateVillain",
+        "rest-villains/src/main/java/io/quarkus/sample/superheroes/villain/service/VillainService.java::VillainService.replaceAllVillains",
+        "rest-villains/src/main/java/io/quarkus/sample/superheroes/villain/service/VillainService.java::VillainService.deleteAllVillains",
+        "rest-villains/src/main/java/io/quarkus/sample/superheroes/villain/service/VillainService.java::VillainService.deleteVillain",
+        "rest-villains/src/main/resources/import.sql",
+        "rest-villains/deploy/db-init/initialize-tables.sql"
+      ],
+      "reads": [
+        "rest-villains/src/main/java/io/quarkus/sample/superheroes/villain/Villain.java::Villain.findRandom",
+        "rest-villains/src/main/java/io/quarkus/sample/superheroes/villain/Villain.java::Villain.listAllWhereNameLike",
+        "rest-villains/src/main/java/io/quarkus/sample/superheroes/villain/service/VillainService.java::VillainService.findAllVillains",
+        "rest-villains/src/main/java/io/quarkus/sample/superheroes/villain/service/VillainService.java::VillainService.findVillainById"
+      ]
+    },
+    "locations_database/locations": {
+      "node_type": "entità",
+      "kind": "MariaDB table",
+      "declared_in": [
+        "grpc-locations/src/main/kotlin/io/quarkus/sample/superheroes/location/Location.kt:15",
+        "grpc-locations/deploy/db-init/initialize-tables.sql:3"
+      ],
+      "writes": [
+        "grpc-locations/src/main/kotlin/io/quarkus/sample/superheroes/location/service/LocationService.kt::LocationService.deleteAllLocations",
+        "grpc-locations/src/main/kotlin/io/quarkus/sample/superheroes/location/service/LocationService.kt::LocationService.replaceAllLocations",
+        "grpc-locations/src/main/resources/import.sql",
+        "grpc-locations/deploy/db-init/initialize-tables.sql"
+      ],
+      "reads": [
+        "grpc-locations/src/main/kotlin/io/quarkus/sample/superheroes/location/repository/LocationRepository.kt::LocationRepository.findRandom",
+        "grpc-locations/src/main/kotlin/io/quarkus/sample/superheroes/location/repository/LocationRepository.kt::LocationRepository.findByName",
+        "grpc-locations/src/main/kotlin/io/quarkus/sample/superheroes/location/service/LocationService.kt::LocationService.getAllLocations"
+      ]
+    },
+    "kafka/fights": {
+      "node_type": "coda",
+      "kind": "Kafka topic, Avro messages",
+      "declared_in": [
+        "rest-fights/src/main/resources/application.properties:83",
+        "event-statistics/src/main/resources/application.properties:12",
+        "rest-fights/src/main/avro/fight.avsc:5",
+        "event-statistics/src/main/avro/fight.avsc:5"
+      ],
+      "writes": [
+        "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/service/FightService.java::FightService.persistFight"
+      ],
+      "reads": [
+        "event-statistics/src/main/java/io/quarkus/sample/superheroes/statistics/listener/SuperStats.java::SuperStats.processFight"
+      ]
+    },
+    "event-statistics memory/team-stats": {
+      "node_type": "coda",
+      "kind": "in-memory channel",
+      "declared_in": [
+        "event-statistics/src/main/java/io/quarkus/sample/superheroes/statistics/listener/SuperStats.java:39"
+      ],
+      "writes": [
+        "event-statistics/src/main/java/io/quarkus/sample/superheroes/statistics/listener/SuperStats.java::SuperStats.computeTeamStats"
+      ],
+      "reads": [
+        "event-statistics/src/main/java/io/quarkus/sample/superheroes/statistics/endpoint/TeamStatsChannelHolder.java::TeamStatsChannelHolder.getTeamStats"
+      ]
+    },
+    "event-statistics memory/winner-stats": {
+      "node_type": "coda",
+      "kind": "in-memory channel",
+      "declared_in": [
+        "event-statistics/src/main/java/io/quarkus/sample/superheroes/statistics/listener/SuperStats.java:40"
+      ],
+      "writes": [
+        "event-statistics/src/main/java/io/quarkus/sample/superheroes/statistics/listener/SuperStats.java::SuperStats.processFight"
+      ],
+      "reads": [
+        "event-statistics/src/main/java/io/quarkus/sample/superheroes/statistics/endpoint/TopWinnerStatsChannelHolder.java::TopWinnerStatsChannelHolder.getWinners"
+      ]
+    },
+    "event-statistics memory/TeamStats": {
+      "node_type": "entità",
+      "kind": "counters in memory, lost at every restart and rebuilt from the topic",
+      "declared_in": [
+        "event-statistics/src/main/java/io/quarkus/sample/superheroes/statistics/listener/SuperStats.java:43"
+      ],
+      "writes": [
+        "event-statistics/src/main/java/io/quarkus/sample/superheroes/statistics/listener/TeamStats.java::TeamStats.add"
+      ],
+      "reads": [
+        "event-statistics/src/main/java/io/quarkus/sample/superheroes/statistics/listener/TeamStats.java::TeamStats.add"
+      ]
+    },
+    "event-statistics memory/Ranking": {
+      "node_type": "entità",
+      "kind": "list of the ten best in memory",
+      "declared_in": [
+        "event-statistics/src/main/java/io/quarkus/sample/superheroes/statistics/listener/SuperStats.java:42"
+      ],
+      "writes": [
+        "event-statistics/src/main/java/io/quarkus/sample/superheroes/statistics/listener/Ranking.java::Ranking.onNewScore"
+      ],
+      "reads": [
+        "event-statistics/src/main/java/io/quarkus/sample/superheroes/statistics/listener/Ranking.java::Ranking.onNewScore"
+      ]
+    }
+  },
+  "config": [
+    {
+      "key": "api.base.url",
+      "declared_in": [
+        "ui-super-heroes/src/main/resources/application.properties:12",
+        "deploy/docker-compose/java25.yml:261"
+      ],
+      "reads": [
+        "ui-super-heroes/src/main/java/io/quarkus/sample/superheroes/ui/EnvResource.java:22"
+      ]
+    },
+    {
+      "key": "calculate.api.base.url",
+      "declared_in": [
+        "ui-super-heroes/src/main/resources/application.properties:67",
+        "ui-super-heroes/src/main/resources/application.properties:77"
+      ],
+      "reads": [
+        "ui-super-heroes/src/main/java/io/quarkus/sample/superheroes/ui/EnvResource.java:25"
+      ]
+    },
+    {
+      "key": "window.APP_CONFIG.API_BASE_URL",
+      "declared_in": [
+        "ui-super-heroes/src/main/java/io/quarkus/sample/superheroes/ui/EnvResource.java:39"
+      ],
+      "reads": [
+        "ui-super-heroes/src/main/webui/src/app/shared/api/fight-service.js:11"
+      ]
+    },
+    {
+      "key": "window.APP_CONFIG.CALCULATE_API_BASE_URL",
+      "declared_in": [
+        "ui-super-heroes/src/main/java/io/quarkus/sample/superheroes/ui/EnvResource.java:39"
+      ],
+      "reads": [
+        "ui-super-heroes/src/main/webui/src/app/shared/api/fight-service.js:12"
+      ]
+    },
+    {
+      "key": "fight.*",
+      "kind": "ConfigMapping",
+      "declared_in": [
+        "rest-fights/src/main/resources/application.properties:67",
+        "rest-fights/src/main/resources/application.properties:32"
+      ],
+      "reads": [
+        "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/config/FightConfig.java:9"
+      ]
+    },
+    {
+      "key": "villain.level.multiplier",
+      "declared_in": [
+        "rest-villains/src/main/resources/application.properties:14"
+      ],
+      "reads": [
+        "rest-villains/src/main/java/io/quarkus/sample/superheroes/villain/config/VillainConfig.java:9"
+      ]
+    },
+    {
+      "key": "quarkus.http.port",
+      "kind": "one per service: 8082, 8083, 8084, 8085, 8087, 8089; the front end keeps the default",
+      "declared_in": [
+        "rest-fights/src/main/resources/application.properties:10",
+        "rest-heroes/src/main/resources/application.yml:31",
+        "rest-villains/src/main/resources/application.properties:5",
+        "event-statistics/src/main/resources/application.properties:4",
+        "rest-narration/src/main/resources/application.properties:38",
+        "grpc-locations/src/main/resources/application.yml:15"
+      ],
+      "reads": []
+    },
+    {
+      "key": "quarkus.stork.hero-service.service-discovery",
+      "declared_in": [
+        "rest-fights/src/main/resources/application.properties:49",
+        "rest-fights/src/main/kubernetes/kubernetes.yml:13",
+        "rest-fights/src/main/kubernetes/knative.yml:13",
+        "rest-fights/src/main/kubernetes/openshift.yml:13",
+        "deploy/docker-compose/java25.yml:64"
+      ],
+      "reads": []
+    },
+    {
+      "key": "quarkus.stork.villain-service.service-discovery",
+      "declared_in": [
+        "rest-fights/src/main/resources/application.properties:52",
+        "rest-fights/src/main/kubernetes/kubernetes.yml:17",
+        "deploy/docker-compose/java25.yml:65"
+      ],
+      "reads": []
+    },
+    {
+      "key": "quarkus.stork.narration-service.service-discovery",
+      "declared_in": [
+        "rest-fights/src/main/resources/application.properties:55",
+        "rest-fights/src/main/kubernetes/kubernetes.yml:21",
+        "deploy/docker-compose/java25.yml:66"
+      ],
+      "reads": []
+    },
+    {
+      "key": "quarkus.grpc.clients.locations",
+      "declared_in": [
+        "rest-fights/src/main/resources/application.properties:41",
+        "rest-fights/src/main/resources/application.properties:42",
+        "rest-fights/src/main/kubernetes/kubernetes.yml:25",
+        "deploy/docker-compose/java25.yml:67"
+      ],
+      "reads": [
+        "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/client/LocationClient.java:34"
+      ]
+    },
+    {
+      "key": "mp.messaging.outgoing.fights",
+      "declared_in": [
+        "rest-fights/src/main/resources/application.properties:82"
+      ],
+      "reads": [
+        "rest-fights/src/main/java/io/quarkus/sample/superheroes/fight/service/FightService.java:64"
+      ]
+    },
+    {
+      "key": "mp.messaging.incoming.fights",
+      "declared_in": [
+        "event-statistics/src/main/resources/application.properties:11"
+      ],
+      "reads": [
+        "event-statistics/src/main/java/io/quarkus/sample/superheroes/statistics/listener/SuperStats.java:59"
+      ]
+    },
+    {
+      "key": "quarkus.langchain4j.openai",
+      "kind": "the key is taken from OPENAI_API_KEY, with a default in the same line",
+      "declared_in": [
+        "rest-narration/src/main/resources/application.properties:8",
+        "rest-narration/src/main/resources/application.properties:26",
+        "rest-narration/src/main/resources/application.properties:30"
+      ],
+      "reads": []
+    },
+    {
+      "key": "quarkus.openapi.generator.server.spec",
+      "declared_in": [
+        "rest-fights/src/main/resources/application.properties:104",
+        "rest-heroes/src/main/resources/application.yml:44",
+        "rest-villains/src/main/resources/application.properties:42",
+        "rest-narration/src/main/resources/application.properties:64"
+      ],
+      "reads": []
+    },
+    {
+      "key": "quarkus.microcks.devservices",
+      "declared_in": [
+        "rest-fights/src/main/resources/application.properties:60",
+        "rest-fights/src/main/resources/application.properties:61",
+        "ui-super-heroes/src/main/resources/application.properties:16",
+        "ui-super-heroes/src/main/resources/application.properties:17"
+      ],
+      "reads": []
+    },
+    {
+      "key": "quarkus.hibernate-orm.schema-management.strategy",
+      "declared_in": [
+        "rest-heroes/src/main/resources/application.yml:26",
+        "rest-villains/src/main/resources/application.properties:11",
+        "grpc-locations/src/main/resources/application.yml:40",
+        "deploy/docker-compose/java25.yml:132",
+        "deploy/docker-compose/java25.yml:160",
+        "deploy/docker-compose/java25.yml:209"
+      ],
+      "reads": []
+    },
+    {
+      "key": "quarkus.liquibase-mongodb.migrate-at-start",
+      "declared_in": [
+        "rest-fights/src/main/resources/application.properties:22",
+        "deploy/docker-compose/java25.yml:61",
+        "rest-fights/src/main/kubernetes/kubernetes.yml:11"
+      ],
+      "reads": []
+    },
+    {
+      "key": "quarkus.otel.exporter.otlp.endpoint",
+      "declared_in": [
+        "deploy/docker-compose/java25.yml:70",
+        "rest-fights/src/main/kubernetes/kubernetes.yml:27"
+      ],
+      "reads": []
+    },
+    {
+      "key": "FIGHT_PROTOCOL, FIGHT_HOST, FIGHT_PORT, LOOPS, THREADS, RAMP",
+      "kind": "JMeter properties",
+      "declared_in": [
+        "scripts/jmeter/src/test/jmeter/user.properties:1",
+        "scripts/jmeter/src/test/jmeter/user.properties:6"
+      ],
+      "reads": [
+        "scripts/jmeter/src/test/jmeter/fight.jmx:19",
+        "scripts/jmeter/src/test/jmeter/fight.jmx:477"
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "what": "no Java line of rest-fights, rest-heroes, rest-villains and rest-narration holds the path of a REST route: the resource classes implement interfaces (FightsResource, HeroesResource, VillainsResource, NarrationResource, HelloResource) that the OpenAPI generator extension writes at build time from openapi.yml; the routes are cited at the contract, the operation at its operationId, and the join to the handler is by the operationId, which is the name of the method",
+      "class": "generated_interface"
+    },
+    {
+      "what": "the Avro class of the fight event, the gRPC stubs of the locations and the MapStruct mappers are generated at build time; the call LocationClient.getRandomLocation to LocationGrpcService.getRandomLocation joins by the service and method of the two proto files, of which the one in rest-fights holds two methods of six",
+      "class": "generated_client"
+    },
+    {
+      "what": "the base address of the front end's calls comes at run time from env.js, or from the address of the page where CALCULATE_API_BASE_URL is true (ui-super-heroes replaced by rest-fights in the host) or nothing is set: the join to rest-fights is by method and path",
+      "class": "address_from_environment"
+    },
+    {
+      "what": "the host of the calls to heroes, villains and narration is a Stork name (hero-service, villain-service, narration-service) that the configuration resolves with a static list, Kubernetes, or Knative discovery; in dev mode the same names lead to Microcks with another path prefix",
+      "class": "service_discovery"
+    },
+    {
+      "what": "quarkus-smallrye-health, quarkus-smallrye-openapi with Swagger UI, quarkus-info and the gRPC reflection and health services add routes that no line of the project declares (/q/health and its parts, /q/openapi, /q/swagger-ui, /q/info): scripts/watch-services.sh calls /q/health/ready of the seven services, and those calls are joined to no route here",
+      "class": "framework_routes"
+    },
+    {
+      "what": "the Quarkus applications have no main of their own: the framework generates it",
+      "class": "generated_main"
+    },
+    {
+      "what": "sixteen routes of the heroes and villains API, GET /api/fights/{id} and the five hello routes of rest-fights have no caller in the product: the sixteen are GET, POST, PUT and DELETE of the two lists and GET, PUT, PATCH and DELETE by id, of which only the two list reads are called, by the Hyperfoil benchmarks; GET /api/fights/hello is called in process by the liveness check; the gRPC methods GetAllLocations, DeleteAllLocations, GetLocationByName and ReplaceAllLocations have none either",
+      "class": "no_caller"
+    },
+    {
+      "what": "the calls of the tests (REST Assured, Pact, WireMock, WebSocket and gRPC test clients, Playwright) are not joined to the routes; 57 test classes or files are listed",
+      "class": "not_enumerated"
+    },
+    {
+      "what": "the tests annotated QuarkusTest and QuarkusIntegrationTest drive an application that Quarkus starts itself with containers (Dev Services): which container images it takes is decided by the extensions, not by a file of the project, but for MariaDB (grpc-locations/src/main/resources/application.yml:27) and Microcks",
+      "class": "dev_services"
+    },
+    {
+      "what": "deploy/k8s, the deploy/k8s folder of each service, and the src/main/kubernetes/common.yml of event-statistics, grpc-locations, rest-fights, rest-heroes and rest-villains hold Secret manifests and were not opened; they are output of scripts/generate-k8s-helm-resources.sh or its input",
+      "class": "not_read"
+    },
+    {
+      "what": "the generated files of deploy/docker-compose and of the deploy/docker-compose folder of each service repeat src/main/docker-compose: only the root java25.yml is cited",
+      "class": "generated_copy"
+    },
+    {
+      "what": "the front end's icons, the PatternFly and the scripts of the pages are loaded from content networks that no manifest declares",
+      "class": "external_in_markup"
+    }
+  ]
+}

@@ -1,0 +1,3467 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "ardalis-cleanarchitecture",
+  "modules": [
+    {
+      "name": "Clean.Architecture",
+      "root": ".",
+      "tool": "dotnet",
+      "manifest": "Clean.Architecture.slnx",
+      "lockfile": null,
+      "packaging": "solution",
+      "aggregates": [
+        "Clean.Architecture.Core",
+        "Clean.Architecture.Infrastructure",
+        "Clean.Architecture.UseCases",
+        "Clean.Architecture.Web",
+        "Clean.Architecture.AspireHost",
+        "Clean.Architecture.ServiceDefaults",
+        "Clean.Architecture.FunctionalTests",
+        "Clean.Architecture.IntegrationTests",
+        "Clean.Architecture.UnitTests"
+      ],
+      "languages": [],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "11.0.100",
+          "declared_in": "global.json"
+        }
+      ],
+      "technologies": [],
+      "package_versions": "Directory.Packages.props",
+      "template": {
+        "short_name": "clean-arch",
+        "declared_in": ".template.config/template.json",
+        "package": "CleanArchitecture.nuspec"
+      }
+    },
+    {
+      "name": "Clean.Architecture.Core",
+      "root": "src/Clean.Architecture.Core",
+      "tool": "dotnet",
+      "manifest": "src/Clean.Architecture.Core/Clean.Architecture.Core.csproj",
+      "lockfile": null,
+      "solution": "Clean.Architecture",
+      "sdk": "Microsoft.NET.Sdk",
+      "languages": [
+        "csharp"
+      ],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "11.0.100",
+          "declared_in": "global.json"
+        },
+        {
+          "tool": "dotnet",
+          "version": "net11.0",
+          "declared_in": "Directory.Build.props"
+        }
+      ],
+      "technologies": [
+        "Mediator",
+        "Vogen",
+        "Ardalis.SharedKernel",
+        "Ardalis.Specification",
+        "Ardalis.Result",
+        "Ardalis.GuardClauses",
+        "Ardalis.SmartEnum"
+      ],
+      "libraries": [
+        "Ardalis.SharedKernel",
+        "Ardalis.Specification",
+        "Mediator",
+        "Vogen"
+      ]
+    },
+    {
+      "name": "Clean.Architecture.UseCases",
+      "root": "src/Clean.Architecture.UseCases",
+      "tool": "dotnet",
+      "manifest": "src/Clean.Architecture.UseCases/Clean.Architecture.UseCases.csproj",
+      "lockfile": null,
+      "solution": "Clean.Architecture",
+      "sdk": "Microsoft.NET.Sdk",
+      "languages": [
+        "csharp"
+      ],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "11.0.100",
+          "declared_in": "global.json"
+        },
+        {
+          "tool": "dotnet",
+          "version": "net11.0",
+          "declared_in": "Directory.Build.props"
+        }
+      ],
+      "technologies": [
+        "Ardalis.Result",
+        "Mediator"
+      ],
+      "libraries": [
+        "Ardalis.Result"
+      ]
+    },
+    {
+      "name": "Clean.Architecture.Infrastructure",
+      "root": "src/Clean.Architecture.Infrastructure",
+      "tool": "dotnet",
+      "manifest": "src/Clean.Architecture.Infrastructure/Clean.Architecture.Infrastructure.csproj",
+      "lockfile": null,
+      "solution": "Clean.Architecture",
+      "sdk": "Microsoft.NET.Sdk",
+      "languages": [
+        "csharp"
+      ],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "11.0.100",
+          "declared_in": "global.json"
+        },
+        {
+          "tool": "dotnet",
+          "version": "net11.0",
+          "declared_in": "Directory.Build.props"
+        }
+      ],
+      "technologies": [
+        "Entity Framework Core",
+        "Microsoft SQL Server",
+        "SQLite",
+        "MailKit",
+        "Azure.Identity",
+        "Ardalis.SharedKernel",
+        "Ardalis.Specification",
+        "NimblePros.Metronome",
+        "Vogen"
+      ],
+      "libraries": [
+        "Ardalis.Specification.EntityFrameworkCore",
+        "MailKit",
+        "NimblePros.Metronome",
+        "Vogen"
+      ]
+    },
+    {
+      "name": "Clean.Architecture.Web",
+      "root": "src/Clean.Architecture.Web",
+      "tool": "dotnet",
+      "manifest": "src/Clean.Architecture.Web/Clean.Architecture.Web.csproj",
+      "lockfile": null,
+      "solution": "Clean.Architecture",
+      "sdk": "Microsoft.NET.Sdk.Web",
+      "languages": [
+        "csharp"
+      ],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "11.0.100",
+          "declared_in": "global.json"
+        },
+        {
+          "tool": "dotnet",
+          "version": "net11.0",
+          "declared_in": "Directory.Build.props"
+        }
+      ],
+      "technologies": [
+        "ASP.NET Core",
+        "FastEndpoints",
+        "FastEndpoints.Swagger",
+        "Entity Framework Core",
+        "Scalar",
+        "Serilog",
+        "Mediator",
+        "FluentValidation",
+        "Ardalis.Result",
+        "Ardalis.ListStartupServices"
+      ],
+      "libraries": [
+        "Mediator.SourceGenerator",
+        "Scalar.AspNetCore",
+        "Serilog.AspNetCore",
+        "Ardalis.ListStartupServices"
+      ]
+    },
+    {
+      "name": "Clean.Architecture.AspireHost",
+      "root": "src/Clean.Architecture.AspireHost",
+      "tool": "dotnet",
+      "manifest": "src/Clean.Architecture.AspireHost/Clean.Architecture.AspireHost.csproj",
+      "lockfile": null,
+      "solution": "Clean.Architecture",
+      "sdk": "Aspire.AppHost.Sdk/13.6.5",
+      "languages": [
+        "csharp"
+      ],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "11.0.100",
+          "declared_in": "global.json"
+        },
+        {
+          "tool": "dotnet",
+          "version": "net11.0",
+          "declared_in": "Directory.Build.props"
+        },
+        {
+          "tool": "aspire",
+          "version": "13.6.5",
+          "declared_in": "src/Clean.Architecture.AspireHost/Clean.Architecture.AspireHost.csproj"
+        }
+      ],
+      "technologies": [
+        "Aspire",
+        "Microsoft SQL Server",
+        "MessagePack"
+      ]
+    },
+    {
+      "name": "Clean.Architecture.ServiceDefaults",
+      "root": "src/Clean.Architecture.ServiceDefaults",
+      "tool": "dotnet",
+      "manifest": "src/Clean.Architecture.ServiceDefaults/Clean.Architecture.ServiceDefaults.csproj",
+      "lockfile": null,
+      "solution": "Clean.Architecture",
+      "sdk": "Microsoft.NET.Sdk",
+      "languages": [
+        "csharp"
+      ],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "11.0.100",
+          "declared_in": "global.json"
+        },
+        {
+          "tool": "dotnet",
+          "version": "net11.0",
+          "declared_in": "Directory.Build.props"
+        }
+      ],
+      "technologies": [
+        "ASP.NET Core",
+        "Aspire",
+        "OpenTelemetry",
+        "Microsoft.Extensions.ServiceDiscovery",
+        "Microsoft.Extensions.Http.Resilience"
+      ],
+      "libraries": [
+        "OpenTelemetry",
+        "Microsoft.Extensions.ServiceDiscovery",
+        "Microsoft.Extensions.Http.Resilience"
+      ]
+    },
+    {
+      "name": "Clean.Architecture.UnitTests",
+      "root": "tests/Clean.Architecture.UnitTests",
+      "tool": "dotnet",
+      "manifest": "tests/Clean.Architecture.UnitTests/Clean.Architecture.UnitTests.csproj",
+      "lockfile": null,
+      "solution": "Clean.Architecture",
+      "sdk": "Microsoft.NET.Sdk",
+      "languages": [
+        "csharp"
+      ],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "11.0.100",
+          "declared_in": "global.json"
+        },
+        {
+          "tool": "dotnet",
+          "version": "net11.0",
+          "declared_in": "Directory.Build.props"
+        }
+      ],
+      "technologies": [
+        "xUnit",
+        "Shouldly",
+        "NSubstitute",
+        "Coverlet",
+        "ReportGenerator",
+        "Mediator"
+      ],
+      "libraries": [
+        "Shouldly",
+        "NSubstitute",
+        "coverlet.collector",
+        "ReportGenerator",
+        "Mediator.SourceGenerator"
+      ]
+    },
+    {
+      "name": "Clean.Architecture.IntegrationTests",
+      "root": "tests/Clean.Architecture.IntegrationTests",
+      "tool": "dotnet",
+      "manifest": "tests/Clean.Architecture.IntegrationTests/Clean.Architecture.IntegrationTests.csproj",
+      "lockfile": null,
+      "solution": "Clean.Architecture",
+      "sdk": "Microsoft.NET.Sdk",
+      "languages": [
+        "csharp"
+      ],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "11.0.100",
+          "declared_in": "global.json"
+        },
+        {
+          "tool": "dotnet",
+          "version": "net11.0",
+          "declared_in": "Directory.Build.props"
+        }
+      ],
+      "technologies": [
+        "Entity Framework Core",
+        "Microsoft SQL Server",
+        "SQLite",
+        "xUnit",
+        "Testcontainers",
+        "Shouldly",
+        "NSubstitute",
+        "Coverlet",
+        "Microsoft.AspNetCore.Mvc.Testing"
+      ],
+      "libraries": [
+        "Shouldly",
+        "NSubstitute",
+        "coverlet.collector",
+        "Microsoft.AspNetCore.Mvc.Testing"
+      ]
+    },
+    {
+      "name": "Clean.Architecture.FunctionalTests",
+      "root": "tests/Clean.Architecture.FunctionalTests",
+      "tool": "dotnet",
+      "manifest": "tests/Clean.Architecture.FunctionalTests/Clean.Architecture.FunctionalTests.csproj",
+      "lockfile": null,
+      "solution": "Clean.Architecture",
+      "sdk": "Microsoft.NET.Sdk",
+      "languages": [
+        "csharp"
+      ],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "11.0.100",
+          "declared_in": "global.json"
+        },
+        {
+          "tool": "dotnet",
+          "version": "net11.0",
+          "declared_in": "Directory.Build.props"
+        }
+      ],
+      "technologies": [
+        "xUnit",
+        "Testcontainers",
+        "Microsoft SQL Server",
+        "SQLite",
+        "Entity Framework Core",
+        "Microsoft.AspNetCore.Mvc.Testing",
+        "Shouldly",
+        "Ardalis.HttpClientTestExtensions",
+        "Coverlet"
+      ],
+      "libraries": [
+        "Microsoft.AspNetCore.Mvc.Testing",
+        "Shouldly",
+        "Ardalis.HttpClientTestExtensions",
+        "coverlet.collector"
+      ]
+    },
+    {
+      "name": "Clean.Architecture.AspireTests",
+      "root": "tests/Clean.Architecture.AspireTests",
+      "tool": "dotnet",
+      "manifest": "tests/Clean.Architecture.AspireTests/Clean.Architecture.AspireTests.csproj",
+      "lockfile": null,
+      "solution": null,
+      "sdk": "Microsoft.NET.Sdk",
+      "languages": [
+        "csharp"
+      ],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "11.0.100",
+          "declared_in": "global.json"
+        },
+        {
+          "tool": "dotnet",
+          "version": "net11.0",
+          "declared_in": "tests/Clean.Architecture.AspireTests/Clean.Architecture.AspireTests.csproj"
+        }
+      ],
+      "technologies": [
+        "Aspire",
+        "xUnit",
+        "Coverlet"
+      ]
+    },
+    {
+      "name": "MinimalClean.Architecture",
+      "root": "MinimalClean",
+      "tool": "dotnet",
+      "manifest": "MinimalClean/MinimalClean.Architecture.slnx",
+      "lockfile": null,
+      "packaging": "solution",
+      "aggregates": [
+        "MinimalClean.Architecture.Web",
+        "MinimalClean.Architecture.AspireHost",
+        "MinimalClean.Architecture.ServiceDefaults"
+      ],
+      "languages": [],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "11.0.100",
+          "declared_in": "MinimalClean/global.json"
+        }
+      ],
+      "technologies": [],
+      "package_versions": "MinimalClean/Directory.Packages.props",
+      "template": {
+        "short_name": "min-clean",
+        "declared_in": "MinimalClean/.template.config/template.json",
+        "package": "MinimalClean.nuspec"
+      }
+    },
+    {
+      "name": "MinimalClean.Architecture.Web",
+      "root": "MinimalClean/src/MinimalClean.Architecture.Web",
+      "tool": "dotnet",
+      "manifest": "MinimalClean/src/MinimalClean.Architecture.Web/MinimalClean.Architecture.Web.csproj",
+      "lockfile": null,
+      "solution": "MinimalClean.Architecture",
+      "sdk": "Microsoft.NET.Sdk.Web",
+      "languages": [
+        "csharp"
+      ],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "11.0.100",
+          "declared_in": "MinimalClean/global.json"
+        },
+        {
+          "tool": "dotnet",
+          "version": "net11.0",
+          "declared_in": "MinimalClean/Directory.Build.props"
+        }
+      ],
+      "technologies": [
+        "ASP.NET Core",
+        "FastEndpoints",
+        "FastEndpoints.Swagger",
+        "Entity Framework Core",
+        "Microsoft SQL Server",
+        "Scalar",
+        "Serilog",
+        "OpenTelemetry",
+        "Mediator",
+        "MailKit",
+        "MimeKit",
+        "FluentValidation",
+        "Vogen",
+        "NsDepCop",
+        "Azure.Identity",
+        "NimblePros.Metronome",
+        "Ardalis.SharedKernel",
+        "Ardalis.Specification",
+        "Ardalis.Result",
+        "Ardalis.GuardClauses",
+        "Ardalis.SmartEnum",
+        "Ardalis.ListStartupServices"
+      ],
+      "libraries": [
+        "Mediator.SourceGenerator",
+        "MailKit",
+        "MimeKit",
+        "Scalar.AspNetCore",
+        "Serilog.AspNetCore",
+        "Serilog.Sinks.OpenTelemetry",
+        "Vogen",
+        "NsDepCop",
+        "NimblePros.Metronome",
+        "Ardalis.Specification.EntityFrameworkCore"
+      ]
+    },
+    {
+      "name": "MinimalClean.Architecture.AspireHost",
+      "root": "MinimalClean/src/MinimalClean.Architecture.AspireHost",
+      "tool": "dotnet",
+      "manifest": "MinimalClean/src/MinimalClean.Architecture.AspireHost/MinimalClean.Architecture.AspireHost.csproj",
+      "lockfile": null,
+      "solution": "MinimalClean.Architecture",
+      "sdk": "Microsoft.NET.Sdk with Aspire.AppHost.Sdk 13.6.5",
+      "languages": [
+        "csharp"
+      ],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "11.0.100",
+          "declared_in": "MinimalClean/global.json"
+        },
+        {
+          "tool": "dotnet",
+          "version": "net11.0",
+          "declared_in": "MinimalClean/Directory.Build.props"
+        },
+        {
+          "tool": "aspire",
+          "version": "13.6.5",
+          "declared_in": "MinimalClean/src/MinimalClean.Architecture.AspireHost/MinimalClean.Architecture.AspireHost.csproj"
+        }
+      ],
+      "technologies": [
+        "Aspire",
+        "Microsoft SQL Server",
+        "OpenTelemetry",
+        "Microsoft.Extensions.Http.Resilience",
+        "Microsoft.Extensions.ServiceDiscovery"
+      ]
+    },
+    {
+      "name": "MinimalClean.Architecture.ServiceDefaults",
+      "root": "MinimalClean/src/MinimalClean.Architecture.ServiceDefaults",
+      "tool": "dotnet",
+      "manifest": "MinimalClean/src/MinimalClean.Architecture.ServiceDefaults/MinimalClean.Architecture.ServiceDefaults.csproj",
+      "lockfile": null,
+      "solution": "MinimalClean.Architecture",
+      "sdk": "Microsoft.NET.Sdk",
+      "languages": [
+        "csharp"
+      ],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "11.0.100",
+          "declared_in": "MinimalClean/global.json"
+        },
+        {
+          "tool": "dotnet",
+          "version": "net11.0",
+          "declared_in": "MinimalClean/Directory.Build.props"
+        }
+      ],
+      "technologies": [
+        "ASP.NET Core",
+        "Aspire",
+        "OpenTelemetry",
+        "Microsoft.Extensions.ServiceDiscovery",
+        "Microsoft.Extensions.Http.Resilience"
+      ],
+      "libraries": [
+        "OpenTelemetry",
+        "Microsoft.Extensions.ServiceDiscovery",
+        "Microsoft.Extensions.Http.Resilience"
+      ]
+    },
+    {
+      "name": "NimblePros.SampleToDo",
+      "root": "sample",
+      "tool": "dotnet",
+      "manifest": "sample/NimblePros.SampleToDo.slnx",
+      "lockfile": null,
+      "packaging": "solution",
+      "aggregates": [
+        "NimblePros.SampleToDo.AspireHost",
+        "NimblePros.SampleToDo.Core",
+        "NimblePros.SampleToDo.Infrastructure",
+        "NimblePros.SampleToDo.ServiceDefaults",
+        "NimblePros.SampleToDo.UseCases",
+        "NimblePros.SampleToDo.Web",
+        "NimblePros.SampleToDo.FunctionalTests",
+        "NimblePros.SampleToDo.IntegrationTests",
+        "NimblePros.SampleToDo.UnitTests"
+      ],
+      "languages": [],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "11.0.100",
+          "declared_in": "global.json"
+        }
+      ],
+      "technologies": [],
+      "package_versions": "sample/Directory.Packages.props"
+    },
+    {
+      "name": "NimblePros.SampleToDo.Core",
+      "root": "sample/src/NimblePros.SampleToDo.Core",
+      "tool": "dotnet",
+      "manifest": "sample/src/NimblePros.SampleToDo.Core/NimblePros.SampleToDo.Core.csproj",
+      "lockfile": null,
+      "solution": "NimblePros.SampleToDo",
+      "sdk": "Microsoft.NET.Sdk",
+      "languages": [
+        "csharp"
+      ],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "11.0.100",
+          "declared_in": "global.json"
+        },
+        {
+          "tool": "dotnet",
+          "version": "net11.0",
+          "declared_in": "sample/Directory.Build.props"
+        }
+      ],
+      "technologies": [
+        "NimblePros.SharedKernel",
+        "Ardalis.Specification",
+        "Ardalis.Result",
+        "Ardalis.GuardClauses",
+        "Ardalis.SmartEnum",
+        "Mediator",
+        "Vogen",
+        "Microsoft.Extensions.Localization",
+        "NsDepCop"
+      ],
+      "libraries": [
+        "NimblePros.SharedKernel",
+        "Ardalis.Specification",
+        "Mediator",
+        "Vogen",
+        "Microsoft.Extensions.Localization",
+        "NsDepCop"
+      ]
+    },
+    {
+      "name": "NimblePros.SampleToDo.UseCases",
+      "root": "sample/src/NimblePros.SampleToDo.UseCases",
+      "tool": "dotnet",
+      "manifest": "sample/src/NimblePros.SampleToDo.UseCases/NimblePros.SampleToDo.UseCases.csproj",
+      "lockfile": null,
+      "solution": "NimblePros.SampleToDo",
+      "sdk": "Microsoft.NET.Sdk",
+      "languages": [
+        "csharp"
+      ],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "11.0.100",
+          "declared_in": "global.json"
+        },
+        {
+          "tool": "dotnet",
+          "version": "net11.0",
+          "declared_in": "sample/Directory.Build.props"
+        }
+      ],
+      "technologies": [
+        "Entity Framework Core",
+        "Ardalis.Result",
+        "NimblePros.SharedKernel",
+        "Mediator",
+        "NsDepCop"
+      ],
+      "libraries": [
+        "Ardalis.Result",
+        "NimblePros.SharedKernel",
+        "NsDepCop"
+      ]
+    },
+    {
+      "name": "NimblePros.SampleToDo.Infrastructure",
+      "root": "sample/src/NimblePros.SampleToDo.Infrastructure",
+      "tool": "dotnet",
+      "manifest": "sample/src/NimblePros.SampleToDo.Infrastructure/NimblePros.SampleToDo.Infrastructure.csproj",
+      "lockfile": null,
+      "solution": "NimblePros.SampleToDo",
+      "sdk": "Microsoft.NET.Sdk",
+      "languages": [
+        "csharp"
+      ],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "11.0.100",
+          "declared_in": "global.json"
+        },
+        {
+          "tool": "dotnet",
+          "version": "net11.0",
+          "declared_in": "sample/Directory.Build.props"
+        }
+      ],
+      "technologies": [
+        "Entity Framework Core",
+        "SQLite",
+        "Microsoft SQL Server",
+        "MailKit",
+        "Ardalis.Specification",
+        "NimblePros.Metronome",
+        "Vogen"
+      ],
+      "libraries": [
+        "Ardalis.Specification.EntityFrameworkCore",
+        "MailKit",
+        "NimblePros.Metronome",
+        "Vogen"
+      ]
+    },
+    {
+      "name": "NimblePros.SampleToDo.Web",
+      "root": "sample/src/NimblePros.SampleToDo.Web",
+      "tool": "dotnet",
+      "manifest": "sample/src/NimblePros.SampleToDo.Web/NimblePros.SampleToDo.Web.csproj",
+      "lockfile": null,
+      "solution": "NimblePros.SampleToDo",
+      "sdk": "Microsoft.NET.Sdk.Web",
+      "languages": [
+        "csharp"
+      ],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "11.0.100",
+          "declared_in": "global.json"
+        },
+        {
+          "tool": "dotnet",
+          "version": "net11.0",
+          "declared_in": "sample/Directory.Build.props"
+        }
+      ],
+      "technologies": [
+        "ASP.NET Core",
+        "FastEndpoints",
+        "FastEndpoints.Swagger",
+        "Swashbuckle",
+        "Entity Framework Core",
+        "SQLite",
+        "Json.NET",
+        "FluentValidation",
+        "Mediator",
+        "Serilog",
+        "OpenTelemetry",
+        "Azure Application Insights",
+        "AspNetCore.Localizer.Json",
+        "NimblePros.Metronome",
+        "NimblePros.SharedKernel",
+        "Ardalis.Result",
+        "Ardalis.ListStartupServices"
+      ],
+      "libraries": [
+        "Mediator.SourceGenerator",
+        "Serilog.AspNetCore",
+        "Serilog.Sinks.ApplicationInsights",
+        "Serilog.Sinks.OpenTelemetry",
+        "AspNetCore.Localizer.Json",
+        "FluentValidation",
+        "NimblePros.Metronome",
+        "Ardalis.ListStartupServices"
+      ]
+    },
+    {
+      "name": "NimblePros.SampleToDo.AspireHost",
+      "root": "sample/src/NimblePros.SampleToDo.AspireHost",
+      "tool": "dotnet",
+      "manifest": "sample/src/NimblePros.SampleToDo.AspireHost/NimblePros.SampleToDo.AspireHost.csproj",
+      "lockfile": null,
+      "solution": "NimblePros.SampleToDo",
+      "sdk": "Microsoft.NET.Sdk with Aspire.AppHost.Sdk 13.6.5",
+      "languages": [
+        "csharp"
+      ],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "11.0.100",
+          "declared_in": "global.json"
+        },
+        {
+          "tool": "dotnet",
+          "version": "net11.0",
+          "declared_in": "sample/Directory.Build.props"
+        },
+        {
+          "tool": "aspire",
+          "version": "13.6.5",
+          "declared_in": "sample/src/NimblePros.SampleToDo.AspireHost/NimblePros.SampleToDo.AspireHost.csproj"
+        }
+      ],
+      "technologies": [
+        "Aspire"
+      ]
+    },
+    {
+      "name": "NimblePros.SampleToDo.ServiceDefaults",
+      "root": "sample/src/NimblePros.SampleToDo.ServiceDefaults",
+      "tool": "dotnet",
+      "manifest": "sample/src/NimblePros.SampleToDo.ServiceDefaults/NimblePros.SampleToDo.ServiceDefaults.csproj",
+      "lockfile": null,
+      "solution": "NimblePros.SampleToDo",
+      "sdk": "Microsoft.NET.Sdk",
+      "languages": [
+        "csharp"
+      ],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "11.0.100",
+          "declared_in": "global.json"
+        },
+        {
+          "tool": "dotnet",
+          "version": "net11.0",
+          "declared_in": "sample/Directory.Build.props"
+        }
+      ],
+      "technologies": [
+        "ASP.NET Core",
+        "Aspire",
+        "OpenTelemetry",
+        "Microsoft.Extensions.ServiceDiscovery",
+        "Microsoft.Extensions.Http.Resilience"
+      ],
+      "libraries": [
+        "OpenTelemetry",
+        "Microsoft.Extensions.ServiceDiscovery",
+        "Microsoft.Extensions.Http.Resilience"
+      ]
+    },
+    {
+      "name": "NimblePros.SampleToDo.UnitTests",
+      "root": "sample/tests/NimblePros.SampleToDo.UnitTests",
+      "tool": "dotnet",
+      "manifest": "sample/tests/NimblePros.SampleToDo.UnitTests/NimblePros.SampleToDo.UnitTests.csproj",
+      "lockfile": null,
+      "solution": "NimblePros.SampleToDo",
+      "sdk": "Microsoft.NET.Sdk",
+      "languages": [
+        "csharp"
+      ],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "11.0.100",
+          "declared_in": "global.json"
+        },
+        {
+          "tool": "dotnet",
+          "version": "net11.0",
+          "declared_in": "sample/Directory.Build.props"
+        }
+      ],
+      "technologies": [
+        "xUnit",
+        "Shouldly",
+        "NSubstitute",
+        "Coverlet",
+        "ReportGenerator",
+        "NimblePros.SharedKernel"
+      ],
+      "libraries": [
+        "Shouldly",
+        "NSubstitute",
+        "coverlet.collector",
+        "ReportGenerator"
+      ]
+    },
+    {
+      "name": "NimblePros.SampleToDo.IntegrationTests",
+      "root": "sample/tests/NimblePros.SampleToDo.IntegrationTests",
+      "tool": "dotnet",
+      "manifest": "sample/tests/NimblePros.SampleToDo.IntegrationTests/NimblePros.SampleToDo.IntegrationTests.csproj",
+      "lockfile": null,
+      "solution": "NimblePros.SampleToDo",
+      "sdk": "Microsoft.NET.Sdk",
+      "languages": [
+        "csharp"
+      ],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "11.0.100",
+          "declared_in": "global.json"
+        },
+        {
+          "tool": "dotnet",
+          "version": "net11.0",
+          "declared_in": "sample/Directory.Build.props"
+        }
+      ],
+      "technologies": [
+        "Entity Framework Core",
+        "SQLite",
+        "xUnit",
+        "Microsoft.AspNetCore.Mvc.Testing",
+        "Coverlet",
+        "NimblePros.SharedKernel"
+      ],
+      "libraries": [
+        "Microsoft.AspNetCore.Mvc.Testing",
+        "coverlet.collector"
+      ]
+    },
+    {
+      "name": "NimblePros.SampleToDo.FunctionalTests",
+      "root": "sample/tests/NimblePros.SampleToDo.FunctionalTests",
+      "tool": "dotnet",
+      "manifest": "sample/tests/NimblePros.SampleToDo.FunctionalTests/NimblePros.SampleToDo.FunctionalTests.csproj",
+      "lockfile": null,
+      "solution": "NimblePros.SampleToDo",
+      "sdk": "Microsoft.NET.Sdk",
+      "languages": [
+        "csharp"
+      ],
+      "toolchains": [
+        {
+          "tool": "dotnet",
+          "version": "11.0.100",
+          "declared_in": "global.json"
+        },
+        {
+          "tool": "dotnet",
+          "version": "net11.0",
+          "declared_in": "sample/Directory.Build.props"
+        }
+      ],
+      "technologies": [
+        "Entity Framework Core",
+        "xUnit",
+        "Testcontainers",
+        "Json.NET",
+        "Microsoft.AspNetCore.Mvc.Testing",
+        "Shouldly",
+        "Ardalis.HttpClientTestExtensions",
+        "Coverlet",
+        "NimblePros.SharedKernel"
+      ],
+      "libraries": [
+        "Microsoft.AspNetCore.Mvc.Testing",
+        "Shouldly",
+        "Ardalis.HttpClientTestExtensions",
+        "coverlet.collector"
+      ]
+    },
+    {
+      "name": null,
+      "root": "docs",
+      "tool": "hugo",
+      "manifest": "docs/hugo.toml",
+      "lockfile": null,
+      "languages": [
+        "markdown",
+        "shell"
+      ],
+      "toolchains": [
+        {
+          "tool": "hugo",
+          "version": "0.169.0",
+          "declared_in": ".github/workflows/docs-build.yml"
+        }
+      ],
+      "technologies": [
+        "Hugo"
+      ],
+      "theme": {
+        "name": "hugo-book",
+        "pinned_in": "docs/build.sh"
+      }
+    }
+  ],
+  "module_edges": [
+    {
+      "from": "Clean.Architecture.UseCases",
+      "to": "Clean.Architecture.Core",
+      "kind": "project-reference",
+      "at": "src/Clean.Architecture.UseCases/Clean.Architecture.UseCases.csproj:8"
+    },
+    {
+      "from": "Clean.Architecture.Infrastructure",
+      "to": "Clean.Architecture.Core",
+      "kind": "project-reference",
+      "at": "src/Clean.Architecture.Infrastructure/Clean.Architecture.Infrastructure.csproj:23"
+    },
+    {
+      "from": "Clean.Architecture.Infrastructure",
+      "to": "Clean.Architecture.UseCases",
+      "kind": "project-reference",
+      "at": "src/Clean.Architecture.Infrastructure/Clean.Architecture.Infrastructure.csproj:24"
+    },
+    {
+      "from": "Clean.Architecture.Web",
+      "to": "Clean.Architecture.Infrastructure",
+      "kind": "project-reference",
+      "at": "src/Clean.Architecture.Web/Clean.Architecture.Web.csproj:27"
+    },
+    {
+      "from": "Clean.Architecture.Web",
+      "to": "Clean.Architecture.UseCases",
+      "kind": "project-reference",
+      "at": "src/Clean.Architecture.Web/Clean.Architecture.Web.csproj:28"
+    },
+    {
+      "from": "Clean.Architecture.Web",
+      "to": "Clean.Architecture.ServiceDefaults",
+      "kind": "project-reference",
+      "at": "src/Clean.Architecture.Web/Clean.Architecture.Web.csproj:29"
+    },
+    {
+      "from": "Clean.Architecture.AspireHost",
+      "to": "Clean.Architecture.Web",
+      "kind": "project-reference",
+      "at": "src/Clean.Architecture.AspireHost/Clean.Architecture.AspireHost.csproj:17",
+      "starts": "src/Clean.Architecture.AspireHost/AppHost.cs:29"
+    },
+    {
+      "from": "Clean.Architecture.AspireHost",
+      "to": "Clean.Architecture.ServiceDefaults",
+      "kind": "project-reference",
+      "at": "src/Clean.Architecture.AspireHost/Clean.Architecture.AspireHost.csproj:23"
+    },
+    {
+      "from": "Clean.Architecture.UnitTests",
+      "to": "Clean.Architecture.Core",
+      "kind": "project-reference",
+      "at": "tests/Clean.Architecture.UnitTests/Clean.Architecture.UnitTests.csproj:42"
+    },
+    {
+      "from": "Clean.Architecture.UnitTests",
+      "to": "Clean.Architecture.UseCases",
+      "kind": "project-reference",
+      "at": "tests/Clean.Architecture.UnitTests/Clean.Architecture.UnitTests.csproj:43"
+    },
+    {
+      "from": "Clean.Architecture.IntegrationTests",
+      "to": "Clean.Architecture.Infrastructure",
+      "kind": "project-reference",
+      "at": "tests/Clean.Architecture.IntegrationTests/Clean.Architecture.IntegrationTests.csproj:23"
+    },
+    {
+      "from": "Clean.Architecture.FunctionalTests",
+      "to": "Clean.Architecture.Infrastructure",
+      "kind": "project-reference",
+      "at": "tests/Clean.Architecture.FunctionalTests/Clean.Architecture.FunctionalTests.csproj:23"
+    },
+    {
+      "from": "Clean.Architecture.FunctionalTests",
+      "to": "Clean.Architecture.UseCases",
+      "kind": "project-reference",
+      "at": "tests/Clean.Architecture.FunctionalTests/Clean.Architecture.FunctionalTests.csproj:24"
+    },
+    {
+      "from": "Clean.Architecture.FunctionalTests",
+      "to": "Clean.Architecture.Web",
+      "kind": "project-reference",
+      "at": "tests/Clean.Architecture.FunctionalTests/Clean.Architecture.FunctionalTests.csproj:25",
+      "hosts_in_memory": "tests/Clean.Architecture.FunctionalTests/CustomWebApplicationFactory.cs:10"
+    },
+    {
+      "from": "Clean.Architecture.AspireTests",
+      "to": "Clean.Architecture.AspireHost",
+      "kind": "project-reference",
+      "at": "tests/Clean.Architecture.AspireTests/Clean.Architecture.AspireTests.csproj:28"
+    },
+    {
+      "from": "MinimalClean.Architecture.Web",
+      "to": "MinimalClean.Architecture.ServiceDefaults",
+      "kind": "project-reference",
+      "at": "MinimalClean/src/MinimalClean.Architecture.Web/MinimalClean.Architecture.Web.csproj:56"
+    },
+    {
+      "from": "MinimalClean.Architecture.AspireHost",
+      "to": "MinimalClean.Architecture.ServiceDefaults",
+      "kind": "project-reference",
+      "at": "MinimalClean/src/MinimalClean.Architecture.AspireHost/MinimalClean.Architecture.AspireHost.csproj:28"
+    },
+    {
+      "from": "MinimalClean.Architecture.AspireHost",
+      "to": "MinimalClean.Architecture.Web",
+      "kind": "project-reference",
+      "at": "MinimalClean/src/MinimalClean.Architecture.AspireHost/MinimalClean.Architecture.AspireHost.csproj:29",
+      "starts": "MinimalClean/src/MinimalClean.Architecture.AspireHost/AppHost.cs:29"
+    },
+    {
+      "from": "NimblePros.SampleToDo.UseCases",
+      "to": "NimblePros.SampleToDo.Core",
+      "kind": "project-reference",
+      "at": "sample/src/NimblePros.SampleToDo.UseCases/NimblePros.SampleToDo.UseCases.csproj:23"
+    },
+    {
+      "from": "NimblePros.SampleToDo.Infrastructure",
+      "to": "NimblePros.SampleToDo.Core",
+      "kind": "project-reference",
+      "at": "sample/src/NimblePros.SampleToDo.Infrastructure/NimblePros.SampleToDo.Infrastructure.csproj:16"
+    },
+    {
+      "from": "NimblePros.SampleToDo.Infrastructure",
+      "to": "NimblePros.SampleToDo.UseCases",
+      "kind": "project-reference",
+      "at": "sample/src/NimblePros.SampleToDo.Infrastructure/NimblePros.SampleToDo.Infrastructure.csproj:17"
+    },
+    {
+      "from": "NimblePros.SampleToDo.Web",
+      "to": "NimblePros.SampleToDo.Infrastructure",
+      "kind": "project-reference",
+      "at": "sample/src/NimblePros.SampleToDo.Web/NimblePros.SampleToDo.Web.csproj:34"
+    },
+    {
+      "from": "NimblePros.SampleToDo.Web",
+      "to": "NimblePros.SampleToDo.ServiceDefaults",
+      "kind": "project-reference",
+      "at": "sample/src/NimblePros.SampleToDo.Web/NimblePros.SampleToDo.Web.csproj:35"
+    },
+    {
+      "from": "NimblePros.SampleToDo.Web",
+      "to": "NimblePros.SampleToDo.UseCases",
+      "kind": "project-reference",
+      "at": "sample/src/NimblePros.SampleToDo.Web/NimblePros.SampleToDo.Web.csproj:36"
+    },
+    {
+      "from": "NimblePros.SampleToDo.AspireHost",
+      "to": "NimblePros.SampleToDo.Web",
+      "kind": "project-reference",
+      "at": "sample/src/NimblePros.SampleToDo.AspireHost/NimblePros.SampleToDo.AspireHost.csproj:18",
+      "starts": "sample/src/NimblePros.SampleToDo.AspireHost/Program.cs:22"
+    },
+    {
+      "from": "NimblePros.SampleToDo.AspireHost",
+      "to": "NimblePros.SampleToDo.ServiceDefaults",
+      "kind": "project-reference",
+      "at": "sample/src/NimblePros.SampleToDo.AspireHost/NimblePros.SampleToDo.AspireHost.csproj:24"
+    },
+    {
+      "from": "NimblePros.SampleToDo.UnitTests",
+      "to": "NimblePros.SampleToDo.Core",
+      "kind": "project-reference",
+      "at": "sample/tests/NimblePros.SampleToDo.UnitTests/NimblePros.SampleToDo.UnitTests.csproj:35"
+    },
+    {
+      "from": "NimblePros.SampleToDo.UnitTests",
+      "to": "NimblePros.SampleToDo.UseCases",
+      "kind": "project-reference",
+      "at": "sample/tests/NimblePros.SampleToDo.UnitTests/NimblePros.SampleToDo.UnitTests.csproj:36"
+    },
+    {
+      "from": "NimblePros.SampleToDo.IntegrationTests",
+      "to": "NimblePros.SampleToDo.Infrastructure",
+      "kind": "project-reference",
+      "at": "sample/tests/NimblePros.SampleToDo.IntegrationTests/NimblePros.SampleToDo.IntegrationTests.csproj:19"
+    },
+    {
+      "from": "NimblePros.SampleToDo.IntegrationTests",
+      "to": "NimblePros.SampleToDo.UnitTests",
+      "kind": "project-reference",
+      "at": "sample/tests/NimblePros.SampleToDo.IntegrationTests/NimblePros.SampleToDo.IntegrationTests.csproj:20"
+    },
+    {
+      "from": "NimblePros.SampleToDo.FunctionalTests",
+      "to": "NimblePros.SampleToDo.Web",
+      "kind": "project-reference",
+      "at": "sample/tests/NimblePros.SampleToDo.FunctionalTests/NimblePros.SampleToDo.FunctionalTests.csproj:23",
+      "hosts_in_memory": "sample/tests/NimblePros.SampleToDo.FunctionalTests/CustomWebApplicationFactory.cs:9"
+    },
+    {
+      "from": "NimblePros.SampleToDo.FunctionalTests",
+      "to": "NimblePros.SampleToDo.UnitTests",
+      "kind": "project-reference",
+      "at": "sample/tests/NimblePros.SampleToDo.FunctionalTests/NimblePros.SampleToDo.FunctionalTests.csproj:24"
+    }
+  ],
+  "externals": [
+    {
+      "registry": "microsoft-sql-server",
+      "name": "Microsoft SQL Server",
+      "type": "database",
+      "declared_in": [
+        "src/Clean.Architecture.AspireHost/AppHost.cs:6",
+        "MinimalClean/src/MinimalClean.Architecture.AspireHost/AppHost.cs:6",
+        "src/Clean.Architecture.Web/appsettings.json:7",
+        "MinimalClean/src/MinimalClean.Architecture.Web/appsettings.json:3",
+        "src/Clean.Architecture.Infrastructure/Clean.Architecture.Infrastructure.csproj:13",
+        "MinimalClean/src/MinimalClean.Architecture.Web/MinimalClean.Architecture.Web.csproj:44",
+        "tests/Clean.Architecture.FunctionalTests/Clean.Architecture.FunctionalTests.csproj:18"
+      ],
+      "used_by": [
+        "src/Clean.Architecture.Infrastructure/InfrastructureServiceExtensions.cs::AddInfrastructureServices",
+        "MinimalClean/src/MinimalClean.Architecture.Web/Infrastructure/InfrastructureServiceExtensions.cs::AddInfrastructureServices",
+        "MinimalClean/src/MinimalClean.Architecture.Web/Infrastructure/Data/AppDbContextFactory.cs::AppDbContextFactory",
+        "tests/Clean.Architecture.FunctionalTests/CustomWebApplicationFactory.cs::CustomWebApplicationFactory",
+        "tests/Clean.Architecture.FunctionalTests/SqlServerOnLinuxTests.cs::SqlServerOnLinuxTests",
+        "tests/Clean.Architecture.FunctionalTests/DockerAvailabilityTests.cs::DockerAvailabilityTests"
+      ],
+      "how": "container started by the Aspire AppHost (persistent), LocalDB from appsettings.json, or a Testcontainers container in the functional tests"
+    },
+    {
+      "registry": "sqlite",
+      "name": "SQLite",
+      "type": "database",
+      "declared_in": [
+        "src/Clean.Architecture.Web/appsettings.json:9",
+        "sample/src/NimblePros.SampleToDo.Web/appsettings.json:4",
+        "src/Clean.Architecture.Infrastructure/Clean.Architecture.Infrastructure.csproj:12",
+        "sample/src/NimblePros.SampleToDo.Infrastructure/NimblePros.SampleToDo.Infrastructure.csproj:8"
+      ],
+      "used_by": [
+        "src/Clean.Architecture.Infrastructure/InfrastructureServiceExtensions.cs::AddInfrastructureServices",
+        "sample/src/NimblePros.SampleToDo.Infrastructure/InfrastructureServiceExtensions.cs::AddDbContextWithSqlite",
+        "sample/src/NimblePros.SampleToDo.Web/Program.cs::Main",
+        "tests/Clean.Architecture.FunctionalTests/CustomWebApplicationFactory.cs::CustomWebApplicationFactory"
+      ],
+      "how": "a local file (database.sqlite): the fallback of the Clean variant outside Aspire and off Windows, the only database of the sample"
+    },
+    {
+      "registry": "papercut-smtp",
+      "name": "Papercut SMTP",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/Clean.Architecture.AspireHost/AppHost.cs:13",
+        "MinimalClean/src/MinimalClean.Architecture.AspireHost/AppHost.cs:13",
+        "sample/src/NimblePros.SampleToDo.AspireHost/Program.cs:6",
+        "sample/tests/NimblePros.SampleToDo.FunctionalTests/Fixtures/SmtpServerFixture.cs:8"
+      ],
+      "used_by": [
+        "src/Clean.Architecture.AspireHost/AppHost.cs",
+        "MinimalClean/src/MinimalClean.Architecture.AspireHost/AppHost.cs",
+        "sample/src/NimblePros.SampleToDo.AspireHost/Program.cs",
+        "sample/tests/NimblePros.SampleToDo.FunctionalTests/Fixtures/SmtpServerFixture.cs::SmtpServerFixture"
+      ],
+      "how": "container jijiechen/papercut:latest declared in C# (AddContainer, or ContainerBuilder in the sample's functional tests), host ports 25 and 37408"
+    },
+    {
+      "name": "SMTP",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/Clean.Architecture.Web/appsettings.json:45",
+        "MinimalClean/src/MinimalClean.Architecture.Web/appsettings.json:25",
+        "src/Clean.Architecture.Infrastructure/Email/MailserverConfiguration.cs:5",
+        "MinimalClean/src/MinimalClean.Architecture.Web/Infrastructure/Email/MailserverConfiguration.cs:5",
+        "sample/src/NimblePros.SampleToDo.Infrastructure/Email/MailserverConfiguration.cs:7"
+      ],
+      "used_by": [
+        "src/Clean.Architecture.Infrastructure/Email/MimeKitEmailSender.cs::MimeKitEmailSender.SendEmailAsync",
+        "MinimalClean/src/MinimalClean.Architecture.Web/Infrastructure/Email/MimeKitEmailSender.cs::MimeKitEmailSender.SendEmailAsync",
+        "sample/src/NimblePros.SampleToDo.Infrastructure/Email/MimeKitEmailSender.cs::MimeKitEmailSender.SendEmailAsync",
+        "sample/src/NimblePros.SampleToDo.Infrastructure/Email/SmtpEmailSender.cs::SmtpEmailSender.SendEmailAsync"
+      ],
+      "how": "MailKit SmtpClient to Mailserver:Hostname and Mailserver:Port, localhost:25 by default"
+    },
+    {
+      "registry": "azure.applicationinsights",
+      "name": "Azure Application Insights",
+      "type": "servizio o API",
+      "declared_in": [
+        "sample/src/NimblePros.SampleToDo.Web/NimblePros.SampleToDo.Web.csproj:26",
+        "sample/Directory.Packages.props:45",
+        "sample/src/NimblePros.SampleToDo.Web/appsettings.json:31",
+        "src/Clean.Architecture.Web/appsettings.json:37"
+      ],
+      "used_by": [],
+      "how": "Serilog sink package of the sample's Web project; its configuration is commented out in both appsettings.json files, so nothing is sent"
+    },
+    {
+      "name": "Aspire Dashboard",
+      "type": "servizio o API",
+      "declared_in": [
+        "src/Clean.Architecture.AspireHost/Properties/launchSettings.json:12",
+        "MinimalClean/src/MinimalClean.Architecture.AspireHost/Properties/launchSettings.json:12",
+        "sample/src/NimblePros.SampleToDo.AspireHost/Properties/launchSettings.json:12"
+      ],
+      "used_by": [
+        "src/Clean.Architecture.ServiceDefaults/Extensions.cs::AddOpenTelemetryExporters",
+        "MinimalClean/src/MinimalClean.Architecture.ServiceDefaults/Extensions.cs::AddOpenTelemetryExporters",
+        "sample/src/NimblePros.SampleToDo.ServiceDefaults/Extensions.cs::AddOpenTelemetryExporters"
+      ],
+      "how": "OTLP exporter, on when OTEL_EXPORTER_OTLP_ENDPOINT is set (Aspire sets it for the projects it starts)"
+    },
+    {
+      "registry": "docker",
+      "name": "Docker",
+      "type": "altro",
+      "declared_in": [
+        "tests/Clean.Architecture.FunctionalTests/DockerEnvironment.cs:18",
+        "sample/src/NimblePros.SampleToDo.Infrastructure/Email/MimeKitEmailSender.cs:37"
+      ],
+      "used_by": [
+        "tests/Clean.Architecture.FunctionalTests/DockerEnvironment.cs::DockerEnvironment.EnsureLinuxContainersAvailableAsync",
+        "tests/Clean.Architecture.FunctionalTests/CustomWebApplicationFactory.cs::CustomWebApplicationFactory.InitializeAsync",
+        "sample/tests/NimblePros.SampleToDo.FunctionalTests/Fixtures/SmtpServerFixture.cs::SmtpServerFixture.InitializeAsync"
+      ],
+      "how": "container engine that Aspire and Testcontainers need; the Clean functional tests fall back to SQLite without it"
+    },
+    {
+      "registry": "github.actions",
+      "name": "GitHub Actions",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/cross-platform-build-test.yml",
+        ".github/workflows/cross-platform-build-test-minimal.yml",
+        ".github/workflows/codeql-analysis.yml",
+        ".github/workflows/docs-build.yml",
+        ".github/workflows/hugo-docs.yml",
+        ".github/workflows/publish-templates.yml",
+        ".github/workflows/publish.yml",
+        ".github/workflows/repro-bug.yml"
+      ],
+      "used_by": []
+    },
+    {
+      "registry": "nuget",
+      "name": "NuGet",
+      "type": "servizio o API",
+      "declared_in": [
+        "nuget.config:10",
+        "MinimalClean/nuget.config",
+        ".github/workflows/publish-templates.yml:144",
+        ".github/workflows/publish.yml:80",
+        "CleanArchitecture.nuspec:4",
+        "MinimalClean.nuspec:4"
+      ],
+      "used_by": []
+    },
+    {
+      "registry": "cloudflare.pages",
+      "name": "Cloudflare Pages",
+      "type": "servizio o API",
+      "declared_in": [
+        "docs/build.sh:4",
+        "docs/hugo.toml:5",
+        ".github/workflows/docs-build.yml:4"
+      ],
+      "used_by": []
+    },
+    {
+      "registry": "github.pages",
+      "name": "GitHub Pages",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/hugo-docs.yml:78"
+      ],
+      "used_by": []
+    },
+    {
+      "registry": "dependabot",
+      "name": "Dependabot",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/dependabot.yml:6"
+      ],
+      "used_by": []
+    },
+    {
+      "registry": "github.codeql",
+      "name": "GitHub CodeQL",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/codeql-analysis.yml:42",
+        ".github/workflows/codeql-analysis.yml:57"
+      ],
+      "used_by": []
+    }
+  ],
+  "entry_points": {
+    "route": [
+      {
+        "module": "Clean.Architecture.Web",
+        "method": "GET",
+        "path": "/Contributors",
+        "handler": "src/Clean.Architecture.Web/Contributors/List.cs::List",
+        "at": "src/Clean.Architecture.Web/Contributors/List.cs:14",
+        "sends": {
+          "message": "ListContributorsQuery",
+          "at": "src/Clean.Architecture.Web/Contributors/List.cs:51"
+        },
+        "handled_by": "src/Clean.Architecture.UseCases/Contributors/List/ListContributorsHandler.cs::ListContributorsHandler",
+        "auth": "anonymous"
+      },
+      {
+        "module": "Clean.Architecture.Web",
+        "method": "POST",
+        "path": "/Contributors",
+        "handler": "src/Clean.Architecture.Web/Contributors/Create.cs::Create",
+        "at": "src/Clean.Architecture.Web/Contributors/Create.cs:64",
+        "verb_at": "src/Clean.Architecture.Web/Contributors/Create.cs:25",
+        "sends": {
+          "message": "CreateContributorCommand",
+          "at": "src/Clean.Architecture.Web/Contributors/Create.cs:54"
+        },
+        "handled_by": "src/Clean.Architecture.UseCases/Contributors/Create/CreateContributorHandler.cs::CreateContributorHandler",
+        "auth": "anonymous"
+      },
+      {
+        "module": "Clean.Architecture.Web",
+        "method": "GET",
+        "path": "/Contributors/{ContributorId:int}",
+        "handler": "src/Clean.Architecture.Web/Contributors/GetById.cs::GetById",
+        "at": "src/Clean.Architecture.Web/Contributors/GetById.GetContributorByIdRequest.cs:5",
+        "verb_at": "src/Clean.Architecture.Web/Contributors/GetById.cs:18",
+        "sends": {
+          "message": "GetContributorByIdQuery",
+          "at": "src/Clean.Architecture.Web/Contributors/GetById.cs:47"
+        },
+        "handled_by": "src/Clean.Architecture.UseCases/Contributors/GetById/GetContributorByIdHandler.cs::GetContributorByIdHandler",
+        "auth": "anonymous"
+      },
+      {
+        "module": "Clean.Architecture.Web",
+        "method": "PUT",
+        "path": "/Contributors/{ContributorId:int}",
+        "handler": "src/Clean.Architecture.Web/Contributors/Update.cs::Update",
+        "at": "src/Clean.Architecture.Web/Contributors/Update.UpdateContributorRequest.cs:7",
+        "verb_at": "src/Clean.Architecture.Web/Contributors/Update.cs:20",
+        "sends": {
+          "message": "UpdateContributorCommand",
+          "at": "src/Clean.Architecture.Web/Contributors/Update.cs:55"
+        },
+        "handled_by": "src/Clean.Architecture.UseCases/Contributors/Update/UpdateContributorHandler.cs::UpdateContributorHandler",
+        "auth": "anonymous"
+      },
+      {
+        "module": "Clean.Architecture.Web",
+        "method": "DELETE",
+        "path": "/Contributors/{ContributorId:int}",
+        "handler": "src/Clean.Architecture.Web/Contributors/Delete.cs::Delete",
+        "at": "src/Clean.Architecture.Web/Contributors/Delete.DeleteContributorRequest.cs:5",
+        "verb_at": "src/Clean.Architecture.Web/Contributors/Delete.cs:19",
+        "sends": {
+          "message": "DeleteContributorCommand",
+          "at": "src/Clean.Architecture.Web/Contributors/Delete.cs:48"
+        },
+        "handled_by": "src/Clean.Architecture.UseCases/Contributors/Delete/DeleteContributorHandler.cs::DeleteContributorHandler",
+        "auth": "anonymous"
+      },
+      {
+        "module": "Clean.Architecture.ServiceDefaults",
+        "served_by": "Clean.Architecture.Web",
+        "method": "GET",
+        "path": "/health",
+        "handler": "src/Clean.Architecture.ServiceDefaults/Extensions.cs::MapDefaultEndpoints",
+        "at": "src/Clean.Architecture.ServiceDefaults/Extensions.cs:18",
+        "mapped_at": "src/Clean.Architecture.ServiceDefaults/Extensions.cs:116",
+        "only_in": "Development"
+      },
+      {
+        "module": "Clean.Architecture.ServiceDefaults",
+        "served_by": "Clean.Architecture.Web",
+        "method": "GET",
+        "path": "/alive",
+        "handler": "src/Clean.Architecture.ServiceDefaults/Extensions.cs::MapDefaultEndpoints",
+        "at": "src/Clean.Architecture.ServiceDefaults/Extensions.cs:19",
+        "mapped_at": "src/Clean.Architecture.ServiceDefaults/Extensions.cs:119",
+        "only_in": "Development"
+      },
+      {
+        "module": "Clean.Architecture.Web",
+        "method": "GET",
+        "path": "/openapi/{documentName}.json",
+        "handler": "src/Clean.Architecture.Web/Configurations/MiddlewareConfig.cs::UseAppMiddlewareAndSeedDatabase",
+        "at": "src/Clean.Architecture.Web/Configurations/MiddlewareConfig.cs:28",
+        "only_in": "Development",
+        "served_by_library": "FastEndpoints.Swagger"
+      },
+      {
+        "module": "Clean.Architecture.Web",
+        "method": "GET",
+        "path": "/swagger",
+        "handler": "src/Clean.Architecture.Web/Configurations/MiddlewareConfig.cs::UseAppMiddlewareAndSeedDatabase",
+        "at": "src/Clean.Architecture.Web/Configurations/MiddlewareConfig.cs:32",
+        "only_in": "Development",
+        "served_by_library": "FastEndpoints.Swagger"
+      },
+      {
+        "module": "Clean.Architecture.Web",
+        "method": "GET",
+        "path": "/scalar",
+        "literal": "MapScalarApiReference",
+        "handler": "src/Clean.Architecture.Web/Configurations/MiddlewareConfig.cs::UseAppMiddlewareAndSeedDatabase",
+        "at": "src/Clean.Architecture.Web/Configurations/MiddlewareConfig.cs:36",
+        "only_in": "Development",
+        "served_by_library": "Scalar.AspNetCore",
+        "path_from": "the library's default; the project writes it only as launchUrl (src/Clean.Architecture.Web/Properties/launchSettings.json:14)"
+      },
+      {
+        "module": "Clean.Architecture.Web",
+        "method": "GET",
+        "path": "/listservices",
+        "handler": "src/Clean.Architecture.Web/Configurations/OptionConfigs.cs::AddOptionConfigs",
+        "at": "src/Clean.Architecture.Web/Configurations/OptionConfigs.cs:29",
+        "only_in": "Development",
+        "served_by_library": "Ardalis.ListStartupServices"
+      },
+      {
+        "module": "MinimalClean.Architecture.Web",
+        "method": "GET",
+        "path": "/Products",
+        "handler": "MinimalClean/src/MinimalClean.Architecture.Web/ProductFeatures/List/ListEndpoint.cs::ListEndpoint",
+        "at": "MinimalClean/src/MinimalClean.Architecture.Web/ProductFeatures/List/ListEndpoint.cs:31",
+        "sends": {
+          "message": "ListProductsQuery",
+          "at": "MinimalClean/src/MinimalClean.Architecture.Web/ProductFeatures/List/ListEndpoint.cs:64"
+        },
+        "handled_by": "MinimalClean/src/MinimalClean.Architecture.Web/ProductFeatures/List/ListProductsHandler.cs::ListProductsHandler",
+        "auth": "anonymous"
+      },
+      {
+        "module": "MinimalClean.Architecture.Web",
+        "method": "POST",
+        "path": "/Products",
+        "handler": "MinimalClean/src/MinimalClean.Architecture.Web/ProductFeatures/Create/CreateEndpoint.cs::CreateEndpoint",
+        "at": "MinimalClean/src/MinimalClean.Architecture.Web/ProductFeatures/Create/CreateEndpoint.cs:23",
+        "sends": null,
+        "note": "no Mediator message: the endpoint writes through IRepository<Product> itself",
+        "auth": "anonymous"
+      },
+      {
+        "module": "MinimalClean.Architecture.Web",
+        "method": "GET",
+        "path": "/Products/{ProductId}",
+        "handler": "MinimalClean/src/MinimalClean.Architecture.Web/ProductFeatures/GetById/GetByIdEndpoint.cs::GetByIdEndpoint",
+        "at": "MinimalClean/src/MinimalClean.Architecture.Web/ProductFeatures/GetById/GetByIdEndpoint.cs:11",
+        "verb_at": "MinimalClean/src/MinimalClean.Architecture.Web/ProductFeatures/GetById/GetByIdEndpoint.cs:24",
+        "sends": {
+          "message": "GetProductQuery",
+          "at": "MinimalClean/src/MinimalClean.Architecture.Web/ProductFeatures/GetById/GetByIdEndpoint.cs:52"
+        },
+        "handled_by": "MinimalClean/src/MinimalClean.Architecture.Web/ProductFeatures/GetById/GetProductHandler.cs::GetProductHandler",
+        "auth": "anonymous"
+      },
+      {
+        "module": "MinimalClean.Architecture.Web",
+        "method": "POST",
+        "path": "/cart",
+        "handler": "MinimalClean/src/MinimalClean.Architecture.Web/CartFeatures/AddToCart/AddToCartEndpoint.cs::AddToCartEndpoint",
+        "at": "MinimalClean/src/MinimalClean.Architecture.Web/CartFeatures/AddToCart/AddToCartEndpoint.cs:9",
+        "verb_at": "MinimalClean/src/MinimalClean.Architecture.Web/CartFeatures/AddToCart/AddToCartEndpoint.cs:27",
+        "sends": {
+          "message": "AddToCartCommand",
+          "at": "MinimalClean/src/MinimalClean.Architecture.Web/CartFeatures/AddToCart/AddToCartEndpoint.cs:70"
+        },
+        "handled_by": "MinimalClean/src/MinimalClean.Architecture.Web/CartFeatures/AddToCart/AddToCartHandler.cs::AddToCartHandler",
+        "auth": "anonymous"
+      },
+      {
+        "module": "MinimalClean.Architecture.Web",
+        "method": "GET",
+        "path": "/cart/{CartId}",
+        "handler": "MinimalClean/src/MinimalClean.Architecture.Web/CartFeatures/GetById/GetByIdEndpoint.cs::GetByIdEndpoint",
+        "at": "MinimalClean/src/MinimalClean.Architecture.Web/CartFeatures/GetById/GetByIdEndpoint.cs:10",
+        "verb_at": "MinimalClean/src/MinimalClean.Architecture.Web/CartFeatures/GetById/GetByIdEndpoint.cs:24",
+        "sends": {
+          "message": "GetCartQuery",
+          "at": "MinimalClean/src/MinimalClean.Architecture.Web/CartFeatures/GetById/GetByIdEndpoint.cs:62"
+        },
+        "handled_by": "MinimalClean/src/MinimalClean.Architecture.Web/CartFeatures/GetById/GetCartHandler.cs::GetCartHandler",
+        "auth": "anonymous"
+      },
+      {
+        "module": "MinimalClean.Architecture.Web",
+        "method": "POST",
+        "path": "/cart/{CartId}/checkout",
+        "handler": "MinimalClean/src/MinimalClean.Architecture.Web/CartFeatures/Checkout/CheckoutEndpoint.cs::CheckoutEndpoint",
+        "at": "MinimalClean/src/MinimalClean.Architecture.Web/CartFeatures/Checkout/CheckoutEndpoint.cs:10",
+        "verb_at": "MinimalClean/src/MinimalClean.Architecture.Web/CartFeatures/Checkout/CheckoutEndpoint.cs:28",
+        "sends": {
+          "message": "CheckoutCommand",
+          "at": "MinimalClean/src/MinimalClean.Architecture.Web/CartFeatures/Checkout/CheckoutEndpoint.cs:65"
+        },
+        "handled_by": "MinimalClean/src/MinimalClean.Architecture.Web/CartFeatures/Checkout/CheckoutHandler.cs::CheckoutHandler",
+        "auth": "anonymous"
+      },
+      {
+        "module": "MinimalClean.Architecture.ServiceDefaults",
+        "served_by": "MinimalClean.Architecture.Web",
+        "method": "GET",
+        "path": "/health",
+        "handler": "MinimalClean/src/MinimalClean.Architecture.ServiceDefaults/Extensions.cs::MapDefaultEndpoints",
+        "at": "MinimalClean/src/MinimalClean.Architecture.ServiceDefaults/Extensions.cs:18",
+        "mapped_at": "MinimalClean/src/MinimalClean.Architecture.ServiceDefaults/Extensions.cs:116",
+        "only_in": "Development"
+      },
+      {
+        "module": "MinimalClean.Architecture.ServiceDefaults",
+        "served_by": "MinimalClean.Architecture.Web",
+        "method": "GET",
+        "path": "/alive",
+        "handler": "MinimalClean/src/MinimalClean.Architecture.ServiceDefaults/Extensions.cs::MapDefaultEndpoints",
+        "at": "MinimalClean/src/MinimalClean.Architecture.ServiceDefaults/Extensions.cs:19",
+        "mapped_at": "MinimalClean/src/MinimalClean.Architecture.ServiceDefaults/Extensions.cs:119",
+        "only_in": "Development"
+      },
+      {
+        "module": "MinimalClean.Architecture.Web",
+        "method": "GET",
+        "path": "/openapi/{documentName}.json",
+        "handler": "MinimalClean/src/MinimalClean.Architecture.Web/Configurations/MiddlewareConfig.cs::UseAppMiddlewareAndSeedDatabase",
+        "at": "MinimalClean/src/MinimalClean.Architecture.Web/Configurations/MiddlewareConfig.cs:32",
+        "only_in": "Development",
+        "served_by_library": "FastEndpoints.Swagger"
+      },
+      {
+        "module": "MinimalClean.Architecture.Web",
+        "method": "GET",
+        "path": "/scalar",
+        "literal": "MapScalarApiReference",
+        "handler": "MinimalClean/src/MinimalClean.Architecture.Web/Configurations/MiddlewareConfig.cs::UseAppMiddlewareAndSeedDatabase",
+        "at": "MinimalClean/src/MinimalClean.Architecture.Web/Configurations/MiddlewareConfig.cs:34",
+        "only_in": "Development",
+        "served_by_library": "Scalar.AspNetCore",
+        "path_from": "the library's default; the project writes it only as launchUrl (MinimalClean/src/MinimalClean.Architecture.Web/Properties/launchSettings.json:6)"
+      },
+      {
+        "module": "MinimalClean.Architecture.Web",
+        "method": "GET",
+        "path": "/listservices",
+        "handler": "MinimalClean/src/MinimalClean.Architecture.Web/Configurations/OptionConfigs.cs::AddOptionConfigs",
+        "at": "MinimalClean/src/MinimalClean.Architecture.Web/Configurations/OptionConfigs.cs:30",
+        "only_in": "Development",
+        "served_by_library": "Ardalis.ListStartupServices"
+      },
+      {
+        "module": "NimblePros.SampleToDo.Web",
+        "method": "GET",
+        "path": "/Contributors",
+        "handler": "sample/src/NimblePros.SampleToDo.Web/Contributors/List.cs::List",
+        "at": "sample/src/NimblePros.SampleToDo.Web/Contributors/List.cs:13",
+        "sends": {
+          "message": "ListContributorsQuery",
+          "at": "sample/src/NimblePros.SampleToDo.Web/Contributors/List.cs:50"
+        },
+        "handled_by": "sample/src/NimblePros.SampleToDo.UseCases/Contributors/Queries/List/ListContributorsHandler.cs::ListContributorsHandler",
+        "cached": true,
+        "auth": "anonymous"
+      },
+      {
+        "module": "NimblePros.SampleToDo.Web",
+        "method": "POST",
+        "path": "/Contributors",
+        "handler": "sample/src/NimblePros.SampleToDo.Web/Contributors/Create.cs::Create",
+        "at": "sample/src/NimblePros.SampleToDo.Web/Contributors/Create.cs:63",
+        "verb_at": "sample/src/NimblePros.SampleToDo.Web/Contributors/Create.cs:24",
+        "sends": {
+          "message": "CreateContributorCommand",
+          "at": "sample/src/NimblePros.SampleToDo.Web/Contributors/Create.cs:53"
+        },
+        "handled_by": "sample/src/NimblePros.SampleToDo.UseCases/Contributors/Commands/Create/CreateContributorHandler.cs::CreateContributorHandler",
+        "auth": "anonymous"
+      },
+      {
+        "module": "NimblePros.SampleToDo.Web",
+        "method": "GET",
+        "path": "/Contributors/{ContributorId:int}",
+        "handler": "sample/src/NimblePros.SampleToDo.Web/Contributors/GetById.cs::GetById",
+        "at": "sample/src/NimblePros.SampleToDo.Web/Contributors/GetById.GetContributorByIdRequest.cs:5",
+        "verb_at": "sample/src/NimblePros.SampleToDo.Web/Contributors/GetById.cs:16",
+        "sends": {
+          "message": "GetContributorByIdQuery",
+          "at": "sample/src/NimblePros.SampleToDo.Web/Contributors/GetById.cs:45"
+        },
+        "handled_by": "sample/src/NimblePros.SampleToDo.UseCases/Contributors/Queries/GetById/GetContributorByIdHandler.cs::GetContributorByIdHandler",
+        "cached": true,
+        "auth": "anonymous"
+      },
+      {
+        "module": "NimblePros.SampleToDo.Web",
+        "method": "PUT",
+        "path": "/Contributors/{ContributorId:int}",
+        "handler": "sample/src/NimblePros.SampleToDo.Web/Contributors/Update.cs::Update",
+        "at": "sample/src/NimblePros.SampleToDo.Web/Contributors/Update.UpdateContributorRequest.cs:7",
+        "verb_at": "sample/src/NimblePros.SampleToDo.Web/Contributors/Update.cs:18",
+        "sends": {
+          "message": "UpdateContributorCommand",
+          "at": "sample/src/NimblePros.SampleToDo.Web/Contributors/Update.cs:53"
+        },
+        "handled_by": "sample/src/NimblePros.SampleToDo.UseCases/Contributors/Commands/Update/UpdateContributorHandler.cs::UpdateContributorHandler",
+        "auth": "anonymous"
+      },
+      {
+        "module": "NimblePros.SampleToDo.Web",
+        "method": "DELETE",
+        "path": "/Contributors/{ContributorId:int}",
+        "handler": "sample/src/NimblePros.SampleToDo.Web/Contributors/Delete.cs::Delete",
+        "at": "sample/src/NimblePros.SampleToDo.Web/Contributors/Delete.DeleteContributorRequest.cs:5",
+        "verb_at": "sample/src/NimblePros.SampleToDo.Web/Contributors/Delete.cs:18",
+        "sends": {
+          "message": "DeleteContributorCommand",
+          "at": "sample/src/NimblePros.SampleToDo.Web/Contributors/Delete.cs:47"
+        },
+        "handled_by": "sample/src/NimblePros.SampleToDo.UseCases/Contributors/Commands/Delete/DeleteContributorHandler.cs::DeleteContributorHandler",
+        "auth": "anonymous"
+      },
+      {
+        "module": "NimblePros.SampleToDo.Web",
+        "method": "GET",
+        "path": "/Projects",
+        "literal": "/{nameof(Project)}s",
+        "handler": "sample/src/NimblePros.SampleToDo.Web/Projects/List.cs::List",
+        "at": "sample/src/NimblePros.SampleToDo.Web/Projects/List.cs:14",
+        "sends": {
+          "message": "ListProjectsShallowQuery",
+          "at": "sample/src/NimblePros.SampleToDo.Web/Projects/List.cs:51"
+        },
+        "handled_by": "sample/src/NimblePros.SampleToDo.UseCases/Projects/ListShallow/ListProjectsShallowHandler.cs::ListProjectsShallowHandler",
+        "cached": true,
+        "auth": "anonymous"
+      },
+      {
+        "module": "NimblePros.SampleToDo.Web",
+        "method": "POST",
+        "path": "/Projects",
+        "handler": "sample/src/NimblePros.SampleToDo.Web/Projects/Create.cs::Create",
+        "at": "sample/src/NimblePros.SampleToDo.Web/Projects/Create.CreateProjectRequest.cs:7",
+        "verb_at": "sample/src/NimblePros.SampleToDo.Web/Projects/Create.cs:14",
+        "sends": {
+          "message": "CreateProjectCommand",
+          "at": "sample/src/NimblePros.SampleToDo.Web/Projects/Create.cs:43"
+        },
+        "handled_by": "sample/src/NimblePros.SampleToDo.UseCases/Projects/Create/CreateProjectHandler.cs::CreateProjectHandler",
+        "auth": "anonymous"
+      },
+      {
+        "module": "NimblePros.SampleToDo.Web",
+        "method": "GET",
+        "path": "/Projects/{ProjectId:int}",
+        "handler": "sample/src/NimblePros.SampleToDo.Web/Projects/GetById.cs::GetById",
+        "at": "sample/src/NimblePros.SampleToDo.Web/Projects/GetById.GetProjectByIdRequest.cs:6",
+        "verb_at": "sample/src/NimblePros.SampleToDo.Web/Projects/GetById.cs:16",
+        "sends": {
+          "message": "GetProjectWithAllItemsQuery",
+          "at": "sample/src/NimblePros.SampleToDo.Web/Projects/GetById.cs:53"
+        },
+        "handled_by": "sample/src/NimblePros.SampleToDo.UseCases/Projects/GetWithAllItems/GetProjectWithAllItemsHandler.cs::GetProjectWithAllItemsHandler",
+        "cached": true,
+        "auth": "anonymous"
+      },
+      {
+        "module": "NimblePros.SampleToDo.Web",
+        "method": "PUT",
+        "path": "/Projects/{ProjectId:int}",
+        "handler": "sample/src/NimblePros.SampleToDo.Web/Projects/Update.cs::Update",
+        "at": "sample/src/NimblePros.SampleToDo.Web/Projects/Update.UpdateProjectRequest.cs:7",
+        "verb_at": "sample/src/NimblePros.SampleToDo.Web/Projects/Update.cs:18",
+        "sends": {
+          "message": "UpdateProjectCommand",
+          "at": "sample/src/NimblePros.SampleToDo.Web/Projects/Update.cs:53"
+        },
+        "handled_by": "sample/src/NimblePros.SampleToDo.UseCases/Projects/Update/UpdateProjectHandler.cs::UpdateProjectHandler",
+        "auth": "anonymous"
+      },
+      {
+        "module": "NimblePros.SampleToDo.Web",
+        "method": "DELETE",
+        "path": "/Projects/{ProjectId:int}",
+        "handler": "sample/src/NimblePros.SampleToDo.Web/Projects/Delete.cs::Delete",
+        "at": "sample/src/NimblePros.SampleToDo.Web/Projects/Delete.DeleteProjectRequest.cs:5",
+        "verb_at": "sample/src/NimblePros.SampleToDo.Web/Projects/Delete.cs:18",
+        "sends": {
+          "message": "DeleteProjectCommand",
+          "at": "sample/src/NimblePros.SampleToDo.Web/Projects/Delete.cs:47"
+        },
+        "handled_by": "sample/src/NimblePros.SampleToDo.UseCases/Projects/Delete/DeleteProjectHandler.cs::DeleteProjectHandler",
+        "auth": "anonymous"
+      },
+      {
+        "module": "NimblePros.SampleToDo.Web",
+        "method": "POST",
+        "path": "/Projects/{ProjectId:int}/ToDoItems",
+        "handler": "sample/src/NimblePros.SampleToDo.Web/Projects/CreateToDoItem.cs::Create",
+        "at": "sample/src/NimblePros.SampleToDo.Web/Projects/CreateToDoItem.CreateToDoItemRequest.cs:8",
+        "verb_at": "sample/src/NimblePros.SampleToDo.Web/Projects/CreateToDoItem.cs:19",
+        "sends": {
+          "message": "AddToDoItemCommand",
+          "at": "sample/src/NimblePros.SampleToDo.Web/Projects/CreateToDoItem.cs:60"
+        },
+        "handled_by": "sample/src/NimblePros.SampleToDo.UseCases/Projects/AddToDoItem/AddToDoItemHandler.cs::AddToDoItemHandler",
+        "auth": "anonymous"
+      },
+      {
+        "module": "NimblePros.SampleToDo.Web",
+        "method": "POST",
+        "path": "/Projects/{ProjectId:int}/ToDoItems/{ToDoItemId:int}",
+        "handler": "sample/src/NimblePros.SampleToDo.Web/Projects/MarkItemComplete.cs::MarkItemComplete",
+        "at": "sample/src/NimblePros.SampleToDo.Web/Projects/MarkItemComplete.MarkItemCompleteRequest.cs:8",
+        "verb_at": "sample/src/NimblePros.SampleToDo.Web/Projects/MarkItemComplete.cs:15",
+        "sends": {
+          "message": "MarkToDoItemCompleteCommand",
+          "at": "sample/src/NimblePros.SampleToDo.Web/Projects/MarkItemComplete.cs:32"
+        },
+        "handled_by": "sample/src/NimblePros.SampleToDo.UseCases/Projects/MarkToDoItemComplete/MarkToDoItemCompleteHandler.cs::MarkToDoItemCompleteHandler",
+        "auth": "anonymous"
+      },
+      {
+        "module": "NimblePros.SampleToDo.Web",
+        "method": "GET",
+        "path": "/Projects/{ProjectId}/IncompleteItems",
+        "handler": "sample/src/NimblePros.SampleToDo.Web/Projects/ListIncompleteItems.cs::ListIncompleteItems",
+        "at": "sample/src/NimblePros.SampleToDo.Web/Projects/ListIncompleteItems.ListIncompleteItemsRequest.cs:7",
+        "verb_at": "sample/src/NimblePros.SampleToDo.Web/Projects/ListIncompleteItems.cs:19",
+        "sends": {
+          "message": "ListIncompleteItemsByProjectQuery",
+          "at": "sample/src/NimblePros.SampleToDo.Web/Projects/ListIncompleteItems.cs:27"
+        },
+        "handled_by": "sample/src/NimblePros.SampleToDo.UseCases/Projects/ListIncompleteItems/ListIncompleteItemsByProjectHandler.cs::ListIncompleteItemsByProjectHandler",
+        "cached": true,
+        "auth": "anonymous"
+      },
+      {
+        "module": "NimblePros.SampleToDo.ServiceDefaults",
+        "served_by": "NimblePros.SampleToDo.Web",
+        "method": "GET",
+        "path": "/health",
+        "handler": "sample/src/NimblePros.SampleToDo.ServiceDefaults/Extensions.cs::MapDefaultEndpoints",
+        "at": "sample/src/NimblePros.SampleToDo.ServiceDefaults/Extensions.cs:18",
+        "mapped_at": "sample/src/NimblePros.SampleToDo.ServiceDefaults/Extensions.cs:116",
+        "only_in": "Development"
+      },
+      {
+        "module": "NimblePros.SampleToDo.ServiceDefaults",
+        "served_by": "NimblePros.SampleToDo.Web",
+        "method": "GET",
+        "path": "/alive",
+        "handler": "sample/src/NimblePros.SampleToDo.ServiceDefaults/Extensions.cs::MapDefaultEndpoints",
+        "at": "sample/src/NimblePros.SampleToDo.ServiceDefaults/Extensions.cs:19",
+        "mapped_at": "sample/src/NimblePros.SampleToDo.ServiceDefaults/Extensions.cs:119",
+        "only_in": "Development"
+      },
+      {
+        "module": "NimblePros.SampleToDo.Web",
+        "method": "GET",
+        "path": "/swagger",
+        "literal": "UseSwaggerGen",
+        "handler": "sample/src/NimblePros.SampleToDo.Web/Configurations/MiddlewareConfig.cs::UseAppMiddleware",
+        "at": "sample/src/NimblePros.SampleToDo.Web/Configurations/MiddlewareConfig.cs:24",
+        "served_by_library": "FastEndpoints.Swagger",
+        "path_from": "the library's default; the project writes it only as launchUrl (sample/src/NimblePros.SampleToDo.Web/Properties/launchSettings.json:14)"
+      },
+      {
+        "module": "NimblePros.SampleToDo.Web",
+        "method": "GET",
+        "path": "/listservices",
+        "handler": "sample/src/NimblePros.SampleToDo.Web/Program.cs::Main",
+        "at": "sample/src/NimblePros.SampleToDo.Web/Program.cs:59",
+        "only_in": "Development",
+        "served_by_library": "Ardalis.ListStartupServices"
+      }
+    ],
+    "page": [],
+    "action": [],
+    "main": [
+      {
+        "module": "Clean.Architecture.Web",
+        "symbol": "src/Clean.Architecture.Web/Program.cs::Program",
+        "how": "top-level statements; WebApplication.CreateBuilder, then app.Run()",
+        "at": "src/Clean.Architecture.Web/Program.cs:34"
+      },
+      {
+        "module": "Clean.Architecture.AspireHost",
+        "symbol": "src/Clean.Architecture.AspireHost/AppHost.cs",
+        "how": "top-level statements; DistributedApplication.CreateBuilder: the entry that starts the Clean variant whole",
+        "at": "src/Clean.Architecture.AspireHost/AppHost.cs:3",
+        "pointed_by": [
+          "aspire.config.json",
+          ".aspire/settings.json"
+        ]
+      },
+      {
+        "module": "MinimalClean.Architecture.Web",
+        "symbol": "MinimalClean/src/MinimalClean.Architecture.Web/Program.cs::Program",
+        "how": "top-level statements; WebApplication.CreateBuilder, then app.Run()",
+        "at": "MinimalClean/src/MinimalClean.Architecture.Web/Program.cs:31"
+      },
+      {
+        "module": "MinimalClean.Architecture.AspireHost",
+        "symbol": "MinimalClean/src/MinimalClean.Architecture.AspireHost/AppHost.cs",
+        "how": "top-level statements; DistributedApplication.CreateBuilder: the entry that starts the MinimalClean variant whole",
+        "at": "MinimalClean/src/MinimalClean.Architecture.AspireHost/AppHost.cs:3"
+      },
+      {
+        "module": "NimblePros.SampleToDo.Web",
+        "symbol": "sample/src/NimblePros.SampleToDo.Web/Program.cs::Program.Main",
+        "how": "static async Main",
+        "at": "sample/src/NimblePros.SampleToDo.Web/Program.cs:101"
+      },
+      {
+        "module": "NimblePros.SampleToDo.AspireHost",
+        "symbol": "sample/src/NimblePros.SampleToDo.AspireHost/Program.cs",
+        "how": "top-level statements; DistributedApplication.CreateBuilder: the entry that starts the sample whole (Papercut and the Web project, no database container)",
+        "at": "sample/src/NimblePros.SampleToDo.AspireHost/Program.cs:3"
+      },
+      {
+        "module": "MinimalClean.Architecture.Web",
+        "symbol": "MinimalClean/src/MinimalClean.Architecture.Web/Infrastructure/Data/AppDbContextFactory.cs::AppDbContextFactory.CreateDbContext",
+        "how": "design-time entry of the EF Core tools (dotnet ef), not used at run time",
+        "at": "MinimalClean/src/MinimalClean.Architecture.Web/Infrastructure/Data/AppDbContextFactory.cs:21"
+      }
+    ],
+    "resource": [
+      {
+        "module": "Clean.Architecture.AspireHost",
+        "name": "sqlserver",
+        "kind": "SQL Server container, persistent lifetime",
+        "at": "src/Clean.Architecture.AspireHost/AppHost.cs:6"
+      },
+      {
+        "module": "Clean.Architecture.AspireHost",
+        "name": "cleanarchitecture",
+        "kind": "database of sqlserver; its name is the connection string name the Web project reads",
+        "at": "src/Clean.Architecture.AspireHost/AppHost.cs:10",
+        "read_at": "src/Clean.Architecture.Infrastructure/InfrastructureServiceExtensions.cs:22"
+      },
+      {
+        "module": "Clean.Architecture.AspireHost",
+        "name": "papercut",
+        "kind": "container jijiechen/papercut:latest, endpoints smtp (25) and ui (37408)",
+        "at": "src/Clean.Architecture.AspireHost/AppHost.cs:13"
+      },
+      {
+        "module": "Clean.Architecture.AspireHost",
+        "name": "web",
+        "kind": "project Clean.Architecture.Web, with the database reference, waits for the database and papercut",
+        "at": "src/Clean.Architecture.AspireHost/AppHost.cs:29"
+      },
+      {
+        "module": "MinimalClean.Architecture.AspireHost",
+        "name": "sqlserver",
+        "kind": "SQL Server container, persistent lifetime",
+        "at": "MinimalClean/src/MinimalClean.Architecture.AspireHost/AppHost.cs:6"
+      },
+      {
+        "module": "MinimalClean.Architecture.AspireHost",
+        "name": "AppDb",
+        "kind": "database of sqlserver; its name is the connection string name the Web project reads",
+        "at": "MinimalClean/src/MinimalClean.Architecture.AspireHost/AppHost.cs:10",
+        "read_at": "MinimalClean/src/MinimalClean.Architecture.Web/Infrastructure/InfrastructureServiceExtensions.cs:16"
+      },
+      {
+        "module": "MinimalClean.Architecture.AspireHost",
+        "name": "papercut",
+        "kind": "container jijiechen/papercut:latest, endpoints smtp (25) and ui (37408)",
+        "at": "MinimalClean/src/MinimalClean.Architecture.AspireHost/AppHost.cs:13"
+      },
+      {
+        "module": "MinimalClean.Architecture.AspireHost",
+        "name": "web",
+        "kind": "project MinimalClean.Architecture.Web, with the database reference, at https://localhost:57379",
+        "at": "MinimalClean/src/MinimalClean.Architecture.AspireHost/AppHost.cs:29"
+      },
+      {
+        "module": "NimblePros.SampleToDo.AspireHost",
+        "name": "papercut",
+        "kind": "container jijiechen/papercut:latest, endpoints smtp (25) and ui (37408)",
+        "at": "sample/src/NimblePros.SampleToDo.AspireHost/Program.cs:6"
+      },
+      {
+        "module": "NimblePros.SampleToDo.AspireHost",
+        "name": "web",
+        "kind": "project NimblePros.SampleToDo.Web, with an HTTP health check on /health",
+        "at": "sample/src/NimblePros.SampleToDo.AspireHost/Program.cs:22"
+      }
+    ],
+    "hook": [
+      {
+        "module": "Clean.Architecture.Web",
+        "what": "Mediator pipeline behavior LoggingBehavior around every command and query (the class comes from a package, not from the repository)",
+        "at": "src/Clean.Architecture.Web/Configurations/MediatorConfig.cs:32"
+      },
+      {
+        "module": "Clean.Architecture.Infrastructure",
+        "what": "EF Core SaveChanges interceptor that dispatches the domain events of the saved entities",
+        "symbol": "src/Clean.Architecture.Infrastructure/Data/EventDispatcherInterceptor.cs::EventDispatchInterceptor.SavedChangesAsync",
+        "at": "src/Clean.Architecture.Infrastructure/InfrastructureServiceExtensions.cs:45"
+      },
+      {
+        "module": "Clean.Architecture.Web",
+        "what": "at start: migrations (SQL Server) or EnsureCreated (SQLite), then the seed, in Development or with Database:ApplyMigrationsOnStartup",
+        "symbol": "src/Clean.Architecture.Web/Configurations/MiddlewareConfig.cs::UseAppMiddlewareAndSeedDatabase",
+        "at": "src/Clean.Architecture.Web/Program.cs:30"
+      },
+      {
+        "module": "MinimalClean.Architecture.Web",
+        "what": "Mediator pipeline behavior LoggingBehavior",
+        "symbol": "MinimalClean/src/MinimalClean.Architecture.Web/Configurations/LoggingBehavior.cs::LoggingBehavior.Handle",
+        "at": "MinimalClean/src/MinimalClean.Architecture.Web/Configurations/MediatorConfig.cs:24"
+      },
+      {
+        "module": "MinimalClean.Architecture.Web",
+        "what": "EF Core SaveChanges interceptor that dispatches domain events of saved entities",
+        "symbol": "MinimalClean/src/MinimalClean.Architecture.Web/Infrastructure/Data/EventDispatcherInterceptor.cs::EventDispatchInterceptor.SavedChangesAsync",
+        "at": "MinimalClean/src/MinimalClean.Architecture.Web/Infrastructure/InfrastructureServiceExtensions.cs:27"
+      },
+      {
+        "module": "MinimalClean.Architecture.Web",
+        "what": "at start: drop the database when DatabaseOptions:RecreateOnStartup is true in Development, apply the migrations, seed the products",
+        "symbol": "MinimalClean/src/MinimalClean.Architecture.Web/Configurations/MiddlewareConfig.cs::SeedDatabase",
+        "at": "MinimalClean/src/MinimalClean.Architecture.Web/Configurations/MiddlewareConfig.cs:39"
+      },
+      {
+        "module": "NimblePros.SampleToDo.Web",
+        "what": "Mediator pipeline behavior LoggingBehavior around every command and query",
+        "symbol": "sample/src/NimblePros.SampleToDo.Web/LoggingBehavior.cs::LoggingBehavior.Handle",
+        "at": "sample/src/NimblePros.SampleToDo.Web/Configurations/MediatorConfig.cs:31"
+      },
+      {
+        "module": "NimblePros.SampleToDo.Web",
+        "what": "Mediator pipeline behavior CachingBehavior (IMemoryCache for ICacheable queries)",
+        "symbol": "sample/src/NimblePros.SampleToDo.Web/CachingBehavior.cs::CachingBehavior.Handle",
+        "at": "sample/src/NimblePros.SampleToDo.Web/Configurations/MediatorConfig.cs:32"
+      },
+      {
+        "module": "NimblePros.SampleToDo.Infrastructure",
+        "what": "EF Core SaveChanges interceptor that dispatches the domain events of the saved entities",
+        "symbol": "sample/src/NimblePros.SampleToDo.Infrastructure/Data/EventDispatchInterceptor.cs::EventDispatchInterceptor.SavedChangesAsync",
+        "at": "sample/src/NimblePros.SampleToDo.Infrastructure/InfrastructureServiceExtensions.cs:51"
+      },
+      {
+        "module": "NimblePros.SampleToDo.Web",
+        "what": "global exception handler: every unhandled exception becomes a 500 problem document",
+        "symbol": "sample/src/NimblePros.SampleToDo.Web/Configurations/GlobalExceptionHandler.cs::GlobalExceptionHandler.TryHandleAsync",
+        "at": "sample/src/NimblePros.SampleToDo.Web/Configurations/OptionConfigs.cs:22"
+      },
+      {
+        "module": "NimblePros.SampleToDo.Web",
+        "what": "request localization (en, fr, fa) with the JSON files of i18n/",
+        "at": "sample/src/NimblePros.SampleToDo.Web/Program.cs:96"
+      },
+      {
+        "module": "NimblePros.SampleToDo.Web",
+        "what": "at start: EnsureCreated, then the seed when there is no ToDo item (the seed deletes what is there)",
+        "symbol": "sample/src/NimblePros.SampleToDo.Web/Configurations/MiddlewareConfig.cs::SeedDatabase",
+        "at": "sample/src/NimblePros.SampleToDo.Web/Configurations/MiddlewareConfig.cs:28"
+      }
+    ],
+    "scheduled": [],
+    "event": [
+      {
+        "what": "Cross-Platform Build & Test (Clean Architecture): push to any branch on the listed paths, every pull request, or by hand; jobs build-and-test (three OS) and build-and-test-sample (Ubuntu)",
+        "at": ".github/workflows/cross-platform-build-test.yml:4",
+        "runs_in": "GitHub Actions"
+      },
+      {
+        "what": "Cross-Platform Build & Test (MinimalClean): push or pull request that touches MinimalClean/, or by hand; build only",
+        "at": ".github/workflows/cross-platform-build-test-minimal.yml:4",
+        "runs_in": "GitHub Actions"
+      },
+      {
+        "what": "CodeQL Analysis: monthly cron (0 8 1 * *) or by hand",
+        "at": ".github/workflows/codeql-analysis.yml:15",
+        "runs_in": "GitHub Actions"
+      },
+      {
+        "what": "Docs: push to main or pull request that touches docs/, or by hand; runs docs/build.sh",
+        "at": ".github/workflows/docs-build.yml:12",
+        "runs_in": "GitHub Actions"
+      },
+      {
+        "what": "Deploy docs redirect to GitHub Pages: push to main that touches the workflow, or by hand",
+        "at": ".github/workflows/hugo-docs.yml:9",
+        "runs_in": "GitHub Actions"
+      },
+      {
+        "what": "Publish Templates to NuGet: tag v*, release published, or by hand with the choice of the templates",
+        "at": ".github/workflows/publish-templates.yml:7",
+        "runs_in": "GitHub Actions"
+      },
+      {
+        "what": "Publish to Nuget: tag v*, release published, or by hand (the Clean template only)",
+        "at": ".github/workflows/publish.yml:7",
+        "runs_in": "GitHub Actions"
+      },
+      {
+        "what": "Bug Reproduction Video: pull request labeled bug from a branch of the repository, or by hand",
+        "at": ".github/workflows/repro-bug.yml:4",
+        "runs_in": "GitHub Actions"
+      },
+      {
+        "what": "Dependabot: daily NuGet updates for /, /MinimalClean and /sample",
+        "at": ".github/dependabot.yml:6",
+        "runs_in": "Dependabot"
+      },
+      {
+        "what": "Cloudflare Pages Git integration: builds docs with build.sh and deploys (the configuration lives in Cloudflare, outside the repository)",
+        "at": "docs/build.sh:4",
+        "runs_in": "Cloudflare Pages"
+      },
+      {
+        "kind": "domain_event",
+        "module": "Clean.Architecture.Core",
+        "event": "ContributorNameUpdatedEvent",
+        "raised_at": "src/Clean.Architecture.Core/ContributorAggregate/Contributor.cs:21",
+        "dispatched_at": "src/Clean.Architecture.Infrastructure/Data/EventDispatcherInterceptor.cs:27",
+        "handler": "src/Clean.Architecture.Core/ContributorAggregate/Handlers/ContributorNameUpdatedEmailNotificationHandler.cs::ContributorNameUpdatedEmailNotificationHandler",
+        "at": "src/Clean.Architecture.Core/ContributorAggregate/Handlers/ContributorNameUpdatedEmailNotificationHandler.cs:10",
+        "does": "sends an email through IEmailSender"
+      },
+      {
+        "kind": "domain_event",
+        "module": "Clean.Architecture.Core",
+        "event": "ContributorDeletedEvent",
+        "raised_at": "src/Clean.Architecture.Core/Services/DeleteContributorService.cs:26",
+        "dispatched_at": "src/Clean.Architecture.Core/Services/DeleteContributorService.cs:26",
+        "handler": "src/Clean.Architecture.Core/ContributorAggregate/Handlers/ContributorDeletedHandler.cs::ContributorDeletedHandler",
+        "at": "src/Clean.Architecture.Core/ContributorAggregate/Handlers/ContributorDeletedHandler.cs:9",
+        "does": "sends an email through IEmailSender"
+      },
+      {
+        "kind": "domain_event",
+        "module": "NimblePros.SampleToDo.Core",
+        "event": "ContributorNameUpdatedEvent",
+        "raised_at": "sample/src/NimblePros.SampleToDo.Core/ContributorAggregate/Contributor.cs:18",
+        "dispatched_at": "sample/src/NimblePros.SampleToDo.Infrastructure/Data/EventDispatchInterceptor.cs:28",
+        "handler": "sample/src/NimblePros.SampleToDo.Core/ContributorAggregate/Handlers/ContributorNameUpdatedEventLoggingHandler.cs::ContributorNameUpdatedEventLoggingHandler",
+        "at": "sample/src/NimblePros.SampleToDo.Core/ContributorAggregate/Handlers/ContributorNameUpdatedEventLoggingHandler.cs:11",
+        "does": "logs"
+      },
+      {
+        "kind": "domain_event",
+        "module": "NimblePros.SampleToDo.Core",
+        "event": "ContributorDeletedEvent",
+        "raised_at": "sample/src/NimblePros.SampleToDo.Core/Services/DeleteContributorService.cs:31",
+        "dispatched_at": "sample/src/NimblePros.SampleToDo.Core/Services/DeleteContributorService.cs:31",
+        "handler": "sample/src/NimblePros.SampleToDo.Core/ContributorAggregate/Handlers/ContributorDeletedHandler.cs::ContributorDeletedHandler",
+        "at": "sample/src/NimblePros.SampleToDo.Core/ContributorAggregate/Handlers/ContributorDeletedHandler.cs:20",
+        "does": "removes the deleted contributor from the items of every project"
+      },
+      {
+        "kind": "domain_event",
+        "module": "NimblePros.SampleToDo.Core",
+        "event": "NewItemAddedEvent",
+        "raised_at": "sample/src/NimblePros.SampleToDo.Core/ProjectAggregate/Project.cs:24",
+        "dispatched_at": "sample/src/NimblePros.SampleToDo.Infrastructure/Data/EventDispatchInterceptor.cs:28",
+        "handler": "sample/src/NimblePros.SampleToDo.Core/ProjectAggregate/Handlers/NewItemAddedLoggingHandler.cs::NewItemAddedLoggingHandler",
+        "at": "sample/src/NimblePros.SampleToDo.Core/ProjectAggregate/Handlers/NewItemAddedLoggingHandler.cs:11",
+        "does": "logs"
+      },
+      {
+        "kind": "domain_event",
+        "module": "NimblePros.SampleToDo.Core",
+        "event": "ToDoItemCompletedEvent",
+        "raised_at": "sample/src/NimblePros.SampleToDo.Core/ProjectAggregate/ToDoItem.cs:36",
+        "dispatched_at": "sample/src/NimblePros.SampleToDo.Infrastructure/Data/EventDispatchInterceptor.cs:28",
+        "handler": "sample/src/NimblePros.SampleToDo.Core/ProjectAggregate/Handlers/ItemCompletedEmailNotificationHandler.cs::ItemCompletedEmailNotificationHandler",
+        "at": "sample/src/NimblePros.SampleToDo.Core/ProjectAggregate/Handlers/ItemCompletedEmailNotificationHandler.cs:18",
+        "does": "sends an email through IEmailSender"
+      },
+      {
+        "kind": "domain_event",
+        "module": "NimblePros.SampleToDo.Core",
+        "event": "ContributorAddedToItemEvent",
+        "raised_at": "sample/src/NimblePros.SampleToDo.Core/ProjectAggregate/ToDoItem.cs:47",
+        "dispatched_at": "sample/src/NimblePros.SampleToDo.Infrastructure/Data/EventDispatchInterceptor.cs:28",
+        "handler": "sample/src/NimblePros.SampleToDo.Core/ProjectAggregate/Handlers/ContributorAddedToItemLoggingHandler.cs::ContributorAddedToItemLoggingHandler",
+        "at": "sample/src/NimblePros.SampleToDo.Core/ProjectAggregate/Handlers/ContributorAddedToItemLoggingHandler.cs:11",
+        "does": "logs"
+      }
+    ],
+    "test": [
+      {
+        "module": "Clean.Architecture.UnitTests",
+        "at": "tests/Clean.Architecture.UnitTests/Core/ContributorAggregate/ContributorConstructor.cs",
+        "runner": "xunit"
+      },
+      {
+        "module": "Clean.Architecture.UnitTests",
+        "at": "tests/Clean.Architecture.UnitTests/Core/ContributorAggregate/ContributorIdFrom.cs",
+        "runner": "xunit"
+      },
+      {
+        "module": "Clean.Architecture.UnitTests",
+        "at": "tests/Clean.Architecture.UnitTests/Core/ContributorAggregate/ContributorNameFrom.cs",
+        "runner": "xunit"
+      },
+      {
+        "module": "Clean.Architecture.UnitTests",
+        "at": "tests/Clean.Architecture.UnitTests/Core/ContributorAggregate/ContributorUpdateName.cs",
+        "runner": "xunit"
+      },
+      {
+        "module": "Clean.Architecture.UnitTests",
+        "at": "tests/Clean.Architecture.UnitTests/Core/Services/DeleteContributorSevice_DeleteContributor.cs",
+        "runner": "xunit"
+      },
+      {
+        "module": "Clean.Architecture.UnitTests",
+        "at": "tests/Clean.Architecture.UnitTests/UseCases/Contributors/CreateContributorHandlerHandle.cs",
+        "runner": "xunit"
+      },
+      {
+        "module": "Clean.Architecture.IntegrationTests",
+        "at": "tests/Clean.Architecture.IntegrationTests/Data/EfRepositoryAdd.cs",
+        "runner": "xunit"
+      },
+      {
+        "module": "Clean.Architecture.IntegrationTests",
+        "at": "tests/Clean.Architecture.IntegrationTests/Data/EfRepositoryDelete.cs",
+        "runner": "xunit"
+      },
+      {
+        "module": "Clean.Architecture.IntegrationTests",
+        "at": "tests/Clean.Architecture.IntegrationTests/Data/EfRepositoryUpdate.cs",
+        "runner": "xunit"
+      },
+      {
+        "module": "Clean.Architecture.IntegrationTests",
+        "at": "tests/Clean.Architecture.IntegrationTests/Data/SqliteContributorPersistence.cs",
+        "runner": "xunit"
+      },
+      {
+        "module": "Clean.Architecture.FunctionalTests",
+        "at": "tests/Clean.Architecture.FunctionalTests/ApiEndpoints/ContributorGetById.cs:12",
+        "runner": "xunit"
+      },
+      {
+        "module": "Clean.Architecture.FunctionalTests",
+        "at": "tests/Clean.Architecture.FunctionalTests/ApiEndpoints/ContributorList.cs:11",
+        "runner": "xunit"
+      },
+      {
+        "module": "Clean.Architecture.FunctionalTests",
+        "at": "tests/Clean.Architecture.FunctionalTests/DockerAvailabilityTests.cs:8",
+        "runner": "xunit"
+      },
+      {
+        "module": "Clean.Architecture.FunctionalTests",
+        "at": "tests/Clean.Architecture.FunctionalTests/SqlServerOnLinuxTests.cs:24",
+        "runner": "xunit",
+        "needs": "Docker with Linux containers, or it is skipped unless REQUIRE_SQL_SERVER_TESTS is true"
+      },
+      {
+        "module": "Clean.Architecture.FunctionalTests",
+        "at": "tests/Clean.Architecture.FunctionalTests/SqliteFallbackTests.cs:10",
+        "runner": "xunit"
+      },
+      {
+        "module": "NimblePros.SampleToDo.UnitTests",
+        "at": "sample/tests/NimblePros.SampleToDo.UnitTests/Core/ContributorAggregate/ContributorConstructor.cs",
+        "runner": "xunit"
+      },
+      {
+        "module": "NimblePros.SampleToDo.UnitTests",
+        "at": "sample/tests/NimblePros.SampleToDo.UnitTests/Core/ContributorAggregate/ContributorIdFrom.cs",
+        "runner": "xunit"
+      },
+      {
+        "module": "NimblePros.SampleToDo.UnitTests",
+        "at": "sample/tests/NimblePros.SampleToDo.UnitTests/Core/Handlers/ItemCompletedEmailNotificationHandlerHandle.cs",
+        "runner": "xunit"
+      },
+      {
+        "module": "NimblePros.SampleToDo.UnitTests",
+        "at": "sample/tests/NimblePros.SampleToDo.UnitTests/Core/ProjectAggregate/ProjectConstructor.cs",
+        "runner": "xunit"
+      },
+      {
+        "module": "NimblePros.SampleToDo.UnitTests",
+        "at": "sample/tests/NimblePros.SampleToDo.UnitTests/Core/ProjectAggregate/ProjectNameFrom.cs",
+        "runner": "xunit"
+      },
+      {
+        "module": "NimblePros.SampleToDo.UnitTests",
+        "at": "sample/tests/NimblePros.SampleToDo.UnitTests/Core/ProjectAggregate/Project_AddItem.cs",
+        "runner": "xunit"
+      },
+      {
+        "module": "NimblePros.SampleToDo.UnitTests",
+        "at": "sample/tests/NimblePros.SampleToDo.UnitTests/Core/ProjectAggregate/ToDoItemConstructor.cs",
+        "runner": "xunit"
+      },
+      {
+        "module": "NimblePros.SampleToDo.UnitTests",
+        "at": "sample/tests/NimblePros.SampleToDo.UnitTests/Core/ProjectAggregate/ToDoItemMarkComplete.cs",
+        "runner": "xunit"
+      },
+      {
+        "module": "NimblePros.SampleToDo.UnitTests",
+        "at": "sample/tests/NimblePros.SampleToDo.UnitTests/Core/Services/DeleteContributorSevice_DeleteContributor.cs",
+        "runner": "xunit"
+      },
+      {
+        "module": "NimblePros.SampleToDo.UnitTests",
+        "at": "sample/tests/NimblePros.SampleToDo.UnitTests/Core/Services/ToDoItemSearchServiceTests.cs",
+        "runner": "xunit"
+      },
+      {
+        "module": "NimblePros.SampleToDo.UnitTests",
+        "at": "sample/tests/NimblePros.SampleToDo.UnitTests/Core/Specifications/IncompleteItemSpecificationsConstructor.cs",
+        "runner": "xunit"
+      },
+      {
+        "module": "NimblePros.SampleToDo.UnitTests",
+        "at": "sample/tests/NimblePros.SampleToDo.UnitTests/UseCases/Contributors/CreateContributorHandlerHandle.cs",
+        "runner": "xunit"
+      },
+      {
+        "module": "NimblePros.SampleToDo.UnitTests",
+        "at": "sample/tests/NimblePros.SampleToDo.UnitTests/UseCases/Contributors/GetContributorByIdHandlerHandle.cs",
+        "runner": "xunit"
+      },
+      {
+        "module": "NimblePros.SampleToDo.UnitTests",
+        "at": "sample/tests/NimblePros.SampleToDo.UnitTests/UseCases/Contributors/UpdateContributorHandlerHandle.cs",
+        "runner": "xunit"
+      },
+      {
+        "module": "NimblePros.SampleToDo.IntegrationTests",
+        "at": "sample/tests/NimblePros.SampleToDo.IntegrationTests/Data/EfRepositoryAdd.cs",
+        "runner": "xunit"
+      },
+      {
+        "module": "NimblePros.SampleToDo.IntegrationTests",
+        "at": "sample/tests/NimblePros.SampleToDo.IntegrationTests/Data/EfRepositoryDelete.cs",
+        "runner": "xunit"
+      },
+      {
+        "module": "NimblePros.SampleToDo.IntegrationTests",
+        "at": "sample/tests/NimblePros.SampleToDo.IntegrationTests/Data/EfRepositoryUpdate.cs",
+        "runner": "xunit"
+      },
+      {
+        "module": "NimblePros.SampleToDo.IntegrationTests",
+        "at": "sample/tests/NimblePros.SampleToDo.IntegrationTests/Data/ListIncompleteItemsQueryServiceTests.cs",
+        "runner": "xunit"
+      },
+      {
+        "module": "NimblePros.SampleToDo.IntegrationTests",
+        "at": "sample/tests/NimblePros.SampleToDo.IntegrationTests/Data/SqliteContributorPersistence.cs",
+        "runner": "xunit"
+      },
+      {
+        "module": "NimblePros.SampleToDo.FunctionalTests",
+        "at": "sample/tests/NimblePros.SampleToDo.FunctionalTests/Contributors/ContributorCreate.cs",
+        "runner": "xunit"
+      },
+      {
+        "module": "NimblePros.SampleToDo.FunctionalTests",
+        "at": "sample/tests/NimblePros.SampleToDo.FunctionalTests/Contributors/ContributorDelete.cs",
+        "runner": "xunit"
+      },
+      {
+        "module": "NimblePros.SampleToDo.FunctionalTests",
+        "at": "sample/tests/NimblePros.SampleToDo.FunctionalTests/Contributors/ContributorGetById.cs",
+        "runner": "xunit"
+      },
+      {
+        "module": "NimblePros.SampleToDo.FunctionalTests",
+        "at": "sample/tests/NimblePros.SampleToDo.FunctionalTests/Contributors/ContributorList.cs:16",
+        "runner": "xunit"
+      },
+      {
+        "module": "NimblePros.SampleToDo.FunctionalTests",
+        "at": "sample/tests/NimblePros.SampleToDo.FunctionalTests/Contributors/ContributorUpdate.cs",
+        "runner": "xunit"
+      },
+      {
+        "module": "NimblePros.SampleToDo.FunctionalTests",
+        "at": "sample/tests/NimblePros.SampleToDo.FunctionalTests/Projects/ProjectAddToDoItem.cs",
+        "runner": "xunit"
+      },
+      {
+        "module": "NimblePros.SampleToDo.FunctionalTests",
+        "at": "sample/tests/NimblePros.SampleToDo.FunctionalTests/Projects/ProjectCreate.cs",
+        "runner": "xunit"
+      },
+      {
+        "module": "NimblePros.SampleToDo.FunctionalTests",
+        "at": "sample/tests/NimblePros.SampleToDo.FunctionalTests/Projects/ProjectGetById.cs",
+        "runner": "xunit"
+      },
+      {
+        "module": "NimblePros.SampleToDo.FunctionalTests",
+        "at": "sample/tests/NimblePros.SampleToDo.FunctionalTests/Projects/ProjectItemMarkComplete.cs:26",
+        "runner": "xunit",
+        "needs": "Docker: starts a Papercut container on host port 25"
+      },
+      {
+        "module": "NimblePros.SampleToDo.FunctionalTests",
+        "at": "sample/tests/NimblePros.SampleToDo.FunctionalTests/Projects/ProjectList.cs",
+        "runner": "xunit"
+      }
+    ]
+  },
+  "routes": [
+    {
+      "caller": "tests/Clean.Architecture.FunctionalTests/ApiEndpoints/ContributorList.cs:14",
+      "module": "Clean.Architecture.Web",
+      "method": "GET",
+      "path": "/Contributors",
+      "handler": "src/Clean.Architecture.Web/Contributors/List.cs::List",
+      "from": "Clean.Architecture.FunctionalTests",
+      "kind": "test, in-memory host"
+    },
+    {
+      "caller": "tests/Clean.Architecture.FunctionalTests/ApiEndpoints/ContributorGetById.cs:15",
+      "module": "Clean.Architecture.Web",
+      "method": "GET",
+      "path": "/Contributors/{ContributorId:int}",
+      "handler": "src/Clean.Architecture.Web/Contributors/GetById.cs::GetById",
+      "from": "Clean.Architecture.FunctionalTests",
+      "kind": "test, in-memory host",
+      "built_at": "src/Clean.Architecture.Web/Contributors/GetById.GetContributorByIdRequest.cs:6",
+      "also": [
+        "tests/Clean.Architecture.FunctionalTests/ApiEndpoints/ContributorGetById.cs:25",
+        "tests/Clean.Architecture.FunctionalTests/SqliteFallbackTests.cs:20",
+        "tests/Clean.Architecture.FunctionalTests/SqliteFallbackTests.cs:80",
+        "tests/Clean.Architecture.FunctionalTests/SqlServerOnLinuxTests.cs:114"
+      ]
+    },
+    {
+      "caller": "src/Clean.Architecture.Web/api.http:6",
+      "module": "Clean.Architecture.Web",
+      "method": "GET",
+      "path": "/Contributors",
+      "handler": "src/Clean.Architecture.Web/Contributors/List.cs::List",
+      "from": "api.http",
+      "kind": "http file",
+      "address": "https://localhost:57679"
+    },
+    {
+      "caller": "src/Clean.Architecture.Web/api.http:12",
+      "module": "Clean.Architecture.Web",
+      "method": "GET",
+      "path": "/Contributors/{ContributorId:int}",
+      "handler": "src/Clean.Architecture.Web/Contributors/GetById.cs::GetById",
+      "from": "api.http",
+      "kind": "http file",
+      "address": "https://localhost:57679"
+    },
+    {
+      "caller": "src/Clean.Architecture.Web/api.http:17",
+      "module": "Clean.Architecture.Web",
+      "method": "POST",
+      "path": "/Contributors",
+      "handler": "src/Clean.Architecture.Web/Contributors/Create.cs::Create",
+      "from": "api.http",
+      "kind": "http file",
+      "address": "https://localhost:57679"
+    },
+    {
+      "caller": "src/Clean.Architecture.Web/api.http:30",
+      "module": "Clean.Architecture.Web",
+      "method": "PUT",
+      "path": "/Contributors/{ContributorId:int}",
+      "handler": "src/Clean.Architecture.Web/Contributors/Update.cs::Update",
+      "from": "api.http",
+      "kind": "http file",
+      "address": "https://localhost:57679"
+    },
+    {
+      "caller": "src/Clean.Architecture.Web/api.http:42",
+      "module": "Clean.Architecture.Web",
+      "method": "DELETE",
+      "path": "/Contributors/{ContributorId:int}",
+      "handler": "src/Clean.Architecture.Web/Contributors/Delete.cs::Delete",
+      "from": "api.http",
+      "kind": "http file",
+      "address": "https://localhost:57679"
+    },
+    {
+      "caller": ".github/workflows/repro-bug.yml:231",
+      "module": "Clean.Architecture.ServiceDefaults",
+      "method": "GET",
+      "path": "/health",
+      "handler": "src/Clean.Architecture.ServiceDefaults/Extensions.cs::MapDefaultEndpoints",
+      "from": "GitHub Actions",
+      "kind": "ci, wait-on before Playwright",
+      "address": "http://127.0.0.1:5010"
+    },
+    {
+      "caller": "MinimalClean/src/MinimalClean.Architecture.Web/api.http:6",
+      "module": "MinimalClean.Architecture.Web",
+      "method": "GET",
+      "path": "/Products",
+      "handler": "MinimalClean/src/MinimalClean.Architecture.Web/ProductFeatures/List/ListEndpoint.cs::ListEndpoint",
+      "from": "api.http",
+      "kind": "http file",
+      "address": "https://localhost:57379",
+      "written_as": "/products"
+    },
+    {
+      "caller": "MinimalClean/src/MinimalClean.Architecture.Web/api.http:10",
+      "module": "MinimalClean.Architecture.Web",
+      "method": "GET",
+      "path": "/Products/{ProductId}",
+      "handler": "MinimalClean/src/MinimalClean.Architecture.Web/ProductFeatures/GetById/GetByIdEndpoint.cs::GetByIdEndpoint",
+      "from": "api.http",
+      "kind": "http file",
+      "address": "https://localhost:57379",
+      "written_as": "/products/1"
+    },
+    {
+      "caller": "MinimalClean/src/MinimalClean.Architecture.Web/api.http:14",
+      "module": "MinimalClean.Architecture.Web",
+      "method": "POST",
+      "path": "/Products",
+      "handler": "MinimalClean/src/MinimalClean.Architecture.Web/ProductFeatures/Create/CreateEndpoint.cs::CreateEndpoint",
+      "from": "api.http",
+      "kind": "http file",
+      "address": "https://localhost:57379",
+      "written_as": "/products"
+    },
+    {
+      "caller": "MinimalClean/src/MinimalClean.Architecture.Web/api.http:23",
+      "module": "MinimalClean.Architecture.Web",
+      "method": "POST",
+      "path": "/cart",
+      "handler": "MinimalClean/src/MinimalClean.Architecture.Web/CartFeatures/AddToCart/AddToCartEndpoint.cs::AddToCartEndpoint",
+      "from": "api.http",
+      "kind": "http file",
+      "address": "https://localhost:57379",
+      "also": "MinimalClean/src/MinimalClean.Architecture.Web/api.http:32"
+    },
+    {
+      "caller": "MinimalClean/src/MinimalClean.Architecture.Web/api.http:42",
+      "module": "MinimalClean.Architecture.Web",
+      "method": "GET",
+      "path": "/cart/{CartId}",
+      "handler": "MinimalClean/src/MinimalClean.Architecture.Web/CartFeatures/GetById/GetByIdEndpoint.cs::GetByIdEndpoint",
+      "from": "api.http",
+      "kind": "http file",
+      "address": "https://localhost:57379"
+    },
+    {
+      "caller": "MinimalClean/src/MinimalClean.Architecture.Web/api.http:46",
+      "module": "MinimalClean.Architecture.Web",
+      "method": "POST",
+      "path": "/cart/{CartId}/checkout",
+      "handler": "MinimalClean/src/MinimalClean.Architecture.Web/CartFeatures/Checkout/CheckoutEndpoint.cs::CheckoutEndpoint",
+      "from": "api.http",
+      "kind": "http file",
+      "address": "https://localhost:57379"
+    },
+    {
+      "caller": "sample/tests/NimblePros.SampleToDo.FunctionalTests/Contributors/ContributorList.cs:19",
+      "module": "NimblePros.SampleToDo.Web",
+      "method": "GET",
+      "path": "/Contributors",
+      "handler": "sample/src/NimblePros.SampleToDo.Web/Contributors/List.cs::List",
+      "from": "NimblePros.SampleToDo.FunctionalTests",
+      "kind": "test, in-memory host"
+    },
+    {
+      "caller": "sample/tests/NimblePros.SampleToDo.FunctionalTests/Contributors/ContributorCreate.cs:23",
+      "module": "NimblePros.SampleToDo.Web",
+      "method": "POST",
+      "path": "/Contributors",
+      "handler": "sample/src/NimblePros.SampleToDo.Web/Contributors/Create.cs::Create",
+      "from": "NimblePros.SampleToDo.FunctionalTests",
+      "kind": "test, in-memory host"
+    },
+    {
+      "caller": "sample/tests/NimblePros.SampleToDo.FunctionalTests/Contributors/ContributorGetById.cs:19",
+      "module": "NimblePros.SampleToDo.Web",
+      "method": "GET",
+      "path": "/Contributors/{ContributorId:int}",
+      "handler": "sample/src/NimblePros.SampleToDo.Web/Contributors/GetById.cs::GetById",
+      "from": "NimblePros.SampleToDo.FunctionalTests",
+      "kind": "test, in-memory host",
+      "also": [
+        "sample/tests/NimblePros.SampleToDo.FunctionalTests/Contributors/ContributorGetById.cs:29",
+        "sample/tests/NimblePros.SampleToDo.FunctionalTests/Contributors/ContributorDelete.cs:23"
+      ]
+    },
+    {
+      "caller": "sample/tests/NimblePros.SampleToDo.FunctionalTests/Contributors/ContributorUpdate.cs:26",
+      "module": "NimblePros.SampleToDo.Web",
+      "method": "PUT",
+      "path": "/Contributors/{ContributorId:int}",
+      "handler": "sample/src/NimblePros.SampleToDo.Web/Contributors/Update.cs::Update",
+      "from": "NimblePros.SampleToDo.FunctionalTests",
+      "kind": "test, in-memory host",
+      "also": [
+        "sample/tests/NimblePros.SampleToDo.FunctionalTests/Contributors/ContributorUpdate.cs:40",
+        "sample/tests/NimblePros.SampleToDo.FunctionalTests/Contributors/ContributorUpdate.cs:52"
+      ]
+    },
+    {
+      "caller": "sample/tests/NimblePros.SampleToDo.FunctionalTests/Contributors/ContributorDelete.cs:20",
+      "module": "NimblePros.SampleToDo.Web",
+      "method": "DELETE",
+      "path": "/Contributors/{ContributorId:int}",
+      "handler": "sample/src/NimblePros.SampleToDo.Web/Contributors/Delete.cs::Delete",
+      "from": "NimblePros.SampleToDo.FunctionalTests",
+      "kind": "test, in-memory host",
+      "also": "sample/tests/NimblePros.SampleToDo.FunctionalTests/Contributors/ContributorDelete.cs:31"
+    },
+    {
+      "caller": "sample/tests/NimblePros.SampleToDo.FunctionalTests/Projects/ProjectList.cs:19",
+      "module": "NimblePros.SampleToDo.Web",
+      "method": "GET",
+      "path": "/Projects",
+      "handler": "sample/src/NimblePros.SampleToDo.Web/Projects/List.cs::List",
+      "from": "NimblePros.SampleToDo.FunctionalTests",
+      "kind": "test, in-memory host"
+    },
+    {
+      "caller": "sample/tests/NimblePros.SampleToDo.FunctionalTests/Projects/ProjectCreate.cs:23",
+      "module": "NimblePros.SampleToDo.Web",
+      "method": "POST",
+      "path": "/Projects",
+      "handler": "sample/src/NimblePros.SampleToDo.Web/Projects/Create.cs::Create",
+      "from": "NimblePros.SampleToDo.FunctionalTests",
+      "kind": "test, in-memory host"
+    },
+    {
+      "caller": "sample/tests/NimblePros.SampleToDo.FunctionalTests/Projects/ProjectGetById.cs:21",
+      "module": "NimblePros.SampleToDo.Web",
+      "method": "GET",
+      "path": "/Projects/{ProjectId:int}",
+      "handler": "sample/src/NimblePros.SampleToDo.Web/Projects/GetById.cs::GetById",
+      "from": "NimblePros.SampleToDo.FunctionalTests",
+      "kind": "test, in-memory host",
+      "also": [
+        "sample/tests/NimblePros.SampleToDo.FunctionalTests/Projects/ProjectGetById.cs:32",
+        "sample/tests/NimblePros.SampleToDo.FunctionalTests/Projects/ProjectAddToDoItem.cs:40",
+        "sample/tests/NimblePros.SampleToDo.FunctionalTests/Projects/ProjectItemMarkComplete.cs:44"
+      ]
+    },
+    {
+      "caller": "sample/tests/NimblePros.SampleToDo.FunctionalTests/Projects/ProjectAddToDoItem.cs:30",
+      "module": "NimblePros.SampleToDo.Web",
+      "method": "POST",
+      "path": "/Projects/{ProjectId:int}/ToDoItems",
+      "handler": "sample/src/NimblePros.SampleToDo.Web/Projects/CreateToDoItem.cs::Create",
+      "from": "NimblePros.SampleToDo.FunctionalTests",
+      "kind": "test, in-memory host",
+      "also": [
+        "sample/tests/NimblePros.SampleToDo.FunctionalTests/Projects/ProjectAddToDoItem.cs:60",
+        "sample/tests/NimblePros.SampleToDo.FunctionalTests/Projects/ProjectAddToDoItem.cs:109",
+        "sample/tests/NimblePros.SampleToDo.FunctionalTests/Projects/ProjectAddToDoItem.cs:129",
+        "sample/tests/NimblePros.SampleToDo.FunctionalTests/Projects/ProjectAddToDoItem.cs:356"
+      ],
+      "note": "fifteen calls in this file (ten in [Fact] tests, five in disabled private methods), five listed"
+    },
+    {
+      "caller": "sample/tests/NimblePros.SampleToDo.FunctionalTests/Projects/ProjectItemMarkComplete.cs:37",
+      "module": "NimblePros.SampleToDo.Web",
+      "method": "POST",
+      "path": "/Projects/{ProjectId:int}/ToDoItems/{ToDoItemId:int}",
+      "handler": "sample/src/NimblePros.SampleToDo.Web/Projects/MarkItemComplete.cs::MarkItemComplete",
+      "from": "NimblePros.SampleToDo.FunctionalTests",
+      "kind": "test, in-memory host"
+    },
+    {
+      "caller": "sample/src/NimblePros.SampleToDo.Web/api.http:6",
+      "module": "NimblePros.SampleToDo.Web",
+      "method": "GET",
+      "path": "/Contributors",
+      "handler": "sample/src/NimblePros.SampleToDo.Web/Contributors/List.cs::List",
+      "from": "api.http",
+      "kind": "http file",
+      "address": "https://localhost:57678"
+    },
+    {
+      "caller": "sample/src/NimblePros.SampleToDo.Web/api.http:12",
+      "module": "NimblePros.SampleToDo.Web",
+      "method": "GET",
+      "path": "/Contributors/{ContributorId:int}",
+      "handler": "sample/src/NimblePros.SampleToDo.Web/Contributors/GetById.cs::GetById",
+      "from": "api.http",
+      "kind": "http file",
+      "address": "https://localhost:57678"
+    },
+    {
+      "caller": "sample/src/NimblePros.SampleToDo.Web/api.http:17",
+      "module": "NimblePros.SampleToDo.Web",
+      "method": "POST",
+      "path": "/Contributors",
+      "handler": "sample/src/NimblePros.SampleToDo.Web/Contributors/Create.cs::Create",
+      "from": "api.http",
+      "kind": "http file",
+      "address": "https://localhost:57678"
+    },
+    {
+      "caller": "sample/src/NimblePros.SampleToDo.Web/api.http:30",
+      "module": "NimblePros.SampleToDo.Web",
+      "method": "PUT",
+      "path": "/Contributors/{ContributorId:int}",
+      "handler": "sample/src/NimblePros.SampleToDo.Web/Contributors/Update.cs::Update",
+      "from": "api.http",
+      "kind": "http file",
+      "address": "https://localhost:57678"
+    },
+    {
+      "caller": "sample/src/NimblePros.SampleToDo.Web/api.http:42",
+      "module": "NimblePros.SampleToDo.Web",
+      "method": "DELETE",
+      "path": "/Contributors/{ContributorId:int}",
+      "handler": "sample/src/NimblePros.SampleToDo.Web/Contributors/Delete.cs::Delete",
+      "from": "api.http",
+      "kind": "http file",
+      "address": "https://localhost:57678"
+    },
+    {
+      "caller": "sample/src/NimblePros.SampleToDo.Web/api.http:48",
+      "module": "NimblePros.SampleToDo.Web",
+      "method": "GET",
+      "path": "/Projects",
+      "handler": "sample/src/NimblePros.SampleToDo.Web/Projects/List.cs::List",
+      "from": "api.http",
+      "kind": "http file",
+      "address": "https://localhost:57678"
+    },
+    {
+      "caller": "sample/src/NimblePros.SampleToDo.Web/api.http:54",
+      "module": "NimblePros.SampleToDo.Web",
+      "method": "GET",
+      "path": "/Projects/{ProjectId:int}",
+      "handler": "sample/src/NimblePros.SampleToDo.Web/Projects/GetById.cs::GetById",
+      "from": "api.http",
+      "kind": "http file",
+      "address": "https://localhost:57678"
+    },
+    {
+      "caller": "sample/src/NimblePros.SampleToDo.Web/api.http:60",
+      "module": "NimblePros.SampleToDo.Web",
+      "method": "DELETE",
+      "path": "/Projects/{ProjectId:int}",
+      "handler": "sample/src/NimblePros.SampleToDo.Web/Projects/Delete.cs::Delete",
+      "from": "api.http",
+      "kind": "http file",
+      "address": "https://localhost:57678"
+    },
+    {
+      "caller": "sample/src/NimblePros.SampleToDo.Web/api.http:65",
+      "module": "NimblePros.SampleToDo.Web",
+      "method": "POST",
+      "path": "/Projects",
+      "handler": "sample/src/NimblePros.SampleToDo.Web/Projects/Create.cs::Create",
+      "from": "api.http",
+      "kind": "http file",
+      "address": "https://localhost:57678"
+    },
+    {
+      "caller": "sample/src/NimblePros.SampleToDo.Web/api.http:88",
+      "module": "NimblePros.SampleToDo.Web",
+      "method": "POST",
+      "path": "/Projects/{ProjectId:int}/ToDoItems/{ToDoItemId:int}",
+      "handler": "sample/src/NimblePros.SampleToDo.Web/Projects/MarkItemComplete.cs::MarkItemComplete",
+      "from": "api.http",
+      "kind": "http file",
+      "address": "https://localhost:57678"
+    },
+    {
+      "caller": "sample/src/NimblePros.SampleToDo.AspireHost/Program.cs:23",
+      "module": "NimblePros.SampleToDo.ServiceDefaults",
+      "method": "GET",
+      "path": "/health",
+      "handler": "sample/src/NimblePros.SampleToDo.ServiceDefaults/Extensions.cs::MapDefaultEndpoints",
+      "from": "NimblePros.SampleToDo.AspireHost",
+      "kind": "Aspire HTTP health check"
+    }
+  ],
+  "external_calls": [
+    {
+      "caller": "src/Clean.Architecture.Infrastructure/InfrastructureServiceExtensions.cs:38",
+      "to": "microsoft-sql-server",
+      "what": "EF Core UseSqlServer: with the Aspire connection string cleanarchitecture, or with DefaultConnection on Windows or when USE_SQL_SERVER is true"
+    },
+    {
+      "caller": "src/Clean.Architecture.Infrastructure/InfrastructureServiceExtensions.cs:42",
+      "to": "sqlite",
+      "what": "EF Core UseSqlite with SqliteConnection (database.sqlite), otherwise"
+    },
+    {
+      "caller": "src/Clean.Architecture.Infrastructure/Email/MimeKitEmailSender.cs:16",
+      "to": "SMTP",
+      "what": "MailKit ConnectAsync to Mailserver:Hostname and Port, without TLS"
+    },
+    {
+      "caller": "src/Clean.Architecture.Infrastructure/Email/MimeKitEmailSender.cs:24",
+      "to": "SMTP",
+      "what": "MailKit SendAsync: the notification of a renamed or deleted contributor"
+    },
+    {
+      "caller": "src/Clean.Architecture.AspireHost/AppHost.cs:6",
+      "to": "microsoft-sql-server",
+      "what": "Aspire starts the SQL Server container and creates the database cleanarchitecture"
+    },
+    {
+      "caller": "src/Clean.Architecture.AspireHost/AppHost.cs:13",
+      "to": "papercut-smtp",
+      "what": "Aspire starts the Papercut container (ports 25 and 37408)"
+    },
+    {
+      "caller": "src/Clean.Architecture.ServiceDefaults/Extensions.cs:87",
+      "to": "Aspire Dashboard",
+      "what": "OTLP export of logs, metrics and traces, when OTEL_EXPORTER_OTLP_ENDPOINT is set"
+    },
+    {
+      "caller": "tests/Clean.Architecture.FunctionalTests/CustomWebApplicationFactory.cs:82",
+      "to": "microsoft-sql-server",
+      "what": "Testcontainers starts mcr.microsoft.com/mssql/server:2025-latest for the functional tests"
+    },
+    {
+      "caller": "tests/Clean.Architecture.FunctionalTests/SqlServerOnLinuxTests.cs:37",
+      "to": "microsoft-sql-server",
+      "what": "Testcontainers starts a SQL Server container to run the real migrations"
+    },
+    {
+      "caller": "tests/Clean.Architecture.FunctionalTests/DockerAvailabilityTests.cs:22",
+      "to": "microsoft-sql-server",
+      "what": "Testcontainers starts mcr.microsoft.com/mssql/server:2025-latest to verify Docker availability"
+    },
+    {
+      "caller": "tests/Clean.Architecture.FunctionalTests/DockerEnvironment.cs:34",
+      "to": "docker",
+      "what": "asks the Docker engine whether it runs Linux containers"
+    },
+    {
+      "caller": "MinimalClean/src/MinimalClean.Architecture.Web/Infrastructure/InfrastructureServiceExtensions.cs:26",
+      "to": "microsoft-sql-server",
+      "what": "EF Core UseSqlServer with the connection string AppDb, always"
+    },
+    {
+      "caller": "MinimalClean/src/MinimalClean.Architecture.Web/Infrastructure/Data/AppDbContextFactory.cs:29",
+      "to": "microsoft-sql-server",
+      "what": "design-time connection of the EF Core tools, from ConnectionStrings__AppDb or a default written in the source"
+    },
+    {
+      "caller": "MinimalClean/src/MinimalClean.Architecture.Web/Infrastructure/Email/MimeKitEmailSender.cs:18",
+      "to": "SMTP",
+      "what": "MailKit ConnectAsync; registered, but no code of MinimalClean calls SendEmailAsync"
+    },
+    {
+      "caller": "MinimalClean/src/MinimalClean.Architecture.AspireHost/AppHost.cs:6",
+      "to": "microsoft-sql-server",
+      "what": "Aspire starts the SQL Server container and creates the database AppDb"
+    },
+    {
+      "caller": "MinimalClean/src/MinimalClean.Architecture.AspireHost/AppHost.cs:13",
+      "to": "papercut-smtp",
+      "what": "Aspire starts the Papercut container (ports 25 and 37408)"
+    },
+    {
+      "caller": "MinimalClean/src/MinimalClean.Architecture.ServiceDefaults/Extensions.cs:87",
+      "to": "Aspire Dashboard",
+      "what": "OTLP export of logs, metrics and traces, when OTEL_EXPORTER_OTLP_ENDPOINT is set"
+    },
+    {
+      "caller": "sample/src/NimblePros.SampleToDo.Infrastructure/InfrastructureServiceExtensions.cs:49",
+      "to": "sqlite",
+      "what": "EF Core UseSqlite with SqliteConnection (database.sqlite), in Development and in production"
+    },
+    {
+      "caller": "sample/src/NimblePros.SampleToDo.Web/Program.cs:48",
+      "to": "sqlite",
+      "what": "a second AddDbContext with UseSqlite, outside the Testing environment"
+    },
+    {
+      "caller": "sample/src/NimblePros.SampleToDo.Infrastructure/Email/MimeKitEmailSender.cs:21",
+      "to": "SMTP",
+      "what": "MailKit ConnectAsync to Mailserver:Hostname and Port"
+    },
+    {
+      "caller": "sample/src/NimblePros.SampleToDo.Infrastructure/Email/MimeKitEmailSender.cs:29",
+      "to": "SMTP",
+      "what": "MailKit SendAsync: the notification of a completed item"
+    },
+    {
+      "caller": "sample/src/NimblePros.SampleToDo.Infrastructure/Email/SmtpEmailSender.cs:25",
+      "to": "SMTP",
+      "what": "System.Net.Mail to localhost; obsolete class, registered nowhere"
+    },
+    {
+      "caller": "sample/src/NimblePros.SampleToDo.AspireHost/Program.cs:6",
+      "to": "papercut-smtp",
+      "what": "Aspire starts the Papercut container (ports 25 and 37408)"
+    },
+    {
+      "caller": "sample/src/NimblePros.SampleToDo.ServiceDefaults/Extensions.cs:87",
+      "to": "Aspire Dashboard",
+      "what": "OTLP export of logs, metrics and traces, when OTEL_EXPORTER_OTLP_ENDPOINT is set"
+    },
+    {
+      "caller": "sample/src/NimblePros.SampleToDo.Web/appsettings.json:26",
+      "to": "Aspire Dashboard",
+      "what": "Serilog OpenTelemetry sink, configured without an endpoint"
+    },
+    {
+      "caller": "sample/tests/NimblePros.SampleToDo.FunctionalTests/Fixtures/SmtpServerFixture.cs:24",
+      "to": "papercut-smtp",
+      "what": "Testcontainers starts jijiechen/papercut:latest bound to host port 25 for one test class"
+    }
+  ],
+  "stores": {
+    "cleanarchitecture/Contributors": {
+      "node_type": "entità",
+      "kind": "table (EF Core): SQL Server under Aspire or on Windows, SQLite file otherwise",
+      "declared_in": [
+        "src/Clean.Architecture.Infrastructure/Data/AppDbContext.cs:6",
+        "src/Clean.Architecture.Infrastructure/Data/Config/ContributorConfiguration.cs:5",
+        "src/Clean.Architecture.Infrastructure/Data/Migrations/20231218143922_PhoneNumber.cs:14"
+      ],
+      "writes": [
+        "src/Clean.Architecture.UseCases/Contributors/Create/CreateContributorHandler.cs::CreateContributorHandler.Handle",
+        "src/Clean.Architecture.UseCases/Contributors/Update/UpdateContributorHandler.cs::UpdateContributorHandler.Handle",
+        "src/Clean.Architecture.Core/Services/DeleteContributorService.cs::DeleteContributorService.DeleteContributor",
+        "src/Clean.Architecture.Infrastructure/Data/SeedData.cs::SeedData.PopulateTestDataAsync"
+      ],
+      "reads": [
+        "src/Clean.Architecture.UseCases/Contributors/GetById/GetContributorByIdHandler.cs::GetContributorByIdHandler.Handle",
+        "src/Clean.Architecture.Infrastructure/Data/Queries/ListContributorsQueryService.cs::ListContributorsQueryService.ListAsync",
+        "src/Clean.Architecture.UseCases/Contributors/Update/UpdateContributorHandler.cs::UpdateContributorHandler.Handle",
+        "src/Clean.Architecture.Core/Services/DeleteContributorService.cs::DeleteContributorService.DeleteContributor",
+        "src/Clean.Architecture.Infrastructure/Data/SeedData.cs::SeedData.InitializeAsync"
+      ],
+      "through": {
+        "writes": [
+          "src/Clean.Architecture.Web/Contributors/Create.cs::Create",
+          "src/Clean.Architecture.Web/Contributors/Update.cs::Update",
+          "src/Clean.Architecture.Web/Contributors/Delete.cs::Delete"
+        ],
+        "reads": [
+          "src/Clean.Architecture.Web/Contributors/GetById.cs::GetById",
+          "src/Clean.Architecture.Web/Contributors/List.cs::List"
+        ]
+      },
+      "access": "generic repository EfRepository<Contributor> (Ardalis.Specification) and one raw SQL query"
+    },
+    "AppDb/Products": {
+      "node_type": "entità",
+      "kind": "SQL Server table (EF Core)",
+      "declared_in": [
+        "MinimalClean/src/MinimalClean.Architecture.Web/Infrastructure/Data/AppDbContext.cs:12",
+        "MinimalClean/src/MinimalClean.Architecture.Web/Infrastructure/Data/Migrations/20251020223304_Initial.cs:30"
+      ],
+      "writes": [
+        "MinimalClean/src/MinimalClean.Architecture.Web/ProductFeatures/Create/CreateEndpoint.cs::CreateEndpoint.ExecuteAsync",
+        "MinimalClean/src/MinimalClean.Architecture.Web/Infrastructure/Data/SeedData.cs::SeedData.PopulateTestDataAsync",
+        "MinimalClean/src/MinimalClean.Architecture.Web/Infrastructure/Data/Config/ProductConfiguration.cs:24"
+      ],
+      "reads": [
+        "MinimalClean/src/MinimalClean.Architecture.Web/ProductFeatures/GetById/GetProductHandler.cs::GetProductHandler.Handle",
+        "MinimalClean/src/MinimalClean.Architecture.Web/Infrastructure/Data/Queries/ListProductsQueryService.cs::ListProductsQueryService.ListAsync",
+        "MinimalClean/src/MinimalClean.Architecture.Web/CartFeatures/AddToCart/AddToCartHandler.cs::AddToCartHandler.Handle",
+        "MinimalClean/src/MinimalClean.Architecture.Web/Infrastructure/Data/SeedData.cs::SeedData.InitializeAsync"
+      ]
+    },
+    "AppDb/Carts": {
+      "node_type": "entità",
+      "kind": "SQL Server tables Carts and CartItems (EF Core)",
+      "declared_in": [
+        "MinimalClean/src/MinimalClean.Architecture.Web/Infrastructure/Data/AppDbContext.cs:13",
+        "MinimalClean/src/MinimalClean.Architecture.Web/Infrastructure/Data/AppDbContext.cs:14",
+        "MinimalClean/src/MinimalClean.Architecture.Web/Infrastructure/Data/Config/CartItemConfiguration.cs:11",
+        "MinimalClean/src/MinimalClean.Architecture.Web/Infrastructure/Data/Migrations/20251020223304_Initial.cs:17"
+      ],
+      "writes": [
+        "MinimalClean/src/MinimalClean.Architecture.Web/CartFeatures/AddToCart/AddToCartHandler.cs::AddToCartHandler.Handle",
+        "MinimalClean/src/MinimalClean.Architecture.Web/CartFeatures/Checkout/CheckoutHandler.cs::CheckoutHandler.Handle"
+      ],
+      "reads": [
+        "MinimalClean/src/MinimalClean.Architecture.Web/CartFeatures/AddToCart/AddToCartHandler.cs::AddToCartHandler.Handle",
+        "MinimalClean/src/MinimalClean.Architecture.Web/CartFeatures/Checkout/CheckoutHandler.cs::CheckoutHandler.Handle",
+        "MinimalClean/src/MinimalClean.Architecture.Web/CartFeatures/GetById/GetCartHandler.cs::GetCartHandler.Handle"
+      ]
+    },
+    "AppDb/GuestUsers": {
+      "node_type": "entità",
+      "kind": "SQL Server table (EF Core)",
+      "declared_in": [
+        "MinimalClean/src/MinimalClean.Architecture.Web/Infrastructure/Data/AppDbContext.cs:15"
+      ],
+      "writes": [
+        "MinimalClean/src/MinimalClean.Architecture.Web/CartFeatures/Checkout/CheckoutHandler.cs::CheckoutHandler.Handle"
+      ],
+      "reads": [
+        "MinimalClean/src/MinimalClean.Architecture.Web/CartFeatures/Checkout/CheckoutHandler.cs::CheckoutHandler.Handle"
+      ]
+    },
+    "AppDb/Orders": {
+      "node_type": "entità",
+      "kind": "SQL Server tables Orders and OrderItems (EF Core)",
+      "declared_in": [
+        "MinimalClean/src/MinimalClean.Architecture.Web/Infrastructure/Data/AppDbContext.cs:16",
+        "MinimalClean/src/MinimalClean.Architecture.Web/Infrastructure/Data/AppDbContext.cs:17",
+        "MinimalClean/src/MinimalClean.Architecture.Web/Infrastructure/Data/Config/OrderItemConfiguration.cs:13"
+      ],
+      "writes": [
+        "MinimalClean/src/MinimalClean.Architecture.Web/CartFeatures/Checkout/CheckoutHandler.cs::CheckoutHandler.Handle"
+      ],
+      "reads": []
+    },
+    "database.sqlite/Contributors": {
+      "node_type": "entità",
+      "kind": "SQLite table (EF Core, created with EnsureCreated)",
+      "declared_in": [
+        "sample/src/NimblePros.SampleToDo.Infrastructure/Data/AppDbContext.cs:14",
+        "sample/src/NimblePros.SampleToDo.Infrastructure/Data/Config/ContributorConfiguration.cs:9"
+      ],
+      "writes": [
+        "sample/src/NimblePros.SampleToDo.UseCases/Contributors/Commands/Create/CreateContributorHandler.cs::CreateContributorHandler.Handle",
+        "sample/src/NimblePros.SampleToDo.UseCases/Contributors/Commands/Update/UpdateContributorHandler.cs::UpdateContributorHandler.Handle",
+        "sample/src/NimblePros.SampleToDo.Core/Services/DeleteContributorService.cs::DeleteContributorService.DeleteContributor",
+        "sample/src/NimblePros.SampleToDo.Web/SeedData.cs::SeedData.PopulateTestDataAsync"
+      ],
+      "reads": [
+        "sample/src/NimblePros.SampleToDo.UseCases/Contributors/Queries/GetById/GetContributorByIdHandler.cs::GetContributorByIdHandler.Handle",
+        "sample/src/NimblePros.SampleToDo.Infrastructure/Data/Queries/ListContributorsQueryService.cs::ListContributorsQueryService.ListAsync",
+        "sample/src/NimblePros.SampleToDo.UseCases/Contributors/Commands/Update/UpdateContributorHandler.cs::UpdateContributorHandler.Handle",
+        "sample/src/NimblePros.SampleToDo.Core/Services/DeleteContributorService.cs::DeleteContributorService.DeleteContributor",
+        "sample/src/NimblePros.SampleToDo.Web/SeedData.cs::SeedData.PopulateTestDataAsync"
+      ]
+    },
+    "database.sqlite/Projects": {
+      "node_type": "entità",
+      "kind": "SQLite table (EF Core, created with EnsureCreated)",
+      "declared_in": [
+        "sample/src/NimblePros.SampleToDo.Infrastructure/Data/AppDbContext.cs:13",
+        "sample/src/NimblePros.SampleToDo.Infrastructure/Data/Config/ProjectConfiguration.cs:9"
+      ],
+      "writes": [
+        "sample/src/NimblePros.SampleToDo.UseCases/Projects/Create/CreateProjectHandler.cs::CreateProjectHandler.Handle",
+        "sample/src/NimblePros.SampleToDo.UseCases/Projects/Update/UpdateProjectHandler.cs::UpdateProjectHandler.Handle",
+        "sample/src/NimblePros.SampleToDo.UseCases/Projects/Delete/DeleteProjectHandler.cs::DeleteProjectHandler.Handle",
+        "sample/src/NimblePros.SampleToDo.Core/ContributorAggregate/Handlers/ContributorDeletedHandler.cs::ContributorDeletedHandler.Handle",
+        "sample/src/NimblePros.SampleToDo.Web/SeedData.cs::SeedData.PopulateTestDataAsync"
+      ],
+      "reads": [
+        "sample/src/NimblePros.SampleToDo.UseCases/Projects/GetWithAllItems/GetProjectWithAllItemsHandler.cs::GetProjectWithAllItemsHandler.Handle",
+        "sample/src/NimblePros.SampleToDo.Infrastructure/Data/Queries/ListProjectsShallowQueryService.cs::ListProjectsShallowQueryService.ListAsync",
+        "sample/src/NimblePros.SampleToDo.UseCases/Projects/Update/UpdateProjectHandler.cs::UpdateProjectHandler.Handle",
+        "sample/src/NimblePros.SampleToDo.UseCases/Projects/Delete/DeleteProjectHandler.cs::DeleteProjectHandler.Handle",
+        "sample/src/NimblePros.SampleToDo.UseCases/Projects/AddToDoItem/AddToDoItemHandler.cs::AddToDoItemHandler.Handle",
+        "sample/src/NimblePros.SampleToDo.UseCases/Projects/MarkToDoItemComplete/MarkToDoItemCompleteHandler.cs::MarkToDoItemCompleteHandler.Handle",
+        "sample/src/NimblePros.SampleToDo.Core/ContributorAggregate/Handlers/ContributorDeletedHandler.cs::ContributorDeletedHandler.Handle",
+        "sample/src/NimblePros.SampleToDo.Core/Services/ToDoItemSearchService.cs::ToDoItemSearchService.GetAllIncompleteItemsAsync",
+        "sample/src/NimblePros.SampleToDo.Core/Services/ToDoItemSearchService.cs::ToDoItemSearchService.GetNextIncompleteItemAsync",
+        "sample/src/NimblePros.SampleToDo.Web/SeedData.cs::SeedData.PopulateTestDataAsync"
+      ]
+    },
+    "database.sqlite/ToDoItems": {
+      "node_type": "entità",
+      "kind": "SQLite table (EF Core, created with EnsureCreated), written through the Project aggregate",
+      "declared_in": [
+        "sample/src/NimblePros.SampleToDo.Infrastructure/Data/AppDbContext.cs:12",
+        "sample/src/NimblePros.SampleToDo.Infrastructure/Data/Config/ToDoItemConfiguration.cs:10"
+      ],
+      "writes": [
+        "sample/src/NimblePros.SampleToDo.UseCases/Projects/AddToDoItem/AddToDoItemHandler.cs::AddToDoItemHandler.Handle",
+        "sample/src/NimblePros.SampleToDo.UseCases/Projects/MarkToDoItemComplete/MarkToDoItemCompleteHandler.cs::MarkToDoItemCompleteHandler.Handle",
+        "sample/src/NimblePros.SampleToDo.Core/ContributorAggregate/Handlers/ContributorDeletedHandler.cs::ContributorDeletedHandler.Handle",
+        "sample/src/NimblePros.SampleToDo.Web/SeedData.cs::SeedData.PopulateTestDataAsync"
+      ],
+      "reads": [
+        "sample/src/NimblePros.SampleToDo.Infrastructure/Data/Queries/ListIncompleteItemsQueryService.cs::ListIncompleteItemsQueryService.ListAsync",
+        "sample/src/NimblePros.SampleToDo.UseCases/Projects/GetWithAllItems/GetProjectWithAllItemsHandler.cs::GetProjectWithAllItemsHandler.Handle",
+        "sample/src/NimblePros.SampleToDo.UseCases/Projects/MarkToDoItemComplete/MarkToDoItemCompleteHandler.cs::MarkToDoItemCompleteHandler.Handle",
+        "sample/src/NimblePros.SampleToDo.Core/ContributorAggregate/Handlers/ContributorDeletedHandler.cs::ContributorDeletedHandler.Handle",
+        "sample/src/NimblePros.SampleToDo.Core/Services/ToDoItemSearchService.cs::ToDoItemSearchService.GetAllIncompleteItemsAsync",
+        "sample/src/NimblePros.SampleToDo.Core/Services/ToDoItemSearchService.cs::ToDoItemSearchService.GetNextIncompleteItemAsync",
+        "sample/src/NimblePros.SampleToDo.Web/SeedData.cs::SeedData.InitializeAsync",
+        "sample/src/NimblePros.SampleToDo.Web/SeedData.cs::SeedData.PopulateTestDataAsync"
+      ]
+    },
+    "memory cache/query result": {
+      "node_type": "entità",
+      "kind": "IMemoryCache entry per ICacheable query, key from GetCacheKey, absolute expiration from the Caching section",
+      "declared_in": [
+        "sample/src/NimblePros.SampleToDo.Web/Program.cs:51",
+        "sample/src/NimblePros.SampleToDo.UseCases/ICacheable.cs:2"
+      ],
+      "writes": [
+        "sample/src/NimblePros.SampleToDo.Web/CachingBehavior.cs::CachingBehavior.Handle"
+      ],
+      "reads": [
+        "sample/src/NimblePros.SampleToDo.Web/CachingBehavior.cs::CachingBehavior.Handle"
+      ],
+      "keys": [
+        "sample/src/NimblePros.SampleToDo.UseCases/Projects/GetWithAllItems/GetProjectWithAllItemsQuery.cs:12",
+        "sample/src/NimblePros.SampleToDo.UseCases/Projects/ListShallow/ListProjectsShallowQuery.cs:10",
+        "sample/src/NimblePros.SampleToDo.UseCases/Projects/ListIncompleteItems/ListIncompleteItemsByProjectQuery.cs:10",
+        "sample/src/NimblePros.SampleToDo.UseCases/Contributors/Queries/GetById/GetContributorByIdQuery.cs:11",
+        "sample/src/NimblePros.SampleToDo.UseCases/Contributors/Queries/List/ListContributorsQuery.cs:10"
+      ]
+    },
+    "file/log.txt": {
+      "node_type": "filesystem",
+      "kind": "Serilog File sink, one file a day",
+      "declared_in": [
+        "sample/src/NimblePros.SampleToDo.Web/appsettings.json:21"
+      ],
+      "writes": [
+        "sample/src/NimblePros.SampleToDo.Web/Configurations/LoggerConfig.cs::LoggerConfig.AddLoggerConfigs"
+      ],
+      "reads": []
+    },
+    "file/i18n": {
+      "node_type": "filesystem",
+      "kind": "JSON localization files read at run time (en, fa, fr)",
+      "declared_in": [
+        "sample/src/NimblePros.SampleToDo.Web/i18n/en/Project.json",
+        "sample/src/NimblePros.SampleToDo.Web/i18n/fa/Project.json",
+        "sample/src/NimblePros.SampleToDo.Web/i18n/fr/Project.json"
+      ],
+      "writes": [],
+      "reads": [
+        "sample/src/NimblePros.SampleToDo.Web/Program.cs:69",
+        "sample/src/NimblePros.SampleToDo.Core/Localization.cs::Localization"
+      ]
+    }
+  },
+  "config": [
+    {
+      "key": "ConnectionStrings:cleanarchitecture",
+      "declared_in": [
+        "src/Clean.Architecture.AspireHost/AppHost.cs:10",
+        "src/Clean.Architecture.AspireHost/AppHost.cs:30"
+      ],
+      "reads": [
+        "src/Clean.Architecture.Infrastructure/InfrastructureServiceExtensions.cs:22",
+        "src/Clean.Architecture.Infrastructure/InfrastructureServiceExtensions.cs:35"
+      ],
+      "note": "given by Aspire at run time from the name of the database resource"
+    },
+    {
+      "key": "ConnectionStrings:DefaultConnection",
+      "declared_in": [
+        "src/Clean.Architecture.Web/appsettings.json:7",
+        "tests/Clean.Architecture.FunctionalTests/CustomWebApplicationFactory.cs:183",
+        "sample/src/NimblePros.SampleToDo.Web/appsettings.json:3"
+      ],
+      "reads": [
+        "src/Clean.Architecture.Infrastructure/InfrastructureServiceExtensions.cs:23",
+        "src/Clean.Architecture.Infrastructure/InfrastructureServiceExtensions.cs:36"
+      ],
+      "note": "the sample declares it and never reads it"
+    },
+    {
+      "key": "ConnectionStrings:SqliteConnection",
+      "declared_in": [
+        "src/Clean.Architecture.Web/appsettings.json:9",
+        "src/Clean.Architecture.Web/appsettings.Testing.json:10",
+        "tests/Clean.Architecture.FunctionalTests/CustomWebApplicationFactory.cs:185",
+        "sample/src/NimblePros.SampleToDo.Web/appsettings.json:4"
+      ],
+      "reads": [
+        "src/Clean.Architecture.Infrastructure/InfrastructureServiceExtensions.cs:24",
+        "sample/src/NimblePros.SampleToDo.Infrastructure/InfrastructureServiceExtensions.cs:45",
+        "sample/src/NimblePros.SampleToDo.Web/Program.cs:46"
+      ]
+    },
+    {
+      "key": "ConnectionStrings:AppDb",
+      "declared_in": [
+        "MinimalClean/src/MinimalClean.Architecture.AspireHost/AppHost.cs:10",
+        "MinimalClean/src/MinimalClean.Architecture.Web/appsettings.json:3"
+      ],
+      "reads": [
+        "MinimalClean/src/MinimalClean.Architecture.Web/Infrastructure/InfrastructureServiceExtensions.cs:16",
+        "MinimalClean/src/MinimalClean.Architecture.Web/Infrastructure/Data/AppDbContextFactory.cs:26"
+      ],
+      "note": "the design-time factory reads the environment form ConnectionStrings__AppDb"
+    },
+    {
+      "key": "USE_SQL_SERVER",
+      "declared_in": [],
+      "reads": [
+        "src/Clean.Architecture.Infrastructure/InfrastructureServiceExtensions.cs:20"
+      ]
+    },
+    {
+      "key": "Database:ApplyMigrationsOnStartup",
+      "declared_in": [
+        "src/Clean.Architecture.Web/appsettings.json:14",
+        "src/Clean.Architecture.Web/appsettings.Development.json:10",
+        "src/Clean.Architecture.Web/appsettings.Testing.json:13"
+      ],
+      "reads": [
+        "src/Clean.Architecture.Web/Configurations/MiddlewareConfig.cs:47"
+      ]
+    },
+    {
+      "key": "DatabaseOptions:RecreateOnStartup",
+      "declared_in": [
+        "MinimalClean/src/MinimalClean.Architecture.Web/appsettings.Development.json:3",
+        "MinimalClean/src/MinimalClean.Architecture.Web/Configurations/DatabaseOptions.cs:12"
+      ],
+      "reads": [
+        "MinimalClean/src/MinimalClean.Architecture.Web/Configurations/OptionConfigs.cs:14",
+        "MinimalClean/src/MinimalClean.Architecture.Web/Configurations/MiddlewareConfig.cs:56"
+      ]
+    },
+    {
+      "key": "Mailserver",
+      "declared_in": [
+        "src/Clean.Architecture.Web/appsettings.json:45",
+        "MinimalClean/src/MinimalClean.Architecture.Web/appsettings.json:25"
+      ],
+      "reads": [
+        "src/Clean.Architecture.Web/Configurations/OptionConfigs.cs:13",
+        "MinimalClean/src/MinimalClean.Architecture.Web/Configurations/OptionConfigs.cs:13",
+        "sample/src/NimblePros.SampleToDo.Web/Configurations/OptionConfigs.cs:12",
+        "src/Clean.Architecture.Infrastructure/Email/MimeKitEmailSender.cs:16",
+        "sample/src/NimblePros.SampleToDo.Infrastructure/Email/MimeKitEmailSender.cs:21"
+      ],
+      "note": "the files write Server, the class binds Hostname: only Port matches"
+    },
+    {
+      "key": "Caching",
+      "declared_in": [
+        "sample/src/NimblePros.SampleToDo.Web/appsettings.json:39"
+      ],
+      "reads": [
+        "sample/src/NimblePros.SampleToDo.Web/Configurations/OptionConfigs.cs:13",
+        "sample/src/NimblePros.SampleToDo.Web/CachingBehavior.cs:28"
+      ]
+    },
+    {
+      "key": "Serilog",
+      "declared_in": [
+        "src/Clean.Architecture.Web/appsettings.json:16",
+        "MinimalClean/src/MinimalClean.Architecture.Web/appsettings.json:5",
+        "sample/src/NimblePros.SampleToDo.Web/appsettings.json:6"
+      ],
+      "reads": [
+        "src/Clean.Architecture.Web/Configurations/LoggerConfigs.cs:12",
+        "MinimalClean/src/MinimalClean.Architecture.Web/Configurations/LoggerConfigs.cs:12",
+        "sample/src/NimblePros.SampleToDo.Web/Configurations/LoggerConfig.cs:7"
+      ]
+    },
+    {
+      "key": "ASPNETCORE_ENVIRONMENT",
+      "declared_in": [
+        "src/Clean.Architecture.Web/Properties/launchSettings.json:16",
+        "MinimalClean/src/MinimalClean.Architecture.Web/Properties/launchSettings.json:8",
+        "sample/src/NimblePros.SampleToDo.Web/Properties/launchSettings.json:16",
+        "src/Clean.Architecture.AspireHost/Properties/launchSettings.json:10",
+        "MinimalClean/src/MinimalClean.Architecture.AspireHost/Properties/launchSettings.json:10",
+        "sample/src/NimblePros.SampleToDo.AspireHost/Properties/launchSettings.json:10",
+        "src/Clean.Architecture.AspireHost/AppHost.cs:31",
+        "MinimalClean/src/MinimalClean.Architecture.AspireHost/AppHost.cs:30",
+        ".vscode/launch.json:23",
+        ".github/workflows/repro-bug.yml:218"
+      ],
+      "reads": [
+        "src/Clean.Architecture.Web/Configurations/MiddlewareConfig.cs:11",
+        "MinimalClean/src/MinimalClean.Architecture.Web/Configurations/MiddlewareConfig.cs:15",
+        "sample/src/NimblePros.SampleToDo.Web/Program.cs:44",
+        "sample/src/NimblePros.SampleToDo.Infrastructure/InfrastructureServiceExtensions.cs:22",
+        "src/Clean.Architecture.ServiceDefaults/Extensions.cs:113",
+        "MinimalClean/src/MinimalClean.Architecture.ServiceDefaults/Extensions.cs:113",
+        "sample/src/NimblePros.SampleToDo.ServiceDefaults/Extensions.cs:113"
+      ],
+      "note": "Development turns on migrations and seed, the API reference, /health and /alive; Testing is set by the functional tests"
+    },
+    {
+      "key": "OTEL_EXPORTER_OTLP_ENDPOINT",
+      "declared_in": [],
+      "reads": [
+        "src/Clean.Architecture.ServiceDefaults/Extensions.cs:83",
+        "MinimalClean/src/MinimalClean.Architecture.ServiceDefaults/Extensions.cs:83",
+        "sample/src/NimblePros.SampleToDo.ServiceDefaults/Extensions.cs:83"
+      ],
+      "note": "set by Aspire for the projects it starts"
+    },
+    {
+      "key": "Papercut__Smtp__Url",
+      "declared_in": [
+        "src/Clean.Architecture.AspireHost/AppHost.cs:32",
+        "sample/src/NimblePros.SampleToDo.AspireHost/Program.cs:25"
+      ],
+      "reads": []
+    },
+    {
+      "key": "Papercut__Ui__Url",
+      "declared_in": [
+        "sample/src/NimblePros.SampleToDo.AspireHost/Program.cs:26"
+      ],
+      "reads": []
+    },
+    {
+      "key": "REQUIRE_SQL_SERVER_TESTS",
+      "declared_in": [
+        ".github/workflows/cross-platform-build-test.yml:88"
+      ],
+      "reads": [
+        "tests/Clean.Architecture.FunctionalTests/SqlServerOnLinuxTests.cs:18"
+      ]
+    },
+    {
+      "key": "ASPNETCORE_URLS",
+      "declared_in": [
+        ".github/workflows/repro-bug.yml:217"
+      ],
+      "reads": [],
+      "note": "read by ASP.NET Core itself"
+    },
+    {
+      "key": "DOTNET_ENVIRONMENT",
+      "declared_in": [
+        "src/Clean.Architecture.AspireHost/Properties/launchSettings.json:11",
+        "MinimalClean/src/MinimalClean.Architecture.AspireHost/Properties/launchSettings.json:11",
+        "sample/src/NimblePros.SampleToDo.AspireHost/Properties/launchSettings.json:11"
+      ],
+      "reads": [],
+      "note": "read by Aspire and .NET hosting"
+    },
+    {
+      "key": "DOTNET_DASHBOARD_OTLP_ENDPOINT_URL",
+      "declared_in": [
+        "src/Clean.Architecture.AspireHost/Properties/launchSettings.json:12",
+        "MinimalClean/src/MinimalClean.Architecture.AspireHost/Properties/launchSettings.json:12",
+        "sample/src/NimblePros.SampleToDo.AspireHost/Properties/launchSettings.json:12"
+      ],
+      "reads": [],
+      "note": "read by Aspire itself"
+    },
+    {
+      "key": "DOTNET_RESOURCE_SERVICE_ENDPOINT_URL",
+      "declared_in": [
+        "src/Clean.Architecture.AspireHost/Properties/launchSettings.json:13",
+        "MinimalClean/src/MinimalClean.Architecture.AspireHost/Properties/launchSettings.json:13",
+        "sample/src/NimblePros.SampleToDo.AspireHost/Properties/launchSettings.json:13"
+      ],
+      "reads": [],
+      "note": "read by Aspire itself"
+    },
+    {
+      "key": "HUGO_BOOK_REF",
+      "declared_in": [
+        "docs/build.sh:20"
+      ],
+      "reads": [
+        "docs/build.sh:29"
+      ]
+    },
+    {
+      "key": "BASE_URL",
+      "declared_in": [],
+      "reads": [
+        "docs/build.sh:36"
+      ]
+    },
+    {
+      "key": "CF_PAGES_URL",
+      "declared_in": [],
+      "reads": [
+        "docs/build.sh:38"
+      ],
+      "note": "set by Cloudflare Pages"
+    },
+    {
+      "key": "CF_PAGES_BRANCH",
+      "declared_in": [],
+      "reads": [
+        "docs/build.sh:38"
+      ],
+      "note": "set by Cloudflare Pages"
+    },
+    {
+      "key": "PRODUCTION_BRANCH",
+      "declared_in": [
+        "docs/build.sh:34"
+      ],
+      "reads": [
+        "docs/build.sh:38"
+      ]
+    },
+    {
+      "key": "HUGO_VERSION",
+      "declared_in": [
+        ".github/workflows/docs-build.yml:34"
+      ],
+      "reads": [
+        ".github/workflows/docs-build.yml:43"
+      ]
+    },
+    {
+      "key": "NUGET_USER",
+      "declared_in": [],
+      "reads": [
+        ".github/workflows/publish-templates.yml:135",
+        ".github/workflows/publish.yml:69"
+      ],
+      "note": "a secret of the repository on GitHub"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "nineteen of the routes take their path from a constant of the request class (Post(CreateContributorRequest.Route)): the verb is on one line of the endpoint, the path in the request class (in another file for thirteen of them, in the same file for six); GET /Projects is built with an expression ($\"/{nameof(Project)}s\")",
+      "class": "route_from_constant"
+    },
+    {
+      "what": "an endpoint does not call its handler: it sends a command or a query through Mediator (source-generated), so the join of a route to its handler holds by the type of the message; the handler class implements ICommandHandler<T,..> or IQueryHandler<T,..>",
+      "class": "mediator_dispatch"
+    },
+    {
+      "what": "writes and reads of a table go through the generic repository EfRepository<T> of Ardalis.Specification (AddAsync, UpdateAsync, FirstOrDefaultAsync): the table is known only from the type argument of IRepository<T> in the handler; ToDoItems and CartItems are written through their aggregate root",
+      "class": "generic_repository"
+    },
+    {
+      "what": "the database of the Clean variant is chosen at start among SQL Server (Aspire), SQL Server (DefaultConnection, on Windows or with USE_SQL_SERVER=true) and SQLite; the functional tests replace it again (Testcontainers SQL Server or a temporary SQLite file) and the integration tests use the EF Core InMemory provider",
+      "class": "provider_chosen_at_start"
+    },
+    {
+      "what": "the connection string of the Aspire database is not in the repository: Aspire gives ConnectionStrings:cleanarchitecture and ConnectionStrings:AppDb to the Web project at run time, by the name of the resource in AppHost.cs",
+      "class": "address_from_environment"
+    },
+    {
+      "what": "no line links the Web projects to Papercut: the container binds host port 25 and the mail sender connects to Mailserver (localhost:25 by default); Papercut__Smtp__Url and Papercut__Ui__Url are set by the AppHosts and read nowhere",
+      "class": "set_never_read"
+    },
+    {
+      "what": "appsettings.json writes Mailserver:Server while MailserverConfiguration binds Hostname; the sample has no Mailserver section and its DefaultConnection is never read",
+      "class": "config_key_mismatch"
+    },
+    {
+      "what": "/Contributors with its five routes exists in Clean.Architecture.Web and in NimblePros.SampleToDo.Web: two variants of the same product that never talk; a caller joins only the module whose host it uses (its own test project, its own api.http)",
+      "class": "same_path_two_modules"
+    },
+    {
+      "what": "the MinimalClean api.http calls /products in lower case while the routes are /Products: ASP.NET Core matches paths without case",
+      "class": "case_insensitive_path"
+    },
+    {
+      "what": "a test builds the path of a call with BuildRoute(id) of the request class (a Replace on the Route constant), or passes the Route constant: the literal path is not on the calling line",
+      "class": "path_parameter"
+    },
+    {
+      "what": "sample/src/NimblePros.SampleToDo.Web/api.http:75 sends PUT /Projects/ with the id in the body, while the route is PUT /Projects/{ProjectId:int}: it joins no route",
+      "class": "caller_without_route"
+    },
+    {
+      "what": "routes without any caller in the repository: PUT /Projects/{ProjectId:int} (no test; api.http:75 omits the id) and GET /Projects/{ProjectId}/IncompleteItems; routes missing either tests or api.http: POST/PUT/DELETE /Contributors in Clean.Architecture.Web (no tests), DELETE /Projects/{ProjectId:int} (no tests), POST /Projects/{ProjectId:int}/ToDoItems (no api.http), and every route of MinimalClean (api.http only, no test project)",
+      "class": "route_without_caller"
+    },
+    {
+      "what": "/scalar and the sample's /swagger are defaults of their libraries, /health and /alive are mapped by ServiceDefaults for the Web project that calls MapDefaultEndpoints, only in Development; /listservices comes from Ardalis.ListStartupServices",
+      "class": "library_route"
+    },
+    {
+      "what": "files excluded from compilation by the csproj: ToDoItemSearchService_GetAllIncompleteItems.cs and ToDoItemSearchService_GetNextIncompleteItem.cs in both UnitTests projects, and the folder Projects/AddContributorToItem of the sample's UseCases (which does not exist)",
+      "class": "excluded_from_compilation"
+    },
+    {
+      "what": "tests/Clean.Architecture.AspireTests is in no solution, no workflow runs it and its class has no test",
+      "class": "module_outside_solution"
+    },
+    {
+      "what": "the repository is a dotnet new template: Clean.Architecture and MinimalClean.Architecture in file names and namespaces are replaced by the name given to dotnet new, and the sources excluded by template.json (docs, sample, MinimalClean, .github) are not in a generated solution",
+      "class": "template_symbols"
+    },
+    {
+      "what": "LoggingBehavior of the Clean variant and MediatorDomainEventDispatcher, IRepository<T>, EntityBase are not in the repository: they come from the packages Ardalis.SharedKernel and NimblePros.SharedKernel",
+      "class": "symbol_from_package"
+    },
+    {
+      "what": "Azure Application Insights is only a package of the sample's Web project and a commented block of appsettings.json; MinimalClean registers an email sender that nothing calls; ToDoItemSearchService of the sample is registered and no endpoint uses it",
+      "class": "declared_not_used"
+    },
+    {
+      "what": "sample/src/NimblePros.SampleToDo.Web/wwwroot holds Bootstrap and jQuery (vendored) though the sample has no page; docs is a Hugo site whose theme is fetched by docs/build.sh from GitHub at a pinned commit",
+      "class": "vendored"
+    },
+    {
+      "what": "the 22 project modules, the three solution modules, the docs module, and their technologies are read directly from the manifests and code; external services carry registry ids where the service registry has one (SMTP and the Aspire Dashboard have none)",
+      "class": "partial_premap"
+    }
+  ]
+}

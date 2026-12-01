@@ -1,0 +1,2238 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "peopleinspace",
+  "commit": "2db46a039837989b3a9337a56bab832318c05fa4",
+  "made": "2026-11-29",
+  "commands": [
+    {
+      "kind": "tests",
+      "unit": ":app",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        ":app:test"
+      ],
+      "runner": "junit",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/android.yml:36",
+      "has": "./gradlew :app:test",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "./gradlew",
+            "kotlinUpgradeYarnLock"
+          ],
+          "declared_in": ".github/workflows/android.yml:30"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "./gradlew",
+            ":app:assembleDebug"
+          ],
+          "declared_in": ".github/workflows/android.yml:33"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "JDK 17",
+            "at": ".github/workflows/android.yml:26"
+          },
+          {
+            "name": "Gradle",
+            "at": ".github/workflows/android.yml:27"
+          }
+        ]
+      },
+      "what": "Runs the Compose test of the Android app on the JVM with Robolectric.",
+      "note": "Only the debug variant's tests are enabled (app/build.gradle.kts:122).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": ":app",
+      "interface": "Android app",
+      "root": ".",
+      "argv": [
+        "maestro",
+        "test",
+        "--debug-output",
+        "maestro-debug",
+        "-e",
+        "APP_ID=dev.johnoreilly.peopleinspace",
+        "maestro/PeopleInSpace.flow"
+      ],
+      "runner": "maestro",
+      "scope": "ui",
+      "surface": "android",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/android.yml:89",
+      "has": "maestro test --debug-output maestro-debug",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "./gradlew",
+            ":app:assembleDebug"
+          ],
+          "declared_in": ".github/workflows/android.yml:60"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "adb",
+            "install",
+            "app/build/outputs/apk/debug/app-debug.apk"
+          ],
+          "declared_in": ".github/workflows/android.yml:88"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "JDK 17",
+            "at": ".github/workflows/android.yml:48"
+          },
+          {
+            "name": "Gradle",
+            "at": ".github/workflows/android.yml:49"
+          },
+          {
+            "name": "Maestro 2.11.0",
+            "at": ".github/workflows/android.yml:70"
+          },
+          {
+            "name": "Android emulator, API 32 x86_64",
+            "at": ".github/workflows/android.yml:80"
+          },
+          {
+            "name": "KVM",
+            "at": ".github/workflows/android.yml:55"
+          }
+        ],
+        "services": [
+          {
+            "name": "the deployed backend (the people list comes from a live API)",
+            "at": "maestro/PeopleInSpace.flow:17"
+          }
+        ],
+        "env": [
+          {
+            "name": "APP_ID",
+            "at": "maestro/PeopleInSpace.flow:2"
+          }
+        ]
+      },
+      "what": "Drives the Android app on an emulator with the Maestro flow shared with iOS.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": ":app",
+      "interface": "Android app",
+      "root": ".",
+      "argv": [
+        "maestro",
+        "test",
+        "-e",
+        "APP_ID=dev.johnoreilly.peopleinspace",
+        "maestro/PeopleInSpace.flow"
+      ],
+      "runner": "maestro",
+      "scope": "ui",
+      "surface": "android",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "configured_in": "maestro/PeopleInSpace.flow:2",
+      "declared_in": "README.md:129",
+      "has": "maestro test -e APP_ID=dev.johnoreilly.peopleinspace",
+      "needs": {
+        "tools": [
+          {
+            "name": "Maestro",
+            "at": "README.md:127"
+          }
+        ],
+        "services": [
+          {
+            "name": "the deployed backend (the people list comes from a live API)",
+            "at": "maestro/PeopleInSpace.flow:17"
+          }
+        ],
+        "env": [
+          {
+            "name": "APP_ID",
+            "at": "maestro/PeopleInSpace.flow:2"
+          }
+        ],
+        "commands": [
+          {
+            "name": "./gradlew :app:installDebug",
+            "at": "README.md:118"
+          }
+        ]
+      },
+      "what": "Runs the shared Maestro flow on the connected device.",
+      "note": "The same words drive the iOS app when the connected device is an iOS simulator with that app installed.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": ":wearApp",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        ":wearApp:testDebugUnitTest"
+      ],
+      "runner": "junit",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/wearos.yml:37",
+      "has": "./gradlew :wearApp:testDebugUnitTest",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "./gradlew",
+            ":wearApp:assembleDebug"
+          ],
+          "declared_in": ".github/workflows/wearos.yml:33"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "JDK 17",
+            "at": ".github/workflows/wearos.yml:28"
+          },
+          {
+            "name": "Gradle",
+            "at": ".github/workflows/wearos.yml:30"
+          }
+        ]
+      },
+      "what": "Runs the Compose tests of the watch app on the JVM with Robolectric.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": ":common",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        ":common:jvmTest",
+        "--tests",
+        "*Ui*",
+        "--no-daemon",
+        "--stacktrace"
+      ],
+      "runner": "kotlin.test",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/compose-ui-tests.yml:46",
+      "has": ":common:jvmTest --tests \"*Ui*\"",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "chmod",
+            "+x",
+            "gradlew"
+          ],
+          "declared_in": ".github/workflows/compose-ui-tests.yml:43"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "JDK 17",
+            "at": ".github/workflows/compose-ui-tests.yml:35"
+          },
+          {
+            "name": "Gradle",
+            "at": ".github/workflows/compose-ui-tests.yml:38"
+          }
+        ]
+      },
+      "what": "Runs the Compose Multiplatform UI tests of the shared code on the JVM.",
+      "note": "The filter is written in quotes; the class UiStateFlowsTest holds Ui too, so it is selected with the interface tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": ":common",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        ":common:jvmTest"
+      ],
+      "runner": "kotlin.test",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "configured_in": "common/build.gradle.kts:139",
+      "declared_in": "README.md:127",
+      "has": "./gradlew :common:jvmTest",
+      "needs": {
+        "tools": [
+          {
+            "name": "JDK 17",
+            "at": "README.md:116"
+          }
+        ]
+      },
+      "what": "Runs all the shared tests on the JVM.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": ":common",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        ":common:iosSimulatorArm64Test"
+      ],
+      "runner": "kotlin.test",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ios.yml:39",
+      "has": "./gradlew :common:iosSimulatorArm64Test",
+      "needs": {
+        "tools": [
+          {
+            "name": "JDK 17",
+            "at": ".github/workflows/ios.yml:26"
+          },
+          {
+            "name": "Gradle",
+            "at": ".github/workflows/ios.yml:27"
+          },
+          {
+            "name": "macOS 26",
+            "at": ".github/workflows/ios.yml:19"
+          }
+        ]
+      },
+      "what": "Runs the shared tests on an iOS simulator.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": ":backend",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        ":backend:jvmTest"
+      ],
+      "runner": "kotlin.test",
+      "scope": "unit",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "backend/build.gradle.kts:45",
+      "has": "jvmTest.dependencies",
+      "evidence": "backend/src/jvmTest/kotlin/SpaceDevsPeopleRepositoryTest.kt:34",
+      "needs": {
+        "tools": [
+          {
+            "name": "JDK 21",
+            "at": "backend/build.gradle.kts:14"
+          }
+        ]
+      },
+      "what": "Runs the tests of the backend's people repository, with a mock HTTP engine.",
+      "note": "jvmTest is the task the Kotlin Multiplatform plugin gives the jvm target; no CI workflow runs it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "PeopleInSpaceSwiftUI",
+      "interface": "iOS app",
+      "root": ".",
+      "argv": [
+        "maestro",
+        "--device",
+        "$UDID",
+        "test",
+        "--debug-output",
+        "maestro-debug",
+        "-e",
+        "APP_ID=dev.johnoreilly.peopleinspace",
+        "maestro/PeopleInSpace.flow"
+      ],
+      "shell": true,
+      "runner": "maestro",
+      "scope": "ui",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ios.yml:78",
+      "has": "maestro --device \"$UDID\" test",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "xcodebuild",
+            "-workspace",
+            "PeopleInSpaceSwiftUI/PeopleInSpaceSwiftUI.xcodeproj/project.xcworkspace",
+            "-configuration",
+            "Debug",
+            "-scheme",
+            "PeopleInSpaceSwiftUI",
+            "-sdk",
+            "iphonesimulator",
+            "ARCHS=arm64",
+            "EXCLUDED_ARCHS=x86_64",
+            "-derivedDataPath",
+            "build/dd"
+          ],
+          "declared_in": ".github/workflows/ios.yml:49"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "xcrun",
+            "simctl",
+            "boot",
+            "$UDID"
+          ],
+          "declared_in": ".github/workflows/ios.yml:75"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "xcrun",
+            "simctl",
+            "bootstatus",
+            "$UDID"
+          ],
+          "declared_in": ".github/workflows/ios.yml:76"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "xcrun",
+            "simctl",
+            "install",
+            "$UDID",
+            "build/dd/Build/Products/Debug-iphonesimulator/PeopleInSpaceSwiftUI.app"
+          ],
+          "declared_in": ".github/workflows/ios.yml:77"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "macOS 26",
+            "at": ".github/workflows/ios.yml:19"
+          },
+          {
+            "name": "JDK 17",
+            "at": ".github/workflows/ios.yml:26"
+          },
+          {
+            "name": "Gradle",
+            "at": ".github/workflows/ios.yml:27"
+          },
+          {
+            "name": "Maestro 2.11.0",
+            "at": ".github/workflows/ios.yml:60"
+          }
+        ],
+        "services": [
+          {
+            "name": "the deployed backend (the people list comes from a live API)",
+            "at": "maestro/PeopleInSpace.flow:17"
+          }
+        ],
+        "env": [
+          {
+            "name": "APP_ID",
+            "at": "maestro/PeopleInSpace.flow:2"
+          },
+          {
+            "name": "MAESTRO_DRIVER_STARTUP_TIMEOUT",
+            "at": ".github/workflows/ios.yml:72"
+          }
+        ]
+      },
+      "what": "Drives the iOS app on a simulator with the Maestro flow shared with Android.",
+      "note": "UDID is a variable of the step, the last available iPhone simulator (ios.yml:74). No surface: Daodan's list has none for iOS.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": ":app",
+      "interface": "Android app",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        ":app:installDebug"
+      ],
+      "surface": "android",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "configured_in": "app/build.gradle.kts:2",
+      "declared_in": "README.md:118",
+      "has": "./gradlew :app:installDebug",
+      "needs": {
+        "tools": [
+          {
+            "name": "JDK 17",
+            "at": "README.md:116"
+          },
+          {
+            "name": "Android Studio",
+            "at": "README.md:116"
+          },
+          {
+            "name": "an Android device or emulator, API 24 or newer",
+            "at": "gradle/libs.versions.toml:50"
+          }
+        ],
+        "services": [
+          {
+            "name": "the deployed backend",
+            "at": "common/src/commonMain/kotlin/dev/johnoreilly/common/remote/PeopleInSpaceApi.kt:27"
+          }
+        ]
+      },
+      "what": "Builds and installs the Android app on the connected device.",
+      "note": "It installs and does not launch: the README gives it as the alternative to the app run configuration of Android Studio; the launcher activity is MainActivity (app/src/main/AndroidManifest.xml:18).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": ":wearApp",
+      "interface": "Wear OS app",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        ":wearApp:installDebug"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "configured_in": "wearApp/build.gradle.kts:2",
+      "declared_in": "README.md:119",
+      "has": "./gradlew :wearApp:installDebug",
+      "needs": {
+        "tools": [
+          {
+            "name": "JDK 17",
+            "at": "README.md:116"
+          },
+          {
+            "name": "Android Studio",
+            "at": "README.md:116"
+          },
+          {
+            "name": "a Wear OS watch or emulator, API 26 or newer",
+            "at": "gradle/libs.versions.toml:53"
+          }
+        ],
+        "services": [
+          {
+            "name": "the deployed backend",
+            "at": "common/src/commonMain/kotlin/dev/johnoreilly/common/remote/PeopleInSpaceApi.kt:27"
+          }
+        ]
+      },
+      "what": "Builds and installs the watch app on the connected watch.",
+      "note": "It installs and does not launch. No surface: Daodan's list has none for Wear OS.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "PeopleInSpaceSwiftUI",
+      "interface": "iOS app",
+      "root": ".",
+      "argv": [
+        "xcrun",
+        "simctl",
+        "launch",
+        "booted",
+        "dev.johnoreilly.peopleinspace"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "xcodebuild",
+            "-workspace",
+            "PeopleInSpaceSwiftUI/PeopleInSpaceSwiftUI.xcodeproj/project.xcworkspace",
+            "-configuration",
+            "Debug",
+            "-scheme",
+            "PeopleInSpaceSwiftUI",
+            "-sdk",
+            "iphonesimulator",
+            "ARCHS=arm64",
+            "EXCLUDED_ARCHS=x86_64",
+            "-derivedDataPath",
+            "build/dd"
+          ],
+          "declared_in": ".github/workflows/ios.yml:49"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "xcrun",
+            "simctl",
+            "boot",
+            "$UDID"
+          ],
+          "declared_in": ".github/workflows/ios.yml:75"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "xcrun",
+            "simctl",
+            "install",
+            "$UDID",
+            "build/dd/Build/Products/Debug-iphonesimulator/PeopleInSpaceSwiftUI.app"
+          ],
+          "declared_in": ".github/workflows/ios.yml:77"
+        }
+      ],
+      "rests_on": [
+        ".github/workflows/ios.yml:49",
+        ".github/workflows/ios.yml:75",
+        ".github/workflows/ios.yml:77",
+        "PeopleInSpaceSwiftUI/PeopleInSpaceSwiftUI.xcodeproj/project.pbxproj:518",
+        "README.md:120"
+      ],
+      "why": "The README only says to open the project in Xcode and run it; CI builds, boots and installs on a simulator, and simctl launch starts an installed app by the bundle identifier of the target.",
+      "needs": {
+        "tools": [
+          {
+            "name": "Xcode",
+            "at": "README.md:116"
+          },
+          {
+            "name": "JDK 17",
+            "at": "README.md:116"
+          }
+        ],
+        "services": [
+          {
+            "name": "the deployed backend",
+            "at": "common/src/commonMain/kotlin/dev/johnoreilly/common/remote/PeopleInSpaceApi.kt:27"
+          }
+        ]
+      },
+      "what": "Starts the iOS app on the booted simulator.",
+      "note": "No surface: Daodan's list has none for iOS.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": ":compose-desktop",
+      "interface": "Desktop app",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        ":compose-desktop:run"
+      ],
+      "surface": "desktop",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "configured_in": "compose-desktop/build.gradle.kts:20",
+      "declared_in": "README.md:121",
+      "has": "./gradlew :compose-desktop:run",
+      "needs": {
+        "tools": [
+          {
+            "name": "JDK 17",
+            "at": "README.md:116"
+          }
+        ],
+        "services": [
+          {
+            "name": "the deployed backend",
+            "at": "common/src/commonMain/kotlin/dev/johnoreilly/common/remote/PeopleInSpaceApi.kt:27"
+          }
+        ]
+      },
+      "what": "Starts the Compose for Desktop app in a window.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": ":compose-web",
+      "interface": "Web app",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        ":compose-web:wasmJsBrowserDevelopmentRun"
+      ],
+      "surface": "web",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "configured_in": "compose-web/build.gradle.kts:19",
+      "declared_in": "README.md:122",
+      "has": "./gradlew :compose-web:wasmJsBrowserDevelopmentRun",
+      "port": null,
+      "needs": {
+        "tools": [
+          {
+            "name": "JDK 17",
+            "at": "README.md:116"
+          }
+        ],
+        "services": [
+          {
+            "name": "the deployed backend",
+            "at": "common/src/commonMain/kotlin/dev/johnoreilly/common/remote/PeopleInSpaceApi.kt:27"
+          }
+        ]
+      },
+      "what": "Starts the webpack development server with the Wasm app.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "PeopleInSpace.Windows.WinUiApp",
+      "interface": "Windows app",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "run",
+        "--project",
+        "windows\\WinUiApp\\PeopleInSpace.Windows.WinUiApp.csproj",
+        "--configuration",
+        "Debug",
+        "-p:Platform=x64"
+      ],
+      "surface": "windows",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "configured_in": "windows/WinUiApp/PeopleInSpace.Windows.WinUiApp.csproj:6",
+      "declared_in": "windows/README.md:54",
+      "has": "dotnet run --project",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            ".\\gradlew.bat",
+            ":common:packNuget"
+          ],
+          "declared_in": "windows/README.md:41"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "restore",
+            "windows\\PeopleInSpace.Windows.sln"
+          ],
+          "declared_in": "windows/README.md:42"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "JDK 17",
+            "at": "windows/README.md:12"
+          },
+          {
+            "name": ".NET 10 SDK",
+            "at": "windows/README.md:13"
+          },
+          {
+            "name": "Windows 10 SDK 10.0.19041.0 or newer",
+            "at": "windows/README.md:14"
+          },
+          {
+            "name": "Windows App SDK runtime",
+            "at": "windows/README.md:15"
+          },
+          {
+            "name": "MSYS2 with mingw-w64-x86_64-sqlite3",
+            "at": "windows/README.md:16"
+          }
+        ],
+        "files": [
+          {
+            "name": "common/build/mingw-sqlite/libsqlite3.a",
+            "at": "windows/README.md:29"
+          }
+        ],
+        "services": [
+          {
+            "name": "the deployed backend",
+            "at": "common/src/commonMain/kotlin/dev/johnoreilly/common/remote/PeopleInSpaceApi.kt:27"
+          }
+        ]
+      },
+      "what": "Builds and starts the WinUI 3 app.",
+      "note": "The README asks for the Windows App SDK 1.8 runtime, the project references Microsoft.WindowsAppSDK 2.6.5 (csproj:16).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": ":backend",
+      "interface": "API docs",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        ":backend:run"
+      ],
+      "surface": "web",
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "configured_in": "backend/build.gradle.kts:18",
+      "declared_in": "README.md:125",
+      "has": "./gradlew :backend:run",
+      "port": 8080,
+      "port_in": "backend/src/jvmMain/kotlin/Server.kt:32",
+      "needs": {
+        "tools": [
+          {
+            "name": "JDK 21",
+            "at": "backend/build.gradle.kts:14"
+          }
+        ],
+        "services": [
+          {
+            "name": "The Space Devs API (a snapshot answers when it fails)",
+            "at": "backend/src/jvmMain/kotlin/SpaceDevsPeopleRepository.kt:47"
+          },
+          {
+            "name": "Where the ISS At API, for /iss-now.json",
+            "at": "common/src/commonMain/kotlin/dev/johnoreilly/common/remote/PeopleInSpaceApi.kt:28"
+          }
+        ],
+        "env": [
+          {
+            "name": "PORT",
+            "at": "backend/src/jvmMain/kotlin/Server.kt:32"
+          }
+        ]
+      },
+      "what": "Starts the Ktor backend, with its Swagger UI at /docs.",
+      "note": "The README opens port 9090; the code listens on PORT or 8080.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": ":backend",
+      "interface": "API docs",
+      "root": "backend/build/libs",
+      "argv": [
+        "java",
+        "-Xmx64m",
+        "-jar",
+        "backend-all.jar"
+      ],
+      "surface": "web",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "backend/src/jvmMain/appengine/app.yaml:4",
+      "has": "java -Xmx64m -jar backend-all.jar",
+      "port": 8080,
+      "port_in": "backend/src/jvmMain/kotlin/Server.kt:32",
+      "needs": {
+        "commands": [
+          {
+            "name": "./gradlew :backend:shadowJar",
+            "at": "README.md:136"
+          }
+        ],
+        "tools": [
+          {
+            "name": "Java 21",
+            "at": "backend/src/jvmMain/appengine/app.yaml:2"
+          }
+        ],
+        "env": [
+          {
+            "name": "PORT",
+            "at": "backend/src/jvmMain/kotlin/Server.kt:32"
+          }
+        ]
+      },
+      "what": "Starts the backend's fat jar, as App Engine does.",
+      "note": "The entry point of app.yaml; on this checkout the jar is written in backend/build/libs (README.md:137).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": ":mcp-server",
+      "root": ".",
+      "argv": [
+        "java",
+        "-jar",
+        "<path-to-repo>/mcp-server/build/libs/serverAll.jar",
+        "--stdio"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "configured_in": "mcp-server/build.gradle.kts:28",
+      "declared_in": "README.md:193",
+      "has": "mcp-server/build/libs/serverAll.jar",
+      "needs": {
+        "commands": [
+          {
+            "name": "gradle shadowJar",
+            "at": "README.md:183"
+          }
+        ],
+        "tools": [
+          {
+            "name": "JDK 17",
+            "at": "mcp-server/build.gradle.kts:19"
+          }
+        ],
+        "services": [
+          {
+            "name": "the deployed backend",
+            "at": "common/src/commonMain/kotlin/dev/johnoreilly/common/remote/PeopleInSpaceApi.kt:27"
+          }
+        ]
+      },
+      "what": "Starts the MCP server on standard input and output, for an assistant.",
+      "note": "The words are the command and args of the assistant's configuration (README.md:190 to 195); --stdio opens no port.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": ":mcp-server",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        ":mcp-server:run"
+      ],
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "mcp-server/build.gradle.kts:24",
+      "has": "mainClass = \"MainKt\"",
+      "port": 3001,
+      "port_in": "mcp-server/src/main/kotlin/main.kt:16",
+      "needs": {
+        "tools": [
+          {
+            "name": "JDK 17",
+            "at": "mcp-server/build.gradle.kts:19"
+          }
+        ],
+        "services": [
+          {
+            "name": "the deployed backend",
+            "at": "common/src/commonMain/kotlin/dev/johnoreilly/common/remote/PeopleInSpaceApi.kt:27"
+          }
+        ]
+      },
+      "what": "Starts the MCP server over SSE, its default mode.",
+      "note": "run is the task of the application plugin (mcp-server/build.gradle.kts:5).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        ":compose-web:wasmJsBrowserDevelopmentRun"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "./gradlew",
+            ":backend:run"
+          ],
+          "declared_in": "README.md:125"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "./gradlew",
+            ":mcp-server:run"
+          ],
+          "declared_in": "mcp-server/build.gradle.kts:24"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "./gradlew",
+            ":app:installDebug"
+          ],
+          "declared_in": "README.md:118"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "./gradlew",
+            ":wearApp:installDebug"
+          ],
+          "declared_in": "README.md:119"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "./gradlew",
+            ":compose-desktop:run"
+          ],
+          "declared_in": "README.md:121"
+        }
+      ],
+      "rests_on": [
+        "README.md:118",
+        "README.md:119",
+        "README.md:121",
+        "README.md:122",
+        "README.md:125",
+        "mcp-server/build.gradle.kts:24"
+      ],
+      "why": "No file starts everything together; the parts have one start each and none needs another one running on the same machine.",
+      "what": "Starts the backend, the MCP server and the clients one after the other, the web app last.",
+      "note": "The starts of backend, MCP server and desktop stay running, each in its own terminal. The clients and the MCP server call the literal https://people-in-space-proxy.ew.r.appspot.com (PeopleInSpaceApi.kt:27) and not a local backend. The iOS app needs macOS and the WinUI app needs Windows, so they are not in the list.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ":app",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        ":app:assembleDebug"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/android.yml:33",
+      "has": "./gradlew :app:assembleDebug",
+      "also_in": [
+        ".github/workflows/android.yml:60"
+      ],
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "./gradlew",
+            "kotlinUpgradeYarnLock"
+          ],
+          "declared_in": ".github/workflows/android.yml:30"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "JDK 17",
+            "at": ".github/workflows/android.yml:26"
+          },
+          {
+            "name": "Gradle",
+            "at": ".github/workflows/android.yml:27"
+          }
+        ]
+      },
+      "what": "Builds the debug APK of the Android app.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ":wearApp",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        ":wearApp:assembleDebug"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/wearos.yml:33",
+      "has": "./gradlew :wearApp:assembleDebug",
+      "needs": {
+        "tools": [
+          {
+            "name": "JDK 17",
+            "at": ".github/workflows/wearos.yml:28"
+          },
+          {
+            "name": "Gradle",
+            "at": ".github/workflows/wearos.yml:30"
+          }
+        ]
+      },
+      "what": "Builds the debug APK of the watch app.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ":compose-web",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        ":compose-web:assemble"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/web.yml:33",
+      "has": "./gradlew :compose-web:assemble",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "./gradlew",
+            "kotlinUpgradeYarnLock"
+          ],
+          "declared_in": ".github/workflows/web.yml:30"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "JDK 17",
+            "at": ".github/workflows/web.yml:26"
+          },
+          {
+            "name": "Gradle",
+            "at": ".github/workflows/web.yml:27"
+          }
+        ]
+      },
+      "what": "Assembles the Wasm web app.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ":compose-web",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        ":compose-web:wasmJsBrowserDistribution"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/build-and-publish-web.yml:29",
+      "has": "./gradlew :compose-web:wasmJsBrowserDistribution",
+      "needs": {
+        "tools": [
+          {
+            "name": "JDK 17",
+            "at": ".github/workflows/build-and-publish-web.yml:24"
+          },
+          {
+            "name": "Gradle",
+            "at": ".github/workflows/build-and-publish-web.yml:26"
+          }
+        ]
+      },
+      "what": "Builds the production distribution of the web app, in compose-web/build/dist/wasmJs/productionExecutable.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "PeopleInSpaceSwiftUI",
+      "root": ".",
+      "argv": [
+        "xcodebuild",
+        "-workspace",
+        "PeopleInSpaceSwiftUI/PeopleInSpaceSwiftUI.xcodeproj/project.xcworkspace",
+        "-configuration",
+        "Debug",
+        "-scheme",
+        "PeopleInSpaceSwiftUI",
+        "-sdk",
+        "iphonesimulator",
+        "ARCHS=arm64",
+        "EXCLUDED_ARCHS=x86_64",
+        "-derivedDataPath",
+        "build/dd"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ios.yml:49",
+      "has": "xcodebuild -workspace",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "./gradlew",
+            ":common:iosSimulatorArm64Test"
+          ],
+          "declared_in": ".github/workflows/ios.yml:39"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "macOS 26",
+            "at": ".github/workflows/ios.yml:19"
+          },
+          {
+            "name": "JDK 17",
+            "at": ".github/workflows/ios.yml:26"
+          },
+          {
+            "name": "Gradle",
+            "at": ".github/workflows/ios.yml:27"
+          }
+        ]
+      },
+      "what": "Builds the iOS app for the simulator; its build phase exports the shared Kotlin code to Swift.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ":common",
+      "root": ".",
+      "argv": [
+        ".\\gradlew.bat",
+        ":common:packNuget",
+        "--no-daemon",
+        "--stacktrace"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/windows.yml:57",
+      "has": ":common:packNuget --no-daemon --stacktrace",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "mkdir",
+            "-p",
+            "common/build/mingw-sqlite"
+          ],
+          "declared_in": ".github/workflows/windows.yml:48"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "cp",
+            "/mingw64/lib/libsqlite3.a",
+            "common/build/mingw-sqlite/libsqlite3.a"
+          ],
+          "declared_in": ".github/workflows/windows.yml:49"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Windows",
+            "at": ".github/workflows/windows.yml:19"
+          },
+          {
+            "name": "JDK 17",
+            "at": ".github/workflows/windows.yml:33"
+          },
+          {
+            "name": "Gradle",
+            "at": ".github/workflows/windows.yml:36"
+          },
+          {
+            "name": "MSYS2 with mingw-w64-x86_64-sqlite3",
+            "at": ".github/workflows/windows.yml:41"
+          }
+        ],
+        "env": [
+          {
+            "name": "KONAN_DATA_DIR",
+            "at": "common/build.gradle.kts:214"
+          }
+        ]
+      },
+      "what": "Builds the Windows native library and packs it with its C# bindings as the NuGet package PeopleInSpace.Kotlin, which the WinUI app needs.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ":common",
+      "root": ".",
+      "argv": [
+        ".\\gradlew.bat",
+        ":common:packNuget"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "configured_in": "common/build.gradle.kts:164",
+      "declared_in": "windows/README.md:41",
+      "has": ":common:packNuget",
+      "needs": {
+        "tools": [
+          {
+            "name": "JDK 17",
+            "at": "windows/README.md:12"
+          },
+          {
+            "name": "MSYS2 with mingw-w64-x86_64-sqlite3",
+            "at": "windows/README.md:16"
+          }
+        ],
+        "files": [
+          {
+            "name": "common/build/mingw-sqlite/libsqlite3.a",
+            "at": "windows/README.md:29"
+          }
+        ],
+        "env": [
+          {
+            "name": "KONAN_DATA_DIR",
+            "at": "common/build.gradle.kts:214"
+          }
+        ]
+      },
+      "what": "Packs the NuGet package PeopleInSpace.Kotlin, on Windows.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "PeopleInSpace.Windows.WinUiApp",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "build",
+        "windows\\PeopleInSpace.Windows.sln",
+        "--configuration",
+        "Release",
+        "-p:Platform=x64",
+        "--no-restore"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/windows.yml:72",
+      "has": "dotnet build windows\\PeopleInSpace.Windows.sln",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            ".\\gradlew.bat",
+            ":common:packNuget",
+            "--no-daemon",
+            "--stacktrace"
+          ],
+          "declared_in": ".github/workflows/windows.yml:57"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "restore",
+            "windows\\PeopleInSpace.Windows.sln"
+          ],
+          "declared_in": ".github/workflows/windows.yml:69"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "Windows",
+            "at": ".github/workflows/windows.yml:19"
+          },
+          {
+            "name": ".NET 10",
+            "at": ".github/workflows/windows.yml:54"
+          }
+        ],
+        "env": [
+          {
+            "name": "NUGET_PACKAGES",
+            "at": ".github/workflows/windows.yml:23"
+          }
+        ]
+      },
+      "what": "Builds the WinUI solution in release for x64.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ":backend",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        ":backend:shadowJar"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "configured_in": "backend/build.gradle.kts:53",
+      "declared_in": "README.md:136",
+      "has": "./gradlew :backend:shadowJar",
+      "what": "Builds the backend's fat jar, backend/build/libs/backend-all.jar.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ":mcp-server",
+      "root": ".",
+      "argv": [
+        "gradle",
+        "shadowJar"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "configured_in": "mcp-server/build.gradle.kts:27",
+      "declared_in": "README.md:183",
+      "has": "run gradle `shadowJar` task",
+      "what": "Builds the MCP server's fat jar, mcp-server/build/libs/serverAll.jar.",
+      "note": "The README writes the task in a sentence; from the root the same name also builds the backend's jar.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "PeopleInSpace",
+      "targets": [
+        ":compose-web",
+        ":db"
+      ],
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        "kotlinUpgradeYarnLock"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/web.yml:30",
+      "has": "./gradlew kotlinUpgradeYarnLock",
+      "also_in": [
+        ".github/workflows/android.yml:30"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "JDK 17",
+            "at": ".github/workflows/web.yml:26"
+          },
+          {
+            "name": "Gradle",
+            "at": ".github/workflows/web.yml:27"
+          }
+        ]
+      },
+      "what": "Updates the yarn lock of the Kotlin web tooling before the build.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ":ios-export",
+      "targets": [
+        "PeopleInSpaceSwiftUI"
+      ],
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        ":ios-export:embedSwiftExportForXcode"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "PeopleInSpaceSwiftUI/PeopleInSpaceSwiftUI.xcodeproj/project.pbxproj:276",
+      "has": "./gradlew :ios-export:embedSwiftExportForXcode",
+      "also_in": [
+        "PeopleInSpaceSwiftUI/PeopleInSpaceSwiftUI.xcodeproj/project.pbxproj:259"
+      ],
+      "inside": "PeopleInSpaceSwiftUI/PeopleInSpaceSwiftUI.xcodeproj/project.pbxproj",
+      "needs": {
+        "env": [
+          {
+            "name": "OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED",
+            "at": "PeopleInSpaceSwiftUI/PeopleInSpaceSwiftUI.xcodeproj/project.pbxproj:276"
+          }
+        ],
+        "tools": [
+          {
+            "name": "Xcode",
+            "at": "README.md:116"
+          }
+        ]
+      },
+      "what": "Generates the Swift modules of the shared Kotlin code for the iOS app.",
+      "note": "A build phase of Xcode: it runs inside xcodebuild, with the variables Xcode sets.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "PeopleInSpace.Windows.WinUiApp",
+      "root": ".",
+      "argv": [
+        "dotnet",
+        "restore",
+        "windows\\PeopleInSpace.Windows.sln"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/windows.yml:69",
+      "has": "dotnet restore windows\\PeopleInSpace.Windows.sln",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            ".\\gradlew.bat",
+            ":common:packNuget",
+            "--no-daemon",
+            "--stacktrace"
+          ],
+          "declared_in": ".github/workflows/windows.yml:57"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": ".NET 10",
+            "at": ".github/workflows/windows.yml:54"
+          }
+        ],
+        "env": [
+          {
+            "name": "NUGET_PACKAGES",
+            "at": ".github/workflows/windows.yml:23"
+          }
+        ],
+        "files": [
+          {
+            "name": "build/PeopleInSpace.KotlinVersions.props, written by packNuget",
+            "at": "windows/Directory.Build.props:4"
+          }
+        ]
+      },
+      "what": "Restores the packages of the WinUI solution, with the local PeopleInSpace.Kotlin.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ":common",
+      "root": ".",
+      "argv": [
+        "mkdir",
+        "-p",
+        "common/build/mingw-sqlite"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/windows.yml:48",
+      "has": "mkdir -p common/build/mingw-sqlite",
+      "needs": {
+        "tools": [
+          {
+            "name": "MSYS2",
+            "at": ".github/workflows/windows.yml:39"
+          }
+        ]
+      },
+      "what": "Creates the folder of the static SQLite the Windows library links.",
+      "note": "Runs in the MSYS2 shell (windows.yml:46).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ":common",
+      "root": ".",
+      "argv": [
+        "cp",
+        "/mingw64/lib/libsqlite3.a",
+        "common/build/mingw-sqlite/libsqlite3.a"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/windows.yml:49",
+      "has": "cp /mingw64/lib/libsqlite3.a",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "mkdir",
+            "-p",
+            "common/build/mingw-sqlite"
+          ],
+          "declared_in": ".github/workflows/windows.yml:48"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "MSYS2 with mingw-w64-x86_64-sqlite3",
+            "at": ".github/workflows/windows.yml:41"
+          }
+        ]
+      },
+      "what": "Stages the static SQLite the Windows library links.",
+      "note": "Runs in the MSYS2 shell (windows.yml:46).",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ":common",
+      "root": ".",
+      "argv": [
+        "pacman",
+        "-S",
+        "--needed",
+        "mingw-w64-x86_64-sqlite3"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "windows/README.md:24",
+      "has": "pacman -S --needed mingw-w64-x86_64-sqlite3",
+      "needs": {
+        "tools": [
+          {
+            "name": "MSYS2",
+            "at": "windows/README.md:16"
+          }
+        ]
+      },
+      "what": "Installs the MinGW SQLite package, from an MSYS2 shell.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ":common",
+      "root": ".",
+      "argv": [
+        "New-Item",
+        "-ItemType",
+        "Directory",
+        "-Force",
+        "common\\build\\mingw-sqlite",
+        "|",
+        "Out-Null"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "windows/README.md:28",
+      "has": "New-Item -ItemType Directory -Force common\\build\\mingw-sqlite",
+      "what": "Creates the folder of the static SQLite, from PowerShell.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ":common",
+      "root": ".",
+      "argv": [
+        "Copy-Item",
+        "C:\\msys64\\mingw64\\lib\\libsqlite3.a",
+        "common\\build\\mingw-sqlite\\libsqlite3.a"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "windows/README.md:29",
+      "has": "Copy-Item C:\\msys64\\mingw64\\lib\\libsqlite3.a",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pacman",
+            "-S",
+            "--needed",
+            "mingw-w64-x86_64-sqlite3"
+          ],
+          "declared_in": "windows/README.md:24"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "New-Item",
+            "-ItemType",
+            "Directory",
+            "-Force",
+            "common\\build\\mingw-sqlite"
+          ],
+          "declared_in": "windows/README.md:28"
+        }
+      ],
+      "what": "Stages the static SQLite the Windows library links, from PowerShell.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "PeopleInSpace.Windows.WinUiApp",
+      "root": ".",
+      "argv": [
+        "Get-ChildItem",
+        "windows\\obj\\packages\\microsoft.windowsappsdk.runtime\\*\\tools\\MSIX\\win10-x64\\*.msix",
+        "|",
+        "ForEach-Object",
+        "{",
+        "Add-AppxPackage",
+        "$_.FullName",
+        "}"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "windows/README.md:52",
+      "has": "Get-ChildItem windows\\obj\\packages\\microsoft.windowsappsdk.runtime",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "dotnet",
+            "restore",
+            "windows\\PeopleInSpace.Windows.sln"
+          ],
+          "declared_in": "windows/README.md:42"
+        }
+      ],
+      "what": "Registers the Windows App SDK runtime once, from PowerShell.",
+      "note": "The command goes on to windows/README.md:53.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": ":compose-desktop",
+      "interface": "Desktop app",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        ":compose-desktop:run",
+        "--debug-jvm"
+      ],
+      "surface": "desktop",
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": [
+        "README.md:121",
+        "compose-desktop/build.gradle.kts:5"
+      ],
+      "why": "run is the JavaExec task of the application plugin and --debug-jvm is Gradle's documented option that starts it waiting for a JDWP debugger.",
+      "what": "Starts the desktop app waiting for a debugger.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": ":mcp-server",
+      "root": ".",
+      "argv": [
+        "./gradlew",
+        ":mcp-server:run",
+        "--debug-jvm"
+      ],
+      "source": "proposal",
+      "grade": "proposto",
+      "rests_on": [
+        "mcp-server/build.gradle.kts:5",
+        "mcp-server/build.gradle.kts:24"
+      ],
+      "why": "run is the JavaExec task of the application plugin and --debug-jvm is Gradle's documented option that starts it waiting for a JDWP debugger.",
+      "what": "Starts the MCP server waiting for a debugger.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "debug",
+      "unit": ":backend",
+      "interface": "API docs",
+      "root": "backend/build/libs",
+      "argv": [
+        "java",
+        "-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=5005",
+        "-Xmx64m",
+        "-jar",
+        "backend-all.jar"
+      ],
+      "surface": "web",
+      "source": "proposal",
+      "grade": "proposto",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "./gradlew",
+            ":backend:shadowJar"
+          ],
+          "declared_in": "README.md:136"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "PORT",
+            "at": "backend/src/jvmMain/kotlin/Server.kt:32"
+          }
+        ]
+      },
+      "rests_on": [
+        "backend/src/jvmMain/appengine/app.yaml:4",
+        "README.md:136",
+        "README.md:137"
+      ],
+      "why": "The fat jar is started by java in app.yaml and JDWP is the JVM's documented way to attach a debugger.",
+      "what": "Starts the backend's fat jar with a JDWP port.",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [
+    {
+      "name": "PORT",
+      "secret": false,
+      "units": [
+        ":backend"
+      ],
+      "used_for": [
+        "starts",
+        "debug"
+      ],
+      "read_in": "backend/src/jvmMain/kotlin/Server.kt:32",
+      "required": false,
+      "default_in": "backend/src/jvmMain/kotlin/Server.kt:32",
+      "set_in": [],
+      "what": "The port the backend listens on, 8080 without it."
+    },
+    {
+      "name": "KONAN_DATA_DIR",
+      "secret": false,
+      "units": [
+        ":common"
+      ],
+      "used_for": [
+        "builds"
+      ],
+      "read_in": "common/build.gradle.kts:214",
+      "required": false,
+      "default_in": "common/build.gradle.kts:214",
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "windows/README.md:69",
+          "how": "empty"
+        }
+      ],
+      "what": "The folder of the Kotlin/Native toolchain, read on Windows to copy libssp.a."
+    },
+    {
+      "name": "OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED",
+      "secret": false,
+      "units": [
+        "PeopleInSpaceSwiftUI"
+      ],
+      "used_for": [
+        "builds",
+        "prepares"
+      ],
+      "read_in": "PeopleInSpaceSwiftUI/PeopleInSpaceSwiftUI.xcodeproj/project.pbxproj:276",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "With the value YES the Xcode build skips the Gradle export of the shared code."
+    },
+    {
+      "name": "NUGET_PACKAGES",
+      "secret": false,
+      "units": [
+        "PeopleInSpace.Windows.WinUiApp"
+      ],
+      "used_for": [
+        "builds",
+        "prepares"
+      ],
+      "read_in": ".github/workflows/windows.yml:23",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/windows.yml:23",
+          "how": "reference"
+        }
+      ],
+      "what": "The folder NuGet restores packages into, set by CI inside the checkout; NuGet reads it."
+    },
+    {
+      "name": "MAESTRO_VERSION",
+      "secret": false,
+      "units": [
+        ":app",
+        "PeopleInSpaceSwiftUI"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": [
+        ".github/workflows/android.yml:70",
+        ".github/workflows/ios.yml:60"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/android.yml:77",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/ios.yml:67",
+          "how": "literal"
+        }
+      ],
+      "what": "The version of Maestro the CI downloads."
+    },
+    {
+      "name": "MAESTRO_DRIVER_STARTUP_TIMEOUT",
+      "secret": false,
+      "units": [
+        "PeopleInSpaceSwiftUI"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": ".github/workflows/ios.yml:72",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ios.yml:72",
+          "how": "literal"
+        }
+      ],
+      "what": "How long Maestro waits for its iOS driver; Maestro reads it."
+    },
+    {
+      "name": "APP_ID",
+      "secret": false,
+      "units": [
+        ":app",
+        "PeopleInSpaceSwiftUI"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "maestro/PeopleInSpace.flow:2",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/android.yml:89",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/ios.yml:78",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "README.md:129",
+          "how": "literal"
+        }
+      ],
+      "what": "The identifier of the app the Maestro flow opens, passed with -e."
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "secret": true,
+      "units": [
+        ":compose-web"
+      ],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/build-and-publish-web.yml:40",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/build-and-publish-web.yml:40",
+          "how": "secret"
+        }
+      ],
+      "what": "The token of the workflow that pushes the web build to the gh-pages branch."
+    },
+    {
+      "name": "JAVA_HOME",
+      "secret": false,
+      "units": [
+        "PeopleInSpace"
+      ],
+      "used_for": [
+        "tests",
+        "starts",
+        "builds",
+        "prepares",
+        "debug"
+      ],
+      "read_in": "gradlew:120",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "The JDK the Gradle wrapper runs on; without it the wrapper takes java from the path."
+    },
+    {
+      "name": "JAVA_OPTS",
+      "secret": false,
+      "units": [
+        "PeopleInSpace"
+      ],
+      "used_for": [
+        "tests",
+        "starts",
+        "builds",
+        "prepares",
+        "debug"
+      ],
+      "read_in": "gradlew:242",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Options of the JVM for the Gradle wrapper."
+    },
+    {
+      "name": "GRADLE_OPTS",
+      "secret": false,
+      "units": [
+        "PeopleInSpace"
+      ],
+      "used_for": [
+        "tests",
+        "starts",
+        "builds",
+        "prepares",
+        "debug"
+      ],
+      "read_in": "gradlew:242",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Options of the JVM for the Gradle wrapper."
+    }
+  ],
+  "logins": [],
+  "gaps": [
+    {
+      "class": "no_login",
+      "unit": null,
+      "what": "No part of the system asks a person or a client to sign in.",
+      "why": "The backend's routes, the MCP server and the clients hold no identity check; the Authorization header is only allowed by CORS (Server.kt:43)."
+    },
+    {
+      "class": "not_established",
+      "unit": null,
+      "what": "The surface of the iOS app and of the Wear OS app.",
+      "why": "Daodan's list of surfaces (web, webview, desktop, android, windows) has none for iOS and none for Wear OS: their starts and tests are written without surface."
+    },
+    {
+      "class": "port_not_declared",
+      "unit": ":compose-web",
+      "what": "The port of the web development server.",
+      "why": "It is the default of the webpack development server the Kotlin plugin starts; no file of the project names it."
+    },
+    {
+      "class": "not_established",
+      "unit": ":backend",
+      "what": "Whether ./gradlew :backend:run names a task.",
+      "why": "The README writes it, but the module applies no application plugin and declares a JVM executable of the multiplatform plugin (backend/build.gradle.kts:16), whose run task has a name of its own: only a Gradle run can say what run resolves to."
+    },
+    {
+      "class": "not_established",
+      "unit": ":backend",
+      "what": "The JDK the backend needs.",
+      "why": "The README asks for JDK 17 (line 116), the module compiles for JVM 21 (backend/build.gradle.kts:14) with no toolchain, App Engine runs Java 21 (app.yaml:2), and no CI workflow builds or tests it."
+    },
+    {
+      "class": "not_established",
+      "unit": ":common",
+      "what": "The build task :common:compileDebugSources of .junie/guidelines.md (line 6).",
+      "why": "Only those instructions write it, as a task and not as a command; the module's Android target is a multiplatform library with no debug variant in the build file."
+    },
+    {
+      "class": "not_established",
+      "unit": ":common",
+      "what": "The task syncFramework that common/common.podspec runs.",
+      "why": "The build file does not apply the CocoaPods plugin that gives the task: the podspec is a leftover."
+    },
+    {
+      "class": "not_established",
+      "unit": ":app",
+      "what": "The location of the Android SDK the Gradle builds need.",
+      "why": "local.properties is ignored by git (.gitignore:16) and no tracked file names the variable of the SDK."
+    },
+    {
+      "class": "outside_repository",
+      "unit": ":backend",
+      "what": "The Google Cloud project and the credentials of gcloud app deploy.",
+      "why": "Only app.yaml and the command of the README (line 137) are in the repository."
+    },
+    {
+      "class": "outside_repository",
+      "unit": ":compose-web",
+      "what": "The settings of GitHub Pages.",
+      "why": "The workflow pushes the branch gh-pages; whether and where it is served is in the settings of the repository on GitHub."
+    },
+    {
+      "class": "other_kind",
+      "unit": ":backend",
+      "what": "gcloud app deploy backend/build/libs/backend-all.jar --appyaml=backend/src/jvmMain/appengine/app.yaml (README.md:137).",
+      "why": "A release."
+    },
+    {
+      "class": "other_kind",
+      "unit": ":compose-web",
+      "what": "The sed that rewrites /sql-wasm.wasm in the built files (build-and-publish-web.yml:35) and the deploy to GitHub Pages (line 38).",
+      "why": "Steps of a release."
+    },
+    {
+      "class": "other_kind",
+      "unit": ":common",
+      "what": "The PowerShell check that the NuGet package holds runtimes/win-x64/native/kn_peopleinspace_kotlin.dll (windows.yml:61).",
+      "why": "A check of a build output in CI."
+    },
+    {
+      "class": "other_kind",
+      "unit": ":app",
+      "what": "The tasks of the Gradle versions plugin (app/build.gradle.kts:4).",
+      "why": "A report of dependency updates; no file runs it."
+    },
+    {
+      "class": "no_tests",
+      "unit": "PeopleInSpace",
+      "what": "The root project has no code and no tests.",
+      "why": "It only aggregates the modules."
+    },
+    {
+      "class": "no_tests",
+      "unit": ":compose-desktop",
+      "what": "The desktop app has no tests.",
+      "why": "The module holds one source file, main.kt."
+    },
+    {
+      "class": "no_tests",
+      "unit": ":compose-web",
+      "what": "The web app has no tests.",
+      "why": "The module has only the wasmJsMain sources."
+    },
+    {
+      "class": "no_tests",
+      "unit": ":db",
+      "what": "The database module has no tests.",
+      "why": "The module has only the commonMain sources and the SQLDelight files."
+    },
+    {
+      "class": "no_tests",
+      "unit": ":ios-export",
+      "what": "The export module has no tests.",
+      "why": "The module is one build file."
+    },
+    {
+      "class": "no_tests",
+      "unit": ":mcp-server",
+      "what": "The MCP server has no tests.",
+      "why": "The module has only its two main sources and no test dependency."
+    },
+    {
+      "class": "no_tests",
+      "unit": "PeopleInSpace.Windows.WinUiApp",
+      "what": "The Windows app has no tests.",
+      "why": "The solution has one project, and windows/LIMITATIONS.md (line 60) says there are no automated UI tests."
+    },
+    {
+      "class": "no_unit_tests",
+      "unit": "PeopleInSpaceSwiftUI",
+      "what": "The iOS app has only the Maestro flow.",
+      "why": "The Xcode project has two application targets and no test target."
+    },
+    {
+      "class": "no_ui_tests",
+      "unit": ":wearApp",
+      "what": "Wear OS app: no test on a watch or an emulator.",
+      "why": "Its Compose tests run on the JVM with Robolectric (wearos.yml:35) and are written here as unit tests."
+    },
+    {
+      "class": "no_ui_tests",
+      "unit": ":compose-desktop",
+      "what": "Desktop app.",
+      "why": "The module has no tests; the shared Compose tests of :common cover only the coordinate card, which the desktop app does not show."
+    },
+    {
+      "class": "no_ui_tests",
+      "unit": ":compose-web",
+      "what": "Web app.",
+      "why": "The module has no tests and no browser test is declared."
+    },
+    {
+      "class": "no_ui_tests",
+      "unit": "PeopleInSpace.Windows.WinUiApp",
+      "what": "Windows app.",
+      "why": "windows/LIMITATIONS.md (line 60) says there are no automated UI tests."
+    },
+    {
+      "class": "no_ui_tests",
+      "unit": ":backend",
+      "what": "API docs.",
+      "why": "The backend's tests cover the people repository only."
+    },
+    {
+      "class": "not_started",
+      "unit": "PeopleInSpace",
+      "what": "The root project.",
+      "why": "It only aggregates the modules."
+    },
+    {
+      "class": "not_started",
+      "unit": ":common",
+      "what": "The shared module.",
+      "why": "A library; its console main (common/src/jvmMain/kotlin/dev/johnoreilly/commom/Main.kt) prints the people list, the README names it (line 13) and no file gives a command for it."
+    },
+    {
+      "class": "not_started",
+      "unit": ":db",
+      "what": "The database module.",
+      "why": "A library."
+    },
+    {
+      "class": "not_started",
+      "unit": ":ios-export",
+      "what": "The export module.",
+      "why": "It only generates the Swift modules of the iOS app."
+    },
+    {
+      "class": "no_debug",
+      "unit": ":app",
+      "what": "No debug command.",
+      "why": "The debugger attaches from Android Studio; no file declares a command."
+    },
+    {
+      "class": "no_debug",
+      "unit": ":wearApp",
+      "what": "No debug command.",
+      "why": "The debugger attaches from Android Studio; no file declares a command."
+    },
+    {
+      "class": "no_debug",
+      "unit": ":compose-web",
+      "what": "No debug command.",
+      "why": "The app runs in the browser, whose own tools debug it."
+    },
+    {
+      "class": "no_debug",
+      "unit": "PeopleInSpaceSwiftUI",
+      "what": "No debug command.",
+      "why": "The debugger attaches from Xcode; no file declares a command and no shared scheme is tracked."
+    },
+    {
+      "class": "no_debug",
+      "unit": "PeopleInSpace.Windows.WinUiApp",
+      "what": "No debug command.",
+      "why": "No launch configuration is tracked and .NET has no command-line attach among the conventions used here."
+    }
+  ]
+}

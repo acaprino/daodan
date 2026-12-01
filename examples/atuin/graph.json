@@ -1,0 +1,3714 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "atuin",
+  "modules": [
+    {
+      "name": null,
+      "root": ".",
+      "tool": "cargo",
+      "manifest": "Cargo.toml",
+      "lockfile": "Cargo.lock",
+      "kind": "virtual workspace",
+      "members": [
+        "crates/*"
+      ],
+      "languages": [
+        "shell",
+        "nix",
+        "yaml",
+        "python"
+      ],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.98.0",
+          "declared_in": "rust-toolchain.toml"
+        },
+        {
+          "tool": "rust",
+          "version": "1.95.0 (rust-version of the workspace package)",
+          "declared_in": "Cargo.toml"
+        },
+        {
+          "tool": "cargo-nextest",
+          "version": "0.9.146",
+          "declared_in": ".buildkite/scripts/toolchain.sh"
+        },
+        {
+          "tool": "cargo-dist",
+          "version": "0.31.0",
+          "declared_in": "dist-workspace.toml"
+        }
+      ],
+      "technologies": [
+        "cargo",
+        "cargo-nextest",
+        "cargo-dist",
+        "docker",
+        "nix",
+        "devenv",
+        "buildkite",
+        "github-actions",
+        "kubernetes",
+        "systemd",
+        "cargo-deny",
+        "vale",
+        "codespell",
+        "shellcheck",
+        "git-cliff",
+        "cachix",
+        "cloudflare-pages",
+        "depot"
+      ],
+      "start": null,
+      "test": {
+        "command": "cargo nextest run --lib --bins --tests \"$@\"",
+        "declared_in": "devenv.nix"
+      }
+    },
+    {
+      "name": "atuin",
+      "root": "crates/atuin",
+      "tool": "cargo",
+      "manifest": "crates/atuin/Cargo.toml",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust",
+        "shell",
+        "powershell",
+        "fish",
+        "nushell",
+        "xonsh"
+      ],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.98.0",
+          "declared_in": "rust-toolchain.toml"
+        }
+      ],
+      "technologies": [
+        "clap",
+        "ratatui",
+        "crossterm",
+        "serde",
+        "tokio",
+        "tree-sitter",
+        "opentelemetry",
+        "i18n-embed",
+        "tracing",
+        "axoupdater",
+        "arboard",
+        "frizbee",
+        "toml_edit",
+        "rust-embed",
+        "clap-couture",
+        "wix",
+        "rstest",
+        "proptest"
+      ],
+      "start": {
+        "command": "atuin <subcommand>",
+        "declared_in": "crates/atuin/src/main.rs"
+      },
+      "test": {
+        "command": "cargo nextest run -p atuin --test 'e2e_*'",
+        "declared_in": "crates/atuin/tests/README.md"
+      }
+    },
+    {
+      "name": "atuin-ai",
+      "root": "crates/atuin-ai",
+      "tool": "cargo",
+      "manifest": "crates/atuin-ai/Cargo.toml",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust",
+        "sql",
+        "shell"
+      ],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.98.0",
+          "declared_in": "rust-toolchain.toml"
+        }
+      ],
+      "technologies": [
+        "clap",
+        "ratatui",
+        "crossterm",
+        "eye_declare",
+        "rmcp",
+        "sqlx",
+        "sqlite",
+        "serde",
+        "reqwest",
+        "eventsource-stream",
+        "tree-sitter",
+        "pulldown-cmark",
+        "i18n-embed",
+        "tracing",
+        "tokio",
+        "rstest",
+        "proptest"
+      ],
+      "start": null,
+      "test": {
+        "command": "cargo test",
+        "declared_in": "crates/atuin-ai/Cargo.toml"
+      }
+    },
+    {
+      "name": "atuin-client",
+      "root": "crates/atuin-client",
+      "tool": "cargo",
+      "manifest": "crates/atuin-client/Cargo.toml",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust",
+        "sql",
+        "luau"
+      ],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.98.0",
+          "declared_in": "rust-toolchain.toml"
+        }
+      ],
+      "technologies": [
+        "sqlx",
+        "rusqlite",
+        "sqlite",
+        "sql-builder",
+        "serde",
+        "clap",
+        "prost",
+        "reqwest",
+        "reqwest-middleware",
+        "tokio",
+        "config",
+        "mlua",
+        "rusty_paseto",
+        "rusty_paserk",
+        "zstd",
+        "rmp-serde",
+        "notify",
+        "i18n-embed",
+        "tracing",
+        "rstest",
+        "proptest",
+        "wiremock"
+      ],
+      "start": null,
+      "test": {
+        "command": "cargo test",
+        "declared_in": "crates/atuin-client/Cargo.toml"
+      }
+    },
+    {
+      "name": "atuin-common",
+      "root": "crates/atuin-common",
+      "tool": "cargo",
+      "manifest": "crates/atuin-common/Cargo.toml",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust",
+        "typescript",
+        "python"
+      ],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.98.0",
+          "declared_in": "rust-toolchain.toml"
+        }
+      ],
+      "technologies": [
+        "sqlx",
+        "sqlite",
+        "serde",
+        "prost",
+        "tokio",
+        "i18n-embed",
+        "tracing",
+        "notify",
+        "rusty_paseto",
+        "rusty_paserk",
+        "crypto_secretbox",
+        "zstd",
+        "rmp",
+        "schemars",
+        "rstest",
+        "proptest"
+      ],
+      "start": null,
+      "test": {
+        "command": "cargo test",
+        "declared_in": "crates/atuin-common/Cargo.toml"
+      }
+    },
+    {
+      "name": "atuin-daemon",
+      "root": "crates/atuin-daemon",
+      "tool": "cargo",
+      "manifest": "crates/atuin-daemon/Cargo.toml",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust",
+        "protobuf"
+      ],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.98.0",
+          "declared_in": "rust-toolchain.toml"
+        }
+      ],
+      "technologies": [
+        "tonic",
+        "prost",
+        "grpc",
+        "protobuf",
+        "sqlx",
+        "sqlite",
+        "fjall",
+        "serde",
+        "tokio",
+        "reqwest",
+        "tower",
+        "hyper-util",
+        "frizbee",
+        "tracing",
+        "daemonix",
+        "listenfd",
+        "rstest",
+        "proptest"
+      ],
+      "start": null,
+      "test": {
+        "command": "cargo nextest run -p atuin-daemon --test nightly --run-ignored all",
+        "declared_in": ".buildkite/pipeline.yml"
+      }
+    },
+    {
+      "name": "atuin-domain",
+      "root": "crates/atuin-domain",
+      "tool": "cargo",
+      "manifest": "crates/atuin-domain/Cargo.toml",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.98.0",
+          "declared_in": "rust-toolchain.toml"
+        }
+      ],
+      "technologies": [
+        "axum",
+        "sqlx",
+        "serde",
+        "reqwest",
+        "reqwest-middleware",
+        "tokio",
+        "tower",
+        "rstest",
+        "proptest",
+        "wiremock"
+      ],
+      "start": null,
+      "test": {
+        "command": "cargo test",
+        "declared_in": "crates/atuin-domain/Cargo.toml"
+      }
+    },
+    {
+      "name": "atuin-dotfiles",
+      "root": "crates/atuin-dotfiles",
+      "tool": "cargo",
+      "manifest": "crates/atuin-dotfiles/Cargo.toml",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.98.0",
+          "declared_in": "rust-toolchain.toml"
+        }
+      ],
+      "technologies": [
+        "serde",
+        "tokio",
+        "crypto_secretbox",
+        "rmp",
+        "tracing",
+        "rstest"
+      ],
+      "start": null,
+      "test": {
+        "command": "cargo test",
+        "declared_in": "crates/atuin-dotfiles/Cargo.toml"
+      }
+    },
+    {
+      "name": "atuin-history",
+      "root": "crates/atuin-history",
+      "tool": "cargo",
+      "manifest": "crates/atuin-history/Cargo.toml",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.98.0",
+          "declared_in": "rust-toolchain.toml"
+        }
+      ],
+      "technologies": [
+        "serde",
+        "crossterm",
+        "rstest"
+      ],
+      "start": null,
+      "test": {
+        "command": "cargo test",
+        "declared_in": "crates/atuin-history/Cargo.toml"
+      }
+    },
+    {
+      "name": "atuin-kv",
+      "root": "crates/atuin-kv",
+      "tool": "cargo",
+      "manifest": "crates/atuin-kv/Cargo.toml",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust",
+        "sql"
+      ],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.98.0",
+          "declared_in": "rust-toolchain.toml"
+        }
+      ],
+      "technologies": [
+        "sqlx",
+        "sqlite",
+        "tokio",
+        "rmp",
+        "i18n-embed",
+        "tracing",
+        "rstest"
+      ],
+      "start": null,
+      "test": {
+        "command": "cargo test",
+        "declared_in": "crates/atuin-kv/Cargo.toml"
+      }
+    },
+    {
+      "name": "atuin-octavo",
+      "root": "crates/atuin-octavo",
+      "tool": "cargo",
+      "manifest": "crates/atuin-octavo/Cargo.toml",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust",
+        "protobuf",
+        "sql"
+      ],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.98.0",
+          "declared_in": "rust-toolchain.toml"
+        }
+      ],
+      "technologies": [
+        "tonic",
+        "prost",
+        "grpc",
+        "protobuf",
+        "sqlx",
+        "sqlite",
+        "tokio",
+        "hyper-tls",
+        "hyper-util",
+        "native-tls",
+        "tracing",
+        "rstest"
+      ],
+      "start": null,
+      "test": {
+        "command": "cargo test",
+        "declared_in": "crates/atuin-octavo/Cargo.toml"
+      }
+    },
+    {
+      "name": "atuin-pty-proxy",
+      "root": "crates/atuin-pty-proxy",
+      "tool": "cargo",
+      "manifest": "crates/atuin-pty-proxy/Cargo.toml",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust"
+      ],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.98.0",
+          "declared_in": "rust-toolchain.toml"
+        }
+      ],
+      "technologies": [
+        "clap",
+        "portable-pty",
+        "crossterm",
+        "tokio",
+        "atuin-vt100",
+        "atuin-vte",
+        "i18n-embed",
+        "rstest",
+        "proptest"
+      ],
+      "start": null,
+      "test": {
+        "command": "cargo test",
+        "declared_in": "crates/atuin-pty-proxy/Cargo.toml"
+      }
+    },
+    {
+      "name": "atuin-scripts",
+      "root": "crates/atuin-scripts",
+      "tool": "cargo",
+      "manifest": "crates/atuin-scripts/Cargo.toml",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust",
+        "sql"
+      ],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.98.0",
+          "declared_in": "rust-toolchain.toml"
+        }
+      ],
+      "technologies": [
+        "minijinja",
+        "sqlx",
+        "sqlite",
+        "sql-builder",
+        "serde",
+        "tokio",
+        "rmp",
+        "i18n-embed",
+        "tracing",
+        "rstest"
+      ],
+      "start": null,
+      "test": {
+        "command": "cargo test",
+        "declared_in": "crates/atuin-scripts/Cargo.toml"
+      }
+    },
+    {
+      "name": "atuin-server",
+      "root": "crates/atuin-server",
+      "tool": "cargo",
+      "manifest": "crates/atuin-server/Cargo.toml",
+      "lockfile": "Cargo.lock",
+      "languages": [
+        "rust",
+        "sql"
+      ],
+      "toolchains": [
+        {
+          "tool": "rust",
+          "version": "1.98.0",
+          "declared_in": "rust-toolchain.toml"
+        }
+      ],
+      "technologies": [
+        "axum",
+        "tower",
+        "tower-http",
+        "sqlx",
+        "postgresql",
+        "sqlite",
+        "mysql",
+        "serde",
+        "clap",
+        "argon2",
+        "reqwest",
+        "config",
+        "tracing",
+        "i18n-embed",
+        "metrics",
+        "metrics-exporter-prometheus",
+        "tokio",
+        "rstest",
+        "proptest"
+      ],
+      "start": {
+        "command": "atuin-server start",
+        "declared_in": "systemd/atuin-server.service",
+        "port": 8888
+      },
+      "test": {
+        "command": "cargo test",
+        "declared_in": "crates/atuin-server/Cargo.toml"
+      }
+    },
+    {
+      "name": "axoasset",
+      "root": "vendor/axoasset",
+      "tool": "cargo",
+      "manifest": "vendor/axoasset/Cargo.toml",
+      "lockfile": "vendor/axoasset/Cargo.lock",
+      "kind": "vendored crate, outside the workspace, patched in by the root manifest",
+      "languages": [
+        "rust"
+      ],
+      "toolchains": [],
+      "technologies": [
+        "reqwest",
+        "miette",
+        "serde",
+        "toml",
+        "toml_edit",
+        "tar",
+        "zip",
+        "zstd",
+        "flate2",
+        "xz2",
+        "wiremock"
+      ],
+      "start": null,
+      "test": {
+        "command": "cargo test",
+        "declared_in": "vendor/axoasset/Cargo.toml"
+      }
+    },
+    {
+      "name": "atuin-cli-docs",
+      "root": "docs",
+      "tool": "uv",
+      "manifest": "docs/pyproject.toml",
+      "lockfile": "docs/uv.lock",
+      "languages": [
+        "markdown",
+        "python",
+        "markup",
+        "css"
+      ],
+      "toolchains": [
+        {
+          "tool": "python",
+          "version": ">=3.11",
+          "declared_in": "docs/pyproject.toml"
+        },
+        {
+          "tool": "python",
+          "version": "3.12",
+          "declared_in": ".github/actions/docs-setup/action.yml"
+        }
+      ],
+      "technologies": [
+        "mkdocs",
+        "mkdocs-material",
+        "mike",
+        "mkdocs-macros",
+        "uv",
+        "python"
+      ],
+      "start": {
+        "command": "uv run mkdocs serve",
+        "declared_in": "CONTRIBUTING.md"
+      },
+      "test": null
+    }
+  ],
+  "module_edges": [
+    {
+      "from": "atuin",
+      "to": "atuin-ai",
+      "kind": "cargo",
+      "at": "crates/atuin/Cargo.toml:93",
+      "optional": true
+    },
+    {
+      "from": "atuin",
+      "to": "atuin-client",
+      "kind": "cargo",
+      "at": "crates/atuin/Cargo.toml:97",
+      "optional": true
+    },
+    {
+      "from": "atuin",
+      "to": "atuin-common",
+      "kind": "cargo",
+      "at": "crates/atuin/Cargo.toml:98"
+    },
+    {
+      "from": "atuin",
+      "to": "atuin-daemon",
+      "kind": "cargo",
+      "at": "crates/atuin/Cargo.toml:99",
+      "optional": true
+    },
+    {
+      "from": "atuin",
+      "to": "atuin-domain",
+      "kind": "cargo",
+      "at": "crates/atuin/Cargo.toml:100"
+    },
+    {
+      "from": "atuin",
+      "to": "atuin-dotfiles",
+      "kind": "cargo",
+      "at": "crates/atuin/Cargo.toml:101"
+    },
+    {
+      "from": "atuin",
+      "to": "atuin-history",
+      "kind": "cargo",
+      "at": "crates/atuin/Cargo.toml:102"
+    },
+    {
+      "from": "atuin",
+      "to": "atuin-kv",
+      "kind": "cargo",
+      "at": "crates/atuin/Cargo.toml:104"
+    },
+    {
+      "from": "atuin",
+      "to": "atuin-octavo",
+      "kind": "cargo",
+      "at": "crates/atuin/Cargo.toml:105",
+      "optional": true
+    },
+    {
+      "from": "atuin",
+      "to": "atuin-pty-proxy",
+      "kind": "cargo",
+      "at": "crates/atuin/Cargo.toml:106",
+      "optional": true
+    },
+    {
+      "from": "atuin",
+      "to": "atuin-scripts",
+      "kind": "cargo",
+      "at": "crates/atuin/Cargo.toml:107"
+    },
+    {
+      "from": "atuin",
+      "to": "atuin-server",
+      "kind": "cargo dev-dependency",
+      "at": "crates/atuin/Cargo.toml:186"
+    },
+    {
+      "from": "atuin-ai",
+      "to": "atuin-client",
+      "kind": "cargo",
+      "at": "crates/atuin-ai/Cargo.toml:21"
+    },
+    {
+      "from": "atuin-ai",
+      "to": "atuin-common",
+      "kind": "cargo",
+      "at": "crates/atuin-ai/Cargo.toml:22"
+    },
+    {
+      "from": "atuin-ai",
+      "to": "atuin-daemon",
+      "kind": "cargo",
+      "at": "crates/atuin-ai/Cargo.toml:23"
+    },
+    {
+      "from": "atuin-ai",
+      "to": "atuin-domain",
+      "kind": "cargo",
+      "at": "crates/atuin-ai/Cargo.toml:24"
+    },
+    {
+      "from": "atuin-client",
+      "to": "atuin-common",
+      "kind": "cargo",
+      "at": "crates/atuin-client/Cargo.toml:29"
+    },
+    {
+      "from": "atuin-client",
+      "to": "atuin-domain",
+      "kind": "cargo",
+      "at": "crates/atuin-client/Cargo.toml:30"
+    },
+    {
+      "from": "atuin-daemon",
+      "to": "atuin-client",
+      "kind": "cargo",
+      "at": "crates/atuin-daemon/Cargo.toml:19"
+    },
+    {
+      "from": "atuin-daemon",
+      "to": "atuin-common",
+      "kind": "cargo",
+      "at": "crates/atuin-daemon/Cargo.toml:20"
+    },
+    {
+      "from": "atuin-daemon",
+      "to": "atuin-domain",
+      "kind": "cargo",
+      "at": "crates/atuin-daemon/Cargo.toml:21"
+    },
+    {
+      "from": "atuin-daemon",
+      "to": "atuin-history",
+      "kind": "cargo",
+      "at": "crates/atuin-daemon/Cargo.toml:22"
+    },
+    {
+      "from": "atuin-daemon",
+      "to": "atuin-kv",
+      "kind": "cargo",
+      "at": "crates/atuin-daemon/Cargo.toml:23"
+    },
+    {
+      "from": "atuin-daemon",
+      "to": "atuin-octavo",
+      "kind": "cargo",
+      "at": "crates/atuin-daemon/Cargo.toml:24",
+      "optional": true
+    },
+    {
+      "from": "atuin-daemon",
+      "to": "atuin-scripts",
+      "kind": "cargo",
+      "at": "crates/atuin-daemon/Cargo.toml:25"
+    },
+    {
+      "from": "atuin-domain",
+      "to": "atuin-common",
+      "kind": "cargo",
+      "at": "crates/atuin-domain/Cargo.toml:15"
+    },
+    {
+      "from": "atuin-dotfiles",
+      "to": "atuin-client",
+      "kind": "cargo",
+      "at": "crates/atuin-dotfiles/Cargo.toml:15"
+    },
+    {
+      "from": "atuin-dotfiles",
+      "to": "atuin-common",
+      "kind": "cargo",
+      "at": "crates/atuin-dotfiles/Cargo.toml:16"
+    },
+    {
+      "from": "atuin-dotfiles",
+      "to": "atuin-domain",
+      "kind": "cargo",
+      "at": "crates/atuin-dotfiles/Cargo.toml:17"
+    },
+    {
+      "from": "atuin-history",
+      "to": "atuin-client",
+      "kind": "cargo",
+      "at": "crates/atuin-history/Cargo.toml:15"
+    },
+    {
+      "from": "atuin-kv",
+      "to": "atuin-client",
+      "kind": "cargo",
+      "at": "crates/atuin-kv/Cargo.toml:15"
+    },
+    {
+      "from": "atuin-kv",
+      "to": "atuin-common",
+      "kind": "cargo",
+      "at": "crates/atuin-kv/Cargo.toml:16"
+    },
+    {
+      "from": "atuin-kv",
+      "to": "atuin-domain",
+      "kind": "cargo",
+      "at": "crates/atuin-kv/Cargo.toml:17"
+    },
+    {
+      "from": "atuin-octavo",
+      "to": "atuin-client",
+      "kind": "cargo",
+      "at": "crates/atuin-octavo/Cargo.toml:16"
+    },
+    {
+      "from": "atuin-octavo",
+      "to": "atuin-common",
+      "kind": "cargo",
+      "at": "crates/atuin-octavo/Cargo.toml:17"
+    },
+    {
+      "from": "atuin-octavo",
+      "to": "atuin-domain",
+      "kind": "cargo",
+      "at": "crates/atuin-octavo/Cargo.toml:18"
+    },
+    {
+      "from": "atuin-pty-proxy",
+      "to": "atuin-client",
+      "kind": "cargo, Unix only",
+      "at": "crates/atuin-pty-proxy/Cargo.toml:19"
+    },
+    {
+      "from": "atuin-pty-proxy",
+      "to": "atuin-common",
+      "kind": "cargo, Unix only",
+      "at": "crates/atuin-pty-proxy/Cargo.toml:20"
+    },
+    {
+      "from": "atuin-scripts",
+      "to": "atuin-client",
+      "kind": "cargo",
+      "at": "crates/atuin-scripts/Cargo.toml:15"
+    },
+    {
+      "from": "atuin-scripts",
+      "to": "atuin-common",
+      "kind": "cargo",
+      "at": "crates/atuin-scripts/Cargo.toml:16"
+    },
+    {
+      "from": "atuin-scripts",
+      "to": "atuin-domain",
+      "kind": "cargo",
+      "at": "crates/atuin-scripts/Cargo.toml:17"
+    },
+    {
+      "from": "atuin-server",
+      "to": "atuin-common",
+      "kind": "cargo",
+      "at": "crates/atuin-server/Cargo.toml:33"
+    },
+    {
+      "from": "atuin-server",
+      "to": "atuin-domain",
+      "kind": "cargo",
+      "at": "crates/atuin-server/Cargo.toml:34"
+    },
+    {
+      "from": "atuin-server",
+      "to": "atuin-client",
+      "kind": "cargo dev-dependency",
+      "at": "crates/atuin-server/Cargo.toml:71"
+    },
+    {
+      "from": "atuin-client",
+      "to": "atuin-server",
+      "kind": "http",
+      "at": "crates/atuin-client/src/settings.rs:1674",
+      "via": "sync_address, api.atuin.sh by default: the edge holds when it names a server built from this repository"
+    },
+    {
+      "from": "atuin",
+      "to": "atuin-daemon",
+      "kind": "grpc",
+      "at": "crates/atuin/src/command/client/daemon.rs:120",
+      "via": "Unix socket, or a TCP port on Windows"
+    },
+    {
+      "from": "atuin-ai",
+      "to": "atuin-daemon",
+      "kind": "grpc",
+      "at": "crates/atuin-ai/src/tools/session/mod.rs:24",
+      "via": "Unix socket, or a TCP port on Windows"
+    }
+  ],
+  "externals": [
+    {
+      "registry": "postgresql",
+      "type": "database",
+      "declared_in": [
+        "k8s/atuin.yaml",
+        "crates/atuin-server/Cargo.toml",
+        ".buildkite/scripts/start-postgres.sh",
+        "devenv.nix"
+      ],
+      "used_by": [
+        "crates/atuin-server/src/db/postgres/mod.rs::Postgres"
+      ]
+    },
+    {
+      "registry": "sqlite",
+      "type": "database",
+      "declared_in": [
+        "crates/atuin-client/Cargo.toml",
+        "crates/atuin-ai/Cargo.toml",
+        "crates/atuin-common/Cargo.toml",
+        "crates/atuin-server/Cargo.toml"
+      ],
+      "used_by": [
+        "crates/atuin-client/src/database.rs::Sqlite",
+        "crates/atuin-client/src/record/sqlite_store.rs::SqliteStore",
+        "crates/atuin-client/src/meta.rs::MetaStore",
+        "crates/atuin-client/src/ai_session/database.rs::AiSessionDatabase",
+        "crates/atuin-ai/src/store.rs::AiSessionStore",
+        "crates/atuin-kv/src/database.rs::Database",
+        "crates/atuin-scripts/src/database.rs::Database",
+        "crates/atuin-octavo/src/queue/mod.rs::UploadQueue",
+        "crates/atuin-server/src/db/sqlite/mod.rs::Sqlite"
+      ]
+    },
+    {
+      "registry": "mysql",
+      "type": "database",
+      "declared_in": [
+        "crates/atuin-server/Cargo.toml",
+        "crates/atuin-server/server.toml"
+      ],
+      "used_by": [
+        "crates/atuin-server/src/db/mysql/mod.rs::MySql"
+      ]
+    },
+    {
+      "registry": "prometheus",
+      "type": "servizio o API",
+      "declared_in": [
+        "crates/atuin-server/Cargo.toml"
+      ],
+      "used_by": [
+        "crates/atuin-server/src/metrics.rs::setup_metrics_recorder"
+      ]
+    },
+    {
+      "registry": "atuin-sync",
+      "type": "servizio o API",
+      "url": "https://api.atuin.sh",
+      "declared_in": [
+        "crates/atuin-client/src/settings.rs"
+      ],
+      "used_by": [
+        "crates/atuin-client/src/api_client.rs::Client",
+        "crates/atuin-client/src/api_client.rs::latest_version",
+        "crates/atuin-octavo/src/hub.rs::HubClient"
+      ]
+    },
+    {
+      "registry": "atuin-hub",
+      "type": "servizio o API",
+      "url": "https://hub.atuin.sh",
+      "declared_in": [
+        "crates/atuin-client/src/settings.rs"
+      ],
+      "used_by": [
+        "crates/atuin-client/src/auth.rs::HubAuthClient",
+        "crates/atuin-client/src/hub.rs::HubAuthSession",
+        "crates/atuin-ai/src/stream.rs::create_chat_stream",
+        "crates/atuin-ai/src/models.rs::fetch_models",
+        "crates/atuin-ai/src/usage.rs::fetch_usage"
+      ]
+    },
+    {
+      "name": "Octavo MCP server",
+      "type": "servizio o API",
+      "url": "https://mcp.atuin.sh",
+      "declared_in": [
+        "crates/atuin/src/command/client/mcp.rs"
+      ],
+      "used_by": [
+        "crates/atuin-ai/src/mcp.rs::Remote"
+      ]
+    },
+    {
+      "registry": "discord",
+      "type": "servizio o API",
+      "declared_in": [
+        "crates/atuin-server/src/settings.rs"
+      ],
+      "used_by": [
+        "crates/atuin-server/src/handlers/user.rs::send_register_hook"
+      ]
+    },
+    {
+      "name": "Coding agents",
+      "type": "servizio o API",
+      "declared_in": [
+        "crates/atuin-common/src/harnesstools"
+      ],
+      "used_by": [
+        "crates/atuin-daemon/src/session_capture/engine/mod.rs",
+        "crates/atuin-ai/src/mcp.rs",
+        "crates/atuin/src/command/client/hook.rs"
+      ]
+    },
+    {
+      "registry": "buildkite",
+      "type": "altro",
+      "declared_in": [
+        ".buildkite/pipeline.yml"
+      ],
+      "used_by": []
+    },
+    {
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows"
+      ],
+      "used_by": []
+    },
+    {
+      "registry": "github",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/release.yml",
+        ".github/workflows/docker.yaml",
+        "install.sh",
+        "scripts/release.sh"
+      ],
+      "used_by": [
+        "crates/atuin/src/command/client/update.rs"
+      ]
+    },
+    {
+      "registry": "github.pages",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/actions/docs-deploy-main/action.yml",
+        "docs/root-files/CNAME"
+      ],
+      "used_by": []
+    },
+    {
+      "registry": "cloudflare.pages",
+      "type": "servizio o API",
+      "declared_in": [
+        ".buildkite/scripts/demos-publish.sh",
+        ".buildkite/pipeline.yml"
+      ],
+      "used_by": []
+    },
+    {
+      "registry": "depot",
+      "type": "altro",
+      "declared_in": [
+        "depot.json",
+        ".github/workflows/docker.yaml",
+        "dist-workspace.toml"
+      ],
+      "used_by": []
+    },
+    {
+      "registry": "kubernetes",
+      "type": "altro",
+      "declared_in": [
+        "k8s/atuin.yaml",
+        "k8s/namespaces.yaml"
+      ],
+      "used_by": []
+    },
+    {
+      "registry": "crates-io",
+      "type": "altro",
+      "declared_in": [
+        "scripts/release.sh"
+      ],
+      "used_by": []
+    },
+    {
+      "name": "Cachix",
+      "type": "servizio o API",
+      "declared_in": [
+        ".buildkite/pipeline.yml",
+        ".buildkite/scripts/lib.sh"
+      ],
+      "used_by": []
+    }
+  ],
+  "entry_points": {
+    "route": [
+      {
+        "module": "atuin-server",
+        "method": "GET",
+        "path": "/",
+        "handler": "crates/atuin-server/src/handlers/mod.rs::index",
+        "at": "crates/atuin-server/src/router.rs:124"
+      },
+      {
+        "module": "atuin-server",
+        "method": "GET",
+        "path": "/user/{username}",
+        "handler": "crates/atuin-server/src/handlers/user.rs::get",
+        "at": "crates/atuin-server/src/router.rs:125"
+      },
+      {
+        "module": "atuin-server",
+        "method": "DELETE",
+        "path": "/account",
+        "handler": "crates/atuin-server/src/handlers/user.rs::delete",
+        "at": "crates/atuin-server/src/router.rs:126",
+        "auth": "Authorization: Token"
+      },
+      {
+        "module": "atuin-server",
+        "method": "PATCH",
+        "path": "/account/password",
+        "handler": "crates/atuin-server/src/handlers/user.rs::change_password",
+        "at": "crates/atuin-server/src/router.rs:127",
+        "auth": "Authorization: Token"
+      },
+      {
+        "module": "atuin-server",
+        "method": "POST",
+        "path": "/register",
+        "handler": "crates/atuin-server/src/handlers/user.rs::register",
+        "at": "crates/atuin-server/src/router.rs:128"
+      },
+      {
+        "module": "atuin-server",
+        "method": "POST",
+        "path": "/login",
+        "handler": "crates/atuin-server/src/handlers/user.rs::login",
+        "at": "crates/atuin-server/src/router.rs:129"
+      },
+      {
+        "module": "atuin-server",
+        "method": "GET",
+        "path": "/api/v0/me",
+        "handler": "crates/atuin-server/src/handlers/v0/me.rs::get",
+        "at": "crates/atuin-server/src/router.rs:130",
+        "auth": "Authorization: Token"
+      },
+      {
+        "module": "atuin-server",
+        "method": "POST",
+        "path": "/api/v0/record",
+        "handler": "crates/atuin-server/src/handlers/v0/record.rs::post",
+        "at": "crates/atuin-server/src/router.rs:131",
+        "auth": "Authorization: Token"
+      },
+      {
+        "module": "atuin-server",
+        "method": "GET",
+        "path": "/api/v0/record",
+        "handler": "crates/atuin-server/src/handlers/v0/record.rs::index",
+        "at": "crates/atuin-server/src/router.rs:132",
+        "auth": "Authorization: Token"
+      },
+      {
+        "module": "atuin-server",
+        "method": "GET",
+        "path": "/api/v0/record/next",
+        "handler": "crates/atuin-server/src/handlers/v0/record.rs::next",
+        "at": "crates/atuin-server/src/router.rs:133",
+        "auth": "Authorization: Token"
+      },
+      {
+        "module": "atuin-server",
+        "method": "DELETE",
+        "path": "/api/v0/store",
+        "handler": "crates/atuin-server/src/handlers/v0/store.rs::delete",
+        "at": "crates/atuin-server/src/router.rs:134",
+        "auth": "Authorization: Token"
+      },
+      {
+        "module": "atuin-server",
+        "method": "GET",
+        "path": "/api/v0/capabilities",
+        "handler": "crates/atuin-domain/src/caps/axum.rs::get",
+        "at": "crates/atuin-server/src/router.rs:138"
+      },
+      {
+        "module": "atuin-server",
+        "method": "GET",
+        "path": "/healthz",
+        "handler": "crates/atuin-server/src/handlers/health.rs::health_check",
+        "at": "crates/atuin-server/src/router.rs:156"
+      },
+      {
+        "module": "atuin-server",
+        "method": "GET",
+        "path": "/metrics",
+        "handler": "crates/atuin-server/src/lib.rs::launch_metrics_server",
+        "at": "crates/atuin-server/src/lib.rs:97",
+        "listener": "its own, metrics.host:metrics.port, only with metrics.enable"
+      }
+    ],
+    "rpc": [
+      {
+        "module": "atuin-daemon",
+        "service": "history.History",
+        "method": "StartHistory",
+        "handler": "crates/atuin-daemon/src/grpc/history/mod.rs::Service.start_history",
+        "at": "crates/atuin-daemon/proto/history.proto:245"
+      },
+      {
+        "module": "atuin-daemon",
+        "service": "history.History",
+        "method": "EndHistory",
+        "handler": "crates/atuin-daemon/src/grpc/history/mod.rs::Service.end_history",
+        "at": "crates/atuin-daemon/proto/history.proto:247"
+      },
+      {
+        "module": "atuin-daemon",
+        "service": "history.History",
+        "method": "CancelHistory",
+        "handler": "crates/atuin-daemon/src/grpc/history/mod.rs::Service.cancel_history",
+        "at": "crates/atuin-daemon/proto/history.proto:249"
+      },
+      {
+        "module": "atuin-daemon",
+        "service": "history.History",
+        "method": "DeleteHistory",
+        "handler": "crates/atuin-daemon/src/grpc/history/mod.rs::Service.delete_history",
+        "at": "crates/atuin-daemon/proto/history.proto:260"
+      },
+      {
+        "module": "atuin-daemon",
+        "service": "history.History",
+        "method": "RebuildHistory",
+        "handler": "crates/atuin-daemon/src/grpc/history/mod.rs::Service.rebuild_history",
+        "at": "crates/atuin-daemon/proto/history.proto:262"
+      },
+      {
+        "module": "atuin-daemon",
+        "service": "history.History",
+        "method": "CompactStore",
+        "handler": "crates/atuin-daemon/src/grpc/history/mod.rs::Service.compact_store",
+        "at": "crates/atuin-daemon/proto/history.proto:264"
+      },
+      {
+        "module": "atuin-daemon",
+        "service": "history.History",
+        "method": "ImportHistory",
+        "handler": "crates/atuin-daemon/src/grpc/history/mod.rs::Service.import_history",
+        "at": "crates/atuin-daemon/proto/history.proto:266"
+      },
+      {
+        "module": "atuin-daemon",
+        "service": "history.History",
+        "method": "TailHistory",
+        "handler": "crates/atuin-daemon/src/grpc/history/mod.rs::Service.tail_history",
+        "at": "crates/atuin-daemon/proto/history.proto:268"
+      },
+      {
+        "module": "atuin-daemon",
+        "service": "history.History",
+        "method": "Status",
+        "handler": "crates/atuin-daemon/src/grpc/history/mod.rs::Service.status",
+        "at": "crates/atuin-daemon/proto/history.proto:271"
+      },
+      {
+        "module": "atuin-daemon",
+        "service": "history.History",
+        "method": "Shutdown",
+        "handler": "crates/atuin-daemon/src/grpc/history/mod.rs::Service.shutdown",
+        "at": "crates/atuin-daemon/proto/history.proto:274"
+      },
+      {
+        "module": "atuin-daemon",
+        "service": "history.History",
+        "method": "LoggedIn",
+        "handler": "crates/atuin-daemon/src/grpc/history/mod.rs::Service.logged_in",
+        "at": "crates/atuin-daemon/proto/history.proto:277"
+      },
+      {
+        "module": "atuin-daemon",
+        "service": "history.History",
+        "method": "RegisterCommandOutput",
+        "handler": "crates/atuin-daemon/src/grpc/history/mod.rs::Service.register_command_output",
+        "at": "crates/atuin-daemon/proto/history.proto:280"
+      },
+      {
+        "module": "atuin-daemon",
+        "service": "history.History",
+        "method": "GetCommandOutput",
+        "handler": "crates/atuin-daemon/src/grpc/history/mod.rs::Service.get_command_output",
+        "at": "crates/atuin-daemon/proto/history.proto:288"
+      },
+      {
+        "module": "atuin-daemon",
+        "service": "search.Search",
+        "method": "Search",
+        "handler": "crates/atuin-daemon/src/components/search.rs::SearchGrpcService.search",
+        "at": "crates/atuin-daemon/proto/search.proto:85"
+      },
+      {
+        "module": "atuin-daemon",
+        "service": "search.Search",
+        "method": "PrepareIndex",
+        "handler": "crates/atuin-daemon/src/components/search.rs::SearchGrpcService.prepare_index",
+        "at": "crates/atuin-daemon/proto/search.proto:86"
+      },
+      {
+        "module": "atuin-daemon",
+        "service": "search.Search",
+        "method": "RebuildIndex",
+        "handler": "crates/atuin-daemon/src/components/search.rs::SearchGrpcService.rebuild_index",
+        "at": "crates/atuin-daemon/proto/search.proto:87"
+      },
+      {
+        "module": "atuin-daemon",
+        "service": "search.Search",
+        "method": "SearchCommandOutput",
+        "handler": "crates/atuin-daemon/src/components/search.rs::SearchGrpcService.search_command_output",
+        "at": "crates/atuin-daemon/proto/search.proto:92"
+      },
+      {
+        "module": "atuin-daemon",
+        "service": "userio.UserIo",
+        "method": "ListenLogs",
+        "handler": "crates/atuin-daemon/src/grpc/userio/mod.rs::Service.listen_logs",
+        "at": "crates/atuin-daemon/proto/userio.proto:31"
+      },
+      {
+        "module": "atuin-daemon",
+        "service": "ai.session.AiSession",
+        "method": "ListSessions",
+        "handler": "crates/atuin-daemon/src/grpc/ai/session/mod.rs::Service.list_sessions",
+        "at": "crates/atuin-daemon/proto/ai/session.proto:182"
+      },
+      {
+        "module": "atuin-daemon",
+        "service": "ai.session.AiSession",
+        "method": "GetSession",
+        "handler": "crates/atuin-daemon/src/grpc/ai/session/mod.rs::Service.get_session",
+        "at": "crates/atuin-daemon/proto/ai/session.proto:187"
+      },
+      {
+        "module": "atuin-daemon",
+        "service": "ai.session.AiSession",
+        "method": "SearchSessions",
+        "handler": "crates/atuin-daemon/src/grpc/ai/session/mod.rs::Service.search_sessions",
+        "at": "crates/atuin-daemon/proto/ai/session.proto:192"
+      },
+      {
+        "module": "atuin-daemon",
+        "service": "ai.session.AiSession",
+        "method": "TailSessions",
+        "handler": "crates/atuin-daemon/src/grpc/ai/session/mod.rs::Service.tail_sessions",
+        "at": "crates/atuin-daemon/proto/ai/session.proto:195"
+      },
+      {
+        "module": "atuin-daemon",
+        "service": "ai.session.AiSession",
+        "method": "ImportSessions",
+        "handler": "crates/atuin-daemon/src/grpc/ai/session/mod.rs::Service.import_sessions",
+        "at": "crates/atuin-daemon/proto/ai/session.proto:199"
+      },
+      {
+        "module": "atuin-daemon",
+        "service": "ai.session.AiSession",
+        "method": "PushMessages",
+        "handler": "crates/atuin-daemon/src/grpc/ai/session/mod.rs::Service.push_messages",
+        "at": "crates/atuin-daemon/proto/ai/session.proto:205"
+      },
+      {
+        "module": "atuin-daemon",
+        "service": "ai.session.AiSession",
+        "method": "RebuildSessions",
+        "handler": "crates/atuin-daemon/src/grpc/ai/session/mod.rs::Service.rebuild_sessions",
+        "at": "crates/atuin-daemon/proto/ai/session.proto:212"
+      },
+      {
+        "module": "atuin-daemon",
+        "service": "ai.session.AiSession",
+        "method": "ProjectSynced",
+        "handler": "crates/atuin-daemon/src/grpc/ai/session/mod.rs::Service.project_synced",
+        "at": "crates/atuin-daemon/proto/ai/session.proto:218"
+      }
+    ],
+    "tool": [
+      {
+        "module": "atuin-ai",
+        "name": "atuin_history",
+        "handler": "crates/atuin-ai/src/tools/mod.rs::AtuinHistoryToolCall",
+        "at": "crates/atuin-ai/src/mcp.rs:496"
+      },
+      {
+        "module": "atuin-ai",
+        "name": "atuin_output",
+        "handler": "crates/atuin-ai/src/tools/mod.rs::AtuinOutputToolCall",
+        "at": "crates/atuin-ai/src/mcp.rs:509"
+      },
+      {
+        "module": "atuin-ai",
+        "name": "atuin_output_search",
+        "handler": "crates/atuin-ai/src/tools/output/search.rs::AtuinOutputSearchToolCall",
+        "at": "crates/atuin-ai/src/mcp.rs:520"
+      },
+      {
+        "module": "atuin-ai",
+        "name": "atuin_threads_search",
+        "handler": "crates/atuin-ai/src/tools/session/search.rs::AtuinThreadsSearchToolCall",
+        "at": "crates/atuin-ai/src/mcp.rs:531"
+      },
+      {
+        "module": "atuin-ai",
+        "name": "atuin_threads_list",
+        "handler": "crates/atuin-ai/src/tools/session/list.rs::AtuinThreadsListToolCall",
+        "at": "crates/atuin-ai/src/mcp.rs:545"
+      },
+      {
+        "module": "atuin-ai",
+        "name": "atuin_threads_read",
+        "handler": "crates/atuin-ai/src/tools/session/read.rs::AtuinThreadsReadToolCall",
+        "at": "crates/atuin-ai/src/mcp.rs:557"
+      }
+    ],
+    "command": [
+      {
+        "module": "atuin",
+        "command": "atuin search",
+        "at": "crates/atuin/src/command/client.rs:67"
+      },
+      {
+        "module": "atuin",
+        "command": "atuin output search",
+        "at": "crates/atuin/src/command/client/output/mod.rs:14"
+      },
+      {
+        "module": "atuin",
+        "command": "atuin stats",
+        "at": "crates/atuin/src/command/client.rs:75"
+      },
+      {
+        "module": "atuin",
+        "command": "atuin sync",
+        "at": "crates/atuin/src/command/client/sync.rs:30"
+      },
+      {
+        "module": "atuin",
+        "command": "atuin login",
+        "at": "crates/atuin/src/command/client/sync.rs:37"
+      },
+      {
+        "module": "atuin",
+        "command": "atuin logout",
+        "at": "crates/atuin/src/command/client/sync.rs:41"
+      },
+      {
+        "module": "atuin",
+        "command": "atuin register",
+        "at": "crates/atuin/src/command/client/sync.rs:45"
+      },
+      {
+        "module": "atuin",
+        "command": "atuin key",
+        "at": "crates/atuin/src/command/client/sync.rs:49"
+      },
+      {
+        "module": "atuin",
+        "command": "atuin status",
+        "at": "crates/atuin/src/command/client/sync.rs:56"
+      },
+      {
+        "module": "atuin",
+        "command": "atuin account",
+        "at": "crates/atuin/src/command/client.rs:84",
+        "subcommands": [
+          "login",
+          "register",
+          "logout",
+          "delete",
+          "change-password",
+          "link"
+        ]
+      },
+      {
+        "module": "atuin",
+        "command": "atuin history",
+        "at": "crates/atuin/src/command/client.rs:88",
+        "subcommands": [
+          "start",
+          "end",
+          "tail",
+          "list",
+          "last",
+          "init-store",
+          "prune",
+          "dedup"
+        ]
+      },
+      {
+        "module": "atuin",
+        "command": "atuin setup",
+        "at": "crates/atuin/src/command/client.rs:92"
+      },
+      {
+        "module": "atuin",
+        "command": "atuin init",
+        "at": "crates/atuin/src/command/client.rs:96",
+        "subcommands": [
+          "zsh",
+          "bash",
+          "fish",
+          "nu",
+          "xonsh",
+          "powershell"
+        ]
+      },
+      {
+        "module": "atuin",
+        "command": "atuin import",
+        "at": "crates/atuin/src/command/client.rs:101",
+        "subcommands": [
+          "auto",
+          "zsh",
+          "zsh-hist-db",
+          "bash",
+          "replxx",
+          "resh",
+          "fish",
+          "nu",
+          "nu-hist-db",
+          "xonsh",
+          "xonsh-sqlite",
+          "powershell"
+        ]
+      },
+      {
+        "module": "atuin",
+        "command": "atuin doctor",
+        "at": "crates/atuin/src/command/client.rs:105"
+      },
+      {
+        "module": "atuin",
+        "command": "atuin update",
+        "at": "crates/atuin/src/command/client.rs:110",
+        "feature": "self-update"
+      },
+      {
+        "module": "atuin",
+        "command": "atuin kv",
+        "at": "crates/atuin/src/command/client.rs:115",
+        "subcommands": [
+          "set",
+          "delete",
+          "get",
+          "list",
+          "rebuild"
+        ]
+      },
+      {
+        "module": "atuin",
+        "command": "atuin store",
+        "at": "crates/atuin/src/command/client.rs:120",
+        "subcommands": [
+          "status",
+          "rebuild",
+          "rekey",
+          "compact",
+          "purge",
+          "verify",
+          "push",
+          "pull"
+        ]
+      },
+      {
+        "module": "atuin",
+        "command": "atuin dotfiles",
+        "at": "crates/atuin/src/command/client.rs:125",
+        "subcommands": [
+          "alias",
+          "var"
+        ]
+      },
+      {
+        "module": "atuin",
+        "command": "atuin scripts",
+        "at": "crates/atuin/src/command/client.rs:130",
+        "subcommands": [
+          "new",
+          "run",
+          "list",
+          "get",
+          "edit",
+          "delete"
+        ]
+      },
+      {
+        "module": "atuin",
+        "command": "atuin hook",
+        "at": "crates/atuin/src/command/client.rs:134",
+        "subcommands": [
+          "install"
+        ]
+      },
+      {
+        "module": "atuin",
+        "command": "atuin ai inline",
+        "at": "crates/atuin-ai/src/commands.rs:34"
+      },
+      {
+        "module": "atuin",
+        "command": "atuin threads",
+        "at": "crates/atuin/src/command/client.rs:146",
+        "subcommands": [
+          "list",
+          "show",
+          "search",
+          "tail",
+          "import",
+          "push",
+          "resume",
+          "enable"
+        ]
+      },
+      {
+        "module": "atuin",
+        "command": "atuin resume",
+        "at": "crates/atuin/src/command/client.rs:151"
+      },
+      {
+        "module": "atuin",
+        "command": "atuin mcp",
+        "at": "crates/atuin/src/command/client.rs:156",
+        "subcommands": [
+          "install"
+        ]
+      },
+      {
+        "module": "atuin",
+        "command": "atuin wrapped",
+        "at": "crates/atuin/src/command/client.rs:159"
+      },
+      {
+        "module": "atuin",
+        "command": "atuin default-config",
+        "at": "crates/atuin/src/command/client.rs:169"
+      },
+      {
+        "module": "atuin",
+        "command": "atuin config",
+        "at": "crates/atuin/src/command/client.rs:174",
+        "subcommands": [
+          "get",
+          "set",
+          "enable",
+          "disable",
+          "print",
+          "check",
+          "types"
+        ]
+      },
+      {
+        "module": "atuin",
+        "command": "atuin workspace",
+        "at": "crates/atuin/src/command/client.rs:179"
+      },
+      {
+        "module": "atuin",
+        "command": "atuin info",
+        "at": "crates/atuin/src/command/client.rs:183"
+      },
+      {
+        "module": "atuin",
+        "command": "atuin daemon",
+        "at": "crates/atuin/src/command/client.rs:188",
+        "subcommands": [
+          "start",
+          "status",
+          "stop",
+          "restart"
+        ]
+      },
+      {
+        "module": "atuin",
+        "command": "atuin __internal",
+        "at": "crates/atuin/src/command/client.rs:199",
+        "subcommands": [
+          "prepare-search-index",
+          "pty-proxy-active"
+        ],
+        "hidden": true
+      },
+      {
+        "module": "atuin",
+        "command": "atuin trick-or-treat",
+        "at": "crates/atuin/src/command/client.rs:165",
+        "hidden": true
+      },
+      {
+        "module": "atuin",
+        "command": "atuin pty-proxy",
+        "at": "crates/atuin/src/command/mod.rs:44"
+      },
+      {
+        "module": "atuin",
+        "command": "atuin uuid",
+        "at": "crates/atuin/src/command/mod.rs:48",
+        "hidden": true
+      },
+      {
+        "module": "atuin",
+        "command": "atuin contributors",
+        "at": "crates/atuin/src/command/mod.rs:52"
+      },
+      {
+        "module": "atuin",
+        "command": "atuin gen-completions",
+        "at": "crates/atuin/src/command/mod.rs:56"
+      },
+      {
+        "module": "atuin",
+        "command": "atuin <external>",
+        "at": "crates/atuin/src/command/mod.rs:59"
+      },
+      {
+        "module": "atuin-server",
+        "command": "atuin-server start",
+        "at": "crates/atuin-server/src/bin/main.rs:18"
+      },
+      {
+        "module": "atuin-server",
+        "command": "atuin-server default-config",
+        "at": "crates/atuin-server/src/bin/main.rs:29"
+      },
+      {
+        "module": "atuin-server",
+        "command": "atuin-server admin user",
+        "at": "crates/atuin-server/src/bin/main.rs:33",
+        "subcommands": [
+          "create",
+          "set-password",
+          "delete"
+        ]
+      }
+    ],
+    "page": [
+      {
+        "module": "atuin",
+        "title": "Search",
+        "rendered_by": "crates/atuin/src/command/client/search/interactive.rs::history",
+        "at": "crates/atuin/src/command/client/search/interactive.rs:54",
+        "surface": "terminal",
+        "command": "atuin search -i"
+      },
+      {
+        "module": "atuin",
+        "title": "Inspect",
+        "rendered_by": "crates/atuin/src/command/client/search/inspector.rs::draw",
+        "at": "crates/atuin/src/command/client/search/interactive.rs:1199",
+        "surface": "terminal",
+        "command": "atuin search -i, second tab"
+      },
+      {
+        "module": "atuin",
+        "title": "Setup",
+        "rendered_by": "crates/atuin/src/command/client/setup/view.rs::run",
+        "at": "crates/atuin/src/command/client/setup.rs:129",
+        "surface": "terminal",
+        "command": "atuin setup"
+      },
+      {
+        "module": "atuin-ai",
+        "title": "Inline assistant",
+        "rendered_by": "crates/atuin-ai/src/commands/inline.rs::run_inline_tui",
+        "at": "crates/atuin-ai/src/commands/inline.rs:370",
+        "surface": "terminal",
+        "command": "atuin ai inline"
+      },
+      {
+        "module": "atuin-ai",
+        "title": "Thread picker",
+        "rendered_by": "crates/atuin-ai/src/resume_tui/mod.rs",
+        "at": "crates/atuin-ai/src/resume_tui/mod.rs:862",
+        "surface": "terminal",
+        "command": "atuin resume"
+      },
+      {
+        "module": "atuin-cli-docs",
+        "title": "Atuin Docs",
+        "template": "docs/overrides",
+        "at": "docs/mkdocs.yml:1",
+        "surface": "web"
+      }
+    ],
+    "hook": [
+      {
+        "module": "atuin",
+        "shell": "zsh",
+        "what": "preexec, precmd and zshaddhistory",
+        "at": "crates/atuin/src/shell/atuin.zsh:280"
+      },
+      {
+        "module": "atuin",
+        "shell": "bash",
+        "what": "precmd_functions and preexec_functions, through bash-preexec or ble.sh",
+        "at": "crates/atuin/src/shell/atuin.bash:489"
+      },
+      {
+        "module": "atuin",
+        "shell": "fish",
+        "what": "events fish_preexec and fish_postexec",
+        "at": "crates/atuin/src/shell/atuin.fish:50"
+      },
+      {
+        "module": "atuin",
+        "shell": "nushell",
+        "what": "hooks pre_execution and pre_prompt",
+        "at": "crates/atuin/src/shell/atuin.nu:160"
+      },
+      {
+        "module": "atuin",
+        "shell": "xonsh",
+        "what": "events on_precommand and on_postcommand",
+        "at": "crates/atuin/src/shell/atuin.xsh:13"
+      },
+      {
+        "module": "atuin",
+        "shell": "powershell",
+        "what": "PSConsoleHostReadLine of PSReadLine",
+        "at": "crates/atuin/src/shell/atuin.ps1:59"
+      }
+    ],
+    "main": [
+      {
+        "module": "atuin",
+        "symbol": "crates/atuin/src/main.rs::main",
+        "how": "binary atuin"
+      },
+      {
+        "module": "atuin-server",
+        "symbol": "crates/atuin-server/src/bin/main.rs::main",
+        "how": "binary atuin-server"
+      },
+      {
+        "module": "atuin-daemon",
+        "symbol": "crates/atuin-daemon/src/lib.rs::boot",
+        "how": "the daemon, run by atuin daemon start"
+      },
+      {
+        "module": "atuin-pty-proxy",
+        "symbol": "crates/atuin-pty-proxy/src/lib.rs::PtyProxy",
+        "how": "run by atuin pty-proxy, Unix only"
+      }
+    ],
+    "scheduled": [
+      {
+        "module": "atuin-daemon",
+        "what": "sync of the record store",
+        "symbol": "crates/atuin-daemon/src/sync/engine/worker.rs::Worker.run",
+        "at": "crates/atuin-daemon/src/sync/engine/worker.rs:197",
+        "every": "daemon.sync_frequency seconds, 300 by default; 10 seconds while signed out"
+      },
+      {
+        "module": "atuin-daemon",
+        "what": "eviction of captured outputs past the disk budget",
+        "symbol": "crates/atuin-daemon/src/output_capture/engine/gc.rs::Gc.spawn",
+        "at": "crates/atuin-daemon/src/output_capture/engine/gc.rs:34",
+        "every": "1 minute"
+      },
+      {
+        "module": "atuin-daemon",
+        "what": "reconciliation of the output blobs with their index",
+        "symbol": "crates/atuin-daemon/src/output_capture/engine/reconciler.rs",
+        "at": "crates/atuin-daemon/src/output_capture/engine/reconciler.rs:25",
+        "every": "15 minutes"
+      },
+      {
+        "module": "atuin-daemon",
+        "what": "refresh of the frecency of the search index",
+        "symbol": "crates/atuin-daemon/src/components/search.rs::SearchComponent.rebuild_frecency",
+        "at": "crates/atuin-daemon/src/components/search.rs:195",
+        "every": "60 seconds"
+      },
+      {
+        "module": "atuin-daemon",
+        "what": "pass of the Atuin for Teams uploads over the queue",
+        "symbol": "crates/atuin-daemon/src/octavo/client/active/engine.rs::send_forever",
+        "at": "crates/atuin-daemon/src/octavo/client/active/engine.rs:290",
+        "every": "5 minutes, or when woken"
+      },
+      {
+        "module": "atuin",
+        "what": "list of the tools of the hosted MCP server, into the cache",
+        "symbol": "crates/atuin/src/command/client/mcp.rs::keep_octavo_tools_cached",
+        "at": "crates/atuin/src/command/client/mcp.rs:93",
+        "every": "30 minutes, in the daemon process"
+      },
+      {
+        "what": "Beta Release workflow",
+        "at": ".github/workflows/beta-release.yml:19",
+        "every": "cron 0 15 and 0 16 UTC, Tuesday to Friday; one of the two goes on",
+        "runs_in": "Github Actions"
+      },
+      {
+        "what": "Update Nix Deps workflow",
+        "at": ".github/workflows/update-nix-deps.yml:5",
+        "every": "cron 0 0 1 * *",
+        "runs_in": "Github Actions"
+      },
+      {
+        "what": "nightly tests and installer tests",
+        "at": ".buildkite/pipeline.yml:373",
+        "every": "the schedule is set in Buildkite, not in the repository",
+        "runs_in": "Buildkite"
+      }
+    ],
+    "event": [
+      {
+        "module": "atuin-daemon",
+        "what": "a coding agent writes to one of its session files",
+        "at": "crates/atuin-daemon/src/session_capture/engine/mod.rs:62"
+      },
+      {
+        "module": "atuin-daemon",
+        "what": "config.toml changes",
+        "at": "crates/atuin-daemon/src/lib.rs:194"
+      },
+      {
+        "module": "atuin-daemon",
+        "what": "SIGTERM or SIGINT: the daemon shuts down",
+        "at": "crates/atuin-daemon/src/lib.rs:246"
+      },
+      {
+        "module": "atuin-server",
+        "what": "SIGTERM or SIGINT: the server shuts down",
+        "at": "crates/atuin-server/src/lib.rs:32"
+      },
+      {
+        "what": "Buildkite pipeline, on the builds of the pipeline settings",
+        "at": ".buildkite/pipeline.yml:78",
+        "runs_in": "Buildkite"
+      },
+      {
+        "what": "Release, on a version tag or a pull request (plan only)",
+        "at": ".github/workflows/release.yml:45",
+        "runs_in": "Github Actions"
+      },
+      {
+        "what": "build-docker, on a push to main, a version tag or by hand",
+        "at": ".github/workflows/docker.yaml:5",
+        "runs_in": "Github Actions"
+      },
+      {
+        "what": "build-devcontainer, on a change to .devcontainer",
+        "at": ".github/workflows/devcontainer.yaml:7",
+        "runs_in": "Github Actions"
+      },
+      {
+        "what": "Deploy main docs, on a push to main that changes docs",
+        "at": ".github/workflows/docs-main.yml:7",
+        "runs_in": "Github Actions"
+      },
+      {
+        "what": "Deploy release docs, on a version tag",
+        "at": ".github/workflows/docs-release.yml:6",
+        "runs_in": "Github Actions"
+      },
+      {
+        "what": "Publish to WinGet, called by Release for a stable version",
+        "at": ".github/workflows/publish-winget.yml:14",
+        "runs_in": "Github Actions"
+      }
+    ],
+    "test": [
+      {
+        "module": "atuin",
+        "at": "crates/atuin/tests/e2e_fresh_install.rs",
+        "runner": "cargo nextest"
+      },
+      {
+        "module": "atuin",
+        "at": "crates/atuin/tests/e2e_pty.rs",
+        "runner": "cargo nextest",
+        "drives": "the search interface, in a pseudo-terminal"
+      },
+      {
+        "module": "atuin",
+        "at": "crates/atuin/tests/e2e_ai_resume_picker.rs",
+        "runner": "cargo nextest",
+        "drives": "the thread picker, in a pseudo-terminal"
+      },
+      {
+        "module": "atuin",
+        "at": "crates/atuin/tests/e2e_ai_sessions.rs",
+        "runner": "cargo nextest"
+      },
+      {
+        "module": "atuin",
+        "at": "crates/atuin/tests/e2e_capture.rs",
+        "runner": "cargo nextest"
+      },
+      {
+        "module": "atuin",
+        "at": "crates/atuin/tests/e2e_daemon.rs",
+        "runner": "cargo nextest"
+      },
+      {
+        "module": "atuin",
+        "at": "crates/atuin/tests/e2e_pty_proxy_foreground.rs",
+        "runner": "cargo nextest"
+      },
+      {
+        "module": "atuin",
+        "at": "crates/atuin/tests/e2e_pty_proxy_init.rs",
+        "runner": "cargo nextest"
+      },
+      {
+        "module": "atuin",
+        "at": "crates/atuin/tests/e2e_pty_proxy_stdin.rs",
+        "runner": "cargo nextest"
+      },
+      {
+        "module": "atuin",
+        "at": "crates/atuin/tests/e2e_sync.rs",
+        "runner": "cargo nextest"
+      },
+      {
+        "module": "atuin",
+        "at": "crates/atuin/tests/e2e_workspace.rs",
+        "runner": "cargo nextest"
+      },
+      {
+        "module": "atuin",
+        "at": "crates/atuin/tests/pty_proxy_active.rs",
+        "runner": "cargo nextest"
+      },
+      {
+        "module": "atuin-common",
+        "at": "crates/atuin-common/tests/backoff.rs",
+        "runner": "cargo nextest"
+      },
+      {
+        "module": "atuin-daemon",
+        "at": "crates/atuin-daemon/tests/adversarial.rs",
+        "runner": "cargo nextest"
+      },
+      {
+        "module": "atuin-daemon",
+        "at": "crates/atuin-daemon/tests/concurrency.rs",
+        "runner": "cargo nextest"
+      },
+      {
+        "module": "atuin-daemon",
+        "at": "crates/atuin-daemon/tests/history_delete.rs",
+        "runner": "cargo nextest"
+      },
+      {
+        "module": "atuin-daemon",
+        "at": "crates/atuin-daemon/tests/history_rebuild.rs",
+        "runner": "cargo nextest"
+      },
+      {
+        "module": "atuin-daemon",
+        "at": "crates/atuin-daemon/tests/index_reload_race.rs",
+        "runner": "cargo nextest"
+      },
+      {
+        "module": "atuin-daemon",
+        "at": "crates/atuin-daemon/tests/journal_model.rs",
+        "runner": "cargo nextest"
+      },
+      {
+        "module": "atuin-daemon",
+        "at": "crates/atuin-daemon/tests/lifecycle.rs",
+        "runner": "cargo nextest"
+      },
+      {
+        "module": "atuin-daemon",
+        "at": "crates/atuin-daemon/tests/nightly.rs",
+        "runner": "cargo nextest",
+        "only": "ignored unless the nightly step asks"
+      },
+      {
+        "module": "atuin-daemon",
+        "at": "crates/atuin-daemon/tests/saboteur.rs",
+        "runner": "cargo nextest"
+      },
+      {
+        "module": "atuin-daemon",
+        "at": "crates/atuin-daemon/tests/scale.rs",
+        "runner": "cargo nextest"
+      },
+      {
+        "module": "atuin-daemon",
+        "at": "crates/atuin-daemon/tests/search.rs",
+        "runner": "cargo nextest"
+      },
+      {
+        "module": "atuin-daemon",
+        "at": "crates/atuin-daemon/tests/search_output.rs",
+        "runner": "cargo nextest"
+      },
+      {
+        "module": "atuin-server",
+        "at": "crates/atuin-server/tests/db_password_file.rs",
+        "runner": "cargo nextest"
+      },
+      {
+        "module": "atuin-server",
+        "at": "crates/atuin-server/tests/db_story.rs",
+        "runner": "cargo nextest"
+      },
+      {
+        "module": "atuin-server",
+        "at": "crates/atuin-server/tests/sync.rs",
+        "runner": "cargo nextest"
+      },
+      {
+        "module": "atuin-server",
+        "at": "crates/atuin-server/tests/users.rs",
+        "runner": "cargo nextest"
+      }
+    ]
+  },
+  "routes": [
+    {
+      "caller": "crates/atuin-client/src/api_client.rs:159",
+      "module": "atuin-server",
+      "method": "GET",
+      "path": "/user/{username}",
+      "handler": "crates/atuin-server/src/handlers/user.rs::get",
+      "from": "atuin-client",
+      "address": "sync_address",
+      "through": "atuin register"
+    },
+    {
+      "caller": "crates/atuin-client/src/api_client.rs:166",
+      "module": "atuin-server",
+      "method": "POST",
+      "path": "/register",
+      "handler": "crates/atuin-server/src/handlers/user.rs::register",
+      "from": "atuin-client",
+      "address": "sync_address",
+      "through": "atuin register"
+    },
+    {
+      "caller": "crates/atuin-client/src/api_client.rs:189",
+      "module": "atuin-server",
+      "method": "POST",
+      "path": "/login",
+      "handler": "crates/atuin-server/src/handlers/user.rs::login",
+      "from": "atuin-client",
+      "address": "sync_address",
+      "through": "atuin login"
+    },
+    {
+      "caller": "crates/atuin-client/src/auth.rs:212",
+      "module": "atuin-server",
+      "method": "PATCH",
+      "path": "/account/password",
+      "handler": "crates/atuin-server/src/handlers/user.rs::change_password",
+      "from": "atuin-client",
+      "address": "sync_address",
+      "through": "atuin account change-password"
+    },
+    {
+      "caller": "crates/atuin-client/src/api_client.rs:682",
+      "module": "atuin-server",
+      "method": "PATCH",
+      "path": "/account/password",
+      "handler": "crates/atuin-server/src/handlers/user.rs::change_password",
+      "from": "atuin-client",
+      "address": "sync_address",
+      "through": "tests of atuin-server only"
+    },
+    {
+      "caller": "crates/atuin-client/src/auth.rs:244",
+      "module": "atuin-server",
+      "method": "DELETE",
+      "path": "/account",
+      "handler": "crates/atuin-server/src/handlers/user.rs::delete",
+      "from": "atuin-client",
+      "address": "sync_address",
+      "through": "atuin account delete"
+    },
+    {
+      "caller": "crates/atuin-client/src/api_client.rs:504",
+      "module": "atuin-server",
+      "method": "GET",
+      "path": "/api/v0/me",
+      "handler": "crates/atuin-server/src/handlers/v0/me.rs::get",
+      "from": "atuin-client",
+      "address": "sync_address",
+      "through": "atuin status"
+    },
+    {
+      "caller": "crates/atuin-client/src/api_client.rs:520",
+      "module": "atuin-server",
+      "method": "DELETE",
+      "path": "/api/v0/store",
+      "handler": "crates/atuin-server/src/handlers/v0/store.rs::delete",
+      "from": "atuin-client",
+      "address": "sync_address",
+      "through": "atuin store push --force"
+    },
+    {
+      "caller": "crates/atuin-client/src/api_client.rs:533",
+      "module": "atuin-server",
+      "method": "POST",
+      "path": "/api/v0/record",
+      "handler": "crates/atuin-server/src/handlers/v0/record.rs::post",
+      "from": "atuin-client",
+      "address": "sync_address",
+      "through": [
+        "atuin sync",
+        "atuin history end",
+        "atuin store push",
+        "daemon sync worker"
+      ]
+    },
+    {
+      "caller": "crates/atuin-client/src/api_client.rs:658",
+      "module": "atuin-server",
+      "method": "GET",
+      "path": "/api/v0/record",
+      "handler": "crates/atuin-server/src/handlers/v0/record.rs::index",
+      "from": "atuin-client",
+      "address": "sync_address",
+      "through": [
+        "atuin sync",
+        "atuin history end",
+        "atuin store push and pull",
+        "atuin setup",
+        "atuin login",
+        "daemon sync worker"
+      ]
+    },
+    {
+      "caller": "crates/atuin-client/src/api_client.rs:440",
+      "module": "atuin-server",
+      "method": "GET",
+      "path": "/api/v0/record/next",
+      "handler": "crates/atuin-server/src/handlers/v0/record.rs::next",
+      "from": "atuin-client",
+      "address": "sync_address",
+      "through": [
+        "atuin sync",
+        "atuin history end",
+        "atuin store pull",
+        "daemon sync worker"
+      ]
+    },
+    {
+      "caller": "crates/atuin-domain/src/caps/client.rs:192",
+      "module": "atuin-server",
+      "method": "GET",
+      "path": "/api/v0/capabilities",
+      "handler": "crates/atuin-domain/src/caps/axum.rs::get",
+      "from": "atuin-domain",
+      "address": "sync_address",
+      "built_at": "crates/atuin-client/src/api_client.rs:311"
+    },
+    {
+      "caller": "demos/rigs/threads.sh:76",
+      "module": "atuin-server",
+      "method": "GET",
+      "path": "/",
+      "handler": "crates/atuin-server/src/handlers/mod.rs::index",
+      "from": ".",
+      "address": "http://127.0.0.1:$sync_port, the server the demo starts"
+    },
+    {
+      "caller": "Dockerfile:46",
+      "module": "atuin-server",
+      "method": "GET",
+      "path": "/healthz",
+      "handler": "crates/atuin-server/src/handlers/health.rs::health_check",
+      "from": ".",
+      "address": "http://localhost:${ATUIN_PORT:-8888}"
+    },
+    {
+      "caller": "k8s/atuin.yaml:45",
+      "module": "atuin-server",
+      "method": "GET",
+      "path": "/healthz",
+      "handler": "crates/atuin-server/src/handlers/health.rs::health_check",
+      "from": ".",
+      "address": "startup probe, port 8888"
+    },
+    {
+      "caller": "k8s/atuin.yaml:51",
+      "module": "atuin-server",
+      "method": "GET",
+      "path": "/healthz",
+      "handler": "crates/atuin-server/src/handlers/health.rs::health_check",
+      "from": ".",
+      "address": "liveness probe, port 8888"
+    },
+    {
+      "caller": "crates/atuin/src/command/client/daemon.rs:159",
+      "module": "atuin-daemon",
+      "method": "gRPC",
+      "path": "/history.History/StartHistory",
+      "handler": "crates/atuin-daemon/src/grpc/history/mod.rs::Service.start_history",
+      "from": "atuin"
+    },
+    {
+      "caller": "crates/atuin/src/command/client/daemon.rs:173",
+      "module": "atuin-daemon",
+      "method": "gRPC",
+      "path": "/history.History/EndHistory",
+      "handler": "crates/atuin-daemon/src/grpc/history/mod.rs::Service.end_history",
+      "from": "atuin"
+    },
+    {
+      "caller": "crates/atuin/src/command/client/daemon.rs:179",
+      "module": "atuin-daemon",
+      "method": "gRPC",
+      "path": "/history.History/CancelHistory",
+      "handler": "crates/atuin-daemon/src/grpc/history/mod.rs::Service.cancel_history",
+      "from": "atuin"
+    },
+    {
+      "caller": "crates/atuin/src/command/client/daemon.rs:184",
+      "module": "atuin-daemon",
+      "method": "gRPC",
+      "path": "/history.History/DeleteHistory",
+      "handler": "crates/atuin-daemon/src/grpc/history/mod.rs::Service.delete_history",
+      "from": "atuin"
+    },
+    {
+      "caller": "crates/atuin/src/command/client/daemon.rs:189",
+      "module": "atuin-daemon",
+      "method": "gRPC",
+      "path": "/history.History/RebuildHistory",
+      "handler": "crates/atuin-daemon/src/grpc/history/mod.rs::Service.rebuild_history",
+      "from": "atuin"
+    },
+    {
+      "caller": "crates/atuin/src/command/client/daemon.rs:263",
+      "module": "atuin-daemon",
+      "method": "gRPC",
+      "path": "/history.History/CompactStore",
+      "handler": "crates/atuin-daemon/src/grpc/history/mod.rs::Service.compact_store",
+      "from": "atuin"
+    },
+    {
+      "caller": "crates/atuin/src/command/client/setup.rs:520",
+      "module": "atuin-daemon",
+      "method": "gRPC",
+      "path": "/history.History/ImportHistory",
+      "handler": "crates/atuin-daemon/src/grpc/history/mod.rs::Service.import_history",
+      "from": "atuin"
+    },
+    {
+      "caller": "crates/atuin/src/command/client/history.rs:973",
+      "module": "atuin-daemon",
+      "method": "gRPC",
+      "path": "/history.History/TailHistory",
+      "handler": "crates/atuin-daemon/src/grpc/history/mod.rs::Service.tail_history",
+      "from": "atuin"
+    },
+    {
+      "caller": "crates/atuin/src/command/client/daemon.rs:286",
+      "module": "atuin-daemon",
+      "method": "gRPC",
+      "path": "/history.History/Status",
+      "handler": "crates/atuin-daemon/src/grpc/history/mod.rs::Service.status",
+      "from": "atuin"
+    },
+    {
+      "caller": "crates/atuin-daemon/src/service/connection.rs:49",
+      "module": "atuin-daemon",
+      "method": "gRPC",
+      "path": "/history.History/Status",
+      "handler": "crates/atuin-daemon/src/grpc/history/mod.rs::Service.status",
+      "from": "atuin-daemon"
+    },
+    {
+      "caller": "crates/atuin-daemon/src/service/connection.rs:119",
+      "module": "atuin-daemon",
+      "method": "gRPC",
+      "path": "/history.History/Shutdown",
+      "handler": "crates/atuin-daemon/src/grpc/history/mod.rs::Service.shutdown",
+      "from": "atuin-daemon"
+    },
+    {
+      "caller": "crates/atuin/src/command/client/account/login.rs:331",
+      "module": "atuin-daemon",
+      "method": "gRPC",
+      "path": "/history.History/LoggedIn",
+      "handler": "crates/atuin-daemon/src/grpc/history/mod.rs::Service.logged_in",
+      "from": "atuin"
+    },
+    {
+      "caller": "crates/atuin/src/command/mod.rs:177",
+      "module": "atuin-daemon",
+      "method": "gRPC",
+      "path": "/history.History/RegisterCommandOutput",
+      "handler": "crates/atuin-daemon/src/grpc/history/mod.rs::Service.register_command_output",
+      "from": "atuin"
+    },
+    {
+      "caller": "crates/atuin/src/command/client/search/inspector/output.rs:85",
+      "module": "atuin-daemon",
+      "method": "gRPC",
+      "path": "/history.History/GetCommandOutput",
+      "handler": "crates/atuin-daemon/src/grpc/history/mod.rs::Service.get_command_output",
+      "from": "atuin"
+    },
+    {
+      "caller": "crates/atuin-ai/src/tools/output/get.rs:103",
+      "module": "atuin-daemon",
+      "method": "gRPC",
+      "path": "/history.History/GetCommandOutput",
+      "handler": "crates/atuin-daemon/src/grpc/history/mod.rs::Service.get_command_output",
+      "from": "atuin-ai"
+    },
+    {
+      "caller": "crates/atuin/src/command/client/search/engines/daemon.rs:173",
+      "module": "atuin-daemon",
+      "method": "gRPC",
+      "path": "/search.Search/Search",
+      "handler": "crates/atuin-daemon/src/components/search.rs::SearchGrpcService.search",
+      "from": "atuin"
+    },
+    {
+      "caller": "crates/atuin/src/command/client/search/engines/daemon.rs:141",
+      "module": "atuin-daemon",
+      "method": "gRPC",
+      "path": "/search.Search/PrepareIndex",
+      "handler": "crates/atuin-daemon/src/components/search.rs::SearchGrpcService.prepare_index",
+      "from": "atuin"
+    },
+    {
+      "caller": "crates/atuin/src/command/client/daemon.rs:255",
+      "module": "atuin-daemon",
+      "method": "gRPC",
+      "path": "/search.Search/RebuildIndex",
+      "handler": "crates/atuin-daemon/src/components/search.rs::SearchGrpcService.rebuild_index",
+      "from": "atuin"
+    },
+    {
+      "caller": "crates/atuin/src/command/client/output/search/mod.rs:165",
+      "module": "atuin-daemon",
+      "method": "gRPC",
+      "path": "/search.Search/SearchCommandOutput",
+      "handler": "crates/atuin-daemon/src/components/search.rs::SearchGrpcService.search_command_output",
+      "from": "atuin"
+    },
+    {
+      "caller": "crates/atuin-ai/src/tools/output/search.rs:72",
+      "module": "atuin-daemon",
+      "method": "gRPC",
+      "path": "/search.Search/SearchCommandOutput",
+      "handler": "crates/atuin-daemon/src/components/search.rs::SearchGrpcService.search_command_output",
+      "from": "atuin-ai"
+    },
+    {
+      "caller": "crates/atuin-daemon/src/client.rs:687",
+      "module": "atuin-daemon",
+      "method": "gRPC",
+      "path": "/userio.UserIo/ListenLogs",
+      "handler": "crates/atuin-daemon/src/grpc/userio/mod.rs::Service.listen_logs",
+      "from": "atuin-daemon"
+    },
+    {
+      "caller": "crates/atuin-ai/src/tools/session/mod.rs:45",
+      "module": "atuin-daemon",
+      "method": "gRPC",
+      "path": "/ai.session.AiSession/ListSessions",
+      "handler": "crates/atuin-daemon/src/grpc/ai/session/mod.rs::Service.list_sessions",
+      "from": "atuin-ai"
+    },
+    {
+      "caller": "crates/atuin-ai/src/commands/session.rs:562",
+      "module": "atuin-daemon",
+      "method": "gRPC",
+      "path": "/ai.session.AiSession/ListSessions",
+      "handler": "crates/atuin-daemon/src/grpc/ai/session/mod.rs::Service.list_sessions",
+      "from": "atuin-ai"
+    },
+    {
+      "caller": "crates/atuin-ai/src/commands/session.rs:757",
+      "module": "atuin-daemon",
+      "method": "gRPC",
+      "path": "/ai.session.AiSession/ListSessions",
+      "handler": "crates/atuin-daemon/src/grpc/ai/session/mod.rs::Service.list_sessions",
+      "from": "atuin-ai"
+    },
+    {
+      "caller": "crates/atuin-ai/src/resume_tui/rebuild.rs:68",
+      "module": "atuin-daemon",
+      "method": "gRPC",
+      "path": "/ai.session.AiSession/ListSessions",
+      "handler": "crates/atuin-daemon/src/grpc/ai/session/mod.rs::Service.list_sessions",
+      "from": "atuin-ai"
+    },
+    {
+      "caller": "crates/atuin-ai/src/tools/session/read.rs:692",
+      "module": "atuin-daemon",
+      "method": "gRPC",
+      "path": "/ai.session.AiSession/GetSession",
+      "handler": "crates/atuin-daemon/src/grpc/ai/session/mod.rs::Service.get_session",
+      "from": "atuin-ai"
+    },
+    {
+      "caller": "crates/atuin-ai/src/commands/session.rs:377",
+      "module": "atuin-daemon",
+      "method": "gRPC",
+      "path": "/ai.session.AiSession/SearchSessions",
+      "handler": "crates/atuin-daemon/src/grpc/ai/session/mod.rs::Service.search_sessions",
+      "from": "atuin-ai"
+    },
+    {
+      "caller": "crates/atuin-ai/src/tools/session/search.rs:212",
+      "module": "atuin-daemon",
+      "method": "gRPC",
+      "path": "/ai.session.AiSession/SearchSessions",
+      "handler": "crates/atuin-daemon/src/grpc/ai/session/mod.rs::Service.search_sessions",
+      "from": "atuin-ai"
+    },
+    {
+      "caller": "crates/atuin-ai/src/commands/session.rs:434",
+      "module": "atuin-daemon",
+      "method": "gRPC",
+      "path": "/ai.session.AiSession/TailSessions",
+      "handler": "crates/atuin-daemon/src/grpc/ai/session/mod.rs::Service.tail_sessions",
+      "from": "atuin-ai"
+    },
+    {
+      "caller": "crates/atuin-ai/src/commands/session.rs:586",
+      "module": "atuin-daemon",
+      "method": "gRPC",
+      "path": "/ai.session.AiSession/ImportSessions",
+      "handler": "crates/atuin-daemon/src/grpc/ai/session/mod.rs::Service.import_sessions",
+      "from": "atuin-ai"
+    },
+    {
+      "caller": "crates/atuin/src/command/client/setup.rs:574",
+      "module": "atuin-daemon",
+      "method": "gRPC",
+      "path": "/ai.session.AiSession/ImportSessions",
+      "handler": "crates/atuin-daemon/src/grpc/ai/session/mod.rs::Service.import_sessions",
+      "from": "atuin"
+    },
+    {
+      "caller": "crates/atuin/src/command/client/setup.rs:577",
+      "module": "atuin-daemon",
+      "method": "gRPC",
+      "path": "/ai.session.AiSession/ImportSessions",
+      "handler": "crates/atuin-daemon/src/grpc/ai/session/mod.rs::Service.import_sessions",
+      "from": "atuin"
+    },
+    {
+      "caller": "crates/atuin-ai/src/commands/session.rs:1190",
+      "module": "atuin-daemon",
+      "method": "gRPC",
+      "path": "/ai.session.AiSession/PushMessages",
+      "handler": "crates/atuin-daemon/src/grpc/ai/session/mod.rs::Service.push_messages",
+      "from": "atuin-ai"
+    },
+    {
+      "caller": "crates/atuin/src/command/client/daemon.rs:199",
+      "module": "atuin-daemon",
+      "method": "gRPC",
+      "path": "/ai.session.AiSession/RebuildSessions",
+      "handler": "crates/atuin-daemon/src/grpc/ai/session/mod.rs::Service.rebuild_sessions",
+      "from": "atuin"
+    },
+    {
+      "caller": "crates/atuin/src/command/client/daemon.rs:232",
+      "module": "atuin-daemon",
+      "method": "gRPC",
+      "path": "/ai.session.AiSession/ProjectSynced",
+      "handler": "crates/atuin-daemon/src/grpc/ai/session/mod.rs::Service.project_synced",
+      "from": "atuin"
+    }
+  ],
+  "external_calls": [
+    {
+      "caller": "crates/atuin-client/src/api_client.rs:208",
+      "to": "atuin-sync",
+      "what": "GET / at the fixed default address, for the latest version"
+    },
+    {
+      "caller": "crates/atuin-client/src/api_client.rs:577",
+      "to": "atuin-sync",
+      "what": "POST /api/v0/packfiles, offered by no route of this repository"
+    },
+    {
+      "caller": "crates/atuin-client/src/api_client.rs:595",
+      "to": "atuin-sync",
+      "what": "POST /api/v0/packfiles/{id}/confirm"
+    },
+    {
+      "caller": "crates/atuin-client/src/api_client.rs:610",
+      "to": "atuin-sync",
+      "what": "PUT of a packfile to the presigned address the server answered"
+    },
+    {
+      "caller": "crates/atuin-client/src/api_client.rs:624",
+      "to": "atuin-sync",
+      "what": "GET /api/v0/packfiles/{id}, for a presigned download address"
+    },
+    {
+      "caller": "crates/atuin-client/src/api_client.rs:637",
+      "to": "atuin-sync",
+      "what": "GET of a packfile at the presigned address"
+    },
+    {
+      "caller": "crates/atuin-client/src/auth.rs:311",
+      "to": "atuin-hub",
+      "what": "POST /api/v0/login"
+    },
+    {
+      "caller": "crates/atuin-client/src/auth.rs:356",
+      "to": "atuin-hub",
+      "what": "POST /api/v0/register"
+    },
+    {
+      "caller": "crates/atuin-client/src/auth.rs:413",
+      "to": "atuin-hub",
+      "what": "PATCH /api/v0/account/password"
+    },
+    {
+      "caller": "crates/atuin-client/src/auth.rs:478",
+      "to": "atuin-hub",
+      "what": "DELETE /api/v0/account"
+    },
+    {
+      "caller": "crates/atuin-client/src/hub.rs:337",
+      "to": "atuin-hub",
+      "what": "POST /api/v0/account/link"
+    },
+    {
+      "caller": "crates/atuin-client/src/hub.rs:382",
+      "to": "atuin-hub",
+      "what": "POST /auth/cli/code"
+    },
+    {
+      "caller": "crates/atuin-client/src/hub.rs:407",
+      "to": "atuin-hub",
+      "what": "POST /auth/cli/verify, polled until the sign-in is confirmed"
+    },
+    {
+      "caller": "crates/atuin-client/src/hub.rs:191",
+      "to": "atuin-hub",
+      "what": "opens /auth/cli in the browser"
+    },
+    {
+      "caller": "crates/atuin-ai/src/stream.rs:147",
+      "to": "atuin-hub",
+      "what": "POST /api/cli/chat, answered as a server-sent event stream; the address is ai.endpoint, the hub by default"
+    },
+    {
+      "caller": "crates/atuin-ai/src/models.rs:38",
+      "to": "atuin-hub",
+      "what": "GET /api/cli/models"
+    },
+    {
+      "caller": "crates/atuin-ai/src/usage.rs:97",
+      "to": "atuin-hub",
+      "what": "GET /api/cli/usage"
+    },
+    {
+      "caller": "crates/atuin-ai/src/mcp.rs:140",
+      "to": "Octavo MCP server",
+      "what": "tools/call over streamable HTTP, when teams.enabled is set"
+    },
+    {
+      "caller": "crates/atuin-ai/src/mcp.rs:162",
+      "to": "Octavo MCP server",
+      "what": "tools/list over streamable HTTP"
+    },
+    {
+      "caller": "crates/atuin-octavo/src/hub.rs:295",
+      "to": "atuin-sync",
+      "what": "gRPC HubService.InsertHistory"
+    },
+    {
+      "caller": "crates/atuin-octavo/src/hub.rs:312",
+      "to": "atuin-sync",
+      "what": "gRPC HubService.InsertHistoryOutput"
+    },
+    {
+      "caller": "crates/atuin-octavo/src/hub.rs:328",
+      "to": "atuin-sync",
+      "what": "gRPC HubService.DeleteHistory"
+    },
+    {
+      "caller": "crates/atuin-octavo/src/hub.rs:339",
+      "to": "atuin-sync",
+      "what": "gRPC HubService.InsertThreadMessages"
+    },
+    {
+      "caller": "crates/atuin-octavo/src/hub.rs:359",
+      "to": "atuin-sync",
+      "what": "gRPC HubService.ShareThreadWithOrgs"
+    },
+    {
+      "caller": "crates/atuin-octavo/src/hub.rs:382",
+      "to": "atuin-sync",
+      "what": "gRPC HubService.CloseThreadToOrgs"
+    },
+    {
+      "caller": "crates/atuin-octavo/src/hub.rs:426",
+      "to": "atuin-sync",
+      "what": "gRPC HubService.WhoAmI"
+    },
+    {
+      "caller": "crates/atuin-server/src/handlers/user.rs:34",
+      "to": "discord",
+      "what": "POST of one message to register_webhook_url, after a registration"
+    },
+    {
+      "caller": "crates/atuin/src/command/client/update.rs:82",
+      "to": "github",
+      "what": "query of the newest release, through axoupdater"
+    },
+    {
+      "caller": "crates/atuin/src/command/client/update.rs:101",
+      "to": "github",
+      "what": "download and run of the installer, through axoupdater"
+    },
+    {
+      "caller": "crates/atuin-ai/src/commands/resume.rs:810",
+      "to": "Coding agents",
+      "what": "exec of the agent's resume command"
+    },
+    {
+      "caller": "install.sh:39",
+      "to": "github",
+      "what": "GET of the latest release's installer"
+    }
+  ],
+  "stores": {
+    "server database/users": {
+      "node_type": "entità",
+      "kind": "SQL table, one schema per engine",
+      "declared_in": [
+        "crates/atuin-server/src/db/postgres/migrations/20210425153757_create_users.sql:1",
+        "crates/atuin-server/src/db/sqlite/migrations/20240621110730_create-users.sql:1",
+        "crates/atuin-server/src/db/mysql/migrations/20240621110730_create-users.sql:1"
+      ],
+      "writes": [
+        "crates/atuin-server/src/db/mod.rs::add_user_with_session",
+        "crates/atuin-server/src/db/mod.rs::update_user_password",
+        "crates/atuin-server/src/db/mod.rs::delete_user"
+      ],
+      "reads": [
+        "crates/atuin-server/src/db/mod.rs::get_user",
+        "crates/atuin-server/src/db/mod.rs::get_session_user"
+      ],
+      "through": {
+        "writes": [
+          "crates/atuin-server/src/handlers/user.rs::register",
+          "crates/atuin-server/src/handlers/user.rs::change_password",
+          "crates/atuin-server/src/handlers/user.rs::delete",
+          "crates/atuin-server/src/admin/user.rs::create",
+          "crates/atuin-server/src/admin/user.rs::set_password",
+          "crates/atuin-server/src/admin/user.rs::delete"
+        ],
+        "reads": [
+          "crates/atuin-server/src/handlers/user.rs::login",
+          "crates/atuin-server/src/handlers/user.rs::get",
+          "crates/atuin-server/src/router.rs::UserAuth"
+        ]
+      }
+    },
+    "server database/sessions": {
+      "node_type": "entità",
+      "kind": "SQL table, one schema per engine",
+      "declared_in": [
+        "crates/atuin-server/src/db/postgres/migrations/20210425153800_create_sessions.sql:2",
+        "crates/atuin-server/src/db/sqlite/migrations/20240108124831_create-sessions.sql:1",
+        "crates/atuin-server/src/db/mysql/migrations/20240108124831_create-sessions.sql:1"
+      ],
+      "writes": [
+        "crates/atuin-server/src/db/mod.rs::add_user_with_session",
+        "crates/atuin-server/src/db/mod.rs::delete_user"
+      ],
+      "reads": [
+        "crates/atuin-server/src/db/mod.rs::get_user_session",
+        "crates/atuin-server/src/db/mod.rs::get_session_user"
+      ],
+      "through": {
+        "writes": [
+          "crates/atuin-server/src/handlers/user.rs::register",
+          "crates/atuin-server/src/handlers/user.rs::delete",
+          "crates/atuin-server/src/admin/user.rs::create"
+        ],
+        "reads": [
+          "crates/atuin-server/src/handlers/user.rs::login",
+          "crates/atuin-server/src/router.rs::UserAuth"
+        ]
+      }
+    },
+    "server database/store": {
+      "node_type": "entità",
+      "kind": "SQL table of encrypted records, one schema per engine",
+      "declared_in": [
+        "crates/atuin-server/src/db/postgres/migrations/20231202170508_create-store.sql:2",
+        "crates/atuin-server/src/db/sqlite/migrations/20231203124112_create-store.sql:1",
+        "crates/atuin-server/src/db/mysql/migrations/20231203124112_create-store.sql:1"
+      ],
+      "writes": [
+        "crates/atuin-server/src/db/mod.rs::add_records",
+        "crates/atuin-server/src/db/mod.rs::delete_store",
+        "crates/atuin-server/src/db/mod.rs::delete_user"
+      ],
+      "reads": [
+        "crates/atuin-server/src/db/mod.rs::next_records",
+        "crates/atuin-server/src/db/mod.rs::status"
+      ],
+      "through": {
+        "writes": [
+          "crates/atuin-server/src/handlers/v0/record.rs::post",
+          "crates/atuin-server/src/handlers/v0/store.rs::delete"
+        ],
+        "reads": [
+          "crates/atuin-server/src/handlers/v0/record.rs::next",
+          "crates/atuin-server/src/handlers/v0/record.rs::index"
+        ]
+      }
+    },
+    "server database/history": {
+      "node_type": "entità",
+      "kind": "SQL table of the old protocol; only its deletion with the user is left",
+      "declared_in": [
+        "crates/atuin-server/src/db/postgres/migrations/20210425153745_create_history.sql:1",
+        "crates/atuin-server/src/db/sqlite/migrations/20240108124830_create-history.sql:1",
+        "crates/atuin-server/src/db/mysql/migrations/20240108124830_create-history.sql:1"
+      ],
+      "writes": [
+        "crates/atuin-server/src/db/mod.rs::delete_user"
+      ],
+      "reads": []
+    },
+    "history.db/history": {
+      "node_type": "entità",
+      "kind": "SQLite table",
+      "declared_in": [
+        "crates/atuin-client/migrations/20210422143411_create_history.sql:2"
+      ],
+      "writes": [
+        "crates/atuin-client/src/database.rs::save",
+        "crates/atuin-client/src/database.rs::save_bulk",
+        "crates/atuin-client/src/database.rs::update",
+        "crates/atuin-client/src/database.rs::delete",
+        "crates/atuin-client/src/database.rs::delete_rows"
+      ],
+      "reads": [
+        "crates/atuin-client/src/database.rs::load",
+        "crates/atuin-client/src/database.rs::list",
+        "crates/atuin-client/src/database.rs::range",
+        "crates/atuin-client/src/database.rs::search",
+        "crates/atuin-client/src/database.rs::query_history",
+        "crates/atuin-client/src/database.rs::stats",
+        "crates/atuin-client/src/database.rs::get_dups",
+        "crates/atuin-client/src/database.rs::all_paged"
+      ],
+      "through": {
+        "writes": [
+          "crates/atuin/src/command/client/history.rs::handle_start",
+          "crates/atuin/src/command/client/history.rs::handle_end",
+          "crates/atuin/src/command/client/import.rs::HistoryImporter",
+          "crates/atuin/src/sync.rs::build",
+          "crates/atuin-daemon/src/history_journal.rs::finish",
+          "crates/atuin-daemon/src/history_journal.rs::delete",
+          "crates/atuin-daemon/src/sync/engine/worker.rs::build_downloaded_records"
+        ],
+        "reads": [
+          "crates/atuin/src/command/client/search/engines/db.rs",
+          "crates/atuin/src/command/client/search/engines/daemon.rs::hydrate_from_db",
+          "crates/atuin/src/command/client/stats.rs",
+          "crates/atuin/src/command/client/wrapped.rs",
+          "crates/atuin/src/command/client/history.rs::handle_list",
+          "crates/atuin-ai/src/tools/mod.rs::AtuinHistoryToolCall",
+          "crates/atuin-daemon/src/components/search.rs::populate_index",
+          "crates/atuin-daemon/src/octavo/client/active/engine.rs::send_history_page"
+        ]
+      }
+    },
+    "records.db/store": {
+      "node_type": "entità",
+      "kind": "SQLite table, append-only log of encrypted records per host and tag",
+      "declared_in": [
+        "crates/atuin-client/record-migrations/20231127090831_create-store.sql:2"
+      ],
+      "writes": [
+        "crates/atuin-client/src/record/sqlite_store.rs::push",
+        "crates/atuin-client/src/record/sqlite_store.rs::push_batch",
+        "crates/atuin-client/src/record/sqlite_store.rs::re_encrypt",
+        "crates/atuin-client/src/record/sqlite_store.rs::purge",
+        "crates/atuin-client/src/record/sqlite_store.rs::compact",
+        "crates/atuin-client/src/record/sqlite_store.rs::delete_all"
+      ],
+      "reads": [
+        "crates/atuin-client/src/record/sqlite_store.rs::status",
+        "crates/atuin-client/src/record/sqlite_store.rs::next",
+        "crates/atuin-client/src/record/sqlite_store.rs::all_tagged",
+        "crates/atuin-client/src/record/sqlite_store.rs::last",
+        "crates/atuin-client/src/record/sqlite_store.rs::verify"
+      ],
+      "through": {
+        "writes": [
+          "crates/atuin/src/command/client/history.rs::handle_end",
+          "crates/atuin-daemon/src/history_journal.rs::finish",
+          "crates/atuin-daemon/src/history_journal.rs::delete",
+          "crates/atuin-daemon/src/session_capture/mod.rs::append_locked",
+          "crates/atuin-kv/src/store.rs::push_record",
+          "crates/atuin-scripts/src/store.rs::push_record",
+          "crates/atuin-client/src/record/sync/mod.rs"
+        ],
+        "reads": [
+          "crates/atuin-client/src/record/sync/mod.rs::diff",
+          "crates/atuin-kv/src/store.rs::build",
+          "crates/atuin-scripts/src/store.rs::build",
+          "crates/atuin-dotfiles/src/store.rs::aliases"
+        ]
+      }
+    },
+    "meta.db/meta": {
+      "node_type": "entità",
+      "kind": "SQLite key-value table: host id, session tokens, sync and version times",
+      "declared_in": [
+        "crates/atuin-client/meta-migrations/20260203030924_create_meta.sql:1"
+      ],
+      "writes": [
+        "crates/atuin-client/src/meta.rs::set",
+        "crates/atuin-client/src/meta.rs::save_session",
+        "crates/atuin-client/src/meta.rs::delete_session",
+        "crates/atuin-client/src/meta.rs::save_hub_session",
+        "crates/atuin-client/src/meta.rs::delete_hub_session",
+        "crates/atuin-client/src/meta.rs::save_hub_user_id"
+      ],
+      "reads": [
+        "crates/atuin-client/src/meta.rs::host_id",
+        "crates/atuin-client/src/meta.rs::session_token",
+        "crates/atuin-client/src/meta.rs::hub_session_token",
+        "crates/atuin-client/src/meta.rs::last_sync",
+        "crates/atuin-client/src/meta.rs::latest_version"
+      ],
+      "through": {
+        "writes": [
+          "crates/atuin/src/command/client/account/login.rs",
+          "crates/atuin/src/command/client/account/register.rs",
+          "crates/atuin-client/src/hub.rs::save_session",
+          "crates/atuin-client/src/logout.rs::logout",
+          "crates/atuin/src/command/client/account/delete.rs"
+        ],
+        "reads": [
+          "crates/atuin-client/src/settings.rs::resolve_sync_auth",
+          "crates/atuin-client/src/hub.rs::get_session_token",
+          "crates/atuin-octavo/src/hub.rs::known_user"
+        ]
+      }
+    },
+    "threads.db/sessions": {
+      "node_type": "entità",
+      "kind": "SQLite table, projection of the record store",
+      "declared_in": [
+        "crates/atuin-client/src/ai_session/migrations/0001_init.sql:4"
+      ],
+      "writes": [
+        "crates/atuin-client/src/ai_session/database.rs::append_all",
+        "crates/atuin-client/src/ai_session/database.rs::forget_host"
+      ],
+      "reads": [
+        "crates/atuin-client/src/ai_session/database.rs::list_sessions",
+        "crates/atuin-client/src/ai_session/database.rs::get_session",
+        "crates/atuin-client/src/ai_session/database.rs::search"
+      ],
+      "through": {
+        "writes": [
+          "crates/atuin-daemon/src/session_capture/mod.rs::project_and_broadcast",
+          "crates/atuin-daemon/src/session_capture/mod.rs::project_synced"
+        ],
+        "reads": [
+          "crates/atuin-daemon/src/grpc/ai/session/mod.rs::list_sessions",
+          "crates/atuin-ai/src/resume_tui/sidecar.rs::SidecarSource"
+        ]
+      }
+    },
+    "threads.db/messages": {
+      "node_type": "entità",
+      "kind": "SQLite table with a full-text index, projection of the record store",
+      "declared_in": [
+        "crates/atuin-client/src/ai_session/migrations/0001_init.sql:81",
+        "crates/atuin-client/src/ai_session/migrations/0001_init.sql:177"
+      ],
+      "writes": [
+        "crates/atuin-client/src/ai_session/database.rs::append_all"
+      ],
+      "reads": [
+        "crates/atuin-client/src/ai_session/database.rs::messages",
+        "crates/atuin-client/src/ai_session/database.rs::search"
+      ],
+      "through": {
+        "writes": [
+          "crates/atuin-daemon/src/session_capture/mod.rs::project_and_broadcast"
+        ],
+        "reads": [
+          "crates/atuin-daemon/src/grpc/ai/session/mod.rs::get_session",
+          "crates/atuin-daemon/src/grpc/ai/session/mod.rs::search_sessions",
+          "crates/atuin-ai/src/resume_tui/sidecar.rs::SidecarSource"
+        ]
+      }
+    },
+    "ai_sessions.db/sessions": {
+      "node_type": "entità",
+      "kind": "SQLite table of the inline assistant's conversations",
+      "declared_in": [
+        "crates/atuin-ai/migrations/20260413000000_create_ai_sessions.sql:1"
+      ],
+      "writes": [
+        "crates/atuin-ai/src/store.rs::create_session",
+        "crates/atuin-ai/src/store.rs::update_server_session_id",
+        "crates/atuin-ai/src/store.rs::archive_session"
+      ],
+      "reads": [
+        "crates/atuin-ai/src/store.rs::get_session",
+        "crates/atuin-ai/src/store.rs::find_resumable_session"
+      ]
+    },
+    "ai_sessions.db/session_events": {
+      "node_type": "entità",
+      "kind": "SQLite table",
+      "declared_in": [
+        "crates/atuin-ai/migrations/20260413000000_create_ai_sessions.sql:17"
+      ],
+      "writes": [
+        "crates/atuin-ai/src/store.rs::append_event"
+      ],
+      "reads": [
+        "crates/atuin-ai/src/store.rs::load_events"
+      ],
+      "through": {
+        "writes": [
+          "crates/atuin-ai/src/tui/persist.rs::spawn_persist_worker"
+        ]
+      }
+    },
+    "ai_sessions.db/session_metadata": {
+      "node_type": "entità",
+      "kind": "SQLite table",
+      "declared_in": [
+        "crates/atuin-ai/migrations/20260417000000_add_session_metadata.sql:1"
+      ],
+      "writes": [
+        "crates/atuin-ai/src/store.rs::set_metadata"
+      ],
+      "reads": [
+        "crates/atuin-ai/src/store.rs::get_metadata"
+      ]
+    },
+    "ai_sessions.db/usage": {
+      "node_type": "entità",
+      "kind": "SQLite table, cache of the usage the hub answers",
+      "declared_in": [
+        "crates/atuin-ai/migrations/20260707000000_create_ai_usage.sql:4"
+      ],
+      "writes": [
+        "crates/atuin-ai/src/store.rs::set_usage"
+      ],
+      "reads": [
+        "crates/atuin-ai/src/store.rs::get_usage"
+      ]
+    },
+    "scripts.db/scripts": {
+      "node_type": "entità",
+      "kind": "SQLite table, built from the record store",
+      "declared_in": [
+        "crates/atuin-scripts/migrations/20250326160051_create_scripts.up.sql:2"
+      ],
+      "writes": [
+        "crates/atuin-scripts/src/database.rs::save",
+        "crates/atuin-scripts/src/database.rs::update",
+        "crates/atuin-scripts/src/database.rs::delete",
+        "crates/atuin-scripts/src/database.rs::replay"
+      ],
+      "reads": [
+        "crates/atuin-scripts/src/database.rs::get_by_name",
+        "crates/atuin-scripts/src/database.rs::list"
+      ],
+      "through": {
+        "writes": [
+          "crates/atuin-scripts/src/store.rs::build"
+        ],
+        "reads": [
+          "crates/atuin/src/command/client/scripts.rs::handle_run",
+          "crates/atuin/src/command/client/scripts.rs::handle_list",
+          "crates/atuin/src/command/client/scripts.rs::handle_get"
+        ]
+      }
+    },
+    "scripts.db/script_tags": {
+      "node_type": "entità",
+      "kind": "SQLite table",
+      "declared_in": [
+        "crates/atuin-scripts/migrations/20250326160051_create_scripts.up.sql:11"
+      ],
+      "writes": [
+        "crates/atuin-scripts/src/database.rs::save"
+      ],
+      "reads": [
+        "crates/atuin-scripts/src/database.rs::list"
+      ]
+    },
+    "kv.db/kv": {
+      "node_type": "entità",
+      "kind": "SQLite table, built from the record store",
+      "declared_in": [
+        "crates/atuin-kv/migrations/20250501160746_create_kv_db.up.sql:2"
+      ],
+      "writes": [
+        "crates/atuin-kv/src/database.rs::save",
+        "crates/atuin-kv/src/database.rs::delete"
+      ],
+      "reads": [
+        "crates/atuin-kv/src/database.rs::load",
+        "crates/atuin-kv/src/database.rs::list"
+      ],
+      "through": {
+        "writes": [
+          "crates/atuin-kv/src/store.rs::set",
+          "crates/atuin-kv/src/store.rs::delete",
+          "crates/atuin-kv/src/store.rs::build"
+        ],
+        "reads": [
+          "crates/atuin-kv/src/store.rs::get",
+          "crates/atuin-kv/src/store.rs::list"
+        ]
+      }
+    },
+    "octavo.db/history_uploads": {
+      "node_type": "coda",
+      "kind": "SQLite table, entries whose upload failed for a reason that may pass",
+      "declared_in": [
+        "crates/atuin-octavo/migrations/0003_queue_owners.sql:2"
+      ],
+      "writes": [
+        "crates/atuin-octavo/src/queue/mod.rs::push_history",
+        "crates/atuin-octavo/src/queue/mod.rs::push_many_history",
+        "crates/atuin-octavo/src/queue/mod.rs::remove_history"
+      ],
+      "reads": [
+        "crates/atuin-octavo/src/queue/mod.rs::pending_history"
+      ],
+      "through": {
+        "writes": [
+          "crates/atuin-daemon/src/octavo/client/active/mod.rs::upload_or_queue",
+          "crates/atuin/src/command/client/setup/teams.rs::turn_on"
+        ],
+        "reads": [
+          "crates/atuin-daemon/src/octavo/client/active/engine.rs::send_history"
+        ]
+      }
+    },
+    "octavo.db/history_deletions": {
+      "node_type": "coda",
+      "kind": "SQLite table",
+      "declared_in": [
+        "crates/atuin-octavo/migrations/0003_queue_owners.sql:10"
+      ],
+      "writes": [
+        "crates/atuin-octavo/src/queue/mod.rs::push_deletions",
+        "crates/atuin-octavo/src/queue/mod.rs::remove_deletion"
+      ],
+      "reads": [
+        "crates/atuin-octavo/src/queue/mod.rs::pending_deletions"
+      ],
+      "through": {
+        "writes": [
+          "crates/atuin/src/command/client/history.rs::queue_octavo_deletions"
+        ],
+        "reads": [
+          "crates/atuin-daemon/src/octavo/client/active/engine.rs::delete_pending"
+        ]
+      }
+    },
+    "octavo.db/output_uploads": {
+      "node_type": "coda",
+      "kind": "SQLite table",
+      "declared_in": [
+        "crates/atuin-octavo/migrations/0004_output_uploads.sql:1"
+      ],
+      "writes": [
+        "crates/atuin-octavo/src/queue/mod.rs::push_output",
+        "crates/atuin-octavo/src/queue/mod.rs::remove_output"
+      ],
+      "reads": [
+        "crates/atuin-octavo/src/queue/mod.rs::pending_outputs"
+      ],
+      "through": {
+        "reads": [
+          "crates/atuin-daemon/src/octavo/client/active/engine.rs::send_outputs"
+        ]
+      }
+    },
+    "octavo.db/thread_message_uploads": {
+      "node_type": "coda",
+      "kind": "SQLite table",
+      "declared_in": [
+        "crates/atuin-octavo/migrations/0005_thread_uploads.sql:1"
+      ],
+      "writes": [
+        "crates/atuin-octavo/src/queue/mod.rs::push_thread_messages",
+        "crates/atuin-octavo/src/queue/mod.rs::remove_thread_messages"
+      ],
+      "reads": [
+        "crates/atuin-octavo/src/queue/mod.rs::pending_thread_messages"
+      ],
+      "through": {
+        "reads": [
+          "crates/atuin-daemon/src/octavo/client/active/engine.rs::send_threads"
+        ]
+      }
+    },
+    "octavo.db/thread_backfills": {
+      "node_type": "coda",
+      "kind": "SQLite table",
+      "declared_in": [
+        "crates/atuin-octavo/migrations/0005_thread_uploads.sql:15"
+      ],
+      "writes": [
+        "crates/atuin-octavo/src/queue/mod.rs::request_thread_backfill",
+        "crates/atuin-octavo/src/queue/mod.rs::advance_thread_backfill"
+      ],
+      "reads": [
+        "crates/atuin-octavo/src/queue/mod.rs::thread_backfills"
+      ]
+    },
+    "octavo.db/octavo_off": {
+      "node_type": "entità",
+      "kind": "SQLite table, accounts with the service off",
+      "declared_in": [
+        "crates/atuin-octavo/migrations/0006_octavo_off.sql:3"
+      ],
+      "writes": [
+        "crates/atuin-octavo/src/queue/mod.rs::mark_off",
+        "crates/atuin-octavo/src/queue/mod.rs::clear_off"
+      ],
+      "reads": [
+        "crates/atuin-octavo/src/queue/mod.rs::is_off"
+      ]
+    },
+    "octavo.db/thread_org_shares": {
+      "node_type": "coda",
+      "kind": "SQLite table, threads to share with organisations or to close to them",
+      "declared_in": [
+        "crates/atuin-octavo/migrations/0007_thread_org_shares.sql:4"
+      ],
+      "writes": [
+        "crates/atuin-octavo/src/queue/shares.rs::push_shares",
+        "crates/atuin-octavo/src/queue/shares.rs::narrow_shares"
+      ],
+      "reads": [
+        "crates/atuin-octavo/src/queue/shares.rs::pending_opens",
+        "crates/atuin-octavo/src/queue/shares.rs::pending_closes"
+      ]
+    },
+    "octavo.db/thread_dirs": {
+      "node_type": "entità",
+      "kind": "SQLite table",
+      "declared_in": [
+        "crates/atuin-octavo/migrations/0008_thread_org_closes.sql:16"
+      ],
+      "writes": [
+        "crates/atuin-octavo/src/queue/shares.rs::record_dir",
+        "crates/atuin-octavo/src/queue/shares.rs::refresh_dir"
+      ],
+      "reads": [
+        "crates/atuin-octavo/src/queue/shares.rs::dirs",
+        "crates/atuin-octavo/src/queue/shares.rs::knows_dir"
+      ]
+    },
+    "output-capture": {
+      "node_type": "database",
+      "kind": "folder of a fjall key-value store of blobs with a SQLite full-text index",
+      "declared_in": [
+        "crates/atuin-client/src/settings.rs:1287",
+        "crates/atuin-daemon/src/output_capture/persistence/index/schema/v2.rs:28"
+      ],
+      "writes": [
+        "crates/atuin-daemon/src/output_capture/engine/mod.rs::capture",
+        "crates/atuin-daemon/src/output_capture/engine/mod.rs::remove",
+        "crates/atuin-daemon/src/output_capture/engine/gc.rs::Gc"
+      ],
+      "reads": [
+        "crates/atuin-daemon/src/output_capture/engine/mod.rs::get",
+        "crates/atuin-daemon/src/components/search.rs::search_command_output"
+      ]
+    },
+    "data directory/key": {
+      "node_type": "filesystem",
+      "kind": "file with the encryption key",
+      "declared_in": [
+        "crates/atuin-client/src/settings.rs:1599"
+      ],
+      "writes": [
+        "crates/atuin-common/src/encryption/paseto_v4.rs::try_write_path",
+        "crates/atuin-common/src/encryption/paseto_v4.rs::overwrite_path",
+        "crates/atuin-common/src/encryption/paseto_v4.rs::try_load_or_generate"
+      ],
+      "reads": [
+        "crates/atuin-common/src/encryption/paseto_v4.rs::try_load_from_path"
+      ],
+      "through": {
+        "writes": [
+          "crates/atuin/src/command/client/account/login.rs::store_key",
+          "crates/atuin/src/command/client/account/register.rs",
+          "crates/atuin/src/command/client/store/rekey.rs"
+        ]
+      }
+    },
+    "data directory/atuin-daemon.pid": {
+      "node_type": "filesystem",
+      "kind": "pidfile of the daemon",
+      "declared_in": [
+        "crates/atuin-client/src/settings.rs:1601"
+      ],
+      "writes": [
+        "crates/atuin-daemon/src/service/claim.rs"
+      ],
+      "reads": [
+        "crates/atuin-daemon/src/service/mod.rs",
+        "crates/atuin-daemon/src/service/pidfile.rs"
+      ]
+    },
+    "data directory/octavo_mcp_tools.json": {
+      "node_type": "filesystem",
+      "kind": "cache of the hosted MCP tools",
+      "declared_in": [
+        "crates/atuin-ai/src/mcp.rs:108"
+      ],
+      "writes": [
+        "crates/atuin-ai/src/mcp.rs::list"
+      ],
+      "reads": [
+        "crates/atuin-ai/src/mcp.rs::Remote"
+      ]
+    },
+    "config directory/config.toml": {
+      "node_type": "filesystem",
+      "kind": "configuration of the client",
+      "declared_in": [
+        "crates/atuin-client/src/settings.rs:1790"
+      ],
+      "writes": [
+        "crates/atuin-client/src/settings.rs::build_config",
+        "crates/atuin/src/command/client/config.rs",
+        "crates/atuin/src/command/client/setup.rs::update_config_file"
+      ],
+      "reads": [
+        "crates/atuin-client/src/settings.rs::build_config",
+        "crates/atuin-client/src/settings/watcher.rs"
+      ]
+    },
+    "server config directory/server.toml": {
+      "node_type": "filesystem",
+      "kind": "configuration of the server",
+      "declared_in": [
+        "crates/atuin-server/src/settings.rs:79"
+      ],
+      "writes": [
+        "crates/atuin-server/src/settings.rs::new"
+      ],
+      "reads": [
+        "crates/atuin-server/src/settings.rs::load"
+      ]
+    },
+    "temporary directory/atuin-hook-<id>": {
+      "node_type": "filesystem",
+      "kind": "file with the history id an agent's hook opened",
+      "declared_in": [
+        "crates/atuin/src/command/client/hook.rs:60"
+      ],
+      "writes": [
+        "crates/atuin/src/command/client/hook.rs::handle"
+      ],
+      "reads": [
+        "crates/atuin/src/command/client/hook.rs::take_history_id"
+      ]
+    }
+  },
+  "config": [
+    {
+      "key": "ATUIN_* (client settings)",
+      "declared_in": [
+        "crates/atuin-client/src/settings.rs:1773"
+      ],
+      "reads": [
+        "crates/atuin-client/src/settings.rs::environment"
+      ]
+    },
+    {
+      "key": "ATUIN_* (server settings)",
+      "declared_in": [
+        "crates/atuin-server/src/settings.rs:93"
+      ],
+      "reads": [
+        "crates/atuin-server/src/settings.rs::load"
+      ]
+    },
+    {
+      "key": "sync_address",
+      "kind": "setting",
+      "declared_in": [
+        "crates/atuin-client/src/settings.rs:1674"
+      ],
+      "reads": [
+        "crates/atuin-client/src/auth.rs::auth_client",
+        "crates/atuin-client/src/api_client.rs::caps_client"
+      ]
+    },
+    {
+      "key": "DEFAULT_SYNC_URL",
+      "kind": "literal constant, not an environment key",
+      "value": "https://api.atuin.sh",
+      "declared_in": [
+        "crates/atuin-client/src/settings.rs:63"
+      ],
+      "reads": [
+        "crates/atuin-client/src/api_client.rs::latest_version",
+        "crates/atuin-octavo/src/hub.rs:145"
+      ]
+    },
+    {
+      "key": "DEFAULT_HUB_URL",
+      "kind": "literal constant, not an environment key",
+      "value": "https://hub.atuin.sh",
+      "declared_in": [
+        "crates/atuin-client/src/settings.rs:67"
+      ],
+      "reads": [
+        "crates/atuin-client/src/settings.rs::hub_endpoint",
+        "crates/atuin-ai/src/commands/inline.rs:53",
+        "crates/atuin/src/command/client/mcp.rs:56"
+      ]
+    },
+    {
+      "key": "daemon.enabled",
+      "kind": "setting, false by default",
+      "declared_in": [
+        "crates/atuin-client/src/settings.rs:1726"
+      ],
+      "reads": [
+        "crates/atuin/src/command/client/history.rs:550",
+        "crates/atuin/src/command/client/history.rs:576",
+        "crates/atuin/src/command/client/sync.rs:161"
+      ]
+    },
+    {
+      "key": "daemon.autostart",
+      "kind": "setting, false by default",
+      "declared_in": [
+        "crates/atuin-client/src/settings.rs:1727"
+      ],
+      "reads": [
+        "crates/atuin-daemon/src/service/mod.rs:122"
+      ]
+    },
+    {
+      "key": "daemon.sync_frequency",
+      "kind": "setting, 300 seconds by default",
+      "declared_in": [
+        "crates/atuin-client/src/settings.rs:1725"
+      ],
+      "reads": [
+        "crates/atuin-daemon/src/sync/engine/worker.rs:170"
+      ]
+    },
+    {
+      "key": "daemon.tcp_port",
+      "kind": "setting, 8889 by default, used on Windows",
+      "declared_in": [
+        "crates/atuin-client/src/settings.rs:1729"
+      ],
+      "reads": [
+        "crates/atuin-daemon/src/service/address/windows.rs"
+      ]
+    },
+    {
+      "key": "auto_sync",
+      "kind": "setting, true by default",
+      "declared_in": [
+        "crates/atuin-client/src/settings.rs:1671"
+      ],
+      "reads": [
+        "crates/atuin-daemon/src/sync/engine/worker.rs:177"
+      ]
+    },
+    {
+      "key": "threads.capture",
+      "kind": "setting, false by default",
+      "declared_in": [
+        "crates/atuin-client/src/settings.rs:1947"
+      ],
+      "reads": [
+        "crates/atuin-daemon/src/lib.rs:153",
+        "crates/atuin-ai/src/commands/session.rs:209"
+      ]
+    },
+    {
+      "key": "teams.enabled",
+      "kind": "setting, false by default",
+      "declared_in": [
+        "crates/atuin-client/src/settings.rs:1951"
+      ],
+      "reads": [
+        "crates/atuin-daemon/src/octavo/client/active/mod.rs:85",
+        "crates/atuin/src/command/client/mcp.rs:53"
+      ]
+    },
+    {
+      "key": "ATUIN_HOME",
+      "declared_in": [
+        "devenv.nix:188"
+      ],
+      "reads": [
+        "crates/atuin-common/src/dirs.rs:67"
+      ]
+    },
+    {
+      "key": "ATUIN_CONFIG_DIR",
+      "declared_in": [
+        "Dockerfile:41",
+        "systemd/atuin-server.service:12",
+        "devenv.nix:192"
+      ],
+      "reads": [
+        "crates/atuin-common/src/dirs.rs:151"
+      ]
+    },
+    {
+      "key": "ATUIN_DB_URI",
+      "declared_in": [
+        "k8s/atuin.yaml:20",
+        ".buildkite/pipeline.yml:107",
+        "devenv.nix:198"
+      ],
+      "reads": [
+        "crates/atuin-server/src/settings.rs::load",
+        "crates/atuin-server/tests/common/mod.rs:20",
+        "crates/atuin-server/tests/db_password_file.rs:10"
+      ]
+    },
+    {
+      "key": "ATUIN_HOST",
+      "declared_in": [
+        "k8s/atuin.yaml:26"
+      ],
+      "reads": [
+        "crates/atuin-server/src/settings.rs::load"
+      ]
+    },
+    {
+      "key": "ATUIN_PORT",
+      "declared_in": [
+        "k8s/atuin.yaml:28"
+      ],
+      "reads": [
+        "crates/atuin-server/src/settings.rs::load",
+        "Dockerfile:46"
+      ]
+    },
+    {
+      "key": "ATUIN_OPEN_REGISTRATION",
+      "declared_in": [
+        "k8s/atuin.yaml:30"
+      ],
+      "reads": [
+        "crates/atuin-server/src/settings.rs::load"
+      ]
+    },
+    {
+      "key": "RUST_LOG",
+      "declared_in": [
+        "Dockerfile:40"
+      ],
+      "reads": [
+        "crates/atuin-server/src/bin/main.rs:44"
+      ]
+    },
+    {
+      "key": "ATUIN_PASSWORD",
+      "declared_in": [
+        "crates/atuin/src/command/client/account.rs:24"
+      ],
+      "reads": [
+        "crates/atuin/src/command/client/account.rs:50"
+      ]
+    },
+    {
+      "key": "ATUIN_GITHUB_TOKEN",
+      "declared_in": [],
+      "reads": [
+        "crates/atuin/src/command/client/update.rs:29"
+      ]
+    },
+    {
+      "key": "ATUIN_LOG",
+      "declared_in": [],
+      "reads": [
+        "crates/atuin/src/logs/mod.rs:62"
+      ]
+    },
+    {
+      "key": "ATUIN_OTEL",
+      "declared_in": [],
+      "reads": [
+        "crates/atuin/src/logs/otel/enabled.rs:39"
+      ]
+    },
+    {
+      "key": "ATUIN_SESSION",
+      "declared_in": [
+        "crates/atuin/src/shell/atuin.zsh:31"
+      ],
+      "reads": [
+        "crates/atuin-client/src/database.rs:79",
+        "crates/atuin-client/src/history.rs:448"
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "what": "the address of the sync server is a setting (sync_address): the twelve HTTP joins from the client hold by method and path, and only when the client is pointed at a server built from this repository; by default it is the hosted service",
+      "class": "address_from_environment"
+    },
+    {
+      "what": "paths are built by address.append and append_path on a Url: /user/{username} joins append([\"user\", username]), /account joins append([\"account\"])",
+      "class": "path_parameter"
+    },
+    {
+      "what": "the packfile requests (POST /api/v0/packfiles, its confirm and GET) and their presigned addresses are offered by no route of this repository: they are external calls",
+      "class": "outside_repository"
+    },
+    {
+      "what": "the gRPC calls are joined by the method of HistoryClient, SearchClient and AiClient each caller uses; the caller is the line that uses the client, the request is sent in crates/atuin-daemon/src/client.rs; the generated stubs are not in the repository (tonic-prost-build writes them into OUT_DIR)",
+      "class": "generated_code"
+    },
+    {
+      "what": "AiClient::wait_for_sessions and rebuild_status send ListSessions as a probe from the same client: only the picker's use is listed as a caller of its own",
+      "class": "indirect_call"
+    },
+    {
+      "what": "GET / of the sync server has no caller in the product pointed at sync_address: the update check sends it to the fixed hosted address, and only a demo's script asks its own server for it; GET /metrics is called by a collector outside the repository",
+      "class": "no_caller"
+    },
+    {
+      "what": "HubService of atuin-octavo (atuin-octavo/proto) declares 38 calls; the repository is only a client of it and sends seven: InsertHistory, InsertHistoryOutput, DeleteHistory, InsertThreadMessages, ShareThreadWithOrgs, CloseThreadToOrgs and WhoAmI",
+      "class": "outside_repository"
+    },
+    {
+      "what": "the tests inside the crates' src folders (mod tests with rstest and proptest) are not listed one by one; every crate has some, and the list of test entry points holds the 29 files of the tests folders",
+      "class": "not_enumerated"
+    },
+    {
+      "what": "the keys of the client's settings (over a hundred, in settings.rs and settings/) can each be set by an ATUIN_ variable; the config list holds the ones that decide a flow",
+      "class": "not_enumerated"
+    },
+    {
+      "what": "the readers and writers of a store are named by the method of the store's type; the callers of the history and record stores that only pass through another method are not all listed",
+      "class": "not_enumerated"
+    },
+    {
+      "what": "vendor/axoasset is a vendored third-party crate with its own lockfile: it is a module because it has a manifest and tests, and no other module names it but through [patch.crates-io]",
+      "class": "vendored"
+    }
+  ]
+}

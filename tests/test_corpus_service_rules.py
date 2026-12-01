@@ -35,7 +35,7 @@ class CorpusServiceRulesTests(unittest.TestCase):
                 if fixture not in labels:
                     expected = CORPUS / "fixtures" / fixture / "expected.json"
                     if not expected.is_file():
-                        expected = ROOT / "examples" / fixture.removeprefix("mix-real-").removeprefix("real-") / "expected.json"
+                        expected = ROOT / "examples" / fixture / "expected.json"
                     labels[fixture] = {s["name"] for s in json.loads(expected.read_text(encoding="utf-8"))["services"]}
                 self.assertIn(row["expected_service"], labels[fixture])
                 self.assertGreater(int(row["line"]), 0)

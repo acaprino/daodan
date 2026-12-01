@@ -1,0 +1,6581 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "koel",
+  "commit": "9ec40db3ca9b01a0822d11ad24591b70cc6aca63",
+  "made": "2026-11-29",
+  "commands": [
+    {
+      "kind": "tests",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "composer",
+        "test"
+      ],
+      "runner": "phpunit",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test-backend-sqlite.yml:50",
+      "has": "composer test",
+      "env": {
+        "COMPOSER_PROCESS_TIMEOUT": "600"
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "composer",
+            "install",
+            "--prefer-dist"
+          ],
+          "declared_in": ".github/workflows/test-backend-sqlite.yml:44"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "php",
+            "artisan",
+            "key:generate",
+            "--quiet"
+          ],
+          "declared_in": ".github/workflows/test-backend-sqlite.yml:48"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "php 8.3 with pdo_sqlite, zip and gd, composer v2",
+            "at": ".github/workflows/test-backend-sqlite.yml:39"
+          }
+        ],
+        "env": [
+          {
+            "name": "COMPOSER_PROCESS_TIMEOUT",
+            "at": ".github/workflows/test-backend-sqlite.yml:52"
+          }
+        ]
+      },
+      "what": "Runs every PHPUnit suite (unit, feature, integration) in parallel on SQLite in memory.",
+      "note": "The install step is the action ramsey/composer-install with the option --prefer-dist.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "composer",
+        "test"
+      ],
+      "runner": "phpunit",
+      "scope": "integration",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test-backend-mariadb.yml:72",
+      "has": "composer test",
+      "env": {
+        "COMPOSER_PROCESS_TIMEOUT": "600"
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "composer",
+            "install",
+            "--prefer-dist"
+          ],
+          "declared_in": ".github/workflows/test-backend-mariadb.yml:66"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "php",
+            "artisan",
+            "key:generate",
+            "--quiet"
+          ],
+          "declared_in": ".github/workflows/test-backend-mariadb.yml:70"
+        }
+      ],
+      "needs": {
+        "services": [
+          {
+            "name": "mariadb 11.7",
+            "at": ".github/workflows/test-backend-mariadb.yml:35"
+          }
+        ],
+        "tools": [
+          {
+            "name": "php 8.3 with pdo_mysql, zip and gd, composer v2",
+            "at": ".github/workflows/test-backend-mariadb.yml:62"
+          }
+        ],
+        "env": [
+          {
+            "name": "DB_CONNECTION",
+            "at": ".github/workflows/test-backend-mariadb.yml:49"
+          },
+          {
+            "name": "DB_HOST",
+            "at": ".github/workflows/test-backend-mariadb.yml:50"
+          },
+          {
+            "name": "DB_PORT",
+            "at": ".github/workflows/test-backend-mariadb.yml:51"
+          },
+          {
+            "name": "DB_DATABASE",
+            "at": ".github/workflows/test-backend-mariadb.yml:52"
+          },
+          {
+            "name": "DB_USERNAME",
+            "at": ".github/workflows/test-backend-mariadb.yml:53"
+          },
+          {
+            "name": "DB_PASSWORD",
+            "at": ".github/workflows/test-backend-mariadb.yml:54"
+          }
+        ]
+      },
+      "what": "Runs every PHPUnit suite on MariaDB.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "composer",
+        "test"
+      ],
+      "runner": "phpunit",
+      "scope": "integration",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test-backend-pgsql.yml:71",
+      "has": "composer test",
+      "env": {
+        "COMPOSER_PROCESS_TIMEOUT": "600"
+      },
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "composer",
+            "install",
+            "--prefer-dist"
+          ],
+          "declared_in": ".github/workflows/test-backend-pgsql.yml:65"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "php",
+            "artisan",
+            "key:generate",
+            "--quiet"
+          ],
+          "declared_in": ".github/workflows/test-backend-pgsql.yml:69"
+        }
+      ],
+      "needs": {
+        "services": [
+          {
+            "name": "postgres 15",
+            "at": ".github/workflows/test-backend-pgsql.yml:35"
+          }
+        ],
+        "tools": [
+          {
+            "name": "php 8.3 with pdo_pgsql, zip and gd, composer v2",
+            "at": ".github/workflows/test-backend-pgsql.yml:61"
+          }
+        ],
+        "env": [
+          {
+            "name": "DB_CONNECTION",
+            "at": ".github/workflows/test-backend-pgsql.yml:48"
+          },
+          {
+            "name": "DB_HOST",
+            "at": ".github/workflows/test-backend-pgsql.yml:49"
+          },
+          {
+            "name": "DB_PORT",
+            "at": ".github/workflows/test-backend-pgsql.yml:50"
+          },
+          {
+            "name": "DB_DATABASE",
+            "at": ".github/workflows/test-backend-pgsql.yml:51"
+          },
+          {
+            "name": "DB_USERNAME",
+            "at": ".github/workflows/test-backend-pgsql.yml:52"
+          },
+          {
+            "name": "DB_PASSWORD",
+            "at": ".github/workflows/test-backend-pgsql.yml:53"
+          }
+        ]
+      },
+      "what": "Runs every PHPUnit suite on PostgreSQL.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "test",
+        "--parallel"
+      ],
+      "runner": "phpunit",
+      "scope": "unit",
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "composer.json:123",
+      "has": "@php artisan test --parallel",
+      "configured_in": "phpunit.xml.dist:4",
+      "what": "The composer script test: the three PHPUnit suites, in parallel with ParaTest.",
+      "note": "The script writes @php, Composer's word for the running PHP binary.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "vendor/bin/phpunit"
+      ],
+      "runner": "phpunit",
+      "scope": "unit",
+      "source": "convention",
+      "grade": "dichiarato",
+      "declared_in": "composer.json:65",
+      "has": "phpunit/phpunit",
+      "configured_in": "phpunit.xml.dist:2",
+      "evidence": "phpunit.xml.dist:6",
+      "what": "The runner's own command on its configuration file.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "koel",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vp",
+        "test",
+        "--run",
+        "--shard=${{ matrix.shard }}"
+      ],
+      "shell": true,
+      "runner": "vitest",
+      "scope": "unit",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/unit-frontend.yml:50",
+      "has": "vp test --run",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pnpm",
+            "install",
+            "--frozen-lockfile"
+          ],
+          "declared_in": ".github/workflows/unit-frontend.yml:48"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "node 22",
+            "at": ".github/workflows/unit-frontend.yml:36"
+          },
+          {
+            "name": "pnpm",
+            "at": ".github/workflows/unit-frontend.yml:42"
+          }
+        ],
+        "env": [
+          {
+            "name": "LARAVEL_BYPASS_ENV_CHECK",
+            "at": ".github/workflows/unit-frontend.yml:25"
+          }
+        ]
+      },
+      "what": "Runs one of three shards of the front-end unit tests.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "unit": "koel",
+      "root": ".",
+      "argv": [
+        "vp",
+        "test"
+      ],
+      "runner": "vitest",
+      "scope": "unit",
+      "interactive": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:21",
+      "has": "\"test\": \"vp test\"",
+      "also_in": [
+        "package.json:22"
+      ],
+      "configured_in": "vite.config.ts:104",
+      "what": "The scripts test and test:unit: Vitest through Vite+, watching.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "tests",
+      "whole_system": true,
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "curl",
+        "-s",
+        "-o",
+        "/dev/null",
+        "-w",
+        "%{http_code}",
+        "-u",
+        "$PROXY_TEST_CREDENTIALS",
+        "http://127.0.0.1:8001/"
+      ],
+      "runner": "curl",
+      "scope": "integration",
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test-proxy-auth-e2e.yml:182",
+      "has": "http://127.0.0.1:8001/",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "cp",
+            ".env.example",
+            ".env"
+          ],
+          "declared_in": ".github/workflows/test-proxy-auth-e2e.yml:60"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "php",
+            "artisan",
+            "key:generate",
+            "--quiet"
+          ],
+          "declared_in": ".github/workflows/test-proxy-auth-e2e.yml:61"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "touch",
+            "database/database.sqlite"
+          ],
+          "declared_in": ".github/workflows/test-proxy-auth-e2e.yml:62"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "php",
+            "artisan",
+            "migrate",
+            "--force"
+          ],
+          "declared_in": ".github/workflows/test-proxy-auth-e2e.yml:82"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "php",
+            "artisan",
+            "koel:license:activate",
+            "$KOEL_PLUS_LICENSE_KEY"
+          ],
+          "declared_in": ".github/workflows/test-proxy-auth-e2e.yml:109"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "php",
+            "artisan",
+            "serve",
+            "--host=127.0.0.1",
+            "--port=8000"
+          ],
+          "declared_in": ".github/workflows/test-proxy-auth-e2e.yml:148"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "caddy",
+            "run",
+            "--config",
+            "/tmp/Caddyfile"
+          ],
+          "declared_in": ".github/workflows/test-proxy-auth-e2e.yml:151"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "php 8.3 with pdo_sqlite, sqlite3, zip and gd",
+            "at": ".github/workflows/test-proxy-auth-e2e.yml:49"
+          },
+          {
+            "name": "caddy",
+            "at": ".github/workflows/test-proxy-auth-e2e.yml:116"
+          }
+        ],
+        "env": [
+          {
+            "name": "KOEL_PLUS_LICENSE_KEY",
+            "at": ".github/workflows/test-proxy-auth-e2e.yml:101"
+          },
+          {
+            "name": "PROXY_AUTH_ENABLED",
+            "at": ".github/workflows/test-proxy-auth-e2e.yml:77"
+          },
+          {
+            "name": "PROXY_AUTH_USER_HEADER",
+            "at": ".github/workflows/test-proxy-auth-e2e.yml:78"
+          },
+          {
+            "name": "PROXY_AUTH_ALLOW_LIST",
+            "at": ".github/workflows/test-proxy-auth-e2e.yml:80"
+          }
+        ]
+      },
+      "what": "End-to-end check of the reverse-proxy sign-in through Caddy, with the provisioned user read from SQLite.",
+      "note": "The step is a shell script of several checks; this is its main request. The credentials written in the line are replaced by $PROXY_TEST_CREDENTIALS.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "koel/koel",
+      "interface": "Web player",
+      "surface": "web",
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "composer.json:130",
+      "has": "@php artisan dev",
+      "port": 8000,
+      "port_in": ".env.example:4",
+      "ports": [
+        {
+          "service": "web server",
+          "port": 8000,
+          "port_in": ".env.example:4"
+        }
+      ],
+      "needs": {
+        "commands": [
+          {
+            "name": "composer install",
+            "at": "docs/development.md:27"
+          },
+          {
+            "name": "pnpm install",
+            "at": "docs/development.md:28"
+          },
+          {
+            "name": "koel:init",
+            "at": "composer.json:122"
+          }
+        ],
+        "env": [
+          {
+            "name": "APP_KEY",
+            "at": "config/app.php:134"
+          },
+          {
+            "name": "DB_CONNECTION",
+            "at": "config/database.php:17"
+          }
+        ]
+      },
+      "what": "The development start: the web server, a queue worker and Vite together.",
+      "note": "composer dev runs it after switching off the process timeout; the Vite part is registered as vp dev.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "whole_system": true,
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "composer",
+        "dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "composer.json:128",
+      "has": "\"dev\": [",
+      "port": 8000,
+      "port_in": ".env.example:4",
+      "needs": {
+        "commands": [
+          {
+            "name": "composer koel:init",
+            "at": "composer.json:122"
+          }
+        ]
+      },
+      "what": "Starts the whole system for development.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "koel",
+      "interface": "Web player",
+      "surface": "web",
+      "root": ".",
+      "argv": [
+        "vp",
+        "dev"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "app/Providers/AppServiceProvider.php:61",
+      "has": "DevCommands::register('vp dev'",
+      "port": null,
+      "what": "The Vite development server of the player's assets, started by php artisan dev.",
+      "note": "The pages themselves are served by the back end.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "koel/koel",
+      "interface": "Web player",
+      "surface": "web",
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "serve",
+        "--host=127.0.0.1",
+        "--port=8000"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test-proxy-auth-e2e.yml:148",
+      "has": "php artisan serve --host=127.0.0.1 --port=8000",
+      "port": 8000,
+      "port_in": ".github/workflows/test-proxy-auth-e2e.yml:148",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "php",
+            "artisan",
+            "migrate",
+            "--force"
+          ],
+          "declared_in": ".github/workflows/test-proxy-auth-e2e.yml:82"
+        }
+      ],
+      "what": "Serves the application with PHP's built-in server.",
+      "note": "Needs a front-end build, or the stub manifest that the workflow writes.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "koel/koel",
+      "interface": "Remote control",
+      "surface": "web",
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "serve"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/guide/getting-started.md:61",
+      "has": "php artisan serve",
+      "also_in": [
+        "docs/guide/getting-started.md:76"
+      ],
+      "from_docs": true,
+      "port": 8000,
+      "port_in": "docs/guide/getting-started.md:79",
+      "needs": {
+        "commands": [
+          {
+            "name": "pnpm run build",
+            "at": "package.json:24"
+          }
+        ]
+      },
+      "what": "Serves the application; the remote control is its page /remote.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "koel",
+      "interface": "Documentation site",
+      "surface": "web",
+      "root": ".",
+      "argv": [
+        "vitepress",
+        "dev",
+        "docs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:26",
+      "has": "vitepress dev docs",
+      "port": 5173,
+      "port_in": "docs/development.md:67",
+      "what": "Development server of the documentation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "koel",
+      "interface": "Documentation site",
+      "surface": "web",
+      "root": ".",
+      "argv": [
+        "vitepress",
+        "preview",
+        "docs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:28",
+      "has": "vitepress preview docs",
+      "port": null,
+      "needs": {
+        "commands": [
+          {
+            "name": "vitepress build docs",
+            "at": "package.json:27"
+          }
+        ]
+      },
+      "what": "Serves the built documentation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "queue:work",
+        "--queue=default,analysis"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".env.example:155",
+      "has": "php artisan queue:work --queue=default,analysis",
+      "also_in": [
+        "docs/plus/volume-normalization.md:34"
+      ],
+      "from_docs": true,
+      "port": null,
+      "what": "A queue worker that also takes the audio analysis queue.",
+      "note": "Only when QUEUE_CONNECTION is not sync and AUDIO_ANALYSIS_QUEUE is analysis.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "reverb:start"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": ".env.example:362",
+      "has": "php artisan reverb:start",
+      "also_in": [
+        "docs/usage/remote-controller.md:38"
+      ],
+      "from_docs": true,
+      "configured_in": "config/reverb.php:31",
+      "port": 8080,
+      "port_in": "config/reverb.php:31",
+      "needs": {
+        "env": [
+          {
+            "name": "REVERB_APP_ID",
+            "at": "config/reverb.php:74"
+          },
+          {
+            "name": "REVERB_APP_KEY",
+            "at": "config/reverb.php:72"
+          },
+          {
+            "name": "REVERB_APP_SECRET",
+            "at": "config/reverb.php:73"
+          }
+        ]
+      },
+      "what": "The WebSocket server that replaces Pusher.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "cd",
+        "$KOEL_ROOT",
+        "&&",
+        "php",
+        "artisan",
+        "schedule:run",
+        ">>",
+        "/dev/null",
+        "2>&1"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "app/Console/Commands/InstallSchedulerCommand.php:34",
+      "has": "php artisan schedule:run",
+      "port": null,
+      "what": "The cron line, every minute, that runs the daily jobs.",
+      "note": "The line builds the folder with base_path(); $KOEL_ROOT stands for it.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "koel",
+      "root": ".",
+      "argv": [
+        "vp",
+        "build",
+        "&&",
+        "pnpm",
+        "run",
+        "build:sw"
+      ],
+      "shell": true,
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:24",
+      "has": "vp build && pnpm run build:sw",
+      "configured_in": "vite.config.ts:93",
+      "what": "Builds the player and the remote control, then the service worker.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "koel",
+      "root": ".",
+      "argv": [
+        "vp",
+        "build",
+        "--config",
+        "vite.config.sw.js"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:23",
+      "has": "vp build --config vite.config.sw.js",
+      "inside": "package.json",
+      "what": "Builds the service worker into public/sw.js.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "koel",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "run",
+        "--color",
+        "build"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "app/Console/Commands/InitCommand.php:375",
+      "has": "pnpm run --color build",
+      "inside": "app/Console/Commands/InitCommand.php",
+      "what": "The front-end build that the installer runs.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": "koel",
+      "interface": "Documentation site",
+      "root": ".",
+      "argv": [
+        "vitepress",
+        "build",
+        "docs"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:27",
+      "has": "vitepress build docs",
+      "what": "Builds the documentation.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "whole_system": true,
+      "unit": null,
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "koel:init",
+        "--no-interaction"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/release.yml:44",
+      "has": "php artisan koel:init --no-interaction",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "composer",
+            "install",
+            "--prefer-dist",
+            "--no-dev",
+            "--optimize-autoloader"
+          ],
+          "declared_in": ".github/workflows/release.yml:33"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "sudo",
+            "apt",
+            "install",
+            "pngquant",
+            "zip",
+            "unzip"
+          ],
+          "declared_in": ".github/workflows/release.yml:41"
+        }
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "php 8.4 with pdo_sqlite, zip and gd",
+            "at": ".github/workflows/release.yml:27"
+          },
+          {
+            "name": "node 22",
+            "at": ".github/workflows/release.yml:37"
+          },
+          {
+            "name": "pnpm",
+            "at": ".github/workflows/release.yml:38"
+          }
+        ],
+        "env": [
+          {
+            "name": "DB_CONNECTION",
+            "at": ".github/workflows/release.yml:42"
+          },
+          {
+            "name": "DB_DATABASE",
+            "at": ".github/workflows/release.yml:43"
+          }
+        ]
+      },
+      "what": "Builds the release: the installer migrates a throw-away database and compiles the front end.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "koel/koel",
+      "targets": [
+        "koel/koel",
+        "koel"
+      ],
+      "root": ".",
+      "argv": [
+        "php",
+        "scripts/koel-init.php"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "composer.json:122",
+      "has": "@php scripts/koel-init.php",
+      "interactive": true,
+      "what": "composer koel:init, the install command: dependencies, then the installation wizard.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "composer",
+        "install",
+        "--ansi"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/koel-init.php:6",
+      "has": "composer install --ansi",
+      "inside": "scripts/koel-init.php",
+      "what": "Installs the PHP dependencies.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "koel/koel",
+      "targets": [
+        "koel/koel",
+        "koel"
+      ],
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "koel:init",
+        "--ansi"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "scripts/koel-init.php:7",
+      "has": "php artisan koel:init --ansi",
+      "inside": "scripts/koel-init.php",
+      "interactive": true,
+      "needs": {
+        "env": [
+          {
+            "name": "DB_CONNECTION",
+            "at": "config/database.php:17"
+          },
+          {
+            "name": "APP_KEY",
+            "at": "app/Console/Commands/InitCommand.php:152"
+          }
+        ]
+      },
+      "what": "Writes .env, makes the key, migrates, creates the default administrator, seeds, links storage, builds the front end and installs the scheduler.",
+      "note": "Options of the caller are appended; --no-assets skips the front end, --no-scheduler the cron entry, --no-interaction the questions.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "composer",
+        "koel:init",
+        "--",
+        "--no-assets"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/guide/getting-started.md:57",
+      "has": "composer koel:init -- --no-assets",
+      "also_in": [
+        "docs/guide/getting-started.md:162"
+      ],
+      "from_docs": true,
+      "configured_in": "composer.json:122",
+      "interactive": true,
+      "what": "Installs from a release archive, without building the front end.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "migrate",
+        "--force"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test-proxy-auth-e2e.yml:82",
+      "has": "php artisan migrate --force",
+      "what": "Migrates the database.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "key:generate",
+        "--quiet"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test-backend-sqlite.yml:48",
+      "has": "php artisan key:generate --quiet",
+      "also_in": [
+        ".github/workflows/test-backend-mariadb.yml:70",
+        ".github/workflows/test-backend-pgsql.yml:69",
+        ".github/workflows/test-proxy-auth-e2e.yml:61"
+      ],
+      "needs": {
+        "files": [
+          {
+            "name": ".env",
+            "at": "composer.json:106"
+          }
+        ]
+      },
+      "what": "Generates the application key in .env.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "key:generate"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "composer.json:120",
+      "has": "@php artisan key:generate",
+      "what": "The key after composer create-project.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "clear-compiled"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "composer.json:104",
+      "has": "@php artisan clear-compiled",
+      "also_in": [
+        "composer.json:110"
+      ],
+      "what": "Clears the compiled classes after an install or before an update.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "cache:clear"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "composer.json:105",
+      "has": "@php artisan cache:clear",
+      "also_in": [
+        "composer.json:113"
+      ],
+      "what": "Clears the cache after an install or an update.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "package:discover"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "composer.json:101",
+      "has": "@php artisan package:discover",
+      "what": "Discovers the Laravel packages after the autoloader is written.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "boost:update",
+        "--ansi"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "composer.json:114",
+      "has": "@php artisan boost:update --ansi",
+      "what": "Updates the agent guidelines after a dependency update.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "cp",
+        ".env.example",
+        ".env"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/test-proxy-auth-e2e.yml:60",
+      "has": "cp .env.example .env",
+      "what": "Makes the environment file from the template.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "koel",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "install",
+        "--frozen-lockfile"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/unit-frontend.yml:48",
+      "has": "pnpm install --frozen-lockfile",
+      "also_in": [
+        ".github/workflows/lint-frontend.yml:46"
+      ],
+      "needs": {
+        "tools": [
+          {
+            "name": "node 22",
+            "at": ".github/workflows/unit-frontend.yml:36"
+          }
+        ]
+      },
+      "what": "Installs the front-end dependencies.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "koel",
+      "root": ".",
+      "argv": [
+        "pnpm",
+        "install",
+        "--color"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "app/Console/Commands/InitCommand.php:371",
+      "has": "pnpm install --color",
+      "inside": "app/Console/Commands/InitCommand.php",
+      "what": "The front-end dependencies that the installer installs.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "koel",
+      "root": ".",
+      "argv": [
+        "vp",
+        "config"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "package.json:29",
+      "has": "vp config",
+      "what": "Sets up the Vite+ commit hooks after an install.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "koel:scan"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/cli-commands.md:287",
+      "has": "php artisan koel:scan",
+      "from_docs": true,
+      "configured_in": "app/Console/Commands/ScanCommand.php:24",
+      "needs": {
+        "env": [
+          {
+            "name": "MEDIA_PATH",
+            "at": "config/koel.php:8"
+          }
+        ]
+      },
+      "what": "Fills the library from the media folder; only with local storage.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": "koel/koel",
+      "root": ".",
+      "argv": [
+        "php",
+        "artisan",
+        "koel:search:import"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "declared_in": "docs/cli-commands.md:312",
+      "has": "php artisan koel:search:import",
+      "from_docs": true,
+      "configured_in": "app/Console/Commands/ImportSearchableEntitiesCommand.php:22",
+      "what": "Rebuilds the search index.",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [
+    {
+      "name": "APP_NAME",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/database.php:189",
+      "required": false,
+      "default_in": "config/database.php:189",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:1",
+          "how": "literal"
+        }
+      ],
+      "what": "Name of the application; here the prefix of the Redis keys."
+    },
+    {
+      "name": "APP_ENV",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "config/app.php:42",
+      "required": false,
+      "default_in": "config/app.php:42",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:2",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "phpunit.xml.dist:16",
+          "how": "literal"
+        }
+      ],
+      "what": "Environment name."
+    },
+    {
+      "name": "APP_DEBUG",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/app.php:56",
+      "required": false,
+      "default_in": "config/app.php:56",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:3",
+          "how": "literal"
+        }
+      ],
+      "what": "Detailed error pages."
+    },
+    {
+      "name": "APP_URL",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "config/app.php:69",
+      "required": false,
+      "default_in": "config/app.php:69",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:4",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "phpunit.xml.dist:18",
+          "how": "literal"
+        }
+      ],
+      "what": "Address of the installation."
+    },
+    {
+      "name": "TRUSTED_HOSTS",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/app.php:82",
+      "required": false,
+      "default_in": "config/app.php:82",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:10",
+          "how": "empty"
+        }
+      ],
+      "what": "Host names the server accepts."
+    },
+    {
+      "name": "TRUSTED_PROXIES",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/trustedproxy.php:4",
+      "required": false,
+      "default_in": "config/trustedproxy.php:4",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:15",
+          "how": "literal"
+        }
+      ],
+      "what": "Reverse proxies whose headers are trusted."
+    },
+    {
+      "name": "APP_KEY",
+      "secret": true,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "config/app.php:134",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:18",
+          "how": "empty"
+        },
+        {
+          "where": "script",
+          "at": "phpunit.xml.dist:19",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "app/Console/Commands/InitCommand.php:152",
+          "how": "variable"
+        }
+      ],
+      "what": "Encryption key; the installer or key:generate makes it."
+    },
+    {
+      "name": "APP_PREVIOUS_KEYS",
+      "secret": true,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/app.php:139",
+      "required": false,
+      "default_in": "config/app.php:139",
+      "set_in": [],
+      "what": "Earlier encryption keys."
+    },
+    {
+      "name": "X_API_VERSION",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "app/Providers/RouteServiceProvider.php:31",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "API version of the routes in unit tests."
+    },
+    {
+      "name": "GITHUB_ACTIONS",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "database/migrations/2025_05_17_131024_add_folders_table.php:11",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Set by GitHub Actions; drops a table before a migration."
+    },
+    {
+      "name": "PATH",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "app/Helpers.php:225",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Where FFmpeg is searched."
+    },
+    {
+      "name": "VITEST",
+      "secret": false,
+      "units": [
+        "koel"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": "vite.config.ts:80",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Set by Vitest; leaves the Laravel plugin out."
+    },
+    {
+      "name": "LARAVEL_BYPASS_ENV_CHECK",
+      "secret": false,
+      "units": [
+        "koel"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": ".github/workflows/unit-frontend.yml:25",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/unit-frontend.yml:25",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/lint-frontend.yml:25",
+          "how": "literal"
+        }
+      ],
+      "what": "Lets the Laravel Vite plugin run in CI."
+    },
+    {
+      "name": "COMPOSER_PROCESS_TIMEOUT",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": ".github/workflows/test-backend-sqlite.yml:52",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/test-backend-sqlite.yml:52",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/test-backend-mariadb.yml:74",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/test-backend-pgsql.yml:73",
+          "how": "literal"
+        }
+      ],
+      "what": "Timeout of the composer script."
+    },
+    {
+      "name": "CADDY_VERSION",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": ".github/workflows/test-proxy-auth-e2e.yml:119",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/test-proxy-auth-e2e.yml:116",
+          "how": "literal"
+        }
+      ],
+      "what": "Version of Caddy in the proxy test."
+    },
+    {
+      "name": "KOEL_PLUS_LICENSE_KEY",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": ".github/workflows/test-proxy-auth-e2e.yml:101",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/test-proxy-auth-e2e.yml:101",
+          "how": "secret"
+        }
+      ],
+      "what": "License key of the proxy test."
+    },
+    {
+      "name": "GITHUB_REF",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/release.yml:20",
+      "required": true,
+      "default_in": null,
+      "set_in": [],
+      "what": "Tag of the release, set by GitHub Actions."
+    },
+    {
+      "name": "GITHUB_TOKEN",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "release"
+      ],
+      "read_in": ".github/workflows/release.yml:57",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/release.yml:57",
+          "how": "secret"
+        }
+      ],
+      "what": "Token that publishes the release files."
+    },
+    {
+      "name": "MYSQL_DATABASE",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": ".github/workflows/test-backend-mariadb.yml:37",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/test-backend-mariadb.yml:37",
+          "how": "literal"
+        }
+      ],
+      "what": "Database of the MariaDB test container."
+    },
+    {
+      "name": "MYSQL_USER",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": ".github/workflows/test-backend-mariadb.yml:38",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/test-backend-mariadb.yml:38",
+          "how": "literal"
+        }
+      ],
+      "what": "User of the MariaDB test container."
+    },
+    {
+      "name": "MYSQL_PASSWORD",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": ".github/workflows/test-backend-mariadb.yml:39",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/test-backend-mariadb.yml:39",
+          "how": "literal"
+        }
+      ],
+      "what": "Password of the MariaDB test container."
+    },
+    {
+      "name": "MYSQL_ROOT_PASSWORD",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": ".github/workflows/test-backend-mariadb.yml:40",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/test-backend-mariadb.yml:40",
+          "how": "literal"
+        }
+      ],
+      "what": "Root password of the MariaDB test container."
+    },
+    {
+      "name": "POSTGRES_DB",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": ".github/workflows/test-backend-pgsql.yml:37",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/test-backend-pgsql.yml:37",
+          "how": "literal"
+        }
+      ],
+      "what": "Database of the PostgreSQL test container."
+    },
+    {
+      "name": "POSTGRES_USER",
+      "secret": false,
+      "units": [],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": ".github/workflows/test-backend-pgsql.yml:38",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/test-backend-pgsql.yml:38",
+          "how": "literal"
+        }
+      ],
+      "what": "User of the PostgreSQL test container."
+    },
+    {
+      "name": "POSTGRES_PASSWORD",
+      "secret": true,
+      "units": [],
+      "used_for": [
+        "tests"
+      ],
+      "read_in": ".github/workflows/test-backend-pgsql.yml:39",
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/test-backend-pgsql.yml:39",
+          "how": "literal"
+        }
+      ],
+      "what": "Password of the PostgreSQL test container."
+    },
+    {
+      "name": "DB_CONNECTION",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts",
+        "tests",
+        "prepares"
+      ],
+      "read_in": [
+        "config/database.php:17",
+        "config/queue.php:86",
+        "config/queue.php:105"
+      ],
+      "required": false,
+      "default_in": "config/database.php:17",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:28",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/test-backend-mariadb.yml:49",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/test-backend-pgsql.yml:48",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/test-proxy-auth-e2e.yml:75",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "phpunit.xml.dist:27",
+          "how": "literal"
+        }
+      ],
+      "what": "Database connection."
+    },
+    {
+      "name": "DB_HOST",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts",
+        "tests",
+        "prepares"
+      ],
+      "read_in": [
+        "config/database.php:65",
+        "config/database.php:86",
+        "config/database.php:107",
+        "config/database.php:149"
+      ],
+      "required": false,
+      "default_in": "config/database.php:65",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:30",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/test-backend-mariadb.yml:50",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/test-backend-pgsql.yml:49",
+          "how": "literal"
+        }
+      ],
+      "what": "Database host."
+    },
+    {
+      "name": "DB_PORT",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts",
+        "tests",
+        "prepares"
+      ],
+      "read_in": [
+        "config/database.php:66",
+        "config/database.php:108"
+      ],
+      "required": false,
+      "default_in": "config/database.php:66",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:31",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/test-backend-mariadb.yml:51",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/test-backend-pgsql.yml:50",
+          "how": "literal"
+        }
+      ],
+      "what": "Database port."
+    },
+    {
+      "name": "DB_DATABASE",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts",
+        "tests",
+        "prepares"
+      ],
+      "read_in": [
+        "config/database.php:39",
+        "config/database.php:58",
+        "config/database.php:67",
+        "config/database.php:109"
+      ],
+      "required": false,
+      "default_in": "config/database.php:67",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:32",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/test-backend-mariadb.yml:52",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/test-backend-pgsql.yml:51",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "phpunit.xml.dist:28",
+          "how": "literal"
+        }
+      ],
+      "what": "Database name, or the SQLite file."
+    },
+    {
+      "name": "DB_USERNAME",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts",
+        "tests",
+        "prepares"
+      ],
+      "read_in": [
+        "config/database.php:68",
+        "config/database.php:110"
+      ],
+      "required": false,
+      "default_in": "config/database.php:68",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:33",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/test-backend-mariadb.yml:53",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/test-backend-pgsql.yml:52",
+          "how": "literal"
+        }
+      ],
+      "what": "Database user."
+    },
+    {
+      "name": "DB_PASSWORD",
+      "secret": true,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts",
+        "tests",
+        "prepares"
+      ],
+      "read_in": [
+        "config/database.php:69",
+        "config/database.php:90",
+        "config/database.php:111",
+        "config/database.php:153"
+      ],
+      "required": false,
+      "default_in": "config/database.php:69",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:34",
+          "how": "empty"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/test-backend-mariadb.yml:54",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/test-backend-pgsql.yml:53",
+          "how": "literal"
+        }
+      ],
+      "what": "Database password."
+    },
+    {
+      "name": "DATABASE_URL",
+      "secret": true,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts",
+        "prepares"
+      ],
+      "read_in": [
+        "config/database.php:64",
+        "config/database.php:106",
+        "config/database.php:148"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:38",
+          "how": "empty"
+        }
+      ],
+      "what": "Database address with its password, instead of the separate values."
+    },
+    {
+      "name": "DB_URL",
+      "secret": true,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "config/database.php:38",
+        "config/database.php:85"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Database address of the sqlite and mariadb connections."
+    },
+    {
+      "name": "DB_SOCKET",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "config/database.php:70",
+        "config/database.php:91"
+      ],
+      "required": false,
+      "default_in": "config/database.php:70",
+      "set_in": [],
+      "what": "Unix socket of MySQL."
+    },
+    {
+      "name": "DB_CHARSET",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/database.php:92",
+      "required": false,
+      "default_in": "config/database.php:92",
+      "set_in": [],
+      "what": "Character set of MariaDB."
+    },
+    {
+      "name": "DB_COLLATION",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/database.php:93",
+      "required": false,
+      "default_in": "config/database.php:93",
+      "set_in": [],
+      "what": "Collation of MariaDB."
+    },
+    {
+      "name": "DB_FOREIGN_KEYS",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/database.php:42",
+      "required": false,
+      "default_in": "config/database.php:42",
+      "set_in": [],
+      "what": "Foreign keys of SQLite."
+    },
+    {
+      "name": "MYSQL_ATTR_SSL_CA",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "config/database.php:79",
+        "config/database.php:100"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:41",
+          "how": "empty"
+        }
+      ],
+      "what": "Root certificates of a MySQL connection over TLS."
+    },
+    {
+      "name": "REDIS_CLIENT",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/database.php:185",
+      "required": false,
+      "default_in": "config/database.php:185",
+      "set_in": [],
+      "what": "Redis client library."
+    },
+    {
+      "name": "REDIS_CLUSTER",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/database.php:188",
+      "required": false,
+      "default_in": "config/database.php:188",
+      "set_in": [],
+      "what": "Kind of Redis cluster."
+    },
+    {
+      "name": "REDIS_PREFIX",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/database.php:189",
+      "required": false,
+      "default_in": "config/database.php:189",
+      "set_in": [],
+      "what": "Prefix of the Redis keys."
+    },
+    {
+      "name": "REDIS_URL",
+      "secret": true,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "config/database.php:193",
+        "config/database.php:202",
+        "config/reverb.php:42"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Redis address, which may hold a password."
+    },
+    {
+      "name": "REDIS_HOST",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "config/database.php:194",
+        "config/database.php:203",
+        "config/reverb.php:43"
+      ],
+      "required": false,
+      "default_in": "config/database.php:194",
+      "set_in": [],
+      "what": "Redis host."
+    },
+    {
+      "name": "REDIS_USERNAME",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "config/database.php:195",
+        "config/reverb.php:45"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Redis user."
+    },
+    {
+      "name": "REDIS_PASSWORD",
+      "secret": true,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "config/database.php:196",
+        "config/database.php:205",
+        "config/reverb.php:46"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Redis password."
+    },
+    {
+      "name": "REDIS_PORT",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "config/database.php:197",
+        "config/database.php:206",
+        "config/reverb.php:44"
+      ],
+      "required": false,
+      "default_in": "config/database.php:197",
+      "set_in": [],
+      "what": "Redis port."
+    },
+    {
+      "name": "REDIS_DB",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "config/database.php:198",
+        "config/reverb.php:47"
+      ],
+      "required": false,
+      "default_in": "config/database.php:198",
+      "set_in": [],
+      "what": "Redis database."
+    },
+    {
+      "name": "REDIS_CACHE_DB",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/database.php:207",
+      "required": false,
+      "default_in": "config/database.php:207",
+      "set_in": [],
+      "what": "Redis database of the cache."
+    },
+    {
+      "name": "REDIS_TIMEOUT",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/reverb.php:48",
+      "required": false,
+      "default_in": "config/reverb.php:48",
+      "set_in": [],
+      "what": "Timeout of Reverb's Redis."
+    },
+    {
+      "name": "STORAGE_DRIVER",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "config/koel.php:6",
+      "required": false,
+      "default_in": "config/koel.php:6",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:51",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "phpunit.xml.dist:20",
+          "how": "literal"
+        }
+      ],
+      "what": "Where songs are stored."
+    },
+    {
+      "name": "MEDIA_PATH",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "prepares"
+      ],
+      "read_in": "config/koel.php:8",
+      "required": false,
+      "feature": "media folder of a non-interactive installation",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:56",
+          "how": "empty"
+        }
+      ],
+      "what": "Media folder the installer stores as a setting."
+    },
+    {
+      "name": "ARTIFACTS_PATH",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/koel.php:12",
+      "required": false,
+      "default_in": "config/koel.php:12",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:63",
+          "how": "empty"
+        }
+      ],
+      "what": "Folder of transcodes, episodes and temporary files."
+    },
+    {
+      "name": "LARAVEL_STORAGE_PATH",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "docs/environment-variables.md:24",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "docs",
+          "at": "docs/environment-variables.md:24",
+          "how": "variable"
+        }
+      ],
+      "what": "Folder of writable runtime data, read by the framework."
+    },
+    {
+      "name": "AWS_ACCESS_KEY_ID",
+      "secret": true,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "config/filesystems.php:51",
+        "config/filesystems.php:85",
+        "config/queue.php:55"
+      ],
+      "required": false,
+      "feature": "S3 storage and SQS queue",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:68",
+          "how": "empty"
+        }
+      ],
+      "what": "S3 access key."
+    },
+    {
+      "name": "AWS_SECRET_ACCESS_KEY",
+      "secret": true,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "config/filesystems.php:52",
+        "config/filesystems.php:86",
+        "config/queue.php:56"
+      ],
+      "required": false,
+      "feature": "S3 storage and SQS queue",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:69",
+          "how": "empty"
+        }
+      ],
+      "what": "S3 secret key."
+    },
+    {
+      "name": "AWS_REGION",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "config/filesystems.php:53",
+        "config/filesystems.php:87"
+      ],
+      "required": false,
+      "default_in": "config/filesystems.php:87",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:71",
+          "how": "empty"
+        },
+        {
+          "where": "script",
+          "at": "phpunit.xml.dist:39",
+          "how": "literal"
+        }
+      ],
+      "what": "S3 region."
+    },
+    {
+      "name": "AWS_ENDPOINT",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "config/filesystems.php:55",
+        "config/filesystems.php:90"
+      ],
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:72",
+          "how": "empty"
+        }
+      ],
+      "what": "Endpoint of an S3-compatible service."
+    },
+    {
+      "name": "AWS_BUCKET",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": [
+        "config/filesystems.php:54",
+        "config/filesystems.php:88"
+      ],
+      "required": false,
+      "feature": "S3 storage",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:73",
+          "how": "empty"
+        },
+        {
+          "where": "script",
+          "at": "phpunit.xml.dist:40",
+          "how": "literal"
+        }
+      ],
+      "what": "S3 bucket."
+    },
+    {
+      "name": "AWS_URL",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/filesystems.php:89",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Public address of the bucket."
+    },
+    {
+      "name": "AWS_USE_PATH_STYLE_ENDPOINT",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "config/filesystems.php:56",
+        "config/filesystems.php:91"
+      ],
+      "required": false,
+      "default_in": "config/filesystems.php:91",
+      "set_in": [],
+      "what": "Path-style S3 addresses."
+    },
+    {
+      "name": "AWS_DEFAULT_REGION",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/queue.php:60",
+      "required": false,
+      "default_in": "config/queue.php:60",
+      "set_in": [],
+      "what": "Region of the SQS queue."
+    },
+    {
+      "name": "PRESIGNED_UPLOAD_MAX_SIZE",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/koel.php:34",
+      "required": false,
+      "default_in": "config/koel.php:34",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:76",
+          "how": "empty"
+        }
+      ],
+      "what": "Largest presigned upload in MB."
+    },
+    {
+      "name": "DROPBOX_APP_KEY",
+      "secret": true,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/filesystems.php:97",
+      "required": false,
+      "feature": "Dropbox storage",
+      "default_in": "config/filesystems.php:97",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:83",
+          "how": "empty"
+        }
+      ],
+      "what": "Dropbox app key."
+    },
+    {
+      "name": "DROPBOX_APP_SECRET",
+      "secret": true,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/filesystems.php:98",
+      "required": false,
+      "feature": "Dropbox storage",
+      "default_in": "config/filesystems.php:98",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:84",
+          "how": "empty"
+        }
+      ],
+      "what": "Dropbox app secret."
+    },
+    {
+      "name": "DROPBOX_REFRESH_TOKEN",
+      "secret": true,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/filesystems.php:99",
+      "required": false,
+      "feature": "Dropbox storage",
+      "default_in": "config/filesystems.php:99",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:85",
+          "how": "empty"
+        }
+      ],
+      "what": "Dropbox refresh token, written by koel:storage:dropbox."
+    },
+    {
+      "name": "SFTP_HOST",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/filesystems.php:104",
+      "required": false,
+      "feature": "SFTP storage",
+      "default_in": "config/filesystems.php:104",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:89",
+          "how": "empty"
+        }
+      ],
+      "what": "SFTP host."
+    },
+    {
+      "name": "SFTP_ROOT",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/filesystems.php:105",
+      "required": false,
+      "feature": "SFTP storage",
+      "default_in": "config/filesystems.php:105",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:94",
+          "how": "empty"
+        }
+      ],
+      "what": "SFTP folder."
+    },
+    {
+      "name": "SFTP_USERNAME",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/filesystems.php:107",
+      "required": false,
+      "feature": "SFTP storage",
+      "default_in": "config/filesystems.php:107",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:97",
+          "how": "empty"
+        }
+      ],
+      "what": "SFTP user."
+    },
+    {
+      "name": "SFTP_PASSWORD",
+      "secret": true,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/filesystems.php:108",
+      "required": false,
+      "feature": "SFTP storage",
+      "default_in": "config/filesystems.php:108",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:98",
+          "how": "empty"
+        }
+      ],
+      "what": "SFTP password."
+    },
+    {
+      "name": "SFTP_PRIVATE_KEY",
+      "secret": true,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/filesystems.php:110",
+      "required": false,
+      "feature": "SFTP storage",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:101",
+          "how": "empty"
+        }
+      ],
+      "what": "SFTP private key."
+    },
+    {
+      "name": "SFTP_PASSPHRASE",
+      "secret": true,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/filesystems.php:111",
+      "required": false,
+      "feature": "SFTP storage",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:102",
+          "how": "empty"
+        }
+      ],
+      "what": "Passphrase of the private key."
+    },
+    {
+      "name": "WEBDAV_BASE_URL",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/filesystems.php:117",
+      "required": false,
+      "feature": "WebDAV storage",
+      "default_in": "config/filesystems.php:117",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:108",
+          "how": "empty"
+        }
+      ],
+      "what": "WebDAV address."
+    },
+    {
+      "name": "WEBDAV_USERNAME",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/filesystems.php:118",
+      "required": false,
+      "feature": "WebDAV storage",
+      "default_in": "config/filesystems.php:118",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:109",
+          "how": "empty"
+        }
+      ],
+      "what": "WebDAV user."
+    },
+    {
+      "name": "WEBDAV_PASSWORD",
+      "secret": true,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/filesystems.php:119",
+      "required": false,
+      "feature": "WebDAV storage",
+      "default_in": "config/filesystems.php:119",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:110",
+          "how": "empty"
+        }
+      ],
+      "what": "WebDAV password."
+    },
+    {
+      "name": "WEBDAV_PATH_PREFIX",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/filesystems.php:120",
+      "required": false,
+      "default_in": "config/filesystems.php:120",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:114",
+          "how": "empty"
+        }
+      ],
+      "what": "Folder in the WebDAV server."
+    },
+    {
+      "name": "IMAGE_STORAGE_DRIVER",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "config/filesystems.php:47",
+        "config/filesystems.php:48"
+      ],
+      "required": false,
+      "default_in": "config/filesystems.php:47",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:229",
+          "how": "literal"
+        }
+      ],
+      "what": "Where artwork is stored."
+    },
+    {
+      "name": "IMAGE_STORAGE_DIR",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "config/filesystems.php:49",
+        "config/filesystems.php:50",
+        "config/koel.php:14"
+      ],
+      "required": false,
+      "default_in": "config/koel.php:14",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:230",
+          "how": "literal"
+        }
+      ],
+      "what": "Folder of the artwork."
+    },
+    {
+      "name": "IMAGE_STORAGE_BUCKET",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/filesystems.php:54",
+      "required": false,
+      "default_in": "config/filesystems.php:54",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:231",
+          "how": "empty"
+        }
+      ],
+      "what": "Bucket of the artwork."
+    },
+    {
+      "name": "IMAGE_STORAGE_URL",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/filesystems.php:57",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:232",
+          "how": "empty"
+        }
+      ],
+      "what": "Public address of the artwork."
+    },
+    {
+      "name": "IMAGE_DRIVER",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/images.php:17",
+      "required": false,
+      "default_in": "config/images.php:17",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:235",
+          "how": "literal"
+        }
+      ],
+      "what": "Image library."
+    },
+    {
+      "name": "TICKETMASTER_API_KEY",
+      "secret": true,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/koel.php:170",
+      "required": false,
+      "feature": "artist events",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:119",
+          "how": "empty"
+        }
+      ],
+      "what": "Ticketmaster key."
+    },
+    {
+      "name": "TICKETMASTER_DEFAULT_COUNTRY_CODE",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/koel.php:172",
+      "required": false,
+      "default_in": "config/koel.php:172",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:125",
+          "how": "literal"
+        }
+      ],
+      "what": "Country of the events without a geolocation."
+    },
+    {
+      "name": "IPINFO_TOKEN",
+      "secret": true,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/koel.php:175",
+      "required": false,
+      "feature": "events near the visitor",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:127",
+          "how": "empty"
+        }
+      ],
+      "what": "IPinfo token."
+    },
+    {
+      "name": "IGNORE_DOT_FILES",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/koel.php:225",
+      "required": false,
+      "default_in": "config/koel.php:225",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:133",
+          "how": "literal"
+        }
+      ],
+      "what": "Leaves dot files out of the scan."
+    },
+    {
+      "name": "APP_MAX_SCAN_TIME",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/koel.php:26",
+      "required": false,
+      "default_in": "config/koel.php:26",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:138",
+          "how": "literal"
+        }
+      ],
+      "what": "Longest scan in seconds."
+    },
+    {
+      "name": "MEMORY_LIMIT",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/koel.php:27",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:144",
+          "how": "empty"
+        }
+      ],
+      "what": "Memory of the scan in MB."
+    },
+    {
+      "name": "SCAN_JOBS",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/koel.php:28",
+      "required": false,
+      "default_in": "config/koel.php:28",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:148",
+          "how": "empty"
+        }
+      ],
+      "what": "Parallel scan workers."
+    },
+    {
+      "name": "ANALYZE_AUDIO_ON_SCAN",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/koel.php:29",
+      "required": false,
+      "feature": "audio analysis",
+      "default_in": "config/koel.php:29",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:152",
+          "how": "literal"
+        }
+      ],
+      "what": "Analyses audio on scan."
+    },
+    {
+      "name": "AUDIO_ANALYSIS_QUEUE",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/koel.php:30",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:157",
+          "how": "empty"
+        }
+      ],
+      "what": "Queue of the analysis jobs."
+    },
+    {
+      "name": "STREAMING_METHOD",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/koel.php:51",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:167",
+          "how": "literal"
+        }
+      ],
+      "what": "How a local file is sent."
+    },
+    {
+      "name": "SCOUT_DRIVER",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "config/scout.php:19",
+      "required": false,
+      "default_in": "config/scout.php:19",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:174",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "phpunit.xml.dist:23",
+          "how": "literal"
+        }
+      ],
+      "what": "Search engine."
+    },
+    {
+      "name": "SCOUT_PREFIX",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/scout.php:32",
+      "required": false,
+      "default_in": "config/scout.php:32",
+      "set_in": [],
+      "what": "Prefix of the search indexes."
+    },
+    {
+      "name": "SCOUT_QUEUE",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/scout.php:45",
+      "required": false,
+      "default_in": "config/scout.php:45",
+      "set_in": [],
+      "what": "Queues the index updates."
+    },
+    {
+      "name": "SCOUT_IDENTIFY",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/scout.php:89",
+      "required": false,
+      "default_in": "config/scout.php:89",
+      "set_in": [],
+      "what": "Sends the user with a search."
+    },
+    {
+      "name": "ALGOLIA_APP_ID",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/scout.php:103",
+      "required": false,
+      "feature": "Algolia search",
+      "default_in": "config/scout.php:103",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:175",
+          "how": "empty"
+        }
+      ],
+      "what": "Algolia application."
+    },
+    {
+      "name": "ALGOLIA_SECRET",
+      "secret": true,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/scout.php:104",
+      "required": false,
+      "feature": "Algolia search",
+      "default_in": "config/scout.php:104",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:176",
+          "how": "empty"
+        }
+      ],
+      "what": "Algolia key."
+    },
+    {
+      "name": "MEILISEARCH_HOST",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "composer.json:30",
+      "required": false,
+      "feature": "Meilisearch search",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:177",
+          "how": "empty"
+        }
+      ],
+      "what": "Meilisearch host, read by the Scout package's own configuration."
+    },
+    {
+      "name": "MEILISEARCH_KEY",
+      "secret": true,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "composer.json:30",
+      "required": false,
+      "feature": "Meilisearch search",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:178",
+          "how": "empty"
+        }
+      ],
+      "what": "Meilisearch key, read by the Scout package's own configuration."
+    },
+    {
+      "name": "TNTSEARCH_FUZZINESS",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/scout.php:110",
+      "required": false,
+      "default_in": "config/scout.php:110",
+      "set_in": [],
+      "what": "Fuzzy search."
+    },
+    {
+      "name": "TNTSEARCH_BOOLEAN",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/scout.php:117",
+      "required": false,
+      "default_in": "config/scout.php:117",
+      "set_in": [],
+      "what": "Boolean search."
+    },
+    {
+      "name": "USE_MUSICBRAINZ",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/koel.php:143",
+      "required": false,
+      "feature": "MusicBrainz information",
+      "default_in": "config/koel.php:143",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:183",
+          "how": "literal"
+        }
+      ],
+      "what": "Uses MusicBrainz."
+    },
+    {
+      "name": "MUSICBRAINZ_USER_AGENT",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/koel.php:146",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:187",
+          "how": "empty"
+        }
+      ],
+      "what": "User agent for MusicBrainz."
+    },
+    {
+      "name": "LASTFM_API_KEY",
+      "secret": true,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "config/koel.php:153",
+      "required": false,
+      "feature": "Last.fm",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:195",
+          "how": "empty"
+        },
+        {
+          "where": "script",
+          "at": "phpunit.xml.dist:33",
+          "how": "literal"
+        }
+      ],
+      "what": "Last.fm key."
+    },
+    {
+      "name": "LASTFM_API_SECRET",
+      "secret": true,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "config/koel.php:154",
+      "required": false,
+      "feature": "Last.fm",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:196",
+          "how": "empty"
+        },
+        {
+          "where": "script",
+          "at": "phpunit.xml.dist:34",
+          "how": "literal"
+        }
+      ],
+      "what": "Last.fm secret."
+    },
+    {
+      "name": "LISTENBRAINZ_API_ENDPOINT",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/koel.php:158",
+      "required": false,
+      "default_in": "config/koel.php:158",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:201",
+          "how": "empty"
+        }
+      ],
+      "what": "ListenBrainz server."
+    },
+    {
+      "name": "SPOTIFY_CLIENT_ID",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "config/koel.php:161",
+      "required": false,
+      "feature": "Spotify artwork",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:208",
+          "how": "empty"
+        },
+        {
+          "where": "script",
+          "at": "phpunit.xml.dist:36",
+          "how": "empty"
+        }
+      ],
+      "what": "Spotify client."
+    },
+    {
+      "name": "SPOTIFY_CLIENT_SECRET",
+      "secret": true,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "config/koel.php:162",
+      "required": false,
+      "feature": "Spotify artwork",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:209",
+          "how": "empty"
+        },
+        {
+          "where": "script",
+          "at": "phpunit.xml.dist:37",
+          "how": "empty"
+        }
+      ],
+      "what": "Spotify secret."
+    },
+    {
+      "name": "YOUTUBE_API_KEY",
+      "secret": true,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "config/koel.php:149",
+      "required": false,
+      "feature": "related videos",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:214",
+          "how": "empty"
+        },
+        {
+          "where": "script",
+          "at": "phpunit.xml.dist:38",
+          "how": "literal"
+        }
+      ],
+      "what": "YouTube key."
+    },
+    {
+      "name": "USE_ITUNES",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/koel.php:165",
+      "required": false,
+      "default_in": "config/koel.php:165",
+      "set_in": [],
+      "what": "Links to the iTunes Store."
+    },
+    {
+      "name": "CDN_URL",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/koel.php:181",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:220",
+          "how": "empty"
+        }
+      ],
+      "what": "Address of a CDN."
+    },
+    {
+      "name": "TRANSCODE_FLAC",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/koel.php:53",
+      "required": false,
+      "default_in": "config/koel.php:53",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:240",
+          "how": "literal"
+        }
+      ],
+      "what": "Transcodes FLAC."
+    },
+    {
+      "name": "TRANSCODE_ON_SCAN",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/koel.php:54",
+      "required": false,
+      "default_in": "config/koel.php:54",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:246",
+          "how": "literal"
+        }
+      ],
+      "what": "Transcodes on scan."
+    },
+    {
+      "name": "PREVIEWS_ON_SCAN",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/koel.php:55",
+      "required": false,
+      "default_in": "config/koel.php:55",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:251",
+          "how": "literal"
+        }
+      ],
+      "what": "Creates previews on scan."
+    },
+    {
+      "name": "FFMPEG_PATH",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/koel.php:52",
+      "required": false,
+      "default_in": "config/koel.php:52",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:254",
+          "how": "empty"
+        }
+      ],
+      "what": "FFmpeg program."
+    },
+    {
+      "name": "TRANSCODE_BIT_RATE",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/koel.php:49",
+      "required": false,
+      "default_in": "config/koel.php:49",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:259",
+          "how": "literal"
+        }
+      ],
+      "what": "Bit rate of the transcodes."
+    },
+    {
+      "name": "OUTPUT_BIT_RATE",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/koel.php:49",
+      "required": false,
+      "default_in": "config/koel.php:49",
+      "set_in": [],
+      "what": "Older name of the bit rate."
+    },
+    {
+      "name": "TRANSCODE_AAC_FAST",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/koel.php:50",
+      "required": false,
+      "default_in": "config/koel.php:50",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:264",
+          "how": "literal"
+        }
+      ],
+      "what": "Fast AAC encoder."
+    },
+    {
+      "name": "TRANSCODE_TIMEOUT",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/koel.php:56",
+      "required": false,
+      "default_in": "config/koel.php:56",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:269",
+          "how": "literal"
+        }
+      ],
+      "what": "Longest transcoding."
+    },
+    {
+      "name": "ALLOW_DOWNLOAD",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/koel.php:194",
+      "required": false,
+      "default_in": "config/koel.php:194",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:273",
+          "how": "literal"
+        }
+      ],
+      "what": "Allows downloads."
+    },
+    {
+      "name": "BACKUP_ON_DELETE",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/koel.php:228",
+      "required": false,
+      "default_in": "config/koel.php:228",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:277",
+          "how": "literal"
+        }
+      ],
+      "what": "Keeps a copy of a deleted song."
+    },
+    {
+      "name": "MEDIA_BROWSER_ENABLED",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/koel.php:198",
+      "required": false,
+      "feature": "media browser",
+      "default_in": "config/koel.php:198",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:283",
+          "how": "literal"
+        }
+      ],
+      "what": "Media browser."
+    },
+    {
+      "name": "CLEAN_URLS_ENABLED",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/koel.php:202",
+      "required": false,
+      "default_in": "config/koel.php:202",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:286",
+          "how": "literal"
+        }
+      ],
+      "what": "Addresses without a hash."
+    },
+    {
+      "name": "EMBED_ENABLED",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/koel.php:206",
+      "required": false,
+      "default_in": "config/koel.php:206",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:290",
+          "how": "literal"
+        }
+      ],
+      "what": "Embeds."
+    },
+    {
+      "name": "PODCASTS_ENABLED",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/koel.php:210",
+      "required": false,
+      "default_in": "config/koel.php:210",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:295",
+          "how": "literal"
+        }
+      ],
+      "what": "Podcasts."
+    },
+    {
+      "name": "RADIO_ENABLED",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/koel.php:214",
+      "required": false,
+      "default_in": "config/koel.php:214",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:300",
+          "how": "literal"
+        }
+      ],
+      "what": "Radio."
+    },
+    {
+      "name": "SSO_GOOGLE_CLIENT_ID",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/services.php:48",
+      "required": false,
+      "feature": "Google sign-in",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:305",
+          "how": "empty"
+        }
+      ],
+      "what": "Google client."
+    },
+    {
+      "name": "SSO_GOOGLE_CLIENT_SECRET",
+      "secret": true,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/services.php:49",
+      "required": false,
+      "feature": "Google sign-in",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:306",
+          "how": "empty"
+        }
+      ],
+      "what": "Google secret."
+    },
+    {
+      "name": "SSO_GOOGLE_HOSTED_DOMAIN",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/services.php:51",
+      "required": false,
+      "feature": "Google sign-in",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:308",
+          "how": "literal"
+        }
+      ],
+      "what": "Domain of the Google users."
+    },
+    {
+      "name": "SSO_OIDC_ISSUER",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/services.php:40",
+      "required": false,
+      "feature": "OpenID Connect sign-in",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:312",
+          "how": "empty"
+        }
+      ],
+      "what": "OpenID Connect issuer."
+    },
+    {
+      "name": "SSO_OIDC_CLIENT_ID",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/services.php:41",
+      "required": false,
+      "feature": "OpenID Connect sign-in",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:313",
+          "how": "empty"
+        }
+      ],
+      "what": "OpenID Connect client."
+    },
+    {
+      "name": "SSO_OIDC_CLIENT_SECRET",
+      "secret": true,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/services.php:42",
+      "required": false,
+      "feature": "OpenID Connect sign-in",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:314",
+          "how": "empty"
+        }
+      ],
+      "what": "OpenID Connect secret."
+    },
+    {
+      "name": "SSO_OIDC_BUTTON_LABEL",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/services.php:44",
+      "required": false,
+      "default_in": "config/services.php:44",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:316",
+          "how": "empty"
+        }
+      ],
+      "what": "Label of the OpenID button."
+    },
+    {
+      "name": "SSO_DEFAULT_ROLE",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/koel.php:242",
+      "required": false,
+      "default_in": "config/koel.php:242",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:319",
+          "how": "literal"
+        }
+      ],
+      "what": "Role of a user created by single sign-on."
+    },
+    {
+      "name": "PROXY_AUTH_ENABLED",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "config/koel.php:235",
+      "required": false,
+      "feature": "reverse-proxy sign-in",
+      "default_in": "config/koel.php:235",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:324",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/test-proxy-auth-e2e.yml:77",
+          "how": "literal"
+        }
+      ],
+      "what": "Reverse-proxy sign-in."
+    },
+    {
+      "name": "PROXY_AUTH_USER_HEADER",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "config/koel.php:236",
+      "required": false,
+      "default_in": "config/koel.php:236",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:326",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/test-proxy-auth-e2e.yml:78",
+          "how": "literal"
+        }
+      ],
+      "what": "Header with the user."
+    },
+    {
+      "name": "PROXY_AUTH_PREFERRED_NAME_HEADER",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "config/koel.php:237",
+      "required": false,
+      "default_in": "config/koel.php:237",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:328",
+          "how": "literal"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/test-proxy-auth-e2e.yml:79",
+          "how": "literal"
+        }
+      ],
+      "what": "Header with the name."
+    },
+    {
+      "name": "PROXY_AUTH_ALLOW_LIST",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "config/koel.php:238",
+      "required": false,
+      "feature": "reverse-proxy sign-in",
+      "default_in": "config/koel.php:238",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:331",
+          "how": "empty"
+        },
+        {
+          "where": "ci",
+          "at": ".github/workflows/test-proxy-auth-e2e.yml:80",
+          "how": "literal"
+        }
+      ],
+      "what": "Addresses of the allowed proxies."
+    },
+    {
+      "name": "SYNC_LOG_LEVEL",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/koel.php:230",
+      "required": false,
+      "default_in": "config/koel.php:230",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:337",
+          "how": "literal"
+        }
+      ],
+      "what": "What a scan log holds."
+    },
+    {
+      "name": "SCAN_LOG_MAX_FILES",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/koel.php:232",
+      "required": false,
+      "default_in": "config/koel.php:232",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:340",
+          "how": "literal"
+        }
+      ],
+      "what": "How many scan logs are kept."
+    },
+    {
+      "name": "FORCE_HTTPS",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/koel.php:227",
+      "required": false,
+      "default_in": "config/koel.php:227",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:345",
+          "how": "empty"
+        }
+      ],
+      "what": "Forces HTTPS addresses."
+    },
+    {
+      "name": "AI_ENABLED",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "tests",
+        "starts"
+      ],
+      "read_in": "config/koel.php:246",
+      "required": false,
+      "default_in": "config/koel.php:246",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "phpunit.xml.dist:29",
+          "how": "literal"
+        }
+      ],
+      "what": "Switch of the assistant; the settings of the organization decide now."
+    },
+    {
+      "name": "KOEL_DEMO",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/koel.php:254",
+      "required": false,
+      "feature": "demo mode",
+      "default_in": "config/koel.php:254",
+      "set_in": [],
+      "what": "Demo mode."
+    },
+    {
+      "name": "PLUS_PRODUCT_ID",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/lemonsqueezy.php:5",
+      "required": false,
+      "default_in": "config/lemonsqueezy.php:5",
+      "set_in": [],
+      "what": "Product of the checkout."
+    },
+    {
+      "name": "SENTRY_LARAVEL_DSN",
+      "secret": true,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "bootstrap/app.php:86",
+      "required": false,
+      "feature": "error reports",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:350",
+          "how": "empty"
+        }
+      ],
+      "what": "Sentry address; the package's configuration reads it."
+    },
+    {
+      "name": "BROADCAST_CONNECTION",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "config/broadcasting.php:18",
+      "required": false,
+      "default_in": "config/broadcasting.php:18",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "phpunit.xml.dist:26",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "docs/usage/remote-controller.md:29",
+          "how": "literal"
+        }
+      ],
+      "what": "Broadcast connection."
+    },
+    {
+      "name": "PUSHER_APP_ID",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/broadcasting.php:52",
+      "required": false,
+      "feature": "live updates and remote control",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:356",
+          "how": "empty"
+        }
+      ],
+      "what": "Pusher application."
+    },
+    {
+      "name": "PUSHER_APP_KEY",
+      "secret": true,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "config/broadcasting.php:18",
+        "config/broadcasting.php:50"
+      ],
+      "required": false,
+      "feature": "live updates and remote control",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:357",
+          "how": "empty"
+        }
+      ],
+      "what": "Pusher key."
+    },
+    {
+      "name": "PUSHER_APP_SECRET",
+      "secret": true,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/broadcasting.php:51",
+      "required": false,
+      "feature": "live updates and remote control",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:358",
+          "how": "empty"
+        }
+      ],
+      "what": "Pusher secret."
+    },
+    {
+      "name": "PUSHER_APP_CLUSTER",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "config/broadcasting.php:54",
+        "config/broadcasting.php:55"
+      ],
+      "required": false,
+      "default_in": "config/broadcasting.php:55",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:359",
+          "how": "empty"
+        }
+      ],
+      "what": "Pusher cluster."
+    },
+    {
+      "name": "PUSHER_HOST",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/broadcasting.php:55",
+      "required": false,
+      "default_in": "config/broadcasting.php:55",
+      "set_in": [],
+      "what": "Pusher host."
+    },
+    {
+      "name": "PUSHER_PORT",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/broadcasting.php:56",
+      "required": false,
+      "default_in": "config/broadcasting.php:56",
+      "set_in": [],
+      "what": "Pusher port."
+    },
+    {
+      "name": "PUSHER_SCHEME",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "config/broadcasting.php:57",
+        "config/broadcasting.php:59"
+      ],
+      "required": false,
+      "default_in": "config/broadcasting.php:57",
+      "set_in": [],
+      "what": "Pusher scheme."
+    },
+    {
+      "name": "ABLY_KEY",
+      "secret": true,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/broadcasting.php:68",
+      "required": false,
+      "feature": "Ably broadcasts",
+      "default_in": null,
+      "set_in": [],
+      "what": "Ably key."
+    },
+    {
+      "name": "REVERB_APP_ID",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "config/broadcasting.php:36",
+        "config/reverb.php:74"
+      ],
+      "required": false,
+      "feature": "live updates with Reverb",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:364",
+          "how": "empty"
+        }
+      ],
+      "what": "Reverb application."
+    },
+    {
+      "name": "REVERB_APP_KEY",
+      "secret": true,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "config/broadcasting.php:34",
+        "config/reverb.php:72"
+      ],
+      "required": false,
+      "feature": "live updates with Reverb",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:365",
+          "how": "empty"
+        }
+      ],
+      "what": "Reverb key."
+    },
+    {
+      "name": "REVERB_APP_SECRET",
+      "secret": true,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "config/broadcasting.php:35",
+        "config/reverb.php:73"
+      ],
+      "required": false,
+      "feature": "live updates with Reverb",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:366",
+          "how": "empty"
+        }
+      ],
+      "what": "Reverb secret."
+    },
+    {
+      "name": "REVERB_HOST",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "config/broadcasting.php:38",
+        "config/reverb.php:33",
+        "config/reverb.php:76"
+      ],
+      "required": false,
+      "feature": "live updates with Reverb",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:367",
+          "how": "empty"
+        }
+      ],
+      "what": "Public host of Reverb."
+    },
+    {
+      "name": "REVERB_PORT",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "config/broadcasting.php:39",
+        "config/reverb.php:77"
+      ],
+      "required": false,
+      "default_in": "config/broadcasting.php:39",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:368",
+          "how": "literal"
+        }
+      ],
+      "what": "Public port of Reverb."
+    },
+    {
+      "name": "REVERB_SCHEME",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": [
+        "config/broadcasting.php:40",
+        "config/reverb.php:78"
+      ],
+      "required": false,
+      "default_in": "config/broadcasting.php:40",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:369",
+          "how": "literal"
+        }
+      ],
+      "what": "Public scheme of Reverb."
+    },
+    {
+      "name": "REVERB_SERVER",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/reverb.php:15",
+      "required": false,
+      "default_in": "config/reverb.php:15",
+      "set_in": [],
+      "what": "Reverb server."
+    },
+    {
+      "name": "REVERB_SERVER_HOST",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/reverb.php:30",
+      "required": false,
+      "default_in": "config/reverb.php:30",
+      "set_in": [],
+      "what": "Address Reverb listens on."
+    },
+    {
+      "name": "REVERB_SERVER_PORT",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/reverb.php:31",
+      "required": false,
+      "default_in": "config/reverb.php:31",
+      "set_in": [],
+      "what": "Port Reverb listens on."
+    },
+    {
+      "name": "REVERB_SERVER_PATH",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/reverb.php:32",
+      "required": false,
+      "default_in": "config/reverb.php:32",
+      "set_in": [],
+      "what": "Path of Reverb."
+    },
+    {
+      "name": "REVERB_MAX_REQUEST_SIZE",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/reverb.php:37",
+      "required": false,
+      "default_in": "config/reverb.php:37",
+      "set_in": [],
+      "what": "Largest Reverb request."
+    },
+    {
+      "name": "REVERB_SCALING_ENABLED",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/reverb.php:39",
+      "required": false,
+      "default_in": "config/reverb.php:39",
+      "set_in": [],
+      "what": "Reverb over several servers."
+    },
+    {
+      "name": "REVERB_SCALING_CHANNEL",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/reverb.php:40",
+      "required": false,
+      "default_in": "config/reverb.php:40",
+      "set_in": [],
+      "what": "Redis channel of Reverb."
+    },
+    {
+      "name": "REVERB_PULSE_INGEST_INTERVAL",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/reverb.php:51",
+      "required": false,
+      "default_in": "config/reverb.php:51",
+      "set_in": [],
+      "what": "Pulse interval of Reverb."
+    },
+    {
+      "name": "REVERB_TELESCOPE_INGEST_INTERVAL",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/reverb.php:52",
+      "required": false,
+      "default_in": "config/reverb.php:52",
+      "set_in": [],
+      "what": "Telescope interval of Reverb."
+    },
+    {
+      "name": "REVERB_APP_PING_INTERVAL",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/reverb.php:82",
+      "required": false,
+      "default_in": "config/reverb.php:82",
+      "set_in": [],
+      "what": "Ping interval."
+    },
+    {
+      "name": "REVERB_APP_ACTIVITY_TIMEOUT",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/reverb.php:83",
+      "required": false,
+      "default_in": "config/reverb.php:83",
+      "set_in": [],
+      "what": "Activity timeout."
+    },
+    {
+      "name": "REVERB_APP_MAX_CONNECTIONS",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/reverb.php:84",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Most connections."
+    },
+    {
+      "name": "REVERB_APP_MAX_MESSAGE_SIZE",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/reverb.php:85",
+      "required": false,
+      "default_in": "config/reverb.php:85",
+      "set_in": [],
+      "what": "Largest message."
+    },
+    {
+      "name": "REVERB_APP_ACCEPT_CLIENT_EVENTS_FROM",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/reverb.php:86",
+      "required": false,
+      "default_in": "config/reverb.php:86",
+      "set_in": [],
+      "what": "Who may send client events."
+    },
+    {
+      "name": "REVERB_APP_RATE_LIMITING_ENABLED",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/reverb.php:88",
+      "required": false,
+      "default_in": "config/reverb.php:88",
+      "set_in": [],
+      "what": "Rate limit of Reverb."
+    },
+    {
+      "name": "REVERB_APP_RATE_LIMIT_MAX_ATTEMPTS",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/reverb.php:89",
+      "required": false,
+      "default_in": "config/reverb.php:89",
+      "set_in": [],
+      "what": "Attempts of the rate limit."
+    },
+    {
+      "name": "REVERB_APP_RATE_LIMIT_DECAY_SECONDS",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/reverb.php:90",
+      "required": false,
+      "default_in": "config/reverb.php:90",
+      "set_in": [],
+      "what": "Window of the rate limit."
+    },
+    {
+      "name": "REVERB_APP_RATE_LIMIT_TERMINATE",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/reverb.php:91",
+      "required": false,
+      "default_in": "config/reverb.php:91",
+      "set_in": [],
+      "what": "Closes a limited connection."
+    },
+    {
+      "name": "MAIL_FROM_ADDRESS",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/mail.php:94",
+      "required": false,
+      "default_in": "config/mail.php:94",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:373",
+          "how": "literal"
+        }
+      ],
+      "what": "Sender address."
+    },
+    {
+      "name": "MAIL_FROM_NAME",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/mail.php:95",
+      "required": false,
+      "default_in": "config/mail.php:95",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:374",
+          "how": "reference"
+        }
+      ],
+      "what": "Sender name."
+    },
+    {
+      "name": "MAIL_MAILER",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "config/mail.php:15",
+      "required": false,
+      "default_in": "config/mail.php:15",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:375",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "phpunit.xml.dist:43",
+          "how": "literal"
+        }
+      ],
+      "what": "Mailer."
+    },
+    {
+      "name": "MAIL_HOST",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/mail.php:38",
+      "required": false,
+      "feature": "outgoing e-mail",
+      "default_in": "config/mail.php:38",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:376",
+          "how": "literal"
+        }
+      ],
+      "what": "Mail host."
+    },
+    {
+      "name": "MAIL_PORT",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/mail.php:39",
+      "required": false,
+      "default_in": "config/mail.php:39",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:377",
+          "how": "literal"
+        }
+      ],
+      "what": "Mail port."
+    },
+    {
+      "name": "MAIL_USERNAME",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/mail.php:41",
+      "required": false,
+      "feature": "outgoing e-mail",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:378",
+          "how": "literal"
+        }
+      ],
+      "what": "Mail user."
+    },
+    {
+      "name": "MAIL_PASSWORD",
+      "secret": true,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/mail.php:42",
+      "required": false,
+      "feature": "outgoing e-mail",
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:379",
+          "how": "literal"
+        }
+      ],
+      "what": "Mail password."
+    },
+    {
+      "name": "MAIL_ENCRYPTION",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/mail.php:40",
+      "required": false,
+      "default_in": "config/mail.php:40",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:380",
+          "how": "literal"
+        }
+      ],
+      "what": "Mail encryption."
+    },
+    {
+      "name": "MAIL_EHLO_DOMAIN",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/mail.php:44",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "EHLO domain."
+    },
+    {
+      "name": "MAIL_SENDMAIL_PATH",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/mail.php:61",
+      "required": false,
+      "default_in": "config/mail.php:61",
+      "set_in": [],
+      "what": "Sendmail command."
+    },
+    {
+      "name": "MAIL_LOG_CHANNEL",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/mail.php:66",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Log channel of the log mailer."
+    },
+    {
+      "name": "MAILGUN_DOMAIN",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/services.php:19",
+      "required": false,
+      "feature": "Mailgun mailer",
+      "default_in": null,
+      "set_in": [],
+      "what": "Mailgun domain."
+    },
+    {
+      "name": "MAILGUN_SECRET",
+      "secret": true,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/services.php:20",
+      "required": false,
+      "feature": "Mailgun mailer",
+      "default_in": null,
+      "set_in": [],
+      "what": "Mailgun key."
+    },
+    {
+      "name": "MANDRILL_SECRET",
+      "secret": true,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/services.php:24",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Mandrill key of the Laravel skeleton; nothing uses it."
+    },
+    {
+      "name": "SES_KEY",
+      "secret": true,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/services.php:28",
+      "required": false,
+      "feature": "SES mailer",
+      "default_in": null,
+      "set_in": [],
+      "what": "SES key."
+    },
+    {
+      "name": "SES_SECRET",
+      "secret": true,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/services.php:29",
+      "required": false,
+      "feature": "SES mailer",
+      "default_in": null,
+      "set_in": [],
+      "what": "SES secret."
+    },
+    {
+      "name": "STRIPE_KEY",
+      "secret": true,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/services.php:35",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Stripe key of the Laravel skeleton; nothing uses it."
+    },
+    {
+      "name": "STRIPE_SECRET",
+      "secret": true,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/services.php:36",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Stripe secret of the Laravel skeleton; nothing uses it."
+    },
+    {
+      "name": "GRAVATAR_URL",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/services.php:55",
+      "required": false,
+      "default_in": "config/services.php:55",
+      "set_in": [],
+      "what": "Avatar service."
+    },
+    {
+      "name": "GRAVATAR_DEFAULT",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/services.php:56",
+      "required": false,
+      "default_in": "config/services.php:56",
+      "set_in": [],
+      "what": "Default avatar."
+    },
+    {
+      "name": "CACHE_DRIVER",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "config/cache.php:15",
+      "required": false,
+      "default_in": "config/cache.php:15",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:393",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "phpunit.xml.dist:21",
+          "how": "literal"
+        }
+      ],
+      "what": "Cache store."
+    },
+    {
+      "name": "CACHE_STORE",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/ai.php:36",
+      "required": false,
+      "default_in": "config/ai.php:36",
+      "set_in": [],
+      "what": "Cache store of AI embeddings."
+    },
+    {
+      "name": "SESSION_DRIVER",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "config/session.php:18",
+      "required": false,
+      "default_in": "config/session.php:18",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:396",
+          "how": "literal"
+        },
+        {
+          "where": "script",
+          "at": "phpunit.xml.dist:24",
+          "how": "literal"
+        }
+      ],
+      "what": "Session store."
+    },
+    {
+      "name": "QUEUE_CONNECTION",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/queue.php:15",
+      "required": false,
+      "default_in": "config/queue.php:15",
+      "set_in": [
+        {
+          "where": "template",
+          "at": ".env.example:395",
+          "how": "literal"
+        }
+      ],
+      "what": "Queue connection."
+    },
+    {
+      "name": "DB_QUEUE_CONNECTION",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/queue.php:37",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Database of the queue."
+    },
+    {
+      "name": "DB_QUEUE_TABLE",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/queue.php:38",
+      "required": false,
+      "default_in": "config/queue.php:38",
+      "set_in": [],
+      "what": "Table of the queue."
+    },
+    {
+      "name": "DB_QUEUE",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/queue.php:39",
+      "required": false,
+      "default_in": "config/queue.php:39",
+      "set_in": [],
+      "what": "Name of the database queue."
+    },
+    {
+      "name": "DB_QUEUE_RETRY_AFTER",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/queue.php:40",
+      "required": false,
+      "default_in": "config/queue.php:40",
+      "set_in": [],
+      "what": "Retry of the database queue."
+    },
+    {
+      "name": "BEANSTALKD_QUEUE_HOST",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/queue.php:46",
+      "required": false,
+      "default_in": "config/queue.php:46",
+      "set_in": [],
+      "what": "Beanstalkd host."
+    },
+    {
+      "name": "BEANSTALKD_QUEUE",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/queue.php:47",
+      "required": false,
+      "default_in": "config/queue.php:47",
+      "set_in": [],
+      "what": "Beanstalkd queue."
+    },
+    {
+      "name": "BEANSTALKD_QUEUE_RETRY_AFTER",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/queue.php:48",
+      "required": false,
+      "default_in": "config/queue.php:48",
+      "set_in": [],
+      "what": "Beanstalkd retry."
+    },
+    {
+      "name": "SQS_PREFIX",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/queue.php:57",
+      "required": false,
+      "feature": "SQS queue",
+      "default_in": "config/queue.php:57",
+      "set_in": [],
+      "what": "SQS prefix."
+    },
+    {
+      "name": "SQS_QUEUE",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/queue.php:58",
+      "required": false,
+      "default_in": "config/queue.php:58",
+      "set_in": [],
+      "what": "SQS queue."
+    },
+    {
+      "name": "SQS_SUFFIX",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/queue.php:59",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "SQS suffix."
+    },
+    {
+      "name": "REDIS_QUEUE_CONNECTION",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/queue.php:66",
+      "required": false,
+      "default_in": "config/queue.php:66",
+      "set_in": [],
+      "what": "Redis connection of the queue."
+    },
+    {
+      "name": "REDIS_QUEUE",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/queue.php:67",
+      "required": false,
+      "default_in": "config/queue.php:67",
+      "set_in": [],
+      "what": "Redis queue."
+    },
+    {
+      "name": "REDIS_QUEUE_RETRY_AFTER",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/queue.php:68",
+      "required": false,
+      "default_in": "config/queue.php:68",
+      "set_in": [],
+      "what": "Redis queue retry."
+    },
+    {
+      "name": "QUEUE_FAILED_DRIVER",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/queue.php:104",
+      "required": false,
+      "default_in": "config/queue.php:104",
+      "set_in": [],
+      "what": "Store of the failed jobs."
+    },
+    {
+      "name": "LOG_CHANNEL",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/logging.php:16",
+      "required": false,
+      "default_in": "config/logging.php:16",
+      "set_in": [],
+      "what": "Log channel."
+    },
+    {
+      "name": "LOG_SLACK_WEBHOOK_URL",
+      "secret": true,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/logging.php:50",
+      "required": false,
+      "feature": "Slack log channel",
+      "default_in": null,
+      "set_in": [],
+      "what": "Slack webhook."
+    },
+    {
+      "name": "BCRYPT_ROUNDS",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "config/hashing.php:29",
+      "required": false,
+      "default_in": "config/hashing.php:29",
+      "set_in": [
+        {
+          "where": "script",
+          "at": "phpunit.xml.dist:17",
+          "how": "literal"
+        }
+      ],
+      "what": "Cost of the password hash."
+    },
+    {
+      "name": "AUDITING_ENABLED",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/audit.php:10",
+      "required": false,
+      "default_in": "config/audit.php:10",
+      "set_in": [],
+      "what": "Audit of the models."
+    },
+    {
+      "name": "IGNITION_EDITOR",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "debug"
+      ],
+      "read_in": "config/ignition.php:18",
+      "required": false,
+      "default_in": "config/ignition.php:18",
+      "set_in": [],
+      "what": "Editor of the error page."
+    },
+    {
+      "name": "IGNITION_THEME",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "debug"
+      ],
+      "read_in": "config/ignition.php:31",
+      "required": false,
+      "default_in": "config/ignition.php:31",
+      "set_in": [],
+      "what": "Theme of the error page."
+    },
+    {
+      "name": "IGNITION_SHARING_ENABLED",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "debug"
+      ],
+      "read_in": "config/ignition.php:45",
+      "required": false,
+      "default_in": "config/ignition.php:45",
+      "set_in": [],
+      "what": "Sharing of errors."
+    },
+    {
+      "name": "REGISTER_IGNITION_COMMANDS",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "debug"
+      ],
+      "read_in": "config/ignition.php:59",
+      "required": false,
+      "default_in": "config/ignition.php:59",
+      "set_in": [],
+      "what": "Commands of the error page package."
+    },
+    {
+      "name": "IGNITION_ENABLE_RUNNABLE_SOLUTIONS",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "debug"
+      ],
+      "read_in": "config/ignition.php:87",
+      "required": false,
+      "default_in": "config/ignition.php:87",
+      "set_in": [],
+      "what": "Runnable solutions of the error page."
+    },
+    {
+      "name": "IGNITION_REMOTE_SITES_PATH",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "debug"
+      ],
+      "read_in": "config/ignition.php:112",
+      "required": false,
+      "default_in": "config/ignition.php:112",
+      "set_in": [],
+      "what": "Remote path of the sources."
+    },
+    {
+      "name": "IGNITION_LOCAL_SITES_PATH",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "debug"
+      ],
+      "read_in": "config/ignition.php:113",
+      "required": false,
+      "default_in": "config/ignition.php:113",
+      "set_in": [],
+      "what": "Local path of the sources."
+    },
+    {
+      "name": "AI_PROVIDER",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/ai.php:15",
+      "required": false,
+      "default_in": "config/ai.php:15",
+      "set_in": [],
+      "what": "Default model provider of the package."
+    },
+    {
+      "name": "ANTHROPIC_API_KEY",
+      "secret": true,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "config/ai.php:54",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "phpunit.xml.dist:31",
+          "how": "empty"
+        }
+      ],
+      "what": "Anthropic key; the key of the settings replaces it."
+    },
+    {
+      "name": "AZURE_OPENAI_API_KEY",
+      "secret": true,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/ai.php:59",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Azure OpenAI key; not a selectable provider."
+    },
+    {
+      "name": "AZURE_OPENAI_URL",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/ai.php:60",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Azure OpenAI address."
+    },
+    {
+      "name": "AZURE_OPENAI_API_VERSION",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/ai.php:61",
+      "required": false,
+      "default_in": "config/ai.php:61",
+      "set_in": [],
+      "what": "Azure OpenAI version."
+    },
+    {
+      "name": "AZURE_OPENAI_DEPLOYMENT",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/ai.php:62",
+      "required": false,
+      "default_in": "config/ai.php:62",
+      "set_in": [],
+      "what": "Azure OpenAI deployment."
+    },
+    {
+      "name": "AZURE_OPENAI_EMBEDDING_DEPLOYMENT",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/ai.php:63",
+      "required": false,
+      "default_in": "config/ai.php:63",
+      "set_in": [],
+      "what": "Azure OpenAI embedding deployment."
+    },
+    {
+      "name": "COHERE_API_KEY",
+      "secret": true,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/ai.php:68",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Cohere key; not a selectable provider."
+    },
+    {
+      "name": "DEEPSEEK_API_KEY",
+      "secret": true,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/ai.php:73",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "DeepSeek key; the key of the settings replaces it."
+    },
+    {
+      "name": "ELEVENLABS_API_KEY",
+      "secret": true,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/ai.php:78",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "ElevenLabs key; not a selectable provider."
+    },
+    {
+      "name": "GEMINI_API_KEY",
+      "secret": true,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "config/ai.php:83",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "phpunit.xml.dist:32",
+          "how": "empty"
+        }
+      ],
+      "what": "Gemini key; the key of the settings replaces it."
+    },
+    {
+      "name": "GROQ_API_KEY",
+      "secret": true,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/ai.php:88",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Groq key; the key of the settings replaces it."
+    },
+    {
+      "name": "JINA_API_KEY",
+      "secret": true,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/ai.php:93",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Jina key; not a selectable provider."
+    },
+    {
+      "name": "MISTRAL_API_KEY",
+      "secret": true,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/ai.php:98",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "Mistral key; the key of the settings replaces it."
+    },
+    {
+      "name": "OLLAMA_API_KEY",
+      "secret": true,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/ai.php:103",
+      "required": false,
+      "default_in": "config/ai.php:103",
+      "set_in": [],
+      "what": "Ollama key; not a selectable provider."
+    },
+    {
+      "name": "OLLAMA_BASE_URL",
+      "secret": false,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/ai.php:104",
+      "required": false,
+      "default_in": "config/ai.php:104",
+      "set_in": [],
+      "what": "Ollama address."
+    },
+    {
+      "name": "OPENAI_API_KEY",
+      "secret": true,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts",
+        "tests"
+      ],
+      "read_in": "config/ai.php:109",
+      "required": false,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "script",
+          "at": "phpunit.xml.dist:30",
+          "how": "empty"
+        }
+      ],
+      "what": "OpenAI key; the key of the settings replaces it."
+    },
+    {
+      "name": "OPENROUTER_API_KEY",
+      "secret": true,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/ai.php:114",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "OpenRouter key; the key of the settings replaces it."
+    },
+    {
+      "name": "VOYAGEAI_API_KEY",
+      "secret": true,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/ai.php:119",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "VoyageAI key; not a selectable provider."
+    },
+    {
+      "name": "XAI_API_KEY",
+      "secret": true,
+      "units": [
+        "koel/koel"
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "config/ai.php:124",
+      "required": false,
+      "default_in": null,
+      "set_in": [],
+      "what": "xAI key; the key of the settings replaces it."
+    }
+  ],
+  "logins": [
+    {
+      "interface": "Web player",
+      "unit": "koel/koel",
+      "method": "form",
+      "at": "resources/assets/js/components/auth/CredentialsLoginForm.vue:96",
+      "has": "authService.login",
+      "checked_at": "app/Services/Auth/AuthenticationService.php:35",
+      "account": {
+        "from": "seed",
+        "env": [],
+        "at": "app/Console/Commands/InitCommand.php:219",
+        "user": "admin@koel.dev",
+        "documented_in": "docs/usage/user-management.md:25"
+      },
+      "needed_for": [
+        "Web player",
+        "Library browsing",
+        "Song playback",
+        "Song upload",
+        "User invitation",
+        "Media path setting"
+      ],
+      "what": "The default administrator that koel:init creates on an empty database."
+    },
+    {
+      "interface": "Web player",
+      "unit": "koel/koel",
+      "method": "form",
+      "at": "resources/assets/js/components/invitation/AcceptInvitation.vue:63",
+      "has": "invitationService.accept",
+      "checked_at": "app/Services/UserInvitationService.php:80",
+      "account": {
+        "from": "registration",
+        "env": [],
+        "at": "app/Services/UserInvitationService.php:82"
+      },
+      "needed_for": [
+        "Invitation acceptance"
+      ],
+      "what": "An invited person sets name and password and is signed in."
+    },
+    {
+      "interface": "Web player",
+      "unit": "koel/koel",
+      "method": "form",
+      "at": "app/Http/Controllers/Demo/NewSessionController.php:29",
+      "has": "createUser",
+      "checked_at": "app/Services/Auth/AuthenticationService.php:35",
+      "account": {
+        "from": "seed",
+        "env": [
+          "KOEL_DEMO"
+        ],
+        "at": "app/Http/Controllers/Demo/NewSessionController.php:29"
+      },
+      "needed_for": [
+        "Demo session"
+      ],
+      "what": "In demo mode a visitor gets a throw-away account."
+    },
+    {
+      "interface": "Web player",
+      "unit": "koel/koel",
+      "method": "token",
+      "at": "resources/assets/js/services/authService.ts:42",
+      "has": "me/two-factor-challenge",
+      "checked_at": "app/Services/Auth/AuthenticationService.php:70",
+      "account": {
+        "from": "none",
+        "env": [],
+        "at": "app/Services/Auth/TwoFactorAuthenticator.php:29"
+      },
+      "needed_for": [
+        "Second-factor check at sign-in"
+      ],
+      "what": "A code of the authenticator app or a recovery code, for an account with two-factor sign-in."
+    },
+    {
+      "interface": "Web player",
+      "unit": "koel/koel",
+      "method": "certificate",
+      "at": "resources/assets/js/services/passkeyService.ts:43",
+      "has": "me/passkey-login",
+      "checked_at": "app/Services/Auth/PasskeyService.php:73",
+      "account": {
+        "from": "registration",
+        "env": [],
+        "at": "app/Services/Auth/PasskeyService.php:163"
+      },
+      "needed_for": [
+        "Sign-in with a passkey"
+      ],
+      "what": "A passkey that a signed-in user registered."
+    },
+    {
+      "interface": "Web player",
+      "unit": "koel/koel",
+      "method": "external provider",
+      "at": "resources/assets/js/components/auth/sso/GoogleLoginButton.vue:21",
+      "has": "/auth/google/redirect",
+      "checked_at": "app/Http/Controllers/SSO/GoogleCallbackController.php:17",
+      "external": "Google OAuth",
+      "account": {
+        "from": "external",
+        "env": [
+          "SSO_GOOGLE_CLIENT_ID",
+          "SSO_GOOGLE_CLIENT_SECRET",
+          "SSO_GOOGLE_HOSTED_DOMAIN"
+        ],
+        "at": "app/Services/UserService.php:56"
+      },
+      "needed_for": [
+        "Sign-in with Google"
+      ],
+      "what": "A Google account of the hosted domain; Koel Plus only."
+    },
+    {
+      "interface": "Web player",
+      "unit": "koel/koel",
+      "method": "external provider",
+      "at": "resources/assets/js/components/auth/sso/OpenIDLoginButton.vue:56",
+      "has": "/auth/oidc/redirect",
+      "checked_at": "app/Http/Controllers/SSO/OpenIDConnectCallbackController.php:17",
+      "external": "OpenID Connect provider",
+      "account": {
+        "from": "external",
+        "env": [
+          "SSO_OIDC_ISSUER",
+          "SSO_OIDC_CLIENT_ID",
+          "SSO_OIDC_CLIENT_SECRET"
+        ],
+        "at": "app/Services/UserService.php:56"
+      },
+      "needed_for": [
+        "Sign-in with OpenID Connect"
+      ],
+      "what": "An account of the configured identity provider; Koel Plus only."
+    },
+    {
+      "interface": "Web player",
+      "unit": "koel/koel",
+      "method": "external provider",
+      "at": "app/Http/Controllers/IndexController.php:20",
+      "has": "tryGetProxyAuthenticatedUserFromRequest",
+      "checked_at": "app/Services/Auth/ProxyAuthService.php:35",
+      "external": "Reverse proxy",
+      "account": {
+        "from": "external",
+        "env": [
+          "PROXY_AUTH_ENABLED",
+          "PROXY_AUTH_USER_HEADER",
+          "PROXY_AUTH_ALLOW_LIST"
+        ],
+        "at": "app/Services/Auth/ProxyAuthService.php:38"
+      },
+      "needed_for": [
+        "Sign-in through a reverse proxy"
+      ],
+      "what": "The user that an allowed reverse proxy names in a header; Koel Plus only."
+    },
+    {
+      "interface": "Web player",
+      "unit": "koel/koel",
+      "method": "basic",
+      "at": ".github/workflows/test-proxy-auth-e2e.yml:138",
+      "has": "alice",
+      "external": "Reverse proxy",
+      "account": {
+        "from": "fixture",
+        "env": [],
+        "at": ".github/workflows/test-proxy-auth-e2e.yml:138",
+        "user": "alice"
+      },
+      "needed_for": [
+        "Proxy sign-in test"
+      ],
+      "what": "The basic-auth user of Caddy in the proxy test."
+    },
+    {
+      "interface": "Remote control",
+      "unit": "koel/koel",
+      "method": "form",
+      "at": "resources/assets/js/remote/App.vue:20",
+      "has": "<Auth",
+      "checked_at": "app/Services/Auth/AuthenticationService.php:35",
+      "account": {
+        "from": "seed",
+        "env": [],
+        "at": "app/Console/Commands/InitCommand.php:219",
+        "user": "admin@koel.dev",
+        "documented_in": "docs/usage/user-management.md:25"
+      },
+      "needed_for": [
+        "Remote control of a player"
+      ],
+      "what": "The same sign-in form in the remote control."
+    },
+    {
+      "interface": null,
+      "unit": "koel/koel",
+      "method": "token",
+      "at": "routes/api.base.php:129",
+      "has": "me/otp",
+      "checked_at": "app/Services/Auth/AuthenticationService.php:157",
+      "account": {
+        "from": "none",
+        "env": [],
+        "at": "app/Services/Auth/AuthenticationService.php:149"
+      },
+      "needed_for": [
+        "Sign-in of the mobile app with a QR code"
+      ],
+      "what": "A one-time token that a signed-in user shows as a QR code."
+    },
+    {
+      "interface": null,
+      "unit": "koel/koel",
+      "method": "token",
+      "at": "app/Providers/AuthServiceProvider.php:40",
+      "has": "getAccessTokenFromRequestUsing",
+      "checked_at": "routes/api.base.php:155",
+      "account": {
+        "from": "fixture",
+        "env": [],
+        "at": "tests/Helpers.php:11"
+      },
+      "needed_for": [
+        "tests of koel/koel"
+      ],
+      "what": "The bearer token of the API; the tests create their users with a factory."
+    },
+    {
+      "interface": null,
+      "unit": "koel/koel",
+      "method": "token",
+      "at": "app/Http/Middleware/AuthenticateAudioRequests.php:17",
+      "has": "public function handle",
+      "checked_at": "app/Http/Middleware/AuthenticateAudioRequests.php:19",
+      "account": {
+        "from": "none",
+        "env": [],
+        "at": "app/Http/Controllers/API/FetchSongPlayUrlController.php:27"
+      },
+      "needed_for": [
+        "Song playback",
+        "Song download",
+        "Radio playback"
+      ],
+      "what": "A signed address, or an audio token in the query, for streaming and downloads."
+    },
+    {
+      "interface": null,
+      "unit": "koel/koel",
+      "method": "api key",
+      "at": "routes/subsonic.php:126",
+      "has": "AuthenticateSubsonicRequests",
+      "checked_at": "app/Services/Subsonic/Authenticators/ApiKeyAuthenticator.php:27",
+      "account": {
+        "from": "seed",
+        "env": [],
+        "at": "app/Observers/UserObserver.php:35"
+      },
+      "needed_for": [
+        "Playback from a Subsonic client"
+      ],
+      "what": "The Subsonic API key that every account gets; koel:subsonic:apikey shows it."
+    },
+    {
+      "interface": null,
+      "unit": "koel/koel",
+      "method": "basic",
+      "at": "routes/subsonic.php:126",
+      "has": "AuthenticateSubsonicRequests",
+      "checked_at": "app/Services/Subsonic/Authenticators/PasswordAuthenticator.php:23",
+      "account": {
+        "from": "seed",
+        "env": [],
+        "at": "app/Console/Commands/InitCommand.php:219",
+        "user": "admin@koel.dev"
+      },
+      "needed_for": [
+        "Playback from a Subsonic client"
+      ],
+      "what": "E-mail with the password, or with a salted token, in the query of a Subsonic request."
+    },
+    {
+      "interface": null,
+      "unit": "koel/koel",
+      "method": "api key",
+      "at": "routes/api.base.php:371",
+      "has": "os.auth",
+      "checked_at": "app/Http/Middleware/ObjectStorageAuthenticate.php:17",
+      "account": {
+        "from": "none",
+        "env": [
+          "APP_KEY"
+        ],
+        "at": "app/Http/Middleware/ObjectStorageAuthenticate.php:17"
+      },
+      "needed_for": [
+        "Song import from an S3 bucket"
+      ],
+      "what": "The application key as a query parameter, for the Lambda function."
+    }
+  ],
+  "gaps": [
+    {
+      "class": "no_ui_tests",
+      "unit": "koel",
+      "what": "Web player, Remote control and Documentation site have no browser tests",
+      "why": "the Vitest tests run in jsdom; the only end-to-end workflow checks the proxy sign-in with curl"
+    },
+    {
+      "class": "no_tests",
+      "unit": "koel",
+      "what": "the documentation site has no tests",
+      "why": "docs holds pages and a VitePress theme; check-frontmatter.sh is a check of the pages that nothing calls"
+    },
+    {
+      "class": "no_debug",
+      "unit": "koel/koel",
+      "what": "no debug configuration",
+      "why": "no Xdebug setting or launch configuration is in the repository, and attaching to PHP needs an extension that the project does not name"
+    },
+    {
+      "class": "no_debug",
+      "unit": "koel",
+      "what": "no debug configuration",
+      "why": "the front end runs in the browser and .vscode has no launch.json"
+    },
+    {
+      "class": "port_not_declared",
+      "unit": "koel",
+      "what": "port of the Vite development server and of vitepress preview",
+      "why": "no file names them; the documentation gives 5173 for vitepress dev only"
+    },
+    {
+      "class": "other_kind",
+      "unit": "koel/koel",
+      "what": "composer cs, cs:fix, lint, analyze; the MCP server php artisan boost:mcp; php artisan koel:release and the other koel commands of maintenance",
+      "why": "format, lint, static analysis, agent tooling, release and administration are none of the five kinds"
+    },
+    {
+      "class": "other_kind",
+      "unit": "koel",
+      "what": "check, check:fix, typecheck, the commit hooks (vp staged, commitlint), docs/.vitepress/check-frontmatter.sh, and dev, which only prints that it was removed",
+      "why": "format, lint, types and commit checks are none of the five kinds"
+    },
+    {
+      "class": "other_kind",
+      "unit": "koel/koel",
+      "what": "the archive and draft-release steps of release.yml, and the license deactivation of the proxy test",
+      "why": "release and cleanup"
+    },
+    {
+      "class": "secret_in_source",
+      "unit": "koel/koel",
+      "what": "password of the default administrator, app/Models/User.php:110",
+      "why": "a constant of the code, printed by the installer and written in the documentation"
+    },
+    {
+      "class": "secret_in_source",
+      "unit": "koel/koel",
+      "what": "password of the demo accounts, app/Models/User.php:111",
+      "why": "a constant of the code"
+    },
+    {
+      "class": "secret_in_source",
+      "unit": "koel/koel",
+      "what": "database passwords of the test containers, .github/workflows/test-backend-mariadb.yml:39, :40, :54 and .github/workflows/test-backend-pgsql.yml:39, :53",
+      "why": "written in the workflow"
+    },
+    {
+      "class": "secret_in_source",
+      "unit": "koel/koel",
+      "what": "basic-auth password of the proxy test, .github/workflows/test-proxy-auth-e2e.yml:182",
+      "why": "written in the workflow"
+    },
+    {
+      "class": "secret_in_source",
+      "unit": "koel/koel",
+      "what": "application key and integration keys of the tests, phpunit.xml.dist:19, :33, :34, :38",
+      "why": "written in the test configuration"
+    },
+    {
+      "class": "external_account_required",
+      "unit": "koel/koel",
+      "what": "Koel Plus features (cloud storage, single sign-on, collaboration, assistant, events, themes) need a license of Lemon Squeezy; the proxy test needs KOEL_PLUS_LICENSE_KEY",
+      "why": "the license is validated by the service"
+    },
+    {
+      "class": "external_account_required",
+      "unit": "koel/koel",
+      "what": "Last.fm, Spotify, YouTube, Ticketmaster, IPinfo, Pusher, Dropbox, S3, Google, the OpenID Connect provider and the model providers need their own accounts",
+      "why": "each feature is off without its keys"
+    },
+    {
+      "class": "no_test_account",
+      "unit": "koel/koel",
+      "what": "no local account for Google, OpenID Connect, two-factor and passkey sign-in",
+      "why": "they need a person, a device or a third party"
+    },
+    {
+      "class": "outside_repository",
+      "unit": "koel/koel",
+      "what": "the Docker image, the AWS Lambda function and the mobile apps",
+      "why": "other repositories; the documentation names them"
+    },
+    {
+      "class": "outside_repository",
+      "unit": "koel/koel",
+      "what": "the standalone binary (./koel php-server) and the FrankenPHP run",
+      "why": "programs built or installed elsewhere; only documentation starts them"
+    },
+    {
+      "class": "not_established",
+      "unit": "koel/koel",
+      "what": "SFTP_PORT, SQS_PUBLIC_KEY, SQS_SECRET_KEY, SQS_QUEUE_PREFIX, SQS_QUEUE_NAME, SQS_QUEUE_REGION, SESSION_LIFETIME and FILESYSTEM_DISK in .env.example; QUEUE_DRIVER and CACHE_MEDIA in phpunit.xml.dist",
+      "why": "they are set, but no configuration file of the repository reads them"
+    },
+    {
+      "class": "not_established",
+      "unit": "koel/koel",
+      "what": "variables of the framework and of packages without a file here (Nightwatch, Ray, Sentry beyond its DSN, Laravel itself)",
+      "why": "they are read in the packages, which are not in the repository"
+    },
+    {
+      "class": "not_established",
+      "unit": "koel/koel",
+      "what": "whether php artisan dev also starts a log viewer or other processes",
+      "why": "the command is the framework's; the project registers only vp dev, and the documentation says web server, queue worker and Vite"
+    }
+  ]
+}

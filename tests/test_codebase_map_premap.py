@@ -874,7 +874,7 @@ def test_the_sdk_of_global_json_is_the_dotnet_toolchain(tmp_path):
 
 
 def test_the_bun_a_workflow_sets_up_is_the_bun_toolchain(tmp_path):
-    """real-app-full-stack-fastapi: Bun's version is only in its workflows, `oven-sh/setup-bun` with
+    """full-stack-fastapi: Bun's version is only in its workflows, `oven-sh/setup-bun` with
     `bun-version`, which Renovate's github-actions manager reports as the npm package `bun` (`uses-with`,
     known-actions/npm.ts); the action itself is no toolchain."""
     files = {"package.json": '{"name": "a", "scripts": {"test": "bun run --filter frontend test"}}\n'}
@@ -920,7 +920,7 @@ def test_the_packages_a_file_declares_give_no_fact_and_its_runtime_is_a_toolchai
 
 
 def test_an_image_tag_gives_the_version_renovates_docker_versioning_reads_and_one_without_stays_a_gap(tmp_path):
-    """mix-real-tududi's `FROM node:22-alpine`: Renovate's docker versioning reads a tag as a version, past a `v`, up
+    """tududi's `FROM node:22-alpine`: Renovate's docker versioning reads a tag as a version, past a `v`, up
     to the first hyphen, and a compatibility suffix, the image's variant: Node 22 on Alpine. A tag whose first part
     is no version, or that looks like a commit hash, stays as the file writes it, which no preparation installs."""
     from daodan.core import preparation
@@ -943,7 +943,7 @@ def test_an_image_tag_gives_the_version_renovates_docker_versioning_reads_and_on
 
 
 def test_a_dev_container_image_s_tag_gives_its_language_s_version_by_that_image_family_s_scheme(tmp_path):
-    """real-app-kotlinconf's devcontainer starts from mcr.microsoft.com/devcontainers/java:1-21. That family's tags
+    """kotlinconf's devcontainer starts from mcr.microsoft.com/devcontainers/java:1-21. That family's tags
     are `<image version>-<Java version>[-<OS>]` or `<Java version>[-<OS>]` (devcontainers/images, src/java/README.md:
     `3.1.9-11-bookworm`, `25-trixie`): Java 21, not the image's own 1."""
     def image(tag):

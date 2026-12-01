@@ -1,0 +1,2875 @@
+{
+  "schema": "daodan/real-graph-expected/v1",
+  "case": "kotlinconf",
+  "modules": [
+    {
+      "name": ":",
+      "root": ".",
+      "tool": "gradle",
+      "manifest": "build.gradle.kts",
+      "lockfile": "kotlin-js-store/yarn.lock",
+      "languages": [
+        "kotlin",
+        "shell"
+      ],
+      "toolchains": [
+        {
+          "tool": "gradle",
+          "version": "9.9.1",
+          "declared_in": "gradle/wrapper/gradle-wrapper.properties:4"
+        },
+        {
+          "tool": "java",
+          "version": "21",
+          "declared_in": ".github/workflows/build-all.yml:23"
+        },
+        {
+          "tool": "node",
+          "version": "22.22.0",
+          "declared_in": "build.gradle.kts:24"
+        }
+      ],
+      "technologies": [
+        "gradle",
+        "gradle version catalog",
+        "kotlin gradle plugin"
+      ],
+      "note": "virtual root: every plugin is applied with apply false; it pins Node.js for the JS and Wasm targets and applies gradle/releases.gradle.kts (tasks prepareRelease and updateVersion); the second lockfile is kotlin-js-store/wasm/yarn.lock"
+    },
+    {
+      "name": ":core",
+      "root": "core",
+      "tool": "gradle",
+      "manifest": "core/build.gradle.kts",
+      "lockfile": null,
+      "languages": [
+        "kotlin"
+      ],
+      "toolchains": [
+        {
+          "tool": "java",
+          "version": "21",
+          "declared_in": "core/build.gradle.kts:47"
+        },
+        {
+          "tool": "kotlin",
+          "version": "2.5.0-RC",
+          "declared_in": "gradle/libs.versions.toml:25"
+        },
+        {
+          "tool": "android-sdk",
+          "version": "37",
+          "declared_in": "gradle/libs.versions.toml:4"
+        }
+      ],
+      "technologies": [
+        "kotlin-multiplatform",
+        "kotlinx-serialization",
+        "kotlinx-datetime",
+        "android"
+      ],
+      "targets": [
+        "android",
+        "jvm",
+        "iosArm64",
+        "iosSimulatorArm64",
+        "wasmJs",
+        "js"
+      ]
+    },
+    {
+      "name": ":backend",
+      "root": "backend",
+      "tool": "gradle",
+      "manifest": "backend/build.gradle.kts",
+      "lockfile": null,
+      "languages": [
+        "kotlin",
+        "sql"
+      ],
+      "toolchains": [
+        {
+          "tool": "java",
+          "version": "21",
+          "declared_in": ".github/workflows/build-all.yml:97"
+        },
+        {
+          "tool": "kotlin",
+          "version": "2.5.0-RC",
+          "declared_in": "gradle/libs.versions.toml:25"
+        }
+      ],
+      "technologies": [
+        "ktor",
+        "ktor client",
+        "netty",
+        "exposed",
+        "koin",
+        "kotlinx-serialization",
+        "hikaricp",
+        "postgresql",
+        "h2",
+        "logback",
+        "jib",
+        "kotlin-test",
+        "kotlin power-assert",
+        "junit platform"
+      ]
+    },
+    {
+      "name": ":app",
+      "root": "app",
+      "tool": "gradle",
+      "manifest": null,
+      "lockfile": null,
+      "languages": [],
+      "toolchains": [],
+      "technologies": [],
+      "note": "the intermediate project that include(\":app:shared\") and its siblings create: no build file, no sources of its own"
+    },
+    {
+      "name": ":app:shared",
+      "root": "app/shared",
+      "tool": "gradle",
+      "manifest": "app/shared/build.gradle.kts",
+      "lockfile": null,
+      "languages": [
+        "kotlin",
+        "markup"
+      ],
+      "toolchains": [
+        {
+          "tool": "java",
+          "version": "21",
+          "declared_in": "app/shared/build.gradle.kts:149"
+        },
+        {
+          "tool": "kotlin",
+          "version": "2.5.0-RC",
+          "declared_in": "gradle/libs.versions.toml:25"
+        },
+        {
+          "tool": "android-sdk",
+          "version": "37",
+          "declared_in": "gradle/libs.versions.toml:4"
+        }
+      ],
+      "technologies": [
+        "kotlin-multiplatform",
+        "compose-multiplatform",
+        "android",
+        "metro",
+        "ktor client",
+        "kotlinx-coroutines",
+        "kotlinx-serialization",
+        "kotlinx-datetime",
+        "androidx navigation3",
+        "navigation3-browser",
+        "androidx lifecycle",
+        "androidx preference",
+        "coil",
+        "multiplatform-settings",
+        "kmpnotifier",
+        "firebase messaging",
+        "okio",
+        "androidsvg",
+        "doistx-normalize",
+        "@js-joda/timezone",
+        "kotlin-browser",
+        "aboutlibraries",
+        "kotlin-test",
+        "kotlin power-assert"
+      ],
+      "targets": [
+        "android",
+        "jvm",
+        "iosArm64",
+        "iosSimulatorArm64",
+        "wasmJs",
+        "js"
+      ]
+    },
+    {
+      "name": ":app:ui-components",
+      "root": "app/ui-components",
+      "tool": "gradle",
+      "manifest": "app/ui-components/build.gradle.kts",
+      "lockfile": null,
+      "languages": [
+        "kotlin",
+        "markup"
+      ],
+      "toolchains": [
+        {
+          "tool": "java",
+          "version": "21",
+          "declared_in": "app/ui-components/build.gradle.kts:81"
+        },
+        {
+          "tool": "kotlin",
+          "version": "2.5.0-RC",
+          "declared_in": "gradle/libs.versions.toml:25"
+        },
+        {
+          "tool": "android-sdk",
+          "version": "37",
+          "declared_in": "gradle/libs.versions.toml:4"
+        }
+      ],
+      "technologies": [
+        "kotlin-multiplatform",
+        "compose-multiplatform",
+        "android",
+        "coil",
+        "ktor client",
+        "multiplatform-markdown-renderer",
+        "androidx lifecycle"
+      ],
+      "targets": [
+        "android",
+        "jvm",
+        "iosArm64",
+        "iosSimulatorArm64",
+        "wasmJs",
+        "js"
+      ]
+    },
+    {
+      "name": ":app:androidApp",
+      "root": "app/androidApp",
+      "tool": "gradle",
+      "manifest": "app/androidApp/build.gradle.kts",
+      "lockfile": null,
+      "languages": [
+        "kotlin",
+        "markup"
+      ],
+      "toolchains": [
+        {
+          "tool": "java",
+          "version": "21",
+          "declared_in": ".github/workflows/build-all.yml:53"
+        },
+        {
+          "tool": "android-sdk",
+          "version": "37",
+          "declared_in": "gradle/libs.versions.toml:4"
+        },
+        {
+          "tool": "android gradle plugin",
+          "version": "9.3.3",
+          "declared_in": "gradle/libs.versions.toml:3"
+        }
+      ],
+      "technologies": [
+        "android",
+        "compose-multiplatform",
+        "metro",
+        "google-services",
+        "firebase messaging",
+        "androidx activity",
+        "androidx splashscreen",
+        "androidx navigation3",
+        "proguard",
+        "junit"
+      ]
+    },
+    {
+      "name": ":app:desktopApp",
+      "root": "app/desktopApp",
+      "tool": "gradle",
+      "manifest": "app/desktopApp/build.gradle.kts",
+      "lockfile": null,
+      "languages": [
+        "kotlin",
+        "markup"
+      ],
+      "toolchains": [
+        {
+          "tool": "java",
+          "version": "21",
+          "declared_in": "app/desktopApp/build.gradle.kts:16"
+        },
+        {
+          "tool": "kotlin",
+          "version": "2.5.0-RC",
+          "declared_in": "gradle/libs.versions.toml:25"
+        }
+      ],
+      "technologies": [
+        "compose-multiplatform",
+        "compose desktop",
+        "metro",
+        "kotlinx-coroutines swing",
+        "proguard"
+      ]
+    },
+    {
+      "name": ":app:webApp",
+      "root": "app/webApp",
+      "tool": "gradle",
+      "manifest": "app/webApp/build.gradle.kts",
+      "lockfile": "kotlin-js-store/wasm/yarn.lock",
+      "languages": [
+        "kotlin",
+        "markup",
+        "javascript"
+      ],
+      "toolchains": [
+        {
+          "tool": "node",
+          "version": "22.22.0",
+          "declared_in": "build.gradle.kts:24"
+        },
+        {
+          "tool": "kotlin",
+          "version": "2.5.0-RC",
+          "declared_in": "gradle/libs.versions.toml:25"
+        }
+      ],
+      "technologies": [
+        "kotlin-multiplatform",
+        "kotlin/wasm",
+        "kotlin/js",
+        "compose-multiplatform",
+        "metro",
+        "webpack",
+        "service worker"
+      ],
+      "targets": [
+        "wasmJs",
+        "js"
+      ]
+    },
+    {
+      "name": ":app:adminApp",
+      "root": "app/adminApp",
+      "tool": "gradle",
+      "manifest": "app/adminApp/build.gradle.kts",
+      "lockfile": "kotlin-js-store/yarn.lock",
+      "languages": [
+        "kotlin",
+        "markup",
+        "css"
+      ],
+      "toolchains": [
+        {
+          "tool": "node",
+          "version": "22.22.0",
+          "declared_in": "build.gradle.kts:24"
+        },
+        {
+          "tool": "kotlin",
+          "version": "2.5.0-RC",
+          "declared_in": "gradle/libs.versions.toml:25"
+        }
+      ],
+      "technologies": [
+        "kotlin-multiplatform",
+        "kotlin/js",
+        "compose html",
+        "ktor client",
+        "kotlinx-coroutines",
+        "kotlinx-serialization",
+        "webpack"
+      ],
+      "targets": [
+        "js"
+      ]
+    },
+    {
+      "name": "iosApp",
+      "root": "app/iosApp",
+      "tool": "xcode",
+      "manifest": "app/iosApp/KotlinConf.xcodeproj/project.pbxproj",
+      "lockfile": "app/iosApp/KotlinConf.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+      "languages": [
+        "swift"
+      ],
+      "toolchains": [
+        {
+          "tool": "xcode",
+          "version": "26.2",
+          "declared_in": ".github/workflows/build-all.yml:69"
+        },
+        {
+          "tool": "swift",
+          "version": "5.0",
+          "declared_in": "app/iosApp/KotlinConf.xcodeproj/project.pbxproj:379"
+        },
+        {
+          "tool": "java",
+          "version": "21",
+          "declared_in": ".github/workflows/build-all.yml:67"
+        }
+      ],
+      "technologies": [
+        "swiftui",
+        "firebase ios sdk",
+        "kotlin-multiplatform framework shared",
+        "swift package manager"
+      ],
+      "scheme": "KotlinConfAppScheme"
+    },
+    {
+      "name": "KotlinMultiplatformLinkedPackage",
+      "root": "app/iosApp/KotlinMultiplatformLinkedPackage",
+      "tool": "swiftpm",
+      "manifest": "app/iosApp/KotlinMultiplatformLinkedPackage/Package.swift",
+      "lockfile": null,
+      "languages": [],
+      "toolchains": [
+        {
+          "tool": "swift",
+          "version": "5.9",
+          "declared_in": "app/iosApp/KotlinMultiplatformLinkedPackage/Package.swift:1"
+        }
+      ],
+      "technologies": [
+        "swift package manager"
+      ],
+      "note": "written by the Kotlin Gradle plugin for the SwiftPM dependencies of :app:shared: empty Objective-C stubs"
+    },
+    {
+      "name": "io_github_mirzemehdi_kmpnotifier_push_firebase_2_0_2",
+      "root": "app/iosApp/KotlinMultiplatformLinkedPackage/subpackages/io_github_mirzemehdi_kmpnotifier_push_firebase_2_0_2",
+      "tool": "swiftpm",
+      "manifest": "app/iosApp/KotlinMultiplatformLinkedPackage/subpackages/io_github_mirzemehdi_kmpnotifier_push_firebase_2_0_2/Package.swift",
+      "lockfile": null,
+      "languages": [],
+      "toolchains": [
+        {
+          "tool": "swift",
+          "version": "5.9",
+          "declared_in": "app/iosApp/KotlinMultiplatformLinkedPackage/subpackages/io_github_mirzemehdi_kmpnotifier_push_firebase_2_0_2/Package.swift:1"
+        }
+      ],
+      "technologies": [
+        "swift package manager",
+        "firebase ios sdk"
+      ],
+      "note": "generated stub named after the Maven coordinate io.github.mirzemehdi:kmpnotifier-push-firebase:2.0.2; it asks for FirebaseMessaging"
+    }
+  ],
+  "module_edges": [
+    {
+      "from": ":backend",
+      "to": ":core",
+      "kind": "gradle project dependency",
+      "at": "backend/build.gradle.kts:25"
+    },
+    {
+      "from": ":backend",
+      "to": ":app:adminApp",
+      "kind": "static assets packed at build time",
+      "at": "backend/build.gradle.kts:91",
+      "via": "configuration adminPanel takes adminDistribution (jsBrowserDistribution) into resources admin/",
+      "declared_in": [
+        "app/adminApp/build.gradle.kts:46",
+        "backend/build.gradle.kts:95"
+      ]
+    },
+    {
+      "from": ":app:shared",
+      "to": ":core",
+      "kind": "gradle project dependency",
+      "at": "app/shared/build.gradle.kts:57"
+    },
+    {
+      "from": ":app:shared",
+      "to": ":app:ui-components",
+      "kind": "gradle project dependency",
+      "at": "app/shared/build.gradle.kts:58"
+    },
+    {
+      "from": ":app:androidApp",
+      "to": ":app:shared",
+      "kind": "gradle project dependency",
+      "at": "app/androidApp/build.gradle.kts:18"
+    },
+    {
+      "from": ":app:desktopApp",
+      "to": ":app:shared",
+      "kind": "gradle project dependency",
+      "at": "app/desktopApp/build.gradle.kts:10"
+    },
+    {
+      "from": ":app:webApp",
+      "to": ":app:shared",
+      "kind": "gradle project dependency",
+      "at": "app/webApp/build.gradle.kts:32"
+    },
+    {
+      "from": ":app:adminApp",
+      "to": ":core",
+      "kind": "gradle project dependency",
+      "at": "app/adminApp/build.gradle.kts:26"
+    },
+    {
+      "from": "iosApp",
+      "to": ":app:shared",
+      "kind": "native framework",
+      "at": "app/iosApp/iosApp/ContentView.swift:2",
+      "via": "the Compile Kotlin build phase runs ./gradlew :app:shared:embedAndSignAppleFrameworkForXcode; Swift imports the framework as shared",
+      "declared_in": [
+        "app/iosApp/KotlinConf.xcodeproj/project.pbxproj:205",
+        "app/shared/build.gradle.kts:48"
+      ]
+    },
+    {
+      "from": "iosApp",
+      "to": "KotlinMultiplatformLinkedPackage",
+      "kind": "local swift package",
+      "at": "app/iosApp/KotlinConf.xcodeproj/project.pbxproj:162"
+    },
+    {
+      "from": "KotlinMultiplatformLinkedPackage",
+      "to": "io_github_mirzemehdi_kmpnotifier_push_firebase_2_0_2",
+      "kind": "local swift package",
+      "at": "app/iosApp/KotlinMultiplatformLinkedPackage/Package.swift:16"
+    },
+    {
+      "from": ":app:shared",
+      "to": ":backend",
+      "kind": "http",
+      "at": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/di/AppBindings.kt:99",
+      "via": "URLs.PRODUCTION_URL, or URLs.STAGING_URL when the stored flags differ from the platform's; never a local address",
+      "declared_in": [
+        "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/URLs.kt:6",
+        "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/URLs.kt:5"
+      ]
+    },
+    {
+      "from": ":app:adminApp",
+      "to": ":backend",
+      "kind": "http",
+      "at": "app/adminApp/src/jsMain/kotlin/org/jetbrains/kotlinconf/admin/AdminApi.kt:23",
+      "via": "window.location.origin: the backend that serves the page"
+    }
+  ],
+  "externals": [
+    {
+      "name": "Sessionize",
+      "type": "servizio o API",
+      "url": "https://sessionize.com/api/v2/<event>/view/All and https://sessionize.com/image/",
+      "declared_in": [
+        "backend/src/main/resources/application.yaml:14",
+        "backend/src/main/resources/application.yaml:15"
+      ],
+      "used_by": [
+        "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/services/SessionizeService.kt::SessionizeService.synchronizeWithSessionize",
+        "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/services/SessionizeService.kt::SessionizeService.fetchImage"
+      ]
+    },
+    {
+      "registry": "firebase.messaging",
+      "type": "servizio o API",
+      "declared_in": [
+        "gradle/libs.versions.toml:69",
+        "app/shared/build.gradle.kts:91",
+        "app/androidApp/build.gradle.kts:7",
+        "app/iosApp/KotlinConf.xcodeproj/project.pbxproj:461",
+        "app/iosApp/KotlinMultiplatformLinkedPackage/subpackages/io_github_mirzemehdi_kmpnotifier_push_firebase_2_0_2/Package.swift:26"
+      ],
+      "used_by": [
+        "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/AppInit.kt::initNotifier",
+        "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/ConferenceService.kt:113",
+        "app/iosApp/iosApp/iOSApp.swift:43",
+        "app/iosApp/iosApp/iOSApp.swift:63",
+        "app/shared/src/iosMain/kotlin/org/jetbrains/kotlinconf/IOSNotifications.kt::handleRemoteNotification"
+      ]
+    },
+    {
+      "registry": "postgresql",
+      "type": "database",
+      "declared_in": [
+        "backend/build.gradle.kts:51",
+        "gradle/libs.versions.toml:110",
+        "backend/src/main/resources/application.yaml:24"
+      ],
+      "used_by": [
+        "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/repositories/KotlinConfRepository.kt::KotlinConfRepository"
+      ]
+    },
+    {
+      "registry": "h2",
+      "type": "database",
+      "declared_in": [
+        "backend/build.gradle.kts:50",
+        "gradle/libs.versions.toml:65"
+      ],
+      "used_by": [
+        "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/repositories/KotlinConfRepository.kt:50",
+        "backend/src/test/kotlin/MigrationRunnerTest.kt::MigrationRunnerTest",
+        "backend/src/test/kotlin/MigrationV002Test.kt::MigrationV002Test"
+      ]
+    },
+    {
+      "registry": "heroku",
+      "type": "servizio o API",
+      "declared_in": [
+        "Procfile:1",
+        "app.json:5"
+      ],
+      "used_by": []
+    },
+    {
+      "registry": "github.pages",
+      "type": "servizio o API",
+      "url": "https://jetbrains.github.io/kotlinconf-app/",
+      "declared_in": [
+        ".github/workflows/web-deploy.yml:56",
+        "README.md:18"
+      ],
+      "used_by": []
+    },
+    {
+      "registry": "github.actions",
+      "type": "servizio o API",
+      "declared_in": [
+        ".github/workflows/build-all.yml",
+        ".github/workflows/web-deploy.yml"
+      ],
+      "used_by": []
+    }
+  ],
+  "entry_points": {
+    "route": [
+      {
+        "module": ":backend",
+        "method": "GET",
+        "path": "/healthz",
+        "handler": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/RoutesModule.kt::routesModule",
+        "at": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/RoutesModule.kt:22",
+        "auth": "none"
+      },
+      {
+        "module": ":backend",
+        "method": "GET",
+        "path": "/time",
+        "literal": "\"time\"",
+        "handler": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/TimeRoutes.kt::timeRoutes",
+        "at": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/TimeRoutes.kt:21",
+        "auth": "none"
+      },
+      {
+        "module": ":backend",
+        "method": "POST",
+        "path": "/time/{timestamp}",
+        "literal": "\"time/{timestamp}\"",
+        "handler": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/TimeRoutes.kt::timeRoutes",
+        "at": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/TimeRoutes.kt:24",
+        "auth": "admin token",
+        "middleware": [
+          "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/utils.kt::checkAdminKey"
+        ]
+      },
+      {
+        "module": ":backend",
+        "method": "POST",
+        "path": "/sessionizeSync",
+        "literal": "\"sessionizeSync\"",
+        "handler": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/AdminRoutes.kt::adminRoutes",
+        "at": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/AdminRoutes.kt:17",
+        "auth": "admin token",
+        "middleware": [
+          "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/utils.kt::checkAdminKey"
+        ]
+      },
+      {
+        "module": ":backend",
+        "method": "GET",
+        "path": "/admin",
+        "kind": "static resources of the classpath folder admin, index.html by default, and every path below",
+        "handler": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/AdminPanelRoutes.kt::adminPanelRoutes",
+        "at": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/AdminPanelRoutes.kt:11",
+        "static": "app/adminApp/src/jsMain/resources/index.html",
+        "auth": "none"
+      },
+      {
+        "module": ":backend",
+        "method": "GET",
+        "path": "/config",
+        "literal": "\"config\"",
+        "handler": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/ConfigRoutes.kt::configRoutes",
+        "at": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/ConfigRoutes.kt:17",
+        "auth": "none"
+      },
+      {
+        "module": ":backend",
+        "method": "POST",
+        "path": "/{year}/sign",
+        "literal": "post(\"sign\")",
+        "handler": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/UserRoutes.kt::userRoutes",
+        "at": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/UserRoutes.kt:24",
+        "mounted_under": "/{year}",
+        "auth": "none: the body is the user id to register"
+      },
+      {
+        "module": ":backend",
+        "method": "GET",
+        "path": "/{year}/sign",
+        "literal": "get(\"sign\")",
+        "handler": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/UserRoutes.kt::userRoutes",
+        "at": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/UserRoutes.kt:39",
+        "mounted_under": "/{year}",
+        "auth": "user token",
+        "middleware": [
+          "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/utils.kt::validatePrincipal"
+        ]
+      },
+      {
+        "module": ":backend",
+        "method": "GET",
+        "path": "/{year}/conference",
+        "literal": "get(\"conference\")",
+        "handler": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/ScheduleRoutes.kt::scheduleRoutes",
+        "at": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/ScheduleRoutes.kt:28",
+        "mounted_under": "/{year}",
+        "auth": "none"
+      },
+      {
+        "module": ":backend",
+        "method": "GET",
+        "path": "/{year}/vote",
+        "literal": "get {",
+        "handler": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/VotingRoutes.kt::votingRoutes",
+        "at": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/VotingRoutes.kt:41",
+        "mounted_under": "/{year} then route(\"vote\")",
+        "auth": "user token",
+        "middleware": [
+          "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/utils.kt::validatePrincipal"
+        ]
+      },
+      {
+        "module": ":backend",
+        "method": "POST",
+        "path": "/{year}/vote",
+        "literal": "post {",
+        "handler": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/VotingRoutes.kt::votingRoutes",
+        "at": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/VotingRoutes.kt:47",
+        "mounted_under": "/{year} then route(\"vote\")",
+        "auth": "user token; only for the current year",
+        "middleware": [
+          "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/utils.kt::validatePrincipal"
+        ]
+      },
+      {
+        "module": ":backend",
+        "method": "GET",
+        "path": "/{year}/vote/all",
+        "literal": "get(\"all\")",
+        "handler": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/VotingRoutes.kt::votingRoutes",
+        "at": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/VotingRoutes.kt:79",
+        "mounted_under": "/{year} then route(\"vote\")",
+        "auth": "admin token",
+        "middleware": [
+          "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/utils.kt::checkAdminKey"
+        ]
+      },
+      {
+        "module": ":backend",
+        "method": "POST",
+        "path": "/{year}/feedback",
+        "literal": "post {",
+        "handler": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/VotingRoutes.kt::votingRoutes",
+        "at": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/VotingRoutes.kt:88",
+        "mounted_under": "/{year} then route(\"feedback\")",
+        "auth": "user token; only for the current year",
+        "middleware": [
+          "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/utils.kt::validatePrincipal"
+        ]
+      },
+      {
+        "module": ":backend",
+        "method": "GET",
+        "path": "/{year}/feedback/summary",
+        "literal": "get(\"summary\")",
+        "handler": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/VotingRoutes.kt::votingRoutes",
+        "at": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/VotingRoutes.kt:111",
+        "mounted_under": "/{year} then route(\"feedback\")",
+        "auth": "admin token",
+        "middleware": [
+          "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/utils.kt::checkAdminKey"
+        ]
+      },
+      {
+        "module": ":backend",
+        "method": "GET",
+        "path": "/{year}/sessionize/image/{imageId}",
+        "literal": "\"sessionize/image/{imageId}\"",
+        "handler": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/ImageProxyRoutes.kt::imageProxyRoutes",
+        "at": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/ImageProxyRoutes.kt:20",
+        "mounted_under": "/{year}",
+        "auth": "none"
+      },
+      {
+        "module": ":backend",
+        "method": "GET",
+        "path": "/{year}/conference-info",
+        "literal": "\"conference-info\"",
+        "handler": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/ConferenceInfoRoutes.kt::conferenceInfoRoutes",
+        "at": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/ConferenceInfoRoutes.kt:31",
+        "mounted_under": "/{year}",
+        "auth": "none"
+      },
+      {
+        "module": ":backend",
+        "method": "GET",
+        "path": "/{year}/partner-logos/{filename}",
+        "literal": "\"partner-logos/{filename}\"",
+        "handler": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/ConferenceInfoRoutes.kt::conferenceInfoRoutes",
+        "at": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/ConferenceInfoRoutes.kt:37",
+        "mounted_under": "/{year}",
+        "auth": "none"
+      },
+      {
+        "module": ":backend",
+        "method": "GET",
+        "path": "/{year}/maps/{filename}",
+        "literal": "\"maps/{filename}\"",
+        "handler": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/ConferenceInfoRoutes.kt::conferenceInfoRoutes",
+        "at": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/ConferenceInfoRoutes.kt:44",
+        "mounted_under": "/{year}",
+        "auth": "none"
+      },
+      {
+        "module": ":backend",
+        "method": "GET",
+        "path": "/{year}/golden-kodee",
+        "literal": "\"golden-kodee\"",
+        "handler": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/GoldenKodeeRoutes.kt::goldenKodeeRoutes",
+        "at": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/GoldenKodeeRoutes.kt:22",
+        "mounted_under": "/{year}",
+        "auth": "none"
+      },
+      {
+        "module": ":backend",
+        "method": "GET",
+        "path": "/{year}/documents/{name}",
+        "literal": "\"documents/{name}\"",
+        "handler": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/DocumentsRoutes.kt::documentsRoutes",
+        "at": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/DocumentsRoutes.kt:23",
+        "mounted_under": "/{year}",
+        "auth": "none"
+      }
+    ],
+    "page": [
+      {
+        "module": ":app:shared",
+        "title": "Privacy notice",
+        "route": "StartPrivacyNoticeScreen",
+        "also": "AppPrivacyNoticePrompt (NavHost.kt:435), with confirmation required",
+        "rendered_by": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/screens/AppPrivacyNoticePrompt.kt::AppPrivacyNoticePrompt",
+        "at": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/navigation/NavHost.kt:245",
+        "view_model": "PrivacyNoticeViewModel",
+        "start": "the first screen until onboarding is complete"
+      },
+      {
+        "module": ":app:shared",
+        "title": "Notifications",
+        "route": "StartNotificationsScreen",
+        "rendered_by": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/screens/StartNotificationsScreen.kt::StartNotificationsScreen",
+        "at": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/navigation/NavHost.kt:266",
+        "view_model": "StartNotificationsViewModel"
+      },
+      {
+        "module": ":app:shared",
+        "title": "Schedule",
+        "route": "ScheduleScreen",
+        "top_level": true,
+        "rendered_by": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/screens/ScheduleScreen.kt::ScheduleScreen",
+        "at": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/navigation/NavHost.kt:274",
+        "view_model": "ScheduleViewModel",
+        "start": "the first screen once onboarding is complete"
+      },
+      {
+        "module": ":app:shared",
+        "title": "Speakers",
+        "route": "SpeakersScreen",
+        "top_level": true,
+        "rendered_by": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/screens/SpeakersScreen.kt::SpeakersScreen",
+        "at": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/navigation/NavHost.kt:286",
+        "view_model": "SpeakersViewModel"
+      },
+      {
+        "module": ":app:shared",
+        "title": "Golden Kodee",
+        "route": "GoldenKodeeScreen",
+        "top_level": true,
+        "rendered_by": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/screens/GoldenKodeeScreen.kt::GoldenKodeeScreen",
+        "at": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/navigation/NavHost.kt:292",
+        "view_model": "GoldenKodeeViewModel"
+      },
+      {
+        "module": ":app:shared",
+        "title": "Golden Kodee (Finalist or Winner)",
+        "route": "GoldenKodeeFinalistScreen(categoryId, nomineeId)",
+        "rendered_by": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/screens/GoldenKodeeFinalistScreen.kt::GoldenKodeeFinalistScreen",
+        "at": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/navigation/NavHost.kt:300",
+        "view_model": "GoldenKodeeFinalistViewModel"
+      },
+      {
+        "module": ":app:shared",
+        "title": "Map",
+        "route": "MapScreen",
+        "top_level": true,
+        "rendered_by": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/screens/MapScreen.kt::MapScreen",
+        "at": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/navigation/NavHost.kt:308",
+        "view_model": "MapViewModel"
+      },
+      {
+        "module": ":app:shared",
+        "title": "Map (one room)",
+        "route": "NestedMapScreen(roomName)",
+        "rendered_by": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/screens/MapScreen.kt::NestedMapScreen",
+        "at": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/navigation/NavHost.kt:451",
+        "view_model": "MapViewModel"
+      },
+      {
+        "module": ":app:shared",
+        "title": "Info",
+        "route": "InfoScreen",
+        "top_level": true,
+        "rendered_by": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/screens/InfoScreen.kt::InfoScreen",
+        "at": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/navigation/NavHost.kt:315",
+        "view_model": "InfoViewModel"
+      },
+      {
+        "module": ":app:shared",
+        "title": "Speaker",
+        "route": "SpeakerDetailScreen(speakerId)",
+        "rendered_by": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/screens/SpeakerDetailScreen.kt::SpeakerDetailScreen",
+        "at": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/navigation/NavHost.kt:331",
+        "view_model": "SpeakerDetailViewModel"
+      },
+      {
+        "module": ":app:shared",
+        "title": "Session",
+        "route": "SessionScreen(sessionId)",
+        "rendered_by": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/screens/SessionScreen.kt::SessionScreen",
+        "at": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/navigation/NavHost.kt:338",
+        "view_model": "SessionViewModel, FeedbackViewModel"
+      },
+      {
+        "module": ":app:shared",
+        "title": "About the app",
+        "route": "AboutAppScreen",
+        "rendered_by": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/screens/AboutAppScreen.kt::AboutAppScreen",
+        "at": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/navigation/NavHost.kt:352"
+      },
+      {
+        "module": ":app:shared",
+        "title": "Licenses",
+        "route": "LicensesScreen",
+        "rendered_by": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/screens/licenses/LicenseScreens.kt::LicensesScreen",
+        "at": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/navigation/NavHost.kt:365",
+        "view_model": "LicensesViewModel"
+      },
+      {
+        "module": ":app:shared",
+        "title": "{licenseName}",
+        "route": "SingleLicenseScreen(licenseName, licenseText)",
+        "rendered_by": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/screens/licenses/LicenseScreens.kt::SingleLicenseScreen",
+        "at": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/navigation/NavHost.kt:373"
+      },
+      {
+        "module": ":app:shared",
+        "title": "About the conference",
+        "route": "AboutConferenceScreen",
+        "rendered_by": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/screens/AboutConference.kt::AboutConference",
+        "at": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/navigation/NavHost.kt:380",
+        "view_model": "AboutConferenceViewModel"
+      },
+      {
+        "module": ":app:shared",
+        "title": "Code of Conduct",
+        "route": "CodeOfConductScreen",
+        "rendered_by": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/screens/CodeOfConduct.kt::CodeOfConduct",
+        "at": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/navigation/NavHost.kt:390",
+        "view_model": "DocumentsViewModel",
+        "document": "documents/code-of-conduct.md"
+      },
+      {
+        "module": ":app:shared",
+        "title": "Settings",
+        "route": "SettingsScreen",
+        "rendered_by": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/screens/SettingsScreen.kt::SettingsScreen",
+        "at": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/navigation/NavHost.kt:393",
+        "view_model": "SettingsViewModel"
+      },
+      {
+        "module": ":app:shared",
+        "title": "Privacy Notice (KotlinConf 2025 Privacy Notice for Visitors)",
+        "route": "VisitorPrivacyNoticeScreen",
+        "rendered_by": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/screens/VisitorPrivacyNotice.kt::VisitorPrivacyNotice",
+        "at": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/navigation/NavHost.kt:396",
+        "view_model": "DocumentsViewModel"
+      },
+      {
+        "module": ":app:shared",
+        "title": "Privacy Notice (KotlinConf App Privacy Notice)",
+        "route": "AppPrivacyNoticeScreen",
+        "rendered_by": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/screens/AppPrivacyNotice.kt::AppPrivacyNotice",
+        "at": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/navigation/NavHost.kt:399",
+        "view_model": "DocumentsViewModel"
+      },
+      {
+        "module": ":app:shared",
+        "title": "General Terms and Conditions",
+        "route": "TermsOfUseScreen",
+        "rendered_by": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/screens/VisitorTermsOfUse.kt::VisitorTermsOfUse",
+        "at": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/navigation/NavHost.kt:405",
+        "view_model": "DocumentsViewModel"
+      },
+      {
+        "module": ":app:shared",
+        "title": "Terms of Use (KotlinConf App Terms of Use)",
+        "route": "AppTermsOfUseScreen",
+        "rendered_by": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/screens/AppTermsOfUse.kt::AppTermsOfUse",
+        "at": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/navigation/NavHost.kt:412",
+        "view_model": "DocumentsViewModel"
+      },
+      {
+        "module": ":app:shared",
+        "title": "Partners",
+        "route": "PartnersScreen",
+        "rendered_by": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/screens/PartnersScreen.kt::PartnersScreen",
+        "at": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/navigation/NavHost.kt:420",
+        "view_model": "PartnersViewModel"
+      },
+      {
+        "module": ":app:shared",
+        "title": "Partner",
+        "route": "PartnerDetailScreen(partnerId)",
+        "rendered_by": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/screens/PartnerDetailScreen.kt::PartnerDetailScreen",
+        "at": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/navigation/NavHost.kt:428",
+        "view_model": "PartnerDetailViewModel"
+      },
+      {
+        "module": ":app:shared",
+        "title": "Developer Menu",
+        "route": "DeveloperMenuScreen(skipWarningDelay)",
+        "rendered_by": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/screens/DeveloperMenuScreen.kt::DeveloperMenuScreen",
+        "at": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/navigation/NavHost.kt:444"
+      },
+      {
+        "module": ":app:adminApp",
+        "title": "KotlinConf Admin",
+        "template": "app/adminApp/src/jsMain/resources/index.html",
+        "route": "/admin",
+        "rendered_by": "app/adminApp/src/jsMain/kotlin/org/jetbrains/kotlinconf/admin/Main.kt::AdminApp",
+        "at": "app/adminApp/src/jsMain/kotlin/org/jetbrains/kotlinconf/admin/Main.kt:60"
+      },
+      {
+        "module": ":app:adminApp",
+        "title": "Overview (state Screen.Overview, no address of its own)",
+        "rendered_by": "app/adminApp/src/jsMain/kotlin/org/jetbrains/kotlinconf/admin/OverviewScreen.kt::OverviewScreen",
+        "at": "app/adminApp/src/jsMain/kotlin/org/jetbrains/kotlinconf/admin/Main.kt:70"
+      },
+      {
+        "module": ":app:adminApp",
+        "title": "User (state Screen.User, no address of its own)",
+        "rendered_by": "app/adminApp/src/jsMain/kotlin/org/jetbrains/kotlinconf/admin/UserScreen.kt::UserScreen",
+        "at": "app/adminApp/src/jsMain/kotlin/org/jetbrains/kotlinconf/admin/Main.kt:76"
+      }
+    ],
+    "action": [
+      {
+        "label": "Schedule (tab)",
+        "in": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/navigation/NavScaffold.kt",
+        "at": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/navigation/NavScaffold.kt:60",
+        "does": "activates the top-level route ScheduleScreen"
+      },
+      {
+        "label": "Speakers (tab)",
+        "in": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/navigation/NavScaffold.kt",
+        "at": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/navigation/NavScaffold.kt:66",
+        "does": "activates the top-level route SpeakersScreen"
+      },
+      {
+        "label": "Golden Kodee (tab)",
+        "in": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/navigation/NavScaffold.kt",
+        "at": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/navigation/NavScaffold.kt:72",
+        "does": "activates the top-level route GoldenKodeeScreen; shown only when Golden Kodee data exists"
+      },
+      {
+        "label": "Map (tab)",
+        "in": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/navigation/NavScaffold.kt",
+        "at": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/navigation/NavScaffold.kt:78",
+        "does": "activates the top-level route MapScreen"
+      },
+      {
+        "label": "Info (tab)",
+        "in": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/navigation/NavScaffold.kt",
+        "at": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/navigation/NavScaffold.kt:84",
+        "does": "activates the top-level route InfoScreen"
+      },
+      {
+        "label": "Accept",
+        "in": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/screens/AppPrivacyNoticePrompt.kt",
+        "at": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/screens/AppPrivacyNoticePrompt.kt:168",
+        "does": "POST /{year}/sign with the installation id, then stores policySigned",
+        "handler": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/screens/PrivacyNoticeViewModel.kt::PrivacyNoticeViewModel.acceptPrivacyNotice"
+      },
+      {
+        "label": "Reject",
+        "in": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/screens/AppPrivacyNoticePrompt.kt",
+        "at": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/screens/AppPrivacyNoticePrompt.kt:163",
+        "does": "goes on without a consent (to Notifications, or to Schedule where notifications are not supported)"
+      },
+      {
+        "label": "Let’s get started!",
+        "in": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/screens/StartNotificationsScreen.kt",
+        "at": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/screens/StartNotificationsScreen.kt:95",
+        "does": "asks the notification permission, then opens Schedule",
+        "handler": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/screens/StartNotificationsViewModel.kt::StartNotificationsViewModel.requestNotificationPermissions"
+      },
+      {
+        "label": "Session reminders / Schedule updates (switches, onboarding)",
+        "in": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/screens/StartNotificationsScreen.kt",
+        "at": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/screens/StartNotificationsScreen.kt:83",
+        "does": "stores the notification settings; the stored value drives the Firebase topic subscription",
+        "handler": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/screens/StartNotificationsViewModel.kt::StartNotificationsViewModel.setNotificationSettings"
+      },
+      {
+        "label": "Search and filters of Schedule",
+        "in": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/screens/ScheduleScreen.kt",
+        "at": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/screens/ScheduleScreen.kt:144",
+        "does": "filters the agenda in memory",
+        "handler": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/screens/ScheduleViewModel.kt::ScheduleViewModel.setSearchParams"
+      },
+      {
+        "label": "Retry (Schedule)",
+        "in": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/screens/ScheduleScreen.kt",
+        "at": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/screens/ScheduleScreen.kt:176",
+        "does": "GET /{year}/conference-info, /{year}/golden-kodee and /{year}/conference again",
+        "handler": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/screens/ScheduleViewModel.kt::ScheduleViewModel.refresh"
+      },
+      {
+        "label": "Bookmark of a session card (Schedule)",
+        "in": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/screens/ScheduleScreen.kt",
+        "at": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/screens/ScheduleScreen.kt:231",
+        "does": "writes the favourites and schedules or cancels the local reminders",
+        "handler": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/screens/ScheduleViewModel.kt::ScheduleViewModel.onBookmark"
+      },
+      {
+        "label": "Session card (Schedule)",
+        "in": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/navigation/NavHost.kt",
+        "at": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/navigation/NavHost.kt:280",
+        "does": "opens SessionScreen(sessionId)"
+      },
+      {
+        "label": "Bookmark (Session)",
+        "in": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/screens/SessionScreen.kt",
+        "at": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/screens/SessionScreen.kt:206",
+        "does": "writes the favourites and schedules or cancels the local reminders",
+        "handler": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/screens/SessionViewModel.kt::SessionViewModel.toggleFavorite"
+      },
+      {
+        "label": "How was the talk? (three emotions)",
+        "in": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/screens/Feedback.kt",
+        "at": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/screens/Feedback.kt:225",
+        "does": "POST /{year}/vote when the policy is signed, otherwise opens the privacy prompt first",
+        "handler": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/screens/FeedbackViewModel.kt::FeedbackViewModel.selectEmotion"
+      },
+      {
+        "label": "Send the comment",
+        "in": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/screens/Feedback.kt",
+        "at": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/screens/Feedback.kt:277",
+        "does": "POST /{year}/feedback",
+        "handler": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/screens/FeedbackViewModel.kt::FeedbackViewModel.submitFeedbackWithComment"
+      },
+      {
+        "label": "Watch the recording",
+        "in": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/navigation/NavHost.kt",
+        "at": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/navigation/NavHost.kt:345",
+        "does": "opens the session's videoUrl with the system's handler"
+      },
+      {
+        "label": "Search (Speakers)",
+        "in": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/screens/SpeakersScreen.kt",
+        "at": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/screens/SpeakersScreen.kt:74",
+        "does": "filters the speakers in memory",
+        "handler": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/screens/SpeakersViewModel.kt::SpeakersViewModel.setSearchText"
+      },
+      {
+        "label": "Retry (Map)",
+        "in": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/screens/MapScreen.kt",
+        "at": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/screens/MapScreen.kt:140",
+        "does": "loads the conference data again and downloads the missing documents and maps",
+        "handler": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/screens/MapViewModel.kt::MapViewModel.refresh"
+      },
+      {
+        "label": "How to find the venue",
+        "in": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/navigation/NavHost.kt",
+        "at": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/navigation/NavHost.kt:311",
+        "does": "opens the device's maps app on the venue address (geo: intent on Android)"
+      },
+      {
+        "label": "Info menu: About the conference, About the app, Our partners, Code of conduct, Settings",
+        "in": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/navigation/NavHost.kt",
+        "at": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/navigation/NavHost.kt:319",
+        "does": "opens AboutConferenceScreen, AboutAppScreen, PartnersScreen, CodeOfConductScreen or SettingsScreen (lines 319 to 327)"
+      },
+      {
+        "label": "Twitter, Slack, Bluesky",
+        "in": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/navigation/NavHost.kt",
+        "at": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/navigation/NavHost.kt:324",
+        "does": "opens an external address with the system's handler"
+      },
+      {
+        "label": "Color theme",
+        "in": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/screens/SettingsScreen.kt",
+        "at": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/screens/SettingsScreen.kt:62",
+        "does": "stores the theme",
+        "handler": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/screens/SettingsViewModel.kt::SettingsViewModel.setTheme"
+      },
+      {
+        "label": "Session reminders / Schedule updates (switches, Settings)",
+        "in": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/screens/SettingsScreen.kt",
+        "at": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/screens/SettingsScreen.kt:73",
+        "does": "stores the notification settings, reschedules or cancels the reminders, asks the permission",
+        "handler": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/screens/SettingsViewModel.kt::SettingsViewModel.setNotificationSettings"
+      },
+      {
+        "label": "GitHub repository, Rate the app, Made with Junie",
+        "in": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/navigation/NavHost.kt",
+        "at": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/navigation/NavHost.kt:356",
+        "does": "opens an external address with the system's handler (lines 356, 357, 361)"
+      },
+      {
+        "label": "Hidden entry to the Developer Menu",
+        "in": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/screens/AboutAppScreen.kt",
+        "at": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/screens/AboutAppScreen.kt:117",
+        "does": "opens DeveloperMenuScreen"
+      },
+      {
+        "label": "Save changes (Developer Menu)",
+        "in": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/screens/DeveloperMenuScreen.kt",
+        "at": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/screens/DeveloperMenuScreen.kt:183",
+        "does": "stores the flags",
+        "handler": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/flags/FlagsManager.kt::FlagsManager.updateFlags"
+      },
+      {
+        "label": "Reset all (Developer Menu)",
+        "in": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/screens/DeveloperMenuScreen.kt",
+        "at": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/screens/DeveloperMenuScreen.kt:173",
+        "does": "stores the platform's flags again",
+        "handler": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/flags/FlagsManager.kt::FlagsManager.resetFlags"
+      },
+      {
+        "label": "Load data",
+        "in": "app/adminApp/src/jsMain/kotlin/org/jetbrains/kotlinconf/admin/Main.kt",
+        "at": "app/adminApp/src/jsMain/kotlin/org/jetbrains/kotlinconf/admin/Main.kt:117",
+        "does": "GET /{year}/conference, GET /{year}/vote/all and GET /{year}/feedback/summary with the admin token",
+        "handler": "app/adminApp/src/jsMain/kotlin/org/jetbrains/kotlinconf/admin/Main.kt::AdminApp.load"
+      },
+      {
+        "label": "Download CSV",
+        "in": "app/adminApp/src/jsMain/kotlin/org/jetbrains/kotlinconf/admin/OverviewScreen.kt",
+        "at": "app/adminApp/src/jsMain/kotlin/org/jetbrains/kotlinconf/admin/OverviewScreen.kt:81",
+        "does": "builds kotlinconf-<year>-votes.csv from the visible rows and downloads it in the browser",
+        "handler": "app/adminApp/src/jsMain/kotlin/org/jetbrains/kotlinconf/admin/OverviewScreen.kt::exportCsv"
+      },
+      {
+        "label": "Pseudonym of a user in a comment",
+        "in": "app/adminApp/src/jsMain/kotlin/org/jetbrains/kotlinconf/admin/OverviewScreen.kt",
+        "at": "app/adminApp/src/jsMain/kotlin/org/jetbrains/kotlinconf/admin/Main.kt:73",
+        "does": "shows the User screen of that user"
+      },
+      {
+        "label": "← Back to overview",
+        "in": "app/adminApp/src/jsMain/kotlin/org/jetbrains/kotlinconf/admin/UserScreen.kt",
+        "at": "app/adminApp/src/jsMain/kotlin/org/jetbrains/kotlinconf/admin/UserScreen.kt:18",
+        "does": "shows the Overview screen"
+      }
+    ],
+    "main": [
+      {
+        "module": ":backend",
+        "symbol": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/DiModule.kt::diModule",
+        "how": "main class io.ktor.server.netty.EngineMain (backend/build.gradle.kts:12), a library class: it loads application.yaml and runs its four modules in order",
+        "declared_in": "backend/src/main/resources/application.yaml:7",
+        "then": [
+          "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/StartupModule.kt::startupModule",
+          "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/PluginsModule.kt::pluginsSetup",
+          "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/RoutesModule.kt::routesModule"
+        ]
+      },
+      {
+        "module": ":app:androidApp",
+        "symbol": "app/androidApp/src/main/kotlin/org/jetbrains/kotlinconf/android/KotlinConfApplication.kt::KotlinConfApplication.onCreate",
+        "how": "Android Application class: creates the Metro graph and calls initApp",
+        "declared_in": "app/androidApp/src/main/AndroidManifest.xml:17"
+      },
+      {
+        "module": ":app:androidApp",
+        "symbol": "app/androidApp/src/main/kotlin/org/jetbrains/kotlinconf/android/MainActivity.kt::MainActivity.onCreate",
+        "how": "launcher activity: setContent { App(appGraph) }",
+        "declared_in": "app/androidApp/src/main/AndroidManifest.xml:20"
+      },
+      {
+        "module": ":app:desktopApp",
+        "symbol": "app/desktopApp/src/main/kotlin/org/jetbrains/kotlinconf/main.kt::main",
+        "how": "mainClass org.jetbrains.kotlinconf.MainKt of compose.desktop: one window with App(graph)",
+        "declared_in": "app/desktopApp/build.gradle.kts:21"
+      },
+      {
+        "module": ":app:webApp",
+        "symbol": "app/webApp/src/webMain/kotlin/org/jetbrains/kotlinconf/main.kt::main",
+        "how": "executable binary of the wasmJs and js targets, loaded by index.html as kotlinconf-app.js: ComposeViewport { App(appGraph) }",
+        "declared_in": "app/webApp/src/webMain/resources/index.html:108"
+      },
+      {
+        "module": ":app:adminApp",
+        "symbol": "app/adminApp/src/jsMain/kotlin/org/jetbrains/kotlinconf/admin/Main.kt::main",
+        "how": "executable binary of the js target, loaded by index.html as /admin/admin.js: renderComposable on #root",
+        "declared_in": "app/adminApp/src/jsMain/resources/index.html:119"
+      },
+      {
+        "module": "iosApp",
+        "symbol": "app/iosApp/iosApp/iOSApp.swift::iOSApp",
+        "how": "@main SwiftUI App; the AppDelegate configures Firebase and calls the Kotlin initApp (exported as Main_iosKt.doInitApp); ContentView hosts Main_iosKt.MainViewController()",
+        "declared_in": "app/iosApp/iosApp/iOSApp.swift:6"
+      },
+      {
+        "module": ":app:shared",
+        "symbol": "app/shared/src/iosMain/kotlin/org/jetbrains/kotlinconf/main.ios.kt::MainViewController",
+        "how": "the Kotlin entry of the iOS framework shared, called from Swift",
+        "declared_in": "app/iosApp/iosApp/ContentView.swift:6"
+      },
+      {
+        "module": ":app:shared",
+        "symbol": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/AppInit.kt::initApp",
+        "how": "common start that every launcher calls before the interface: flags, logging and KMPNotifier with Firebase"
+      },
+      {
+        "module": ":app:shared",
+        "symbol": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/App.kt::App",
+        "how": "the root composable every launcher hosts"
+      }
+    ],
+    "scheduled": [
+      {
+        "module": ":backend",
+        "what": "Sessionize sync: reads the event's All view and replaces the conference held in memory",
+        "symbol": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/services/SessionizeService.kt::SessionizeService.synchronizeWithSessionize",
+        "at": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/services/SessionizeService.kt:45",
+        "every": "sessionize.interval minutes (60 in application.yaml); the first run is when the service is created, and the service is a lazy Koin singleton: at the first request whose handler uses it, not shown to be at start",
+        "started_at": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/services/SessionizeService.kt:34"
+      },
+      {
+        "module": ":app:shared",
+        "what": "clock tick: publishes the current event time, after one GET /time at start to compute the offset",
+        "symbol": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/TimeProvider.kt::ServerBasedTimeProvider.run",
+        "at": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/TimeProvider.kt:53",
+        "every": "60 seconds while the app runs",
+        "started_at": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/ConferenceService.kt:105"
+      },
+      {
+        "module": ":app:shared",
+        "what": "session reminders: an exact alarm (Android), a calendar trigger (iOS) or a delayed service-worker message (web) five minutes before a favourite session and at its end",
+        "symbol": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/ConferenceService.kt::ConferenceService.scheduleNotification",
+        "at": "app/shared/src/androidMain/kotlin/org/jetbrains/kotlinconf/AndroidLocalNotificationService.kt:130",
+        "every": "once per reminder, at the time the operating system keeps",
+        "started_at": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/ConferenceService.kt:420"
+      }
+    ],
+    "event": [
+      {
+        "what": "Build all apps: on a pull request or a push to main, six jobs (desktop, desktop release, Android, iOS, web, backend)",
+        "at": ".github/workflows/build-all.yml:2",
+        "runs_in": "Github Actions"
+      },
+      {
+        "what": "Publish Application on GitHub Pages: on a push to main or web",
+        "at": ".github/workflows/web-deploy.yml:2",
+        "runs_in": "Github Actions"
+      },
+      {
+        "module": ":app:androidApp",
+        "what": "a new intent reaches the activity (a notification tapped): local id to the navigation, anything else to KMPNotifier",
+        "symbol": "app/androidApp/src/main/kotlin/org/jetbrains/kotlinconf/android/MainActivity.kt::MainActivity.onNewIntent",
+        "at": "app/androidApp/src/main/kotlin/org/jetbrains/kotlinconf/android/MainActivity.kt:60"
+      },
+      {
+        "module": ":app:shared",
+        "what": "the alarm of a scheduled reminder fires and the receiver shows the notification",
+        "symbol": "app/shared/src/androidMain/kotlin/org/jetbrains/kotlinconf/AndroidLocalNotificationService.kt::AlarmBroadcastReceiver.onReceive",
+        "at": "app/shared/src/androidMain/kotlin/org/jetbrains/kotlinconf/AndroidLocalNotificationService.kt:197",
+        "declared_in": "app/shared/src/androidMain/AndroidManifest.xml:10"
+      },
+      {
+        "module": "iosApp",
+        "what": "a notification is tapped, local or remote",
+        "symbol": "app/iosApp/iosApp/iOSApp.swift::AppDelegate.userNotificationCenter",
+        "at": "app/iosApp/iosApp/iOSApp.swift:29"
+      },
+      {
+        "module": "iosApp",
+        "what": "a remote notification arrives: its payload goes to KMPNotifier",
+        "symbol": "app/iosApp/iosApp/iOSApp.swift::AppDelegate.application",
+        "at": "app/iosApp/iosApp/iOSApp.swift:50"
+      },
+      {
+        "module": "iosApp",
+        "what": "a new APNs token: handed to Firebase Messaging",
+        "symbol": "app/iosApp/iosApp/iOSApp.swift::AppDelegate.application",
+        "at": "app/iosApp/iosApp/iOSApp.swift:59"
+      },
+      {
+        "module": ":app:shared",
+        "what": "KMPNotifier listener: a push notification clicked, with a sessionId in its payload, opens that session",
+        "symbol": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/AppInit.kt::initNotifier",
+        "at": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/AppInit.kt:62"
+      },
+      {
+        "module": ":app:shared",
+        "what": "the stored AppConfig changes: the year graph is recreated and the year's data, assets, policy status and votes are loaded",
+        "symbol": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/ConferenceService.kt::ConferenceService",
+        "at": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/ConferenceService.kt:83"
+      },
+      {
+        "module": ":app:shared",
+        "what": "the stored notification settings change: subscribe to or unsubscribe from the Firebase topic ScheduleUpdates",
+        "symbol": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/ConferenceService.kt::ConferenceService",
+        "at": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/ConferenceService.kt:111"
+      },
+      {
+        "module": ":app:shared",
+        "what": "a navigation request from a notification is received and the session opens",
+        "symbol": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/navigation/NavHost.kt::NotificationHandler",
+        "at": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/navigation/NavHost.kt:97"
+      },
+      {
+        "module": ":app:webApp",
+        "what": "service worker receives register-notification or cancel-notification message from ServiceWorkerLocalNotificationService and schedules or cancels self.registration.showNotification",
+        "at": "app/webApp/src/webMain/resources/service-worker.js:63",
+        "declared_in": "app/webApp/src/webMain/resources/index.html:112"
+      },
+      {
+        "module": ":backend",
+        "what": "ApplicationStopped: closes Koin and with it the HTTP client",
+        "symbol": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/DiModule.kt::diModule",
+        "at": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/DiModule.kt:31"
+      },
+      {
+        "module": ":backend",
+        "what": "creation of the repository (a lazy Koin singleton: at the first request whose handler uses it): connects to the database and runs the SQL migrations",
+        "symbol": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/repositories/KotlinConfRepository.kt::KotlinConfRepository",
+        "at": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/repositories/KotlinConfRepository.kt:60"
+      }
+    ],
+    "hook": [
+      {
+        "module": ":backend",
+        "symbol": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/plugins/Authenticate.kt::BearerChecker",
+        "at": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/PluginsModule.kt:84",
+        "runs": "on every call: a Bearer token becomes the call's principal, with no check; the handlers check it"
+      },
+      {
+        "module": ":backend",
+        "symbol": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/PluginsModule.kt::pluginsSetup",
+        "at": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/PluginsModule.kt:47",
+        "runs": "StatusPages: the project's exceptions become 503, 400, 401, 404 and 403; any other 500"
+      },
+      {
+        "module": ":backend",
+        "symbol": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/PluginsModule.kt::pluginsSetup",
+        "at": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/PluginsModule.kt:69",
+        "runs": "CORS for any host, with credentials; AutoHeadResponse answers HEAD for every GET route"
+      },
+      {
+        "module": ":app:shared",
+        "symbol": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/network/YearlyApi.kt::YearlyApi.apiUrl",
+        "at": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/network/YearlyApi.kt:113",
+        "runs": "on every year call of the app: adds Authorization: Bearer <installation id> when the id exists, Cache-Control: no-cache, and the year in front of the path"
+      }
+    ],
+    "test": [
+      {
+        "module": ":backend",
+        "at": "backend/src/test/kotlin/AdminVotesApiTest.kt:23",
+        "runner": "gradle test (kotlin-test on JUnit Platform, ktor-server-test-host)"
+      },
+      {
+        "module": ":backend",
+        "at": "backend/src/test/kotlin/ApiTest.kt:13",
+        "runner": "gradle test (kotlin-test on JUnit Platform, ktor-server-test-host)",
+        "note": "the requests to /2025/conference create SessionizeService, which calls the real Sessionize address of test-application.yaml"
+      },
+      {
+        "module": ":backend",
+        "at": "backend/src/test/kotlin/DataValidationTest.kt:14",
+        "runner": "gradle test (kotlin-test on JUnit Platform)"
+      },
+      {
+        "module": ":backend",
+        "at": "backend/src/test/kotlin/DocumentsApiTest.kt:13",
+        "runner": "gradle test (kotlin-test on JUnit Platform, ktor-server-test-host)"
+      },
+      {
+        "module": ":backend",
+        "at": "backend/src/test/kotlin/GoldenKodeeApiTest.kt:15",
+        "runner": "gradle test (kotlin-test on JUnit Platform, ktor-server-test-host)"
+      },
+      {
+        "module": ":backend",
+        "at": "backend/src/test/kotlin/MapsApiTest.kt:16",
+        "runner": "gradle test (kotlin-test on JUnit Platform, ktor-server-test-host)"
+      },
+      {
+        "module": ":backend",
+        "at": "backend/src/test/kotlin/MigrationRunnerTest.kt:11",
+        "runner": "gradle test (kotlin-test on JUnit Platform)"
+      },
+      {
+        "module": ":backend",
+        "at": "backend/src/test/kotlin/MigrationV002Test.kt:24",
+        "runner": "gradle test (kotlin-test on JUnit Platform)"
+      },
+      {
+        "module": ":backend",
+        "at": "backend/src/test/kotlin/YearBasedApiTest.kt:26",
+        "runner": "gradle test (kotlin-test on JUnit Platform, ktor-server-test-host)"
+      },
+      {
+        "module": ":app:shared",
+        "at": "app/shared/src/commonTest/kotlin/org/jetbrains/kotlinconf/storage/ApplicationStorageImplMigrationTest.kt:18",
+        "runner": "gradle jvmTest (kotlin-test, common source set: also the other targets' test tasks)"
+      },
+      {
+        "module": ":app:shared",
+        "at": "app/shared/src/jvmTest/kotlin/org/jetbrains/kotlinconf/storage/OkioAssetStorageTest.kt:12",
+        "runner": "gradle jvmTest (kotlin-test, JVM only)"
+      }
+    ],
+    "job": [
+      {
+        "kind": "task",
+        "module": ":",
+        "name": "prepareRelease",
+        "at": "gradle/releases.gradle.kts:24",
+        "does": "updateVersion, then :app:shared:exportLibraryDefinitions"
+      },
+      {
+        "kind": "task",
+        "module": ":",
+        "name": "updateVersion",
+        "at": "gradle/releases.gradle.kts:33",
+        "does": "checks that Android, iOS and shared agree on the version, then writes the next one into four files"
+      }
+    ]
+  },
+  "routes": [
+    {
+      "caller": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/network/ApplicationApi.kt:36",
+      "from": ":app:shared",
+      "module": ":backend",
+      "method": "GET",
+      "path": "/time",
+      "handler": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/TimeRoutes.kt::timeRoutes",
+      "address": "{baseUrl}/time",
+      "built_at": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/network/ApplicationApi.kt:60",
+      "through": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/TimeProvider.kt:45"
+    },
+    {
+      "caller": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/network/ApplicationApi.kt:41",
+      "from": ":app:shared",
+      "module": ":backend",
+      "method": "GET",
+      "path": "/config",
+      "handler": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/ConfigRoutes.kt::configRoutes",
+      "address": "{baseUrl}/config",
+      "built_at": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/network/ApplicationApi.kt:60",
+      "through": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/ConferenceService.kt:72"
+    },
+    {
+      "caller": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/network/YearlyApi.kt:46",
+      "from": ":app:shared",
+      "module": ":backend",
+      "method": "GET",
+      "path": "/{year}/conference",
+      "handler": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/ScheduleRoutes.kt::scheduleRoutes",
+      "address": "{baseUrl}/{year}/conference",
+      "built_at": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/network/YearlyApi.kt:119",
+      "through": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/ConferenceService.kt:198"
+    },
+    {
+      "caller": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/network/YearlyApi.kt:50",
+      "from": ":app:shared",
+      "module": ":backend",
+      "method": "GET",
+      "path": "/{year}/conference-info",
+      "handler": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/ConferenceInfoRoutes.kt::conferenceInfoRoutes",
+      "address": "{baseUrl}/{year}/conference-info",
+      "built_at": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/network/YearlyApi.kt:119",
+      "through": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/ConferenceService.kt:192"
+    },
+    {
+      "caller": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/network/YearlyApi.kt:54",
+      "from": ":app:shared",
+      "module": ":backend",
+      "method": "GET",
+      "path": "/{year}/golden-kodee",
+      "handler": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/GoldenKodeeRoutes.kt::goldenKodeeRoutes",
+      "address": "{baseUrl}/{year}/golden-kodee",
+      "built_at": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/network/YearlyApi.kt:119",
+      "through": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/ConferenceService.kt:195"
+    },
+    {
+      "caller": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/network/YearlyApi.kt:58",
+      "from": ":app:shared",
+      "module": ":backend",
+      "method": "GET",
+      "path": "/{year}/documents/{name}",
+      "handler": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/DocumentsRoutes.kt::documentsRoutes",
+      "address": "{baseUrl}/{year}/{path}, the path a parameter: documents/<name>.md",
+      "built_at": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/network/YearlyApi.kt:119",
+      "path_from": [
+        "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/ConferenceService.kt:513",
+        "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/screens/CodeOfConduct.kt:22",
+        "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/screens/PrivacyNoticeViewModel.kt:52"
+      ],
+      "through": [
+        "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/ConferenceService.kt:534",
+        "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/ConferenceService.kt:570"
+      ]
+    },
+    {
+      "caller": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/network/YearlyApi.kt:58",
+      "from": ":app:shared",
+      "module": ":backend",
+      "method": "GET",
+      "path": "/{year}/maps/{filename}",
+      "handler": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/ConferenceInfoRoutes.kt::conferenceInfoRoutes",
+      "address": "{baseUrl}/{year}/{path}, the path from the downloaded data: mapData.floors[].svgPathLight and svgPathDark (maps/<file>.svg)",
+      "built_at": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/network/YearlyApi.kt:119",
+      "path_from": [
+        "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/ConferenceService.kt:521",
+        "backend/src/main/resources/years/2026/conference-info.json:262"
+      ],
+      "through": [
+        "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/ConferenceService.kt:534",
+        "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/ConferenceService.kt:570",
+        "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/screens/MapViewModel.kt:64"
+      ]
+    },
+    {
+      "caller": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/network/YearlyApi.kt:63",
+      "from": ":app:shared",
+      "module": ":backend",
+      "method": "POST",
+      "path": "/{year}/sign",
+      "handler": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/UserRoutes.kt::userRoutes",
+      "address": "{baseUrl}/{year}/sign",
+      "built_at": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/network/YearlyApi.kt:119",
+      "through": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/ConferenceService.kt:262"
+    },
+    {
+      "caller": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/network/YearlyApi.kt:72",
+      "from": ":app:shared",
+      "module": ":backend",
+      "method": "GET",
+      "path": "/{year}/sign",
+      "handler": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/UserRoutes.kt::userRoutes",
+      "address": "{baseUrl}/{year}/sign",
+      "built_at": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/network/YearlyApi.kt:119",
+      "through": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/ConferenceService.kt:495"
+    },
+    {
+      "caller": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/network/YearlyApi.kt:77",
+      "from": ":app:shared",
+      "module": ":backend",
+      "method": "POST",
+      "path": "/{year}/vote",
+      "handler": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/VotingRoutes.kt::votingRoutes",
+      "address": "{baseUrl}/{year}/vote",
+      "built_at": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/network/YearlyApi.kt:119",
+      "through": [
+        "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/ConferenceService.kt:349",
+        "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/ConferenceService.kt:477"
+      ]
+    },
+    {
+      "caller": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/network/YearlyApi.kt:85",
+      "from": ":app:shared",
+      "module": ":backend",
+      "method": "POST",
+      "path": "/{year}/feedback",
+      "handler": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/VotingRoutes.kt::votingRoutes",
+      "address": "{baseUrl}/{year}/feedback",
+      "built_at": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/network/YearlyApi.kt:119",
+      "through": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/ConferenceService.kt:355"
+    },
+    {
+      "caller": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/network/YearlyApi.kt:93",
+      "from": ":app:shared",
+      "module": ":backend",
+      "method": "GET",
+      "path": "/{year}/vote",
+      "handler": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/VotingRoutes.kt::votingRoutes",
+      "address": "{baseUrl}/{year}/vote",
+      "built_at": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/network/YearlyApi.kt:119",
+      "through": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/ConferenceService.kt:469"
+    },
+    {
+      "caller": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/screens/PartnersScreen.kt:97",
+      "from": ":app:shared",
+      "module": ":backend",
+      "method": "GET",
+      "path": "/{year}/partner-logos/{filename}",
+      "handler": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/ConferenceInfoRoutes.kt::conferenceInfoRoutes",
+      "address": "the whole address is data: conference.baseUrl/{year}/partner-logos/<file>.svg, written by the backend into the conference info",
+      "built_at": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/services/ConferenceInfoService.kt:63",
+      "sent_by": "Coil image loading in :app:ui-components (PartnerCard)"
+    },
+    {
+      "caller": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/screens/PartnerDetailScreen.kt:48",
+      "from": ":app:shared",
+      "module": ":backend",
+      "method": "GET",
+      "path": "/{year}/partner-logos/{filename}",
+      "handler": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/ConferenceInfoRoutes.kt::conferenceInfoRoutes",
+      "address": "the whole address is data, as above",
+      "built_at": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/services/ConferenceInfoService.kt:63",
+      "sent_by": "Coil image loading in :app:ui-components (NetworkImage)"
+    },
+    {
+      "caller": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/screens/InfoScreen.kt:87",
+      "from": ":app:shared",
+      "module": ":backend",
+      "method": "GET",
+      "path": "/{year}/partner-logos/{filename}",
+      "handler": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/ConferenceInfoRoutes.kt::conferenceInfoRoutes",
+      "address": "the whole address is data: images.kotlinConfLight or kotlinConfDark, which the data keeps under partner-logos/",
+      "built_at": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/services/ConferenceInfoService.kt:52",
+      "sent_by": "Coil image loading"
+    },
+    {
+      "caller": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/screens/AboutConference.kt:107",
+      "from": ":app:shared",
+      "module": ":backend",
+      "method": "GET",
+      "path": "/{year}/partner-logos/{filename}",
+      "handler": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/ConferenceInfoRoutes.kt::conferenceInfoRoutes",
+      "address": "the whole address is data: images.kotlinConfLight or kotlinConfDark",
+      "built_at": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/services/ConferenceInfoService.kt:52",
+      "sent_by": "Coil image loading"
+    },
+    {
+      "caller": "app/adminApp/src/jsMain/kotlin/org/jetbrains/kotlinconf/admin/AdminApi.kt:31",
+      "from": ":app:adminApp",
+      "module": ":backend",
+      "method": "GET",
+      "path": "/{year}/conference",
+      "handler": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/ScheduleRoutes.kt::scheduleRoutes",
+      "address": "$origin/$year/conference",
+      "sent_at": "app/adminApp/src/jsMain/kotlin/org/jetbrains/kotlinconf/admin/AdminApi.kt:38",
+      "through": "app/adminApp/src/jsMain/kotlin/org/jetbrains/kotlinconf/admin/Main.kt:46"
+    },
+    {
+      "caller": "app/adminApp/src/jsMain/kotlin/org/jetbrains/kotlinconf/admin/AdminApi.kt:33",
+      "from": ":app:adminApp",
+      "module": ":backend",
+      "method": "GET",
+      "path": "/{year}/vote/all",
+      "handler": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/VotingRoutes.kt::votingRoutes",
+      "address": "$origin/$year/vote/all",
+      "sent_at": "app/adminApp/src/jsMain/kotlin/org/jetbrains/kotlinconf/admin/AdminApi.kt:38",
+      "through": "app/adminApp/src/jsMain/kotlin/org/jetbrains/kotlinconf/admin/Main.kt:47"
+    },
+    {
+      "caller": "app/adminApp/src/jsMain/kotlin/org/jetbrains/kotlinconf/admin/AdminApi.kt:35",
+      "from": ":app:adminApp",
+      "module": ":backend",
+      "method": "GET",
+      "path": "/{year}/feedback/summary",
+      "handler": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/VotingRoutes.kt::votingRoutes",
+      "address": "$origin/$year/feedback/summary",
+      "sent_at": "app/adminApp/src/jsMain/kotlin/org/jetbrains/kotlinconf/admin/AdminApi.kt:38",
+      "through": "app/adminApp/src/jsMain/kotlin/org/jetbrains/kotlinconf/admin/Main.kt:48"
+    },
+    {
+      "caller": "app/adminApp/src/jsMain/resources/index.html:119",
+      "from": ":app:adminApp",
+      "module": ":backend",
+      "method": "GET",
+      "path": "/admin",
+      "handler": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/AdminPanelRoutes.kt::adminPanelRoutes",
+      "address": "/admin/admin.js, a file below the static mount"
+    },
+    {
+      "caller": null,
+      "from": null,
+      "module": ":backend",
+      "method": "POST",
+      "path": "/time/{timestamp}",
+      "handler": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/TimeRoutes.kt::timeRoutes",
+      "note": "no caller in the repository"
+    },
+    {
+      "caller": null,
+      "from": null,
+      "module": ":backend",
+      "method": "POST",
+      "path": "/sessionizeSync",
+      "handler": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/AdminRoutes.kt::adminRoutes",
+      "note": "no caller in the repository"
+    },
+    {
+      "caller": null,
+      "from": null,
+      "module": ":backend",
+      "method": "GET",
+      "path": "/{year}/sessionize/image/{imageId}",
+      "handler": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/ImageProxyRoutes.kt::imageProxyRoutes",
+      "note": "no caller in the repository"
+    },
+    {
+      "caller": null,
+      "from": null,
+      "module": ":backend",
+      "method": "GET",
+      "path": "/healthz",
+      "handler": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/RoutesModule.kt::routesModule",
+      "note": "no caller in the repository: a health check for whoever hosts the backend"
+    }
+  ],
+  "external_calls": [
+    {
+      "caller": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/services/SessionizeService.kt:53",
+      "to": "Sessionize",
+      "method": "GET",
+      "path": "/api/v2/<event>/view/All",
+      "what": "the whole event (sessions, rooms, speakers, categories): when the service is created, then every sessionize.interval minutes, and on POST /sessionizeSync; the address is the configuration key sessionize.url",
+      "through": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/services/SessionizeService.kt:39"
+    },
+    {
+      "caller": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/services/SessionizeService.kt:64",
+      "to": "Sessionize",
+      "method": "GET",
+      "path": "/image/{imageId}",
+      "what": "one image, for GET /{year}/sessionize/image/{imageId}; the address is the configuration key sessionize.imagesUrl",
+      "through": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/ImageProxyRoutes.kt:25"
+    },
+    {
+      "caller": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/AppInit.kt:60",
+      "to": "firebase.messaging",
+      "what": "KMPNotifier.initialize with FirebasePush: registers the device for push notifications, at the start of every launcher"
+    },
+    {
+      "caller": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/ConferenceService.kt:117",
+      "to": "firebase.messaging",
+      "what": "subscribeToTopic(ScheduleUpdates) when the setting scheduleUpdates is on"
+    },
+    {
+      "caller": "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/ConferenceService.kt:118",
+      "to": "firebase.messaging",
+      "what": "unSubscribeFromTopic(ScheduleUpdates) when it is off"
+    },
+    {
+      "caller": "app/iosApp/iosApp/iOSApp.swift:43",
+      "to": "firebase.messaging",
+      "what": "FirebaseApp.configure() at launch, from GoogleService-Info.plist"
+    },
+    {
+      "caller": "app/iosApp/iosApp/iOSApp.swift:63",
+      "to": "firebase.messaging",
+      "what": "hands the APNs device token to Firebase Messaging"
+    },
+    {
+      "caller": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/repositories/KotlinConfRepository.kt:57",
+      "to": "postgresql",
+      "what": "JDBC connection through a Hikari pool to jdbc:postgresql://{database.host}/{database.database}, when the host is not blank"
+    },
+    {
+      "caller": "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/repositories/KotlinConfRepository.kt:57",
+      "to": "h2",
+      "what": "otherwise an H2 file database in PostgreSQL mode, ./kotlinconfg in the working folder"
+    },
+    {
+      "caller": ".github/workflows/web-deploy.yml:56",
+      "to": "github.pages",
+      "what": "deploys the uploaded folder app/webApp/build/dist/composeWebCompatibility/productionExecutable"
+    }
+  ],
+  "stores": {
+    "database/Users": {
+      "node_type": "entità",
+      "kind": "sql table (Exposed), key uuid",
+      "declared_in": [
+        "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/schema/Users.kt:6",
+        "backend/src/main/resources/db/migrations/V001__initial_schema.sql:4"
+      ],
+      "writes": [
+        "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/repositories/KotlinConfRepository.kt::KotlinConfRepository.createUser"
+      ],
+      "reads": [
+        "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/repositories/KotlinConfRepository.kt::KotlinConfRepository.validateUser",
+        "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/repositories/KotlinConfRepository.kt::KotlinConfRepository.createUser",
+        "backend/src/main/resources/db/migrations/V004__add_year_and_signed_policies_again.sql:22"
+      ],
+      "through": {
+        "writes": [
+          "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/UserRoutes.kt:33"
+        ],
+        "reads": [
+          "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/utils.kt::validatePrincipal"
+        ]
+      }
+    },
+    "database/SignedPolicies": {
+      "node_type": "entità",
+      "kind": "sql table (Exposed), key uuid and year; renamed to lowercase by V003",
+      "declared_in": [
+        "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/schema/SignedPolicies.kt:9",
+        "backend/src/main/resources/db/migrations/V002__add_year_and_signed_policies.sql:13",
+        "backend/src/main/resources/db/migrations/V004__add_year_and_signed_policies_again.sql:13"
+      ],
+      "writes": [
+        "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/repositories/KotlinConfRepository.kt::KotlinConfRepository.signPolicy",
+        "backend/src/main/resources/db/migrations/V002__add_year_and_signed_policies.sql:21",
+        "backend/src/main/resources/db/migrations/V004__add_year_and_signed_policies_again.sql:21"
+      ],
+      "reads": [
+        "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/repositories/KotlinConfRepository.kt::KotlinConfRepository.isPolicySigned",
+        "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/repositories/KotlinConfRepository.kt::KotlinConfRepository.signPolicy"
+      ],
+      "through": {
+        "writes": [
+          "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/UserRoutes.kt:34"
+        ],
+        "reads": [
+          "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/UserRoutes.kt:43"
+        ]
+      }
+    },
+    "database/Votes": {
+      "node_type": "entità",
+      "kind": "sql table (Exposed), key uuid and sessionId; year added by V002",
+      "declared_in": [
+        "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/schema/Votes.kt:7",
+        "backend/src/main/resources/db/migrations/V001__initial_schema.sql:12"
+      ],
+      "writes": [
+        "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/repositories/KotlinConfRepository.kt::KotlinConfRepository.changeVote",
+        "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/repositories/KotlinConfRepository.kt::KotlinConfRepository.deleteVote",
+        "backend/src/main/resources/db/migrations/V002__add_year_and_signed_policies.sql:6"
+      ],
+      "reads": [
+        "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/repositories/KotlinConfRepository.kt::KotlinConfRepository.getVotes",
+        "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/repositories/KotlinConfRepository.kt::KotlinConfRepository.getAllVotes",
+        "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/repositories/KotlinConfRepository.kt::KotlinConfRepository.changeVote"
+      ],
+      "through": {
+        "writes": [
+          "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/VotingRoutes.kt:72"
+        ],
+        "reads": [
+          "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/VotingRoutes.kt:44",
+          "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/VotingRoutes.kt:83"
+        ]
+      }
+    },
+    "database/Feedback": {
+      "node_type": "entità",
+      "kind": "sql table (Exposed), key uuid and sessionId; year added by V002",
+      "declared_in": [
+        "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/schema/Feedback.kt:7",
+        "backend/src/main/resources/db/migrations/V001__initial_schema.sql:23"
+      ],
+      "writes": [
+        "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/repositories/KotlinConfRepository.kt::KotlinConfRepository.setFeedback",
+        "backend/src/main/resources/db/migrations/V002__add_year_and_signed_policies.sql:10"
+      ],
+      "reads": [
+        "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/repositories/KotlinConfRepository.kt::KotlinConfRepository.getFeedbackSummary"
+      ],
+      "through": {
+        "writes": [
+          "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/VotingRoutes.kt:101"
+        ],
+        "reads": [
+          "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/VotingRoutes.kt:114"
+        ]
+      }
+    },
+    "database/schema_migrations": {
+      "node_type": "entità",
+      "kind": "sql table created by the migration runner itself",
+      "declared_in": [
+        "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/schema/MigrationRunner.kt:19"
+      ],
+      "writes": [
+        "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/schema/MigrationRunner.kt::MigrationRunner.migrate"
+      ],
+      "reads": [
+        "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/schema/MigrationRunner.kt::MigrationRunner.appliedVersions",
+        "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/schema/MigrationRunner.kt::MigrationRunner.currentVersion"
+      ]
+    },
+    "h2 file/kotlinconfg": {
+      "node_type": "filesystem",
+      "kind": "H2 database file ./kotlinconfg in the backend's working folder, used when database.host is blank",
+      "declared_in": [
+        "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/repositories/KotlinConfRepository.kt:50"
+      ],
+      "writes": [
+        "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/repositories/KotlinConfRepository.kt::KotlinConfRepository"
+      ],
+      "reads": [
+        "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/repositories/KotlinConfRepository.kt::KotlinConfRepository"
+      ]
+    },
+    "backend memory/conference": {
+      "node_type": "entità",
+      "kind": "in-memory MutableSharedFlow with replay 1: the conference converted from Sessionize",
+      "declared_in": [
+        "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/services/SessionizeService.kt:27"
+      ],
+      "writes": [
+        "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/services/SessionizeService.kt::SessionizeService.synchronizeWithSessionize"
+      ],
+      "reads": [
+        "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/services/SessionizeService.kt::SessionizeService.getConferenceData"
+      ],
+      "through": {
+        "reads": [
+          "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/ScheduleRoutes.kt:30",
+          "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/VotingRoutes.kt:59"
+        ]
+      }
+    },
+    "backend memory/simulated time": {
+      "node_type": "entità",
+      "kind": "two volatile fields of TimeService",
+      "declared_in": [
+        "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/services/TimeService.kt:12"
+      ],
+      "writes": [
+        "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/services/TimeService.kt::TimeService.updateTime"
+      ],
+      "reads": [
+        "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/services/TimeService.kt::TimeService.now"
+      ],
+      "through": {
+        "writes": [
+          "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/TimeRoutes.kt:34"
+        ],
+        "reads": [
+          "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/TimeRoutes.kt:22",
+          "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/VotingRoutes.kt:62"
+        ]
+      }
+    },
+    "backend memory/year caches": {
+      "node_type": "entità",
+      "kind": "four in-memory ConcurrentHashMap caches of the resources of each year (archived conference, assets, conference info, Golden Kodee), filled on first read, never emptied",
+      "declared_in": [
+        "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/services/ArchivedDataService.kt:14",
+        "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/services/AssetService.kt:21",
+        "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/services/ConferenceInfoService.kt:17",
+        "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/services/GoldenKodeeService.kt:15"
+      ],
+      "writes": [
+        "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/services/ArchivedDataService.kt::ArchivedDataService.getConferenceData",
+        "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/services/AssetService.kt::AssetService.getAsset",
+        "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/services/ConferenceInfoService.kt::ConferenceInfoService.getConferenceInfo",
+        "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/services/GoldenKodeeService.kt::GoldenKodeeService.getGoldenKodeeData"
+      ],
+      "reads": [
+        "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/services/ArchivedDataService.kt::ArchivedDataService.getConferenceData",
+        "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/services/AssetService.kt::AssetService.getAsset",
+        "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/services/ConferenceInfoService.kt::ConferenceInfoService.getConferenceInfo",
+        "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/services/GoldenKodeeService.kt::GoldenKodeeService.getGoldenKodeeData"
+      ]
+    },
+    "settings/storageVersion": {
+      "node_type": "entità",
+      "kind": "app settings key (multiplatform-settings): version of the stored layout",
+      "declared_in": [
+        "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/storage/ApplicationStorageImpl.kt:176"
+      ],
+      "writes": [
+        "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/storage/ApplicationStorageImpl.kt::ApplicationStorageImpl.ensureCurrentVersion",
+        "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/storage/ApplicationStorageImpl.kt::ApplicationStorageImpl.destructiveUpgrade"
+      ],
+      "reads": [
+        "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/storage/ApplicationStorageImpl.kt::ApplicationStorageImpl.ensureCurrentVersion"
+      ]
+    },
+    "settings/userId": {
+      "node_type": "entità",
+      "kind": "app settings key: the installation id, <platform>-<uuid>, sent as Bearer token",
+      "declared_in": [
+        "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/storage/ApplicationStorageImpl.kt:177"
+      ],
+      "writes": [
+        "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/storage/ApplicationStorageImpl.kt::ApplicationStorageImpl.ensureUserId"
+      ],
+      "reads": [
+        "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/storage/ApplicationStorageImpl.kt:51",
+        "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/network/YearlyApi.kt:114",
+        "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/ConferenceService.kt:262"
+      ]
+    },
+    "settings/onboardingComplete": {
+      "node_type": "entità",
+      "kind": "app settings key",
+      "declared_in": [
+        "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/storage/ApplicationStorageImpl.kt:178"
+      ],
+      "writes": [
+        "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/storage/ApplicationStorageImpl.kt::ApplicationStorageImpl.setOnboardingComplete"
+      ],
+      "reads": [
+        "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/storage/ApplicationStorageImpl.kt::ApplicationStorageImpl.isOnboardingComplete"
+      ],
+      "through": {
+        "writes": [
+          "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/navigation/NavHost.kt:277"
+        ],
+        "reads": [
+          "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/App.kt:32"
+        ]
+      }
+    },
+    "settings/theme": {
+      "node_type": "entità",
+      "kind": "app settings key",
+      "declared_in": [
+        "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/storage/ApplicationStorageImpl.kt:179"
+      ],
+      "writes": [
+        "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/storage/ApplicationStorageImpl.kt::ApplicationStorageImpl.setTheme"
+      ],
+      "reads": [
+        "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/storage/ApplicationStorageImpl.kt::ApplicationStorageImpl.getTheme"
+      ],
+      "through": {
+        "writes": [
+          "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/ConferenceService.kt:183"
+        ],
+        "reads": [
+          "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/App.kt:25"
+        ]
+      }
+    },
+    "settings/flags": {
+      "node_type": "entità",
+      "kind": "app settings key: the Flags object as JSON",
+      "declared_in": [
+        "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/storage/ApplicationStorageImpl.kt:180"
+      ],
+      "writes": [
+        "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/storage/ApplicationStorageImpl.kt::ApplicationStorageImpl.setFlags"
+      ],
+      "reads": [
+        "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/storage/ApplicationStorageImpl.kt::ApplicationStorageImpl.getFlags",
+        "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/storage/ApplicationStorageImpl.kt::ApplicationStorageImpl.getFlagsBlocking"
+      ],
+      "through": {
+        "writes": [
+          "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/flags/FlagsManager.kt::FlagsManager.updateFlags",
+          "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/flags/FlagsManager.kt::FlagsManager.resetFlags",
+          "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/flags/FlagsManager.kt::FlagsManager.initAndGetFlags"
+        ],
+        "reads": [
+          "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/di/AppBindings.kt:60",
+          "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/di/AppBindings.kt:111",
+          "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/flags/FlagsManager.kt:22"
+        ]
+      }
+    },
+    "settings/config": {
+      "node_type": "entità",
+      "kind": "app settings key: AppConfig as JSON (current year, supported years)",
+      "declared_in": [
+        "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/storage/ApplicationStorageImpl.kt:181"
+      ],
+      "writes": [
+        "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/storage/ApplicationStorageImpl.kt::ApplicationStorageImpl.setConfig"
+      ],
+      "reads": [
+        "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/storage/ApplicationStorageImpl.kt::ApplicationStorageImpl.getConfig"
+      ],
+      "through": {
+        "writes": [
+          "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/ConferenceService.kt:75"
+        ],
+        "reads": [
+          "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/ConferenceService.kt:81",
+          "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/ConferenceService.kt:176"
+        ]
+      }
+    },
+    "settings/{year}_policySigned": {
+      "node_type": "entità",
+      "kind": "app settings key, one per year",
+      "declared_in": [
+        "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/storage/YearlyStorageImpl.kt:47"
+      ],
+      "writes": [
+        "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/storage/YearlyStorageImpl.kt::YearlyStorageImpl.setPolicySigned"
+      ],
+      "reads": [
+        "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/storage/YearlyStorageImpl.kt::YearlyStorageImpl.isPolicySigned"
+      ],
+      "through": {
+        "writes": [
+          "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/ConferenceService.kt:264",
+          "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/ConferenceService.kt:502"
+        ],
+        "reads": [
+          "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/ConferenceService.kt:260",
+          "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/ConferenceService.kt:330",
+          "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/ConferenceService.kt:492"
+        ]
+      }
+    },
+    "settings/{year}_conferenceCache": {
+      "node_type": "entità",
+      "kind": "app settings key, one per year: Conference as JSON",
+      "declared_in": [
+        "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/storage/YearlyStorageImpl.kt:48"
+      ],
+      "writes": [
+        "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/storage/YearlyStorageImpl.kt::YearlyStorageImpl.setConferenceCache"
+      ],
+      "reads": [
+        "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/storage/YearlyStorageImpl.kt::YearlyStorageImpl.getConferenceCache"
+      ],
+      "through": {
+        "writes": [
+          "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/ConferenceService.kt:201"
+        ],
+        "reads": [
+          "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/ConferenceService.kt:128",
+          "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/ConferenceService.kt:146",
+          "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/ConferenceService.kt:199"
+        ]
+      }
+    },
+    "settings/{year}_conferenceInfoCache": {
+      "node_type": "entità",
+      "kind": "app settings key, one per year: ConferenceInfo as JSON",
+      "declared_in": [
+        "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/storage/YearlyStorageImpl.kt:49"
+      ],
+      "writes": [
+        "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/storage/YearlyStorageImpl.kt::YearlyStorageImpl.setConferenceInfoCache"
+      ],
+      "reads": [
+        "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/storage/YearlyStorageImpl.kt::YearlyStorageImpl.getConferenceInfoCache"
+      ],
+      "through": {
+        "writes": [
+          "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/ConferenceService.kt:192"
+        ],
+        "reads": [
+          "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/ConferenceService.kt:160",
+          "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/ConferenceService.kt:519"
+        ]
+      }
+    },
+    "settings/{year}_goldenKodeeCache": {
+      "node_type": "entità",
+      "kind": "app settings key, one per year: GoldenKodeeData as JSON",
+      "declared_in": [
+        "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/storage/YearlyStorageImpl.kt:50"
+      ],
+      "writes": [
+        "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/storage/YearlyStorageImpl.kt::YearlyStorageImpl.setGoldenKodeeCache"
+      ],
+      "reads": [
+        "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/storage/YearlyStorageImpl.kt::YearlyStorageImpl.getGoldenKodeeCache"
+      ],
+      "through": {
+        "writes": [
+          "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/ConferenceService.kt:195"
+        ],
+        "reads": [
+          "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/ConferenceService.kt:169"
+        ]
+      }
+    },
+    "settings/{year}_favorites": {
+      "node_type": "entità",
+      "kind": "app settings key, one per year: set of session ids",
+      "declared_in": [
+        "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/storage/YearlyStorageImpl.kt:51"
+      ],
+      "writes": [
+        "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/storage/YearlyStorageImpl.kt::YearlyStorageImpl.setFavorites"
+      ],
+      "reads": [
+        "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/storage/YearlyStorageImpl.kt::YearlyStorageImpl.getFavorites"
+      ],
+      "through": {
+        "writes": [
+          "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/ConferenceService.kt:216",
+          "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/ConferenceService.kt:382"
+        ],
+        "reads": [
+          "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/ConferenceService.kt:129",
+          "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/ConferenceService.kt:214",
+          "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/ConferenceService.kt:304",
+          "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/ConferenceService.kt:380"
+        ]
+      }
+    },
+    "settings/{year}_notificationSettings": {
+      "node_type": "entità",
+      "kind": "app settings key, one per year: NotificationSettings as JSON",
+      "declared_in": [
+        "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/storage/YearlyStorageImpl.kt:52"
+      ],
+      "writes": [
+        "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/storage/YearlyStorageImpl.kt::YearlyStorageImpl.setNotificationSettings"
+      ],
+      "reads": [
+        "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/storage/YearlyStorageImpl.kt::YearlyStorageImpl.getNotificationSettings"
+      ],
+      "through": {
+        "writes": [
+          "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/ConferenceService.kt:301"
+        ],
+        "reads": [
+          "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/ConferenceService.kt:109",
+          "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/ConferenceService.kt:287"
+        ]
+      }
+    },
+    "settings/{year}_votes": {
+      "node_type": "entità",
+      "kind": "app settings key, one per year: list of VoteInfo as JSON, the local copy of database/Votes for this installation",
+      "declared_in": [
+        "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/storage/YearlyStorageImpl.kt:53"
+      ],
+      "writes": [
+        "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/storage/YearlyStorageImpl.kt::YearlyStorageImpl.setVotes"
+      ],
+      "reads": [
+        "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/storage/YearlyStorageImpl.kt::YearlyStorageImpl.getVotes"
+      ],
+      "through": {
+        "writes": [
+          "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/ConferenceService.kt:347",
+          "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/ConferenceService.kt:482"
+        ],
+        "reads": [
+          "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/ConferenceService.kt:131",
+          "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/ConferenceService.kt:137",
+          "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/ConferenceService.kt:340",
+          "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/ConferenceService.kt:470"
+        ]
+      }
+    },
+    "settings/{year}_file_{path}": {
+      "node_type": "entità",
+      "kind": "app settings keys, web only: the downloaded documents and maps kept in the browser's storage",
+      "declared_in": [
+        "app/shared/src/webMain/kotlin/org/jetbrains/kotlinconf/storage/SettingsAssetStorage.kt:16"
+      ],
+      "writes": [
+        "app/shared/src/webMain/kotlin/org/jetbrains/kotlinconf/storage/SettingsAssetStorage.kt::SettingsAssetStorage.write"
+      ],
+      "reads": [
+        "app/shared/src/webMain/kotlin/org/jetbrains/kotlinconf/storage/SettingsAssetStorage.kt::SettingsAssetStorage.read"
+      ],
+      "through": {
+        "writes": [
+          "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/ConferenceService.kt:536",
+          "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/ConferenceService.kt:573"
+        ],
+        "reads": [
+          "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/ConferenceService.kt:524",
+          "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/ConferenceService.kt:552"
+        ]
+      }
+    },
+    "files/{year}/{path}": {
+      "node_type": "filesystem",
+      "kind": "files of the downloaded documents and maps, Android, iOS and desktop: under filesDir/files, Application Support/files, or the folder files of the working folder",
+      "declared_in": [
+        "app/shared/src/nonWebMain/kotlin/org/jetbrains/kotlinconf/storage/OkioAssetStorage.kt:28",
+        "app/shared/src/androidMain/kotlin/org/jetbrains/kotlinconf/di/AndroidBindings.kt:32",
+        "app/shared/src/iosMain/kotlin/org/jetbrains/kotlinconf/di/IosBindings.kt:35",
+        "app/shared/src/jvmMain/kotlin/org/jetbrains/kotlinconf/di/JvmBindings.kt:25"
+      ],
+      "writes": [
+        "app/shared/src/nonWebMain/kotlin/org/jetbrains/kotlinconf/storage/OkioAssetStorage.kt::OkioAssetStorage.write"
+      ],
+      "reads": [
+        "app/shared/src/nonWebMain/kotlin/org/jetbrains/kotlinconf/storage/OkioAssetStorage.kt::OkioAssetStorage.read"
+      ],
+      "through": {
+        "writes": [
+          "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/ConferenceService.kt:536",
+          "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/ConferenceService.kt:573"
+        ],
+        "reads": [
+          "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/ConferenceService.kt:524",
+          "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/ConferenceService.kt:552"
+        ]
+      }
+    },
+    "files/store.properties": {
+      "node_type": "filesystem",
+      "kind": "desktop only: the properties file behind every settings key, in the folder files of the working folder",
+      "declared_in": [
+        "app/shared/src/jvmMain/kotlin/org/jetbrains/kotlinconf/storage/MultiplatformSettingsStorage.jvm.kt:11"
+      ],
+      "writes": [
+        "app/shared/src/jvmMain/kotlin/org/jetbrains/kotlinconf/storage/MultiplatformSettingsStorage.jvm.kt::createSettings"
+      ],
+      "reads": [
+        "app/shared/src/jvmMain/kotlin/org/jetbrains/kotlinconf/storage/MultiplatformSettingsStorage.jvm.kt::createSettings"
+      ]
+    },
+    "browser localStorage/kc-admin-year": {
+      "node_type": "entità",
+      "kind": "browser localStorage key of the admin panel: the year last loaded",
+      "declared_in": [
+        "app/adminApp/src/jsMain/kotlin/org/jetbrains/kotlinconf/admin/Main.kt:131"
+      ],
+      "writes": [
+        "app/adminApp/src/jsMain/kotlin/org/jetbrains/kotlinconf/admin/Main.kt:40"
+      ],
+      "reads": [
+        "app/adminApp/src/jsMain/kotlin/org/jetbrains/kotlinconf/admin/Main.kt:32"
+      ]
+    }
+  },
+  "config": [
+    {
+      "key": "ktor.deployment.port",
+      "kind": "application.yaml key, read by Ktor's EngineMain; the Procfile overrides it with -port=$PORT",
+      "value": 8080,
+      "declared_in": [
+        "backend/src/main/resources/application.yaml:3",
+        "Procfile:1"
+      ],
+      "reads": []
+    },
+    {
+      "key": "ktor.application.modules",
+      "kind": "application.yaml key, read by Ktor's EngineMain: the four module functions, in order",
+      "declared_in": [
+        "backend/src/main/resources/application.yaml:6"
+      ],
+      "reads": []
+    },
+    {
+      "key": "sessionize.url",
+      "kind": "application.yaml key",
+      "declared_in": [
+        "backend/src/main/resources/application.yaml:14",
+        "backend/src/test/resources/test-application.yaml:13"
+      ],
+      "reads": [
+        "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/utils/ConferenceConfig.kt:7"
+      ]
+    },
+    {
+      "key": "sessionize.imagesUrl",
+      "kind": "application.yaml key",
+      "declared_in": [
+        "backend/src/main/resources/application.yaml:15"
+      ],
+      "reads": [
+        "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/utils/ConferenceConfig.kt:6"
+      ]
+    },
+    {
+      "key": "sessionize.interval",
+      "kind": "application.yaml key, minutes",
+      "value": 60,
+      "declared_in": [
+        "backend/src/main/resources/application.yaml:16"
+      ],
+      "reads": [
+        "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/utils/ConferenceConfig.kt:8"
+      ]
+    },
+    {
+      "key": "conference.currentYear",
+      "kind": "application.yaml key",
+      "value": 2026,
+      "declared_in": [
+        "backend/src/main/resources/application.yaml:19",
+        "backend/src/test/resources/test-application.yaml:18"
+      ],
+      "reads": [
+        "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/utils/ConferenceConfig.kt:12"
+      ]
+    },
+    {
+      "key": "conference.supportedYears",
+      "kind": "application.yaml key",
+      "value": [
+        2025,
+        2026
+      ],
+      "declared_in": [
+        "backend/src/main/resources/application.yaml:20",
+        "backend/src/test/resources/test-application.yaml:19"
+      ],
+      "reads": [
+        "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/utils/ConferenceConfig.kt:13"
+      ]
+    },
+    {
+      "key": "conference.baseUrl",
+      "kind": "application.yaml key from the environment variable CONFERENCE_BASE_URL, default http://localhost:8080: the prefix of the logo addresses the backend writes into the conference info",
+      "declared_in": [
+        "backend/src/main/resources/application.yaml:21"
+      ],
+      "reads": [
+        "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/utils/ConferenceConfig.kt:16"
+      ]
+    },
+    {
+      "key": "database.host",
+      "kind": "application.yaml key from the environment variable DB0_HOST, default blank: blank selects the H2 file",
+      "declared_in": [
+        "backend/src/main/resources/application.yaml:24"
+      ],
+      "reads": [
+        "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/repositories/KotlinConfRepository.kt:36"
+      ]
+    },
+    {
+      "key": "database.user",
+      "kind": "application.yaml key from the environment variable DB0_USERNAME",
+      "declared_in": [
+        "backend/src/main/resources/application.yaml:25"
+      ],
+      "reads": [
+        "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/repositories/KotlinConfRepository.kt:44"
+      ]
+    },
+    {
+      "key": "database.password",
+      "kind": "application.yaml key from the environment variable DB0_PASSWORD, a secret",
+      "declared_in": [
+        "backend/src/main/resources/application.yaml:26"
+      ],
+      "reads": [
+        "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/repositories/KotlinConfRepository.kt:45"
+      ]
+    },
+    {
+      "key": "database.database",
+      "kind": "application.yaml key from the environment variable DB0_NAME",
+      "declared_in": [
+        "backend/src/main/resources/application.yaml:27"
+      ],
+      "reads": [
+        "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/repositories/KotlinConfRepository.kt:38"
+      ]
+    },
+    {
+      "key": "database.poolSize",
+      "kind": "application.yaml key",
+      "value": 5,
+      "declared_in": [
+        "backend/src/main/resources/application.yaml:29"
+      ],
+      "reads": [
+        "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/repositories/KotlinConfRepository.kt:37"
+      ]
+    },
+    {
+      "key": "service.environment",
+      "kind": "application.yaml key: anything but production installs CallLogging",
+      "value": "production",
+      "declared_in": [
+        "backend/src/main/resources/application.yaml:32",
+        "backend/src/test/resources/test-application.yaml:31"
+      ],
+      "reads": [
+        "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/PluginsModule.kt:32"
+      ]
+    },
+    {
+      "key": "service.secret",
+      "kind": "application.yaml key from the environment variable ADMIN_SECRET, a secret with a default written in the file: the admin token",
+      "declared_in": [
+        "backend/src/main/resources/application.yaml:33",
+        "backend/src/test/resources/test-application.yaml:32"
+      ],
+      "reads": [
+        "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/utils/ConferenceConfig.kt:10"
+      ]
+    },
+    {
+      "key": "PORT",
+      "kind": "environment variable of the host (Heroku), read by the Procfile's command line",
+      "declared_in": [
+        "Procfile:1"
+      ],
+      "reads": [
+        "Procfile:1"
+      ]
+    },
+    {
+      "key": "GRADLE_TASK",
+      "kind": "environment variable of the Heroku build, set by app.json",
+      "value": "-Dorg.gradle.project.INCLUDE_ANDROID=false :backend:build",
+      "declared_in": [
+        "app.json:5"
+      ],
+      "reads": []
+    },
+    {
+      "key": "development",
+      "kind": "Gradle property: its presence passes -Dio.ktor.development=true to :backend:run",
+      "value": "true",
+      "declared_in": [
+        "gradle.properties:15"
+      ],
+      "reads": [
+        "backend/build.gradle.kts:14"
+      ]
+    },
+    {
+      "key": "OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED",
+      "kind": "environment variable of the Xcode build: YES skips the Gradle call of the Compile Kotlin phase",
+      "declared_in": [
+        "app/iosApp/KotlinConf.xcodeproj/project.pbxproj:205"
+      ],
+      "reads": [
+        "app/iosApp/KotlinConf.xcodeproj/project.pbxproj:205"
+      ]
+    },
+    {
+      "key": "URLs.PRODUCTION_URL",
+      "kind": "literal constant, not an environment key: the backend the app calls",
+      "value": "https://kotlinconf-app-prod.labs.jb.gg",
+      "declared_in": [
+        "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/URLs.kt:6"
+      ],
+      "reads": [
+        "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/di/AppBindings.kt:63",
+        "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/navigation/NavHost.kt:189"
+      ]
+    },
+    {
+      "key": "URLs.STAGING_URL",
+      "kind": "literal constant: the backend the app calls once the stored flags differ from the platform's",
+      "value": "https://kotlin-conf-staging.labs.jb.gg",
+      "declared_in": [
+        "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/URLs.kt:5"
+      ],
+      "reads": [
+        "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/di/AppBindings.kt:62"
+      ]
+    },
+    {
+      "key": "URLs.LOCAL_URL, URLs.ANDROID_LOCAL_URL",
+      "kind": "literal constants used only as labels: no code path selects them as the base address",
+      "value": [
+        "http://0.0.0.0:8080",
+        "http://10.0.2.2:8080"
+      ],
+      "declared_in": [
+        "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/URLs.kt:7",
+        "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/URLs.kt:8"
+      ],
+      "reads": [
+        "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/screens/AboutAppScreen.kt:167",
+        "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/screens/AboutAppScreen.kt:168"
+      ]
+    },
+    {
+      "key": "PushNotificationConstants.TOPIC_SCHEDULE_UPDATES",
+      "kind": "literal constant: the Firebase topic",
+      "value": "ScheduleUpdates",
+      "declared_in": [
+        "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/PushNotificationConstants.kt:4"
+      ],
+      "reads": [
+        "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/ConferenceService.kt:115"
+      ]
+    },
+    {
+      "key": "EVENT_TIME_ZONE",
+      "kind": "literal constant shared by app and backend",
+      "value": "Europe/Berlin",
+      "declared_in": [
+        "core/src/commonMain/kotlin/org/jetbrains/kotlinconf/EventTimeZone.kt:5"
+      ],
+      "reads": [
+        "backend/src/main/kotlin/org/jetbrains/kotlinconf/backend/routes/VotingRoutes.kt:64",
+        "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/TimeProvider.kt:38"
+      ]
+    },
+    {
+      "key": "platformFlags",
+      "kind": "the Flags each launcher passes to its graph: the defaults on Android, three changed on iOS, two on desktop, supportsNotifications from the browser on the web",
+      "declared_in": [
+        "app/androidApp/src/main/kotlin/org/jetbrains/kotlinconf/android/AndroidAppGraph.kt:18",
+        "app/shared/src/iosMain/kotlin/org/jetbrains/kotlinconf/main.ios.kt:26",
+        "app/desktopApp/src/main/kotlin/org/jetbrains/kotlinconf/main.kt:24",
+        "app/webApp/src/webMain/kotlin/org/jetbrains/kotlinconf/main.kt:24"
+      ],
+      "reads": [
+        "app/shared/src/commonMain/kotlin/org/jetbrains/kotlinconf/flags/FlagsManager.kt:18"
+      ]
+    },
+    {
+      "key": "google-services.json, GoogleService-Info.plist",
+      "kind": "Firebase project files with keys, tracked and not opened for this reference",
+      "declared_in": [
+        "app/androidApp/build.gradle.kts:7",
+        "app/iosApp/iosApp/iOSApp.swift:43"
+      ],
+      "reads": []
+    },
+    {
+      "key": "pinnedNodeVersion",
+      "kind": "literal of the root build: the Node.js the Kotlin plugin downloads for the JS and Wasm targets",
+      "value": "22.22.0",
+      "declared_in": [
+        "build.gradle.kts:24"
+      ],
+      "reads": [
+        "build.gradle.kts:27",
+        "build.gradle.kts:30"
+      ]
+    },
+    {
+      "key": "PREF_YEAR, DEFAULT_YEAR",
+      "kind": "literal constants of the admin panel; the selectable years are a second literal list",
+      "value": [
+        "kc-admin-year",
+        2026
+      ],
+      "declared_in": [
+        "app/adminApp/src/jsMain/kotlin/org/jetbrains/kotlinconf/admin/Main.kt:131",
+        "app/adminApp/src/jsMain/kotlin/org/jetbrains/kotlinconf/admin/Main.kt:132"
+      ],
+      "reads": [
+        "app/adminApp/src/jsMain/kotlin/org/jetbrains/kotlinconf/admin/Main.kt:32",
+        "app/adminApp/src/jsMain/kotlin/org/jetbrains/kotlinconf/admin/Main.kt:107"
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "what": "Ktor routes are nested: route(\"/{year}\") in RoutesModule.kt:31 mounts seven registration functions of other files, and inside VotingRoutes.kt route(\"vote\") and route(\"feedback\") mount bare get { } and post { }; no line holds a whole path, and the handler's line holds only its last piece or none",
+      "class": "nested_route_prefix"
+    },
+    {
+      "what": "every route handler is an anonymous lambda inside a Route extension function (timeRoutes, votingRoutes, ...): a route binds to the registering function and a line, not to a named handler",
+      "class": "anonymous_handler"
+    },
+    {
+      "what": "the comments above the registration functions and the project's CLAUDE.md name paths that are not registered (GET /conference-info without a year, /{year}/schedule, /admin/* as an API): the routes come only from the routing { } block",
+      "class": "documented_route_not_registered"
+    },
+    {
+      "what": "every call of the app goes through a private wrapper (apiUrl in ApplicationApi.kt:57 and YearlyApi.kt:113) that sets encodedPath = \"$year/$path\": the HTTP verb is on the caller's line, the path is an argument and the year a constructor value",
+      "class": "wrapper_call"
+    },
+    {
+      "what": "the paths of GET /{year}/documents/{name} and GET /{year}/maps/{filename} are values: a literal list in ConferenceService.kt:512-518, the document path of each documents screen, and svgPathLight/svgPathDark of the downloaded conference info; one call line (YearlyApi.kt:58) serves both routes",
+      "class": "path_from_data"
+    },
+    {
+      "what": "the addresses of GET /{year}/partner-logos/{filename} are whole URLs in the downloaded data: the backend prefixes conference.baseUrl and the year (ConferenceInfoService.kt:48-64) and Coil loads them from the screens; the join holds only through those values",
+      "class": "path_from_data"
+    },
+    {
+      "what": "the host of every call is chosen at run time: PRODUCTION_URL, or STAGING_URL when the stored flags differ from the platform's (AppBindings.kt:60-64); LOCAL_URL and ANDROID_LOCAL_URL are never selected, so an app started locally does not call a backend started locally",
+      "class": "address_from_runtime_state"
+    },
+    {
+      "what": "the admin panel calls the origin of its own page (window.location.origin): it joins the backend only because the backend serves it under /admin",
+      "class": "address_from_runtime_state"
+    },
+    {
+      "what": "the admin panel reaches the backend's jar through a Gradle configuration (adminDistribution consumed as adminPanel into processResources): the static mount /admin serves files that are in no source folder of :backend",
+      "class": "build_time_assets"
+    },
+    {
+      "what": "expect/actual and per-target source sets: getPlatformId, rememberMapHandler, getStoreUrl, the ObservableSettings behind every store, AssetStorage (OkioAssetStorage in nonWebMain, SettingsAssetStorage in webMain) and LocalNotificationService have one implementation per target; which one a call reaches depends on the target being built",
+      "class": "platform_variant"
+    },
+    {
+      "what": "who implements an interface is decided by dependency injection: Metro annotations in the app (@ContributesBinding, @Provides, @ContributesIntoMap for view models and Android components, a generated graph from createGraphFactory) and Koin singleOf in the backend; a call on an interface (YearlyStorage, AssetStorage, LocalNotificationService) has no static target",
+      "class": "dependency_injection"
+    },
+    {
+      "what": "pages are composable functions bound to typed routes in NavHost.kt (entry<Route> { Screen(...) }); a control is a lambda passed down as a parameter (onSession, onPartnerDetail), often through :app:ui-components, so an action's label, its place and its effect are in three files",
+      "class": "ui_without_markup"
+    },
+    {
+      "what": "screens get their data from StateFlow chains (settings key -> YearlyStorage flow -> ConferenceService StateFlow -> view model uiState -> collectAsStateWithLifecycle): a store read reaches a page through operators, not calls",
+      "class": "reactive_chain"
+    },
+    {
+      "what": "Swift calls Kotlin through the generated framework shared with mangled names: initApp() of main.ios.kt is Main_iosKt.doInitApp() in iOSApp.swift:44, handleNotificationResponse is IOSNotificationsKt.handleNotificationResponse",
+      "class": "cross_language_call"
+    },
+    {
+      "what": "generated code is not in the repository: the Compose resource accessors (Res.string.*, UiRes), the Metro graphs, the iOS framework; app/shared/src/commonMain/composeResources/files/aboutlibraries.json is a generated file that is tracked",
+      "class": "generated_code"
+    },
+    {
+      "what": "the yearly data (backend/src/main/resources/years: conference.json, conference-info.json, golden-kodee.json, documents, maps, partner logos) is read from the classpath with getResourceAsStream and a built path (/years/$year/...): data that works as code, not listed as a store",
+      "class": "embedded_resources"
+    },
+    {
+      "what": "nothing in the repository publishes to the Firebase topic ScheduleUpdates: the sender of the push notifications is outside the snapshot",
+      "class": "unseen_part"
+    },
+    {
+      "what": "four routes have no caller in the repository: POST /time/{timestamp}, POST /sessionizeSync, GET /{year}/sessionize/image/{imageId}, GET /healthz",
+      "class": "route_without_caller"
+    },
+    {
+      "what": "the calls the backend tests make to the routes through ktor-server-test-host (client.get(\"/2025/conference\") and the like) are not listed among the callers",
+      "class": "test_callers_not_listed"
+    },
+    {
+      "what": "photoUrl of a speaker (Sessionize's profilePicture, passed on by the backend) and of a Golden Kodee nominee (golden-kodee.json) are whole addresses in data that Coil loads from the screens (SpeakersScreen.kt:160, SessionScreen.kt:156, SpeakerDetailScreen.kt:141, AboutConference.kt:183, GoldenKodeeScreen.kt:202, GoldenKodeeFinalistScreen.kt:122), and the session's videoUrl comes from Sessionize: the hosts those loads reach are data, not listed among the external calls",
+      "class": "address_from_data"
+    },
+    {
+      "what": "SessionizeService and KotlinConfRepository are Koin singletons (singleOf) reached with by inject() in the route functions, and nothing creates them eagerly: the Sessionize loop and the database migrations begin when each is first resolved, which the container decides at run time; the source does not show it to be at start",
+      "class": "lazy_singleton"
+    },
+    {
+      "what": "addresses opened with the system's handler (Google Play, App Store, GitHub, kotlinconf.com, X, Slack, Bluesky, Junie, the maps app) are not external calls of the program and are not listed",
+      "class": "external_links"
+    },
+    {
+      "what": "the database is PostgreSQL or an H2 file according to database.host at start; the migrations are SQL files discovered on the classpath by name (V<n>__<name>.sql) and run statement by statement, so the schema is in SQL and in the Exposed objects, which must agree by hand",
+      "class": "schema_in_two_places"
+    },
+    {
+      "what": "declared and not used: libs.ktor.server.swagger and libs.ktor.server.partial.content have no install in the backend sources; ktor-server-auth is used only for the call's principal; model/GitHubData.kt has no reader; the root build declares the plugin kotlinParcelize and no module applies it",
+      "class": "declared_not_used"
+    },
+    {
+      "what": "the module :app has no manifest and no sources; KotlinMultiplatformLinkedPackage and its subpackage are generated stubs with no entry point",
+      "class": "module_without_code"
+    },
+    {
+      "what": "app/androidApp/google-services.json and app/iosApp/iosApp/GoogleService-Info.plist hold Firebase keys and were not opened: the project id and the sender are not stated here",
+      "class": "secret_file_not_read"
+    },
+    {
+      "what": "where the backend runs: Procfile and app.json describe Heroku, the build file configures Jib, the app's constants name labs.jb.gg hosts; no file ties them together",
+      "class": "deployment_not_in_repository"
+    },
+    {
+      "what": "the versions of every toolchain and dependency are indirect: the build files name catalog accessors (libs.versions.*, libs.plugins.*) and gradle/libs.versions.toml holds the values; Kotlin's source sets and tasks exist only once the Gradle plugins evaluate the build",
+      "class": "needs_build_evaluation"
+    }
+  ]
+}

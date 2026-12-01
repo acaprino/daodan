@@ -436,7 +436,7 @@ class FakeEngineTest(unittest.TestCase):
         self.assertEqual(files["work/.mvn/jvm.config"], 0o644)
 
     def test_a_tracked_link_into_the_project_is_copied_as_that_link_and_one_out_of_it_is_a_gap(self):
-        """mix-real-python-semver: tests/coerce.py is a link Git tracks to docs/advanced/coerce.py, and the tests
+        """python-semver: tests/coerce.py is a link Git tracks to docs/advanced/coerce.py, and the tests
         import it. A tracked link whose target lies inside the project enters the copy as that link, never followed;
         one whose target lies outside it (above it, or an absolute path) stays out, a gap of the run naming the link
         and its target. Where Git checks a link out as a small file holding its target (core.symlinks false, as on

@@ -522,7 +522,7 @@ def test_a_ci_workflow_reaches_the_stack_and_git_s_store_stays_out(tmp_path, mon
 
 
 def test_the_real_tool_finds_the_technology_a_ci_workflow_declares(real_stack, tmp_path):
-    """The loss of `real-app-kotlinconf` (`benchmarks/stack-build-tools`): GitHub Pages, declared only by a workflow."""
+    """The loss of `kotlinconf` (`benchmarks/stack-build-tools`): GitHub Pages, declared only by a workflow."""
     answer = recognized(tmp_path, {"README.md": "# app\n", WORKFLOW: PAGES})
     by_id = {e["id"]: e for e in answer["found"]}
     assert WORKFLOW in {s["path"] for s in by_id["github.pages"]["signs"]}
