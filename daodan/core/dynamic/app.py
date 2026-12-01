@@ -135,6 +135,8 @@ def _picked(record: dict, picked: list[dict]) -> dict[str, dict]:
             "root": slot(entry)[0],
             "source": source(entry),
             "declared_in": entry.get("declared_in"),
+            "grade": entry.get("grade"),
+            "argv": entry.get("argv"),
         }
         if any(_same(one, named) for one in picked):
             found.setdefault(entry["root"], entry)

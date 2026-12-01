@@ -27,6 +27,7 @@ from daodan.core.snapshot_store import inventory_digest, open_snapshot
 
 FILE = "ui.json"
 SCHEMA = ui.SCHEMA
+PROPOSED_BY = "daodan.ui"
 PACKET_VERSION = 1
 
 MAX_FILES_CHARS = 24_000
@@ -468,13 +469,18 @@ def ensure(
         root = store["root"]
         digest = _inputs_digest(inventory_digest(store), root, graph_data, stack_data, tech_data)
 
-    if model is None:
+    active_model = model if model is not None else ui.LlamaServerModel.from_env()
+    if active_model is None:
         cached = recorded(manifest)
         if cached.get("state") in ui.STATES and cached.get("inputs_digest") == digest:
             return cached
+    elif model is None:
+        cached = recorded(manifest)
+        if cached.get("state") == "ran" and cached.get("inputs_digest") == digest:
+            return cached
 
     packet = build_packet(manifest, graph=graph_data, tech_record=tech_data, stack_record=stack_data)
-    detected = ui.detect(packet, root=root, model=model)
+    detected = ui.detect(packet, root=root, model=active_model)
     record: dict[str, object] = {**detected.to_dict(), "inputs_digest": digest}
 
     target = path(manifest)
@@ -488,3 +494,85 @@ def ensure(
         Path(tmp_name).unlink(missing_ok=True)
         raise
     return record
+
+
+def proposed_starts(ui_record: Mapping[str, object] | None) -> list[dict[str, object]]:
+    """Convert validated `ui.json` target commands (`state == 'ran'`) into unpreselected `proposto` start entries."""
+    if not isinstance(ui_record, Mapping) or ui_record.get("state") != "ran":
+        return []
+    from daodan.core import commands
+
+    raw_targets = ui_record.get("targets")
+    if not isinstance(raw_targets, list):
+        return []
+
+    entries: list[dict[str, object]] = []
+    used_declared: set[tuple[str, str]] = set()
+    for target in raw_targets:
+        if not isinstance(target, Mapping):
+            continue
+        raw_cmd = target.get("command")
+        surface = target.get("surface")
+        kind = str(target.get("kind") or "app")
+        if not isinstance(raw_cmd, Mapping) or surface not in ui.SURFACES:
+            continue
+        try:
+            cmd = ui.StartCommand(
+                argv=raw_cmd.get("argv"),  # type: ignore[arg-type]
+                cwd=raw_cmd.get("cwd") or target.get("root") or ".",  # type: ignore[arg-type]
+                port=raw_cmd.get("port"),  # type: ignore[arg-type]
+            )
+        except ValueError:
+            continue
+        if ui.validate_command(cmd) is not None:
+            continue
+        declared = f"{FILE}#{kind}"
+        suffix = 2
+        while (cmd.cwd, declared) in used_declared:
+            declared = f"{FILE}#{kind}-{suffix}"
+            suffix += 1
+        used_declared.add((cmd.cwd, declared))
+        entries.append({
+            "root": cmd.cwd,
+            "mode": "start",
+            "runner": cmd.argv[0],
+            "argv": list(cmd.argv),
+            "port": cmd.port,
+            "surface": surface,
+            "needs_build": False,
+            "declared_in": declared,
+            "by": "assistant",
+            "grade": commands.GRADES["assistant"],
+            "proposed_by": PROPOSED_BY,
+        })
+    return entries
+
+
+def merge_proposed_starts(record: dict, ui_record: Mapping[str, object] | None) -> dict:
+    """Append validated `ui.json` start commands as unpreselected `proposto` alternatives without overriding user starts."""
+    proposals = proposed_starts(ui_record)
+    if not proposals:
+        return record
+    from daodan.core import commands
+
+    existing = list(record.get("starts") or ())
+    user_confirmed_roots = {
+        posixpath.normpath(str(entry.get("root") or "."))
+        for entry in existing
+        if entry.get("by") == "user" and entry.get("grade") != commands.GRADES["assistant"]
+    }
+    seen_commands = {
+        (posixpath.normpath(str(entry.get("root") or ".")), tuple(entry.get("argv") or ()))
+        for entry in existing
+    }
+    added: list[dict[str, object]] = []
+    for entry in proposals:
+        root = str(entry["root"])
+        key = (root, tuple(entry["argv"]))  # type: ignore[arg-type]
+        if root in user_confirmed_roots or key in seen_commands:
+            continue
+        seen_commands.add(key)
+        added.append(entry)
+    if not added:
+        return record
+    return {**record, "starts": [*existing, *added]}

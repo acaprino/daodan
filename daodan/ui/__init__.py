@@ -33,6 +33,14 @@ from .context import (
     nonempty_str,
     relative_folder,
 )
+from .llama import (
+    ENV_URL,
+    MODEL_ERROR_GAP_KIND,
+    MODEL_MALFORMED_GAP_KIND,
+    LlamaServerModel,
+    response_schema,
+)
+from .validate import COMMAND_REJECTED_GAP_KIND, check_command
 
 SCHEMA = "daodan/ui/v1"
 SURFACES = ("web", "webview", "desktop", "tui", "android", "ios", "windows")
@@ -40,19 +48,26 @@ UI_KINDS = ("app", "docs", "workbench")
 STATES = ("ran", "stub")
 STUB_GAP_KIND = "ui_model_unavailable"
 MAX_INPUT_BYTES = 32 * 1024 * 1024
+RESPONSE_SCHEMA = response_schema(UI_KINDS, SURFACES)
 _SIGN_OF = {"image": "package", "action": "package", "terraform": "package"}
 
 __all__ = [
+    "COMMAND_REJECTED_GAP_KIND",
     "CONTEXT_SCHEMA",
     "ContextPacket",
     "Detection",
+    "ENV_URL",
     "FileSnippet",
     "Gap",
+    "LlamaServerModel",
     "MAX_INPUT_BYTES",
     "MAX_SNIPPET_CHARS",
+    "MODEL_ERROR_GAP_KIND",
+    "MODEL_MALFORMED_GAP_KIND",
     "Model",
     "ModuleEdge",
     "ModuleNode",
+    "RESPONSE_SCHEMA",
     "SCHEMA",
     "STATES",
     "STUB_GAP_KIND",
@@ -67,6 +82,8 @@ __all__ = [
     "main",
     "normalize_context",
     "normalize_stack",
+    "validate_command",
+    "validate_targets",
 ]
 
 
@@ -386,6 +403,59 @@ def _resolve_root(root: Path | str | None) -> Path | None:
     return Path(root).resolve()
 
 
+def validate_command(
+    command: StartCommand,
+    *,
+    context: ContextPacket | None = None,
+    root: Path | str | None = None,
+) -> str | None:
+    """Validate one `StartCommand` for shell safety and project grounding; returns None if valid else reason."""
+    if not isinstance(command, StartCommand):
+        raise ValueError("command must be a StartCommand")
+    resolved_root = _resolve_root(root)
+    return check_command(command.argv, command.cwd, context=context, root=resolved_root)
+
+
+def validate_targets(
+    targets: Sequence[UITarget],
+    *,
+    context: ContextPacket | None = None,
+    root: Path | str | None = None,
+) -> tuple[tuple[UITarget, ...], tuple[Gap, ...]]:
+    """Verify every target's `StartCommand`; strip rejected commands to None and emit `ui_command_rejected` gaps."""
+    resolved_root = _resolve_root(root)
+    kept: list[UITarget] = []
+    gaps: list[Gap] = []
+    for target in targets:
+        if not isinstance(target, UITarget):
+            raise ValueError("targets must contain UITarget items")
+        if target.command is None:
+            kept.append(target)
+            continue
+        reason = check_command(target.command.argv, target.command.cwd, context=context, root=resolved_root)
+        if reason is None:
+            kept.append(target)
+            continue
+        kept.append(
+            UITarget(
+                technology=target.technology,
+                kind=target.kind,
+                surface=target.surface,
+                root=target.root,
+                command=None,
+                name=target.name,
+            )
+        )
+        gaps.append(
+            Gap(
+                kind=COMMAND_REJECTED_GAP_KIND,
+                detail=f"{target.root}: rejected start command {list(target.command.argv)!r}: {reason}",
+                remedy="verify or enter the start command manually in the App",
+            )
+        )
+    return tuple(kept), tuple(gaps)
+
+
 def detect(
     stack: object,
     *,
@@ -415,10 +485,17 @@ def detect(
         )
         return Detection(state="stub", stack=entries, targets=(), gaps=(gap,))
     if packet is not None:
-        targets, gaps = model(entries, context=packet, root=resolved_root)
+        raw_targets, raw_gaps = model(entries, context=packet, root=resolved_root)
     else:
-        targets, gaps = model(entries, root=resolved_root)
-    return Detection(state="ran", stack=entries, targets=tuple(targets), gaps=tuple(gaps))
+        raw_targets, raw_gaps = model(entries, root=resolved_root)
+    validated_targets, cmd_gaps = validate_targets(raw_targets, context=packet, root=resolved_root)
+    all_gaps = (*raw_gaps, *cmd_gaps)
+    errored_without_targets = (
+        not validated_targets
+        and any(isinstance(g, Gap) and g.kind == MODEL_ERROR_GAP_KIND for g in all_gaps)
+    )
+    final_state = "stub" if errored_without_targets else "ran"
+    return Detection(state=final_state, stack=entries, targets=validated_targets, gaps=all_gaps)
 
 
 def check() -> list[str]:
@@ -467,6 +544,11 @@ def main(
     detect_parser = subparsers.add_parser("detect", help="Run UI detection on a stack.json or context packet JSON.")
     detect_parser.add_argument("stack", help="Path to stack.json, context packet JSON, or '-' for stdin.")
     detect_parser.add_argument("--root", default=None, help="Optional project root directory.")
+    detect_parser.add_argument(
+        "--model-url",
+        default=None,
+        help=f"Optional local llama-server base URL (defaults to ${ENV_URL} if set, else stub).",
+    )
 
     args = parser.parse_args(list(sys.argv[1:] if argv is None else argv))
     if args.command == "check":
@@ -480,7 +562,8 @@ def main(
 
     try:
         payload = json.loads(_read_input_bytes(args.stack, in_stream).decode("utf-8"))
-        result = detect(payload, root=args.root)
+        active_model = LlamaServerModel(endpoint=args.model_url) if args.model_url else LlamaServerModel.from_env()
+        result = detect(payload, root=args.root, model=active_model)
     except (OSError, UnicodeDecodeError, ValueError) as error:
         err_stream.write(f"{prog}: {error}\n")
         return 2

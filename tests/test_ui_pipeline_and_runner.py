@@ -508,3 +508,203 @@ def test_runner_handles_process_entry_without_port_key(tmp_path: Path) -> None:
     out_entry, gaps = runner.outcome(entry, 0, "0", "ran", tmp_path)
     assert out_entry["state"] == "not_started"
     assert [g["kind"] for g in gaps] == ["not_ready"] and "9000" in gaps[0]["detail"]
+
+
+# ---------------------------------------------------------------------------
+# 5. Phase 3A: ui.json validated commands -> unpreselected `proposto` starts
+# ---------------------------------------------------------------------------
+
+def test_ui_json_commands_bridge_into_plan_and_dynamic_as_unpreselected_proposto(tmp_path: Path) -> None:
+    from daodan.core import commands, dynamic
+
+    project = tmp_path / "streamlit-mono"
+    write(project, {
+        "dashboard/pyproject.toml": '[project]\nname = "dashboard"\nversion = "0.1.0"\ndependencies = ["streamlit>=1.35"]\n',
+        "dashboard/app.py": "import streamlit as st\nst.title('Ops')\n",
+        "web/package.json": json.dumps({
+            "name": "web",
+            "scripts": {"dev": "vite", "storybook": "storybook dev -p 6006"},
+        }),
+        "web/index.js": "console.log('web');\n",
+    })
+    _git_commit(project)
+    service = mcp_service.MapService(project)
+    service.create_run(".", "u3", engine=False)
+    manifest = resolve_run_snapshot(
+        project / ".daodan/map/runs/u3",
+        json.loads((project / ".daodan/map/runs/u3/state.json").read_text(encoding="utf-8")),
+    )
+    premap.ensure(manifest)
+
+    def model(_stack, *, context=None, root=None):
+        return (
+            ui.UITarget(
+                name="Dashboard",
+                technology="streamlit",
+                kind="app",
+                surface="web",
+                root="dashboard",
+                command=ui.StartCommand(
+                    argv=("streamlit", "run", "app.py", "--server.headless", "true"),
+                    cwd="dashboard",
+                    port=8501,
+                ),
+            ),
+            ui.UITarget(
+                name="Web",
+                technology="vite",
+                kind="app",
+                surface="web",
+                root="web",
+                command=ui.StartCommand(argv=("npm", "run", "dev"), cwd="web", port=5173),
+            ),
+            ui.UITarget(
+                name="Storybook",
+                technology="storybook",
+                kind="workbench",
+                surface="web",
+                root="web",
+                command=ui.StartCommand(argv=("npm", "run", "storybook"), cwd="web", port=6006),
+            ),
+        ), ()
+
+    ui_rec = ui_context.ensure(manifest, model=model)
+    assert ui_rec["state"] == "ran"
+
+    # plan._found surfaces dashboard with its unpreselected `proposto` command and never auto-chooses it.
+    found = pipeline_plan._found(manifest, {}, {}, [], lambda *_: None)
+    by_root = {action["target"]["root"]: action for action in found.get("explore", [])}
+    assert set(by_root) == {"dashboard", "web"}
+    dash_alts = by_root["dashboard"]["alternatives"]
+    assert len(dash_alts) == 1
+    assert dash_alts[0]["argv"] == ["streamlit", "run", "app.py", "--server.headless", "true"]
+    assert dash_alts[0]["grade"] == "proposto"
+    assert dash_alts[0]["proposed_by"] == ui_context.PROPOSED_BY
+    assert dash_alts[0]["preselected"] is False
+    assert dash_alts[0]["chosen"] is False
+    assert "argv" not in by_root["dashboard"]["target"]  # never auto-chosen by app.chosen
+
+    # Multiple targets in `web` get distinct declared_in tags without colliding; duplicate manifest argv is skipped.
+    web_alts = by_root["web"]["alternatives"]
+    sb_alt = next(a for a in web_alts if a["argv"] == ["npm", "run", "storybook"])
+    assert sb_alt["declared_in"] == "ui.json#workbench"
+    assert sb_alt["grade"] == "proposto"
+    assert sb_alt["preselected"] is False
+
+    # Preselection never includes `proposto`; explicit user pick selects exact argv in app.plan.
+    base_record = json.loads(premap.path(manifest).read_text(encoding="utf-8"))
+    merged = ui_context.merge_proposed_starts(base_record, ui_rec)
+    offered = dynamic.offered(None, merged)
+    assert "dashboard" not in {one["root"] for one in dynamic.preselected(offered)}
+    assert "dashboard" not in app.chosen(merged)
+
+    choice = [{
+        "kind": "starts",
+        "root": "dashboard",
+        "source": "assistant",
+        "declared_in": "ui.json#app",
+        "argv": ["streamlit", "run", "app.py", "--server.headless", "true"],
+    }]
+    picks = dynamic.picked(offered, choice)
+    planned = app.plan(merged, explore=True, picked=picks, ui_record=ui_rec)
+    assert [a["root"] for a in planned["apps"]] == ["dashboard"]
+    assert planned["apps"][0]["argv"] == ["streamlit", "run", "app.py", "--server.headless", "true"]
+    assert planned["apps"][0]["port"] == 8501
+
+    # Confirmed user start in the same folder prevents ui.json proposal from duplicating/overriding it.
+    proj_key = str(project.resolve())
+    commands.set(proj_key, {"kind": "starts", "root": "dashboard", "argv": ["python", "-m", "streamlit", "run", "app.py"]}, "user")
+    try:
+        user_merged = ui_context.merge_proposed_starts(commands.merged(base_record, proj_key), ui_rec)
+        dash_starts = [s for s in user_merged["starts"] if s["root"] == "dashboard"]
+        assert len(dash_starts) == 1 and dash_starts[0]["by"] == "user"
+    finally:
+        commands.HELD.clear()
+
+    # Tampered ui.json with shell chaining is defensively rejected on read by proposed_starts.
+    tampered = {
+        "schema": ui.SCHEMA,
+        "state": "ran",
+        "targets": [{
+            "root": "dashboard",
+            "surface": "web",
+            "kind": "app",
+            "technology": "streamlit",
+            "command": {"argv": ["streamlit", "run", "app.py", "&&", "id"], "cwd": "dashboard", "port": 8501},
+        }],
+        "gaps": [],
+    }
+    assert ui_context.proposed_starts(tampered) == []
+
+
+def test_ui_context_ensure_uses_env_llama_server_and_upgrades_cached_stub(tmp_path: Path, monkeypatch) -> None:
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+    import threading
+
+    project = tmp_path / "env-llama"
+    write(project, {
+        "package.json": json.dumps({"name": "demo", "scripts": {"dev": "vite"}, "dependencies": {"react": "^18"}}),
+        "src/App.tsx": "export function App() { return null; }\n",
+    })
+    _git_commit(project)
+    service = mcp_service.MapService(project)
+    service.create_run(".", "e1", engine=False)
+    manifest = resolve_run_snapshot(
+        project / ".daodan/map/runs/e1",
+        json.loads((project / ".daodan/map/runs/e1/state.json").read_text(encoding="utf-8")),
+    )
+
+    monkeypatch.delenv(ui.ENV_URL, raising=False)
+    stub = ui_context.ensure(manifest)
+    assert stub["state"] == "stub"
+
+    calls = {"count": 0}
+
+    class FakeLlama(BaseHTTPRequestHandler):
+        def log_message(self, format, *args):  # noqa: A002
+            return
+
+        def do_POST(self):
+            length = int(self.headers.get("Content-Length", "0"))
+            self.rfile.read(length)
+            calls["count"] += 1
+            body = {
+                "choices": [{
+                    "message": {
+                        "content": json.dumps({
+                            "targets": [{
+                                "name": "Demo",
+                                "technology": "react",
+                                "kind": "app",
+                                "surface": "web",
+                                "root": ".",
+                                "command": {"argv": ["npm", "run", "dev"], "cwd": ".", "port": 5173},
+                            }],
+                            "gaps": [],
+                        })
+                    }
+                }]
+            }
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(json.dumps(body).encode("utf-8"))
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), FakeLlama)
+    port = server.server_address[1]
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        monkeypatch.setenv(ui.ENV_URL, f"http://127.0.0.1:{port}")
+        upgraded = ui_context.ensure(manifest)
+        assert upgraded["state"] == "ran"
+        assert calls["count"] == 1
+        assert upgraded["targets"][0]["command"]["argv"] == ["npm", "run", "dev"]
+
+        # Second call with same inputs reuses cached 'ran' ui.json without calling llama-server again.
+        cached = ui_context.ensure(manifest)
+        assert cached["state"] == "ran"
+        assert calls["count"] == 1
+    finally:
+        server.shutdown()
+        server.server_close()
