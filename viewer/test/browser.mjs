@@ -1426,12 +1426,15 @@ try {
   await frame('server').waitFor({ state: 'detached' });
   await closeIn(details);
   await details.waitFor({ state: 'hidden' });
-  // Opening a group asks /api/view with that group id, draws its frame in place and keeps the rest visible.
+  await fitAll();
+  // Opening a group asks /api/view with that group id, focuses it in place and keeps the rest in the map.
   const askedBefore = viewRequests.length;
   await opens('web').click();
   await frame('web').waitFor();
   await rest();
   assert.ok(viewRequests.slice(askedBefore).some(req => JSON.stringify(req.open) === '["component:web"]'), 'opening requests /api/view with component:web');
+  for (const name of ['checkout.tsx', 'api.ts', 'money.ts']) await comes(name);
+  await fitAll();
   for (const name of ['checkout.tsx', 'api.ts', 'money.ts', 'server', 'card payment provider', 'Cliente']) await thing(name).waitFor();
   await panel.getByText(/^Codice · Fisico · 10 nodi · /).waitFor();
   assert.equal(await details.count(), 0);
@@ -1444,6 +1447,7 @@ try {
   await opens('checkout.tsx').click();  // nested group in place
   await frame('checkout.tsx').waitFor();
   await rest();
+  await fitAll();
   assert.ok(await inFrame('pay', 'checkout.tsx') && await inFrame('api.ts', 'web'));
   await thing('pay').click();
   await details.getByRole('heading', { name: 'pay', exact: true }).waitFor();
@@ -1458,6 +1462,7 @@ try {
   await thing('server').waitFor({ state: 'detached' });
   assert.ok(await frame('web').isVisible() && await thing('checkout.tsx').isVisible());
   await search.fill('');
+  await fitAll();
   await thing('server').waitFor();
   // Closing by arrow restores the closed view; double-click and sidebar/inspector controls also toggle in place.
   await closes('web').click();
@@ -1475,6 +1480,7 @@ try {
   await frame('web').waitFor({ state: 'detached' });
   await closeIn(details);
   await details.waitFor({ state: 'hidden' });
+  await fitAll();
   // A thing moves from the keyboard, and Riordina puts it back.
   await thing('Cliente').waitFor();
   await rest();
@@ -1505,6 +1511,7 @@ try {
     await frame('web').waitFor({ state: 'detached' });
     await rest();
   }
+  await fitAll();
   // The skip link goes to the content.
   await page.getByRole('link', { name: 'Vai al contenuto' }).press('Enter');
   await page.waitForFunction(() => document.activeElement?.tagName === 'MAIN');
