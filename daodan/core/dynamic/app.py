@@ -710,7 +710,10 @@ def record(manifest: Path, planned: dict, out_dir: Path, digest: str) -> int:
         held = json.loads(file.read_text(encoding="utf-8"))["apps"]
     except (OSError, ValueError, KeyError, TypeError):
         held = []
-    roots = {posixpath.normpath(one["root"] or ".") for one in planned["apps"]}
+    roots = (
+        {posixpath.normpath(one["root"] or ".") for one in planned["apps"]}
+        | {posixpath.normpath(r or ".") for r in planned.get("no_ui") or ()}
+    )
     apps = [
         one for one in held
         if isinstance(one, dict) and one.get("digest") == digest and one.get("root") not in roots

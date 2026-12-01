@@ -477,3 +477,34 @@ def test_app_reexports_runner_surface_for_backward_compatibility() -> None:
     assert app._beside is runner.beside
     assert app._image_service is runner.image_service
     assert app._merge_services is runner.merge_services
+
+
+def test_record_drops_stale_controls_for_folders_classified_no_ui(tmp_path: Path) -> None:
+    from daodan.core import observed_entries
+    manifest = tmp_path / "manifest.sqlite"
+    observed_entries.write(manifest, [
+        {"root": "api", "digest": "d1", "declared_in": "api/package.json#scripts.start", "pages": [{"url": "/"}]},
+        {"root": "web", "digest": "d1", "declared_in": "web/package.json#scripts.dev", "pages": [{"url": "/"}]},
+    ])
+    kept = app.record(manifest, {"apps": [], "no_ui": ["api"]}, tmp_path / "out", "d1")
+    assert kept == 0
+    saved = json.loads(manifest.with_name(observed_entries.FILE).read_text(encoding="utf-8"))["apps"]
+    assert [item["root"] for item in saved] == ["web"]
+
+
+def test_runner_handles_process_entry_without_port_key(tmp_path: Path) -> None:
+    entry = {
+        "root": "worker",
+        "mode": "start",
+        "runner": "npm",
+        "argv": ["npm", "run", "start"],
+        "declared_in": "worker/package.json#scripts.start",
+        "family": "node",
+    }
+    prepare, execute = runner.build_scripts({"apps": [entry], "gaps": [], "roots": ["worker"], "toolchains": []}, [])
+    assert "playwright" not in prepare
+    assert "app.cjs" in execute
+    (tmp_path / "app-0.json").write_text(json.dumps({"state": "not_ready", "port": 9000, "tail": "timeout"}), encoding="utf-8")
+    out_entry, gaps = runner.outcome(entry, 0, "0", "ran", tmp_path)
+    assert out_entry["state"] == "not_started"
+    assert [g["kind"] for g in gaps] == ["not_ready"] and "9000" in gaps[0]["detail"]

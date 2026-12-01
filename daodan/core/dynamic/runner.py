@@ -13,7 +13,7 @@ surface pilots reuse the exact same container execution engine.
 """
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 import contextlib
 import json
 import posixpath
@@ -359,8 +359,8 @@ def build_scripts(
     restores: list[str],
     own: dict | None = None,
     *,
-    extra_prepare: list[str] = (),
-    extra_execute: list[str] = (),
+    extra_prepare: Sequence[str] = (),
+    extra_execute: Sequence[str] = (),
     per_process: Callable[[int, int, dict, dict, str], dict] | None = None,
 ) -> tuple[str, str]:
     """Generate container `(prepare, execute)` shell scripts for `planned['apps']`.
@@ -397,7 +397,7 @@ def build_scripts(
                 f"( cd {cwd} && timeout -k 30 {BUILD} {command_text(one['build'])} ) > {OUT}/build-{number}.log 2>&1; c=$?",
                 f'echo "DAODAN-APP {number} build $c $(( $(date +%s) - s ))"',
             ]
-        port = one["port"] or "-"
+        port = one.get("port") or "-"
         path_prefix = f'PATH={own["paths"][one["root"]]}:"$PATH" ' if one["root"] in own["paths"] else ""
         spec = per_process(idx, number, one, own, path_prefix) if per_process else {}
         driver = spec.get("driver", DRIVER)
@@ -483,7 +483,7 @@ def outcome(
             "app_not_started", f"{command} {why} before its port answered: {log_tail}"
         )
     if state == "not_ready":
-        where = f"its port {one['port']}" if one["port"] else f"the address it printed ({found.get('port')})"
+        where = f"its port {one['port']}" if one.get("port") else f"the address it printed ({found.get('port')})"
         return {**entry, "state": "not_started"}, gap(
             "not_ready", f"{command}: {where} did not answer in {READY} s: {log_tail}"
         )
