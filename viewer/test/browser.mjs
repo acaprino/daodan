@@ -981,6 +981,10 @@ try {
     await page.keyboard.press('Escape');
     await panel.getByText('Nessun nodo di natura dati').waitFor();
     await thing('Client').and(page.locator('[data-dimmed]')).waitFor();
+    // Server is still selected, so it stays bright until its inspector closes; closing it dims Server too.
+    assert.equal(await thing('Server').evaluate(el => el.hasAttribute('data-dimmed')), false);
+    await group.getByRole('button', { name: 'Chiudi', exact: true }).click();
+    await group.waitFor({ state: 'hidden' });
     await thing('Server').and(page.locator('[data-dimmed]')).waitFor();
     await button(panel, 'Nascondi').click();
     await says(panel, 'Nessun gruppo trovato');
@@ -1537,8 +1541,8 @@ try {
   await closes('web').click();
   await frame('web').waitFor({ state: 'detached' });
   await main.getByRole('button', { name: 'Azzera filtri (0 nascosti)' }).click();
-  await fitAll();
   await thing('Cliente').waitFor();
+  await fitAll();
   await opens('web').click();
   await frame('web').waitFor();
   await pickNature('Nature', 'Codice');
@@ -1571,6 +1575,7 @@ try {
   // Nature choices persist across reload (`daodan-map-v1`).
   await page.reload();
   await canvas.waitFor();
+  await thing('Cliente').waitFor();
   await natureBtn('Nature (2)').waitFor();
   assert.equal(await natureBtn('Nascondi').getAttribute('aria-pressed'), 'true');
   assert.equal(await thing('web').count(), 0);
