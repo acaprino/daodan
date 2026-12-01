@@ -11,7 +11,7 @@ import type { Model, Shown } from './model.ts';
 import { levelsTitle } from './names.ts';
 import { NatureControls } from './nature-controls.tsx';
 import { absentLabel } from './natures.ts';
-import { toggledGroup } from './projection.ts';
+import { focusIdsFor, toggledGroup } from './projection.ts';
 import { graphOf, layoutKeyOf, sceneOf } from './scene.ts';
 import type { Drawing, Scene } from './scene.ts';
 import { imageOf } from './server.ts';
@@ -64,7 +64,7 @@ export function Explorer({ model, title, search, toShow, ready, runs, children }
     if (!scene.ids.has(id)) return;
     return onceDrawn(CANVAS, () => {
       pendingToggle.current = null;
-      canvas.current?.focus([id]);
+      canvas.current?.focus(focusIdsFor(scene.nodes, id));
     });
   }, [graph.drawn, scene]);
 

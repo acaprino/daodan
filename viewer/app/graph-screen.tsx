@@ -9,6 +9,7 @@ import { GraphCanvas, GraphLegend } from '@acaprino/sigrid/graph';
 import type { GraphCanvasHandle } from '@acaprino/sigrid/graph';
 import { NatureControls } from '../src/nature-controls.tsx';
 import { absentLabel, toggleNature } from '../src/natures.ts';
+import { focusIdsFor } from '../src/projection.ts';
 import { onceDrawn } from '../src/sight.ts';
 import { Failed, Loading } from '../src/states.tsx';
 import { useLayout } from '../src/useLayout.ts';
@@ -135,7 +136,7 @@ const Canvas = memo(function Canvas({ graph, visible, selected, selectedEdge, on
     const id = pending.current;
     return onceDrawn(CANVAS, () => {
       pending.current = null;
-      canvas.current?.focus([id]);
+      canvas.current?.focus(focusIdsFor(scene.nodes, id));
     });
   }, [laid.drawn, scene]);
   if (laid.failure !== null) {

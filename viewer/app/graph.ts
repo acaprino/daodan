@@ -2,7 +2,7 @@
 import { frameworkMark } from '../src/marks.ts';
 import { natureParams, normalizeNatures, viaLabel } from '../src/natures.ts';
 import type { Nature } from '../src/natures.ts';
-import { isMoreBlock, openWithout as openWithoutShared } from '../src/projection.ts';
+import { isMoreBlock, openWithout as openWithoutShared, toggledGroup as toggledGroupShared } from '../src/projection.ts';
 import { number, plural, proofLabel, relationCounts, STATUS_LABEL } from '../src/words.ts';
 import type { Kept } from './storage.ts';
 
@@ -56,12 +56,9 @@ export const nodeById = (graph: Graph, id: string): GraphNode | undefined => gra
 export const openWithout = (graphOpen: string[], graph: Graph | null, id: string): string[] =>
   openWithoutShared(graphOpen, graph, id);
 
-// The group opened or closed from one reading of the graph to the next, the outermost of them: what closes closes what is inside it.
-export function toggledGroup(before: Graph | null, after: Graph | null): string | null {
-  if (!before || !after) return null;
-  const was = new Set(before.open.map(group => group.id)), is = new Set(after.open.map(group => group.id));
-  return [...before.open, ...after.open].find(group => was.has(group.id) !== is.has(group.id))?.id ?? null;
-}
+// The group opened or closed, or whose `more:` block just expanded, so the canvas brings it into view.
+export const toggledGroup = (before: Graph | null, after: Graph | null): string | null =>
+  toggledGroupShared(before, after);
 
 // The node the graph is read from when the one kept is not in it: the one with most relations, inside a group just opened first.
 export function rootOf(graph: Graph, kept: string): string {

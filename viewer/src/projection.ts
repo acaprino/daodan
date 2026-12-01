@@ -178,12 +178,33 @@ export function insideClosed(view: View | null, thingId: string | null, closed: 
   return parent !== null && closed.has(parent);
 }
 
-// The outermost group opened or closed from one view to the next, so the canvas can focus it.
-export function toggledGroup(before: View | null, after: View | null): string | null {
+type ToggleSnapshot = {
+  open: readonly { id: string }[];
+  nodes?: readonly { id: string; kind?: string; group: string | null }[];
+};
+
+// The outermost group opened or closed, or whose `more:` block just expanded, so the canvas brings it into view.
+export function toggledGroup(before: ToggleSnapshot | null, after: ToggleSnapshot | null): string | null {
   if (!before || !after) return null;
   const was = new Set(before.open.map(group => group.id));
   const is = new Set(after.open.map(group => group.id));
-  return [...before.open, ...after.open].find(group => was.has(group.id) !== is.has(group.id))?.id ?? null;
+  const changed = [...before.open, ...after.open].find(group => was.has(group.id) !== is.has(group.id))?.id ?? null;
+  if (changed !== null) return changed;
+  const afterIds = new Set((after.nodes ?? []).map(node => node.id));
+  const expanded = (before.nodes ?? []).find(node => isMoreBlock(node) && !afterIds.has(node.id) && node.group !== null && is.has(node.group));
+  return expanded?.group ?? null;
+}
+
+// Target ids for `GraphCanvas.focus` on a toggled group: small groups still fit whole, while huge open frames lead with
+// their `more:` block (if any) or their topmost child so the block button and frame header stay in sight.
+export function focusIdsFor(nodes: readonly { id: string; group?: string; y?: number }[], id: string): string[] {
+  const inside = nodes.filter(node => node.group === id);
+  if (inside.length === 0) return [id];
+  const block = inside.find(node => isMoreBlock(node));
+  if (block) return [block.id, id];
+  let top = inside[0];
+  for (const node of inside) if ((node.y ?? Infinity) < (top.y ?? Infinity)) top = node;
+  return [top.id, id];
 }
 
 // Resolves a finding's project-relative file path to the visible node or open group that stands for it now.

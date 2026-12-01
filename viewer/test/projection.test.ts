@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { flowDetailUrl, flowListUrl, viewUrl } from '../src/model.ts';
 import {
-  blockCount, blockGroupOf, filterView, findNodeForFile, flowOverlay, isMoreBlock, openWithout, parseFlowDetail, parseFlowList, parseView, toggledGroup,
+  blockCount, blockGroupOf, filterView, findNodeForFile, flowOverlay, focusIdsFor, isMoreBlock, openWithout, parseFlowDetail, parseFlowList, parseView, toggledGroup,
 } from '../src/projection.ts';
 import type { FlowDetail, View } from '../src/projection.ts';
 
@@ -101,6 +101,15 @@ test('more: block helpers identify blocks, extract their owner group and read hi
   assert.equal(blockCount({ id: 'more:g#1', kind: 'more', name: 'altri 132', files: Array(250).fill('a.ts') }), 132);
   assert.equal(blockCount({ id: 'more:g#1', kind: 'more', name: 'blocco', files: [], members: ['s1', 's2'] }), 2);
   assert.equal(blockCount({ id: 'component:big', kind: 'component', name: 'big', files: ['a.ts'] }), undefined);
+  // Expanding a more: block reports its parent group for focus, and focusIdsFor leads with the more: block or topmost child.
+  const withMore: View = {
+    ...SAMPLE_VIEW,
+    nodes: [...SAMPLE_VIEW.nodes, { id: 'more:component:web#1', name: 'altri 132', kind: 'more', files: ['web/x.ts'], location: 'internal', group: 'component:web' }],
+  };
+  assert.equal(toggledGroup(withMore, SAMPLE_VIEW), 'component:web');
+  assert.deepEqual(focusIdsFor([{ id: 'component:web', y: 0 }, { id: 'file:a', group: 'component:web', y: 60 }, { id: 'more:component:web#1', group: 'component:web', y: 900 }], 'component:web'), ['more:component:web#1', 'component:web']);
+  assert.deepEqual(focusIdsFor([{ id: 'component:web', y: 0 }, { id: 'file:b', group: 'component:web', y: 200 }, { id: 'file:a', group: 'component:web', y: 60 }], 'component:web'), ['file:a', 'component:web']);
+  assert.deepEqual(focusIdsFor([{ id: 'component:web', y: 0 }], 'component:web'), ['component:web']);
 });
 
 test('findNodeForFile resolves visible files directly, closed groups by member files, and respects meta.target', () => {
