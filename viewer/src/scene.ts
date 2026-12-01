@@ -4,8 +4,10 @@ import type { Layout, LayoutGraph } from './layoutClient.ts';
 import { legendOf, LINES } from './lines.ts';
 import type { LineKind } from './lines.ts';
 import { nodeMeta, nodeName, thingIcon } from './names.ts';
+import { isViaEdge, litLabel, viaLabel } from './natures.ts';
 import { flowOverlay, isOpenGroup, markOf, opens, outside } from './projection.ts';
 import type { FlowDetail, FlowEdge, OpenGroup, Thing, ViewEdge, ViewNode } from './projection.ts';
+import { viewEdgeId } from './state.ts';
 import { LINK_LABEL, proofLabel, relationCounts } from './words.ts';
 
 export type Drawing = {
@@ -14,6 +16,7 @@ export type Drawing = {
   edges: ViewEdge[];
   direction: 'right' | 'down';
   flow?: FlowDetail | null;
+  natures?: readonly string[];
 };
 
 export type Scene = {
@@ -58,16 +61,12 @@ function visibleIdSet(nodes: readonly ViewNode[], open: readonly OpenGroup[]): S
   return new Set<string>([...nodes.map(n => n.id), ...open.map(g => g.id)]);
 }
 
-function edgeId(edge: ViewEdge, index: number): string {
-  return edge.id ?? `${edge.source}->${edge.target}#${index}`;
-}
-
 export function layoutKeyOf({ nodes, open, edges, direction, flow }: Drawing): string {
   const things = inOrder(nodes, open);
   const ids = visibleIdSet(nodes, open);
   const overlay = flowOverlay(flow ?? null, ids);
   const nodePart = things.map(thing => (isOpenGroup(thing) ? `+${thing.id}` : thing.id)).join(',');
-  const edgePart = [...overlay.edges.map(e => e.id), ...edges.map((e, i) => edgeId(e, i))].join(',');
+  const edgePart = [...overlay.edges.map(e => e.id), ...edges.map((e, i) => viewEdgeId(e, i))].join(',');
   return `${direction}|${nodePart}|${edgePart}`;
 }
 
@@ -84,7 +83,7 @@ export function graphOf({ nodes, open, edges, flow }: Drawing): LayoutGraph {
     nodes: things.map(thing => ({ id: thing.id, ...SIZE, parent: parentOf(thing) })),
     edges: [
       ...overlay.edges.map(edge => ({ id: edge.id, source: edge.source, target: edge.target })),
-      ...edges.map((edge, index) => ({ id: edgeId(edge, index), source: edge.source, target: edge.target })),
+      ...edges.map((edge, index) => ({ id: viewEdgeId(edge, index), source: edge.source, target: edge.target })),
     ],
   };
 }
@@ -95,25 +94,29 @@ function hiddenCountOf(node: ViewNode): number | undefined {
   return count > 0 ? count : undefined;
 }
 
-function nodeOf(thing: Thing, layout: Layout, imageOf: ImageOf): GraphNode {
+function nodeOf(thing: Thing, layout: Layout, imageOf: ImageOf, natures?: readonly string[]): GraphNode {
   const base = { ...SIZE, ...layout.nodes[thing.id], id: thing.id, label: nodeName(thing), icon: thingIcon(thing) || undefined, image: imageOf(markOf(thing)) };
   if (isOpenGroup(thing)) return { ...base, open: true, group: thing.parent ?? undefined };
   const canOpen = opens(thing);
+  const lit = litLabel(thing.lit, natures);
+  const meta = nodeMeta({ ...thing, location: undefined });  // «esterno» is the canvas's own word
   return {
     ...base,
-    detail: nodeMeta({ ...thing, location: undefined }),  // «esterno» is the canvas's own word
+    detail: [lit, meta].filter(Boolean).join(' · ') || undefined,
     external: thing.location === 'external',
     open: canOpen ? false : undefined,
     group: thing.group ?? undefined,
     hiddenCount: hiddenCountOf(thing),
+    ...(thing.dim ? { dimmed: true } : {}),
   };
 }
 
 function viewLineOf(edge: ViewEdge, index: number, layout: Layout): GraphEdge {
-  const id = edgeId(edge, index);
+  const id = viewEdgeId(edge, index);
   const { style, tone } = LINES[viewEdgeKind(edge)];
-  const label = [relationCounts(edge.counts), proofLabel(edge.status, edge.conflict)].filter(Boolean).join(' · ');
-  return { id, from: edge.source, to: edge.target, points: layout.edges[id], directed: true, style, tone, path: false, label, labelShown: 'chosen' };
+  const via = viaLabel(edge.through);
+  const label = [via, relationCounts(edge.counts), proofLabel(edge.status, edge.conflict)].filter(Boolean).join(' · ');
+  return { id, from: edge.source, to: edge.target, points: layout.edges[id], directed: true, style, tone, path: false, label, labelShown: isViaEdge(edge) ? 'always' : 'chosen' };
 }
 
 function flowLineOf(edge: FlowEdge, layout: Layout): GraphEdge {
@@ -125,13 +128,13 @@ function flowLineOf(edge: FlowEdge, layout: Layout): GraphEdge {
 }
 
 export function sceneOf(drawing: Drawing, layout: Layout, imageOf: ImageOf = () => undefined): Scene {
-  const { nodes, open, edges, direction, flow } = drawing;
+  const { nodes, open, edges, direction, flow, natures } = drawing;
   const things = inOrder(nodes, open);
   const ids = visibleIdSet(nodes, open);
   const overlay = flowOverlay(flow ?? null, ids);
   const kinds: LineKind[] = [...overlay.edges.map(flowEdgeKind), ...edges.map(viewEdgeKind)];
   return {
-    nodes: things.map(thing => nodeOf(thing, layout, imageOf)),
+    nodes: things.map(thing => nodeOf(thing, layout, imageOf, natures)),
     edges: [
       ...overlay.edges.map(edge => flowLineOf(edge, layout)),
       ...edges.map((edge, index) => viewLineOf(edge, index, layout)),

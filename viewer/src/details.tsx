@@ -3,6 +3,7 @@ import { ScreenBoundary } from '@acaprino/imago';
 import { Button, Cluster, Column, Heading, Icon, Section, Text } from '@acaprino/sigrid/primitives';
 import { DescriptionList, Note } from '@acaprino/sigrid/components';
 import { Inspector } from '@acaprino/sigrid/layout';
+import { EdgeDetailsContent } from './edge-details.tsx';
 import { List, Listed } from './listed.tsx';
 import { Mark } from './mark.tsx';
 import type { Model } from './model.ts';
@@ -10,7 +11,7 @@ import { entryName, headOf, kindOf, nodeName, stepMeta, thingName } from './name
 import { isOpenGroup, markOf, opens, thingById } from './projection.ts';
 import type { Evidence, FlowSummary, Technology, Thing, View } from './projection.ts';
 import { imageOf } from './server.ts';
-import { shownDetails } from './state.ts';
+import { shownDetails, viewEdgeId } from './state.ts';
 import { Loading } from './states.tsx';
 import { CATEGORY_LABEL, FRESHNESS_LABEL, LINK_LABEL, MORE, number, proofLabel, PROVENANCE_LABEL, relationCounts, STATUS_LABEL } from './words.ts';
 
@@ -136,11 +137,14 @@ function NodeDetails({ model, thing }: { model: Model; thing: Thing }) {
 }
 
 export function Details({ model, open, close }: { model: Model; open: boolean; close: () => void }) {
-  const { state, dispatch, view, flows } = model;
+  const { state, dispatch, view, visible, flows } = model;
   const shown = open ? shownDetails(state) : null;
   const thing = shown === 'node' ? thingById(view, state.selected) : undefined;
+  const edge = shown === 'edge' ? visible.edges.find((item, index) => viewEdgeId(item, index) === state.selectedEdge) : undefined;
   const flow = shown === 'flow' ? flows.find(item => item.ref === state.flow) : undefined;
-  const head = headOf(view, thing, flow);
+  const head = edge
+    ? { title: 'Relazione', name: `${thingName(view, edge.source)} → ${thingName(view, edge.target)}`, icon: 'link' as const }
+    : headOf(view, thing, flow);
   const canToggle = thing !== undefined && (isOpenGroup(thing) || opens(thing));
   const toggleAction = canToggle ? (
     <Button size="sm" variant={isOpenGroup(thing) ? 'outline' : 'default'}
@@ -157,8 +161,9 @@ export function Details({ model, open, close }: { model: Model; open: boolean; c
         <Mark image={imageOf(thing ? markOf(thing) : undefined)} icon={head.icon} />
         <Column><Heading size="small"><Text pre>{head.name}</Text></Heading></Column>
       </Cluster>
-      <ScreenBoundary key={thing?.id ?? flow?.ref ?? 'project'}>
+      <ScreenBoundary key={thing?.id ?? state.selectedEdge ?? flow?.ref ?? 'project'}>
         {thing ? <NodeDetails model={model} thing={thing} />
+          : edge ? <EdgeDetailsContent edge={edge} nameOf={id => thingName(view, id)} />
           : flow ? <FlowDetails model={model} summary={flow} />
           : <ProjectDetails model={model} />}
       </ScreenBoundary>

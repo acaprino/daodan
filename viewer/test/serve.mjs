@@ -79,15 +79,76 @@ const MAP_GAPS = [
   { refs: ['external:api gateway'], reason: 'esterno senza evidenza risolta' },
 ];
 
-function mapView(openIds, runParam) {
+const SPECIES_NATURES = {
+  attore: ['persone'], applicazione: ['persone'], schermata: ['persone'],
+  'servizio o API': ['logico'], gateway: ['logico'], funzionalità: ['logico'], autenticazione: ['logico'], altro: ['logico'],
+  entità: ['dati'], store: ['dati'],
+  modulo: ['codice'], cartella: ['codice'], file: ['codice'], simbolo: ['codice'], tecnologia: ['codice'],
+  database: ['fisico'], coda: ['fisico'], filesystem: ['fisico'], dispositivo: ['fisico'], container: ['fisico'], rete: ['fisico'],
+};
+function nodeNatures(node) {
+  const base = SPECIES_NATURES[node.species] ?? (node.location === 'external' ? ['logico'] : ['codice']);
+  const set = new Set(base);
+  if (node.location === 'external' && (node.species === 'servizio o API' || node.species === 'gateway')) set.add('fisico');
+  return [...set];
+}
+function applyNatureFilter(nodes, open, edges, natures, mode) {
+  if (!natures || !natures.length) return { nodes, open, edges };
+  const asked = new Set(natures);
+  const own = new Map(nodes.map(n => [n.id, new Set(nodeNatures(n))]));
+  const heldCount = node => (node.kind === 'file' ? 0 : (node.files ?? []).length);
+  const lit = new Map(nodes.map(n => [n.id, asked.has('codice') ? heldCount(n) : 0]));
+  const absent = natures.filter(nature => !nodes.some(n => own.get(n.id).has(nature) || (nature === 'codice' && heldCount(n) > 0)));
+  const admitted = new Set(nodes.filter(n => [...own.get(n.id)].some(it => asked.has(it)) || lit.get(n.id) > 0).map(n => n.id));
+  const nextNodes = nodes
+    .filter(n => mode === 'highlight' || admitted.has(n.id))
+    .map(n => ({ ...n, ...(lit.get(n.id) > 0 ? { lit: lit.get(n.id) } : {}), ...(admitted.has(n.id) ? {} : { dim: true }) }));
+  if (mode === 'highlight') return { nodes: nextNodes, open, edges, natures, mode, absent };
+  const visible = new Set([...admitted, ...open.map(g => g.id)]);
+  const kept = edges.filter(e => visible.has(e.source) && visible.has(e.target));
+  const out = new Map();
+  for (const edge of edges) {
+    if (visible.has(edge.source) && visible.has(edge.target)) continue;
+    const list = out.get(edge.source) ?? [];
+    list.push(edge);
+    out.set(edge.source, list);
+  }
+  const seenVia = new Set();
+  for (const start of visible) {
+    const queue = (out.get(start) ?? []).filter(e => !visible.has(e.target)).map(e => ({ at: e.target, through: [e.target], steps: [e] }));
+    while (queue.length) {
+      const { at, through, steps } = queue.shift();
+      for (const next of out.get(at) ?? []) {
+        if (next.target === start || through.includes(next.target)) continue;
+        if (visible.has(next.target)) {
+          const id = `${start}->${next.target} via`;
+          if (seenVia.has(id)) continue;
+          seenVia.add(id);
+          const parts = [...steps, next];
+          const counts = {};
+          for (const part of parts) for (const [k, v] of Object.entries(part.counts)) counts[k] = (counts[k] ?? 0) + v;
+          kept.push({
+            id, source: start, target: next.target, counts, status: parts.some(p => p.status === 'incomplete') ? 'incomplete' : 'confirmed',
+            evidence: parts.flatMap(p => p.evidence ?? []), through, steps: parts,
+          });
+        } else {
+          queue.push({ at: next.target, through: [...through, next.target], steps: [...steps, next] });
+        }
+      }
+    }
+  }
+  return { nodes: nextNodes, open, edges: kept, natures, mode, absent };
+}
+
+function mapView(openIds, runParam, natures = null, filterMode = 'highlight') {
   const opened = new Set(openIds);
   const open = [];
   let nodes = [...MAP_TOP_NODES];
   const edges = [
-    { id: 'e:web->server', source: 'component:web', target: 'component:server', counts: { imports: 1 }, status: 'confirmed', evidence: [] },
-    { id: 'e:web->gw', source: 'component:web', target: 'external:api gateway', counts: { uses: 1 }, status: 'incomplete', evidence: [] },
-    { id: 'e:server->stripe', source: 'component:server', target: 'external:card payment provider', counts: { uses: 1 }, status: 'confirmed', evidence: [] },
-    { id: 'e:customer->web', source: 'external:customer', target: 'component:web', counts: { uses: 1 }, status: 'confirmed', evidence: [] },
+    { id: 'e:web->server', source: 'component:web', target: 'component:server', counts: { imports: 1 }, status: 'confirmed', evidence: [{ path: 'web/api.ts', line: 15 }] },
+    { id: 'e:web->gw', source: 'component:web', target: 'external:api gateway', counts: { uses: 1 }, status: 'incomplete', evidence: [{ path: 'web/api.ts', line: 8 }] },
+    { id: 'e:server->stripe', source: 'component:server', target: 'external:card payment provider', counts: { uses: 1 }, status: 'confirmed', evidence: [{ path: 'server/payments.ts', line: 22 }] },
+    { id: 'e:customer->web', source: 'external:customer', target: 'component:web', counts: { uses: 1 }, status: 'confirmed', evidence: [{ path: 'web/checkout.tsx', line: 12 }] },
     { id: 'e:pos->server', source: 'external:pos terminal', target: 'component:server', counts: { uses: 1 }, status: 'confirmed', evidence: [] },
     { id: 'e:server->orders', source: 'component:server', target: 'store:db/orders', counts: { reads: 1 }, status: 'observed', evidence: [] },
     { id: 'e:server->receipts', source: 'component:server', target: 'store:queue/receipts', counts: { writes: 1 }, status: 'confirmed', evidence: [] },
@@ -124,12 +185,11 @@ function mapView(openIds, runParam) {
       { id: 'file:server/jobs.ts', name: 'jobs.ts', kind: 'file', species: 'file', files: ['server/jobs.ts'], location: 'internal', status: 'confirmed', group: 'component:server', evidence: [] },
     );
   }
+  const filtered = applyNatureFilter(nodes, open, edges, natures, filterMode);
   return {
     levels: ['codice', 'fisico'],
     grouping: 'modules',
-    open,
-    nodes,
-    edges,
+    ...filtered,
     files: 7,
     unassigned: { count: 0 },
     gaps: MAP_GAPS,
@@ -249,8 +309,11 @@ export const respond = async route => {
   if (path === '/api/app/graph') {
     if (mode.graphStatus !== 200) return route.fulfill({ status: mode.graphStatus, json: { error: 'grafo non letto' } });
     const open = JSON.parse(url.searchParams.get('open') || '[]');
-    return route.fulfill({ json: open.length ? { ...graph, open: [{ ...groups[0], parent: null }],
-      nodes: [{ ...groups[0], id: 'child', name: 'main.ts', kind: 'file', files: [], group: 'Client' }, groups[1]] } : graph });
+    const natures = url.searchParams.has('natures') ? JSON.parse(url.searchParams.get('natures')) : null;
+    const filterMode = url.searchParams.get('mode') || 'highlight';
+    const base = open.length ? { ...graph, open: [{ ...groups[0], parent: null }],
+      nodes: [{ ...groups[0], id: 'child', name: 'main.ts', kind: 'file', files: [], group: 'Client' }, groups[1]] } : graph;
+    return route.fulfill({ json: { ...base, ...applyNatureFilter(base.nodes, base.open, base.edges, natures, filterMode) } });
   }
   if (path === '/api/app/premap') {
     await new Promise(resolve => setTimeout(resolve, mode.premapDelay));
@@ -270,13 +333,15 @@ export const respond = async route => {
   }
   if (path === '/api/view') {
     const open = JSON.parse(url.searchParams.get('open') || '[]');
-    viewRequests.push({ run: url.searchParams.get('run') ?? '', open });
+    const natures = url.searchParams.has('natures') ? JSON.parse(url.searchParams.get('natures')) : null;
+    const filterMode = url.searchParams.get('mode') || 'highlight';
+    viewRequests.push({ run: url.searchParams.get('run') ?? '', open, natures, mode: filterMode });
     await new Promise(resolve => setTimeout(resolve, mode.exportDelay));
     if (mode.exportBusy > 0) {
       mode.exportBusy -= 1;
       return route.fulfill({ status: 503, json: { error: 'project lock is held by another helper' } });
     }
-    return route.fulfill(mode.exportBroken ? { json: {} } : { json: mapView(open, url.searchParams.get('run') ?? '') });
+    return route.fulfill(mode.exportBroken ? { json: {} } : { json: mapView(open, url.searchParams.get('run') ?? '', natures, filterMode) });
   }
   if (path === '/api/flow') {
     const id = url.searchParams.get('id');

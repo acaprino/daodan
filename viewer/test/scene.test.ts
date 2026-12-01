@@ -162,3 +162,20 @@ test('layoutKeyOf tracks direction, open groups and flow, and graphOf passes nes
     ['file:web/checkout.tsx', 'component:web', 256, 64],
   ]);
 });
+
+test('nature filter sets dimmed on non-matching nodes, lit count on closed groups and always-visible via edge label', () => {
+  const nodes: ViewNode[] = [
+    { ...NODES[0], lit: 3 },
+    { ...NODES[4], dim: true },
+  ];
+  const edges: ViewEdge[] = [
+    { id: 'component:web->external:gw via', source: 'component:web', target: 'external:gw', counts: { uses: 1 }, status: 'confirmed', evidence: [], through: ['component:server'] },
+  ];
+  const drawn = scene(drawing({ nodes, edges, natures: ['codice'] }));
+  assert.equal(node(drawn, 'component:web')?.detail, '3 di natura codice · componente');
+  assert.equal(node(drawn, 'component:web')?.dimmed, undefined);
+  assert.equal(node(drawn, 'external:gw')?.dimmed, true);
+  const via = line(drawn, 'component:web->external:gw via')!;
+  assert.equal(via.label, 'attraverso 1 · 1 utilizzo');
+  assert.equal(via.labelShown, 'always');
+});

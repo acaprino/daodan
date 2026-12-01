@@ -923,7 +923,7 @@ try {
     await tab('Grafo').click();
     const unread = panel.getByRole('alert').filter({ hasText: 'Grafo non disponibile.' });
     assert.match(await unread.innerText(), /Errore[\s\S]*grafo non letto[\s\S]*Riprova/);
-    for (const control of [search, filter('Direzione'), filter('Profondità'), filter('Relazioni'), clear]) assert.ok(await control.isDisabled());
+    for (const control of [button(panel, 'Nature'), button(panel, 'Evidenzia'), button(panel, 'Nascondi'), search, filter('Direzione'), filter('Profondità'), filter('Relazioni'), clear]) assert.ok(await control.isDisabled());
     await page.keyboard.press('Control+f');
     await page.getByText('Questa vista non ha una ricerca.').last().waitFor();
     mode.graphStatus = 200;
@@ -975,6 +975,25 @@ try {
     await button(panel, 'Azzera filtri').last().click();
     await thing('Client').waitFor();
     assert.deepEqual([await focused(search), await search.inputValue()], [true, '']);
+    // Nature filter in the App: highlight dims non-matching nodes, absent nature shows a Note, hide empties the view and persists in daodan-app-v3.
+    await button(panel, 'Nature').click();
+    await page.getByRole('menuitemcheckbox', { name: 'Dati', exact: true }).click();
+    await page.keyboard.press('Escape');
+    await says(panel, 'Nessun nodo di natura dati');
+    await thing('Client').and(page.locator('[data-dimmed]')).waitFor();
+    await thing('Server').and(page.locator('[data-dimmed]')).waitFor();
+    await button(panel, 'Nascondi').click();
+    await says(panel, 'Nessun gruppo trovato');
+    await says(panel, 'Nessun nodo di natura dati');
+    assert.deepEqual(
+      await page.evaluate(() => { const k = JSON.parse(localStorage.getItem('daodan-app-v3')); return [k.natures, k.natureMode]; }),
+      [['dati'], 'hide'],
+    );
+    await clear.click();
+    await button(panel, 'Evidenzia').click();
+    await thing('Client').waitFor();
+    await thing('Server').waitFor();
+    assert.equal(await canvas.locator('[data-dimmed]').count(), 0);
     await tab('Grafo').focus();
     await page.keyboard.press('F6');
     assert.ok(await inMain());
@@ -1480,6 +1499,84 @@ try {
   await frame('web').waitFor({ state: 'detached' });
   await closeIn(details);
   await details.waitFor({ state: 'hidden' });
+  await fitAll();
+  // Nature filter on the map (T2.D.7): highlight dims non-matching nodes with lit counts, absent nature shows a Note,
+  // inverting open/filter in hide mode produces the exact same canvas, via edges open hidden-node details, and choices persist across reloads.
+  const natureBtn = name => main.getByRole('button', { name, exact: true });
+  const pickNature = async (menuName, label) => {
+    await natureBtn(menuName).click();
+    await page.getByRole('menuitemcheckbox', { name: label, exact: true }).click();
+    await page.keyboard.press('Escape');
+  };
+  const canvasSnapshot = async () => ({
+    nodes: await canvas.locator('[data-slot="graph-node"]').evaluateAll(els => els.map(el => el.getAttribute('data-node-id')).sort()),
+    edges: await canvas.locator('.react-flow__edge').evaluateAll(els => els.map(el => el.getAttribute('data-id')).sort()),
+  });
+  const beforeNature = viewRequests.length;
+  await pickNature('Nature', 'Codice');
+  await canvas.getByRole('button', { name: 'web, contiene 3 elementi, 3 di natura codice · componente', exact: true }).waitFor();
+  assert.ok(viewRequests.slice(beforeNature).some(req => JSON.stringify(req.natures) === '["codice"]' && req.mode === 'highlight'));
+  assert.equal(await thing('web').evaluate(el => el.hasAttribute('data-dimmed')), false);
+  await thing('Cliente').and(page.locator('[data-dimmed]')).waitFor();
+  await thing('API gateway').and(page.locator('[data-dimmed]')).waitFor();
+  await pickNature('Nature (1)', 'Dati');
+  await main.getByText('Nessun nodo di natura dati', { exact: true }).waitFor();
+  await pickNature('Nature (2)', 'Dati');
+  await main.getByText('Nessun nodo di natura dati', { exact: true }).waitFor({ state: 'detached' });
+  // Hide mode: opening a group shows only matching children, and inverting open vs filter produces the exact same canvas.
+  await natureBtn('Nascondi').click();
+  await thing('Cliente').waitFor({ state: 'detached' });
+  await thing('web').waitFor();
+  await thing('server').waitFor();
+  await opens('web').click();
+  await frame('web').waitFor();
+  await fitAll();
+  for (const name of ['checkout.tsx', 'api.ts', 'money.ts', 'server']) await thing(name).waitFor();
+  assert.equal(await thing('Cliente').count(), 0);
+  const filterThenOpen = await canvasSnapshot();
+  await closes('web').click();
+  await frame('web').waitFor({ state: 'detached' });
+  await main.getByRole('button', { name: 'Azzera filtri (0 nascosti)' }).click();
+  await fitAll();
+  await thing('Cliente').waitFor();
+  await opens('web').click();
+  await frame('web').waitFor();
+  await pickNature('Nature', 'Codice');
+  await thing('Cliente').waitFor({ state: 'detached' });
+  await fitAll();
+  const openThenFilter = await canvasSnapshot();
+  assert.deepEqual(openThenFilter, filterThenOpen);
+  await closes('web').click();
+  await frame('web').waitFor({ state: 'detached' });
+  await main.getByRole('button', { name: 'Azzera filtri (0 nascosti)' }).click();
+  await fitAll();
+  // Contracted `… via` edge in hide mode: label shows «attraverso N», selecting it opens hidden nodes and intermediate proofs in the inspector.
+  await natureBtn('Nature').click();
+  await page.getByRole('menuitemcheckbox', { name: 'Persone', exact: true }).click();
+  await page.getByRole('menuitemcheckbox', { name: 'Logico', exact: true }).click();
+  await page.keyboard.press('Escape');
+  await thing('web').waitFor({ state: 'detached' });
+  await thing('Cliente').waitFor();
+  await thing('API gateway').waitFor();
+  await fitAll();
+  const viaEdge = canvas.getByRole('button', { name: /^Cliente verso API gateway, attraverso 1/ });
+  await viaEdge.waitFor();
+  await viaEdge.focus();
+  await page.keyboard.press('Enter');
+  const edgeDetails = page.getByRole('complementary', { name: 'Relazione', exact: true });
+  await edgeDetails.getByRole('heading', { name: 'Cliente → API gateway', exact: true }).waitFor();
+  assert.match(await edgeDetails.innerText(), /1 nodo nascosto[\s\S]*Nodi nascosti attraversati[\s\S]*web[\s\S]*Passaggi intermedi[\s\S]*web\/checkout\.tsx:12[\s\S]*web\/api\.ts:8/);
+  await closeIn(edgeDetails);
+  await edgeDetails.waitFor({ state: 'hidden' });
+  // Nature choices persist across reload (`daodan-map-v1`).
+  await page.reload();
+  await canvas.waitFor();
+  await natureBtn('Nature (2)').waitFor();
+  assert.equal(await natureBtn('Nascondi').getAttribute('aria-pressed'), 'true');
+  assert.equal(await thing('web').count(), 0);
+  await main.getByRole('button', { name: 'Azzera filtri (0 nascosti)' }).click();
+  await natureBtn('Evidenzia').click();
+  await panel.getByText('Codice · Fisico · 8 nodi · 7 relazioni visibili', { exact: true }).waitFor();
   await fitAll();
   // A thing moves from the keyboard, and Riordina puts it back.
   await thing('Cliente').waitFor();

@@ -1,5 +1,7 @@
 // The graph of the run: what is in view with the person's filters, its groups open in place, and its words.
 import { frameworkMark } from '../src/marks.ts';
+import { natureParams, normalizeNatures, viaLabel } from '../src/natures.ts';
+import type { Nature } from '../src/natures.ts';
 import { number, plural, proofLabel, relationCounts, STATUS_LABEL } from '../src/words.ts';
 import type { Kept } from './storage.ts';
 
@@ -10,20 +12,35 @@ export type GraphNode = {
   id: string; name: string; kind: string; species?: string; files: string[]; location: string; status?: string; group: string | null; level?: string;
   node_type?: string | null; responsibility?: string; provenance?: string; lines?: number[]; members?: string[]; mark?: string | null;
   evidence?: Evidence[]; projects?: Technology[]; other_dependencies?: number;
+  lit?: number; dim?: boolean;
   manual?: boolean; conflict?: boolean;  // a name or a description chosen by hand in the project file, and an open conflict on it
 };
-export type GraphEdge = { id?: string; source: string; target: string; counts: Record<string, number>; status?: string; conflict?: boolean; evidence: EdgeEvidence[] };
+export type GraphEdge = {
+  id?: string; source: string; target: string; counts: Record<string, number>; status?: string; conflict?: boolean; evidence: EdgeEvidence[];
+  through?: string[]; steps?: GraphEdge[];
+};
 // A group open in place: `parent` is the open group that holds it, which comes before it.
 export type OpenGroup = { id: string; name: string; kind?: string; species?: string; parent: string | null; projects?: Technology[]; other_dependencies?: number };
 export type Graph = {
   grouping: string; nodes: GraphNode[]; open: OpenGroup[]; edges: GraphEdge[]; files: number; levels?: string[];
+  natures?: string[]; mode?: string; absent?: string[];
   gaps?: { reason: string }[]; meta?: { created_at?: string; snapshot_digest?: string }; unassigned: { count: number };
 };
 
-// The graph opens its groups in place: the graph screen asks with the groups it holds open, the analysis's preview and the
-// synthesis with none. The server keeps each answer until the run's data change.
+export const graphEdgeId = (edge: GraphEdge, index: number): string => edge.id ?? String(index);
+
+// The graph opens its groups in place and applies the nature filter on the graph screen alone; the preview and synthesis ask for the unfiltered first grouping.
 export const shownOpen = (kept: Kept) => (kept.screen === 'graph' ? [...kept.graphOpen].sort() : []);
-export const graphKey = (runId: string | undefined, kept: Kept) => `${runId ?? ''} ${JSON.stringify(shownOpen(kept))}`;
+export const shownNatures = (kept: Kept): Nature[] => (kept.screen === 'graph' ? normalizeNatures(kept.natures) : []);
+export const graphQuery = (kept: Kept): URLSearchParams => {
+  const params = new URLSearchParams();
+  const open = shownOpen(kept);
+  if (open.length) params.set('open', JSON.stringify(open));
+  for (const [key, value] of Object.entries(natureParams(shownNatures(kept), kept.natureMode))) params.set(key, value);
+  return params;
+};
+export const graphKey = (runId: string | undefined, kept: Kept) =>
+  `${runId ?? ''} ${JSON.stringify(shownOpen(kept))} ${JSON.stringify(natureParams(shownNatures(kept), kept.natureMode))}`;
 
 export const outside = (n: { location?: string }) => Number(n.location === 'external');  // a group of the project before an external node
 export const opens = (n: GraphNode) => n.files.length > 0 || (n.members ?? []).length > 0;  // files, or the projects or symbols it holds
@@ -58,8 +75,8 @@ export function rootOf(graph: Graph, kept: string): string {
 }
 
 type Filters = Pick<Kept, 'graphSearch' | 'graphRoot' | 'graphDirection' | 'graphDepth' | 'graphKind'>;
-export const filtersOn = (kept: Filters) =>
-  kept.graphSearch !== '' || kept.graphDirection !== 'both' || kept.graphDepth !== 'all' || kept.graphKind !== 'all';
+export const filtersOn = (kept: Filters & Partial<Pick<Kept, 'natures'>>) =>
+  kept.graphSearch !== '' || kept.graphDirection !== 'both' || kept.graphDepth !== 'all' || kept.graphKind !== 'all' || (kept.natures?.length ?? 0) > 0;
 export function visibleGraph(graph: Graph, kept: Filters): { nodes: GraphNode[]; edges: GraphEdge[] } {
   let nodes = graph.nodes;
   const edges = graph.edges.filter(e => kept.graphKind === 'all' || (e.counts[kept.graphKind] || 0) > 0);
@@ -102,9 +119,9 @@ export const levelLabel = (graph: Graph | null) => (graph?.grouping === 'modules
 // The levels of the system map the graph shows, by their own names.
 export const levelsName = (graph: Graph | null) => (graph?.levels ?? []).map(level => level[0].toUpperCase() + level.slice(1)).join(' · ');
 
-// What a relation counts, and what proves it: «2 chiamate, 1 import · osservata in esecuzione».
-export const relationWords = (edge: Pick<GraphEdge, 'counts' | 'status' | 'conflict'>) =>
-  [relationCounts(edge.counts), proofLabel(edge.status, edge.conflict)].filter(Boolean).join(' · ');
+// What a relation counts, and what proves it: «attraverso 1 · 2 chiamate, 1 import · osservata in esecuzione».
+export const relationWords = (edge: Pick<GraphEdge, 'counts' | 'status' | 'conflict' | 'through'>) =>
+  [viaLabel(edge.through), relationCounts(edge.counts), proofLabel(edge.status, edge.conflict)].filter(Boolean).join(' · ');
 export const isUncertain = (edge: Pick<GraphEdge, 'status' | 'conflict'>) => edge.status === 'uncertain' || Boolean(edge.conflict);
 // What proves a relation, in words: the code, where nothing else does.
 export const proofName = (edge: Pick<GraphEdge, 'status' | 'conflict'>) => proofLabel(edge.status, edge.conflict) || 'dal codice';

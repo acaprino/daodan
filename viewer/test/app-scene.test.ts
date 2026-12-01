@@ -101,3 +101,16 @@ test('graphOf builds the ELK graph with nested open groups and sceneOf applies E
   });
   assert.deepEqual(drawn.edges[0].points, [{ x: 284, y: 60 }, { x: 380, y: 120 }]);
 });
+
+test('nature filter dims non-matching nodes, labels lit closed groups and keeps via-edge labels visible', () => {
+  const drawn = sceneOf({
+    nodes: [node('a', { lit: 3 }), node('b', { dim: true })],
+    edges: [edge('confirmed', { id: 'a->b via', through: ['mid'] })],
+    natures: ['dati'],
+  });
+  assert.equal(drawn.nodes.find(n => n.id === 'a')?.detail, '3 di natura dati · 1 file · confermato');
+  assert.equal(drawn.nodes.find(n => n.id === 'a')?.dimmed, undefined);
+  assert.equal(drawn.nodes.find(n => n.id === 'b')?.dimmed, true);
+  assert.equal(drawn.edges[0].label, 'attraverso 1 · 1 chiamata');
+  assert.equal(drawn.edges[0].labelShown, 'always');
+});

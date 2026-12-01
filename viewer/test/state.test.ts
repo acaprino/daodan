@@ -84,3 +84,20 @@ test('syncView drops vanished selection with warning on refresh, and syncFlows d
   const keptFlow = reduce(after({ type: 'flow', ref: 'flow:pay' }), { type: 'syncFlows', flows: FLOWS });
   assert.equal(keptFlow.flow, 'flow:pay');
 });
+
+test('nature filter and edge selection keep mutual exclusion and survive run reset', () => {
+  let state = after({ type: 'toggleNature', nature: 'fisico' }, { type: 'toggleNature', nature: 'dati' }, { type: 'natureMode', mode: 'hide' });
+  assert.deepEqual([state.natures, state.natureMode], [['dati', 'fisico'], 'hide']);
+  // Switching run keeps saved nature preferences while clearing open groups and selection.
+  state = reduce(reduce(state, { type: 'toggleGroup', id: 'component:web' }), { type: 'reset' });
+  assert.deepEqual([state.open, state.natures, state.natureMode], [[], ['dati', 'fisico'], 'hide']);
+  // Edge selection opens edge details and clears node selection (and vice versa).
+  state = reduce(state, { type: 'select', id: 'component:server' });
+  state = reduce(state, { type: 'selectEdge', id: 'e:via' });
+  assert.deepEqual([state.selected, state.selectedEdge, shownDetails(state)], [null, 'e:via', 'edge']);
+  state = reduce(state, { type: 'select', id: 'component:server' });
+  assert.deepEqual([state.selected, state.selectedEdge, shownDetails(state)], ['component:server', null, 'node']);
+  // Resetting filters clears both search text and active natures.
+  state = reduce(reduce(state, { type: 'filter', text: 'db' }), { type: 'resetFilters' });
+  assert.deepEqual([state.filter, state.natures], ['', []]);
+});

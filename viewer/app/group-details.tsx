@@ -2,12 +2,13 @@
 import type { ReactNode } from 'react';
 import { Badge, Button, Cluster, Column, Icon, Section, Text } from '@acaprino/sigrid/primitives';
 import { DescriptionList } from '@acaprino/sigrid/components';
+import { EdgeDetailsContent } from '../src/edge-details.tsx';
 import { Fold, FoldedList, List, Listed } from '../src/listed.tsx';
 import { Mark } from '../src/mark.tsx';
 import { Failed, Loading } from '../src/states.tsx';
 import { CATEGORY_LABEL, MORE, number } from '../src/words.ts';
 import type { Detail } from './frame.tsx';
-import { isOpenGroup, markOf, nodeFacts, nodeName, opens, responsibilityOf, thingById } from './graph.ts';
+import { endName, graphEdgeId, isOpenGroup, markOf, nodeFacts, nodeName, opens, responsibilityOf, thingById } from './graph.ts';
 import type { Graph, GraphNode, Technology, Thing } from './graph.ts';
 import {
   callRows, isProven, perimeter, proofRow, recordedIn, relationRow, relationsOf, shortPath, siteOf, stateOf, symbolRows, whatIs,
@@ -149,3 +150,22 @@ export const graphDetail = (thing: Thing): Detail =>
   ({ ...face(thing), content: <GroupDetails id={thing.id} />, footer: (isOpenGroup(thing) || opens(thing)) && <GroupToggle id={thing.id} /> });
 // The group the details are of.
 export const groupOf = (detail: Detail | null): string | null => (detail?.id === GROUP ? detail.key ?? null : null);
+
+function EdgeDetails({ id }: { id: string }) {
+  const graph = useModelSlice(s => s.graph);
+  const edge = graph?.edges.find((item, index) => graphEdgeId(item, index) === id);
+  if (!graph || !edge) return muted(GONE);
+  return <EdgeDetailsContent edge={edge} nameOf={ref => endName(graph, ref)} />;
+}
+
+const EDGE = 'graph.edge';
+export const edgeDetail = (graph: Graph, id: string): Detail | null => {
+  const edge = graph.edges.find((item, index) => graphEdgeId(item, index) === id);
+  if (!edge) return null;
+  return {
+    id: EDGE, key: id, title: 'Relazione', icon: 'link',
+    name: `${endName(graph, edge.source)} → ${endName(graph, edge.target)}`,
+    content: <EdgeDetails id={id} />,
+  };
+};
+export const edgeOf = (detail: Detail | null): string | null => (detail?.id === EDGE ? detail.key ?? null : null);

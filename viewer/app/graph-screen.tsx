@@ -3,10 +3,12 @@ import { memo, useCallback, useEffect, useMemo, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { useFocusKept } from '@acaprino/imago';
 import { Button, Cluster, Column, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, Icon, Progress, Select, Text } from '@acaprino/sigrid/primitives';
-import { Empty, SearchField } from '@acaprino/sigrid/components';
+import { Empty, Note, SearchField } from '@acaprino/sigrid/components';
 import { useMedia } from '@acaprino/sigrid';
 import { GraphCanvas, GraphLegend } from '@acaprino/sigrid/graph';
 import type { GraphCanvasHandle } from '@acaprino/sigrid/graph';
+import { NatureControls } from '../src/nature-controls.tsx';
+import { absentLabel, toggleNature } from '../src/natures.ts';
 import { onceDrawn } from '../src/sight.ts';
 import { Failed, Loading } from '../src/states.tsx';
 import { useLayout } from '../src/useLayout.ts';
@@ -14,9 +16,9 @@ import { plural } from '../src/words.ts';
 import { ExplorerLink } from './explorer-link.tsx';
 import { ScreenPanel, useFrame } from './frame.tsx';
 import type { Detail } from './frame.tsx';
-import { filtersOn, isOpenGroup, levelsName, thingById, toggledGroup, visibleGraph } from './graph.ts';
+import { filtersOn, graphEdgeId, isOpenGroup, levelsName, thingById, toggledGroup, visibleGraph } from './graph.ts';
 import type { Graph } from './graph.ts';
-import { graphDetail, groupOf } from './group-details.tsx';
+import { edgeDetail, edgeOf, graphDetail, groupOf } from './group-details.tsx';
 import { PROJECT_HISTORY } from './project-screen.tsx';
 import { PROVENANCE } from './provenance.tsx';
 import { RelationsTable } from './relations-table.tsx';
@@ -64,8 +66,10 @@ function Filters({ ready }: { ready: boolean }) {
   const kept = useModelSlice(s => s.kept);
   const { search } = useFrame();
   const clear = useClear();
-  const tight = useMedia('(width < 1200px)');  // as on the map: the search has a row of its own, and the others wrap
-  const filters = <>
+  return <>
+    <NatureControls natures={kept.natures} mode={kept.natureMode} disabled={!ready}
+      onToggle={nature => model.keep({ natures: toggleNature(kept.natures, nature) })}
+      onMode={natureMode => model.keep({ natureMode })} />
     <SearchField ref={ready ? search : null} disabled={!ready} aria-label="Cerca un gruppo o un file" placeholder="Cerca gruppo o file…" value={kept.graphSearch}
       onValueChange={graphSearch => model.keep({ graphSearch })} />
     <Select size="sm" aria-label="Direzione" disabled={!ready} value={kept.graphDirection} options={DIRECTIONS}
@@ -76,7 +80,6 @@ function Filters({ ready }: { ready: boolean }) {
       onValueChange={value => model.keep({ graphKind: value as Kept['graphKind'] })} />
     <Button variant="ghost" size="sm" disabled={!ready || !filtersOn(kept)} onClick={clear}><Icon name="clearFilter" />Azzera filtri</Button>
   </>;
-  return tight ? filters : <Cluster wrap={false}>{filters}</Cluster>;
 }
 
 // The details the whole graph has. Under 620 px the header has no room for both beside the title: they go in one menu (Sigrid's
@@ -108,14 +111,15 @@ function InView({ graph, visible }: { graph: Graph; visible: Visible }) {
 }
 
 // Drawn again when the graph, what is in view of it or the choice is another: an event of the run does not touch the canvas.
-const Canvas = memo(function Canvas({ graph, visible, selected, onSelect }: {
-  graph: Graph; visible: Visible; selected: string | null; onSelect: (id: string | null) => void;
+const Canvas = memo(function Canvas({ graph, visible, selected, selectedEdge, onSelect, onSelectEdge }: {
+  graph: Graph; visible: Visible; selected: string | null; selectedEdge: string | null;
+  onSelect: (id: string | null) => void; onSelectEdge: (id: string | null) => void;
 }) {
   const narrow = useNarrow();  // a phone has no foot for the key
   const direction = useMedia('(width < 850px)') ? 'down' : 'right';
-  const drawing = useMemo(() => ({ ...visible, open: graph.open }), [visible, graph.open]);
+  const drawing = useMemo(() => ({ ...visible, open: graph.open, natures: graph.natures }), [visible, graph.open, graph.natures]);
   const key = `${direction}|${layoutKeyOf(drawing)}`;
-  const laid = useLayout(drawing, key, direction === 'down' ? 'DOWN' : 'RIGHT', true, drawing.nodes.length > 0, graphOf);
+  const laid = useLayout(drawing, key, direction === 'down' ? 'DOWN' : 'RIGHT', true, drawing.nodes.length > 0 || drawing.open.length > 0, graphOf);
   const scene = useMemo(() => laid.layout && sceneOf(laid.drawing, model.markUrl, laid.layout), [laid.drawing, laid.layout]);
   // A group just opened or closed is brought into the view once ELK finishes its layout.
   const canvas = useRef<GraphCanvasHandle>(null), before = useRef(graph), pending = useRef<string | null>(null);
@@ -142,7 +146,7 @@ const Canvas = memo(function Canvas({ graph, visible, selected, onSelect }: {
   }
   return <Column fill aria-busy={laid.waiting || undefined}>
     <GraphCanvas ref={canvas} aria-label={CANVAS} model="graph" fill movable animated nodes={scene.nodes} edges={scene.edges} direction={direction}
-      layoutKey={`${direction}|${scene.key}`} selected={selected} onSelect={onSelect} onToggle={model.toggleGroup} />
+      layoutKey={`${direction}|${scene.key}`} selected={selected} selectedEdge={selectedEdge} onSelect={onSelect} onSelectEdge={onSelectEdge} onToggle={model.toggleGroup} />
     {narrow && <GraphLegend aria-label="Tipi di linea" entries={scene.legend} />}
   </Column>;
 });
@@ -150,6 +154,8 @@ const Canvas = memo(function Canvas({ graph, visible, selected, onSelect }: {
 function Drawing({ graph, visible }: { graph: Graph; visible: Visible }) {
   const { detail, show, close, hush } = useFrame();
   const shown = groupOf(detail);
+  const chosenEdge = edgeOf(detail);
+  const activeEdge = chosenEdge && visible.edges.some((edge, index) => graphEdgeId(edge, index) === chosenEdge) ? chosenEdge : null;
   const choose = useCallback((id: string | null) => {
     const thing = id === null ? undefined : thingById(graph, id);
     if (!thing) { if (shown !== null) close(); return; }
@@ -157,7 +163,13 @@ function Drawing({ graph, visible }: { graph: Graph; visible: Visible }) {
     if (isOpenGroup(thing)) show(graphDetail(thing));  // the graph is read from a node, never from an open group
     else model.selectNode(thing.id);
   }, [graph, shown, show, close, hush]);
-  return <Canvas graph={graph} visible={visible} selected={shown} onSelect={choose} />;
+  const chooseEdge = useCallback((id: string | null) => {
+    const next = id === null ? null : edgeDetail(graph, id);
+    if (!next) { if (chosenEdge !== null) close(); return; }
+    hush();
+    show(next);
+  }, [graph, chosenEdge, show, close, hush]);
+  return <Canvas graph={graph} visible={visible} selected={shown} selectedEdge={activeEdge} onSelect={choose} onSelectEdge={chooseEdge} />;
 }
 
 // What is in view of the graph with the filters. Where the whole graph is, a choice alone does not lay it out again: only the depth is
@@ -174,11 +186,14 @@ export function GraphScreen() {
   const clear = useClear();
   const graph = useModelSlice(s => s.graph), error = useModelSlice(s => s.graphError), loading = useModelSlice(s => s.graphLoading);
   const read = useModelSlice(s => s.server !== null), context = useModelSlice(ctx), serverError = useModelSlice(s => s.serverError);
-  const visible = useVisible(graph), list = useModelSlice(s => s.kept.graphList);
+  const kept = useModelSlice(s => s.kept);
+  const visible = useVisible(graph), list = kept.graphList;
   useWantedGroup();
   useFocusKept(list);
   useFocusKept(error, graph === null, visible?.nodes.length === 0);  // the canvas goes, with the focus that was in it
   const ready = graph !== null && visible !== null && error === '';
+  const absent = ready ? absentLabel(graph.absent) : null;
+  const hasVisible = Boolean(visible && (visible.nodes.length > 0 || (graph && graph.open.length > 0)));
   return <ScreenPanel title="Grafo del codice" tools={<Filters ready={ready} />}
     subtitle={ready && <InView graph={graph} visible={visible} />}
     actions={<GraphActions ready={graph !== null} />}>
@@ -189,11 +204,12 @@ export function GraphScreen() {
             <Button variant="ghost" size="sm" onClick={() => go(() => model.selectStage('repository'))}>Vai al repository</Button>
           </Cluster>} />
       : <Column fill gap="xs" aria-busy={loading || undefined}>
+          {absent && <Column pad="lg"><Note tone="info" title={absent} /></Column>}
           {error ? <Column pad="lg"><GraphFailed /></Column>
             : !graph || !visible ? <Column pad="lg"><Loading label="Lettura del grafo…" /></Column>
-            : !graph.nodes.length ? <NoGroups fill />
+            : !graph.nodes.length && !filtersOn(kept) ? <NoGroups fill />
             : list ? <RelationsTable graph={graph} edges={visible.edges} />
-            : visible.nodes.length ? <Drawing graph={graph} visible={visible} />
+            : hasVisible ? <Drawing graph={graph} visible={visible} />
             : <Empty fill title="Nessun gruppo trovato" description="Cambia ricerca o amplia il perimetro del grafo."
                 action={<Button variant="outline" size="sm" onClick={clear}>Azzera filtri</Button>} />}
         </Column>}

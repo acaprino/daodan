@@ -1,6 +1,9 @@
-// The explorer's state and backend data: fetches `/api/view` with open groups and `/api/flow` (list + detail), never `/data/visual.json`.
+// The explorer's state and backend data: fetches `/api/view` with open groups and nature filter, plus `/api/flow` (list + detail).
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { causeOf } from './http.ts';
+import { readMapKept, writeMapKept } from './kept.ts';
+import { natureParams } from './natures.ts';
+import type { Nature, NatureMode } from './natures.ts';
 import { filterView, parseFlowDetail, parseFlowList, parseView } from './projection.ts';
 import type { FilteredView, FlowDetail, FlowSummary, View } from './projection.ts';
 import { initialState, reduce } from './state.ts';
@@ -12,10 +15,11 @@ export type Model = ReturnType<typeof useExplorer>;
 export type Shown = { id: string } | { flow: string };
 export type Reader = <T>(url: string, wanted?: () => boolean) => Promise<T | undefined>;
 
-export function viewUrl(run: string, open: readonly string[]): string {
+export function viewUrl(run: string, open: readonly string[], natures: readonly Nature[] = [], mode: NatureMode = 'highlight'): string {
   const params = new URLSearchParams();
   if (run) params.set('run', run);
   if (open.length) params.set('open', JSON.stringify([...open].sort()));
+  for (const [key, value] of Object.entries(natureParams(natures, mode))) params.set(key, value);
   const query = params.toString();
   return query ? `./api/view?${query}` : './api/view';
 }
@@ -33,7 +37,7 @@ export function flowDetailUrl(run: string, id: string, open: readonly string[]):
 }
 
 export function useExplorer(run: string, enabled: boolean, version: number, read: Reader) {
-  const [state, dispatch] = useReducer(reduce, undefined, initialState);
+  const [state, dispatch] = useReducer(reduce, undefined, () => initialState(readMapKept()));
   const [settledRun, setSettledRun] = useState(run);
   const [view, setView] = useState<View | null>(null);
   const [flows, setFlows] = useState<FlowSummary[]>([]);
@@ -43,6 +47,11 @@ export function useExplorer(run: string, enabled: boolean, version: number, read
   const [reload, setReload] = useState(0);
   const readRef = useRef(read);
   readRef.current = read;
+
+  // Persist nature filter selection and mode across page openings.
+  useEffect(() => {
+    writeMapKept({ natures: state.natures, natureMode: state.natureMode });
+  }, [state.natures, state.natureMode]);
 
   // Switching run resets open groups and selection before fetching, so old open ids are never sent to another run.
   useEffect(() => {
@@ -56,10 +65,11 @@ export function useExplorer(run: string, enabled: boolean, version: number, read
   }, [run, settledRun]);
 
   const openKey = useMemo(() => JSON.stringify([...state.open].sort()), [state.open]);
+  const natureQuery = useMemo(() => JSON.stringify(natureParams(state.natures, state.natureMode)), [state.natures, state.natureMode]);
   const lastVersion = useRef(version);
   const viewAsk = useRef(0);
 
-  // Fetch `/api/view` for the current run and open groups.
+  // Fetch `/api/view` for the current run, open groups and nature filter.
   useEffect(() => {
     if (!enabled || settledRun !== run) return;
     const mine = (viewAsk.current += 1);
@@ -67,8 +77,11 @@ export function useExplorer(run: string, enabled: boolean, version: number, read
     const isRefresh = version !== lastVersion.current;
     lastVersion.current = version;
     const openIds: string[] = JSON.parse(openKey);
+    const parsedNatures = JSON.parse(natureQuery) as Record<string, string>;
+    const natures: Nature[] = parsedNatures.natures ? JSON.parse(parsedNatures.natures) : [];
+    const mode: NatureMode = parsedNatures.mode === 'hide' ? 'hide' : 'highlight';
     setViewLoading(true);
-    readRef.current<unknown>(viewUrl(run, openIds), wanted)
+    readRef.current<unknown>(viewUrl(run, openIds, natures, mode), wanted)
       .then(json => {
         if (!wanted() || json === undefined) return;
         const parsed = parseView(json);
@@ -83,7 +96,7 @@ export function useExplorer(run: string, enabled: boolean, version: number, read
         setFailure(causeOf(reason));
       });
     return () => { viewAsk.current += 1; };
-  }, [enabled, run, settledRun, openKey, version, reload]);
+  }, [enabled, run, settledRun, openKey, natureQuery, version, reload]);
 
   // Fetch `/api/flow` list for the current run.
   const flowsAsk = useRef(0);

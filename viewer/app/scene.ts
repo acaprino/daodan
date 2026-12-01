@@ -6,8 +6,9 @@ import type { NodeIcon } from '../src/icons.ts';
 import type { Layout, LayoutGraph } from '../src/layoutClient.ts';
 import { legendOf, LINES } from '../src/lines.ts';
 import type { LineKind } from '../src/lines.ts';
+import { isViaEdge, litLabel } from '../src/natures.ts';
 import type { ImageOf } from '../src/scene.ts';
-import { isOpenGroup, markOf, nodeFacts, nodeName, opens, outside, relationWords } from './graph.ts';
+import { graphEdgeId, isOpenGroup, markOf, nodeFacts, nodeName, opens, outside, relationWords } from './graph.ts';
 import type { Graph, GraphEdge, GraphNode, OpenGroup, Thing } from './graph.ts';
 
 // `key` is the name of what is laid out: the canvas fits its view again when it changes.
@@ -41,29 +42,32 @@ function inOrder(nodes: readonly GraphNode[], open: readonly OpenGroup[]): Thing
   return within(null);
 }
 
-function drawn(thing: Thing, imageOf: ImageOf, layout?: Layout): Drawn {
+function drawn(thing: Thing, imageOf: ImageOf, layout?: Layout, natures?: readonly string[]): Drawn {
   const face = { id: thing.id, label: nodeName(thing), icon: iconOf(thing) || undefined, image: imageOf(markOf(thing)) };
   const place = layout ? { ...SIZE, ...layout.nodes[thing.id] } : {};
   if (isOpenGroup(thing)) return { ...place, ...face, open: true, group: thing.parent ?? undefined };
   const external = thing.location === 'external';
+  const baseDetail = external ? thing.node_type || undefined : nodeFacts(thing);  // «esterno» is the canvas's own word
+  const lit = litLabel(thing.lit, natures);
   return {
     ...place, ...face,
-    external, detail: external ? thing.node_type || undefined : nodeFacts(thing),  // «esterno» is the canvas's own word
+    external, detail: [lit, baseDetail].filter(Boolean).join(' · ') || undefined,
     open: opens(thing) ? false : undefined, group: thing.group ?? undefined,
+    ...(thing.dim ? { dimmed: true } : {}),
   };
 }
 
-// Each relation is a line of its own, also between the same two things. Its words are drawn on a choice, and always heard.
+// Each relation is a line of its own, also between the same two things. Its words are drawn on a choice, or always on a contracted `… via` line.
 function lineOf(edge: GraphEdge, index: number, layout?: Layout): Line {
   const { style, tone } = LINES[kindOf(edge)];
-  const id = edge.id ?? String(index);
-  return { id, from: edge.source, to: edge.target, points: layout ? layout.edges[id] : undefined, directed: true, style, tone, label: relationWords(edge), labelShown: 'chosen' };
+  const id = graphEdgeId(edge, index);
+  return { id, from: edge.source, to: edge.target, points: layout ? layout.edges[id] : undefined, directed: true, style, tone, label: relationWords(edge), labelShown: isViaEdge(edge) ? 'always' : 'chosen' };
 }
 
 // The key of the lines in view.
 export const legendFor = (edges: readonly GraphEdge[]) => legendOf(edges.map(kindOf));
 
-type GraphSlice = Pick<Graph, 'nodes' | 'edges'> & Partial<Pick<Graph, 'open'>>;
+type GraphSlice = Pick<Graph, 'nodes' | 'edges'> & Partial<Pick<Graph, 'open' | 'natures'>>;
 
 export function layoutKeyOf({ nodes, edges, open = [] }: GraphSlice): string {
   const things = inOrder(nodes, open);
@@ -80,14 +84,14 @@ export function graphOf({ nodes, edges, open = [] }: GraphSlice): LayoutGraph {
   };
   return {
     nodes: things.map(thing => ({ id: thing.id, ...SIZE, parent: parentOf(thing) })),
-    edges: edges.map((edge, index) => ({ id: edge.id ?? String(index), source: edge.source, target: edge.target })),
+    edges: edges.map((edge, index) => ({ id: graphEdgeId(edge, index), source: edge.source, target: edge.target })),
   };
 }
 
-export function sceneOf({ nodes, edges, open = [] }: GraphSlice, imageOf: ImageOf, layout?: Layout): Scene {
+export function sceneOf({ nodes, edges, open = [], natures }: GraphSlice, imageOf: ImageOf, layout?: Layout): Scene {
   const things = inOrder(nodes, open);
   return {
-    nodes: things.map(thing => drawn(thing, imageOf, layout)), edges: edges.map((edge, index) => lineOf(edge, index, layout)),
+    nodes: things.map(thing => drawn(thing, imageOf, layout, natures)), edges: edges.map((edge, index) => lineOf(edge, index, layout)),
     legend: legendFor(edges),
     key: layoutKeyOf({ nodes, edges, open }),
   };
