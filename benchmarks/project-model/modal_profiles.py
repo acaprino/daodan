@@ -9,6 +9,7 @@ import json
 import subprocess
 import sys
 import tempfile
+import time
 import tomllib
 import xml.etree.ElementTree as ET
 from collections import defaultdict
@@ -20,6 +21,18 @@ import modal
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1] if modal.is_local() else Path("/daodan")
 FIXTURES_DIR = REPO / "tests/fixtures/benchmarks/project-model/fixtures"
+DOCKER = "https://download.docker.com/linux/static/stable/x86_64/docker-29.10.0.tgz"
+
+tools_image = (
+    modal.Image.debian_slim(python_version="3.13")
+    .apt_install("ca-certificates", "curl", "iptables", "xz-utils", "procps", "git")
+    .pip_install("PyYAML>=6")
+    .run_commands(
+        f"curl -fsSL {DOCKER} -o /tmp/d.tgz && mkdir -p /opt/docker && "
+        "tar -xzf /tmp/d.tgz -C /opt/docker --strip-components=1 && rm -f /tmp/d.tgz",
+    )
+    .add_local_file(HERE / "profile_tools_driver.py", "/daodan/profile_tools_driver.py", copy=True)
+)
 
 corpus_image = (
     modal.Image.debian_slim(python_version="3.13")
@@ -289,10 +302,62 @@ def _summarize(rows: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
+def _run_tools_probe(out: str) -> None:
+    targets = ("bank-of-anthos", "voting-app", "umami", "hoppscotch", "kuvasz", "quarkus-super-heroes")
+    sources = {
+        name: json.loads((REPO / "examples" / name / "source.json").read_text(encoding="utf-8"))
+        for name in targets
+    }
+    with tempfile.TemporaryDirectory(prefix="daodan-t2f2-") as tmp:
+        src_file = Path(tmp) / "sources.json"
+        src_file.write_text(json.dumps(sources), encoding="utf-8")
+        sb_image = tools_image.add_local_file(src_file, "/work/sources.json", copy=True)
+        boxes = modal.App.lookup("daodan-t2f-tools-boxes", create_if_missing=True)
+        box = modal.Sandbox.create(
+            image=sb_image,
+            app=boxes,
+            cpu=4,
+            memory=8192,
+            timeout=1800,
+            experimental_options={"vm_runtime": True},
+        )
+        raw_output = None
+        try:
+            box.exec("sh", "-c", "PATH=/opt/docker:$PATH nohup dockerd > /tmp/dockerd.log 2>&1 &")
+            for _ in range(90):
+                if box.exec("/opt/docker/docker", "info", timeout=30).wait() == 0:
+                    break
+                time.sleep(1)
+            proc = box.exec("python3", "/daodan/profile_tools_driver.py", timeout=1500)
+            for line in proc.stdout:
+                print(line.rstrip()[:500], flush=True)
+            code = proc.wait()
+            stderr_tail = proc.stderr.read()[-2000:]
+            if stderr_tail:
+                print("driver stderr:", stderr_tail, flush=True)
+            print(f"driver exit={code}", flush=True)
+            reader = box.exec("cat", "/work/profile-tools-probe.json", timeout=60)
+            text = reader.stdout.read()
+            if reader.wait() == 0 and text.strip():
+                raw_output = json.loads(text)
+        finally:
+            box.terminate()
+    if raw_output is None:
+        raise SystemExit(1)
+    if out:
+        out_path = Path(out)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_text(json.dumps(raw_output, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        print(f"WROTE {out_path}", flush=True)
+
+
 @app.local_entrypoint()
 def main(mode: str = "corpus", out: str = "") -> None:
+    if mode == "tools":
+        _run_tools_probe(out)
+        return
     if mode != "corpus":
-        raise SystemExit(f"Unsupported mode: {mode!r} (expected 'corpus')")
+        raise SystemExit(f"Unsupported mode: {mode!r} (expected 'corpus' or 'tools')")
 
     examples_dir = REPO / "examples"
     cases = []

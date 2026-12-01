@@ -77,3 +77,21 @@ Ogni strumento ufficiale (`docker-compose` `v5.6.1` già fissato, `kustomize`, `
 - **Si adotta** in `T2.F.3` se: (1) il binario ufficiale statico linux-x64 gira nel container di Daodan con **0 host esterni richiesti** (o soli host già canonici) in `<= 60 s` e `<= 1 GB` RAM per progetto; (2) produce output strutturato YAML/JSON leggibile con `PyYAML`/`json` che espone i carichi (`units`/servizi), le immagini e la configurazione (`env` / `ConfigMap`) di ciascun profilo, coprendo su Bank of Anthos (`db35fea9`) sia i profili Skaffold/Kustomize sia il confronto fra `kubernetes-manifests/` e `src/ledgermonolith/config.yaml`.
 - **Resta lacuna dichiarata** qualunque strumento che fallisca in container senza rete, richieda un cluster Kubernetes vivo o esecuzione di plugin/codice del progetto.
 
+### Risultati misurati (`T2.F.2`, 1 dicembre 2026, corsa Modal `ap-KiXjWHVTvhn3uyS4TBQPCH`)
+
+Tutte le 24 prove girano in container Docker reale (`buildpack-deps:noble`, `--network none`, `--cap-drop ALL`, `--security-opt no-new-privileges`, `--user 65534:65534`, `--memory 1g`, repo montato `:ro`), con i 4 binari ufficiali statici verificati per SHA-256 e **0 richieste di rete**.
+
+| Strumento (versione) | Peso download / binario | Progetto / comando | Esito (`rc`) | Tempo | Output estratto | Decisione |
+| --- | --- | --- | --- | --- | --- | --- |
+| `docker-compose` `5.6.1` | 31,16 / 31,16 MB | `voting-app` base vs `--profile seed` | `0` / `0` | 0,17 / 0,18 s | 5 → 6 servizi (`seed` aggiunto) | **Adottato** (già in `TOOLS["compose"]`) |
+| `docker-compose` `5.6.1` | 31,16 / 31,16 MB | `umami` base vs `clickhouse` / `postgres` | `0` / `0` / `0` | 0,17–0,18 s | 1 → 3 (`clickhouse`) / 2 (`postgres`) servizi e `env` | **Adottato** |
+| `docker-compose` `5.6.1` | 31,16 / 31,16 MB | `hoppscotch` `--profile default` | `1` | 0,18 s | `env file /work/.env not found` → lacuna `model_failed` | **Adottato** (lacuna pulita) |
+| `kustomize` `5.8.3` | 4,83 / 12,82 MB | `bank-of-anthos` (5 overlay `frontend`, `accounts-db`, `ledgerwriter`, `iac`) | `0` (5/5) | 0,14–0,19 s | 2–7 doc YAML per overlay, `Deployment`/`StatefulSet`, `Service`, `ConfigMap`, `envFrom` | **Adottato** |
+| `skaffold` `2.25.0` | 121,81 / 121,81 MB | `bank-of-anthos` `diagnose --yaml-only` (`default`, `development`, `production`) | `0` (3/3) | 0,21–0,65 s | 13 moduli Skaffold, lista artefatti/immagini per profilo | **Adottato** |
+| `skaffold` `2.25.0` (+ `kustomize` in `PATH`) | 121,81 MB | `bank-of-anthos` `render --verbosity=error --offline=true --digest-source=none --output=<tmp>` (`development` / `production`) | `0` / `0` | 0,47 / 0,46 s | `development`: 59 doc, 9 workload (`accounts-db`, `ledger-db`, `loadgenerator`, 6 servizi) + `service-api-config`; `production`: 18 doc, 6 workload con sidecar `cloud-sql-proxy` | **Adottato** (richiede `kustomize` in `PATH` e `--output`) |
+| `helm` `4.3.2` | 19,43 / 63,24 MB | `kuvasz` (`helm template`), `quarkus-super-heroes/rest-heroes` (`-f values-native.yaml` vs `values-java25.yaml`) | `0` (3/3); `1` su chart umbrella con dipendenze esterne | 0,17–0,19 s | 8 doc YAML, immagini distinte (`:native-latest` vs `:java25-latest`), `ConfigMap` e `env`; dipendenze mancanti offline → lacuna `model_failed` | **Adottato** |
+
+- **Divergenza Kubernetes standard vs monolitico di Bank of Anthos (`boa_configs` in `results/profile-tools-probe.json`):** `kubernetes-manifests/config.yaml` e `src/ledgermonolith/config.yaml` dichiarano entrambi il `ConfigMap` `service-api-config` con indirizzi diversi per `TRANSACTIONS_API_ADDR`, `BALANCES_API_ADDR` e `HISTORY_API_ADDR` (`ledgerwriter:8080` / `balancereader:8080` / `transactionhistory:8080` vs `ledgermonolith-service.c.[PROJECT_ID].internal:8080`). Riconoscere i `ConfigMap` omonimi in cartelle Kubernetes distinte è una regola generica del modello Kubernetes (`k8s_multi_dir_manifests`: 4/66 progetti).
+- **Artefatto completo:** [`results/profile-tools-probe.json`](results/profile-tools-probe.json) (prodotto da [`profile_tools_driver.py`](profile_tools_driver.py)).
+
+
