@@ -1378,14 +1378,14 @@ try {
   assert.match(await page.getByRole('button', { name: 'Comandi', exact: true }).innerText(), /Ctrl\s*K/);
   // One panel, single Mappa view, with levels and counts beside its title.
   const panel = main.getByRole('region', { name: 'Mappa', exact: true });
-  await panel.getByText('Codice · Fisico · 8 nodi · 6 relazioni visibili', { exact: true }).waitFor();
+  await panel.getByText('Codice · Fisico · 8 nodi · 7 relazioni visibili', { exact: true }).waitFor();
   assert.ok(await main.getByRole('button', { name: 'Azzera filtri (0 nascosti)' }).isDisabled());
   assert.ok((await canvas.boundingBox()).height >= 320);
   assert.equal(await canvas.getAttribute('aria-roledescription'), 'grafo');
   for (const name of ['Ingrandisci', 'Riduci', 'Inquadra tutto']) await canvas.getByRole('button', { name, exact: true }).waitFor();
   await canvas.getByRole('button', { name: 'web, contiene 3 elementi, componente', exact: true }).waitFor();
   assert.equal(await canvas.getByRole('button', { name: /^Entra in / }).count(), 0);
-  assert.match(await kinds.innerText(), /Relazioni\s*5[\s\S]*Osservata in esecuzione\s*1/);
+  assert.match(await kinds.innerText(), /Relazioni\s*6[\s\S]*Osservata in esecuzione\s*1/);
   // Logos on nodes and sidebar rows; missing logo falls back to species icon.
   await until(() => logoIn(thing('card payment provider')), 'the logo on its node');
   await until(() => logoIn(row(/^card payment provider/)), 'the logo on its row');
@@ -1468,7 +1468,7 @@ try {
   await closes('web').click();
   await frame('web').waitFor({ state: 'detached' });
   await thing('checkout.tsx').waitFor({ state: 'detached' });
-  await panel.getByText('Codice · Fisico · 8 nodi · 6 relazioni visibili', { exact: true }).waitFor();
+  await panel.getByText('Codice · Fisico · 8 nodi · 7 relazioni visibili', { exact: true }).waitFor();
   await thing('web').dblclick();
   await frame('web').waitFor();
   await row('Chiudi web').click();
@@ -1618,7 +1618,7 @@ try {
   await details.getByRole('heading', { name: 'server', exact: true }).waitFor();
   assert.deepEqual(await page.evaluate(() => [window.liveRegion.isConnected, window.liveRegion.textContent]), [true, 'server']);
   assert.equal(await details.locator('[aria-live]').count(), 1);
-  assert.equal(await listed('Collegamenti visibili').count(), 4);
+  assert.equal(await listed('Collegamenti visibili').count(), 5);
   await closeIn(details);
   await details.waitFor({ state: 'hidden' });
   assert.equal(await flowPanel.count(), 0);
@@ -1694,6 +1694,7 @@ try {
   await until(async () => await ranks() === 'down', 'the ranks down');
   await page.setViewportSize({ width: 900, height: 820 });
   await until(async () => await ranks() === 'right', 'the ranks along');
+  await rest();
   await infoButton.click();
   const overlay = page.getByRole('dialog', { name: 'Informazioni sul progetto' });
   await overlay.waitFor();

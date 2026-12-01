@@ -90,6 +90,7 @@ function mapView(openIds, runParam) {
     { id: 'e:customer->web', source: 'external:customer', target: 'component:web', counts: { uses: 1 }, status: 'confirmed', evidence: [] },
     { id: 'e:pos->server', source: 'external:pos terminal', target: 'component:server', counts: { uses: 1 }, status: 'confirmed', evidence: [] },
     { id: 'e:server->orders', source: 'component:server', target: 'store:db/orders', counts: { reads: 1 }, status: 'observed', evidence: [] },
+    { id: 'e:server->receipts', source: 'component:server', target: 'store:queue/receipts', counts: { writes: 1 }, status: 'confirmed', evidence: [] },
   ];
   if (opened.has('component:web')) {
     nodes = nodes.filter(n => n.id !== 'component:web');
