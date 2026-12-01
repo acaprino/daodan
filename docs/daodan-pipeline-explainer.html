@@ -1841,15 +1841,16 @@
 </head>
 <body>
   <div class="app-shell">
-    <a class="skip-link" href="#main-content">Vai al contenuto</a>
+    <a class="skip-link" id="skip-link" href="#main-content">Vai al contenuto</a>
 
     <!-- SIGRID TitleBar on window ground -->
-    <header class="title-bar">
+    <header class="title-bar" id="title-bar">
       <div class="title-bar-inner">
         <div class="title-start">
-          <button type="button" class="btn btn-icon sidebar-drawer-btn" id="btn-sidebar" aria-controls="sidebar" aria-label="Apri menu di navigazione" aria-expanded="false">
+          <button type="button" class="btn btn-icon sidebar-drawer-btn" id="btn-sidebar" aria-controls="sidebar" aria-label="Menu di navigazione" title="Menu di navigazione" aria-expanded="false">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M9 3.5v17M3 9.4c0-2.24 0-3.36.436-4.216a4 4 0 0 1 1.748-1.748C6.04 3 7.16 3 9.4 3h5.2c2.24 0 3.36 0 4.216.436a4 4 0 0 1 1.748 1.748C21 6.04 21 7.16 21 9.4v5.2c0 2.24 0 3.36-.436 4.216a4 4 0 0 1-1.748 1.748C17.96 21 16.84 21 14.6 21H9.4c-2.24 0-3.36 0-4.216-.436a4 4 0 0 1-1.748-1.748C3 17.96 3 16.84 3 14.6z" />
+              <path d="M9 3.5v17M14 9l3 3-3 3" />
+              <path d="M3 9.4c0-2.24 0-3.36.436-4.216a4 4 0 0 1 1.748-1.748C6.04 3 7.16 3 9.4 3h5.2c2.24 0 3.36 0 4.216.436a4 4 0 0 1 1.748 1.748C21 6.04 21 7.16 21 9.4v5.2c0 2.24 0 3.36-.436 4.216a4 4 0 0 1-1.748 1.748C17.96 21 16.84 21 14.6 21H9.4c-2.24 0-3.36 0-4.216-.436a4 4 0 0 1-1.748-1.748C3 17.96 3 16.84 3 14.6z" />
             </svg>
           </button>
 
@@ -1859,17 +1860,22 @@
               <text x="128" y="144" text-anchor="middle" dominant-baseline="middle" font-family="'Segoe UI Variable Display', 'Segoe UI', sans-serif" font-size="170" font-weight="700" fill="#011925">D</text>
             </svg>
             <span class="brand-name">Daodan</span>
-            <span class="brand-sep" aria-hidden="true">›</span>
+            <span class="brand-sep" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6" /></svg>
+            </span>
             <span class="brand-page" id="brand-page">Simulazione</span>
           </div>
         </div>
 
         <div class="title-end">
-          <button type="button" class="btn btn-primary" id="btn-play">
+          <button type="button" class="btn btn-primary" id="btn-play" aria-label="Avvia simulazione" title="Avvia simulazione">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" id="icon-play">
               <path d="M14.581 9.402C16.194 10.718 17 11.375 17 12.5s-.806 1.783-2.419 3.098a23 23 0 0 1-1.292.99c-.356.25-.759.508-1.176.762-1.609.978-2.413 1.467-3.134.926-.722-.542-.787-1.675-.918-3.943A33 33 0 0 1 8 12.5c0-.563.023-1.192.06-1.833.132-2.267.197-3.401.919-3.943.721-.541 1.525-.052 3.134.926.417.254.82.512 1.176.762a23 23 0 0 1 1.292.99" />
             </svg>
-            <span id="play-label">Avvia simulazione</span>
+            <span class="play-label-slot">
+              <span class="play-label-ghost" aria-hidden="true">Avvia simulazione</span>
+              <span id="play-label">Avvia simulazione</span>
+            </span>
           </button>
 
           <button type="button" class="btn btn-icon" id="btn-scheme" aria-label="Passa al tema chiaro" title="Passa al tema chiaro">
@@ -1884,11 +1890,11 @@
     <div class="shell-body">
       <div class="sidebar-backdrop" id="sidebar-backdrop" aria-hidden="true"></div>
 
-      <!-- SIGRID Vertical Sidebar Menu on window ground -->
-      <aside class="sidebar" id="sidebar" aria-label="Menu di navigazione">
+      <!-- SIGRID Vertical Sidebar Menu on window ground (dialog only on mobile open) -->
+      <div class="sidebar" id="sidebar">
         <div class="drawer-head">
           <span class="drawer-title">Menu</span>
-          <button type="button" class="btn btn-icon" id="btn-drawer-close" aria-label="Chiudi menu">
+          <button type="button" class="btn btn-icon" id="btn-drawer-close" aria-label="Chiudi menu" title="Chiudi menu">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M18 6 6 18M6 6l12 12" />
             </svg>
@@ -1932,7 +1938,7 @@
             </li>
           </ul>
         </nav>
-      </aside>
+      </div>
 
       <!-- SIGRID Full-Width Rounded Sheet -->
       <div class="work-sheet" id="work-sheet">
@@ -2135,43 +2141,45 @@
               </div>
             </div>
 
-            <!-- Right: Docked Step Inspector (<section> inside <main>; 2-col when stacked >= 640px) -->
+            <!-- Right: Docked Step Inspector (<section> inside <main>; 2-col child grid when stacked >= 640px) -->
             <section class="step-inspector" id="step-stage" aria-labelledby="ins-title">
-              <div class="ins-col">
-                <div>
-                  <div class="step-meta-row">
-                    <span class="badge badge-success" id="ins-badge">Step 01 · HOST</span>
-                    <span class="badge badge-neutral" id="ins-fail">Se fallisce: Ferma la corsa</span>
+              <div class="inspector-grid">
+                <div class="ins-col">
+                  <div>
+                    <div class="step-meta-row">
+                      <span class="badge badge-success" id="ins-badge">Step 01 · HOST</span>
+                      <span class="badge badge-neutral" id="ins-fail">Se fallisce: Ferma la corsa</span>
+                    </div>
+                    <h2 class="step-title" id="ins-title" tabindex="-1">list_files</h2>
+                    <p class="page-desc" id="ins-question"></p>
                   </div>
-                  <h2 class="step-title" id="ins-title" tabindex="-1">list_files</h2>
-                  <p class="page-desc" id="ins-question"></p>
+
+                  <dl class="kv-list">
+                    <div class="kv-row"><dt>Ingresso</dt><dd id="ins-in"></dd></div>
+                    <div class="kv-row"><dt>Azione</dt><dd id="ins-do"></dd></div>
+                    <div class="kv-row"><dt>Artefatto</dt><dd><code id="ins-out"></code></dd></div>
+                  </dl>
+
+                  <div class="note-strip" id="ins-banner">
+                    <span class="dot dot-host" id="ins-banner-dot" aria-hidden="true"></span>
+                    <span id="ins-banner-text"></span>
+                  </div>
                 </div>
 
-                <dl class="kv-list">
-                  <div class="kv-row"><dt>Ingresso</dt><dd id="ins-in"></dd></div>
-                  <div class="kv-row"><dt>Azione</dt><dd id="ins-do"></dd></div>
-                  <div class="kv-row"><dt>Artefatto</dt><dd><code id="ins-out"></code></dd></div>
-                </dl>
+                <div class="ins-col">
+                  <div>
+                    <h3 class="section-heading"><span>Strumenti in questo step</span></h3>
+                    <ul class="tool-list" id="ins-tools"></ul>
+                  </div>
 
-                <div class="note-strip" id="ins-banner">
-                  <span class="dot dot-host" id="ins-banner-dot" aria-hidden="true"></span>
-                  <span id="ins-banner-text"></span>
+                  <details class="sig-disclosure code-fold" id="code-fold">
+                    <summary>
+                      <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+                      <span>Codice · <code id="ins-ref"></code> (<span id="ins-sym"></span>)</span>
+                    </summary>
+                    <pre tabindex="0" role="region" aria-label="Estratto sorgente Daodan"><code id="ins-code"></code></pre>
+                  </details>
                 </div>
-              </div>
-
-              <div class="ins-col">
-                <div>
-                  <h3 class="section-heading"><span>Strumenti in questo step</span></h3>
-                  <ul class="tool-list" id="ins-tools"></ul>
-                </div>
-
-                <details class="sig-disclosure code-fold" id="code-fold">
-                  <summary>
-                    <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
-                    <span>Codice · <code id="ins-ref"></code> (<span id="ins-sym"></span>)</span>
-                  </summary>
-                  <pre tabindex="0" role="region" aria-label="Estratto sorgente Daodan"><code id="ins-code"></code></pre>
-                </details>
               </div>
             </section>
           </div>
@@ -2870,36 +2878,52 @@
 
       const stepCards = Array.from(document.querySelectorAll('.step-card[data-step]'));
 
-      // Accessible mobile vertical-menu drawer (< 860px) with inert background & resize sync
+      // Accessible mobile vertical-menu drawer (< 860px) with full modal inert, focus trap & resize sync
       const sidebarEl = document.getElementById('sidebar');
       const workSheetEl = document.getElementById('work-sheet');
+      const titleBarEl = document.getElementById('title-bar');
+      const skipLinkEl = document.getElementById('skip-link');
       const backdropEl = document.getElementById('sidebar-backdrop');
       const sidebarBtn = document.getElementById('btn-sidebar');
       const drawerCloseBtn = document.getElementById('btn-drawer-close');
+      const viewNavItems = Array.from(document.querySelectorAll('.nav-item[data-view]'));
       const mobileDrawerQuery = window.matchMedia && window.matchMedia('(max-width: 859px)');
       const isMobileDrawer = () => Boolean(mobileDrawerQuery && mobileDrawerQuery.matches);
 
       function syncDrawerLayout() {
         const mobile = isMobileDrawer();
         const isOpen = sidebarEl.classList.contains('open');
+        const active = document.activeElement;
+        const hadSidebarFocus = sidebarEl.contains(active);
         if (!mobile) {
           sidebarEl.classList.remove('open');
           backdropEl.classList.remove('open');
           sidebarEl.inert = false;
           workSheetEl.inert = false;
+          titleBarEl.inert = false;
+          skipLinkEl.inert = false;
           sidebarEl.removeAttribute('role');
           sidebarEl.removeAttribute('aria-modal');
+          sidebarEl.removeAttribute('aria-label');
           sidebarBtn.setAttribute('aria-expanded', 'false');
-          sidebarBtn.setAttribute('aria-label', 'Apri menu di navigazione');
+          if (active === drawerCloseBtn) {
+            const currentNav = sidebarEl.querySelector('.nav-item[aria-current="page"]') || viewNavItems[0];
+            if (currentNav) currentNav.focus();
+          }
         } else {
           sidebarEl.inert = !isOpen;
           workSheetEl.inert = isOpen;
+          titleBarEl.inert = isOpen;
+          skipLinkEl.inert = isOpen;
           if (isOpen) {
             sidebarEl.setAttribute('role', 'dialog');
             sidebarEl.setAttribute('aria-modal', 'true');
+            sidebarEl.setAttribute('aria-label', 'Menu di navigazione');
           } else {
             sidebarEl.removeAttribute('role');
             sidebarEl.removeAttribute('aria-modal');
+            sidebarEl.removeAttribute('aria-label');
+            if (hadSidebarFocus) sidebarBtn.focus();
           }
         }
       }
@@ -2909,7 +2933,6 @@
         sidebarEl.classList.toggle('open', open);
         backdropEl.classList.toggle('open', open);
         sidebarBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-        sidebarBtn.setAttribute('aria-label', open ? 'Chiudi menu di navigazione' : 'Apri menu di navigazione');
         syncDrawerLayout();
         if (open) {
           drawerCloseBtn.focus();
@@ -2921,8 +2944,27 @@
       sidebarBtn.addEventListener('click', () => setSidebarOpen(!sidebarEl.classList.contains('open'), sidebarBtn));
       drawerCloseBtn.addEventListener('click', () => setSidebarOpen(false, sidebarBtn));
       backdropEl.addEventListener('click', () => setSidebarOpen(false, sidebarBtn));
+      sidebarEl.addEventListener('keydown', (e) => {
+        if (e.key !== 'Tab' || !isMobileDrawer() || !sidebarEl.classList.contains('open')) return;
+        const focusables = [drawerCloseBtn, ...viewNavItems];
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      });
       if (mobileDrawerQuery && mobileDrawerQuery.addEventListener) {
-        mobileDrawerQuery.addEventListener('change', syncDrawerLayout);
+        mobileDrawerQuery.addEventListener('change', () => {
+          const root = document.documentElement;
+          root.setAttribute('data-theme-swap', '');
+          syncDrawerLayout();
+          void root.offsetHeight;
+          requestAnimationFrame(() => root.removeAttribute('data-theme-swap'));
+        });
       }
 
       // Stable disclosure toggle for Guasti e OS host
@@ -3032,7 +3074,11 @@
         else if (activeEl === nextBtn && nextBtn.disabled) prevBtn.focus();
         else if (activeEl === resetBtn && resetBtn.disabled) document.getElementById('btn-play').focus();
 
-        document.getElementById('play-label').textContent = playing ? 'Pausa' : (state.step === 7 ? 'Rigioca' : 'Avvia simulazione');
+        const playBtn = document.getElementById('btn-play');
+        const playText = playing ? 'Pausa' : (state.step === 7 && state.view === 'sim' ? 'Rigioca' : 'Avvia simulazione');
+        document.getElementById('play-label').textContent = playText;
+        playBtn.setAttribute('aria-label', playText);
+        playBtn.title = playText;
         document.getElementById('icon-play').innerHTML = playing ? PAUSE_SVG : PLAY_SVG;
 
         // Update crisp 1:1 native-HTML step cards
@@ -3202,10 +3248,10 @@
         }
       }
 
-      // Vertical sidebar menu switching (ArrowDown / ArrowUp / Home / End + closes mobile drawer)
-      const viewNavItems = Array.from(document.querySelectorAll('.nav-item[data-view]'));
+      // Vertical sidebar menu switching (ArrowDown / ArrowUp / Home / End move focus; click/Enter/Space activates)
       function activateView(viewId, focusItem, closeDrawer) {
-        if (state.view !== viewId) {
+        const switched = state.view !== viewId;
+        if (switched) {
           stopPlay();
           cancelPendingTrace(true);
           state.view = viewId;
@@ -3214,7 +3260,7 @@
           announce(`Vista ${VIEW_TITLES[viewId]}.`);
         }
         if (closeDrawer && isMobileDrawer()) {
-          setSidebarOpen(false, document.getElementById('main-content'));
+          setSidebarOpen(false, switched ? document.getElementById('main-content') : sidebarBtn);
         } else if (focusItem) {
           focusItem.focus();
         }
@@ -3231,8 +3277,7 @@
           if (nextIdx !== null) {
             e.preventDefault();
             e.stopPropagation();
-            const target = viewNavItems[nextIdx];
-            activateView(target.dataset.view, target, false);
+            viewNavItems[nextIdx].focus();
           }
         });
       });
@@ -3260,6 +3305,7 @@
       }
 
       function startPlay(fromStart) {
+        if (sidebarEl.classList.contains('open')) setSidebarOpen(false);
         const switchedView = state.view !== 'sim';
         if (switchedView) {
           cancelPendingTrace(true);
@@ -3321,7 +3367,7 @@
           state.step = Number(card.dataset.step);
           saveState();
           render({ announceStep: true });
-          if (window.innerWidth < 1260) {
+          if (window.innerWidth < 1360) {
             const ins = document.getElementById('step-stage');
             if (ins && typeof ins.scrollIntoView === 'function') {
               ins.scrollIntoView({ behavior: 'auto', block: 'nearest' });
@@ -3435,6 +3481,7 @@
             return;
           }
         }
+        if (sidebarEl.classList.contains('open')) return;
         if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
         const inBlocked = Boolean(t && t.closest && t.closest('[role="radiogroup"], .nav-list, [role="switch"], summary, .table-wrap, pre'));
         if (inBlocked) return;
