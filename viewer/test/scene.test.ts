@@ -50,13 +50,14 @@ const PAY: FlowDetail = {
   ],
 };
 
-function drawing(opts: { nodes?: ViewNode[]; open?: OpenGroup[]; edges?: ViewEdge[]; direction?: 'right' | 'down'; flow?: FlowDetail | null } = {}): Drawing {
+function drawing(opts: Partial<Drawing> = {}): Drawing {
   return {
     nodes: opts.nodes ?? NODES,
     open: opts.open ?? [],
     edges: opts.edges ?? EDGES,
     direction: opts.direction ?? 'right',
     flow: opts.flow ?? null,
+    ...(opts.natures ? { natures: opts.natures } : {}),
   };
 }
 

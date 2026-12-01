@@ -99,6 +99,6 @@ test('nature filter shapes query params, cache key, filter state, via words and 
   assert.equal(relationWords({ counts: { calls: 1 }, through: ['component:web', 'component:server'] }), 'attraverso 2 · 1 chiamata');
 
   const stored = JSON.stringify({ natures: ['fisico', 'bogus', 'dati'], natureMode: 'hide' });
-  const loaded = readKept(() => ({ getItem: k => (k === STORAGE ? stored : null), setItem: () => {} }) as Storage);
+  const loaded = readKept(() => ({ getItem: (k: string) => (k === STORAGE ? stored : null), setItem: () => {} }) as unknown as Storage);
   assert.deepEqual([loaded.kept.natures, loaded.kept.natureMode], [['dati', 'fisico'], 'hide']);
 });
