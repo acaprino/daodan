@@ -1219,7 +1219,8 @@ def test_image_app_builds_starts_in_pod_with_siblings_and_cleans_up(tmp_path):
             mock.patch.object(preparation, "fetched", lambda url, digest, name: Path(name)):
         out = app.observe(project, planned, tmp_path / "runs", engine=fake_eng)
 
-    assert out["state"] == "ran" and out["gaps"] == []
+    assert out["state"] == "ran"
+    assert [g["kind"] for g in out["gaps"]] == [app.FRONTIERS_GAP] and out["gaps"][0]["services"] == ["cache", "db"]
     assert out["apps"][0]["state"] == "ready" and out["apps"][0]["port"] == 8000
     assert build_mock.call_count == 1
     assert "--pod" in run_mock.call_args.args[1][2]  # app.cjs probes already-running pod container

@@ -103,6 +103,7 @@ MEMORY = 4 * 2**30
 ACTIVE = ("web", "webview")  # the surfaces the exploration runs (spec «Superfici attive»); the others wait
 WEB = "web"  # the surface of a start that states none: the HTTP address it opens
 DEFERRED = "ui_execution_deferred"  # the gap of a surface not run yet: `<DEFERRED>:<surface>`
+FRONTIERS_GAP = "frontiers_not_observed"  # non-HTTP runtime frontiers are not auto-instrumented (`T3.B.18`–`T3.B.19`)
 REMEDY = ("where the project also starts the folder on web or webview, set that command for the folder in the app: it "
           "runs instead")
 TOOLCHAINS = ("node", "bun")  # the stated toolchains the preparation installs (`preparation.toolchains`, mise)
@@ -207,6 +208,11 @@ def plan(record: dict, explore: bool = False, seeds: tuple[str, ...] = (), pages
     starts = preselected if picked is None else _picked(record, picked)
     toolchains = [item for item in record.get("toolchains", []) if item.get("tool") in TOOLCHAINS]
     held = surfaces(units)
+    unit_services: dict[str, list[str]] = {}
+    for unit in units:
+        if svcs := unit.get("services"):
+            u_root = unit_root(unit)
+            unit_services[u_root] = sorted({*unit_services.get(u_root, ()), *svcs})
     apps, gaps = [], []
     for root, entry in sorted(starts.items()):
         on = surface(entry, held)
@@ -228,8 +234,10 @@ def plan(record: dict, explore: bool = False, seeds: tuple[str, ...] = (), pages
                         if gap.get("kind") == "build_command_missing" and gap.get("path") == _manifest(entry))
         else:
             kind = family(entry, record)
+            norm_root = posixpath.normpath(root or ".")
             planned_entry = {**entry, "surface": on, "family": kind, **({"build": build} if build else {}),
                              "seeds": _pages(pages, root),
+                             **({"services": unit_services[norm_root]} if norm_root in unit_services else {}),
                              **({"jvm": _jvm(record, root, kind)} if kind in JVM.values() else {})}
             if kind == "image" and not (planned_entry["image"].get("stages")):
                 df = planned_entry["image"].get("dockerfile")
@@ -986,6 +994,7 @@ def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
         marks = _marks(_text(out_dir / "execute.log"))
         back = out_dir / Path(OUT).name
         app_svc_rows = {row["name"]: row for row in said.services if row.get("name") in app_svc_names}
+        ready_siblings = sorted({row["name"] for row in non_app_started if row.get("outcome") == "ready" and row.get("name")})
         run_outcomes: dict[int, tuple[dict, list[dict]]] = {}
         for idx, one in enumerate(runnable_apps):
             number = one.get("_index", idx)
@@ -996,6 +1005,21 @@ def observe(project: Path, planned: dict, out_dir: Path, engine=None) -> dict:
                         "detail": f"{_command(one)} in {one['root']} did not start: {svc_row.get('cause') or 'failed'}"}]
             else:
                 entry, own = _outcome(one, number, marks.get((number, "build")), result["state"], back, explore)
+                if explore and entry.get("state") == "ready" and "explored" in entry:
+                    unobserved = sorted({*ready_siblings, *(one.get("services") or ())})
+                    if unobserved:
+                        own = [*own, {
+                            "kind": FRONTIERS_GAP,
+                            "path": one["declared_in"],
+                            "services": unobserved,
+                            "detail": (
+                                f"{_command(one)} in {one['root']} was explored beside non-HTTP frontiers "
+                                f"({', '.join(unobserved)}), which Daodan does not instrument at runtime "
+                                "(OpenTelemetry auto-instrumentation was rejected in benchmarks/frontiers: "
+                                "0/50 spans carried a snapshot site and it conflicted with the call recorders): "
+                                "database, cache, queue and server-side client links rely on static links and the call recorder"
+                            ),
+                        }]
             run_outcomes[number] = (entry, own)
         apps = []
         for number in range(len(planned["apps"])):

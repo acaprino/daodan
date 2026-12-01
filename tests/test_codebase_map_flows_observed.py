@@ -8,13 +8,19 @@ Noir reader's endpoints are: by its name and the lines of its declaration, and o
 """
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
+from unittest import mock
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "daodan/core"
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from daodan.core import container  # noqa: E402
 from daodan.core import observed_entries  # noqa: E402
+from daodan.core.dynamic import app, execution_cache  # noqa: E402
+from test_codebase_map_dynamic_app import start  # noqa: E402
+from test_codebase_map_dynamic_javascript import Played, write  # noqa: E402
 from test_codebase_map_entries import flows, snapshot_of  # noqa: E402
 
 LIB = "export function save(n: number) {\n  return n + 1;\n}\n"
@@ -154,3 +160,97 @@ def test_a_static_candidate_of_the_same_name_does_not_hide_a_handler_the_browser
     keep(manifest, pressed("Save", named("save")))
     entries = flows.cached_links(manifest, [])["entries"]
     assert sorted(entry["symbol"] for entry in entries) == sorted([static["symbol"], "src/lib.ts::save"])
+
+
+# --- Observed frontiers gap (T3.B.19) -------------------------------------------------------------------------
+
+def _app_ready() -> str:
+    return json.dumps({"state": "ready", "address": "http://localhost:3000/", "port": 3000,
+                       "seconds": 1, "stopped": "term", "left": [], "tail": ""})
+
+
+def _explored() -> str:
+    return json.dumps({"totals": {"pages": 1, "controls": 1, "pressed": 1, "skipped": 0, "failed": 0},
+                       "pages": [], "gaps": []})
+
+
+def test_explored_app_with_ready_sibling_services_emits_frontiers_not_observed(tmp_path):
+    """After T3.B.18 rejected OpenTelemetry auto-instrumentation, exploring an app beside ready non-HTTP
+    services (databases, caches, queues) declares `frontiers_not_observed` instead of staying silent."""
+    project = tmp_path / "proj"
+    project.mkdir()
+    planned = {
+        "apps": [start(".", "dev")],
+        "gaps": [],
+        "roots": [""],
+        "toolchains": [],
+        "explore": True,
+        "seeds": [],
+        "beside": {
+            "services": [{"name": "db", "image": "postgres:16", "host": "db", "env": {}, "args": [], "command": []}],
+            "env": {"DATABASE_URL": "postgresql://u:p@db/app"},
+            "steps": [],
+            "paths": {"db": "ci.yml#jobs.test.services.db"},
+        },
+    }
+
+    def run(proj, command, **options):
+        _svcs, _env, _steps, said = container.BESIDE.get()
+        said.services.append({"name": "db", "image": "postgres:16", "outcome": "ready"})
+        write(Path(options["out_dir"]), {"execute.log": "DAODAN-APP 0 exit 0 3\n"})
+        write(Path(options["out_dir"]) / "out", {"app-0.json": _app_ready(), "explore-0.json": _explored()})
+        return {"state": "done", "exit_code": 0, "outputs": []}
+
+    with mock.patch("daodan.core.container.run_in_container", side_effect=run), \
+         mock.patch("daodan.core.preparation.fetched", side_effect=lambda u, d, n: Path(n)):
+        seen = app.observe(project, planned, tmp_path / "out")
+
+    assert seen["state"] == "ran" and seen["apps"][0]["state"] == "ready"
+    [gap] = [g for g in seen["gaps"] if g["kind"] == app.FRONTIERS_GAP]
+    assert gap["path"] == "package.json#scripts.dev"
+    assert gap["services"] == ["db"]
+    assert "OpenTelemetry" in gap["detail"]
+    assert execution_cache.reusable(seen["gaps"], planned["gaps"])
+
+
+def test_explored_app_with_module_declared_services_emits_frontiers_not_observed(tmp_path):
+    """A module whose stack declares service technologies (e.g. postgresql, redis) emits `frontiers_not_observed`
+    when explored, even if no sibling container ran beside it."""
+    project = tmp_path / "proj"
+    project.mkdir()
+    units = [{"id": "mod:app", "name": "app", "paths": ["."], "technologies": ["postgresql", "redis"],
+              "services": ["postgresql", "redis"], "technology_evidence": {}}]
+    planned = app.plan({"starts": [start(".", "dev")]}, explore=True, units=units)
+    assert planned["apps"][0]["services"] == ["postgresql", "redis"]
+
+    played = Played({"app-0.json": _app_ready(), "explore-0.json": _explored()},
+                    {"execute.log": "DAODAN-APP 0 exit 0 3\n"})
+    with mock.patch("daodan.core.container.run_in_container", side_effect=played), \
+         mock.patch("daodan.core.preparation.fetched", side_effect=lambda u, d, n: Path(n)):
+        seen = app.observe(project, planned, tmp_path / "out")
+
+    [gap] = [g for g in seen["gaps"] if g["kind"] == app.FRONTIERS_GAP]
+    assert gap["services"] == ["postgresql", "redis"]
+
+
+def test_no_frontiers_gap_without_services_or_without_exploration(tmp_path):
+    """Apps with no non-HTTP services, or runs with `explore=False`, do not emit `frontiers_not_observed`."""
+    project = tmp_path / "proj"
+    project.mkdir()
+    planned_plain = app.plan({"starts": [start(".", "dev")]}, explore=True)
+    assert "services" not in planned_plain["apps"][0]
+    played = Played({"app-0.json": _app_ready(), "explore-0.json": _explored()},
+                    {"execute.log": "DAODAN-APP 0 exit 0 3\n"})
+    with mock.patch("daodan.core.container.run_in_container", side_effect=played), \
+         mock.patch("daodan.core.preparation.fetched", side_effect=lambda u, d, n: Path(n)):
+        seen_plain = app.observe(project, planned_plain, tmp_path / "out1")
+    assert not any(g["kind"] == app.FRONTIERS_GAP for g in seen_plain["gaps"])
+
+    units = [{"id": "mod:app", "name": "app", "paths": ["."], "technologies": ["postgresql"],
+              "services": ["postgresql"], "technology_evidence": {}}]
+    planned_no_explore = app.plan({"starts": [start(".", "dev")]}, explore=False, units=units)
+    played_no_exp = Played({"app-0.json": _app_ready()}, {"execute.log": "DAODAN-APP 0 exit 0 3\n"})
+    with mock.patch("daodan.core.container.run_in_container", side_effect=played_no_exp), \
+         mock.patch("daodan.core.preparation.fetched", side_effect=lambda u, d, n: Path(n)):
+        seen_no_exp = app.observe(project, planned_no_explore, tmp_path / "out2")
+    assert not any(g["kind"] == app.FRONTIERS_GAP for g in seen_no_exp["gaps"])
