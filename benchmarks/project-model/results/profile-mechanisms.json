@@ -1,0 +1,5889 @@
+{
+  "corpus_examples": {
+    "total": 66,
+    "ok": 66,
+    "errors": [],
+    "counts": {
+      "compose_multi_files": {
+        "count": 13,
+        "projects": [
+          "full-stack-fastapi",
+          "hoppscotch",
+          "mall",
+          "mealie",
+          "nestjs-boilerplate",
+          "openbudgeteer",
+          "otel-demo",
+          "paperless-ngx",
+          "polar",
+          "robot-shop",
+          "tududi",
+          "umami",
+          "voting-app"
+        ]
+      },
+      "k8s_any_manifests": {
+        "count": 8,
+        "projects": [
+          "atuin",
+          "bank-of-anthos",
+          "gin-vue-admin",
+          "quarkus-super-heroes",
+          "robot-shop",
+          "spring-petclinic",
+          "tududi",
+          "voting-app"
+        ]
+      },
+      "cargo_features": {
+        "count": 7,
+        "projects": [
+          "atuin",
+          "codex-monitor",
+          "geolibre",
+          "hoppscotch",
+          "lldap",
+          "localsend",
+          "semver"
+        ]
+      },
+      "spring_profiles": {
+        "count": 5,
+        "projects": [
+          "jhipster-sample",
+          "kuvasz",
+          "mall",
+          "petclinic-microservices",
+          "spring-petclinic"
+        ]
+      },
+      "compose_profiles": {
+        "count": 4,
+        "projects": [
+          "hoppscotch",
+          "polar",
+          "umami",
+          "voting-app"
+        ]
+      },
+      "helm_chart": {
+        "count": 4,
+        "projects": [
+          "kuvasz",
+          "opengist",
+          "quarkus-super-heroes",
+          "robot-shop"
+        ]
+      },
+      "k8s_multi_dir_manifests": {
+        "count": 4,
+        "projects": [
+          "bank-of-anthos",
+          "gin-vue-admin",
+          "quarkus-super-heroes",
+          "robot-shop"
+        ]
+      },
+      "maven_profiles": {
+        "count": 4,
+        "projects": [
+          "jhipster-sample",
+          "petclinic-microservices",
+          "quarkus-super-heroes",
+          "spring-petclinic"
+        ]
+      },
+      "kustomize": {
+        "count": 2,
+        "projects": [
+          "bank-of-anthos",
+          "tududi"
+        ]
+      },
+      "helm_overlay_values": {
+        "count": 1,
+        "projects": [
+          "quarkus-super-heroes"
+        ]
+      },
+      "skaffold": {
+        "count": 1,
+        "projects": [
+          "bank-of-anthos"
+        ]
+      },
+      "skaffold_profiles": {
+        "count": 1,
+        "projects": [
+          "bank-of-anthos"
+        ]
+      },
+      "terraform_tfvars": {
+        "count": 1,
+        "projects": [
+          "bank-of-anthos"
+        ]
+      }
+    }
+  },
+  "corpus_fixtures": {
+    "total": 45,
+    "ok": 45,
+    "errors": [],
+    "counts": {
+      "cargo_features": {
+        "count": 1,
+        "projects": [
+          "sys-rust-features"
+        ]
+      },
+      "cmake_presets": {
+        "count": 1,
+        "projects": [
+          "sys-cmake-presets"
+        ]
+      },
+      "maven_profiles": {
+        "count": 1,
+        "projects": [
+          "jvm-maven-multi-bom-profile"
+        ]
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "actual",
+      "repo": "https://github.com/actualbudget/actual",
+      "commit": "9f046e7d638b0e775d678af3c15380fa43a2f3d3",
+      "status": "ok",
+      "files_count": 4585,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [
+          ".devcontainer/docker-compose.yml",
+          "docker-compose.yml",
+          "packages/sync-server/docker-compose.yml"
+        ],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "ardalis-cleanarchitecture",
+      "repo": "https://github.com/ardalis/CleanArchitecture",
+      "commit": "ecf2f4df89199e5d9e101484c990a6652bcf9065",
+      "status": "ok",
+      "files_count": 574,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "astro-paper",
+      "repo": "https://github.com/satnaing/astro-paper",
+      "commit": "4bc2dafac5405c6c4f06d1daba275e836e656097",
+      "status": "ok",
+      "files_count": 153,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [
+          "compose.yaml"
+        ],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "atuin",
+      "repo": "https://github.com/atuinsh/atuin",
+      "commit": "fd95859eb5caf78850914493641c56f1f7481312",
+      "status": "ok",
+      "files_count": 1159,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": true,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": true,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {
+          "k8s": [
+            "Deployment",
+            "Service"
+          ]
+        },
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [
+          "crates/atuin-ai/Cargo.toml",
+          "crates/atuin-client/Cargo.toml",
+          "crates/atuin-common/Cargo.toml",
+          "crates/atuin-daemon/Cargo.toml",
+          "crates/atuin-domain/Cargo.toml",
+          "crates/atuin-server/Cargo.toml",
+          "crates/atuin/Cargo.toml",
+          "vendor/axoasset/Cargo.toml"
+        ],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "auth0-go",
+      "repo": "https://github.com/auth0-samples/auth0-golang-web-app",
+      "commit": "c497850bb91f05f452572aac022945ba9d5ab857",
+      "status": "ok",
+      "files_count": 52,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "bakerydemo",
+      "repo": "https://github.com/wagtail/bakerydemo",
+      "commit": "890285b95dcf980215ab9e9942d64ed2b47c48c3",
+      "status": "ok",
+      "files_count": 252,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [
+          "docker-compose.yml"
+        ],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "bank-of-anthos",
+      "repo": "https://github.com/GoogleCloudPlatform/bank-of-anthos",
+      "commit": "db35fea9fd090150e2398106aadb475576f80d94",
+      "status": "ok",
+      "files_count": 449,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": true,
+        "skaffold": true,
+        "skaffold_profiles": true,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": true,
+        "k8s_any_manifests": true,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": true
+      },
+      "details": {
+        "compose_files": [],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [
+          {
+            "path": "iac/acm-multienv-cicd-anthos-autopilot/base/kustomization.yaml",
+            "kind": "Component",
+            "resources": 3,
+            "patches": 0,
+            "components": 0
+          },
+          {
+            "path": "iac/acm-multienv-cicd-anthos-autopilot/overlays/development/kustomization.yaml",
+            "kind": "Kustomization",
+            "resources": 0,
+            "patches": 1,
+            "components": 1
+          },
+          {
+            "path": "iac/acm-multienv-cicd-anthos-autopilot/overlays/production/kustomization.yaml",
+            "kind": "Kustomization",
+            "resources": 2,
+            "patches": 1,
+            "components": 1
+          },
+          {
+            "path": "iac/acm-multienv-cicd-anthos-autopilot/overlays/staging/kustomization.yaml",
+            "kind": "Kustomization",
+            "resources": 2,
+            "patches": 1,
+            "components": 1
+          },
+          {
+            "path": "src/accounts/accounts-db/k8s/base/kustomization.yaml",
+            "kind": "Kustomization",
+            "resources": 1,
+            "patches": 0,
+            "components": 1
+          },
+          {
+            "path": "src/accounts/accounts-db/k8s/components/init-db-job/kustomization.yaml",
+            "kind": "Component",
+            "resources": 1,
+            "patches": 0,
+            "components": 0
+          },
+          {
+            "path": "src/accounts/accounts-db/k8s/overlays/development/kustomization.yaml",
+            "kind": "Kustomization",
+            "resources": 2,
+            "patches": 0,
+            "components": 2
+          },
+          {
+            "path": "src/accounts/accounts-db/k8s/overlays/init-db-production-fwi/kustomization.yaml",
+            "kind": "Kustomization",
+            "resources": 1,
+            "patches": 0,
+            "components": 4
+          },
+          {
+            "path": "src/accounts/accounts-db/k8s/overlays/init-db-production/kustomization.yaml",
+            "kind": "Kustomization",
+            "resources": 1,
+            "patches": 0,
+            "components": 3
+          },
+          {
+            "path": "src/accounts/accounts-db/k8s/overlays/init-db-staging/kustomization.yaml",
+            "kind": "Kustomization",
+            "resources": 1,
+            "patches": 0,
+            "components": 3
+          },
+          {
+            "path": "src/accounts/accounts-db/k8s/overlays/production-fwi/kustomization.yaml",
+            "kind": "Kustomization",
+            "resources": 1,
+            "patches": 0,
+            "components": 1
+          },
+          {
+            "path": "src/accounts/accounts-db/k8s/overlays/production/kustomization.yaml",
+            "kind": "Kustomization",
+            "resources": 1,
+            "patches": 0,
+            "components": 2
+          },
+          {
+            "path": "src/accounts/accounts-db/k8s/overlays/staging/kustomization.yaml",
+            "kind": "Kustomization",
+            "resources": 1,
+            "patches": 0,
+            "components": 2
+          },
+          {
+            "path": "src/accounts/components/accounts/kustomization.yaml",
+            "kind": "Component",
+            "resources": 0,
+            "patches": 0,
+            "components": 1
+          },
+          {
+            "path": "src/accounts/contacts/k8s/base/kustomization.yaml",
+            "kind": "Kustomization",
+            "resources": 1,
+            "patches": 0,
+            "components": 3
+          },
+          {
+            "path": "src/accounts/contacts/k8s/overlays/development/kustomization.yaml",
+            "kind": "Kustomization",
+            "resources": 1,
+            "patches": 0,
+            "components": 1
+          },
+          {
+            "path": "src/accounts/contacts/k8s/overlays/production-fwi/kustomization.yaml",
+            "kind": "Kustomization",
+            "resources": 1,
+            "patches": 0,
+            "components": 3
+          },
+          {
+            "path": "src/accounts/contacts/k8s/overlays/production/kustomization.yaml",
+            "kind": "Kustomization",
+            "resources": 1,
+            "patches": 0,
+            "components": 2
+          },
+          {
+            "path": "src/accounts/contacts/k8s/overlays/staging/kustomization.yaml",
+            "kind": "Kustomization",
+            "resources": 1,
+            "patches": 0,
+            "components": 2
+          },
+          {
+            "path": "src/accounts/userservice/k8s/base/kustomization.yaml",
+            "kind": "Kustomization",
+            "resources": 1,
+            "patches": 1,
+            "components": 2
+          },
+          {
+            "path": "src/accounts/userservice/k8s/overlays/development/kustomization.yaml",
+            "kind": "Kustomization",
+            "resources": 1,
+            "patches": 0,
+            "components": 1
+          },
+          {
+            "path": "src/accounts/userservice/k8s/overlays/production-fwi/kustomization.yaml",
+            "kind": "Kustomization",
+            "resources": 1,
+            "patches": 0,
+            "components": 3
+          },
+          {
+            "path": "src/accounts/userservice/k8s/overlays/production/kustomization.yaml",
+            "kind": "Kustomization",
+            "resources": 1,
+            "patches": 0,
+            "components": 2
+          },
+          {
+            "path": "src/accounts/userservice/k8s/overlays/staging/kustomization.yaml",
+            "kind": "Kustomization",
+            "resources": 1,
+            "patches": 0,
+            "components": 2
+          },
+          {
+            "path": "src/components/add-public-key-volume/kustomization.yaml",
+            "kind": "Component",
+            "resources": 0,
+            "patches": 1,
+            "components": 0
+          },
+          {
+            "path": "src/components/add-tmp-dir/kustomization.yaml",
+            "kind": "Component",
+            "resources": 0,
+            "patches": 1,
+            "components": 0
+          },
+          {
+            "path": "src/components/backend-fwi/kustomization.yaml",
+            "kind": "Component",
+            "resources": 0,
+            "patches": 1,
+            "components": 0
+          },
+          {
+            "path": "src/components/backend-service/kustomization.yaml",
+            "kind": "Component",
+            "resources": 0,
+            "patches": 0,
+            "components": 1
+          },
+          {
+            "path": "src/components/backend/kustomization.yaml",
+            "kind": "Component",
+            "resources": 0,
+            "patches": 3,
+            "components": 0
+          },
+          {
+            "path": "src/components/bank-of-anthos/kustomization.yaml",
+            "kind": "Component",
+            "resources": 0,
+            "patches": 2,
+            "components": 1
+          },
+          {
+            "path": "src/components/cloud-sql-fwi/kustomization.yaml",
+            "kind": "Component",
+            "resources": 0,
+            "patches": 2,
+            "components": 1
+          },
+          {
+            "path": "src/components/cloud-sql/kustomization.yaml",
+            "kind": "Component",
+            "resources": 0,
+            "patches": 5,
+            "components": 0
+          },
+          {
+            "path": "src/components/development/kustomization.yaml",
+            "kind": "Component",
+            "resources": 0,
+            "patches": 0,
+            "components": 0
+          },
+          {
+            "path": "src/components/frontend-fwi/kustomization.yaml",
+            "kind": "Component",
+            "resources": 0,
+            "patches": 1,
+            "components": 0
+          },
+          {
+            "path": "src/components/frontend/kustomization.yaml",
+            "kind": "Component",
+            "resources": 0,
+            "patches": 1,
+            "components": 0
+          },
+          {
+            "path": "src/components/istio-proxy-hold-application-patch/kustomization.yaml",
+            "kind": "Component",
+            "resources": 0,
+            "patches": 1,
+            "components": 0
+          },
+          {
+            "path": "src/components/production/kustomization.yaml",
+            "kind": "Component",
+            "resources": 0,
+            "patches": 0,
+            "components": 0
+          },
+          {
+            "path": "src/components/service-cluster-ip/kustomization.yaml",
+            "kind": "Component",
+            "resources": 0,
+            "patches": 1,
+            "components": 0
+          },
+          {
+            "path": "src/components/staging/kustomization.yaml",
+            "kind": "Component",
+            "resources": 0,
+            "patches": 0,
+            "components": 0
+          },
+          {
+            "path": "src/frontend/k8s/base/kustomization.yaml",
+            "kind": "Kustomization",
+            "resources": 1,
+            "patches": 0,
+            "components": 3
+          },
+          {
+            "path": "src/frontend/k8s/overlays/development/kustomization.yaml",
+            "kind": "Kustomization",
+            "resources": 1,
+            "patches": 0,
+            "components": 1
+          },
+          {
+            "path": "src/frontend/k8s/overlays/production-fwi-ingress/kustomization.yaml",
+            "kind": "Kustomization",
+            "resources": 2,
+            "patches": 0,
+            "components": 4
+          },
+          {
+            "path": "src/frontend/k8s/overlays/production-fwi/kustomization.yaml",
+            "kind": "Kustomization",
+            "resources": 1,
+            "patches": 0,
+            "components": 3
+          },
+          {
+            "path": "src/frontend/k8s/overlays/production/kustomization.yaml",
+            "kind": "Kustomization",
+            "resources": 5,
+            "patches": 1,
+            "components": 1
+          },
+          {
+            "path": "src/frontend/k8s/overlays/staging/kustomization.yaml",
+            "kind": "Kustomization",
+            "resources": 1,
+            "patches": 0,
+            "components": 1
+          },
+          {
+            "path": "src/ledger/balancereader/k8s/base/kustomization.yaml",
+            "kind": "Kustomization",
+            "resources": 1,
+            "patches": 0,
+            "components": 2
+          },
+          {
+            "path": "src/ledger/balancereader/k8s/overlays/development/kustomization.yaml",
+            "kind": "Kustomization",
+            "resources": 1,
+            "patches": 0,
+            "components": 1
+          },
+          {
+            "path": "src/ledger/balancereader/k8s/overlays/production-fwi/kustomization.yaml",
+            "kind": "Kustomization",
+            "resources": 1,
+            "patches": 0,
+            "components": 3
+          },
+          {
+            "path": "src/ledger/balancereader/k8s/overlays/production/kustomization.yaml",
+            "kind": "Kustomization",
+            "resources": 1,
+            "patches": 0,
+            "components": 2
+          },
+          {
+            "path": "src/ledger/balancereader/k8s/overlays/staging/kustomization.yaml",
+            "kind": "Kustomization",
+            "resources": 1,
+            "patches": 0,
+            "components": 2
+          },
+          {
+            "path": "src/ledger/components/ledger-backend-service/kustomization.yaml",
+            "kind": "Component",
+            "resources": 0,
+            "patches": 0,
+            "components": 2
+          },
+          {
+            "path": "src/ledger/components/ledger/kustomization.yaml",
+            "kind": "Component",
+            "resources": 0,
+            "patches": 0,
+            "components": 1
+          },
+          {
+            "path": "src/ledger/ledger-db/k8s/base/kustomization.yaml",
+            "kind": "Kustomization",
+            "resources": 1,
+            "patches": 0,
+            "components": 1
+          },
+          {
+            "path": "src/ledger/ledger-db/k8s/components/init-db-job/kustomization.yaml",
+            "kind": "Component",
+            "resources": 1,
+            "patches": 0,
+            "components": 0
+          },
+          {
+            "path": "src/ledger/ledger-db/k8s/overlays/development/kustomization.yaml",
+            "kind": "Kustomization",
+            "resources": 2,
+            "patches": 0,
+            "components": 2
+          },
+          {
+            "path": "src/ledger/ledger-db/k8s/overlays/init-db-production-fwi/kustomization.yaml",
+            "kind": "Kustomization",
+            "resources": 1,
+            "patches": 0,
+            "components": 4
+          },
+          {
+            "path": "src/ledger/ledger-db/k8s/overlays/init-db-production/kustomization.yaml",
+            "kind": "Kustomization",
+            "resources": 1,
+            "patches": 0,
+            "components": 3
+          },
+          {
+            "path": "src/ledger/ledger-db/k8s/overlays/init-db-staging/kustomization.yaml",
+            "kind": "Kustomization",
+            "resources": 1,
+            "patches": 0,
+            "components": 3
+          },
+          {
+            "path": "src/ledger/ledger-db/k8s/overlays/production-fwi/kustomization.yaml",
+            "kind": "Kustomization",
+            "resources": 1,
+            "patches": 0,
+            "components": 2
+          },
+          {
+            "path": "src/ledger/ledger-db/k8s/overlays/production/kustomization.yaml",
+            "kind": "Kustomization",
+            "resources": 1,
+            "patches": 0,
+            "components": 2
+          },
+          {
+            "path": "src/ledger/ledger-db/k8s/overlays/staging/kustomization.yaml",
+            "kind": "Kustomization",
+            "resources": 1,
+            "patches": 0,
+            "components": 2
+          },
+          {
+            "path": "src/ledger/ledgerwriter/k8s/base/kustomization.yaml",
+            "kind": "Kustomization",
+            "resources": 1,
+            "patches": 0,
+            "components": 2
+          },
+          {
+            "path": "src/ledger/ledgerwriter/k8s/overlays/development/kustomization.yaml",
+            "kind": "Kustomization",
+            "resources": 1,
+            "patches": 0,
+            "components": 1
+          },
+          {
+            "path": "src/ledger/ledgerwriter/k8s/overlays/production-fwi/kustomization.yaml",
+            "kind": "Kustomization",
+            "resources": 1,
+            "patches": 0,
+            "components": 3
+          },
+          {
+            "path": "src/ledger/ledgerwriter/k8s/overlays/production/kustomization.yaml",
+            "kind": "Kustomization",
+            "resources": 1,
+            "patches": 0,
+            "components": 2
+          },
+          {
+            "path": "src/ledger/ledgerwriter/k8s/overlays/staging/kustomization.yaml",
+            "kind": "Kustomization",
+            "resources": 1,
+            "patches": 0,
+            "components": 2
+          },
+          {
+            "path": "src/ledger/transactionhistory/k8s/base/kustomization.yaml",
+            "kind": "Kustomization",
+            "resources": 1,
+            "patches": 0,
+            "components": 2
+          },
+          {
+            "path": "src/ledger/transactionhistory/k8s/overlays/development/kustomization.yaml",
+            "kind": "Kustomization",
+            "resources": 1,
+            "patches": 0,
+            "components": 1
+          },
+          {
+            "path": "src/ledger/transactionhistory/k8s/overlays/production-fwi/kustomization.yaml",
+            "kind": "Kustomization",
+            "resources": 1,
+            "patches": 0,
+            "components": 3
+          },
+          {
+            "path": "src/ledger/transactionhistory/k8s/overlays/production/kustomization.yaml",
+            "kind": "Kustomization",
+            "resources": 1,
+            "patches": 0,
+            "components": 2
+          },
+          {
+            "path": "src/ledger/transactionhistory/k8s/overlays/staging/kustomization.yaml",
+            "kind": "Kustomization",
+            "resources": 1,
+            "patches": 0,
+            "components": 2
+          },
+          {
+            "path": "src/loadgenerator/k8s/base/kustomization.yaml",
+            "kind": "Kustomization",
+            "resources": 1,
+            "patches": 0,
+            "components": 0
+          },
+          {
+            "path": "src/loadgenerator/k8s/overlays/development/kustomization.yaml",
+            "kind": "Kustomization",
+            "resources": 1,
+            "patches": 0,
+            "components": 1
+          }
+        ],
+        "skaffold": [
+          {
+            "path": "skaffold-e2e.yaml",
+            "profiles": [],
+            "requires": 0
+          },
+          {
+            "path": "skaffold.yaml",
+            "profiles": [],
+            "requires": 6
+          },
+          {
+            "path": "src/accounts/accounts-db/skaffold.yaml",
+            "profiles": [
+              "development",
+              "init-db-production",
+              "init-db-production-fwi",
+              "init-db-staging",
+              "production",
+              "production-fwi",
+              "staging"
+            ],
+            "requires": 0
+          },
+          {
+            "path": "src/accounts/contacts/skaffold.yaml",
+            "profiles": [
+              "development",
+              "production",
+              "production-fwi",
+              "staging"
+            ],
+            "requires": 2
+          },
+          {
+            "path": "src/accounts/skaffold.yaml",
+            "profiles": [],
+            "requires": 3
+          },
+          {
+            "path": "src/accounts/userservice/skaffold.yaml",
+            "profiles": [
+              "development",
+              "production",
+              "production-fwi",
+              "staging"
+            ],
+            "requires": 2
+          },
+          {
+            "path": "src/frontend/skaffold.yaml",
+            "profiles": [
+              "development",
+              "production",
+              "production-fwi",
+              "production-fwi-ingress",
+              "staging"
+            ],
+            "requires": 1
+          },
+          {
+            "path": "src/ledger/balancereader/skaffold.yaml",
+            "profiles": [
+              "development",
+              "production",
+              "production-fwi",
+              "staging"
+            ],
+            "requires": 2
+          },
+          {
+            "path": "src/ledger/ledger-db/skaffold.yaml",
+            "profiles": [
+              "development",
+              "init-db-production",
+              "init-db-production-fwi",
+              "init-db-staging",
+              "production",
+              "production-fwi",
+              "staging"
+            ],
+            "requires": 0
+          },
+          {
+            "path": "src/ledger/ledgerwriter/skaffold.yaml",
+            "profiles": [
+              "development",
+              "production",
+              "production-fwi",
+              "staging"
+            ],
+            "requires": 2
+          },
+          {
+            "path": "src/ledger/skaffold.yaml",
+            "profiles": [],
+            "requires": 4
+          },
+          {
+            "path": "src/ledger/transactionhistory/skaffold.yaml",
+            "profiles": [
+              "development",
+              "production",
+              "production-fwi",
+              "staging"
+            ],
+            "requires": 2
+          },
+          {
+            "path": "src/loadgenerator/skaffold.yaml",
+            "profiles": [
+              "development"
+            ],
+            "requires": 0
+          }
+        ],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {
+          "extras/apigee": [
+            "ConfigMap"
+          ],
+          "extras/asm-multicluster": [
+            "Service"
+          ],
+          "extras/backup/kubernetes-manifests": [
+            "StatefulSet"
+          ],
+          "extras/cloudsql/kubernetes-manifests": [
+            "ConfigMap",
+            "Deployment",
+            "Service"
+          ],
+          "extras/cloudsql/populate-jobs": [
+            "ConfigMap",
+            "Job"
+          ],
+          "extras/postgres-hpa": [
+            "ConfigMap",
+            "Deployment",
+            "Service"
+          ],
+          "extras/postgres-hpa/kubernetes-manifests": [
+            "ConfigMap",
+            "Deployment",
+            "Service"
+          ],
+          "extras/prometheus/gmp": [
+            "Deployment"
+          ],
+          "extras/tls-domain-managedcerts": [
+            "Service"
+          ],
+          "extras/tls-ip-selfsigned": [
+            "Service"
+          ],
+          "iac/acm-multienv-cicd-anthos-autopilot/base": [
+            "ConfigMap"
+          ],
+          "iac/acm-multienv-cicd-anthos-autopilot/overlays/production": [
+            "ConfigMap"
+          ],
+          "iac/acm-multienv-cicd-anthos-autopilot/overlays/staging": [
+            "ConfigMap"
+          ],
+          "kubernetes-manifests": [
+            "ConfigMap",
+            "Deployment",
+            "Service",
+            "StatefulSet"
+          ],
+          "src/accounts/accounts-db/k8s/base": [
+            "ConfigMap"
+          ],
+          "src/accounts/accounts-db/k8s/components/init-db-job": [
+            "ConfigMap",
+            "Job"
+          ],
+          "src/accounts/accounts-db/k8s/overlays/development": [
+            "Service",
+            "StatefulSet"
+          ],
+          "src/accounts/contacts/k8s/base": [
+            "Deployment",
+            "Service"
+          ],
+          "src/accounts/userservice/k8s/base": [
+            "Deployment",
+            "Service"
+          ],
+          "src/components/service-cluster-ip": [
+            "Service"
+          ],
+          "src/frontend/k8s/base": [
+            "Deployment",
+            "Service"
+          ],
+          "src/frontend/k8s/overlays/production": [
+            "Service"
+          ],
+          "src/ledger/balancereader/k8s/base": [
+            "Deployment",
+            "Service"
+          ],
+          "src/ledger/ledger-db/k8s/base": [
+            "ConfigMap"
+          ],
+          "src/ledger/ledger-db/k8s/components/init-db-job": [
+            "ConfigMap",
+            "Job"
+          ],
+          "src/ledger/ledger-db/k8s/overlays/development": [
+            "Service",
+            "StatefulSet"
+          ],
+          "src/ledger/ledgerwriter/k8s/base": [
+            "Deployment",
+            "Service"
+          ],
+          "src/ledger/transactionhistory/k8s/base": [
+            "Deployment",
+            "Service"
+          ],
+          "src/ledgermonolith": [
+            "ConfigMap"
+          ],
+          "src/loadgenerator/k8s/base": [
+            "Deployment"
+          ]
+        },
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": [
+          "iac/tf-anthos-gke/terraform.tfvars",
+          "iac/tf-multienv-cicd-anthos-autopilot/terraform.tfvars"
+        ]
+      }
+    },
+    {
+      "name": "bookstack",
+      "repo": "https://github.com/BookStackApp/BookStack",
+      "commit": "0b6b667e0d84ebb3406de6de9fadbf4230c29c0b",
+      "status": "ok",
+      "files_count": 2623,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [
+          "docker-compose.yml"
+        ],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "chi",
+      "repo": "https://github.com/go-chi/chi.git",
+      "commit": "c64ed7d6635f33a8b2feaff7dcfa55677023ac7d",
+      "status": "ok",
+      "files_count": 111,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "codex-monitor",
+      "repo": "https://github.com/Dimillian/CodexMonitor",
+      "commit": "dd61b9abd37de5ded86e82b9fe8a83fd49d46fa5",
+      "status": "ok",
+      "files_count": 860,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": true,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [
+          "src-tauri/Cargo.toml"
+        ],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "ctfd",
+      "repo": "https://github.com/CTFd/CTFd",
+      "commit": "485d59e7bff790424f093be80ea9f6031b631f2d",
+      "status": "ok",
+      "files_count": 1051,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [
+          "docker-compose.yml"
+        ],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "documenso",
+      "repo": "https://github.com/documenso/documenso",
+      "commit": "209d454491eb30f1b91e01ae6a48316a81716257",
+      "status": "ok",
+      "files_count": 3111,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [
+          "docker/development/compose.yml",
+          "docker/production/compose.yml",
+          "docker/testing/compose.yml"
+        ],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "docuseal",
+      "repo": "https://github.com/docusealco/docuseal",
+      "commit": "0dac1abe842798633aac85ff975ec719c39e85dd",
+      "status": "ok",
+      "files_count": 1142,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [
+          "docker-compose.yml"
+        ],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "elk",
+      "repo": "https://github.com/elk-zone/elk",
+      "commit": "6b956a6d4a89a676059d83a0b0e59d7165d5f266",
+      "status": "ok",
+      "files_count": 576,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [
+          "docker-compose.yaml"
+        ],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "epic-stack",
+      "repo": "https://github.com/epicweb-dev/epic-stack",
+      "commit": "893610db76127fb5a5f1ffa786bee6b050637429",
+      "status": "ok",
+      "files_count": 377,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "eshop",
+      "repo": "https://github.com/dotnet/eShop",
+      "commit": "913acea66708a59595351174cee9b29f37179d29",
+      "status": "ok",
+      "files_count": 1145,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "fiber-go-template",
+      "repo": "https://github.com/create-go-app/fiber-go-template",
+      "commit": "286d0d84d3373668634fcc30a3cec60740a8f4dc",
+      "status": "ok",
+      "files_count": 60,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "full-stack-fastapi",
+      "repo": "https://github.com/fastapi/full-stack-fastapi-template",
+      "commit": "aabb90126964a164e02aff39e7c385bb0598236d",
+      "status": "ok",
+      "files_count": 252,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": true,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [
+          "compose.deploy.yml",
+          "compose.override.yml",
+          "compose.yml"
+        ],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [
+          "."
+        ],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "geolibre",
+      "repo": "https://github.com/opengeos/GeoLibre",
+      "commit": "70348afb6b27bf8a1fb7f5d634d7ff1d6d389b7b",
+      "status": "ok",
+      "files_count": 4252,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": true,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [
+          "docker-compose.yml"
+        ],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [
+          "apps/geolibre-desktop/src-tauri/Cargo.toml",
+          "apps/geolibre-desktop/src-tauri/vendor/tauri-plugin-dialog/Cargo.toml",
+          "apps/geolibre-desktop/src-tauri/vendor/tauri-plugin-geolocation/Cargo.toml"
+        ],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "gin-vue-admin",
+      "repo": "https://github.com/flipped-aurora/gin-vue-admin",
+      "commit": "0592a692884bc0ed78f5172ab2f597abb5aa7cb6",
+      "status": "ok",
+      "files_count": 778,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": true,
+        "k8s_any_manifests": true,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [
+          "deploy/docker-compose/docker-compose.yaml"
+        ],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {
+          "deploy/kubernetes/server": [
+            "ConfigMap",
+            "Deployment",
+            "Service"
+          ],
+          "deploy/kubernetes/web": [
+            "ConfigMap",
+            "Deployment",
+            "Service"
+          ]
+        },
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "healthchecks",
+      "repo": "https://github.com/healthchecks/healthchecks",
+      "commit": "6c05a7adf266efb70f9517727bef9ea8b2bbf52f",
+      "status": "ok",
+      "files_count": 1275,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [
+          "docker/docker-compose.yml"
+        ],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "hexpm",
+      "repo": "https://github.com/hexpm/hexpm",
+      "commit": "92147c5982cfdf4fe34f742efbf9ae5ecf069beb",
+      "status": "ok",
+      "files_count": 1409,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [
+          "docker-compose.yaml"
+        ],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "hoppscotch",
+      "repo": "https://github.com/hoppscotch/hoppscotch",
+      "commit": "55908a76a1d0555c9bbb5d74244c14173df95b06",
+      "status": "ok",
+      "files_count": 2523,
+      "mechanisms": {
+        "compose_profiles": true,
+        "compose_multi_files": true,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": true,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [
+          "docker-compose.deploy.yml",
+          "docker-compose.yml"
+        ],
+        "compose_profiles": {
+          "docker-compose.yml": [
+            "admin",
+            "app",
+            "backend",
+            "database",
+            "default",
+            "default-no-db",
+            "deprecated",
+            "just-backend"
+          ]
+        },
+        "compose_multi_file_dirs": [
+          "."
+        ],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [
+          "packages/hoppscotch-agent/src-tauri/Cargo.toml",
+          "packages/hoppscotch-desktop/src-tauri/Cargo.toml"
+        ],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "jasontaylor-cleanarchitecture",
+      "repo": "https://github.com/jasontaylordev/CleanArchitecture",
+      "commit": "57c9d5d4a61aa44bdc6471bac9c7ddb03b4497d8",
+      "status": "ok",
+      "files_count": 258,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "javapoet",
+      "repo": "https://github.com/square/javapoet.git",
+      "commit": "b9017a9503b76e11b4ad4c1a9f050e2d29112cb0",
+      "status": "ok",
+      "files_count": 50,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "jellyfin",
+      "repo": "https://github.com/jellyfin/jellyfin",
+      "commit": "07bcec2e1f4e835bc3a667c856dd444ec46b4611",
+      "status": "ok",
+      "files_count": 2662,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "jellyfin-ios",
+      "repo": "https://github.com/jellyfin/jellyfin-ios",
+      "commit": "38cf41817f46cda9d3c24b81e8b4538894b2e363",
+      "status": "ok",
+      "files_count": 300,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "jhipster-sample",
+      "repo": "https://github.com/jhipster/jhipster-sample-app",
+      "commit": "6b000b5d23a36c45e01472471b84a44fa2464044",
+      "status": "ok",
+      "files_count": 618,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": true,
+        "maven_profiles": true,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [
+          "dev",
+          "prod",
+          "secret-samples",
+          "testdev",
+          "testprod",
+          "tls"
+        ],
+        "maven_profiles": [
+          {
+            "path": "pom.xml",
+            "profiles": [
+              "IDE",
+              "api-docs",
+              "dev",
+              "docker-compose",
+              "e2e",
+              "eclipse",
+              "no-liquibase",
+              "prod",
+              "tls",
+              "war",
+              "webapp"
+            ]
+          }
+        ],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "klaxon",
+      "repo": "https://github.com/cbeust/klaxon.git",
+      "commit": "1173bdc568a6d339b45cf24a6a9c5c2f6847f42d",
+      "status": "ok",
+      "files_count": 139,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "koel",
+      "repo": "https://github.com/koel/koel",
+      "commit": "9ec40db3ca9b01a0822d11ad24591b70cc6aca63",
+      "status": "ok",
+      "files_count": 3178,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "kotlinconf",
+      "repo": "https://github.com/JetBrains/kotlinconf-app",
+      "commit": "146e891c150cd1062c6f6c78847ea0aa17fb379d",
+      "status": "ok",
+      "files_count": 772,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "kuvasz",
+      "repo": "https://github.com/kuvasz-uptime/kuvasz",
+      "commit": "16c87cb4467bbdb0259ee8f14db3ae0445ca24c0",
+      "status": "ok",
+      "files_count": 1709,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": true,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": true,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [
+          "benchmark/compose.yml",
+          "docker-examples/docker-compose.yml",
+          "localdev/docker-compose.yml"
+        ],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [
+          "helm/kuvasz-uptime/Chart.yaml"
+        ],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [
+          "blank-integration-name",
+          "complex-integration-name",
+          "dev",
+          "dns-monitor-blank-host",
+          "dns-monitor-blank-name",
+          "dns-monitor-invalid-latency-threshold",
+          "dns-monitor-invalid-record-matcher",
+          "dns-monitor-out-of-range-resolver-port",
+          "dns-monitor-out-of-range-timeout",
+          "dns-monitor-response-code-conflict",
+          "dns-monitor-short-uptime-check-interval",
+          "dns-monitor-without-defaults",
+          "dns-monitor-zero-failure-count-threshold",
+          "docker-hosts",
+          "docker-hosts-tls",
+          "docker-hosts-without-vps-1",
+          "docker-monitor-blank-container",
+          "docker-monitor-blank-host",
+          "docker-monitor-blank-name",
+          "docker-monitor-out-of-range-timeout",
+          "docker-monitor-short-uptime-check-interval",
+          "docker-monitor-without-defaults",
+          "docker-monitor-zero-failure-count-threshold",
+          "duplicate-integrations",
+          "enabled-connectivity-check",
+          "enabled-mcp-server",
+          "enabled-metrics-dns-latency",
+          "enabled-metrics-dns-uptime-status",
+          "enabled-metrics-docker-cpu-usage",
+          "enabled-metrics-docker-latency",
+          "enabled-metrics-docker-memory-usage",
+          "enabled-metrics-docker-restart-count",
+          "enabled-metrics-docker-uptime-status",
+          "enabled-metrics-icmp-latency",
+          "enabled-metrics-icmp-packet-loss",
+          "enabled-metrics-icmp-uptime-status",
+          "enabled-metrics-latency",
+          "enabled-metrics-otlp",
+          "enabled-metrics-prometheus",
+          "enabled-metrics-push-uptime-status",
+          "enabled-metrics-ssl-expiry",
+          "enabled-metrics-ssl-status",
+          "enabled-metrics-tcp-latency",
+          "enabled-metrics-tcp-uptime-status",
+          "enabled-metrics-uptime-status",
+          "full-default-status-page-config",
+          "full-integrations-setup",
+          "http-monitor-zero-failure-count-threshold",
+          "icmp-monitor-blank-host",
+          "icmp-monitor-blank-name",
+          "icmp-monitor-out-of-range-packet-count",
+          "icmp-monitor-out-of-range-packet-loss-threshold",
+          "icmp-monitor-out-of-range-timeout",
+          "icmp-monitor-short-uptime-check-interval",
+          "icmp-monitor-without-defaults",
+          "icmp-monitor-zero-failure-count-threshold",
+          "integrations-without-entries",
+          "invalid-email-from-name",
+          "invalid-email-recipients",
+          "invalid-integration-config",
+          "invalid-pushover-expire",
+          "invalid-pushover-retry",
+          "invalid-slack-bot-channel",
+          "invalid-slack-bot-token",
+          "invalid-webhook-header",
+          "invalid-webhook-header-template",
+          "invalid-webhook-template",
+          "invalid-webhook-url-template",
+          "maintenance-windows",
+          "maintenance-windows-changed",
+          "maintenance-windows-empty-array",
+          "maintenance-windows-missing-integration",
+          "maintenance-windows-missing-monitor",
+          "maintenance-windows-readonly",
+          "monitor-blank-name",
+          "monitor-blank-url",
+          "monitor-invalid-expected-header",
+          "monitor-invalid-request-body",
+          "monitor-invalid-request-header",
+          "monitor-invalid-response-time-threshold",
+          "monitor-invalid-status-code",
+          "monitor-invalid-url",
+          "monitor-negative-ssl-expiry-threshold",
+          "monitor-short-uptime-check-interval",
+          "monitor-without-defaults",
+          "mw-blank-name",
+          "mw-invalid-cron",
+          "mw-invalid-duration",
+          "mw-invalid-monitor",
+          "mw-without-defaults",
+          "private-default-status-page-config",
+          "proxies",
+          "proxies-without-corporate-egress",
+          "push-monitor-blank-client-secret",
+          "push-monitor-blank-name",
+          "push-monitor-conflicting-client-secret",
+          "push-monitor-empty-client-secret",
+          "push-monitor-negative-grace-period",
+          "push-monitor-null-heartbeat-interval",
+          "push-monitor-short-client-secret",
+          "push-monitor-short-heartbeat-interval",
+          "push-monitor-without-defaults",
+          "push-monitor-zero-failure-count-threshold",
+          "slack-bot-burst",
+          "smtp-plain",
+          "sp-blank-slug",
+          "sp-blank-title",
+          "sp-invalid-monitor",
+          "sp-invalid-slug",
+          "sp-missing-monitor",
+          "sp-without-defaults",
+          "status-pages",
+          "status-pages-changed",
+          "status-pages-empty-array",
+          "status-pages-empty-value",
+          "status-pages-missing-monitor",
+          "tcp-monitor-blank-host",
+          "tcp-monitor-blank-name",
+          "tcp-monitor-invalid-latency-threshold",
+          "tcp-monitor-out-of-range-port",
+          "tcp-monitor-out-of-range-timeout",
+          "tcp-monitor-short-uptime-check-interval",
+          "tcp-monitor-without-defaults",
+          "tcp-monitor-zero-failure-count-threshold",
+          "test",
+          "test-connect-proxy",
+          "ui-test",
+          "ui-test-integrations",
+          "ui-test-readonly",
+          "ui-test-readonly-empty",
+          "unix-socket-datasource-properties",
+          "yaml-dns-monitors",
+          "yaml-dns-monitors-changed",
+          "yaml-dns-monitors-empty-array",
+          "yaml-dns-monitors-empty-value",
+          "yaml-dns-monitors-missing-integration",
+          "yaml-docker-monitors",
+          "yaml-docker-monitors-changed",
+          "yaml-docker-monitors-empty-array",
+          "yaml-docker-monitors-empty-value",
+          "yaml-docker-monitors-missing-integration",
+          "yaml-icmp-monitors",
+          "yaml-icmp-monitors-changed",
+          "yaml-icmp-monitors-empty-array",
+          "yaml-icmp-monitors-empty-value",
+          "yaml-icmp-monitors-missing-integration",
+          "yaml-monitors",
+          "yaml-monitors-changed",
+          "yaml-monitors-empty-array",
+          "yaml-monitors-empty-value",
+          "yaml-monitors-missing-integration",
+          "yaml-monitors-proxied",
+          "yaml-monitors-proxied-changed",
+          "yaml-push-monitors",
+          "yaml-push-monitors-changed",
+          "yaml-push-monitors-empty-array",
+          "yaml-push-monitors-empty-value",
+          "yaml-push-monitors-missing-integration",
+          "yaml-tcp-monitors",
+          "yaml-tcp-monitors-changed",
+          "yaml-tcp-monitors-empty-array",
+          "yaml-tcp-monitors-empty-value",
+          "yaml-tcp-monitors-missing-integration",
+          "yaml-tcp-monitors-proxied",
+          "yaml-tcp-monitors-proxied-changed"
+        ],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "lldap",
+      "repo": "https://github.com/lldap/lldap",
+      "commit": "99c510a7a603df1cdaca00a9ffff95ec73b296eb",
+      "status": "ok",
+      "files_count": 379,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": true,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [
+          "crates/auth/Cargo.toml",
+          "crates/domain-handlers/Cargo.toml",
+          "crates/domain-model/Cargo.toml",
+          "crates/domain/Cargo.toml",
+          "crates/opaque-handler/Cargo.toml",
+          "crates/sql-backend-handler/Cargo.toml"
+        ],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "lobsters",
+      "repo": "https://github.com/lobsters/lobsters",
+      "commit": "28bc8d6b53f405cf0d7b18e16f4c5b2f7448e470",
+      "status": "ok",
+      "files_count": 824,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [
+          "docker-compose.yaml"
+        ],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "localsend",
+      "repo": "https://github.com/localsend/localsend",
+      "commit": "d1e6198f401939a9b76854f406f7dbb27d67a808",
+      "status": "ok",
+      "files_count": 1035,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": true,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [
+          "packages/core/Cargo.toml"
+        ],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "mall",
+      "repo": "https://github.com/macrozheng/mall",
+      "commit": "dcaa93b3150352e5044708d7211b5bed0af4509f",
+      "status": "ok",
+      "files_count": 717,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": true,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": true,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [
+          "document/docker/docker-compose-app.yml",
+          "document/docker/docker-compose-env.yml"
+        ],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [
+          "document/docker"
+        ],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [
+          "dev",
+          "prod"
+        ],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "mattermost-mobile",
+      "repo": "https://github.com/mattermost/mattermost-mobile",
+      "commit": "b8b7310b5f88ffb924ae9321a8450127b8b1599d",
+      "status": "ok",
+      "files_count": 4391,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "mealie",
+      "repo": "https://github.com/mealie-recipes/mealie",
+      "commit": "04ba6b722075d9d5428c8310027cded2d42969ae",
+      "status": "ok",
+      "files_count": 1785,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": true,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [
+          "docker/docker-compose.dev.yml",
+          "docker/docker-compose.yml",
+          "tests/e2e/docker/docker-compose.yml"
+        ],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [
+          "docker"
+        ],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "memos",
+      "repo": "https://github.com/usememos/memos",
+      "commit": "509e41bd1a1b2882404ad804ce2f2954cfad236a",
+      "status": "ok",
+      "files_count": 1366,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [
+          "scripts/compose.yaml"
+        ],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "microblog",
+      "repo": "https://github.com/miguelgrinberg/microblog",
+      "commit": "a975ef64864354867c88e0ed3a17ba7d17dca752",
+      "status": "ok",
+      "files_count": 73,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "nestjs-boilerplate",
+      "repo": "https://github.com/brocoders/nestjs-boilerplate",
+      "commit": "9620f159eefe38f47747d02ab162852367c5472c",
+      "status": "ok",
+      "files_count": 489,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": true,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [
+          "docker-compose.document.ci.yaml",
+          "docker-compose.document.test.yaml",
+          "docker-compose.document.yaml",
+          "docker-compose.generators-relational.test.yaml",
+          "docker-compose.relational.ci.yaml",
+          "docker-compose.relational.test.yaml",
+          "docker-compose.yaml"
+        ],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [
+          "."
+        ],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "netbox",
+      "repo": "https://github.com/netbox-community/netbox",
+      "commit": "836c1e43a0e812984d54bc6ccf59e869e4aaed6b",
+      "status": "ok",
+      "files_count": 2319,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "next-subscriptions",
+      "repo": "https://github.com/vercel/nextjs-subscription-payments",
+      "commit": "bdd0813206e47e6b218d42f15a7976c8a0d3c3eb",
+      "status": "ok",
+      "files_count": 90,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "openbudgeteer",
+      "repo": "https://github.com/TheAxelander/OpenBudgeteer",
+      "commit": "48eba0855d637f75364007f4e7912708b700e4d2",
+      "status": "ok",
+      "files_count": 403,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": true,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [
+          "examples/compose-mariadb.yaml",
+          "examples/compose-mysql.yaml",
+          "examples/compose-postgres.yaml"
+        ],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [
+          "examples"
+        ],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "opengist",
+      "repo": "https://github.com/thomiceli/opengist",
+      "commit": "2acf3dae87f9c3d536e0a870787941bbd06d0b46",
+      "status": "ok",
+      "files_count": 381,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": true,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [
+          "helm/opengist/Chart.yaml"
+        ],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "otel-demo",
+      "repo": "https://github.com/open-telemetry/opentelemetry-demo",
+      "commit": "b825c7c257268081dcfeff52d0f053fce1ef2561",
+      "status": "ok",
+      "files_count": 628,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": true,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [
+          "compose.agent.yaml",
+          "compose.extras.yaml",
+          "compose.full.yaml",
+          "compose.observability.yaml",
+          "compose.profiling.yaml",
+          "compose.tests.yaml",
+          "compose.yaml"
+        ],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [
+          "."
+        ],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "owncast",
+      "repo": "https://github.com/owncast/owncast",
+      "commit": "b2c4e69553f87884c856a1a71147fe8138d21cc3",
+      "status": "ok",
+      "files_count": 2234,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "paperless-ngx",
+      "repo": "https://github.com/paperless-ngx/paperless-ngx",
+      "commit": "c3fa454ffad47388277823f90ea48e1abd17b7a0",
+      "status": "ok",
+      "files_count": 1584,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": true,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [
+          ".devcontainer/docker-compose.devcontainer.sqlite-tika.yml",
+          "docker/compose/docker-compose.ci-test.yml",
+          "docker/compose/docker-compose.mariadb-tika.yml",
+          "docker/compose/docker-compose.mariadb.yml",
+          "docker/compose/docker-compose.portainer.yml",
+          "docker/compose/docker-compose.postgres-tika.yml",
+          "docker/compose/docker-compose.postgres.yml",
+          "docker/compose/docker-compose.sqlite-tika.yml",
+          "docker/compose/docker-compose.sqlite.yml"
+        ],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [
+          "docker/compose"
+        ],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "peopleinspace",
+      "repo": "https://github.com/joreilly/PeopleInSpace",
+      "commit": "2db46a039837989b3a9337a56bab832318c05fa4",
+      "status": "ok",
+      "files_count": 204,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [
+          ".github/workflows/compose-ui-tests.yml"
+        ],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "petclinic-microservices",
+      "repo": "https://github.com/spring-petclinic/spring-petclinic-microservices",
+      "commit": "e8b747ab522721076cacb5cf688eb8a54ba8c5c9",
+      "status": "ok",
+      "files_count": 200,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": true,
+        "maven_profiles": true,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [
+          "docker-compose.yml"
+        ],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [
+          "test"
+        ],
+        "maven_profiles": [
+          {
+            "path": "pom.xml",
+            "profiles": [
+              "buildDocker",
+              "springboot"
+            ]
+          },
+          {
+            "path": "spring-petclinic-admin-server/pom.xml",
+            "profiles": [
+              "buildDocker"
+            ]
+          },
+          {
+            "path": "spring-petclinic-api-gateway/pom.xml",
+            "profiles": [
+              "buildDocker",
+              "css"
+            ]
+          },
+          {
+            "path": "spring-petclinic-config-server/pom.xml",
+            "profiles": [
+              "buildDocker"
+            ]
+          },
+          {
+            "path": "spring-petclinic-customers-service/pom.xml",
+            "profiles": [
+              "buildDocker"
+            ]
+          },
+          {
+            "path": "spring-petclinic-discovery-server/pom.xml",
+            "profiles": [
+              "buildDocker"
+            ]
+          },
+          {
+            "path": "spring-petclinic-genai-service/pom.xml",
+            "profiles": [
+              "buildDocker"
+            ]
+          },
+          {
+            "path": "spring-petclinic-vets-service/pom.xml",
+            "profiles": [
+              "buildDocker"
+            ]
+          },
+          {
+            "path": "spring-petclinic-visits-service/pom.xml",
+            "profiles": [
+              "buildDocker"
+            ]
+          }
+        ],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "plausible",
+      "repo": "https://github.com/plausible/analytics",
+      "commit": "012522e4e6a4fe69b61a9d66c622be751aafd480",
+      "status": "ok",
+      "files_count": 2155,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "polar",
+      "repo": "https://github.com/polarsource/polar",
+      "commit": "ee8e1c01492eeeb6bd773d35a51a01ed53e613dc",
+      "status": "ok",
+      "files_count": 6580,
+      "mechanisms": {
+        "compose_profiles": true,
+        "compose_multi_files": true,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [
+          "dev/docker/docker-compose.dev.yml",
+          "dev/docker/docker-compose.shared.yml",
+          "server/docker-compose.yml"
+        ],
+        "compose_profiles": {
+          "dev/docker/docker-compose.shared.yml": [
+            "monitoring"
+          ],
+          "server/docker-compose.yml": [
+            "monitoring",
+            "sqs"
+          ]
+        },
+        "compose_multi_file_dirs": [
+          "dev/docker"
+        ],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "python-semver",
+      "repo": "https://github.com/python-semver/python-semver.git",
+      "commit": "b6e83e3e40d3a7570386e8d694ae8011477a55c1",
+      "status": "ok",
+      "files_count": 117,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "quarkus-super-heroes",
+      "repo": "https://github.com/quarkusio/quarkus-super-heroes",
+      "commit": "f2404b0510d03d26238f476fe755e297040ba1c2",
+      "status": "ok",
+      "files_count": 1287,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": true,
+        "helm_overlay_values": true,
+        "k8s_multi_dir_manifests": true,
+        "k8s_any_manifests": true,
+        "spring_profiles": false,
+        "maven_profiles": true,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [
+          "deploy/helm/knative/Chart.yaml",
+          "deploy/helm/kubernetes/Chart.yaml",
+          "deploy/helm/minikube/Chart.yaml",
+          "deploy/helm/monitoring-kubernetes/Chart.yaml",
+          "deploy/helm/monitoring-minikube/Chart.yaml",
+          "deploy/helm/monitoring-openshift/Chart.yaml",
+          "deploy/helm/openshift/Chart.yaml",
+          "event-statistics/deploy/helm/knative/Chart.yaml",
+          "event-statistics/deploy/helm/kubernetes/Chart.yaml",
+          "event-statistics/deploy/helm/minikube/Chart.yaml",
+          "event-statistics/deploy/helm/openshift/Chart.yaml",
+          "grpc-locations/deploy/helm/knative/Chart.yaml",
+          "grpc-locations/deploy/helm/kubernetes/Chart.yaml",
+          "grpc-locations/deploy/helm/minikube/Chart.yaml",
+          "grpc-locations/deploy/helm/openshift/Chart.yaml",
+          "rest-fights/deploy/helm/knative-all-downstream/Chart.yaml",
+          "rest-fights/deploy/helm/knative/Chart.yaml",
+          "rest-fights/deploy/helm/kubernetes-all-downstream/Chart.yaml",
+          "rest-fights/deploy/helm/kubernetes/Chart.yaml",
+          "rest-fights/deploy/helm/minikube-all-downstream/Chart.yaml",
+          "rest-fights/deploy/helm/minikube/Chart.yaml",
+          "rest-fights/deploy/helm/openshift-all-downstream/Chart.yaml",
+          "rest-fights/deploy/helm/openshift/Chart.yaml",
+          "rest-heroes/deploy/helm/knative/Chart.yaml",
+          "rest-heroes/deploy/helm/kubernetes/Chart.yaml",
+          "rest-heroes/deploy/helm/minikube/Chart.yaml",
+          "rest-heroes/deploy/helm/openshift/Chart.yaml",
+          "rest-narration/deploy/helm/knative/Chart.yaml",
+          "rest-narration/deploy/helm/kubernetes/Chart.yaml",
+          "rest-narration/deploy/helm/minikube/Chart.yaml",
+          "rest-narration/deploy/helm/openshift/Chart.yaml",
+          "rest-villains/deploy/helm/knative/Chart.yaml",
+          "rest-villains/deploy/helm/kubernetes/Chart.yaml",
+          "rest-villains/deploy/helm/minikube/Chart.yaml",
+          "rest-villains/deploy/helm/openshift/Chart.yaml",
+          "ui-super-heroes/deploy/helm/knative/Chart.yaml",
+          "ui-super-heroes/deploy/helm/kubernetes/Chart.yaml",
+          "ui-super-heroes/deploy/helm/minikube/Chart.yaml",
+          "ui-super-heroes/deploy/helm/openshift/Chart.yaml"
+        ],
+        "helm_overlay_values": [
+          "deploy/helm/knative/values-java25.yaml",
+          "deploy/helm/knative/values-native.yaml",
+          "deploy/helm/kubernetes/values-java25.yaml",
+          "deploy/helm/kubernetes/values-native.yaml",
+          "deploy/helm/minikube/values-java25.yaml",
+          "deploy/helm/minikube/values-native.yaml",
+          "deploy/helm/openshift/values-java25.yaml",
+          "deploy/helm/openshift/values-native.yaml",
+          "event-statistics/deploy/helm/knative/values-java25.yaml",
+          "event-statistics/deploy/helm/knative/values-native.yaml",
+          "event-statistics/deploy/helm/kubernetes/values-java25.yaml",
+          "event-statistics/deploy/helm/kubernetes/values-native.yaml",
+          "event-statistics/deploy/helm/minikube/values-java25.yaml",
+          "event-statistics/deploy/helm/minikube/values-native.yaml",
+          "event-statistics/deploy/helm/openshift/values-java25.yaml",
+          "event-statistics/deploy/helm/openshift/values-native.yaml",
+          "grpc-locations/deploy/helm/knative/values-java25.yaml",
+          "grpc-locations/deploy/helm/knative/values-native.yaml",
+          "grpc-locations/deploy/helm/kubernetes/values-java25.yaml",
+          "grpc-locations/deploy/helm/kubernetes/values-native.yaml",
+          "grpc-locations/deploy/helm/minikube/values-java25.yaml",
+          "grpc-locations/deploy/helm/minikube/values-native.yaml",
+          "grpc-locations/deploy/helm/openshift/values-java25.yaml",
+          "grpc-locations/deploy/helm/openshift/values-native.yaml",
+          "rest-fights/deploy/helm/knative-all-downstream/values-java25.yaml",
+          "rest-fights/deploy/helm/knative-all-downstream/values-native.yaml",
+          "rest-fights/deploy/helm/knative/values-java25.yaml",
+          "rest-fights/deploy/helm/knative/values-native.yaml",
+          "rest-fights/deploy/helm/kubernetes-all-downstream/values-java25.yaml",
+          "rest-fights/deploy/helm/kubernetes-all-downstream/values-native.yaml",
+          "rest-fights/deploy/helm/kubernetes/values-java25.yaml",
+          "rest-fights/deploy/helm/kubernetes/values-native.yaml",
+          "rest-fights/deploy/helm/minikube-all-downstream/values-java25.yaml",
+          "rest-fights/deploy/helm/minikube-all-downstream/values-native.yaml",
+          "rest-fights/deploy/helm/minikube/values-java25.yaml",
+          "rest-fights/deploy/helm/minikube/values-native.yaml",
+          "rest-fights/deploy/helm/openshift-all-downstream/values-java25.yaml",
+          "rest-fights/deploy/helm/openshift-all-downstream/values-native.yaml",
+          "rest-fights/deploy/helm/openshift/values-java25.yaml",
+          "rest-fights/deploy/helm/openshift/values-native.yaml",
+          "rest-heroes/deploy/helm/knative/values-java25.yaml",
+          "rest-heroes/deploy/helm/knative/values-native.yaml",
+          "rest-heroes/deploy/helm/kubernetes/values-java25.yaml",
+          "rest-heroes/deploy/helm/kubernetes/values-native.yaml",
+          "rest-heroes/deploy/helm/minikube/values-java25.yaml",
+          "rest-heroes/deploy/helm/minikube/values-native.yaml",
+          "rest-heroes/deploy/helm/openshift/values-java25.yaml",
+          "rest-heroes/deploy/helm/openshift/values-native.yaml",
+          "rest-narration/deploy/helm/knative/values-java25.yaml",
+          "rest-narration/deploy/helm/knative/values-native.yaml",
+          "rest-narration/deploy/helm/kubernetes/values-java25.yaml",
+          "rest-narration/deploy/helm/kubernetes/values-native.yaml",
+          "rest-narration/deploy/helm/minikube/values-java25.yaml",
+          "rest-narration/deploy/helm/minikube/values-native.yaml",
+          "rest-narration/deploy/helm/openshift/values-java25.yaml",
+          "rest-narration/deploy/helm/openshift/values-native.yaml",
+          "rest-villains/deploy/helm/knative/values-java25.yaml",
+          "rest-villains/deploy/helm/knative/values-native.yaml",
+          "rest-villains/deploy/helm/kubernetes/values-java25.yaml",
+          "rest-villains/deploy/helm/kubernetes/values-native.yaml",
+          "rest-villains/deploy/helm/minikube/values-java25.yaml",
+          "rest-villains/deploy/helm/minikube/values-native.yaml",
+          "rest-villains/deploy/helm/openshift/values-java25.yaml",
+          "rest-villains/deploy/helm/openshift/values-native.yaml",
+          "ui-super-heroes/deploy/helm/knative/values-java25.yaml",
+          "ui-super-heroes/deploy/helm/knative/values-native.yaml",
+          "ui-super-heroes/deploy/helm/kubernetes/values-java25.yaml",
+          "ui-super-heroes/deploy/helm/kubernetes/values-native.yaml",
+          "ui-super-heroes/deploy/helm/minikube/values-java25.yaml",
+          "ui-super-heroes/deploy/helm/minikube/values-native.yaml",
+          "ui-super-heroes/deploy/helm/openshift/values-java25.yaml",
+          "ui-super-heroes/deploy/helm/openshift/values-native.yaml"
+        ],
+        "k8s_dirs": {
+          "deploy/helm/monitoring-kubernetes/templates": [
+            "ConfigMap",
+            "Deployment",
+            "Service"
+          ],
+          "deploy/helm/monitoring-minikube/templates": [
+            "ConfigMap",
+            "Deployment",
+            "Service"
+          ],
+          "deploy/helm/monitoring-openshift/templates": [
+            "ConfigMap",
+            "Deployment",
+            "Service"
+          ],
+          "deploy/k8s": [
+            "ConfigMap",
+            "Deployment",
+            "Job",
+            "Service"
+          ],
+          "event-statistics/deploy/helm/knative/templates": [
+            "ConfigMap",
+            "Deployment"
+          ],
+          "event-statistics/deploy/helm/kubernetes/templates": [
+            "ConfigMap"
+          ],
+          "event-statistics/deploy/helm/minikube/templates": [
+            "ConfigMap"
+          ],
+          "event-statistics/deploy/helm/openshift/templates": [
+            "ConfigMap"
+          ],
+          "event-statistics/deploy/k8s": [
+            "ConfigMap",
+            "Deployment",
+            "Service"
+          ],
+          "event-statistics/src/main/kubernetes": [
+            "ConfigMap",
+            "Deployment",
+            "Service"
+          ],
+          "grpc-locations/deploy/helm/knative/templates": [
+            "ConfigMap",
+            "Deployment"
+          ],
+          "grpc-locations/deploy/helm/kubernetes/templates": [
+            "ConfigMap"
+          ],
+          "grpc-locations/deploy/helm/minikube/templates": [
+            "ConfigMap"
+          ],
+          "grpc-locations/deploy/helm/openshift/templates": [
+            "ConfigMap"
+          ],
+          "grpc-locations/deploy/k8s": [
+            "ConfigMap",
+            "Deployment",
+            "Service"
+          ],
+          "grpc-locations/src/main/kubernetes": [
+            "ConfigMap",
+            "Deployment",
+            "Service"
+          ],
+          "monitoring/k8s": [
+            "ConfigMap",
+            "Deployment",
+            "Service"
+          ],
+          "rest-fights/deploy/helm/knative/templates": [
+            "ConfigMap",
+            "Deployment"
+          ],
+          "rest-fights/deploy/helm/kubernetes/templates": [
+            "ConfigMap",
+            "Job"
+          ],
+          "rest-fights/deploy/helm/minikube/templates": [
+            "ConfigMap",
+            "Job"
+          ],
+          "rest-fights/deploy/helm/openshift/templates": [
+            "ConfigMap"
+          ],
+          "rest-fights/deploy/k8s": [
+            "ConfigMap",
+            "Deployment",
+            "Job",
+            "Service"
+          ],
+          "rest-fights/src/main/kubernetes": [
+            "ConfigMap",
+            "Deployment",
+            "Service"
+          ],
+          "rest-heroes/deploy/helm/knative/templates": [
+            "ConfigMap",
+            "Deployment"
+          ],
+          "rest-heroes/deploy/helm/kubernetes/templates": [
+            "ConfigMap"
+          ],
+          "rest-heroes/deploy/helm/minikube/templates": [
+            "ConfigMap"
+          ],
+          "rest-heroes/deploy/helm/openshift/templates": [
+            "ConfigMap"
+          ],
+          "rest-heroes/deploy/k8s": [
+            "ConfigMap",
+            "Deployment",
+            "Service"
+          ],
+          "rest-heroes/src/main/kubernetes": [
+            "ConfigMap",
+            "Deployment",
+            "Service"
+          ],
+          "rest-narration/deploy/helm/knative/templates": [
+            "ConfigMap"
+          ],
+          "rest-narration/deploy/helm/kubernetes/templates": [
+            "ConfigMap"
+          ],
+          "rest-narration/deploy/helm/minikube/templates": [
+            "ConfigMap"
+          ],
+          "rest-narration/deploy/helm/openshift/templates": [
+            "ConfigMap"
+          ],
+          "rest-narration/deploy/k8s": [
+            "ConfigMap",
+            "Deployment",
+            "Service"
+          ],
+          "rest-narration/src/main/kubernetes": [
+            "ConfigMap"
+          ],
+          "rest-villains/deploy/helm/knative/templates": [
+            "ConfigMap",
+            "Deployment"
+          ],
+          "rest-villains/deploy/helm/kubernetes/templates": [
+            "ConfigMap"
+          ],
+          "rest-villains/deploy/helm/minikube/templates": [
+            "ConfigMap"
+          ],
+          "rest-villains/deploy/helm/openshift/templates": [
+            "ConfigMap"
+          ],
+          "rest-villains/deploy/k8s": [
+            "ConfigMap",
+            "Deployment",
+            "Service"
+          ],
+          "rest-villains/src/main/kubernetes": [
+            "ConfigMap",
+            "Deployment",
+            "Service"
+          ],
+          "ui-super-heroes/deploy/k8s": [
+            "Deployment",
+            "Service"
+          ]
+        },
+        "spring_profiles": [],
+        "maven_profiles": [
+          {
+            "path": "event-statistics/pom.xml",
+            "profiles": [
+              "it-coverage",
+              "native"
+            ]
+          },
+          {
+            "path": "grpc-locations/pom.xml",
+            "profiles": [
+              "it-coverage",
+              "native"
+            ]
+          },
+          {
+            "path": "rest-fights/pom.xml",
+            "profiles": [
+              "it-coverage",
+              "native"
+            ]
+          },
+          {
+            "path": "rest-heroes/pom.xml",
+            "profiles": [
+              "it-coverage",
+              "native"
+            ]
+          },
+          {
+            "path": "rest-narration/pom.xml",
+            "profiles": [
+              "it-coverage",
+              "native"
+            ]
+          },
+          {
+            "path": "rest-villains/pom.xml",
+            "profiles": [
+              "it-coverage",
+              "native"
+            ]
+          },
+          {
+            "path": "ui-super-heroes/pom.xml",
+            "profiles": [
+              "it-coverage",
+              "native"
+            ]
+          }
+        ],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "robot-shop",
+      "repo": "https://github.com/instana/robot-shop",
+      "commit": "55292e2199f2fb00a165b1f7d3045fe7f8922038",
+      "status": "ok",
+      "files_count": 171,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": true,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": true,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": true,
+        "k8s_any_manifests": true,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [
+          "dispatch/docker-compose.yaml",
+          "docker-compose-load.yaml",
+          "docker-compose.yaml",
+          "payment/docker-compose.yaml"
+        ],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [
+          "."
+        ],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [
+          "K8s/helm/Chart.yaml"
+        ],
+        "helm_overlay_values": [],
+        "k8s_dirs": {
+          "K8s": [
+            "Deployment"
+          ],
+          "K8s/Istio": [
+            "Deployment"
+          ],
+          "K8s/helm/templates": [
+            "Service"
+          ],
+          "fluentd/Kubernetes": [
+            "ConfigMap",
+            "DaemonSet"
+          ]
+        },
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "semver",
+      "repo": "https://github.com/dtolnay/semver.git",
+      "commit": "280ebcb6edac3aa4cdc545dbff8a26c5ac4861fe",
+      "status": "ok",
+      "files_count": 28,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": true,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [
+          "Cargo.toml"
+        ],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "spring-petclinic",
+      "repo": "https://github.com/spring-projects/spring-petclinic",
+      "commit": "500158f732419217507c7656904b8e6aa1bcc0d6",
+      "status": "ok",
+      "files_count": 132,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": true,
+        "spring_profiles": true,
+        "maven_profiles": true,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [
+          "docker-compose.yml"
+        ],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {
+          "k8s": [
+            "Deployment",
+            "Service"
+          ]
+        },
+        "spring_profiles": [
+          "mysql",
+          "postgres"
+        ],
+        "maven_profiles": [
+          {
+            "path": "pom.xml",
+            "profiles": [
+              "css",
+              "m2e"
+            ]
+          }
+        ],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "sveltekit-realworld",
+      "repo": "https://github.com/sveltejs/realworld",
+      "commit": "df796708040f5200ec572b28ab7f88ecee5794dd",
+      "status": "ok",
+      "files_count": 62,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "symfony-demo",
+      "repo": "https://github.com/symfony/demo",
+      "commit": "f42980c690b4bf335fa41bbafdb075bb67b719c2",
+      "status": "ok",
+      "files_count": 244,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "tinyxml2",
+      "repo": "https://github.com/leethomason/tinyxml2.git",
+      "commit": "9148bdf719e997d1f474be6bcc7943881046dba1",
+      "status": "ok",
+      "files_count": 273,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "tududi",
+      "repo": "https://github.com/chrisvel/tududi.git",
+      "commit": "71da9d7b34dfd1600657e9c5ddf40420206fd263",
+      "status": "ok",
+      "files_count": 2028,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": true,
+        "kustomize": true,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": true,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [
+          "docker-compose.dev.yml",
+          "docker-compose.yml",
+          "docs/examples/docker-compose.hosted.yml"
+        ],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [
+          "."
+        ],
+        "kustomize": [
+          {
+            "path": "docs/examples/kubernetes/kustomization.yaml",
+            "kind": "Kustomization",
+            "resources": 6,
+            "patches": 0,
+            "components": 0
+          }
+        ],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {
+          "docs/examples/kubernetes": [
+            "Deployment",
+            "Service"
+          ]
+        },
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "umami",
+      "repo": "https://github.com/umami-software/umami",
+      "commit": "b18d5144dfe7342edeeca6f61d13ba3baabed9ad",
+      "status": "ok",
+      "files_count": 2164,
+      "mechanisms": {
+        "compose_profiles": true,
+        "compose_multi_files": true,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [
+          "docker-compose.test.yml",
+          "docker-compose.yml"
+        ],
+        "compose_profiles": {
+          "docker-compose.test.yml": [
+            "clickhouse",
+            "postgres"
+          ]
+        },
+        "compose_multi_file_dirs": [
+          "."
+        ],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "voting-app",
+      "repo": "https://github.com/dockersamples/example-voting-app",
+      "commit": "63e9150ca17af4ed05880d4245e486481f73fcb4",
+      "status": "ok",
+      "files_count": 51,
+      "mechanisms": {
+        "compose_profiles": true,
+        "compose_multi_files": true,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": true,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [
+          "docker-compose.images.yml",
+          "docker-compose.yml",
+          "result/docker-compose.test.yml"
+        ],
+        "compose_profiles": {
+          "docker-compose.yml": [
+            "seed"
+          ]
+        },
+        "compose_multi_file_dirs": [
+          "."
+        ],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {
+          "k8s-specifications": [
+            "Deployment",
+            "Service"
+          ]
+        },
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "wallabag",
+      "repo": "https://github.com/wallabag/wallabag",
+      "commit": "15a90c68cde2aaf2591740c949449e07ac477f32",
+      "status": "ok",
+      "files_count": 973,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [
+          "compose.yaml"
+        ],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "wger",
+      "repo": "https://github.com/wger-project/wger",
+      "commit": "d4cc7d7769e6d77354242510a08cac89e8704c69",
+      "status": "ok",
+      "files_count": 1295,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [
+          "extras/open-food-facts/docker-compose.yml"
+        ],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "zlib",
+      "repo": "https://github.com/madler/zlib.git",
+      "commit": "51b7f2abdade71cd9bb0e7a373ef2610ec6f9daf",
+      "status": "ok",
+      "files_count": 257,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    }
+  ],
+  "fixtures": [
+    {
+      "name": "js-angular",
+      "status": "ok",
+      "files_count": 15,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "js-bun",
+      "status": "ok",
+      "files_count": 8,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "js-lerna",
+      "status": "ok",
+      "files_count": 7,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "js-nextjs",
+      "status": "ok",
+      "files_count": 11,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "js-npm-single",
+      "status": "ok",
+      "files_count": 5,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "js-npm-workspaces",
+      "status": "ok",
+      "files_count": 7,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "js-pnpm-workspace",
+      "status": "ok",
+      "files_count": 9,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "js-sveltekit",
+      "status": "ok",
+      "files_count": 10,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "js-vite-react-ts",
+      "status": "ok",
+      "files_count": 12,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "js-vue-pnpm",
+      "status": "ok",
+      "files_count": 10,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "js-yarn-berry",
+      "status": "ok",
+      "files_count": 8,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "jvm-android-app-lib",
+      "status": "ok",
+      "files_count": 12,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "jvm-gradle-groovy-wrapper",
+      "status": "ok",
+      "files_count": 8,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "jvm-gradle-kts-catalog-composite",
+      "status": "ok",
+      "files_count": 14,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "jvm-gradle-locking",
+      "status": "ok",
+      "files_count": 5,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "jvm-java-version-conflict",
+      "status": "ok",
+      "files_count": 7,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "jvm-kmp-common-jvm",
+      "status": "ok",
+      "files_count": 6,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "jvm-kotlin-source-sets",
+      "status": "ok",
+      "files_count": 6,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "jvm-maven-multi-bom-profile",
+      "status": "ok",
+      "files_count": 9,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": true,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [
+          {
+            "path": "pom.xml",
+            "profiles": [
+              "cli"
+            ]
+          }
+        ],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "jvm-mixed-java-kotlin",
+      "status": "ok",
+      "files_count": 5,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "jvm-protobuf-generated",
+      "status": "ok",
+      "files_count": 6,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "jvm-sbt-two-subprojects",
+      "status": "ok",
+      "files_count": 8,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "jvm-spring-boot-managed",
+      "status": "ok",
+      "files_count": 10,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [
+          "compose.yaml"
+        ],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "jvm-ver-mvn-cfg6",
+      "status": "ok",
+      "files_count": 4,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "mix-dotnet-central",
+      "status": "ok",
+      "files_count": 10,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "mix-infra-gha",
+      "status": "ok",
+      "files_count": 11,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "mix-poly-firebase",
+      "status": "ok",
+      "files_count": 32,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "mix-swift-spm",
+      "status": "ok",
+      "files_count": 7,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "py-fastapi-compose",
+      "status": "ok",
+      "files_count": 6,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [
+          "docker-compose.yml"
+        ],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "py-requirements-includes",
+      "status": "ok",
+      "files_count": 8,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "py-uv-workspace",
+      "status": "ok",
+      "files_count": 10,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "sys-bazel",
+      "status": "ok",
+      "files_count": 11,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "sys-c-macro-annotations",
+      "status": "ok",
+      "files_count": 11,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "sys-cmake-presets",
+      "status": "ok",
+      "files_count": 11,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": true,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [
+          "CMakePresets.json"
+        ],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "sys-cmake-targets",
+      "status": "ok",
+      "files_count": 9,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "sys-cpp-header-only",
+      "status": "ok",
+      "files_count": 6,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "sys-cpp-vcpkg-conan",
+      "status": "ok",
+      "files_count": 7,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "sys-go-buildtags",
+      "status": "ok",
+      "files_count": 11,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "sys-go-single",
+      "status": "ok",
+      "files_count": 6,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "sys-go-toolchain",
+      "status": "ok",
+      "files_count": 5,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "sys-make-plain",
+      "status": "ok",
+      "files_count": 6,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "sys-meson",
+      "status": "ok",
+      "files_count": 10,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "sys-rust-features",
+      "status": "ok",
+      "files_count": 4,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": true,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [
+          "Cargo.toml"
+        ],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "sys-rust-shared-test-module",
+      "status": "ok",
+      "files_count": 7,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    },
+    {
+      "name": "sys-rust-workspace",
+      "status": "ok",
+      "files_count": 11,
+      "mechanisms": {
+        "compose_profiles": false,
+        "compose_multi_files": false,
+        "kustomize": false,
+        "skaffold": false,
+        "skaffold_profiles": false,
+        "helm_chart": false,
+        "helm_overlay_values": false,
+        "k8s_multi_dir_manifests": false,
+        "k8s_any_manifests": false,
+        "spring_profiles": false,
+        "maven_profiles": false,
+        "cargo_features": false,
+        "cmake_presets": false,
+        "terraform_tfvars": false
+      },
+      "details": {
+        "compose_files": [],
+        "compose_profiles": {},
+        "compose_multi_file_dirs": [],
+        "kustomize": [],
+        "skaffold": [],
+        "helm_charts": [],
+        "helm_overlay_values": [],
+        "k8s_dirs": {},
+        "spring_profiles": [],
+        "maven_profiles": [],
+        "cargo_features": [],
+        "cmake_presets": [],
+        "terraform_tfvars": []
+      }
+    }
+  ]
+}

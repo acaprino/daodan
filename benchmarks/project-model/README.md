@@ -41,3 +41,39 @@ Misura su container Docker reale (`docker 29.10.0` dentro una VM Sandbox di Moda
 - **Source map Svelte / sorgente del clic:** Vite dev serve 7 script `.svelte` senza source map (`calls_unmapped`); dopo il `500` provocato dall'API esterna irraggiungibile, il primo file con source map eseguito nel clic è `src/routes/+error.svelte`, che diventa l'estremo `from` dei due archi osservati.
 - **Copertura lato server su Vite ESM SSR:** il registratore risponde ai segnali `SIGUSR2` (nessuna lacuna `call_tree_not_recorded`), ma `server_sites` resta `0` sotto Vite ESM SSR (limite già misurato in `T3.B.18`).
 - **API esterna (`api.realworld.show`):** su Node 20 `undici` fallisce la connessione al DNS bloccato dal container (`TypeError: fetch failed` in `app-0.log`, `src/lib/api.js:17`), mentre le risorse HTTP del browser su `code.ionicframework.com`, `fonts.googleapis.com` e `demo.productionready.io` producono la lacuna strutturata `approval_required`.
+
+## Meccanismi di profilo sul corpus (`T2.F.1`, 1 dicembre 2026)
+
+Scansione parallela su Modal (`ap-I7IPyTk0p7CxQWExfBYyTs`, driver [`modal_profiles.py`](modal_profiles.py) `--mode corpus`) di tutti i **66** repository pubblici in `examples/*/source.json` (al commit pinnato) e delle **45** fixture sintetiche in `tests/fixtures/benchmarks/project-model/fixtures/`, usando `daodan.core.premap.compose.file_services` e parser dati (`PyYAML SafeLoader`, `xml.etree.ElementTree`, `tomllib`, `json`; nessuna regex sui manifest).
+
+- **Comando di riproduzione:**
+  ```powershell
+  modal run benchmarks/project-model/modal_profiles.py --mode corpus \
+      --out benchmarks/project-model/results/profile-mechanisms.json
+  ```
+- **Regola di decisione (`T1.C.14` + `docs/specs/architettura.md:160`):**
+  - Entrano sempre (caso di accettazione Bank of Anthos): **Kubernetes/Kustomize** e **Skaffold**.
+  - Ogni altro meccanismo di installazione/avvio del sistema entra se dichiarato da almeno **3** progetti reali del corpus (`examples/`); gli altri restano lacune dichiarate con il conteggio.
+
+| Meccanismo | Progetti reali (`examples/`, su 66) | Fixture (su 45) | Esito per `T2.F.2`–`T2.F.3` | Progetti rappresentativi |
+| --- | --- | --- | --- | --- |
+| `compose_multi_files` (più file Compose nella stessa cartella) | **13** | 0 | **Entra** (`>= 3`, `docker-compose config`) | `full-stack-fastapi`, `hoppscotch`, `mealie`, `otel-demo`, `polar`, `voting-app` |
+| `k8s_any_manifests` / `k8s_multi_dir_manifests` | **8** / **4** | 0 | **Entra** (spec + `>= 3`) | `bank-of-anthos` (`kubernetes-manifests/`, `src/ledgermonolith/`, `extras/`), `quarkus-super-heroes`, `robot-shop`, `gin-vue-admin` |
+| `compose_profiles` (`services.*.profiles`) | **4** | 0 | **Entra** (`>= 3`, `docker-compose --profile <p> config`) | `hoppscotch` (8 profili), `polar` (`monitoring`, `sqs`), `umami` (`clickhouse`, `postgres`), `voting-app` (`seed`) |
+| `helm_chart` (`Chart.yaml`; `values-*.yaml`: 1) | **4** (1 con overlay `values-*.yaml`) | 0 | **Entra in `T2.F.2`** (`>= 3` chart; si decide dopo misura `helm template`) | `kuvasz`, `opengist`, `quarkus-super-heroes` (39 chart, 72 `values-*.yaml`), `robot-shop` |
+| `kustomize` (`kustomization.yaml`) | **2** | 0 | **Entra** (spec) | `bank-of-anthos` (73 file), `tududi` (1 file) |
+| `skaffold` / `skaffold_profiles` | **1** / **1** | 0 | **Entra** (spec) | `bank-of-anthos` (13 file; `development`, `staging`, `production`, `production-fwi`, `production-fwi-ingress`, `init-db-*`) |
+| `terraform_tfvars` (`*.tfvars`) | **1** | 0 | **Lacuna dichiarata** (`< 3`) | `bank-of-anthos` |
+| `cmake_presets` (`CMakePresets.json`) | **0** | 1 | **Lacuna dichiarata** (`< 3`) | — |
+| `cargo_features` / `spring_profiles` / `maven_profiles` | **7** / **5** / **4** | 1 / 0 / 1 | **Fuori ambito distribuzione / lacuna** (build o configurazione interna all'app; `maven_profiles` già segnalato da `build_units.py:401`) | `jhipster-sample`, `spring-petclinic`, `quarkus-super-heroes`, `atuin` |
+
+- **Prova nel repository:** [`test_profile_mechanisms.py`](test_profile_mechanisms.py) verifica [`results/profile-mechanisms.json`](results/profile-mechanisms.json).
+
+## Strumenti ufficiali dei profili nel container (`T2.F.2`)
+
+### Regola di decisione (scritta prima della misura)
+
+Ogni strumento ufficiale (`docker-compose` `v5.6.1` già fissato, `kustomize`, `skaffold`, `helm`) gira in un container Docker reale dentro VM Sandbox Modal (`modal_profiles.py --mode tools`), senza eseguire codice del progetto, dietro proxy chiuso (zero rete necessaria in fase `execute`, salvo verifica esplicita se lo strumento la chiede):
+- **Si adotta** in `T2.F.3` se: (1) il binario ufficiale statico linux-x64 gira nel container di Daodan con **0 host esterni richiesti** (o soli host già canonici) in `<= 60 s` e `<= 1 GB` RAM per progetto; (2) produce output strutturato YAML/JSON leggibile con `PyYAML`/`json` che espone i carichi (`units`/servizi), le immagini e la configurazione (`env` / `ConfigMap`) di ciascun profilo, coprendo su Bank of Anthos (`db35fea9`) sia i profili Skaffold/Kustomize sia il confronto fra `kubernetes-manifests/` e `src/ledgermonolith/config.yaml`.
+- **Resta lacuna dichiarata** qualunque strumento che fallisca in container senza rete, richieda un cluster Kubernetes vivo o esecuzione di plugin/codice del progetto.
+
