@@ -483,6 +483,7 @@ def read_files(context) -> dict[str, Any] | None:
 
 
 class _FilesReader:
+    __name__ = __name__
     NAME = "profiles-files"
     VERSION = VERSION
     RANK = "reader"
