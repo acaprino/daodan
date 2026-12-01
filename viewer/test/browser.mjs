@@ -1687,10 +1687,10 @@ try {
   assert.deepEqual([await whole.isVisible(), await row(/^pay/).isVisible(), await elements.count()], [true, true, 0]);
   assert.ok(await fits());
   const ranks = async () => {
-    const [from, to] = await Promise.all(['web', 'API gateway'].map(name => thing(name).boundingBox()));
+    const [from, to] = await Promise.all(['server', 'card payment provider'].map(name => thing(name).boundingBox()));
     return to.y > from.y + from.height ? 'down' : to.x > from.x + from.width ? 'right' : '';
   };
-  await thing('API gateway').waitFor();
+  await thing('card payment provider').waitFor();
   await until(async () => await ranks() === 'down', 'the ranks down');
   await page.setViewportSize({ width: 900, height: 820 });
   await until(async () => await ranks() === 'right', 'the ranks along');
@@ -1701,20 +1701,9 @@ try {
   await closeIn(overlay);
   await overlay.waitFor({ state: 'detached' });
   const sheet = page.getByRole('dialog', { name: 'Dettaglio' });
-  await thing('web').waitFor().catch(async err => {
-    const diag = await page.evaluate(() => ({
-      mainText: document.querySelector('main')?.innerText?.slice(0, 300),
-      canvasBtns: [...document.querySelectorAll('[aria-label="Naviga il grafo"] button')].map(b => b.getAttribute('aria-label') || b.textContent),
-      dialogs: [...document.querySelectorAll('[role="dialog"]')].map(d => d.getAttribute('aria-label')),
-      ariaHidden: document.querySelector('main')?.getAttribute('aria-hidden'),
-      inert: document.querySelector('main')?.hasAttribute('inert'),
-      canvasBox: document.querySelector('[aria-label="Naviga il grafo"]')?.getBoundingClientRect(),
-    }));
-    console.error('DIAG@1704:', JSON.stringify(diag));
-    throw err;
-  });
+  await thing('server').waitFor();
   await busy.waitFor({ state: 'detached' });
-  await thing('web').click();
+  await thing('server').click();
   await sheet.waitFor();
   await closeIn(sheet);
   await sheet.waitFor({ state: 'detached' });
