@@ -1753,7 +1753,7 @@ def test_on_modal_apt_updates_and_downloads_from_debian_s_plain_http_archive_thr
         assert got.returncode == 0 and list(tmp_path.glob("hello_*.deb"))
     finally:
         server.kill()
-        refused = [line for line in server.stdout.read().splitlines() if line.startswith("refused")]
+        refused = egress.refused(server.stdout.read())
         server.wait()
     assert refused == []
 
@@ -1776,7 +1776,7 @@ def test_on_modal_the_git_recipe_installs_from_debian_s_archive_through_a_proxy_
         assert done.returncode == 0 and "git version" in done.stdout
     finally:
         server.kill()
-        refused = [line for line in server.stdout.read().splitlines() if "refused" in line]
+        refused = egress.refused(server.stdout.read())
         server.wait()
     assert refused == []
 

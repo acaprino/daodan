@@ -7,62 +7,31 @@ Zero regular expressions (`tests/test_codebase_map_patterns.py`).
 """
 from __future__ import annotations
 
-import ipaddress
 import urllib.error
 import urllib.parse
 import urllib.request
 
-NAT64_WELL_KNOWN = ipaddress.IPv6Network("64:ff9b::/96")
-IPAddress = ipaddress.IPv4Address | ipaddress.IPv6Address
+from daodan.core.egress_proxy import (
+    IPAddress,
+    NAT64_WELL_KNOWN,
+    effective_ip,
+    is_non_public_ip,
+    is_public_ip,
+    parse_ip,
+)
 
-
-def parse_ip(text: str) -> IPAddress | None:
-    """Parse an IPv4 or IPv6 literal (stripping optional `[...]` brackets and `%zone` suffix); None if not an IP."""
-    if not isinstance(text, str):
-        return None
-    cleaned = text.strip()
-    if cleaned.startswith("[") and cleaned.endswith("]"):
-        cleaned = cleaned[1:-1]
-    cleaned = cleaned.split("%", 1)[0]
-    if not cleaned:
-        return None
-    try:
-        return ipaddress.ip_address(cleaned)
-    except ValueError:
-        return None
-
-
-def effective_ip(ip: IPAddress) -> IPAddress:
-    """Unwrap embedded IPv4 addresses carried inside IPv4-mapped IPv6 and NAT64 well-known prefix 64:ff9b::/96.
-    6to4 (`2002::/16`) and Teredo (`2001::/32`) stay unwrapped so stdlib `is_global` rejects them."""
-    if isinstance(ip, ipaddress.IPv6Address):
-        if ip.ipv4_mapped is not None:
-            return ip.ipv4_mapped
-        if ip in NAT64_WELL_KNOWN:
-            return ipaddress.IPv4Address(int(ip) & 0xFFFFFFFF)
-    return ip
-
-
-def is_public_ip(text: str) -> bool:
-    """True iff `text` is a valid IP address on the public global Internet (never private/loopback/CGNAT/multicast/NAT64)."""
-    ip = parse_ip(text)
-    if ip is None:
-        return False
-    target = effective_ip(ip)
-    return (
-        target.is_global
-        and not target.is_private
-        and not target.is_loopback
-        and not target.is_link_local
-        and not target.is_multicast
-        and not target.is_reserved
-        and not target.is_unspecified
-    )
-
-
-def is_non_public_ip(text: str) -> bool:
-    """True iff `text` is a valid IP literal that is NOT publicly routable; invalid text returns False."""
-    return parse_ip(text) is not None and not is_public_ip(text)
+__all__ = [
+    "IPAddress",
+    "NAT64_WELL_KNOWN",
+    "SafeRedirectHandler",
+    "effective_ip",
+    "is_non_public_ip",
+    "is_public_ip",
+    "parse_ip",
+    "safe_opener",
+    "url_origin",
+    "validate_url",
+]
 
 
 def url_origin(url: str) -> tuple[str, str]:

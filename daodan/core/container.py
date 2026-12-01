@@ -53,7 +53,6 @@ Standard library only.
 """
 from __future__ import annotations
 
-import base64
 import contextlib
 import contextvars
 import fnmatch
@@ -81,6 +80,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 
 from daodan.core import confinement  # noqa: E402
 from daodan.core import egress  # noqa: E402
+from daodan.core import egress_proxy  # noqa: E402
 from daodan.core.embedding_worker import shared_cache_dir  # noqa: E402
 from daodan.core.resolve_edges import _platform, _process_alive, download, free_memory, shared_engine_dir  # noqa: E402
 from daodan.core.snapshot import is_forbidden  # noqa: E402
@@ -108,21 +108,13 @@ STREAM_SLACK = 2**26  # what tar headers and padding may add to the files' bytes
 HEADER_CAP = 2**13  # a pax or GNU long-name header: a 4096-byte path and the times fit
 # A member name no system may receive as written: a Windows device, a character Windows refuses or a control.
 UNSAFE_PART = re.compile(r'(?is)(con|prn|aux|nul|com[0-9]|lpt[0-9])(\..*)?|.*[\x00-\x1f\\:*?"<>|].*|.*[. ]')
-# The registries a preparation may reach without asking, by host (`egress.decide`: any other host asks or is refused).
-# They are the hosts of `package-managers.json`: `managers`, the ones Wikipedia's list names (the revision in `source`)
-# that a Linux container restores from, with Go's, and `toolchains`, the downloads of the language toolchains that
-# Daodan's tools fetch (the owner's decision of 27 November 2026). The hosts were written from memory, not from each
-# manager's documentation; `benchmarks/registry-hosts/` reaches each one. Hosts that take uploads beyond a package
-# publish (GitHub and its API, container registries) and generic hosts stay out: a preparation runs project code, so
-# they ask the user. An `http://<host>` entry is an apt archive (`PROXY_SCRIPT`).
-_HOSTS = json.loads((Path(__file__).resolve().parents[1] / "data/package-managers.json").read_text(encoding="utf-8"))
-REGISTRIES = tuple(dict.fromkeys(host for part in ("managers", "toolchains") for hosts in _HOSTS[part].values()
-                                 for host in hosts))
+# Daodan's canonical registries (`package-managers.json`), defined in `egress` and passed explicitly to `egress_proxy`
+# (`egress_proxy` holds no default whitelist). An `http://<host>` entry is an apt archive (`egress_proxy`).
+REGISTRIES = egress.REGISTRIES
 # Set on every container, empty when closed: the CLI adds its configured proxies only to unset names.
-PROXY_VARIABLES = ("HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY", "FTP_PROXY", "ALL_PROXY",
-                   "http_proxy", "https_proxy", "no_proxy", "ftp_proxy", "all_proxy")
+PROXY_VARIABLES = egress_proxy.PROXY_VARIABLES
 PROXY_IMAGE = "python:3.13-alpine@sha256:9ef1a599f863231c3d91e941389bfdc4a2d6070557243d54df1a4e57015b960e"
-PROXY_PORT = 3128
+PROXY_PORT = egress_proxy.DEFAULT_PORT
 NOBODY = "65532:65532"  # the user and group a container of Daodan's own code runs as: no account of any image
 UNPRIVILEGED = ("--cap-drop", "ALL", "--user", NOBODY, "--security-opt", "no-new-privileges")  # Daodan's containers
 # A preparation in three containers (`T3.A.6b`, capabilities measured by `benchmarks/egress/modal_hardening.py`): the
@@ -338,202 +330,10 @@ def parse_dotenv(text: str) -> dict[str, str]:
             cut = next((idx for idx in range(1, len(rest)) if rest[idx] == "#" and rest[idx - 1] in " \t"), len(rest))
             known[name] = _dotenv_expand(rest[:cut].strip(), known)
     return known
-# Runs in its own container; argv: port, then the allowed hosts, CONNECT to their port 443; a host given as
-# `http://<host>` (the apt sources a base image names over plain HTTP) is reached by plain HTTP at its port 80, only
-# for a GET or HEAD of apt's archive (`dists/`, `pool/`: apt checks the signed Release files and each package's
-# hash), one request a connection. Prints "ready <port>", and for each refusal a line `@@daodan-refused {"host","port"}`
-# that `run_in_container` reads from its log (`egress.refused`). With DAODAN_ASK, the folder the host copies each
-# answer into (`ANSWER_DIR`, `Asked`: a person answers), a CONNECT at 443 to a host it does not open is held, with no time
-# limit, until a file named by the sha256 of the host says "allow" (the connection goes on as an allowed one) or "deny"
-# (refused); it says `@@daodan-asked` once a connection, unless the answer is there, and `@@daodan-gone` when the client
-# leaves first. Without it, it refuses at once. It resolves no refused host: a container the project
-# runs in must not open a DNS channel through it. Proxies evaluated for `T3.A`: Smokescreen v1.0.1 (an attested image;
-# measured by `benchmarks/egress/modal_probe.py --proxy smokescreen`, it opens other ports of an allowed host and its
-# plain HTTP at any path: out), squid (ACLs and logs, but no apt exception by path), mitmproxy (it intercepts TLS: not
-# needed). This script stays, with the address an allowed host resolves to checked (`is_global`) and connected to.
-PROXY_SCRIPT = r'''
-import hashlib, ipaddress, json, os, re, select, socket, sys, threading, time
-from urllib.parse import urlsplit
-ASK = os.environ.get("DAODAN_ASK", "")
-allowed = {host.lower() for host in sys.argv[2:] if not host.startswith("http://")}
-archives = {host[len("http://"):].lower() for host in sys.argv[2:] if host.startswith("http://")}
-ARCHIVE = re.compile(r"(?:/[^/?#\s\\]+)*/(?:dists|pool)/[^?#\s\\]*")
-HOP = {b"connection", b"proxy-connection", b"keep-alive", b"proxy-authorization", b"te", b"upgrade", b"content-length", b"transfer-encoding"}
-NAT64 = ipaddress.IPv6Network("64:ff9b::/96")
-def public(text):
-    """Whether an address is on the public Internet (`is_global`), unwrapping IPv4-mapped and NAT64 forms."""
-    address = ipaddress.ip_address(text.split("%", 1)[0])
-    if isinstance(address, ipaddress.IPv6Address):
-        if address.ipv4_mapped is not None:
-            address = address.ipv4_mapped
-        elif address in NAT64:
-            address = ipaddress.IPv4Address(int(address) & 0xFFFFFFFF)
-    return (address.is_global and not address.is_private and not address.is_loopback and not address.is_link_local
-            and not address.is_multicast and not address.is_reserved and not address.is_unspecified)
-def connect_public(host, port):
-    cleaned = host.strip("[]")
-    address = next((found[4][:2] for found in socket.getaddrinfo(cleaned, port, type=socket.SOCK_STREAM)
-                    if public(found[4][0])), None)
-    if address is None:
-        return None
-    return socket.create_connection(address, timeout=30)
-def fetch(client, method, host, path, head):
-    """One request to an apt archive, at its port 80, and its answer back: the next ones never leave."""
-    raw_headers = head.split(b"\r\n\r\n", 1)[0].split(b"\r\n")[1:]
-    lines = []
-    for line in raw_headers:
-        if not line:
-            continue
-        if b"\n" in line or b"\r" in line or b":" not in line:
-            client.sendall(b"HTTP/1.1 400 Bad Request\r\n\r\n"); client.close(); return
-        if line.split(b":", 1)[0].strip().lower() not in HOP | {b"host"}:
-            lines.append(line)
-    request = b"\r\n".join([method + b" " + path.encode("latin-1") + b" HTTP/1.1", b"Host: " + host.encode("latin-1"),
-                            *lines, b"Connection: close", b"", b""])
-    try:
-        ipaddress.ip_address(host)
-        explicit_ip = True
-    except ValueError:
-        explicit_ip = False
-    try:
-        upstream = socket.create_connection((host, 80), timeout=30) if explicit_ip else connect_public(host, 80)
-        if upstream is None:
-            return refuse(client, [method, b"http://" + host.encode("latin-1") + path.encode("latin-1")])
-    except OSError:
-        client.sendall(b"HTTP/1.1 502 Bad Gateway\r\n\r\n"); client.close(); return
-    try:
-        upstream.settimeout(300)
-        upstream.sendall(request)
-        while True:
-            data = upstream.recv(65536)
-            if not data:
-                break
-            client.sendall(data)
-    except OSError:
-        pass
-    finally:
-        upstream.close(); client.close()
-def relay(a, b, initial=b""):
-    try:
-        if initial:
-            b.sendall(initial)
-        while True:
-            ready, _, _ = select.select([a, b], [], [], 300)
-            if not ready:
-                return
-            for side in ready:
-                data = side.recv(65536)
-                if not data:
-                    return
-                (b if side is a else a).sendall(data)
-    except OSError:
-        pass
-    finally:
-        a.close(); b.close()
-def refuse(client, words):
-    """The refusal, said on one line for the host that reads the log, and a 403."""
-    target = words[1].decode("latin-1") if len(words) > 1 else ""
-    if words[:1] == [b"CONNECT"]:
-        host, _, port = target.rpartition(":")
-    else:
-        try:
-            parts = urlsplit(target)
-            host, port = parts.hostname or "", str(parts.port or 80)
-        except ValueError:
-            host, port = target, ""
-    print("@@daodan-refused " + json.dumps({"host": host[:255], "port": port[:5]}), flush=True)
-    try:
-        client.sendall(b"HTTP/1.1 403 Forbidden\r\n\r\n")
-    except OSError:
-        pass
-    client.close()
-def answer(host):
-    """What the host copied in for `host`: "allow", "deny", or anything else while there is no answer."""
-    try:
-        with open(os.path.join(ASK, hashlib.sha256(host.encode("utf-8")).hexdigest()), encoding="ascii") as said:
-            return said.read().strip()
-    except (OSError, ValueError):
-        return ""
-def held(client, host):
-    """A connection to a host nobody answered for yet, held until the answer: True to open it, False to refuse it, None
-    when the client left first."""
-    said = answer(host)
-    if said not in ("allow", "deny"):
-        print("@@daodan-asked " + json.dumps({"host": host[:255], "port": "443"}), flush=True)
-    while said not in ("allow", "deny"):
-        ready, _, _ = select.select([client], [], [], 0.25)
-        if ready:
-            try:
-                left = not client.recv(1, socket.MSG_PEEK)
-            except OSError:
-                left = True
-            if left:
-                print("@@daodan-gone " + json.dumps({"host": host[:255], "port": "443"}), flush=True)
-                client.close(); return None
-            time.sleep(0.25)  # a client that spoke before its tunnel: what it sent waits with it
-        said = answer(host)
-    return said == "allow"
-def serve(client):
-    try:
-        _serve(client)
-    except OSError:
-        pass
-    finally:
-        client.close()
-def _serve(client):
-    head = b""
-    client.settimeout(30)
-    while b"\r\n\r\n" not in head and len(head) < 8192:
-        chunk = client.recv(4096)
-        if not chunk:
-            return
-        head += chunk
-    if b"\r\n\r\n" not in head:
-        client.sendall(b"HTTP/1.1 431 Request Header Fields Too Large\r\n\r\n"); return
-    client.settimeout(None)
-    head_part, trailing = head.split(b"\r\n\r\n", 1)
-    words = head_part.split(b"\r\n", 1)[0].split()
-    if len(words) == 3 and words[0] in (b"GET", b"HEAD") and words[1].startswith(b"http://"):
-        place, _, path = words[1].decode("latin-1")[len("http://"):].partition("/")
-        path = "/" + path
-        lower_path = path.lower()
-        if (place.lower() in archives and ARCHIVE.fullmatch(path) and "/../" not in path + "/"
-                and "%2e" not in lower_path and "%2f" not in lower_path and "%5c" not in lower_path):
-            return fetch(client, words[0], place.lower(), path, head)
-    host, _, port = words[1].decode("latin-1").rpartition(":") if len(words) == 3 and words[0] == b"CONNECT" else ("", "", "")
-    if len(host) > 255:
-        return refuse(client, words)
-    if host.lower() not in allowed or port != "443":
-        if not ASK or not host or port != "443":
-            return refuse(client, words)
-        opened = held(client, host.lower())
-        if opened is None:
-            return
-        if not opened:
-            return refuse(client, words)
-    try:  # the address it is opened at, checked: an approved name that resolves into the user's network is refused
-        upstream = connect_public(host, 443)
-        if upstream is None:
-            return refuse(client, words)
-    except OSError:
-        client.sendall(b"HTTP/1.1 502 Bad Gateway\r\n\r\n"); return
-    client.sendall(b"HTTP/1.1 200 Connection established\r\n\r\n")
-    relay(client, upstream, trailing)
-server = socket.create_server(("0.0.0.0", int(sys.argv[1])))
-print("ready", server.getsockname()[1], flush=True)
-while True:
-    connection, _ = server.accept()
-    try:
-        threading.Thread(target=serve, args=(connection,), daemon=True).start()
-    except RuntimeError:  # no thread left under its pids limit (held connections count): this one is closed, and said
-        print("@@daodan-full", flush=True)
-        connection.close()
-'''
-# The proxy's threads, one a connection: a build that opens more sees the rest reset (`egress.full`). Measured
-# (`benchmarks/gradle-restore`): Gradle's `dependencies` of spring-petclinic opens up to 82 at once, and 256 held cost 28 MB of
-# the proxy's 128; `relay` reads its two descriptors with `select`, which takes none above 1023.
-PROXY_PIDS = 256
-ANSWER_DIR = "/tmp/daodan-answers"  # in the proxy's container: where `Asked` copies each answer (`PROXY_SCRIPT`)
+# Standalone egress proxy implementation (`daodan/core/egress_proxy.py`: zero Daodan imports, zero default whitelist).
+PROXY_SCRIPT = egress_proxy.PROXY_SCRIPT
+PROXY_PIDS = egress_proxy.MAX_CONNECTIONS
+ANSWER_DIR = egress_proxy.ANSWER_DIR
 
 KIRI_VERSION = "0.3.0"
 # The full package of the release, for the docker CLI that `kiri-lite` leaves out: (asset, sha256 of SHA256SUMS).
@@ -1321,11 +1121,7 @@ def filled(service: dict, values: dict[str, dict[str, str]]) -> dict:
             "command": [put(word) for word in service.get("command") or ()]}
 
 
-def proxy_environment(address: str, local: tuple[str, ...] = ()) -> dict[str, str]:
-    """The proxy variables, all set: to `address`, and NO_PROXY to the `local` names (the container itself and the
-    services of its pod, which a client reaches with no proxy); all empty without an address."""
-    return {name: ("" if not address else ",".join(local) if name.lower() == "no_proxy" else address)
-            for name in PROXY_VARIABLES}
+proxy_environment = egress_proxy.proxy_environment
 
 
 def append_record(record: Path, row: dict) -> None:
@@ -1609,15 +1405,12 @@ def start_proxy(engine: Engine, box: str, network: str, registries: tuple[str, .
     `egress.decide` allows: a blocked host is never open, whatever list holds it. With `ask` (a person answers,
     `egress.answerable`), a host it does not open is held for the answer `Asked` copies in, not refused."""
     state, answers = egress.load(project), egress.session(project)
-    registries = tuple(host for host in dict.fromkeys([*registries, *state["always"],
-                                                       *answers["allow"]])
-                       if egress.decide(host, project, state, answers) == "allow")
-    source = base64.b64encode(PROXY_SCRIPT.encode("utf-8")).decode("ascii")
+    allowed = tuple(host for host in dict.fromkeys([*registries, *state["always"], *answers["allow"]])
+                    if egress.decide(host, project, state, answers) == "allow")
     checked(cli(engine, "create", "--name", box, *UNPRIVILEGED, "--memory", str(128 * 2**20), "--pids-limit",
                 str(PROXY_PIDS),
-                *(("-e", f"DAODAN_ASK={ANSWER_DIR}") if ask else ()),
-                PROXY_IMAGE, "python", "-c", f"import base64;exec(base64.b64decode('{source}'))",
-                str(PROXY_PORT), *registries), "create of the proxy")
+                *(("-e", f"{egress_proxy.ASK_ENV}={ANSWER_DIR}") if ask else ()),
+                PROXY_IMAGE, *egress_proxy.container_exec_command(PROXY_PORT, allowed)), "create of the proxy")
     checked(cli(engine, "network", "connect", "--alias", "proxy", network, box), "network connect of the proxy")
     checked(cli(engine, "start", box), "start of the proxy")
     for _ in range(50):
@@ -1675,14 +1468,7 @@ class Asked:
         """`now` ("allow" or "deny") for `host`, into the proxy's container: a tar with the one file, through `cp -`;
         said once the engine took it (a copy that fails is tried again at the next turn)."""
         with tempfile.TemporaryFile() as handle:
-            with tarfile.open(fileobj=handle, mode="w") as bundle:
-                folder = tarfile.TarInfo(ANSWER_DIR.lstrip("/"))
-                folder.type, folder.mode = tarfile.DIRTYPE, 0o755
-                bundle.addfile(folder)
-                data = now.encode("ascii")
-                entry = tarfile.TarInfo(f"{folder.name}/{hashlib.sha256(host.encode('utf-8')).hexdigest()}")
-                entry.size, entry.mode = len(data), 0o644
-                bundle.addfile(entry, io.BytesIO(data))
+            egress_proxy.write_answer_tar(handle, host, now, ANSWER_DIR)
             handle.seek(0)
             try:
                 copied = cli(self.engine, "cp", "-", f"{self.box}:/", stdin=handle, timeout=60).returncode == 0
