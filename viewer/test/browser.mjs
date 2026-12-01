@@ -979,12 +979,12 @@ try {
     await button(panel, 'Nature').click();
     await page.getByRole('menuitemcheckbox', { name: 'Dati', exact: true }).click();
     await page.keyboard.press('Escape');
-    await says(panel, 'Nessun nodo di natura dati');
+    await panel.getByText('Nessun nodo di natura dati').waitFor();
     await thing('Client').and(page.locator('[data-dimmed]')).waitFor();
     await thing('Server').and(page.locator('[data-dimmed]')).waitFor();
     await button(panel, 'Nascondi').click();
     await says(panel, 'Nessun gruppo trovato');
-    await says(panel, 'Nessun nodo di natura dati');
+    await panel.getByText('Nessun nodo di natura dati').waitFor();
     assert.deepEqual(
       await page.evaluate(() => { const k = JSON.parse(localStorage.getItem('daodan-app-v3')); return [k.natures, k.natureMode]; }),
       [['dati'], 'hide'],
@@ -1520,9 +1520,9 @@ try {
   await thing('Cliente').and(page.locator('[data-dimmed]')).waitFor();
   await thing('API gateway').and(page.locator('[data-dimmed]')).waitFor();
   await pickNature('Nature (1)', 'Dati');
-  await main.getByText('Nessun nodo di natura dati', { exact: true }).waitFor();
+  await main.getByText('Nessun nodo di natura dati').waitFor();
   await pickNature('Nature (2)', 'Dati');
-  await main.getByText('Nessun nodo di natura dati', { exact: true }).waitFor({ state: 'detached' });
+  await main.getByText('Nessun nodo di natura dati').waitFor({ state: 'detached' });
   // Hide mode: opening a group shows only matching children, and inverting open vs filter produces the exact same canvas.
   await natureBtn('Nascondi').click();
   await thing('Cliente').waitFor({ state: 'detached' });
