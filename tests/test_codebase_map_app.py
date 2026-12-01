@@ -2520,3 +2520,46 @@ def test_single_module_directory_grouping_keeps_technologies_connected_and_stack
     assert by_id["directory:app"]["other_dependencies"] == 1
     opened = app_view.view(envelope, ("group:technologies",))
     assert ("directory:app", "technology:flask") in {(e["source"], e["target"]) for e in opened["edges"]}
+
+
+def test_every_view_node_carries_its_species_and_external_without_catalog_has_no_node_type():
+    from daodan.core import node_model
+    many_files = [f"pkg/f{i:03d}.py" for i in range(app_view.BLOCK + 5)]
+    envelope = {
+        "entities": [
+            {"ref": "build:pkg", "type": "build", "name": "pkg", "location": "internal"},
+            {"ref": "build:api", "type": "build", "name": "api", "location": "internal"},
+            {"ref": "file:api/main.py", "type": "file", "name": "main.py", "path": "api/main.py", "location": "internal"},
+            *[{"ref": f"file:{p}", "type": "file", "name": p.split("/")[-1], "path": p, "location": "internal"} for p in many_files],
+            {"ref": "external:partner", "type": "external", "name": "Partner", "location": "external"},
+            {"ref": "external:stripe", "type": "external", "name": "Stripe", "location": "external",
+             "node_type": "gateway", "provenance": "registry"},
+            {"ref": "technology:flask", "type": "technology", "name": "Flask", "location": "external",
+             "node_type": "altro", "provenance": "registry"},
+            {"ref": "group:technologies", "type": "group", "name": "Tecnologie", "location": "internal"},
+        ],
+        "relations": [],
+        "memberships": [
+            {"member": "file:api/main.py", "group": "build:api", "view": "physical"},
+            *[{"member": f"file:{p}", "group": "build:pkg", "view": "physical"} for p in many_files],
+            {"member": "technology:flask", "group": "group:technologies", "view": "logical"},
+        ],
+        "gaps": [], "meta": {}, "technologies": [],
+    }
+    top = app_view.view(envelope)
+    by_id = {node["id"]: node for node in top["nodes"]}
+    assert by_id["build:pkg"]["species"] == "modulo"
+    assert by_id["group:technologies"]["species"] == "gruppo"
+    assert by_id["external:partner"]["species"] == "servizio o API"
+    assert by_id["external:partner"]["node_type"] is None
+    assert by_id["external:stripe"]["species"] == "gateway"
+    assert by_id["external:stripe"]["node_type"] == "gateway"
+
+    opened = app_view.view(envelope, ("build:pkg", "group:technologies"))
+    for node in opened["nodes"]:
+        assert node["species"] in node_model.SPECIES, node
+    for group in opened["open"]:
+        assert group["species"] in node_model.SPECIES, group
+    opened_by_id = {node["id"]: node for node in opened["nodes"]}
+    assert opened_by_id["technology:flask"]["species"] == "tecnologia"
+    assert opened_by_id["more:build:pkg#1"]["species"] == "gruppo"

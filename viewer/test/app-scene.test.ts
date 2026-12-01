@@ -17,6 +17,11 @@ test('a thing has its name, its facts, its logo and the icon of its kind, and no
     { ...bare, id: 'db', label: 'db', icon: 'data', image: '/mark/postgresql', external: true, detail: 'database' },
   ]);
   assert.deepEqual(['file', 'symbol', 'component', 'altro'].map(kind => iconOf(node('x', { kind }))), ['file', 'code', 'structure', 'layers']);
+  // Species drives the icon: an external module without catalog node_type uses its species, and funzionalità keeps the empty slot.
+  assert.equal(iconOf(node('ext', { location: 'external', species: 'servizio o API', files: [] })), 'service');
+  assert.equal(iconOf(node('tech', { kind: 'technology', species: 'tecnologia', files: [] })), 'package');
+  assert.equal(iconOf(node('feat', { kind: 'feature', species: 'funzionalità', files: [] })), '');
+  assert.equal(sceneOf({ nodes: [node('feat', { kind: 'feature', species: 'funzionalità', files: [] })], edges: [] }).nodes[0].icon, undefined);
 });
 
 test('a group open in place is a thing that holds what is in it, also an open group; what holds something opens', () => {

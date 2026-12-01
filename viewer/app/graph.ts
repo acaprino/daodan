@@ -7,14 +7,14 @@ export type Evidence = { path: string; line?: number };
 export type EdgeEvidence = Evidence & { target?: string; kind?: string; key?: string };
 export type Technology = { mark: string; name: string; category: string; evidence: Evidence[] };
 export type GraphNode = {
-  id: string; name: string; kind: string; files: string[]; location: string; status?: string; group: string | null; level?: string;
+  id: string; name: string; kind: string; species?: string; files: string[]; location: string; status?: string; group: string | null; level?: string;
   node_type?: string | null; responsibility?: string; provenance?: string; lines?: number[]; members?: string[]; mark?: string | null;
   evidence?: Evidence[]; projects?: Technology[]; other_dependencies?: number;
   manual?: boolean; conflict?: boolean;  // a name or a description chosen by hand in the project file, and an open conflict on it
 };
 export type GraphEdge = { source: string; target: string; counts: Record<string, number>; status?: string; conflict?: boolean; evidence: EdgeEvidence[] };
 // A group open in place: `parent` is the open group that holds it, which comes before it.
-export type OpenGroup = { id: string; name: string; kind?: string; parent: string | null; projects?: Technology[]; other_dependencies?: number };
+export type OpenGroup = { id: string; name: string; kind?: string; species?: string; parent: string | null; projects?: Technology[]; other_dependencies?: number };
 export type Graph = {
   grouping: string; nodes: GraphNode[]; open: OpenGroup[]; edges: GraphEdge[]; files: number; levels?: string[];
   gaps?: { reason: string }[]; meta?: { created_at?: string; snapshot_digest?: string }; unassigned: { count: number };

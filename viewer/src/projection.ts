@@ -6,7 +6,7 @@ export type Filters = { text?: string; types?: string[] };
 // `parent` is the open group a node is drawn in; `open` says whether a group is (a node that holds nothing is no group).
 export type ProjectedNode = {
   id: string; ref: string; type: string; label: string; parent: string | null; open?: boolean; count: number;
-  nodeType?: string; location?: string; status?: string; freshness?: string; mark?: string;
+  species?: string; nodeType?: string; location?: string; status?: string; freshness?: string; mark?: string;
 };
 export type ProjectedEdge = {
   id: string; source: string; target: string; kinds: string[]; labels?: string[]; flow?: boolean; uncertain?: boolean;
@@ -198,7 +198,7 @@ export function project(env: Envelope, view: View, scope: string | null, filters
     const expanded = kids.length > 0 && open.includes(ref) && !inside.includes(ref);
     nodes.push({
       id, ref, type: entity.type, label: entity.name, parent, open: kids.length > 0 ? expanded : undefined,
-      count: new Set(kids).size, nodeType: entity.node_type, location: entity.location, status: entity.status,
+      count: new Set(kids).size, species: entity.species, nodeType: entity.node_type, location: entity.location, status: entity.status,
       freshness: entity.freshness, mark: markOfEntity(env, entity),
     });
     let shown = matches(entity, filters) || ref === kept;

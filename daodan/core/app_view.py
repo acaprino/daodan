@@ -319,10 +319,10 @@ def view(envelope: dict, groups: tuple = (), shown: tuple = BUILT, symbols_of=No
 def _natures(node: dict, entities: dict) -> list[str]:
     """A node's natures (`node_model.natures`): «Tecnologie» and a block of a large group (`more`) have those of
     what they hold (`_held`)."""
-    if node["kind"] in ("group", "more"):
+    species = node.get("species") or node_model.species_of({"type": node["kind"], "node_type": node.get("node_type")})
+    if species == "gruppo":
         return node_model.natures("gruppo", contained=_held(node, entities))
-    return node_model.natures(node_model.species_of({"type": node["kind"], "node_type": node.get("node_type")}),
-                              node["location"])
+    return node_model.natures(species, node["location"])
 
 
 def _held(node: dict, entities: dict) -> list[list[str]]:
@@ -539,7 +539,8 @@ def _open(envelope: dict, groups, symbols_of) -> tuple:
             else:
                 children = _contents(top[ref], node["files"], entities)
             children, parent = _block(ref, 1, children, rest), ref
-            opened.append({"id": ref, "name": node["name"], "kind": node["kind"], "parent": holder[ref],  # a module its stack
+            opened.append({"id": ref, "name": node["name"], "kind": node["kind"], "species": node["species"],
+                           "parent": holder[ref],  # a module its stack
                            **{key: node[key] for key in ("projects", "other_dependencies") if key in node}})
         for child, item in children.items():
             nodes[child], holder[child], top[child] = item, parent, top[ref]
@@ -615,7 +616,9 @@ def _nested(ref: str, found: dict, entities: dict) -> dict:
 
 
 def _node(item: dict, name: str, status: str | None = None) -> dict:
-    return {"id": item["ref"], "name": name, "kind": item["type"], "location": item.get("location", "internal"),
+    species = item.get("species") or node_model.species_of(item)
+    return {"id": item["ref"], "name": name, "kind": item["type"], "species": species,
+            "location": item.get("location", "internal"),
             "node_type": item.get("node_type"), "mark": item.get("mark"), "status": item.get("status") or status,
             "provenance": item.get("provenance"), "responsibility": item.get("description") or "",
             "evidence": item.get("evidence", []), "files": [],

@@ -28,7 +28,8 @@ NATURE_OF = {
 }
 ENVELOPE_SPECIES = {"module": "modulo", "component": "modulo", "build": "modulo", "virtual": "modulo",
                     "feature": "funzionalità", "directory": "cartella", "file": "file", "symbol": "simbolo",
-                    "store": "store", "external": "servizio o API", "technology": "tecnologia", "group": "gruppo"}
+                    "store": "store", "external": "servizio o API", "technology": "tecnologia", "group": "gruppo",
+                    "more": "gruppo"}
 ABSTRACT = ("attore", "entità", "funzionalità", "gruppo")
 
 

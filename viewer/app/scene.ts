@@ -1,8 +1,8 @@
 // What the canvas draws of the graph of the run: its things, the groups open in place around what they hold, its lines and the key of
 // the lines.
-import type { IconName } from '@acaprino/sigrid/primitives';
 import type { GraphEdge as Line, GraphLegendEntry, GraphNode as Drawn } from '@acaprino/sigrid/graph';
-import { iconFor } from '../src/icons.ts';
+import { iconFor, NO_ICON } from '../src/icons.ts';
+import type { NodeIcon } from '../src/icons.ts';
 import { legendOf, LINES } from '../src/lines.ts';
 import type { LineKind } from '../src/lines.ts';
 import type { ImageOf } from '../src/scene.ts';
@@ -15,9 +15,12 @@ export type Scene = { nodes: Drawn[]; edges: Line[]; legend: GraphLegendEntry[];
 const kindOf = (edge: GraphEdge): LineKind => (edge.conflict || edge.status === 'uncertain' ? 'uncertain'
   : edge.status === 'observed' ? 'observed' : 'relation');
 
-// What a thing is, by its kind; a group of any other kind is layers.
-export const iconOf = (thing: Pick<OpenGroup, 'kind'> & Partial<Pick<GraphNode, 'location' | 'node_type'>>): IconName =>
-  iconFor({ nodeType: thing.node_type ?? undefined, type: thing.location === 'external' ? 'external' : thing.kind ?? '' }) || 'layers';
+// What a thing is, by its species (else its kind); a group of any other kind is layers, `funzionalità` keeps the empty slot.
+export const iconOf = (thing: Pick<OpenGroup, 'kind' | 'species'> & Partial<Pick<GraphNode, 'location' | 'node_type'>>): NodeIcon => {
+  const found = iconFor({ species: thing.species ?? undefined, nodeType: thing.node_type ?? undefined,
+    type: thing.location === 'external' ? 'external' : thing.kind ?? '' });
+  return found || (thing.species === 'funzionalità' ? NO_ICON : 'layers');
+};
 
 // The order the arrows go through: the project before what is outside it, by name, and an open group before what it holds.
 function inOrder(nodes: readonly GraphNode[], open: readonly OpenGroup[]): Thing[] {
@@ -35,7 +38,7 @@ function inOrder(nodes: readonly GraphNode[], open: readonly OpenGroup[]): Thing
 }
 
 function drawn(thing: Thing, imageOf: ImageOf): Drawn {
-  const face = { id: thing.id, label: nodeName(thing), icon: iconOf(thing), image: imageOf(markOf(thing)) };
+  const face = { id: thing.id, label: nodeName(thing), icon: iconOf(thing) || undefined, image: imageOf(markOf(thing)) };
   if (isOpenGroup(thing)) return { ...face, open: true, group: thing.parent ?? undefined };
   const external = thing.location === 'external';
   return {

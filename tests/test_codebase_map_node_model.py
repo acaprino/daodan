@@ -19,6 +19,7 @@ class NodeModelTests(unittest.TestCase):
     def test_every_type_of_the_envelope_and_of_the_system_map_has_a_species(self):
         for kind in ENVELOPE_TYPES + tuple(node_model.ENVELOPE_SPECIES):
             self.assertIn(node_model.species_of({"type": kind}), node_model.SPECIES, kind)
+        self.assertEqual(node_model.species_of({"type": "more"}), "gruppo")
         for kind in flows.NODE_TYPES + system_map.NODE_TYPES:
             self.assertEqual(node_model.species_of({"type": kind}), kind)
         with self.assertRaises(ValueError):

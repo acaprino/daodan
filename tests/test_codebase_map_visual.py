@@ -299,9 +299,16 @@ class FlowEnvelopeTests(unittest.TestCase):
         self.assertEqual(refs["store:db/payments"]["node_type"], "database")
         self.assertNotIn("node_type", refs["store:web state/cart"])
         external = refs["external:card-payment-provider"]
-        self.assertEqual((external["location"], external["node_type"]), ("external", "servizio o API"))
-        self.assertEqual(refs["symbol:server/payments.py::create_payment"]["node_type"], "servizio o API")
-        self.assertEqual(refs["symbol:web/checkout.ts::renderCheckout"]["node_type"], "schermata")
+        self.assertEqual((external["location"], external["species"]), ("external", "servizio o API"))
+        self.assertNotIn("node_type", external)
+        self.assertNotIn("node_type", refs["symbol:server/payments.py::create_payment"])
+        self.assertNotIn("node_type", refs["symbol:web/checkout.ts::renderCheckout"])
+        self.assertEqual(refs["symbol:server/payments.py::create_payment"]["species"], "simbolo")
+        self.assertEqual(refs["symbol:web/checkout.ts::renderCheckout"]["species"], "simbolo")
+        # node_type belongs only to registry entries and stores with a store rule.
+        for item in envelope["entities"]:
+            if "node_type" in item:
+                self.assertTrue(item.get("provenance") == "registry" or item["type"] == "store", item)
         pay = next(flow for flow in envelope["flows"] if flow["entry"] == "symbol:web/checkout.ts::onPayClick")
         self.assertIn("external:card-payment-provider", pay["nodes"])
         self.assertIn(["shop", "POST", "/payments"], [step.get("route") for step in pay["steps"]])

@@ -192,7 +192,7 @@ def build_envelope(run_dir: Path, *, symbols: bool = True) -> dict:
                provenance=module.get("provenance"), status=module.get("status"),
                concrete=node_model.concrete(node_model.ENVELOPE_SPECIES[kind], module.get("nature")),
                languages=module.get("languages"), toolchains=module.get("toolchains"),
-               location="external" if external else "internal", node_type="servizio o API" if external else None,
+               location="external" if external else "internal",
                evidence=[{"path": item.get("path"), "line": item.get("line")} for item in module.get("evidence", [])],
                gaps=list(module.get("gaps", [])))
         if external and not any(item.get("resolved") for item in module.get("evidence", [])):
@@ -526,8 +526,6 @@ def _flows(manifest: Path, entities: dict, by_id: dict, graph: dict, gaps: list,
 
     for name in links["stores"]:
         ref(f"store:{name}")  # a store is a node of the map even when no flow reaches it
-    typed = {entry["symbol"]: "servizio o API" for entry in links["entries"] if entry["kind"] == "rotta"}
-    typed.update({edge["from"]: "schermata" for edge in links["edges"] if edge["type"] == "attiva"})
     out = []
     for entry in links["entries"]:
         # A known handler can write on other paths even when the binding of this control is unproved.
@@ -578,10 +576,6 @@ def _flows(manifest: Path, entities: dict, by_id: dict, graph: dict, gaps: list,
                     **({"variants": variants} if variants else {}),
                     **({"divergences": divs} if divs else {}),
                     "gaps": [{k: gap[k] for k in ("site", "reason")} for gap in flow["gaps"]]})
-    for node, kind in typed.items():
-        target = ref(node)
-        if not entities[target].get("node_type"):
-            entities[target]["node_type"] = kind
     for gap in links["gaps"]:
         gaps.append({"refs": [ref(gap["symbol"])] if gap.get("symbol") else [], "reason": f"flow: {gap['reason']} ({gap['site']})"})
     return out, _link_relations(links)
