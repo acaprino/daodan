@@ -1464,7 +1464,6 @@ dependencies = [
  "tauri",
  "tauri-plugin",
  "tauri-winrt-notification",
- "tempfile",
  "webview2-com",
  "windows-core",
  "windows-sys 0.61.2",
