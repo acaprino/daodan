@@ -26,7 +26,7 @@ export type Scene = {
   ids: ReadonlySet<string>;
 };
 
-export type ImageOf = (mark: string | null | undefined) => string | undefined;
+export type ImageOf = (mark: string | undefined) => string | undefined;
 
 // Wide enough for a group's name beside its count, its steps and its toggle arrow.
 const SIZE = { width: 256, height: 64 };

@@ -8,7 +8,7 @@ import { ENTRY_LABEL, proofLabel, STATUS_LABEL, TYPE_LABEL } from './words.ts';
 export const nodeName = (thing: { kind?: string; name: string }): string =>
   (thing.kind === 'directory' && thing.name === '.' ? 'radice del repository' : thing.name);
 
-export function nodeMeta(node: Pick<ViewNode, 'kind' | 'species' | 'node_type' | 'location' | 'status' | 'freshness'>): string {
+export function nodeMeta(node: Pick<ViewNode, 'kind' | 'species' | 'node_type' | 'status' | 'freshness'> & { location?: string }): string {
   return [
     node.node_type ?? (node.location === 'external' ? node.species : undefined) ?? TYPE_LABEL[node.kind] ?? node.kind,
     node.location === 'external' ? 'esterno' : null,
