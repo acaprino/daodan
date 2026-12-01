@@ -60,9 +60,9 @@ def test_a_class_counts_where_it_is_code(text, language):
     assert detect_language(Path("a.h"), text) == language
 
 
-# A rule reads at most `detect.MAX_CHARS` of a text, and costs in line with what it reads: four times the text, at most eight
+# A rule reads at most `detection.MAX_CHARS` of a text, and costs in line with what it reads: four times the text, at most eight
 # times the time (a quadratic rule would take sixteen). Below 50 ms the ratio is noise, so the text grows until it clears it.
-from daodan.core.languages import detect as detection  # noqa: E402
+from daodan.formats import detection  # noqa: E402
 
 RULE_IDS = ("ts.xml-document", "sql.oracle-words", "sql.anchored-type", "h.syntax-tree")
 UNITS = ("%", "a%", " \n", "create or replace ")

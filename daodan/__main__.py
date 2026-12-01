@@ -2,6 +2,7 @@
 
     daodan app [--work DIR] [--port N]        the standalone app (`--desktop`: as Daodan's window starts it)
     daodan mcp --project DIR | --hook         the MCP server a harness starts, and its refresh hook
+    daodan formats check | build [--gem FILE] the standalone file-format and language-detection module
     daodan snapshot write PROJECT --out DIR   `core/snapshot.py`, as every other tool of `core/`
 
 The tools stay the files they are: this runs one as a module of `daodan.core`. A harness starts this in the
@@ -23,6 +24,10 @@ NAME = re.compile(r"[a-z][a-z0-9_]*")
 def main(argv: list[str] | None = None) -> None:
     words = sys.argv[1:] if argv is None else argv
     name = NAMES.get(words[0], words[0].replace("-", "_")) if words else ""
+    if name == "formats":
+        from daodan.core import languages  # binds Daodan's sha256-pinned tree-sitter loader on header.PARSER
+        from daodan.formats import catalog
+        raise SystemExit(catalog.main(words[1:], supported=languages.SUPPORTED_LANGUAGES, prog="daodan formats"))
     script = CORE / f"{name}.py"
     if not NAME.fullmatch(name) or not script.is_file():
         print(__doc__, file=sys.stderr)

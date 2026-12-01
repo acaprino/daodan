@@ -79,13 +79,14 @@ BUNDLES = "/project-model/engine"  # on the volume: where the binaries' archive 
 IN = "/mnt/daodan-in"  # where a sandbox sees its run's folder of the volume, and nothing else of it
 VM = {"vm_runtime": True}  # the `experimental_options` of a VM Sandbox (client 1.5: no `runtime` argument yet)
 
-SCRIPTS, DATA = "daodan/core", "daodan/data"
+SCRIPTS, FORMATS, DATA = "daodan/core", "daodan/formats", "daodan/data"
+REMOTE_FORMATS = "/daodan/daodan/formats"
 REMOTE_DATA = "/daodan/daodan/data"  # the scripts read it beside their folder (`service_registry.REGISTRY`)
 # what a round uploads, each with its path in the repository: DAODAN_SCRIPTS names the tool's scripts to run when
 # not the checkout's (a committed copy while files are edited), with the data beside them; the driver itself goes
 # with its function
 _scripts = Path(os.environ.get("DAODAN_SCRIPTS") or REPO / SCRIPTS)
-UPLOADED = ((_scripts, SCRIPTS), (_scripts.parent / "data", DATA),
+UPLOADED = ((_scripts, SCRIPTS), (_scripts.parent / "formats", FORMATS), (_scripts.parent / "data", DATA),
             (HERE / "fixtures", "tests/fixtures/benchmarks/project-model/fixtures"),
             (HERE / "score.py", "tests/fixtures/benchmarks/project-model/score.py"),
             (HERE / "modal_pipeline.py", "tests/fixtures/benchmarks/project-model/modal_pipeline.py"))
@@ -97,9 +98,10 @@ image = (modal.Image.debian_slim(python_version="3.13")
 if LOCAL:
     image = (image.add_local_file(_scripts.parent / "__init__.py", f"{REMOTE_REPO}/daodan/__init__.py")
              .add_local_dir(UPLOADED[0][0], REMOTE_SCRIPTS, ignore=["**/__pycache__/**"])
-             .add_local_dir(UPLOADED[1][0], REMOTE_DATA)
-             .add_local_dir(UPLOADED[2][0], f"{REMOTE_PM}/fixtures")
-             .add_local_file(UPLOADED[3][0], f"{REMOTE_PM}/score.py"))
+             .add_local_dir(UPLOADED[1][0], REMOTE_FORMATS, ignore=["**/__pycache__/**"])
+             .add_local_dir(UPLOADED[2][0], REMOTE_DATA)
+             .add_local_dir(UPLOADED[3][0], f"{REMOTE_PM}/fixtures")
+             .add_local_file(UPLOADED[4][0], f"{REMOTE_PM}/score.py"))
     if os.environ.get("DAODAN_FOLDER"):  # a folder of this PC as one more case (`--folder-out`)
         image = image.add_local_dir(os.environ["DAODAN_FOLDER"], REMOTE_FOLDER,
                                     ignore=["**/__pycache__/**", "**/node_modules/**", "**/.git/**"])

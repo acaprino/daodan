@@ -113,7 +113,7 @@ def _image():
         .add_local_file(ROOT / "tools/enry_facts.go", "/opt/enryfacts/main.go", copy=True)
         .run_commands(GO_FACTS)
         .env({"DAODAN_SCRIPTS": "/daodan/map/core", "LINGUIST_DATA": DATA, "DAODAN_SHARED_DIR": "/opt/daodan-shared"})
-        # the grammars of C and C++ (what reads a `.h`, `detect/rules/header.py`) are fetched once, here: the offline
+        # the grammars of C and C++ (what reads a `.h`, `daodan/formats/rules/header.py`) are fetched once, here: the offline
         # run has no network, and without a grammar every `.h` answers C, the suffix's language
         .add_local_dir(REPO / "daodan" if LOCAL else Path("/daodan/map"), "/daodan/map", copy=True,
                        ignore=["**/__pycache__/**", "**/tests/**"])

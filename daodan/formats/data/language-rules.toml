@@ -1,7 +1,7 @@
 # The rules that tell apart, by its text, a file whose extension more than one language shares.
 #
 # One card per rule. A rule here asks one question of the text, on literal words: no pattern, no composition.
-# A question that does not fit is a class in `daodan/core/languages/detect/rules/`, with the same card.
+# A question that does not fit is a class in `daodan/formats/rules/`, with the same card.
 #
 #   id          unique, `extension.reason`
 #   extensions  the extensions it is asked for, as `file-formats.json` writes them

@@ -2,12 +2,10 @@
 snapshot records, with which language, and which names it never descends into or opens.
 
 The register is data, kept by hand: what Daodan accepts is Daodan's choice. What Linguist calls each accepted
-extension and file name is beside it, in `data/linguist-catalog.json`, written by `format_catalog.py` from
-Linguist's `languages.yml`; `languages[*].linguist` joins the two. The modules that own each rule bind these values
-under the names their callers already use (`languages.SUPPORTED_EXTENSIONS`, `source_files.DOC_EXTENSIONS`,
-`tree_scope.DEPENDENCY_DIRS`), with the reason of each list beside the name.
+extension and file name is beside it, in `data/linguist-catalog.json`, written by `catalog.py` from Linguist's
+`languages.yml`; `languages[*].linguist` joins the two.
 
-Standard library only: `tree_scope.py` imports it.
+Standard library only: zero dependencies outside `daodan.formats`.
 """
 from __future__ import annotations
 
@@ -15,7 +13,8 @@ import json
 import re
 from pathlib import Path
 
-PATH = Path(__file__).resolve().parent.parent / "data" / "file-formats.json"
+DATA_DIR = Path(__file__).resolve().parent / "data"
+PATH = DATA_DIR / "file-formats.json"
 SCHEMA = "daodan/file-formats/v1"
 
 _register = json.loads(PATH.read_text(encoding="utf-8"))

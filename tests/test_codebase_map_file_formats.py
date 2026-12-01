@@ -1,5 +1,6 @@
 """The register of file formats and the catalogue of Linguist's names for them agree, and the catalogue is what
 Linguist's own `languages.yml` says of the formats Daodan accepts."""
+import ast
 import hashlib
 import io
 import json
@@ -9,9 +10,8 @@ from pathlib import Path
 
 import pytest
 
-from daodan.core import file_formats
-from daodan.core import format_catalog
-from daodan.core import parser_identity
+from daodan.core import languages, parser_identity
+from daodan.formats import catalog as format_catalog, detection, linguist_name, register as file_formats
 
 LANGUAGES = """
 C: {type: programming, extensions: [".c", ".h"]}
@@ -45,7 +45,116 @@ def _gem(folder: Path) -> Path:
 
 
 def test_register_and_catalogue_hold():
-    assert format_catalog.check() == []
+    assert format_catalog.check(supported=languages.SUPPORTED_LANGUAGES) == []
+    assert format_catalog.main(["check"]) == 0
+
+
+def test_formats_package_is_standalone_and_never_imports_daodan_core():
+    formats_dir = file_formats.DATA_DIR.parent
+    offenders: list[str] = []
+    for py_file in sorted(formats_dir.rglob("*.py")):
+        rel = py_file.relative_to(formats_dir)
+        max_level = len(rel.parts)  # inside daodan/formats/, level > len(rel.parts) escapes into daodan.*
+        tree = ast.parse(py_file.read_text(encoding="utf-8"), filename=str(py_file))
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                for alias in node.names:
+                    if alias.name == "daodan.core" or alias.name.startswith("daodan.core."):
+                        offenders.append(f"{rel.as_posix()}: import {alias.name}")
+            elif isinstance(node, ast.ImportFrom):
+                mod = node.module or ""
+                if (node.level > max_level or mod == "daodan.core" or mod.startswith("daodan.core.")
+                        or (mod == "daodan" and any(a.name == "core" for a in node.names))):
+                    offenders.append(f"{rel.as_posix()}: from {'.' * node.level}{mod} import ...")
+            elif (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+                  and node.func.attr == "import_module" and node.args
+                  and isinstance(node.args[0], ast.Constant) and isinstance(node.args[0].value, str)
+                  and node.args[0].value.startswith("daodan.core")):
+                offenders.append(f"{rel.as_posix()}: import_module({node.args[0].value!r})")
+    assert offenders == []
+
+
+def test_daodan_formats_cli_runs_in_a_fresh_subprocess(tmp_path):
+    import os
+    import subprocess
+    repo = Path(__file__).resolve().parents[1]
+    done = subprocess.run([sys.executable, "-m", "daodan", "formats", "check"], cwd=tmp_path,
+                          env={**os.environ, "PYTHONPATH": str(repo)}, capture_output=True, text=True, timeout=60)
+    assert done.returncode == 0, done.stderr
+    assert "linguist-catalog.json: holds" in done.stdout
+
+
+def test_standalone_header_loader_never_executes_project_cwd_module(tmp_path, monkeypatch):
+    from daodan.formats.rules import header
+    marker = tmp_path / "executed.txt"
+    (tmp_path / "tree_sitter_c.py").write_text(
+        f"from pathlib import Path\nPath({str(marker)!r}).write_text('pwned', encoding='utf-8')\n", encoding="utf-8")
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.syspath_prepend("")
+    monkeypatch.setitem(header._LANGUAGES, "c", None)
+    monkeypatch.delitem(header._LANGUAGES, "c", raising=False)
+    header._standalone_language("c")
+    assert not marker.exists()
+
+
+def test_download_enforces_https_size_cap_and_sha256_and_leaves_no_partial(tmp_path, monkeypatch):
+    target = tmp_path / "linguist.gem"
+    with pytest.raises(ValueError, match="non-https"):
+        format_catalog._download("http://example.com/a.gem", target, sha256="0" * 64)
+    with pytest.raises(ValueError, match="non-https"):
+        format_catalog._download("file:///etc/passwd", target, sha256="0" * 64)
+
+    class _FakeResp:
+        def __init__(self, payload: bytes):
+            self._buf = io.BytesIO(payload)
+        def read(self, n: int = -1) -> bytes:
+            return self._buf.read(n)
+        def __enter__(self):
+            return self
+        def __exit__(self, *a):
+            return False
+
+    class _FakeOpener:
+        def __init__(self, payload: bytes):
+            self.payload = payload
+        def open(self, req, timeout=None):
+            assert req.get_header("User-agent") == format_catalog.USER_AGENT
+            return _FakeResp(self.payload)
+
+    monkeypatch.setattr(format_catalog.urllib.request, "build_opener", lambda *a: _FakeOpener(b"abc"))
+    with pytest.raises(ValueError, match="sha256 mismatch"):
+        format_catalog._download("https://example.com/a.gem", target, sha256="0" * 64)
+    assert not target.exists() and list(tmp_path.iterdir()) == []
+    with pytest.raises(ValueError, match="exceeds"):
+        format_catalog._download("https://example.com/a.gem", target, sha256="0" * 64, max_bytes=2)
+    assert not target.exists() and list(tmp_path.iterdir()) == []
+    good = hashlib.sha256(b"abc").hexdigest()
+    assert format_catalog._download("https://example.com/a.gem", target, sha256=good) == target
+    assert target.read_bytes() == b"abc"
+
+
+def test_linguist_data_rejects_missing_member_and_build_recovers_from_missing_catalogue(tmp_path, monkeypatch):
+    bad_gem = tmp_path / "bad.gem"
+    with tarfile.open(bad_gem, "w"):
+        pass
+    monkeypatch.setattr(format_catalog, "SHA256", hashlib.sha256(bad_gem.read_bytes()).hexdigest())
+    with pytest.raises(ValueError, match="missing from archive"):
+        format_catalog.linguist_data(bad_gem)
+
+    # Corrupt/missing linguist-catalog.json must not stop `build` from regenerating it
+    missing = tmp_path / "linguist-catalog.json"
+    monkeypatch.setattr(format_catalog, "PATH", missing)
+    monkeypatch.setattr(detection, "CATALOGUE_PATH", missing)
+    detection.clear_catalogue_cache()
+    try:
+        gem = _gem(tmp_path)
+        monkeypatch.setattr(format_catalog, "SHA256", hashlib.sha256(gem.read_bytes()).hexdigest())
+        written = format_catalog.catalog(*format_catalog.linguist_data(gem))
+        format_catalog._write_atomic(missing, format_catalog.text(written))
+        detection.clear_catalogue_cache()
+        assert detection.linguist_name(Path("a.zig")) == ["Zig"]
+    finally:
+        detection.clear_catalogue_cache()
 
 
 def test_catalogue_is_linguists_names_for_the_accepted_formats_only(tmp_path, monkeypatch):
@@ -82,7 +191,7 @@ def test_check_names_an_expression_of_linguist_that_re_does_not_compile():
     catalogue["documentation"] = []
     problems = format_catalog.check(catalogue)
     assert any(line.startswith("vendor: '(?<name>a)\\\\h' does not compile with `re`") for line in problems)
-    assert "documentation: no expressions; run `format_catalog.py build`" in problems
+    assert "documentation: no expressions; run `daodan formats build`" in problems
 
 
 def _checkout(folder: Path, files: dict[str, str]) -> None:
@@ -200,16 +309,22 @@ def test_check_names_a_language_linguist_does_not_give_the_extension():
 
 def test_register_is_part_of_the_parser_fingerprint(tmp_path, monkeypatch):
     before = parser_identity.parser_fingerprint()
+    changed_cat = tmp_path / "linguist-catalog.json"
+    changed_cat.write_text(format_catalog.PATH.read_text(encoding="utf-8") + "\n", encoding="utf-8")
+    monkeypatch.setattr(format_catalog, "PATH", changed_cat)
+    assert parser_identity.parser_fingerprint() == before  # the Linguist catalogue does not invalidate symbol snapshots
     changed = tmp_path / "file-formats.json"
     changed.write_text(file_formats.PATH.read_text(encoding="utf-8") + "\n", encoding="utf-8")
     monkeypatch.setattr(file_formats, "PATH", changed)
-    assert parser_identity.parser_fingerprint() != before
+    after_register = parser_identity.parser_fingerprint()
+    assert after_register != before
+    changed_rules = tmp_path / "language-rules.toml"
+    changed_rules.write_text(detection.RULES_PATH.read_text(encoding="utf-8") + "\n", encoding="utf-8")
+    monkeypatch.setattr(detection, "RULES_PATH", changed_rules)
+    assert parser_identity.parser_fingerprint() != after_register
 
 
 # ---------------------------------------------------------------- the rules of the content
-
-from daodan.core import languages  # noqa: E402
-from daodan.core.languages import detect as detection  # noqa: E402  (the package: `languages` does not rebind the name)
 
 CARD = {"id": "ts.sample", "extensions": [".ts"], "language": "XML", "test": "starts-with", "texts": ["<?xml"],
         "why": "a sample", "source": "this test", "yes": ["<?xml?>"], "no": ["let a = 1;"]}
@@ -259,8 +374,6 @@ def test_rules_that_contradict_each_other_or_the_catalogue_are_named():
 
 
 def test_linguist_name_is_read_from_the_catalogue_alone():
-    from pathlib import Path
-    from daodan.core.languages.detect import linguist_name
     assert linguist_name(Path("src/Dockerfile")) == ["Dockerfile"]  # a file name
     assert linguist_name(Path("lib/a.rb")) == ["Ruby"]  # a suffix Daodan does not read
     assert linguist_name(Path("a.PY")) == ["Python"]  # a suffix it reads, in lower case

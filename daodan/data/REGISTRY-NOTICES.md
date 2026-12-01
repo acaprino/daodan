@@ -77,7 +77,7 @@ The marks of the services of AWS, Azure and Google Cloud (an entry of `registry-
 
 ## Linguist (the catalogue of file formats)
 
-`linguist-catalog.json` is built by `daodan/core/format_catalog.py` from `lib/linguist/languages.yml` of the [github-linguist](https://github.com/github-linguist/linguist) gem, at the version and sha256 recorded in the file's `source` field. It keeps, for the extensions and file names of `file-formats.json` only, the names of the languages that list them; no rule, sample or grammar of Linguist is copied.
+`daodan/formats/data/linguist-catalog.json` is built by `daodan/formats/catalog.py` (`python -m daodan.formats build`) from `lib/linguist/languages.yml`, `vendor.yml` and `documentation.yml` of the [github-linguist](https://github.com/github-linguist/linguist) gem, at the version and sha256 recorded in the file's `source` field. It keeps the names and types of Linguist's languages and its path expressions as a static initial base alongside `daodan/formats/data/file-formats.json`; no rule, sample, code or grammar of Linguist is copied or executed.
 
 ```
 Copyright (c) 2017 GitHub, Inc.

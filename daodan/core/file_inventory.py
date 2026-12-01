@@ -24,9 +24,8 @@ import tempfile
 from pathlib import Path
 
 from daodan.core.languages import detect_language
-from daodan.core.languages.detect import linguist_name, linguist_type
 from daodan.core.snapshot_store import SnapshotWriter, _plain
-from daodan.core import format_catalog
+from daodan.formats import catalog as format_catalog, linguist_name, linguist_type
 from daodan.core.source_files import (git_attributes, git_binary, git_info, is_inventory_path, iter_walked, MAX_FILE_BYTES,
                           relative_to_root, repo_root, scope_record)
 from daodan.core.tree_scope import READ_DOT_DIRECTORIES, Perimeter
