@@ -1,0 +1,3896 @@
+{
+  "case": "bank-of-anthos",
+  "models_requested": [
+    "gemini-4-hydrogen"
+  ],
+  "source": {
+    "repo": "https://github.com/GoogleCloudPlatform/bank-of-anthos",
+    "commit": "db35fea9fd090150e2398106aadb475576f80d94",
+    "licence": "Apache-2.0",
+    "why": "several services in two languages (Python and Java) that call each other over HTTP with a signed token, two databases, and a load generator"
+  },
+  "run_commands": "preselected",
+  "prep": {
+    "manifest": "/work/project/.daodan/map/runs/sysmap/snapshot/manifest.sqlite",
+    "seconds": 387.3,
+    "secretlint_ready": true,
+    "files_count": 402,
+    "pipeline": {
+      "recognize_stack": {
+        "technologies": 33,
+        "tools": [
+          "cypressci",
+          "docker",
+          "gunicorn",
+          "junit-jupiter",
+          "locust",
+          "maven",
+          "mockito",
+          "pytest",
+          "python",
+          "renovate",
+          "terraform"
+        ],
+        "path": "/work/project/.daodan/map/runs/sysmap/snapshot/stack.json"
+      },
+      "find_modules": {
+        "modules": 12,
+        "graph": "/work/project/.daodan/map/runs/sysmap/snapshot/modules.json",
+        "action": "none",
+        "units": 11,
+        "gaps": 24,
+        "premap": "/work/project/.daodan/map/runs/sysmap/snapshot/premap.json",
+        "technologies": 33
+      },
+      "find_entry_points": {
+        "entry_points": "/work/project/.daodan/map/runs/sysmap/snapshot/entry-points.json",
+        "gaps": 3
+      },
+      "link_calls": {
+        "pass": true,
+        "manifest_digest": "036bb743f493be79d1a453bb621ca636573ac7237d47b6995c3c444b2afda556",
+        "languages": {
+          "stylesheet": {
+            "state": "fresh",
+            "engine": "stylesheet@964d8a304562"
+          },
+          "python": {
+            "state": "fresh",
+            "engine": "scip-python@0.6.8"
+          },
+          "java": {
+            "state": "fresh",
+            "engine": "scip-java@0.14.2"
+          },
+          "javascript": {
+            "state": "fresh",
+            "engine": "scip-typescript@0.6.2"
+          }
+        },
+        "engines": {
+          "stylesheet": {
+            "engine": "stylesheet@964d8a304562",
+            "available": true,
+            "languages": {
+              "stylesheet": {
+                "state": "fresh"
+              }
+            },
+            "indexer": {
+              "name": "codebase-map stylesheet.py + @eslint/css-tree + typescript + tailwindcss + codebase-map css_packages.js",
+              "peak_mb": 64,
+              "seconds": 7.5,
+              "version": "964d8a304562",
+              "versions": "d3b60340f552 + 4.1.3 + 6.0.3 + None + dc4a31328ff5"
+            },
+            "seconds": 8.8
+          },
+          "scip-python": {
+            "engine": "scip-python@0.6.8",
+            "available": true,
+            "languages": {
+              "python": {
+                "state": "fresh"
+              }
+            },
+            "indexer": {
+              "name": "scip-python",
+              "peak_mb": 345,
+              "seconds": 2.6,
+              "version": "0.6.8"
+            },
+            "gaps": [
+              {
+                "detail": "sqlalchemy==1.4.54 is not installed: Using Python 3.14.6 environment at: c01fba3f225eea6c × No solution found when resolving dependencies: ╰─▶ Because sqlalchemy==1.4.54 has no usable wheels and you require sqlalchemy==1.4.54, we can conclude that your requirements are unsatisfiable. hint: Wheels are required for `sqlalchemy` because building from source is disabled for all packages (i.e., with `--no-build`)",
+                "kind": "restore_failed",
+                "manager": "uv",
+                "package": "sqlalchemy==1.4.54",
+                "path": "."
+              }
+            ],
+            "seconds": 17.9
+          },
+          "scip-java": {
+            "engine": "scip-java@0.14.2",
+            "available": true,
+            "languages": {
+              "java": {
+                "state": "fresh"
+              }
+            },
+            "indexer": {
+              "name": "scip-java",
+              "peak_mb": 1628,
+              "seconds": 11.3,
+              "version": "0.14.2"
+            },
+            "gaps": [
+              {
+                "detail": "extras/cloudsql/kubernetes-manifests/jwt-secret.yaml is a file Daodan never reads (its name speaks of secrets and it holds a generated value) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing",
+                "kind": "file_withheld",
+                "path": "extras/cloudsql/kubernetes-manifests/jwt-secret.yaml"
+              },
+              {
+                "detail": "extras/jwt/jwt-secret.yaml is a file Daodan never reads (its name speaks of secrets and it holds a generated value) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing",
+                "kind": "file_withheld",
+                "path": "extras/jwt/jwt-secret.yaml"
+              },
+              {
+                "detail": "iac/acm-multienv-cicd-anthos-autopilot/base/jwt-secret.yaml is a file Daodan never reads (its name speaks of secrets and it holds a generated value) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing",
+                "kind": "file_withheld",
+                "path": "iac/acm-multienv-cicd-anthos-autopilot/base/jwt-secret.yaml"
+              }
+            ],
+            "seconds": 63.7
+          },
+          "scip-typescript": {
+            "engine": "scip-typescript@0.6.2",
+            "available": true,
+            "languages": {
+              "javascript": {
+                "state": "fresh"
+              }
+            },
+            "indexer": {
+              "name": "scip-typescript",
+              "peak_mb": 472,
+              "seconds": 5.1,
+              "types": [
+                "@types/node@24.19.4"
+              ],
+              "version": "0.6.2"
+            },
+            "gaps": [
+              {
+                "detail": "extras/cloudsql/kubernetes-manifests/jwt-secret.yaml is a file Daodan never reads (its name speaks of secrets and it holds a generated value) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing",
+                "kind": "file_withheld",
+                "path": "extras/cloudsql/kubernetes-manifests/jwt-secret.yaml"
+              },
+              {
+                "detail": "extras/jwt/jwt-secret.yaml is a file Daodan never reads (its name speaks of secrets and it holds a generated value) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing",
+                "kind": "file_withheld",
+                "path": "extras/jwt/jwt-secret.yaml"
+              },
+              {
+                "detail": "iac/acm-multienv-cicd-anthos-autopilot/base/jwt-secret.yaml is a file Daodan never reads (its name speaks of secrets and it holds a generated value) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing",
+                "kind": "file_withheld",
+                "path": "iac/acm-multienv-cicd-anthos-autopilot/base/jwt-secret.yaml"
+              }
+            ],
+            "seconds": 6.7
+          }
+        },
+        "started_at": "2026-12-01T11:42:21Z",
+        "pipeline_complete": true,
+        "available": true,
+        "finished_at": "2026-12-01T11:43:58Z"
+      },
+      "run_and_observe": {
+        "languages": {
+          "stylesheet": {
+            "state": "no-observer",
+            "reason": "no observer runs this language's tests"
+          },
+          "javascript": {
+            "state": "not-run",
+            "reason": "no package.json of the project declares a test script (`scripts.test`): nothing is observed"
+          },
+          "java": {
+            "state": "observed",
+            "sites": 520,
+            "edges": 520,
+            "closed": 0
+          },
+          "python": {
+            "state": "observed",
+            "sites": 535,
+            "edges": 557,
+            "closed": 176
+          }
+        },
+        "app": {
+          "state": "ran",
+          "apps": 11,
+          "kept": 0
+        }
+      },
+      "assemble_graph": {
+        "languages": {
+          "java": {
+            "state": "fresh",
+            "engine": "scip-java@0.14.2",
+            "coverage": {
+              "sites": 1865,
+              "answered": {
+                "external": 985,
+                "project-callable": 179,
+                "project-value": 701
+              },
+              "holes": {},
+              "uncertain": 0,
+              "externals": {
+                "maven jdk@17": 241,
+                "maven maven/org.mockito/mockito-core@5.23.0": 190,
+                "maven maven/org.springframework/spring-web@6.2.19": 159,
+                "maven maven/org.apache.logging.log4j/log4j-api@2.26.1": 134,
+                "maven maven/org.junit.jupiter/junit-jupiter-api@5.12.2": 101,
+                "maven maven/com.auth0/java-jwt@4.6.1": 61,
+                "maven maven/com.google.guava/guava@33.7.1-jre": 56,
+                "maven maven/io.micrometer/micrometer-registry-stackdriver@1.15.12": 15,
+                "maven maven/com.google.cloud/google-cloud-core@2.64.1": 9,
+                "maven .@.": 6,
+                "maven maven/org.springframework.data/spring-data-commons@3.5.13": 5,
+                "maven maven/org.springframework.boot/spring-boot@3.5.16": 4,
+                "maven maven/io.micrometer/micrometer-core@1.15.12": 3,
+                "maven maven/org.springframework/spring-tx@6.2.19": 1
+              },
+              "files": {
+                "snapshot": 35,
+                "indexed": 35,
+                "missing": []
+              },
+              "state": "lower-bound",
+              "observed": {
+                "resolver": "dynamic-record-jvm@1",
+                "at": "2026-12-01T11:45:06.008425Z",
+                "tests": [
+                  {
+                    "root": "",
+                    "runner": "mvn",
+                    "state": "ran",
+                    "tool": "maven",
+                    "argv": [
+                      "mvn",
+                      "-B",
+                      "-o",
+                      "-fae",
+                      "-Dmaven.test.failure.ignore=true",
+                      "test"
+                    ],
+                    "exit_code": 0,
+                    "tests": 38,
+                    "failures": 0,
+                    "errors": 0,
+                    "skipped": 0,
+                    "jvms": 3
+                  }
+                ],
+                "recorded": 595,
+                "placed": 595,
+                "joined": 520,
+                "unjoined": {},
+                "agree": 517,
+                "wider": 0,
+                "mocked": 75,
+                "conflicts": {
+                  "count": 0,
+                  "examples": []
+                },
+                "files": {
+                  "executed": 10,
+                  "not_executed": [
+                    "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceCache.java",
+                    "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderApplication.java",
+                    "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/JWTVerifierGenerator.java",
+                    "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/Transaction.java",
+                    "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/JWTVerifierGenerator.java",
+                    "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterApplication.java",
+                    "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/Transaction.java",
+                    "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/JWTVerifierGenerator.java",
+                    "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/Transaction.java",
+                    "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionCache.java",
+                    "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryApplication.java",
+                    "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/JWTVerifierGenerator.java",
+                    "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithApplication.java",
+                    "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java",
+                    "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerReader.java",
+                    "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerReaderCache.java",
+                    "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/Transaction.java",
+                    "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/TransactionValidator.java"
+                  ]
+                },
+                "sites": 520,
+                "edges": 520,
+                "closed": {}
+              }
+            }
+          },
+          "javascript": {
+            "state": "fresh",
+            "engine": "scip-typescript@0.6.2",
+            "coverage": {
+              "sites": 820,
+              "answered": {
+                "external": 99,
+                "project-callable": 39,
+                "project-value": 148
+              },
+              "holes": {
+                "Element declares no such member: only execution knows it": {
+                  "count": 6,
+                  "examples": [
+                    "src/frontend/static/scripts/index.js:25 checkValidity",
+                    "src/frontend/static/scripts/index.js:35 reset",
+                    "src/frontend/static/scripts/index.js:47 checkValidity"
+                  ]
+                },
+                "a member of a value of type any: only execution knows it": {
+                  "count": 456,
+                  "examples": [
+                    ".github/workflows/ui-tests/cypress/integration/create_spec.js:17 env",
+                    ".github/workflows/ui-tests/cypress/integration/create_spec.js:21 visit",
+                    ".github/workflows/ui-tests/cypress/integration/create_spec.js:22 get"
+                  ]
+                },
+                "no-occurrence": {
+                  "count": 72,
+                  "examples": [
+                    ".github/workflows/ui-tests/cypress/integration/create_spec.js:19 describe",
+                    ".github/workflows/ui-tests/cypress/integration/create_spec.js:20 it",
+                    ".github/workflows/ui-tests/cypress/integration/create_spec.js:27 it"
+                  ]
+                }
+              },
+              "uncertain": 0,
+              "externals": {
+                "npm typescript@6.0.3": 97,
+                "npm @types/node@24.19.4": 2
+              },
+              "files": {
+                "snapshot": 11,
+                "indexed": 11,
+                "missing": []
+              },
+              "state": "lower-bound"
+            }
+          },
+          "python": {
+            "state": "fresh",
+            "engine": "scip-python@0.6.8",
+            "coverage": {
+              "sites": 1814,
+              "answered": {
+                "external": 814,
+                "observed": 176,
+                "project-callable": 99,
+                "project-value": 595
+              },
+              "holes": {
+                "a member of a value the checker types Unknown: only execution knows it": {
+                  "count": 81,
+                  "examples": [
+                    "extras/postgres-hpa/helm-postgres-ha/pgpool-operator/pgpool.py:24 startup",
+                    "extras/postgres-hpa/helm-postgres-ha/pgpool-operator/pgpool.py:33 startup",
+                    "extras/postgres-hpa/helm-postgres-ha/pgpool-operator/pgpool.py:34 OperatorSettings"
+                  ]
+                },
+                "dangling-local": {
+                  "count": 1,
+                  "examples": [
+                    "src/frontend/frontend.py:363 format"
+                  ]
+                },
+                "the checker binds the function exit and scip-python names nothing there": {
+                  "count": 2,
+                  "examples": [
+                    "src/accounts/contacts/contacts.py:223 exit",
+                    "src/accounts/userservice/userservice.py:248 exit"
+                  ]
+                },
+                "the checker binds the function found and scip-python names nothing there": {
+                  "count": 1,
+                  "examples": [
+                    "src/frontend/frontend.py:545 found"
+                  ]
+                },
+                "the checker binds the method __init__ and scip-python names nothing there": {
+                  "count": 1,
+                  "examples": [
+                    "src/frontend/traced_thread_pool_executor.py:26 __init__"
+                  ]
+                },
+                "the checker binds the method format and scip-python names nothing there": {
+                  "count": 10,
+                  "examples": [
+                    "src/frontend/frontend.py:251 format",
+                    "src/frontend/frontend.py:258 format",
+                    "src/frontend/frontend.py:318 format"
+                  ]
+                },
+                "the checker binds the method result and scip-python names nothing there": {
+                  "count": 2,
+                  "examples": [
+                    "src/frontend/frontend.py:150 result",
+                    "src/frontend/frontend.py:152 result"
+                  ]
+                },
+                "the checker binds the method submit and scip-python names nothing there": {
+                  "count": 2,
+                  "examples": [
+                    "src/frontend/traced_thread_pool_executor.py:40 submit",
+                    "src/frontend/traced_thread_pool_executor.py:46 submit"
+                  ]
+                },
+                "undefined-project-symbol": {
+                  "count": 30,
+                  "examples": [
+                    "extras/postgres-hpa/helm-postgres-ha/pgpool-operator/pgpool.py:22 Lock",
+                    "extras/postgres-hpa/helm-postgres-ha/pgpool-operator/pgpool.py:30 Lock",
+                    "extras/postgres-hpa/helm-postgres-ha/pgpool-operator/pgpool.py:93 ApiException"
+                  ]
+                }
+              },
+              "uncertain": 0,
+              "externals": {
+                "python python-stdlib@3.11": 371,
+                "python Flask@3.1.3": 193,
+                "python Werkzeug@3.1.8": 133,
+                "python requests@2.34.2": 34,
+                "python locust@2.46.6": 20,
+                "python opentelemetry-api@1.44.0": 12,
+                "python PyJWT@2.14.0": 10,
+                "python pycryptodome@3.23.0": 8,
+                "python opentelemetry-sdk@1.44.0": 6,
+                "python opentelemetry-instrumentation-flask@0.65b0": 6,
+                "python bleach@6.4.0": 4,
+                "python opentelemetry-instrumentation@0.65b0": 4,
+                "python opentelemetry-exporter-gcp-trace@1.15.0": 3,
+                "python opentelemetry-propagator-gcp@1.15.0": 3,
+                "python bcrypt@5.0.0": 3,
+                "python opentelemetry-instrumentation-sqlalchemy@0.65b0": 2,
+                "python opentelemetry-instrumentation-requests@0.65b0": 1,
+                "python opentelemetry-instrumentation-jinja2@0.65b0": 1
+              },
+              "files": {
+                "snapshot": 20,
+                "indexed": 20,
+                "missing": []
+              },
+              "state": "lower-bound",
+              "observed": {
+                "resolver": "dynamic-record-python@1",
+                "at": "2026-12-01T11:45:22.093668Z",
+                "tests": [
+                  {
+                    "root": "src/accounts/contacts",
+                    "runner": "pytest",
+                    "declared_in": "src/accounts/contacts/pyproject.toml#tool.pytest.ini_options",
+                    "python_request": {
+                      "version": "3.14",
+                      "declared_in": "src/accounts/contacts/.python-version"
+                    },
+                    "state": "ran",
+                    "exit_code": 0,
+                    "seconds": 4,
+                    "python": "3.14.6",
+                    "processes": 1
+                  },
+                  {
+                    "root": "src/accounts/userservice",
+                    "runner": "pytest",
+                    "declared_in": "src/accounts/userservice/pyproject.toml#tool.pytest.ini_options",
+                    "python_request": {
+                      "version": "3.14",
+                      "declared_in": "src/accounts/userservice/.python-version"
+                    },
+                    "state": "ran",
+                    "exit_code": 0,
+                    "seconds": 5,
+                    "python": "3.14.6",
+                    "processes": 1
+                  }
+                ],
+                "recorded": 676,
+                "placed": 552,
+                "joined": 535,
+                "unjoined": {
+                  "BINARY_OP": 4,
+                  "COMPARE_OP": 3,
+                  "ClassDef": 6,
+                  "GET_ITER": 1,
+                  "GeneratorExp": 5,
+                  "LOAD_ATTR": 75,
+                  "STORE_ATTR": 18,
+                  "WITH_EXCEPT_START": 1,
+                  "decorator": 11
+                },
+                "agree": 359,
+                "wider": 0,
+                "mocked": 17,
+                "conflicts": {
+                  "count": 0,
+                  "examples": []
+                },
+                "files": {
+                  "executed": 10,
+                  "not_executed": [
+                    "extras/postgres-hpa/helm-postgres-ha/pgpool-operator/pgpool.py",
+                    "src/frontend/api_call.py",
+                    "src/frontend/frontend.py",
+                    "src/frontend/traced_thread_pool_executor.py",
+                    "src/loadgenerator/locustfile.py"
+                  ]
+                },
+                "sites": 535,
+                "edges": 557,
+                "closed": {
+                  "a member of a value the checker types Unknown: only execution knows it": 31,
+                  "a member the checker types Any (a dynamic attribute, `__getattr__`): only execution knows it": 24,
+                  "dangling-local": 4,
+                  "the checker binds the method assertEqual and scip-python names nothing there": 66,
+                  "the checker binds the method assertIsNone and scip-python names nothing there": 1,
+                  "the checker binds the method assertRaises and scip-python names nothing there": 1,
+                  "the checker binds the method format and scip-python names nothing there": 24,
+                  "undefined-project-symbol": 25
+                }
+              }
+            }
+          },
+          "stylesheet": {
+            "state": "fresh",
+            "engine": "stylesheet@964d8a304562",
+            "coverage": {
+              "sites": 657,
+              "answered": {
+                "external": 3,
+                "project-value": 208
+              },
+              "holes": {
+                "no-font-face": {
+                  "count": 1,
+                  "examples": [
+                    "src/frontend/static/styles/cymbal.css:18 Roboto"
+                  ]
+                },
+                "no-rule": {
+                  "count": 436,
+                  "examples": [
+                    "src/frontend/static/scripts/index.js:29 .was-validated",
+                    "src/frontend/static/scripts/index.js:36 .was-validated",
+                    "src/frontend/static/scripts/index.js:51 .was-validated"
+                  ]
+                },
+                "unresolved-import": {
+                  "count": 9,
+                  "examples": [
+                    "src/frontend/templates/index.html:377 static/scripts/index.js",
+                    "src/frontend/templates/login.html:94 static/scripts/login.js",
+                    "src/frontend/templates/shared/html_head.html:14 static/styles/cymbal.css"
+                  ]
+                }
+              },
+              "uncertain": 208,
+              "externals": {
+                "cdn fonts.googleapis.com@unknown": 2,
+                "npm bootstrap-material-design@4.1.1": 1
+              },
+              "files": {
+                "snapshot": 20,
+                "indexed": 20,
+                "missing": []
+              },
+              "state": "lower-bound"
+            }
+          }
+        },
+        "routes": {
+          "offered": 21,
+          "called": 0,
+          "linked": 0,
+          "observed": 0
+        },
+        "no_analyzer": {
+          "sql": 3
+        }
+      }
+    },
+    "gaps": [
+      {
+        "step": "find_modules",
+        "analyzer": null,
+        "detail": "extras/cloudsql/kubernetes-manifests/jwt-secret.yaml is a file Daodan never reads (its name speaks of secrets and it holds a generated value) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing",
+        "kind": "file_withheld",
+        "path": "extras/cloudsql/kubernetes-manifests/jwt-secret.yaml",
+        "source": "renovate@44.239.1"
+      },
+      {
+        "step": "find_modules",
+        "analyzer": null,
+        "detail": "extras/jwt/jwt-secret.yaml is a file Daodan never reads (its name speaks of secrets and it holds a generated value) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing",
+        "kind": "file_withheld",
+        "path": "extras/jwt/jwt-secret.yaml",
+        "source": "renovate@44.239.1"
+      },
+      {
+        "step": "find_modules",
+        "analyzer": null,
+        "detail": "iac/acm-multienv-cicd-anthos-autopilot/base/jwt-secret.yaml is a file Daodan never reads (its name speaks of secrets and it holds a generated value) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing",
+        "kind": "file_withheld",
+        "path": "iac/acm-multienv-cicd-anthos-autopilot/base/jwt-secret.yaml",
+        "source": "renovate@44.239.1"
+      },
+      {
+        "step": "find_modules",
+        "analyzer": null,
+        "detail": "extras/cloudsql/kubernetes-manifests/jwt-secret.yaml is a file Daodan never reads (its name speaks of secrets and it holds a generated value) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing",
+        "kind": "file_withheld",
+        "path": "extras/cloudsql/kubernetes-manifests/jwt-secret.yaml",
+        "source": "buildkit@v0.34.2"
+      },
+      {
+        "step": "find_modules",
+        "analyzer": null,
+        "detail": "extras/jwt/jwt-secret.yaml is a file Daodan never reads (its name speaks of secrets and it holds a generated value) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing",
+        "kind": "file_withheld",
+        "path": "extras/jwt/jwt-secret.yaml",
+        "source": "buildkit@v0.34.2"
+      },
+      {
+        "step": "find_modules",
+        "analyzer": null,
+        "detail": "iac/acm-multienv-cicd-anthos-autopilot/base/jwt-secret.yaml is a file Daodan never reads (its name speaks of secrets and it holds a generated value) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing",
+        "kind": "file_withheld",
+        "path": "iac/acm-multienv-cicd-anthos-autopilot/base/jwt-secret.yaml",
+        "source": "buildkit@v0.34.2"
+      },
+      {
+        "step": "find_modules",
+        "analyzer": null,
+        "detail": "extras/cloudsql/kubernetes-manifests/jwt-secret.yaml is a file Daodan never reads (its name speaks of secrets and it holds a generated value) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing",
+        "kind": "file_withheld",
+        "path": "extras/cloudsql/kubernetes-manifests/jwt-secret.yaml",
+        "source": "uv@0.11.28"
+      },
+      {
+        "step": "find_modules",
+        "analyzer": null,
+        "detail": "extras/jwt/jwt-secret.yaml is a file Daodan never reads (its name speaks of secrets and it holds a generated value) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing",
+        "kind": "file_withheld",
+        "path": "extras/jwt/jwt-secret.yaml",
+        "source": "uv@0.11.28"
+      },
+      {
+        "step": "find_modules",
+        "analyzer": null,
+        "detail": "iac/acm-multienv-cicd-anthos-autopilot/base/jwt-secret.yaml is a file Daodan never reads (its name speaks of secrets and it holds a generated value) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing",
+        "kind": "file_withheld",
+        "path": "iac/acm-multienv-cicd-anthos-autopilot/base/jwt-secret.yaml",
+        "source": "uv@0.11.28"
+      },
+      {
+        "step": "find_modules",
+        "analyzer": null,
+        "detail": "extras/cloudsql/kubernetes-manifests/jwt-secret.yaml is a file Daodan never reads (its name speaks of secrets and it holds a generated value) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing",
+        "kind": "file_withheld",
+        "path": "extras/cloudsql/kubernetes-manifests/jwt-secret.yaml",
+        "source": "make@4.3"
+      },
+      {
+        "step": "find_modules",
+        "analyzer": null,
+        "detail": "extras/jwt/jwt-secret.yaml is a file Daodan never reads (its name speaks of secrets and it holds a generated value) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing",
+        "kind": "file_withheld",
+        "path": "extras/jwt/jwt-secret.yaml",
+        "source": "make@4.3"
+      },
+      {
+        "step": "find_modules",
+        "analyzer": null,
+        "detail": "iac/acm-multienv-cicd-anthos-autopilot/base/jwt-secret.yaml is a file Daodan never reads (its name speaks of secrets and it holds a generated value) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing",
+        "kind": "file_withheld",
+        "path": "iac/acm-multienv-cicd-anthos-autopilot/base/jwt-secret.yaml",
+        "source": "make@4.3"
+      },
+      {
+        "step": "find_modules",
+        "analyzer": null,
+        "detail": "make -pn: Makefile:102: *** PROJECT_ID is undefined.  Stop.",
+        "kind": "model_partial",
+        "path": ".",
+        "source": "make@4.3"
+      },
+      {
+        "step": "find_modules",
+        "analyzer": null,
+        "detail": "extras/cloudsql/kubernetes-manifests/jwt-secret.yaml is a file Daodan never reads (its name speaks of secrets and it holds a generated value) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing",
+        "kind": "file_withheld",
+        "path": "extras/cloudsql/kubernetes-manifests/jwt-secret.yaml",
+        "source": "maven@3.10.0"
+      },
+      {
+        "step": "find_modules",
+        "analyzer": null,
+        "detail": "extras/jwt/jwt-secret.yaml is a file Daodan never reads (its name speaks of secrets and it holds a generated value) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing",
+        "kind": "file_withheld",
+        "path": "extras/jwt/jwt-secret.yaml",
+        "source": "maven@3.10.0"
+      },
+      {
+        "step": "find_modules",
+        "analyzer": null,
+        "detail": "iac/acm-multienv-cicd-anthos-autopilot/base/jwt-secret.yaml is a file Daodan never reads (its name speaks of secrets and it holds a generated value) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing",
+        "kind": "file_withheld",
+        "path": "iac/acm-multienv-cicd-anthos-autopilot/base/jwt-secret.yaml",
+        "source": "maven@3.10.0"
+      },
+      {
+        "step": "find_modules",
+        "analyzer": null,
+        "detail": "8 JavaScript files that no unit of kind npm-package holds",
+        "files": 8,
+        "kind": "code_outside_units",
+        "language": "JavaScript",
+        "path": ".github/workflows/ui-tests",
+        "source": "premap@daodan/premap/v1"
+      },
+      {
+        "step": "find_modules",
+        "analyzer": null,
+        "detail": "3 JavaScript files that no unit of kind npm-package holds",
+        "files": 3,
+        "kind": "code_outside_units",
+        "language": "JavaScript",
+        "path": "src/frontend/static/scripts",
+        "source": "premap@daodan/premap/v1"
+      },
+      {
+        "step": "find_modules",
+        "analyzer": null,
+        "detail": "1 Python files that no unit of kind python-project holds",
+        "files": 1,
+        "kind": "code_outside_units",
+        "language": "Python",
+        "path": "extras/postgres-hpa/helm-postgres-ha/pgpool-operator",
+        "source": "premap@daodan/premap/v1"
+      },
+      {
+        "step": "find_modules",
+        "analyzer": null,
+        "detail": "1 Batchfile files and no analyzer lists the language: their code is in no graph",
+        "files": 1,
+        "kind": "no_analyzer",
+        "language": "Batchfile",
+        "source": "premap@daodan/premap/v1"
+      },
+      {
+        "step": "find_modules",
+        "analyzer": null,
+        "detail": "7 Dockerfile files and no analyzer lists the language: their code is in no graph",
+        "files": 7,
+        "kind": "no_analyzer",
+        "language": "Dockerfile",
+        "source": "premap@daodan/premap/v1"
+      },
+      {
+        "step": "find_modules",
+        "analyzer": null,
+        "detail": "30 HCL files and no analyzer lists the language: their code is in no graph",
+        "files": 30,
+        "kind": "no_analyzer",
+        "language": "HCL",
+        "source": "premap@daodan/premap/v1"
+      },
+      {
+        "step": "find_modules",
+        "analyzer": null,
+        "detail": "1 Makefile files and no analyzer lists the language: their code is in no graph",
+        "files": 1,
+        "kind": "no_analyzer",
+        "language": "Makefile",
+        "source": "premap@daodan/premap/v1"
+      },
+      {
+        "step": "find_modules",
+        "analyzer": null,
+        "detail": "15 Shell files and no analyzer lists the language: their code is in no graph",
+        "files": 15,
+        "kind": "no_analyzer",
+        "language": "Shell",
+        "source": "premap@daodan/premap/v1"
+      },
+      {
+        "step": "find_entry_points",
+        "analyzer": null,
+        "detail": "extras/cloudsql/kubernetes-manifests/jwt-secret.yaml is a file Daodan never reads (its name speaks of secrets and it holds a generated value) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing",
+        "kind": "file_withheld",
+        "path": "extras/cloudsql/kubernetes-manifests/jwt-secret.yaml",
+        "source": "noir@1.5.0"
+      },
+      {
+        "step": "find_entry_points",
+        "analyzer": null,
+        "detail": "extras/jwt/jwt-secret.yaml is a file Daodan never reads (its name speaks of secrets and it holds a generated value) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing",
+        "kind": "file_withheld",
+        "path": "extras/jwt/jwt-secret.yaml",
+        "source": "noir@1.5.0"
+      },
+      {
+        "step": "find_entry_points",
+        "analyzer": null,
+        "detail": "iac/acm-multienv-cicd-anthos-autopilot/base/jwt-secret.yaml is a file Daodan never reads (its name speaks of secrets and it holds a generated value) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing",
+        "kind": "file_withheld",
+        "path": "iac/acm-multienv-cicd-anthos-autopilot/base/jwt-secret.yaml",
+        "source": "noir@1.5.0"
+      },
+      {
+        "step": "link_calls",
+        "analyzer": "scip-python",
+        "detail": "sqlalchemy==1.4.54 is not installed: Using Python 3.14.6 environment at: c01fba3f225eea6c × No solution found when resolving dependencies: ╰─▶ Because sqlalchemy==1.4.54 has no usable wheels and you require sqlalchemy==1.4.54, we can conclude that your requirements are unsatisfiable. hint: Wheels are required for `sqlalchemy` because building from source is disabled for all packages (i.e., with `--no-build`)",
+        "kind": "restore_failed",
+        "manager": "uv",
+        "package": "sqlalchemy==1.4.54",
+        "path": "."
+      },
+      {
+        "step": "link_calls",
+        "analyzer": "scip-java",
+        "detail": "extras/cloudsql/kubernetes-manifests/jwt-secret.yaml is a file Daodan never reads (its name speaks of secrets and it holds a generated value) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing",
+        "kind": "file_withheld",
+        "path": "extras/cloudsql/kubernetes-manifests/jwt-secret.yaml"
+      },
+      {
+        "step": "link_calls",
+        "analyzer": "scip-java",
+        "detail": "extras/jwt/jwt-secret.yaml is a file Daodan never reads (its name speaks of secrets and it holds a generated value) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing",
+        "kind": "file_withheld",
+        "path": "extras/jwt/jwt-secret.yaml"
+      },
+      {
+        "step": "link_calls",
+        "analyzer": "scip-java",
+        "detail": "iac/acm-multienv-cicd-anthos-autopilot/base/jwt-secret.yaml is a file Daodan never reads (its name speaks of secrets and it holds a generated value) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing",
+        "kind": "file_withheld",
+        "path": "iac/acm-multienv-cicd-anthos-autopilot/base/jwt-secret.yaml"
+      },
+      {
+        "step": "link_calls",
+        "analyzer": "scip-typescript",
+        "detail": "extras/cloudsql/kubernetes-manifests/jwt-secret.yaml is a file Daodan never reads (its name speaks of secrets and it holds a generated value) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing",
+        "kind": "file_withheld",
+        "path": "extras/cloudsql/kubernetes-manifests/jwt-secret.yaml"
+      },
+      {
+        "step": "link_calls",
+        "analyzer": "scip-typescript",
+        "detail": "extras/jwt/jwt-secret.yaml is a file Daodan never reads (its name speaks of secrets and it holds a generated value) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing",
+        "kind": "file_withheld",
+        "path": "extras/jwt/jwt-secret.yaml"
+      },
+      {
+        "step": "link_calls",
+        "analyzer": "scip-typescript",
+        "detail": "iac/acm-multienv-cicd-anthos-autopilot/base/jwt-secret.yaml is a file Daodan never reads (its name speaks of secrets and it holds a generated value) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing",
+        "kind": "file_withheld",
+        "path": "iac/acm-multienv-cicd-anthos-autopilot/base/jwt-secret.yaml"
+      },
+      {
+        "step": "run_and_observe",
+        "analyzer": null,
+        "kind": "no-observer",
+        "language": "stylesheet",
+        "detail": "stylesheet: no observer runs its tests, so its graph holds no observed edge"
+      },
+      {
+        "step": "run_and_observe",
+        "analyzer": "dynamic-record-javascript",
+        "kind": "no_test_command",
+        "detail": "no package.json of the project declares a test script (`scripts.test`): nothing is observed"
+      },
+      {
+        "step": "run_and_observe",
+        "analyzer": "dynamic-record-jvm",
+        "kind": "file_withheld",
+        "path": "extras/cloudsql/kubernetes-manifests/jwt-secret.yaml",
+        "detail": "extras/cloudsql/kubernetes-manifests/jwt-secret.yaml is a file Daodan never reads (its name speaks of secrets and it holds a generated value) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing"
+      },
+      {
+        "step": "run_and_observe",
+        "analyzer": "dynamic-record-jvm",
+        "kind": "file_withheld",
+        "path": "extras/jwt/jwt-secret.yaml",
+        "detail": "extras/jwt/jwt-secret.yaml is a file Daodan never reads (its name speaks of secrets and it holds a generated value) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing"
+      },
+      {
+        "step": "run_and_observe",
+        "analyzer": "dynamic-record-jvm",
+        "kind": "file_withheld",
+        "path": "iac/acm-multienv-cicd-anthos-autopilot/base/jwt-secret.yaml",
+        "detail": "iac/acm-multienv-cicd-anthos-autopilot/base/jwt-secret.yaml is a file Daodan never reads (its name speaks of secrets and it holds a generated value) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing"
+      },
+      {
+        "step": "run_and_observe",
+        "analyzer": "dynamic-record-jvm",
+        "kind": "sites_ambiguous",
+        "detail": "2 observed call sites share their line with another call of the same name, so the reference each answers is unknown and they are not placed: src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/TransactionValidator.java:86 equals, src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/TransactionValidator.java:92 equals"
+      },
+      {
+        "step": "run_and_observe",
+        "analyzer": "dynamic-record-python",
+        "kind": "file_withheld",
+        "path": "extras/cloudsql/kubernetes-manifests/jwt-secret.yaml",
+        "detail": "extras/cloudsql/kubernetes-manifests/jwt-secret.yaml is a file Daodan never reads (its name speaks of secrets and it holds a generated value) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing"
+      },
+      {
+        "step": "run_and_observe",
+        "analyzer": "dynamic-record-python",
+        "kind": "file_withheld",
+        "path": "extras/jwt/jwt-secret.yaml",
+        "detail": "extras/jwt/jwt-secret.yaml is a file Daodan never reads (its name speaks of secrets and it holds a generated value) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing"
+      },
+      {
+        "step": "run_and_observe",
+        "analyzer": "dynamic-record-python",
+        "kind": "file_withheld",
+        "path": "iac/acm-multienv-cicd-anthos-autopilot/base/jwt-secret.yaml",
+        "detail": "iac/acm-multienv-cicd-anthos-autopilot/base/jwt-secret.yaml is a file Daodan never reads (its name speaks of secrets and it holds a generated value) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing"
+      },
+      {
+        "step": "run_and_observe",
+        "analyzer": "dynamic-record-python",
+        "kind": "recorder_unverified",
+        "path": "src/accounts/contacts",
+        "detail": "python -m pytest --continue-on-collection-errors in src/accounts/contacts ran on Python 3.14.6: the recorder is verified on CPython 3.12 and 3.13, and may misplace a with block's exit on another"
+      },
+      {
+        "step": "run_and_observe",
+        "analyzer": "dynamic-record-python",
+        "kind": "recorder_unverified",
+        "path": "src/accounts/userservice",
+        "detail": "python -m pytest --continue-on-collection-errors in src/accounts/userservice ran on Python 3.14.6: the recorder is verified on CPython 3.12 and 3.13, and may misplace a with block's exit on another"
+      },
+      {
+        "step": "run_and_observe",
+        "analyzer": "app",
+        "kind": "file_withheld",
+        "path": "extras/cloudsql/kubernetes-manifests/jwt-secret.yaml",
+        "detail": "extras/cloudsql/kubernetes-manifests/jwt-secret.yaml is a file Daodan never reads (its name speaks of secrets and it holds a generated value) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing"
+      },
+      {
+        "step": "run_and_observe",
+        "analyzer": "app",
+        "kind": "file_withheld",
+        "path": "extras/jwt/jwt-secret.yaml",
+        "detail": "extras/jwt/jwt-secret.yaml is a file Daodan never reads (its name speaks of secrets and it holds a generated value) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing"
+      },
+      {
+        "step": "run_and_observe",
+        "analyzer": "app",
+        "kind": "file_withheld",
+        "path": "iac/acm-multienv-cicd-anthos-autopilot/base/jwt-secret.yaml",
+        "detail": "iac/acm-multienv-cicd-anthos-autopilot/base/jwt-secret.yaml is a file Daodan never reads (its name speaks of secrets and it holds a generated value) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing"
+      },
+      {
+        "step": "run_and_observe",
+        "analyzer": "app",
+        "kind": "host_denied",
+        "host": "registry-1.docker.io",
+        "port": "443",
+        "declared_in": [],
+        "detail": "registry-1.docker.io:443 was refused: the user blocked it or said no to it"
+      },
+      {
+        "step": "run_and_observe",
+        "analyzer": "app",
+        "kind": "file_withheld",
+        "path": "extras/cloudsql/kubernetes-manifests/jwt-secret.yaml",
+        "detail": "extras/cloudsql/kubernetes-manifests/jwt-secret.yaml is a file Daodan never reads (its name speaks of secrets and it holds a generated value) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing"
+      },
+      {
+        "step": "run_and_observe",
+        "analyzer": "app",
+        "kind": "file_withheld",
+        "path": "extras/jwt/jwt-secret.yaml",
+        "detail": "extras/jwt/jwt-secret.yaml is a file Daodan never reads (its name speaks of secrets and it holds a generated value) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing"
+      },
+      {
+        "step": "run_and_observe",
+        "analyzer": "app",
+        "kind": "file_withheld",
+        "path": "iac/acm-multienv-cicd-anthos-autopilot/base/jwt-secret.yaml",
+        "detail": "iac/acm-multienv-cicd-anthos-autopilot/base/jwt-secret.yaml is a file Daodan never reads (its name speaks of secrets and it holds a generated value) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing"
+      },
+      {
+        "step": "run_and_observe",
+        "analyzer": "app",
+        "kind": "host_denied",
+        "host": "registry-1.docker.io",
+        "port": "443",
+        "declared_in": [],
+        "detail": "registry-1.docker.io:443 was refused: the user blocked it or said no to it"
+      },
+      {
+        "step": "run_and_observe",
+        "analyzer": "app",
+        "kind": "file_withheld",
+        "path": "extras/cloudsql/kubernetes-manifests/jwt-secret.yaml",
+        "detail": "extras/cloudsql/kubernetes-manifests/jwt-secret.yaml is a file Daodan never reads (its name speaks of secrets and it holds a generated value) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing"
+      },
+      {
+        "step": "run_and_observe",
+        "analyzer": "app",
+        "kind": "file_withheld",
+        "path": "extras/jwt/jwt-secret.yaml",
+        "detail": "extras/jwt/jwt-secret.yaml is a file Daodan never reads (its name speaks of secrets and it holds a generated value) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing"
+      },
+      {
+        "step": "run_and_observe",
+        "analyzer": "app",
+        "kind": "file_withheld",
+        "path": "iac/acm-multienv-cicd-anthos-autopilot/base/jwt-secret.yaml",
+        "detail": "iac/acm-multienv-cicd-anthos-autopilot/base/jwt-secret.yaml is a file Daodan never reads (its name speaks of secrets and it holds a generated value) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing"
+      },
+      {
+        "step": "run_and_observe",
+        "analyzer": "app",
+        "kind": "host_denied",
+        "host": "registry-1.docker.io",
+        "port": "443",
+        "declared_in": [],
+        "detail": "registry-1.docker.io:443 was refused: the user blocked it or said no to it"
+      },
+      {
+        "step": "run_and_observe",
+        "analyzer": "app",
+        "kind": "file_withheld",
+        "path": "extras/cloudsql/kubernetes-manifests/jwt-secret.yaml",
+        "detail": "extras/cloudsql/kubernetes-manifests/jwt-secret.yaml is a file Daodan never reads (its name speaks of secrets and it holds a generated value) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing"
+      },
+      {
+        "step": "run_and_observe",
+        "analyzer": "app",
+        "kind": "file_withheld",
+        "path": "extras/jwt/jwt-secret.yaml",
+        "detail": "extras/jwt/jwt-secret.yaml is a file Daodan never reads (its name speaks of secrets and it holds a generated value) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing"
+      },
+      {
+        "step": "run_and_observe",
+        "analyzer": "app",
+        "kind": "file_withheld",
+        "path": "iac/acm-multienv-cicd-anthos-autopilot/base/jwt-secret.yaml",
+        "detail": "iac/acm-multienv-cicd-anthos-autopilot/base/jwt-secret.yaml is a file Daodan never reads (its name speaks of secrets and it holds a generated value) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing"
+      },
+      {
+        "step": "run_and_observe",
+        "analyzer": "app",
+        "kind": "host_denied",
+        "host": "registry-1.docker.io",
+        "port": "443",
+        "declared_in": [],
+        "detail": "registry-1.docker.io:443 was refused: the user blocked it or said no to it"
+      },
+      {
+        "step": "run_and_observe",
+        "analyzer": "app",
+        "kind": "host_denied",
+        "host": "ghcr.io",
+        "port": "443",
+        "declared_in": [],
+        "detail": "ghcr.io:443 was refused: the user blocked it or said no to it"
+      },
+      {
+        "step": "run_and_observe",
+        "analyzer": "app",
+        "kind": "file_withheld",
+        "path": "extras/cloudsql/kubernetes-manifests/jwt-secret.yaml",
+        "detail": "extras/cloudsql/kubernetes-manifests/jwt-secret.yaml is a file Daodan never reads (its name speaks of secrets and it holds a generated value) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing"
+      },
+      {
+        "step": "run_and_observe",
+        "analyzer": "app",
+        "kind": "file_withheld",
+        "path": "extras/jwt/jwt-secret.yaml",
+        "detail": "extras/jwt/jwt-secret.yaml is a file Daodan never reads (its name speaks of secrets and it holds a generated value) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing"
+      },
+      {
+        "step": "run_and_observe",
+        "analyzer": "app",
+        "kind": "file_withheld",
+        "path": "iac/acm-multienv-cicd-anthos-autopilot/base/jwt-secret.yaml",
+        "detail": "iac/acm-multienv-cicd-anthos-autopilot/base/jwt-secret.yaml is a file Daodan never reads (its name speaks of secrets and it holds a generated value) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing"
+      },
+      {
+        "step": "run_and_observe",
+        "analyzer": "app",
+        "kind": "host_denied",
+        "host": "ghcr.io",
+        "port": "443",
+        "declared_in": [],
+        "detail": "ghcr.io:443 was refused: the user blocked it or said no to it"
+      },
+      {
+        "step": "run_and_observe",
+        "analyzer": "app",
+        "kind": "host_denied",
+        "host": "registry-1.docker.io",
+        "port": "443",
+        "declared_in": [],
+        "detail": "registry-1.docker.io:443 was refused: the user blocked it or said no to it"
+      },
+      {
+        "step": "run_and_observe",
+        "analyzer": "app",
+        "kind": "file_withheld",
+        "path": "extras/cloudsql/kubernetes-manifests/jwt-secret.yaml",
+        "detail": "extras/cloudsql/kubernetes-manifests/jwt-secret.yaml is a file Daodan never reads (its name speaks of secrets and it holds a generated value) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing"
+      },
+      {
+        "step": "run_and_observe",
+        "analyzer": "app",
+        "kind": "file_withheld",
+        "path": "extras/jwt/jwt-secret.yaml",
+        "detail": "extras/jwt/jwt-secret.yaml is a file Daodan never reads (its name speaks of secrets and it holds a generated value) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing"
+      },
+      {
+        "step": "run_and_observe",
+        "analyzer": "app",
+        "kind": "file_withheld",
+        "path": "iac/acm-multienv-cicd-anthos-autopilot/base/jwt-secret.yaml",
+        "detail": "iac/acm-multienv-cicd-anthos-autopilot/base/jwt-secret.yaml is a file Daodan never reads (its name speaks of secrets and it holds a generated value) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing"
+      },
+      {
+        "step": "run_and_observe",
+        "analyzer": "app",
+        "kind": "host_denied",
+        "host": "registry-1.docker.io",
+        "port": "443",
+        "declared_in": [],
+        "detail": "registry-1.docker.io:443 was refused: the user blocked it or said no to it"
+      },
+      {
+        "step": "run_and_observe",
+        "analyzer": "app",
+        "kind": "file_withheld",
+        "path": "extras/cloudsql/kubernetes-manifests/jwt-secret.yaml",
+        "detail": "extras/cloudsql/kubernetes-manifests/jwt-secret.yaml is a file Daodan never reads (its name speaks of secrets and it holds a generated value) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing"
+      },
+      {
+        "step": "run_and_observe",
+        "analyzer": "app",
+        "kind": "file_withheld",
+        "path": "extras/jwt/jwt-secret.yaml",
+        "detail": "extras/jwt/jwt-secret.yaml is a file Daodan never reads (its name speaks of secrets and it holds a generated value) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing"
+      },
+      {
+        "step": "run_and_observe",
+        "analyzer": "app",
+        "kind": "file_withheld",
+        "path": "iac/acm-multienv-cicd-anthos-autopilot/base/jwt-secret.yaml",
+        "detail": "iac/acm-multienv-cicd-anthos-autopilot/base/jwt-secret.yaml is a file Daodan never reads (its name speaks of secrets and it holds a generated value) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing"
+      },
+      {
+        "step": "run_and_observe",
+        "analyzer": "app",
+        "kind": "host_denied",
+        "host": "registry-1.docker.io",
+        "port": "443",
+        "declared_in": [],
+        "detail": "registry-1.docker.io:443 was refused: the user blocked it or said no to it"
+      },
+      {
+        "step": "run_and_observe",
+        "analyzer": "app",
+        "kind": "host_denied",
+        "host": "ghcr.io",
+        "port": "443",
+        "declared_in": [],
+        "detail": "ghcr.io:443 was refused: the user blocked it or said no to it"
+      },
+      {
+        "step": "run_and_observe",
+        "analyzer": "app",
+        "kind": "file_withheld",
+        "path": "extras/cloudsql/kubernetes-manifests/jwt-secret.yaml",
+        "detail": "extras/cloudsql/kubernetes-manifests/jwt-secret.yaml is a file Daodan never reads (its name speaks of secrets and it holds a generated value) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing"
+      },
+      {
+        "step": "run_and_observe",
+        "analyzer": "app",
+        "kind": "file_withheld",
+        "path": "extras/jwt/jwt-secret.yaml",
+        "detail": "extras/jwt/jwt-secret.yaml is a file Daodan never reads (its name speaks of secrets and it holds a generated value) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing"
+      },
+      {
+        "step": "run_and_observe",
+        "analyzer": "app",
+        "kind": "file_withheld",
+        "path": "iac/acm-multienv-cicd-anthos-autopilot/base/jwt-secret.yaml",
+        "detail": "iac/acm-multienv-cicd-anthos-autopilot/base/jwt-secret.yaml is a file Daodan never reads (its name speaks of secrets and it holds a generated value) and only the .env files Git tracks reach the copy: the copy leaves it out, and what reads it there finds nothing"
+      },
+      {
+        "step": "run_and_observe",
+        "analyzer": "app",
+        "kind": "image_build_failed",
+        "path": ".github/workflows/ui-tests/Dockerfile",
+        "line": 12,
+        "detail": ".github/workflows/ui-tests/Dockerfile:12: image build failed: o request: Head \"https://registry-1.docker.io/v2/cypress/included/manifests/sha256:128490f34f1f2f7c0bab4dd1dbc4eaf0435ba99fe3e0f538d8ecb98b92e34d0f\": Forbidden | error: failed to solve: cypress/included:13.17.0@sha256:128490f34f1f2f7c0bab4dd1dbc4eaf0435ba99fe3e0f538d8ecb98b92e34d0f: failed to resolve source metadata for docker.io/cypress/included:13.17.0@sha256:128490f34f1f2f7c0bab4dd1dbc4eaf0435ba99fe3e0f538d8ecb98b92e34d0f: failed to do request: Head \"https://registry-1.docker.io/v2/cypress/included/manifests/sha256:128490f34f1f2f7c0bab4dd1dbc4eaf0435ba99fe3e0f538d8ecb98b92e34d0f\": Forbidden"
+      },
+      {
+        "step": "run_and_observe",
+        "analyzer": "app",
+        "kind": "image_build_failed",
+        "path": "src/accounts/accounts-db/Dockerfile",
+        "line": 15,
+        "detail": "src/accounts/accounts-db/Dockerfile:15: image build failed: request: Head \"https://registry-1.docker.io/v2/library/postgres/manifests/sha256:cf78e76683b9ca8c5733cbbdce6c9262b45b6767934dd0a95e671f9a0fc20685\": Forbidden | error: failed to solve: postgres:16.15-alpine@sha256:cf78e76683b9ca8c5733cbbdce6c9262b45b6767934dd0a95e671f9a0fc20685: failed to resolve source metadata for docker.io/library/postgres:16.15-alpine@sha256:cf78e76683b9ca8c5733cbbdce6c9262b45b6767934dd0a95e671f9a0fc20685: failed to do request: Head \"https://registry-1.docker.io/v2/library/postgres/manifests/sha256:cf78e76683b9ca8c5733cbbdce6c9262b45b6767934dd0a95e671f9a0fc20685\": Forbidden"
+      },
+      {
+        "step": "run_and_observe",
+        "analyzer": "app",
+        "kind": "image_build_failed",
+        "path": "src/accounts/contacts/Dockerfile",
+        "line": 16,
+        "detail": "src/accounts/contacts/Dockerfile:16: image build failed: led to do request: Head \"https://registry-1.docker.io/v2/library/python/manifests/sha256:cad9a2c871761c413caa6fdd6441c783451e740a48aaeba60ae62a8b53525ef6\": Forbidden | error: failed to solve: python:3.14.7-slim@sha256:cad9a2c871761c413caa6fdd6441c783451e740a48aaeba60ae62a8b53525ef6: failed to resolve source metadata for docker.io/library/python:3.14.7-slim@sha256:cad9a2c871761c413caa6fdd6441c783451e740a48aaeba60ae62a8b53525ef6: failed to do request: Head \"https://registry-1.docker.io/v2/library/python/manifests/sha256:cad9a2c871761c413caa6fdd6441c783451e740a48aaeba60ae62a8b53525ef6\": Forbidden"
+      },
+      {
+        "step": "run_and_observe",
+        "analyzer": "app",
+        "kind": "image_build_failed",
+        "path": "src/accounts/userservice/Dockerfile",
+        "line": 17,
+        "detail": "src/accounts/userservice/Dockerfile:17: image build failed: ocker.io/library/python:3.14.7-slim@sha256:cad9a2c871761c413caa6fdd6441c783451e740a48aaeba60ae62a8b53525ef6 | #3 ERROR: failed to do request: Head \"https://ghcr.io/v2/astral-sh/uv/manifests/latest\": Forbidden | #2 ERROR: failed to do request: Head \"https://registry-1.docker.io/v2/library/python/manifests/sha256:cad9a2c871761c413caa6fdd6441c783451e740a48aaeba60ae62a8b53525ef6\": Forbidden | error: failed to solve: ghcr.io/astral-sh/uv:latest: failed to resolve source metadata for ghcr.io/astral-sh/uv:latest: failed to do request: Head \"https://ghcr.io/v2/astral-sh/uv/manifests/latest\": Forbidden"
+      },
+      {
+        "step": "run_and_observe",
+        "analyzer": "app",
+        "kind": "image_build_failed",
+        "path": "src/frontend/Dockerfile",
+        "line": 17,
+        "detail": "src/frontend/Dockerfile:17: image build failed: ocker.io/library/python:3.14.7-slim@sha256:cad9a2c871761c413caa6fdd6441c783451e740a48aaeba60ae62a8b53525ef6 | #3 ERROR: failed to do request: Head \"https://ghcr.io/v2/astral-sh/uv/manifests/latest\": Forbidden | #2 ERROR: failed to do request: Head \"https://registry-1.docker.io/v2/library/python/manifests/sha256:cad9a2c871761c413caa6fdd6441c783451e740a48aaeba60ae62a8b53525ef6\": Forbidden | error: failed to solve: ghcr.io/astral-sh/uv:latest: failed to resolve source metadata for ghcr.io/astral-sh/uv:latest: failed to do request: Head \"https://ghcr.io/v2/astral-sh/uv/manifests/latest\": Forbidden"
+      },
+      {
+        "step": "run_and_observe",
+        "analyzer": "app",
+        "kind": "app_not_started",
+        "path": "src/ledger/balancereader/pom.xml#build.plugins.spring-boot-maven-plugin",
+        "detail": "mvn -f ../../.. -pl org.springframework.boot:balancereader spring-boot:run in src/ledger/balancereader exited with code 1 before its port answered: --------------------------------------- | [ERROR] Failed to execute goal org.springframework.boot:spring-boot-maven-plugin:3.5.16:run (default-cli) on project balancereader: Process terminated with exit code: 1 -> [Help 1] | [ERROR] | [ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch. | [ERROR] Re-run Maven using the -X switch to enable full debug logging. | [ERROR] | [ERROR] For more information about the errors and possible solutions, please read the following articles: | [ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoExecutionException"
+      },
+      {
+        "step": "run_and_observe",
+        "analyzer": "app",
+        "kind": "image_build_failed",
+        "path": "src/ledger/ledger-db/Dockerfile",
+        "line": 15,
+        "detail": "src/ledger/ledger-db/Dockerfile:15: image build failed: request: Head \"https://registry-1.docker.io/v2/library/postgres/manifests/sha256:cf78e76683b9ca8c5733cbbdce6c9262b45b6767934dd0a95e671f9a0fc20685\": Forbidden | error: failed to solve: postgres:16.15-alpine@sha256:cf78e76683b9ca8c5733cbbdce6c9262b45b6767934dd0a95e671f9a0fc20685: failed to resolve source metadata for docker.io/library/postgres:16.15-alpine@sha256:cf78e76683b9ca8c5733cbbdce6c9262b45b6767934dd0a95e671f9a0fc20685: failed to do request: Head \"https://registry-1.docker.io/v2/library/postgres/manifests/sha256:cf78e76683b9ca8c5733cbbdce6c9262b45b6767934dd0a95e671f9a0fc20685\": Forbidden"
+      },
+      {
+        "step": "run_and_observe",
+        "analyzer": "app",
+        "kind": "app_not_started",
+        "path": "src/ledger/ledgerwriter/pom.xml#build.plugins.spring-boot-maven-plugin",
+        "detail": "mvn -f ../../.. -pl org.springframework.boot:ledgerwriter spring-boot:run in src/ledger/ledgerwriter exited with code 1 before its port answered: ---------------------------------------- | [ERROR] Failed to execute goal org.springframework.boot:spring-boot-maven-plugin:3.5.16:run (default-cli) on project ledgerwriter: Process terminated with exit code: 1 -> [Help 1] | [ERROR] | [ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch. | [ERROR] Re-run Maven using the -X switch to enable full debug logging. | [ERROR] | [ERROR] For more information about the errors and possible solutions, please read the following articles: | [ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoExecutionException"
+      },
+      {
+        "step": "run_and_observe",
+        "analyzer": "app",
+        "kind": "app_not_started",
+        "path": "src/ledger/transactionhistory/pom.xml#build.plugins.spring-boot-maven-plugin",
+        "detail": "mvn -f ../../.. -pl org.springframework.boot:transactionhistory spring-boot:run in src/ledger/transactionhistory exited with code 1 before its port answered: ---------------------------------- | [ERROR] Failed to execute goal org.springframework.boot:spring-boot-maven-plugin:3.5.16:run (default-cli) on project transactionhistory: Process terminated with exit code: 1 -> [Help 1] | [ERROR] | [ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch. | [ERROR] Re-run Maven using the -X switch to enable full debug logging. | [ERROR] | [ERROR] For more information about the errors and possible solutions, please read the following articles: | [ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoExecutionException"
+      },
+      {
+        "step": "run_and_observe",
+        "analyzer": "app",
+        "kind": "app_not_started",
+        "path": "src/ledgermonolith/pom.xml#build.plugins.spring-boot-maven-plugin",
+        "detail": "mvn -f ../.. -pl org.springframework.boot:ledgermonolith spring-boot:run in src/ledgermonolith exited with code 1 before its port answered: -------------------------------------- | [ERROR] Failed to execute goal org.springframework.boot:spring-boot-maven-plugin:3.5.16:run (default-cli) on project ledgermonolith: Process terminated with exit code: 1 -> [Help 1] | [ERROR] | [ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch. | [ERROR] Re-run Maven using the -X switch to enable full debug logging. | [ERROR] | [ERROR] For more information about the errors and possible solutions, please read the following articles: | [ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoExecutionException"
+      },
+      {
+        "step": "run_and_observe",
+        "analyzer": "app",
+        "kind": "image_build_failed",
+        "path": "src/loadgenerator/Dockerfile",
+        "line": 17,
+        "detail": "src/loadgenerator/Dockerfile:17: image build failed: ocker.io/library/python:3.14.7-slim@sha256:cad9a2c871761c413caa6fdd6441c783451e740a48aaeba60ae62a8b53525ef6 | #3 ERROR: failed to do request: Head \"https://ghcr.io/v2/astral-sh/uv/manifests/latest\": Forbidden | #2 ERROR: failed to do request: Head \"https://registry-1.docker.io/v2/library/python/manifests/sha256:cad9a2c871761c413caa6fdd6441c783451e740a48aaeba60ae62a8b53525ef6\": Forbidden | error: failed to solve: ghcr.io/astral-sh/uv:latest: failed to resolve source metadata for ghcr.io/astral-sh/uv:latest: failed to do request: Head \"https://ghcr.io/v2/astral-sh/uv/manifests/latest\": Forbidden"
+      },
+      {
+        "step": "assemble_graph",
+        "analyzer": null,
+        "kind": "files-not-executed",
+        "count": 18,
+        "files": [
+          "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceCache.java",
+          "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderApplication.java",
+          "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/JWTVerifierGenerator.java",
+          "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/Transaction.java",
+          "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/JWTVerifierGenerator.java",
+          "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterApplication.java",
+          "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/Transaction.java",
+          "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/JWTVerifierGenerator.java",
+          "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/Transaction.java",
+          "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionCache.java",
+          "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryApplication.java",
+          "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/JWTVerifierGenerator.java",
+          "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithApplication.java",
+          "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java",
+          "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerReader.java",
+          "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerReaderCache.java",
+          "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/Transaction.java",
+          "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/TransactionValidator.java"
+        ],
+        "detail": "java: no test executed 18 files with calls, which stay as the static steps left them: src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceCache.java, src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderApplication.java, src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/JWTVerifierGenerator.java, src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/Transaction.java, src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/JWTVerifierGenerator.java"
+      },
+      {
+        "step": "assemble_graph",
+        "analyzer": null,
+        "kind": "not-observed",
+        "detail": "no edge observed in a run: no package.json of the project declares a test script (`scripts.test`): nothing is observed"
+      },
+      {
+        "step": "assemble_graph",
+        "analyzer": null,
+        "kind": "files-not-executed",
+        "count": 5,
+        "files": [
+          "extras/postgres-hpa/helm-postgres-ha/pgpool-operator/pgpool.py",
+          "src/frontend/api_call.py",
+          "src/frontend/frontend.py",
+          "src/frontend/traced_thread_pool_executor.py",
+          "src/loadgenerator/locustfile.py"
+        ],
+        "detail": "python: no test executed 5 files with calls, which stay as the static steps left them: extras/postgres-hpa/helm-postgres-ha/pgpool-operator/pgpool.py, src/frontend/api_call.py, src/frontend/frontend.py, src/frontend/traced_thread_pool_executor.py, src/loadgenerator/locustfile.py"
+      },
+      {
+        "step": "assemble_graph",
+        "analyzer": null,
+        "kind": "not-observed",
+        "detail": "no edge observed in a run: no observer runs this language's tests"
+      },
+      {
+        "step": "assemble_graph",
+        "analyzer": null,
+        "kind": "no-analyzer",
+        "language": "sql",
+        "files": 3,
+        "detail": "3 sql files are in the snapshot and no analyzer lists the language: no graph"
+      }
+    ],
+    "errors": [],
+    "egress": [
+      {
+        "host": "api.github.com",
+        "port": "443",
+        "tool": "renovate",
+        "decision": "once"
+      },
+      {
+        "host": "maven-central.storage-download.googleapis.com",
+        "port": "443",
+        "tool": "maven",
+        "decision": "once"
+      },
+      {
+        "host": "central.sonatype.com",
+        "port": "443",
+        "tool": "maven",
+        "decision": "once"
+      },
+      {
+        "host": "repository.apache.org",
+        "port": "443",
+        "tool": "maven",
+        "decision": "once"
+      },
+      {
+        "host": "oss.sonatype.org",
+        "port": "443",
+        "tool": "maven",
+        "decision": "once"
+      },
+      {
+        "host": "registry-1.docker.io",
+        "port": "443",
+        "tool": "app",
+        "decision": "no"
+      },
+      {
+        "host": "ghcr.io",
+        "port": "443",
+        "tool": "app",
+        "decision": "no"
+      }
+    ]
+  },
+  "scores": {
+    "gemini-4-hydrogen": {
+      "nodes": {
+        "found": 9,
+        "of": 47,
+        "by_depth": {
+          "0-1": {
+            "found": 0,
+            "of": 20
+          },
+          "2": {
+            "found": 9,
+            "of": 27
+          },
+          "3+": {
+            "found": 0,
+            "of": 0
+          }
+        },
+        "by_type": {
+          "altro": {
+            "found": 0,
+            "of": 6
+          },
+          "applicazione": {
+            "found": 0,
+            "of": 1
+          },
+          "autenticazione": {
+            "found": 0,
+            "of": 1
+          },
+          "database": {
+            "found": 0,
+            "of": 2
+          },
+          "entità": {
+            "found": 0,
+            "of": 8
+          },
+          "funzionalità": {
+            "found": 0,
+            "of": 2
+          },
+          "lavoro a orario": {
+            "found": 3,
+            "of": 3
+          },
+          "schermata": {
+            "found": 1,
+            "of": 4
+          },
+          "servizio o API": {
+            "found": 5,
+            "of": 20
+          }
+        },
+        "missing": [
+          "Bank of Anthos",
+          "Web frontend",
+          "Sign-in screen",
+          "Account overview screen",
+          "OAuth consent screen",
+          "Frontend health and metadata routes",
+          "Session cookies",
+          "User service",
+          "Authentication API",
+          "User service probes",
+          "Contacts service",
+          "Contacts API",
+          "Contacts service probes",
+          "Accounts database",
+          "User",
+          "Contact",
+          "Accounts database seeder",
+          "Balance reader",
+          "Balance cache",
+          "Ledger writer",
+          "Duplicate transaction cache",
+          "Transaction history",
+          "Transaction history cache",
+          "Ledger database",
+          "Transaction",
+          "Ledger database seeder",
+          "Ledger monolith",
+          "Monolith ledger cache",
+          "Load generator",
+          "End-to-end UI tests",
+          "Delivery pipeline",
+          "Google Kubernetes",
+          "Google Compute",
+          "Google Stackdriver",
+          "Cloud Build",
+          "Cloud Artifact Registry",
+          "Cloud Storage",
+          "Github Actions"
+        ]
+      },
+      "apart": {
+        "found": 4,
+        "of": 8
+      },
+      "precision": {
+        "found": 13,
+        "of": 38,
+        "share": 0.342
+      },
+      "single_folder": 0.0,
+      "type": {
+        "same": 7,
+        "of": 13,
+        "share": 0.538
+      },
+      "inside": {
+        "kept": 0,
+        "of_found": 0,
+        "of": 39,
+        "share": 0.0
+      },
+      "services": {
+        "of": 2,
+        "family": 0,
+        "role": 0,
+        "mode": 0
+      },
+      "flows": {
+        "found": 0,
+        "of": 26,
+        "found_names": [],
+        "missing": [
+          "Customer registration",
+          "Customer sign-in",
+          "Customer sign-out",
+          "OAuth authorization and consent",
+          "JWT key loading at startup",
+          "Account overview display",
+          "Payment to a contact",
+          "External funds deposit",
+          "Monolith transaction submission",
+          "Monolith balance and history lookup",
+          "Balance cache polling from ledger",
+          "Transaction history cache polling from ledger",
+          "Monolith cache polling from ledger",
+          "Accounts database initialization and demo seeding",
+          "Ledger database initialization and demo seeding",
+          "Service health and readiness probing",
+          "Distributed trace and metric export",
+          "Cloud instance metadata discovery",
+          "Browser frontend asset loading",
+          "Synthetic load generation",
+          "End-to-end UI verification",
+          "Pull request build, test, and ephemeral deployment",
+          "Manual release build and pull request",
+          "Ledger monolith artifact build and VM deployment",
+          "Terraform configuration validation",
+          "Transaction data consistency across ledger and caches"
+        ],
+        "by_type": {
+          "dati": {
+            "found": 0,
+            "of": 1
+          },
+          "devops": {
+            "found": 0,
+            "of": 5
+          },
+          "funzionale": {
+            "found": 0,
+            "of": 9
+          },
+          "operativo": {
+            "found": 0,
+            "of": 7
+          },
+          "tecnico": {
+            "found": 0,
+            "of": 7
+          }
+        }
+      },
+      "flows_by_nodes": {
+        "found": 0,
+        "of": 26
+      },
+      "flow_type_precision": {
+        "found": 0,
+        "of": 17,
+        "share": 0.0
+      },
+      "flows_depth_1": {
+        "share": 0.299,
+        "of": 26
+      },
+      "entries": {
+        "found": 0,
+        "of": 28
+      },
+      "effects": {
+        "found": 0,
+        "of": 40
+      },
+      "arrows": {
+        "proved": 7,
+        "declared": 20,
+        "proved_share": 0.259,
+        "refused": 0,
+        "total": 27
+      },
+      "reach": {
+        "found": 11,
+        "of": 20
+      }
+    }
+  },
+  "models": [
+    {
+      "model": "gemini-4-hydrogen",
+      "rules_recorded": true,
+      "rules_count": 50,
+      "rules": {
+        "project_rules": true,
+        "rules": [
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "decoratore",
+            "shape": "DisplayName",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "decoratore",
+            "shape": "Test",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "decoratore",
+            "shape": "Override",
+            "source": "modello"
+          },
+          {
+            "entry": "rotta",
+            "link": "ingresso",
+            "reader": "decoratore",
+            "shape": "app.route",
+            "source": "modello"
+          },
+          {
+            "entry": "rotta",
+            "link": "ingresso",
+            "reader": "decoratore",
+            "shape": "GetMapping",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "decoratore",
+            "shape": "Bean",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "decoratore",
+            "shape": "Query",
+            "source": "modello"
+          },
+          {
+            "entry": "orario",
+            "link": "ingresso",
+            "reader": "decoratore",
+            "shape": "task",
+            "source": "modello"
+          },
+          {
+            "entry": "controllo dell'interfaccia",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "*.addEventListener#arg1",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "decoratore",
+            "shape": "ResponseStatus",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "decoratore",
+            "shape": "Autowired",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "decoratore",
+            "shape": "BeforeEach",
+            "source": "modello"
+          },
+          {
+            "entry": "controllo dell'interfaccia",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "document.addEventListener#arg1",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "decoratore",
+            "shape": "Nullable",
+            "source": "modello"
+          },
+          {
+            "entry": "evento del sistema operativo",
+            "link": "ingresso",
+            "reader": "decoratore",
+            "shape": "PreDestroy",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "decoratore",
+            "shape": "patch",
+            "source": "modello"
+          },
+          {
+            "entry": "controllo dell'interfaccia",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "(expr).addEventListener#arg1",
+            "source": "modello"
+          },
+          {
+            "entry": "rotta",
+            "link": "ingresso",
+            "reader": "decoratore",
+            "shape": "PostMapping",
+            "source": "modello"
+          },
+          {
+            "entry": "evento del sistema operativo",
+            "link": "ingresso",
+            "reader": "decoratore",
+            "shape": "atexit.register",
+            "source": "modello"
+          },
+          {
+            "entry": "avvio di un processo",
+            "link": "ingresso",
+            "reader": "decoratore",
+            "shape": "kopf.on.startup",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "*.*.*.update#format_currency",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "*.*.*.update#format_timestamp_day",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "*.*.*.update#format_timestamp_month",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "*.*.error#arg1",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "*.assertRaises#arg1",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "*.submit#arg0",
+            "source": "modello"
+          },
+          {
+            "entry": "nessun ingresso",
+            "link": "ingresso",
+            "reader": "argomento",
+            "shape": "kopf.on.update#when",
+            "source": "modello"
+          },
+          {
+            "entry": "avvio di un processo",
+            "link": "ingresso",
+            "reader": "decoratore",
+            "shape": "kopf.on.login",
+            "source": "modello"
+          },
+          {
+            "entry": "rotta",
+            "link": "ingresso",
+            "reader": "decoratore",
+            "shape": "kopf.on.probe",
+            "source": "modello"
+          },
+          {
+            "entry": "cambio di un dato",
+            "link": "ingresso",
+            "reader": "decoratore",
+            "shape": "kopf.on.update",
+            "source": "modello"
+          },
+          {
+            "in": [
+              "src/accounts/contacts/db.py"
+            ],
+            "key": "part1",
+            "link": "scrive",
+            "node_type": "database",
+            "store": "accounts-db",
+            "written": "self.contacts_table.insert"
+          },
+          {
+            "in": [
+              "src/accounts/contacts/db.py"
+            ],
+            "key": "part1",
+            "link": "legge",
+            "node_type": "database",
+            "store": "accounts-db",
+            "written": "self.contacts_table.select"
+          },
+          {
+            "in": [
+              "src/accounts/userservice/db.py"
+            ],
+            "key": "part1",
+            "link": "scrive",
+            "node_type": "database",
+            "store": "accounts-db",
+            "written": "self.users_table.insert"
+          },
+          {
+            "in": [
+              "src/accounts/userservice/db.py"
+            ],
+            "key": "part1",
+            "link": "legge",
+            "node_type": "database",
+            "store": "accounts-db",
+            "written": "self.users_table.select"
+          },
+          {
+            "callee": "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/TransactionRepository.java::TransactionRepository.findBalance",
+            "key": "part0",
+            "link": "legge",
+            "node_type": "database",
+            "store": "ledger-db"
+          },
+          {
+            "callee": "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/TransactionRepository.java::TransactionRepository.findLatest",
+            "key": "part0",
+            "link": "legge",
+            "node_type": "database",
+            "store": "ledger-db"
+          },
+          {
+            "callee": "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/TransactionRepository.java::TransactionRepository.latestTransactionId",
+            "key": "part0",
+            "link": "legge",
+            "node_type": "database",
+            "store": "ledger-db"
+          },
+          {
+            "in": [
+              "src/ledger/ledgerwriter"
+            ],
+            "key": "part0",
+            "link": "scrive",
+            "node_type": "database",
+            "store": "ledger-db",
+            "written": "transactionRepository.save"
+          },
+          {
+            "callee": "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionRepository.java::TransactionRepository.findForAccount",
+            "key": "part0",
+            "link": "legge",
+            "node_type": "database",
+            "store": "ledger-db"
+          },
+          {
+            "callee": "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionRepository.java::TransactionRepository.findLatest",
+            "key": "part0",
+            "link": "legge",
+            "node_type": "database",
+            "store": "ledger-db"
+          },
+          {
+            "callee": "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionRepository.java::TransactionRepository.latestTransactionId",
+            "key": "part0",
+            "link": "legge",
+            "node_type": "database",
+            "store": "ledger-db"
+          },
+          {
+            "in": [
+              "src/ledgermonolith"
+            ],
+            "key": "part0",
+            "link": "scrive",
+            "node_type": "database",
+            "store": "ledger-db",
+            "written": "transactionRepository.save"
+          },
+          {
+            "callee": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/TransactionRepository.java::TransactionRepository.findBalance",
+            "key": "part0",
+            "link": "legge",
+            "node_type": "database",
+            "store": "ledger-db"
+          },
+          {
+            "callee": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/TransactionRepository.java::TransactionRepository.findForAccount",
+            "key": "part0",
+            "link": "legge",
+            "node_type": "database",
+            "store": "ledger-db"
+          },
+          {
+            "callee": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/TransactionRepository.java::TransactionRepository.findLatest",
+            "key": "part0",
+            "link": "legge",
+            "node_type": "database",
+            "store": "ledger-db"
+          },
+          {
+            "callee": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/TransactionRepository.java::TransactionRepository.latestTransactionId",
+            "key": "part0",
+            "link": "legge",
+            "node_type": "database",
+            "store": "ledger-db"
+          },
+          {
+            "in": [
+              "src/loadgenerator"
+            ],
+            "link": "rotta",
+            "route": {
+              "method": "GET",
+              "path": "arg0",
+              "service": "frontend"
+            },
+            "written": "*.client.get"
+          },
+          {
+            "in": [
+              "src/loadgenerator"
+            ],
+            "link": "rotta",
+            "route": {
+              "method": "POST",
+              "path": "arg0",
+              "service": "frontend"
+            },
+            "written": "*.client.post"
+          },
+          {
+            "in": [
+              "src/ledger/ledgerwriter"
+            ],
+            "link": "rotta",
+            "route": {
+              "method": "GET",
+              "path": "/balances/{}",
+              "service": "balancereader"
+            },
+            "written": "restTemplate.exchange"
+          },
+          {
+            "handler": "arg1",
+            "in": [
+              "src/frontend/static/scripts"
+            ],
+            "link": "attiva",
+            "written": "*.addEventListener"
+          }
+        ],
+        "schema": "daodan/flow-rules/v1"
+      },
+      "sessions": {
+        "rules": {
+          "label": "gemini-4-hydrogen:rules",
+          "model": "gemini-4-hydrogen",
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 960.8,
+          "stderr_tail": "Warning: 256-color support not detected. Using a terminal with at least 256-color support is recommended for a better visual experience.\nWarning: tools.exclude in settings.json is deprecated and will be removed in 1.0. Migrate to Policy Engine: https://geminicli.com/docs/core/policy-engine/\nYOLO mode is enabled. All tool calls will be automatically approved.\nYOLO mode is enabled. All tool calls will be automatically approved.\nRipgrep is not available. Falling back to GrepTool.\nError executing tool mcp_daodan_codebase_map_outline: Error: MCP tool 'codebase_map_outline' reported an error.\nError executing tool mcp_daodan_codebase_map_outline: Error: MCP tool 'codebase_map_outline' reported an error.\nError executing tool mcp_daodan_codebase_map_outline: Error: MCP tool 'codebase_map_outline' reported an error.\nError executing tool mcp_daodan_codebase_map_outline: Error: MCP tool 'codebase_map_outline' reported an error.\nError executing tool mcp_daodan_codebase_map_outline: Error: MCP tool 'codebase_map_outline' reported an error.\nError executing tool mcp_daodan_codebase_map_read: Error: MCP tool 'codebase_map_read' reported an error.\nError executing tool mcp_daodan_codebase_map_read: Error: MCP tool 'codebase_map_read' reported an error.\nError executing tool mcp_daodan_codebase_map_read: Error: MCP tool 'codebase_map_read' reported an error.\nError executing tool mcp_daodan_codebase_map_read: Error: MCP tool 'codebase_map_read' reported an error.\nError executing tool mcp_daodan_codebase_map_read: Error: MCP tool 'codebase_map_read' reported an error.\nError executing tool mcp_daodan_codebase_map_flows: Error: MCP tool 'codebase_map_flows' reported an error.\nError executing tool mcp_daodan_codebase_map_read: Error: MCP tool 'codebase_map_read' reported an error.\n",
+          "events_count": 588,
+          "status": "success",
+          "stats": {
+            "total_tokens": 14918270,
+            "input_tokens": 14810545,
+            "output_tokens": 27119,
+            "cached": 1676378,
+            "input": 13134167,
+            "duration_ms": 958884,
+            "tool_calls": 275,
+            "models": {
+              "gemini-4-hydrogen": {
+                "total_tokens": 14679955,
+                "input_tokens": 14580156,
+                "output_tokens": 26308,
+                "cached": 1676378,
+                "input": 12903778
+              },
+              "gemini-3-flash-preview": {
+                "total_tokens": 161676,
+                "input_tokens": 156126,
+                "output_tokens": 605,
+                "cached": 0,
+                "input": 156126
+              },
+              "gemini-3.1-pro-preview-customtools": {
+                "total_tokens": 76639,
+                "input_tokens": 74263,
+                "output_tokens": 206,
+                "cached": 0,
+                "input": 74263
+              }
+            }
+          },
+          "tool_counts": {
+            "mcp_daodan_codebase_map_modules": 2,
+            "mcp_daodan_codebase_map_stack": 4,
+            "mcp_daodan_codebase_map_flows": 43,
+            "mcp_daodan_codebase_map_outline": 7,
+            "mcp_daodan_codebase_map_read": 203,
+            "mcp_daodan_codebase_map_search": 12,
+            "mcp_daodan_codebase_map_graph": 4
+          },
+          "refused_arrows": null,
+          "errors": [],
+          "final_text": "ncereader`, `transactionhistory`, and `ledgermonolith`)\n  - `ledger-db/transactionRepository` (`writes: 2`, `reads: 0` via `transactionRepository.save` in `ledgerwriter` and `ledgermonolith`)\n- **Routes:** `offered: 21`, `called: 10`, `linked: 8` (`*.client.get|post` in `src/loadgenerator/locustfile.py` and `restTemplate.exchange` in `src/ledger/ledgerwriter`).\n\n### Unresolved / Ambiguous Gaps (Not Guessed)\n- **Computed URLs (`rotta: route not a literal`):** `src/frontend/api_call.py:45` (`ApiCall.make_call`) and `src/frontend/frontend.py:334, 364, 445, 494, 531, 587, 691, 707` construct request URLs at runtime from `app.config[...]` / environment variables, query parameter `redirect_uri`, or GCP metadata URL concatenation.\n- **Ambiguous route handlers (`several handlers`):**\n  - `src/ledger/ledgerwriter/.../LedgerWriterController.java:215` (`GET /balances/{}`): matches both `BalanceReaderController.getBalance` and `LedgerMonolithController.getBalance` because Java `@GetMapping` annotations are extracted by `noir` with service `*` and are not matched as call-site `written` rules.\n  - `src/loadgenerator/locustfile.py:81` (`GET /login`): matches both `src/frontend/frontend.py::create_app.login_page` and `src/accounts/userservice/userservice.py::create_app.login` because Flask `@app.route(..., methods=['POST'])` methods cannot be extracted from keyword-argument lists by `route.method` rules without misclassifying `POST` endpoints.\n- **Unmatched store key unification:** `ledger-db` accesses use distinct field names (`transactionRepository.save` vs `dbRepo.*`), and `scrive`/`legge` `key` rules require AST-derived key specs (`part0`) rather than a static string literal, so writes (`ledger-db/transactionRepository`) and reads (`ledger-db/dbRepo`) remain under separate keys.\n- **Non-code entry declarations:** `.github/workflows/*.yaml`, `src/frontend/k8s/overlays/production/frontend-ingress.yaml:31`, and `pom.xml` actuator entries do not resolve to a unique project handler."
+        },
+        "mapper": {
+          "label": "gemini-4-hydrogen:mapper",
+          "model": "gemini-4-hydrogen",
+          "returncode": 0,
+          "timed_out": false,
+          "seconds": 670.8,
+          "stderr_tail": "ws: Error: MCP tool 'codebase_map_flows' reported an error.\nError executing tool mcp_daodan_codebase_map_flows: Error: MCP tool 'codebase_map_flows' reported an error.\nError executing tool mcp_daodan_codebase_map_flows: Error: MCP tool 'codebase_map_flows' reported an error.\nError executing tool mcp_daodan_codebase_map_flows: Error: MCP tool 'codebase_map_flows' reported an error.\nError executing tool mcp_daodan_codebase_map_flows: Error: MCP tool 'codebase_map_flows' reported an error.\nError executing tool mcp_daodan_codebase_map_flows: Error: MCP tool 'codebase_map_flows' reported an error.\nError executing tool mcp_daodan_codebase_map_flows: Error: MCP tool 'codebase_map_flows' reported an error.\nError executing tool mcp_daodan_codebase_map_flows: Error: MCP tool 'codebase_map_flows' reported an error.\nError executing tool mcp_daodan_codebase_map_flows: Error: MCP tool 'codebase_map_flows' reported an error.\nError executing tool mcp_daodan_codebase_map_flows: Error: MCP tool 'codebase_map_flows' reported an error.\nError executing tool mcp_daodan_codebase_map_flows: Error: MCP tool 'codebase_map_flows' reported an error.\nError executing tool mcp_daodan_codebase_map_flows: Error: MCP tool 'codebase_map_flows' reported an error.\nError executing tool mcp_daodan_codebase_map_flows: Error: MCP tool 'codebase_map_flows' reported an error.\nError executing tool mcp_daodan_codebase_map_flows: Error: MCP tool 'codebase_map_flows' reported an error.\nError executing tool mcp_daodan_codebase_map_flows: Error: MCP tool 'codebase_map_flows' reported an error.\nError executing tool mcp_daodan_codebase_map_read: Error: MCP tool 'codebase_map_read' reported an error.\nError executing tool mcp_daodan_codebase_map_read: Error: MCP tool 'codebase_map_read' reported an error.\nError executing tool mcp_daodan_codebase_map_flows: Error: MCP tool 'codebase_map_flows' reported an error.\nError executing tool mcp_daodan_codebase_map_flows: Error: MCP tool 'codebase_map_flows' reported an error.\n",
+          "events_count": 640,
+          "status": "success",
+          "stats": {
+            "total_tokens": 8792582,
+            "input_tokens": 8704567,
+            "output_tokens": 51210,
+            "cached": 5057716,
+            "input": 3646851,
+            "duration_ms": 669136,
+            "tool_calls": 272,
+            "models": {
+              "gemini-4-hydrogen": {
+                "total_tokens": 8668267,
+                "input_tokens": 8584246,
+                "output_tokens": 50628,
+                "cached": 5057716,
+                "input": 3526530
+              },
+              "gemini-3-flash-preview": {
+                "total_tokens": 90991,
+                "input_tokens": 88444,
+                "output_tokens": 432,
+                "cached": 0,
+                "input": 88444
+              },
+              "gemini-3.1-pro-preview-customtools": {
+                "total_tokens": 33324,
+                "input_tokens": 31877,
+                "output_tokens": 150,
+                "cached": 0,
+                "input": 31877
+              }
+            }
+          },
+          "tool_counts": {
+            "mcp_daodan_codebase_map_flows": 239,
+            "mcp_daodan_codebase_map_modules": 2,
+            "mcp_daodan_codebase_map_read": 23,
+            "mcp_daodan_codebase_map_search": 8
+          },
+          "refused_arrows": 0,
+          "errors": [],
+          "final_text": "andlers.\n\n---\n\n### Unresolved Entries & Stopping Points (`55` cards)\n- **Frontend HTTP proxy routes (`14` cards in `src/frontend/frontend.py`)**:\n  - `deposit`, `payment`, `signup`, `login`, `consent` stop at `lacuna` (`rotta: route not a literal`) because target service URLs (`TRANSACTIONS_URI`, `CONTACTS_URI`, `USERSERVICE_URI`) come from environment configuration.\n  - `home` and `root` stop at `lacuna` (no outgoing static HTTP evidence inside `TracedThreadPoolExecutor.submit` / `ApiCall`).\n  - `login_page`, `signup_page`, `consent_page`, `logout`, `readiness`, `version`, `whereami` stop at `lacuna` (`no outgoing evidence for this handler`).\n- **Backend read & probe routes (`21` cards)**:\n  - `contacts.py::get_contacts` stops at `ContactsDb.get_contacts` (`lacuna`: no outgoing store-read rule); `userservice.py::login` stops at `UserDb.get_user` (`lacuna`: no outgoing store-read rule).\n  - `BalanceReaderController.getBalance`, `TransactionHistoryController.getTransactions`, `LedgerMonolithController.getBalance`, and `LedgerMonolithController.getTransactions` read from in-memory Guava/AccountInfo caches and stop at `lacuna` (`no outgoing evidence for this handler`).\n  - Health/readiness/liveness/version probe endpoints (`contacts`, `userservice`, `balancereader`, `ledgerwriter`, `transactionhistory`, `ledgermonolith` — `15` cards) stop at `lacuna` (`no outgoing evidence`).\n- **Client-side DOM listeners (`11` cards in `src/frontend/static/scripts/{index,login,signup}.js`)**: form validation, modal refresh (`RefreshModals`/`uuidv4`), and select-toggle handlers stop at `lacuna` (no static HTTP or store link).\n- **Load generator tasks (`9` cards in `src/loadgenerator/locustfile.py`)**: reach `frontend.py` routes via proved `dedotto` calls, then stop at `frontend.py`'s `lacuna` points (`rotta: route not a literal` or `no outgoing evidence`).\n\n### Entries Still to Examine & Unproved Writes\n- **Entries still to examine**: `0`.\n- **Write sites without a proved entry**: `0`."
+        }
+      },
+      "map": {
+        "schema": "daodan/system-map/v1",
+        "nodes": [
+          {
+            "id": "accounts-contacts-table",
+            "name": "Accounts Contacts Table",
+            "type": "entità",
+            "position": "internal",
+            "members": [
+              "src/accounts/accounts-db/initdb/0-accounts-schema.sql::contacts"
+            ],
+            "evidence": [
+              "src/accounts/accounts-db/initdb/0-accounts-schema.sql:36"
+            ],
+            "on": [],
+            "inside": "Accounts PostgreSQL Database",
+            "status": "accepted",
+            "files": [
+              "src/accounts/accounts-db/initdb/0-accounts-schema.sql"
+            ],
+            "fresh": true,
+            "changed_files": []
+          },
+          {
+            "id": "accounts-postgresql-database",
+            "name": "Accounts PostgreSQL Database",
+            "type": "database",
+            "position": "internal",
+            "members": [
+              "src/accounts/accounts-db/initdb/0-accounts-schema.sql",
+              "kubernetes-manifests/accounts-db.yaml"
+            ],
+            "evidence": [
+              "kubernetes-manifests/accounts-db.yaml:55"
+            ],
+            "on": [
+              "Kubernetes Cluster"
+            ],
+            "status": "accepted",
+            "files": [
+              "kubernetes-manifests/accounts-db.yaml",
+              "src/accounts/accounts-db/initdb/0-accounts-schema.sql"
+            ],
+            "fresh": true,
+            "changed_files": []
+          },
+          {
+            "id": "accounts-users-table",
+            "name": "Accounts Users Table",
+            "type": "entità",
+            "position": "internal",
+            "members": [
+              "src/accounts/accounts-db/initdb/0-accounts-schema.sql::users"
+            ],
+            "evidence": [
+              "src/accounts/accounts-db/initdb/0-accounts-schema.sql:17"
+            ],
+            "on": [],
+            "inside": "Accounts PostgreSQL Database",
+            "status": "accepted",
+            "files": [
+              "src/accounts/accounts-db/initdb/0-accounts-schema.sql"
+            ],
+            "fresh": true,
+            "changed_files": []
+          },
+          {
+            "id": "balance-reader-guava-cache",
+            "name": "Balance Reader Guava Cache",
+            "type": "entità",
+            "position": "internal",
+            "members": [
+              "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceCache.java",
+              "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/LedgerReader.java"
+            ],
+            "evidence": [],
+            "on": [],
+            "status": "accepted",
+            "files": [
+              "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceCache.java",
+              "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/LedgerReader.java"
+            ],
+            "fresh": true,
+            "changed_files": []
+          },
+          {
+            "id": "balance-reader-service",
+            "name": "Balance Reader Service",
+            "type": "servizio o API",
+            "position": "internal",
+            "members": [
+              "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderController.java",
+              "kubernetes-manifests/balance-reader.yaml"
+            ],
+            "evidence": [
+              "kubernetes-manifests/balance-reader.yaml:38"
+            ],
+            "on": [
+              "Kubernetes Cluster"
+            ],
+            "status": "accepted",
+            "files": [
+              "kubernetes-manifests/balance-reader.yaml",
+              "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderController.java"
+            ],
+            "fresh": true,
+            "changed_files": []
+          },
+          {
+            "id": "bank-customer",
+            "name": "Bank Customer",
+            "type": "attore",
+            "position": "external",
+            "members": [],
+            "evidence": [
+              "src/frontend/templates/index.html:17",
+              "src/frontend/templates/login.html:1"
+            ],
+            "on": [],
+            "status": "accepted",
+            "files": [],
+            "fresh": true,
+            "changed_files": []
+          },
+          {
+            "id": "browser-session-cookie",
+            "name": "Browser Session Cookie",
+            "type": "entità",
+            "position": "internal",
+            "members": [
+              "src/frontend/frontend.py::create_app._login_helper"
+            ],
+            "evidence": [],
+            "on": [],
+            "status": "accepted",
+            "files": [
+              "src/frontend/frontend.py"
+            ],
+            "fresh": true,
+            "changed_files": []
+          },
+          {
+            "id": "contacts-service",
+            "name": "Contacts Service",
+            "type": "servizio o API",
+            "position": "internal",
+            "members": [
+              "src/accounts/contacts/contacts.py",
+              "src/accounts/contacts/db.py",
+              "kubernetes-manifests/contacts.yaml"
+            ],
+            "evidence": [
+              "kubernetes-manifests/contacts.yaml:38"
+            ],
+            "on": [
+              "Kubernetes Cluster"
+            ],
+            "status": "accepted",
+            "files": [
+              "kubernetes-manifests/contacts.yaml",
+              "src/accounts/contacts/contacts.py",
+              "src/accounts/contacts/db.py"
+            ],
+            "fresh": true,
+            "changed_files": []
+          },
+          {
+            "id": "customer-web-browser",
+            "name": "Customer Web Browser",
+            "type": "dispositivo",
+            "position": "external",
+            "members": [],
+            "evidence": [
+              "src/frontend/static/scripts/index.js:17",
+              "src/frontend/frontend.py:469"
+            ],
+            "on": [],
+            "status": "accepted",
+            "files": [],
+            "fresh": true,
+            "changed_files": []
+          },
+          {
+            "id": "external-oauth-client",
+            "name": "External OAuth Client",
+            "type": "applicazione",
+            "position": "external",
+            "members": [],
+            "evidence": [
+              "src/frontend/frontend.py:480",
+              "src/frontend/frontend.py:518"
+            ],
+            "on": [],
+            "status": "accepted",
+            "files": [],
+            "fresh": true,
+            "changed_files": []
+          },
+          {
+            "id": "frontend-loadbalancer-service",
+            "name": "Frontend LoadBalancer Service",
+            "type": "gateway",
+            "position": "internal",
+            "members": [
+              "kubernetes-manifests/frontend.yaml"
+            ],
+            "evidence": [
+              "kubernetes-manifests/frontend.yaml:16"
+            ],
+            "on": [
+              "Kubernetes Cluster"
+            ],
+            "status": "accepted",
+            "files": [
+              "kubernetes-manifests/frontend.yaml"
+            ],
+            "fresh": true,
+            "changed_files": []
+          },
+          {
+            "id": "frontend-web-service",
+            "name": "Frontend Web Service",
+            "type": "applicazione",
+            "position": "internal",
+            "members": [
+              "src/frontend/frontend.py",
+              "src/frontend/api_call.py",
+              "kubernetes-manifests/frontend.yaml"
+            ],
+            "evidence": [
+              "kubernetes-manifests/frontend.yaml:38"
+            ],
+            "on": [
+              "Kubernetes Cluster"
+            ],
+            "status": "accepted",
+            "files": [
+              "kubernetes-manifests/frontend.yaml",
+              "src/frontend/api_call.py",
+              "src/frontend/frontend.py"
+            ],
+            "fresh": true,
+            "changed_files": []
+          },
+          {
+            "id": "gce-metadata-server",
+            "name": "GCE Metadata Server",
+            "type": "servizio o API",
+            "position": "external",
+            "members": [],
+            "evidence": [
+              "src/frontend/frontend.py:684",
+              "src/frontend/frontend.py:691"
+            ],
+            "on": [],
+            "status": "accepted",
+            "files": [],
+            "fresh": true,
+            "changed_files": []
+          },
+          {
+            "id": "google-cloud-trace-monitoring",
+            "name": "Google Cloud Trace & Monitoring",
+            "type": "servizio o API",
+            "position": "external",
+            "members": [],
+            "evidence": [
+              "src/frontend/frontend.py:729",
+              "src/accounts/userservice/userservice.py:35"
+            ],
+            "on": [],
+            "status": "accepted",
+            "files": [],
+            "fresh": true,
+            "changed_files": []
+          },
+          {
+            "id": "home-dashboard-screen",
+            "name": "Home Dashboard Screen",
+            "type": "schermata",
+            "position": "internal",
+            "members": [
+              "src/frontend/templates/index.html",
+              "src/frontend/static/scripts/index.js"
+            ],
+            "evidence": [],
+            "on": [],
+            "status": "accepted",
+            "files": [
+              "src/frontend/static/scripts/index.js",
+              "src/frontend/templates/index.html"
+            ],
+            "fresh": true,
+            "changed_files": []
+          },
+          {
+            "id": "kubernetes-cluster",
+            "name": "Kubernetes Cluster",
+            "type": "dispositivo",
+            "position": "internal",
+            "members": [
+              "kubernetes-manifests/frontend.yaml",
+              "kubernetes-manifests/config.yaml"
+            ],
+            "evidence": [],
+            "on": [],
+            "status": "accepted",
+            "files": [
+              "kubernetes-manifests/config.yaml",
+              "kubernetes-manifests/frontend.yaml"
+            ],
+            "fresh": true,
+            "changed_files": []
+          },
+          {
+            "id": "ledger-monolith-gce-vm",
+            "name": "Ledger Monolith GCE VM",
+            "type": "dispositivo",
+            "position": "internal",
+            "members": [
+              "src/ledgermonolith/scripts/deploy-monolith.sh"
+            ],
+            "evidence": [],
+            "on": [],
+            "status": "accepted",
+            "files": [
+              "src/ledgermonolith/scripts/deploy-monolith.sh"
+            ],
+            "fresh": true,
+            "changed_files": []
+          },
+          {
+            "id": "ledger-monolith-service",
+            "name": "Ledger Monolith Service",
+            "type": "servizio o API",
+            "position": "internal",
+            "members": [
+              "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java",
+              "src/ledgermonolith/scripts/deploy-monolith.sh"
+            ],
+            "evidence": [
+              "src/ledgermonolith/scripts/deploy-monolith.sh:60"
+            ],
+            "on": [
+              "Ledger Monolith GCE VM"
+            ],
+            "status": "accepted",
+            "files": [
+              "src/ledgermonolith/scripts/deploy-monolith.sh",
+              "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java"
+            ],
+            "fresh": true,
+            "changed_files": []
+          },
+          {
+            "id": "ledger-postgresql-database",
+            "name": "Ledger PostgreSQL Database",
+            "type": "database",
+            "position": "internal",
+            "members": [
+              "src/ledger/ledger-db/initdb/0_init_tables.sql",
+              "kubernetes-manifests/ledger-db.yaml"
+            ],
+            "evidence": [
+              "kubernetes-manifests/ledger-db.yaml:56"
+            ],
+            "on": [
+              "Kubernetes Cluster"
+            ],
+            "status": "accepted",
+            "files": [
+              "kubernetes-manifests/ledger-db.yaml",
+              "src/ledger/ledger-db/initdb/0_init_tables.sql"
+            ],
+            "fresh": true,
+            "changed_files": []
+          },
+          {
+            "id": "ledger-transactions-table",
+            "name": "Ledger Transactions Table",
+            "type": "entità",
+            "position": "internal",
+            "members": [
+              "src/ledger/ledger-db/initdb/0_init_tables.sql::TRANSACTIONS",
+              "store:ledger-db/dbRepo"
+            ],
+            "evidence": [
+              "src/ledger/ledger-db/initdb/0_init_tables.sql:15"
+            ],
+            "on": [],
+            "inside": "Ledger PostgreSQL Database",
+            "status": "accepted",
+            "files": [
+              "src/ledger/ledger-db/initdb/0_init_tables.sql"
+            ],
+            "fresh": true,
+            "changed_files": []
+          },
+          {
+            "id": "ledger-writer-service",
+            "name": "Ledger Writer Service",
+            "type": "servizio o API",
+            "position": "internal",
+            "members": [
+              "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterController.java",
+              "kubernetes-manifests/ledger-writer.yaml"
+            ],
+            "evidence": [
+              "kubernetes-manifests/ledger-writer.yaml:38"
+            ],
+            "on": [
+              "Kubernetes Cluster"
+            ],
+            "status": "accepted",
+            "files": [
+              "kubernetes-manifests/ledger-writer.yaml",
+              "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterController.java"
+            ],
+            "fresh": true,
+            "changed_files": []
+          },
+          {
+            "id": "locust-load-generator",
+            "name": "Locust Load Generator",
+            "type": "lavoro a orario",
+            "position": "internal",
+            "members": [
+              "src/loadgenerator/locustfile.py",
+              "kubernetes-manifests/loadgenerator.yaml"
+            ],
+            "evidence": [
+              "kubernetes-manifests/loadgenerator.yaml:16"
+            ],
+            "on": [
+              "Kubernetes Cluster"
+            ],
+            "status": "accepted",
+            "files": [
+              "kubernetes-manifests/loadgenerator.yaml",
+              "src/loadgenerator/locustfile.py"
+            ],
+            "fresh": true,
+            "changed_files": []
+          },
+          {
+            "id": "login-screen",
+            "name": "Login Screen",
+            "type": "schermata",
+            "position": "internal",
+            "members": [
+              "src/frontend/templates/login.html",
+              "src/frontend/static/scripts/login.js"
+            ],
+            "evidence": [],
+            "on": [],
+            "status": "accepted",
+            "files": [
+              "src/frontend/static/scripts/login.js",
+              "src/frontend/templates/login.html"
+            ],
+            "fresh": true,
+            "changed_files": []
+          },
+          {
+            "id": "monolith-ledger-guava-cache",
+            "name": "Monolith Ledger Guava Cache",
+            "type": "entità",
+            "position": "internal",
+            "members": [
+              "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerReaderCache.java",
+              "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerReader.java"
+            ],
+            "evidence": [],
+            "on": [],
+            "status": "accepted",
+            "files": [
+              "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerReader.java",
+              "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerReaderCache.java"
+            ],
+            "fresh": true,
+            "changed_files": []
+          },
+          {
+            "id": "oauth-consent-screen",
+            "name": "OAuth Consent Screen",
+            "type": "schermata",
+            "position": "internal",
+            "members": [
+              "src/frontend/templates/consent.html",
+              "src/frontend/frontend.py::create_app.consent_page"
+            ],
+            "evidence": [],
+            "on": [],
+            "status": "accepted",
+            "files": [
+              "src/frontend/frontend.py",
+              "src/frontend/templates/consent.html"
+            ],
+            "fresh": true,
+            "changed_files": []
+          },
+          {
+            "id": "signup-screen",
+            "name": "Signup Screen",
+            "type": "schermata",
+            "position": "internal",
+            "members": [
+              "src/frontend/templates/signup.html",
+              "src/frontend/static/scripts/signup.js"
+            ],
+            "evidence": [],
+            "on": [],
+            "status": "accepted",
+            "files": [
+              "src/frontend/static/scripts/signup.js",
+              "src/frontend/templates/signup.html"
+            ],
+            "fresh": true,
+            "changed_files": []
+          },
+          {
+            "id": "src-accounts-contacts-contacts-py-create-app-add-contact",
+            "name": "src/accounts/contacts/contacts.py::create_app.add_contact",
+            "type": "funzionalità",
+            "position": "internal",
+            "members": [
+              "src/accounts/contacts/contacts.py::create_app.add_contact"
+            ],
+            "evidence": [],
+            "on": [],
+            "status": "accepted",
+            "files": [
+              "src/accounts/contacts/contacts.py"
+            ],
+            "fresh": true,
+            "changed_files": []
+          },
+          {
+            "id": "src-accounts-contacts-db-py-contactsdb-add-contact",
+            "name": "src/accounts/contacts/db.py::ContactsDb.add_contact",
+            "type": "funzionalità",
+            "position": "internal",
+            "members": [
+              "src/accounts/contacts/db.py::ContactsDb.add_contact"
+            ],
+            "evidence": [],
+            "on": [],
+            "status": "accepted",
+            "files": [
+              "src/accounts/contacts/db.py"
+            ],
+            "fresh": true,
+            "changed_files": []
+          },
+          {
+            "id": "src-accounts-userservice-db-py-userdb-add-user",
+            "name": "src/accounts/userservice/db.py::UserDb.add_user",
+            "type": "funzionalità",
+            "position": "internal",
+            "members": [
+              "src/accounts/userservice/db.py::UserDb.add_user"
+            ],
+            "evidence": [],
+            "on": [],
+            "status": "accepted",
+            "files": [
+              "src/accounts/userservice/db.py"
+            ],
+            "fresh": true,
+            "changed_files": []
+          },
+          {
+            "id": "src-accounts-userservice-userservice-py-create-app-create-user",
+            "name": "src/accounts/userservice/userservice.py::create_app.create_user",
+            "type": "funzionalità",
+            "position": "internal",
+            "members": [
+              "src/accounts/userservice/userservice.py::create_app.create_user"
+            ],
+            "evidence": [],
+            "on": [],
+            "status": "accepted",
+            "files": [
+              "src/accounts/userservice/userservice.py"
+            ],
+            "fresh": true,
+            "changed_files": []
+          },
+          {
+            "id": "src-ledger-ledgerwriter-src-main-java-anthos-samples-bankofanthos-ledgerwriter-ledgerwritercontroller-java-ledgerwritercontroller-addtransaction",
+            "name": "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterController.java::LedgerWriterController.addTransaction",
+            "type": "funzionalità",
+            "position": "internal",
+            "members": [
+              "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterController.java::LedgerWriterController.addTransaction"
+            ],
+            "evidence": [],
+            "on": [],
+            "status": "accepted",
+            "files": [
+              "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterController.java"
+            ],
+            "fresh": true,
+            "changed_files": []
+          },
+          {
+            "id": "src-ledgermonolith-src-main-java-anthos-samples-bankofanthos-ledgermonolith-ledgermonolithcontroller-java-ledgermonolithcontroller-addtransaction",
+            "name": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java::LedgerMonolithController.addTransaction",
+            "type": "funzionalità",
+            "position": "internal",
+            "members": [
+              "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java::LedgerMonolithController.addTransaction"
+            ],
+            "evidence": [],
+            "on": [],
+            "status": "accepted",
+            "files": [
+              "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java"
+            ],
+            "fresh": true,
+            "changed_files": []
+          },
+          {
+            "id": "store-accounts-db-contacts-table",
+            "name": "store:accounts-db/contacts_table",
+            "type": "entità",
+            "position": "internal",
+            "members": [
+              "store:accounts-db/contacts_table"
+            ],
+            "evidence": [],
+            "on": [],
+            "status": "accepted",
+            "files": [],
+            "fresh": true,
+            "changed_files": []
+          },
+          {
+            "id": "store-accounts-db-users-table",
+            "name": "store:accounts-db/users_table",
+            "type": "entità",
+            "position": "internal",
+            "members": [
+              "store:accounts-db/users_table"
+            ],
+            "evidence": [],
+            "on": [],
+            "status": "accepted",
+            "files": [],
+            "fresh": true,
+            "changed_files": []
+          },
+          {
+            "id": "store-ledger-db-transactionrepository",
+            "name": "store:ledger-db/transactionRepository",
+            "type": "entità",
+            "position": "internal",
+            "members": [
+              "store:ledger-db/transactionRepository"
+            ],
+            "evidence": [],
+            "on": [],
+            "status": "accepted",
+            "files": [],
+            "fresh": true,
+            "changed_files": []
+          },
+          {
+            "id": "transaction-history-guava-cache",
+            "name": "Transaction History Guava Cache",
+            "type": "entità",
+            "position": "internal",
+            "members": [
+              "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionCache.java",
+              "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/LedgerReader.java"
+            ],
+            "evidence": [],
+            "on": [],
+            "status": "accepted",
+            "files": [
+              "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/LedgerReader.java",
+              "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionCache.java"
+            ],
+            "fresh": true,
+            "changed_files": []
+          },
+          {
+            "id": "transaction-history-service",
+            "name": "Transaction History Service",
+            "type": "servizio o API",
+            "position": "internal",
+            "members": [
+              "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryController.java",
+              "kubernetes-manifests/transaction-history.yaml"
+            ],
+            "evidence": [
+              "kubernetes-manifests/transaction-history.yaml:38"
+            ],
+            "on": [
+              "Kubernetes Cluster"
+            ],
+            "status": "accepted",
+            "files": [
+              "kubernetes-manifests/transaction-history.yaml",
+              "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryController.java"
+            ],
+            "fresh": true,
+            "changed_files": []
+          },
+          {
+            "id": "user-service",
+            "name": "User Service",
+            "type": "autenticazione",
+            "position": "internal",
+            "members": [
+              "src/accounts/userservice/userservice.py",
+              "src/accounts/userservice/db.py",
+              "kubernetes-manifests/userservice.yaml"
+            ],
+            "evidence": [
+              "kubernetes-manifests/userservice.yaml:38"
+            ],
+            "on": [
+              "Kubernetes Cluster"
+            ],
+            "status": "accepted",
+            "files": [
+              "kubernetes-manifests/userservice.yaml",
+              "src/accounts/userservice/db.py",
+              "src/accounts/userservice/userservice.py"
+            ],
+            "fresh": true,
+            "changed_files": []
+          }
+        ],
+        "flows": [
+          {
+            "id": "add-contact",
+            "name": "Add Contact",
+            "area": "Accounts",
+            "types": [
+              "funzionale",
+              "dati"
+            ],
+            "nodes": [
+              "src/accounts/contacts/contacts.py::create_app.add_contact",
+              "src/accounts/contacts/db.py::ContactsDb.add_contact",
+              "store:accounts-db/contacts_table"
+            ],
+            "arrows": [
+              {
+                "from": "src/accounts/contacts/contacts.py::create_app.add_contact",
+                "to": "src/accounts/contacts/db.py::ContactsDb.add_contact",
+                "data": "Validated contact record (label, account_num, routing_num, is_external) and owner username",
+                "status": "proved",
+                "asserts": [
+                  "chiama"
+                ],
+                "via": [],
+                "proof": [
+                  {
+                    "from": "src/accounts/contacts/contacts.py::create_app.add_contact",
+                    "to": "src/accounts/contacts/db.py::ContactsDb.add_contact",
+                    "type": "chiama",
+                    "site": "src/accounts/contacts/contacts.py:134",
+                    "origin": "diretto"
+                  }
+                ],
+                "fresh": true,
+                "changed_files": []
+              },
+              {
+                "from": "src/accounts/contacts/db.py::ContactsDb.add_contact",
+                "to": "store:accounts-db/contacts_table",
+                "data": "Contact row inserted into accounts-db contacts table",
+                "status": "proved",
+                "asserts": [
+                  "scrive"
+                ],
+                "via": [
+                  "accounts-db/contacts_table"
+                ],
+                "proof": [
+                  {
+                    "from": "src/accounts/contacts/db.py::ContactsDb.add_contact",
+                    "to": "store:accounts-db/contacts_table",
+                    "type": "scrive",
+                    "site": "src/accounts/contacts/db.py:56",
+                    "origin": "dedotto"
+                  }
+                ],
+                "fresh": true,
+                "changed_files": []
+              }
+            ],
+            "paths": [],
+            "reachability": "verified",
+            "entries": [
+              "src/accounts/contacts/contacts.py::create_app.add_contact"
+            ],
+            "effects": [
+              "store:accounts-db/contacts_table"
+            ],
+            "trace": {
+              "card_id": "v2-8b7174d5c28498c818b1efd2b2f8eebe7f6bb2fb5b0fcde01fc80fd9e81e63d0",
+              "entry": {
+                "kind": "rotta",
+                "reader": "decoratore",
+                "shape": "app.route",
+                "site": "src/accounts/contacts/contacts.py:93",
+                "source": "modello",
+                "symbol": "src/accounts/contacts/contacts.py::create_app.add_contact"
+              },
+              "steps": [
+                {
+                  "from": "src/accounts/contacts/contacts.py::create_app.add_contact",
+                  "origin": "diretto",
+                  "site": "src/accounts/contacts/contacts.py:134",
+                  "to": "src/accounts/contacts/db.py::ContactsDb.add_contact",
+                  "type": "chiama"
+                },
+                {
+                  "from": "src/accounts/contacts/db.py::ContactsDb.add_contact",
+                  "origin": "dedotto",
+                  "site": "src/accounts/contacts/db.py:56",
+                  "to": "store:accounts-db/contacts_table",
+                  "type": "scrive"
+                }
+              ]
+            },
+            "status": "accepted",
+            "fresh": true,
+            "changed_files": []
+          },
+          {
+            "id": "create-user",
+            "name": "Create User",
+            "area": "Accounts",
+            "types": [
+              "funzionale",
+              "dati"
+            ],
+            "nodes": [
+              "src/accounts/userservice/userservice.py::create_app.create_user",
+              "src/accounts/userservice/db.py::UserDb.add_user",
+              "store:accounts-db/users_table"
+            ],
+            "arrows": [
+              {
+                "from": "src/accounts/userservice/userservice.py::create_app.create_user",
+                "to": "src/accounts/userservice/db.py::UserDb.add_user",
+                "data": "Validated new user credentials, profile fields, and generated account ID",
+                "status": "proved",
+                "asserts": [
+                  "chiama"
+                ],
+                "via": [],
+                "proof": [
+                  {
+                    "from": "src/accounts/userservice/userservice.py::create_app.create_user",
+                    "to": "src/accounts/userservice/db.py::UserDb.add_user",
+                    "type": "chiama",
+                    "site": "src/accounts/userservice/userservice.py:119",
+                    "origin": "diretto"
+                  }
+                ],
+                "fresh": true,
+                "changed_files": []
+              },
+              {
+                "from": "src/accounts/userservice/db.py::UserDb.add_user",
+                "to": "store:accounts-db/users_table",
+                "data": "New user account row inserted into accounts-db users table",
+                "status": "proved",
+                "asserts": [
+                  "scrive"
+                ],
+                "via": [
+                  "accounts-db/users_table"
+                ],
+                "proof": [
+                  {
+                    "from": "src/accounts/userservice/db.py::UserDb.add_user",
+                    "to": "store:accounts-db/users_table",
+                    "type": "scrive",
+                    "site": "src/accounts/userservice/db.py:62",
+                    "origin": "dedotto"
+                  }
+                ],
+                "fresh": true,
+                "changed_files": []
+              }
+            ],
+            "paths": [],
+            "reachability": "verified",
+            "entries": [
+              "src/accounts/userservice/userservice.py::create_app.create_user"
+            ],
+            "effects": [
+              "store:accounts-db/users_table"
+            ],
+            "trace": {
+              "card_id": "v2-26cf59c91ff5feda5e3219bcdbfab43653388a62c07b0840b83310dcc4de54fe",
+              "entry": {
+                "kind": "rotta",
+                "reader": "decoratore",
+                "shape": "app.route",
+                "site": "src/accounts/userservice/userservice.py:66",
+                "source": "modello",
+                "symbol": "src/accounts/userservice/userservice.py::create_app.create_user"
+              },
+              "steps": [
+                {
+                  "from": "src/accounts/userservice/userservice.py::create_app.create_user",
+                  "origin": "diretto",
+                  "site": "src/accounts/userservice/userservice.py:119",
+                  "to": "src/accounts/userservice/db.py::UserDb.add_user",
+                  "type": "chiama"
+                },
+                {
+                  "from": "src/accounts/userservice/db.py::UserDb.add_user",
+                  "origin": "dedotto",
+                  "site": "src/accounts/userservice/db.py:62",
+                  "to": "store:accounts-db/users_table",
+                  "type": "scrive"
+                }
+              ]
+            },
+            "status": "accepted",
+            "fresh": true,
+            "changed_files": []
+          },
+          {
+            "id": "customer-web-access",
+            "name": "Customer Web Access",
+            "area": "funzioni principali",
+            "types": [
+              "funzionale",
+              "operativo"
+            ],
+            "nodes": [
+              "Bank Customer",
+              "Customer Web Browser",
+              "Frontend LoadBalancer Service",
+              "Login Screen",
+              "Signup Screen",
+              "Home Dashboard Screen"
+            ],
+            "arrows": [
+              {
+                "from": "Bank Customer",
+                "to": "Customer Web Browser",
+                "data": "User banking interactions (login, signup, balance view, payments, deposits)",
+                "kind": "usa",
+                "cite": "src/frontend/templates/index.html:17",
+                "status": "declared",
+                "asserts": [
+                  "usa"
+                ],
+                "via": [],
+                "proof": [],
+                "fresh": true,
+                "changed_files": []
+              },
+              {
+                "from": "Customer Web Browser",
+                "to": "Frontend LoadBalancer Service",
+                "data": "HTTP requests on port 80 routed to frontend pods on port 8080",
+                "kind": "chiama",
+                "cite": "kubernetes-manifests/frontend.yaml:16",
+                "status": "declared",
+                "asserts": [
+                  "chiama"
+                ],
+                "via": [],
+                "proof": [],
+                "fresh": true,
+                "changed_files": []
+              },
+              {
+                "from": "Customer Web Browser",
+                "to": "Login Screen",
+                "data": "Username and password form credentials",
+                "kind": "usa",
+                "cite": "src/frontend/static/scripts/login.js:20",
+                "status": "declared",
+                "asserts": [
+                  "usa"
+                ],
+                "via": [],
+                "proof": [],
+                "fresh": true,
+                "changed_files": []
+              },
+              {
+                "from": "Customer Web Browser",
+                "to": "Signup Screen",
+                "data": "New user registration profile and password",
+                "kind": "usa",
+                "cite": "src/frontend/static/scripts/signup.js:25",
+                "status": "declared",
+                "asserts": [
+                  "usa"
+                ],
+                "via": [],
+                "proof": [],
+                "fresh": true,
+                "changed_files": []
+              },
+              {
+                "from": "Customer Web Browser",
+                "to": "Home Dashboard Screen",
+                "data": "Payment and deposit modal form submissions",
+                "kind": "usa",
+                "cite": "src/frontend/static/scripts/index.js:20",
+                "status": "declared",
+                "asserts": [
+                  "usa"
+                ],
+                "via": [],
+                "proof": [],
+                "fresh": true,
+                "changed_files": []
+              }
+            ],
+            "paths": [],
+            "reachability": "not_declared",
+            "status": "accepted",
+            "fresh": true,
+            "changed_files": []
+          },
+          {
+            "id": "gcp-metadata-telemetry-integration",
+            "name": "GCP Metadata & Telemetry Integration",
+            "area": "integrazioni esterne",
+            "types": [
+              "devops",
+              "tecnico"
+            ],
+            "nodes": [
+              "Frontend Web Service",
+              "User Service",
+              "Contacts Service",
+              "GCE Metadata Server",
+              "Google Cloud Trace & Monitoring"
+            ],
+            "arrows": [
+              {
+                "from": "Frontend Web Service",
+                "to": "GCE Metadata Server",
+                "data": "GKE cluster-name and instance/zone metadata HTTP GET",
+                "kind": "chiama",
+                "cite": "src/frontend/frontend.py:691",
+                "status": "declared",
+                "asserts": [
+                  "chiama"
+                ],
+                "via": [],
+                "proof": [],
+                "fresh": true,
+                "changed_files": []
+              },
+              {
+                "from": "Frontend Web Service",
+                "to": "Google Cloud Trace & Monitoring",
+                "data": "OpenTelemetry trace spans exported via CloudTraceSpanExporter",
+                "kind": "trasferisce",
+                "cite": "src/frontend/frontend.py:729",
+                "status": "declared",
+                "asserts": [
+                  "trasferisce"
+                ],
+                "via": [],
+                "proof": [],
+                "fresh": true,
+                "changed_files": []
+              },
+              {
+                "from": "User Service",
+                "to": "Google Cloud Trace & Monitoring",
+                "data": "OpenTelemetry trace spans exported via CloudTraceSpanExporter",
+                "kind": "trasferisce",
+                "cite": "src/accounts/userservice/userservice.py:35",
+                "status": "declared",
+                "asserts": [
+                  "trasferisce"
+                ],
+                "via": [],
+                "proof": [],
+                "fresh": true,
+                "changed_files": []
+              },
+              {
+                "from": "Contacts Service",
+                "to": "Google Cloud Trace & Monitoring",
+                "data": "OpenTelemetry trace spans exported via CloudTraceSpanExporter",
+                "kind": "trasferisce",
+                "cite": "src/accounts/contacts/contacts.py:35",
+                "status": "declared",
+                "asserts": [
+                  "trasferisce"
+                ],
+                "via": [],
+                "proof": [],
+                "fresh": true,
+                "changed_files": []
+              }
+            ],
+            "paths": [],
+            "reachability": "not_declared",
+            "status": "accepted",
+            "fresh": true,
+            "changed_files": []
+          },
+          {
+            "id": "ledger-transaction-balance-replication",
+            "name": "Ledger Transaction & Balance Replication",
+            "area": "dati dell'utente",
+            "types": [
+              "dati"
+            ],
+            "nodes": [
+              "Ledger Transactions Table",
+              "Balance Reader Guava Cache",
+              "Transaction History Guava Cache",
+              "Monolith Ledger Guava Cache"
+            ],
+            "arrows": [
+              {
+                "from": "Ledger Transactions Table",
+                "to": "Balance Reader Guava Cache",
+                "data": "Account balances queried from ledger-db dbRepo and cached in Guava LoadingCache",
+                "kind": "stessa informazione",
+                "cite": "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceCache.java:62",
+                "status": "declared",
+                "asserts": [
+                  "stessa informazione"
+                ],
+                "via": [],
+                "proof": [],
+                "fresh": true,
+                "changed_files": []
+              },
+              {
+                "from": "Ledger Transactions Table",
+                "to": "Transaction History Guava Cache",
+                "data": "Per-account recent transaction history replicated from ledger-db dbRepo",
+                "kind": "stessa informazione",
+                "cite": "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionCache.java:35",
+                "status": "declared",
+                "asserts": [
+                  "stessa informazione"
+                ],
+                "via": [],
+                "proof": [],
+                "fresh": true,
+                "changed_files": []
+              },
+              {
+                "from": "Ledger Transactions Table",
+                "to": "Monolith Ledger Guava Cache",
+                "data": "Combined AccountInfo (balance + history) replicated from ledger-db dbRepo",
+                "kind": "stessa informazione",
+                "cite": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerReaderCache.java:35",
+                "status": "declared",
+                "asserts": [
+                  "stessa informazione"
+                ],
+                "via": [],
+                "proof": [],
+                "fresh": true,
+                "changed_files": []
+              }
+            ],
+            "paths": [],
+            "reachability": "not_declared",
+            "status": "accepted",
+            "fresh": true,
+            "changed_files": []
+          },
+          {
+            "id": "oauth-consent-redirect",
+            "name": "OAuth Consent Redirect",
+            "area": "accesso e identità",
+            "types": [
+              "funzionale"
+            ],
+            "nodes": [
+              "External OAuth Client",
+              "Customer Web Browser",
+              "OAuth Consent Screen"
+            ],
+            "arrows": [
+              {
+                "from": "External OAuth Client",
+                "to": "OAuth Consent Screen",
+                "data": "OAuth response_type=code, state, redirect_uri, app_name parameters",
+                "kind": "chiama",
+                "cite": "src/frontend/frontend.py:480",
+                "status": "declared",
+                "asserts": [
+                  "chiama"
+                ],
+                "via": [],
+                "proof": [],
+                "fresh": true,
+                "changed_files": []
+              },
+              {
+                "from": "Customer Web Browser",
+                "to": "OAuth Consent Screen",
+                "data": "User consent decision for OAuth authorization code grant",
+                "kind": "usa",
+                "cite": "src/frontend/templates/consent.html:1",
+                "status": "declared",
+                "asserts": [
+                  "usa"
+                ],
+                "via": [],
+                "proof": [],
+                "fresh": true,
+                "changed_files": []
+              }
+            ],
+            "paths": [],
+            "reachability": "not_declared",
+            "status": "accepted",
+            "fresh": true,
+            "changed_files": []
+          },
+          {
+            "id": "record-ledger-transaction",
+            "name": "Record Ledger Transaction",
+            "area": "Ledger",
+            "types": [
+              "funzionale",
+              "dati"
+            ],
+            "nodes": [
+              "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterController.java::LedgerWriterController.addTransaction",
+              "store:ledger-db/transactionRepository"
+            ],
+            "arrows": [
+              {
+                "from": "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterController.java::LedgerWriterController.addTransaction",
+                "to": "store:ledger-db/transactionRepository",
+                "data": "Validated debit/credit transaction saved to ledger-db transactionRepository",
+                "status": "proved",
+                "asserts": [
+                  "scrive"
+                ],
+                "via": [
+                  "ledger-db/transactionRepository"
+                ],
+                "proof": [
+                  {
+                    "from": "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterController.java::LedgerWriterController.addTransaction",
+                    "to": "store:ledger-db/transactionRepository",
+                    "type": "scrive",
+                    "site": "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterController.java:171",
+                    "origin": "dedotto"
+                  }
+                ],
+                "fresh": true,
+                "changed_files": []
+              }
+            ],
+            "paths": [],
+            "reachability": "verified",
+            "entries": [
+              "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterController.java::LedgerWriterController.addTransaction"
+            ],
+            "effects": [
+              "store:ledger-db/transactionRepository"
+            ],
+            "trace": {
+              "card_id": "v2-0e8b2b944ef81012d09b6bdeb3872d7efb1d2999f7af846dfb1d07ab52431c66",
+              "entry": {
+                "kind": "rotta",
+                "reader": "decoratore",
+                "shape": "PostMapping",
+                "site": "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterController.java:132",
+                "source": "modello",
+                "symbol": "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterController.java::LedgerWriterController.addTransaction"
+              },
+              "steps": [
+                {
+                  "from": "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterController.java::LedgerWriterController.addTransaction",
+                  "origin": "dedotto",
+                  "site": "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterController.java:171",
+                  "to": "store:ledger-db/transactionRepository",
+                  "type": "scrive"
+                }
+              ]
+            },
+            "status": "accepted",
+            "fresh": true,
+            "changed_files": []
+          },
+          {
+            "id": "record-monolith-ledger-transaction",
+            "name": "Record Monolith Ledger Transaction",
+            "area": "Ledger",
+            "types": [
+              "funzionale",
+              "dati"
+            ],
+            "nodes": [
+              "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java::LedgerMonolithController.addTransaction",
+              "store:ledger-db/transactionRepository"
+            ],
+            "arrows": [
+              {
+                "from": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java::LedgerMonolithController.addTransaction",
+                "to": "store:ledger-db/transactionRepository",
+                "data": "Validated debit/credit transaction saved by monolith to ledger-db transactionRepository",
+                "status": "proved",
+                "asserts": [
+                  "scrive"
+                ],
+                "via": [
+                  "ledger-db/transactionRepository"
+                ],
+                "proof": [
+                  {
+                    "from": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java::LedgerMonolithController.addTransaction",
+                    "to": "store:ledger-db/transactionRepository",
+                    "type": "scrive",
+                    "site": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java:267",
+                    "origin": "dedotto"
+                  }
+                ],
+                "fresh": true,
+                "changed_files": []
+              }
+            ],
+            "paths": [],
+            "reachability": "verified",
+            "entries": [
+              "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java::LedgerMonolithController.addTransaction"
+            ],
+            "effects": [
+              "store:ledger-db/transactionRepository"
+            ],
+            "trace": {
+              "card_id": "v2-e11e4f5cef54491faf87ee32361ea26b643d9be4cc424fb03e62339c677446d9",
+              "entry": {
+                "kind": "rotta",
+                "reader": "decoratore",
+                "shape": "PostMapping",
+                "site": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java:230",
+                "source": "modello",
+                "symbol": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java::LedgerMonolithController.addTransaction"
+              },
+              "steps": [
+                {
+                  "from": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java::LedgerMonolithController.addTransaction",
+                  "origin": "dedotto",
+                  "site": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java:267",
+                  "to": "store:ledger-db/transactionRepository",
+                  "type": "scrive"
+                }
+              ]
+            },
+            "status": "accepted",
+            "fresh": true,
+            "changed_files": []
+          },
+          {
+            "id": "synthetic-load-generation",
+            "name": "Synthetic Load Generation",
+            "area": "esercizio",
+            "types": [
+              "devops",
+              "operativo"
+            ],
+            "nodes": [
+              "Locust Load Generator",
+              "Frontend Web Service"
+            ],
+            "arrows": [
+              {
+                "from": "Locust Load Generator",
+                "to": "Frontend Web Service",
+                "data": "Synthetic Locust HTTP traffic (login, signup, view home/index, payment, deposit, logout)",
+                "status": "proved",
+                "asserts": [
+                  "chiama"
+                ],
+                "via": [],
+                "proof": [
+                  {
+                    "from": "src/loadgenerator/locustfile.py::AllTasks.AuthenticatedTasks.deposit",
+                    "to": "src/frontend/frontend.py::create_app.deposit",
+                    "type": "chiama",
+                    "site": "src/loadgenerator/locustfile.py:173",
+                    "origin": "dedotto"
+                  },
+                  {
+                    "from": "src/loadgenerator/locustfile.py::AllTasks.AuthenticatedTasks.login",
+                    "to": "src/frontend/frontend.py::create_app.login",
+                    "type": "chiama",
+                    "site": "src/loadgenerator/locustfile.py:185",
+                    "origin": "dedotto"
+                  },
+                  {
+                    "from": "src/loadgenerator/locustfile.py::AllTasks.AuthenticatedTasks.logout",
+                    "to": "src/frontend/frontend.py::create_app.logout",
+                    "type": "chiama",
+                    "site": "src/loadgenerator/locustfile.py:201",
+                    "origin": "dedotto"
+                  },
+                  {
+                    "from": "src/loadgenerator/locustfile.py::AllTasks.AuthenticatedTasks.payment",
+                    "to": "src/frontend/frontend.py::create_app.payment",
+                    "type": "chiama",
+                    "site": "src/loadgenerator/locustfile.py:155",
+                    "origin": "dedotto"
+                  },
+                  {
+                    "from": "src/loadgenerator/locustfile.py::AllTasks.AuthenticatedTasks.view_home",
+                    "to": "src/frontend/frontend.py::create_app.home",
+                    "type": "chiama",
+                    "site": "src/loadgenerator/locustfile.py:140",
+                    "origin": "dedotto"
+                  },
+                  {
+                    "from": "src/loadgenerator/locustfile.py::AllTasks.AuthenticatedTasks.view_index",
+                    "to": "src/frontend/frontend.py::create_app.root",
+                    "type": "chiama",
+                    "site": "src/loadgenerator/locustfile.py:129",
+                    "origin": "dedotto"
+                  },
+                  {
+                    "from": "src/loadgenerator/locustfile.py::AllTasks.UnauthenticatedTasks.view_signup",
+                    "to": "src/frontend/frontend.py::create_app.signup_page",
+                    "type": "chiama",
+                    "site": "src/loadgenerator/locustfile.py:92",
+                    "origin": "dedotto"
+                  },
+                  {
+                    "from": "src/loadgenerator/locustfile.py::signup_helper",
+                    "to": "src/frontend/frontend.py::create_app.signup",
+                    "type": "chiama",
+                    "site": "src/loadgenerator/locustfile.py:49",
+                    "origin": "dedotto"
+                  }
+                ],
+                "kind": "chiama",
+                "fresh": true,
+                "changed_files": []
+              }
+            ],
+            "paths": [],
+            "reachability": "not_declared",
+            "status": "accepted",
+            "fresh": true,
+            "changed_files": []
+          },
+          {
+            "id": "user-session-jwt-state",
+            "name": "User Session JWT State",
+            "area": "accesso e identità",
+            "types": [
+              "dati"
+            ],
+            "nodes": [
+              "User Service",
+              "Browser Session Cookie",
+              "Contacts Service",
+              "Balance Reader Service",
+              "Ledger Writer Service",
+              "Transaction History Service",
+              "Ledger Monolith Service"
+            ],
+            "arrows": [
+              {
+                "from": "User Service",
+                "to": "Browser Session Cookie",
+                "data": "RS256-signed JWT token (user, acct, name, iat, exp) stored in browser cookie",
+                "kind": "stessa informazione",
+                "cite": "src/frontend/frontend.py:469",
+                "status": "declared",
+                "asserts": [
+                  "stessa informazione"
+                ],
+                "via": [],
+                "proof": [],
+                "fresh": true,
+                "changed_files": []
+              },
+              {
+                "from": "Browser Session Cookie",
+                "to": "Contacts Service",
+                "data": "RS256-signed JWT verified with shared public key by Contacts Service",
+                "kind": "stessa informazione",
+                "cite": "src/accounts/contacts/contacts.py:77",
+                "status": "declared",
+                "asserts": [
+                  "stessa informazione"
+                ],
+                "via": [],
+                "proof": [],
+                "fresh": true,
+                "changed_files": []
+              },
+              {
+                "from": "Browser Session Cookie",
+                "to": "Balance Reader Service",
+                "data": "RS256-signed JWT verified with shared public key by Balance Reader Service",
+                "kind": "stessa informazione",
+                "cite": "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderController.java:156",
+                "status": "declared",
+                "asserts": [
+                  "stessa informazione"
+                ],
+                "via": [],
+                "proof": [],
+                "fresh": true,
+                "changed_files": []
+              },
+              {
+                "from": "Browser Session Cookie",
+                "to": "Ledger Writer Service",
+                "data": "RS256-signed JWT verified with shared public key by Ledger Writer Service",
+                "kind": "stessa informazione",
+                "cite": "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterController.java:147",
+                "status": "declared",
+                "asserts": [
+                  "stessa informazione"
+                ],
+                "via": [],
+                "proof": [],
+                "fresh": true,
+                "changed_files": []
+              },
+              {
+                "from": "Browser Session Cookie",
+                "to": "Transaction History Service",
+                "data": "RS256-signed JWT verified with shared public key by Transaction History Service",
+                "kind": "stessa informazione",
+                "cite": "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryController.java:175",
+                "status": "declared",
+                "asserts": [
+                  "stessa informazione"
+                ],
+                "via": [],
+                "proof": [],
+                "fresh": true,
+                "changed_files": []
+              },
+              {
+                "from": "Browser Session Cookie",
+                "to": "Ledger Monolith Service",
+                "data": "RS256-signed JWT verified with shared public key by Ledger Monolith Service",
+                "kind": "stessa informazione",
+                "cite": "src/ledgermonolith/src/main/java/anthos/samples/bankofanthos/ledgermonolith/LedgerMonolithController.java:245",
+                "status": "declared",
+                "asserts": [
+                  "stessa informazione"
+                ],
+                "via": [],
+                "proof": [],
+                "fresh": true,
+                "changed_files": []
+              }
+            ],
+            "paths": [],
+            "reachability": "not_declared",
+            "status": "accepted",
+            "fresh": true,
+            "changed_files": []
+          }
+        ],
+        "areas": [
+          {
+            "name": "accesso e identità",
+            "present": true
+          },
+          {
+            "name": "amministrazione",
+            "present": false
+          },
+          {
+            "name": "comunicazioni",
+            "present": false
+          },
+          {
+            "name": "dati dell'utente",
+            "present": true
+          },
+          {
+            "name": "esercizio",
+            "present": true
+          },
+          {
+            "name": "funzioni principali",
+            "present": true
+          },
+          {
+            "name": "integrazioni esterne",
+            "present": true
+          },
+          {
+            "name": "pagamenti e abbonamenti",
+            "present": false
+          }
+        ],
+        "refused_proposals": [
+          {
+            "area": "esercizio",
+            "arrows": [
+              {
+                "cite": "kubernetes-manifests/frontend.yaml:16",
+                "data": "GKE cluster hosting frontend LoadBalancer and pod deployments",
+                "from": "Kubernetes Cluster",
+                "kind": "usa",
+                "reason": "no link from a member of Kubernetes Cluster to a member of Frontend LoadBalancer Service, nor a write and a read of the same store key",
+                "status": "refused",
+                "to": "Frontend LoadBalancer Service"
+              },
+              {
+                "cite": "kubernetes-manifests/accounts-db.yaml:1",
+                "data": "GKE cluster hosting accounts-db PostgreSQL database",
+                "from": "Kubernetes Cluster",
+                "kind": "usa",
+                "reason": "no link from a member of Kubernetes Cluster to a member of Accounts PostgreSQL Database, nor a write and a read of the same store key",
+                "status": "refused",
+                "to": "Accounts PostgreSQL Database"
+              },
+              {
+                "cite": "kubernetes-manifests/ledger-db.yaml:1",
+                "data": "GKE cluster hosting ledger-db PostgreSQL database",
+                "from": "Kubernetes Cluster",
+                "kind": "usa",
+                "reason": "no link from a member of Kubernetes Cluster to a member of Ledger PostgreSQL Database, nor a write and a read of the same store key",
+                "status": "refused",
+                "to": "Ledger PostgreSQL Database"
+              },
+              {
+                "cite": "src/ledgermonolith/scripts/deploy-monolith.sh:60",
+                "data": "GCE VM hosting combined Ledger Monolith service",
+                "from": "Ledger Monolith GCE VM",
+                "kind": "usa",
+                "reason": "no link from a member of Ledger Monolith GCE VM to a member of Ledger Monolith Service, nor a write and a read of the same store key",
+                "status": "refused",
+                "to": "Ledger Monolith Service"
+              }
+            ],
+            "name": "Deployment Infrastructure Topology",
+            "reachability": "not_declared",
+            "reason": "no arrow stands",
+            "status": "refused"
+          }
+        ],
+        "correspondences": [
+          {
+            "from": "Accounts PostgreSQL Database",
+            "to": "Kubernetes Cluster",
+            "status": "declared",
+            "fresh": true,
+            "changed_files": []
+          },
+          {
+            "from": "Balance Reader Service",
+            "to": "Kubernetes Cluster",
+            "status": "declared",
+            "fresh": true,
+            "changed_files": []
+          },
+          {
+            "from": "Contacts Service",
+            "to": "Kubernetes Cluster",
+            "status": "declared",
+            "fresh": true,
+            "changed_files": []
+          },
+          {
+            "from": "Frontend LoadBalancer Service",
+            "to": "Kubernetes Cluster",
+            "status": "declared",
+            "fresh": true,
+            "changed_files": []
+          },
+          {
+            "from": "Frontend Web Service",
+            "to": "Kubernetes Cluster",
+            "status": "declared",
+            "fresh": true,
+            "changed_files": []
+          },
+          {
+            "from": "Ledger Monolith Service",
+            "to": "Ledger Monolith GCE VM",
+            "status": "declared",
+            "fresh": true,
+            "changed_files": []
+          },
+          {
+            "from": "Ledger PostgreSQL Database",
+            "to": "Kubernetes Cluster",
+            "status": "declared",
+            "fresh": true,
+            "changed_files": []
+          },
+          {
+            "from": "Ledger Writer Service",
+            "to": "Kubernetes Cluster",
+            "status": "declared",
+            "fresh": true,
+            "changed_files": []
+          },
+          {
+            "from": "Locust Load Generator",
+            "to": "Kubernetes Cluster",
+            "status": "declared",
+            "fresh": true,
+            "changed_files": []
+          },
+          {
+            "from": "Transaction History Service",
+            "to": "Kubernetes Cluster",
+            "status": "declared",
+            "fresh": true,
+            "changed_files": []
+          },
+          {
+            "from": "User Service",
+            "to": "Kubernetes Cluster",
+            "status": "declared",
+            "fresh": true,
+            "changed_files": []
+          }
+        ],
+        "coverage": {
+          "entries": {
+            "in": 61,
+            "of": 69,
+            "left": [
+              "extras/postgres-hpa/helm-postgres-ha/pgpool-operator/pgpool.py::configure",
+              "extras/postgres-hpa/helm-postgres-ha/pgpool-operator/pgpool.py::get_current_timestamp",
+              "extras/postgres-hpa/helm-postgres-ha/pgpool-operator/pgpool.py::login",
+              "extras/postgres-hpa/helm-postgres-ha/pgpool-operator/pgpool.py::reconcile_backend_nodes",
+              "extras/postgres-hpa/helm-postgres-ha/pgpool-operator/pgpool.py::startup",
+              "src/ledger/balancereader/src/main/java/anthos/samples/bankofanthos/balancereader/BalanceReaderApplication.java::BalanceReaderApplication.destroy",
+              "src/ledger/ledgerwriter/src/main/java/anthos/samples/bankofanthos/ledgerwriter/LedgerWriterApplication.java::LedgerWriterApplication.destroy",
+              "src/ledger/transactionhistory/src/main/java/anthos/samples/bankofanthos/transactionhistory/TransactionHistoryApplication.java::TransactionHistoryApplication.destroy"
+            ]
+          },
+          "stores": {
+            "in": 4,
+            "of": 4,
+            "left": []
+          },
+          "routes": {
+            "in": 39,
+            "of": 40,
+            "left": [
+              "extras/postgres-hpa/helm-postgres-ha/pgpool-operator/pgpool.py::get_current_timestamp"
+            ]
+          }
+        },
+        "gaps": [],
+        "refused_arrows": 0
+      }
+    }
+  ],
+  "files_count": 402,
+  "total_seconds": 2020.8
+}
