@@ -4,19 +4,19 @@ import { Button, Cluster, Column, Heading, Icon, Section, Text } from '@acaprino
 import { DescriptionList, Note } from '@acaprino/sigrid/components';
 import { Inspector } from '@acaprino/sigrid/layout';
 import { EdgeDetailsContent } from './edge-details.tsx';
+import { FlowDetailsContent } from './flow-details.tsx';
 import { FLOW_ICON } from './icons.ts';
-import { List, Listed } from './listed.tsx';
+import { Listed } from './listed.tsx';
 import { Mark } from './mark.tsx';
 import type { Model } from './model.ts';
-import { entryName, headOf, kindOf, nodeName, stepMeta, thingName } from './names.ts';
+import { headOf, kindOf, nodeName, thingName } from './names.ts';
 import { isOpenGroup, markOf, opens, thingById } from './projection.ts';
 import type { Evidence, FlowSummary, ScreenFlow, Technology, Thing, View } from './projection.ts';
 import { imageOf } from './server.ts';
 import { shownDetails, viewEdgeId } from './state.ts';
-import { Loading } from './states.tsx';
-import { CATEGORY_LABEL, FRESHNESS_LABEL, LINK_LABEL, MORE, number, plural, proofLabel, PROVENANCE_LABEL, relationCounts, STATUS_LABEL, SURFACE_LABEL, UI_KIND_LABEL } from './words.ts';
+import { CATEGORY_LABEL, FRESHNESS_LABEL, MORE, number, plural, proofLabel, PROVENANCE_LABEL, relationCounts, STATUS_LABEL, SURFACE_LABEL, UI_KIND_LABEL } from './words.ts';
 
-const STEPS = 40, LINKS = 20;
+const LINKS = 20;
 
 const siteOf = (at: Evidence): string => `${at.path}${at.line ? `:${at.line}` : ''}`;
 
@@ -70,29 +70,15 @@ function ProjectDetails({ model }: { model: Model }) {
 }
 
 function FlowDetails({ model, summary }: { model: Model; summary: FlowSummary }) {
-  const { view, activeFlow } = model;
-  const complete = activeFlow ? activeFlow.complete : summary.complete;
-  const stepCount = activeFlow ? activeFlow.steps.length : summary.steps;
-  return <>
-    <DescriptionList items={[
-      { name: 'Ingresso', value: entryName(summary.entry_kind) },
-      summary.site ? { name: 'Sito', value: summary.site, code: true } : null,
-      { name: 'Passi', value: stepCount },
-      activeFlow && activeFlow.groups.length > 0 ? { name: 'Gruppi attraversati', value: activeFlow.groups.length } : null,
-      complete ? null : { name: 'Stato', value: 'incompleto' },
-    ]} />
-    {!activeFlow ? <Loading label="Carico i passi…" /> : <>
-      {activeFlow.steps.length > 0 && <Section title="Passi" level={3} icon={<Icon name="listOrdered" />}>
-        <Listed ordered label="Passi del flusso" first={STEPS} more={MORE.steps} items={activeFlow.steps.map(step => <>
-          <Text pre>{step.n}. {thingName(view, step.source)} <Text variant="strong">{LINK_LABEL[step.relation.type] ?? step.relation.type}</Text> {thingName(view, step.target)}{step.relation.label ? ` · ${step.relation.label}` : ''}</Text>
-          <Text variant="note" pre>{stepMeta(step)}</Text>
-        </>)} />
-      </Section>}
-      {activeFlow.gaps.length > 0 && <Section title="Dove si ferma la prova" level={3} icon={<Icon name="alert" />}>
-        <List label="Dove si ferma la prova" items={activeFlow.gaps.map(gap => <>{gap.site && <Text variant="note" pre>{gap.site}</Text>}<Text pre>{gap.reason}</Text></>)} />
-      </Section>}
-    </>}
-  </>;
+  const { state, dispatch, view, activeFlow } = model;
+  return <FlowDetailsContent
+    summary={summary}
+    detail={activeFlow}
+    nameOf={id => thingName(view, id)}
+    selectedEdge={state.selectedEdge}
+    onSelectEdge={id => dispatch({ type: 'selectEdge', id, keepFlow: true })}
+    onFocusNode={id => dispatch({ type: 'select', id })}
+  />;
 }
 
 function ScreenFlows({ model, flows }: { model: Model; flows: readonly ScreenFlow[] }) {
@@ -189,7 +175,7 @@ export function Details({ model, open, close }: { model: Model; open: boolean; c
         <Mark image={imageOf(thing ? markOf(thing) : undefined)} icon={head.icon} />
         <Column><Heading size="small"><Text pre>{head.name}</Text></Heading></Column>
       </Cluster>
-      <ScreenBoundary key={thing?.id ?? state.selectedEdge ?? flow?.ref ?? 'project'}>
+      <ScreenBoundary key={thing?.id ?? (edge ? state.selectedEdge : null) ?? flow?.ref ?? 'project'}>
         {thing ? <NodeDetails model={model} thing={thing} />
           : edge ? <EdgeDetailsContent edge={edge} nameOf={id => thingName(view, id)} />
           : flow ? <FlowDetails model={model} summary={flow} />

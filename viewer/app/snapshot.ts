@@ -1,4 +1,5 @@
 // What the page draws from: one object, a new one at each change. `repository.ts`, `plan.ts`, `path.ts`, `notices.ts` and `graph.ts` read it.
+import type { FlowDetail, FlowSummary } from '../src/projection.ts';
 import type { CommandDraft, EnvDrafts, Picks } from './commands.ts';
 import type { Reply } from './egress.ts';
 import type { Graph } from './graph.ts';
@@ -64,6 +65,7 @@ export type Snapshot = Readonly<{
   entries: readonly Entry[] | null; entriesError: string;
   unlinked: Unlinked | null; unlinkedError: string;
   graph: Graph | null; graphError: string; graphLoading: boolean;
+  flows: readonly FlowSummary[]; activeFlowRef: string | null; activeFlow: FlowDetail | null; flowLoading: boolean; flowEdge: string | null;
   groupWanted: boolean;  // the graph screen is to show the details of the group it is read from: the person chose it
   engineFromStep: boolean;  // a step of the analysis led to the engine, which leads back to it
   pathPage: PathPage | null;

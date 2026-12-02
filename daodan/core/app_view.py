@@ -311,11 +311,7 @@ def view(envelope: dict, groups: tuple = (), shown: tuple | None = None, symbols
     nodes = {ref: {**item, "level": _node_level(item), "group": holder[ref]} for ref, item in nodes.items()}
     nodes = {ref: item for ref, item in nodes.items() if item["level"] in effective_shown}
     ends = {**nodes, **{group["id"]: group for group in opened}}
-    files_read = {f"file:{path}" for path in read}  # their calls between files are read again by symbol
-    relations = [item for item in envelope["relations"] if not (item["kind"] == "calls" and "origin" not in item and (
-        item["source"] in files_read or item["target"] in files_read))] + _calls(read)
-    if profile is not None:
-        relations = [item for item in relations if item.get("profile") in (None, profile)]
+    relations = _view_relations(envelope, read, profile)
     edges = _edges(relations, ends, owner)
     gaps = [*envelope.get("gaps", []), *(gap for found in read.values() for gap in found["gaps"])]
     filtered = {}
@@ -452,7 +448,11 @@ def flow(envelope: dict, ref: str, groups: tuple = (), symbols_of=None, profile:
     found = next((item for item in envelope.get("flows", []) if item["ref"] == ref), None)
     if found is None:
         raise ValueError(f"the run has no flow {json.dumps(ref, ensure_ascii=False)}")
-    _, _, _, nodes, owner, _, _, _ = _open(envelope, groups, symbols_of, include_ui=_has_persone(envelope))
+    _, _, _, nodes, owner, _, opened, read = _open(
+        envelope, groups, symbols_of, include_ui=_has_persone(envelope)
+    )
+    ends = {**nodes, **{group["id"]: group for group in opened}}
+    by_ends = _index_step_edges(_view_relations(envelope, read, profile), ends, owner)
 
     def seen(end: str) -> str:
         if end in owner or not end.startswith("symbol:"):
@@ -485,7 +485,10 @@ def flow(envelope: dict, ref: str, groups: tuple = (), symbols_of=None, profile:
             cfg_site = _site(step["profile_site"])
             if cfg_site not in proof:
                 proof.append(cfg_site)
+        edge_id, edge_reason = _match_step_edge(step, source, target, proof, ends, by_ends)
         steps.append({"n": n, "parent": reached.get(step["source"]), "source": source, "target": target,
+                      "edge": edge_id,
+                      **({"edge_reason": edge_reason} if edge_id is None and edge_reason else {}),
                       "relation": step, "proof": proof,
                       **({"profile": step["profile"]} if step.get("profile") else {}),
                       **({"condition": step["condition"]} if step.get("condition") else {})})
@@ -849,6 +852,139 @@ def _lift(end: str, nodes, owner: dict) -> str:
     return owner.get(file_ref, file_ref)
 
 
+STEP_KINDS: dict[str, tuple[str, ...]] = {
+    "chiama": ("calls", "chiama"),
+    "scrive": ("writes", "scrive"),
+    "legge": ("reads", "legge"),
+    "usa": ("uses", "usa"),
+    "attiva": ("calls", "attiva", "triggers"),
+    "trasferisce": ("uses", "calls", "trasferisce"),
+    "importa": ("imports", "importa"),
+}
+
+
+def _view_relations(envelope: dict, read: dict, profile: str | None) -> list[dict]:
+    """The envelope's relations active for a view or flow with `read` files expanded and optional `profile`."""
+    files_read = {f"file:{path}" for path in read}  # their calls between files are read again by symbol
+    relations = [item for item in envelope["relations"] if not (item["kind"] == "calls" and "origin" not in item and (
+        item["source"] in files_read or item["target"] in files_read))] + _calls(read)
+    if profile is not None:
+        return [item for item in relations if item.get("profile") in (None, profile)]
+    return relations
+
+
+def _edge_key(relation: dict, source: str, target: str) -> tuple[str, str | None, bool, str]:
+    """Stable view edge discriminator and id shared by `_edges` and flow step-to-edge matching."""
+    status = relation["status"]
+    # Older envelopes kept the marker only on individual sites.
+    conflict = bool(relation.get("conflict") or any(site.get("conflict") for site in relation.get("evidence", [])))
+    separate = status if status in ("uncertain", "observed", "declared") else ""
+    if conflict:
+        separate = status + " conflict"
+    rel_profile = relation.get("profile")
+    edge_id = (f"{source}->{target}"
+               + (f" {separate}" if separate else "")
+               + (f" @{rel_profile}" if rel_profile else ""))
+    return separate, rel_profile, conflict, edge_id
+
+
+def _index_step_edges(relations: list[dict], ends: dict, owner: dict) -> dict[tuple[str, str], list[dict]]:
+    """Index view relations by lifted `(source, target)` with the exact edge id `_edges` assigns to each."""
+    by_ends: dict[tuple[str, str], list[dict]] = defaultdict(list)
+    for relation in relations:
+        if relation["kind"] in ("contains", "defines"):
+            continue
+        source, target = (_lift(relation[end], ends, owner) for end in ("source", "target"))
+        if source not in ends or target not in ends or source == target:
+            continue
+        _, rel_profile, conflict, edge_id = _edge_key(relation, source, target)
+        by_ends[(source, target)].append({
+            "edge_id": edge_id,
+            "kind": relation["kind"],
+            "status": relation["status"],
+            "conflict": conflict,
+            "profile": rel_profile,
+            "evidence": relation.get("evidence", []),
+        })
+    return by_ends
+
+
+def _step_status(step: dict) -> str:
+    if step.get("confidence"):
+        return step["confidence"]
+    origin = step.get("origin")
+    if origin == "osservato":
+        return "observed"
+    if origin == "dichiarato":
+        return "declared"
+    return "confirmed"
+
+
+def _site_matches(evidence: list[dict], site: dict | None, exact_line: bool) -> bool:
+    if not site or not site.get("path"):
+        return False
+    path, line = site["path"], site.get("line")
+    for item in evidence:
+        if item.get("path") != path:
+            continue
+        if exact_line:
+            if item.get("line") == line:
+                return True
+        elif item.get("line") is None or line is None:
+            return True
+    return False
+
+
+def _match_step_edge(
+    step: dict,
+    source: str,
+    target: str,
+    proof: list[dict],
+    ends: dict,
+    by_ends: dict[tuple[str, str], list[dict]],
+) -> tuple[str | None, str | None]:
+    """Match a flow step to the exact view edge id carrying it (same visible ends, kind and proof site), or a reason."""
+    if source == target:
+        return None, "interno al gruppo chiuso"
+    if source not in ends or target not in ends:
+        return None, "estremo fuori dalla vista"
+    candidates = by_ends.get((source, target), ())
+    if not candidates:
+        return None, "nessuna freccia nella vista tra questi estremi"
+    kinds = set(STEP_KINDS.get(step.get("type", ""), (step.get("type", ""),)))
+    by_kind = [item for item in candidates if item["kind"] in kinds]
+    if not by_kind:
+        return None, "nessuna freccia del tipo del passo tra questi estremi"
+    step_profile = step.get("profile")
+    if step_profile:
+        scoped = [item for item in by_kind if item["profile"] == step_profile] or [
+            item for item in by_kind if item["profile"] is None
+        ]
+    else:
+        scoped = [item for item in by_kind if item["profile"] is None]
+    pool = scoped or by_kind
+    step_site = proof[0] if proof else None
+    matched = [item for item in pool if _site_matches(item["evidence"], step_site, exact_line=True)]
+    if not matched:
+        matched = [item for item in pool if _site_matches(item["evidence"], step_site, exact_line=False)]
+    if not matched:
+        return None, "nessuna freccia nella vista con la prova del passo"
+    if len({item["edge_id"] for item in matched}) > 1:
+        step_conflict = bool(step.get("conflict"))
+        by_conflict = [item for item in matched if item["conflict"] == step_conflict]
+        if by_conflict:
+            matched = by_conflict
+    if len({item["edge_id"] for item in matched}) > 1:
+        expected_status = _step_status(step)
+        by_status = [item for item in matched if item["status"] == expected_status]
+        if by_status:
+            matched = by_status
+    ids = sorted({item["edge_id"] for item in matched})
+    if len(ids) == 1:
+        return ids[0], None
+    return None, "più frecce parallele portano lo stesso sito"
+
+
 def _edges(relations: list, nodes: dict, owner: dict) -> list:
     """The relations between `nodes`, each end lifted to the node that shows it now (`owner`: a file's group, a
     symbol's outermost shown holder): one between two files counts once, with the pair as its site; any
@@ -863,21 +999,12 @@ def _edges(relations: list, nodes: dict, owner: dict) -> list:
         if source not in nodes or target not in nodes or source == target:
             continue
         key = {"key": relation["key"]} if "key" in relation else {}  # a deduced link keeps its count, sites and key
-        status = relation["status"]
-        # Older envelopes kept the marker only on individual sites.
-        conflict = relation.get("conflict") or any(site.get("conflict") for site in relation.get("evidence", []))
-        pair = (not key and not conflict and status != "observed" and
+        separate, rel_profile, conflict, edge_id = _edge_key(relation, source, target)
+        pair = (not key and not conflict and relation["status"] != "observed" and
                 relation["source"].startswith("file:") and relation["target"].startswith("file:"))
         counts = {relation["kind"]: 1} if pair else relation.get("counts") or {relation["kind"]: 1}
         site = {"path": relation["source"].removeprefix("file:"), "line": None,
                 "target": relation["target"].removeprefix("file:")} if pair else None
-        separate = status if status in ("uncertain", "observed", "declared") else ""
-        if conflict:
-            separate = status + " conflict"
-        rel_profile = relation.get("profile")
-        edge_id = (f"{source}->{target}"
-                   + (f" {separate}" if separate else "")
-                   + (f" @{rel_profile}" if rel_profile else ""))
         edge = edges.setdefault((source, target, separate, rel_profile), {
             "id": edge_id, "source": source, "target": target,
             "counts": {}, "status": relation["status"], "evidence": [], "relations": [],

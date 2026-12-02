@@ -3,7 +3,7 @@
 import type { Notify } from '@acaprino/imago';
 import { causeOf, whenFree } from '../src/http.ts';
 import { markAddress } from '../src/marks.ts';
-import { blockGroupOf } from '../src/projection.ts';
+import { blockGroupOf, parseFlowDetail, parseFlowList } from '../src/projection.ts';
 import { FAILURE } from '../src/words.ts';
 import {
   commandList, confirmBody, confirmedWords, draftOf, ENV_NAME_RE, ENV_NONE, ENV_USER, isReady, PRESELECTED, removeBody, removedWords, runBody,
@@ -40,7 +40,9 @@ export function createModel(host: Host) {
     kept: stored.kept, server: null, serverError: '',
     checked: null, checkedUrl: '', branch: '', checking: false, checkError: '', selecting: false, selectError: '', retrying: false,
     premap: null, premapError: '', entries: null, entriesError: '', unlinked: null, unlinkedError: '',
-    graph: null, graphError: '', graphLoading: false, groupWanted: false,
+    graph: null, graphError: '', graphLoading: false,
+    flows: [], activeFlowRef: null, activeFlow: null, flowLoading: false, flowEdge: null,
+    groupWanted: false,
     engineFromStep: false, pathPage: null, symbols: null, events: [],
     engineDraft: null, engineSaid: '', engineTone: '', engineBusy: [], question: '', asked: null,
     hostsReplying: null, project: null, projectError: '', projectBusy: '', projectDialog: null, commandDraft: null, commandBusy: '',
@@ -50,6 +52,7 @@ export function createModel(host: Host) {
   // What no screen draws: which run and groups the last answers are of, the question whose answer is awaited, the check and the
   // choice in course, and where the stream arrived.
   let graphRun = '', graphAsked = 0;
+  let flowsRun = '', flowsAsked = 0, flowDetailKey = '', flowDetailAsked = 0;
   let generation = 0, choosing = false;
   let eventsRun = '', cursors: Cursors = { after: 0, pipeline_after: 0, pulse_after: 0 };
 
@@ -113,8 +116,16 @@ export function createModel(host: Host) {
     if (kept !== now.kept) patch.kept = kept;
     set(patch);
     if (ready && c) say(`Contesto pronto: ${slug(c)} · ${c.branch}`);
-    if (grown) for (const page of [premapPage, entriesPage, unlinkedPage]) page.stale();
-    if (linked) unlinkedPage.stale();
+    if (grown) {
+      for (const page of [premapPage, entriesPage, unlinkedPage]) page.stale();
+      flowsRun = '';
+      flowDetailKey = '';
+    }
+    if (linked) {
+      unlinkedPage.stale();
+      flowsRun = '';
+      flowDetailKey = '';
+    }
     if (recorded && c) reread();
     else if (c && (linked || (grown && drawsGraph()))) loadGraph();
     loadViews();
@@ -139,6 +150,13 @@ export function createModel(host: Host) {
   function loadViews() {  // what the stage on screen draws, read once a run
     const c = ctx(now);
     if (c && graphRun !== graphKey(c.run_id, now.kept) && drawsGraph()) loadGraph();
+    if (c && now.kept.screen === 'graph') {
+      if (flowsRun !== c.run_id) loadFlows();
+      if (now.activeFlowRef !== null) {
+        const wantKey = `${c.run_id} ${now.activeFlowRef} ${JSON.stringify(shownOpen(now.kept))}`;
+        if (flowDetailKey !== wantKey) loadFlowDetail(now.activeFlowRef);
+      }
+    }
     if (viewingPaths(now) && !now.pathPage) loadPathPage();
     const stage = now.kept.analysisStage;
     if (SHOWS_PREMAP.includes(stage)) premapPage.load();
@@ -157,10 +175,15 @@ export function createModel(host: Host) {
   // Another run is in view, or the same one chosen again: what was read of it goes, and an answer still to come changes nothing.
   function dropRun(): Partial<Snapshot> {
     graphRun = '';
+    flowsRun = '';
+    flowDetailKey = '';
     for (const page of [premapPage, entriesPage, unlinkedPage]) page.drop();
     graphAsked += 1;
+    flowsAsked += 1;
+    flowDetailAsked += 1;
     return { premap: null, premapError: '', entries: null, entriesError: '', unlinked: null, unlinkedError: '', graph: null, graphError: '',
-      graphLoading: false, symbols: null, project: null, projectError: '', commandPicks: {}, envDrafts: {} };
+      graphLoading: false, flows: [], activeFlowRef: null, activeFlow: null, flowLoading: false, flowEdge: null,
+      symbols: null, project: null, projectError: '', commandPicks: {}, envDrafts: {} };
   }
 
   // What the page of a step reads of the run, once; read again when a step of it ends, and what is in sight stays meanwhile.
@@ -228,6 +251,61 @@ export function createModel(host: Host) {
     if (wanted() && graphRun !== graphKey(run, now.kept)) return loadGraph();  // the groups wanted changed meanwhile
   }
 
+  // Flows of the active run, read from `/api/app/flow` once on the graph screen, and re-projected when open groups change.
+  async function loadFlows(): Promise<void> {
+    const run = ctx(now)?.run_id;
+    if (!run || flowsRun === run) return;
+    const mine = ++flowsAsked, wanted = () => mine === flowsAsked && ctx(now)?.run_id === run;
+    flowsRun = run;
+    try {
+      const json = await whenFree(() => get<unknown>('/api/app/flow'), () => undefined, wanted);
+      if (json === undefined || !wanted()) return;
+      const list = parseFlowList(json).flows;
+      const still = now.activeFlowRef !== null && list.some(item => item.ref === now.activeFlowRef);
+      set({
+        flows: list,
+        ...(now.activeFlowRef !== null && !still ? { activeFlowRef: null, activeFlow: null, flowLoading: false, flowEdge: null } : {}),
+      });
+    } catch {
+      if (wanted()) set({ flows: [], activeFlowRef: null, activeFlow: null, flowLoading: false, flowEdge: null });
+    }
+  }
+
+  async function loadFlowDetail(ref: string): Promise<void> {
+    const run = ctx(now)?.run_id;
+    if (!run) return;
+    const open = shownOpen(now.kept);
+    const key = `${run} ${ref} ${JSON.stringify(open)}`;
+    const mine = ++flowDetailAsked, wanted = () => mine === flowDetailAsked && now.activeFlowRef === ref && ctx(now)?.run_id === run;
+    flowDetailKey = key;
+    set({ flowLoading: true, ...(now.activeFlow?.flow !== ref ? { activeFlow: null } : {}) });
+    const params = new URLSearchParams({ id: ref });
+    if (open.length) params.set('open', JSON.stringify(open));
+    try {
+      const json = await whenFree(() => get<unknown>(`/api/app/flow?${params}`), sayBusy, wanted);
+      if (json === undefined || !wanted()) return;
+      set({ activeFlow: parseFlowDetail(json), flowLoading: false });
+    } catch (error) {
+      if (!wanted()) return;
+      flowDetailKey = '';
+      set({ activeFlow: null, flowLoading: false });
+      say(causeOf(error), 'error');
+    }
+  }
+
+  function selectFlow(ref: string | null) {
+    if (ref === null) {
+      flowDetailAsked += 1;
+      flowDetailKey = '';
+      set({ activeFlowRef: null, activeFlow: null, flowLoading: false, flowEdge: null });
+      return;
+    }
+    const same = now.activeFlowRef === ref;
+    set({ activeFlowRef: ref, ...(same ? {} : { activeFlow: null, flowEdge: null }) });
+    if (!same || now.activeFlow === null) loadFlowDetail(ref);
+  }
+  const selectFlowEdge = (flowEdge: string | null) => set({ flowEdge });
+
   // -- the project file: its history and conflicts, and what the person changes by hand ---------------------------------
 
   async function loadProject(): Promise<void> {
@@ -250,9 +328,15 @@ export function createModel(host: Host) {
   // the graph (`loadGraph`), once; a graph still to come is of the file before, so it is dropped and asked again.
   function reread() {
     graphRun = '';
+    flowsRun = '';
+    flowDetailKey = '';
     graphAsked += 1;
     set({ graphLoading: false });
     loadGraph();
+    if (now.kept.screen === 'graph') {
+      loadFlows();
+      if (now.activeFlowRef !== null) loadFlowDetail(now.activeFlowRef);
+    }
   }
   // One at a time; what came of it is said, a refusal stays until it is closed. True when the server took it.
   async function projectWork(work: string, path: string, body: unknown, done: string): Promise<boolean> {
@@ -426,13 +510,15 @@ export function createModel(host: Host) {
   function openGroup(id: string) {
     const nextOpen = [...new Set([...now.kept.graphOpen, id])];
     // Expanding a `more:` block adds children inside the already-open parent group without changing root or opening an inspector.
-    if (blockGroupOf(id) !== null) keep({ graphOpen: nextOpen });
-    else chosen(id, nextOpen);
+    if (blockGroupOf(id) !== null) set({ kept: { ...now.kept, graphOpen: nextOpen }, flowEdge: null });
+    else set({ kept: { ...now.kept, graphRoot: id, graphOpen: nextOpen }, groupWanted: true, flowEdge: null });
     loadGraph();
+    if (now.activeFlowRef !== null) loadFlowDetail(now.activeFlowRef);
   }
   function closeGroup(id: string) {  // the group closed is chosen again
-    chosen(id, openWithout(now.kept.graphOpen, now.graph, id));
+    set({ kept: { ...now.kept, graphRoot: id, graphOpen: openWithout(now.kept.graphOpen, now.graph, id) }, groupWanted: true, flowEdge: null });
     loadGraph();
+    if (now.activeFlowRef !== null) loadFlowDetail(now.activeFlowRef);
   }
   const toggleGroup = (id: string) => (now.graph?.open.some(group => group.id === id) ? closeGroup : openGroup)(id);  // by what is drawn
   function showNode(graphRoot: string) {  // from another screen: the node and what is next to it
@@ -635,6 +721,7 @@ export function createModel(host: Host) {
     retryPremap() { premapPage.load(); }, retryEntries() { entriesPage.load(); }, retryUnlinked() { unlinkedPage.load(); },
     retryGraph() { graphRun = ''; set({ graphError: '' }); loadGraph(); },
     selectNode: (id: string) => chosen(id), groupShown: () => set({ groupWanted: false }), openGroup, closeGroup, toggleGroup,
+    selectFlow, selectFlowEdge,
     showNode, showFullGraph, clearGraphFilters,
     loadSymbols, retrySymbols: askSymbols,
     openPaths, nextPaths, previousPaths, listPaths, retryPaths,

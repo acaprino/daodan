@@ -11,6 +11,7 @@ export type ExplorerState = {
   open: string[];
   selected: string | null;
   selectedEdge: string | null;
+  edgeInFlow: boolean;
   filter: string;
   natures: Nature[];
   natureMode: NatureMode;
@@ -22,7 +23,7 @@ export type ExplorerState = {
 export type Action =
   | { type: 'reset' }
   | { type: 'select'; id: string | null }
-  | { type: 'selectEdge'; id: string | null }
+  | { type: 'selectEdge'; id: string | null; keepFlow?: boolean }
   | { type: 'toggleGroup'; id: string; view?: View | null }
   | { type: 'closeGroups' }
   | { type: 'filter'; text: string }
@@ -43,6 +44,7 @@ export function initialState(kept?: Partial<MapKept>): ExplorerState {
     open: [],
     selected: null,
     selectedEdge: null,
+    edgeInFlow: false,
     filter: '',
     natures: normalizeNatures(kept?.natures),
     natureMode: normalizeNatureMode(kept?.natureMode),
@@ -52,10 +54,10 @@ export function initialState(kept?: Partial<MapKept>): ExplorerState {
   };
 }
 
-// What the inspector shows: the chosen element or relation first, then the flow or the project.
+// What the inspector shows: the chosen element first, then a non-flow relation, then the flow or the project.
 export function shownDetails(state: ExplorerState): 'node' | 'edge' | Panel {
   if (state.selected !== null) return 'node';
-  if (state.selectedEdge !== null) return 'edge';
+  if (state.selectedEdge !== null && !state.edgeInFlow) return 'edge';
   return state.panel;
 }
 
@@ -71,25 +73,37 @@ export function reduce(state: ExplorerState, action: Action): ExplorerState {
         ...state,
         selected: action.id,
         selectedEdge: action.id === null ? state.selectedEdge : null,
+        edgeInFlow: action.id === null ? state.edgeInFlow : false,
         panel: action.id === null ? state.panel : underChoice(state.panel),
       };
-    case 'selectEdge':
+    case 'selectEdge': {
+      const keepFlow = Boolean(action.keepFlow) && state.flow !== null;
+      if (action.id === null) {
+        return {
+          ...state,
+          selectedEdge: null,
+          edgeInFlow: false,
+          panel: keepFlow ? 'flow' : state.panel,
+        };
+      }
       return {
         ...state,
         selectedEdge: action.id,
-        selected: action.id === null ? state.selected : null,
-        panel: action.id === null ? state.panel : underChoice(state.panel),
+        edgeInFlow: keepFlow,
+        selected: null,
+        panel: keepFlow ? 'flow' : underChoice(state.panel),
       };
+    }
     case 'toggleGroup': {
       const closing = state.open.includes(action.id);
       if (!closing) return { ...state, open: [...state.open, action.id], warning: null };
       const view = action.view ?? null;
       const gone = closedSet(view, action.id);
       const selected = insideClosed(view, state.selected, gone) ? action.id : state.selected;
-      return { ...state, open: openWithout(state.open, view, action.id), selected, selectedEdge: null, warning: null };
+      return { ...state, open: openWithout(state.open, view, action.id), selected, selectedEdge: null, edgeInFlow: false, warning: null };
     }
     case 'closeGroups':
-      return { ...state, open: [], selectedEdge: null, warning: null };
+      return { ...state, open: [], selectedEdge: null, edgeInFlow: false, warning: null };
     case 'filter':
       return { ...state, filter: action.text };
     case 'toggleNature':
@@ -99,12 +113,26 @@ export function reduce(state: ExplorerState, action: Action): ExplorerState {
     case 'resetFilters':
       return { ...state, filter: '', natures: [] };
     case 'flow':
-      if (action.ref === null) return { ...state, flow: null, panel: state.panel === 'flow' ? null : state.panel };
-      return { ...state, flow: action.ref, panel: 'flow' };
+      if (action.ref === null) {
+        return {
+          ...state,
+          flow: null,
+          selectedEdge: state.edgeInFlow ? null : state.selectedEdge,
+          edgeInFlow: false,
+          panel: state.panel === 'flow' ? null : state.panel,
+        };
+      }
+      return {
+        ...state,
+        flow: action.ref,
+        selectedEdge: state.flow === action.ref ? state.selectedEdge : null,
+        edgeInFlow: state.flow === action.ref ? state.edgeInFlow : false,
+        panel: 'flow',
+      };
     case 'info':
-      return { ...state, selected: null, selectedEdge: null, panel: 'project' };
+      return { ...state, selected: null, selectedEdge: null, edgeInFlow: false, panel: 'project' };
     case 'close':  // the flow stays chosen: clicking its sidebar item shows its steps again
-      return { ...state, selected: null, selectedEdge: null, panel: null };
+      return { ...state, selected: null, selectedEdge: null, edgeInFlow: false, panel: null };
     case 'dropOpen':
       return {
         ...state,
@@ -117,13 +145,20 @@ export function reduce(state: ExplorerState, action: Action): ExplorerState {
       const hasEdge = state.selectedEdge === null || view.edges.some((edge, index) => viewEdgeId(edge, index) === state.selectedEdge);
       const selected = hasSelected ? state.selected : null;
       const selectedEdge = hasEdge ? state.selectedEdge : null;
+      const edgeInFlow = hasEdge ? state.edgeInFlow : false;
       const warning = !hasSelected && refresh ? `Non più presente nella nuova vista: ${state.selected}` : state.warning;
-      if (selected === state.selected && selectedEdge === state.selectedEdge && warning === state.warning) return state;
-      return { ...state, selected, selectedEdge, warning };
+      if (selected === state.selected && selectedEdge === state.selectedEdge && edgeInFlow === state.edgeInFlow && warning === state.warning) return state;
+      return { ...state, selected, selectedEdge, edgeInFlow, warning };
     }
     case 'syncFlows': {
       if (state.flow === null || action.flows.some(item => item.ref === state.flow)) return state;
-      return { ...state, flow: null, panel: state.panel === 'flow' ? null : state.panel };
+      return {
+        ...state,
+        flow: null,
+        selectedEdge: state.edgeInFlow ? null : state.selectedEdge,
+        edgeInFlow: false,
+        panel: state.panel === 'flow' ? null : state.panel,
+      };
     }
   }
 }

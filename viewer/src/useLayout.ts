@@ -19,8 +19,10 @@ export function useLayout<T>(
   const [attempt, setAttempt] = useState(0);
   const client = useRef<ReturnType<typeof createLayoutClient> | null>(null);
   const latest = useRef<{ direction: 'RIGHT' | 'DOWN'; layout: Layout } | null>(null);
+  const lastDrawn = useRef<T>(drawing);
   const wanted = ready && hasNodes;
   const current = placed?.key === key;
+  if (current) lastDrawn.current = drawing;
   useEffect(() => {
     client.current = createLayoutClient(() => new Worker(new URL('./layout.worker.ts', import.meta.url), { type: 'module' }) as never);
     return () => client.current?.dispose();
@@ -35,6 +37,7 @@ export function useLayout<T>(
       .then(layout => {
         if (!left) {
           latest.current = { direction, layout };
+          lastDrawn.current = drawing;
           setPlaced({ key, drawing, layout });
         }
       })
@@ -42,7 +45,7 @@ export function useLayout<T>(
     return () => { left = true; };
   }, [key, ready, attempt]);
   return {
-    layout: placed?.layout, drawing: placed && !current ? placed.drawing : drawing, drawn: current,
+    layout: placed?.layout, drawing: placed && !current ? lastDrawn.current : drawing, drawn: current,
     waiting: wanted && !current && failure === null, failure, retry: () => setAttempt(count => count + 1),
   };
 }

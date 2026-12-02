@@ -87,7 +87,13 @@ function useShared(): { frame: Frame; leave: () => void } {
 function Key() {
   const s = useModel();
   const shown = useVisible(s.graph), edges = s.kept.screen === 'graph' ? shown?.edges : s.graph?.edges;
-  const entries = useMemo(() => legendFor(edges ?? []), [edges]);
+  const flow = s.kept.screen === 'graph' && s.activeFlow?.flow === s.activeFlowRef ? s.activeFlow : null;
+  const visibleIds = useMemo(() => {
+    const nodes = s.kept.screen === 'graph' ? shown?.nodes : s.graph?.nodes;
+    const open = s.kept.screen === 'graph' ? s.graph?.open : [];
+    return new Set<string>([...(nodes ?? []).map(n => n.id), ...(open ?? []).map(g => g.id)]);
+  }, [s.kept.screen, shown?.nodes, s.graph?.nodes, s.graph?.open]);
+  const entries = useMemo(() => legendFor(edges ?? [], flow, visibleIds), [edges, flow, visibleIds]);
   return entries.length > 0 && <GraphLegend aria-label="Tipi di linea" entries={entries} />;
 }
 

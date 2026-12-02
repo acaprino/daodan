@@ -2,14 +2,19 @@
 import { memo, useCallback, useEffect, useMemo, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { useFocusKept } from '@acaprino/imago';
-import { Button, Cluster, Column, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, Icon, Progress, Select, Text } from '@acaprino/sigrid/primitives';
-import { Empty, Note, SearchField } from '@acaprino/sigrid/components';
+import { Badge, Button, Cell, Cluster, Column, Count, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, Icon, Progress, ScrollArea, Section, Select, Text } from '@acaprino/sigrid/primitives';
+import { Empty, ItemList, ItemRow, Note, SearchField } from '@acaprino/sigrid/components';
+import { SplitPane } from '@acaprino/sigrid/layout';
 import { useMedia } from '@acaprino/sigrid';
 import { GraphCanvas, GraphLegend } from '@acaprino/sigrid/graph';
 import type { GraphCanvasHandle } from '@acaprino/sigrid/graph';
+import { flowEdgeIds } from '../src/flow-steps.ts';
+import { FLOW_ICON } from '../src/icons.ts';
+import { entryName } from '../src/names.ts';
 import { NatureControls } from '../src/nature-controls.tsx';
 import { absentLabel, toggleNature } from '../src/natures.ts';
 import { focusIdsFor } from '../src/projection.ts';
+import type { FlowDetail, FlowSummary } from '../src/projection.ts';
 import { onceDrawn } from '../src/sight.ts';
 import { Failed, Loading } from '../src/states.tsx';
 import { useLayout } from '../src/useLayout.ts';
@@ -19,7 +24,7 @@ import { ScreenPanel, useFrame } from './frame.tsx';
 import type { Detail } from './frame.tsx';
 import { filtersOn, graphEdgeId, isOpenGroup, levelsName, thingById, toggledGroup, visibleGraph } from './graph.ts';
 import type { Graph } from './graph.ts';
-import { edgeDetail, edgeOf, graphDetail, groupOf } from './group-details.tsx';
+import { edgeDetail, edgeOf, flowDetail, flowOf, graphDetail, groupOf } from './group-details.tsx';
 import { PROJECT_HISTORY } from './project-screen.tsx';
 import { PROVENANCE } from './provenance.tsx';
 import { RelationsTable } from './relations-table.tsx';
@@ -29,7 +34,7 @@ import type { Snapshot } from './snapshot.ts';
 import { GraphFailed, NoGroups } from './states.tsx';
 import type { Kept } from './storage.ts';
 import { model, useModelSlice } from './use-model.ts';
-import { ListButton, useNarrow, WholeButton } from './work.tsx';
+import { ListButton, useNarrow, useTight, WholeButton } from './work.tsx';
 
 const CANVAS = 'Grafo interattivo';
 
@@ -63,11 +68,33 @@ const DEPTHS = [{ value: '1', label: '1 livello' }, { value: '2', label: '2 live
 const KINDS = [{ value: 'all', label: 'Tutte le relazioni' }, { value: 'calls', label: 'Chiamate' }, { value: 'imports', label: 'Import' }, { value: 'uses', label: 'Utilizzi' }];
 
 // They keep their place in every state: without a graph to filter they are disabled (R14).
-function Filters({ ready }: { ready: boolean }) {
+function Filters({ ready, compactFlows, onPickFlow }: {
+  ready: boolean; compactFlows: boolean; onPickFlow: (summary: FlowSummary | null) => void;
+}) {
   const kept = useModelSlice(s => s.kept);
+  const flows = useModelSlice(s => s.flows);
+  const activeFlowRef = useModelSlice(s => s.activeFlowRef);
+  const activeFlowName = activeFlowRef ? flows.find(item => item.ref === activeFlowRef)?.name ?? null : null;
   const { search } = useFrame();
   const clear = useClear();
   return <>
+    {compactFlows && flows.length > 0 && (
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant={activeFlowRef ? 'secondary' : 'ghost'} size="sm" disabled={!ready}>
+            <Icon name={FLOW_ICON} />{activeFlowName ?? 'Flussi'}
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="start">
+          <DropdownMenuItem onSelect={() => onPickFlow(null)}><Icon name="all" />Tutto il grafo</DropdownMenuItem>
+          {flows.map(flow => (
+            <DropdownMenuItem key={flow.ref} onSelect={() => onPickFlow(flow)}>
+              <Icon name={FLOW_ICON} />{flow.name} ({flow.steps})
+            </DropdownMenuItem>
+          ))}
+        </DropdownMenuContent>
+      </DropdownMenu>
+    )}
     <NatureControls natures={kept.natures} mode={kept.natureMode} disabled={!ready}
       onToggle={nature => model.keep({ natures: toggleNature(kept.natures, nature) })}
       onMode={natureMode => model.keep({ natureMode })} />
@@ -115,14 +142,14 @@ function InView({ graph, visible }: { graph: Graph; visible: Visible }) {
   return <>{levels && `${levels} · `}{`${visible.nodes.length} / ${graph.nodes.length} nodi`} · <Text aria-live="polite">{loading ? 'Lettura del grafo…' : plural(visible.edges.length, 'relazione visibile', 'relazioni visibili')}</Text></>;
 }
 
-// Drawn again when the graph, what is in view of it or the choice is another: an event of the run does not touch the canvas.
-const Canvas = memo(function Canvas({ graph, visible, selected, selectedEdge, onSelect, onSelectEdge }: {
-  graph: Graph; visible: Visible; selected: string | null; selectedEdge: string | null;
+// Drawn again when the graph, what is in view of it, the active flow or the choice is another: an event of the run does not touch the canvas.
+const Canvas = memo(function Canvas({ graph, visible, flow, selected, selectedEdge, onSelect, onSelectEdge }: {
+  graph: Graph; visible: Visible; flow: FlowDetail | null; selected: string | null; selectedEdge: string | null;
   onSelect: (id: string | null) => void; onSelectEdge: (id: string | null) => void;
 }) {
   const narrow = useNarrow();  // a phone has no foot for the key
   const direction = useMedia('(width < 850px)') ? 'down' : 'right';
-  const drawing = useMemo(() => ({ ...visible, open: graph.open, natures: graph.natures }), [visible, graph.open, graph.natures]);
+  const drawing = useMemo(() => ({ ...visible, open: graph.open, natures: graph.natures, flow }), [visible, graph.open, graph.natures, flow]);
   const key = `${direction}|${layoutKeyOf(drawing)}`;
   const laid = useLayout(drawing, key, direction === 'down' ? 'DOWN' : 'RIGHT', true, drawing.nodes.length > 0 || drawing.open.length > 0, graphOf);
   const scene = useMemo(() => laid.layout && sceneOf(laid.drawing, model.markUrl, laid.layout), [laid.drawing, laid.layout]);
@@ -149,32 +176,76 @@ const Canvas = memo(function Canvas({ graph, visible, selected, selectedEdge, on
   if (!scene) {
     return <Column fill pad="lg" aria-busy="true"><Progress aria-label="Dispongo il grafo…" valueText="Dispongo il grafo…" value={null} /></Column>;
   }
+  const activeEdge = selectedEdge && scene.edges.some(edge => edge.id === selectedEdge) ? selectedEdge : null;
   return <Column fill aria-busy={laid.waiting || undefined}>
     <GraphCanvas ref={canvas} aria-label={CANVAS} model="graph" fill movable animated nodes={scene.nodes} edges={scene.edges} direction={direction}
-      layoutKey={`${direction}|${scene.key}`} selected={selected} selectedEdge={selectedEdge} onSelect={onSelect} onSelectEdge={onSelectEdge} onToggle={model.toggleGroup} />
+      layoutKey={`${direction}|${scene.key}`} selected={selected} selectedEdge={activeEdge} steps={scene.steps}
+      onSelect={onSelect} onSelectEdge={onSelectEdge} onToggle={model.toggleGroup} />
     {narrow && <GraphLegend aria-label="Tipi di linea" entries={scene.legend} />}
   </Column>;
 });
 
+function FlowsPane({ flows, activeRef, onPick }: {
+  flows: readonly FlowSummary[]; activeRef: string | null; onPick: (summary: FlowSummary | null) => void;
+}) {
+  return <ScrollArea aria-label="Flussi">
+    <Column gap="sm" pad="sm">
+      <Section title="Flussi" level={3} icon={<Icon name={FLOW_ICON} />} gap="xs">
+        <ItemList aria-label="Flussi">
+          <ItemRow title="Tutto il grafo" leading={<Icon name="all" />} current={activeRef === null} onClick={() => onPick(null)} />
+          {flows.map(flow => (
+            <ItemRow key={flow.ref} title={flow.name} description={entryName(flow.entry_kind)}
+              leading={<Icon name={FLOW_ICON} />}
+              end={<>{!flow.complete && <Badge variant="secondary">incompleto</Badge>}<Count value={flow.steps} label={flow.steps === 1 ? 'passo' : 'passi'} reserve /></>}
+              current={flow.ref === activeRef}
+              onClick={() => onPick(flow)} />
+          ))}
+        </ItemList>
+      </Section>
+    </Column>
+  </ScrollArea>;
+}
+
 function Drawing({ graph, visible }: { graph: Graph; visible: Visible }) {
   const { detail, show, close, hush } = useFrame();
+  const flows = useModelSlice(s => s.flows);
+  const activeFlowRef = useModelSlice(s => s.activeFlowRef);
+  const activeFlow = useModelSlice(s => s.activeFlow);
+  const flowEdge = useModelSlice(s => s.flowEdge);
+  const flow = activeFlow && activeFlow.flow === activeFlowRef ? activeFlow : null;
+  const flowEdges = useMemo(() => flowEdgeIds(flow), [flow]);
   const shown = groupOf(detail);
   const chosenEdge = edgeOf(detail);
-  const activeEdge = chosenEdge && visible.edges.some((edge, index) => graphEdgeId(edge, index) === chosenEdge) ? chosenEdge : null;
+  const activeEdge = flow && flowEdge ? flowEdge
+    : chosenEdge && visible.edges.some((edge, index) => graphEdgeId(edge, index) === chosenEdge) ? chosenEdge : null;
   const choose = useCallback((id: string | null) => {
     const thing = id === null ? undefined : thingById(graph, id);
     if (!thing) { if (shown !== null) close(); return; }
     hush();
+    model.selectFlowEdge(null);
     if (isOpenGroup(thing)) show(graphDetail(thing));  // the graph is read from a node, never from an open group
     else model.selectNode(thing.id);
   }, [graph, shown, show, close, hush]);
   const chooseEdge = useCallback((id: string | null) => {
-    const next = id === null ? null : edgeDetail(graph, id);
+    if (id === null) {
+      if (flowEdge !== null) model.selectFlowEdge(null);
+      if (chosenEdge !== null) close();
+      return;
+    }
+    if (flow && flowEdges.has(id)) {
+      const summary = flows.find(item => item.ref === flow.flow);
+      hush();
+      model.selectFlowEdge(id);
+      if (summary) show(flowDetail(summary));
+      return;
+    }
+    const next = edgeDetail(graph, id);
     if (!next) { if (chosenEdge !== null) close(); return; }
     hush();
+    model.selectFlowEdge(null);
     show(next);
-  }, [graph, chosenEdge, show, close, hush]);
-  return <Canvas graph={graph} visible={visible} selected={shown} selectedEdge={activeEdge} onSelect={choose} onSelectEdge={chooseEdge} />;
+  }, [graph, flow, flowEdges, flows, flowEdge, chosenEdge, show, close, hush]);
+  return <Canvas graph={graph} visible={visible} flow={flow} selected={shown} selectedEdge={activeEdge} onSelect={choose} onSelectEdge={chooseEdge} />;
 }
 
 // What is in view of the graph with the filters. Where the whole graph is, a choice alone does not lay it out again: only the depth is
@@ -187,9 +258,11 @@ export function useVisible(graph: Graph | null): Visible | null {
 }
 
 export function GraphScreen() {
-  const { go } = useFrame();
+  const { detail, show, close, hush, go } = useFrame();
   const clear = useClear();
+  const tight = useTight();
   const graph = useModelSlice(s => s.graph), error = useModelSlice(s => s.graphError), loading = useModelSlice(s => s.graphLoading);
+  const flows = useModelSlice(s => s.flows), activeFlowRef = useModelSlice(s => s.activeFlowRef);
   const read = useModelSlice(s => s.server !== null), context = useModelSlice(ctx), serverError = useModelSlice(s => s.serverError);
   const kept = useModelSlice(s => s.kept);
   const visible = useVisible(graph), list = kept.graphList;
@@ -199,7 +272,22 @@ export function GraphScreen() {
   const ready = graph !== null && visible !== null && error === '';
   const absent = ready ? absentLabel(graph.absent) : null;
   const hasVisible = Boolean(visible && (visible.nodes.length > 0 || (graph && graph.open.length > 0)));
-  return <ScreenPanel title="Grafo del codice" tools={<Filters ready={ready} />}
+  const showFlowsPane = ready && !list && flows.length > 0 && !tight && !kept.graphWhole;
+  const pickFlow = useCallback((summary: FlowSummary | null) => {
+    if (summary === null) {
+      model.selectFlow(null);
+      if (flowOf(detail) !== null) close();
+      return;
+    }
+    hush();
+    model.selectFlow(summary.ref);
+    show(flowDetail(summary));
+  }, [detail, show, close, hush]);
+  const graphContent = hasVisible
+    ? <Drawing graph={graph!} visible={visible!} />
+    : <Empty fill title="Nessun gruppo trovato" description="Cambia ricerca o amplia il perimetro del grafo."
+        action={<Button variant="outline" size="sm" onClick={clear}>Azzera filtri</Button>} />;
+  return <ScreenPanel title="Grafo del codice" tools={<Filters ready={ready} compactFlows={!showFlowsPane} onPickFlow={pickFlow} />}
     subtitle={ready && <InView graph={graph} visible={visible} />}
     actions={<GraphActions ready={graph !== null} />}>
     {!read ? !serverError && <Column pad="lg"><Loading label="Lettura dello stato del server…" /></Column>
@@ -214,9 +302,16 @@ export function GraphScreen() {
             : !graph || !visible ? <Column pad="lg"><Loading label="Lettura del grafo…" /></Column>
             : !graph.nodes.length && !filtersOn(kept) ? <NoGroups fill />
             : list ? <RelationsTable graph={graph} edges={visible.edges} />
-            : hasVisible ? <Drawing graph={graph} visible={visible} />
-            : <Empty fill title="Nessun gruppo trovato" description="Cambia ricerca o amplia il perimetro del grafo."
-                action={<Button variant="outline" size="sm" onClick={clear}>Azzera filtri</Button>} />}
+            : showFlowsPane ? (
+                <Cell grow>
+                  <SplitPane start={<FlowsPane flows={flows} activeRef={activeFlowRef} onPick={pickFlow} />}
+                    startLabel="Flussi" endLabel="Grafo" label="Ridimensiona: flussi"
+                    defaultSize={220} minStart={180} minEnd={280} show="end" storageKey="daodan.split.graph.flows">
+                    <Column fill>{graphContent}</Column>
+                  </SplitPane>
+                </Cell>
+              )
+            : graphContent}
         </Column>}
   </ScreenPanel>;
 }

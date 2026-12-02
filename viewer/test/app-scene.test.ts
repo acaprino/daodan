@@ -1,8 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { GraphEdge, GraphNode, OpenGroup } from '../app/graph.ts';
-import { graphOf, iconOf, sceneOf as drawnOf } from '../app/scene.ts';
+import { graphOf, iconOf, legendFor, sceneOf as drawnOf } from '../app/scene.ts';
 import type { Layout } from '../src/layoutClient.ts';
+import type { FlowDetail } from '../src/projection.ts';
 
 const sceneOf = (graph: Parameters<typeof drawnOf>[0]) => drawnOf(graph, mark => mark && `/mark/${mark}`);
 const bare = { image: undefined, open: undefined, group: undefined };
@@ -125,4 +126,28 @@ test('a more: block renders as a closed group with its «altri N» name and hidd
   const item = drawn.nodes.find(n => n.id === 'more:Server#1')!;
   assert.deepEqual([item.label, item.open, item.group, item.hiddenCount, item.icon, item.detail], ['altri 132', false, 'Server', 132, 'layers', '132 file · confermato']);
   assert.equal(drawn.nodes.find(n => n.id === 'Client')?.hiddenCount, undefined);
+});
+
+test('an active flow on the App graph highlights only its exact parallel edge, prefixes cycles and updates steps and legend', () => {
+  const edges = [edge('confirmed'), edge('observed')];
+  const flow: FlowDetail = {
+    flow: 'flow:pay',
+    entry: 'a',
+    complete: true,
+    groups: [],
+    to_prove: [],
+    gaps: [],
+    steps: [
+      { n: 1, parent: null, source: 'a', target: 'b', edge: '1', relation: { source: 's1', target: 's2', type: 'chiama' }, proof: [] },
+      { n: 2, parent: 1, source: 'b', target: 'b', edge: null, edge_reason: 'interno al gruppo chiuso', relation: { source: 's2', target: 's3', type: 'chiama' }, proof: [] },
+      { n: 3, parent: 2, source: 'a', target: 'b', edge: '1', relation: { source: 's1', target: 's2', type: 'chiama' }, proof: [] },
+    ],
+  };
+  const drawn = sceneOf({ nodes: [node('a'), node('b')], edges, flow });
+  assert.equal(drawn.edges.length, 2);
+  assert.deepEqual([drawn.edges[0].path, drawn.edges[0].labelShown], [undefined, 'chosen']);
+  assert.deepEqual([drawn.edges[1].path, drawn.edges[1].labelShown, drawn.edges[1].label], [true, 'always', 'passi 1, 3 · 1 chiamata · osservata in esecuzione']);
+  assert.deepEqual(Object.fromEntries(drawn.steps!), { a: [1, 3], b: [1, 2, 3] });
+  assert.deepEqual(drawn.legend.map(entry => [entry.label, entry.count]), [['Relazioni', 1], ['Linee del flusso', 1]]);
+  assert.deepEqual(legendFor(edges, flow).map(entry => [entry.label, entry.count]), [['Relazioni', 1], ['Linee del flusso', 1]]);
 });

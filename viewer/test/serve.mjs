@@ -23,7 +23,7 @@ envelope.flows.push({ ...envelope.flows[1], ref: 'flow:lungo', label: 'Flusso lu
 
 // What the fixture server does next, so that a test can make a route fail or wait.
 export const engineRequests = [], askRequests = [], checkRequests = [], selectRequests = [], markRequests = [], commandRequests = [], hostRequests = [];
-export const mode = { graphStatus: 200, premapStatus: 200, premapDelay: 0, linkStatus: 200, checkDelay: 0, selectRefused: '', exportBroken: false, exportDelay: 0, exportBusy: 0, layoutLost: false, pathsBroken: false, pathsClassified: false, marks: false, bigGroup: false, egress: [] };
+export const mode = { graphStatus: 200, premapStatus: 200, premapDelay: 0, linkStatus: 200, checkDelay: 0, selectRefused: '', exportBroken: false, exportDelay: 0, exportBusy: 0, layoutLost: false, pathsBroken: false, pathsClassified: false, marks: false, bigGroup: false, appFlows: false, egress: [] };
 export const run = { repository: { owner: 'demo', name: 'shop' }, branch: 'main', commit: '1'.repeat(40), run_id: 'demo' };
 export const groups = ['Client', 'Server'].map(name => ({
   id: name, name, mark: null, kind: 'directory', files: Array.from({ length: name === 'Server' ? 6 : 1 }, (_, n) => `${name}/file${n}.ts`), location: 'internal', status: 'confirmed', group: null, evidence: [],
@@ -244,6 +244,7 @@ function mapFlowDetail(id, openIds) {
   const found = envelope.flows.find(item => item.ref === id);
   if (!found) return null;
   const opened = new Set(openIds);
+  const view = mapView(openIds, '');
   const seen = ref => {
     if (ref.startsWith('symbol:web/checkout.tsx::')) {
       return opened.has('file:web/checkout.tsx') ? ref : opened.has('component:web') ? 'file:web/checkout.tsx' : 'component:web';
@@ -256,20 +257,39 @@ function mapFlowDetail(id, openIds) {
     }
     return ref;
   };
+  const edgeOf = (src, tgt) => {
+    if (src === tgt) return { edge: null, edge_reason: 'interno al gruppo chiuso' };
+    const matched = view.edges.find(item => item.source === src && item.target === tgt);
+    return matched ? { edge: matched.id } : { edge: null, edge_reason: 'nessuna freccia nella vista tra questi estremi' };
+  };
+  const reconcile = found.ref === 'flow:symbol:server/jobs.ts::nightlyReconcile';
   return {
     flow: found.ref,
     entry: seen(found.entry),
     complete: found.complete,
-    steps: found.steps.map((step, index) => ({
-      n: index + 1,
-      parent: index === 0 ? null : index,
-      source: seen(step.source),
-      target: seen(step.target),
-      relation: step,
-      proof: step.site ? [{ path: step.site.split(':')[0], line: Number(step.site.split(':')[1]) || undefined }] : [],
-    })),
-    groups: [],
-    to_prove: [],
+    steps: found.steps.map((step, index) => {
+      const source = seen(step.source);
+      const target = seen(step.target);
+      return {
+        n: index + 1,
+        parent: index === 0 ? null : index,
+        source,
+        target,
+        ...edgeOf(source, target),
+        relation: step,
+        proof: step.site ? [{ path: step.site.split(':')[0], line: Number(step.site.split(':')[1]) || undefined }] : [],
+      };
+    }),
+    groups: reconcile ? [{
+      id: 'component:server', name: 'Pagamenti',
+      entries: [{ step: 1, end: 'symbol:pay/a.py::charge' }],
+      exits: [{ step: 2, end: 'symbol:pay/b.py::record' }],
+    }] : [],
+    to_prove: reconcile ? [{
+      group: 'component:server', from: 'component:server', to: 'store:db/orders',
+      enters: ['symbol:pay/a.py::charge'], leaves: ['symbol:pay/b.py::record'],
+      reason: 'nessun arco interno collega entrata e uscita',
+    }] : [],
     gaps: found.gaps ?? [],
   };
 }
@@ -354,6 +374,111 @@ export const respond = async route => {
         nodes: [{ ...groups[0], id: 'child', name: 'main.ts', kind: 'file', files: [], group: 'Client' }, groups[1]] };
     }
     return route.fulfill({ json: { ...base, ...applyNatureFilter(base.nodes, base.open, base.edges, natures, filterMode) } });
+  }
+  if (path === '/api/app/flow') {
+    if (!mode.appFlows) return route.fulfill({ json: { flows: [] } });
+    const id = url.searchParams.get('id');
+    if (!id) {
+      return route.fulfill({
+        json: {
+          flows: [{ ref: 'flow:checkout', name: 'Pagamento', entry: 'Client', entry_kind: 'azione', site: 'Client/file0.ts:3', complete: true, steps: 3 }],
+        },
+      });
+    }
+    if (id !== 'flow:checkout') return route.fulfill({ status: 400, json: { error: `unknown flow ${id}` } });
+    const openSet = new Set(JSON.parse(url.searchParams.get('open') || '[]'));
+    const clientEnd = openSet.has('Client') ? 'child' : 'Client';
+    return route.fulfill({
+      json: {
+        flow: 'flow:checkout',
+        entry: clientEnd,
+        complete: true,
+        steps: [
+          {
+            n: 1, parent: null, source: clientEnd, target: 'Server',
+            edge: openSet.has('Client') ? null : '0',
+            ...(openSet.has('Client') ? { edge_reason: 'estremo fuori dalla vista' } : {}),
+            relation: { source: 'symbol:Client/file0.ts::buy', target: 'symbol:pay/a.py::charge', type: 'chiama', origin: 'diretto', site: 'Client/file0.ts:10' },
+            proof: [{ path: 'Client/file0.ts', line: 10 }],
+          },
+          {
+            n: 2, parent: 1, source: clientEnd, target: 'Server',
+            edge: openSet.has('Client') ? null : '1',
+            ...(openSet.has('Client') ? { edge_reason: 'estremo fuori dalla vista' } : {}),
+            condition: 'CARD_ENABLED',
+            relation: { source: 'symbol:Client/file0.ts::buy', target: 'symbol:pay/a.py::charge', type: 'chiama', origin: 'osservato', site: 'Client/file0.ts:3' },
+            proof: [{ path: 'Client/file0.ts', line: 3 }],
+          },
+          {
+            n: 3, parent: 2, source: 'Server', target: 'Server',
+            edge: null, edge_reason: 'interno al gruppo chiuso',
+            relation: { source: 'symbol:pay/a.py::charge', target: 'symbol:pay/b.py::record', type: 'chiama', origin: 'diretto', site: 'Server/file1.ts:22' },
+            proof: [{ path: 'Server/file1.ts', line: 22 }],
+          },
+        ],
+        groups: [{
+          id: 'Server', name: 'Pagamenti',
+          entries: [{ step: 1, end: 'symbol:pay/a.py::charge' }],
+          exits: [{ step: 3, end: 'symbol:pay/b.py::record' }],
+        }],
+        to_prove: [{
+          group: 'Server', from: 'Client', to: 'Server',
+          enters: ['symbol:pay/a.py::charge'], leaves: ['symbol:pay/b.py::record'],
+          reason: 'nessun arco interno collega entrata e uscita',
+        }],
+        gaps: [],
+      },
+    });
+  }
+  if (path === '/api/app/flow') {
+    if (!mode.appFlows) return route.fulfill({ json: { flows: [] } });
+    const id = url.searchParams.get('id');
+    if (!id) {
+      return route.fulfill({
+        json: {
+          flows: [{
+            ref: 'flow:checkout', name: 'Pagamento', entry: 'Client', entry_kind: 'azione',
+            site: 'Client/file0.ts:3', complete: true, steps: 3,
+          }],
+        },
+      });
+    }
+    if (id !== 'flow:checkout') return route.fulfill({ status: 400, json: { error: `unknown flow ${id}` } });
+    return route.fulfill({
+      json: {
+        flow: 'flow:checkout',
+        entry: 'Client',
+        complete: true,
+        steps: [
+          {
+            n: 1, parent: null, source: 'Client', target: 'Server', edge: '0',
+            relation: { source: 'symbol:Client/file0.ts::submit', target: 'symbol:pay/a.py::charge', type: 'chiama', origin: 'diretto', site: 'Client/file0.ts:10' },
+            proof: [{ path: 'Client/file0.ts', line: 10 }],
+          },
+          {
+            n: 2, parent: 1, source: 'Client', target: 'Server', edge: '1', condition: 'CARD_ENABLED',
+            relation: { source: 'symbol:Client/file0.ts::pay', target: 'symbol:pay/a.py::charge', type: 'chiama', origin: 'osservato', site: 'Client/file0.ts:3' },
+            proof: [{ path: 'Client/file0.ts', line: 3 }],
+          },
+          {
+            n: 3, parent: 2, source: 'Server', target: 'Server', edge: null, edge_reason: 'interno al gruppo chiuso',
+            relation: { source: 'symbol:pay/a.py::charge', target: 'symbol:pay/b.py::record', type: 'chiama', origin: 'diretto', site: 'Server/file1.ts:22' },
+            proof: [{ path: 'Server/file1.ts', line: 22 }],
+          },
+        ],
+        groups: [{
+          id: 'Server', name: 'Pagamenti',
+          entries: [{ step: 1, end: 'symbol:pay/a.py::charge' }],
+          exits: [{ step: 3, end: 'symbol:pay/b.py::record' }],
+        }],
+        to_prove: [{
+          group: 'Server', from: 'Client', to: 'Server',
+          enters: ['symbol:pay/a.py::charge'], leaves: ['symbol:pay/b.py::record'],
+          reason: 'nessun arco interno collega entrata e uscita',
+        }],
+        gaps: [],
+      },
+    });
   }
   if (path === '/api/app/premap') {
     await new Promise(resolve => setTimeout(resolve, mode.premapDelay));
@@ -442,7 +567,7 @@ const fakeWindow = () => {
 };
 
 // Nothing fails or waits.
-export const quiet = () => Object.assign(mode, { graphStatus: 200, premapStatus: 200, premapDelay: 0, exportBroken: false, exportDelay: 0, exportBusy: 0, layoutLost: false, pathsBroken: false, marks: true, bigGroup: false });
+export const quiet = () => Object.assign(mode, { graphStatus: 200, premapStatus: 200, premapDelay: 0, exportBroken: false, exportDelay: 0, exportBusy: 0, layoutLost: false, pathsBroken: false, marks: true, bigGroup: false, appFlows: false });
 
 // A page of its own, with the choices it starts from.
 export const opened = async (browser, { width, scheme = 'dark', own = false }) => {

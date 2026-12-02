@@ -828,3 +828,109 @@ test('what is asked of the run is answered by its new state, or said as an error
   assert.equal(model.explorerUrl(), '/?token=segreto&run=r1');
   assert.equal(model.markUrl('next.js & co'), '/api/app/mark?id=next.js+%26+co&token=segreto');
 });
+
+test('the graph screen loads flows, fetches details for the active flow and open groups, and tracks flow edge selection', async () => {
+  const sampleFlow = {
+    ref: 'flow:pay', name: 'Pagamento', entry: 'a', entry_kind: 'azione', complete: true, steps: 2,
+  };
+  const flowDetail = (open: string | null) => ({
+    flow: 'flow:pay', entry: open ? 'a/file.ts' : 'a', complete: true,
+    steps: [{ n: 1, parent: null, source: open ? 'a/file.ts' : 'a', target: 'b', edge: '0', relation: { source: 's1', target: 's2', type: 'chiama' }, proof: [] }],
+    groups: [], to_prove: [], gaps: [],
+  });
+  const { model, sources, now, asked } = setup({
+    '/api/app/graph': () => ({ grouping: 'directories', nodes: [{ id: 'a', name: 'a', kind: 'directory', files: ['a/file.ts'], location: 'internal', group: null }, { id: 'b', name: 'b', kind: 'directory', files: [], location: 'internal', group: null }], open: [], edges: [{ source: 'a', target: 'b', counts: { calls: 1 }, evidence: [] }], files: 1, unassigned: { count: 0 } }),
+    '/api/app/flow': call => (call.query.has('id') ? flowDetail(call.query.get('open')) : { flows: [sampleFlow] }),
+  }, { ...DEFAULTS, screen: 'graph' });
+  model.start();
+  sources[0].send('app', ready);
+  await turn();
+  assert.deepEqual(now().flows.map(f => f.ref), ['flow:pay']);
+  assert.equal(now().activeFlowRef, null);
+
+  model.selectFlow('flow:pay');
+  await turn();
+  assert.deepEqual([now().activeFlowRef, now().activeFlow?.entry, now().flowLoading], ['flow:pay', 'a', false]);
+  model.selectFlowEdge('0');
+  assert.equal(now().flowEdge, '0');
+
+  // Opening a group re-fetches `/api/app/flow` with the new open list and clears stale flowEdge.
+  model.openGroup('a');
+  await turn();
+  const detailCalls = asked('/api/app/flow').filter(call => call.query.has('id'));
+  assert.deepEqual(detailCalls.map(call => call.query.get('open')), [null, '["a"]']);
+  assert.deepEqual([now().activeFlow?.entry, now().flowEdge], ['a/file.ts', null]);
+
+  // Returning to the full graph clears active flow state.
+  model.selectFlow(null);
+  assert.deepEqual([now().activeFlowRef, now().activeFlow, now().flowEdge], [null, null, null]);
+});
+
+test('graph screen loads flows from /api/app/flow, tracks edge selection, re-fetches on group open, and resets on run switch', async () => {
+  const flowSummary = { ref: 'flow:pay', name: 'Pagamento', entry: 'a', entry_kind: 'azione', complete: true, steps: 2 };
+  const detailFor = (open: string | null) => ({
+    flow: 'flow:pay',
+    entry: 'a',
+    complete: true,
+    steps: [{
+      n: 1, parent: null, source: open ? 'a/f.ts' : 'a', target: 'b', edge: open ? 'e:file' : '0',
+      relation: { source: 's1', target: 's2', type: 'chiama', site: 'a/f.ts:4' }, proof: [{ path: 'a/f.ts', line: 4 }],
+    }],
+    groups: [],
+    to_prove: [],
+    gaps: [],
+  });
+  const { model, sources, now, asked } = setup({
+    '/api/app/graph': () => ({ grouping: 'directories', nodes: [{ id: 'a', name: 'a', kind: 'directory', files: ['a/f.ts'], location: 'internal', group: null }], open: [], edges: [], files: 1, unassigned: { count: 0 } }),
+    '/api/app/flow': call => (call.query.has('id') ? detailFor(call.query.get('open')) : { flows: [flowSummary] }),
+  }, { ...DEFAULTS, screen: 'graph' });
+  model.start();
+  sources[0].send('app', ready);
+  await turn();
+  assert.deepEqual(now().flows, [flowSummary]);
+  model.selectFlow('flow:pay');
+  await turn();
+  assert.equal(now().activeFlow?.flow, 'flow:pay');
+  assert.equal(now().activeFlow?.steps[0].edge, '0');
+  model.selectFlowEdge('0');
+  assert.equal(now().flowEdge, '0');
+  model.openGroup('a');
+  await turn();
+  assert.equal(now().flowEdge, null);
+  assert.equal(now().activeFlow?.steps[0].edge, 'e:file');
+  assert.equal(asked('/api/app/flow').at(-1)?.query.get('open'), '["a"]');
+  model.selectFlow(null);
+  assert.deepEqual([now().activeFlowRef, now().activeFlow, now().flowEdge], [null, null, null]);
+  // Switching run drops flows and selection.
+  model.selectFlow('flow:pay');
+  await turn();
+  sources[0].send('app', { ...ready, context: { ...ready.context, run_id: 'r2' } });
+  assert.deepEqual([now().activeFlowRef, now().activeFlow, now().flowEdge], [null, null, null]);
+});
+
+test('the graph screen loads flows, fetches step detail with open groups and tracks flowEdge selection', async () => {
+  const flowDetail = {
+    flow: 'flow:pay', entry: 'a', complete: true, groups: [], to_prove: [], gaps: [],
+    steps: [{ n: 1, parent: null, source: 'a', target: 'b', edge: '0', relation: { source: 'a', target: 'b', type: 'chiama' }, proof: [] }],
+  };
+  const { model, sources, now, asked } = setup({
+    '/api/app/graph': () => ({ grouping: 'directories', nodes: [{ id: 'a', name: 'a', kind: 'directory', files: ['a/x.ts'], location: 'internal', group: null }], open: [], edges: [], files: 1, unassigned: { count: 0 } }),
+    '/api/app/flow': call => (call.query.has('id') ? flowDetail : { flows: [{ ref: 'flow:pay', name: 'Pagamento', entry: 'a', entry_kind: 'azione', complete: true, steps: 1 }] }),
+  }, { ...DEFAULTS, screen: 'graph' });
+  model.start();
+  sources[0].send('app', ready);
+  await turn();
+  assert.equal(now().flows.length, 1);
+  assert.equal(now().flows[0].ref, 'flow:pay');
+  model.selectFlow('flow:pay');
+  await turn();
+  assert.deepEqual([now().activeFlowRef, now().activeFlow?.flow, now().flowLoading], ['flow:pay', 'flow:pay', false]);
+  model.selectFlowEdge('0');
+  assert.equal(now().flowEdge, '0');
+  model.openGroup('a');
+  await turn();
+  assert.equal(now().flowEdge, null);
+  assert.equal(asked('/api/app/flow').at(-1)?.query.get('open'), '["a"]');
+  model.selectFlow(null);
+  assert.deepEqual([now().activeFlowRef, now().activeFlow, now().flowEdge], [null, null, null]);
+});

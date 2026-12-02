@@ -3,10 +3,13 @@ import type { ReactNode } from 'react';
 import { Badge, Button, Cluster, Column, Icon, Section, Text } from '@acaprino/sigrid/primitives';
 import { DescriptionList } from '@acaprino/sigrid/components';
 import { EdgeDetailsContent } from '../src/edge-details.tsx';
+import { FlowDetailsContent } from '../src/flow-details.tsx';
+import { shortEnd } from '../src/flow-steps.ts';
 import { FLOW_ICON } from '../src/icons.ts';
 import { Fold, FoldedList, List, Listed } from '../src/listed.tsx';
 import { Mark } from '../src/mark.tsx';
 import { isMoreBlock } from '../src/projection.ts';
+import type { FlowSummary } from '../src/projection.ts';
 import { Failed, Loading } from '../src/states.tsx';
 import { CATEGORY_LABEL, MORE, number } from '../src/words.ts';
 import type { Detail } from './frame.tsx';
@@ -183,3 +186,32 @@ export const edgeDetail = (graph: Graph, id: string): Detail | null => {
   };
 };
 export const edgeOf = (detail: Detail | null): string | null => (detail?.id === EDGE ? detail.key ?? null : null);
+
+function AppFlowDetails({ summary }: { summary: FlowSummary }) {
+  const graph = useModelSlice(s => s.graph);
+  const activeFlow = useModelSlice(s => s.activeFlow);
+  const flowEdge = useModelSlice(s => s.flowEdge);
+  const detail = activeFlow && activeFlow.flow === summary.ref ? activeFlow : null;
+  const nameOf = (id: string) => {
+    const thing = thingById(graph, id);
+    return thing ? nodeName(thing) : shortEnd(id);
+  };
+  return <FlowDetailsContent
+    summary={summary}
+    detail={detail}
+    nameOf={nameOf}
+    selectedEdge={flowEdge}
+    onSelectEdge={model.selectFlowEdge}
+    onFocusNode={id => {
+      model.selectFlowEdge(null);
+      model.selectNode(id);
+    }}
+  />;
+}
+
+const FLOW = 'graph.flow';
+export const flowDetail = (summary: FlowSummary): Detail => ({
+  id: FLOW, key: summary.ref, title: 'Flusso', icon: FLOW_ICON, name: summary.name,
+  content: <AppFlowDetails summary={summary} />,
+});
+export const flowOf = (detail: Detail | null): string | null => (detail?.id === FLOW ? detail.key ?? null : null);

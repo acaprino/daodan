@@ -111,3 +111,29 @@ test('nature filter and edge selection keep mutual exclusion and survive run res
   state = reduce(reduce(state, { type: 'filter', text: 'db' }), { type: 'resetFilters' });
   assert.deepEqual([state.filter, state.natures], ['', []]);
 });
+
+test('selectEdge with keepFlow keeps the flow inspector open while highlighting the edge', () => {
+  let state = after({ type: 'flow', ref: 'flow:pay' }, { type: 'selectEdge', id: 'e:web->server', keepFlow: true });
+  assert.deepEqual([state.selectedEdge, state.edgeInFlow, shownDetails(state)], ['e:web->server', true, 'flow']);
+  // Selecting a non-flow edge opens edge details instead.
+  state = reduce(state, { type: 'selectEdge', id: 'e:web->gw' });
+  assert.deepEqual([state.selectedEdge, state.edgeInFlow, shownDetails(state)], ['e:web->gw', false, 'edge']);
+  // Switching to another flow clears the edge; returning to the whole map clears flow edge selection.
+  state = reduce(reduce(state, { type: 'selectEdge', id: 'e:web->server', keepFlow: true }), { type: 'flow', ref: 'flow:other' });
+  assert.deepEqual([state.flow, state.selectedEdge, state.edgeInFlow], ['flow:other', null, false]);
+  state = reduce(reduce(state, { type: 'selectEdge', id: 'e:other', keepFlow: true }), { type: 'flow', ref: null });
+  assert.deepEqual([state.flow, state.selectedEdge, state.edgeInFlow, shownDetails(state)], [null, null, false, null]);
+});
+
+test('selecting a flow edge keeps the flow inspector open while a non-flow edge opens Relazione', () => {
+  let state = after({ type: 'flow', ref: 'flow:pay' }, { type: 'selectEdge', id: 'e:web->server', keepFlow: true });
+  assert.deepEqual([state.selectedEdge, state.edgeInFlow, shownDetails(state)], ['e:web->server', true, 'flow']);
+  // Selecting an edge outside the flow opens Relazione instead.
+  state = reduce(state, { type: 'selectEdge', id: 'e:other' });
+  assert.deepEqual([state.selectedEdge, state.edgeInFlow, shownDetails(state)], ['e:other', false, 'edge']);
+  // Selecting a flow edge again re-opens the flow inspector; clearing the flow drops the flow-scoped edge selection.
+  state = reduce(state, { type: 'selectEdge', id: 'e:web->server', keepFlow: true });
+  assert.equal(shownDetails(state), 'flow');
+  state = reduce(state, { type: 'flow', ref: null });
+  assert.deepEqual([state.flow, state.selectedEdge, state.edgeInFlow, shownDetails(state)], [null, null, false, null]);
+});

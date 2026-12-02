@@ -54,6 +54,7 @@ export type FlowStep = {
   n: number; parent: number | null; source: string; target: string;
   relation: FlowRelation; proof: Evidence[];
   edge?: string | null;
+  edge_reason?: string;
   profile?: string; condition?: string;
 };
 export type FlowGroup = {

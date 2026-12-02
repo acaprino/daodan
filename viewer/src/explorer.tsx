@@ -7,6 +7,7 @@ import { Panel, useAppShell } from '@acaprino/sigrid/layout';
 import { useMedia } from '@acaprino/sigrid';
 import { GraphCanvas, GraphLegend } from '@acaprino/sigrid/graph';
 import type { GraphCanvasHandle } from '@acaprino/sigrid/graph';
+import { flowEdgeIds } from './flow-steps.ts';
 import type { Model, Shown } from './model.ts';
 import { levelsTitle } from './names.ts';
 import { NatureControls } from './nature-controls.tsx';
@@ -16,7 +17,7 @@ import { graphOf, layoutKeyOf, sceneOf } from './scene.ts';
 import type { Drawing, Scene } from './scene.ts';
 import { imageOf } from './server.ts';
 import { inSight, onceDrawn } from './sight.ts';
-import { shownDetails, viewEdgeId } from './state.ts';
+import { shownDetails } from './state.ts';
 import { Failed } from './states.tsx';
 import { useLayout } from './useLayout.ts';
 import { plural } from './words.ts';
@@ -47,7 +48,8 @@ export function Explorer({ model, title, search, toShow, ready, runs, children }
   const graph = useLayout(drawing, layoutKeyOf(drawing), direction === 'down' ? 'DOWN' : 'RIGHT', ready, hasItems, graphOf);
   const scene = useMemo(() => graph.layout && sceneOf(graph.drawing, graph.layout, imageOf), [graph.drawing, graph.layout]);
   const selected = state.selected && scene?.ids.has(state.selected) ? state.selected : null;
-  const selectedEdge = state.selectedEdge && visible.edges.some((edge, index) => viewEdgeId(edge, index) === state.selectedEdge) ? state.selectedEdge : null;
+  const selectedEdge = state.selectedEdge && scene?.edges.some(edge => edge.id === state.selectedEdge) ? state.selectedEdge : null;
+  const activeFlowEdges = useMemo(() => flowEdgeIds(activeFlow), [activeFlow]);
 
   const canvas = useRef<GraphCanvasHandle>(null);
   const before = useRef(view);
@@ -127,7 +129,7 @@ export function Explorer({ model, title, search, toShow, ready, runs, children }
               <GraphCanvas ref={canvas} aria-label={CANVAS} model="graph" fill nodes={scene.nodes} edges={scene.edges} direction={scene.direction}
                 layoutKey={scene.layoutKey} selected={selected} selectedEdge={selectedEdge} steps={scene.steps} movable animated
                 onSelect={id => dispatch({ type: 'select', id })}
-                onSelectEdge={id => dispatch({ type: 'selectEdge', id })}
+                onSelectEdge={id => dispatch({ type: 'selectEdge', id, keepFlow: id !== null && state.flow !== null && activeFlowEdges.has(id) })}
                 onToggle={id => dispatch({ type: 'toggleGroup', id, view })} />
               <GraphLegend aria-label="Tipi di linea" entries={scene.legend} />
             </>}

@@ -1,6 +1,7 @@
 // What the canvas draws of the graph of the run: its things, the groups open in place around what they hold, its lines and the key of
 // the lines.
 import type { GraphEdge as Line, GraphLegendEntry, GraphNode as Drawn } from '@acaprino/sigrid/graph';
+import { cycleStepsPrefix, flowPathProjection } from '../src/flow-steps.ts';
 import { iconFor, NO_ICON } from '../src/icons.ts';
 import type { NodeIcon } from '../src/icons.ts';
 import type { Layout, LayoutGraph } from '../src/layoutClient.ts';
@@ -8,18 +9,22 @@ import { legendOf, LINES } from '../src/lines.ts';
 import type { LineKind } from '../src/lines.ts';
 import { isViaEdge, litLabel } from '../src/natures.ts';
 import { blockCount, isMoreBlock } from '../src/projection.ts';
+import type { FlowDetail, FlowEdge } from '../src/projection.ts';
 import type { ImageOf } from '../src/scene.ts';
+import { LINK_LABEL } from '../src/words.ts';
 import { graphEdgeId, isOpenGroup, markOf, nodeFacts, nodeName, opens, outside, relationWords } from './graph.ts';
 import type { Graph, GraphEdge, GraphNode, OpenGroup, Thing } from './graph.ts';
 
 // `key` is the name of what is laid out: the canvas fits its view again when it changes.
-export type Scene = { nodes: Drawn[]; edges: Line[]; legend: GraphLegendEntry[]; key: string };
+export type Scene = { nodes: Drawn[]; edges: Line[]; legend: GraphLegendEntry[]; key: string; steps?: ReadonlyMap<string, readonly number[]> };
 
 // Same node size as the map's ELK layout, wide enough for a group name beside its count and controls.
 const SIZE = { width: 256, height: 64 };
 
-const kindOf = (edge: GraphEdge): LineKind => (edge.conflict || edge.status === 'uncertain' ? 'uncertain'
+const kindOf = (edge: GraphEdge, onPath = false): LineKind => (edge.conflict || edge.status === 'uncertain' ? 'uncertain'
+  : onPath ? 'flow'
   : edge.status === 'observed' ? 'observed' : 'relation');
+const flowKindOf = (edge: FlowEdge): LineKind => (edge.uncertain ? 'uncertain' : 'flow');
 
 // What a thing is, by its species (else its kind); a group of any other kind is layers, `funzionalità` keeps the empty slot.
 export const iconOf = (thing: Pick<OpenGroup, 'kind' | 'species'> & Partial<Pick<GraphNode, 'location' | 'node_type'>>): NodeIcon => {
@@ -60,42 +65,95 @@ function drawn(thing: Thing, imageOf: ImageOf, layout?: Layout, natures?: readon
   };
 }
 
-// Each relation is a line of its own, also between the same two things. Its words are drawn on a choice, or always on a contracted `… via` line.
-function lineOf(edge: GraphEdge, index: number, layout?: Layout): Line {
-  const { style, tone } = LINES[kindOf(edge)];
+// Each relation is a line of its own, also between the same two things. Its words are drawn on a choice, or always on a path or contracted `… via` line.
+function lineOf(edge: GraphEdge, index: number, layout?: Layout, onPath = false, stepNumbers?: readonly number[]): Line {
+  const { style, tone } = LINES[kindOf(edge, onPath)];
   const id = graphEdgeId(edge, index);
-  return { id, from: edge.source, to: edge.target, points: layout ? layout.edges[id] : undefined, directed: true, style, tone, label: relationWords(edge), labelShown: isViaEdge(edge) ? 'always' : 'chosen' };
+  const cycle = cycleStepsPrefix(stepNumbers);
+  const label = [cycle, relationWords(edge)].filter(Boolean).join(' · ');
+  return {
+    id, from: edge.source, to: edge.target, points: layout ? layout.edges[id] : undefined, directed: true,
+    style, tone, ...(onPath ? { path: true } : {}), label, labelShown: onPath || isViaEdge(edge) ? 'always' : 'chosen',
+  };
+}
+
+function flowLineOf(edge: FlowEdge, layout?: Layout): Line {
+  const { style, tone } = LINES[flowKindOf(edge)];
+  const kinds = edge.kinds.map(kind => LINK_LABEL[kind] ?? kind).join(', ');
+  const data = edge.labels?.length ? edge.labels.join(', ') : null;
+  const label = [kinds, data, edge.uncertain ? 'prova insufficiente' : null].filter(Boolean).join(' · ');
+  return {
+    id: edge.id, from: edge.source, to: edge.target, points: layout ? layout.edges[edge.id] : undefined, directed: true,
+    style, tone, path: true, label, labelShown: 'always',
+  };
 }
 
 // The key of the lines in view.
-export const legendFor = (edges: readonly GraphEdge[]) => legendOf(edges.map(kindOf));
+export function legendFor(edges: readonly GraphEdge[], flow?: FlowDetail | null, ids?: ReadonlySet<string>): GraphLegendEntry[] {
+  if (!flow) return legendOf(edges.map(edge => kindOf(edge)));
+  const edgeIds = new Set(edges.map((edge, index) => graphEdgeId(edge, index)));
+  const visibleIds = ids ?? new Set(edges.flatMap(edge => [edge.source, edge.target]));
+  const projection = flowPathProjection(flow, visibleIds, edgeIds);
+  return legendOf([
+    ...projection.fallbackEdges.map(flowKindOf),
+    ...edges.map((edge, index) => kindOf(edge, projection.pathEdgeIds.has(graphEdgeId(edge, index)))),
+  ]);
+}
 
-type GraphSlice = Pick<Graph, 'nodes' | 'edges'> & Partial<Pick<Graph, 'open' | 'natures'>>;
+type GraphSlice = Pick<Graph, 'nodes' | 'edges'> & Partial<Pick<Graph, 'open' | 'natures'>> & { flow?: FlowDetail | null };
 
-export function layoutKeyOf({ nodes, edges, open = [] }: GraphSlice): string {
+function projectionOf({ nodes, edges, open = [], flow }: GraphSlice) {
+  const ids = new Set<string>([...nodes.map(n => n.id), ...open.map(g => g.id)]);
+  const edgeIds = new Set<string>(edges.map((edge, index) => graphEdgeId(edge, index)));
+  return flowPathProjection(flow ?? null, ids, edgeIds);
+}
+
+export function layoutKeyOf(slice: GraphSlice): string {
+  const { nodes, edges, open = [] } = slice;
   const things = inOrder(nodes, open);
-  return `${things.map(thing => (isOpenGroup(thing) ? `+${thing.id}` : thing.id)).join(',')}|${edges.map(edge => `${edge.source}→${edge.target}`).join(',')}`;
+  const projection = projectionOf(slice);
+  const edgePart = [...projection.fallbackEdges.map(edge => edge.id), ...edges.map(edge => `${edge.source}→${edge.target}`)].join(',');
+  return `${things.map(thing => (isOpenGroup(thing) ? `+${thing.id}` : thing.id)).join(',')}|${edgePart}`;
 }
 
 // What ELK is asked to lay out for the App's graph: nested open groups and every line by its id.
-export function graphOf({ nodes, edges, open = [] }: GraphSlice): LayoutGraph {
+export function graphOf(slice: GraphSlice): LayoutGraph {
+  const { nodes, edges, open = [] } = slice;
   const things = inOrder(nodes, open);
   const groups = new Set(open.map(group => group.id));
+  const projection = projectionOf(slice);
   const parentOf = (thing: Thing) => {
     const holder = isOpenGroup(thing) ? thing.parent : thing.group;
     return holder !== null && groups.has(holder) ? holder : undefined;
   };
   return {
     nodes: things.map(thing => ({ id: thing.id, ...SIZE, parent: parentOf(thing) })),
-    edges: edges.map((edge, index) => ({ id: graphEdgeId(edge, index), source: edge.source, target: edge.target })),
+    edges: [
+      ...projection.fallbackEdges.map(edge => ({ id: edge.id, source: edge.source, target: edge.target })),
+      ...edges.map((edge, index) => ({ id: graphEdgeId(edge, index), source: edge.source, target: edge.target })),
+    ],
   };
 }
 
-export function sceneOf({ nodes, edges, open = [], natures }: GraphSlice, imageOf: ImageOf, layout?: Layout): Scene {
+export function sceneOf(slice: GraphSlice, imageOf: ImageOf, layout?: Layout): Scene {
+  const { nodes, edges, open = [], natures, flow } = slice;
   const things = inOrder(nodes, open);
+  const projection = projectionOf(slice);
+  const kinds: LineKind[] = [
+    ...projection.fallbackEdges.map(flowKindOf),
+    ...edges.map((edge, index) => kindOf(edge, projection.pathEdgeIds.has(graphEdgeId(edge, index)))),
+  ];
   return {
-    nodes: things.map(thing => drawn(thing, imageOf, layout, natures)), edges: edges.map((edge, index) => lineOf(edge, index, layout)),
-    legend: legendFor(edges),
-    key: layoutKeyOf({ nodes, edges, open }),
+    nodes: things.map(thing => drawn(thing, imageOf, layout, natures)),
+    edges: [
+      ...projection.fallbackEdges.map(edge => flowLineOf(edge, layout)),
+      ...edges.map((edge, index) => {
+        const id = graphEdgeId(edge, index);
+        return lineOf(edge, index, layout, projection.pathEdgeIds.has(id), projection.stepNumbersByEdge.get(id));
+      }),
+    ],
+    legend: legendOf(kinds),
+    key: layoutKeyOf(slice),
+    ...(flow ? { steps: projection.steps } : {}),
   };
 }

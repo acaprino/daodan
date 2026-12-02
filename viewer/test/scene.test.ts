@@ -191,3 +191,59 @@ test('a more: block draws as a closed group with its «altri N» name, hiddenCou
   const item = node(drawn, 'more:component:web#1')!;
   assert.deepEqual([item.label, item.open, item.group, item.hiddenCount, item.icon, item.detail], ['altri 132', false, 'component:web', 132, 'layers', 'gruppo']);
 });
+
+test('resolved flow step.edge lights only the matching parallel view edge without duplicate lines and labels cycles', () => {
+  const parallel: ViewEdge[] = [
+    { id: 'e:web->server', source: 'component:web', target: 'component:server', counts: { calls: 1 }, status: 'confirmed', evidence: [] },
+    { id: 'e:web->server observed', source: 'component:web', target: 'component:server', counts: { calls: 1 }, status: 'observed', evidence: [] },
+  ];
+  const cyclic: FlowDetail = {
+    flow: 'flow:parallel',
+    entry: 'component:web',
+    complete: true,
+    groups: [],
+    to_prove: [],
+    gaps: [],
+    steps: [
+      { n: 1, parent: null, source: 'component:web', target: 'component:server', edge: 'e:web->server observed', relation: { source: 'a', target: 'b', type: 'chiama' }, proof: [] },
+      { n: 2, parent: 1, source: 'component:server', target: 'component:server', edge: null, edge_reason: 'interno al gruppo chiuso', relation: { source: 'b', target: 'c', type: 'chiama' }, proof: [] },
+      { n: 3, parent: 2, source: 'component:web', target: 'component:server', edge: 'e:web->server observed', relation: { source: 'a', target: 'b', type: 'chiama' }, proof: [] },
+    ],
+  };
+  const base = drawing({ edges: parallel });
+  const drawn = scene(drawing({ edges: parallel, flow: cyclic }));
+  // No synthetic flow edge was added, so ELK layoutKey stays stable and edge count stays 2.
+  assert.equal(drawn.edges.length, 2);
+  assert.equal(layoutKeyOf(base), drawn.layoutKey);
+  assert.deepEqual([line(drawn, 'e:web->server')?.path, line(drawn, 'e:web->server observed')?.path], [false, true]);
+  assert.equal(line(drawn, 'e:web->server observed')?.labelShown, 'always');
+  assert.match(line(drawn, 'e:web->server observed')?.label ?? '', /^passi 1, 3 · 1 chiamata · osservata in esecuzione$/);
+  assert.deepEqual(drawn.legend.map(entry => [entry.label, entry.count]), [['Relazioni', 1], ['Linee del flusso', 1]]);
+});
+
+test('a flow with resolved step.edge highlights only that parallel view edge and prefixes repeated cycle steps', () => {
+  const parallelEdges: ViewEdge[] = [
+    { id: 'e:web->server#static', source: 'component:web', target: 'component:server', counts: { calls: 1 }, status: 'confirmed', evidence: [] },
+    { id: 'e:web->server#obs', source: 'component:web', target: 'component:server', counts: { calls: 1 }, status: 'observed', evidence: [] },
+  ];
+  const cycleFlow: FlowDetail = {
+    flow: 'flow:cycle',
+    entry: 'component:web',
+    complete: true,
+    groups: [],
+    to_prove: [],
+    gaps: [],
+    steps: [
+      { n: 1, parent: null, source: 'component:web', target: 'component:server', edge: 'e:web->server#obs', relation: { source: 'a', target: 'b', type: 'chiama' }, proof: [] },
+      { n: 2, parent: 1, source: 'component:server', target: 'component:server', edge: null, edge_reason: 'interno al gruppo chiuso', relation: { source: 'b', target: 'c', type: 'chiama' }, proof: [] },
+      { n: 3, parent: 2, source: 'component:web', target: 'component:server', edge: 'e:web->server#obs', relation: { source: 'a', target: 'b', type: 'chiama' }, proof: [] },
+    ],
+  };
+  const drawn = scene(drawing({ edges: parallelEdges, flow: cycleFlow }));
+  assert.equal(drawn.edges.length, 2);  // no synthetic duplicate line
+  const staticEdge = line(drawn, 'e:web->server#static')!;
+  const obsEdge = line(drawn, 'e:web->server#obs')!;
+  assert.deepEqual([staticEdge.path, staticEdge.labelShown], [false, 'chosen']);
+  assert.deepEqual([obsEdge.path, obsEdge.labelShown, obsEdge.label], [true, 'always', 'passi 1, 3 · 1 chiamata · osservata in esecuzione']);
+  assert.deepEqual(drawn.legend.map(entry => [entry.label, entry.count]), [['Relazioni', 1], ['Linee del flusso', 1]]);
+});

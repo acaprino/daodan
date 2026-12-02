@@ -2123,6 +2123,51 @@ def test_with_the_arc_inside_the_group_the_flow_through_it_is_proved_step_by_ste
     assert inside["relations"] == ["calls:file:pay/a.py->file:pay/b.py"]
 
 
+def test_flow_steps_resolve_exact_view_edge_ids_including_parallel_edges_cycles_and_reasons():
+    envelope = payments(linked=True)
+    # Closed: step 1 maps to build:web->build:pay, step 2 is internal, step 3 ends outside the code view.
+    closed = app_view.flow(envelope, "flow:submit")
+    assert [(s["n"], s["edge"], s.get("edge_reason")) for s in closed["steps"]] == [
+        (1, "build:web->build:pay", None),
+        (2, None, "interno al gruppo chiuso"),
+        (3, None, "estremo fuori dalla vista"),
+    ]
+    # Opened: step 1 and step 2 both resolve to their exact visible file-level arrows.
+    opened_view = app_view.view(envelope, ("build:pay",))
+    opened_flow = app_view.flow(envelope, "flow:submit", ("build:pay",))
+    edge_ids = {edge["id"] for edge in opened_view["edges"]}
+    assert opened_flow["steps"][0]["edge"] == "build:web->file:pay/a.py"
+    assert opened_flow["steps"][1]["edge"] == "file:pay/a.py->file:pay/b.py"
+    assert {opened_flow["steps"][0]["edge"], opened_flow["steps"][1]["edge"]} <= edge_ids
+
+    # Two parallel edges between the same ends (confirmed vs observed) plus a cycle revisiting the first edge.
+    parallel = payments(linked=False)
+    parallel["relations"].append({
+        "ref": "calls:file:web/app.ts->file:pay/a.py observed", "kind": "calls",
+        "source": "file:web/app.ts", "target": "file:pay/a.py", "status": "observed",
+        "counts": {"calls": 1}, "evidence": [{"path": "web/app.ts", "line": 9}],
+    })
+    parallel["flows"][0]["steps"] = [
+        {"source": "symbol:web/app.ts::submit", "target": "symbol:pay/a.py::charge",
+         "type": "chiama", "origin": "statico", "site": "web/app.ts:3"},
+        {"source": "symbol:web/app.ts::submit", "target": "symbol:pay/a.py::charge",
+         "type": "chiama", "origin": "osservato", "confidence": "observed", "site": "web/app.ts:9"},
+        {"source": "symbol:web/app.ts::submit", "target": "symbol:pay/a.py::charge",
+         "type": "chiama", "origin": "statico", "site": "web/app.ts:3"},
+        {"source": "symbol:web/app.ts::submit", "target": "symbol:pay/a.py::charge",
+         "type": "chiama", "origin": "statico", "site": "web/app.ts:99"},
+    ]
+    pview = app_view.view(parallel)
+    assert sorted(edge["id"] for edge in pview["edges"]) == ["build:web->build:pay", "build:web->build:pay observed"]
+    pflow = app_view.flow(parallel, "flow:submit")
+    assert [(s["n"], s["edge"], s.get("edge_reason")) for s in pflow["steps"]] == [
+        (1, "build:web->build:pay", None),
+        (2, "build:web->build:pay observed", None),
+        (3, "build:web->build:pay", None),
+        (4, None, "nessuna freccia nella vista con la prova del passo"),
+    ]
+
+
 def natured() -> dict:
     """Two modules, a gateway that calls one, the service it uses, and «Tecnologie» holding what the other uses."""
     def entity(ref, kind, **fields):
