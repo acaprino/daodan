@@ -11,13 +11,13 @@
   {"name": "@chakra-ui/charts", "root": "packages/charts", "tool": "pnpm", "manifest": "packages/charts/package.json", "lockfile": "pnpm-lock.yaml", "languages": ["typescript", "tsx"],
    "toolchains": [], "technologies": ["react", "recharts", "chakra-ui"]},
   {"name": "@chakra-ui/cli", "root": "packages/cli", "tool": "pnpm", "manifest": "packages/cli/package.json", "lockfile": "pnpm-lock.yaml", "languages": ["typescript", "javascript"],
-   "toolchains": [], "technologies": ["node", "commander", "clack prompts", "esbuild", "babel", "prettier", "undici", "zod", "dotenv", "vitest"]},
+   "toolchains": [], "technologies": ["node", "commander", "clack prompts", "esbuild", "babel", "recast", "chokidar", "prettier", "undici", "zod", "dotenv", "vitest"]},
   {"name": "@chakra-ui/codemod", "root": "packages/codemod", "tool": "pnpm", "manifest": "packages/codemod/package.json", "lockfile": "pnpm-lock.yaml", "languages": ["typescript", "javascript"],
    "toolchains": [{"tool": "node", "version": ">=22", "declared_in": "packages/codemod/package.json:81"}], "technologies": ["node", "commander", "clack prompts", "ts-morph", "prettier", "semver", "package-manager-detector", "vitest"]},
   {"name": "@chakra-ui/panda-preset", "root": "packages/panda-preset", "tool": "pnpm", "manifest": "packages/panda-preset/package.json", "lockfile": "pnpm-lock.yaml", "languages": ["typescript"],
    "toolchains": [], "technologies": ["panda css", "chakra cli"]},
   {"name": "@chakra-ui/www", "root": "apps/www", "tool": "pnpm", "manifest": "apps/www/package.json", "lockfile": "pnpm-lock.yaml", "languages": ["typescript", "tsx", "mdx", "javascript", "css"],
-   "toolchains": [], "technologies": ["next.js", "react", "velite", "mdx", "shiki", "fuse.js", "stackblitz sdk", "octokit", "plausible", "vercel"]},
+   "toolchains": [], "technologies": ["next.js", "react", "next-themes", "velite", "mdx", "shiki", "fuse.js", "stackblitz sdk", "octokit", "ts-morph", "plausible", "vercel"]},
   {"name": "@chakra-ui/compositions", "root": "apps/compositions", "tool": "pnpm", "manifest": "apps/compositions/package.json", "lockfile": "pnpm-lock.yaml", "languages": ["tsx", "typescript"],
    "toolchains": [], "technologies": ["react", "tiptap", "react-hook-form", "tanstack table", "recharts", "shiki", "next-themes"]},
   {"name": "@chakra-ui/react-mcp", "root": "apps/mcp", "tool": "pnpm", "manifest": "apps/mcp/package.json", "lockfile": "pnpm-lock.yaml", "languages": ["typescript", "shell"],
@@ -75,6 +75,7 @@
   {"name": "npm", "registry": "npm", "type": "servizio o API", "declared_in": ["apps/www/lib/get-npm-downloads.ts:8", ".github/composite-actions/install/action.yml:14", "apps/mcp/scripts/release.sh:20"], "used_by": ["apps/www/lib/get-npm-downloads.ts::getNpmDownloads", ".github/workflows/release.yml:48", "apps/mcp/scripts/release.sh:32", "packages/codemod/src/upgrade.ts:313"]},
   {"name": "Discord", "registry": "discord", "type": "servizio o API", "declared_in": ["apps/www/lib/get-discord-members.ts:8"], "used_by": ["apps/www/lib/get-discord-members.ts::getDiscordMembers"]},
   {"name": "Open Collective", "type": "servizio o API", "declared_in": ["apps/www/lib/get-sponsors.ts:38", "apps/www/lib/get-sponsors.ts:197"], "used_by": ["apps/www/lib/get-sponsors.ts::getSponsors"]},
+  {"name": "Ark UI types API", "type": "servizio o API", "declared_in": ["apps/www/scripts/generate-types.ts:24"], "used_by": ["apps/www/scripts/generate-types.ts::fetchArkComponents"]},
   {"name": "Plausible", "registry": "plausible", "type": "servizio o API", "declared_in": ["apps/www/app/layout.tsx:88"], "used_by": ["apps/www/app/layout.tsx:88"]},
   {"name": "Slack", "registry": "slack", "type": "servizio o API", "declared_in": ["scripts/slack.ts:13", "apps/www/app/actions.ts:4"], "used_by": ["scripts/slack.ts::main", "apps/www/app/actions.ts::submitEnterpriseForm"]},
   {"name": "StackBlitz", "type": "servizio o API", "declared_in": ["apps/www/package.json:43"], "used_by": ["apps/www/lib/stackblitz.ts::openInStackblitzReact"]},
@@ -166,7 +167,7 @@
    {"module": "@chakra-ui/react-mcp", "kind": "mcp tool", "name": "customize_theme", "symbol": "apps/mcp/src/tools/customize-theme.ts::customizeThemeTool", "at": "apps/mcp/src/tools/customize-theme.ts:184"},
    {"module": "@chakra-ui/react-mcp", "kind": "mcp tool", "name": "search_docs", "symbol": "apps/mcp/src/tools/search-docs.ts::searchDocsTool", "at": "apps/mcp/src/tools/search-docs.ts:6"},
    {"module": "@chakra-ui/react-mcp", "kind": "mcp tool", "name": "installation", "symbol": "apps/mcp/src/tools/installation.ts::installationTool", "at": "apps/mcp/src/tools/installation.ts:204"},
-   {"module": "@chakra-ui/react-mcp", "kind": "mcp tool", "name": "v2_to_v3_code_review", "symbol": "apps/mcp/src/tools/v2-to-v3-migration.ts::v2ToV3MigrationTool", "at": "apps/mcp/src/tools/v2-to-v3-migration.ts"},
+   {"module": "@chakra-ui/react-mcp", "kind": "mcp tool", "name": "v2_to_v3_code_review", "symbol": "apps/mcp/src/tools/v2-to-v3-migration.ts::v2ToV3MigrationTool", "at": "apps/mcp/src/tools/v2-to-v3-migration.ts:1040"},
    {"module": "@chakra-ui/react-mcp", "kind": "mcp tool", "name": "list_component_templates", "symbol": "apps/mcp/src/tools/list-component-templates.ts::listComponentTemplatesTool", "at": "apps/mcp/src/tools/list-component-templates.ts:5", "note": "disabled without an API key"},
    {"module": "@chakra-ui/react-mcp", "kind": "mcp tool", "name": "get_component_templates", "symbol": "apps/mcp/src/tools/get-component-templates.ts::getComponentTemplatesTool", "at": "apps/mcp/src/tools/get-component-templates.ts:9", "note": "disabled without an API key"},
    {"module": "@chakra-ui/www", "kind": "server action", "name": "submitEnterpriseForm", "symbol": "apps/www/app/actions.ts::submitEnterpriseForm", "at": "apps/www/app/actions.ts:11", "note": "not imported by any file at this commit"},
@@ -189,8 +190,8 @@
    {"module": "chakra-ui", "what": "git pre-commit and commit-msg hooks", "at": ".husky/pre-commit:1"}
   ],
   "test": [
-   {"module": "chakra-ui", "runner": "vitest", "at": "vite.config.ts:18", "files": 95, "pattern": "**/*test.{ts,tsx}", "configured_in": "vite.config.ts", "note": "runs packages/react/__tests__ (41), packages/cli/__tests__ (3) and packages/codemod/__tests__ (51) in jsdom"},
-   {"module": "@chakra-ui/react", "runner": "vitest", "at": "packages/react/__tests__/system.test.ts:3", "files": 41, "pattern": "packages/react/__tests__/*test.{ts,tsx}", "configured_in": "vite.config.ts"},
+   {"module": "chakra-ui", "runner": "vitest", "at": "vite.config.ts:18", "files": 91, "pattern": "**/*test.{ts,tsx}", "configured_in": "vite.config.ts", "note": "runs packages/react/__tests__ (37), packages/cli/__tests__ (3) and packages/codemod/__tests__ (51) in jsdom"},
+   {"module": "@chakra-ui/react", "runner": "vitest", "at": "packages/react/__tests__/system.test.ts:3", "files": 37, "pattern": "packages/react/__tests__/*test.{ts,tsx}", "configured_in": "vite.config.ts"},
    {"module": "@chakra-ui/react", "runner": "vitest bench", "at": "packages/react/__tests__/token-cloning.bench.ts", "files": 4, "pattern": "**/*.bench.{ts,tsx}", "configured_in": "vite.config.ts"},
    {"module": "@chakra-ui/cli", "runner": "vitest", "at": "packages/cli/__tests__/io.test.ts", "files": 3, "pattern": "**/__tests__/**/*.test.{ts,tsx}", "configured_in": "packages/cli/vitest.config.ts"},
    {"module": "@chakra-ui/codemod", "runner": "vitest", "at": "packages/codemod/__tests__/accordion.test.ts", "files": 51, "pattern": "**/__tests__/**/*.test.{ts,tsx}", "configured_in": "packages/codemod/vitest.config.ts"}
@@ -229,7 +230,8 @@
   {"caller": "scripts/slack.ts:21", "to": "slack", "what": "POST of the released version to SLACK_WEBHOOK_URL"},
   {"caller": "packages/codemod/src/upgrade.ts:313", "to": "npm", "what": "spawns the project's package manager to add, remove and execute packages"},
   {"caller": ".github/workflows/release.yml:48", "to": "npm", "what": "changeset publish of the @chakra-ui packages"},
-  {"caller": "apps/mcp/scripts/release.sh:32", "to": "npm", "what": "release-it publishes @chakra-ui/react-mcp and creates a GitHub release"}
+  {"caller": "apps/mcp/scripts/release.sh:32", "to": "npm", "what": "release-it publishes @chakra-ui/react-mcp and creates a GitHub release", "note": "cannot run at this commit: the script passes --config ../release-it.json from apps/mcp, and apps/release-it.json does not exist (the file is apps/mcp/release-it.json)"},
+  {"caller": "apps/www/scripts/generate-types.ts:24", "to": "Ark UI types API", "what": "GET /api/types/react and /api/types/react/{component}: the Ark UI prop types merged into public/r/types"}
  ],
  "stores": {
   "fs/apps/www/public/r/types": {"node_type": "filesystem", "kind": "committed JSON files, one per component and an index", "declared_in": ["apps/www/scripts/generate-types.ts:294"], "writes": ["apps/www/scripts/generate-types.ts:381", "apps/www/scripts/generate-types.ts:221"], "reads": ["apps/www/lib/read-public-file.ts::readTypesFile"]},
@@ -272,6 +274,7 @@
   {"what": "apps/www/app/actions.ts::submitEnterpriseForm is a server action that no file imports at this commit", "class": "dead_code"},
   {"what": "the about 1,400 example components of apps/compositions/src/examples and the 120 component folders of packages/react/src/components are not enumerated as entry points: they are imported by the docs pages, Storybook and the registry scripts, not started", "class": "not_enumerated"},
   {"what": "the .velite module that the docs pages and llms routes import is generated at next dev or next build by velite.config.ts and is git-ignored", "class": "generated_not_in_checkout"},
-  {"what": "sandbox/react-router/Dockerfile copies package-lock.json, which is not in the sandbox, and runs npm ci on a package with workspace:* dependencies", "class": "broken_at_commit"}
+  {"what": "sandbox/react-router/Dockerfile copies package-lock.json, which is not in the sandbox, and runs npm ci on a package with workspace:* dependencies", "class": "broken_at_commit"},
+  {"what": "apps/mcp/scripts/release.sh runs pnpm release-it --config ../release-it.json from apps/mcp, where apps/release-it.json does not exist; the configuration is apps/mcp/release-it.json", "class": "broken_at_commit"}
  ]
 }

@@ -1,0 +1,1495 @@
+{
+ "schema": "daodan/real-graph-expected/v1",
+ "case": "rich",
+ "modules": [
+  {
+   "name": "rich",
+   "root": ".",
+   "tool": "uv",
+   "manifest": "pyproject.toml",
+   "lockfile": "uv.lock",
+   "languages": [
+    "python",
+    "makefile",
+    "batch",
+    "restructuredtext",
+    "markdown"
+   ],
+   "toolchains": [
+    {
+     "tool": "python",
+     "version": ">=3.10",
+     "declared_in": "pyproject.toml:9"
+    },
+    {
+     "tool": "python",
+     "version": "3.15",
+     "declared_in": ".python-version:1"
+    },
+    {
+     "tool": "python",
+     "version": "3.10, 3.11, 3.12, 3.13, 3.14, 3.15",
+     "declared_in": ".github/workflows/pythonpackage.yml:12"
+    },
+    {
+     "tool": "python",
+     "version": "py310, py311, py312, py313, py314, py315",
+     "declared_in": "tox.ini:6"
+    },
+    {
+     "tool": "python",
+     "version": "3.12",
+     "declared_in": ".readthedocs.yml:17"
+    },
+    {
+     "tool": "python",
+     "version": "3.10",
+     "declared_in": "asv.conf.json:29"
+    },
+    {
+     "tool": "python",
+     "version": "3.11",
+     "declared_in": ".pre-commit-config.yaml:46"
+    },
+    {
+     "tool": "tox",
+     "version": "4.0.0",
+     "declared_in": "tox.ini:2"
+    }
+   ],
+   "technologies": [
+    "python",
+    "uv",
+    "uv_build",
+    "markdown-it-py",
+    "pygments",
+    "ipywidgets",
+    "ipython",
+    "pytest",
+    "pytest-cov",
+    "coverage",
+    "mypy",
+    "black",
+    "isort",
+    "pycln",
+    "pre-commit",
+    "tox",
+    "attrs",
+    "typing-extensions",
+    "sphinx",
+    "sphinx-rtd-theme",
+    "sphinx-copybutton",
+    "restructuredtext",
+    "asv",
+    "codespell",
+    "faqtory",
+    "wcwidth",
+    "emoji",
+    "ctypes",
+    "make",
+    "github-actions",
+    "codecov",
+    "codeql",
+    "dependabot",
+    "readthedocs"
+   ],
+   "test": {
+    "command": "uv run pytest tests -v --cov=./rich --cov-report=xml:./coverage.xml --cov-report term-missing",
+    "declared_in": ".github/workflows/pythonpackage.yml:32",
+    "runner": "pytest",
+    "source": "ci"
+   }
+  }
+ ],
+ "module_edges": [],
+ "externals": [
+  {
+   "registry": "github.actions",
+   "type": "servizio o API",
+   "declared_in": [
+    ".github/workflows/pythonpackage.yml:3",
+    ".github/workflows/codeql.yml:3",
+    ".github/workflows/codespell.yml:2",
+    ".github/workflows/newissue.yml:2",
+    ".github/workflows/comment.yml:2",
+    ".github/workflows/readmechanged.yml:3"
+   ],
+   "used_by": [
+    ".github/workflows/pythonpackage.yml",
+    ".github/workflows/codeql.yml",
+    ".github/workflows/codespell.yml",
+    ".github/workflows/newissue.yml",
+    ".github/workflows/comment.yml",
+    ".github/workflows/readmechanged.yml"
+   ]
+  },
+  {
+   "registry": "codecov",
+   "type": "servizio o API",
+   "declared_in": [
+    ".github/workflows/pythonpackage.yml:34"
+   ],
+   "used_by": [
+    ".github/workflows/pythonpackage.yml:34"
+   ]
+  },
+  {
+   "registry": "github.codeql",
+   "type": "servizio o API",
+   "declared_in": [
+    ".github/workflows/codeql.yml:36",
+    ".github/workflows/codeql.yml:63"
+   ],
+   "used_by": [
+    ".github/workflows/codeql.yml"
+   ]
+  },
+  {
+   "registry": "dependabot",
+   "type": "servizio o API",
+   "declared_in": [
+    ".github/dependabot.yml:8",
+    ".github/dependabot.yml:12"
+   ],
+   "used_by": [
+    ".github/dependabot.yml"
+   ]
+  },
+  {
+   "registry": "readthedocs",
+   "type": "servizio o API",
+   "url": "https://rich.readthedocs.io/en/latest/",
+   "declared_in": [
+    ".readthedocs.yml:5",
+    "pyproject.toml:33"
+   ],
+   "used_by": [
+    ".readthedocs.yml",
+    "docs/source/conf.py"
+   ]
+  },
+  {
+   "registry": "github",
+   "type": "servizio o API",
+   "url": "https://github.com/Textualize/rich",
+   "declared_in": [
+    "pyproject.toml:34",
+    ".github/workflows/comment.yml:12",
+    ".github/workflows/readmechanged.yml:24"
+   ],
+   "used_by": [
+    ".github/workflows/newissue.yml:26",
+    ".github/workflows/comment.yml:12",
+    ".github/workflows/readmechanged.yml:24"
+   ]
+  },
+  {
+   "registry": "jupyter",
+   "type": "altro",
+   "declared_in": [
+    "pyproject.toml:29",
+    "rich/jupyter.py:89"
+   ],
+   "used_by": [
+    "rich/jupyter.py:89",
+    "rich/live.py:255",
+    "rich/pretty.py:212",
+    "rich/traceback.py:199",
+    "rich/_extension.py:4"
+   ]
+  },
+  {
+   "name": "PyPI",
+   "type": "servizio o API",
+   "url": "https://pypi.org/simple",
+   "declared_in": [
+    "uv.lock:13"
+   ],
+   "used_by": [
+    ".github/workflows/pythonpackage.yml:26",
+    ".github/workflows/codespell.yml:8",
+    ".github/workflows/newissue.yml:15",
+    ".readthedocs.yml:21"
+   ]
+  },
+  {
+   "name": "Python documentation",
+   "type": "servizio o API",
+   "url": "http://docs.python.org/3",
+   "declared_in": [
+    "docs/source/conf.py:71"
+   ],
+   "used_by": [
+    "docs/source/conf.py:71"
+   ]
+  },
+  {
+   "name": "cdnjs",
+   "type": "servizio o API",
+   "url": "https://cdnjs.cloudflare.com",
+   "declared_in": [
+    "docs/source/conf.py:76"
+   ],
+   "used_by": [
+    "docs/source/conf.py:76"
+   ]
+  }
+ ],
+ "entry_points": {
+  "route": [],
+  "main": [
+   {
+    "module": "rich",
+    "symbol": "rich/__main__.py::make_test_card",
+    "at": "rich/__main__.py:209",
+    "how": "python -m rich (README.md:57): prints the feature test card"
+   },
+   {
+    "module": "rich",
+    "symbol": "rich/diagnose.py::report",
+    "at": "rich/diagnose.py:38",
+    "how": "python -m rich.diagnose (.github/ISSUE_TEMPLATE/bug_report.md:42): prints the console and environment report"
+   },
+   {
+    "module": "rich",
+    "at": "rich/spinner.py:117",
+    "how": "python -m rich.spinner (README.md:306): shows every spinner"
+   },
+   {
+    "module": "rich",
+    "at": "rich/tree.py:204",
+    "how": "python -m rich.tree (README.md:323): shows a tree demo"
+   }
+  ],
+  "example": [
+   {
+    "module": "rich",
+    "at": "examples/attrs.py",
+    "how": "python attrs.py from examples/ (examples/README.md:3)"
+   },
+   {
+    "module": "rich",
+    "at": "examples/bars.py",
+    "how": "python bars.py from examples/ (examples/README.md:3)"
+   },
+   {
+    "module": "rich",
+    "at": "examples/columns.py",
+    "how": "python columns.py from examples/ (examples/README.md:3)"
+   },
+   {
+    "module": "rich",
+    "at": "examples/cp_progress.py",
+    "how": "python cp_progress.py from examples/ (examples/README.md:3)"
+   },
+   {
+    "module": "rich",
+    "at": "examples/downloader.py",
+    "how": "python downloader.py from examples/ (examples/README.md:3)"
+   },
+   {
+    "module": "rich",
+    "at": "examples/dynamic_progress.py",
+    "how": "python dynamic_progress.py from examples/ (examples/README.md:3)"
+   },
+   {
+    "module": "rich",
+    "at": "examples/exception.py",
+    "how": "python exception.py from examples/ (examples/README.md:3)"
+   },
+   {
+    "module": "rich",
+    "at": "examples/export.py",
+    "how": "python export.py from examples/ (examples/README.md:3)"
+   },
+   {
+    "module": "rich",
+    "at": "examples/file_progress.py",
+    "how": "python file_progress.py from examples/ (examples/README.md:3)"
+   },
+   {
+    "module": "rich",
+    "at": "examples/fullscreen.py",
+    "how": "python fullscreen.py from examples/ (examples/README.md:3)"
+   },
+   {
+    "module": "rich",
+    "at": "examples/group.py",
+    "how": "python group.py from examples/ (examples/README.md:3)"
+   },
+   {
+    "module": "rich",
+    "at": "examples/group2.py",
+    "how": "python group2.py from examples/ (examples/README.md:3)"
+   },
+   {
+    "module": "rich",
+    "at": "examples/highlighter.py",
+    "how": "python highlighter.py from examples/ (examples/README.md:3)"
+   },
+   {
+    "module": "rich",
+    "at": "examples/jobs.py",
+    "how": "python jobs.py from examples/ (examples/README.md:3)"
+   },
+   {
+    "module": "rich",
+    "at": "examples/justify.py",
+    "how": "python justify.py from examples/ (examples/README.md:3)"
+   },
+   {
+    "module": "rich",
+    "at": "examples/justify2.py",
+    "how": "python justify2.py from examples/ (examples/README.md:3)"
+   },
+   {
+    "module": "rich",
+    "at": "examples/layout.py",
+    "how": "python layout.py from examples/ (examples/README.md:3)"
+   },
+   {
+    "module": "rich",
+    "at": "examples/link.py",
+    "how": "python link.py from examples/ (examples/README.md:3)"
+   },
+   {
+    "module": "rich",
+    "at": "examples/listdir.py",
+    "how": "python listdir.py from examples/ (examples/README.md:3)"
+   },
+   {
+    "module": "rich",
+    "at": "examples/live_progress.py",
+    "how": "python live_progress.py from examples/ (examples/README.md:3)"
+   },
+   {
+    "module": "rich",
+    "at": "examples/log.py",
+    "how": "python log.py from examples/ (examples/README.md:3)"
+   },
+   {
+    "module": "rich",
+    "at": "examples/overflow.py",
+    "how": "python overflow.py from examples/ (examples/README.md:3)"
+   },
+   {
+    "module": "rich",
+    "at": "examples/padding.py",
+    "how": "python padding.py from examples/ (examples/README.md:3)"
+   },
+   {
+    "module": "rich",
+    "at": "examples/print_calendar.py",
+    "how": "python print_calendar.py from examples/ (examples/README.md:3)"
+   },
+   {
+    "module": "rich",
+    "at": "examples/rainbow.py",
+    "how": "python rainbow.py from examples/ (examples/README.md:3)"
+   },
+   {
+    "module": "rich",
+    "at": "examples/recursive_error.py",
+    "how": "python recursive_error.py from examples/ (examples/README.md:3)"
+   },
+   {
+    "module": "rich",
+    "at": "examples/repr.py",
+    "how": "python repr.py from examples/ (examples/README.md:3)"
+   },
+   {
+    "module": "rich",
+    "at": "examples/save_table_svg.py",
+    "how": "python save_table_svg.py from examples/ (examples/README.md:3)"
+   },
+   {
+    "module": "rich",
+    "at": "examples/screen.py",
+    "how": "python screen.py from examples/ (examples/README.md:3)"
+   },
+   {
+    "module": "rich",
+    "at": "examples/spinners.py",
+    "how": "python spinners.py from examples/ (examples/README.md:3)"
+   },
+   {
+    "module": "rich",
+    "at": "examples/status.py",
+    "how": "python status.py from examples/ (examples/README.md:3)"
+   },
+   {
+    "module": "rich",
+    "at": "examples/suppress.py",
+    "how": "python suppress.py from examples/ (examples/README.md:3)"
+   },
+   {
+    "module": "rich",
+    "at": "examples/table.py",
+    "how": "python table.py from examples/ (examples/README.md:3)"
+   },
+   {
+    "module": "rich",
+    "at": "examples/table_movie.py",
+    "how": "python table_movie.py from examples/ (examples/README.md:3)"
+   },
+   {
+    "module": "rich",
+    "at": "examples/top_lite_simulator.py",
+    "how": "python top_lite_simulator.py from examples/ (examples/README.md:3)"
+   },
+   {
+    "module": "rich",
+    "at": "examples/tree.py",
+    "how": "python tree.py from examples/ (examples/README.md:3)"
+   }
+  ],
+  "library_api": [
+   {
+    "module": "rich",
+    "symbol": "rich/__init__.py::print",
+    "at": "rich/__init__.py:53",
+    "what": "print with markup and pretty printing on the global console"
+   },
+   {
+    "module": "rich",
+    "symbol": "rich/__init__.py::print_json",
+    "at": "rich/__init__.py:77",
+    "what": "pretty print JSON"
+   },
+   {
+    "module": "rich",
+    "symbol": "rich/__init__.py::inspect",
+    "at": "rich/__init__.py:120",
+    "what": "report on any Python object"
+   },
+   {
+    "module": "rich",
+    "symbol": "rich/__init__.py::get_console",
+    "at": "rich/__init__.py:23",
+    "what": "the global console"
+   },
+   {
+    "module": "rich",
+    "symbol": "rich/__init__.py::reconfigure",
+    "at": "rich/__init__.py:39",
+    "what": "replace the global console settings"
+   },
+   {
+    "module": "rich",
+    "symbol": "rich/console.py::Console",
+    "at": "rich/console.py:575",
+    "what": "console: print, log, rule, status, input, pager, screen, capture, export and save"
+   },
+   {
+    "module": "rich",
+    "symbol": "rich/text.py::Text",
+    "at": "rich/text.py:106",
+    "what": "styled text"
+   },
+   {
+    "module": "rich",
+    "symbol": "rich/table.py::Table",
+    "at": "rich/table.py:143",
+    "what": "tables"
+   },
+   {
+    "module": "rich",
+    "symbol": "rich/panel.py::Panel",
+    "at": "rich/panel.py:17",
+    "what": "bordered panels"
+   },
+   {
+    "module": "rich",
+    "symbol": "rich/tree.py::Tree",
+    "at": "rich/tree.py:14",
+    "what": "trees"
+   },
+   {
+    "module": "rich",
+    "symbol": "rich/markdown.py::Markdown",
+    "at": "rich/markdown.py:513",
+    "what": "markdown rendering"
+   },
+   {
+    "module": "rich",
+    "symbol": "rich/syntax.py::Syntax",
+    "at": "rich/syntax.py:230",
+    "what": "syntax highlighting"
+   },
+   {
+    "module": "rich",
+    "symbol": "rich/progress.py::track",
+    "at": "rich/progress.py:97",
+    "what": "progress over an iterable"
+   },
+   {
+    "module": "rich",
+    "symbol": "rich/progress.py::wrap_file",
+    "at": "rich/progress.py:299",
+    "what": "progress while reading a file"
+   },
+   {
+    "module": "rich",
+    "symbol": "rich/progress.py::Progress",
+    "at": "rich/progress.py:1054",
+    "what": "progress display with tasks and columns"
+   },
+   {
+    "module": "rich",
+    "symbol": "rich/live.py::Live",
+    "at": "rich/live.py:41",
+    "what": "live updating display"
+   },
+   {
+    "module": "rich",
+    "symbol": "rich/traceback.py::install",
+    "at": "rich/traceback.py:72",
+    "what": "install the traceback exception hook"
+   },
+   {
+    "module": "rich",
+    "symbol": "rich/pretty.py::install",
+    "at": "rich/pretty.py:155",
+    "what": "install the pretty REPL display hook"
+   },
+   {
+    "module": "rich",
+    "symbol": "rich/pretty.py::pprint",
+    "at": "rich/pretty.py:902",
+    "what": "pretty print an object"
+   },
+   {
+    "module": "rich",
+    "symbol": "rich/logging.py::RichHandler",
+    "at": "rich/logging.py:24",
+    "what": "logging handler"
+   },
+   {
+    "module": "rich",
+    "symbol": "rich/prompt.py::Prompt",
+    "at": "rich/prompt.py:300",
+    "what": "text prompt"
+   },
+   {
+    "module": "rich",
+    "symbol": "rich/prompt.py::IntPrompt",
+    "at": "rich/prompt.py:312",
+    "what": "integer prompt"
+   },
+   {
+    "module": "rich",
+    "symbol": "rich/prompt.py::Confirm",
+    "at": "rich/prompt.py:336",
+    "what": "yes or no prompt"
+   },
+   {
+    "module": "rich",
+    "symbol": "rich/_extension.py::load_ipython_extension",
+    "at": "rich/_extension.py:4",
+    "what": "IPython extension loaded with %load_ext rich"
+   }
+  ],
+  "scheduled": [
+   {
+    "module": "rich",
+    "what": "CodeQL analysis of the Python code",
+    "at": ".github/workflows/codeql.yml:10",
+    "cron": "38 19 * * 5"
+   },
+   {
+    "module": "rich",
+    "what": "Dependabot updates of pip and GitHub Actions dependencies",
+    "at": ".github/dependabot.yml:11",
+    "every": "daily"
+   }
+  ],
+  "event": [
+   {
+    "module": "rich",
+    "what": "pull request: format check, type check, tests with coverage on the OS and Python matrix",
+    "at": ".github/workflows/pythonpackage.yml:3"
+   },
+   {
+    "module": "rich",
+    "what": "push or pull request: codespell",
+    "at": ".github/workflows/codespell.yml:2"
+   },
+   {
+    "module": "rich",
+    "what": "push or pull request to master: CodeQL",
+    "at": ".github/workflows/codeql.yml:4"
+   },
+   {
+    "module": "rich",
+    "what": "issue opened: FAQ suggestion comment",
+    "at": ".github/workflows/newissue.yml:4"
+   },
+   {
+    "module": "rich",
+    "what": "issue closed: thank-you comment",
+    "at": ".github/workflows/comment.yml:4"
+   },
+   {
+    "module": "rich",
+    "what": "push to master changing README.md: discussion comment",
+    "at": ".github/workflows/readmechanged.yml:4"
+   }
+  ],
+  "benchmark": [
+   {
+    "module": "rich",
+    "at": "benchmarks/benchmarks.py:14",
+    "symbol": "benchmarks/benchmarks.py::TextSuite",
+    "runner": "asv"
+   },
+   {
+    "module": "rich",
+    "at": "benchmarks/benchmarks.py:64",
+    "symbol": "benchmarks/benchmarks.py::TextHotCacheSuite",
+    "runner": "asv"
+   },
+   {
+    "module": "rich",
+    "at": "benchmarks/benchmarks.py:75",
+    "symbol": "benchmarks/benchmarks.py::SyntaxWrappingSuite",
+    "runner": "asv"
+   },
+   {
+    "module": "rich",
+    "at": "benchmarks/benchmarks.py:97",
+    "symbol": "benchmarks/benchmarks.py::TableSuite",
+    "runner": "asv"
+   },
+   {
+    "module": "rich",
+    "at": "benchmarks/benchmarks.py:129",
+    "symbol": "benchmarks/benchmarks.py::PrettySuite",
+    "runner": "asv"
+   },
+   {
+    "module": "rich",
+    "at": "benchmarks/benchmarks.py:148",
+    "symbol": "benchmarks/benchmarks.py::StyleSuite",
+    "runner": "asv"
+   },
+   {
+    "module": "rich",
+    "at": "benchmarks/benchmarks.py:169",
+    "symbol": "benchmarks/benchmarks.py::ColorSuite",
+    "runner": "asv"
+   },
+   {
+    "module": "rich",
+    "at": "benchmarks/benchmarks.py:186",
+    "symbol": "benchmarks/benchmarks.py::ColorSuiteCached",
+    "runner": "asv"
+   },
+   {
+    "module": "rich",
+    "at": "benchmarks/benchmarks.py:207",
+    "symbol": "benchmarks/benchmarks.py::SegmentSuite",
+    "runner": "asv"
+   }
+  ],
+  "test": [
+   {
+    "module": "rich",
+    "at": "tests/test_align.py:10",
+    "symbol": "tests/test_align.py::test_bad_align_legal",
+    "runner": "pytest",
+    "tests_in_file": 16
+   },
+   {
+    "module": "rich",
+    "at": "tests/test_ansi.py:9",
+    "symbol": "tests/test_ansi.py::test_decode",
+    "runner": "pytest",
+    "tests_in_file": 5
+   },
+   {
+    "module": "rich",
+    "at": "tests/test_bar.py:9",
+    "symbol": "tests/test_bar.py::test_init",
+    "runner": "pytest",
+    "tests_in_file": 7
+   },
+   {
+    "module": "rich",
+    "at": "tests/test_block_bar.py:13",
+    "symbol": "tests/test_block_bar.py::test_repr",
+    "runner": "pytest",
+    "tests_in_file": 4
+   },
+   {
+    "module": "rich",
+    "at": "tests/test_box.py:19",
+    "symbol": "tests/test_box.py::test_str",
+    "runner": "pytest",
+    "tests_in_file": 8
+   },
+   {
+    "module": "rich",
+    "at": "tests/test_card.py:29",
+    "symbol": "tests/test_card.py::test_card_render",
+    "runner": "pytest",
+    "tests_in_file": 1
+   },
+   {
+    "module": "rich",
+    "at": "tests/test_cells.py:29",
+    "symbol": "tests/test_cells.py::test_get_character_cell_size",
+    "runner": "pytest",
+    "tests_in_file": 15
+   },
+   {
+    "module": "rich",
+    "at": "tests/test_color.py:16",
+    "symbol": "tests/test_color.py::test_str",
+    "runner": "pytest",
+    "tests_in_file": 17
+   },
+   {
+    "module": "rich",
+    "at": "tests/test_color_triplet.py:4",
+    "symbol": "tests/test_color_triplet.py::test_hex",
+    "runner": "pytest",
+    "tests_in_file": 3
+   },
+   {
+    "module": "rich",
+    "at": "tests/test_columns.py:66",
+    "symbol": "tests/test_columns.py::test_render",
+    "runner": "pytest",
+    "tests_in_file": 1
+   },
+   {
+    "module": "rich",
+    "at": "tests/test_columns_align.py:34",
+    "symbol": "tests/test_columns_align.py::test_align",
+    "runner": "pytest",
+    "tests_in_file": 1
+   },
+   {
+    "module": "rich",
+    "at": "tests/test_console.py:36",
+    "symbol": "tests/test_console.py::test_dumb_terminal",
+    "runner": "pytest",
+    "tests_in_file": 97
+   },
+   {
+    "module": "rich",
+    "at": "tests/test_constrain.py:6",
+    "symbol": "tests/test_constrain.py::test_width_of_none",
+    "runner": "pytest",
+    "tests_in_file": 1
+   },
+   {
+    "module": "rich",
+    "at": "tests/test_containers.py:7",
+    "symbol": "tests/test_containers.py::test_renderables_measure",
+    "runner": "pytest",
+    "tests_in_file": 4
+   },
+   {
+    "module": "rich",
+    "at": "tests/test_control.py:5",
+    "symbol": "tests/test_control.py::test_control",
+    "runner": "pytest",
+    "tests_in_file": 7
+   },
+   {
+    "module": "rich",
+    "at": "tests/test_emoji.py:8",
+    "symbol": "tests/test_emoji.py::test_no_emoji",
+    "runner": "pytest",
+    "tests_in_file": 6
+   },
+   {
+    "module": "rich",
+    "at": "tests/test_file_proxy.py:10",
+    "symbol": "tests/test_file_proxy.py::test_empty_bytes",
+    "runner": "pytest",
+    "tests_in_file": 4
+   },
+   {
+    "module": "rich",
+    "at": "tests/test_filesize.py:4",
+    "symbol": "tests/test_filesize.py::test_traditional",
+    "runner": "pytest",
+    "tests_in_file": 2
+   },
+   {
+    "module": "rich",
+    "at": "tests/test_getfileno.py:4",
+    "symbol": "tests/test_getfileno.py::test_get_fileno",
+    "runner": "pytest",
+    "tests_in_file": 3
+   },
+   {
+    "module": "rich",
+    "at": "tests/test_highlighter.py:16",
+    "symbol": "tests/test_highlighter.py::test_wrong_type",
+    "runner": "pytest",
+    "tests_in_file": 7
+   },
+   {
+    "module": "rich",
+    "at": "tests/test_inspect.py:102",
+    "symbol": "tests/test_inspect.py::test_render",
+    "runner": "pytest",
+    "tests_in_file": 19
+   },
+   {
+    "module": "rich",
+    "at": "tests/test_json.py:5",
+    "symbol": "tests/test_json.py::test_print_json_data_with_default",
+    "runner": "pytest",
+    "tests_in_file": 1
+   },
+   {
+    "module": "rich",
+    "at": "tests/test_jupyter.py:4",
+    "symbol": "tests/test_jupyter.py::test_jupyter",
+    "runner": "pytest",
+    "tests_in_file": 3
+   },
+   {
+    "module": "rich",
+    "at": "tests/test_layout.py:10",
+    "symbol": "tests/test_layout.py::test_no_layout",
+    "runner": "pytest",
+    "tests_in_file": 6
+   },
+   {
+    "module": "rich",
+    "at": "tests/test_live.py:23",
+    "symbol": "tests/test_live.py::test_live_state",
+    "runner": "pytest",
+    "tests_in_file": 11
+   },
+   {
+    "module": "rich",
+    "at": "tests/test_live_render.py:13",
+    "symbol": "tests/test_live_render.py::test_renderable",
+    "runner": "pytest",
+    "tests_in_file": 4
+   },
+   {
+    "module": "rich",
+    "at": "tests/test_log.py:38",
+    "symbol": "tests/test_log.py::test_log",
+    "runner": "pytest",
+    "tests_in_file": 3
+   },
+   {
+    "module": "rich",
+    "at": "tests/test_logging.py:34",
+    "symbol": "tests/test_logging.py::test_exception",
+    "runner": "pytest",
+    "tests_in_file": 4
+   },
+   {
+    "module": "rich",
+    "at": "tests/test_markdown.py:99",
+    "symbol": "tests/test_markdown.py::test_markdown_render",
+    "runner": "pytest",
+    "tests_in_file": 8
+   },
+   {
+    "module": "rich",
+    "at": "tests/test_markdown_no_hyperlinks.py:92",
+    "symbol": "tests/test_markdown_no_hyperlinks.py::test_markdown_render",
+    "runner": "pytest",
+    "tests_in_file": 1
+   },
+   {
+    "module": "rich",
+    "at": "tests/test_markup.py:9",
+    "symbol": "tests/test_markup.py::test_re_no_match",
+    "runner": "pytest",
+    "tests_in_file": 21
+   },
+   {
+    "module": "rich",
+    "at": "tests/test_measure.py:9",
+    "symbol": "tests/test_measure.py::test_span",
+    "runner": "pytest",
+    "tests_in_file": 4
+   },
+   {
+    "module": "rich",
+    "at": "tests/test_null_file.py:4",
+    "symbol": "tests/test_null_file.py::test_null_file",
+    "runner": "pytest",
+    "tests_in_file": 1
+   },
+   {
+    "module": "rich",
+    "at": "tests/test_padding.py:9",
+    "symbol": "tests/test_padding.py::test_repr",
+    "runner": "pytest",
+    "tests_in_file": 5
+   },
+   {
+    "module": "rich",
+    "at": "tests/test_palette.py:5",
+    "symbol": "tests/test_palette.py::test_rich_cast",
+    "runner": "pytest",
+    "tests_in_file": 1
+   },
+   {
+    "module": "rich",
+    "at": "tests/test_panel.py:41",
+    "symbol": "tests/test_panel.py::test_render_panel",
+    "runner": "pytest",
+    "tests_in_file": 7
+   },
+   {
+    "module": "rich",
+    "at": "tests/test_pick.py:4",
+    "symbol": "tests/test_pick.py::test_pick_bool",
+    "runner": "pytest",
+    "tests_in_file": 1
+   },
+   {
+    "module": "rich",
+    "at": "tests/test_pretty.py:51",
+    "symbol": "tests/test_pretty.py::test_install",
+    "runner": "pytest",
+    "tests_in_file": 52
+   },
+   {
+    "module": "rich",
+    "at": "tests/test_progress.py:54",
+    "symbol": "tests/test_progress.py::test_bar_columns",
+    "runner": "pytest",
+    "tests_in_file": 35
+   },
+   {
+    "module": "rich",
+    "at": "tests/test_prompt.py:7",
+    "symbol": "tests/test_prompt.py::test_prompt_str",
+    "runner": "pytest",
+    "tests_in_file": 8
+   },
+   {
+    "module": "rich",
+    "at": "tests/test_protocol.py:14",
+    "symbol": "tests/test_protocol.py::test_rich_cast",
+    "runner": "pytest",
+    "tests_in_file": 6
+   },
+   {
+    "module": "rich",
+    "at": "tests/test_ratio.py:25",
+    "symbol": "tests/test_ratio.py::test_ratio_reduce",
+    "runner": "pytest",
+    "tests_in_file": 2
+   },
+   {
+    "module": "rich",
+    "at": "tests/test_repr.py:90",
+    "symbol": "tests/test_repr.py::test_rich_repr",
+    "runner": "pytest",
+    "tests_in_file": 8
+   },
+   {
+    "module": "rich",
+    "at": "tests/test_rich_print.py:8",
+    "symbol": "tests/test_rich_print.py::test_get_console",
+    "runner": "pytest",
+    "tests_in_file": 7
+   },
+   {
+    "module": "rich",
+    "at": "tests/test_rule.py:10",
+    "symbol": "tests/test_rule.py::test_rule",
+    "runner": "pytest",
+    "tests_in_file": 11
+   },
+   {
+    "module": "rich",
+    "at": "tests/test_rule_in_table.py:13",
+    "symbol": "tests/test_rule_in_table.py::test_rule_in_unexpanded_table",
+    "runner": "pytest",
+    "tests_in_file": 3
+   },
+   {
+    "module": "rich",
+    "at": "tests/test_screen.py:5",
+    "symbol": "tests/test_screen.py::test_screen",
+    "runner": "pytest",
+    "tests_in_file": 1
+   },
+   {
+    "module": "rich",
+    "at": "tests/test_segment.py:10",
+    "symbol": "tests/test_segment.py::test_repr",
+    "runner": "pytest",
+    "tests_in_file": 31
+   },
+   {
+    "module": "rich",
+    "at": "tests/test_spinner.py:10",
+    "symbol": "tests/test_spinner.py::test_spinner_create",
+    "runner": "pytest",
+    "tests_in_file": 5
+   },
+   {
+    "module": "rich",
+    "at": "tests/test_stack.py:4",
+    "symbol": "tests/test_stack.py::test_stack",
+    "runner": "pytest",
+    "tests_in_file": 1
+   },
+   {
+    "module": "rich",
+    "at": "tests/test_status.py:8",
+    "symbol": "tests/test_status.py::test_status",
+    "runner": "pytest",
+    "tests_in_file": 2
+   },
+   {
+    "module": "rich",
+    "at": "tests/test_style.py:8",
+    "symbol": "tests/test_style.py::test_str",
+    "runner": "pytest",
+    "tests_in_file": 27
+   },
+   {
+    "module": "rich",
+    "at": "tests/test_styled.py:8",
+    "symbol": "tests/test_styled.py::test_styled",
+    "runner": "pytest",
+    "tests_in_file": 1
+   },
+   {
+    "module": "rich",
+    "at": "tests/test_syntax.py:43",
+    "symbol": "tests/test_syntax.py::test_blank_lines",
+    "runner": "pytest",
+    "tests_in_file": 25
+   },
+   {
+    "module": "rich",
+    "at": "tests/test_table.py:89",
+    "symbol": "tests/test_table.py::test_render_table",
+    "runner": "pytest",
+    "tests_in_file": 13
+   },
+   {
+    "module": "rich",
+    "at": "tests/test_text.py:12",
+    "symbol": "tests/test_text.py::test_span",
+    "runner": "pytest",
+    "tests_in_file": 91
+   },
+   {
+    "module": "rich",
+    "at": "tests/test_theme.py:11",
+    "symbol": "tests/test_theme.py::test_inherit",
+    "runner": "pytest",
+    "tests_in_file": 5
+   },
+   {
+    "module": "rich",
+    "at": "tests/test_tools.py:5",
+    "symbol": "tests/test_tools.py::test_loop_first",
+    "runner": "pytest",
+    "tests_in_file": 4
+   },
+   {
+    "module": "rich",
+    "at": "tests/test_traceback.py:12",
+    "symbol": "tests/test_traceback.py::test_handler",
+    "runner": "pytest",
+    "tests_in_file": 22
+   },
+   {
+    "module": "rich",
+    "at": "tests/test_tree.py:10",
+    "symbol": "tests/test_tree.py::test_render_single_node",
+    "runner": "pytest",
+    "tests_in_file": 9
+   },
+   {
+    "module": "rich",
+    "at": "tests/test_unicode_data.py:8",
+    "symbol": "tests/test_unicode_data.py::test_load",
+    "runner": "pytest",
+    "tests_in_file": 4
+   },
+   {
+    "module": "rich",
+    "at": "tests/test_win32_console.py:30",
+    "symbol": "tests/test_win32_console.py::test_windows_coordinates_to_ctype",
+    "runner": "pytest",
+    "tests_in_file": 27
+   },
+   {
+    "module": "rich",
+    "at": "tests/test_windows_renderer.py:23",
+    "symbol": "tests/test_windows_renderer.py::test_text_only",
+    "runner": "pytest",
+    "tests_in_file": 12
+   }
+  ]
+ },
+ "routes": [],
+ "external_calls": [
+  {
+   "caller": ".github/workflows/pythonpackage.yml:26",
+   "to": "PyPI",
+   "what": "uv sync --locked downloads the locked packages"
+  },
+  {
+   "caller": ".github/workflows/pythonpackage.yml:34",
+   "to": "codecov",
+   "what": "codecov action uploads coverage.xml"
+  },
+  {
+   "caller": ".github/workflows/codeql.yml:36",
+   "to": "github.codeql",
+   "what": "CodeQL init, autobuild and analyze of the Python code"
+  },
+  {
+   "caller": ".github/workflows/codespell.yml:8",
+   "to": "PyPI",
+   "what": "pip install codespell"
+  },
+  {
+   "caller": ".github/workflows/newissue.yml:15",
+   "to": "PyPI",
+   "what": "pip install FAQtory"
+  },
+  {
+   "caller": ".github/workflows/newissue.yml:26",
+   "to": "github",
+   "what": "comment with FAQ suggestions on the opened issue"
+  },
+  {
+   "caller": ".github/workflows/comment.yml:12",
+   "to": "github",
+   "what": "thank-you comment on the closed issue"
+  },
+  {
+   "caller": ".github/workflows/readmechanged.yml:24",
+   "to": "github",
+   "what": "gh api graphql addDiscussionComment"
+  },
+  {
+   "caller": ".readthedocs.yml:21",
+   "to": "PyPI",
+   "what": "Read the Docs installs docs/requirements.txt and the package with pip"
+  },
+  {
+   "caller": "rich/jupyter.py:91",
+   "to": "jupyter",
+   "what": "IPython display of the rendered HTML and text"
+  },
+  {
+   "caller": "rich/live.py:264",
+   "to": "jupyter",
+   "what": "ipywidgets Output displayed for a live display in a notebook"
+  },
+  {
+   "caller": "examples/columns.py:25",
+   "to": "randomuser.me",
+   "what": "the columns example fetches 30 random users"
+  },
+  {
+   "caller": "examples/file_progress.py:7",
+   "to": "www.textualize.io",
+   "what": "the file progress example reads a web page"
+  },
+  {
+   "caller": "examples/downloader.py:50",
+   "to": "any URL given on the command line",
+   "what": "the downloader example downloads files"
+  }
+ ],
+ "stores": {
+  "file/exported output": {
+   "node_type": "filesystem",
+   "kind": "files at paths chosen by the caller",
+   "writes": [
+    "rich/console.py::save_text",
+    "rich/console.py::save_html",
+    "rich/console.py::save_svg"
+   ],
+   "reads": []
+  },
+  "file/program source": {
+   "node_type": "filesystem",
+   "kind": "source files of the running program, read through linecache",
+   "writes": [],
+   "reads": [
+    "rich/traceback.py:823"
+   ]
+  },
+  "file/unicode width tables": {
+   "node_type": "filesystem",
+   "kind": "generated Python modules, one per Unicode version",
+   "declared_in": [
+    "rich/_unicode_data/_versions.py:1"
+   ],
+   "writes": [
+    "tools/make_width_tables.py:20",
+    "tools/make_width_tables.py:51"
+   ],
+   "reads": [
+    "rich/_unicode_data/__init__.py:84"
+   ]
+  },
+  "file/benchmark results": {
+   "node_type": "filesystem",
+   "kind": "asv result JSON per machine and commit",
+   "declared_in": [
+    "asv.conf.json:22"
+   ],
+   "writes": [
+    "asv.conf.json:22"
+   ],
+   "reads": []
+  }
+ },
+ "config": [
+  {
+   "key": "COLUMNS",
+   "kind": "environment variable",
+   "declared_in": [
+    "rich/console.py:679"
+   ],
+   "reads": [
+    "rich/console.py:679"
+   ],
+   "note": "console width when no width is given"
+  },
+  {
+   "key": "LINES",
+   "kind": "environment variable",
+   "declared_in": [
+    "rich/console.py:683"
+   ],
+   "reads": [
+    "rich/console.py:683"
+   ],
+   "note": "console height when no height is given"
+  },
+  {
+   "key": "JUPYTER_COLUMNS",
+   "kind": "environment variable",
+   "declared_in": [
+    "rich/console.py:654"
+   ],
+   "reads": [
+    "rich/console.py:654"
+   ],
+   "note": "width inside Jupyter"
+  },
+  {
+   "key": "JUPYTER_LINES",
+   "kind": "environment variable",
+   "declared_in": [
+    "rich/console.py:660"
+   ],
+   "reads": [
+    "rich/console.py:660"
+   ],
+   "note": "height inside Jupyter"
+  },
+  {
+   "key": "NO_COLOR",
+   "kind": "environment variable",
+   "declared_in": [
+    "rich/console.py:722"
+   ],
+   "reads": [
+    "rich/console.py:722"
+   ],
+   "note": "disables color when set to a non-empty value"
+  },
+  {
+   "key": "TTY_INTERACTIVE",
+   "kind": "environment variable",
+   "declared_in": [
+    "rich/console.py:725"
+   ],
+   "reads": [
+    "rich/console.py:725"
+   ],
+   "note": "forces interactive mode on or off"
+  },
+  {
+   "key": "COLORTERM",
+   "kind": "environment variable",
+   "declared_in": [
+    "rich/console.py:799"
+   ],
+   "reads": [
+    "rich/console.py:799"
+   ],
+   "note": "truecolor or 24bit selects the truecolor system"
+  },
+  {
+   "key": "TERM",
+   "kind": "environment variable",
+   "declared_in": [
+    "rich/console.py:802"
+   ],
+   "reads": [
+    "rich/console.py:802"
+   ],
+   "note": "selects the color system; dumb or unknown disable terminal features"
+  },
+  {
+   "key": "TTY_COMPATIBLE",
+   "kind": "environment variable",
+   "declared_in": [
+    "rich/console.py:949"
+   ],
+   "reads": [
+    "rich/console.py:949"
+   ],
+   "note": "forces terminal mode on or off"
+  },
+  {
+   "key": "FORCE_COLOR",
+   "kind": "environment variable",
+   "declared_in": [
+    "rich/console.py:958"
+   ],
+   "reads": [
+    "rich/console.py:958"
+   ],
+   "note": "forces terminal mode when set"
+  },
+  {
+   "key": "DATABRICKS_RUNTIME_VERSION",
+   "kind": "environment variable",
+   "declared_in": [
+    "rich/console.py:509"
+   ],
+   "reads": [
+    "rich/console.py:509"
+   ],
+   "note": "treats a Databricks notebook as Jupyter"
+  },
+  {
+   "key": "UNICODE_VERSION",
+   "kind": "environment variable",
+   "declared_in": [
+    "rich/_unicode_data/__init__.py:61"
+   ],
+   "reads": [
+    "rich/_unicode_data/__init__.py:61"
+   ],
+   "note": "Unicode version of the cell width table, latest by default"
+  },
+  {
+   "key": "TERM",
+   "kind": "environment variable set by the Makefile",
+   "value": "unknown",
+   "declared_in": [
+    "Makefile:2",
+    "Makefile:4"
+   ],
+   "reads": [
+    "rich/console.py:802"
+   ]
+  },
+  {
+   "key": "PYTHONDONTWRITEBYTECODE",
+   "kind": "environment variable set by tox",
+   "value": "1",
+   "declared_in": [
+    "tox.ini:25"
+   ],
+   "reads": []
+  },
+  {
+   "key": "PYTHONUNBUFFERED",
+   "kind": "environment variable set by tox",
+   "value": "1",
+   "declared_in": [
+    "tox.ini:26"
+   ],
+   "reads": []
+  },
+  {
+   "key": "pytest",
+   "kind": "pytest configuration",
+   "declared_in": [
+    "pyproject.toml:70",
+    "tests/pytest.ini:1"
+   ],
+   "reads": [],
+   "note": "pytest tests takes tests/pytest.ini as its configuration file, so pyproject.toml [tool.pytest.ini_options] applies only to a bare pytest from the root"
+  },
+  {
+   "key": "coverage",
+   "kind": "coverage configuration",
+   "declared_in": [
+    ".coveragerc:1"
+   ],
+   "reads": []
+  },
+  {
+   "key": "mypy",
+   "kind": "type checker configuration",
+   "declared_in": [
+    "pyproject.toml:58"
+   ],
+   "reads": [
+    "Makefile:10"
+   ]
+  },
+  {
+   "key": "uv build backend",
+   "kind": "build configuration",
+   "declared_in": [
+    "pyproject.toml:52"
+   ],
+   "reads": [],
+   "note": "module-root = \"\": the package is rich/ at the root"
+  }
+ ],
+ "gaps": [
+  {
+   "class": "not_enumerated",
+   "what": "tests are listed one entry per file (63 files, 721 test functions counted by their def lines in tests_in_file), not one per test; parametrized cases are not expanded"
+  },
+  {
+   "class": "not_enumerated",
+   "what": "42 more modules of rich/ end with an if __name__ == \"__main__\" demo (46 in all, four listed under main); they are manual demonstrations, not entry points of the product"
+  },
+  {
+   "class": "dynamic_import",
+   "what": "rich/_unicode_data/__init__.py:84 imports the width table module by a name built from the Unicode version (import_module), so no static import reaches rich/_unicode_data/unicode*.py"
+  },
+  {
+   "class": "generated_code",
+   "what": "rich/_unicode_data/unicode*.py and _versions.py are generated by tools/make_width_tables.py from wcwidth; rich/_emoji_codes.py by tools/make_emoji.py from emoji, written to the working directory (tools/make_emoji.py:11)"
+  },
+  {
+   "class": "dependency_outside_manifest",
+   "what": "tools/make_width_tables.py:4 imports wcwidth and tools/make_emoji.py:2 imports emoji; neither is declared by pyproject.toml"
+  },
+  {
+   "class": "missing_file",
+   "what": "the root make.bat sets SOURCEDIR=source (make.bat:10) and there is no source/ folder; asv.conf.json:15 runs python setup.py build and there is no setup.py"
+  },
+  {
+   "class": "platform_code",
+   "what": "rich/_windows.py, rich/_win32_console.py and rich/_windows_renderer.py call the Win32 console API through ctypes and run only on Windows"
+  },
+  {
+   "class": "note",
+   "what": "no HTTP routes: rich is a library; its outputs are the terminal, Jupyter and files the caller names"
+  },
+  {
+   "class": "not_read",
+   "what": "the secret passed as token to the codecov action (.github/workflows/pythonpackage.yml:36) was masked and not read"
+  }
+ ]
+}

@@ -1,0 +1,6 @@
+{
+ "repo": "https://github.com/tiny-craft/tiny-rdm",
+ "commit": "c46b9934ff52cb82bc31bdd3738e77832520f1ea",
+ "licence": "GPL-3.0-only",
+ "why": "Tiny RDM is a Redis desktop client whose one Go module builds, by build tag, either a Wails desktop app that binds its services to a Vue front end or a Gin web server behind nginx that the same front end reaches through HTTP and WebSocket adapters aliased by Vite, so the case proves two entry points of one unit, generated IPC bindings that are not in the repository, and a release made only by CI workflows with no tests."
+}
