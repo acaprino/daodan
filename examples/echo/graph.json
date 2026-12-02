@@ -19,7 +19,7 @@
     {"tool": "go", "version": "1.25", "declared_in": "Makefile:30"}
    ],
    "technologies": ["go", "net/http", "log/slog", "golang.org/x/time/rate", "testify", "golang.org/x/net", "make",
-                    "github-actions", "codecov", "golint", "staticcheck", "govulncheck", "benchstat", "docker"],
+                    "github-actions", "codecov", "golint", "staticcheck", "govulncheck", "benchstat", "docker", "golangci-lint"],
    "test": {"command": "go test -race --coverprofile=coverage.coverprofile --covermode=atomic ./...", "declared_in": ".github/workflows/ci.yml:82", "runner": "go test", "source": "ci"}
   }
  ],
