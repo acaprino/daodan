@@ -1,0 +1,469 @@
+{
+  "schema": "daodan/real-commands-expected/v1",
+  "case": "reflex-chat",
+  "commit": "b5c02280292a5e9550974cc242a3096ba67099b0",
+  "made": "2026-12-02",
+  "commands": [
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "uv",
+        "pip",
+        "install",
+        "-r",
+        "requirements.txt"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:37",
+      "has": "uv pip install -r requirements.txt",
+      "also_in": [
+        ".github/workflows/ci.yml:52"
+      ],
+      "needs": {
+        "files": [
+          {
+            "name": "requirements.txt",
+            "at": ".github/workflows/ci.yml:37"
+          }
+        ],
+        "tools": [
+          {
+            "name": "uv",
+            "at": ".github/workflows/ci.yml:31"
+          },
+          {
+            "name": "python",
+            "at": ".github/workflows/ci.yml:33"
+          }
+        ]
+      },
+      "what": "Installs Reflex and OpenAI Python dependencies in CI using uv.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "uv",
+        "pip",
+        "install",
+        "-r",
+        "requirements.txt",
+        "pyright"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:22",
+      "has": "uv pip install -r requirements.txt pyright",
+      "needs": {
+        "files": [
+          {
+            "name": "requirements.txt",
+            "at": ".github/workflows/ci.yml:22"
+          }
+        ],
+        "tools": [
+          {
+            "name": "uv",
+            "at": ".github/workflows/ci.yml:16"
+          },
+          {
+            "name": "python",
+            "at": ".github/workflows/ci.yml:18"
+          }
+        ]
+      },
+      "what": "Installs project dependencies plus Pyright for the CI type-checking job.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "pip",
+        "install",
+        "-r",
+        "requirements.txt"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:33",
+      "has": "pip install -r requirements.txt",
+      "needs": {
+        "files": [
+          {
+            "name": "requirements.txt",
+            "at": "README.md:33"
+          }
+        ],
+        "tools": [
+          {
+            "name": "python",
+            "at": "README.md:27"
+          }
+        ]
+      },
+      "what": "Installs Reflex and OpenAI Python dependencies locally with pip.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "prepares",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "reflex",
+        "init"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:55",
+      "has": "reflex init",
+      "also_in": [
+        "README.md:41"
+      ],
+      "configured_in": "rxconfig.py:3",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "pip",
+            "install",
+            "-r",
+            "requirements.txt"
+          ],
+          "declared_in": ".github/workflows/ci.yml:52"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "OPENAI_API_KEY",
+            "at": ".github/workflows/ci.yml:3"
+          }
+        ],
+        "commands": [
+          {
+            "name": "uv pip install -r requirements.txt",
+            "at": ".github/workflows/ci.yml:52"
+          }
+        ],
+        "tools": [
+          {
+            "name": "uv",
+            "at": ".github/workflows/ci.yml:46"
+          },
+          {
+            "name": "python",
+            "at": ".github/workflows/ci.yml:48"
+          }
+        ]
+      },
+      "what": "Initializes the Reflex project workspace and generated .web frontend directory.",
+      "note": "Also documented for local setup in README.md:41.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "builds",
+      "unit": ".",
+      "root": ".",
+      "argv": [
+        "reflex",
+        "export"
+      ],
+      "source": "ci",
+      "grade": "dichiarato",
+      "declared_in": ".github/workflows/ci.yml:58",
+      "has": "reflex export",
+      "configured_in": "rxconfig.py:3",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "uv",
+            "pip",
+            "install",
+            "-r",
+            "requirements.txt"
+          ],
+          "declared_in": ".github/workflows/ci.yml:52"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "reflex",
+            "init"
+          ],
+          "declared_in": ".github/workflows/ci.yml:55"
+        }
+      ],
+      "needs": {
+        "env": [
+          {
+            "name": "OPENAI_API_KEY",
+            "at": ".github/workflows/ci.yml:3"
+          }
+        ],
+        "commands": [
+          {
+            "name": "reflex init",
+            "at": ".github/workflows/ci.yml:55"
+          }
+        ],
+        "tools": [
+          {
+            "name": "uv",
+            "at": ".github/workflows/ci.yml:46"
+          },
+          {
+            "name": "python",
+            "at": ".github/workflows/ci.yml:48"
+          }
+        ]
+      },
+      "what": "Compiles and exports the Reflex frontend and backend bundles.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": ".",
+      "interface": "Chat web app",
+      "root": ".",
+      "argv": [
+        "reflex",
+        "run"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:42",
+      "has": "reflex run",
+      "configured_in": "rxconfig.py:3",
+      "port": null,
+      "surface": "web",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pip",
+            "install",
+            "-r",
+            "requirements.txt"
+          ],
+          "declared_in": "README.md:33"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "reflex",
+            "init"
+          ],
+          "declared_in": "README.md:41"
+        }
+      ],
+      "needs": {
+        "services": [
+          {
+            "name": "OpenAI",
+            "at": "chat/state.py:148"
+          }
+        ],
+        "env": [
+          {
+            "name": "OPENAI_API_KEY",
+            "at": "chat/state.py:8"
+          }
+        ],
+        "commands": [
+          {
+            "name": "reflex init",
+            "at": "README.md:41"
+          }
+        ],
+        "tools": [
+          {
+            "name": "python",
+            "at": "README.md:27"
+          }
+        ]
+      },
+      "what": "Starts the Reflex development frontend and Python state backend for the chat web app.",
+      "note": "No file in the repository declares listening ports; Reflex uses its framework defaults.",
+      "in_daodan": "not measured"
+    },
+    {
+      "kind": "starts",
+      "unit": null,
+      "whole_system": true,
+      "interface": "Chat web app",
+      "root": ".",
+      "argv": [
+        "reflex",
+        "run"
+      ],
+      "source": "project",
+      "grade": "dichiarato",
+      "from_docs": true,
+      "declared_in": "README.md:42",
+      "has": "reflex run",
+      "configured_in": "rxconfig.py:3",
+      "port": null,
+      "surface": "web",
+      "before": [
+        {
+          "root": ".",
+          "argv": [
+            "pip",
+            "install",
+            "-r",
+            "requirements.txt"
+          ],
+          "declared_in": "README.md:33"
+        },
+        {
+          "root": ".",
+          "argv": [
+            "reflex",
+            "init"
+          ],
+          "declared_in": "README.md:41"
+        }
+      ],
+      "needs": {
+        "services": [
+          {
+            "name": "OpenAI",
+            "at": "chat/state.py:148"
+          }
+        ],
+        "env": [
+          {
+            "name": "OPENAI_API_KEY",
+            "at": "chat/state.py:8"
+          }
+        ],
+        "commands": [
+          {
+            "name": "reflex init",
+            "at": "README.md:41"
+          }
+        ],
+        "tools": [
+          {
+            "name": "python",
+            "at": "README.md:27"
+          }
+        ]
+      },
+      "what": "Starts the complete single-module Reflex Chat application (compiled frontend and Python state backend; OpenAI is external).",
+      "note": "No file in the repository declares listening ports; Reflex uses its framework defaults.",
+      "in_daodan": "not measured"
+    }
+  ],
+  "environment": [
+    {
+      "name": "OPENAI_API_KEY",
+      "secret": true,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts",
+        "builds",
+        "prepares"
+      ],
+      "read_in": [
+        "chat/state.py:8",
+        "chat/state.py:148"
+      ],
+      "required": true,
+      "default_in": null,
+      "set_in": [
+        {
+          "where": "ci",
+          "at": ".github/workflows/ci.yml:3",
+          "how": "literal"
+        },
+        {
+          "where": "docs",
+          "at": "README.md:14",
+          "how": "empty"
+        }
+      ],
+      "what": "OpenAI API key checked at import time in chat/state.py and used by the OpenAI client to authenticate streaming completion requests."
+    },
+    {
+      "name": "OPENAI_MODEL",
+      "secret": false,
+      "units": [
+        "."
+      ],
+      "used_for": [
+        "starts"
+      ],
+      "read_in": "chat/state.py:149",
+      "required": false,
+      "feature": "selecting a non-default OpenAI chat model",
+      "default_in": "chat/state.py:149",
+      "set_in": [],
+      "what": "Optional OpenAI chat model identifier; defaults to gpt-3.5-turbo when unset."
+    }
+  ],
+  "logins": [],
+  "gaps": [
+    {
+      "class": "no_tests",
+      "unit": ".",
+      "what": "no automated unit or integration tests exist in the repository",
+      "why": "the repository contains no test files and CI runs only pyright, ruff, and reflex export"
+    },
+    {
+      "class": "no_ui_tests",
+      "unit": ".",
+      "what": "Chat web app has no browser or UI tests",
+      "why": "no Playwright, Cypress, or Selenium test suite is declared or present"
+    },
+    {
+      "class": "no_debug",
+      "unit": ".",
+      "what": "no debug command for Chat web app",
+      "why": "no debug configuration is declared, and reflex run spawns separate frontend and backend processes rather than a single plain Python process"
+    },
+    {
+      "class": "port_not_declared",
+      "unit": ".",
+      "what": "listening ports of reflex run",
+      "why": "neither rxconfig.py nor README.md declares frontend or backend ports; Reflex uses its framework defaults"
+    },
+    {
+      "class": "other_kind",
+      "unit": ".",
+      "what": "pyright . (.github/workflows/ci.yml:24) and astral-sh/ruff-action (.github/workflows/ci.yml:39)",
+      "why": "static type-checking and linting are outside the five command kinds"
+    },
+    {
+      "class": "no_login",
+      "unit": ".",
+      "what": "the chat application has no login or user authentication",
+      "why": "Chat page opens directly at / without sign-in"
+    },
+    {
+      "class": "external_account_required",
+      "unit": ".",
+      "what": "OpenAI account and valid OPENAI_API_KEY",
+      "why": "chat/state.py:8 requires OPENAI_API_KEY on import and streaming answers at chat/state.py:148 require a live OpenAI API key"
+    },
+    {
+      "class": "secret_in_source",
+      "unit": ".",
+      "what": "a literal value for OPENAI_API_KEY is written at .github/workflows/ci.yml:3",
+      "why": "CI assigns a literal value to the secret variable so chat/state.py can be imported; the value was not read"
+    }
+  ]
+}

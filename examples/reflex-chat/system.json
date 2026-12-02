@@ -1,0 +1,705 @@
+{
+  "case": "reflex-chat",
+  "root": "reflex-chat",
+  "scope": "sistema",
+  "commit": "b5c02280292a5e9550974cc242a3096ba67099b0",
+  "made": "2026-12-02",
+  "nodes": [
+    {
+      "name": "Reflex Chat",
+      "type": "altro",
+      "members": [
+        "."
+      ],
+      "what": "The whole system: a pure-Python Reflex web chat application backed by OpenAI chat completions and its GitHub Actions CI workflow.",
+      "proof": [
+        {
+          "at": "rxconfig.py:3",
+          "has": "config = rx.Config("
+        }
+      ]
+    },
+    {
+      "name": "User",
+      "type": "attore",
+      "position": "external",
+      "evidence": [
+        "chat/components/chat.py:74",
+        "chat/components/navbar.py:75"
+      ],
+      "what": "A person interacting with the chat interface in a browser to ask questions and manage chat sessions.",
+      "proof": [
+        {
+          "at": "chat/components/chat.py:74",
+          "has": "Type something..."
+        }
+      ]
+    },
+    {
+      "name": "Developer",
+      "type": "attore",
+      "position": "external",
+      "evidence": [
+        ".github/workflows/ci.yml:5",
+        "README.md:41"
+      ],
+      "what": "A developer pushing code or opening pull requests to main, or running Reflex locally.",
+      "proof": [
+        {
+          "at": ".github/workflows/ci.yml:5",
+          "has": "push:"
+        }
+      ]
+    },
+    {
+      "name": "Browser",
+      "type": "dispositivo",
+      "position": "external",
+      "evidence": [
+        "chat/chat.py:16",
+        "chat/chat.py:23"
+      ],
+      "what": "The web browser rendering the Reflex-compiled frontend and exchanging reactive state events over WebSockets.",
+      "proof": [
+        {
+          "at": "chat/chat.py:16",
+          "has": "height=\"100dvh\""
+        }
+      ]
+    },
+    {
+      "name": "OpenAI",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "openai",
+      "family": "provider",
+      "role": "streaming LLM chat completions",
+      "mode": "HTTPS streaming API calls via the official OpenAI Python SDK",
+      "evidence": [
+        "chat/state.py:4",
+        "chat/state.py:148",
+        "requirements.txt:2"
+      ],
+      "what": "OpenAI Chat Completions API generating streamed markdown responses for user questions.",
+      "proof": [
+        {
+          "at": "chat/state.py:148",
+          "has": "OpenAI().chat.completions.create("
+        }
+      ]
+    },
+    {
+      "name": "GitHub Actions",
+      "type": "servizio o API",
+      "position": "external",
+      "registry": "github.actions",
+      "family": "provider",
+      "role": "continuous integration runner for type-checking, linting, and frontend export",
+      "mode": "workflow triggered on push and pull request to main",
+      "evidence": [
+        ".github/workflows/ci.yml:1",
+        ".github/workflows/ci.yml:12"
+      ],
+      "what": "GitHub-hosted Ubuntu runners executing Pyright, Ruff, and Reflex export jobs.",
+      "proof": [
+        {
+          "at": ".github/workflows/ci.yml:12",
+          "has": "runs-on: ubuntu-latest"
+        }
+      ]
+    },
+    {
+      "name": "PyPI",
+      "type": "servizio o API",
+      "position": "external",
+      "family": "provider",
+      "role": "source of Python packages",
+      "mode": "package downloads via uv pip install in CI and pip install locally",
+      "evidence": [
+        ".github/workflows/ci.yml:22",
+        "requirements.txt:1"
+      ],
+      "what": "Python Package Index providing reflex, openai, and pyright during setup and CI.",
+      "proof": [
+        {
+          "at": ".github/workflows/ci.yml:22",
+          "has": "uv pip install -r requirements.txt pyright"
+        }
+      ]
+    },
+    {
+      "name": "Chat web app",
+      "type": "applicazione",
+      "inside": "Reflex Chat",
+      "on": [
+        "Browser"
+      ],
+      "members": [
+        "rxconfig.py",
+        "chat",
+        "assets",
+        "requirements.txt"
+      ],
+      "routes": [
+        "GET /"
+      ],
+      "what": "The Reflex web application serving the single-page chat UI, managing per-session reactive state, and streaming answers from OpenAI.",
+      "proof": [
+        {
+          "at": "chat/chat.py:29",
+          "has": "app.add_page(index)"
+        }
+      ]
+    },
+    {
+      "name": "CI pipeline",
+      "type": "altro",
+      "inside": "Reflex Chat",
+      "on": [
+        "GitHub Actions"
+      ],
+      "members": [
+        ".github/workflows/ci.yml"
+      ],
+      "what": "GitHub Actions workflow running Pyright type checks, Ruff lint checks, and Reflex init/export verification.",
+      "proof": [
+        {
+          "at": ".github/workflows/ci.yml:11",
+          "has": "check-pyright:"
+        }
+      ]
+    },
+    {
+      "name": "Chat page",
+      "type": "schermata",
+      "inside": "Chat web app",
+      "on": [
+        "Browser"
+      ],
+      "members": [
+        "chat/chat.py",
+        "chat/components/chat.py",
+        "assets/favicon.ico"
+      ],
+      "routes": [
+        "GET /"
+      ],
+      "what": "Root page (/) displaying the scrollable markdown question-answer transcript and the sticky message submission bar.",
+      "proof": [
+        {
+          "at": "chat/chat.py:8",
+          "has": "def index() -> rx.Component:"
+        },
+        {
+          "at": "chat/components/chat.py:65",
+          "has": "rx.form("
+        }
+      ]
+    },
+    {
+      "name": "Navigation and chat manager",
+      "type": "schermata",
+      "inside": "Chat web app",
+      "on": [
+        "Browser"
+      ],
+      "members": [
+        "chat/components/navbar.py",
+        "chat/components/__init__.py"
+      ],
+      "what": "Top navigation bar with current chat badge, new-chat creation dialog modal, and slide-out Chats sidebar drawer for switching or deleting chats.",
+      "proof": [
+        {
+          "at": "chat/components/navbar.py:89",
+          "has": "def navbar():"
+        },
+        {
+          "at": "chat/components/navbar.py:62",
+          "has": "def modal(trigger)"
+        }
+      ]
+    },
+    {
+      "name": "Chat state controller",
+      "type": "servizio o API",
+      "inside": "Chat web app",
+      "members": [
+        "chat/state.py::State"
+      ],
+      "what": "Reflex server-side state event handlers and computed vars managing chat lifecycle and streaming OpenAI completions.",
+      "proof": [
+        {
+          "at": "chat/state.py:19",
+          "has": "class State(rx.State):"
+        },
+        {
+          "at": "chat/state.py:106",
+          "has": "async def process_question"
+        }
+      ]
+    },
+    {
+      "name": "Chat session store",
+      "type": "entità",
+      "inside": "Chat web app",
+      "on": [
+        "Chat state controller"
+      ],
+      "members": [
+        "chat/state.py::QA",
+        "store:reflex-state/_chats",
+        "store:reflex-state/current_chat",
+        "store:reflex-state/processing",
+        "store:reflex-state/is_modal_open"
+      ],
+      "what": "In-memory per-session Reflex state storing chat transcripts (_chats), active chat name (current_chat), streaming flag (processing), and modal visibility (is_modal_open).",
+      "proof": [
+        {
+          "at": "chat/state.py:12",
+          "has": "class QA(TypedDict):"
+        },
+        {
+          "at": "chat/state.py:23",
+          "has": "_chats: dict[str, list[QA]] = {"
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "name": "Ask a question and stream AI response",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "User",
+        "Chat page",
+        "Chat state controller",
+        "Chat session store",
+        "OpenAI"
+      ],
+      "arrows": [
+        {
+          "from": "User",
+          "to": "Chat page",
+          "data": "question text submitted via Send button",
+          "kind": "attiva",
+          "cite": "chat/components/chat.py:79",
+          "has": "\"Send\""
+        },
+        {
+          "from": "Chat page",
+          "to": "Chat state controller",
+          "data": "form_data containing question",
+          "kind": "chiama",
+          "cite": "chat/components/chat.py:89",
+          "has": "on_submit=State.process_question"
+        },
+        {
+          "from": "Chat state controller",
+          "to": "Chat session store",
+          "data": "new QA entry with empty answer and processing=True",
+          "kind": "scrive",
+          "cite": "chat/state.py:127",
+          "has": "self._chats[self.current_chat].append(qa)"
+        },
+        {
+          "from": "Chat session store",
+          "to": "Chat state controller",
+          "data": "conversation history of current chat",
+          "kind": "legge",
+          "cite": "chat/state.py:140",
+          "has": "for qa in self._chats[self.current_chat]:"
+        },
+        {
+          "from": "Chat state controller",
+          "to": "OpenAI",
+          "data": "system prompt and chat history with stream=True",
+          "kind": "chiama",
+          "cite": "chat/state.py:148",
+          "has": "OpenAI().chat.completions.create("
+        },
+        {
+          "from": "OpenAI",
+          "to": "Chat state controller",
+          "data": "streamed completion delta content chunks",
+          "kind": "trasferisce",
+          "cite": "chat/state.py:155",
+          "has": "for item in session:"
+        },
+        {
+          "from": "Chat state controller",
+          "to": "Chat session store",
+          "data": "streamed answer tokens appended to latest QA",
+          "kind": "scrive",
+          "cite": "chat/state.py:160",
+          "has": "self._chats[self.current_chat][-1][\"answer\"] += answer_text"
+        },
+        {
+          "from": "Chat session store",
+          "to": "Chat page",
+          "data": "selected_chat QA list and processing state",
+          "kind": "legge",
+          "cite": "chat/components/chat.py:55",
+          "has": "rx.foreach(State.selected_chat, message)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Chat page",
+          "kind": "controllo dell'interfaccia",
+          "what": "Send button and Enter submission on the action bar form"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Chat session store",
+          "what": "question and streamed OpenAI answer are saved in the current chat"
+        },
+        {
+          "node": "Chat page",
+          "what": "streamed markdown answer is rendered in the transcript"
+        }
+      ]
+    },
+    {
+      "name": "Create a new chat session",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "User",
+        "Navigation and chat manager",
+        "Chat state controller",
+        "Chat session store"
+      ],
+      "arrows": [
+        {
+          "from": "User",
+          "to": "Navigation and chat manager",
+          "data": "click new-chat trigger and submit chat name",
+          "kind": "attiva",
+          "cite": "chat/components/navbar.py:102",
+          "has": "message-square-plus"
+        },
+        {
+          "from": "Navigation and chat manager",
+          "to": "Chat state controller",
+          "data": "dialog open state change",
+          "kind": "chiama",
+          "cite": "chat/components/navbar.py:85",
+          "has": "on_open_change=State.set_is_modal_open"
+        },
+        {
+          "from": "Navigation and chat manager",
+          "to": "Chat state controller",
+          "data": "form_data containing new_chat_name",
+          "kind": "chiama",
+          "cite": "chat/components/navbar.py:80",
+          "has": "on_submit=State.create_chat"
+        },
+        {
+          "from": "Chat state controller",
+          "to": "Chat session store",
+          "data": "new empty chat entry, active current_chat, and is_modal_open=False",
+          "kind": "scrive",
+          "cite": "chat/state.py:42",
+          "has": "self._chats[new_chat_name] = []"
+        },
+        {
+          "from": "Chat session store",
+          "to": "Navigation and chat manager",
+          "data": "updated current_chat badge and chat_titles list",
+          "kind": "legge",
+          "cite": "chat/components/navbar.py:92",
+          "has": "State.current_chat"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Navigation and chat manager",
+          "kind": "controllo dell'interfaccia",
+          "what": "New chat icon button and Create chat modal form"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Chat session store",
+          "what": "new empty chat is created and selected as current_chat"
+        }
+      ]
+    },
+    {
+      "name": "Switch active chat session",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "User",
+        "Navigation and chat manager",
+        "Chat state controller",
+        "Chat session store",
+        "Chat page"
+      ],
+      "arrows": [
+        {
+          "from": "User",
+          "to": "Navigation and chat manager",
+          "data": "open Chats sidebar drawer and click a chat title",
+          "kind": "attiva",
+          "cite": "chat/components/navbar.py:106",
+          "has": "\"messages-square\""
+        },
+        {
+          "from": "Chat session store",
+          "to": "Navigation and chat manager",
+          "data": "list of chat_titles",
+          "kind": "legge",
+          "cite": "chat/components/navbar.py:45",
+          "has": "State.chat_titles"
+        },
+        {
+          "from": "Navigation and chat manager",
+          "to": "Chat state controller",
+          "data": "selected chat name",
+          "kind": "chiama",
+          "cite": "chat/components/navbar.py:15",
+          "has": "on_click=lambda: State.set_chat(chat)"
+        },
+        {
+          "from": "Chat state controller",
+          "to": "Chat session store",
+          "data": "updated current_chat name",
+          "kind": "scrive",
+          "cite": "chat/state.py:85",
+          "has": "self.current_chat = chat_name"
+        },
+        {
+          "from": "Chat session store",
+          "to": "Chat page",
+          "data": "selected_chat messages for the newly chosen session",
+          "kind": "legge",
+          "cite": "chat/components/chat.py:55",
+          "has": "rx.foreach(State.selected_chat, message)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Navigation and chat manager",
+          "kind": "controllo dell'interfaccia",
+          "what": "Chat title button inside the Chats sidebar drawer"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Chat session store",
+          "what": "current_chat switches to the chosen session"
+        },
+        {
+          "node": "Chat page",
+          "what": "transcript displays messages of the selected chat"
+        }
+      ]
+    },
+    {
+      "name": "Delete a chat session",
+      "area": "funzioni principali",
+      "types": [
+        "funzionale"
+      ],
+      "nodes": [
+        "User",
+        "Navigation and chat manager",
+        "Chat state controller",
+        "Chat session store",
+        "Chat page"
+      ],
+      "arrows": [
+        {
+          "from": "User",
+          "to": "Navigation and chat manager",
+          "data": "click trash icon beside a chat in the sidebar",
+          "kind": "attiva",
+          "cite": "chat/components/navbar.py:21",
+          "has": "tag=\"trash\""
+        },
+        {
+          "from": "Navigation and chat manager",
+          "to": "Chat state controller",
+          "data": "chat name to delete",
+          "kind": "chiama",
+          "cite": "chat/components/navbar.py:22",
+          "has": "on_click=State.delete_chat(chat)"
+        },
+        {
+          "from": "Chat state controller",
+          "to": "Chat session store",
+          "data": "removal of chat, fallback to Intros if empty, and updated current_chat",
+          "kind": "scrive",
+          "cite": "chat/state.py:70",
+          "has": "del self._chats[chat_name]"
+        },
+        {
+          "from": "Chat session store",
+          "to": "Navigation and chat manager",
+          "data": "remaining chat_titles and updated current_chat badge",
+          "kind": "legge",
+          "cite": "chat/components/navbar.py:45",
+          "has": "State.chat_titles"
+        },
+        {
+          "from": "Chat session store",
+          "to": "Chat page",
+          "data": "selected_chat messages for remaining active chat",
+          "kind": "legge",
+          "cite": "chat/components/chat.py:55",
+          "has": "rx.foreach(State.selected_chat, message)"
+        }
+      ],
+      "entries": [
+        {
+          "node": "Navigation and chat manager",
+          "kind": "controllo dell'interfaccia",
+          "what": "Trash icon control beside each chat in the Chats drawer"
+        }
+      ],
+      "effects": [
+        {
+          "node": "Chat session store",
+          "what": "selected chat is deleted and default Intros chat is recreated if none remain"
+        }
+      ]
+    },
+    {
+      "name": "Continuous integration checks and frontend export",
+      "area": "esercizio",
+      "types": [
+        "devops"
+      ],
+      "nodes": [
+        "Developer",
+        "GitHub Actions",
+        "CI pipeline",
+        "PyPI",
+        "Chat web app"
+      ],
+      "arrows": [
+        {
+          "from": "Developer",
+          "to": "GitHub Actions",
+          "data": "push or pull request targeting main",
+          "kind": "attiva",
+          "cite": ".github/workflows/ci.yml:6",
+          "has": "branches: [main]"
+        },
+        {
+          "from": "GitHub Actions",
+          "to": "CI pipeline",
+          "data": "execution of check-pyright, check-ruff, and check-export jobs",
+          "kind": "attiva",
+          "cite": ".github/workflows/ci.yml:11",
+          "has": "check-pyright:"
+        },
+        {
+          "from": "CI pipeline",
+          "to": "PyPI",
+          "data": "package installation requests for reflex, openai, and pyright",
+          "kind": "chiama",
+          "cite": ".github/workflows/ci.yml:22",
+          "has": "uv pip install -r requirements.txt pyright"
+        },
+        {
+          "from": "CI pipeline",
+          "to": "Chat web app",
+          "data": "Pyright static type checking and Ruff linting",
+          "kind": "usa",
+          "cite": ".github/workflows/ci.yml:24",
+          "has": "pyright ."
+        },
+        {
+          "from": "CI pipeline",
+          "to": "Chat web app",
+          "data": "Reflex initialization and frontend export build verification",
+          "kind": "usa",
+          "cite": ".github/workflows/ci.yml:58",
+          "has": "reflex export"
+        }
+      ],
+      "entries": [
+        {
+          "node": "GitHub Actions",
+          "kind": "evento del repository",
+          "what": "push or pull_request targeting branch main"
+        }
+      ],
+      "effects": [
+        {
+          "node": "CI pipeline",
+          "what": "Pyright, Ruff, and Reflex export checks report pass or failure"
+        }
+      ]
+    }
+  ],
+  "areas": [
+    {
+      "name": "accesso e identità",
+      "present": false
+    },
+    {
+      "name": "funzioni principali",
+      "present": true
+    },
+    {
+      "name": "pagamenti e abbonamenti",
+      "present": false
+    },
+    {
+      "name": "dati dell'utente",
+      "present": false
+    },
+    {
+      "name": "integrazioni esterne",
+      "present": true
+    },
+    {
+      "name": "comunicazioni",
+      "present": false
+    },
+    {
+      "name": "amministrazione",
+      "present": false
+    },
+    {
+      "name": "esercizio",
+      "present": true
+    }
+  ],
+  "packages": [
+    {
+      "path": ".",
+      "manifest": "requirements.txt",
+      "kind": "python-project"
+    }
+  ],
+  "gaps": [
+    {
+      "what": "docs/demo.gif, README.md, LICENSE, and .gitignore",
+      "why": "documentation, demo image, license text, and git ignore rules rather than executable code"
+    },
+    {
+      "what": "unused State.set_new_chat_name handler (chat/state.py:88)",
+      "why": "defines an event handler assigning an undeclared attribute self.new_chat_name and has no caller in the UI"
+    },
+    {
+      "what": "Reflex compiled frontend (.web/) and WebSocket transport",
+      "why": "generated at reflex init/run/export time outside tracked repository files"
+    },
+    {
+      "what": "no persistent database or session backend configured",
+      "why": "rxconfig.py declares only app_name and SitemapPlugin, leaving State._chats in Reflex's default in-memory session state"
+    }
+  ]
+}
