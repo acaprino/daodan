@@ -1,0 +1,915 @@
+{
+  "languages": [
+    {
+      "path": "webview/__init__.py",
+      "language": "Python"
+    },
+    {
+      "path": "webview/js/api.js",
+      "language": "JavaScript"
+    },
+    {
+      "path": "docs/.vuepress/components/CurrentVersion.vue",
+      "language": "Vue"
+    },
+    {
+      "path": "interop/android/lib/src/main/java/com/pywebview/PyWebViewClient.java",
+      "language": "Java"
+    },
+    {
+      "path": "interop/android/build.gradle",
+      "language": "Groovy"
+    },
+    {
+      "path": "tests/smoke_test/index.html",
+      "language": "HTML"
+    },
+    {
+      "path": "tests/assets/styles.css",
+      "language": "CSS"
+    },
+    {
+      "path": "tests/run.sh",
+      "language": "Shell"
+    },
+    {
+      "path": "tests/run.ps1",
+      "language": "PowerShell"
+    },
+    {
+      "path": "tests/android/manifest_application.xml",
+      "language": "XML"
+    },
+    {
+      "path": "docs/README.md",
+      "language": "Markdown"
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "language": "YAML"
+    },
+    {
+      "path": "pyproject.toml",
+      "language": "TOML"
+    },
+    {
+      "path": "webview/lib/pywebview-runtimeconfig.json",
+      "language": "JSON"
+    },
+    {
+      "path": "tests/android/buildozer.spec",
+      "language": "INI"
+    }
+  ],
+  "excluded": [
+    {
+      "path": "webview/js/lib/dom_json.js",
+      "why": "vendored"
+    },
+    {
+      "path": "webview/lib/Microsoft.Web.WebView2.Core.dll",
+      "why": "binary"
+    },
+    {
+      "path": "webview/lib/Microsoft.Web.WebView2.WinForms.dll",
+      "why": "binary"
+    },
+    {
+      "path": "webview/lib/Microsoft.Web.WebView2.LICENSE.md",
+      "why": "documentation"
+    },
+    {
+      "path": "webview/lib/net462/",
+      "why": "binary"
+    },
+    {
+      "path": "webview/lib/runtimes/",
+      "why": "binary"
+    },
+    {
+      "path": "webview/lib/pywebview-android.jar",
+      "why": "binary"
+    },
+    {
+      "path": "docs/.vuepress/public/2.4/",
+      "why": "generated"
+    },
+    {
+      "path": "docs/.vuepress/public/3.7/",
+      "why": "generated"
+    },
+    {
+      "path": "docs/.vuepress/public/download/test-data.bin",
+      "why": "binary"
+    },
+    {
+      "path": "docs/.vuepress/public/github_sponsor_button.png",
+      "why": "binary"
+    },
+    {
+      "path": "docs/.vuepress/public/logo-no-text.png",
+      "why": "binary"
+    },
+    {
+      "path": "docs/.vuepress/public/logo.png",
+      "why": "binary"
+    },
+    {
+      "path": "docs/.vuepress/public/opencollective.png",
+      "why": "binary"
+    },
+    {
+      "path": "docs/.vuepress/public/patreon.png",
+      "why": "binary"
+    },
+    {
+      "path": "docs/.vuepress/public/paypal.png",
+      "why": "binary"
+    },
+    {
+      "path": "docs/.vuepress/public/windows31.png",
+      "why": "binary"
+    },
+    {
+      "path": "docs/.vuepress/public/screenshots/",
+      "why": "binary"
+    },
+    {
+      "path": "docs/blog/pywebview3.png",
+      "why": "binary"
+    },
+    {
+      "path": "assets/",
+      "why": "binary"
+    },
+    {
+      "path": "examples/assets/video.mp4",
+      "why": "binary"
+    },
+    {
+      "path": "examples/assets/video.webm",
+      "why": "binary"
+    },
+    {
+      "path": "examples/todos/assets/logo.jpg",
+      "why": "binary"
+    }
+  ],
+  "units": [
+    {
+      "name": "pywebview",
+      "kind": "python-project",
+      "root": ".",
+      "manifest": "pyproject.toml",
+      "source_roots": [
+        "webview",
+        "tests",
+        "examples"
+      ],
+      "depends_on": [],
+      "config": {
+        "packages": [
+          "webview",
+          "webview.dom",
+          "webview.js",
+          "webview.lib",
+          "webview.platforms",
+          "webview.platforms.android",
+          "webview.platforms.android.jinterface",
+          "webview.platforms.android.jclass",
+          "webview.__pyinstaller"
+        ],
+        "entry_files": [
+          "webview/__pyinstaller/__init__.py"
+        ]
+      }
+    },
+    {
+      "name": null,
+      "kind": "npm-package",
+      "root": "docs",
+      "manifest": "docs/package.json",
+      "source_roots": [
+        "docs/.vuepress"
+      ],
+      "depends_on": [],
+      "config": {}
+    },
+    {
+      "name": ":",
+      "kind": "gradle-project",
+      "root": "interop/android",
+      "manifest": "interop/android/build.gradle",
+      "source_roots": [
+        "interop/android/lib/src/main/java"
+      ],
+      "depends_on": [],
+      "config": {
+        "source_sets": {
+          "main": [
+            "interop/android/lib/src/main/java"
+          ]
+        },
+        "packages": [
+          "com.pywebview"
+        ]
+      }
+    },
+    {
+      "name": null,
+      "kind": "python-project",
+      "root": "examples/flask_app",
+      "manifest": "examples/flask_app/requirements.txt",
+      "source_roots": [
+        "examples/flask_app/src/backend",
+        "examples/flask_app/gui"
+      ],
+      "depends_on": [
+        "pywebview"
+      ],
+      "config": {
+        "entry_files": [
+          "examples/flask_app/src/backend/main.py"
+        ]
+      }
+    }
+  ],
+  "workspace": null,
+  "toolchains": [
+    {
+      "tool": "python",
+      "version": ">=3.10",
+      "declared_in": "pyproject.toml#project.requires-python"
+    },
+    {
+      "tool": "python",
+      "version": "3.10",
+      "declared_in": "pyproject.toml#tool.mypy.python_version"
+    },
+    {
+      "tool": "python",
+      "version": "py310",
+      "declared_in": "pyproject.toml#tool.ruff.target-version"
+    },
+    {
+      "tool": "python",
+      "version": "3.10",
+      "declared_in": ".github/workflows/ci.yml#jobs.code-quality.steps"
+    },
+    {
+      "tool": "java",
+      "version": "17",
+      "declared_in": ".github/workflows/ci.yml#jobs.code-quality.steps"
+    },
+    {
+      "tool": "python",
+      "version": "3.12",
+      "declared_in": ".github/workflows/ci.yml#jobs.type-check.steps"
+    },
+    {
+      "tool": "python",
+      "version": "3.10",
+      "declared_in": ".github/workflows/ci.yml#jobs.tests.strategy.matrix"
+    },
+    {
+      "tool": "python",
+      "version": "3.11",
+      "declared_in": ".github/workflows/ci.yml#jobs.tests.strategy.matrix"
+    },
+    {
+      "tool": "python",
+      "version": "3.12",
+      "declared_in": ".github/workflows/ci.yml#jobs.tests.strategy.matrix"
+    },
+    {
+      "tool": "python",
+      "version": "3.13",
+      "declared_in": ".github/workflows/ci.yml#jobs.tests.strategy.matrix"
+    },
+    {
+      "tool": "python",
+      "version": "3.12",
+      "declared_in": ".github/workflows/ci.yml#jobs.security.steps"
+    },
+    {
+      "tool": "python",
+      "version": "3.11",
+      "declared_in": ".github/workflows/ci.yml#jobs.tests-winui3.steps"
+    },
+    {
+      "tool": "python",
+      "version": "3.11",
+      "declared_in": ".github/workflows/ci.yml#jobs.tests-android.steps"
+    },
+    {
+      "tool": "java",
+      "version": "17",
+      "declared_in": ".github/workflows/ci.yml#jobs.tests-android.steps"
+    },
+    {
+      "tool": "python",
+      "version": "3.12",
+      "declared_in": ".github/workflows/release.yml#jobs.build.steps"
+    },
+    {
+      "tool": "node",
+      "version": "22.12.0",
+      "declared_in": "docs/.nvmrc"
+    },
+    {
+      "tool": "java",
+      "version": "11",
+      "declared_in": "interop/android/build.gradle#android.compileOptions"
+    }
+  ],
+  "dependencies": [
+    {
+      "unit": "pywebview",
+      "name": "setuptools",
+      "declared": null,
+      "resolved": null,
+      "scope": "build",
+      "declared_in": "pyproject.toml#build-system.requires"
+    },
+    {
+      "unit": "pywebview",
+      "name": "setuptools_scm",
+      "declared": null,
+      "resolved": null,
+      "scope": "build",
+      "declared_in": "pyproject.toml#build-system.requires"
+    },
+    {
+      "unit": "pywebview",
+      "name": "Cython",
+      "declared": null,
+      "resolved": null,
+      "scope": "build",
+      "declared_in": "pyproject.toml#tool.uv.extra-build-dependencies.jnius"
+    },
+    {
+      "unit": "pywebview",
+      "name": "pythonnet",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pyproject.toml#project.dependencies"
+    },
+    {
+      "unit": "pywebview",
+      "name": "pyobjc-core",
+      "declared": ">=9.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pyproject.toml#project.dependencies"
+    },
+    {
+      "unit": "pywebview",
+      "name": "pyobjc-framework-Cocoa",
+      "declared": ">=9.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pyproject.toml#project.dependencies"
+    },
+    {
+      "unit": "pywebview",
+      "name": "pyobjc-framework-Quartz",
+      "declared": ">=9.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pyproject.toml#project.dependencies"
+    },
+    {
+      "unit": "pywebview",
+      "name": "pyobjc-framework-WebKit",
+      "declared": ">=9.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pyproject.toml#project.dependencies"
+    },
+    {
+      "unit": "pywebview",
+      "name": "pyobjc-framework-security",
+      "declared": ">=9.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pyproject.toml#project.dependencies"
+    },
+    {
+      "unit": "pywebview",
+      "name": "pyobjc-framework-UniformTypeIdentifiers",
+      "declared": ">=9.0",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pyproject.toml#project.dependencies"
+    },
+    {
+      "unit": "pywebview",
+      "name": "QtPy",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pyproject.toml#project.dependencies"
+    },
+    {
+      "unit": "pywebview",
+      "name": "bottle",
+      "declared": ">=0.13",
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pyproject.toml#project.dependencies"
+    },
+    {
+      "unit": "pywebview",
+      "name": "typing_extensions",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "pyproject.toml#project.dependencies"
+    },
+    {
+      "unit": "pywebview",
+      "name": "winrt-runtime",
+      "declared": ">=4.0.3",
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "pyproject.toml#project.optional-dependencies.winui3"
+    },
+    {
+      "unit": "pywebview",
+      "name": "winrt-Windows.Foundation",
+      "declared": ">=4!10.0.28000.2705",
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "pyproject.toml#project.optional-dependencies.winui3"
+    },
+    {
+      "unit": "pywebview",
+      "name": "winrt-Windows.Foundation.Collections",
+      "declared": ">=4!10.0.28000.2705",
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "pyproject.toml#project.optional-dependencies.winui3"
+    },
+    {
+      "unit": "pywebview",
+      "name": "winrt-Windows.Graphics",
+      "declared": ">=4!10.0.28000.2705",
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "pyproject.toml#project.optional-dependencies.winui3"
+    },
+    {
+      "unit": "pywebview",
+      "name": "winrt-Windows.Storage",
+      "declared": ">=4!10.0.28000.2705",
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "pyproject.toml#project.optional-dependencies.winui3"
+    },
+    {
+      "unit": "pywebview",
+      "name": "winrt-Windows.Storage.Pickers",
+      "declared": ">=4!10.0.28000.2705",
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "pyproject.toml#project.optional-dependencies.winui3"
+    },
+    {
+      "unit": "pywebview",
+      "name": "winrt-Windows.UI",
+      "declared": ">=4!10.0.28000.2705",
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "pyproject.toml#project.optional-dependencies.winui3"
+    },
+    {
+      "unit": "pywebview",
+      "name": "winrt-Windows.UI.Xaml.Interop",
+      "declared": ">=4!10.0.28000.2705",
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "pyproject.toml#project.optional-dependencies.winui3"
+    },
+    {
+      "unit": "pywebview",
+      "name": "winrt-Microsoft.Web.WebView2",
+      "declared": ">=4!1.0.4191.47",
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "pyproject.toml#project.optional-dependencies.winui3"
+    },
+    {
+      "unit": "pywebview",
+      "name": "winrt-Microsoft.WindowsAppSDK.Foundation",
+      "declared": ">=4!2.5.1",
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "pyproject.toml#project.optional-dependencies.winui3"
+    },
+    {
+      "unit": "pywebview",
+      "name": "winrt-Microsoft.WindowsAppSDK.InteractiveExperiences",
+      "declared": ">=4!2.5.1",
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "pyproject.toml#project.optional-dependencies.winui3"
+    },
+    {
+      "unit": "pywebview",
+      "name": "winrt-Microsoft.WindowsAppSDK.WinUI",
+      "declared": ">=4!2.5.1",
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "pyproject.toml#project.optional-dependencies.winui3"
+    },
+    {
+      "unit": "pywebview",
+      "name": "winrt-Microsoft.UI.Interop",
+      "declared": ">=4!2.5.1",
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "pyproject.toml#project.optional-dependencies.winui3"
+    },
+    {
+      "unit": "pywebview",
+      "name": "winrt-Microsoft.WindowsAppRuntime.Bootstrap",
+      "declared": ">=4!2.5.1",
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "pyproject.toml#project.optional-dependencies.winui3"
+    },
+    {
+      "unit": "pywebview",
+      "name": "PyGObject",
+      "declared": "==3.50.0",
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "pyproject.toml#project.optional-dependencies.gtk"
+    },
+    {
+      "unit": "pywebview",
+      "name": "PyGObject-stubs",
+      "declared": null,
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "pyproject.toml#project.optional-dependencies.gtk"
+    },
+    {
+      "unit": "pywebview",
+      "name": "QtPy",
+      "declared": null,
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "pyproject.toml#project.optional-dependencies.pyside2"
+    },
+    {
+      "unit": "pywebview",
+      "name": "PySide2",
+      "declared": null,
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "pyproject.toml#project.optional-dependencies.pyside2"
+    },
+    {
+      "unit": "pywebview",
+      "name": "QtPy",
+      "declared": null,
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "pyproject.toml#project.optional-dependencies.pyside6"
+    },
+    {
+      "unit": "pywebview",
+      "name": "PySide6",
+      "declared": null,
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "pyproject.toml#project.optional-dependencies.pyside6"
+    },
+    {
+      "unit": "pywebview",
+      "name": "QtPy",
+      "declared": null,
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "pyproject.toml#project.optional-dependencies.qt"
+    },
+    {
+      "unit": "pywebview",
+      "name": "PyQt6",
+      "declared": null,
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "pyproject.toml#project.optional-dependencies.qt"
+    },
+    {
+      "unit": "pywebview",
+      "name": "PyQt6-WebEngine",
+      "declared": null,
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "pyproject.toml#project.optional-dependencies.qt"
+    },
+    {
+      "unit": "pywebview",
+      "name": "QtPy",
+      "declared": null,
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "pyproject.toml#project.optional-dependencies.qt5"
+    },
+    {
+      "unit": "pywebview",
+      "name": "PyQt5",
+      "declared": null,
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "pyproject.toml#project.optional-dependencies.qt5"
+    },
+    {
+      "unit": "pywebview",
+      "name": "pyqtwebengine",
+      "declared": null,
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "pyproject.toml#project.optional-dependencies.qt5"
+    },
+    {
+      "unit": "pywebview",
+      "name": "QtPy",
+      "declared": null,
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "pyproject.toml#project.optional-dependencies.qt6"
+    },
+    {
+      "unit": "pywebview",
+      "name": "PyQt6",
+      "declared": null,
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "pyproject.toml#project.optional-dependencies.qt6"
+    },
+    {
+      "unit": "pywebview",
+      "name": "PyQt6-WebEngine",
+      "declared": null,
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "pyproject.toml#project.optional-dependencies.qt6"
+    },
+    {
+      "unit": "pywebview",
+      "name": "jnius",
+      "declared": null,
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "pyproject.toml#project.optional-dependencies.android"
+    },
+    {
+      "unit": "pywebview",
+      "name": "cryptography",
+      "declared": null,
+      "resolved": null,
+      "scope": "optional",
+      "declared_in": "pyproject.toml#project.optional-dependencies.ssl"
+    },
+    {
+      "unit": "pywebview",
+      "name": "ruff",
+      "declared": null,
+      "resolved": null,
+      "scope": "dev",
+      "declared_in": "pyproject.toml#project.optional-dependencies.dev"
+    },
+    {
+      "unit": "pywebview",
+      "name": "pre-commit",
+      "declared": null,
+      "resolved": null,
+      "scope": "dev",
+      "declared_in": "pyproject.toml#project.optional-dependencies.dev"
+    },
+    {
+      "unit": "pywebview",
+      "name": "pytest",
+      "declared": null,
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "pyproject.toml#project.optional-dependencies.dev"
+    },
+    {
+      "unit": "pywebview",
+      "name": "pytest-timeout",
+      "declared": null,
+      "resolved": null,
+      "scope": "test",
+      "declared_in": "pyproject.toml#project.optional-dependencies.dev"
+    },
+    {
+      "unit": "pywebview",
+      "name": "build",
+      "declared": null,
+      "resolved": null,
+      "scope": "dev",
+      "declared_in": "pyproject.toml#project.optional-dependencies.dev"
+    },
+    {
+      "unit": "pywebview",
+      "name": "twine",
+      "declared": null,
+      "resolved": null,
+      "scope": "dev",
+      "declared_in": "pyproject.toml#project.optional-dependencies.dev"
+    },
+    {
+      "unit": "docs",
+      "name": "@vuepress/bundler-vite",
+      "declared": "^2.0.0-rc.26",
+      "resolved": "2.0.0-rc.26",
+      "scope": "dev",
+      "declared_in": "docs/package.json"
+    },
+    {
+      "unit": "docs",
+      "name": "@vuepress/plugin-links-check",
+      "declared": "^2.0.0-rc.112",
+      "resolved": "2.0.0-rc.118",
+      "scope": "dev",
+      "declared_in": "docs/package.json"
+    },
+    {
+      "unit": "docs",
+      "name": "@vuepress/plugin-medium-zoom",
+      "declared": "1.9.10",
+      "resolved": "1.9.10",
+      "scope": "dev",
+      "declared_in": "docs/package.json"
+    },
+    {
+      "unit": "docs",
+      "name": "@vuepress/plugin-icon",
+      "declared": "^2.0.0-rc.118",
+      "resolved": "2.0.0-rc.118",
+      "scope": "dev",
+      "declared_in": "docs/package.json"
+    },
+    {
+      "unit": "docs",
+      "name": "directory-tree",
+      "declared": "^3.5.1",
+      "resolved": "3.5.2",
+      "scope": "dev",
+      "declared_in": "docs/package.json"
+    },
+    {
+      "unit": "docs",
+      "name": "sass-embedded",
+      "declared": "^1.83.0",
+      "resolved": "1.93.3",
+      "scope": "dev",
+      "declared_in": "docs/package.json"
+    },
+    {
+      "unit": "docs",
+      "name": "vuepress",
+      "declared": "2.0.0-rc.26",
+      "resolved": "2.0.0-rc.26",
+      "scope": "dev",
+      "declared_in": "docs/package.json"
+    },
+    {
+      "unit": "docs",
+      "name": "vuepress-theme-hope",
+      "declared": "^2.0.0-rc.98",
+      "resolved": "2.0.0-rc.98",
+      "scope": "dev",
+      "declared_in": "docs/package.json"
+    },
+    {
+      "unit": ":",
+      "name": "com.android.library",
+      "declared": "8.1.2",
+      "resolved": null,
+      "scope": "build",
+      "declared_in": "interop/android/build.gradle"
+    },
+    {
+      "unit": "examples/flask_app",
+      "name": "flask",
+      "declared": null,
+      "resolved": null,
+      "scope": "runtime",
+      "declared_in": "examples/flask_app/requirements.txt"
+    }
+  ],
+  "frameworks": [
+    {
+      "name": "Bottle",
+      "unit": "pywebview",
+      "evidence": "webview/http.py#L24"
+    },
+    {
+      "name": "pytest",
+      "unit": "pywebview",
+      "evidence": "pyproject.toml#L85"
+    },
+    {
+      "name": "VuePress",
+      "unit": "docs",
+      "evidence": "docs/.vuepress/config.js#L1"
+    },
+    {
+      "name": "Vite",
+      "unit": "docs",
+      "evidence": "docs/.vuepress/config.js#L3"
+    },
+    {
+      "name": "Vue",
+      "unit": "docs",
+      "evidence": "docs/.vuepress/components/CurrentVersion.vue#L1"
+    },
+    {
+      "name": "Android SDK",
+      "unit": ":",
+      "evidence": "interop/android/build.gradle#L2"
+    },
+    {
+      "name": "Flask",
+      "unit": "examples/flask_app",
+      "evidence": "examples/flask_app/src/backend/server.py#L7"
+    }
+  ],
+  "services": [],
+  "needs": {
+    "container": false,
+    "reason": ""
+  },
+  "connections": [
+    {
+      "kind": "jni-artifact",
+      "key": "webview/lib/pywebview-android.jar",
+      "provided_by": [
+        ":"
+      ],
+      "used_by": [
+        "pywebview"
+      ],
+      "evidence": [
+        "interop/android/build.gradle#L35",
+        "tests/android/buildozer.spec#L41"
+      ]
+    },
+    {
+      "kind": "doc-generation",
+      "key": "examples/*.py -> docs/examples/*.md",
+      "provided_by": [
+        "pywebview"
+      ],
+      "used_by": [
+        "docs"
+      ],
+      "evidence": [
+        "docs/.vuepress/config.js#L10",
+        "docs/.vuepress/generate-examples.js#L40"
+      ]
+    }
+  ],
+  "traps": [
+    "dynamic version via setuptools_scm[toml] writing webview/_version.py at build time; webview/_version.py is not tracked in git",
+    "platform-gated runtime and optional dependencies: pythonnet (win32), six pyobjc-* packages (darwin), QtPy (openbsd6), and 14 PEP 440 epoch-versioned winrt-* packages in the winui3 extra (win32 and Python >=3.11)",
+    "[dependency-groups] dev re-exports pywebview[dev] for uv sync, duplicating the dev extra without adding new packages; there is no uv.lock",
+    "bundled binary artifacts live under webview/lib/ (Microsoft.Web.WebView2 DLLs for netcoreapp3.0 and net462, native WebView2Loader.dll for x86/x64/arm64, and pywebview-android.jar compiled from interop/android/) alongside a non-binary pywebview-runtimeconfig.json",
+    "webview/js/lib/dom_json.js is vendored third-party code (domJSON.js 0.1.2, MIT) loaded alongside project JS bridge scripts",
+    "docs/package.json declares no name field and holds all VuePress/Vite dependencies under devDependencies, locked in docs/package-lock.json; docs/.vuepress/public/2.4/ and 3.7/ contain prebuilt archived VuePress snapshots",
+    "interop/android/settings.gradle calls include('src') even though interop/android/src does not exist; build.gradle instead adds lib/src/main/java to main.java.srcDirs and defines a custom jar task writing ../../webview/lib/pywebview-android.jar",
+    "MANIFEST.in line 1 calls graft windows_interop even though no windows_interop directory exists in the checkout",
+    "tracked symlinks (mode 120000): CLAUDE.md -> AGENTS.md, tests/android/webview and tests/smoke_test/webview -> ../../webview, and seven files in tests/android/shared/ symlinked to tests/; pytest norecursedirs skips android and smoke_test to avoid duplicate collection and package shadowing",
+    "three Buildozer Android specs (tests/android/buildozer.spec, tests/smoke_test/buildozer.spec, examples/todos/buildozer.spec) list python-for-android requirements outside pyproject.toml"
+  ],
+  "cases": [
+    "independent-units",
+    "unit-no-name",
+    "custom-source-roots",
+    "build-variants",
+    "version-disagree",
+    "version-matrix",
+    "platform-sdk",
+    "no-lockfile",
+    "locked-versions",
+    "scope-from-groups",
+    "build-only-dependency",
+    "generated-file",
+    "vendored-code",
+    "documentation-tree",
+    "binary-file",
+    "symlinks",
+    "dot-folder-facts",
+    "missing-file",
+    "framework-through-plugin",
+    "framework-per-unit",
+    "test-only-framework",
+    "undeclared-connections"
+  ]
+}

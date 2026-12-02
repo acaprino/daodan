@@ -254,7 +254,7 @@ The 92 projects of `datasets/ui/curated.json` that had no case. Slug = the datas
 | 26 | `mitmproxy` | `mitmproxy/mitmproxy` | `046618526875cad96d23043bef78b3ffd422b033` | val | Done (`696 KB`, reviewed, verified) |
 | 27 | `mremoteng` | `mRemoteNG/mRemoteNG` | `647e51342c41d7c8f609f5fef50ef5238ab1e9ff` | val | Done (`772 KB`, reviewed, verified) |
 | 28 | `ora` | `sindresorhus/ora` | `413994cb92cc3e895203ac02dae7aa7b75c01e76` | val | Done (`292 KB`, reviewed, verified) |
-| 29 | `pywebview-lib` | `r0x0r/pywebview` | `dbc7ad94f3985ed689771bdf9a3c69f3a07e5316` | val | Pending |
+| 29 | `pywebview-lib` | `r0x0r/pywebview` | `dbc7ad94f3985ed689771bdf9a3c69f3a07e5316` | val | Done (`488 KB`, reviewed, verified) |
 | 30 | `reflex-chat` | `reflex-dev/reflex-chat` | `b5c02280292a5e9550974cc242a3096ba67099b0` | val | Done (`284 KB`, reviewed, verified) |
 | 31 | `ripgrep` | `BurntSushi/ripgrep` | `3e85c6c148fdce38a99ceeb9d2780dc7b03b4a4f` | val | Pending |
 | 32 | `streamlit-uber-pickups` | `streamlit/demo-uber-nyc-pickups` | `62fa70f59da265450b97429e9bfae99b85bcacdd` | val | Done (`272 KB`, reviewed, verified) |
