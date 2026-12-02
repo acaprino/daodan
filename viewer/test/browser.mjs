@@ -1774,19 +1774,23 @@ try {
   await canvas.locator('.react-flow__edge[data-id="e:server->orders @ledgermonolith"]').waitFor({ state: 'detached' });
   await opens('web').click();
   await frame('web').waitFor();
+  await fitAll();
   const profileThenOpen = await canvasSnapshot();
   await closes('web').click();
   await frame('web').waitFor({ state: 'detached' });
+  await fitAll();
   await pickProfile('Tutti i profili');
   await canvas.locator('.react-flow__edge[data-id="e:server->orders @ledgermonolith"]').waitFor({ state: 'attached' });
   await opens('web').click();
   await frame('web').waitFor();
   await pickProfile('kubernetes-manifests');
   await canvas.locator('.react-flow__edge[data-id="e:server->orders @ledgermonolith"]').waitFor({ state: 'detached' });
+  await fitAll();
   const openThenProfile = await canvasSnapshot();
   assert.deepEqual(profileThenOpen, openThenProfile);
   await closes('web').click();
   await frame('web').waitFor({ state: 'detached' });
+  await fitAll();
   await pickProfile('Tutti i profili');
   await canvas.locator('.react-flow__edge[data-id="e:server->orders @ledgermonolith"]').waitFor({ state: 'attached' });
   // Flow divergence: shows both branches' config/code sites and declared grade, and switches profile from branch action.
