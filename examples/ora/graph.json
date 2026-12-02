@@ -30,6 +30,7 @@
     "node:test",
     "xo",
     "get-stream",
+    "@types/node",
     "github-actions"
    ],
    "test": {
@@ -77,7 +78,7 @@
    {"module": "ora", "at": "example-console-integration.js:9", "what": "Console integration demo: console.error and console.warn while spinners run"}
   ],
   "test": [
-   {"module": "ora", "at": "test.js:468", "runner": "node:test", "tests": 210}
+   {"module": "ora", "at": "test.js:468", "runner": "node:test", "tests": 223}
   ],
   "workflow": [
    {"module": "ora", "at": ".github/workflows/main.yml:2", "what": "GitHub Actions CI on push and pull_request: npm install and npm test on Node.js 26 and 22"}
@@ -100,7 +101,7 @@
  "gaps": [
   {"class": "library_without_runtime_entry", "what": "ora is an in-process library: no server, route, screen or worker; callers import index.js. The only runnable files are the three example scripts."},
   {"class": "no_lockfile", "what": ".npmrc:1 sets package-lock=false and .gitignore drops yarn.lock: dependency versions are ranges resolved at install time."},
-  {"class": "grouped_test_entries", "what": "entry_points.test gives test.js once with its count of top-level test() calls (210) rather than each test."},
+  {"class": "grouped_test_entries", "what": "entry_points.test gives test.js once with its count of tests at run (223: 210 top-level test() calls and 13 from the four parameterized loops at test.js:634, 701, 2823 and 3127) rather than each test."},
   {"class": "environment_read_by_dependencies", "what": "is-interactive, is-unicode-supported and chalk read terminal, CI and color variables inside node_modules, outside the checkout; only NODE_ENV is read by the project's own code."},
   {"class": "release_outside_repository", "what": "no workflow or script publishes ora to npm; the release is done outside the checkout."}
  ]

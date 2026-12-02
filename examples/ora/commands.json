@@ -51,7 +51,7 @@
      {"name": "NODE_ENV", "at": "index.js:186"}
     ]
    },
-   "what": "Lints with xo, then runs the 210 tests of test.js with node --test and NODE_ENV=test.",
+   "what": "Lints with xo, then runs the 223 tests of test.js (210 top-level test() calls and 13 more from four parameterized loops) with node --test and NODE_ENV=test.",
    "note": "NODE_ENV=test is written in front of node only, not of xo; it makes the Ora constructor expose the private-state accessors the tests read (index.js:186-231). The tests drive spinners on PassThrough streams and a fake terminal, so no real terminal is needed.",
    "in_daodan": "not measured"
   },
@@ -96,7 +96,7 @@
     ]
    },
    "what": "Runs two spinners for 14 seconds through color, indent, spinner, prefix and suffix changes, then stops with an info line.",
-   "note": "Only a comment of the script writes the command; nameOfSpinner is a placeholder for a cli-spinners name and may be left out (the default spinner is used). readme.md:66 points to example.js for trying spinners.",
+   "note": "Only a comment of the script writes the command; nameOfSpinner is a placeholder for a cli-spinners name and may be left out (the default spinner is used); written literally it throws 'There is no built-in spinner named' (index.js:509-511), so a real name replaces it. readme.md:66 points to example.js for trying spinners.",
    "in_daodan": "not measured"
   },
   {

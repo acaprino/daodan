@@ -32,7 +32,7 @@
    "type": "altro",
    "inside": "Ora",
    "members": ["test.js"],
-   "what": "node:test suite of 210 tests that drives spinners on PassThrough streams and replays their output on a fake terminal (TerminalState) to check what a terminal would show.",
+   "what": "node:test suite of 223 tests (210 top-level test() calls and 13 from parameterized loops) that drives spinners on PassThrough streams and replays their output on a fake terminal (TerminalState) to check what a terminal would show.",
    "proof": [
     {"at": "test.js:9", "has": "import test from 'node:test';"},
     {"at": "test.js:25", "has": "class TerminalState"}
@@ -291,7 +291,7 @@
    "nodes": ["Calling program", "Spinner API", "Frame layout", "Terminal"],
    "arrows": [
     {"from": "Calling program", "to": "Spinner API", "data": "console.log, console.error or a direct write to stdout or stderr, caught by the hooked write", "kind": "chiama", "cite": "index.js:404", "has": "stream.write = (chunk, encoding, callback) =>"},
-    {"from": "Spinner API", "to": "Frame layout", "data": "last rendered frame laid out again at the current width", "kind": "chiama", "cite": "index.js:357", "has": "rowCount(this.#renderedFrame, columns)"},
+    {"from": "Spinner API", "to": "Frame layout", "data": "last rendered frame laid out again when the terminal width changed since it was drawn", "kind": "chiama", "cite": "index.js:357", "has": "rowCount(this.#renderedFrame, columns)"},
     {"from": "Spinner API", "to": "Terminal", "data": "erase of the frame, then the external chunk as written", "kind": "scrive", "cite": "index.js:469", "has": "originalWrite.call(stream, chunk, encoding, callback)"},
     {"from": "Spinner API", "to": "Terminal", "data": "frame redrawn below a completed line", "kind": "scrive", "cite": "index.js:472", "has": "this.#tryRender();"}
    ],
@@ -409,7 +409,7 @@
     {"node": "Developer", "kind": "comando", "what": "npm test"}
    ],
    "effects": [
-    {"node": "Test suite", "kind": "returned value", "what": "lint errors or the node:test report of the 210 tests"}
+    {"node": "Test suite", "kind": "returned value", "what": "lint errors or the node:test report of the 223 tests"}
    ]
   }
  ],

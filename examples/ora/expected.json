@@ -57,7 +57,7 @@
   ".npmrc sets package-lock=false and .gitignore drops yarn.lock, so there is no lockfile and every resolved version is null",
   "index.d.ts is hand-written source exposed through the types condition of exports, not output of a build; nothing type-checks it in the test script",
   "the tests use the built-in node:test runner, which no manifest declares; the npm test script runs xo, then NODE_ENV=test node --test test.js, and NODE_ENV=test makes index.js define private-state accessors (_linesToClear, _frameIndex, ...) the tests read",
-  "test.js holds 210 top-level tests and its own fake terminal (TerminalState) driven through PassThrough streams; no real terminal or browser is involved",
+  "test.js holds 210 top-level test() calls plus five inside four parameterized loops (223 tests at run) and its own fake terminal (TerminalState) driven through PassThrough streams; no real terminal or browser is involved",
   "example.js, example-overflow.js and example-console-integration.js are runnable demos, not tests or entry points of the package; example-overflow.js has a #!/usr/bin/env node line but its git mode is 100644, so it is not executable as it is checked in",
   "example.js takes the cli-spinners name from its first argument (comment at example.js:76: node example.js nameOfSpinner)",
   "the examples import chalk and log-symbols directly; both are runtime dependencies of ora, so the examples need no extra devDependency",
