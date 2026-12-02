@@ -1,0 +1,6 @@
+{
+ "repo": "https://github.com/streamlit/demo-uber-nyc-pickups",
+ "commit": "62fa70f59da265450b97429e9bfae99b85bcacdd",
+ "licence": "Apache-2.0",
+ "why": "a single-file Streamlit geographic data explorer in Python with a local gzipped CSV dataset, a remote GitHub fallback, Mapbox 3D hexagon maps via PyDeck, Altair histograms, and URL query-parameter state synchronization"
+}
